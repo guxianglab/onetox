@@ -1,4 +1,3 @@
-import type { RuntimeAiVaultCommands } from '../integrations/ai-vault/runtime-ai-vault-commands'
 import type { RuntimeServerEnvironmentCommands } from '../files/server-browse/runtime-server-environment-commands'
 import type { RuntimeNestedRepoImport } from '../repositories/runtime-nested-repo-import'
 import type { RuntimeRepositoryCloneController } from '../repositories/runtime-repository-clone-controller'
@@ -119,28 +118,6 @@ export class LazyRuntimeServerEnvironmentCommands {
 
   isGitAvailable: RuntimeServerEnvironmentCommands['isGitAvailable'] = async () =>
     (await this.load()).isGitAvailable()
-}
-
-export class LazyRuntimeAiVaultCommands {
-  private readonly load: () => Promise<RuntimeAiVaultCommands>
-
-  constructor(prepare: ConstructorParameters<typeof RuntimeAiVaultCommands>[0]) {
-    this.load = createLazyController(async () => {
-      const { RuntimeAiVaultCommands: Ctor } =
-        await import('../integrations/ai-vault/runtime-ai-vault-commands')
-      return new Ctor(prepare)
-    })
-  }
-
-  list: RuntimeAiVaultCommands['list'] = async (...args) => (await this.load()).list(...args)
-
-  resolveTitles: RuntimeAiVaultCommands['resolveTitles'] = async (...args) =>
-    (await this.load()).resolveTitles(...args)
-
-  delete: RuntimeAiVaultCommands['delete'] = async (...args) => (await this.load()).delete(...args)
-
-  prepare: RuntimeAiVaultCommands['prepare'] = async (...args) =>
-    (await this.load()).prepare(...args)
 }
 
 export class LazyRuntimeRepositoryRegistrationController {

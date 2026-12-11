@@ -4,32 +4,19 @@ import { normalizeProxyUrl } from '../../../../shared/network/network-proxy'
 import { normalizeKagiSessionLink } from '../../../../shared/browser/navigation/browser-url'
 import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
 import type { ChatUiLaunchTipAudience } from '../../../../shared/feature-education/chat-ui-launch-tip-audience'
-import type { SshPtyConsumerRecovery } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { getDefaultPersistedState } from '../../../../shared/orca-profiles/constants'
 import { pruneLocalTerminalScrollbackBuffers } from '../../../../shared/workspace-session/workspace-session-terminal-buffers'
 import { pruneWorkspaceSessionBrowserHistory } from '../../../../shared/workspace-session/workspace-session-browser-history'
 import { clearMissingProjectGroupMemberships } from '../../../../shared/project/groups/project-groups'
 import { migrateWorkspaceSessionTerminalScrollbackSnapshots } from '../../../pty/scrollback/terminal-scrollback-snapshots'
 import { logStartupMilestone } from '../../../startup/diagnostics/startup-diagnostics'
-import {
-  PROTECTED_SECRET_SLOT,
-  sshPtyOwnerLeaseSecretSlot
-} from '../../../credentials/protected-secret-persistence'
-import {
-  isLegacyOpenCodeSessionCookie,
-  isLegacySshPtyOwnerLease
-} from '../../leasing-ssh-ptys/secret-validation'
-import { readGitHubCacheDatabase } from '../github-cache/github-cache-database'
+import { PROTECTED_SECRET_SLOT } from '../../../credentials/protected-secret-persistence'
 import { retainLegacyOpenCodeGoApiKey } from './legacy-opencode-go-api-key-migration'
 import {
   gcStaleWorktreeMeta,
   normalizeWorktreeLinkedItemMetadata
 } from '../../tracking-repos/worktree-metadata-normalization'
 import { migrateLoadedAutomations } from './loaded-automation-migrations'
-import {
-  ENCRYPTED_SSH_PTY_OWNER_LEASE_MAX_LENGTH,
-  normalizeSshPtyConsumerRecovery
-} from '../../leasing-ssh-ptys/ssh-normalization'
 import {
   mergeProjectHostSetupCompatibilityState,
   projectHostSetupCompatibilityStateEqual
@@ -50,9 +37,6 @@ type LoadedStateParsingOperationsRuntime = Pick<
   StoreRuntimeState,
   | 'automationRunsChanges'
   | 'dataFile'
-  | 'githubCacheDirty'
-  | 'githubCacheLegacyFileHash'
-  | 'githubCachePersistenceDisabled'
   | 'loadNeedsSave'
   | 'originalExperimentalNativeChat'
   | 'protectedSecrets'
@@ -165,32 +149,6 @@ export class LoadedStateParsingOperations {
             (value) => normalizeKagiSessionLink(value) !== null
           )
         }
-        parsed.sshPtyConsumerRecoveries = (
-          Array.isArray(parsed.sshPtyConsumerRecoveries) ? parsed.sshPtyConsumerRecoveries : []
-        )
-          .map((record) =>
-            normalizeSshPtyConsumerRecovery(record, ENCRYPTED_SSH_PTY_OWNER_LEASE_MAX_LENGTH)
-          )
-          .filter((record): record is SshPtyConsumerRecovery => record !== null)
-          .map((record) => {
-            const slot = sshPtyOwnerLeaseSecretSlot(record.targetId)
-            const decrypted = this.runtime.protectedSecrets.decryptWithStatus(
-              slot,
-              record.ownerLease,
-              isLegacySshPtyOwnerLease
-            )
-            const normalized =
-              decrypted.status === 'unavailable' ||
-              (decrypted.status === 'failed' && !decrypted.plaintext)
-                ? record
-                : normalizeSshPtyConsumerRecovery({ ...record, ownerLease: decrypted.plaintext })
-            if (!normalized) {
-              this.runtime.protectedSecrets.removeRetainedBlob(slot)
-            }
-            return normalized
-          })
-          .filter((record): record is SshPtyConsumerRecovery => record !== null)
-
         const terminalSettings = prepareLoadedTerminalSettings(parsed, () => {
           this.runtime.loadNeedsSave = true
         })
@@ -291,26 +249,6 @@ export class LoadedStateParsingOperations {
       chatUiLaunchTipAudience: audience
     }
 
-    // Cache precedence, resolved once: an inline legacy cache, else an older build's sidecar,
-    // else the saved rows. Whatever wins is saved as rows, which retires any sidecar it supersedes.
-    const legacyCache = migrated.githubCache
-    const hasLegacyCache =
-      Object.keys(legacyCache?.pr ?? {}).length > 0 ||
-      Object.keys(legacyCache?.issue ?? {}).length > 0
-    const stored = readStoredGitHubCache(this.runtime.dataFile)
-    if (hasLegacyCache) {
-      this.runtime.loadNeedsSave = true
-      // Persist the seed even when no cache poll refresh occurs this session.
-      this.runtime.githubCacheDirty = true
-    } else if (stored?.cache) {
-      migrated.githubCache = stored.cache
-      // A sidecar import, or rows that already hold it, saves so the sidecar retires.
-      this.runtime.githubCacheDirty ||= stored.sidecarHash !== null
-    }
-    this.runtime.githubCacheLegacyFileHash = stored?.sidecarHash ?? null
-    // Unread rows or an unread sidecar may hold newer entries than this session will poll.
-    this.runtime.githubCachePersistenceDisabled = stored?.unavailable ?? false
-
     logStartupMilestone('persistence-load-done', () => ({
       repos: migrated.repos.length,
       workspaceSessionBytes: Buffer.byteLength(JSON.stringify(migrated.workspaceSession))
@@ -319,14 +257,10 @@ export class LoadedStateParsingOperations {
   }
 }
 
-function readStoredGitHubCache(
-  dataFile: string
-): ReturnType<typeof readGitHubCacheDatabase> | null {
-  try {
-    return readGitHubCacheDatabase(dataFile)
-  } catch (error) {
-    // A disposable cache must never block startup; the first poll refills it.
-    console.warn('[persistence] Failed to read github cache:', error)
-    return null
-  }
+function isLegacyOpenCodeSessionCookie(value: string): boolean {
+  const trimmed = value.trim()
+  return (
+    trimmed.startsWith('Fe26.2**') ||
+    trimmed.split(';').some((pair) => /^(?:auth|__Host-auth)=\S+$/i.test(pair.trim()))
+  )
 }
