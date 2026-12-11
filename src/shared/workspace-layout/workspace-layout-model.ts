@@ -2,7 +2,7 @@
 
 import type { SleepingAgentSessionRecord } from '../agent-session/lifecycle/agent-session-resume'
 import type { AgentType } from '../agent-status/contracts/agent-status-types'
-import type { AiVaultSessionTitle } from '../ai-vault/contracts/ai-vault-session-title'
+import type { AiVaultSessionTitle } from './session-provider-title'
 import type { PersistedClientHostedBrowserPage } from '../workspace-session/client-hosted-browser-page-record'
 import type { ClosedTerminalPanesByPaneKey } from './terminal-surfaces/closed-terminal-panes'
 import type { ClosedTerminalTabTombstone } from './terminal-surfaces/closed-terminal-tab-tombstones'

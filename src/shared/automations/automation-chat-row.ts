@@ -23,8 +23,6 @@ const SOURCE_MARKS = {
   github: 'github',
   slack: 'slack',
   linear: 'linear',
-  gmail: 'google',
-  calendar: 'google',
   webhook: 'webhook'
 } as const satisfies Record<AutomationEventSource, AutomationRowMark>
 

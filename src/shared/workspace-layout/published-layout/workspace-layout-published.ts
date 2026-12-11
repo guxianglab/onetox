@@ -6,7 +6,7 @@ import {
   executionHostOfPartition,
   type WorkspaceSessionPartitionId
 } from '../../workspace-session/teammate-homes-session-partition'
-import type { AiVaultSessionTitle } from '../../ai-vault/contracts/ai-vault-session-title'
+import type { AiVaultSessionTitle } from '../session-provider-title'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { TabContentType, TabGroupLayoutNode } from '../tab-groups/tab-types'
 import type { TerminalPaneLayoutNode } from '../terminal-tab-types'

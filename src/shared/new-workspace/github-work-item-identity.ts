@@ -1,4 +1,4 @@
-import { parseGitHubIssueOrPRLink } from '../github/repositories/links'
+import { parseGitHubIssueOrPRLink } from '../source-control/hosted-review/repository-links'
 
 export type GitHubWorkItemIdentity = {
   type: 'issue' | 'pr'

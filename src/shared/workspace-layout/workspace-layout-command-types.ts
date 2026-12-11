@@ -6,7 +6,7 @@ import type { LayoutClientVisibility } from './client-views/workspace-layout-cli
 import type { LiveTerminalAdoption } from './commands/workspace-layout-terminal-adoption'
 import type { SleepingAgentSessionRecord } from '../agent-session/lifecycle/agent-session-resume'
 import type { AgentType } from '../agent-status/contracts/agent-status-types'
-import type { AiVaultSessionTitle } from '../ai-vault/contracts/ai-vault-session-title'
+import type { AiVaultSessionTitle } from './session-provider-title'
 import type { TabContentType, TabGroupLayoutNode } from './tab-groups/tab-types'
 import type {
   TerminalGrid,

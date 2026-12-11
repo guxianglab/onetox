@@ -2,7 +2,7 @@ import {
   type GitHubIssueOrPRLink,
   parseGitHubIssueOrPRLink,
   parseGitHubIssueOrPRNumber
-} from '../github/repositories/links'
+} from '../source-control/hosted-review/repository-links'
 import { isWorkItemLinkQueryTooLarge } from './work-item-link-query-bounds'
 
 const HTTP_URL_PREFIX_RE = /^https?:\/\//i
