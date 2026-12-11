@@ -6,8 +6,8 @@ import type {
   PRMergeableState,
   PRReviewDecision,
   ProviderCheckSummary
-} from '../../github/pull-requests/pull-request-types'
-import type { GitHubRepositoryIdentity } from '../../github/repositories/repository-identity'
+} from './pull-request-types'
+import type { GitHubRepositoryIdentity } from './repository-identity'
 
 export type HostedReviewProvider =
   | 'github'
