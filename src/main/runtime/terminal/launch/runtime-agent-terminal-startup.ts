@@ -5,7 +5,6 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   agentLaunchQuotingShell,
-  remoteExecutionPlatform,
   type AgentLaunchRuntime
 } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -26,17 +25,13 @@ import { resolveAgentStartupPlanInputs } from '../../../../shared/agent-launch/s
 import { agentStartedTelemetry } from '../../../agent-launch/agent-started-telemetry'
 import { terminalShellOverrideRefusal } from './terminal-shell-override-host-support'
 import {
-  resolvePlainTerminalProjectRuntime,
-  resolvePlainTerminalPtyOptions
+  resolvePlainTerminalProjectRuntime
 } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import {
   agentLaunchPlatformForScope,
   agentLaunchProjectRuntime,
   resolveTerminalAgentLaunchRuntime
 } from './agent-launch-scope-runtime'
-import { resolveQoderTerminalCommand } from './qoder-terminal-command-resolution'
-import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { resolveWslSessionContext } from '../../../daemon/pty-subprocess/wsl-session-context'
 import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
 import { resolveWslHostAgentLaunchInputs } from './wsl-host-agent-terminal-launch'
 
@@ -137,8 +132,7 @@ export async function resolveAgentTerminalCreateOptions(
   if (!launch.launchAgent) {
     return launch
   }
-  const qoderLaunch = await resolveQoderLaunchCommand(launch, workspace, store, runtime)
-  return runtime ? { ...qoderLaunch, launchRuntime: runtime } : qoderLaunch
+  return runtime ? { ...launch, launchRuntime: runtime } : launch
 }
 
 /** Desktop-selected account env overrides the launch plan; explicit caller env/accountEnv still wins. */
@@ -255,46 +249,6 @@ async function buildRuntimeAgentTerminalStartupOptions(
     // A bare command the user typed stays out of launch accounting, as before.
     ...(opts.startupAgent ? { telemetry: agentStartedTelemetry(agent, opts.launchSource) } : {})
   }
-}
-
-/** Qoder ships under two command names; the launch runs whichever the machine that runs it has. */
-function resolveQoderLaunchCommand(
-  launch: TerminalCreateOptions,
-  workspace: TerminalWorkspaceLaunchScope,
-  store: RuntimeStore,
-  runtime: AgentLaunchRuntime | undefined
-): Promise<TerminalCreateOptions> {
-  if (launch.launchAgent !== 'qoder') {
-    return Promise.resolve(launch)
-  }
-  if (workspace.connectionId) {
-    return resolveQoderTerminalCommand(launch, {
-      connectionId: workspace.connectionId,
-      shell: resolveStartupShell(remoteExecutionPlatform(workspace.path))
-    })
-  }
-  // A command its caller quoted runs under the spawn's own rule; its tokens are what is searched.
-  const fact = runtime ?? {
-    platform: agentLaunchPlatformForScope(store, workspace),
-    pty: resolvePlainTerminalPtyOptions(
-      store,
-      store.getSettings(),
-      workspace.id,
-      launch.shellOverride,
-      workspace,
-      launch.tabId
-    )
-  }
-  // Where the process runs: a `\\wsl$` cwd first, then a WSL shell, as the spawn decides it.
-  const wsl = resolveWslSessionContext({
-    cwd: resolveTerminalStartupCwd(workspace.path, launch.cwd) ?? workspace.path,
-    shellOverride: fact.pty.shellOverride,
-    terminalWindowsWslDistro: fact.pty.terminalWindowsWslDistro
-  })
-  return resolveQoderTerminalCommand(launch, {
-    context: wsl ? { wslDistro: wsl.distro } : {},
-    shell: agentLaunchQuotingShell(fact)
-  })
 }
 
 export async function prepareHostAgentTerminalLaunch(

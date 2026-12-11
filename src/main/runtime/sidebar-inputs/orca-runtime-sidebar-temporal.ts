@@ -62,8 +62,8 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
   readonly workspaceViewers = new WorkspaceViewers(Date.now)
   readonly sortStamps = new SortStampsProducer({
     store: () => this.store,
-    isWriteFenced: (worktreeId) =>
-      isWslMoveProjectBlocked(this.store ?? undefined, wslMoveProjectRefForWorkspace(worktreeId)),
+    // WSL project moves are gone; nothing fences workspace writes.
+    isWriteFenced: () => false,
     onClientEvent: (listener, options) => this.onClientEvent(listener, options),
     isViewing: (worktreeId, paneKey) => this.workspaceViewers.isViewing(worktreeId, paneKey),
     onStampsWritten: (worktreeId) => {
@@ -74,21 +74,6 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
   })
   readonly terminalUse = new TerminalUseProducer({
     store: () => this.store,
-    workspaceOfPty: (ptyId) => {
-      // A paired server's terminal is that server's to record.
-      const pty = isRemoteRuntimePtyId(ptyId) ? undefined : this.ptysById.get(ptyId)
-      if (!pty?.worktreeId) {
-        return null
-      }
-      const hostId = getConnectionExecutionHostId(pty.connectionId)
-      return {
-        worktreeId: pty.worktreeId,
-        sshHostId: hostId === LOCAL_EXECUTION_HOST_ID ? null : hostId
-      }
-    },
-    isWriteFenced: (worktreeId) =>
-      isWslMoveProjectBlocked(this.store ?? undefined, wslMoveProjectRefForWorkspace(worktreeId))
-  })
 
   constructor(
     ...args: ConstructorParameters<typeof OrcaRuntimeWithDetectedCheckoutsAndLiveContent>

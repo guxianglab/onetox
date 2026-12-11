@@ -4,10 +4,6 @@ import {
 } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-summary'
 import { fitInteractivePrompt } from '../../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import { parseAskFromToolInput } from '../../../../../shared/native-chat/input/native-chat-ask'
-import {
-  isOmpAskFormInput,
-  OMP_ASK_TOOL
-} from '../../../../../shared/native-chat/input/questions/omp-ask-form-input'
 import type {
   NativeChatBlock,
   NativeChatSubagentState
@@ -101,12 +97,10 @@ function fitAskToolInput(block: Extract<NativeChatBlock, { type: 'tool-call' }>)
   if (encoded.length <= MOBILE_BLOCK_CHAR_CAP) {
     return input
   }
-  // OMP's html form cannot be shortened; its questions[] shape can, and the `ask` reader falls back to it.
-  const htmlForm = name === OMP_ASK_TOOL && isOmpAskFormInput(input)
-  const shortenable = htmlForm ? JSON.stringify({ questions: ask.questions }) : encoded
-  const fitted = fitInteractivePrompt(shortenable, (text) => text.length <= MOBILE_BLOCK_CHAR_CAP)
+  // OMP's html form is gone: every ask shortens through the plain encoding.
+  const fitted = fitInteractivePrompt(encoded, (text) => text.length <= MOBILE_BLOCK_CHAR_CAP)
   if (fitted === null) {
-    return htmlForm ? { questions: ask.questions } : input
+    return input
   }
   return typeof input === 'string' ? fitted : JSON.parse(fitted)
 }

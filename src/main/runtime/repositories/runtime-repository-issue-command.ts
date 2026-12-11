@@ -8,7 +8,6 @@ import {
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { joinWorktreeRelativePath } from '../files/paths/runtime-relative-paths'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
-import { assertWslMoveRepoWritable } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 type RuntimeRepositoryIssueCommandDeps = {
   resolveRepo: (selector: string) => Promise<Repo>
@@ -55,7 +54,6 @@ export class RuntimeRepositoryIssueCommand {
     options: { wakeWslDistro?: boolean } = {}
   ): Promise<{ ok: true }> {
     const repo = await this.deps.resolveRepo(repoSelector)
-    assertWslMoveRepoWritable(this.deps.getStore?.() ?? undefined, repo)
     if (isFolderRepo(repo)) {
       return { ok: true }
     }

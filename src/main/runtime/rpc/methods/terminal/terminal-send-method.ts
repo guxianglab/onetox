@@ -2,7 +2,6 @@ import {
   isTerminalInputPaused,
   TerminalInputPausedError
 } from '../../../terminal/input/terminal-input-admission'
-import { assertLegacyAiVaultResumeCommandAllowed } from '../../../../ai-vault/structured-sessions/structured-session-ownership'
 import { defineMethod } from '../../core'
 import { isUntypedTerminalInput } from '../../../../../shared/terminal/input/terminal-untyped-input'
 import { assertTerminalAgentSendable } from '../../terminal/terminal-agent-send-guard'
@@ -68,16 +67,6 @@ export const TERMINAL_SEND_METHODS = [
       ) => {
         const inputSource = terminalInputSourceForClient(params.client, caller)
         await assertTerminalSendTextsWithinLimit(params)
-        if (params.text) {
-          await assertLegacyAiVaultResumeCommandAllowed(params.text, () =>
-            runtime.ensureStructuredAgentSessionHost()
-          )
-        }
-        if (params.resolvedLaunchDraft?.text) {
-          await assertLegacyAiVaultResumeCommandAllowed(params.resolvedLaunchDraft.text, () =>
-            runtime.ensureStructuredAgentSessionHost()
-          )
-        }
         const canonicalClient = canonicalMobileViewportClient(params.client, pairedDeviceId)
         const queryReplyClientId = validateMobileQueryReplyClientId(
           params,

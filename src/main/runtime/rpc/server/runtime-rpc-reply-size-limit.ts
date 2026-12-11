@@ -1,5 +1,4 @@
 import type { RpcResponse } from '../core'
-import { isMobileE2EETextPayloadWithinLimit } from '../mobile/e2ee/mobile-e2ee-outbound-admission'
 import { REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES } from '../../../../shared/remote-runtime/remote-runtime-memory-limits'
 import { RUNTIME_RPC_REPLY_TOO_LARGE_CODE } from '../../../../shared/remote-runtime/rpc/runtime-rpc-staged-reply'
 
@@ -17,11 +16,11 @@ export function limitRuntimeRpcReplySize(
   stageReply?: (response: string, bytes: number) => RpcResponse | null
 ): (response: string) => boolean {
   return (response) => {
-    if (isMobileE2EETextPayloadWithinLimit(response)) {
+    const bytes = Buffer.byteLength(response, 'utf8')
+    if (bytes <= REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES) {
       reply(response)
       return true
     }
-    const bytes = Buffer.byteLength(response, 'utf8')
     const staged = stageReply?.(response, bytes)
     if (staged) {
       reply(JSON.stringify(staged))

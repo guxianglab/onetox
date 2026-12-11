@@ -4,8 +4,6 @@ import { AGENT_MODEL_CATALOG_REQUEST_TIMEOUT_MS } from '../../../../../shared/ag
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { parseRoutableExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { PreflightAgentDetection } from '../../../../../shared/rpc-contract/preflight/preflight-params'
-import { getSshHostServerStatus } from '../../../../ssh/host-server/ssh-host-server-status'
-import { SshHostNotServedError } from '../../../../providers/ssh-host-not-served-error'
 import {
   assertAgentDetectionHostRunning,
   detectAgentsOnHost,
@@ -66,12 +64,6 @@ export async function readOnWorkspaceAgentHost(
     let environmentId: string | undefined
     if (host.kind === 'runtime') {
       environmentId = host.environmentId
-    } else if (host.kind === 'ssh') {
-      const server = getSshHostServerStatus(host.targetId)
-      if (server?.kind !== 'managed') {
-        throw new SshHostNotServedError(host.targetId)
-      }
-      environmentId = server.environmentId
     }
     if (environmentId) {
       const server = await runtime.resolveOrchestrationWorkerServer(environmentId)
@@ -99,13 +91,6 @@ export async function readOnWorkspaceAgentHost(
               ? 'Update Orca on the workspace host to list its agent models.'
               : 'Update Orca on the workspace host to list its installed agents.'
           )
-        }
-        if (
-          host.kind === 'ssh' &&
-          error instanceof OrchestrationError &&
-          error.code === 'selector_not_found'
-        ) {
-          throw new SshHostNotServedError(host.targetId)
         }
         throw error
       }

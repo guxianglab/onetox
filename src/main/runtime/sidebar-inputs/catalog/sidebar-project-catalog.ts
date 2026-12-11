@@ -5,7 +5,6 @@ import {
   type PairedServerCatalog
 } from '../../../../shared/sidebar-list/catalog/sidebar-project-catalog'
 import { savedWorkspaceCatalog } from '../../../persistence/profile-save-domains'
-import { wslMoveFenceVersion } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
   runtimeHiddenRetainedSourceTargetIds,
@@ -23,7 +22,6 @@ export type SidebarProjectCatalogStore = Pick<
 type OwnCatalogCacheEntry = {
   revision: number
   cachedRevision: number
-  wslFenceVersion: number
   hiddenKey: string
   servers: readonly PairedServerCatalog[]
   catalog: MobileProjectSectionCatalog | null
@@ -77,7 +75,6 @@ export function readCachedSidebarProjectCatalog(
     const created: OwnCatalogCacheEntry = {
       revision: 0,
       cachedRevision: -1,
-      wslFenceVersion: -1,
       hiddenKey: '',
       servers: EMPTY_SERVERS,
       catalog: null
@@ -95,14 +92,12 @@ export function readCachedSidebarProjectCatalog(
   }
   const hiddenTargets = runtimeHiddenRetainedSourceTargetIds(store)
   const hiddenKey = hiddenTargets.join('\0')
-  const wslFence = wslMoveFenceVersion()
   const sameServers =
     entry.servers.length === servers.length &&
     entry.servers.every((server, index) => server === servers[index])
   if (
     entry.catalog !== null &&
     entry.cachedRevision === entry.revision &&
-    entry.wslFenceVersion === wslFence &&
     entry.hiddenKey === hiddenKey &&
     sameServers
   ) {
@@ -112,7 +107,6 @@ export function readCachedSidebarProjectCatalog(
   const catalog = readSidebarProjectCatalog(store, servers, hiddenTargets)
   entry.catalog = catalog
   entry.cachedRevision = revision
-  entry.wslFenceVersion = wslFence
   entry.hiddenKey = hiddenKey
   entry.servers = servers.length === 0 ? EMPTY_SERVERS : [...servers]
   return catalog

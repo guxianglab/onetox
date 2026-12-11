@@ -54,8 +54,7 @@ function runtimeFolderWorkspaceRows(
   const rootId = getRuntimeFolderWorkspaceRootId(repo)
   const allMeta = store.getAllWorktreeMeta()
   const expectedHostId = getRepoExecutionHostId(repo)
-  // A project a WSL move is taking still lists, without stamping identities it lacks.
-  const canWrite = stamp && !isWslMoveRepoBlocked(repo)
+  const canWrite = stamp
   const ids: string[] = [rootId]
   const indexed = getIndexedFolderWorkspaceInstanceIds(allMeta, rootId)
   if (indexed) {

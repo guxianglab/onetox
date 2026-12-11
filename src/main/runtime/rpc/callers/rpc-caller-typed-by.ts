@@ -1,6 +1,5 @@
 import type { AgentJournalTypedBy } from '../../../../shared/agent-session/journal/agent-journal-typed-by'
 import type { OrcaRuntimeService } from '../../orca-runtime'
-import type { ConnectorCloud } from '../../../connector-cloud/connector-cloud'
 import type { DeviceSelfRpcContext, RpcContext } from '../core'
 import { isAgentRpcCaller, type RpcCallerIdentity } from './rpc-caller-identity'
 import type { RpcCallerScope } from './rpc-caller-scope'
@@ -15,9 +14,7 @@ export function typedByOf(context: {
   callerScope?: RpcCallerScope | undefined
   clientKind?: RpcContext['clientKind']
   deviceSelf?: Pick<DeviceSelfRpcContext, 'orcaAccount'> | undefined
-  runtime: Partial<Pick<OrcaRuntimeService, 'pairedDeviceAccount'>> & {
-    getConnectorCloud?: () => Pick<ConnectorCloud, 'signedInAccount'> | null
-  }
+  runtime: Partial<Pick<OrcaRuntimeService, 'pairedDeviceAccount'>>
 }): AgentJournalTypedBy | undefined {
   const { caller } = context
   // The owner typing in a teammate's workspace from his own window types as himself.
@@ -33,10 +30,8 @@ export function typedByOf(context: {
   const connectionClaim =
     context.clientKind === 'mobile' ? undefined : (context.deviceSelf?.orcaAccount() ?? null)
   const claim = context.runtime.pairedDeviceAccount?.(caller.deviceId, connectionClaim)
-  // Null when signed out, and in `orca serve`: nothing to compare with, so no message is another's.
-  const hostAccountId = claim
-    ? (context.runtime.getConnectorCloud?.()?.signedInAccount() ?? null)
-    : null
+  // Connector cloud is gone, so the host has no account to compare a claim against.
+  const hostAccountId: string | null = null
   // An agent's CLI over a device's pairing is still that device's: whom it acts for reads it.
   if (isAgentRpcCaller(caller)) {
     return {

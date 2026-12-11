@@ -1,4 +1,3 @@
-import { OrcaRuntimeWithWslMoveTerminalFacts } from '../../workspaces/metadata/runtime-wsl-move-terminal-facts'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
@@ -17,17 +16,14 @@ import {
   type AgentPaneWorkspace
 } from '../../../agent-hooks/observations/agent-transition-detector'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
-import {
-  isWslMoveProjectBlocked,
-  wslMoveProjectRefForWorkspace
-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
+import { OrcaRuntimeWithClientTerminalScrollback } from '../../terminal/output/runtime-client-scrollback'
 import { isOwnerPty } from '../../terminal/records/pty-audience'
 
-type Runtime = OrcaRuntimeWithWslMoveTerminalFacts
+type Runtime = OrcaRuntimeWithClientTerminalScrollback
 
 /** A window stamps Recent when a terminal starts or exits; on a headless host main does, so its
  *  phones still sort by it. */
-export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRuntimeWithWslMoveTerminalFacts {
+export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRuntimeWithClientTerminalScrollback {
   // Coalesce bursts (a fleet's terminal starts, streaming titles) into one re-list notice; store writes already landed.
   protected readonly sortStampNotices = createKeyedTrailingEdgeCoalescer(
     (worktreeId) => this.notifySortStampsChanged(worktreeId),
@@ -106,16 +102,6 @@ export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRunt
   }
 
   private stampTerminalActivity(workspace: AgentPaneWorkspace): void {
-    // A WSL move freezes only this machine's projects.
-    if (
-      !workspace.sshHostId &&
-      isWslMoveProjectBlocked(
-        this.store ?? undefined,
-        wslMoveProjectRefForWorkspace(workspace.worktreeId)
-      )
-    ) {
-      return
-    }
     try {
       // Only a workspace with a record is stamped; writing would create one for a stale id.
       if (!readWorkspaceRecord<object>(this.store, workspace)) {

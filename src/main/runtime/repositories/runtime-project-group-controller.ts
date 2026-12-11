@@ -40,11 +40,6 @@ import type {
   deleteFolderWorkspaceRow,
   FolderWorkspaceDeleteOptions
 } from './folder-workspace-deletion'
-import {
-  assertWslMoveRepoWritable,
-  isLocalWslMoveRow,
-  shouldDropWslMoveProjectUpdate
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 export class RuntimeProjectGroupController {
   constructor(private readonly deps: RuntimeProjectGroupDependencies) {}
@@ -158,7 +153,6 @@ export class RuntimeProjectGroupController {
       throw new Error('runtime_unavailable')
     }
     const repo = await this.deps.resolveRepo(repoSelector, connectionId)
-    assertWslMoveRepoWritable(store, repo)
     const moved = store.moveProjectToGroup(repo, groupId, order)
     if (!moved) {
       throw new Error('repo_not_found')
@@ -246,14 +240,6 @@ export class RuntimeProjectGroupController {
       throw new Error('runtime_unavailable')
     }
     assertUniqueIdWhenRequired(store, folderWorkspaceId, options)
-    const existing = store.getFolderWorkspaces?.().find((entry) => entry.id === folderWorkspaceId)
-    if (
-      existing &&
-      isLocalWslMoveRow(existing) &&
-      shouldDropWslMoveProjectUpdate(store, { folderWorkspaceId }, updates)
-    ) {
-      return existing
-    }
     if (typeof updates.folderPath === 'string' && updates.folderPath.trim().length > 0) {
       const workspace = store
         .getFolderWorkspaces?.()

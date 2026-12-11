@@ -49,7 +49,6 @@ import {
 } from '../../../mcp-servers/mcp-host-list-health-checks'
 import { parseBotToolPaste } from '../../../../shared/bot-tool-paste'
 import { readBotToolDetails, resolveBotToolInput } from '../../../bots/bot-tool-details'
-import { claudeConfigDirEnvPatch } from '../../../claude/structured/launch/claude-config-dir-pin'
 import { structuredAgentHostLaunchSources } from '../../agent-session/launch/structured-agent-launch-support'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import type { OrcaRuntimeService } from '../../orca-runtime'
@@ -97,15 +96,13 @@ export async function toolsHomeFor(
     }
     const { command, prefixArgs, env } = await program.resolve(sources.env, sources.commandSettings)
     const home = requireLegacyAgentSessionAccountHome(sources.accountHome).path
-    // As a chat's launch pins it: only a non-default home; the CLI then reads the config dir its env names.
-    const cliEnv = agent === 'claude' ? { ...env, ...claudeConfigDirEnvPatch(home, { env }) } : env
     return {
       ...folder,
       agent,
       command,
       prefixArgs: [...prefixArgs],
-      env: cliEnv,
-      accountHome: agent === 'claude' ? cliEnv.CLAUDE_CONFIG_DIR?.trim() || null : home
+      env,
+      accountHome: home
     }
   } finally {
     release.abort()
