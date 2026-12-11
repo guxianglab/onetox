@@ -23,7 +23,6 @@ import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
 import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
 import { OrcaYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialogHost'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
-import { shouldRenderPetOverlay } from '../components/pet/pet-overlay-visibility'
 import { useAppStore } from '../store/index'
 import { shouldMountUpdateCardForStatus } from './root-surfaces/update-notification-visibility'
 import { useLazyModalMounts } from './root-surfaces/use-lazy-modal-mounts'
@@ -41,7 +40,6 @@ import { AiVaultSessionHistoryDialog } from '../components/right-sidebar/ai-vaul
 import { usePrefetchAvatarCapability } from '../components/bots/avatar-generation-capability-store'
 import { useLocalAgentCliUpdateCheck } from '../components/agent-cli-update/use-local-agent-cli-update-check'
 import {
-  selectAppRootSurfacePetEnabled,
   selectAppRootSurfaceTelemetryOptedIn,
   selectAppRootSurfaceVoiceEnabled
 } from './root-surfaces/app-root-surface-settings'
@@ -63,7 +61,6 @@ import {
   NodeDistMirrorDialog,
   NonGitFolderDialog,
   OnboardingFlow,
-  PetOverlay,
   PreservedBranchBatchReviewModal,
   ProjectAddedDialog,
   QuickOpen,
@@ -95,11 +92,9 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   const activeModal = useAppStore((s) => s.activeModal)
   // Subscribe only to consumed settings so unrelated preferences cannot rerender every overlay.
   const voiceEnabled = useAppStore(selectAppRootSurfaceVoiceEnabled)
-  const petEnabled = useAppStore(selectAppRootSurfacePetEnabled)
   const telemetryOptedIn = useAppStore(selectAppRootSurfaceTelemetryOptedIn)
   const statusBarVisible = useAppStore((s) => s.statusBarVisible)
   const persistedUIReady = useAppStore((s) => s.persistedUIReady)
-  const petVisible = useAppStore((s) => s.petVisible)
   const dictationState = useAppStore((s) => s.dictationState)
   const updateStatus = useAppStore((s) => s.updateStatus)
   const activeContextualTourId = useAppStore((s) => s.activeContextualTourId)
@@ -246,14 +241,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
           <ContextualTourOverlay />
         </Suspense>
       )}
-      {/* Wait for UI hydration so default visibility cannot flash a saved-hidden pet. */}
-      {shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible }) ? (
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.pet" resetKey={petVisible}>
-            <PetOverlay />
-          </OverlayBoundary>
-        </Suspense>
-      ) : null}
       <MacosUpdateRequirementHost />
       <AppNotificationCards
         activeView={activeView}

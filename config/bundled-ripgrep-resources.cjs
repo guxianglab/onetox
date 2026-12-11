@@ -31,8 +31,11 @@ const bundledRipgrepExtraResources = [
 const bundledRipgrepMacSignIgnore = ['/Contents/Resources/ripgrep/', '/ripgrep/(linux|win32)-']
 
 // Why: electron-builder only warns on a missing extraResources source.
-function assertBundledRipgrepInstalled(projectDir = join(__dirname, '..')) {
-  const missing = BUNDLED_RIPGREP_PLATFORMS.filter(
+function assertBundledRipgrepInstalled(
+  projectDir = join(__dirname, '..'),
+  platforms = BUNDLED_RIPGREP_PLATFORMS
+) {
+  const missing = platforms.filter(
     (platform) =>
       !existsSync(join(projectDir, RIPGREP_PACKAGE_BIN_DIR, platform, ripgrepBinaryName(platform)))
   )
@@ -43,8 +46,8 @@ function assertBundledRipgrepInstalled(projectDir = join(__dirname, '..')) {
   }
 }
 
-function finalizePackagedRipgrep(resourcesDir) {
-  for (const platform of BUNDLED_RIPGREP_PLATFORMS) {
+function finalizePackagedRipgrep(resourcesDir, platforms = BUNDLED_RIPGREP_PLATFORMS) {
+  for (const platform of platforms) {
     const binaryPath = join(
       resourcesDir,
       RIPGREP_RESOURCE_DIR,

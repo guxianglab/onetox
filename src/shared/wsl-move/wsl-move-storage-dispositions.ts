@@ -68,7 +68,6 @@ export const LOCAL_STORAGE_MODULE_DISPOSITIONS: Record<string, WslMoveFieldDispo
       'src/renderer/src/components/task-page/linear/filters/linear-issue-view-storage.ts',
       'src/renderer/src/components/native-chat/surfaces/integration/NativeChatStructuredSession.test-harness.tsx',
       'src/renderer/src/components/onboarding/onboarding-feature-setup.ts',
-      'src/renderer/src/components/pet/PetOverlay.tsx',
       'src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-options-persistence.ts',
       'src/renderer/src/components/right-sidebar/checks-panel/comments/pr-comment-presentation.ts',
       'src/renderer/src/components/settings/browser/use/BrowserUsePane.tsx',

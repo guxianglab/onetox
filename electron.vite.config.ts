@@ -24,6 +24,7 @@ import { createSucraseUnusedTransformersPlugin } from './config/build-plugins/su
 import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
 import { createInlinedWasmAssetsPlugin } from './config/build-plugins/inlined-wasm-assets'
 import { createPierreHighlightsCoreAliasPlugin } from './config/build-plugins/pierre-highlights-core-alias'
+import { createShikiLanguageAllowlistPlugin } from './config/build-plugins/shiki-language-allowlist'
 import { createProcessHostDevRebuildPlugin } from './config/build-plugins/process-host-dev-rebuild'
 import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cache-retention'
 import { MAIN_BUILD_ENTRY_POINTS } from './config/build-plugins/main-build-entry-points'
@@ -278,11 +279,12 @@ export const electronViteConfig: UserConfig = {
       // The 6.5 KB emitter stays inlined: a .wasm loader needs a top-level await, which splits every renderer chunk.
       createInlinedWasmAssetsPlugin({ keepInlined: ['pierre-highlights-emitter'] }),
       createPierreHighlightsCoreAliasPlugin(),
+      createShikiLanguageAllowlistPlugin(),
       createViteCacheRetentionPlugin()
     ],
     worker: {
       format: 'es',
-      plugins: () => [createInlinedWasmAssetsPlugin()],
+      plugins: () => [createShikiLanguageAllowlistPlugin(), createInlinedWasmAssetsPlugin()],
       rollupOptions: {
         output: { charset: 'ascii' }
       }

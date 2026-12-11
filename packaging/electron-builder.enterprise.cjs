@@ -4,7 +4,8 @@ const baseConfig = require('../config/electron-builder.config.cjs')
 const { assertNotDarkBuild } = require('../config/dark-build-switches.cjs')
 const {
   assertBundledRipgrepInstalled,
-  finalizePackagedRipgrep
+  finalizePackagedRipgrep,
+  RIPGREP_PACKAGE_BIN_DIR
 } = require('../config/bundled-ripgrep-resources.cjs')
 const {
   minifyPackagedRuntimeNodeModules
@@ -101,9 +102,16 @@ const enterpriseConfigSource =
       ? bundledConfigCandidate
       : null
 
-const baseWinResources = (baseConfig.win?.extraResources ?? []).filter(
-  (entry) => !isStrippedExtraResource(entry)
-)
+// Why: no SSH/WSL relay in the enterprise build, so only the host ripgrep ships.
+const ENTERPRISE_RIPGREP_PLATFORMS = ['win32-x64']
+
+const baseWinResources = (baseConfig.win?.extraResources ?? [])
+  .filter((entry) => !isStrippedExtraResource(entry))
+  .map((entry) =>
+    entry && entry.from === RIPGREP_PACKAGE_BIN_DIR
+      ? { ...entry, filter: ENTERPRISE_RIPGREP_PLATFORMS.map((platform) => `${platform}/**`) }
+      : entry
+  )
 
 const nextWin = {
   ...baseConfig.win,
@@ -153,7 +161,7 @@ module.exports = {
     }
     assertNotDarkBuild([join(repoRoot, 'out', 'main')])
     assertPackagedNativeVariantsInstalled(context.electronPlatformName, context.arch)
-    assertBundledRipgrepInstalled()
+    assertBundledRipgrepInstalled(repoRoot, ENTERPRISE_RIPGREP_PLATFORMS)
     assertProcessHostOutputBuilt()
 
     const arch = normalizeElectronArchitecture(context.arch)
@@ -230,7 +238,7 @@ module.exports = {
     }
     verifyPackagedPluginResources(resourcesDir)
     verifyPackagedPluginTypings(resourcesDir)
-    finalizePackagedRipgrep(resourcesDir)
+    finalizePackagedRipgrep(resourcesDir, ENTERPRISE_RIPGREP_PLATFORMS)
 
     const agentBrowserDrivers = readdirSync(resourcesDir).filter((filename) =>
       filename.startsWith('agent-browser-')
