@@ -1,8 +1,5 @@
-import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
 import { extractExecError, parseRetryAfterMs } from '../process-capture/exec-error'
-import { resolveCommand } from '../host-routing/wsl-command-resolution'
-import { resolveDefaultWslCliFallback } from './default-wsl-cli-fallback'
 import { isHostCommandMissing } from './github-cli-host-fallback'
 import { execFileCaptureToTermination } from '../process-capture/exec-file-capture'
 import { withBridgeCliDistroSlot } from './bridge-cli-distro-gate'
@@ -38,10 +35,7 @@ export function redirectPortedHostnameToEnv(
   if (!/^[^/\s]+:\d+$/.test(host)) {
     return { args, options }
   }
-  // Forward GITLAB_HOST through WSLENV so distro calls cannot silently target gitlab.com.
   const env: NodeJS.ProcessEnv = { ...(options.env ?? process.env), GITLAB_HOST: host }
-  // WSLENV is inert outside Windows.
-  addWslEnvKeys(env, ['GITLAB_HOST'])
   return {
     args: [...args.slice(0, i), ...args.slice(i + 2)],
     options: { ...options, env }
@@ -53,15 +47,17 @@ export async function glabExecFileAsync(
   options: GlabExecOptions = {}
 ): Promise<{ stdout: string; stderr: string }> {
   ;({ args, options } = redirectPortedHostnameToEnv(args, options))
-  // WSLENV is not extended, so wsl.exe-routed glab keeps the distro's proxy like WSL terminals.
   const env = withConfiguredProxyEnv(options.env)
-  let resolved = resolveCommand('glab', args, options.cwd, options.wslDistro, { env })
+  const command = {
+    binary: 'glab',
+    wsl: null,
+    args,
+    ...(options.cwd ? { cwd: options.cwd } : {})
+  }
   const timeoutMs = options.timeout ?? DEFAULT_GLAB_EXEC_TIMEOUT_MS
   let lastError: unknown
-  let attemptedDefaultWslFallback = false
   for (let attempt = 0; attempt <= GH_RETRY_DELAYS_MS.length; attempt++) {
     try {
-      const command = resolved
       const { stdout, stderr } = await withBridgeCliDistroSlot(
         command,
         {
@@ -83,31 +79,13 @@ export async function glabExecFileAsync(
               signal: options.signal,
               onDeadlineKill: () =>
                 logHostedCliDeadlineKill('glab', command.binary, args, timeoutMs)
-            },
-            command.termination
+            }
           )
       )
       return { stdout: stdout as string, stderr: stderr as string }
     } catch (err) {
       lastError = err
       const { stderr } = extractExecError(err)
-      if (
-        process.platform === 'win32' &&
-        !attemptedDefaultWslFallback &&
-        resolved.wsl === null &&
-        !options.cwd &&
-        !options.wslDistro &&
-        options.allowDefaultWslFallback !== false &&
-        isHostCommandMissing(err, 'glab')
-      ) {
-        const wslResolved = await resolveDefaultWslCliFallback('glab', args)
-        if (wslResolved) {
-          resolved = wslResolved
-          attemptedDefaultWslFallback = true
-          attempt = -1
-          continue
-        }
-      }
       const isLastAttempt = attempt >= GH_RETRY_DELAYS_MS.length
       // Never retry a write that GitLab may already have applied.
       const idempotent = options.idempotent ?? argsLookIdempotent(args)

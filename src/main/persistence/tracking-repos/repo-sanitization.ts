@@ -4,11 +4,6 @@ import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-
 import type { GitRemoteIdentity } from '../../../shared/git/remotes/git-remote-identity'
 import { normalizeRepoBadgeColor } from '../../../shared/repository/appearance/repo-badge-color'
 import { sanitizeRepoIcon } from '../../../shared/repository/appearance/repo-icon'
-import {
-  normalizeGhAccountBinding,
-  type GhAccountBinding
-} from '../../../shared/github/accounts/account-binding'
-import { normalizeJiraProjectReference } from '../../../shared/jira/jira-project-reference'
 
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
 import {
@@ -82,26 +77,17 @@ export function sanitizeRepoUpdatesForPersistence<
       | 'projectHostSetupMethod'
       | 'forkSyncMode'
       | 'agentWorkspaceTrust'
-      | 'defaultJiraProject'
       | 'customWorktreeVisibilitySources'
       | 'worktreeVisibilitySourcePreferences'
     >
   > & {
-    ghAccount?: GhAccountBinding | null
+    ghAccount?: Repo['ghAccount'] | null
     browserProfileId?: string | null
   }
 >(updates: T): T {
   const sanitized = { ...updates }
   if ('editorFormatter' in sanitized && sanitized.editorFormatter !== undefined) {
     sanitized.editorFormatter = editorFormatterSchema.parse(sanitized.editorFormatter)
-  }
-  if ('defaultJiraProject' in sanitized) {
-    const reference = normalizeJiraProjectReference(sanitized.defaultJiraProject)
-    if (reference === undefined) {
-      delete sanitized.defaultJiraProject
-    } else {
-      sanitized.defaultJiraProject = reference
-    }
   }
   if ('badgeColor' in sanitized) {
     const badgeColor = normalizeRepoBadgeColor(sanitized.badgeColor)
@@ -173,15 +159,6 @@ export function sanitizeRepoUpdatesForPersistence<
     (typeof sanitized.browserProfileId !== 'string' || !sanitized.browserProfileId.trim())
   ) {
     delete sanitized.browserProfileId
-  }
-  // Null explicitly clears ghAccount; only malformed shapes are discarded.
-  if ('ghAccount' in sanitized && sanitized.ghAccount != null) {
-    const ghAccount = normalizeGhAccountBinding(sanitized.ghAccount)
-    if (!ghAccount) {
-      delete sanitized.ghAccount
-    } else {
-      sanitized.ghAccount = ghAccount
-    }
   }
   if ('customWorktreeVisibilitySources' in sanitized) {
     const sources = normalizeCustomWorktreeVisibilitySources(

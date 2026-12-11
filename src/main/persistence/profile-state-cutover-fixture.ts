@@ -125,7 +125,7 @@ function fixtureAutomation(): Automation {
     name: 'Fixture automation',
     prompt: 'Keep the fixture valid',
     precheck: null,
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: 'project-fixture',
     executionTargetType: 'local',
     executionTargetId: 'local',

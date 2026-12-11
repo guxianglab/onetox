@@ -11,7 +11,7 @@ const automation: Automation = {
   name: 'Nightly',
   prompt: 'Run the nightly sweep',
   precheck: null,
-  agentId: 'claude',
+  agentId: 'opencode',
   runContext: null,
   projectId: 'repo-1',
   executionTargetType: 'local',

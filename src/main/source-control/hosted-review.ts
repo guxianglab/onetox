@@ -1,7 +1,3 @@
-import {
-  githubRepoContext,
-  withGitHubRepoExecution
-} from '../github/repositories/github-repository-identity'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import {
   cachedHostedReviewOutcome,
@@ -80,26 +76,10 @@ export async function readHostedReviewForBranch(
     return cachedHostedReviewOutcome(null)
   }
 
-  const connectionId = hostedReviewSshConnectionId(input.executionHostId)
-  return withGitHubRepoExecution(
-    input.repoPath,
-    connectionId,
-    getHostedReviewLocalGitOptions(input),
-    async () => {
-      const context = githubRepoContext(
-        input.repoPath,
-        connectionId,
-        getHostedReviewLocalGitOptions(input)
-      )
-      return lookup({
-        ...input,
-        localGitExecOptions: {
-          ...getHostedReviewLocalGitOptions(input),
-          ghAccount: context.ghAccount
-        }
-      })
-    }
-  )
+  return lookup({
+    ...input,
+    localGitExecOptions: getHostedReviewLocalGitOptions(input)
+  })
 
   function lookup(resolvedInput: Parameters<typeof readHostedReviewForBranch>[0]) {
     const headOid = input.currentHeadOid?.trim() || null
@@ -129,7 +109,7 @@ export async function readHostedReviewForBranch(
           })
           return null
         }
-        const providerOptions = provider.id === 'github' ? resolvedInput : input
+        const providerOptions = input
         if (input.userRefresh === true && provider.id === 'gitea') {
           await forgetGiteaPullRequestReads({
             repoPath: input.repoPath,

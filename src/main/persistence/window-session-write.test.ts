@@ -232,7 +232,7 @@ const FIELDS: {
       paneKey: pane(w),
       tabId: tab(w),
       worktreeId: w.id,
-      agent: 'claude' as const,
+      agent: 'opencode' as const,
       providerSession: { key: 'session_id' as const, id: `${w.n}-provider` },
       prompt: 'fix it',
       state: 'done' as const,
