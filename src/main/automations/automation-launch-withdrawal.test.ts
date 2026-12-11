@@ -358,7 +358,7 @@ describe('a launch step that timed out is withdrawn', () => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: launchAgentTerminal reads only store and createTerminal here
       runtime as unknown as OrcaRuntimeWithTerminalCreateDeduplication,
       'id:wt1',
-      { agent: 'claude', prompt: '', signal },
+      { agent: 'opencode', prompt: '', signal },
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the launch reads only the ids and host of the resolved target
       {
         worktree: { id: 'r1::wt1', repoId: 'r1' },
@@ -448,7 +448,7 @@ describe('a launch step that timed out is withdrawn', () => {
       },
       deliverStartupFollowup: (
         handle: string,
-        followup: { agent: 'claude'; prompt: string },
+        followup: { agent: 'opencode'; prompt: string },
         options: { signal?: AbortSignal }
       ) =>
         deliverStartupFollowupPrompt(
@@ -493,7 +493,7 @@ describe('a launch step that timed out is withdrawn', () => {
         await created.held
         const ports = portsOf.call(portsHost, args, () => {})
         await ports.createTerminal('id:r1::wt2', {})
-        ports.sendFollowup('terminal-1', { agent: 'claude', prompt: 'Check' }, {})
+        ports.sendFollowup('terminal-1', { agent: 'opencode', prompt: 'Check' }, {})
         await ports.provision({ worktreeSelector: 'id:r1::wt2' })
         return new Promise(() => {})
       }
@@ -600,7 +600,7 @@ describe('a launch step that timed out is withdrawn', () => {
     } as unknown as Parameters<typeof agentLaunchSurfaceFactory>[0]
 
     await agentLaunchSurfaceFactory(context)
-      .createTerminalAgent({ worktreeId: 'r1::wt1', agent: 'claude', signal })
+      .createTerminalAgent({ worktreeId: 'r1::wt1', agent: 'opencode', signal })
       .catch(() => {})
 
     expect(createTerminal).toHaveBeenCalledWith('id:r1::wt1', expect.objectContaining({ signal }))

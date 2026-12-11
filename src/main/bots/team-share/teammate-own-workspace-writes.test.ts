@@ -641,7 +641,7 @@ it("starts a terminal worker from a teammate's chat in the Home in their own wor
     await createExistingWorktreeWorkerTerminal({
       runtime: r.runtime,
       worktreeId: r.home,
-      agent: 'codex',
+      agent: 'opencode',
       taskId: 'task-1',
       effects: [],
       person: r.runtime.chatTabPersonOf(C)

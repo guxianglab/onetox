@@ -22,17 +22,12 @@ import type {
 import type { AutomationBotRunTarget } from '../bot-run-target'
 import {
   canDispatchTo,
-  describeScheduledRefusal,
-  describeStoppedWslDistroRefusal
+  describeScheduledRefusal
 } from './dispatch-refusal'
 import {
   automationRunFailure,
   type AutomationRunFailure
 } from '../../../shared/automations/history/automation-run-failure-copy'
-import {
-  isOrcadFencedAutomation,
-  ORCAD_FENCED_AUTOMATION
-} from '../ownership/orcad-fenced-automation'
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
 
 export { AutomationDispatchCancelledError }
@@ -94,10 +89,6 @@ export async function requestAutomationDispatch(
         'The automation was removed before it could launch.'
       )
     }
-    // A refusal row would change the fenced export; restart strands the run instead.
-    if (isOrcadFencedAutomation(ctx.store, automation)) {
-      throw new AutomationDispatchCancelledError(ORCAD_FENCED_AUTOMATION)
-    }
     return current
   }
   const resolveCurrentTarget = (): AutomationRunTargetResult => {
@@ -146,12 +137,6 @@ export async function requestAutomationDispatch(
   })
   if (refusal || !target.ok) {
     return refuse(refusal ?? automationRunFailure('noDispatchHost'))
-  }
-  // The distro may have stopped since the tick decided; a manual run may start it.
-  const stopped =
-    run.trigger === 'scheduled' ? await describeStoppedWslDistroRefusal(ctx.store, target) : null
-  if (stopped) {
-    return refuse(stopped)
   }
   await ctx.runs.updateRun({
     runId: run.id,
@@ -274,9 +259,6 @@ export async function runAutomationRequestPrecheck(
   }
   return await runAutomationPrecheck({
     precheck: automation.precheck,
-    target:
-      automation.executionTargetType === 'ssh'
-        ? { type: 'ssh', cwd: target.cwd, connectionId: automation.executionTargetId }
-        : { type: 'local', cwd: target.cwd }
+    target: { type: 'local', cwd: target.cwd }
   })
 }

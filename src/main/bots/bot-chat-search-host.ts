@@ -1,5 +1,5 @@
 // `bots.chats.search`: every chat and worker of a bot, matched on its host. Names come from one chats-tree
-// read; conversation text comes from the host's session search index when the owner turned it on.
+// read; conversation-text hits have no index since session search went away, so hosts pass none.
 import type { BotChatTreeChat, BotChatTreeWorker } from '../../shared/bots/bot-chat-tree'
 import { orderBotChats } from '../../shared/bots/bot-chat-tree'
 import { botChatTreeForViewer, viewerChatId, type BotChatTreeViewer } from './bot-chat-tree-viewer'
@@ -14,21 +14,22 @@ import {
   type BotChatSearchWorker
 } from '../../shared/bots/bot-chat-search'
 import type { Bot } from '../../shared/bot-types'
-import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
 import type { OrchestrationSessionWorker } from '../../shared/orchestration-session-workers'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { BotChatSearchParams } from '../../shared/rpc-contract/bots-params'
-import { searchSessionService } from '../ai-vault-search/session-search-service-registry'
-import { sessionSearchPolicy } from '../ai-vault-search/session-search-policy'
-import { searchWithStructuredOwners } from '../ai-vault/structured-sessions/structured-session-ownership'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { SESSION_SEARCH_LIMIT_MAX } from '../../shared/ai-vault/search/ai-vault-search-limit'
 import {
   readBotChatTreeParts,
   runtimeBotChatTreeHost,
   type BotChatTreeHost,
   type BotChatTreeParts
 } from './bot-chat-tree-host'
+
+export type BotChatSearchHost = BotChatTreeHost & {
+  /** The bot's chats-tree read the search matches against. */
+  treeParts: (botId: string) => Promise<BotChatTreeParts>
+  /** Native chats whose conversation text matches; absent since session search (ai-vault) went away. */
+  contentMatches?: (bot: Bot, query: string) => Promise<readonly string[]>
+}
 
 export type BotChatSearchHost = BotChatTreeHost & {
   /** The bot's chats-tree read the search matches against. */
@@ -170,7 +171,7 @@ export async function searchBotChats(
   }
   const [parts, content] = await Promise.all([
     host.treeParts(bot.id),
-    host.contentMatches(bot, params.query).catch(() => [])
+    host.contentMatches?.(bot, params.query).catch(() => []) ?? []
   ])
   const { chats, byId, shown, workers, placedByKey, rootOf } = searchIndexOf(parts, {
     ...viewer,
@@ -178,7 +179,7 @@ export async function searchBotChats(
   })
   const { matches, more } = matchBotChats(keep(chats), workers, params.query, {
     limit: params.limit ?? BOT_CHAT_SEARCH_LIMIT,
-    contentChatIds: new Set(content.map(rootOf))
+    ...(content.length > 0 ? { contentChatIds: new Set(content.map(rootOf)) } : {})
   })
 
   // Matching workers the tree didn't draw (older finished ones) are read here, and only those.
@@ -223,38 +224,6 @@ export async function searchBotChats(
   }
 }
 
-/** The bot home's native chats whose text matches, searched in the home's folder; none while the index is off. */
-export async function indexedChatMatches(
-  runtime: {
-    listFolderWorkspaces: () => readonly Pick<FolderWorkspace, 'id' | 'folderPath'>[]
-    ensureStructuredAgentSessionHost: () => Promise<unknown>
-  },
-  bot: Bot,
-  query: string
-): Promise<string[]> {
-  // Off means not even asked: asking starts the index child process.
-  if (!sessionSearchPolicy().enabled) {
-    return []
-  }
-  const home = runtime.listFolderWorkspaces().find((folder) => folder.id === bot.folderWorkspaceId)
-  if (!home) {
-    return []
-  }
-  const workspaceId = folderWorkspaceKey(home.id)
-  const response = await searchWithStructuredOwners(
-    searchSessionService(
-      { query, limit: SESSION_SEARCH_LIMIT_MAX, filters: { scopePaths: [home.folderPath] } },
-      'ipc'
-    ),
-    { ensureHost: () => runtime.ensureStructuredAgentSessionHost(), opensChat: () => true }
-  )
-  return response.kind === 'results'
-    ? response.hits.flatMap((hit) =>
-        hit.structuredSession?.workspaceId === workspaceId ? [hit.structuredSession.sessionId] : []
-      )
-    : []
-}
-
 const treePartsByRuntime = new WeakMap<
   OrcaRuntimeService,
   (botId: string) => Promise<BotChatTreeParts>
@@ -270,7 +239,6 @@ export function runtimeBotChatSearchHost(runtime: OrcaRuntimeService): BotChatSe
   }
   return {
     ...runtimeBotChatTreeHost(runtime),
-    treeParts,
-    contentMatches: (bot, query) => indexedChatMatches(runtime, bot, query)
+    treeParts
   }
 }

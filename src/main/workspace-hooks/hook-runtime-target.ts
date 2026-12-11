@@ -1,5 +1,3 @@
-import { parseWslPath } from '../wsl/filesystem/unc-path-access'
-import { toLinuxPath } from '../../shared/file-access/wsl-paths'
 import type { ProjectExecutionRuntimeResolution } from '../../shared/execution-host/project-execution-runtime'
 
 export type HookRuntimeTarget = {
@@ -25,25 +23,4 @@ export function getHookRuntimeTarget(
   }
 
   return projectRuntime.wslDistro ? { wslDistro: projectRuntime.wslDistro } : undefined
-}
-
-export function getHookWslContext(
-  cwd: string,
-  runtimeTarget?: HookRuntimeTarget
-): { distro: string | null; linuxPath: string } | null {
-  const pathInfo = parseWslPath(cwd)
-  if (pathInfo) {
-    return pathInfo
-  }
-
-  const wslDistro = runtimeTarget?.wslDistro?.trim()
-  if (!wslDistro) {
-    return null
-  }
-
-  // Project runtime may route a Windows checkout through WSL; hooks need its Linux path.
-  return {
-    distro: wslDistro,
-    linuxPath: toLinuxPath(cwd)
-  }
 }

@@ -38,7 +38,7 @@ export function syncBotHomePermission(
           store.deletedChats.hasSession(sessionId) || store.isSessionUnreadable(sessionId)
             ? null
             : store.getRecord(sessionId)
-        if (record?.provider !== bot.agent || record.permissionMode === mode) {
+        if (record === null || record.provider !== bot.agent || record.permissionMode === mode) {
           continue
         }
         const fields = { key: AGENT_CHAT_PERMISSION_MODE_OPTION_ID, value: mode }

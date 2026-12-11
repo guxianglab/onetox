@@ -1,6 +1,5 @@
 // An item's links joined with live state, read-only: each linked Dispatch by its lineage's newest
-// worker with its times and report, PRs and issues from the host's GitHub caches (PRs with the cache's
-// own read time).
+// worker with its times and report, and PRs from the workspace's own read.
 import {
   EVENT_ONLY_SCHEDULE,
   hasAutomationSchedule,
@@ -10,22 +9,15 @@ import { waitRunsAt } from '../../shared/automation-once'
 import type { AutomationLabelTrigger } from '../../shared/automations/automation-wait-label'
 import {
   botItemPrRefOfUrl,
-  botItemPrUrl,
-  type BotItemIssue,
   type BotItemLinkView,
   type BotItemPullRequest,
   type BotItemWorkerState
 } from '../../shared/bots/bot-items'
 import type { Automation } from '../../shared/automations/automation-definition'
-import type { IssueInfo, PRInfo } from '../../shared/github/pull-requests/pull-request-types'
 import type { BotItemLinkRecord } from './bot-items-schema'
 import type { BotWorkWorker } from './bot-work-types'
 import { workspaceReader, type BotWorkRuntime } from './bot-work-runtime'
 import { LinkedWorkerStates, type LinkedWorkerState } from './bot-items-linked-worker-states'
-
-type CacheRecord<T> = Readonly<Record<string, { data: T | null; fetchedAt: number }>>
-
-export type BotItemGitHubCache = () => { pr: CacheRecord<PRInfo>; issue: CacheRecord<IssueInfo> }
 
 /** The host's automations, read on use. */
 export type BotItemAutomations = () => readonly (Pick<
@@ -33,30 +25,6 @@ export type BotItemAutomations = () => readonly (Pick<
   'id' | 'name' | 'enabled' | 'on'
 > &
   Partial<Pick<Automation, 'once' | 'bot' | 'createdAt' | 'dtstart' | 'nextRunAt'>>)[]
-
-type CacheEntry<T> = { data: T; fetchedAt: number }
-
-/** A cache's entries by URL, indexed once per cache record instead of scanned per link: the host
- *  replaces a record on each write, so an index kept per record object stays current. */
-function urlIndex<T extends { url: string }>(key: (url: string) => string) {
-  const indexes = new WeakMap<object, Map<string, CacheEntry<T>>>()
-  return (record: CacheRecord<T>): ReadonlyMap<string, CacheEntry<T>> => {
-    let index = indexes.get(record)
-    if (!index) {
-      index = new Map()
-      for (const entry of Object.values(record)) {
-        if (entry.data && !index.has(key(entry.data.url))) {
-          index.set(key(entry.data.url), { data: entry.data, fetchedAt: entry.fetchedAt })
-        }
-      }
-      indexes.set(record, index)
-    }
-    return index
-  }
-}
-
-const prsByUrl = urlIndex<PRInfo>((url) => url)
-const issuesByUrl = urlIndex<IssueInfo>((url) => url.toLowerCase())
 
 export type WorkerRead = LinkedWorkerState & { pr: BotItemPullRequest | null }
 
@@ -67,7 +35,8 @@ export class BotItemLinkJoin {
 
   constructor(
     private readonly workRuntime: BotWorkRuntime,
-    private readonly githubCache: BotItemGitHubCache,
+    // The host's GitHub caches went with GitHub; the parameter stays until its callers drop it.
+    _githubCache: unknown,
     private readonly automations: BotItemAutomations = () => []
   ) {
     this.states = new LinkedWorkerStates(workRuntime)
@@ -166,7 +135,6 @@ export class BotItemLinkJoin {
     if (!pr) {
       return null
     }
-    const cached = this.cacheEntryByUrl(pr.url)
     return {
       shown: true,
       ref: botItemPrRefOfUrl(pr.url) ?? pr.url,
@@ -175,46 +143,10 @@ export class BotItemLinkJoin {
       state: pr.state,
       checks: pr.checks,
       review: pr.review,
-      title: cached?.data.title ?? null,
-      checkedAt: cached?.fetchedAt ?? null,
+      title: null,
+      checkedAt: null,
       worktreeId: worker.worktreeId
     }
-  }
-
-  private cacheEntryByUrl(url: string): CacheEntry<PRInfo> | null {
-    return prsByUrl(this.githubCache().pr).get(url) ?? null
-  }
-
-  /** A `pr:` link with no worker, matched against the cache by URL; no match shows a plain link. */
-  private explicitPr(ref: string): BotItemPullRequest | null {
-    const url = botItemPrUrl(ref)
-    const entry = url ? this.cacheEntryByUrl(url) : null
-    return entry
-      ? {
-          shown: true,
-          ref,
-          number: entry.data.number,
-          url: entry.data.url,
-          state: entry.data.state,
-          checks: entry.data.checksStatus ?? null,
-          review: entry.data.reviewDecision ?? null,
-          title: entry.data.title,
-          checkedAt: entry.fetchedAt
-        }
-      : null
-  }
-
-  /** A GitHub issue link's title and state, when the issue cache has read it. */
-  private cachedIssue(url: string): BotItemIssue | null {
-    const match = /^https?:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/(\d+)(?:[/?#].*)?$/i.exec(
-      url.trim()
-    )
-    if (!match) {
-      return null
-    }
-    const canonical = `https://github.com/${match[1]}/issues/${match[2]}`.toLowerCase()
-    const entry = issuesByUrl(this.githubCache().issue).get(canonical)
-    return entry ? { title: entry.data.title, state: entry.data.state } : null
   }
 
   linkView(
@@ -245,15 +177,12 @@ export class BotItemLinkJoin {
         }
       }
       case 'pr':
-        return { kind: 'pr', ref: link.ref, pr: this.explicitPr(link.ref) }
+        // No host GitHub cache any more, so a `pr:` link with no worker shows as a plain link.
+        return { kind: 'pr', ref: link.ref, pr: null }
       case 'url': {
-        // A PR URL kept as a plain link is still that PR, with its cached state.
+        // A PR URL kept as a plain link is still that PR, with no cached state to show.
         const pr = botItemPrRefOfUrl(link.ref)
-        if (pr) {
-          return { kind: 'pr', ref: pr, pr: this.explicitPr(pr) }
-        }
-        const issue = this.cachedIssue(link.ref)
-        return issue ? { kind: 'url', ref: link.ref, issue } : { kind: 'url', ref: link.ref }
+        return pr ? { kind: 'pr', ref: pr, pr: null } : { kind: 'url', ref: link.ref }
       }
       case 'file':
         return { kind: link.kind, ref: link.ref }

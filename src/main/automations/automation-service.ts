@@ -1,4 +1,3 @@
-import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import { AutomationDispatchCancelledError } from './dispatch/automation-dispatch-cancelled-error'
 import type { Store } from '../persistence/loading-store/store'
 import {
@@ -13,7 +12,6 @@ import {
   resolveAutomationRunTarget,
   type AutomationRunTargetResult
 } from './ownership/run-target-resolution'
-import { writeAutomationRunUsage } from './run-history/run-usage-collection'
 import type * as Launch from './launch/automation-launch'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { createCoalescingKeyedRunner } from '../../shared/concurrency/coalescing-keyed-runner'
@@ -28,7 +26,7 @@ import { createAutomationRunWriter, type AutomationRunWriter } from './run-histo
 import { reportAutomationScheduleDrift } from './dispatch/schedule-drift-report'
 import {
   canDispatchTo,
-  describeScheduledTickRefusal,
+  describeScheduledRefusal,
   recordRefusedAutomationRun
 } from './dispatch/dispatch-refusal'
 import type { RunTerminalRetention } from './terminal-retention/run-terminal-retention'
@@ -57,8 +55,6 @@ export class AutomationService {
   private readonly duePasses = createCoalescingKeyedRunner<void>()
   private stopped = false
   private dispatchGeneration = 0
-  private readonly claudeUsage: AutomationUsageClient | null
-  private readonly codexUsage: AutomationUsageClient | null
   private readonly allowRemoteHostScheduling: boolean
   private readonly terminalLauncher: Launch.AutomationTerminalLauncher | null
   private readonly botDispatcher: Launch.AutomationBotLauncher | null
@@ -84,8 +80,6 @@ export class AutomationService {
   constructor(store: Store, opts: AutomationServiceOptions = {}) {
     this.store = store
     this.tickMs = opts.tickMs ?? DEFAULT_TICK_MS
-    this.claudeUsage = opts.claudeUsage ?? null
-    this.codexUsage = opts.codexUsage ?? null
     this.allowRemoteHostScheduling = opts.allowRemoteHostScheduling ?? false
     this.terminalLauncher = opts.terminalLauncher ?? null
     this.botDispatcher = opts.botDispatcher ?? null
@@ -220,17 +214,7 @@ export class AutomationService {
       return run
     }
     this.completionWatcher?.forget(run.id)
-    // Duplicate completion effects must not recalculate usage with a later attribution window.
-    if (run.usage) {
-      return run
-    }
-    return await writeAutomationRunUsage({
-      store: this.store,
-      runs: this.runs,
-      run,
-      claudeUsage: this.claudeUsage,
-      codexUsage: this.codexUsage
-    })
+    return run
   }
 
   /** A tick during a pass queues one more pass at that tick's time; later ticks replace it, so a pass spanning two or more ticks catches up only the newest one. */
@@ -273,7 +257,7 @@ export class AutomationService {
           { repo: Boolean(this.availableLauncher()), bot: Boolean(this.botDispatcher) },
           target
         )
-        return describeScheduledTickRefusal(this.store, { target, canDispatch })
+        return describeScheduledRefusal({ target, canDispatch })
       },
       resolveTarget: (automation) => this.resolveTarget(automation),
       dispatch: (automation, run, target) =>

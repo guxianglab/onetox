@@ -45,7 +45,7 @@ function automation(overrides: Partial<Automation>): Automation {
     name: 'Weekday release check',
     prompt: 'List PRs merged since yesterday.',
     precheck: null,
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: '',
     executionTargetType: 'local',
     executionTargetId: 'local',

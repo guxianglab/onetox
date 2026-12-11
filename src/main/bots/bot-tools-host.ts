@@ -1,7 +1,6 @@
 // A bot's tools on the host that runs it: kept in its home folder, checked and signed in through its
 // agent's own CLI, under the account its next turn uses.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
-import { setTimeout as delay } from 'node:timers/promises'
 import { runProcess } from '@orca/process-host'
 import type {
   BotInheritedTool,
@@ -10,16 +9,6 @@ import type {
   BotToolServer,
   BotToolInput
 } from '../../shared/bot-tools'
-import { runCodexAppServerSession } from '../codex/app-server/codex-app-server-session'
-import { readClaudeInheritedTools } from './bot-tools-claude'
-import {
-  codexTakenToolProblems,
-  codexTakenToolProblem,
-  codexThread,
-  codexToolProblems,
-  readCodexInheritedToolNames,
-  readCodexStdioToolNames
-} from './bot-tools-codex'
 import {
   listedBotOwnTools,
   readBotToolServers,
@@ -27,10 +16,7 @@ import {
   type BotToolNewCredential
 } from './bot-tools-file'
 import { resolveBotToolInput, withSavedBotToolHeaders } from './bot-tool-details'
-import { claudeBotToolProblems } from './bot-tools-claude-check'
 import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
-import { redactBotToolProblems } from './bot-tool-redaction'
-import { cliWithLaunchTools, withRelayProblems } from './bot-launch-tools'
 import {
   hasBotToolsCli,
   type BotToolsCli,
@@ -57,47 +43,10 @@ export function runBotToolsCli(cli: BotToolsCli, args: readonly string[], cwd = 
   })
 }
 
-export function codexSession<T>(
-  cli: BotToolsCli,
-  timeoutMs: number,
-  body: Parameters<typeof runCodexAppServerSession<T>>[1],
-  signal?: AbortSignal
-): Promise<T> {
-  return runCodexAppServerSession(
-    {
-      command: cli.command,
-      args: [...cli.prefixArgs, 'app-server'],
-      cwd: cli.folder,
-      cliPath: cli.command,
-      env: cliEnv(cli),
-      timeoutMs,
-      treeKillOnFinish: true,
-      signal
-    },
-    body
-  ).catch((error: unknown) => {
-    if (error instanceof BotFailureError) {
-      throw error
-    }
-    throw new BotFailureError('toolCodexCheckFailed')
-  })
-}
-
 /** The tools the bot gets from its owner's own Claude Code or Codex config; none read for another agent. */
-export async function inheritedTools(cli: BotToolsHome): Promise<BotInheritedTool[]> {
-  if (cli.agent === 'claude') {
-    return await readClaudeInheritedTools(cli.accountHome)
-  }
-  if (cli.agent !== 'codex') {
-    return []
-  }
-  const names = cli.accountHome ? await readCodexInheritedToolNames(cli.accountHome) : []
-  return names.map((name) => ({ name }))
-}
-
-/** The owner's Codex stdio servers, read from the same config.toml as its inherited tools. */
-export async function codexStdioToolNames(cli: BotToolsCli): Promise<ReadonlySet<string>> {
-  return cli.accountHome ? await readCodexStdioToolNames(cli.accountHome) : new Set()
+export async function inheritedTools(_cli: BotToolsHome): Promise<BotInheritedTool[]> {
+  // Only the removed Claude Code and Codex CLIs exposed inherited tools.
+  return []
 }
 
 export async function listBotTools(cli: BotToolsHome): Promise<BotTools> {
@@ -130,15 +79,13 @@ export async function botToolProblems(
     return Object.fromEntries(own.map((server) => [server.name, { kind: 'failed', detail }]))
   }
   const scoped = own.filter((server) => !remote || 'url' in server)
-  // Codex runs the owner's stdio server of a taken name instead, even for a tool Orca signs in to.
-  const ownerStdioNames = cli.agent === 'codex' ? await codexStdioToolNames(cli) : new Set<string>()
   // A tool Orca signs in to has its state from Orca's own store; checking it would start it. One
   // whose saved login is lost is known without a check, which would only meet the relay's refusal.
   signal?.throwIfAborted()
   const reader = await readBotToolCredentialsReader(cli.folder, scoped)
   const lost = lostBotToolLoginProblems(scoped, await lostBotToolLogins(reader, scoped, signal))
   signal?.throwIfAborted()
-  const taken = { ...lost, ...codexTakenToolProblems(scoped, ownerStdioNames) }
+  const taken = { ...lost }
   const skipCred = (id: string | undefined) =>
     Boolean(id && (reader.oauth(id) || reader.unreadable(id)))
   const servers = scoped.filter(
@@ -148,67 +95,8 @@ export async function botToolProblems(
   if (servers.length === 0 || !hasBotToolsCli(cli)) {
     return taken
   }
-  signal?.throwIfAborted()
-  const launch = await cliWithLaunchTools(cli, servers)
-  if (cli.agent === 'claude') {
-    const checked = await claudeBotToolProblems(launch.cli, launch.tools, signal)
-    return { ...withRelayProblems(cli, servers, redactBotToolProblems(checked, servers)), ...taken }
-  }
-  const known = new Set<string>()
-  const recordRefused = (name: string): void => {
-    known.add(name)
-    taken[name] = codexTakenToolProblem(name)
-  }
-  const incomplete = (): Record<string, BotToolProblem> =>
-    Object.fromEntries(
-      servers
-        .filter(({ name }) => !known.has(name))
-        .map(({ name }) => [name, { kind: 'unconfirmed' }])
-    )
-  return codexSession(
-    launch.cli,
-    CLI_TIMEOUT_MS,
-    async (rpc) => {
-      // A remote check starts no command, and the retry would start the owner's one of that name.
-      const { threadId, leftOut } = await codexThread(
-        rpc,
-        launch.cli,
-        launch.tools,
-        ownerStdioNames,
-        (name) => {
-          recordRefused(name)
-          if (remote) {
-            throw new BotFailureError('toolCodexCheckFailed')
-          }
-        }
-      )
-      const names = servers.map(({ name }) => name).filter((name) => !leftOut.includes(name))
-      const deadline = Date.now() + 30_000
-      let problems: Map<string, BotToolProblem>
-      do {
-        signal?.throwIfAborted()
-        const answer = await rpc.request('mcpServerStatus/list', {
-          threadId,
-          detail: 'toolsAndAuthOnly'
-        })
-        problems = codexToolProblems(answer, names)
-        if (![...problems.values()].some((problem) => problem.kind === 'unconfirmed')) {
-          break
-        }
-        await delay(100, undefined, { signal })
-      } while (Date.now() < deadline)
-      return {
-        ...withRelayProblems(cli, servers, redactBotToolProblems(problems, servers)),
-        ...taken
-      }
-    },
-    signal
-  ).catch((error: unknown) => {
-    if (signal?.aborted || known.size === 0) {
-      throw error
-    }
-    return { ...incomplete(), ...taken }
-  })
+  // Only the removed Claude Code and Codex CLIs could check tools live; none remains to ask.
+  return taken
 }
 
 /** A name the bot or its owner already uses would merge into, or shadow, the other server. */
@@ -217,17 +105,12 @@ export async function botToolNameTaken(
   name: string,
   editingName?: string
 ): Promise<BotFailureError | null> {
-  const [servers, inherited] = await Promise.all([
-    readBotToolServers(cli.folder),
-    inheritedTools(cli)
-  ])
+  const servers = await readBotToolServers(cli.folder)
   if (servers.some((server) => server.name === name && server.name !== editingName)) {
     return new BotFailureError('toolNameTaken', { name })
   }
-  const agent = cli.agent === 'claude' ? 'Claude Code' : 'Codex'
-  return inherited.some((tool) => !tool.plugin && tool.name === name)
-    ? new BotFailureError('toolNameTakenByAgent', { agent, name })
-    : null
+  // Only the removed Claude Code and Codex CLIs exposed inherited tools of their own.
+  return null
 }
 
 export async function addBotTool(

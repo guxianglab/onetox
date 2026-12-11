@@ -62,7 +62,7 @@ export async function startWorker(
   const created = await createStructuredWorkerSessionForWorktree({
     runtime: r.runtime,
     worktreeId,
-    agent: 'codex',
+    agent: 'opencode',
     dispatchId: dispatch.id,
     parentPermission: undefined,
     effects: [],
@@ -84,7 +84,7 @@ export async function startTerminalWorker(
   const terminal = await createExistingWorktreeWorkerTerminal({
     runtime: r.runtime,
     worktreeId,
-    agent: 'codex',
+    agent: 'opencode',
     taskId: dispatch.task_id,
     effects: [],
     person: workerTabPerson(r.runtime.bots.list(), dispatch, worktreeId)

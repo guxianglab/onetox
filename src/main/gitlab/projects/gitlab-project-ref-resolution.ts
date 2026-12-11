@@ -1,6 +1,5 @@
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
-import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 import { isTransientGitProbeError, readRemoteUrl } from '../../git/remotes/remote-url-probe'
 import { UNSIGNED_REMOTE_NAME_LISTING_TTL_MS } from '../../git/remotes/remote-name-listing'
 import { NEGATIVE_ENTRY_TTL_MS } from '../../git/remotes/remote-ref-probe-cache'
@@ -248,12 +247,7 @@ export function glabHostEnvOptions(projectRef: Pick<ProjectRef, 'host'> | null |
   if (!projectRef?.host) {
     return {}
   }
-  const env: NodeJS.ProcessEnv = { ...process.env, GITLAB_HOST: projectRef.host }
-  if (process.platform === 'win32') {
-    // Environment values cross wsl.exe only when named in WSLENV.
-    addWslEnvKeys(env, ['GITLAB_HOST'])
-  }
-  return { env }
+  return { env: { ...process.env, GITLAB_HOST: projectRef.host } }
 }
 
 async function isGlabConfiguredForRemoteHost(

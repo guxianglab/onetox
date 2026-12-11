@@ -15,7 +15,6 @@ import {
   getStructuredAgentSessionHost,
   onStructuredAgentSessionHostChanged
 } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { connectorTurnImages } from './connector-turn-images'
 import { DeliveryReceipts, type DeliveryReceiptDb } from './external-conversation-delivery-receipts'
 import {
   findLinkForSession,
@@ -130,9 +129,6 @@ export function installExternalConversations(
       readHookRow: (paneKey) => runtime.agentTransitions.latestRow(paneKey),
       onAgentPaneChange: (listener) => runtime.agentTransitions.subscribe(listener),
       onLinked: () => runtime.onConversationLinked?.(),
-      askerImages: connectorTurnImages({
-        cloud: () => runtime.getConnectorCloud?.() ?? null
-      }),
       // An older cloud without refs names no channel; the row then shows Slack's name.
       nameChannel: async (botId, channelId) => {
         const resolve = runtime.getConnectorCloud?.()?.refResolver()

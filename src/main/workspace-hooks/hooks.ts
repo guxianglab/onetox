@@ -1,20 +1,15 @@
 import { readFileSync, existsSync } from 'node:fs'
-import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
-import { getHookRuntimeTarget, getHookWslContext } from './hook-runtime-target'
+import type { HookRuntimeTarget } from './hook-runtime-target'
 import { getSetupEnvVars, type HookWorkspaceIdentity } from './setup-hook-env-vars'
 import { resolveHookCommand } from './windows-hook-command'
-import { applyHostHookOrcaCliEnv, wslHookOrcaCliEnv } from './hook-orca-cli-env'
+import { applyHostHookOrcaCliEnv } from './hook-orca-cli-env'
 import { promptGuardShellEnv } from '../git/command-runner/git-environment/git-process-env'
 import { dropIncoherentCondaActivationEnv } from '../pty/shell-startup/conda-activation-env'
-import { toLinuxPath } from '../../shared/file-access/wsl-paths'
-import { runWslProcess } from '../wsl/execution/wsl-runner'
-import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
-import type { HookRuntimeTarget } from './hook-runtime-target'
 import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { ProjectExecutionRuntimeResolution } from '../../shared/execution-host/project-execution-runtime'
@@ -106,14 +101,10 @@ async function getHookShell(): Promise<string> {
 
 // A UNC drive-mount repo's file opens only through its drive path.
 export function orcaYamlPath(repoPath: string): string {
-  return windowsFsPath(join(repoPath, 'orca.yaml'))
+  return join(repoPath, 'orca.yaml')
 }
 
 export function loadHooks(repoPath: string): OrcaHooks | null {
-  // An offline bridge project's orca.yaml is reached only over 9P (slice 10): it has no hooks now.
-  if (wslBridgeOfflineDistroOfPath(repoPath)) {
-    return null
-  }
   const yamlPath = orcaYamlPath(repoPath)
   if (!existsSync(yamlPath)) {
     return null
@@ -129,9 +120,6 @@ export function loadHooks(repoPath: string): OrcaHooks | null {
 
 /** `loadHooks` off the main thread's sync fs: a missing or unreadable file is no hooks either way. */
 export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
-  if (wslBridgeOfflineDistroOfPath(repoPath)) {
-    return null
-  }
   try {
     return parseOrcaYaml(await readFile(orcaYamlPath(repoPath), 'utf-8'))
   } catch {
@@ -207,44 +195,6 @@ export function runHook(
 
   if (!script) {
     return Promise.resolve({ success: true, output: '' })
-  }
-
-  const runtimeTarget = getHookRuntimeTarget(projectRuntime)
-  const wslInfo = getHookWslContext(cwd, runtimeTarget)
-
-  if (wslInfo) {
-    // WSL hooks need Linux paths for ORCA_* values, including Windows UNC paths.
-    const envVars = getSetupEnvVars(repo, cwd, options.identity)
-    const wslEnv: Record<string, string> = {}
-    for (const [key, value] of Object.entries(envVars)) {
-      wslEnv[key] = toLinuxPath(value)
-    }
-    // Forward unattended Git flags to WSL; keep host askpass out of the guest.
-    const guardedEnv = promptGuardShellEnv(wslEnv)
-    const wslCli = wslHookOrcaCliEnv()
-    const guestEnv: Record<string, string> = {
-      ...options.extraEnv,
-      ...wslCli.env,
-      ...wslEnv
-    }
-    for (const [key, value] of Object.entries(guardedEnv)) {
-      if (value !== undefined && (key === 'GIT_TERMINAL_PROMPT' || key === 'GCM_INTERACTIVE')) {
-        guestEnv[key] = value
-      }
-    }
-
-    return runWslProcess({
-      distro: wslInfo.distro ?? undefined,
-      loginPath: 'preferred',
-      script: `${wslCli.scriptPrefix}${script}`,
-      // Match native Bash hook semantics; sh would reject Bash-only scripts inside WSL.
-      shell: 'bash',
-      cwd: wslInfo.linuxPath,
-      env: guestEnv,
-      timeoutMs
-    })
-      .then((result) => classifyHookProcessResult(result, { hookName, cwd, timeoutMs }))
-      .catch((error: unknown) => hookSpawnFailure(error, { hookName, cwd }))
   }
 
   const shellHookEnv: NodeJS.ProcessEnv = { ...process.env, ...options.extraEnv }
