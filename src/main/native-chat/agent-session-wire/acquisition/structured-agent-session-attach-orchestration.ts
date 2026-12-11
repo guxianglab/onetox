@@ -40,12 +40,6 @@ import {
   type StructuredAgentSessionAttachLock
 } from './structured-agent-session-attach-lock'
 
-import {
-  type AgentSessionCreatePhaseRecorder,
-  addAgentSessionCreatePhaseAttributes,
-  withAgentSessionSpan
-} from '../../../observability/agent-session-instrumentation'
-
 /** The attach an agent start runs under its own lock (`structured-agent-session-start-flight`);
  *  `attachStructuredAgentSession` runs the same steps inside one `serialize`, for a client. */
 export function attachStructuredAgentSessionForStart(
@@ -65,57 +59,39 @@ export function attachStructuredAgentSession(
 ): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
   const sessionId = params.envelope.sessionId
   // Track from enqueue so quit drains queued attaches before eviction, preventing late orphan spawns.
-  const run = (recordPhase?: AgentSessionCreatePhaseRecorder) =>
-    context.tasks.trackAttach(
-      (async () => {
-        for (;;) {
-          const selected = await context.serialize(sessionId, async () => {
-            const child = context.sessions.get(sessionId)?.child
-            const flight = context.runtimeState.startFlights.get(sessionId)
-            // Only the owning flight publishes; replays wait outside the lane.
-            if (!child && flight) {
-              return { flight }
-            }
-            const record = context.deps.store.getRecord(sessionId)
-            if (!child && record && agentSessionLeaseAdmitsWriter(record.lease)) {
-              return {
-                result: {
-                  ok: false as const,
-                  refusal: refuse(
-                    'agent_session_ownership_unknown',
-                    { reason: 'noProviderChild' },
-                    'The session has no provider child to write to.'
-                  )
-                }
+  return context.tasks.trackAttach(
+    (async () => {
+      for (;;) {
+        const selected = await context.serialize(sessionId, async () => {
+          const child = context.sessions.get(sessionId)?.child
+          const flight = context.runtimeState.startFlights.get(sessionId)
+          // Only the owning flight publishes; replays wait outside the lane.
+          if (!child && flight) {
+            return { flight }
+          }
+          const record = context.deps.store.getRecord(sessionId)
+          if (!child && record && agentSessionLeaseAdmitsWriter(record.lease)) {
+            return {
+              result: {
+                ok: false as const,
+                refusal: refuse(
+                  'agent_session_ownership_unknown',
+                  { reason: 'noProviderChild' },
+                  'The session has no provider child to write to.'
+                )
               }
             }
-            return {
-              result: await runAttach(context, callerKey, params, { ...options, recordPhase })
-            }
-          })
-          if (selected.result !== undefined) {
-            return selected.result
           }
-          await selected.flight.outcome
+          return { result: await runAttach(context, callerKey, params, options) }
+        })
+        if (selected.result !== undefined) {
+          return selected.result
         }
-      })(),
-      { sessionId, location: params.location }
-    )
-  if (params.envelope.expectedRuntimeFence !== null) {
-    return run()
-  }
-  return withAgentSessionSpan(async (span) => {
-    const startedAtMs = Date.now()
-    const phases: Parameters<AgentSessionCreatePhaseRecorder>[0][] = []
-    try {
-      return await run((timing) => phases.push(timing))
-    } finally {
-      addAgentSessionCreatePhaseAttributes(span, {
-        totalDurationMs: Math.max(0, Date.now() - startedAtMs),
-        phases
-      })
-    }
-  })
+        await selected.flight.outcome
+      }
+    })(),
+    { sessionId, location: params.location }
+  )
 }
 
 async function runAttach(
@@ -185,18 +161,6 @@ async function runAttachUnderAbort(
         if (barrier && !barrier.ok) {
           throw barrier.error
         }
-        if (params.agent === 'claude') {
-          // The translator classifies against the reserved conversation's actual saved facts.
-          await lock.commit(async () => {
-            const conversation = await context.openConversation(sessionId, { acquisition: true })
-            if (!conversation) {
-              throw new Error('agent_session_identity_required')
-            }
-            await attemptSink.followSnapshots(
-              context.sessions.snapshotSource(sessionId, conversation.journal)
-            )
-          })
-        }
       },
       authority: {
         ...(launchDirectory ? { launchDirectory } : {}),
@@ -213,7 +177,6 @@ async function runAttachUnderAbort(
       telemetryCaller: () => telemetryCaller,
       params,
       now: () => context.now(),
-      recordPhase: options.recordPhase,
       acquireSignal: lock.signal,
       lock,
       ...attachStartupAttemptFields(options),
