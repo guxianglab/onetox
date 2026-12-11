@@ -5,8 +5,8 @@
  *  is an error when an allowed command fails. Hook events do not say this: a deny or a No fires no PostToolUse or PostToolUseFailure.
  *  A call a Code Mode script makes (2.1.332) records no hook decision, and its deny message reads
  *  `Permission denied for <tool>: <message>`. */
-import { readClaudeTranscriptTailText } from '../../../../claude/transcripts/claude-transcript-tail-text'
 import type { WorkerApprovalOutcome } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
+import { open } from 'node:fs/promises'
 
 export type ClaudeToolResult = { isError: boolean; text: string }
 /** What the transcript holds for one call so far: the hook decision Claude took, then its result. */
@@ -22,13 +22,34 @@ const USER_DENIED = "The user doesn't want to proceed with this tool use"
 const AUTO_DENIED = 'denied by a built-in Claude Code safety check'
 const SCRIPT_CALL_DENIED = /^Permission denied for \S+: +/
 
+/** The transcript's last `bytes` bytes as text; null when the file is unreadable. */
+async function readTranscriptTailText(transcriptPath: string, bytes: number): Promise<string | null> {
+  let handle
+  try {
+    handle = await open(transcriptPath, 'r')
+  } catch {
+    return null
+  }
+  try {
+    const { size } = await handle.stat()
+    const start = Math.max(0, size - bytes)
+    const buffer = Buffer.alloc(size - start)
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, start)
+    return buffer.toString('utf8', 0, bytesRead)
+  } catch {
+    return null
+  } finally {
+    await handle.close()
+  }
+}
+
 /** Null until the transcript holds either for this call, or unless the path is a regular file: a FIFO
  *  or device would never finish a read. */
 export async function readClaudeToolRecord(
   transcriptPath: string,
   toolUseId: string
 ): Promise<ClaudeToolRecord | null> {
-  const text = await readClaudeTranscriptTailText(transcriptPath, TAIL_BYTES)
+  const text = await readTranscriptTailText(transcriptPath, TAIL_BYTES)
   if (text === null) {
     return null
   }

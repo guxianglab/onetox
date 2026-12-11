@@ -14,10 +14,7 @@ import {
   type OrchestrationCliCommand,
   type OrchestrationCliTarget
 } from './orchestration-cli-command'
-import {
-  buildWindowsDispatchBriefPointerWithHint,
-  resolveWindowsBriefPointerSandboxHint
-} from './windows-brief-pointer-sandbox-hint'
+import { buildWindowsDispatchBriefPointerWithHint } from './windows-brief-pointer-sandbox-hint'
 import { buildDispatchPreamble } from './worker-dispatch-preamble'
 
 export { buildWindowsDispatchBriefPointer }
@@ -36,19 +33,6 @@ export function resolveBriefPointerCliCommand(
   return devMode ? 'orca-dev' : cliTarget.cliCommand
 }
 
-function readRuntimeLaunchProfileSettings(
-  runtime: { requireStore?: () => { getSettings(): AgentLaunchProfileSettings } } | undefined
-): AgentLaunchProfileSettings | undefined {
-  if (!runtime?.requireStore) {
-    return undefined
-  }
-  try {
-    return runtime.requireStore().getSettings()
-  } catch {
-    return undefined
-  }
-}
-
 export function buildWindowsDispatchBriefPointerForTarget(
   dispatchId: string,
   cliTarget: OrchestrationCliTarget | undefined,
@@ -56,11 +40,7 @@ export function buildWindowsDispatchBriefPointerForTarget(
   runtime?: { requireStore?: () => { getSettings(): AgentLaunchProfileSettings } }
 ): string {
   const cli = resolveBriefPointerCliCommand(cliTarget ?? { cliCommand: 'orca' }, devMode)
-  const sandboxHint = resolveWindowsBriefPointerSandboxHint({
-    agent: cliTarget?.agent,
-    settings: readRuntimeLaunchProfileSettings(runtime)
-  })
-  return buildWindowsDispatchBriefPointerWithHint(dispatchId, cli, sandboxHint)
+  return buildWindowsDispatchBriefPointerWithHint(dispatchId, cli)
 }
 
 function readWorkerStartAgent(db: OrchestrationDb, dispatchId: string): string | null {

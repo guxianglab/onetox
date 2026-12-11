@@ -172,13 +172,7 @@ export function ptyTitleProvesAgentPresence(
   title: string | null,
   classification: 'agent' | 'management' | 'neutral'
 ): boolean {
-  return (
-    agentTitleProvesAgentPresence(title, classification) ||
-    (isQuarterCircleSpinnerOnlyAgentTitle(title) &&
-      pty.launchAgent === 'claude' &&
-      pty.launchToken !== null &&
-      pty.launchIncarnationId === pty.incarnationId)
-  )
+  return agentTitleProvesAgentPresence(title, classification)
 }
 
 export function classifyAgentTitle(title: string | null): 'agent' | 'management' | 'neutral' {

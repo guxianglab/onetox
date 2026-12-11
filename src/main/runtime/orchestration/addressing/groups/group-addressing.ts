@@ -3,7 +3,7 @@ import type { OrchestrationAddressableAgent } from './structured-worker-group-ad
 
 // Resolve per-recipient mail at send-time; candidates are Run-scoped except explicit @worktree addresses, never host-wide.
 
-const AGENT_NAME_GROUPS = ['claude', 'codex', 'opencode'] as const
+const AGENT_NAME_GROUPS = ['opencode'] as const
 
 type AgentNameGroup = (typeof AGENT_NAME_GROUPS)[number]
 
@@ -12,8 +12,6 @@ export function isGroupAddress(to: string): boolean {
 }
 
 const GROUP_AGENT_IDS: Record<AgentNameGroup, TuiAgent> = {
-  claude: 'claude',
-  codex: 'codex',
   opencode: 'opencode'
 }
 

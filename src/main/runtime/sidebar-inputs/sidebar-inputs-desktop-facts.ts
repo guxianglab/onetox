@@ -1,8 +1,3 @@
-import {
-  getRegisteredSshState,
-  listRegisteredSshTargets
-} from '../../ssh/targets/ssh-target-registry'
-import { getWslHostService } from '../../wsl/host-lifecycle/wsl-host-service-instance'
 import type { RuntimeClientEvent } from '../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { DesktopSidebarFacts } from '../../../shared/sidebar-list/feed-facts/desktop-sidebar-facts'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
@@ -17,19 +12,19 @@ export function readRuntimeDesktopSidebarFacts(
 ): DesktopSidebarFacts {
   return readDesktopSidebarFacts({
     store,
-    sshTargets: listRegisteredSshTargets(),
-    sshStateOf: getRegisteredSshState,
-    wslStatuses: getWslHostService()?.getStatuses() ?? [],
+    // SSH targets and WSL hosts no longer exist; their registries are gone.
+    sshTargets: [],
+    sshStateOf: () => undefined,
+    wslStatuses: [],
     installationId
   })
 }
 
-// The bus every catalog, view and SSH change reaches clients through.
+// The bus every catalog and view change reaches clients through.
 export const CATALOG_EVENTS = new Set<RuntimeClientEvent['type']>([
   'worktreesChanged',
   'reposChanged',
-  'workspaceViewChanged',
-  'sshStateChanged'
+  'workspaceViewChanged'
 ])
 
 // The host's sidebar view settings, each its own entity; ui.get serves the same fields.

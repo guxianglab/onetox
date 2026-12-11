@@ -29,7 +29,6 @@ export type DesktopSidebarFactSources = {
     | 'getRepos'
     | 'getProjectGroups'
     | 'getFolderWorkspaces'
-    | 'getSshTargets'
     | 'getAllWorktreeMeta'
     | 'getAllWorktreeMetaForHost'
   > & {

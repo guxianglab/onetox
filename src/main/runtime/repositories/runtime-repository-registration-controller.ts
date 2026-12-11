@@ -21,7 +21,6 @@ import {
   WslHostWindowsDriveRefusalError,
   type WslHostWindowsDriveRefusal
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
-import { runAsWslUserAct, wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
 import { getDefaultCreateProjectParent } from './default-create-project-parent'
 
@@ -48,29 +47,22 @@ export class RuntimeRepositoryRegistrationController {
     }
     await refuseWindowsDriveProject(path, { kind, allowWindowsDrive: options?.allowWindowsDrive })
     if (kind === 'folder') {
-      const [{ getResolvedFolderWorkspacePathStatus }, { describeWslUncAccessDenied }] =
-        await Promise.all([
-          import('../../project-groups/folder-workspace-path-status'),
-          import('../../wsl/filesystem/wsl-unc-access-denied')
-        ])
-      await runAsWslUserAct(wslDistroForPath(path), async () => {
-        // This controller serves this filesystem even when a paired client names it runtime:.
-        const status = await getResolvedFolderWorkspacePathStatus(
-          { folderPath: path },
-          LOCAL_EXECUTION_HOST_ID
+      const { getResolvedFolderWorkspacePathStatus } = await import(
+        '../../project-groups/folder-workspace-path-status'
+      )
+      const status = await getResolvedFolderWorkspacePathStatus(
+        { folderPath: path },
+        LOCAL_EXECUTION_HOST_ID
+      )
+      if (!status.exists) {
+        throw new Error(
+          status.reason === 'missing'
+            ? `Folder does not exist: ${path}. Choose an existing folder.`
+            : status.reason === 'not-directory'
+              ? `Path is not a folder: ${path}. Choose a folder instead.`
+              : `Cannot access folder: ${path}. Check its permissions and try again.`
         )
-        if (!status.exists) {
-          const accessDenied = await describeWslUncAccessDenied(path, store.getSettings())
-          throw new Error(
-            accessDenied ??
-              (status.reason === 'missing'
-                ? `Folder does not exist: ${path}. Choose an existing folder.`
-                : status.reason === 'not-directory'
-                  ? `Path is not a folder: ${path}. Choose a folder instead.`
-                  : `Cannot access folder: ${path}. Check its permissions and try again.`)
-          )
-        }
-      })
+      }
     }
     if (kind === 'git') {
       await awaitWindowsHostGitEnvironmentReady({ cwd: path })
@@ -82,12 +74,8 @@ export class RuntimeRepositoryRegistrationController {
           ).inspectGitRepoForRegistrationAsync(path)
         : null
     if (gitInfo && !gitInfo.isRepo) {
-      const { describeWslUncAccessDenied } =
-        await import('../../wsl/filesystem/wsl-unc-access-denied')
       throw new Error(
-        gitInfo.ownershipError ??
-          (await describeWslUncAccessDenied(path, store.getSettings())) ??
-          `Not a valid git repository: ${path}`
+        gitInfo.ownershipError ?? `Not a valid git repository: ${path}`
       )
     }
     // Store Git's resolved toplevel; symlink aliases/subfolders hide the main checkout as external.

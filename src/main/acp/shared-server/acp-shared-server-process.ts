@@ -4,10 +4,8 @@ import { lstat, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { spawnProcess } from '@orca/process-host'
 import { unixSocketPathFits } from '../../../shared/network/unix-socket-path-limit'
-import { redactString, redactTextTail } from '../../../shared/observability/redactor'
 import {
   spawnManagedProviderProcess,
-  STDERR_TAIL_MAX_CHARS,
   type ProviderProcessExit
 } from '../../provider-process/managed-provider-process'
 import { withProviderSpawnAbsence } from '../../provider-process/provider-executable-missing'
@@ -102,7 +100,7 @@ export function awaitSharedServerSpawn(child: AcpSharedServerProcess['child']): 
 
 export function redactSharedServerStderr(managed: AcpSharedServerProcess): string {
   const tail = managed.stderrTail()
-  return (tail.length < STDERR_TAIL_MAX_CHARS ? redactString(tail) : redactTextTail(tail)).trim()
+  return tail.trim()
 }
 
 export function sharedServerExitError(input: {

@@ -17,13 +17,6 @@ import {
   getResolvedFolderWorkspacePathStatus,
   inferFolderWorkspacePathConnection
 } from '../../project-groups/folder-workspace-path-status'
-import {
-  blockedWslDistroForPath,
-  runAsWslUserAct,
-  WslBridgeOfflineError,
-  wslDistroForPath
-} from '../../wsl/filesystem/wsl-unc-access-gate'
-import { wslDistroHoldMessage } from '../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import type { TerminalWorkspaceLaunchScope } from '../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import {
   folderWorkspaceKey,
@@ -176,7 +169,7 @@ export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extend
     return connection.kind === 'ssh' ? connection.connectionId : null
   }
 
-  /** `wslUserAct`: the user's start, so its folder check may start a stopped WSL distro (E9). */
+  /** Accepted for caller compatibility; WSL distro starts are gone, so the folder check never waits on one. */
   protected async resolveFolderWorkspaceLaunchScope(
     selector: string,
     options: { wslUserAct?: boolean } = {},
@@ -196,23 +189,11 @@ export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extend
     }
     const connectionId = getRepoSshConnectionId(workspace)
     if (checkPath) {
-      const readStatus = () =>
-        getResolvedFolderWorkspacePathStatus(workspace, getRepoExecutionHostId(workspace))
-      if (options.wslUserAct) {
-        assertFolderWorkspacePathUsable(
-          await runAsWslUserAct(wslDistroForPath(workspace.folderPath), readStatus)
-        )
-      } else {
-        // Background work holds with Start, before any physical folder check.
-        const blocked = await blockedWslDistroForPath(workspace.folderPath)
-        if (blocked?.state === 'offline') {
-          throw new WslBridgeOfflineError(blocked.distro)
-        }
-        if (blocked) {
-          throw new Error(wslDistroHoldMessage(blocked.distro, blocked.state))
-        }
-        assertFolderWorkspacePathUsable(await readStatus())
-      }
+      const status = await getResolvedFolderWorkspacePathStatus(
+        workspace,
+        getRepoExecutionHostId(workspace)
+      )
+      assertFolderWorkspacePathUsable(status)
     }
     return {
       id: folderWorkspaceKey(workspace.id),

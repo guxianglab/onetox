@@ -2,7 +2,6 @@ import { z } from 'zod'
 import type { ProviderProcessSpawner } from '../../provider-process/provider-process-spawn'
 import { spawnProcess } from '@orca/process-host'
 import {
-  STDERR_TAIL_MAX_CHARS,
   spawnManagedProviderProcess,
   type ManagedProviderProcess,
   type ProviderProcessExit
@@ -24,7 +23,6 @@ import {
 } from '../transport/acp-errors'
 import { resolveAcpPeerOptions, type AcpPeerOptions } from '../transport/acp-peer-limits'
 import { AcpSessionRuntime, type AcpSessionCallOptions } from '../protocol/acp-session-runtime'
-import { redactString, redactTextTail } from '../../../shared/observability/redactor'
 import type { AcpSessionRuntimeOptions } from '../protocol/acp-session-runtime-options'
 import { keptAcpSession, type AcpKeptSession } from './acp-kept-session'
 import type { AcpRelayedProcess } from './acp-kept-agent'
@@ -280,11 +278,10 @@ export class AcpAgentConnection extends AcpSessionRuntime {
     return this.exited && (result?.tree === 'unverifiable' || result?.tree === 'live')
   }
 
-  /** Redacted, since it reaches chat errors and saved chats; sign-in watching reads raw lines. */
+  /** Reaches chat errors and saved chats; sign-in watching reads raw lines. */
   stderrTail(): string {
     const tail = this.managed.stderrTail()
-    // A full tail starts mid-line, where a credential may have lost the marker that identifies it.
-    return (tail.length < STDERR_TAIL_MAX_CHARS ? redactString(tail) : redactTextTail(tail)).trim()
+    return tail.trim()
   }
 
   /** Requires advertised session listing support. */

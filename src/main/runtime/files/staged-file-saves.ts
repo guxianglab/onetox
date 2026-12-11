@@ -16,7 +16,6 @@ import { restrictWindowsDirectory } from '../../../shared/secure-storage/secure-
 import { STAGED_FILE_SAVE_LIMITS } from '../../../shared/file-write/staged-file-save'
 import { writeLocalTextFileWithDiskPrecondition } from '../../filesystem/local-file-io/local-disk-write-precondition'
 import { createLocalFileFromSource } from '../../filesystem/local-file-io/filesystem-create-path'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { inspectProcessLiveness } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import type { ProcessLivenessVerdict } from '../../daemon/endpoint/identity/daemon-incarnation-evidence-types'
 

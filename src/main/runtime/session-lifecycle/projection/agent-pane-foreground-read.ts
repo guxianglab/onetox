@@ -15,13 +15,13 @@ export async function readAgentPaneForeground(
   controller: ForegroundReads | null | undefined,
   ptyId: string,
   agent: TuiAgent
-): Promise<boolean | 'unchecked' | 'team'> {
+): Promise<boolean | 'unchecked'> {
   if (!controller) {
     return 'unchecked'
   }
   const name = await controller.getForegroundProcess(ptyId).catch(() => null)
   const named = recognizeAgentProcess(name)?.agent
-  if (named === agent && named !== 'claude-agent-teams') {
+  if (named === agent) {
     return true
   }
   const fresh = (await controller.confirmForegroundProcess?.(ptyId).catch(() => null)) ?? null
@@ -29,7 +29,6 @@ export async function readAgentPaneForeground(
   if (fresh === null && (name === null || isAgentForegroundWrapperProcess(name))) {
     return 'unchecked'
   }
-  // An Agent Teams lead shows as `Orca`; restarting it would orphan its teammates.
   const recognized = recognizeAgentProcess(fresh)?.agent
-  return recognized === 'claude-agent-teams' ? 'team' : recognized === agent
+  return recognized === agent
 }

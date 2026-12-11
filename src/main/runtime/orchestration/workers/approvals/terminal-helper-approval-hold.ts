@@ -3,7 +3,6 @@
  *  worker's terminal shows nothing: Orca holds it only where someone in Orca can answer or see it, and
  *  sends its card at once, since no stop of the lead's names it. */
 import type { AgentHookEventPayload } from '../../../../../shared/agent-hook-listener/listener-event'
-import { claudeSubagentTranscriptPath } from '../../../../../shared/agent-hook-listener/providers/claude/transcripts/claude-subagent-transcript-path'
 import type { WorkerApprovalPayload } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow } from '../../db/orchestration-records'
@@ -23,9 +22,8 @@ import { redactApprovalSummaryFields } from './worker-approval'
 /** Where Claude records this prompt's call: a helper's only in its own transcript. */
 export function promptTranscriptPath(event: AgentHookEventPayload): string | null | undefined {
   const session = event.providerSession?.transcriptPath
-  return session && event.toolAgentId !== undefined
-    ? claudeSubagentTranscriptPath(session, event.toolAgentId)
-    : session
+  // Subagent transcripts were a Claude hook concept; only the session's own transcript exists.
+  return session && event.toolAgentId === undefined ? session : null
 }
 
 /** Holding hides a helper's dialog from the terminal, so only a coordinator that can answer or show it may. */

@@ -1,6 +1,5 @@
 import type { GitPushTarget } from '../../../../shared/worktree/types'
 import type { ForgeProviderId } from '../../../source-control/forge-provider'
-import type { getPRForBranch } from '../../../github/client/lookup/get-pr-for-branch'
 
 export type SelectedReviewBranchInput = {
   branchNameOverride?: string

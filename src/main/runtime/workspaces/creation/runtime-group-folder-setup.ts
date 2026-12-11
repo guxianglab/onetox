@@ -1,4 +1,3 @@
-import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import type {
   FolderWorkspaceCreateInput,
   FolderWorkspaceCreateResult
@@ -65,13 +64,6 @@ export async function prepareGroupFolderCreation(args: {
   let prepared: Awaited<ReturnType<typeof prepareRuntimeLocalWorktreeSetup>> | undefined
   if (owner && isRepoOnCatalogHost(owner) && !skip) {
     try {
-      if (
-        !groupFolderCreationIsUserAct(input) &&
-        input.setupDecision !== 'run' &&
-        (await blockedWslDistroForPath(owner.path))
-      ) {
-        throw new Error('The group’s WSL distro is not running.')
-      }
       prepared = await prepareRuntimeLocalWorktreeSetup({
         request: input,
         repo: owner,

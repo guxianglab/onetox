@@ -1,6 +1,4 @@
-import { agentConversationCopyRefusal } from '../../native-chat/conversation-adoption/agent-conversation-copy-error'
 import type { StructuredAgentSessionConversationCopyInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-conversation-copy-input'
-import { readOpenCodeForkCoverageViaWorker } from '../../native-chat/opencode-reader/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
 import type { NativeCopyCoverage } from '../../native-chat/agent-session-journal/context-epochs/journal-history-origin'
 import { observeAcpForkSupport } from '../capabilities/acp-fork-support'
 import { normalizeAgentProviderSession } from '../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -10,7 +8,6 @@ import {
   type AgentSessionAccountHome
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import type { AiVaultConversationCopy } from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import { AcpRpcError } from '../transport/acp-errors'
 import { acpSpawnWindowKey } from '../launch/acp-launch-gate'
 import { acpReleaseWithChild } from '../launch/acp-structured-launch-preparation'
@@ -31,6 +28,7 @@ class AcpCopyAccountMismatchError extends Error {
 
 export const ACP_CONVERSATION_COPY_TIMEOUT_MS = 60_000
 
+/** Where the provider's own copy of the conversation now lives. */
 export async function copyAcpConversation(
   deps: Pick<
     AcpStructuredSessionAdapterDeps,
@@ -45,7 +43,7 @@ export async function copyAcpConversation(
     signal?: AbortSignal
     track: (connection: AcpStructuredConnection) => void
   }
-): Promise<AiVaultConversationCopy & { coverage?: NativeCopyCoverage }> {
+): Promise<{ sessionId: string; coverage?: NativeCopyCoverage }> {
   const name = acpAgentName(deps.spec.agent)
   const timeout = AbortSignal.timeout(options.timeoutMs ?? ACP_CONVERSATION_COPY_TIMEOUT_MS)
   const signal = options.signal ? AbortSignal.any([timeout, options.signal]) : timeout
@@ -53,7 +51,7 @@ export async function copyAcpConversation(
   let copySlot:
     | Awaited<ReturnType<NonNullable<AcpStructuredSessionAdapterDeps['spec']['prepareCopyStore']>>>
     | undefined
-  let result: AiVaultConversationCopy
+  let result: { sessionId: string }
   let launchEnv: Record<string, string>
   let release: (() => Promise<void>) | undefined
   let releaseSpawnWindow: (() => void) | undefined
@@ -177,39 +175,6 @@ export async function copyAcpConversation(
           : `${name} could not copy this chat.`,
         { cause: error }
       )
-    }
-    if (input.checkpoint && (deps.spec.agent === 'opencode' || deps.spec.agent === 'opencode2')) {
-      try {
-        const dbPath = deps.spec.transcriptImport?.conversationStore({
-          accountHome: input.accountHome,
-          launchEnv
-        })
-        if (!dbPath) {
-          throw new Error('OpenCode conversation store is unavailable')
-        }
-        const ids = await readOpenCodeForkCoverageViaWorker(
-          {
-            dbPath,
-            sessionId: result.sessionId,
-            sourceSessionId: input.providerSessionId
-          },
-          signal
-        )
-        completed = true
-        return { ...result, coverage: { unit: 'acp-user-message', ids } }
-      } catch (error) {
-        options.signal?.throwIfAborted()
-        deps.logger?.warn('OpenCode fork coverage read failed', {
-          scope: 'acp-conversation-copy',
-          sessionId: result.sessionId,
-          error
-        })
-        throw agentConversationCopyRefusal(
-          'agent_session_identity_required',
-          { reason: 'transcriptUnreadable' },
-          `${name} could not read the copied chat. Check that its conversation store is available, then try again.`
-        )
-      }
     }
     completed = true
     return result

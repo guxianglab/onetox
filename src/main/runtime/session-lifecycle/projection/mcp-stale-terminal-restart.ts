@@ -16,7 +16,6 @@ import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/termin
 import {
   isBusyAgentStatusRow,
   mcpTerminalAgent,
-  mcpRestartClaudeResumeFolder,
   sessionHolderKey,
   type StaleTerminal
 } from './mcp-stale-terminal-pane-state'
@@ -149,11 +148,6 @@ export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithAn
     return this.getAgentStatusRowsForPane(recorded).some(isBusyAgentStatusRow)
   }
 
-  /** `pty`'s restart note, after claudePaneOf drops one its hook row replaced. */
-  private currentClaudeRestartNote(pty: RuntimePtyWorktreeRecord) {
-    return this.claudePaneOf(pty) ? this.restartedClaudePanes.get(pty.ptyId) : undefined
-  }
-
   private isAgentTeamsLead(ptyId: string): boolean {
     const handle = this.handleByPtyId.get(ptyId)
     return handle !== undefined && this.claudeAgentTeams.holdsHandle(handle)
@@ -263,41 +257,14 @@ export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithAn
   async restartMcpStaleTerminals(): Promise<{ restarted: number; skipped: number }> {
     const stale = await this.staleMcpTerminals()
     const queue = stale.filter((entry) => entry.restartable && entry.session)
-    const claudeSession = ({ session }: StaleTerminal) =>
-      session?.agent === 'claude' ? session.providerSession : undefined
-    // With no saved account every launch is System default. Windows resumes carry no folder prefix:
-    // PowerShell and cmd have no per-command assignment, and WSL panes take their distro's account.
-    const claudeFolders =
-      process.platform !== 'win32' &&
-      queue.some(claudeSession) &&
-      this.store?.getSettings().claudeManagedAccounts?.length
-        ? await this.accounts.readClaudeAccountsAsync().catch((error: unknown) => {
-            // Each pane then resumes on the selected account.
-            console.warn('[mcp-servers] could not read Claude accounts for a restart', error)
-            return undefined
-          })
-        : undefined
+    // Claude panes are gone: no restart carries a Claude resume folder or account pick.
     let restarted = 0
     const worker = async (): Promise<void> => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const { pty, pane, session } = next
-        const claudeProviderSession = claudeSession(next)
-        const settings = this.store?.getSettings()
-        const claudeResumeFolder =
-          claudeProviderSession && claudeFolders && settings
-            ? mcpRestartClaudeResumeFolder(
-                claudeProviderSession,
-                this.currentClaudeRestartNote(pty),
-                claudeFolders,
-                settings
-              )
-            : undefined
         // Last before the stop: earlier restarts take seconds, in which this pane's agent can start
         // working, exit, form an Agent Team, move to another conversation, or the list can change back.
-        const result = await this.restartAgentPaneInPlace(
-          pty.ptyId,
-          { ...session!, ...(claudeResumeFolder && { claudeResumeFolder }) },
-          async () => {
+        const result = await this.restartAgentPaneInPlace(pty.ptyId, session!, async () => {
             const current = this.ptysById.get(pty.ptyId)
             const agent = current ? mcpTerminalAgent(current, pane) : null
             if (

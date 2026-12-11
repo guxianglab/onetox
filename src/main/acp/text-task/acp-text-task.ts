@@ -16,7 +16,6 @@ import {
   acpTextTaskArgs,
   acpTextTaskEnv,
   cleanupAcpTextTaskProtocol,
-  denyAcpTextTaskPermission,
   rejectAcpTextTaskWork,
   TASK_ENV_TO_DELETE
 } from './acp-text-task-policy'
@@ -156,8 +155,7 @@ export class AcpTextTasks {
           {
             clientInfo: acpClientInfo(launch.spec, NAMING_CLIENT_INFO),
             signIn: spec.signIn,
-            onPermission: (request) =>
-              spec.agent === 'antigravity' ? denyAcpTextTaskPermission(request) : reject(),
+            onPermission: reject,
             onRequest: reject,
             onExtensionNotification: notification
           }

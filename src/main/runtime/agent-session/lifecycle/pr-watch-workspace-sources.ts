@@ -1,10 +1,18 @@
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { PRWatchWorkspace } from '../../../github/pr-watch/pr-watch-types'
 import { hostedReviewSshConnectionId } from '../../../source-control/hosted-review-execution-host'
 import type { ProjectRuntimeResolutionStore } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import type { PRWatchRuntimeDeps } from './pr-watch-runtime'
+
+/** The workspace facts a watch consumer read; GitHub watches are gone, so nothing reads them. */
+type WatchedWorkspaceSource = {
+  repoId: string
+  repoPath: string
+  repoKind: string
+  connectionId: string | null
+  wslDistro?: string
+}
 
 type WorkspaceSourcesRuntime = {
   resolveRuntimeFileTarget(selector: string): Promise<{
@@ -18,7 +26,7 @@ function repoSource(
   runtime: WorkspaceSourcesRuntime,
   repo: Repo,
   executionHostId: ExecutionHostId
-): Omit<PRWatchWorkspace, 'branch' | 'checkoutPath'> {
+): WatchedWorkspaceSource {
   const { wslDistro } = getLocalProjectWorktreeGitOptions(runtime.store(), repo)
   return {
     repoId: repo.id,

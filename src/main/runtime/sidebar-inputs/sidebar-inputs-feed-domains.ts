@@ -6,7 +6,6 @@ import {
 } from './sidebar-inputs-desktop-facts'
 export { readRuntimeDesktopSidebarFacts } from './sidebar-inputs-desktop-facts'
 
-import { onWslHostStatusesChanged } from '../../wsl/host-lifecycle/wsl-host-service-instance'
 import type { RuntimeClientEvent } from '../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { savedWorkspaceCatalog } from '../../persistence/profile-save-domains'
@@ -188,15 +187,7 @@ export function sidebarInputsFeedDomains(
             if (domains?.includes('settings')) {
               changed()
             }
-          }),
-          sources.onClientEvent(
-            (event) => {
-              if (event.type === 'sshStateChanged') {
-                changed()
-              }
-            },
-            { consumesTerminalSideEffects: false }
-          )
+          })
         ]
         return () => detaches.forEach((detach) => detach?.())
       }
@@ -232,8 +223,7 @@ export function sidebarInputsFeedDomains(
             ) {
               changed(urgent)
             }
-          }),
-          onWslHostStatusesChanged(changed)
+          })
         ]
         let watching = true
         void installationLoaded.then(() => {

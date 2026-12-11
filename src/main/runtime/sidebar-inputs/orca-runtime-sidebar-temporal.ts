@@ -32,10 +32,6 @@ import {
 } from '../../../shared/worktree/host-qualified-identity'
 import { anySleepKeyNames } from '../terminal/stop/worktree-terminal-sleep-key'
 import { resolveAgentWorkspaceExecutionHostId } from '../../agent-hooks/observations/restored-status-dead-terminal-sweep'
-import {
-  isWslMoveProjectBlocked,
-  wslMoveProjectRefForWorkspace
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { ownsHostReadMarks } from '../../bots/team-share/teammate-rules'
 import type { RpcCallerScope } from '../rpc/callers/rpc-caller-scope'
 
@@ -74,6 +70,19 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
   })
   readonly terminalUse = new TerminalUseProducer({
     store: () => this.store,
+    workspaceOfPty: (ptyId) => {
+      // A paired server's terminal is that server's to record.
+      const pty = isRemoteRuntimePtyId(ptyId) ? undefined : this.ptysById.get(ptyId)
+      if (!pty?.worktreeId) {
+        return null
+      }
+      const hostId = getConnectionExecutionHostId(pty.connectionId)
+      return {
+        worktreeId: pty.worktreeId,
+        sshHostId: hostId === LOCAL_EXECUTION_HOST_ID ? null : hostId
+      }
+    }
+  })
 
   constructor(
     ...args: ConstructorParameters<typeof OrcaRuntimeWithDetectedCheckoutsAndLiveContent>
