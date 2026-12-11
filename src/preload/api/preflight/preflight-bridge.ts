@@ -1,7 +1,6 @@
 import { ipcRenderer } from 'electron'
 import type { PreflightRuntimeContext, RefreshAgentsResult } from './preflight-api'
 import type { PreloadApi } from '../../api-types'
-import type { ZCodeInteractiveCapability } from '../../../shared/agent-launch/installation/zcode-missing-tui'
 
 export const preflightApi = {
   check: (args?: {
@@ -11,14 +10,6 @@ export const preflightApi = {
     git: { installed: boolean }
     gh: { installed: boolean; authenticated: boolean }
     glab?: { installed: boolean; authenticated: boolean }
-    bitbucket?: { configured: boolean; authenticated: boolean; account: string | null }
-    azureDevOps?: {
-      configured: boolean
-      authenticated: boolean
-      account: string | null
-      baseUrl: string | null
-      tokenConfigured: boolean
-    }
     gitea?: {
       configured: boolean
       authenticated: boolean
@@ -40,8 +31,6 @@ export const preflightApi = {
     ipcRenderer.on('preflight:wslDistroRunning', listener)
     return () => ipcRenderer.removeListener('preflight:wslDistroRunning', listener)
   },
-  zcodeInteractiveCapability: (): Promise<ZCodeInteractiveCapability> =>
-    ipcRenderer.invoke('preflight:zcodeInteractiveCapability'),
   refreshAgents: (
     args?: PreflightRuntimeContext & {
       enabledOnly?: boolean

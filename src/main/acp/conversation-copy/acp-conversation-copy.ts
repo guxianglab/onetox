@@ -11,8 +11,6 @@ import {
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import type { AiVaultConversationCopy } from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
-import { resolveSessionFilePath } from '../../native-chat/session-file-resolver'
-import { resolveOmpSessionsDir } from '../../ai-vault/scanners/omp/omp-session-root'
 import { AcpRpcError } from '../transport/acp-errors'
 import { acpSpawnWindowKey } from '../launch/acp-launch-gate'
 import { acpReleaseWithChild } from '../launch/acp-structured-launch-preparation'
@@ -162,23 +160,8 @@ export async function copyAcpConversation(
         }
         await copySlot.finalize(sessionId)
       }
-      const filePath =
-        deps.spec.agent === 'omp'
-          ? await resolveSessionFilePath(
-              'omp',
-              sessionId,
-              {
-                ompSessionsDir: resolveOmpSessionsDir({ env: launch.env })
-              },
-              signal
-            )
-          : undefined
-      if (deps.spec.agent === 'omp' && !filePath) {
-        throw new Error('OMP did not save the copied conversation in its pinned session directory.')
-      }
       result = {
-        sessionId,
-        ...(filePath ? { filePath } : {})
+        sessionId
       }
     } catch (error) {
       if (

@@ -17,17 +17,15 @@ import {
   botItemActivityMarksSchema
 } from './bot-team-shares'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { DISCORD_SNOWFLAKE_PATTERN } from '../connector-bot-discord-contract'
 import { BOT_AGENTS } from './bot-agents'
-import { TELEGRAM_NUMERIC_ID_PATTERN } from '../connector-bot-telegram-contract'
 import { LarkRegionSchema } from '../connector-bot-lark-contract'
+
+const DISCORD_SNOWFLAKE_PATTERN = /^\d{17,22}$/
+const TELEGRAM_NUMERIC_ID_PATTERN = /^\d{5,15}$/
 
 export { BOT_AGENTS, BOT_HELD_BACK_AGENTS } from './bot-agents'
 
-/** A new bot's automatic agent, by priority: Antigravity is listed right after Codex for display only. */
-export const BOT_NEW_AGENT_PRIORITY: readonly BotAgent[] = BOT_AGENTS.flatMap((agent) =>
-  agent === 'antigravity' ? [] : agent === 'pi' ? [agent, 'antigravity' as const] : [agent]
-)
+export const BOT_NEW_AGENT_PRIORITY: readonly BotAgent[] = BOT_AGENTS
 
 export const BOT_NAME_MAX_LENGTH = 64
 export const BOT_HANDED_PAIRED_WORKSPACES_MAX = 50

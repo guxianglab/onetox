@@ -1,53 +1,13 @@
-// `bots.slack.*`, `bots.linear.*`, `bots.github.*`, `bots.links.*` and `bots.connect.*`: a host's Slack, Linear and
-// GitHub setup, run as that host's own Orca account for whichever client asks.
+// `bots.linear.*`, `bots.github.*`, `bots.lark.*`, `bots.links.*` and `bots.connect.*` params.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import {
-  SLACK_CONFIG_REFRESH_TOKEN_MAX_LENGTH,
-  SLACK_CONFIG_REFRESH_TOKEN_PREFIX
-} from '../connector-bot-slack-contract'
 import { GITHUB_ID_PATTERN, GITHUB_LOGIN_PATTERN } from '../connector-bot-github-contract'
-import { DISCORD_SNOWFLAKE_PATTERN } from '../connector-bot-discord-contract'
-import { TELEGRAM_NUMERIC_ID_PATTERN } from '../connector-bot-telegram-contract'
 import { LarkRegionSchema } from '../connector-bot-lark-contract'
 import { CONNECTOR_CONNECT_SOURCES } from '../connectors/connector-cloud-contract'
 import { CONNECTOR_LINK_SOURCES } from '../connectors/connector-links-contract'
 
 const Id = lazyZodSchema(() => z.string().min(1).max(256))
 const Query = lazyZodSchema(() => z.string().max(200))
-
-export const BotSlackGrant = lazyZodSchema(() =>
-  z.object({
-    refreshToken: z
-      .string()
-      .trim()
-      .startsWith(SLACK_CONFIG_REFRESH_TOKEN_PREFIX)
-      .max(SLACK_CONFIG_REFRESH_TOKEN_MAX_LENGTH)
-  })
-)
-export const BotSlackTeam = lazyZodSchema(() => z.object({ teamId: Id }))
-/** Without a team, the bot's first workspace (remove: every workspace). */
-export const BotSlackBot = lazyZodSchema(() => z.object({ botId: Id, teamId: Id.optional() }))
-export const BotSlackSetUp = lazyZodSchema(() => z.object({ botId: Id, teamId: Id }))
-export const BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD = 'bots.slack.setUpAppForAccount'
-export const BotSlackSetUpForAccount = lazyZodSchema(() =>
-  z.object({ botId: Id, teamId: Id, expectedAccountId: Id })
-)
-export const BotSlackMembers = lazyZodSchema(() =>
-  z.object({ botId: Id, query: Query, teamId: Id.optional() })
-)
-/** What messages typed at the bot's computer post as; `setupState` is the after-install pick's. */
-export const BotSlackPostAs = lazyZodSchema(() =>
-  z.union([
-    z.object({
-      botId: Id,
-      teamId: Id,
-      postAs: z.enum(['person', 'computer']),
-      setupState: Id.optional()
-    }),
-    z.object({ botId: Id, teamId: Id, cancel: z.literal(true) })
-  ])
-)
 
 export const BotLinearWorkspace = lazyZodSchema(() => z.object({ workspaceId: Id }))
 export const BotLinearMembers = lazyZodSchema(() => z.object({ workspaceId: Id, query: Query }))
@@ -62,20 +22,6 @@ export const BotGitHubDefaultBot = lazyZodSchema(() =>
   z.object({ botId: Id.nullable(), userId: GitHubUserId })
 )
 export const BotGitHubUnlink = lazyZodSchema(() => z.object({ userId: GitHubUserId }))
-
-const DiscordSnowflake = lazyZodSchema(() => z.string().regex(DISCORD_SNOWFLAKE_PATTERN))
-export const BotDiscordGuild = lazyZodSchema(() => z.object({ guildId: DiscordSnowflake }))
-export const BotDiscordUnlink = lazyZodSchema(() => z.object({ userId: DiscordSnowflake }))
-export const BotDiscordPeople = lazyZodSchema(() =>
-  z.object({ guildId: DiscordSnowflake, query: Query })
-)
-export const BotDiscordDefaultBot = lazyZodSchema(() =>
-  z.object({
-    botId: Id.nullable(),
-    guildId: DiscordSnowflake.optional(),
-    userId: DiscordSnowflake.optional()
-  })
-)
 
 export const BotLarkStartQr = lazyZodSchema(() => z.object({ botId: Id, region: LarkRegionSchema }))
 export const BotLarkQrSession = lazyZodSchema(() => z.object({ sessionId: Id }))
@@ -115,33 +61,11 @@ export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   })
 )
 
-/** One of the host account's linked Slack, GitHub or Linear people. */
+/** One of the host account's linked GitHub or Linear people. */
 export const BotLinkedAccount = lazyZodSchema(() =>
   z.object({
     source: z.enum(CONNECTOR_LINK_SOURCES),
     workspaceId: Id,
     userId: Id
   })
-)
-
-const TelegramNumericId = lazyZodSchema(() => z.string().regex(TELEGRAM_NUMERIC_ID_PATTERN))
-/** `replaceTelegramBotId`: Reconnect; that link and its people move to the new bot once it pairs. */
-export const BotTelegramStartPairing = lazyZodSchema(() =>
-  z.object({ botId: Id, replaceTelegramBotId: TelegramNumericId.optional() })
-)
-/** A pasted @BotFather token; it goes only to Telegram and this host's own credential store. */
-export const BotTelegramConnectToken = lazyZodSchema(() =>
-  z.object({
-    botId: Id,
-    token: z.string().trim().min(1).max(200),
-    replaceTelegramBotId: TelegramNumericId.optional()
-  })
-)
-export const BotTelegramPairingId = lazyZodSchema(() => z.object({ pairingId: Id }))
-export const BotTelegramId = lazyZodSchema(() => z.object({ telegramBotId: TelegramNumericId }))
-export const BotTelegramPeople = lazyZodSchema(() =>
-  z.object({ telegramBotId: TelegramNumericId, query: Query })
-)
-export const BotTelegramDisconnect = lazyZodSchema(() =>
-  z.object({ botId: Id, telegramBotId: TelegramNumericId })
 )

@@ -1,5 +1,4 @@
 import { readdir, readFile, rmdir, unlink, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseTree, type ParseError } from 'jsonc-parser'
@@ -11,12 +10,9 @@ import {
   removeJsonNode
 } from '../../mcp-servers/agent-configs/json-property-removal'
 import { ORCA_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
-import { ORCA_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
-import { ORCA_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
-import { ORCA_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
 
-/** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
-export type PluginHookAgent = 'opencode' | 'pi' | 'omp' | 'prime-agent'
+/** OpenCode loads Orca's status code as plugin files, outside the hook registry. */
+export type PluginHookAgent = 'opencode'
 
 export type PluginHookFiles = { agent: PluginHookAgent; paths: string[] }
 
@@ -26,18 +22,7 @@ type Locations = { homeDir?: string; openCodeConfigDir?: string }
 
 // Every generated OpenCode plugin reads Orca's hook endpoint variables.
 const OPENCODE_MARKER = 'ORCA_AGENT_HOOK_'
-const PI_MARKER = '@orca-managed-pi-extension'
 const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'orca-opencode2-status.js']
-const PI_EXTENSION_FILES = [
-  ORCA_PI_EXTENSION_FILE,
-  ORCA_PI_PREFILL_EXTENSION_FILE,
-  ORCA_PI_AGENT_STATUS_EXTENSION_FILE
-]
-const PI_HOMES: readonly { agent: PluginHookAgent; dir: string }[] = [
-  { agent: 'pi', dir: '.pi' },
-  { agent: 'omp', dir: '.omp' },
-  { agent: 'prime-agent', dir: '.prime' }
-]
 
 async function hasMarker(path: string, marker: string): Promise<boolean> {
   try {
@@ -62,22 +47,9 @@ function openCodeCandidates(configDir: string): string[] {
 
 /** Only files carrying Orca's marker; a user's file with the same name is never listed. */
 export async function findPluginHookFiles(locations: Locations = {}): Promise<PluginHookFiles[]> {
-  const home = locations.homeDir ?? homedir()
   const configDir = locations.openCodeConfigDir ?? resolveOpenCodeConfigDirectory()
-  const entries = await Promise.all([
-    withMarker(openCodeCandidates(configDir), OPENCODE_MARKER).then((paths): PluginHookFiles => ({
-      agent: 'opencode',
-      paths
-    })),
-    ...PI_HOMES.map(async ({ agent, dir }): Promise<PluginHookFiles> => ({
-      agent,
-      paths: await withMarker(
-        PI_EXTENSION_FILES.map((file) => join(home, dir, 'agent', 'extensions', file)),
-        PI_MARKER
-      )
-    }))
-  ])
-  return entries.filter((entry) => entry.paths.length > 0)
+  const paths = await withMarker(openCodeCandidates(configDir), OPENCODE_MARKER)
+  return paths.length > 0 ? [{ agent: 'opencode', paths }] : []
 }
 
 async function readTextOrNull(path: string): Promise<string | null> {

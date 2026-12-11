@@ -18,11 +18,7 @@ import {
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
 import { isSkillFolderOwnerOthersRead } from '../../../shared/native-chat/input/commands/native-chat-agent-profiles'
 import { stablePathId } from './skill-discovery-classification'
-import {
-  resolveDefaultHermesSkillsRoot,
-  resolveEnvironmentHermesSkillsRoot,
-  resolveEnvironmentSkillProviderRoots
-} from '../providers/skill-provider-runtime-roots'
+import { resolveEnvironmentSkillProviderRoots } from '../providers/skill-provider-runtime-roots'
 
 export type SkillScanRoot = Omit<SkillDiscoverySource, 'exists' | 'skippedReason'>
 type SkillDiscoveryPathApi = Pick<typeof posix, 'basename' | 'join'>
@@ -107,28 +103,13 @@ function providerRepoSources(
 
 // Home folders these agents also read; they install into the canonical `~/.agents/skills` root.
 const HOME_SKILL_FOLDERS: readonly (readonly [AgentType, string, readonly string[]])[] = [
-  ['gemini', 'Gemini CLI home', ['.gemini', 'skills']],
-  ['droid', 'Droid home', ['.factory', 'skills']],
-  ['opencode', 'OpenCode home', ['.config', 'opencode', 'skills']],
-  ['pi', 'Pi home', ['.pi', 'agent', 'skills']],
-  ['omp', 'OMP home', ['.omp', 'agent', 'skills']],
-  ['qoder', 'Qoder home', ['.qoder', 'skills']],
-  ['prime-agent', 'Prime Agent home', ['.prime', 'agent', 'skills']],
-  // Muse also reads XDG config home.
-  ['muse', 'Muse home', ['.config', 'muse', 'skills']],
-  ['copilot', 'Copilot home', ['.copilot', 'skills']]
+  ['opencode', 'OpenCode home', ['.config', 'opencode', 'skills']]
 ]
 
 // Project folders these agents also read; they install into the canonical `.agents/skills` root.
 const PROJECT_SKILL_FOLDERS: readonly (readonly [AgentType, string, SkillProvider[]])[] = [
   ['codex', '.codex', ['codex']],
-  ['cursor', '.cursor', ['agent-skills']],
-  ['droid', '.factory', ['agent-skills']],
-  ['copilot', '.github', ['agent-skills']],
-  ['qoder', '.qoder', ['agent-skills']],
-  ['opencode', '.opencode', ['agent-skills']],
-  ['prime-agent', '.prime/agent', ['agent-skills']],
-  ['omp', '.omp', ['agent-skills']]
+  ['opencode', '.opencode', ['agent-skills']]
 ]
 
 export function buildSkillDiscoverySources(
@@ -148,10 +129,6 @@ export function buildSkillDiscoverySources(
   const cwd = args.cwd ?? process.cwd()
   const providerRootOverrides =
     args.providerRootOverrides ?? (args.pathApi ? {} : resolveEnvironmentSkillProviderRoots())
-  // Read HERMES_HOME only on this process's host; a custom path adapter describes another host with POSIX Hermes defaults.
-  const hermesSkillsRoot = args.pathApi
-    ? pathApi.join(home, '.hermes', 'skills')
-    : (resolveEnvironmentHermesSkillsRoot() ?? resolveDefaultHermesSkillsRoot({ homeDir: home }))
   const roots: SkillScanRoot[] = [
     // Why: Codex reads `.agents/skills` today; this legacy home still holds older installs.
     source(
@@ -191,16 +168,6 @@ export function buildSkillDiscoverySources(
         ['agent-skills'],
         owner
       )
-    ),
-    source('home-hermes', 'Hermes home', hermesSkillsRoot, 'home', ['agent-skills'], 'hermes'),
-    // Cursor writes its own built-in skills here; they cannot be deleted like a user's.
-    source(
-      'home-cursor-builtin',
-      'Cursor',
-      pathApi.join(home, '.cursor', 'skills-cursor'),
-      'bundled',
-      ['agent-skills'],
-      'cursor'
     ),
     // Why: Antigravity also reads its CLI's skill folder beside the `config/skills` install root.
     source(

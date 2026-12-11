@@ -26,7 +26,7 @@ import {
   formatGmailRead,
   formatGmailSearch
 } from './google-read-format'
-import { refuseForwardedShell, saveDownload } from '../slack/slack-action-files'
+import { refuseForwardedShell, saveDownload } from '../bots/cli-connector-files'
 
 export const GOOGLE_READ_HANDLERS: Record<string, CommandHandler> = {
   'gmail search': async ({ flags, client, json }) => {

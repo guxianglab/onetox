@@ -14,7 +14,6 @@ import {
 } from './connectors/external-conversation-link'
 import type { NativeChatBlock } from './native-chat/native-chat-types'
 import { fenceQuotedText } from './quoted-text-fence'
-import { slackMarkupShownText } from './connectors/slack-message-markup'
 
 const PLACE_KINDS: Record<ConnectorAsker['place']['kind'], string> = {
   direct_message: 'direct message',
@@ -362,10 +361,8 @@ export function connectorMessageShown(message: ShownMessage): {
   if (shown === null || !only) {
     return { blocks }
   }
-  // Slack's markup stays in what the agent reads; the chat shows it as Slack does.
-  const slack = message.asker?.source === 'slack' ? slackMarkupShownText(shown) : null
-  const updated = blocks.map((b) => (b === only ? { ...b, text: slack ? slack.text : shown } : b))
-  return slack ? { blocks: updated, drawnMarkdown: slack.markdown } : { blocks: updated }
+  const updated = blocks.map((b) => (b === only ? { ...b, text: shown } : b))
+  return { blocks: updated }
 }
 
 /** A message's blocks as the chat shows them; see `connectorMessageShown`. */

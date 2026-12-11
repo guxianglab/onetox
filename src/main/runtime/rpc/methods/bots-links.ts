@@ -4,7 +4,7 @@ import type { BotsCloudClient } from '../../../connector-cloud/bots-cloud-client
 import { clearWorkspaceLogin } from '../../../linear/accounts/linear-login-store'
 import { defineMethod } from '../core'
 import { requireTeamSharing } from './bots-caller-gates'
-import { withHostCloudClient } from './bots-slack'
+import { withHostCloudClient } from './bots-cloud-client'
 
 /** A Linear workspace's login came with its link (bots.linear.unlink); it goes with the last one. */
 async function forgetLinearLoginOnceUnlinked(

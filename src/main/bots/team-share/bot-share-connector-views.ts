@@ -5,14 +5,8 @@
 import type { Bot } from '../../../shared/bot-types'
 import type { BotOwnTool, BotToolProblem, BotTools } from '../../../shared/bot-tools'
 import type { BotToolSignInStatus } from '../../../shared/bot-tool-sign-in'
-import type { ComposioConnections, ComposioStatus } from '../../../shared/composio/composio-apps'
-import type {
-  ConnectorBotSlackState,
-  ConnectorBotSlackStateResponse
-} from '../../../shared/connector-bot-slack-contract'
 import type { ConnectorLinearState } from '../../../shared/connector-bot-linear-contract'
 import type { ConnectorGitHubState } from '../../../shared/connector-bot-github-contract'
-import type { ConnectorDiscordState } from '../../../shared/connector-bot-discord-contract'
 import type {
   GoogleAccountView,
   GoogleStatusView
@@ -21,47 +15,6 @@ import type {
 /** Another agent's id reads as none, so a teammate never learns of the owner's other agents. */
 const onlyShared = (botId: string | null, sharedBotId: string): string | null =>
   botId === sharedBotId ? botId : null
-
-function slackState(state: ConnectorBotSlackState): ConnectorBotSlackState {
-  switch (state.state) {
-    case 'not_created':
-      return { state: 'not_created' }
-    case 'uncertain':
-    case 'grant_expired':
-      return { state: state.state, teamId: state.teamId }
-    case 'created':
-      return {
-        state: 'created',
-        teamId: state.teamId,
-        appId: state.appId,
-        oauthFailure: state.oauthFailure
-      }
-    case 'installed':
-      return {
-        state: 'installed',
-        teamId: state.teamId,
-        appId: state.appId,
-        botUserId: state.botUserId,
-        installerUserId: state.installerUserId,
-        teamName: state.teamName,
-        installerName: state.installerName,
-        updateNeeded: state.updateNeeded,
-        updateAvailable: state.updateAvailable,
-        postAs: state.postAs,
-        postAsPending: state.postAsPending,
-        poster: state.poster
-          ? { name: state.poster.name, avatarUrl: state.poster.avatarUrl }
-          : undefined,
-        computerName: state.computerName
-      }
-  }
-}
-
-export function botShareSlackState(
-  state: ConnectorBotSlackStateResponse
-): ConnectorBotSlackStateResponse {
-  return { ...slackState(state), ...(state.teams ? { teams: state.teams.map(slackState) } : {}) }
-}
 
 export function botShareLinearState(
   state: ConnectorLinearState,
@@ -108,43 +61,6 @@ export function botShareGitHubState(
   }
 }
 
-export function botShareDiscordState(
-  state: ConnectorDiscordState,
-  sharedBotId: string
-): ConnectorDiscordState {
-  return {
-    allowed: false,
-    canInstall: false,
-    accounts: state.accounts.map((account) => ({
-      userId: account.userId,
-      username: account.username,
-      displayName: account.displayName,
-      ...(account.defaultBotId !== undefined
-        ? { defaultBotId: onlyShared(account.defaultBotId, sharedBotId) }
-        : {})
-    })),
-    defaultBotId: onlyShared(state.defaultBotId, sharedBotId),
-    guilds: state.guilds.map((guild) => ({
-      guildId: guild.guildId,
-      name: guild.name,
-      installed: guild.installed,
-      joined: guild.joined,
-      defaultBotId: onlyShared(guild.defaultBotId, sharedBotId),
-      ...(guild.defaultBotByUserId
-        ? {
-            defaultBotByUserId: Object.fromEntries(
-              Object.entries(guild.defaultBotByUserId).map(([userId, botId]) => [
-                userId,
-                onlyShared(botId, sharedBotId)
-              ])
-            )
-          }
-        : {}),
-      connectedAt: guild.connectedAt
-    }))
-  }
-}
-
 /** An account by its label and which services work: not the app it signed in through, Google's own
  *  words, or a link to turn an API on (both name the owner's Cloud project). */
 function googleAccount(account: GoogleAccountView): GoogleAccountView {
@@ -169,14 +85,6 @@ export function botShareGoogleStatus(view: GoogleStatusView, sharedBot: Bot): Go
     bots: view.bots
       .filter((bot) => bot.id === sharedBot.id)
       .map((bot) => ({ id: bot.id, name: bot.name, accounts: bot.accounts?.slice() }))
-  }
-}
-
-export function botShareComposioStatus(status: ComposioStatus): ComposioStatus {
-  return {
-    key: status.key,
-    limit: status.limit ? { retryAt: status.limit.retryAt } : null,
-    added: status.added
   }
 }
 
@@ -212,20 +120,6 @@ export function botShareToolProblems(
   return Object.fromEntries(
     Object.entries(problems).map(([name, problem]) => [name, { kind: problem.kind }])
   )
-}
-
-/** The apps it signed in to and as whom, without any sign-in still under way (its link). */
-export function botShareComposioConnections(answer: ComposioConnections): ComposioConnections {
-  return {
-    connections: answer.connections.map((connection) => ({
-      id: connection.id,
-      app: connection.app,
-      name: connection.name,
-      status: connection.status,
-      label: connection.label
-    })),
-    pending: []
-  }
 }
 
 /** A cloud answer with its value seen through `view`; a refusal passes as it came. */

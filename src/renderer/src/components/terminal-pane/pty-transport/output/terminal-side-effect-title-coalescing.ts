@@ -1,7 +1,6 @@
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatus } from '../../../../../../shared/agent-status/title/agent-title-core'
 import { detectAgentStatusFromTitle } from '../../../../../../shared/agent-status/title/agent-title-status'
-import { hermesNativeTitleStatus } from '../../../../../../shared/agent-status/title/providers/hermes-terminal-title'
 import { jcodePaneTitleStatus } from '../../../../../../shared/agent-status/title/providers/jcode-terminal-title'
 import { resolveExplicitTerminalTitleAgentType } from '../../../../../../shared/agent-status/title/terminal-title-agent-type'
 import type { TerminalSideEffectFact } from '../../../../../../shared/terminal/output/terminal-side-effect-facts'
@@ -31,9 +30,7 @@ function classifyTitleForCoalescing(
     rawTitle: fact.rawTitle,
     displayOwnerAgentType: ownerAgentType
   })
-  const providerStatus =
-    hermesNativeTitleStatus(fact.rawTitle, ownerAgentType === 'hermes' ? 'hermes' : null) ??
-    jcodePaneTitleStatus(fact.rawTitle, ownerAgentType)
+  const providerStatus = jcodePaneTitleStatus(fact.rawTitle, ownerAgentType)
   return {
     ownerAgentType,
     rawStatus: providerStatus ?? detectAgentStatusFromTitle(decision.rawTitle),

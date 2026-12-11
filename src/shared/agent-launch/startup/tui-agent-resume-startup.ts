@@ -22,13 +22,7 @@ import { normalizeRuntimePathForComparison } from '../../file-access/cross-platf
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { dropRecordedAgentPermissionArgs } from '../permissions/tui-agent-permission-lift'
 import { claudeResumeFolderPrefix, type ClaudeResumeFolder } from './claude-resume-folder'
-import {
-  agentSessionRecordedOnAnotherOs,
-  sessionPathUnopenableOnHost
-} from './agent-resume-recorded-os'
-
-// These open their session by path (Hermes by store), which reads across the WSL boundary.
-const OPENS_SESSION_BY_PATH: ReadonlySet<TuiAgent> = new Set(['pi', 'prime-agent', 'omp', 'hermes'])
+import { agentSessionRecordedOnAnotherOs } from './agent-resume-recorded-os'
 
 export function buildAgentResumeStartupPlan(args: {
   agent: ResumableTuiAgent
@@ -66,18 +60,7 @@ export function buildAgentResumeStartupPlan(args: {
   const { cwd, transcriptPath } = args.providerSession
   const agentHostPlatform =
     args.agentHostPlatform === undefined ? args.platform : args.agentHostPlatform
-  const opensByPath = OPENS_SESSION_BY_PATH.has(args.agent)
-  const openedPath =
-    args.agent === 'omp' ? args.ompResumeFilePath?.trim() || transcriptPath : transcriptPath
-  if (
-    agentSessionRecordedOnAnotherOs(
-      { cwd, transcriptPath: opensByPath ? undefined : transcriptPath },
-      agentHostPlatform
-    ) ||
-    (opensByPath &&
-      args.agent !== 'hermes' &&
-      sessionPathUnopenableOnHost(openedPath, agentHostPlatform))
-  ) {
+  if (agentSessionRecordedOnAnotherOs({ cwd, transcriptPath }, agentHostPlatform)) {
     return null
   }
   // Codex otherwise asks for its old folder, even if deleted (#17745). Keep before resume so argv removal preserves the folder choice.

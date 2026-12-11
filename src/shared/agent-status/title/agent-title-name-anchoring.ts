@@ -1,48 +1,24 @@
-import {
-  AGY_AGENT_NAME_RE,
-  DROID_AGENT_NAME_RE,
-  HERMES_AGENT_NAME_RE,
-  titleHasAgentName
-} from './agent-name-token-match'
-import { isCursorAgentTitle } from './agent-title-core'
+import { AGY_AGENT_NAME_RE, titleHasAgentName } from './agent-name-token-match'
 import { stripLeadingAgentTitleDecorationOrEmpty } from './agent-title-decoration'
 import type { TerminalAgent } from '../identity/terminal-agent'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../agent-launch/catalog/tui-agent-display-names'
-import { isMCodeTerminalTitle } from './providers/mcode-terminal-title'
 
 /** Names matched as whole tokens, paired with the agent each identifies. */
 const NAME_TOKENS: readonly (readonly [string, TerminalAgent])[] = [
   ['claude', 'claude'],
-  ['openclaude', 'openclaude'],
   ['codex', 'codex'],
-  ['copilot', 'copilot'],
-  ['cursor', 'cursor'],
-  ['gemini', 'gemini'],
   ['antigravity', 'antigravity'],
-  ['opencode', 'opencode'],
-  ['mimo', 'mimo-code'],
-  ['minimax code', 'minimax-code'],
-  ['openclaw', 'openclaw'],
-  ['aider', 'aider'],
-  ['grok', 'grok'],
-  ['devin', 'devin']
+  ['opencode', 'opencode']
 ]
 
 /** Agents whose name is matched by a dedicated pattern rather than a plain token. */
 const PATTERN_NAMES: readonly (readonly [RegExp, TerminalAgent])[] = [
-  [AGY_AGENT_NAME_RE, 'antigravity'],
-  [DROID_AGENT_NAME_RE, 'droid'],
-  [HERMES_AGENT_NAME_RE, 'hermes']
+  [AGY_AGENT_NAME_RE, 'antigravity']
 ]
 
 /** Catalog labels known to be emitted as terminal titles, not merely presented in Orca's UI. */
 const EMITTED_DISPLAY_LABEL_AGENTS = [
-  'claude-agent-teams',
-  'mimo-code',
-  'minimax-code',
-  'prime-agent',
-  'command-code',
-  'copilot'
+  'claude-agent-teams'
 ] as const satisfies readonly TerminalAgent[]
 
 const DISPLAY_LABELS = [
@@ -50,16 +26,12 @@ const DISPLAY_LABELS = [
     (agent) => [TUI_AGENT_DISPLAY_NAMES[agent].toLowerCase(), agent] as const
   ),
   ['claude code', 'claude'],
-  ['gemini cli', 'gemini'],
   ['agent teams', 'claude-agent-teams']
 ] satisfies readonly (readonly [string, TerminalAgent])[]
 
 const WINDOWS_LAUNCHER_SUFFIX_RE = /\.(?:exe|cmd|bat|ps1)$/i
 const RESERVED_OWNER_IDS: ReadonlyMap<string, TerminalAgent> = new Map([
-  ['pi', 'pi'],
-  ['omp', 'omp'],
-  ['claude-agent-teams', 'claude-agent-teams'],
-  ['qwen-code', 'qwen-code']
+  ['claude-agent-teams', 'claude-agent-teams']
 ])
 
 export function namesIn(text: string): TerminalAgent[] {
@@ -104,10 +76,6 @@ function agentForBareName(text: string): TerminalAgent | null {
 
 export function agentForWholeTitle(text: string): TerminalAgent | null {
   const trimmed = text.trim()
-  // MCode's app-name suffix owns its title even when the session name is a path.
-  if (isMCodeTerminalTitle(trimmed)) {
-    return 'minimax-code'
-  }
   if (!trimmed || /[\\/]/.test(trimmed)) {
     return null
   }
@@ -158,9 +126,6 @@ export function isNeutralAgentTitleWrapper(header: string): boolean {
 
 /** Native frames identify an agent by a complete name, a named status, or a name before task text. */
 export function agentForNativeFrame(text: string): TerminalAgent | null {
-  if (isCursorAgentTitle(text)) {
-    return 'cursor'
-  }
   const undecorated = stripLeadingAgentTitleDecorationOrEmpty(text).trim()
   const frameName = NATIVE_PAYLOAD_RE.test(undecorated)
     ? undecorated.replace(NATIVE_PAYLOAD_RE, '')
@@ -173,13 +138,11 @@ export function agentForNativeFrame(text: string): TerminalAgent | null {
 
 function agentForNativeName(text: string): TerminalAgent | null {
   const normalized = text.replace(WINDOWS_LAUNCHER_SUFFIX_RE, '').toLowerCase()
-  if (normalized === 'jcode' || normalized === 'opencode2') {
+  if (normalized === 'opencode2') {
     return normalized
   }
   const agent = agentForBareName(text)
-  // Emitted aliases and Cursor/Pi/OMP use their own closed grammars, not arbitrary named tasks.
   return agent &&
-    agent !== 'cursor' &&
     (NAME_TOKENS.some(([, native]) => native === agent) ||
       PATTERN_NAMES.some(([, native]) => native === agent))
     ? agent

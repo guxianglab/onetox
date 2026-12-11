@@ -1,23 +1,12 @@
 import type { AgentSessionIdleConfirmation } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
-import { ACP_UNKNOWN_WORK, acpRelayOpenWork } from '../process/acp-relay-work-markers'
+import { acpRelayOpenWork } from '../process/acp-relay-work-markers'
 import type { AcpTimelineTranslator } from '../timeline/acp-timeline-translator'
-import { isAcpReadySession, type AcpStructuredChild } from './children/acp-structured-child'
-
-function ompHasUnknownBackgroundWork(session: AcpStructuredChild): boolean {
-  const kept = session.connection.kept
-  return (
-    session.spec.agent === 'omp' &&
-    ((session.lane?.translator.idleWork.size ?? 0) > 0 || kept?.openWorkUntracked === true)
-  )
-}
+import type { AcpStructuredChild } from './children/acp-structured-child'
 
 /**
- * The open work a detached agent's idle stop counts. OMP's background jobs/services and Droid's
- * subagents can outlive their closed calls with no line the daemon reads: OMP detaches untracked
- * (`null`, bounded by the detached cap) while mid-turn or carrying unknown work, and Droid carries
- * its subagent marker as work nothing ends. A turn the agent began itself has no end the daemon
- * reads, so its running calls count, each until its final status, as the open app keeps them
- * running past the turn's quiet end.
+ * The open work a detached agent's idle stop counts. A turn the agent began itself has no end the
+ * daemon reads, so its running calls count, each until its final status, as the open app keeps
+ * them running past the turn's quiet end.
  */
 export function acpChildRelayOpenWork(
   session: AcpStructuredChild | undefined
@@ -26,12 +15,8 @@ export function acpChildRelayOpenWork(
   if (!session || !translator) {
     return null
   }
-  const midTurn = session.turns?.running !== false || session.lane?.openTurnId !== null
-  if (session.spec.agent === 'omp' && (midTurn || ompHasUnknownBackgroundWork(session))) {
-    return null
-  }
   const wakePinned = new Set(translator.backgroundTasks.wakePinnedIds)
-  const work = acpRelayOpenWork({
+  return acpRelayOpenWork({
     tasks: [
       ...translator.backgroundTasks.runningIds.filter((id) => !wakePinned.has(id)),
       ...(translator.agentTurnCalls()?.ids() ?? [])
@@ -39,12 +24,6 @@ export function acpChildRelayOpenWork(
     wakeTasks: [...wakePinned],
     subagents: translator.subagents.openIds
   })
-  const droidUnknown =
-    session.spec.agent === 'droid' &&
-    (midTurn ||
-      translator.subagents.anyStarted ||
-      (session.connection.kept?.openWork(ACP_UNKNOWN_WORK).length ?? 0) > 0)
-  return droidUnknown ? { ...work, [ACP_UNKNOWN_WORK]: [['subagent']] } : work
 }
 
 /** Background work kept out of live child work (unverifiable error leftovers or live child calls). */

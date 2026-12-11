@@ -17,7 +17,6 @@ import { connectorReviewText } from '../../shared/connector-review-text'
 import type { ConnectorResult } from './connector-cloud-request'
 import type { ConnectorTransport } from './connector-machine'
 import { connectorRetryDelayMs } from './connector-outbox'
-import { slackBotPostBody, slackReplyBody } from './connector-slack-text'
 
 const REPLY_ATTEMPTS = 3
 // A longer Retry-After fails the reply rather than holding the agent's command.
@@ -35,11 +34,10 @@ export type ConnectorReplyBody = {
   answerDeliveryId?: string
 }
 
-/** For a cloud that takes no review; Slack's notes are scrubbed before they join the text. */
+/** For a cloud that takes no review. */
 export function foldConnectorReview(written: ConnectorReplyBody): ConnectorReplyBody {
-  const body = slackReplyBody(written)
-  const { review, ...rest } = body
-  return review ? { ...rest, text: connectorReviewText(body.text, review) } : body
+  const { review, ...rest } = written
+  return review ? { ...rest, text: connectorReviewText(written.text, review) } : written
 }
 
 /** Retries an unreachable or busy cloud with the same idempotency key, which never posts twice, and
@@ -80,7 +78,7 @@ export function postConnectorReply(
     transport,
     {
       path: CONNECTOR_PATHS.replies,
-      body: { v: 1, ...slackReplyBody(body) },
+      body: { v: 1, ...body },
       schema: ConnectorReplyResponse
     },
     signal,
@@ -113,7 +111,7 @@ export async function postConnectorBotMessage(
   signal: AbortSignal,
   random: () => number = Math.random
 ): Promise<ConnectorResult<ConnectorBotPostAnswer>> {
-  const body = slackBotPostBody(written)
+  const body = written
   if ('ref' in body) {
     // The actions route's post, queued once per postId as the bot's other posts are.
     const { postId, ref, text, turnFor } = body

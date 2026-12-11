@@ -23,8 +23,6 @@ import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data
 import { getWorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { shutdownWatchersOnce } from '../startup/quit/filesystem-watcher-quit-shutdown'
 
-// Config deletion is best effort, not durable state.
-const GROK_HOOK_CLEANUP_DEADLINE_MS = 2_000
 // Allow pack-refs time to terminate and unlink its lock.
 const REF_MAINTENANCE_QUIT_DEADLINE_MS = 2_000
 
@@ -85,32 +83,6 @@ function stopPluginsAndSessions(
   return { pluginHostShutdown, codexBackfillRecoveryShutdown, structuredAgentSessionShutdown }
 }
 
-function cleanUpGrokHooksOnWindows(): Promise<void> {
-  // Windows bare hook paths lack POSIX ORCA_PANE_KEY guards, so remove Grok hooks on quit; bound cleanup because GROK_HOME can be a stalled network mount.
-  if (process.platform !== 'win32') {
-    return Promise.resolve()
-  }
-  return settleWithinMs(
-    import('../agent-hooks/installation/managed-agent-hook-controls').then(
-      ({ removeManagedAgentHooksAsync }) => removeManagedAgentHooksAsync({ agents: ['grok'] })
-    ),
-    GROK_HOOK_CLEANUP_DEADLINE_MS
-  ).then((settled) => {
-    if (settled.outcome === 'timed-out') {
-      console.warn('[agent-hooks] Grok hook cleanup on quit timed out')
-      return
-    }
-    if (settled.outcome === 'failed') {
-      console.warn('[agent-hooks] Grok hook cleanup on quit failed:', settled.error)
-      return
-    }
-    // Removal failures can be fulfilled status results; inspect their detail too.
-    for (const status of settled.value.filter((entry) => entry.detail)) {
-      console.warn(`[agent-hooks] ${status.agent} hook cleanup on quit: ${status.detail}`)
-    }
-  })
-}
-
 /**
  * Will-quit: starts every core teardown in today's order and returns its named joins.
  * Final saves wait only for pane grids, paint ledger, removals and the checkpoint; SSH leases are
@@ -155,7 +127,6 @@ export function beginDesktopCoreShutdown(
   // Chat teardown reads background work afterward; clearing status loses subagent/command-only resume offers.
   agentHookServer.stop({ keepStatus: true })
   botToolRelay.close()
-  const grokHookCleanup = cleanUpGrokHooksOnWindows()
   // Dispose relay timers and wsl.exe children explicitly rather than rely on pipe teardown.
   disposeLoadedWslHookRelays()
   // A closed WSL-host channel still in its EOF grace must not outlive the app.
@@ -169,11 +140,7 @@ export function beginDesktopCoreShutdown(
   // The connector is fenced; previously queued turn ends and memory history rows land now.
   const connectorTurnEndsFlush = ConnectorTurnEvents.settled()
   const botMemoryHistoryFlush = runtime?.bots.memory.historySettled() ?? Promise.resolve()
-  // Which Slack drawing each bot shows, unsaved after a failed write: one bounded last try.
-  const botSlackIconRecordsFlush =
-    runtime?.bots.slackIcons.shownRecords.finalSave() ?? Promise.resolve()
   const browserJoins = native.retireBrowsers()
-  const emulatorShutdown = runtime?.getEmulatorBridge()?.destroyAllSessions() ?? Promise.resolve()
   const finalStore = profile.store
   const beginSshShutdownAndFinalSave = (removalStopped: boolean) => {
     // Mark SSH leases detached synchronously immediately before final flush; no await may separate mutation from save.
@@ -250,12 +217,10 @@ export function beginDesktopCoreShutdown(
     ...browserJoins,
     { name: 'runtime-rpc', promise: rpcStopAndClear },
     { name: 'watchers', promise: watcherShutdown },
-    { name: 'emulator', promise: emulatorShutdown },
     ...browserClientHostJoins,
     { name: 'ssh', promise: sshShutdown },
     { name: 'plugin-hosts', promise: pluginHostShutdown },
     { name: 'skill-uploads', promise: skillUploadShutdown },
-    { name: 'grok-hooks', promise: grokHookCleanup },
     { name: 'wsl-channels', promise: wslChannelCleanup },
     { name: 'ref-maintenance', promise: refMaintenanceShutdown },
     { name: 'codex-backfill-recovery', promise: codexBackfillRecoveryShutdown },
@@ -265,7 +230,6 @@ export function beginDesktopCoreShutdown(
     { name: 'stats', promise: statsFlush },
     { name: 'connector-turn-ends', promise: connectorTurnEndsFlush },
     { name: 'bot-memory-history', promise: botMemoryHistoryFlush },
-    { name: 'bot-slack-icon-records', promise: botSlackIconRecordsFlush },
     { name: 'state', promise: storeFlush }
   ]
 }

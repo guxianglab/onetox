@@ -7,21 +7,8 @@ export const AGENT_CLI_UPDATE_MOBILE_RUNTIME_CAPABILITY = 'agent-cli-update.mobi
 export const AGENT_CLI_UPDATE_AGENTS = [
   'claude',
   'codex',
-  'grok',
   'opencode',
   'opencode2',
-  'omp',
-  'copilot',
-  'kimi',
-  'cursor',
-  'hermes',
-  'goose',
-  'aug',
-  'kilo',
-  'mimo-code',
-  'qwen-code',
-  'devin',
-  'codebuddy',
   'antigravity',
   'dsh'
 ] as const

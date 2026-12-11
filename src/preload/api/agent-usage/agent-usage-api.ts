@@ -17,10 +17,6 @@ import type {
   OpenCodeUsageSnapshot
 } from '../../../shared/agent-usage/analytics/opencode-usage-types'
 import type {
-  MuseUsageBreakdownKind,
-  MuseUsageSnapshot
-} from '../../../shared/agent-usage/analytics/muse-usage-types'
-import type {
   AntigravityTargetUsageRead,
   ClaudeRateLimitResetResult,
   CodexRateLimitResetResult,
@@ -70,8 +66,6 @@ export type CodexUsageApi = UsageProviderApi<CodexUsageSnapshot, CodexUsageBreak
 
 export type OpenCodeUsageApi = UsageProviderApi<OpenCodeUsageSnapshot, OpenCodeUsageBreakdownKind>
 
-export type MuseUsageApi = UsageProviderApi<MuseUsageSnapshot, MuseUsageBreakdownKind>
-
 export type RateLimitsApi = {
   get: () => Promise<RateLimitState>
   getReadings?: (hostId?: string) => Promise<UsageReadingsSnapshot>
@@ -84,12 +78,7 @@ export type RateLimitsApi = {
   fetchInactiveClaudeAccounts: (nativeChatPreview?: boolean, force?: boolean) => Promise<void>
   fetchInactiveCodexAccounts: (force?: boolean) => Promise<void>
   fetchInactiveAntigravityAccounts: (force?: boolean) => Promise<void>
-  refreshGrok: () => Promise<RateLimitState>
-  refreshKimi: () => Promise<RateLimitState>
-  refreshCursor: () => Promise<RateLimitState>
-  refreshCopilot: () => Promise<RateLimitState>
   refreshOpenCodeGo: () => Promise<RateLimitState>
-  refreshZcode: () => Promise<RateLimitState>
   refreshDeepSeek: () => Promise<RateLimitState>
   refreshAntigravity: () => Promise<RateLimitState>
   /** Null when this client cannot read another runtime's accounts (web). */

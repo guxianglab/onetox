@@ -2,10 +2,7 @@
 // (for a server, in that server's own browser session, whose loopback is the server's), and the host
 // waits for the return and redeems it as its own Orca account.
 import { randomUUID } from 'node:crypto'
-import {
-  BOT_SLACK_DESKTOP_ERRORS,
-  type BotSlackResult
-} from '../../shared/connector-bot-slack-contract'
+import { BOT_CLOUD_DESKTOP_ERRORS, type BotCloudResult } from '../../shared/connector-cloud-result'
 import type { ConnectorConnectSource } from '../../shared/connectors/connector-cloud-contract'
 import type { ConnectorConnectRedeem } from '../../shared/connector-contract/connect-messages'
 import {
@@ -16,7 +13,7 @@ import {
 } from './connector-connect'
 
 /** A trip's end: the linked account, or null when it ends at "Open Orca" and its deep link redeems. */
-export type ConnectorTripResult = BotSlackResult<ConnectorConnectRedeem | null>
+export type ConnectorTripResult = BotCloudResult<ConnectorConnectRedeem | null>
 
 export type ConnectorTripWait =
   | { state: 'waiting' }
@@ -45,7 +42,7 @@ export async function startConnectorTrip(
     addAccess?: ConnectAddAccess
     returnTo?: ConnectReturnTo
   }
-): Promise<BotSlackResult<{ tripId: string; authorizeUrl: string; addAccess?: true }>> {
+): Promise<BotCloudResult<{ tripId: string; authorizeUrl: string; addAccess?: true }>> {
   let opened: (url: string) => void = () => {}
   const page = new Promise<string>((resolve) => {
     opened = resolve
@@ -80,7 +77,7 @@ export async function startConnectorTrip(
     }
   }
   trips.delete(tripId)
-  return first.result.ok ? { ok: false, error: BOT_SLACK_DESKTOP_ERRORS.failed } : first.result
+  return first.result.ok ? { ok: false, error: BOT_CLOUD_DESKTOP_ERRORS.failed } : first.result
 }
 
 /** Waits a slice for the trip to end; a replaced or unknown trip has expired. */

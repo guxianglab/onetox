@@ -13,7 +13,6 @@ import { TurnDates } from './external-conversation-turn-dates'
 import type { ChatTurnsDeps } from './external-conversation-chat-turns-deps'
 import {
   endAdoptedTurn,
-  endMirroredTurn,
   endRepliedTurn,
   readOnce,
   turnFailure,
@@ -234,7 +233,6 @@ export class ChatTurns {
       this.deps.turnEnded?.(paneKey)
     }
     const linked = this.deps.linkedFor(paneKey)
-    const mirrored = news.kind === 'turn-ended' ? this.deps.mirrorTurn?.(news.sessionId) : null
     if (!linked) {
       // Unlinked mid-turn, its end still closes the turn, so a relinked chat's next turn names its delivery.
       if (news.kind !== 'prompt') {
@@ -281,10 +279,6 @@ export class ChatTurns {
       current: live,
       leave: turnLeave(linked.link, ended.turnId, this.deps.leaveLines, live)
     }
-    // A synced Orca-typed turn the thread didn't hear posts its reply too.
-    if (mirrored && !heard) {
-      return endMirroredTurn(end, mirrored, linked.link)
-    }
     // Someone in the thread spoke during it: the thread mirrors the chat, so it gets the answer
     // whatever opened the turn.
     if (adopted && !heard) {
@@ -322,7 +316,7 @@ export class ChatTurns {
         return live() ? end.leave.settle() : undefined
       }
       // Owner words steered in and posted to the thread go before the answer.
-      ;(mirrored ? mirrored.release : this.deps.emit)({
+      this.deps.emit({
         ...ended,
         turnId: originEnd.turnId,
         ...end.turnFor(turn),
@@ -331,7 +325,7 @@ export class ChatTurns {
         ...turnFailure(end, turn),
         ...(workLinks.length > 0 ? { links: workLinks } : {})
       })
-      end.leave.settle(mirrored ? 'held' : 'end')
+      end.leave.settle('end')
     })
   }
 

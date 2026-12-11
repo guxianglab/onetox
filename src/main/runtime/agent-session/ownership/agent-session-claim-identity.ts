@@ -116,9 +116,7 @@ export class AgentSessionClaimSigner {
       args.identity.agent,
       args.identity.providerSession.key,
       args.identity.providerSession.id,
-      args.identity.agent === 'pi' || args.identity.agent === 'prime-agent'
-        ? (args.identity.providerSession.transcriptPath ?? '')
-        : ''
+      ''
     ]
     const worktreeFields = [
       'orca-agent-session-worktree-v1',

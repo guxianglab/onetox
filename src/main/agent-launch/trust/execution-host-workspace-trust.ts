@@ -1,15 +1,10 @@
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
-import { markQoderWorkspaceTrusted } from '../../qoder/workspace-trust'
-import { markQwenWorkspaceTrusted } from '../../qwen-code/workspace-trust'
+import { resolve } from 'node:path'
 import {
   type AgentTrustPreset,
   markAntigravityWorkspaceTrusted,
-  markCodexProjectTrusted,
-  markCopilotFolderTrusted,
-  markCursorWorkspaceTrusted,
-  markKimiWorkspaceTrusted
+  markCodexProjectTrusted
 } from './agent-trust-presets'
 import { awaitAgentTrustWriteWithinDeadline } from './agent-trust-write-deadline'
 import { getAntigravityTrustLedgerPath } from './antigravity-workspace-trust-ownership'
@@ -50,29 +45,16 @@ export function launchedAgentHome(
 export const AGENT_TRUST_INHERITS_FROM_A_HOME: Record<AgentTrustPreset, boolean> = {
   claude: true,
   codex: false,
-  cursor: false,
-  copilot: true,
-  qoder: true,
-  'qoder-cn': true,
-  'qwen-code': true,
-  antigravity: false,
-  kimi: false
+  antigravity: false
 }
 
-/** Exact-folder agents that load project config (Kimi: MCP servers) from a trusted home or root. */
-const AGENT_TRUST_UNSAFE_AT_A_HOME: ReadonlySet<AgentTrustPreset> = new Set(['kimi'])
+const AGENT_TRUST_UNSAFE_AT_A_HOME: ReadonlySet<AgentTrustPreset> = new Set()
 
 /** Trust these agents’ starting folders; a workspace ancestor may not be a valid trust key. */
 export const AGENT_TRUST_KEYED_BY_START_FOLDER: Record<AgentTrustPreset, boolean> = {
   claude: false,
   codex: true,
-  cursor: false,
-  copilot: false,
-  qoder: false,
-  'qoder-cn': false,
-  'qwen-code': false,
-  antigravity: false,
-  kimi: true
+  antigravity: false
 }
 
 // Claude stores resolved paths; resolve also collapses .. when realpath fails.
@@ -112,23 +94,8 @@ async function writePreset(
     }
     case 'codex':
       return markCodexProjectTrusted(storedPath, host.codexConfigFiles())
-    case 'cursor':
-      return markCursorWorkspaceTrusted(storedPath, host.agentHome)
-    case 'copilot':
-      return markCopilotFolderTrusted(storedPath, host.agentHome, host.agentEnv)
-    case 'qoder-cn':
-      return markQoderWorkspaceTrusted(storedPath, host.agentHome, '.qoder-cn')
-    case 'qoder':
-      return markQoderWorkspaceTrusted(storedPath, host.agentHome)
-    case 'qwen-code':
-      return markQwenWorkspaceTrusted(storedPath, host.agentEnv ?? {}, host.agentHome)
     case 'antigravity':
       return markAntigravityWorkspaceTrusted(storedPath, host.agentHome, host.guestWorkspacePath)
-    case 'kimi':
-      return markKimiWorkspaceTrusted(
-        storedPath,
-        host.kimiHome || join(host.agentHome, '.kimi-code')
-      )
   }
 }
 

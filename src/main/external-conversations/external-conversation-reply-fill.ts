@@ -16,7 +16,6 @@ import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-o
 import { capAnswer } from '../connector-cloud/connector-snapshot'
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
 import { isQuietBotResult } from '../../shared/bot-quiet-result'
-import { isSlackDirectMessage } from '../../shared/connectors/slack-direct-message'
 import type { EmptyTurnRetry } from './external-conversation-reply-empty-retry'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
@@ -113,7 +112,7 @@ export function conversationReplyFill(
   journal: () => ReplyFillJournal | null,
   filled: () => void,
   pause?: UsageLimitPause,
-  askedByOwner?: AskedByOwner,
+  _askedByOwner?: AskedByOwner,
   retry?: EmptyTurnRetry,
   leftThread?: (
     conversation: JournalConnectorReplyRow['conversation'],
@@ -246,11 +245,7 @@ export function conversationReplyFill(
         }
         continue
       }
-      const ownerDm =
-        legacy &&
-        isSlackDirectMessage(row.conversation) &&
-        (ownerAsked.has(keyOf(row.account, row.deliveryId)) ||
-          (await askedByOwner?.(turn.sessionId, row.messageId).catch(() => false)) === true)
+      const ownerDm = false
       silencedWhole.set(conversation, legacy && !ownerDm)
     }
     const fills: JournalConnectorReplyFill[] = []

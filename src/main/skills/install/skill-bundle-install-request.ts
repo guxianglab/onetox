@@ -11,7 +11,6 @@ import type { SkillInstallDestinationAuthority } from './skill-install-destinati
 import { installSkillBundle } from './skill-bundle-installation'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
 import { detectSkillProvidersInWsl } from '../providers/skill-wsl-provider-detection'
-import { selectedOrDetectedSkillProviders } from '../../../shared/skills/installation/skill-install-providers'
 import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 import { startSkillBundleInstallOperation } from '../observability/skill-operation-observability'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
@@ -80,12 +79,11 @@ async function executeParsedSkillBundleInstallRequest(
       dependencies.authority
     )
     ingress = await resolveIngress(request, dependencies)
-    const detectedProviders = selectedOrDetectedSkillProviders(
-      destination.wslDistro
+    const detectedProviders =
+      request.providers ??
+      (destination.wslDistro
         ? await detectSkillProvidersInWsl(destination.wslDistro)
-        : await dependencies.detectProviders(),
-      request.providers
-    )
+        : await dependencies.detectProviders())
     const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
     const filesystem = destination.wslDistro
       ? createWslSkillInstallFilesystem({

@@ -8,7 +8,6 @@ import {
   createAuthBlockQuietGate,
   isTransientAuthBlockStatus
 } from '../../../../shared/agent-status/lifecycle/agent-transitions'
-import { isPiCompatibleAgentType } from '../../../../shared/agent-launch/catalog/pi-agent-kind'
 
 export type TerminalAgentTurnNewsItem = {
   paneKey: string
@@ -106,8 +105,8 @@ export class TerminalAgentTurnNews<Prepared> {
       }
       return
     }
-    // Goal and Pi agents report a milestone done mid-run; work resuming within the window cancels it.
-    const waitOutQuiet = this.workingSeen.has(paneKey) || isPiCompatibleAgentType(row.agentType)
+    // Goal agents report a milestone done mid-run; work resuming within the window cancels it.
+    const waitOutQuiet = this.workingSeen.has(paneKey)
     this.workingSeen.delete(paneKey)
     this.announce(paneKey, change.workspace.worktreeId, row, waitOutQuiet)
   }

@@ -5,26 +5,15 @@ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {
   CONNECTOR_CLIENT_LIMITS,
   type ConnectorBot,
-  type ConnectorCloudFeature,
   type ConnectorBotWorkspace
 } from '../../shared/connectors/connector-cloud-contract'
 import {
-  botDiscordServers,
   botLinearWorkspaces,
-  botMembersFrom,
-  botSlackApps,
-  discordMembersOf,
   gitHubMembersOf,
   linearMembersOf,
-  slackMembersOf,
   type Bot,
   type BotMember
 } from '../../shared/bot-types'
-import {
-  DISCORD_MEMBER_PATTERN,
-  DISCORD_SNOWFLAKE_PATTERN,
-  DISCORD_WORKSPACE
-} from '../../shared/connector-bot-discord-contract'
 import { GITHUB_ID_PATTERN } from '../../shared/connector-bot-github-contract'
 import type { ExternalConversationBot } from '../../shared/connectors/external-conversation-link'
 import { BOT_MAX_SHARES, botShareUsable, type BotShare } from '../../shared/bots/bot-team-shares'
@@ -102,11 +91,11 @@ function cardField(bot: Bot, google: boolean): { agentCard?: AgentCard } {
   return agentCard ? { agentCard } : {}
 }
 
-/** Drops trailing Discord and GitHub rows when an entry exceeds its hello byte budget. */
+/** Drops GitHub rows when an entry exceeds its hello byte budget. */
 function withinBotBudget(bot: ConnectorBot): ConnectorBot {
   const workspaces = [...(bot.sharedAppWorkspaces ?? [])]
   while (
-    (workspaces.at(-1)?.source === 'discord' || workspaces.at(-1)?.source === 'github') &&
+    workspaces.at(-1)?.source === 'github' &&
     Buffer.byteLength(JSON.stringify({ ...bot, sharedAppWorkspaces: workspaces })) >
       BOT_HELLO_BUDGET_BYTES
   ) {
@@ -118,14 +107,13 @@ function withinBotBudget(bot: ConnectorBot): ConnectorBot {
 /**
  * The bots on this machine as a hello lists them, cut to the contract's caps so one never voids the hello.
  * A bot on GitHub is there in each of the account's installations but those its owner removed.
- * Slack rows carry Who can ask per workspace; an older cloud keeps them unread and uses `members`.
  */
 export function connectorBots(
   store: ConnectorPlacesStore,
   botsEnabled = true,
   gitHubInstallationIds: readonly string[] = [],
   /** What the cloud's last hello answer listed; null before one. */
-  cloudFeatures: ReadonlySet<string> | null = null,
+  _cloudFeatures: ReadonlySet<string> | null = null,
   /** A shared bot's purpose (`ConnectorBotPurposes`); absent, none goes. */
   purposeOf: (botId: string) => string | undefined = () => undefined,
   /** Whether a shared bot's Google works (`ConnectorBotGoogle`); absent, its card names none. */
@@ -135,19 +123,11 @@ export function connectorBots(
     maxHelloBots,
     maxBotPages,
     maxBotIdLength,
-    maxBotMembers,
-    maxBotMemberIdLength,
     maxBotWorkspaceMemberIdLength,
     maxBotWorkspaceMembers,
     maxBotHandleLength,
-    maxBotWorkspaces,
-    maxBotSlackWorkspaces
+    maxBotWorkspaces
   } = CONNECTOR_CLIENT_LIMITS
-  // A cloud with `slack.teams` reads Slack rows beside the others, each as large as the Slack list.
-  // Before the first answer they keep an older cloud's caps, so the hello always lands. A cloud
-  // that answered without it never reads them, so it gets none.
-  const slackTeams = cloudFeatures?.has('slack.teams' satisfies ConnectorCloudFeature) === true
-  const sendSlack = cloudFeatures === null || slackTeams
   const plain = (id: string, max: number): boolean => id.length <= max && PLAIN_ID.test(id)
   const memberIds = (members: BotMember[], maxLength: number, maxCount: number): string[] =>
     members
@@ -172,67 +152,6 @@ export function connectorBots(
         members: people(workspaceId)
       }))
   }
-  // Put the DM row first among Discord rows (after Linear and GitHub in the 8-row cap); roles (&<roleId>) bypass PLAIN_ID.
-  const discordWorkspaces = (bot: Bot): ConnectorBotWorkspace[] => {
-    const seen = new Set<string>()
-    const servers = botDiscordServers(bot).filter((server) => {
-      if (!DISCORD_SNOWFLAKE_PATTERN.test(server.guildId) || seen.has(server.guildId)) {
-        return false
-      }
-      seen.add(server.guildId)
-      return true
-    })
-    if (servers.length === 0) {
-      return []
-    }
-    return [
-      { source: 'discord' as const, workspaceId: DISCORD_WORKSPACE, members: [] },
-      ...servers.map((server) => ({
-        source: 'discord' as const,
-        workspaceId: server.guildId,
-        members: discordMembersOf(bot.members, server.guildId)
-          .map((member) => member.id)
-          .filter(
-            (id) =>
-              id.length <= maxBotWorkspaceMemberIdLength &&
-              DISCORD_MEMBER_PATTERN.test(id) &&
-              id !== `&${server.guildId}`
-          )
-          .slice(0, maxBotWorkspaceMembers)
-      }))
-    ]
-  }
-  // First and never dropped: a cloud with rows reads a workspace without one as the owner's alone.
-  const slackWorkspaces = (bot: Bot): ConnectorBotWorkspace[] => {
-    if (!sendSlack) {
-      return []
-    }
-    const cap = slackTeams ? maxBotMembers : maxBotWorkspaceMembers
-    return botSlackApps(bot)
-      .filter((app) => plain(app.teamId, maxBotIdLength))
-      .slice(0, slackTeams ? maxBotSlackWorkspaces : maxBotWorkspaces)
-      .map((app) => {
-        const people = memberIds(
-          slackMembersOf(bot, app.teamId),
-          maxBotWorkspaceMemberIdLength,
-          Number.POSITIVE_INFINITY
-        )
-        if (people.length > cap) {
-          console.warn(
-            `[connector] Slack Who can ask for one workspace was cut to ${cap} until the cloud answers`
-          )
-        }
-        return { source: 'slack' as const, workspaceId: app.teamId, members: people.slice(0, cap) }
-      })
-  }
-  // An older cloud counts every row against one cap; a cloud with `slack.teams` counts Slack apart.
-  const withSlackFirst = (
-    slack: ConnectorBotWorkspace[],
-    others: ConnectorBotWorkspace[]
-  ): ConnectorBotWorkspace[] =>
-    slackTeams
-      ? [...slack, ...others.slice(0, maxBotWorkspaces)]
-      : [...slack, ...others].slice(0, maxBotWorkspaces)
   // Every bot a cloud's pages take; the hello picks an older cloud's first maxHelloBots.
   return (store.getBots?.() ?? [])
     .filter((bot) => plain(bot.id, maxBotIdLength))
@@ -241,12 +160,11 @@ export function connectorBots(
       id: bot.id,
       name: displayText(bot.name),
       agent: bot.agent,
-      // The cloud reads these as Slack user ids; another source's people go in their workspace below.
-      members: memberIds(botMembersFrom(bot.members, 'slack'), maxBotMemberIdLength, maxBotMembers),
+      members: [],
       // Bots off reads as every bot paused: the cloud keeps the bot, so a running turn's Stop still arrives.
       paused: bot.paused || !botsEnabled,
       ...(plain(bot.folder, maxBotHandleLength) ? { handle: bot.folder } : {}),
-      sharedAppWorkspaces: withSlackFirst(slackWorkspaces(bot), [
+      sharedAppWorkspaces: [
         ...botLinearWorkspaces(bot)
           .filter((linear) => plain(linear.workspaceId, maxBotIdLength))
           .map((linear) => ({
@@ -265,9 +183,8 @@ export function connectorBots(
                 (id) => !bot.github?.removedInstallationIds?.includes(id)
               )
             )
-          : []),
-        ...discordWorkspaces(bot)
-      ]),
+          : [])
+      ].slice(0, maxBotWorkspaces),
       ...sharedWith(bot.shares),
       ...purposeField(purposeOf(bot.id)),
       ...cardField(bot, googleWorks(bot.id))

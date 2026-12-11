@@ -62,9 +62,8 @@ export function resolveAgentSessionContinuationTranscriptPath(
     return null
   }
   const agent = source.sourceAgent
-  // A database row reference names a whole store, never one readable transcript.
   if (
-    (agent === 'opencode' || agent === 'opencode2' || agent === 'hermes' || agent === 'devin') &&
+    (agent === 'opencode' || agent === 'opencode2') &&
     splitOpenCodeSqliteCandidate(path, agent)
   ) {
     return null

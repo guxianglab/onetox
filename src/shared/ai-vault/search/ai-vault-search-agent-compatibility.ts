@@ -5,24 +5,9 @@ import type { AiVaultSearchStatus } from './ai-vault-search-types'
 const LEGACY_SEARCH_AGENTS: readonly AiVaultAgent[] = [
   'claude',
   'codex',
-  'hermes',
-  'pi',
-  'omp',
-  'prime-agent',
-  'cursor',
-  'gemini',
   'antigravity',
-  'rovo',
-  'copilot',
   'opencode',
-  'opencode2',
-  'grok',
-  'openclaw',
-  'devin',
-  'droid',
-  'cline',
-  'kimi',
-  'muse'
+  'opencode2'
 ]
 
 export function compatibleSearchAgents(

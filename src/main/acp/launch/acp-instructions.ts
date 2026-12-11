@@ -10,7 +10,6 @@ import { withOpenCodeInstructionsFile } from '../../opencode/opencode-inline-con
 import type { AcpLaunchSpec } from './acp-launch-contract'
 import type { InitializeResponse } from '../generated/acp-protocol.generated'
 import { acpAgentName } from '../session/acp-structured-agent-definitions'
-import { placeCursorOpeningRule } from '../../cursor/cursor-opening-rule'
 import { removeFolderContextFile, writeFolderContextFile } from './acp-folder-context-file'
 import { clearEarlierRunsOnce } from './acp-instructions-earlier-runs'
 import {
@@ -183,12 +182,6 @@ export const deliverAppendSystemPromptFileInstructions = givenEachStart(async ({
 }))
 
 export const deliverDroidInstructions = deliverAppendSystemPromptFileInstructions
-
-// Cursor reads its folder's rules once per process, at its first open, and keeps none with the
-// session, so every open places them.
-export const deliverCursorInstructions = givenEachStart(async ({ text }) => ({
-  aroundSessionOpen: (cwd) => placeCursorOpeningRule(cwd, text)
-}))
 
 // Hermes builds its system prompt from the folder's `.hermes.md` at the first turn and again at
 // each compaction, so the file stays; every launch rewrites it with the current text. Only Hermes

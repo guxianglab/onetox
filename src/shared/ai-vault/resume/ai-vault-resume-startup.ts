@@ -12,7 +12,7 @@ import {
   type AgentProviderSessionMetadata,
   type SleepingAgentLaunchConfig
 } from '../../agent-session/lifecycle/agent-session-resume'
-import { kiroHomeFromSessionFilePath, normalizeAiVaultResumeFilePath } from './ai-vault-resume-path'
+import { normalizeAiVaultResumeFilePath } from './ai-vault-resume-path'
 import { dshHomeFromSessionFilePath } from '../../dsh-session-log'
 import {
   resolveTuiAgentLaunchRawArgs,
@@ -81,17 +81,8 @@ export function getAiVaultAgentProviderSession(
   if (isAntigravityReferenceSession(session)) {
     return null
   }
-  if (session.agent === 'antigravity' || session.agent === 'cursor') {
+  if (session.agent === 'antigravity') {
     return { key: 'conversation_id', id: session.sessionId }
-  }
-  if (session.agent === 'pi' || session.agent === 'prime-agent') {
-    return session.filePath
-      ? { key: 'session_id', id: session.sessionId, transcriptPath: session.filePath }
-      : null
-  }
-  // A Hermes row's `<store>#<id>` names the profile every resume, restore and host rebuild must pin.
-  if (session.agent === 'hermes' && session.filePath?.includes('#')) {
-    return { key: 'session_id', id: session.sessionId, transcriptPath: session.filePath }
   }
   return { key: 'session_id', id: session.sessionId }
 }
@@ -118,9 +109,7 @@ export function buildAiVaultLocalResumeStartup(
   const { session, settings, embedCwd, clearEnvNames } = args
   const { platform, codexHome, liveShell } = args.host
   const resumeFilePath = normalizeAiVaultResumeFilePath(session.filePath, platform)
-  const kiroHome = session.agent === 'kiro' ? kiroHomeFromSessionFilePath(resumeFilePath) : null
   const dshHome = session.agent === 'dsh' ? dshHomeFromSessionFilePath(resumeFilePath) : null
-  // Why: Pi resumes by transcript path, spelled for the shell it runs in (#24408).
   const localProviderSession = getAiVaultAgentProviderSession({
     ...session,
     filePath: resumeFilePath
@@ -159,37 +148,21 @@ export function buildAiVaultLocalResumeStartup(
       agentEnv: {
         ...resolveTuiAgentLaunchEnv(session.agent, settings, platform),
         ...managedDataAccountResumeEnv(session),
-        ...(kiroHome ? { KIRO_HOME: kiroHome } : {}),
         ...(dshHome ? { DSH_HOME: dshHome } : {})
       },
-      resumeInLaunchCwd: true,
-      ...(session.agent === 'omp' && resumeFilePath ? { ompResumeFilePath: resumeFilePath } : {})
+      resumeInLaunchCwd: true
     })
     if (startupPlan) {
       return {
-        command:
-          session.agent === 'omp'
-            ? buildAiVaultResumeCommand({
-                agent: session.agent,
-                sessionId: session.sessionId,
-                resumeFilePath,
-                cwd,
-                platform,
-                commandOverride: startupPlan.launchConfig.agentCommand,
-                codexHome,
-                shell: liveShell,
-                clearEnvNames
-              })
-            : buildAiVaultResumeShellCommand({
-                resumeCommand: startupPlan.launchCommand,
-                cwd,
-                platform,
-                codexHome,
-                kiroHome,
-                dshHome,
-                shell: liveShell,
-                clearEnvNames
-              }),
+        command: buildAiVaultResumeShellCommand({
+          resumeCommand: startupPlan.launchCommand,
+          cwd,
+          platform,
+          codexHome,
+          dshHome,
+          shell: liveShell,
+          clearEnvNames
+        }),
         ...(startupPlan.env ? { env: startupPlan.env } : {}),
         ...realHomeCodexResumeEnvDeletion(session),
         ...startupCwd,

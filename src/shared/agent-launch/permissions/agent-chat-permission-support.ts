@@ -20,43 +20,14 @@ const ACP_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
   modes: ['ask', 'full-access']
 }
 
-// The agent's own Ask When Needed mode approves routine work and still asks before risky commands.
-const ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
-  modes: ['ask', 'auto', 'full-access']
-}
-
-// No Auto: the agent has no reviewer that answers approvals for the person.
-const EDIT_ACCEPTING_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
-  modes: ['ask', 'accept-edits', 'full-access']
-}
-
 /** Every agent that has a native chat. */
 export const NATIVE_CHAT_AGENTS = [
   'claude',
   'codex',
-  'grok',
   'opencode',
   'opencode2',
-  'omp',
-  'copilot',
-  'cursor',
-  'kimi',
-  'kiro',
-  'pi',
   'antigravity',
-  'hermes',
-  'goose',
-  'aug',
-  'kilo',
-  'mimo-code',
-  'gemini',
-  'droid',
-  'qwen-code',
-  'cline',
-  'devin',
-  'codebuddy',
-  'dsh',
-  'qoder-cn'
+  'dsh'
 ] as const
 
 export type NativeChatAgent = (typeof NATIVE_CHAT_AGENTS)[number]
@@ -67,36 +38,11 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
 > = {
   claude: CLAUDE_CHAT_PERMISSION_MODES,
   codex: CODEX_CHAT_PERMISSION_MODES,
-  grok: ACP_CHAT_PERMISSION_MODES,
   opencode: ACP_CHAT_PERMISSION_MODES,
   opencode2: ACP_CHAT_PERMISSION_MODES,
-  omp: ACP_CHAT_PERMISSION_MODES,
-  // Copilot ACP exposes native Manual (`off`), Assisted (`auto`), and Allow All (`on`) permissions.
-  copilot: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
-  cursor: ACP_CHAT_PERMISSION_MODES,
-  kimi: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
-  kiro: ACP_CHAT_PERMISSION_MODES,
-  goose: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
-  droid: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
-  // Pi asks no approvals, so its chats run with every tool it has, as its terminal does.
-  pi: null,
   // AGY offers native Accept edits and Auto modes; full access is a launch flag.
   antigravity: CLAUDE_CHAT_PERMISSION_MODES,
-  hermes: EDIT_ACCEPTING_CHAT_PERMISSION_MODES,
-  // Auggie asks none unless its own tool permissions say so, as in its terminal.
-  aug: null,
-  kilo: ACP_CHAT_PERMISSION_MODES,
-  'mimo-code': ACP_CHAT_PERMISSION_MODES,
-  gemini: ACP_CHAT_PERMISSION_MODES,
-  // Qwen's own modes: Auto Edit approves edits, and Auto has a model approve what is safe.
-  'qwen-code': CLAUDE_CHAT_PERMISSION_MODES,
-  cline: ACP_CHAT_PERMISSION_MODES,
-  // Devin's own modes: Code approves edits, and Smart has a model approve what is safe.
-  devin: CLAUDE_CHAT_PERMISSION_MODES,
-  // CodeBuddy's own modes, as Claude Code's: Accept Edits, and Auto has a model review each action.
-  codebuddy: CLAUDE_CHAT_PERMISSION_MODES,
-  dsh: ACP_CHAT_PERMISSION_MODES,
-  'qoder-cn': ACP_CHAT_PERMISSION_MODES
+  dsh: ACP_CHAT_PERMISSION_MODES
 }
 
 export function isNativeChatAgent(agent: string): agent is NativeChatAgent {

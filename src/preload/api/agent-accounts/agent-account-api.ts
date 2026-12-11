@@ -7,13 +7,6 @@ import type {
 import type { ClaudeHostSelectionChange } from '../../../shared/agent-accounts/claude/claude-pane-account-folder'
 import type { AntigravityAccountSelectionChange } from '../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import type { CodexConfigSyncStatus } from '../../../shared/agent-accounts/codex/codex-config-sync-types'
-import type {
-  CopilotAccountStatus,
-  CursorAccountStatus,
-  GrokAccountStatus
-} from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { ZcodePlanCredentialsStatus } from '../../../shared/agent-accounts/usage-credentials/zcode-plan-sites'
-import type { MiniMaxCredentialsStatus } from '../../../shared/agent-accounts/usage-credentials/minimax-credentials-status'
 import type { DeepSeekCredentialsStatus } from '../../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
 
 export type CodexAccountsApi = {
@@ -90,34 +83,6 @@ export type ClaudeAccountsApi = {
 export type AntigravityAccountsApi = {
   /** A CLI or another client switched agy's login on this desktop's host. */
   onSelectedElsewhere: (callback: (change: AntigravityAccountSelectionChange) => void) => () => void
-}
-
-export type GrokAccountsApi = {
-  getStatus: () => Promise<GrokAccountStatus>
-}
-
-export type CursorAccountsApi = {
-  getStatus: () => Promise<CursorAccountStatus>
-}
-
-export type CopilotAccountsApi = {
-  getStatus: () => Promise<CopilotAccountStatus>
-}
-
-export type MinimaxCredentialsApi = {
-  // configured remains cookie OR API key for existing callers.
-  getStatus: () => Promise<MiniMaxCredentialsStatus>
-  saveCookie: (cookie: string) => Promise<MiniMaxCredentialsStatus>
-  clearCookie: () => Promise<MiniMaxCredentialsStatus>
-  saveApiKey: (key: string) => Promise<MiniMaxCredentialsStatus>
-  clearApiKey: () => Promise<MiniMaxCredentialsStatus>
-}
-
-export type ZcodePlanCredentialsApi = {
-  // Report presence of the saved key and read-only CLI credentials without exposing either value.
-  getStatus: () => Promise<ZcodePlanCredentialsStatus>
-  saveApiKey: (key: string) => Promise<ZcodePlanCredentialsStatus>
-  clearApiKey: () => Promise<ZcodePlanCredentialsStatus>
 }
 
 export type DeepSeekCredentialsApi = {

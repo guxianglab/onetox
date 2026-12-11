@@ -1,7 +1,6 @@
 import { closeSync, openSync, readSync } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { parseAgentHookJson } from './request-body'
-import { CopilotReplyLineReader } from './providers/copilot/copilot-transcript-reply'
 import { extractAssistantTextFromLine } from './transcript-entry-text'
 import {
   REGULAR_FILE_OPEN_FLAGS,
@@ -85,8 +84,7 @@ export async function readFirstTranscriptRecordAsync(
   return undefined
 }
 
-/** Copilot's events.jsonl has its own turn records; every other transcript reads with the shared rules. */
-export type AssistantTranscriptFormat = 'shared' | 'copilot'
+export type AssistantTranscriptFormat = 'shared'
 
 export function readLastAssistantFromTranscriptOnce(
   transcriptPath: string,
@@ -96,9 +94,9 @@ export function readLastAssistantFromTranscriptOnce(
 }
 
 function assistantLineExtractor(
-  format: AssistantTranscriptFormat
+  _format: AssistantTranscriptFormat
 ): (line: string) => string | undefined {
-  return format === 'copilot' ? new CopilotReplyLineReader().extract : extractAssistantTextFromLine
+  return extractAssistantTextFromLine
 }
 
 export function readLastTextFromTranscriptOnce(

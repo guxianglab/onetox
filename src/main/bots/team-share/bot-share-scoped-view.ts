@@ -16,15 +16,8 @@ import type { BotActivityRead } from '../../../shared/bots/bot-activity-schema'
 import { readBotShareActivity } from './bot-share-activity'
 import type { ConnectorLinearState } from '../../../shared/connector-bot-linear-contract'
 import type { ConnectorGitHubState } from '../../../shared/connector-bot-github-contract'
-import type { ConnectorDiscordState } from '../../../shared/connector-bot-discord-contract'
 import type { GoogleStatusView } from '../../../shared/google/google-connect-types'
-import type { ConnectorBotSlackStateResponse } from '../../../shared/connector-bot-slack-contract'
-import type { ComposioConnections, ComposioStatus } from '../../../shared/composio/composio-apps'
 import {
-  botShareComposioConnections,
-  botShareComposioStatus,
-  botShareSlackState,
-  botShareDiscordState,
   botShareGitHubState,
   botShareGoogleStatus,
   botShareLinearState,
@@ -51,20 +44,15 @@ export type BotShareScopedView = EveryScopedMethod<{
   /** The host account's Linear and GitHub links, without install links or other agents' ids. */
   'bots.linear.state': (state: ConnectorLinearState) => ConnectorLinearState
   'bots.github.state': (state: ConnectorGitHubState) => ConnectorGitHubState
-  'bots.discord.state': (state: ConnectorDiscordState) => ConnectorDiscordState
   /** Read as the shared bot reads it (its own accounts), without the app's key; `view` strips the rest. */
   'google.status': { bot: Bot | null; view: (view: GoogleStatusView) => GoogleStatusView }
   /** By bot: the teammate's own Activity, built from their chats alone. */
   'bots.activity': () => Promise<BotActivityRead>
-  /** By bot: the shared bot's Slack and Composio, read as their allowlisted views. */
-  'bots.slack.state': (state: ConnectorBotSlackStateResponse) => ConnectorBotSlackStateResponse
-  'bots.composio.status': (status: ComposioStatus) => ComposioStatus
   /** By bot: the shared bot's tools by name, never their URL or command line. */
   'bots.tools.list': (tools: BotTools) => BotTools
   'bots.tools.problems': (
     problems: Readonly<Record<string, BotToolProblem>>
   ) => Record<string, BotToolProblem>
-  'bots.composio.connections': (connections: ComposioConnections) => ComposioConnections
 }>
 
 /** The owner as this host's Orca sign-in names them to a teammate: display name, else email;
@@ -101,14 +89,10 @@ export function botShareScopedView(
     'status.get': botShareStatus,
     'bots.linear.state': (state) => botShareLinearState(state, scope.botId),
     'bots.github.state': (state) => botShareGitHubState(state, scope.botId),
-    'bots.discord.state': (state) => botShareDiscordState(state, scope.botId),
     'google.status': sharedGoogleStatus(runtime.bots.list(), scope.botId),
     'bots.activity': () => readBotShareActivity(runtime, scope),
-    'bots.slack.state': botShareSlackState,
-    'bots.composio.status': botShareComposioStatus,
     'bots.tools.list': botShareTools,
-    'bots.tools.problems': botShareToolProblems,
-    'bots.composio.connections': botShareComposioConnections
+    'bots.tools.problems': botShareToolProblems
   }
 }
 

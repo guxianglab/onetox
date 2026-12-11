@@ -4,7 +4,6 @@ import { cloudConversation } from '../../shared/connectors/connector-cloud-contr
 import { postConnectorAction } from '../connector-cloud/connector-actions'
 import type { ConnectorTransport } from '../connector-cloud/connector-machine'
 import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { telegramAskerImages } from '../telegram/telegram-asker-images'
 import {
   askerImagesBySource,
   connectorAskerImages,
@@ -19,13 +18,11 @@ async function storeAskerImage(name: string, bytes: Buffer): Promise<string> {
   return await attachments.storeFile(name, bytes)
 }
 
-/** Slack's through the cloud a bot's own `read --download` goes through; Telegram's from the files
- *  its connector saved when the message arrived. */
+/** Connector images through the cloud a bot's own `read --download` goes through. */
 export function connectorTurnImages(sources: {
   cloud: () => (ConnectorTransport & { cloudFeatures(): ReadonlySet<string> | null }) | null
 }): AskerImages {
   return askerImagesBySource({
-    telegram: telegramAskerImages({ store: storeAskerImage }),
     other: connectorAskerImages({
       read: async ({ botId, ref, fileId, conversation }, imageSignal) => {
         const cloud = sources.cloud()

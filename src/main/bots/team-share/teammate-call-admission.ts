@@ -12,16 +12,22 @@ import {
   writesHostTabList,
   writesNamedTabList
 } from './teammate-rules'
-import { botLinearWorkspaces, botSlackApps } from '../../../shared/bot-types'
+import { botLinearWorkspaces } from '../../../shared/bot-types'
 import { botOfSession } from '../bot-session-tabs'
-import { webhookAgentOf } from '../../runtime/rpc/methods/bots-composio-ingress'
 import {
   admitBotShareCall,
   type BotShareRefusal
 } from '../../runtime/rpc/dispatch/bot-share-call-admission'
 import { withTeammateLists } from './teammate-workspace-lists'
 import { withWireWorkspaces } from './teammate-wire-workspaces'
-import { withTeammateForwards } from './teammate-emulator-forwards'
+
+function webhookAgentOf(runtime: RpcContext['runtime'], hookId: string): string | null {
+  try {
+    return runtime.getWebhooks()?.automationOf(hookId).bot?.botId ?? null
+  } catch {
+    return null
+  }
+}
 
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
@@ -88,13 +94,6 @@ function namesAnotherAgent(
       return true
     }
   }
-  // No team names the agent's first Slack workspace, as the cloud reads it.
-  if (methodName === 'bots.slack.members' && named.teamId !== undefined) {
-    const bot = context.runtime.bots.list().find((entry) => entry.id === scope.botId)
-    if (!bot || !botSlackApps(bot).some((app) => app.teamId === named.teamId)) {
-      return true
-    }
-  }
   return named.hookId !== undefined && webhookAgentOf(context.runtime, named.hookId) !== scope.botId
 }
 
@@ -152,6 +151,6 @@ export async function admitTeammateCall<A extends Admitted>(
   if (kind === 'refused' || (await writesHostTabsInOwnHome(context, scope, method.name, params))) {
     return { refusal: 'method_not_found' }
   }
-  const listed = kind === 'filtered' ? withTeammateLists(method) : withTeammateForwards(method)
+  const listed = kind === 'filtered' ? withTeammateLists(method) : method
   return { ...admitted, method: withWireWorkspaces(listed) }
 }

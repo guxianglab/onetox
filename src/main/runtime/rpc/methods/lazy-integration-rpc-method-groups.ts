@@ -7,11 +7,8 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     { exactNames: ['worktree.releaseBotHome'] }
   ),
   prefixRpcMethodGroup(['connector.'], async () => {
-    const [{ CONNECTOR_METHODS }, { CONNECTOR_SLACK_MIRROR_METHODS }] = await Promise.all([
-      import('./connectors/connector'),
-      import('./connectors/connector-slack-mirror')
-    ])
-    return [...CONNECTOR_METHODS, ...CONNECTOR_SLACK_MIRROR_METHODS]
+    const { CONNECTOR_METHODS } = await import('./connectors/connector')
+    return CONNECTOR_METHODS
   }),
   prefixRpcMethodGroup(['google.'], async () => {
     const [
@@ -32,18 +29,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
       ...GOOGLE_WRITE_METHODS
     ]
   }),
-  prefixRpcMethodGroup(
-    ['emulator.'],
-    async () => (await import('./emulator/emulator')).EMULATOR_METHODS
-  ),
   prefixRpcMethodGroup(['speech.'], async () => (await import('./speech/speech')).SPEECH_METHODS),
   prefixRpcMethodGroup(
     ['gitlab.'],
     async () => (await import('./source-control/gitlab/gitlab')).GITLAB_METHODS
-  ),
-  prefixRpcMethodGroup(
-    ['bitbucket.'],
-    async () => (await import('./source-control/bitbucket/bitbucket')).BITBUCKET_METHODS
   ),
   prefixRpcMethodGroup(
     ['hostedReview.'],

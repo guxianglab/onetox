@@ -98,7 +98,7 @@ export function resolveAgentLaunchCommand(args: {
   const suppressionArgs = args.suppressStartupUpdatePrompt
     ? (STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS[args.agent] ?? [])
     : []
-  const prefixSuppressionArgs = args.agent === 'aider' ? [] : suppressionArgs
+  const prefixSuppressionArgs = suppressionArgs
   const launchHead = withAgentTerminalInputArgs(
     prefixSuppressionArgs.length
       ? `${command} ${prefixSuppressionArgs.map((arg) => quoteStartupArg(arg, args.shell)).join(' ')}`
@@ -163,11 +163,7 @@ export function resolveAgentLaunchCommand(args: {
   const initialTokens = args.sessionOptionsOverrideAgentArgs
     ? insertBeforeTerminator(args.agent, keptTokens, resolvedOptions.args)
     : [...resolvedOptions.args, ...keptTokens]
-  // Aider's last boolean flag wins, even over configured --check-update.
-  const launchTokens =
-    args.agent === 'aider'
-      ? insertBeforeTerminator(args.agent, initialTokens, suppressionArgs)
-      : initialTokens
+  const launchTokens = initialTokens
   // Claude resumes keep the launch model; agy also needs it, but must not replay --effort (#39556).
   const resumeOptionArgs = [
     ...getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args),

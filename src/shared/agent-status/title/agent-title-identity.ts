@@ -1,35 +1,15 @@
-import { isQoderTerminalTitle } from './providers/qoder-terminal-title'
-import { isMCodeTerminalTitle } from './providers/mcode-terminal-title'
-import { isJcodeIdentityTerminalTitle } from './providers/jcode-terminal-title'
-import { getPiStateTitleBrand } from './providers/pi-state-title-marker'
-import {
-  AGY_AGENT_NAME_RE,
-  DROID_AGENT_NAME_RE,
-  HERMES_AGENT_NAME_RE,
-  titleHasAgentName
-} from './agent-name-token-match'
+import { AGY_AGENT_NAME_RE, titleHasAgentName } from './agent-name-token-match'
 import { CLAUDE_IDLE, containsAgentSpinnerGlyph } from './agent-title-glyphs'
-import {
-  isClaudeManagementTitle,
-  isCursorAgentTitle,
-  isGeminiTerminalTitle,
-  isPiAgentTitle
-} from './agent-title-core'
+import { isClaudeManagementTitle } from './agent-title-core'
 import { isDeepSeekBuildTerminalTitle } from './providers/dsb-terminal-title'
 import { isOpenCodeNativeTitle } from './providers/opencode-terminal-title'
-import {
-  getPiCompatibleSyntheticAgentLabel,
-  getPiCompatibleTitleBrand
-} from './providers/pi-compatible-synthetic-title'
 import { memoizeTitleClassification } from './terminal-title-classification-memo'
-import { agentForWholeTitle } from './agent-title-name-anchoring'
 
 /** Scope prompt-cache timers to Claude title conventions. */
 function computeIsClaudeAgent(title: string): boolean {
   if (!title || isClaudeManagementTitle(title) || isOpenCodeNativeTitle(title)) {
     return false
   }
-  const lower = title.toLowerCase()
 
   // Claude prefixes identify the owner more strongly than other agents named in task text.
   if (title.startsWith(`${CLAUDE_IDLE} `) || title === CLAUDE_IDLE) {
@@ -43,8 +23,7 @@ function computeIsClaudeAgent(title: string): boolean {
     return false
   }
   if (containsAgentSpinnerGlyph(title)) {
-    // Other agents use braille too; require controlled Cursor identity rather than a task-text token.
-    return !isCursorAgentTitle(title) && !lower.includes('openclaude')
+    return true
   }
 
   const trimmedTitle = title.trimStart()
@@ -65,9 +44,6 @@ function computeAgentLabel(title: string): string | null {
   if (isOpenCodeNativeTitle(title)) {
     return 'OpenCode'
   }
-  if (isMCodeTerminalTitle(title)) {
-    return 'MiniMax Code'
-  }
   // Why: Claude task titles can mention another CLI; the prefix is the identity
   // signal, not arbitrary task text.
   if (
@@ -78,71 +54,22 @@ function computeAgentLabel(title: string): string | null {
   ) {
     return 'Claude Code'
   }
-  const piBrand = getPiStateTitleBrand(title) ?? getPiCompatibleTitleBrand(title)
-  if (piBrand) {
-    return piBrand
-  }
-  if (isQoderTerminalTitle(title)) {
-    return title.includes('Qoder CLI CN') ? 'Qoder CLI CN' : 'Qoder CLI'
-  }
   // Why: the DSB matcher distinguishes native prefixes from glyphs inside task text.
   if (isDeepSeekBuildTerminalTitle(title)) {
     return 'DeepSeek Build'
-  }
-  if (isGeminiTerminalTitle(title)) {
-    return 'Gemini CLI'
-  }
-  // Resolve Pi-compatible synthetic titles before generic braille identity heuristics.
-  const piCompatibleSyntheticAgentLabel = getPiCompatibleSyntheticAgentLabel(title)
-  if (piCompatibleSyntheticAgentLabel) {
-    return piCompatibleSyntheticAgentLabel
-  }
-  if (isPiAgentTitle(title)) {
-    return 'Pi'
   }
 
   if (titleHasAgentName(title, 'codex')) {
     return 'Codex'
   }
-  if (titleHasAgentName(title, 'openclaude')) {
-    return 'OpenClaude'
-  }
-  if (titleHasAgentName(title, 'copilot')) {
-    return 'GitHub Copilot'
-  }
-  if (titleHasAgentName(title, 'grok')) {
-    return 'Grok'
-  }
-  if (titleHasAgentName(title, 'devin')) {
-    return 'Devin'
-  }
-  if (titleHasAgentName(title, 'jcode') || isJcodeIdentityTerminalTitle(title)) {
-    return 'Jcode'
-  }
   if (titleHasAgentName(title, 'antigravity') || AGY_AGENT_NAME_RE.test(title)) {
     return 'Antigravity'
   }
+  if (titleHasAgentName(title, 'opencode2')) {
+    return 'OpenCode 2'
+  }
   if (titleHasAgentName(title, 'opencode')) {
     return 'OpenCode'
-  }
-  if (titleHasAgentName(title, 'mimo')) {
-    return 'MiMo Code'
-  }
-  if (agentForWholeTitle(title) === 'minimax-code') {
-    return 'MiniMax Code'
-  }
-  if (titleHasAgentName(title, 'aider')) {
-    return 'Aider'
-  }
-  // Cursor is ordinary vocabulary: match its closed title set before Claude claims the braille frame (matching @cursor routing).
-  if (isCursorAgentTitle(title)) {
-    return 'Cursor'
-  }
-  if (DROID_AGENT_NAME_RE.test(title)) {
-    return 'Droid'
-  }
-  if (HERMES_AGENT_NAME_RE.test(title)) {
-    return 'Hermes'
   }
   if (isClaudeAgent(title)) {
     return 'Claude Code'

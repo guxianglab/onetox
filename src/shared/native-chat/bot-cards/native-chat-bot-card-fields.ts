@@ -4,7 +4,6 @@ import type { BotCreateOffer } from '../../bots/bot-proposal'
 import type { BotImportDone, BotImportPlan } from '../../bots/bot-import-cards'
 import type { BotRequestCard } from '../../bots/bot-request-card'
 import type { GoogleSetupCardRef } from '../../google/google-setup-card'
-import type { ComposioSetupCardRef } from '../../composio/composio-setup-card'
 import type { AgentJournalToolAddedItem } from '../../agent-journal-orca-card-items'
 import type { SentSessionRequest } from '../transcript/events/sent-session-request'
 
@@ -22,8 +21,6 @@ export type NativeChatBotCardFieldValues = {
   sentSessionRequest: SentSessionRequest
   /** A Google setup card in a bot's chat; read with `googleSetupCardOf`. */
   googleSetup: GoogleSetupCardRef
-  /** A Composio setup card in a bot's chat; read with `composioSetupCardOf`. */
-  composioSetup: ComposioSetupCardRef
   /** A bot's proposal for a new bot; read with `botCreateOfferOf`. */
   botCreateOffer: BotCreateOffer
 }

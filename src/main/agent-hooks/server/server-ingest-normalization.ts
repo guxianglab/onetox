@@ -2,7 +2,6 @@ import {
   retainOpenCodeWriterTopology,
   retainTmuxHookWriterTopology
 } from './cli-writer-observation'
-import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { AgentHookAttributionDiagnostics } from '../../../shared/agent-hook-listener/state/agent-hook-attribution-diagnostics'
 import {
   buildSpoolHookBody,
@@ -14,7 +13,6 @@ import {
 } from '../../../shared/agent-hook-listener/presence/agent-hook-owner-presence'
 import { normalizeHookPayload } from '../../../shared/agent-hook-listener/normalization/normalize-hook-payload'
 import { withStopTranscriptReadsSkipped } from '../../../shared/agent-hook-listener/transcript-lines'
-import { droidStopTranscriptPath } from '../../../shared/agent-hook-listener/providers/droid/droid-turn-outcome'
 import {
   isAgentHookSource,
   type AgentHookSource
@@ -134,8 +132,7 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
     )
     const event = this.fileLocalHookRow(value.event, source, body)
     retainTmuxHookWriterTopology(event, body)
-    const droidVerdictTranscriptPath = droidStopTranscriptPath(source, event, body)
-    return { ...value, event, stopTranscriptPath: skipped.at(-1), droidVerdictTranscriptPath }
+    return { ...value, event, stopTranscriptPath: skipped.at(-1) }
   }
 
   private normalizeLocalHookPayloadNow(
@@ -200,9 +197,6 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
     aliasedBody: unknown
   ): NormalizedLocalHook['event'] {
     const normalized = this.normalizeLocalHookPayload(source, aliasedBody)
-    if (source === 'muse' && !normalized.event) {
-      this.rearmIgnoredMuseHook(aliasedBody)
-    }
     const { disposition: statusDisposition, liftRestartTokenFence } = normalized.event
       ? this.resolveLocalHookStatusDisposition(
           source,
@@ -212,21 +206,11 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
       : { disposition: 'suppress' as const, liftRestartTokenFence: undefined }
     let toolCallOwner: NormalizedLocalHook['event'] = null
     if (normalized.event && statusDisposition !== 'suppress') {
-      const restartedAuthority =
-        statusDisposition === 'restart' && source === 'omp'
-          ? this.restoreRetiredStatusRestart(normalized.event.paneKey)
-          : undefined
       const event =
         statusDisposition === 'restart'
           ? {
               ...normalized.event,
-              launchToken: undefined,
-              ...(restartedAuthority
-                ? {
-                    ...restartedAuthority,
-                    tabId: parsePaneKey(restartedAuthority.paneKey)?.tabId
-                  }
-                : {})
+              launchToken: undefined
             }
           : normalized.event
       if (statusDisposition === 'restart') {

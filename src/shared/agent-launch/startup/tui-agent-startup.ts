@@ -1,5 +1,3 @@
-import { withFreshOmpLaunch, isFreshOmpLaunchCommand } from './omp-fresh-launch'
-import { withOmpDraftCleanup } from './omp-draft-launch'
 import '../../agent-status/process/shell-process-detection'
 import type { SleepingAgentLaunchConfig } from '../../agent-session/lifecycle/agent-session-resume'
 import {
@@ -13,7 +11,6 @@ import { hasControlByte } from '../../shell/launch/startup-command-submission'
 import { TUI_AGENT_CONFIG } from '../catalog/tui-agent-config'
 import type { StartupCommandDelivery } from './codex-startup-delivery'
 import { buildSleepingAgentLaunchConfig } from '../../agent-session/lifecycle/resume/sleeping-agent-launch-config'
-import { planHermesStartupQuery } from './hermes-startup-query'
 import { inlineAgentDraftFitsPlatform } from './agent-draft-platform-limit'
 import type { TuiAgent } from '../catalog/tui-agent'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
@@ -62,13 +59,12 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
   const shell = resolveStartupShell(platform, args.shell)
   const trimmedPrompt = prompt.trim()
   const config = TUI_AGENT_CONFIG[agent]
-  const usesQuery = config.promptInjectionMode === 'hermes-query' && Boolean(trimmedPrompt)
   const baseCommand = resolveAgentLaunchCommand({
     agent,
     cmdOverrides,
     platform,
     shell,
-    agentArgs: usesQuery ? null : args.agentArgs,
+    agentArgs: args.agentArgs,
     sessionOptions: args.sessionOptions,
     sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs,
     isRemote: args.isRemote,
@@ -77,22 +73,10 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
   if (!baseCommand.ok) {
     return null
   }
-  const launchCommand =
-    agent === 'omp' ? withFreshOmpLaunch(baseCommand.command, shell) : baseCommand.command
-  // Hermes query launches splice agentArgs themselves; record them anyway so a resume keeps them.
-  const recordedCommand = usesQuery
-    ? resolveAgentLaunchCommand({
-        agent,
-        cmdOverrides,
-        platform,
-        shell,
-        agentArgs: args.agentArgs,
-        isRemote: args.isRemote
-      })
-    : baseCommand
+  const launchCommand = baseCommand.command
   const launchConfig = buildSleepingAgentLaunchConfig({
     ...args,
-    ...(recordedCommand.ok ? recordedCommand.resumeLaunch : baseCommand.resumeLaunch)
+    ...baseCommand.resumeLaunch
   })
   // Updater overrides belong to this launch, not the saved session's environment.
   const agentEnv = baseCommand.startupEnv
@@ -125,10 +109,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     const promptSeparator = argvPromptSeparator(agent, baseCommand.command, args.agentArgs, shell)
     return {
       agent,
-      launchCommand:
-        agent === 'omp'
-          ? withFreshOmpLaunch(baseCommand.command, shell, `${promptSeparator} ${quotedPrompt}`)
-          : `${launchCommand}${promptSeparator} ${quotedPrompt}`,
+      launchCommand: `${launchCommand}${promptSeparator} ${quotedPrompt}`,
       expectedProcess: config.expectedProcess,
       followupPrompt: null,
       launchConfig,
@@ -149,31 +130,6 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
       sessionOptions: baseCommand.appliedSessionOptions,
       agentEnv
     })
-  }
-
-  if (config.promptInjectionMode === 'hermes-query') {
-    const queryPlan = planHermesStartupQuery({
-      baseCommand: baseCommand.command,
-      agentArgs: args.agentArgs,
-      prompt: trimmedPrompt,
-      agentEnv,
-      platform,
-      shell,
-      isRemote: args.isRemote
-    })
-    if (!queryPlan) {
-      return null
-    }
-    return {
-      agent,
-      // Hermes chat --query owns readiness/submission; Orca only bounds and quotes its native invocation.
-      launchCommand: queryPlan.command,
-      expectedProcess: config.expectedProcess,
-      followupPrompt: null,
-      launchConfig,
-      ...appliedSessionOptionProps(baseCommand.appliedSessionOptions),
-      ...(queryPlan.env ? { env: queryPlan.env } : {})
-    }
   }
 
   if (config.promptInjectionMode === 'flag-prompt-interactive' && !windowsUnsafeInlinePrompt) {
@@ -258,8 +214,7 @@ export function buildAgentDraftLaunchPlan(args: {
   if (!baseCommand.ok) {
     return null
   }
-  const launchCommand =
-    agent === 'omp' ? withFreshOmpLaunch(baseCommand.command, shell) : baseCommand.command
+  const launchCommand = baseCommand.command
   const launchConfig = buildSleepingAgentLaunchConfig({
     ...args,
     ...baseCommand.resumeLaunch
@@ -285,10 +240,7 @@ export function buildAgentDraftLaunchPlan(args: {
     const clearVar = clearEnvCommand(config.draftPromptEnvVar, shell)
     plan = {
       agent,
-      launchCommand:
-        agent === 'omp' && isFreshOmpLaunchCommand(launchCommand)
-          ? withOmpDraftCleanup(launchCommand, shell)
-          : `${launchCommand}${commandSeparator(shell)}${clearVar}`,
+      launchCommand: `${launchCommand}${commandSeparator(shell)}${clearVar}`,
       expectedProcess: config.expectedProcess,
       launchConfig,
       ...appliedSessionOptionProps(baseCommand.appliedSessionOptions),

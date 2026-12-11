@@ -9,15 +9,12 @@ import { WORKTREE_METHODS } from './workspaces/worktree'
 import { SESSION_TAB_METHODS } from './session-tabs/session-tabs'
 import { BOT_RPC_METHODS } from './bot-rpc-methods'
 import { CONNECTOR_METHODS } from './connectors/connector'
-import { CONNECTOR_SLACK_MIRROR_METHODS } from './connectors/connector-slack-mirror'
 import { GOOGLE_METHODS } from './google'
 import { GOOGLE_READ_METHODS } from './google-read'
 import { GOOGLE_FILES_METHODS } from './google-files'
 import { GOOGLE_WRITE_METHODS } from './google-write'
 import { SPEECH_METHODS } from './speech/speech'
-import { EMULATOR_METHODS } from './emulator/emulator'
 import { GITLAB_METHODS } from './source-control/gitlab/gitlab'
-import { BITBUCKET_METHODS } from './source-control/bitbucket/bitbucket'
 import { HOSTED_REVIEW_METHODS } from './source-control/reviews/hosted-review'
 import { LINEAR_METHODS } from './integrations/linear/linear'
 import { LINEAR_AGENT_ACCESS_METHODS } from './integrations/linear/linear-agent-access'
@@ -103,7 +100,6 @@ const CORE_RPC_METHODS = [
   ...ARTIFACT_METHODS,
   ...AUTOMATION_METHODS,
   ...CONNECTOR_METHODS,
-  ...CONNECTOR_SLACK_MIRROR_METHODS,
   ...AI_VAULT_METHODS,
   ...MANAGED_RUNTIME_INSTALL_METHODS,
   ...AGENT_CLI_UPDATE_METHODS,
@@ -137,9 +133,7 @@ const SERVICE_RPC_METHODS = [
   ...GOOGLE_FILES_METHODS,
   ...GOOGLE_WRITE_METHODS,
   ...SPEECH_METHODS,
-  ...EMULATOR_METHODS,
   ...GITLAB_METHODS,
-  ...BITBUCKET_METHODS,
   ...HOSTED_REVIEW_METHODS,
   ...LINEAR_METHODS,
   ...LINEAR_AGENT_ACCESS_METHODS,

@@ -37,43 +37,14 @@ function replaceSessionFileName(filePath: string, fileName: string): string {
 type LogFileResolver = (filePath: string) => string | null
 
 const jsonlLog: LogFileResolver = (filePath) => (/\.jsonl$/i.test(filePath) ? filePath : null)
-const jsonLog: LogFileResolver = (filePath) => (/\.json$/i.test(filePath) ? filePath : null)
 
 // Storage locators may name metadata or a shared database, rather than one conversation's log.
 const logFileResolvers = {
   claude: jsonlLog,
-  codebuddy: jsonlLog,
-  qoder: jsonlLog,
   codex: jsonlLog,
-  hermes: () => null,
-  pi: jsonlLog,
-  omp: jsonlLog,
-  'prime-agent': jsonlLog,
-  cursor: jsonlLog,
-  gemini: (filePath) => jsonLog(filePath) ?? jsonlLog(filePath),
   antigravity: jsonlLog,
-  rovo: (filePath) =>
-    getRuntimePathBasename(filePath) === 'metadata.json'
-      ? rovoTranscriptPathForMetadata(filePath)
-      : null,
-  copilot: jsonlLog,
   opencode: () => null,
   opencode2: () => null,
-  zcode: () => null,
-  grok: (filePath) =>
-    isGrokLegacySummaryPath(filePath)
-      ? grokTranscriptPathForMetadata(filePath)
-      : jsonlLog(filePath),
-  openclaw: jsonlLog,
-  devin: jsonLog,
-  droid: jsonlLog,
-  cline: (filePath) => clineMessagesPathForMetadata(filePath) || null,
-  // The primary wire path requires state contents unavailable in a History row.
-  kimi: () => null,
-  muse: jsonlLog,
-  jcode: jsonLog,
-  kiro: (filePath) =>
-    kiroV3TranscriptPathForManifest(filePath) || kiroTranscriptPathForMetadata(filePath) || null,
   // Compressed .jsonl.zstd DSH logs cannot open as plain text in Monaco; match Codex's .jsonl-only policy.
   dsh: jsonlLog
 } satisfies Record<AiVaultAgent, LogFileResolver>

@@ -11,13 +11,12 @@ import { actingTeammateOf } from '../../../bots/team-share/bot-share-chats'
 import { botHomeOfChat } from '../../../bots/bot-conversation-acts-for'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
-import { composioSetupHomes } from '../../../composio/composio-setup-homes'
 import { googleSetupRuns } from '../../../google/google-setup-runs'
 import { isAgentRpcCaller } from '../callers/rpc-caller-identity'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { InvalidArgumentError, type RpcContext } from '../core'
 
-export type SetupKind = 'google' | 'composio'
+export type SetupKind = 'google'
 
 export const SETUP_HOME_UNKNOWN =
   'Orca doesn’t know whose chat this setup is in. Start it again from Connectors.'
@@ -26,15 +25,12 @@ export const SETUP_HOME_NOT_YOURS =
   'This agent’s setup is running in someone else’s Home. Start it again once it’s done.'
 
 /** The Home the setup was stamped with; null until someone starts it. */
-export function setupHomeOf(kind: SetupKind, botId: string): BotHomeOf | null {
-  return kind === 'google'
-    ? (googleSetupRuns().get(botId)?.home ?? null)
-    : composioSetupHomes().get(botId)
+export function setupHomeOf(_kind: SetupKind, botId: string): BotHomeOf | null {
+  return googleSetupRuns().get(botId)?.home ?? null
 }
 
-/** Composio's Homes are read from their file once, before the first setup call needs them. */
-function setupHomesRead(kind: SetupKind): Promise<void> {
-  return kind === 'composio' ? composioSetupHomes().load() : Promise.resolve()
+function setupHomesRead(_kind: SetupKind): Promise<void> {
+  return Promise.resolve()
 }
 
 /** That Home's chat, once opened; none when the Home isn't known. */
@@ -93,19 +89,6 @@ export function callerSetupHome(
   )
 }
 
-/** A Composio setup starts in the caller's Home. Google's stamps its run (`callerSetupHome`). */
-export async function startComposioSetupHome(
-  context: RpcContext,
-  botId: string,
-  callerSessionId?: string
-): Promise<void> {
-  const home = callerSetupHome(context, botId, callerSessionId)
-  if (!home) {
-    throw new InvalidArgumentError(OUTSIDE_AGENT_CHAT)
-  }
-  await composioSetupHomes().set(botId, home)
-}
-
 /** A start on a running Google setup: only from its Home, so it never takes over someone else's.
  *  One an older build started has no Home yet, and takes this start's. */
 export function joinRunningGoogleSetup(botId: string, home: BotHomeOf): void {
@@ -134,17 +117,5 @@ export async function requireSetupCaller(
   const home = setupHomeOf(kind, botId)
   if (mine && home && !sameBotHome(home, mine)) {
     throw new InvalidArgumentError(SETUP_HOME_NOT_YOURS)
-  }
-}
-
-/** The Composio setup's chat deps, through the same Home. */
-export function composioSetupChatDeps(runtime: OrcaRuntimeService): {
-  tellBot: (botId: string, line: string) => Promise<{ sessionId: string }>
-  chatOf: (botId: string) => string | undefined
-} {
-  void composioSetupHomes().load()
-  return {
-    tellBot: (botId, line) => tellSetupHome(runtime, 'composio', botId, line),
-    chatOf: (botId) => setupChatOf(runtime, 'composio', botId)
   }
 }

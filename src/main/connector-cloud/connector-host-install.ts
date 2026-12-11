@@ -1,5 +1,4 @@
 // The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
-import { BotAvatarSync } from './bot-avatar-sync'
 import { withBotsCloudClient } from './bots-cloud-client'
 import { createConnectorCloud } from './connector-cloud-install'
 import { ConnectorGitHubInstallations } from './connector-github-installations'
@@ -12,13 +11,11 @@ import { botAccessHost } from '../bots/bot-access-host'
 import { botAccessSeenFile, createBotAccessRequestWatch } from '../bots/bot-access-request-watch'
 import { notifyBotCouldNotFinish, runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
 import { WebhookHostService } from '../webhooks/webhook-host-service'
-import { installComposioUpkeep } from '../runtime/rpc/methods/bots-composio-upkeep'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { withGitHubMembersTagged } from '../../shared/bot-types'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
-import { installTelegramHost } from '../telegram/telegram-host-install'
 import { installLarkHost } from '../lark/lark-host-install'
 import { splitBotsByOlderBuildSupport } from '../../shared/bots/bot-older-build-support'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
@@ -108,10 +105,6 @@ export function installConnectorHost({
     runForEvent: (automationId, event, gate) =>
       runtime.runAutomationForEvent(automationId, event, gate)
   })
-  const avatars = new BotAvatarSync({
-    bots: runtime.bots,
-    cloud: () => runtime.getConnectorCloud()
-  })
   runtime.setConnectorCloud(
     createConnectorCloud({
       runtime,
@@ -122,7 +115,7 @@ export function installConnectorHost({
       gitHubInstallations,
       webhooks,
       google,
-      onHelloAnswered: () => avatars.changed()
+      onHelloAnswered: () => undefined
     })
   )
   const stops: (() => void)[] = []
@@ -130,10 +123,8 @@ export function installConnectorHost({
   const connector = runtime.getConnectorCloud()
   if (connector) {
     runtime.setWebhooks(webhooks)
-    const composio = installComposioUpkeep(runtime, webhooks)
     stops.push(
       () => webhooks.stop(),
-      () => composio.stop(),
       // A sign-in or sign-out writes an account; Google on, its accounts or a share is a bot write.
       onGoogleAccountWritten(() => void google.refresh()),
       onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
@@ -145,10 +136,6 @@ export function installConnectorHost({
       (event) => {
         if (event.type === 'automationsChanged' || event.type === 'reposChanged') {
           webhooks.changed()
-        }
-        // A deleted bot, hook or automation leaves Composio triggers to remove.
-        if (event.type === 'automationsChanged') {
-          composio.soon()
         }
       },
       { consumesTerminalSideEffects: false }
@@ -167,26 +154,14 @@ export function installConnectorHost({
       }
     }
   })
-  runtime.onBotsWritten(() => avatars.changed())
-  stops.push(runtime.bots.slackIcons.onStored((botId) => avatars.iconStored(botId)))
   // Turning bots on or off runs a pass of the pictures.
   stops.push(
     store.onSettingsChanged((updates) => {
-      // On, what was owed goes; off, the bytes kept for retries are let go. Clients hear it too, so a
-      // window that this host told its bots were off asks for their drawings again.
       if (updates.botsEnabled !== undefined) {
-        avatars.changed()
         runtime.notifyBotsChanged({ kinds: ['settings'] })
       }
     })
   )
-  // A team turning bots on or off, Orca Cloud answering again, or a sign-in: each is a real step for the
-  // pictures, so one that failed to send goes then.
-  stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
-  if (connector) {
-    stops.push(connector.onBack((why) => avatars.retryOwed(why)))
-  }
-  avatars.changed()
   // The host's store of Request access asks for its bots: their list, and the phones' push of new ones.
   const accessWatch = createBotAccessRequestWatch({
     ...botAccessHost(runtime),
@@ -199,24 +174,6 @@ export function installConnectorHost({
   runtime.botAccessWatch = accessWatch
   runtime.connectorGitHubInstallations = gitHubInstallations
   stops.push(accessWatch.start())
-  const telegramInstall = installTelegramHost({
-    deps: {
-      userDataPath,
-      getBots: () => store.getBots(),
-      seam: () => runtime.getExternalConversationSeam(),
-      host: () => runtimeConversationHost(runtime),
-      updateBot: (id, updater) => runtime.bots.update(id, updater),
-      onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] })
-    },
-    onInstance: (service) => {
-      runtime.telegramHost = service
-    }
-  })
-  runtime.ensureTelegramHost = telegramInstall.ensureStarted
-  stops.push(() => {
-    runtime.ensureTelegramHost = null
-    telegramInstall.stop()
-  })
   const larkInstall = installLarkHost({
     deps: {
       userDataPath,

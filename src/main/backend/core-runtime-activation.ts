@@ -334,8 +334,7 @@ export async function activateBackendRuntime(
     agentStates: () => agentHookServer.getStatusSnapshot(),
     hasStagedMigration: () => profileStore.hasStagedOrcadMigrationCatalog(),
     automationsBusy: () => orcadSchedulersKeepHostBusy(runtime, profileStore),
-    emulatorsBusy: async () =>
-      (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
+    emulatorsBusy: async () => false,
     registerCleanup
   })
   host.exposeRuntime?.(runtime, profileStore, { stats, automations, getAdditionalCodexHomePaths })

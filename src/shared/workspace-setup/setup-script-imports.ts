@@ -1,8 +1,6 @@
 import { inspectCapySetupConfig } from './setup-script-import-capy'
 import { inspectCodexEnvironmentConfig } from './setup-script-import-codex-environment'
 import { inspectConductorConfig } from './setup-script-import-conductor'
-import { inspectCopilotSetupStepsConfig } from './setup-script-import-copilot-setup-steps'
-import { inspectCursorEnvironmentConfig } from './setup-script-import-cursor-environment'
 import { inspectDevcontainerConfig } from './setup-script-import-devcontainer'
 import { asRecord, parseJsonObject } from './setup-script-import-parsers'
 import { inspectPackageManagerSetupCandidate } from './setup-script-package-manager-suggestion'
@@ -51,10 +49,8 @@ export async function inspectSetupScriptImportCandidates(
     inspectConductorConfig(boundedReadFile),
     inspectCodexEnvironmentConfig(boundedReadFile),
     inspectCmuxConfig(boundedReadFile),
-    inspectCursorEnvironmentConfig(boundedReadFile),
     inspectCapySetupConfig(boundedReadFile),
     inspectPackageManagerSetupCandidate(boundedReadFile, options?.fileExists),
-    inspectCopilotSetupStepsConfig(boundedReadFile),
     inspectDevcontainerConfig(boundedReadFile)
   ])
   return candidates.filter(

@@ -87,7 +87,7 @@ export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}agents`,
     pattern:
-      /\/src\/(?:main|shared)\/(?:native-chat|claude|claude-accounts|codex|antigravity|copilot|cursor|droid|grok|hermes|opencode|pi|agent-session|agent-accounts|agent-hooks|agent-launch|agent-status)\//
+      /\/src\/(?:main|shared)\/(?:native-chat|claude|claude-accounts|codex|antigravity|opencode|opencode2|dsh|agent-session|agent-accounts|agent-hooks|agent-launch|agent-status)\//
   },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}bots`,
@@ -96,7 +96,7 @@ export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}integrations`,
     pattern:
-      /\/src\/(?:main|shared)\/(?:linear|jira|github|gitlab|google|slack|mcp-servers|connectors)\//
+      /\/src\/(?:main|shared)\/(?:linear|jira|github|gitlab|google|mcp-servers|connectors|lark)\//
   },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}browser`,

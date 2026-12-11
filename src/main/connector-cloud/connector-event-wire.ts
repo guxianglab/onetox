@@ -14,11 +14,8 @@ import {
   CONNECTOR_REPLIES_STOP_COVERED_FEATURE
 } from '../../shared/connector-cloud-features'
 import { CONNECTOR_LONG_ANSWER_BYTES } from '../../shared/connectors/connector-turn-activity-contract'
-import { SLACK_MIRROR_FEATURE } from '../../shared/connectors/connector-slack-mirror-contract'
 import type { ConversationEvent } from '../external-conversations/external-conversation-events'
 import { capAnswer, jsonBytes, unsupported } from './connector-snapshot'
-import { redactLocalPaths } from '../../shared/connectors/slack-local-paths'
-import { isSlackConversation } from './connector-slack-text'
 
 /** Within the per-event cap. */
 function promptEvent(event: Extract<ConnectorEvent, { kind: 'prompt' }>): ConnectorEvent {
@@ -37,8 +34,7 @@ export function toConnectorEvent(
     return null
   }
   const { paneKey } = event
-  const slack = isSlackConversation(conversation)
-  const shown = (text: string): string => (slack ? redactLocalPaths(text) : text)
+  const shown = (text: string): string => text
   switch (event.kind) {
     case 'linked':
       return {
@@ -99,8 +95,6 @@ export function toConnectorEvent(
             ...(event.origin ? { origin: event.origin } : {}),
             ...(event.failure ? { failure: event.failure } : {}),
             ...(event.links?.length ? { links: event.links } : {}),
-            // A cloud without the mirror would read the reply as withheld anyway; it never gets the flag.
-            ...(event.mirror && cloudFeatures.has(SLACK_MIRROR_FEATURE) ? { mirror: true } : {}),
             // Any deployed cloud honours it, whatever its hello lists (design item 125 §3).
             ...(event.stateOnly ? { stateOnly: true } : {}),
             // A cloud without the paused line would read it as nothing; only one that lists it.
@@ -158,11 +152,7 @@ export function answerFor(
 ): ConnectorEvent {
   // One already within the cap goes as the same object: what binds to a sent event still finds it.
   if (event.kind === 'turn-ended' && event.lastAssistantMessage !== undefined) {
-    // Again here: a turn end saved to disk before it was scrubbed is sent from there.
-    const said = isSlackConversation(event.conversation)
-      ? redactLocalPaths(event.lastAssistantMessage)
-      : event.lastAssistantMessage
-    const lastAssistantMessage = answerTextFor(said, cloudFeatures)
+    const lastAssistantMessage = answerTextFor(event.lastAssistantMessage, cloudFeatures)
     return lastAssistantMessage === event.lastAssistantMessage
       ? event
       : { ...event, lastAssistantMessage }
@@ -176,10 +166,7 @@ export function answerFor(
     return { ...event, outcome: 'withdrawn' }
   }
   if (event.kind === 'reply' && event.prose !== undefined) {
-    const said = isSlackConversation(event.conversation)
-      ? redactLocalPaths(event.prose)
-      : event.prose
-    const prose = answerTextFor(said, cloudFeatures)
+    const prose = answerTextFor(event.prose, cloudFeatures)
     return prose === event.prose ? event : { ...event, prose }
   }
   return event

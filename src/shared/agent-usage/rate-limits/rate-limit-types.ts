@@ -137,20 +137,7 @@ export type ProviderApiSpend = {
 }
 
 export type ProviderRateLimits = {
-  provider:
-    | 'claude'
-    | 'codex'
-    | 'gemini'
-    | 'opencode-go'
-    | 'kimi'
-    | 'minimax'
-    | 'grok'
-    | 'antigravity'
-    | 'cursor'
-    | 'copilot'
-    | 'zcode'
-    | 'muse'
-    | 'deepseek'
+  provider: 'claude' | 'codex' | 'opencode-go' | 'antigravity' | 'deepseek'
   /** 5-hour session window, null if not available. */
   session: RateLimitWindow | null
   /** 7-day weekly window, null if not available. */

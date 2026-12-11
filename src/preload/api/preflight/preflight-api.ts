@@ -1,4 +1,3 @@
-import type { ZCodeInteractiveCapability } from '../../../shared/agent-launch/installation/zcode-missing-tui'
 import type { ProjectExecutionRuntimeResolution } from '../../../shared/execution-host/project-execution-runtime'
 import type {
   PathSource,
@@ -10,14 +9,6 @@ export type PreflightStatus = {
   gh: { installed: boolean; authenticated: boolean }
   /** Absent on payloads predating GitLab support. */
   glab?: { installed: boolean; authenticated: boolean }
-  bitbucket?: { configured: boolean; authenticated: boolean; account: string | null }
-  azureDevOps?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    tokenConfigured: boolean
-  }
   gitea?: {
     configured: boolean
     authenticated: boolean
@@ -57,8 +48,6 @@ export type PreflightApi = {
   ) => Promise<string[]>
   /** A WSL distro a background check was refused for is running now; re-ask. Desktop only. */
   onWslDistroRunning?: (callback: (distro: string) => void) => () => void
-  /** Cached in main for the process lifetime. */
-  zcodeInteractiveCapability: () => Promise<ZCodeInteractiveCapability>
   /** `wakeWslDistro`: a user act that may start a stopped WSL distro; background refreshes omit it. */
   refreshAgents: (
     args?: PreflightRuntimeContext & {

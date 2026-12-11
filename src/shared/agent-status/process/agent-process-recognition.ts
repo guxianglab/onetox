@@ -17,7 +17,6 @@ import {
   type InterpreterEntrypoint,
   tokenizeCommandLine
 } from './agent-command-line-entrypoint'
-import { isFreshOmpLaunchCommand } from '../../agent-launch/startup/omp-fresh-launch'
 import { unwrapCodexStartupImageCommand } from '../../agent-launch/startup/codex-startup-image-command'
 
 export type RecognizedAgentProcess = { agent: TerminalAgent; processName: string }
@@ -158,18 +157,6 @@ function recognizePythonEntrypoint({
   return recognizeAgentProcess(token) ?? recognizePythonScriptEntrypoint(token)
 }
 
-// Hermes' installed launcher execs `python -I -c '<bootstrap>'` (hermes_cli/_launchers.py), so argv names no hermes entrypoint.
-function isHermesInlineBootstrap(
-  tokens: readonly string[],
-  firstNormalized: string,
-  sourceIndex: number
-): boolean {
-  return (
-    PYTHON_PROCESS_RE.test(firstNormalized) &&
-    /\bimport hermes_bootstrap\b/.test(tokens.slice(sourceIndex).join(' '))
-  )
-}
-
 // Muse's versioned binary needs a scoped prefix match; generic suffix matching would misclassify names such as ante-obsidian.
 export function isExpectedAgentProcess(
   processName: string | null | undefined,
@@ -182,22 +169,13 @@ export function isExpectedAgentProcess(
   }
   return (
     normalizedProcess === normalizedExpected ||
-    normalizedProcess.startsWith(`${normalizedExpected}.`) ||
-    (['qoderclicn', 'qodercn'].includes(normalizedExpected) &&
-      /^(?:qoderclicn|qodercn)(?:-\d.*)?$/.test(normalizedProcess)) ||
-    (['qoder', 'qodercli'].includes(normalizedExpected) &&
-      /^(?:qoder|qodercli(?:-\d.*)?)$/.test(normalizedProcess)) ||
-    (normalizedExpected === 'muse' && normalizedProcess.startsWith('muse-bin-')) ||
-    (normalizedExpected === 'jcode' && agentForNormalizedProcess(normalizedProcess) === 'jcode')
+    normalizedProcess.startsWith(`${normalizedExpected}.`)
   )
 }
 
 /** Agents whose process names (orca, acli, cn, vibe) also belong to ordinary tools. */
 export const GENERIC_PROCESS_NAME_AGENTS: ReadonlySet<TerminalAgent> = new Set([
-  'claude-agent-teams',
-  'rovo',
-  'continue',
-  'mistral-vibe'
+  'claude-agent-teams'
 ])
 
 /** Before writing to `agent`: its expectedProcess, or a name it is recognized by (dsh-TUI 0.19 runs as `dsh-tui`, not `dsh`); generic names such as Agent Teams' `orca` launcher prove nothing. */
@@ -226,19 +204,12 @@ export function recognizeAgentProcessFromCommandLine(
   if (!commandLine) {
     return null
   }
-  if (isFreshOmpLaunchCommand(commandLine)) {
-    return recognizedAgentForProcess('omp')
-  }
   const keep = options?.includeHeadlessOneShot === true
   const commandTokens = tokenizeCommandLine(unwrapCodexStartupImageCommand(commandLine))
   // Shell-agnostic: only PowerShell's call operator starts a line with a lone `&`.
   const tokens = commandTokens[0] === '&' ? commandTokens.slice(1) : commandTokens
   const firstNormalized = normalizeProcessName(tokens[0])
   let direct = recognizedAgentForProcess(firstNormalized)
-  // Qoder's public dispatcher routes these commands to the IDE rather than the agent CLI.
-  if (firstNormalized === 'qoder' && tokens[1] && !tokens[1].startsWith('-')) {
-    return null
-  }
   // Why: the generic Orca CLI is not an agent; only this subcommand launches its TUI mode.
   if (direct?.agent === 'claude-agent-teams' && tokens[1]?.toLowerCase() !== 'claude-teams') {
     direct = null
@@ -248,22 +219,13 @@ export function recognizeAgentProcessFromCommandLine(
     return directRecognition
   }
   const entrypoint = scanInterpreterArgv(tokens, firstNormalized)
-  if (!entrypoint) {
+  if (!entrypoint || 'inlineSourceIndex' in entrypoint) {
     return null
-  }
-  if ('inlineSourceIndex' in entrypoint) {
-    return isHermesInlineBootstrap(tokens, firstNormalized, entrypoint.inlineSourceIndex)
-      ? recognizedAgentForProcess('hermes')
-      : null
   }
   const viaEntrypoint = PYTHON_PROCESS_RE.test(firstNormalized)
     ? recognizePythonEntrypoint(entrypoint)
     : (recognizeAgentProcess(entrypoint.token) ?? recognizeNodeScriptEntrypoint(entrypoint.token))
   const entrypointArg = tokens[entrypoint.index + 1]
-  // Node ZCode re-runs its entrypoint as `__zcode-plugin-host <server.js>` to serve plugin MCP; those children are not the TUI.
-  if (viaEntrypoint?.agent === 'zcode' && entrypointArg === '__zcode-plugin-host') {
-    return null
-  }
   if (
     viaEntrypoint?.agent === 'claude-agent-teams' &&
     entrypointArg?.toLowerCase() !== 'claude-teams'

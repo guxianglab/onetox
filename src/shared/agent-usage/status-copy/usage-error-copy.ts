@@ -1,10 +1,7 @@
-import type { ProviderRateLimits, UsageRateLimitMetadata } from '../rate-limits/rate-limit-types'
+import type { UsageRateLimitMetadata } from '../rate-limits/rate-limit-types'
 import { getProviderDisplayName } from '../display/usage-provider-windows'
 import { describeOwnerNotSetUp, getOwnerNotSetUpLabel } from './owner-not-set-up-copy'
-import {
-  formatRateLimitUserFacingError,
-  getKnownRateLimitErrorKey
-} from './rate-limit-user-facing-error'
+import { formatRateLimitUserFacingError } from './rate-limit-user-facing-error'
 import {
   isCodexUsageSignInRequired,
   isCodexUsageUnavailable
@@ -64,34 +61,12 @@ function isUsageAuthError(message: string | null): boolean {
   return Boolean(message && USAGE_AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message)))
 }
 
-function getDelegatedCliRefreshProvider(
-  p: UsageStatusCopySource
-): Extract<ProviderRateLimits['provider'], 'grok' | 'kimi'> | null {
-  if (p.usageMetadata?.failureKind !== 'delegated-refresh-required') {
-    return null
-  }
-  // Only these providers require a CLI-run credential rotation; Claude reports the same kind in-app.
-  return p.provider === 'grok' || p.provider === 'kimi' ? p.provider : null
-}
-
-const KIMI_SESSION_EXPIRED_KEYS: ReadonlySet<string> = new Set([
-  'auto.lib.rateLimits.errors.kimiSessionExpiredLocal',
-  'auto.lib.rateLimits.errors.kimiSessionExpiredWsl',
-  'auto.lib.rateLimits.errors.kimiSessionExpiredWslDefault'
-])
-
-/** Kimi's expired-session copy, which names where to run kimi (this computer or a WSL distro); null for other errors. */
+/** Kimi support removed in Wave 2; retained as a stub until rate-limits removal in Wave 3. */
 export function formatKimiSessionExpired(
-  p: UsageStatusCopySource,
-  t: UsageCopyTranslate
+  _p: UsageStatusCopySource,
+  _t: UsageCopyTranslate
 ): string | null {
-  if (p.provider !== 'kimi') {
-    return null
-  }
-  const key = getKnownRateLimitErrorKey(p.error)
-  return key && KIMI_SESSION_EXPIRED_KEYS.has(key)
-    ? formatRateLimitUserFacingError(p.error, t)
-    : null
+  return null
 }
 
 export { isClaudeUsageWaitingForClaude, isCodexUsageWaitingForCodex, isUsageWaitingForCli }
@@ -106,13 +81,6 @@ export function getProviderUsageStatusLabel(
   // Why: no refresh fixes an unverifiable owner or a login with no usage to read, so never say "Refresh failed".
   if (p.usageMetadata?.unverifiableOwner || isCodexUsageUnavailable(p)) {
     return t('auto.components.status.bar.tooltip.f8b8dbed85', 'Usage unavailable')
-  }
-  const delegatedCliProvider = getDelegatedCliRefreshProvider(p)
-  if (delegatedCliProvider === 'grok') {
-    return t('auto.components.status.bar.tooltip.e2c6a4f917', 'Run Grok to refresh')
-  }
-  if (delegatedCliProvider === 'kimi') {
-    return t('auto.components.status.bar.tooltip.f90b3d7a16', 'Run Kimi to refresh')
   }
   if (isCodexUsageWaitingForCodex(p)) {
     return t('auto.components.status.bar.tooltip.codex.waiting.label', 'Updates when Codex runs')
@@ -157,16 +125,9 @@ export function getProviderUsageStatusLabel(
   if (isCodexUsageSignInRequired(p)) {
     return t('accounts.codex.usageSignInLabel', 'Signed out')
   }
-  // MiniMax and DeepSeek signal invalid/expired keys; generic refresh-failure copy is misleading.
-  if (
-    (p.provider === 'minimax' || p.provider === 'deepseek') &&
-    p.usageMetadata?.failureKind === 'stale-token'
-  ) {
+  // DeepSeek signals invalid/expired keys; generic refresh-failure copy is misleading.
+  if (p.provider === 'deepseek' && p.usageMetadata?.failureKind === 'stale-token') {
     return t('auto.components.status.bar.tooltip.minimax.expired.label', 'Sign-in expired')
-  }
-  // Cursor-agent owns token rotation; signing into its CLI repairs expiry, not another Orca fetch.
-  if (p.provider === 'cursor' && p.usageMetadata?.failureKind === 'stale-token') {
-    return t('auto.components.status.bar.tooltip.cursor.expired.label', 'Sign-in expired')
   }
   // No subscription is settled account state; refresh-failure copy would imply a fetch problem.
   if (p.usageMetadata?.failureKind === 'no-subscription') {
@@ -213,32 +174,10 @@ export function getProviderUsageErrorMessage(
   if (p.usageMetadata?.unverifiableOwner) {
     return p.error
   }
-  const delegatedCliProvider = getDelegatedCliRefreshProvider(p)
-  if (delegatedCliProvider === 'grok') {
-    return t(
-      'auto.components.status.bar.tooltip.d1b7f509ac',
-      'Run grok in a terminal on the computer running Orca and wait for it to start. If prompted, complete sign-in, then retry usage. You do not need to send a chat message.'
-    )
-  }
-  if (delegatedCliProvider === 'kimi') {
-    return (
-      formatKimiSessionExpired(p, t) ??
-      t(
-        'auto.components.status.bar.tooltip.a37e8c15d4',
-        'Run kimi in a terminal on the computer running Orca and wait for it to start, then retry usage.'
-      )
-    )
-  }
   if (isCodexUsageWaitingForCodex(p)) {
     return t(
       'auto.components.status.bar.tooltip.codex.waiting.message',
       'Codex usage updates the next time Codex runs.'
-    )
-  }
-  if (p.provider === 'cursor' && p.usageMetadata?.failureKind === 'stale-token') {
-    return t(
-      'auto.components.status.bar.tooltip.cursor.expired.message',
-      'Run cursor-agent login in a terminal on the computer running Orca, then retry usage.'
     )
   }
   if (p.provider === 'claude') {
@@ -300,17 +239,6 @@ export function getProviderUsageErrorMessage(
       'auto.components.status.bar.tooltip.deepseek.expired.apiKey',
       'DeepSeek API key was rejected. Replace it in Settings.'
     )
-  }
-  if (p.provider === 'minimax' && p.usageMetadata?.failureKind === 'stale-token') {
-    return p.usageMetadata.credentialSource === 'api-key'
-      ? t(
-          'auto.components.status.bar.tooltip.minimax.expired.apiKey',
-          'MiniMax API key expired. Replace it in Settings.'
-        )
-      : t(
-          'auto.components.status.bar.tooltip.minimax.expired.cookie',
-          'MiniMax session cookie expired. Replace it in Settings.'
-        )
   }
   // The entitlement verdict names the account state; generic auth copy would bury it.
   if (p.usageMetadata?.failureKind === 'no-subscription') {

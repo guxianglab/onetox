@@ -9,7 +9,7 @@ import {
 } from '../../../../shared/rpc-contract/bots-connector-setup-params'
 import { clearWorkspaceLogin } from '../../../linear/accounts/linear-login-store'
 import { defineMethod } from '../core'
-import { withHostCloudClient } from './bots-slack'
+import { withHostCloudClient } from './bots-cloud-client'
 
 export const BOT_LINEAR_METHODS = [
   defineMethod({

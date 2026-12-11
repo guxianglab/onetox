@@ -1,19 +1,6 @@
-// A bot's Slack app, the account's Slack config grants and its Linear and GitHub links, as the
-// signed-in account sees them in Orca Cloud.
+// A bot's Linear and GitHub links, as the signed-in account sees them in Orca Cloud.
 import { z } from 'zod'
-import {
-  BOT_SLACK_DESKTOP_ERRORS,
-  ConnectorBotSlackAppResponse,
-  ConnectorBotSlackHandOffResponse,
-  ConnectorBotSlackMembersResponse,
-  ConnectorBotSlackPostAsResponse,
-  ConnectorBotSlackStateResponse,
-  ConnectorSlackGrantResponse,
-  BOT_SLACK_SIGN_IN_OFF,
-  type BotSlackResult,
-  type ConnectorBotAvatarRequest,
-  type ConnectorBotSlackPostAsRequest
-} from '../../shared/connector-bot-slack-contract'
+import { BOT_CLOUD_DESKTOP_ERRORS, type BotCloudResult } from '../../shared/connector-cloud-result'
 import {
   BOT_LINEAR_OFF,
   ConnectorLinearMembersResponse,
@@ -24,7 +11,6 @@ import {
   ConnectorGitHubState,
   ConnectorGitHubUsersResponse
 } from '../../shared/connector-bot-github-contract'
-import { discordCloudAnswer, discordCloudClient } from './connector-discord-cloud-client'
 import {
   ConnectorAccessRequest,
   ConnectorAccessRequestList,
@@ -42,43 +28,28 @@ import {
 } from '../../shared/connector-contract/connect-messages'
 import { botsCloudAnswer as answer, offAnswer } from './bots-cloud-answer'
 import { connectorLinksClient } from './connector-links-cloud-client'
-import type { ConnectorCallOptions } from './connector-transport'
 import type { ConnectorCloud } from './connector-cloud'
 import type { ConnectorResult } from './connector-cloud-request'
 
-// Creating an app makes several Slack calls in a row.
-const APP_SETUP_TIMEOUT_MS = 30_000
-
-// POST {v:1, code}: a code from POST `${bots}/<id>/slack/handoffs` spends the caller's own grant.
-const SLACK_HAND_OFF_REDEEM = '/v1/connector/slack/handoffs/redeem'
-
-// A Slack call's workspace; an older cloud ignores it and means its only one.
-const teamQuery = (teamId: string | undefined, separator: '?' | '&'): string =>
-  teamId === undefined ? '' : `${separator}team=${encodeURIComponent(teamId)}`
-
-// A cloud with Linear, GitHub or Discord off, or from before Sign in with Slack.
 const linearAnswer = offAnswer(BOT_LINEAR_OFF)
 const gitHubAnswer = offAnswer(BOT_GITHUB_OFF)
-const SOURCE_ANSWERS: Record<
-  ConnectorConnectSource,
-  <T>(result: ConnectorResult<T>) => BotSlackResult<T>
+const SOURCE_ANSWERS: Partial<
+  Record<ConnectorConnectSource, <T>(result: ConnectorResult<T>) => BotCloudResult<T>>
 > = {
   linear: linearAnswer,
-  github: gitHubAnswer,
-  slack: offAnswer(BOT_SLACK_SIGN_IN_OFF),
-  discord: discordCloudAnswer
+  github: gitHubAnswer
 }
 
 function sourceAnswer(
   source: ConnectorConnectSource
-): <T>(result: ConnectorResult<T>) => BotSlackResult<T> {
-  return SOURCE_ANSWERS[source]
+): <T>(result: ConnectorResult<T>) => BotCloudResult<T> {
+  return SOURCE_ANSWERS[source] ?? answer
 }
 
 /** A cloud with bots off, or from before access requests, has none to list. */
 function accessListAnswer(
   result: ConnectorResult<ConnectorAccessRequestList>
-): BotSlackResult<ConnectorAccessRequestList> {
+): BotCloudResult<ConnectorAccessRequestList> {
   return !result.ok && result.status === 404 && result.error === null
     ? { ok: true, value: { requests: [] } }
     : answer(result)
@@ -87,108 +58,7 @@ function accessListAnswer(
 export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
   const linearWorkspace = (workspaceId: string): string =>
     `${CONNECTOR_PATHS.linear}/workspaces/${encodeURIComponent(workspaceId)}`
-  const botSlack = (botId: string): string =>
-    `${CONNECTOR_PATHS.bots}/${encodeURIComponent(botId)}/slack`
   return {
-    /** Hands the cloud a config refresh token; it keeps only its rotation, encrypted, for this workspace. */
-    saveSlackGrant: async (refreshToken: string) =>
-      answer(
-        await cloud.call(
-          CONNECTOR_PATHS.slackGrants,
-          { v: 1, refreshToken },
-          ConnectorSlackGrantResponse
-        )
-      ),
-    forgetSlackGrant: async (teamId: string) =>
-      answer(
-        await cloud.call(
-          `${CONNECTOR_PATHS.slackGrants}/${encodeURIComponent(teamId)}`,
-          undefined,
-          z.undefined(),
-          { method: 'DELETE' }
-        )
-      ),
-    /** Creates or resumes the bot's app; the link installs it. */
-    setUpSlackApp: async (
-      botId: string,
-      teamId: string,
-      beforeSend?: ConnectorCallOptions['beforeSend']
-    ) =>
-      answer(
-        await cloud.call(
-          `${botSlack(botId)}/apps`,
-          { v: 1, teamId },
-          ConnectorBotSlackAppResponse,
-          {
-            timeoutMs: APP_SETUP_TIMEOUT_MS,
-            beforeSend
-          }
-        )
-      ),
-    /** What messages typed at the bot's computer post as there, at once or once approved in Slack. */
-    setSlackPostAs: async (botId: string, request: ConnectorBotSlackPostAsRequest) =>
-      answer(
-        'cancel' in request
-          ? await cloud.call(`${botSlack(botId)}/post-as`, request, z.undefined())
-          : await cloud.call(
-              `${botSlack(botId)}/post-as`,
-              request,
-              ConnectorBotSlackPostAsResponse,
-              { timeoutMs: APP_SETUP_TIMEOUT_MS }
-            )
-      ),
-    /** A one-time code another signed-in Orca account redeems to create this bot's app with its own grant. */
-    handOffSlackApp: async (botId: string, teamId: string) =>
-      answer(
-        await cloud.call(
-          `${botSlack(botId)}/handoffs`,
-          { v: 1, teamId },
-          ConnectorBotSlackHandOffResponse
-        )
-      ),
-    /** Creates the app the code names with this account's grant; the bot and workspace come from the code. */
-    redeemSlackHandOff: async (code: string) =>
-      answer(
-        await cloud.call(SLACK_HAND_OFF_REDEEM, { v: 1, code }, ConnectorBotSlackAppResponse, {
-          timeoutMs: APP_SETUP_TIMEOUT_MS
-        })
-      ),
-    /** Without a team, the bot's first workspace; an older cloud knows only that one. */
-    slackState: async (botId: string, teamId?: string) =>
-      answer(
-        await cloud.call(
-          `${botSlack(botId)}${teamQuery(teamId, '?')}`,
-          undefined,
-          ConnectorBotSlackStateResponse,
-          { method: 'GET' }
-        )
-      ),
-    /** Stops new work from Slack in that workspace, or in every one; the app itself stays in Slack. */
-    removeSlackApp: async (botId: string, teamId?: string) =>
-      answer(
-        await cloud.call(`${botSlack(botId)}${teamQuery(teamId, '?')}`, undefined, z.undefined(), {
-          method: 'DELETE'
-        })
-      ),
-    /** The bot's picture; the cloud sets its Slack app's icon from it. */
-    setAvatar: async (botId: string, avatar: ConnectorBotAvatarRequest) =>
-      answer(
-        await cloud.call(
-          `${CONNECTOR_PATHS.bots}/${encodeURIComponent(botId)}/avatar`,
-          avatar,
-          z.undefined(),
-          { method: 'PUT' }
-        )
-      ),
-    slackMembers: async (botId: string, query: string, teamId?: string) =>
-      answer(
-        await cloud.call(
-          `${botSlack(botId)}/members?q=${encodeURIComponent(query)}${teamQuery(teamId, '&')}`,
-          undefined,
-          ConnectorBotSlackMembersResponse,
-          { method: 'GET' }
-        )
-      ),
     linearState: async () =>
       linearAnswer(
         await cloud.call(`${CONNECTOR_PATHS.linear}/state`, undefined, ConnectorLinearState, {
@@ -279,7 +149,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           z.undefined()
         )
       ),
-    /** The account's linked Slack, GitHub and Linear people. */
+    /** The account's linked Linear and GitHub people. */
     links: connectorLinksClient(cloud),
     githubState: async () =>
       gitHubAnswer(
@@ -315,8 +185,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           z.undefined(),
           { method: 'PUT' }
         )
-      ),
-    ...discordCloudClient(cloud)
+      )
   }
 }
 
@@ -325,9 +194,9 @@ export type BotsCloudClient = ReturnType<typeof botsCloudClient>
 /** Runs `run` as the signed-in account; signed out, answers so without calling the cloud. */
 export async function withBotsCloudClient<T>(
   cloud: Pick<ConnectorCloud, 'call'> | null,
-  run: (client: BotsCloudClient) => Promise<BotSlackResult<T>>
-): Promise<BotSlackResult<T>> {
+  run: (client: BotsCloudClient) => Promise<BotCloudResult<T>>
+): Promise<BotCloudResult<T>> {
   return cloud
     ? await run(botsCloudClient(cloud))
-    : { ok: false, error: BOT_SLACK_DESKTOP_ERRORS.signedOut }
+    : { ok: false, error: BOT_CLOUD_DESKTOP_ERRORS.signedOut }
 }

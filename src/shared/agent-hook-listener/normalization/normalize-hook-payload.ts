@@ -12,12 +12,11 @@ import {
 import { isProcessExitSessionEnd, isUserEndedSessionEnd, parseHookEnvelope } from '../hook-envelope'
 import { readFirstString } from '../interactive-tool'
 import type { AgentHookEventPayload } from '../listener-event'
-import { normalizeClaudePromptId, normalizeGrokPromptId } from '../listener-limits'
+import { normalizeClaudePromptId } from '../listener-limits'
 import type { HookListenerState } from '../listener-state'
 import { extractPromptText } from '../prompt-fields'
 import { normalizeProviderEvent } from '../provider-dispatch'
 import { hasExplicitUserPrompt } from '../provider-event-routing'
-import { hasExplicitAmpPrompt } from '../providers/amp/amp-events'
 import {
   isOpenCodeSharedServerPost,
   resolveOpenCodeSharedServerEnvelope,
@@ -28,7 +27,6 @@ import { claudeRowHasUnlistedLiveWork } from '../providers/claude/lifecycle/clau
 import { readString } from '../tool-input-preview'
 import { readClaudeBatchSettledRequests } from '../claude-settled-permission-requests'
 import { hasSeparateHookSessionAdmission, readPaneSessionContext } from '../pane-provider-session'
-import { routeJcodeHelperHook } from '../providers/jcode/jcode-helper-permission-wait'
 import { readTurnlessPost } from './turnless-post-placeholder'
 import { orderClaudeHook } from '../providers/claude/lifecycle/claude-prompt-turn-order'
 /** Canonical transport-agnostic normalization entry shared by main and relay listeners. */
@@ -72,11 +70,6 @@ export function normalizeHookPayload(
   }
   const sessions = readPaneSessionContext(state, source, envelope, eventName)
   const { providerSession, statusAdmissionSession, antigravityTranscriptOrigin } = sessions
-  // Before prompt and tool caches: a helper's turn must not reset the root turn's caches either.
-  const helper = routeJcodeHelperHook(state, source, envelope, options.bindingStatusByPaneKey)
-  if (helper !== undefined) {
-    return helper
-  }
   if (source === 'opencode' && record.opencodeTui === 1 && !providerSession) {
     return null
   }
@@ -124,11 +117,7 @@ export function normalizeHookPayload(
     trackOpenCodePaneLaunchToken(state, paneKey, launchToken)
   }
   const providerPromptId =
-    source === 'claude'
-      ? normalizeClaudePromptId(hookPayloadRecord.prompt_id)
-      : source === 'grok'
-        ? normalizeGrokPromptId(hookPayloadRecord.promptId ?? hookPayloadRecord.prompt_id)
-        : undefined
+    source === 'claude' ? normalizeClaudePromptId(hookPayloadRecord.prompt_id) : undefined
   const compactTrigger =
     source === 'claude' &&
     (eventName === 'PreCompact' || eventName === 'PostCompact') &&
@@ -259,7 +248,6 @@ export function normalizeHookPayload(
   if (!transportPayload) {
     return null
   }
-  const grokActiveTurn = source === 'grok' ? state.grokActiveTurnByPaneKey.get(paneKey) : undefined
   const claudeBatchSettledRequests =
     source === 'claude' && eventName === 'PostToolBatch'
       ? readClaudeBatchSettledRequests(hookPayloadRecord)
@@ -275,23 +263,16 @@ export function normalizeHookPayload(
     // Normalization is transport-agnostic; only ingestRemote knows the mux identity to stamp.
     connectionId: null,
     ...(restoredUnconfirmed ? { restoredUnconfirmed: true } : {}),
-    hasExplicitPrompt:
-      source === 'amp'
-        ? hasExplicitAmpPrompt(eventName, extractedPrompt.text, hookPayloadRecord)
-          ? true
-          : undefined
-        : hasExplicitUserPrompt(
-            source,
-            dispatched.eventName,
-            extractedPrompt,
-            dispatched.resolvedPromptText,
-            dispatched.hasTranscriptPromptEvidence
-          ),
+    hasExplicitPrompt: hasExplicitUserPrompt(
+      source,
+      dispatched.eventName,
+      extractedPrompt,
+      dispatched.resolvedPromptText,
+      dispatched.hasTranscriptPromptEvidence
+    ),
     promptInteractionKey: dispatched.promptInteractionKey,
     hookEventName: typeof dispatched.eventName === 'string' ? dispatched.eventName : undefined,
-    providerPromptId:
-      source === 'grok' ? (grokActiveTurn?.promptId ?? providerPromptId) : providerPromptId,
-    grokPromptBoundary: grokActiveTurn ? true : undefined,
+    providerPromptId,
     compactTrigger,
     toolUseId: readFirstString(turnOrder.hookPayload, ['tool_use_id', 'toolUseId']),
     toolAgentId: readFirstString(hookPayloadRecord, ['agent_id', 'agentId']),

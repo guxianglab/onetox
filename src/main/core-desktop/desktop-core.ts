@@ -23,7 +23,6 @@ import type { PluginMarketplaceInstaller } from '../plugins/catalog/plugin-marke
 import type { KeybindingService } from '../keybindings/keybinding-service'
 import type { DesktopPairingNotification } from '../../shared/remote-runtime/pairing/desktop-pairing-notification'
 import type { MobileRelayStatusDetail } from '../../shared/remote-runtime/relay/mobile-relay-status'
-import type { EmulatorBridge } from '../emulator/emulator-bridge'
 import type { createCodexSessionMigrationScheduler } from '../codex/history/backfill/codex-session-migration-scheduler'
 import type { Store } from '../persistence/loading-store/store'
 import type { RendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
@@ -74,7 +73,6 @@ export class DesktopCore {
   pluginAutoUpdater: Pick<PluginAutoUpdater, 'getState' | 'dispose'> | null = null
   pluginUpdateReviewNotices: Pick<PluginUpdateReviewNotices, 'take'> | null = null
   keybindings: KeybindingService | null = null
-  emulatorBridge: EmulatorBridge | null = null
   skillTransactionRecovery: Promise<unknown> = Promise.resolve()
   rendererCheckpoint: RendererShutdownCheckpointService | null = null
 

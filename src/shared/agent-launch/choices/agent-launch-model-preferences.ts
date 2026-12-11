@@ -6,7 +6,6 @@ import {
   findCatalogOption,
   getAgentSessionOptionLaunchCatalog
 } from '../../agent-session/options/agent-session-option-catalog'
-import { piModelOptionIdRefusal } from '../../agent-session/options/catalog-providers/agent-session-option-catalog-pi'
 import { resolveAgentSessionOptionLaunch } from '../../agent-session/options/launch/agent-session-option-launch'
 import type { AgentLaunchSurface } from '../contracts/agent-launch-surface'
 import type { TuiAgent } from '../catalog/tui-agent'
@@ -78,11 +77,6 @@ export function checkAgentLaunchModelPreferences(args: {
   const structuredOnly = !catalog.modelApply.launchArgs
   if (structuredOnly && args.surface === 'terminal') {
     return refuse('invalid_argument', structuredOnlyModelLaunchRefusal(args.agent))
-  }
-
-  const piRefusal = args.agent === 'pi' ? piModelOptionIdRefusal(args.model) : undefined
-  if (piRefusal) {
-    return refuse('invalid_argument', piRefusal)
   }
 
   if (args.effort) {

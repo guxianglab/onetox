@@ -1,6 +1,5 @@
 import { stat } from 'node:fs/promises'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
-import { droidVerdictFields } from '../../../shared/agent-hook-listener/providers/droid/droid-turn-outcome'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
 import { retainClaudeLeadModel } from '../../../shared/agent-hook-listener/providers/claude/lifecycle/claude-roster-state'
 import { claudeReplyModelChange } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-transcript-reply-model'
@@ -12,7 +11,6 @@ import { normalizeAgentStatusPayload } from '../../../shared/agent-status/contra
 import {
   replyModelRead,
   replyRead,
-  verdictRead,
   type StopTranscriptFind,
   type StopTranscriptRead
 } from './server-stop-transcript-reads'
@@ -101,7 +99,7 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
   protected followStopReply(
     rowBefore: AgentHookEventPayload | undefined,
     enriched: EnrichedAgentHookEventPayload,
-    { stopTranscriptPath, droidVerdictTranscriptPath }: NormalizedLocalHook
+    { stopTranscriptPath }: NormalizedLocalHook
   ): void {
     // A refused hook leaves the row it lost to: it neither ends that row's reads nor starts any.
     if (enriched === rowBefore) {
@@ -124,11 +122,7 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
           areAllAntigravityReadSlotsAbandoned())
       )
     ) {
-      const format = enriched.payload.agentType === 'copilot' ? 'copilot' : 'shared'
-      reads.push([stopTranscriptPath, replyRead(stopTranscriptPath, format)])
-    }
-    if (droidVerdictTranscriptPath) {
-      reads.push([droidVerdictTranscriptPath, verdictRead(droidVerdictTranscriptPath)])
+      reads.push([stopTranscriptPath, replyRead(stopTranscriptPath, 'shared')])
     }
     // Claude hooks name the model only at SessionStart; each Stop's reply names the one /model set.
     const replyModelPath =
@@ -257,20 +251,19 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
   private restateStopRow(
     claim: StopReplyClaim,
     row: AgentHookEventPayload,
-    { text, verdict, model }: StopTranscriptFind
+    { text, model }: StopTranscriptFind
   ): void {
     const newModel =
       model && !claim.replyModelSuperseded
         ? claudeReplyModelChange(row.payload.model, model)
         : undefined
-    if (!text && !verdict && !newModel) {
+    if (!text && !newModel) {
       return
     }
     const payload = normalizeAgentStatusPayload({
       ...row.payload,
       ...(newModel ? { model: newModel } : {}),
-      ...(text ? { lastAssistantMessage: text, lastAssistantMessageIsToolOutput: undefined } : {}),
-      ...(verdict ? droidVerdictFields(verdict, claim.row.stateStartedAt) : {})
+      ...(text ? { lastAssistantMessage: text, lastAssistantMessageIsToolOutput: undefined } : {})
     })
     if (!payload) {
       return

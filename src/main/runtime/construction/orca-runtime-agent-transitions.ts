@@ -2,7 +2,6 @@ import { watchHookRowsForCrews } from '../orchestration/crew/crew-changes'
 import type { PairedDeviceAccountLookup } from '../rpc/server/pairing/device-entry'
 import { worktreesUnderHomes } from '../../bots/bot-handed-workspaces'
 import { forgetPairedReads } from '../../bots/bot-paired-handed-agents'
-import type { SlackMirror } from '../../external-conversations/slack-mirror'
 import type { AdmittedMessage } from '../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import { botChatTakingMail } from '../rpc/methods/bots-chats'
 import { watchMovedWorkerResumeSessions } from '../rpc/methods/orchestration/worker/follow-up/worker-resume-session-capture'
@@ -160,12 +159,6 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
 
   onChatMessageAdmitted(message: AdmittedMessage): void {
     this.externalConversations.current()?.messageAdmitted(message)
-    this.externalConversations.slackMirror()?.admitted(message)
-  }
-
-  /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; null without a store. */
-  getSlackMirror(): SlackMirror | null {
-    return this.externalConversations.slackMirror()
   }
 
   /** A bot's new thread shows in its Activity without waiting for an agent to start. */

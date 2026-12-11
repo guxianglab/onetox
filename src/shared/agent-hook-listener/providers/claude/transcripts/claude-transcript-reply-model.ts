@@ -4,12 +4,28 @@ import {
 } from '../../../../agent-status/contracts/agent-status-field-normalization'
 import { baseModelId } from '../../../../agent-session/options/model-catalog/model-id-label'
 import { isRecord } from '../../../../agent-status/child-work/agent-status-child-work-value-guards'
-import { parseHookBodyPayloadRecord } from '../../../grok-result-discovery'
+import { parseAgentHookJson } from '../../../request-body'
 import type { AgentHookEventPayload } from '../../../listener-event'
 import { parseTranscriptRecord } from '../../../transcript-entry-text'
 import { TRANSCRIPT_CHUNK_BYTES, TRANSCRIPT_MAX_SCAN_BYTES } from '../../../transcript-reader'
 import type { AgentHookSource } from '../../../transport/agent-hook-relay'
 import { scanFileRegionsBackwardAsync } from '../../../reverse-file-region-scan'
+
+function parseHookBodyPayloadRecord(body: unknown): Record<string, unknown> | null {
+  if (!isRecord(body)) {
+    return null
+  }
+  const rawPayload = body.payload
+  if (typeof rawPayload === 'string') {
+    try {
+      const parsed = parseAgentHookJson(rawPayload)
+      return isRecord(parsed) ? parsed : null
+    } catch {
+      return null
+    }
+  }
+  return isRecord(rawPayload) ? rawPayload : null
+}
 
 /** The model of the turn's reply, or null when the transcript ends on a user record (reply not written yet). */
 type ReplyModelFind = { model: string | null }

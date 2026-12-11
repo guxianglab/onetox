@@ -21,19 +21,7 @@ export type AiVaultDeleteSessionResult =
 // Agents whose transcript is a discoverable file or directory under the scanned roots.
 export const AI_VAULT_FILE_DELETABLE_AGENTS = [
   'antigravity',
-  'gemini',
-  'copilot',
-  'cursor',
-  'devin',
-  'openclaw',
-  'droid',
-  'pi',
-  'omp',
-  'claude',
-  'codebuddy',
-  'rovo',
-  'grok',
-  'cline'
+  'claude'
 ] as const satisfies readonly AiVaultAgent[]
 
 export type AiVaultFileDeletableAgent = (typeof AI_VAULT_FILE_DELETABLE_AGENTS)[number]

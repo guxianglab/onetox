@@ -7,8 +7,7 @@ import {
 import { botReplyRefusal } from '../../../../external-conversations/external-conversation-bots'
 import {
   ConnectorReply,
-  ConnectorWakeReplyPlace,
-  CONNECTOR_REPLY_HTML_PAGE_AS_FILE
+  ConnectorWakeReplyPlace
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
@@ -26,8 +25,6 @@ import {
 import { CONNECTOR_REACT_METHOD } from '../connector-react'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import { CONNECTOR_LEAVE_THREAD_METHOD } from '../connector-leave-thread'
-import { splitSlackHtmlReply } from '../../../../../shared/connectors/slack-html-reply'
-import type { ConnectorCloudFeature } from '../../../../../shared/connector-cloud-features'
 import { botOfSession } from '../../../../bots/bot-session-tabs'
 import { botSessionAgent } from '../../../../bots/bot-preamble'
 import { botBackgroundCompletionStartsTurn } from '../../../../bots/bot-background-completion-wakeup'
@@ -85,21 +82,6 @@ export const CONNECTOR_METHODS = [
             })
           : // A terminal pane's reply names no chat whose turn Orca can read.
             'someone_else'
-      // Slack shows a whole page as an .html file; a caller that asked resends it with the page attached.
-      const features = cloud?.cloudFeatures()
-      if (
-        params.pagesAsFiles &&
-        conversation.source === 'slack' &&
-        'sessionId' in params &&
-        context.runtime.bots.enabled() &&
-        (['actions', 'files.direct', 'reply.files'] satisfies ConnectorCloudFeature[]).every(
-          (feature) => features?.has(feature)
-        ) &&
-        botOfSession(context.runtime.bots, params.sessionId) &&
-        splitSlackHtmlReply(text) !== null
-      ) {
-        throw new Error(CONNECTOR_REPLY_HTML_PAGE_AS_FILE)
-      }
       // Under replies.outbox a reply naming its turn's request takes that request's answer key.
       const keyed =
         target.answerDeliveryId &&

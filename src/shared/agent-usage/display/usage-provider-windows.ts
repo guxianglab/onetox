@@ -1,7 +1,3 @@
-import {
-  CURSOR_MODELS_BUCKET_NAME,
-  CURSOR_OTHER_MODELS_BUCKET_NAME
-} from '../rate-limits/cursor-usage-buckets'
 import type {
   PrepaidAccountBalance,
   ProviderRateLimits,
@@ -33,16 +29,8 @@ export type UsageWindowSection =
 const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   claude: 'Claude',
   codex: 'Codex',
-  gemini: 'Gemini',
   'opencode-go': 'OpenCode Go',
-  kimi: 'Kimi',
-  minimax: 'MiniMax',
-  grok: 'Grok',
   antigravity: 'Antigravity',
-  zcode: 'ZCode',
-  cursor: 'Cursor',
-  copilot: 'Copilot',
-  muse: 'Muse',
   deepseek: 'DeepSeek'
 } satisfies Record<ProviderRateLimits['provider'], string>
 
@@ -77,31 +65,14 @@ export function getUsageWindowSections(p: ProviderUsageWindows): UsageWindowSect
           bucket.usedPercent === weekly.usedPercent &&
           bucket.resetsAt === weekly.resetsAt
       )
-    // Omit Cursor's duplicate monthly plan total only when model pool rows are already shown (#49904).
-    const cursorShowsModelPools =
-      p.provider === 'cursor' &&
-      p.buckets.some(
-        (bucket) =>
-          bucket.name === CURSOR_MODELS_BUCKET_NAME ||
-          bucket.name === CURSOR_OTHER_MODELS_BUCKET_NAME
-      )
     return [
       ...p.buckets.map((bucket) => ({
         kind: 'bucket' as const,
         name: bucket.name,
         window: bucket
       })),
-      ...(p.monthly && !cursorShowsModelPools
-        ? [
-            {
-              kind: p.provider === 'cursor' ? ('plan' as const) : ('monthly' as const),
-              window: p.monthly
-            }
-          ]
-        : []),
-      ...(weeklyDuplicatesBucket || p.provider === 'copilot'
-        ? []
-        : [{ kind: 'weekly' as const, window: p.weekly }])
+      ...(p.monthly ? [{ kind: 'monthly' as const, window: p.monthly }] : []),
+      ...(weeklyDuplicatesBucket ? [] : [{ kind: 'weekly' as const, window: p.weekly }])
     ]
   }
   const sections: UsageWindowSection[] = [
@@ -112,7 +83,7 @@ export function getUsageWindowSections(p: ProviderUsageWindows): UsageWindowSect
     sections.push({ kind: 'fableWeekly', window: p.fableWeekly })
   }
   if (p.monthly) {
-    sections.push({ kind: p.provider === 'zcode' ? 'mcp' : 'monthly', window: p.monthly })
+    sections.push({ kind: 'monthly', window: p.monthly })
   }
   return sections
 }

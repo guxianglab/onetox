@@ -7,50 +7,18 @@ export const AUTO_TUI_AGENT_ARGS: Partial<Record<TuiAgent, string>> = {
   claude: '--permission-mode auto',
   'claude-agent-teams': '--permission-mode auto',
   codex: '--approve-for-me',
-  // Why: Cursor's server classifier runs safe tool calls and asks for the rest; its ACP server has no such mode.
-  cursor: '--auto-review',
   // Why: agy --mode auto approves safe actions and asks on risky ones; ACP chats keep their own modes.
   antigravity: '--mode auto'
 }
 
 export const YOLO_TUI_AGENT_ARGS: Partial<Record<TuiAgent, string>> = {
   claude: '--dangerously-skip-permissions',
-  codebuddy: '--dangerously-skip-permissions',
   'claude-agent-teams': '--dangerously-skip-permissions',
-  openclaude: '--dangerously-skip-permissions',
   codex: '--dangerously-bypass-approvals-and-sandbox',
-  qoder: '--dangerously-skip-permissions',
-  'qoder-cn': '--dangerously-skip-permissions',
-  gemini: '--yolo',
-  antigravity: '--dangerously-skip-permissions',
-  aider: '--yes-always',
-  amp: '--dangerously-allow-all',
-  kiro: '--trust-all-tools',
-  crush: '--yolo',
-  autohand: '--unrestricted',
-  cline: '--auto-approve true',
-  'command-code': '--yolo',
-  continue: '--allow "*"',
-  cursor: '--yolo',
-  // Why: Kimi Code's --yolo is Ask When Needed; --auto is its Never Ask mode.
-  kimi: '--auto',
-  muse: '--yolo',
-  // Why: ZCode gates tools by collaboration mode; `yolo` is its bypass-everything mode.
-  zcode: '--mode yolo',
-  'mistral-vibe': '--agent auto-approve',
-  'qwen-code': '--approval-mode yolo',
-  rovo: '--yolo',
-  hermes: '--yolo',
-  copilot: '--yolo',
-  grok: '--permission-mode bypassPermissions',
-  devin: '--permission-mode bypass --respect-workspace-trust false',
-  ante: '--yolo',
-  trae: '--yolo',
-  droid: '--auto high'
+  antigravity: '--dangerously-skip-permissions'
 }
 
 export const YOLO_TUI_AGENT_ENV: Partial<Record<TuiAgent, Record<string, string>>> = {
-  goose: { GOOSE_MODE: 'auto' },
   // Why: DSH 0.2 reads its launch permission plane from env; this is its official full-access preset.
   dsh: { DSH_PERMISSION_MODE: 'danger-full-access' }
 }

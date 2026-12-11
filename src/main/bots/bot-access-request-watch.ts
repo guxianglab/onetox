@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { accessRequestPerson, botAccessRequestNoticeId } from '../../shared/bots/bot-access-request'
 import { botHasConnector } from '../../shared/bot-types'
 import type { ConnectorAccessRequest } from '../../shared/connector-bot-access-contract'
-import type { BotSlackResult } from '../../shared/connector-bot-slack-contract'
+import type { BotCloudResult } from '../../shared/connector-cloud-result'
 import { CONNECTOR_SOURCE_NAMES } from '../../shared/connectors/external-conversation-link'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { writeFileAtomically } from '../filesystem/atomic-file-publication'
@@ -126,7 +126,7 @@ export type BotAccessRequestWatch = ReturnType<typeof createBotAccessRequestWatc
 
 export function createBotAccessRequestWatch(deps: BotAccessWatchDeps) {
   // The last read's answer: its list, or signed out. A failed read keeps the list before it.
-  let last: BotSlackResult<ConnectorAccessRequest[]> | null = null
+  let last: BotCloudResult<ConnectorAccessRequest[]> | null = null
   let seen: BotAccessSeen | null = null
   let unsaved = false
   let running: Promise<void> | null = null
@@ -223,7 +223,7 @@ export function createBotAccessRequestWatch(deps: BotAccessWatchDeps) {
       return (running ?? Promise.resolve()).then(tick)
     },
     /** The last read's answer; the cloud is read only before there is one. */
-    list: async (): Promise<BotSlackResult<ConnectorAccessRequest[]>> => {
+    list: async (): Promise<BotCloudResult<ConnectorAccessRequest[]>> => {
       if (!last) {
         await tick()
       }

@@ -4,10 +4,8 @@ import {
   isAntigravityReferenceSession,
   antigravityTranscriptReferencePrompt
 } from '../../agent-session/lifecycle/provider-handles/antigravity-session-origin'
-import { kiroHomeFromSessionFilePath, normalizeAiVaultResumeFilePath } from './ai-vault-resume-path'
+import { normalizeAiVaultResumeFilePath } from './ai-vault-resume-path'
 import { dshHomeFromSessionFilePath } from '../../dsh-session-log'
-import { ompTranscriptProfileArgs } from '../../agent-launch/startup/omp-profile'
-import { hermesStateDbProfileArgs } from '../../agent-launch/startup/hermes-profile'
 import { TUI_AGENT_CONFIG } from '../../agent-launch/catalog/tui-agent-config'
 import {
   clearEnvCommand,
@@ -37,38 +35,24 @@ export function buildAiVaultResumeCommand(args: {
     commandOverride?.trim() || defaultAiVaultResumeCommandBase(agent),
     shell
   )
-  // OMP/Prime --resume accepts absolute transcript paths across custom roots/WSL; default-store ID lookup would miss them. Fall back to ID without a path.
-  const resumeTarget =
-    (agent === 'omp' || agent === 'prime-agent') && resumeFilePath?.trim()
-      ? resumeFilePath.trim()
-      : sessionId
   const sessionArg =
     shell === 'cmd'
-      ? quoteCmdDoubleQuoted(resumeTarget)
+      ? quoteCmdDoubleQuoted(sessionId)
       : shell
-        ? quoteStartupArg(resumeTarget, shell)
-        : quoteShellArg(resumeTarget, platform)
-  // Profile names are [a-z0-9._-] only, literal in every shell like `--resume`.
-  const profileArgs =
-    agent === 'omp'
-      ? ompTranscriptProfileArgs(resumeTarget)
-      : agent === 'hermes'
-        ? hermesStateDbProfileArgs(resumeFilePath)
-        : []
+        ? quoteStartupArg(sessionId, shell)
+        : quoteShellArg(sessionId, platform)
   const referencePath = normalizeAiVaultResumeFilePath(resumeFilePath ?? undefined, platform)
   const resumeCommand =
     isAntigravityReferenceSession({ agent, filePath: referencePath }) && referencePath
       ? `${baseCommand} --prompt-interactive ${quoteResumeArg(antigravityTranscriptReferencePrompt(referencePath), platform, shell)}`
-      : buildAgentResumeInvocation(agent, [baseCommand, ...profileArgs].join(' '), sessionArg)
+      : buildAgentResumeInvocation(agent, baseCommand, sessionArg)
 
-  const kiroHome = agent === 'kiro' ? kiroHomeFromSessionFilePath(referencePath) : null
   const dshHome = agent === 'dsh' ? dshHomeFromSessionFilePath(referencePath) : null
   return buildAiVaultResumeShellCommand({
     resumeCommand,
     cwd,
     platform,
     codexHome,
-    kiroHome,
     dshHome,
     shell,
     clearEnvNames: args.clearEnvNames
@@ -200,14 +184,8 @@ export function realHomeCodexResumeEnvDeletion(
 }
 
 function defaultAiVaultResumeCommandBase(agent: AiVaultAgent): string {
-  if (agent === 'cursor') {
-    return 'cursor-agent'
-  }
-  if (agent === 'hermes') {
-    return 'hermes'
-  }
   // Preserve launch subcommands and mode flags when resuming.
-  if (agent === 'rovo' || agent === 'opencode2' || agent === 'kiro') {
+  if (agent === 'opencode2') {
     return TUI_AGENT_CONFIG[agent].launchCmd
   }
   return TUI_AGENT_CONFIG[agent].detectCmd
@@ -221,44 +199,13 @@ function buildAgentResumeInvocation(
   switch (agent) {
     case 'codex':
       return `${baseCommand} resume ${sessionArg}`
-    case 'rovo':
-      // Why: the base is the full launch command, as a settings override is.
-      return `${baseCommand} --restore ${sessionArg}`
     case 'opencode2':
     case 'opencode':
-    case 'pi':
-    // Kimi --session/-S is workspace-scoped; retain the cwd prefix or resume fails.
-    // falls through
-    case 'kimi':
       return `${baseCommand} --session ${sessionArg}`
-    case 'copilot':
-      return `${baseCommand} --resume=${sessionArg}`
-    // Muse resume is workspace-scoped; retain the cwd prefix.
-    case 'muse':
-      return `${baseCommand} resume ${sessionArg}`
-    case 'cline':
-      return `${baseCommand} --id ${sessionArg}`
-    case 'qoder':
-    case 'codebuddy':
     case 'claude':
-    case 'zcode':
-    case 'cursor':
-    case 'gemini':
-    case 'grok':
-    case 'hermes':
-    case 'devin':
-    case 'openclaw':
-    case 'droid':
-    case 'jcode':
-    // OMP/Prime use the same --resume form with absolute transcript paths.
-    // falls through
-    case 'omp':
-    case 'prime-agent':
       return `${baseCommand} --resume ${sessionArg}`
     case 'antigravity':
       return `${baseCommand} --conversation ${sessionArg}`
-    case 'kiro':
-      return `${baseCommand} --resume-id ${sessionArg}`
     case 'dsh':
       return `${baseCommand} --backend=dsh --resume ${sessionArg}`
   }

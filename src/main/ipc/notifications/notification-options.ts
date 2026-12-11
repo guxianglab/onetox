@@ -9,10 +9,6 @@ import { agentSessionFailureSentence } from '../../../shared/agent-session/failu
 import { formatUsageLimitResetClock } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import { formatAgentTypeLabel } from '../../../shared/agent-status/presentation/agent-type-label'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
-import {
-  hasSlackMentionMarkup,
-  transformWithPlainSlackMentions
-} from '../../../shared/connectors/slack-message-markup'
 import { markdownPlainText } from '../../../shared/markdown/markdown-plain-text'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 
@@ -60,16 +56,9 @@ export function buildNotificationOptions(
   return buildAgentTaskCompleteFallbackNotificationOptions(args, translate)
 }
 
-/** True only when `buildNotificationOptions` can rewrite Slack mention tokens in `agentLastAssistantMessage`. */
-export function notificationNeedsSlackReplyCheck(args: NotificationDispatchRequest): boolean {
-  return (
-    args.source === 'agent-task-complete' &&
-    !args.agentRepliesInSlack &&
-    Boolean(
-      args.agentLastAssistantMessage && hasSlackMentionMarkup(args.agentLastAssistantMessage)
-    ) &&
-    agentFailureSentence(args) === null
-  )
+/** Slack mirror removed; returns false. */
+export function notificationNeedsSlackReplyCheck(_args: NotificationDispatchRequest): boolean {
+  return false
 }
 
 function translateWorkspace(translate: NotificationTranslator): string {
@@ -180,9 +169,7 @@ function buildAgentTaskCompleteRichBody(
   const reply = args.agentLastAssistantMessage?.trim()
   if (reply) {
     const bounded = sliceAtCodeUnitLimit(reply, NOTIFICATION_MARKDOWN_SCAN_LIMIT)
-    const plain = args.agentRepliesInSlack
-      ? transformWithPlainSlackMentions(bounded, markdownPlainText)
-      : markdownPlainText(bounded)
+    const plain = markdownPlainText(bounded)
     // Markup-only replies (e.g. a horizontal rule) fall back to the status line, not an older tool call.
     return normalizeNotificationText(plain, NOTIFICATION_BODY_PREVIEW_MAX_LENGTH) || null
   }

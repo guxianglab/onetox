@@ -4,15 +4,12 @@ import {
   gitHubOn,
   type ConnectorGitHubState
 } from '../../shared/connector-bot-github-contract'
-import {
-  BOT_SLACK_DESKTOP_ERRORS,
-  type BotSlackResult
-} from '../../shared/connector-bot-slack-contract'
+import { BOT_CLOUD_DESKTOP_ERRORS, type BotCloudResult } from '../../shared/connector-cloud-result'
 
 // New installs and unlinks reach the hello within this, or at once when a GitHub surface reads the state.
 const STALE_MS = 10 * 60_000
 
-const LIST_CHANGING_ERRORS = new Set([BOT_GITHUB_OFF, BOT_SLACK_DESKTOP_ERRORS.signedOut])
+const LIST_CHANGING_ERRORS = new Set([BOT_GITHUB_OFF, BOT_CLOUD_DESKTOP_ERRORS.signedOut])
 
 type Known = { account: string; ids: string[]; at: number }
 
@@ -27,7 +24,7 @@ export class ConnectorGitHubInstallations {
   constructor(
     private readonly deps: {
       account: () => string | null
-      fetchState: () => Promise<BotSlackResult<ConnectorGitHubState>>
+      fetchState: () => Promise<BotCloudResult<ConnectorGitHubState>>
       now?: () => number
     }
   ) {}
@@ -67,8 +64,8 @@ export class ConnectorGitHubInstallations {
   /** Reads the state for `account` through `read` and keeps its installs; GitHub off or signed out lists none. */
   async track(
     account: string | null,
-    read: () => Promise<BotSlackResult<ConnectorGitHubState>>
-  ): Promise<BotSlackResult<ConnectorGitHubState>> {
+    read: () => Promise<BotCloudResult<ConnectorGitHubState>>
+  ): Promise<BotCloudResult<ConnectorGitHubState>> {
     const request = ++this.sent
     const result = await read().catch(() => ({ ok: false as const, error: 'failed' }))
     if (account && request > this.applied) {
@@ -78,7 +75,7 @@ export class ConnectorGitHubInstallations {
     return result
   }
 
-  private keep(account: string, result: BotSlackResult<ConnectorGitHubState>): void {
+  private keep(account: string, result: BotCloudResult<ConnectorGitHubState>): void {
     const before = this.known?.account === account ? this.known.ids : []
     // Unreachable or failing: keep what was known, so a blip never takes bots off GitHub. Only an
     // answer, GitHub off, or signed out changes the list.

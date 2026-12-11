@@ -8,17 +8,9 @@ import {
   readPathFromKeys,
   type AgentProviderSessionMetadata
 } from '../agent-session/lifecycle/agent-session-resume'
-import { readFirstString } from './interactive-tool'
 import type { HookListenerState } from './listener-state'
 import type { AgentHookEventPayload } from './listener-event'
-import {
-  isDroidWorkerSession,
-  openDroidRootTurn,
-  rememberDroidWorkerSession
-} from './providers/droid/droid-worker-sessions'
-import { isGrokSubagentEvent } from './providers/grok/grok-tool-fields'
 import { isDshSubagentProviderSession } from './providers/dsh/dsh-events'
-import { isHermesRootSessionEvent, withHermesPaneSessionId } from './providers/hermes/hermes-events'
 import { readString } from './tool-input-preview'
 import { readFirstTranscriptRecord } from './transcript-reader'
 import {
@@ -36,8 +28,8 @@ export type { AntigravityTranscriptOrigin }
 
 export function hasSeparateHookSessionAdmission(
   source: string | undefined
-): source is 'hermes' | 'antigravity' {
-  return source === 'hermes' || source === 'antigravity'
+): source is 'antigravity' {
+  return source === 'antigravity'
 }
 
 export function readPaneSessionContext(
@@ -74,12 +66,7 @@ export function readPaneSessionContext(
       antigravityTranscriptOrigin
     ),
     statusAdmissionSession: hasSeparateHookSessionAdmission(source)
-      ? extractAgentProviderSession(
-          source,
-          source === 'hermes'
-            ? withHermesPaneSessionId(state, paneKey, hookPayloadRecord)
-            : hookPayloadRecord
-        )?.id
+      ? extractAgentProviderSession(source, hookPayloadRecord)?.id
       : undefined,
     antigravityTranscriptOrigin
   }
@@ -94,48 +81,12 @@ function readPaneProviderSession(
   eventName: unknown,
   antigravityTranscriptOrigin: AntigravityTranscriptOrigin = 'unknown'
 ): AgentProviderSessionMetadata | null {
-  if (
-    source === 'copilot' &&
-    readFirstString(hookPayload, ['agent_id', 'agentId', 'parent_agent_id', 'parentAgentId'])
-  ) {
-    return null
-  }
   if (source === 'codex' && readString(hookPayload, 'agent_id')) {
-    return null
-  }
-  if (source === 'grok' && isGrokSubagentEvent(hookPayload)) {
-    // A Grok child's session id is its own; the only child row it emits restates the pane's session.
-    const previous = state.lastStatusByPaneKey.get(paneKey)
-    return previous?.source === 'grok' ? (previous.providerSession ?? null) : null
-  }
-  if (
-    source === 'hermes' &&
-    (!isHermesRootSessionEvent(eventName) ||
-      typeof hookPayload.platform !== 'string' ||
-      !['cli', 'tui', 'desktop', 'acp'].includes(hookPayload.platform))
-  ) {
     return null
   }
   const providerSession = extractAgentProviderSession(source, hookPayload)
   if (!providerSession) {
     return null
-  }
-  if (source === 'droid') {
-    const previous = state.lastStatusByPaneKey.get(paneKey)
-    const owner = previous?.payload.agentType === 'droid' ? previous.providerSession : undefined
-    if (
-      owner?.id !== providerSession.id &&
-      (isDroidWorkerSession(state, paneKey, providerSession.id) || isDroidSubSession(hookPayload))
-    ) {
-      // Sub-droids inherit the pane, so a worker's hook keeps the orchestrator's session.
-      if (owner) {
-        rememberDroidWorkerSession(state, paneKey, providerSession.id)
-      }
-      return owner ?? null
-    }
-    if (eventName === 'UserPromptSubmit') {
-      openDroidRootTurn(state, paneKey)
-    }
   }
   if (source === 'dsh') {
     const owner = isDshSubagentProviderSession(state, paneKey, eventName, providerSession)
@@ -175,19 +126,6 @@ function readPaneProviderSession(
   }
 }
 
-/** Droid marks a sub-session only in its transcript's first record. */
-function isDroidSubSession(hookPayload: Record<string, unknown>): boolean {
-  const transcriptPath = readPathFromKeys(hookPayload, ['transcriptPath', 'transcript_path'])
-  const origin = transcriptPath ? readFirstTranscriptRecord(transcriptPath) : undefined
-  return (
-    typeof origin === 'object' &&
-    origin !== null &&
-    'callingSessionId' in origin &&
-    typeof origin.callingSessionId === 'string' &&
-    origin.callingSessionId.length > 0
-  )
-}
-
 /** The pane's previous session when this hook continues it; /clear and compact restart Claude in the same process. */
 function continuedProviderSession(
   state: HookListenerState,
@@ -208,7 +146,7 @@ function continuedProviderSession(
   return sameAgent && continues ? previous?.providerSession : undefined
 }
 
-/** The folder the pane's agent started in. Only Claude/Codex hooks are known to report it (Cursor's cwd is a shell command's). */
+/** The folder the pane's agent started in. Only Claude/Codex hooks report it. */
 function readAgentCwd(
   source: AgentHookSource,
   hookPayload: Record<string, unknown>,
@@ -221,11 +159,9 @@ function readAgentCwd(
   if (source === 'codex') {
     return continued?.cwd ?? reported
   }
-  // Only SessionStart names Claude's launch folder; later hooks follow its Bash tool's `cd`.
   if (hookPayload.hook_event_name !== 'SessionStart') {
     return continued?.cwd
   }
-  // A new process runs where it reports, even when its launch seed recorded another folder.
   return hookPayload.source === 'startup' || hookPayload.source === 'resume'
     ? (reported ?? continued?.cwd)
     : (continued?.cwd ?? reported)
@@ -250,25 +186,16 @@ export function readHookSessionContext<T extends AgentHookEventPayload>(
   fromHook: boolean
 ) {
   const { statusAdmissionSession: _statusAdmissionSession, ...event } = incoming
-  // Relays use scoped session bytes only to compare this hook, never to initialize ownership.
   const ownershipEvent =
     fromHook && event.agentPresence && hasSeparateHookSessionAdmission(event.agentPresence.agent)
       ? { ...event, agentPresence: { ...event.agentPresence, session: undefined } }
       : event
-  const rootEvent =
-    fromHook &&
-    ((event.payload.agentType === 'copilot' && event.toolAgentId) ||
-      (event.payload.agentType === 'hermes' &&
-        event.hookEventName !== undefined &&
-        !isHermesRootSessionEvent(event.hookEventName)))
-      ? { ...ownershipEvent, providerSession: undefined }
-      : ownershipEvent
   return {
-    event: rootEvent,
+    event: ownershipEvent,
     statusAdmissionSession:
       fromHook && hasSeparateHookSessionAdmission(incoming.payload.agentType)
         ? readHookStatusSession(incoming)
-        : rootEvent.providerSession?.id
+        : ownershipEvent.providerSession?.id
   }
 }
 
@@ -283,14 +210,11 @@ export function retainHookRootContext(
     previous &&
     previous.payload.agentType === incoming.payload.agentType &&
     ((incoming.payload.agentType === 'codex' && incoming.toolAgentId) ||
-      (fromHook &&
-        ['copilot', 'hermes', 'antigravity', 'droid'].includes(incoming.payload.agentType ?? '') &&
-        sameTerminalOwner))
+      (fromHook && incoming.payload.agentType === 'antigravity' && sameTerminalOwner))
       ? previous
       : undefined
   const providerSession =
     !incoming.providerSession && (previousRoot?.providerSession ?? returningProviderSession)
-  // Claude reports its model only on SessionStart; OSC rows and post-restart hooks keep the saved one.
   const modelSource =
     incoming.payload.agentType === 'codex'
       ? previousRoot

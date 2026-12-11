@@ -7,8 +7,6 @@ import {
   hydrateShellPath,
   mergePathSegments
 } from '../startup/shell-environment/hydrate-shell-path'
-import { getAzureDevOpsAuthStatus } from '../azure-devops/client'
-import { getBitbucketAuthStatus } from '../bitbucket/client'
 import { getGiteaAuthStatus } from '../gitea/client'
 import { _resetKnownHostsCache } from '../gitlab/projects/gitlab-known-host-probe'
 import type { WslPreflightTarget } from '../ipc/preflight/preflight-wsl-agent-detection'
@@ -56,14 +54,6 @@ export type PreflightStatus = {
   gh: ProviderCliStatus
   // Optional for older git/gh-only clients; GitLab consumers gate on authenticated.
   glab?: ProviderCliStatus
-  bitbucket?: { configured: boolean; authenticated: boolean; account: string | null }
-  azureDevOps?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    tokenConfigured: boolean
-  }
   gitea?: {
     configured: boolean
     authenticated: boolean
@@ -313,7 +303,7 @@ async function executePreflightCheck(
     : cachedLocal?.result.gh.authenticated
 
   // Preserve unrelated integration results on an automatic retry.
-  const [git, gh, glab, bitbucket, azureDevOps, gitea] = await Promise.all([
+  const [git, gh, glab, gitea] = await Promise.all([
     previousLocalStatus?.git ?? detectCommandRuntime('git', context),
     readProviderCliStatus(
       'gh',
@@ -322,8 +312,6 @@ async function executePreflightCheck(
       previousLocalStatus?.gh
     ),
     readProviderCliStatus('glab', isGlabAuthenticated, context, previousLocalStatus?.glab),
-    previousLocalStatus ? previousLocalStatus.bitbucket : getBitbucketAuthStatus(),
-    previousLocalStatus ? previousLocalStatus.azureDevOps : getAzureDevOpsAuthStatus(),
     previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus()
   ])
 
@@ -331,8 +319,6 @@ async function executePreflightCheck(
     git: { installed: git.installed },
     gh: gh.status,
     glab: glab.status,
-    bitbucket,
-    azureDevOps,
     gitea
   }
   if (glab.absent) {

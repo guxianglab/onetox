@@ -11,7 +11,7 @@ import {
   needsGitHub2,
   needsWorkflows
 } from '../../shared/automation-github-triggers'
-import { botLinearWorkspaces, botSlackApps, type Bot } from '../../shared/bot-types'
+import { botLinearWorkspaces, type Bot } from '../../shared/bot-types'
 import type { BotsCloudClient } from '../connector-cloud/bots-cloud-client'
 
 type Person = { id: string; name: string }
@@ -244,13 +244,11 @@ export function cloudTriggerPeopleSearch(
 ): TriggerPeopleSearch {
   return async (source, query) => {
     const lookups =
-      source === 'slack'
-        ? botSlackApps(bot).map((app) => client.slackMembers(bot.id, query, app.teamId))
-        : source === 'linear'
-          ? botLinearWorkspaces(bot).map((linear) =>
-              client.linearMembers(linear.workspaceId, query)
-            )
-          : [client.githubUsers(query)]
+      source === 'linear'
+        ? botLinearWorkspaces(bot).map((linear) => client.linearMembers(linear.workspaceId, query))
+        : source === 'github'
+          ? [client.githubUsers(query)]
+          : []
     const listed = await Promise.all(lookups)
     return listed.some((result) => result.ok)
       ? listed.flatMap((result) => (result.ok ? result.value.members : []))

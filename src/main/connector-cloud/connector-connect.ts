@@ -3,7 +3,7 @@
 import { randomBytes } from 'node:crypto'
 import { serveLoopbackCallback } from '../orca-profiles/cloud-auth/loopback-callback'
 import { orcaCallbackSuccessPage } from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
-import type { BotSlackResult } from '../../shared/connector-bot-slack-contract'
+import type { BotCloudResult } from '../../shared/connector-cloud-result'
 import {
   CONNECT_ACCOUNT_CHANGED,
   type ConnectorConnectSource
@@ -26,11 +26,9 @@ type ConnectClient = Pick<ReturnType<typeof botsCloudClient>, 'startConnect' | '
 // The life of the cloud's connect session and of its result code.
 const CONNECT_TIMEOUT_MS = 10 * 60_000
 
-const SOURCE_LABELS: Record<ConnectorConnectSource, string> = {
+const SOURCE_LABELS: Partial<Record<ConnectorConnectSource, string>> = {
   linear: 'Linear',
-  github: 'GitHub',
-  slack: 'Slack',
-  discord: 'Discord'
+  github: 'GitHub'
 }
 
 const EXPIRED: ConnectorConnectError = 'expired'
@@ -75,10 +73,10 @@ export function cancelConnectorConnectsForAccountChange(): void {
 // Opens and keeps the login the redeem carries, which only this computer's key opens; the
 // renderer gets the link without it.
 async function keptLogin(
-  redeemed: BotSlackResult<ConnectorConnectRedeem>,
+  redeemed: BotCloudResult<ConnectorConnectRedeem>,
   loginKey: LoginKey | null,
   keepLogin: KeepConnectLogin | undefined
-): Promise<BotSlackResult<ConnectorConnectRedeem>> {
+): Promise<BotCloudResult<ConnectorConnectRedeem>> {
   if (!redeemed.ok) {
     return redeemed
   }
@@ -101,7 +99,7 @@ export async function redeemConnectorFallback(
   client: Pick<ConnectClient, 'redeemConnect'>,
   result: string,
   keepLogin?: KeepConnectLogin
-): Promise<BotSlackResult<ConnectorConnectRedeem>> {
+): Promise<BotCloudResult<ConnectorConnectRedeem>> {
   const fallback = fallbacks.get(source)
   if (!fallback || fallback.until <= Date.now()) {
     fallbacks.delete(source)
@@ -139,7 +137,7 @@ export async function connectConnector(
     addAccess?: ConnectAddAccess
     returnTo?: ConnectReturnTo
   }
-): Promise<BotSlackResult<ConnectorConnectRedeem | null>> {
+): Promise<BotCloudResult<ConnectorConnectRedeem | null>> {
   running.get(source)?.abort()
   fallbacks.delete(source)
   const controller = new AbortController()

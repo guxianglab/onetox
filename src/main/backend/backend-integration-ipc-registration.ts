@@ -189,8 +189,4 @@ export function registerBackendIntegrationIpcHandlers(
     const { registerLinearHandlers } = await import('../ipc/linear/register-handlers')
     registerLinearHandlers(ipc)
   })
-  registerLazyBackendIpcGroup(registrar, channelsByPrefix('bitbucket:'), async (ipc) => {
-    const { registerBitbucketHandlers } = await import('../ipc/source-control/bitbucket')
-    registerBitbucketHandlers(ipc)
-  })
 }

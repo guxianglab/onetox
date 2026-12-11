@@ -57,100 +57,13 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     skipsSharedSkillFolders: true,
     expandsSlashCommandsFromText: true
   },
-  openclaude: {
-    skillPrefix: '/',
-    skillSourceOwner: 'claude',
-    expandsSlashCommandsFromText: true
-  },
   opencode: OPENCODE_PROFILE,
-  // Cursor's ACP reports skills only once a session starts, so resting chats rely on the scan.
-  cursor: {
-    skillPrefix: '/',
-    skillSourceOwner: 'cursor',
-    readsSkillFoldersOf: ['claude', 'codex', 'grok']
-  },
   opencode2: OPENCODE_PROFILE,
   // agy reports its skills as commands; installed skills stay listed as skills beside them.
-  // agy also reads Gemini CLI's `~/.gemini/skills` (its chat homes link it).
   antigravity: {
     skillPrefix: '/',
     skillSourceOwner: 'antigravity',
-    readsSkillFoldersOf: ['gemini'],
     keepsScannedSkills: true
-  },
-  grok: {
-    skillPrefix: '/',
-    skillSourceOwner: 'grok',
-    resumesOwnGoal: true
-  },
-  // Pi expands only `/skill:<name>`; a bare `/<name>` reaches the model as text.
-  pi: {
-    skillPrefix: '/',
-    skillSourceOwner: 'pi',
-    skillNamePrefix: 'skill:'
-  },
-  // Copilot reads Claude's project skills, not its home ones, and reports skills only in a session.
-  copilot: {
-    skillPrefix: '/',
-    skillSourceOwner: 'copilot',
-    readsProjectSkillFoldersOf: ['claude']
-  },
-  // Auggie, built on Pi, expands only `/skill:<name>` and reports no skills; it reads `.claude` too.
-  aug: {
-    skillPrefix: '/',
-    skillSourceOwner: 'aug',
-    skillNamePrefix: 'skill:',
-    readsSkillFoldersOf: ['claude']
-  },
-  // Hermes loads ~/.hermes/skills (project roots require explicit trust); its ACP advertises
-  // built-ins only, so running chats keep the folder scan and deduplicate any reported skill rows.
-  hermes: {
-    skillPrefix: '/',
-    skillSourceOwner: 'hermes',
-    skipsSharedSkillFolders: true,
-    keepsScannedSkills: true
-  },
-  // Both report their user and project skills as `skill:<name>`, at rest too.
-  kimi: null,
-  // Kiro loads `.kiro/skills` only (never `.agents/skills`) and reports skills once a session starts.
-  kiro: {
-    skillPrefix: '/',
-    skillSourceOwner: 'kiro',
-    skipsSharedSkillFolders: true
-  },
-  // Goose reports its skills as commands, at rest too.
-  goose: null,
-  // Orca knows no skill folders of theirs; their sessions report what they load as commands.
-  kilo: null,
-  'mimo-code': null,
-  // OMP expands `/skill:<name>` from its own roots, `.agents/skills`, and project folders of
-  // Claude, Codex, and OpenCode; once a session reports commands, that list stays authoritative.
-  omp: {
-    skillPrefix: '/',
-    skillSourceOwner: 'omp',
-    skillNamePrefix: 'skill:',
-    readsProjectSkillFoldersOf: ['claude', 'codex', 'opencode']
-  },
-  // No folder scan until Gemini's ACP is checked to load a picked skill.
-  gemini: null,
-  // Droid reports skills only once a session starts, so resting chats rely on the scan.
-  droid: {
-    skillPrefix: '/',
-    skillSourceOwner: 'droid'
-  },
-  // Qwen lists its skills as commands once a session runs; Orca knows none of its skill folders.
-  'qwen-code': null,
-  // Cline's ACP reports no commands and sends a `/word` to the model as text.
-  cline: null,
-  // Devin reports skills only once a session starts, so resting chats rely on the scan.
-  devin: {
-    skillPrefix: '/',
-    skillSourceOwner: 'devin'
-  },
-  // CodeBuddy reports skills only once a session starts, so resting chats rely on the scan.
-  codebuddy: {
-    skillPrefix: '/',
-    skillSourceOwner: 'codebuddy'
   },
   // DSH's ACP has no slash protocol, but its own pre-step expands a `/name` from the message text.
   dsh: {
@@ -158,9 +71,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     skillSourceOwner: 'dsh',
     keepsScannedSkills: true,
     expandsSlashCommandsFromText: true
-  },
-  // Orca knows no Qoder CN skill folders yet; live sessions report their own commands.
-  'qoder-cn': null
+  }
 }
 
 /** Whether `skill` under `source` reaches `profile`'s agent: shared roots unless the profile sets
@@ -210,9 +121,9 @@ export function getNativeChatAgentProfile(
   return agent ? (NATIVE_CHAT_AGENT_PROFILES[agent] ?? null) : null
 }
 
-/** Shared catalog for send/collision/envelope classification; Grok remains skills-only until its command catalog is verified. */
+/** Shared catalog for send/collision/envelope classification. */
 export function getVerifiedNativeChatCommands(agent: AgentType): readonly SlashCommandSuggestion[] {
-  return agent === 'grok' ? [] : getAgentSlashCommands(agent)
+  return getAgentSlashCommands(agent)
 }
 
 /** How the chat finds the reply to a verified command over a terminal session;

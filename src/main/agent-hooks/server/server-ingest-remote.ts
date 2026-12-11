@@ -139,13 +139,6 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
     if (!validatedPayload) {
       return
     }
-    if (
-      envelope.source !== undefined &&
-      (source === 'omp' || validatedPayload.agentType === 'omp') &&
-      envelope.source !== validatedPayload.agentType
-    ) {
-      return
-    }
     // Later restatements are matched on worktree and session, so one that omits either must not clear it.
     const restatedRow = envelope.restatesClientRow === true ? shownRow : undefined
     // Restore shed fields only against a matching digest and turn; a restated row supplies that turn.
@@ -161,10 +154,7 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
     ) {
       return
     }
-    // Older relays omit source; canonical OMP identity preserves boundary provenance.
-    const effectiveSource =
-      source ??
-      (envelope.source === undefined && validatedPayload.agentType === 'omp' ? 'omp' : undefined)
+    const effectiveSource = source
     const remoteRootProof = this.relaySessions.rootProof(
       trimmedConnectionId,
       physicalPaneKey,
@@ -194,14 +184,6 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
       })
     if (statusDisposition === 'suppress') {
       return
-    }
-    const restartedAuthority =
-      statusDisposition === 'restart' && effectiveSource === 'omp'
-        ? this.restoreRetiredStatusRestart(paneKey)
-        : undefined
-    if (restartedAuthority && restartedAuthority.paneKey !== paneKey) {
-      paneKey = restartedAuthority.paneKey
-      tabId = parsePaneKey(paneKey)?.tabId
     }
     if (statusDisposition === 'restart') {
       // Rebind the resolved stable key so a new session cannot inherit retired observation order.
@@ -272,9 +254,6 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
       ...(claudeSettledRequests ? { claudeSettledRequests } : {}),
       paneKey,
       source: effectiveSource,
-      ...(restartedAuthority?.authorityRestartId
-        ? { authorityRestartId: restartedAuthority.authorityRestartId }
-        : {}),
       hostTurnRevision: normalizeHostTurnRevision(envelope.hostTurnRevision),
       launchToken: statusDisposition === 'restart' ? undefined : envelope.launchToken,
       tabId,

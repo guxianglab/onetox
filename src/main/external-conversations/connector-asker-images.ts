@@ -3,7 +3,6 @@ import type { ConnectorAsker } from '../../shared/connectors/connector-cloud-con
 import type { ConnectorActionResponse } from '../../shared/connector-action-contract'
 import { detectImageFileSignature } from '../../shared/file-content/image-file-signature'
 import type { ConnectorResult } from '../connector-cloud/connector-cloud-request'
-import { PI_UNSHRUNK_IMAGE_LIMITS } from '../pi/rpc/prompts/rpc-prompt'
 
 /** The images on a request, saved where a chat's attachments live; each path is one the agent can
  *  read as an image. Never throws: an image that can't be had is left to the agent's own download. */
@@ -200,13 +199,8 @@ export async function collectAskerImages<R>(p: {
   signal: AbortSignal
   budgetMs?: number
 }): Promise<string[]> {
-  // Supported Pi before 1.5.1 enforces tighter unshrunk image limits; exceeding them rejects the whole turn.
-  const maxImageBytes =
-    p.agent === 'pi'
-      ? Math.min(MAX_ASKER_IMAGE_BYTES, PI_UNSHRUNK_IMAGE_LIMITS.image)
-      : MAX_ASKER_IMAGE_BYTES
-  let remainingTotalBytes =
-    p.agent === 'pi' ? PI_UNSHRUNK_IMAGE_LIMITS.total : MAX_ASKER_IMAGES * MAX_ASKER_IMAGE_BYTES
+  const maxImageBytes = MAX_ASKER_IMAGE_BYTES
+  let remainingTotalBytes = MAX_ASKER_IMAGES * MAX_ASKER_IMAGE_BYTES
   const bounded = AbortSignal.any([
     p.signal,
     AbortSignal.timeout(p.budgetMs ?? ASKER_IMAGES_BUDGET_MS)

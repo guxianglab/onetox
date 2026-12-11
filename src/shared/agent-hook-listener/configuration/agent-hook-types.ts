@@ -1,30 +1,6 @@
 // Shared renderer IPC/install contract; keep one protocol version for server and per-agent services.
 
-export const AGENT_HOOK_TARGETS = [
-  'claude',
-  'openclaude',
-  'codex',
-  'qoder',
-  'qoder-cn',
-  'qwen-code',
-  'codebuddy',
-  'gemini',
-  'antigravity',
-  'amp',
-  'cursor',
-  'droid',
-  'command-code',
-  'grok',
-  'copilot',
-  'hermes',
-  'devin',
-  'kimi',
-  'muse',
-  'zcode',
-  'dsh',
-  'jcode',
-  'kiro'
-] as const
+export const AGENT_HOOK_TARGETS = ['claude', 'codex', 'antigravity', 'dsh'] as const
 export type AgentHookTarget = (typeof AGENT_HOOK_TARGETS)[number]
 
 export type AgentHookInstallState = 'installed' | 'not_installed' | 'partial' | 'error' | 'skipped'

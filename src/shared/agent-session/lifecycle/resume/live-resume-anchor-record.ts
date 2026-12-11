@@ -4,7 +4,6 @@ type AnchorStatus = Pick<AgentStatusEntry, 'state' | 'agentType' | 'providerSess
 import { isResumableTuiAgent, type SleepingAgentSessionRecord } from '../agent-session-resume'
 import { agentProviderSessionsEqual } from './agent-provider-session-equality'
 import { getAgentResumeArgv } from '../../../agent-launch/startup/agent-resume-argv'
-import { isPiCompatibleAgentType } from '../../../agent-launch/catalog/pi-agent-kind'
 
 /** Identify a completed pane’s own live resume anchor written at turn end, not a sleep capture.
  * No vendor/automatic-resume gate: this checks record identity, not hibernation eligibility. */
@@ -31,14 +30,11 @@ export function isLiveResumeAnchorForCompletedAgent(
   )
 }
 
-// Manual-sleep/quit retention preserves shipped Pi-only semantics; only automatic hibernation broadened.
 export function isCompletedPiCompatibleAgentWithLiveRecoveryRecord(
-  entry: AnchorStatus | undefined,
+  _entry: AnchorStatus | undefined,
   record: SleepingAgentSessionRecord | undefined,
-  worktreeId?: string
+  _worktreeId?: string
 ): record is SleepingAgentSessionRecord {
-  return (
-    isPiCompatibleAgentType(entry?.agentType) &&
-    isLiveResumeAnchorForCompletedAgent(entry, record, worktreeId)
-  )
+  void record
+  return false
 }

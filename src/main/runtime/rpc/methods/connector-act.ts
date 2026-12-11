@@ -12,7 +12,6 @@ import {
   REPLY_ONLY_REFUSAL
 } from '../../../bots/bot-look-around-policy'
 import { postConnectorAction } from '../../../connector-cloud/connector-actions'
-import { actionGoesToSlack, slackActionArgs } from '../../../connector-cloud/connector-slack-text'
 import { cloudConversation } from '../../../../shared/connectors/connector-cloud-contract'
 import { chatPaneKey } from '../../../external-conversations/external-conversation-chat'
 import { defineMethod, type RpcContext } from '../core'
@@ -27,7 +26,7 @@ import {
   slackActionAcknowledgement
 } from '../../../external-conversations/connector-acknowledgement'
 import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
-import { ConnectorActError, requireCardCapability } from './connector-act-error'
+import { ConnectorActError } from './connector-act-error'
 import {
   hostNotSignedIn,
   orcaCloudNeedsSignIn,
@@ -134,10 +133,6 @@ export async function actAsBot(
   if (runtime.lookAround.botOfLook(sessionId) && !lookAroundConnectorVerbAllowed(verb, args)) {
     throw new ConnectorActError('look_around_reads_only', LOOK_AROUND_REFUSAL)
   }
-  const proactiveCard = verb === 'post' && args.card !== undefined
-  if (proactiveCard && args.postAt !== undefined) {
-    throw new ConnectorActError('connector_invalid_request', 'Cards cannot be scheduled with --at.')
-  }
   const cloud = runtime.getConnectorCloud()
   const features = cloud?.cloudFeatures()
   const cloudStatus = cloud?.status()
@@ -217,9 +212,6 @@ export async function actAsBot(
       "Orca Cloud can't put buttons on a reply yet; nothing was posted. List the options in --text and ask them to answer in words."
     )
   }
-  if (args.card) {
-    requireCardCapability(proactiveCard, features)
-  }
   // A file's bytes go straight between the CLI and the source; an older cloud took them inline.
   if (
     (args.upload || args.stream || (verb === 'attach' && args.files)) &&
@@ -257,12 +249,6 @@ export async function actAsBot(
       "Orca Cloud can't post later yet; nothing was scheduled. Post it now, or try again after Orca Cloud updates."
     )
   }
-  if (args.card) {
-    requireCardCapability(proactiveCard, cloud.cloudFeatures())
-  }
-  const toSlack = proactiveCard || actionGoesToSlack({ verb, ref, title: args.title, conversation })
-  // Only a post into the thread the chat answers is its own answer; one elsewhere is other work,
-  // and a staged file or scheduled post hasn't posted yet.
   const intoThread =
     !staging &&
     !scheduled &&
@@ -278,7 +264,7 @@ export async function actAsBot(
       botId: bot.id,
       verb,
       ...(place ? { ref: place } : {}),
-      args: toSlack ? slackActionArgs(args) : args,
+      args,
       ...(conversation ? { conversation } : {}),
       ...(conversation && target?.turnId != null ? { turnId: target.turnId } : {}),
       ...(turnFor ? { turnFor } : {})

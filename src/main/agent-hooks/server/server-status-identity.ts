@@ -1,6 +1,5 @@
 import type { AgentKind } from '../../../shared/telemetry/schemas/telemetry-property-schemas'
 import { publishedOrcaSessionId } from '../identity/pane-agent-identities'
-import { getAgentResumeArgv } from '../../../shared/agent-launch/startup/agent-resume-argv'
 import type { AgentProviderSessionMetadata } from '../../../shared/agent-session/lifecycle/agent-session-resume'
 import {
   parseLegacyNumericPaneKey,
@@ -45,12 +44,12 @@ export function isValidPaneKey(value: unknown): value is string {
   )
 }
 
-// Remote identity-only rows are a Pi contract; dismissed rows use a separate retained marker.
+// Pi removed; providerSessionOnly rows are never valid.
 export function isValidPiProviderSessionOnly(
-  providerSession: AgentProviderSessionMetadata | undefined,
-  agentType: AgentType | undefined
+  _providerSession: AgentProviderSessionMetadata | undefined,
+  _agentType: AgentType | undefined
 ): boolean {
-  return Boolean(providerSession && agentType === 'pi' && getAgentResumeArgv('pi', providerSession))
+  return false
 }
 
 export function toAgentStatusIpcPayload(

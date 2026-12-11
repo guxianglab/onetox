@@ -15,17 +15,9 @@ import {
   LEGACY_WORKSPACE_ID
 } from '../../linear/accounts/linear-credential-paths'
 import { getTokenDir as getJiraTokenDir } from '../../jira/site-credential-store'
-import { getSecretPath as getBitbucketSecretPath } from '../../bitbucket/credential-store'
 import { getOpenAiKeyPath } from '../../speech/openai-api-key-store'
-import {
-  API_KEY_ENVELOPE_PREFIX,
-  getZcodePlanApiKeyPath
-} from '../../zcode/zcode-plan-api-key-store'
-import { COOKIE_ENVELOPE_PREFIX, getMiniMaxCookiePath } from '../../minimax/minimax-cookie-store'
-import { miniMaxApiKeyEnvelopeFile } from '../../minimax/minimax-api-key-store'
 import { deepSeekApiKeyEnvelopeFile } from '../../deepseek/deepseek-api-key-store'
 import { openCodeGoApiKeyEnvelopeFile } from '../../opencode/accounts/opencode-go-api-key-store'
-import { composioKeyEnvelopeFile } from '../../composio/composio-key-store'
 import { openAiCompatibleSpeechProviderEnvelopeFile } from '../../speech/openai-compatible-speech-provider-store'
 
 type PlaintextCredentialTarget = {
@@ -57,14 +49,9 @@ function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
     { path: getWorkspaceTokenPath(LEGACY_WORKSPACE_ID), raw: true },
     ...encFilesIn(getWorkspaceTokenDir()).map((path) => ({ path, raw: true })),
     ...encFilesIn(getJiraTokenDir()).map((path) => ({ path, raw: true })),
-    { path: getBitbucketSecretPath(), raw: true },
     { path: getOpenAiKeyPath(), raw: true },
-    { path: getMiniMaxCookiePath(), envelopePrefix: COOKIE_ENVELOPE_PREFIX, raw: true },
-    { path: getZcodePlanApiKeyPath(), envelopePrefix: API_KEY_ENVELOPE_PREFIX },
-    miniMaxApiKeyEnvelopeFile(),
     deepSeekApiKeyEnvelopeFile(),
     openCodeGoApiKeyEnvelopeFile(),
-    composioKeyEnvelopeFile(),
     openAiCompatibleSpeechProviderEnvelopeFile()
   ]
 }

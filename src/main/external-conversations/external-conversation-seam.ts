@@ -132,11 +132,7 @@ export class ExternalConversationSeam {
    *  turn the owner typed that the Slack mirror posted to the thread is the thread's ask as well. */
   conversationTurn(chats: ConversationChatHost | undefined, sessionId: string): boolean {
     const linked = findLinkForSession(this.deps.store, sessionId)
-    return Boolean(
-      linked &&
-      (conversationOwnsTurn(linked.link, this.turnFacts(chats)) ||
-        this.deps.slackMirror?.()?.turnPosted(sessionId))
-    )
+    return Boolean(linked && conversationOwnsTurn(linked.link, this.turnFacts(chats)))
   }
 
   linkForSession = (sessionId: string) => findLinkForSession(this.deps.store, sessionId)?.link
@@ -171,7 +167,6 @@ export class ExternalConversationSeam {
       workLinks: async (link) => (await host.bots?.workLinks(link)) ?? [],
       workerActivities: (links, options) => conversationWorkerActivities(host, links, options),
       promptsAudience: () => this.deps.promptsAudience?.() === true,
-      mirrorTurn: (sessionId) => this.deps.slackMirror?.()?.turnEnded(sessionId) ?? null,
       replyFill: () => this.deps.replyFill?.() ?? null,
       ...chatPromptFacts(host.chat),
       ...HOST_CLOCK
@@ -268,9 +263,8 @@ export class ExternalConversationSeam {
 
   /** Links a conversation to an existing native chat, which runs only on this host. */
   linkChat(key: ConversationKey, chat: LinkableChat, text?: string, asker?: ConnectorAsker): void {
-    const fresh = findLink(this.deps.store, key) === null
     const written = writeChatLink(this.deps.store, key, chat, text)
-    const linked = (asker && this.deps.slackMirror?.()?.opened(written, asker, fresh)) || written
+    const linked = written
     if (linked) {
       this.events?.linked(linked, this.deps.actsForOf?.(chat.sessionId))
       this.deps.onLinked?.()
