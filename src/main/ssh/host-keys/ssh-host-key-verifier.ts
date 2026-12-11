@@ -52,24 +52,7 @@ export function getDefaultServerHostKeyAlgorithms(): string[] | null {
   return defaultServerHostKeyAlgorithms
 }
 
-/** Return null when defaults cannot be read: runtime probes can remove algorithms, so guessed lists may throw only for trusted hosts. */
 function readSsh2DefaultServerHostKeyAlgorithms(): string[] | null {
-  try {
-    const constants = require('ssh2/lib/protocol/constants.js') as {
-      DEFAULT_SERVER_HOST_KEY?: unknown
-    }
-    const list = constants?.DEFAULT_SERVER_HOST_KEY
-    if (Array.isArray(list) && list.length > 0 && list.every((a) => typeof a === 'string')) {
-      return [...(list as string[])]
-    }
-    console.warn('[ssh] ssh2 default host key list has an unexpected shape; leaving its defaults')
-  } catch (error) {
-    // If ssh2 moves its private export, leave defaults unchanged rather than propose unsupported algorithms.
-    console.warn(
-      '[ssh] could not read ssh2 default host key algorithms; leaving its defaults:',
-      error
-    )
-  }
   return null
 }
 

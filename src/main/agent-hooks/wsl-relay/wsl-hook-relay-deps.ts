@@ -20,7 +20,7 @@ import {
 } from '../../opencode/status-hooks/plugin-source/status-plugin-module-source'
 import { getPiAgentStatusExtensionSource } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
 import type { AgentHookInstallStatus } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import type { PluginSources } from '../../../wsl-guest/plugins/installation/plugin-sources'
+import type { PluginSources } from '../installation/plugin-sources-types'
 import {
   resolveWslHookRelayBundle,
   runWslInstallProcess,

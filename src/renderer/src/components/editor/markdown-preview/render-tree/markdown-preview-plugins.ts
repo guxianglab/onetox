@@ -1,12 +1,10 @@
 import type { Options as ReactMarkdownOptions } from 'react-markdown'
-import rehypeKatex from 'rehype-katex'
 import rehypeRaw from 'rehype-raw'
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import rehypeSlug from 'rehype-slug'
 import remarkCjkFriendly from 'remark-cjk-friendly/parseOnly'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
-import remarkMath from 'remark-math'
 import { remarkMarkdownDocLinks } from '../../markdown/documents/markdown-doc-links'
 import { MARKDOWN_FRONT_MATTER_FORMATS } from '../../markdown/source-scanning/markdown-frontmatter'
 import { GITHUB_CALLOUT_SANITIZE_ATTRIBUTE } from '../../../../../../shared/github/markdown/github-callouts'
@@ -139,7 +137,6 @@ export const MARKDOWN_REMARK_PLUGINS: MarkdownPluginList = [
   remarkGitHubCallouts,
   remarkLineBreaks,
   [remarkFrontmatter, MARKDOWN_FRONT_MATTER_FORMATS],
-  remarkMath,
   remarkWindowsDriveFileLinks,
   remarkMarkdownDocLinks
 ]
@@ -147,12 +144,9 @@ export const MARKDOWN_REHYPE_NORMALIZATION_PLUGINS: MarkdownPluginList = [
   [rehypeSanitize, markdownPreviewSanitizeSchema],
   rehypeSlug
 ]
-export const MARKDOWN_REHYPE_EXPANSION_PLUGINS: MarkdownPluginList = [
-  rehypePierreHighlight,
-  rehypeKatex
-]
+export const MARKDOWN_REHYPE_EXPANSION_PLUGINS: MarkdownPluginList = [rehypePierreHighlight]
 
-// Sanitize raw HTML before math and syntax expansion.
+// Sanitize raw HTML before syntax expansion.
 export const MARKDOWN_REHYPE_PLUGINS: MarkdownPluginList = [
   rehypeRaw,
   ...MARKDOWN_REHYPE_NORMALIZATION_PLUGINS,

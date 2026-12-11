@@ -1,7 +1,10 @@
-import type { PostHog } from 'posthog-node'
 import type { Store } from '../persistence/loading-store/store'
 import { resolveConsent } from './consent'
-import { POSTHOG_FLUSH_AT, POSTHOG_FLUSH_INTERVAL_MS } from './posthog-transport'
+import {
+  POSTHOG_FLUSH_AT,
+  POSTHOG_FLUSH_INTERVAL_MS,
+  type PostHogClientLike as PostHog
+} from './posthog-transport'
 import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 type CaptureMessage = Parameters<PostHog['capture']>[0]

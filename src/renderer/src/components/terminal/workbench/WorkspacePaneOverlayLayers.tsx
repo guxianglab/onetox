@@ -7,6 +7,7 @@ import type { ActivityTerminalPortalTarget } from '../../activity/terminal-porta
 import TerminalPaneOverlayLayer from '../../terminal-pane/mounting/TerminalPaneOverlayLayer'
 import AiVaultSessionDropLayer from '../../tab-group/drag/AiVaultSessionDropLayer'
 import type { HiddenTerminalPrewarm } from '../../terminal-pane/controller/terminal-pane-types'
+import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 
 const LazyRetainedBrowserPaneOverlayLayer = lazy(() =>
   import('../../browser-pane/assemble-chrome/BrowserPaneOverlayLayer').then((module) => ({
@@ -97,7 +98,7 @@ export function WorkspacePaneOverlayLayers({
           />
         </Suspense>
       ) : null}
-      {mountEmulatorOverlay && hasEmulatorTabs ? (
+      {isEnterpriseFeatureEnabled('emulator') && mountEmulatorOverlay && hasEmulatorTabs ? (
         <Suspense fallback={null}>
           <LazyEmulatorPaneOverlayLayer worktreeId={worktreeId} isWorktreeActive={isVisible} />
         </Suspense>

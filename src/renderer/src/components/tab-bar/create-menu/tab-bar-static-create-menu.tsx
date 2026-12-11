@@ -21,6 +21,7 @@ import {
   CREATE_ROW_TERMINAL_ID,
   type TabBarCreateRowItem
 } from './tab-bar-create-row-item'
+import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 
 const ICON_CLASS = 'size-4'
 
@@ -74,7 +75,8 @@ export function TabBarStaticCreateMenu({
   } = props
   const pluginNewFiles = usePluginNewFiles()
   // A teammate's emulator streams the host's simulator to their own tab, as a paired desktop's does.
-  const emulatorOffered = !terminalOnly && mobileEmulatorCreationEnabled
+  const emulatorOffered =
+    isEnterpriseFeatureEnabled('emulator') && !terminalOnly && mobileEmulatorCreationEnabled
   const simulatorAvailable = emulatorOffered && mobileEmulatorEnabled
 
   const terminalItems: TabBarCreateRowItem[] =

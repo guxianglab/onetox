@@ -1,5 +1,5 @@
 import { release } from 'node:os'
-import type { UpdateInfo } from 'electron-updater'
+import type { UpdaterUpdateInfo as UpdateInfo } from '../electron-updater-loader'
 import type { UnsupportedSystemUpdate } from '../../../shared/updater/update-status-types'
 import { macosVersionForDarwinFloor } from '../../../shared/updater/requirements/macos-darwin-floor'
 import { compareVersions } from './updater-fallback'

@@ -9,9 +9,8 @@ import {
   visibleAccountConnectors
 } from '@/components/bots/bot-connectors'
 import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
-import { ComposioKeyControl } from '@/components/bots/composio/ComposioKeyControl'
-import { useComposioEventsHolder } from '@/components/bots/composio/composio-key-client'
-import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
+import { ComposioKeySection } from './ComposioKeySection'
+import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 import { DiscordAccountSettings } from '@/components/bots/discord/DiscordAccountSettings'
 import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSettings'
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
@@ -36,6 +35,7 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { useSharedBotHosts } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { SettingsSubsectionHeader, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { BotSettingsAccount, BotSettingsComputer } from './bot-settings-computers'
 import { useServerBotsEnabled } from './use-server-bots-enabled'
@@ -98,8 +98,19 @@ function SettingsGroup({
 }
 
 /** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
-export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
+export function BotAccountGroup({
+  account
+}: {
+  account: BotSettingsAccount
+}): React.JSX.Element | null {
   const t = useTranslate()
+  const showSlack = isEnterpriseFeatureEnabled('slackIntegration')
+  const showLinear = isEnterpriseFeatureEnabled('linearIntegration')
+  const showDiscord = isEnterpriseFeatureEnabled('discordIntegration')
+  const showGitHub = isEnterpriseFeatureEnabled('githubIntegration')
+  if (!showSlack && !showLinear && !showDiscord && !showGitHub) {
+    return null
+  }
   const computers = account.computers.join(', ')
   return (
     <SettingsGroup
@@ -113,18 +124,26 @@ export function BotAccountGroup({ account }: { account: BotSettingsAccount }): R
             : computers
       }
     >
-      <SlackWorkspacesSettings
-        hostId={account.hostId}
-        botHostIds={account.hostIds}
-        account={account.email}
-      />
-      <LinearAccountSettings hostId={account.hostId} hostName={account.hostName} />
-      <DiscordAccountSettings
-        hostId={account.hostId}
-        botHostIds={account.hostIds}
-        hostName={account.hostName}
-      />
-      <GitHubAccountSettings hostId={account.hostId} hostName={account.hostName} />
+      {showSlack ? (
+        <SlackWorkspacesSettings
+          hostId={account.hostId}
+          botHostIds={account.hostIds}
+          account={account.email}
+        />
+      ) : null}
+      {showLinear ? (
+        <LinearAccountSettings hostId={account.hostId} hostName={account.hostName} />
+      ) : null}
+      {showDiscord ? (
+        <DiscordAccountSettings
+          hostId={account.hostId}
+          botHostIds={account.hostIds}
+          hostName={account.hostName}
+        />
+      ) : null}
+      {showGitHub ? (
+        <GitHubAccountSettings hostId={account.hostId} hostName={account.hostName} />
+      ) : null}
     </SettingsGroup>
   )
 }
@@ -315,52 +334,20 @@ function LiveServerGroup({ computer }: { computer: BotSettingsComputer }): React
       <ComputerBots computer={computer} />
       <PairedHostServerAccessSwitches hostId={computer.hostId} />
       <ComputerConnectors computer={computer} />
-      <GoogleAccountSettings target={botHostTarget(computer.hostId)} />
-      <ComposioKeySection
-        computer={computer}
-        description={t(
-          'settings.bots.composioKeyOnHost',
-          'One key for every bot on {{host}}, for the apps you connect at Composio. Your app sign-ins are held by Composio.',
-          { host }
-        )}
-      />
-    </SettingsGroup>
-  )
-}
-
-function ComposioKeySection({
-  computer,
-  description
-}: {
-  computer: BotSettingsComputer
-  description: string
-}): React.JSX.Element {
-  const t = useTranslate()
-  const holder = useComposioEventsHolder(computer.hostId)
-  const holderName = useAppStore((state) =>
-    holder ? selectExecutionHostDisplayLabel(state, holder) : null
-  )
-  return (
-    <section className="space-y-3">
-      <SettingsSubsectionHeader
-        title={t('settings.bots.composioKey', 'Composio key')}
-        description={description}
-      />
-      <ComposioKeyControl hostId={computer.hostId} />
-      {holder === null ? null : (
-        <p role="status" className="text-xs text-muted-foreground">
-          {t(
-            'settings.bots.composioEventsElsewhere',
-            'Composio events for this key go to {{holder}}. Use a separate key on {{host}}.',
-            {
-              holder:
-                holderName ?? t('settings.bots.composioEventsAnotherComputer', 'another computer'),
-              host: computer.name
-            }
+      {isEnterpriseFeatureEnabled('googleIntegration') ? (
+        <GoogleAccountSettings target={botHostTarget(computer.hostId)} />
+      ) : null}
+      {isEnterpriseFeatureEnabled('composioIntegration') ? (
+        <ComposioKeySection
+          computer={computer}
+          description={t(
+            'settings.bots.composioKeyOnHost',
+            'One key for every bot on {{host}}, for the apps you connect at Composio. Your app sign-ins are held by Composio.',
+            { host }
           )}
-        </p>
-      )}
-    </section>
+        />
+      ) : null}
+    </SettingsGroup>
   )
 }
 
@@ -401,14 +388,18 @@ function LocalGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.
       <ComputerBots computer={computer} />
       <LocalPairedServers />
       <ComputerConnectors computer={computer} />
-      <GoogleAccountSettings target={botHostTarget(computer.hostId)} />
-      <ComposioKeySection
-        computer={computer}
-        description={t(
-          'settings.bots.composioKeyDescription',
-          'One key for every bot on this computer, for the apps you connect at Composio. Your app sign-ins are held by Composio.'
-        )}
-      />
+      {isEnterpriseFeatureEnabled('googleIntegration') ? (
+        <GoogleAccountSettings target={botHostTarget(computer.hostId)} />
+      ) : null}
+      {isEnterpriseFeatureEnabled('composioIntegration') ? (
+        <ComposioKeySection
+          computer={computer}
+          description={t(
+            'settings.bots.composioKeyDescription',
+            'One key for every bot on this computer, for the apps you connect at Composio. Your app sign-ins are held by Composio.'
+          )}
+        />
+      ) : null}
     </SettingsGroup>
   )
 }

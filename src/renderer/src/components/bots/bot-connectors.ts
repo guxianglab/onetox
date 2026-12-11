@@ -69,6 +69,10 @@ export const ACCOUNT_CONNECTORS = BOT_CONNECTORS.filter((connector) => connector
 
 export function isBotConnectorEnabledByEnterprisePolicy(id: BotConnector['id']): boolean {
   switch (id) {
+    case 'slack':
+      return isEnterpriseFeatureEnabled('slackIntegration')
+    case 'discord':
+      return isEnterpriseFeatureEnabled('discordIntegration')
     case 'telegram':
       return isEnterpriseFeatureEnabled('telegramIntegration')
     case 'google':

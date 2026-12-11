@@ -1,5 +1,4 @@
 import { Loader2 } from 'lucide-react'
-import 'katex/dist/katex.min.css'
 import '@/assets/markdown-preview.css'
 import { useCallback, useMemo, useState, type RefObject } from 'react'
 import { Collapse, HorizontalCollapse } from '@/components/ui/collapse'

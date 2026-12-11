@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import type { PostHog } from 'posthog-node'
 import type { CommonProps } from '../../shared/telemetry/telemetry-event-classification'
 import type { OptInVia } from '../../shared/telemetry/schemas/telemetry-property-schemas'
 import { consumeBurstToken } from './burst-cap'
-import { waitForCaptureEnqueue } from './posthog-transport'
+import { waitForCaptureEnqueue, type PostHogClientLike as PostHog } from './posthog-transport'
 import { validate } from './validator'
 
 /** Enqueue opt-out directly before disabling the SDK; track would reject it under the newly stored preference. */

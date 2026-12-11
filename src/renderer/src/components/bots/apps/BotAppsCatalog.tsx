@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
+import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 import { COMPOSIO_PAGES } from '../../../../../shared/composio/composio-apps'
 import { composioAppName } from '../../../../../shared/composio/composio-curated-apps'
 import { type BotConnector, useBotConnectorState } from '../bot-connectors'
@@ -78,6 +79,7 @@ export function BotAppsCatalog({
   const t = useTranslate()
   const state = useBotConnectorState(bot)
   const composio = useComposioBot(bot)
+  const composioEnabled = isEnterpriseFeatureEnabled('composioIntegration')
   const [view, setView] = useState<BotAppsView>('all')
   const [query, setQuery] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
@@ -157,6 +159,9 @@ export function BotAppsCatalog({
     manage
   }
   const browseAll = (): void => {
+    if (!composioEnabled) {
+      return
+    }
     setQuery('')
     if (composio.status?.key === 'ok') {
       switchView('catalog')
@@ -262,14 +267,16 @@ export function BotAppsCatalog({
     direct: mineDirect,
     byUrl,
     webhooks: webhooksAdded,
-    composio: [...signedIn].map(([slug, label]) => ({
-      slug,
-      name: composioAppName(
-        slug,
-        composio.connections?.connections.find((entry) => entry.app === slug)?.name
-      ),
-      line: label ?? ''
-    }))
+    composio: composioEnabled
+      ? [...signedIn].map(([slug, label]) => ({
+          slug,
+          name: composioAppName(
+            slug,
+            composio.connections?.connections.find((entry) => entry.app === slug)?.name
+          ),
+          line: label ?? ''
+        }))
+      : []
   }
   const addByUrl = (): void => setStep({ kind: 'custom' })
   const noMatch = (where: 'all' | 'mine' | BotAppCategory): React.JSX.Element => (
@@ -325,6 +332,7 @@ export function BotAppsCatalog({
           onView={pickView}
           categories={categories}
           categoryName={botAppCategoryName}
+          composio={composioEnabled}
         />
       }
       listRef={listRef}
@@ -340,6 +348,7 @@ export function BotAppsCatalog({
         added={added}
         onManage={manage}
         composio={composio}
+        composioEnabled={composioEnabled}
         composioActions={composioActions}
         onBrowseAll={browseAll}
         noMatch={noMatch}

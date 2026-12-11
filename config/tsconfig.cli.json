@@ -8,7 +8,9 @@
     "../src/shared/editor-language/monaco-language-associations.json",
     "../src/packages/process-host/src/__fixtures__/**/*",
     // Loaded by path beside its launcher, so no import reaches it.
-    "../src/main/persistence/profile-state/backup/profile-state-backup-worker-entry.ts"
+    "../src/main/persistence/profile-state/backup/profile-state-backup-worker-entry.ts",
+    "../src/types/removed-ssh2.d.ts",
+    "../src/types/removed-claude-agent-sdk.d.ts"
   ],
   "exclude": [
     // Shared tests run under vitest's ESM and the node project; Node16 CommonJS rejects their syntax.

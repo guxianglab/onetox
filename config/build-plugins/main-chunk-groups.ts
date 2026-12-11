@@ -259,11 +259,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         } else if (zodFreeWorkerIds.has(id)) {
           chunkNameByModuleId.set(id, 'packed-worker-zodfree')
         } else if (packedWorkerIds.has(id)) {
-          if (normalizeModulePath(id).includes('/node_modules/pdfjs-dist/')) {
-            chunkNameByModuleId.set(id, 'packed-workers-pdf')
-          } else {
-            chunkNameByModuleId.set(id, isMainStatic ? 'packed-workers-startup' : 'packed-workers')
-          }
+          chunkNameByModuleId.set(id, isMainStatic ? 'packed-workers-startup' : 'packed-workers')
         } else if (backendIds.has(id)) {
           chunkNameByModuleId.set(
             id,

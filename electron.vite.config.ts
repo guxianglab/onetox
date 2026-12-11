@@ -21,9 +21,7 @@ import {
 import { createMainLocaleSubsetPlugin } from './config/build-plugins/main-locale-subset'
 import { createMainEnglishSourceGuardPlugin } from './config/build-plugins/main-english-source-guard'
 import { createSucraseUnusedTransformersPlugin } from './config/build-plugins/sucrase-unused-transformers'
-import { createKatexWoff2OnlyPlugin } from './config/build-plugins/katex-woff2-only'
 import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
-import { createPdfjsViewerAssetsPlugin } from './config/build-plugins/pdfjs-viewer-assets'
 import { createInlinedWasmAssetsPlugin } from './config/build-plugins/inlined-wasm-assets'
 import { createPierreHighlightsCoreAliasPlugin } from './config/build-plugins/pierre-highlights-core-alias'
 import { createProcessHostDevRebuildPlugin } from './config/build-plugins/process-host-dev-rebuild'
@@ -276,9 +274,7 @@ export const electronViteConfig: UserConfig = {
       ...LAYOUT_OWNER_FOLD_PLUGINS,
       react(reactPluginOptions()),
       tailwindcss(),
-      createKatexWoff2OnlyPlugin(),
       createMinifyLocaleJsonPlugin(),
-      createPdfjsViewerAssetsPlugin(),
       // The 6.5 KB emitter stays inlined: a .wasm loader needs a top-level await, which splits every renderer chunk.
       createInlinedWasmAssetsPlugin({ keepInlined: ['pierre-highlights-emitter'] }),
       createPierreHighlightsCoreAliasPlugin(),

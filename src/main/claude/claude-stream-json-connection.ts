@@ -29,13 +29,8 @@ import { withLostProviderOutcome } from '../provider-process/provider-process-ex
 /** Bound output draining after proven exit so inherited pipes cannot hold close open. */
 export const CLAUDE_READER_DRAIN_AFTER_EXIT_MS = 2_000
 
-/** Lazy import confines SDK executable-search env mutation and missing-package failures to structured Claude. */
-
-let claudeAgentSdk: Promise<typeof ClaudeAgentSdk> | null = null
-
 export function loadClaudeAgentSdk(): Promise<typeof ClaudeAgentSdk> {
-  claudeAgentSdk ??= import('@anthropic-ai/claude-agent-sdk')
-  return claudeAgentSdk
+  return Promise.reject(new Error('@anthropic-ai/claude-agent-sdk is removed in hard-slim builds'))
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

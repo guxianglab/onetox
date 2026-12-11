@@ -64,7 +64,7 @@ export function providerExecFingerprint(root, target, toolchain) {
     `${target}\0${toolchain}\0${process.env.CC ?? ''}\0${HOST_GLIBC_RUNTIME ?? ''}`
   )
   const inputs = [SOURCE, 'config/scripts/native-build/posix/build-provider-exec.mjs']
-  if (toolchain === 'docker') {
+  if (toolchain === 'docker' && existsSync(join(root, 'native/wayland-clipboard/Dockerfile'))) {
     inputs.push('native/wayland-clipboard/Dockerfile')
   }
   for (const file of inputs) {

@@ -1,7 +1,6 @@
 // All main/IPC telemetry shares shutdown → sampling → burst cap → consent → validation → capture ordering. Cap before settings reads to bound renderer flood cost; disable person profiles per capture because the Node SDK lacks an init-time equivalent.
 
 import { randomUUID } from 'node:crypto'
-import type { PostHog } from 'posthog-node'
 import type * as events from '../../shared/telemetry/telemetry-event-classification'
 import type { OptInVia } from '../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { Store } from '../persistence/loading-store/store'
@@ -27,7 +26,8 @@ import {
   createPostHogClient,
   isPostHogSdkLoaded,
   loadPostHogSdk,
-  observeTeamPolicyConsentSync
+  observeTeamPolicyConsentSync,
+  type PostHogClientLike as PostHog
 } from './posthog-transport'
 import { captureOptOutBeforeSdkOptOut } from './opt-out-capture'
 import { flushPickerAccepts, rollUpPickerAccept } from './picker-accept-rollup'

@@ -1,6 +1,6 @@
 # OneTox Enterprise Windows Packaging Guide
 
-`packaging/electron-builder.enterprise.cjs` wraps `config/electron-builder.config.cjs` for internal Windows desktop builds while keeping upstream packaging config untouched on `main`.
+`packaging/electron-builder.enterprise.cjs` wraps `config/electron-builder.config.cjs` for internal Windows `hard-slim` desktop builds while keeping upstream packaging config untouched on `main`.
 
 ## Brand & Config Customization
 
@@ -17,7 +17,8 @@
 Run on a Windows build host (or cross-build environment with Windows native artifacts):
 
 ```powershell
-pnpm run build:desktop
+pnpm run build:cli
+pnpm run build:electron-vite
 pnpm run ensure:electron-runtime
 pnpm exec electron-builder --config packaging/electron-builder.enterprise.cjs --win
 ```

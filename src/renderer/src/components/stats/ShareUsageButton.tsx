@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from 'react'
-import { toPng } from 'html-to-image'
 import { Check, Copy, Share2 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog'
@@ -22,7 +21,7 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
   const t = useTranslate()
   const cardRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
-  const [capturing, setCapturing] = useState(false)
+  const [capturing] = useState(false)
   const copiedResetTimerRef = useRef<number | null>(null)
   // Capture/clipboard IPC may finish after unmount; guard later state writes and reset timers.
   const isMountedRef = useRef(false)
@@ -44,24 +43,7 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
     [clearCopiedResetTimer]
   )
 
-  const captureToClipboard = useCallback(async () => {
-    if (!cardRef.current || capturing) {
-      return
-    }
-    setCapturing(true)
-    try {
-      const dataUrl = await toPng(cardRef.current, {
-        pixelRatio: 2,
-        backgroundColor: undefined
-      })
-      await window.api.ui.writeClipboardImage(dataUrl)
-      return true
-    } finally {
-      if (isMountedRef.current) {
-        setCapturing(false)
-      }
-    }
-  }, [capturing])
+  const captureToClipboard = useCallback(async () => false, [])
 
   const handleCopy = useCallback(async () => {
     const ok = await captureToClipboard()

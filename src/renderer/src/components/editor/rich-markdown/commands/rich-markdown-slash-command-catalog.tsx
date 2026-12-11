@@ -1,13 +1,4 @@
-import {
-  ChevronRight,
-  ImageIcon,
-  List,
-  ListOrdered,
-  Quote,
-  Sigma,
-  Table2,
-  Workflow
-} from 'lucide-react'
+import { ChevronRight, ImageIcon, List, ListOrdered, Quote, Table2, Workflow } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 
 import {
@@ -231,50 +222,6 @@ export const slashCommands: SlashCommand[] = [
     },
     run: (editor) => {
       insertCodeBlock(editor, 'mermaid', 'graph TD\n  A[Start] --> B[End]')
-    }
-  },
-  {
-    id: 'inline-math',
-    get label() {
-      return translate(
-        'auto.components.editor.rich.markdown.slash.commands.2bf5544faf',
-        'Inline Math'
-      )
-    },
-    englishLabel: 'Inline Math',
-    aliases: ['latex', 'equation', 'formula'],
-    icon: icon(Sigma),
-    group: 'Advanced',
-    get description() {
-      return translate(
-        'auto.components.editor.rich.markdown.slash.commands.565907cf7a',
-        'Insert inline LaTeX math.'
-      )
-    },
-    run: (editor) => {
-      editor.commands.insertInlineMath({ latex: 'x' })
-    }
-  },
-  {
-    id: 'math-block',
-    get label() {
-      return translate(
-        'auto.components.editor.rich.markdown.slash.commands.6993a38ad1',
-        'Math Block'
-      )
-    },
-    englishLabel: 'Math Block',
-    aliases: ['display math', 'latex block', 'equation block'],
-    icon: icon(Sigma),
-    group: 'Advanced',
-    get description() {
-      return translate(
-        'auto.components.editor.rich.markdown.slash.commands.ae7d0f3f37',
-        'Insert display LaTeX math.'
-      )
-    },
-    run: (editor) => {
-      editor.commands.insertBlockMath({ latex: 'x' })
     }
   },
   {

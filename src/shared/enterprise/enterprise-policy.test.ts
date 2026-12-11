@@ -53,6 +53,9 @@ describe('enterprise edition and feature flags', () => {
       linearIntegration: false,
       googleIntegration: false,
       telegramIntegration: false,
+      slackIntegration: false,
+      discordIntegration: false,
+      composioIntegration: false,
       larkIntegration: true,
       webhooksAndBots: true,
       automations: true,
@@ -62,8 +65,8 @@ describe('enterprise edition and feature flags', () => {
       plugins: true,
       embeddedBrowser: true,
       computerUse: true,
-      voiceDictation: true,
-      emulator: true,
+      voiceDictation: false,
+      emulator: false,
       upstreamPluginMarketplaces: false
     })
     expect(Object.values(UPSTREAM_FEATURE_FLAGS).every(Boolean)).toBe(true)

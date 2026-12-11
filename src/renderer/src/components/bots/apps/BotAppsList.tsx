@@ -33,6 +33,7 @@ export function BotAppsList({
   onManage,
   composio,
   composioActions,
+  composioEnabled = true,
   onBrowseAll,
   noMatch
 }: {
@@ -48,6 +49,7 @@ export function BotAppsList({
   onManage: () => void
   composio: ComposioBotView
   composioActions: ComposioActions
+  composioEnabled?: boolean
   onBrowseAll: () => void
   noMatch: (where: 'all' | 'mine' | BotAppCategory) => React.JSX.Element
 }): React.JSX.Element {
@@ -59,6 +61,9 @@ export function BotAppsList({
   const appsTitle = t('bots.apps.appsCaption', 'Apps')
 
   if (view === 'catalog') {
+    if (!composioEnabled) {
+      return noMatch('all')
+    }
     return (
       <ComposioCatalogList
         bot={bot}
@@ -96,7 +101,7 @@ export function BotAppsList({
     const where = view === 'all' || view === 'composio' || view === 'custom' ? 'all' : view
     const found = hits.length + customHits.length
     const composioGroup =
-      view !== 'custom' ? (
+      composioEnabled && view !== 'custom' ? (
         <ComposioSearchGroup
           bot={bot}
           query={query}
@@ -124,14 +129,14 @@ export function BotAppsList({
       </>
     )
   }
-  const composioSection = (
+  const composioSection = composioEnabled ? (
     <ComposioSection
       view={composio}
       actions={composioActions}
       onBrowseAll={onBrowseAll}
       preview={view === 'all'}
     />
-  )
+  ) : null
   const customSection = (
     <section aria-label={customTitle}>
       <BotAppCaption title={customTitle} />
@@ -139,7 +144,7 @@ export function BotAppsList({
     </section>
   )
   if (view === 'composio') {
-    return composioSection
+    return composioSection ?? noMatch('all')
   }
   if (view === 'custom') {
     return customSection

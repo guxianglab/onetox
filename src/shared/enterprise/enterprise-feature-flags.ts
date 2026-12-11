@@ -24,6 +24,9 @@ export type EnterpriseFeatureFlags = {
   linearIntegration: boolean
   googleIntegration: boolean
   telegramIntegration: boolean
+  slackIntegration: boolean
+  discordIntegration: boolean
+  composioIntegration: boolean
   larkIntegration: boolean
   webhooksAndBots: boolean
   automations: boolean
@@ -64,6 +67,9 @@ export const UPSTREAM_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object.f
   linearIntegration: true,
   googleIntegration: true,
   telegramIntegration: true,
+  slackIntegration: true,
+  discordIntegration: true,
+  composioIntegration: true,
   larkIntegration: true,
   webhooksAndBots: true,
   automations: true,
@@ -102,6 +108,9 @@ export const ENTERPRISE_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object
   linearIntegration: false,
   googleIntegration: false,
   telegramIntegration: false,
+  slackIntegration: false,
+  discordIntegration: false,
+  composioIntegration: false,
   larkIntegration: true,
   webhooksAndBots: true,
   automations: true,
@@ -111,8 +120,8 @@ export const ENTERPRISE_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object
   plugins: true,
   embeddedBrowser: true,
   computerUse: true,
-  voiceDictation: true,
-  emulator: true,
+  voiceDictation: false,
+  emulator: false,
   upstreamPluginMarketplaces: false
 })
 
@@ -143,6 +152,10 @@ export function isEnterpriseSettingsSectionEnabled(
       return flags.statsAndUsage
     case 'mobile':
       return flags.mobileClient
+    case 'voice':
+      return flags.voiceDictation
+    case 'mobile-emulator':
+      return flags.emulator
     case 'orca-account':
     case 'artifacts':
     case 'share-skills':

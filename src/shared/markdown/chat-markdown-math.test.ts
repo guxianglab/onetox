@@ -1,4 +1,4 @@
-import type { InlineMath } from 'mdast-util-math'
+import type { Literal } from 'mdast'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
@@ -8,7 +8,7 @@ import { chatMarkdownRemarkPlugins } from './chat-markdown-pipeline'
 function inlineMath(source: string): string[] {
   const processor = unified().use(remarkParse).use(chatMarkdownRemarkPlugins)
   const found: string[] = []
-  visit(processor.runSync(processor.parse(source)), 'inlineMath', (node: InlineMath) => {
+  visit(processor.runSync(processor.parse(source)), 'inlineMath', (node: Literal) => {
     found.push(node.value)
   })
   return found

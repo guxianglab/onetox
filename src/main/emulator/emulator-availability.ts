@@ -3,6 +3,7 @@ import type { EmulatorBridge } from './emulator-bridge'
 import type { SimulatorDevice } from './simctl-simulator-devices'
 import type { BackendAvailability, EmulatorDevice } from './backends/emulator-backend'
 import { emulatorErrorCodedMessage } from './emulator-errors'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 import {
   emulatorCodedMessage,
   type EmulatorCodedMessage
@@ -75,6 +76,9 @@ export function disabledEmulatorAvailability(): EmulatorAvailability {
 export async function inspectEmulatorAvailability(
   bridge: EmulatorBridge
 ): Promise<EmulatorAvailability> {
+  if (!isEnterpriseFeatureEnabled('emulator')) {
+    return disabledEmulatorAvailability()
+  }
   const currentPlatform = platform()
   const backends = bridge.listBackends()
   const iosBackend = backends.find((backend) => backend.kind === 'ios')
