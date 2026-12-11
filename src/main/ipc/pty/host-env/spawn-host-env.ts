@@ -127,8 +127,6 @@ export async function resolvePtySpawnHostEnv(args: PtySpawnHostEnvArgs): Promise
       isPackaged: getAppEnvironment().isPackaged(),
       resourcesPath: process.resourcesPath,
       userDataPath: getAppEnvironment().getPath('userData'),
-      selectedCodexHomePath: hostEnv.selectedCodexHomePath,
-      skipCodexHomeEnv: hostEnv.skipCodexHomeEnv,
       launchCommand: codexResumeLaunch.command,
       launchAgent: isTuiAgent(args.launchAgent) ? args.launchAgent : undefined,
       shellPath: args.shellOverride,

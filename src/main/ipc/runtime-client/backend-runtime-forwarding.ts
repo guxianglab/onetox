@@ -7,17 +7,11 @@ import {
   BACKEND_RUNTIME_SUBSCRIBE_METHOD,
   BackendRuntimeCoreIpcHostParamsSchema,
   BackendRuntimeStreamEventParamsSchema,
-  backendRuntimeUnavailableResponse,
-  type JiraImageGrantSnapshot
+  backendRuntimeUnavailableResponse
 } from '../../../shared/backend/backend-runtime-contract'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { backendRoleMessages } from '../../backend-desktop/backend-supervisor-state'
 import { applySavedProxySettings } from '../../host/desktop-http-relay'
-import { electronPRRefreshRenderer } from '../../host/electron-pr-refresh-renderer'
-import {
-  broadcastGitHubWorkItemMutation,
-  parseGitHubWorkItemMutation
-} from '../source-control/github-work-item-mutation-events'
 import { DesktopRuntimeSenderLifecycle } from './desktop-runtime-sender-lifecycle'
 
 export type BackendRuntimeControlClient = {
@@ -32,9 +26,6 @@ export type BackendRuntimeControlClient = {
 export type BackendRuntimeForwarder = {
   register(): void
   handleRuntimeControl(method: string, params: unknown): Promise<unknown>
-  noteAiVaultScanProgress(scanKey: string, active: boolean): void
-  clearActiveAiVaultScanProgress(): void
-  advancePRRefreshSequenceEpoch(): void
   trackSender(sender: WebContents): void
   activeStreamCount(): number
   dispose(): void
@@ -51,21 +42,10 @@ type ActiveStream = {
  * to the backend utility process with zero replay and a single `backend_unavailable` error contract.
  */
 export function createBackendRuntimeForwarder(
-  backend: BackendRuntimeControlClient,
-  onJiraGrants?: (grants: JiraImageGrantSnapshot[]) => void
+  backend: BackendRuntimeControlClient
 ): BackendRuntimeForwarder {
   const disconnectedMessage = backendRoleMessages('runtime').disconnected
   const activeStreams = new Map<string, ActiveStream>()
-  const activeAiVaultScanKeys = new Set<string>()
-  let prRefreshSequenceOffset = 0
-  let highestPrRefreshSequence = 0
-  const noteAiVaultScanProgress = (scanKey: string, active: boolean): void => {
-    if (active) {
-      activeAiVaultScanKeys.add(scanKey)
-    } else {
-      activeAiVaultScanKeys.delete(scanKey)
-    }
-  }
   const broadcastToWindows = (channel: string, args: unknown[]): void => {
     for (const window of BrowserWindow.getAllWindows()) {
       if (!window.isDestroyed()) {
@@ -205,49 +185,9 @@ export function createBackendRuntimeForwarder(
           await shell.trashItem(parsed.path)
           return null
         }
-        if (parsed.op === 'jiraGrant') {
-          onJiraGrants?.(parsed.grants)
-          return null
-        }
         if (parsed.op === 'proxySettings') {
           await applySavedProxySettings(parsed)
           return null
-        }
-        if (parsed.channel === 'gh:prRefreshEvent') {
-          const rawEvent = parsed.args[0]
-          let eventToSend = rawEvent
-          if (
-            typeof rawEvent === 'object' &&
-            rawEvent !== null &&
-            'sequence' in rawEvent &&
-            typeof rawEvent.sequence === 'number' &&
-            Number.isFinite(rawEvent.sequence)
-          ) {
-            const sequence = prRefreshSequenceOffset + rawEvent.sequence
-            highestPrRefreshSequence = Math.max(highestPrRefreshSequence, sequence)
-            eventToSend = { ...rawEvent, sequence }
-          }
-          electronPRRefreshRenderer.sendToTrustedUI(parsed.channel, eventToSend)
-          return null
-        }
-        if (parsed.channel === 'gh:workItemMutated') {
-          const mutation = parseGitHubWorkItemMutation(parsed.args[0])
-          if (mutation) {
-            broadcastGitHubWorkItemMutation(mutation, parsed.senderId ?? undefined)
-          }
-          return null
-        }
-        if (parsed.channel === 'aiVault:scanProgress') {
-          const update = parsed.args[0]
-          if (
-            typeof update === 'object' &&
-            update !== null &&
-            'scanKey' in update &&
-            typeof update.scanKey === 'string' &&
-            'progress' in update
-          ) {
-            noteAiVaultScanProgress(update.scanKey, update.progress !== null)
-          }
         }
         if (parsed.senderId !== null) {
           const target = webContents.fromId(parsed.senderId)
@@ -274,23 +214,6 @@ export function createBackendRuntimeForwarder(
       return null
     },
 
-    noteAiVaultScanProgress,
-
-    clearActiveAiVaultScanProgress(): void {
-      if (activeAiVaultScanKeys.size === 0) {
-        return
-      }
-      const keys = Array.from(activeAiVaultScanKeys)
-      activeAiVaultScanKeys.clear()
-      for (const scanKey of keys) {
-        broadcastToWindows('aiVault:scanProgress', [{ scanKey, progress: null }])
-      }
-    },
-
-    advancePRRefreshSequenceEpoch(): void {
-      prRefreshSequenceOffset = highestPrRefreshSequence
-    },
-
     trackSender(sender: WebContents): void {
       senders.connectionIdFor(sender)
     },
@@ -304,7 +227,6 @@ export function createBackendRuntimeForwarder(
         entry.controller.abort()
       }
       activeStreams.clear()
-      activeAiVaultScanKeys.clear()
       ipcMain.removeHandler('runtime:call')
       ipcMain.removeHandler('runtime:subscribe')
       ipcMain.removeAllListeners('runtime:unsubscribe')

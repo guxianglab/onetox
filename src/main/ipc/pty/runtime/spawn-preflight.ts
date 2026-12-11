@@ -1,4 +1,3 @@
-import { withClaudeProfileTerminalEnv } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
 import { isValidTerminalTabId } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
@@ -14,15 +13,11 @@ import {
   ptySessionIdForAgentCreateOperation
 } from '../../../daemon/sessions/pty-session-id'
 import { resolvePathEnvKey } from '../../../pty/environment/windows-path-segment-merge'
-import { isRuntimeWslBackgroundStart, type RuntimePtySpawnState } from './spawn-state'
+import type { RuntimePtySpawnState } from './spawn-state'
 import { localPtySpawnCwd } from '../host-env/spawn-cwd'
 import { resolvePtySpawnStartupTarget } from '../host-env/spawn-startup-target'
 import { resolvePtySpawnHostEnv } from '../host-env/spawn-host-env'
 import { droppedCodexResumeAgentCommand } from '../host-env/codex-resume'
-import {
-  markRuntimeWindowsFallbackSpawn,
-  takeRuntimeCodexAccountRestart
-} from '../host-env/codex-restart-runtime'
 import { ptySpawnPaneFromIds, stampPtySpawnPaneEnv } from '../host-env/spawn-pane-env'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
@@ -90,11 +85,7 @@ export async function prepareRuntimePtySpawn(
     preAdopted: ctx.preAdoptedStablePane !== null,
     getSettings: ctx.deps.getSettings,
     resolveStartupCwd: (id, cwd, fallback) =>
-      ctx.deps.resolvePtySpawnStartupCwd(id, cwd, fallback, args.connectionId),
-    // The same verdict as spawn-options' `wslBackgroundStart`, held before the cwd probe and any provider.
-    ...(isRuntimeWslBackgroundStart(ctx)
-      ? { wslStartHold: { wslBackgroundStart: true, sessionId: ctx.sessionId } }
-      : {})
+      ctx.deps.resolvePtySpawnStartupCwd(id, cwd, fallback, args.connectionId)
   })
   ctx.cwd = target.cwd
   ctx.requestedCwd = target.requestedCwd
@@ -105,13 +96,8 @@ export async function prepareRuntimePtySpawn(
   ctx.daemonShellOverride = ctx.terminalRuntimeOptions.shellOverride
   ctx.expectedWslDistro = target.expectedWslDistro
   ctx.gitBashAvailable = target.gitBashAvailable
-  ctx.wslHoldReadAnchor = target.wslHoldReadAnchor
   ctx.codexSelectionTarget = target.codexSelectionTarget
-  args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
-  ctx.claudeAuth =
-    ctx.isClaudeLaunch && ctx.deps.prepareClaudeAuth
-      ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
-      : null
+  ctx.claudeAuth = null
 
   ctx.shouldPersistHostSessionBinding = args.persistHostSessionBinding === true
   if (ctx.shouldPersistHostSessionBinding) {
@@ -134,7 +120,7 @@ export async function prepareRuntimePtySpawn(
       ...(args.placement ? { placement: args.placement } : {})
     }
   }
-  ctx.env = ctx.claudeAuth ? { ...args.env, ...ctx.claudeAuth.envPatch } : args.env
+  ctx.env = args.env
   ctx.requestedAgentTeamsPath = ctx.env?.ORCA_AGENT_TEAMS_TEAM_ID
     ? ctx.env[resolvePathEnvKey(ctx.env, process.platform)]
     : undefined
@@ -151,10 +137,6 @@ export async function prepareRuntimePtySpawn(
       jcodeRuntimeDir: jcodeEnv?.[JCODE_RUNTIME_DIR_ENV_KEY]
     })
   }
-  const codexAccountRestart =
-    !args.connectionId && args.launchAgent === 'codex'
-      ? takeRuntimeCodexAccountRestart(ptySpawnPaneFromIds(args)?.paneKey)
-      : undefined
   const hostEnv = await resolvePtySpawnHostEnv({
     launchAgent: args.launchAgent,
     command: args.command,
@@ -169,20 +151,12 @@ export async function prepareRuntimePtySpawn(
     sessionId: ctx.sessionId,
     callerNamedSession: ctx.callerRequestedSessionId !== undefined,
     mintedSessionId: ctx.requestedSessionId === undefined,
-    resumeOnSelectedAccount: codexAccountRestart?.resumeOnSelectedAccount === true,
     emptySessionIdSkipsHostEnv: true,
-    // The distro may stop after the hold read: a background start's prep must not wake it (E9).
     wslPassiveRestore: args.wslUserAct !== true,
     requestedAgentTeamsPath: ctx.requestedAgentTeamsPath,
     provider: ctx.provider,
-    deps:
-      codexAccountRestart && 'prepared' in codexAccountRestart
-        ? { ...ctx.deps, prepareCodexResumeHome: () => codexAccountRestart.prepared ?? null }
-        : ctx.deps
+    deps: ctx.deps
   })
-  if (hostEnv.codexResumeLaunch.codexResumeHome?.windowsRestartKeptOldAccount === true) {
-    markRuntimeWindowsFallbackSpawn(ctx)
-  }
   ctx.agentResumeUnavailable = hostEnv.codexResumeLaunch.notifyResumeUnavailable
   if (hostEnv.codexResumeLaunch.droppedResumeArgv && args.launchConfig) {
     args.launchConfig = {

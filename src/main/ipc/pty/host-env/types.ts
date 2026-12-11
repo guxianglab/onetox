@@ -6,31 +6,20 @@ import type { ClaudeAccountSelectionTarget } from '../../../claude-accounts/sele
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { CodexPaneHomeRoute } from '../../../codex/configuration/homes/codex-pane-account-registry-types'
 import type { CodexSessionResumePreparation } from '../../../codex/history/resume/codex-session-resume-home'
-import type { WslHookRelayManager } from '../../../agent-hooks/wsl-relay/wsl-hook-relay-manager'
 
 export type BuildPtyHostEnvOptions = {
   isPackaged: boolean
   resourcesPath?: string
   userDataPath: string
-  selectedCodexHomePath: string | null
-  skipCodexHomeEnv?: boolean
-  /** Real-home routing strips only inherited Orca-owned Codex overrides, preserving user CODEX_HOME. */
-  stripInheritedOrcaCodexHome?: boolean
-  /** Explicit launch command selects Pi/OMP extension targets; never infer agent identity from directories on disk. */
   launchCommand?: string
   /** Trusted agent identity for wrapped commands that cannot be recognized from text. */
   launchAgent?: TuiAgent
   /** Selected execution shell, which may differ from inherited SHELL. */
   shellPath?: string
   isWsl?: boolean
-  /** WSL relay target; null selects the default distro. Read only for WSL spawns. */
-  wslDistro?: string | null
-  /** Loaded WSL hook relay manager when assembling a WSL PTY environment. */
-  wslHookRelay?: WslHookRelayManager | null
   agentStatusHooksEnabled: boolean
   /** CLIs found on this host's PATH; a plain shell installs only these agents' plugins. */
   agentsOnPath?: ReadonlySet<TuiAgent>
-  claudeSubagentNavigationEnabled?: boolean
   /** Per-agent opt-out; disabled agents must not receive managed extensions. */
   disabledTuiAgents?: Iterable<unknown> | null
   networkProxySettings?: NetworkProxySettings

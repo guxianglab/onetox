@@ -8,20 +8,9 @@ import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store
 import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { isRuntimeEnvironmentManuallyDisconnected } from './runtime-environment-manual-disconnect'
 import {
-  callPairedRuntimeEnvironment,
-  callRuntimeEnvironment
+  callPairedRuntimeEnvironment
 } from '../requests/runtime-environment-transport-routing'
 import { rendererOrchestrationEnvelope } from '../connections/runtime-environment-shared-control-envelope'
-import { withWslOrcadAccountEnv } from '../../../wsl/orcad/wsl-orcad-account-env'
-import {
-  observeWslOrcadHostResponse,
-  wslOrcadHostSupports
-} from '../../../wsl/orcad/wsl-orcad-host-environments'
-import {
-  isHostSpawnFencedForWslMoveUndo,
-  wslMoveUndoSpawnFencedResponse
-} from '../../../persistence/moving-wsl-projects/cutover-recovery/wsl-move-undo-spawn-fence'
-import type { RemoteServerPolicySettingsReader } from '../../../updater/releases/remote-server-release-policy'
 
 export type RecordRuntimeEnvironmentAnswer = (
   environment: Awaited<ReturnType<typeof resolveEnvironment>>,
@@ -47,85 +36,30 @@ export async function callFromWindow(
   getUserDataPath: () => string,
   recordAnswer: RecordRuntimeEnvironmentAnswer | undefined,
   args: WindowCallArgs,
-  settingsReader?: RemoteServerPolicySettingsReader,
+  _settingsReader?: unknown,
   _readDesktopConnectorAccount: () => string | null = () => null
 ): Promise<RuntimeRpcResponse<unknown>> {
   const environment = await resolveEnvironment(getUserDataPath(), args.selector)
   if (isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
     return manuallyDisconnectedResponse(environment)
   }
-  if (isHostSpawnFencedForWslMoveUndo(environment.id, args.method)) {
-    return wslMoveUndoSpawnFencedResponse(environment, args.method)
-  }
-  let callParams = args.params
-  let expectedPairingRevision = args.expectedEnvironmentPairingRevision
-  let expectedRuntimeId = args.expectedEnvironmentRuntimeId
-  if (
-    args.method === 'updater.check' ||
-    args.method === 'updater.download' ||
-    args.method === 'updater.install'
-  ) {
-    const { gateDesktopUpdaterCall } = await import('./remote-server-updater-policy-gate')
-    const decision = await gateDesktopUpdaterCall(
-      getUserDataPath(),
-      environment,
-      { ...args, method: args.method },
-      settingsReader
-    )
-    if (isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
-      return manuallyDisconnectedResponse(environment)
-    }
-    if (decision.kind === 'respond') {
-      return decision.response
-    }
-    callParams = decision.params
-    expectedPairingRevision ??= environment.pairingRevision ?? environment.createdAt
-    expectedRuntimeId ??= decision.validatedRuntimeId
-  }
   void desktopChatCreationHistory(getUserDataPath()).recordCreate(
     environment.id,
     args.method,
-    callParams
+    args.params
   )
-  // Every renderer request to a paired host passes this account environment boundary.
-  const accounts = await withWslOrcadAccountEnv({
-    environmentId: environment.id,
-    method: args.method,
-    params: callParams,
-    hostSupports: (capability) =>
-      wslOrcadHostSupports(environment.id, capability, () =>
-        callRuntimeEnvironment(
-          getUserDataPath(),
-          environment.id,
-          'status.get',
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          { wake: args.wake === true }
-        )
-      )
-  })
-  if (!accounts.ok) {
-    return {
-      id: args.method,
-      ok: false,
-      error: { code: 'account_preparation_failed', message: accounts.message },
-      _meta: { runtimeId: environment.runtimeId }
-    }
-  }
   let response: RuntimeRpcResponse<unknown>
   try {
     response = await callPairedRuntimeEnvironment(
       getUserDataPath(),
       environment.id,
       args.method,
-      accounts.params,
+      args.params,
       args.timeoutMs,
-      expectedPairingRevision,
-      rendererOrchestrationEnvelope(args.method, accounts.params, args.orchestrationRequestId),
+      args.expectedEnvironmentPairingRevision,
+      rendererOrchestrationEnvelope(args.method, args.params, args.orchestrationRequestId),
       {
-        expectedEnvironmentRuntimeId: expectedRuntimeId,
+        expectedEnvironmentRuntimeId: args.expectedEnvironmentRuntimeId,
         responseTimeoutMs: args.responseTimeoutMs,
         background: args.background === true,
         wake: args.wake === true
@@ -138,7 +72,6 @@ export async function callFromWindow(
     }
     throw error
   }
-  observeWslOrcadHostResponse(environment.id, args.method, response)
   recordAnswer?.(environment, args.method, response)
   return isRuntimeEnvironmentManuallyDisconnected(environment.id)
     ? manuallyDisconnectedResponse(environment)

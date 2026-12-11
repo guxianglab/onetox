@@ -1,4 +1,3 @@
-import { withClaudeAgentViewPlugin } from '../../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view-launch'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import {
   resolveAvailableWindowsTerminalShell,
@@ -9,7 +8,6 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { withCodexStartupImageCommand } from '../../../../shared/agent-launch/startup/codex-startup-image-command'
 import { prepareOpenCodePtyLaunch } from '../../../opencode/opencode-pty-launch'
-import { planCodexNoDaemonLaunch } from '../../../pty/shell-startup/codex-no-daemon-launch-command'
 import { applyAgentWorkspaceTrustToSpawn } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
@@ -21,7 +19,6 @@ import { shouldSeedPreAttachPtySize } from '../delivery/attached-pty-size'
 import { applyTerminalImageEnvironment } from './terminal-image-environment'
 import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/terminal-mcp-launch'
 import { withSpawnTerminalMcpServers } from '../../../mcp-servers/terminal/terminal-mcp-spawn-step'
-import { planClaudeRootLaunch } from '../../../../shared/agent-launch/permissions/claude-root-bypass-launch'
 import { injectTerminalProjectEnv } from './terminal-project-env'
 
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
@@ -79,7 +76,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   const { args } = input
   const connectionId = args.connectionId ?? undefined
   const launchAgent = isTuiAgent(args.launchAgent) ? args.launchAgent : undefined
-  const isLocalHostShell = !connectionId && input.codexRuntime !== 'wsl'
+  const isLocalHostShell = !connectionId
   const shouldResolveLocalGitBash = isLocalHostShell && input.expectedWslDistro === null
   const resolveLocalShell = (shell: string | undefined) =>
     process.platform === 'win32' && input.gitBashAvailable !== undefined
@@ -94,7 +91,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
       (await resolveLocalShell(input.getSettings?.()?.terminalWindowsShell)))
     : (input.shellOverride ?? input.getSettings?.()?.terminalWindowsShell)
   const shell = resolveStartupShell(
-    input.codexRuntime === 'wsl' ? 'linux' : process.platform,
+    process.platform,
     resolveLocalWindowsAgentStartupShell({
       platform: process.platform,
       isRemote: !isLocalHostShell,
@@ -109,10 +106,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     cwd: input.cwd,
     connectionId,
     isFreshLaunch: !input.preAdoptedStablePane && input.launchCommand !== undefined,
-    shell,
-    ...(input.codexRuntime === 'wsl'
-      ? { wsl: { distro: input.expectedWslDistro ?? undefined } }
-      : {})
+    shell
   })
   const settings = input.getSettings?.()
   const env = { ...openCodeLaunch.env }
@@ -130,20 +124,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     shell,
     connectionId
   })
-  const pluginDir = !connectionId ? env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR : undefined
-  const viewedCommand =
-    pluginDir && mcp.command
-      ? withClaudeAgentViewPlugin(mcp.command, pluginDir, shell)
-      : mcp.command
-  // Claude exits as root on its bypass switch; only a shell on this host shares main's uid.
-  const rootLaunch = planClaudeRootLaunch({
-    command: viewedCommand,
-    agent: launchAgent,
-    shell,
-    isRoot: !connectionId && input.codexRuntime !== 'wsl' && process.getuid?.() === 0,
-    env: [env, process.env]
-  })
-  const launchCommand = rootLaunch?.command ?? viewedCommand
+  const launchCommand = mcp.command
   promoteAgentTeamsShimPath(env, input.requestedAgentTeamsPath)
   const spawnOptions: PtySpawnOptions = {
     cols: args.cols,
@@ -161,23 +142,12 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   if (!connectionId && !input.isDaemonHostSpawn) {
     spawnOptions.codexHomePathOverride = { value: input.selectedCodexHomePath }
   }
-  const noDaemonLaunch = planCodexNoDaemonLaunch({
-    command: launchCommand,
-    executesOnThisHost: !connectionId && input.codexRuntime !== 'wsl',
-    shellOverride: effectiveShellOverride,
-    env,
-    envToDelete: input.envToDelete,
-    cwd: input.cwd
-  })
-  const command = noDaemonLaunch ? await noDaemonLaunch : launchCommand
+  const command = launchCommand
   if (command !== undefined) {
     spawnOptions.command =
       !connectionId && inlineImagesEnabled && !input.envToDelete.includes('KITTY_WINDOW_ID')
         ? withCodexStartupImageCommand(command, shell)
         : command
-  }
-  if (rootLaunch) {
-    spawnOptions.startupNotice = rootLaunch.notice
   }
   if (args.commandDelivery !== undefined) {
     spawnOptions.commandDelivery = args.commandDelivery

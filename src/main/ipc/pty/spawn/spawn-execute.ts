@@ -1,7 +1,6 @@
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { noteTerminalRuntimeReleaseUser } from '../../../node-runtime/managed-runtime-release-users'
 import { ptyIncarnationById } from '../provider/ownership-state'
-import { ensureWslHookRelayForReattach } from '../../../agent-hooks/wsl-relay/wsl-hook-relay-reattach'
 import {
   agentSessionOwners,
   assertSpawnReplyWasLive,
@@ -258,8 +257,7 @@ export async function executePtySpawn(
           ? translatedSnapshotSeq + providerSnapshotLead(ctx.result.providerSequence)
           : undefined)
     }
-    ensureWslHookRelayForReattach(ctx.result)
-    const spawnedWslDistro =
+      const spawnedWslDistro =
       ctx.result.wslDistro === undefined ? ctx.expectedWslDistro : ctx.result.wslDistro
     noteLocalWslTerminalSpawn({
       ptyId: ctx.result.id,

@@ -1,6 +1,3 @@
-import { holdLaunchReconnectOptOuts } from '../ssh/ssh-host-user-disconnect'
-import { createAiVaultAssociationObserver } from '../ai-vault/ai-vault-projection-dependency'
-import { invalidateAiVaultHostLegCache } from '../ai-vault/ai-vault-host-leg-cache'
 import { registerRuntimeEnvironmentSubscriptionHandlers } from './subscriptions/runtime-environment-subscription-handlers'
 import type {
   RetainedRemoteRuntimeSubscription,
@@ -48,10 +45,8 @@ import {
   registerRuntimeEnvironmentPortForwardHandlers
 } from './port-forwarding/runtime-environment-port-forward-handlers'
 import { advanceRuntimeEnvironmentCapabilityIncarnation } from './connections/runtime-environment-capability-evidence'
-import { retireMobileDesktopRelayEnvironment } from './mobile-relay/runtime-environment-mobile-relay-hosts'
 import { watchRuntimeEnvironmentPreference } from './catalog/runtime-environment-preference'
 import { publishRuntimeEnvironmentCatalogChanged } from './catalog/runtime-environment-catalog-broadcast'
-import { isGatedOffWslHost } from '../../wsl/host-lifecycle/wsl-host-gate'
 import { resetDesktopBrowserBridgeEnvironment } from '../browser/desktop-browser-bridge-reconcile'
 
 const remoteRuntimeSubscriptions = new Map<string, RetainedRemoteRuntimeSubscription>()
@@ -123,7 +118,6 @@ export async function invalidateRuntimeEnvironmentTransport(environmentId: strin
   advanceRuntimeEnvironmentTransportGeneration(environmentId)
   closeRemoteRuntimeRequestConnection(environmentId)
   closeSubscriptionsForEnvironment(environmentId)
-  retireMobileDesktopRelayEnvironment(environmentId)
   resetDesktopBrowserBridgeEnvironment(environmentId)
   await reactivateRuntimeEnvironmentStatus(environmentId)
   if (!hasLoadedPairedRuntimeBrowserClientHosts()) {
@@ -147,9 +141,7 @@ async function reactivateRuntimeEnvironmentStatus(environmentId: string): Promis
   const userDataPath = getUserDataPath()
   if (
     isRuntimeEnvironmentManuallyDisconnected(environmentId) ||
-    !(await listEnvironments(userDataPath)).some(
-      (environment) => environment.id === environmentId && !isGatedOffWslHost(environment)
-    )
+    !(await listEnvironments(userDataPath)).some((environment) => environment.id === environmentId)
   ) {
     return
   }
@@ -246,8 +238,6 @@ export async function registerRuntimeEnvironmentHandlers(
     invalidateTransport: invalidateRuntimeEnvironmentTransport
   })
   registerRuntimeEnvironmentSubscriptionHandlers({
-    createAssociationObserver: (environmentId, identity) =>
-      createAiVaultAssociationObserver(environmentId, identity, invalidateAiVaultHostLegCache),
     getUserDataPath,
     remoteRuntimeSubscriptions,
     pendingSubscriptions,
@@ -255,15 +245,11 @@ export async function registerRuntimeEnvironmentHandlers(
       recordRemoteLayoutFrame(store, environmentId, method, response)
   })
   await hostInitialization
-  await holdLaunchReconnectOptOuts(store.getSshTargets?.() ?? [])
   reconciler.request()
   await retireStateOfRemovedEnvironments(store)
   await Promise.all(
     (await listEnvironments(getUserDataPath())).map(async (environment) => {
-      if (
-        !isRuntimeEnvironmentManuallyDisconnected(environment.id) &&
-        !isGatedOffWslHost(environment)
-      ) {
+      if (!isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
         const owner = await getRuntimeEnvironmentStatusOwner(getUserDataPath(), environment.id)
         if (!isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
           owner.activate()
