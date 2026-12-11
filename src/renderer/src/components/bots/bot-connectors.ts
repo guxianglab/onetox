@@ -1,4 +1,5 @@
 import { useBotHostHas } from '@/lib/bot-host-status'
+import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -66,6 +67,31 @@ export const BOT_CONNECTORS: readonly BotConnector[] = [
 /** The connectors that link an account, for lists of linked accounts across bots. */
 export const ACCOUNT_CONNECTORS = BOT_CONNECTORS.filter((connector) => connector.add === 'link')
 
+export function isBotConnectorEnabledByEnterprisePolicy(id: BotConnector['id']): boolean {
+  switch (id) {
+    case 'telegram':
+      return isEnterpriseFeatureEnabled('telegramIntegration')
+    case 'google':
+      return isEnterpriseFeatureEnabled('googleIntegration')
+    case 'linear':
+      return isEnterpriseFeatureEnabled('linearIntegration')
+    case 'github':
+      return isEnterpriseFeatureEnabled('githubIntegration')
+    case 'webhooks':
+      return isEnterpriseFeatureEnabled('webhooksAndBots')
+    default:
+      return true
+  }
+}
+
+export function visibleAccountConnectors(
+  available: (connector: BotConnector) => boolean
+): BotConnector[] {
+  return ACCOUNT_CONNECTORS.filter(
+    (c) => isBotConnectorEnabledByEnterprisePolicy(c.id) && (c.id !== 'telegram' || available(c))
+  )
+}
+
 /** Whether an account connector can be added now on the host: Linear, GitHub and Discord also wait for its cloud. */
 export function useBotConnectorAvailable(
   hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
@@ -81,6 +107,7 @@ export function useBotConnectorAvailable(
     telegram: telegram.status === 'ready'
   }
   return (connector) =>
+    isBotConnectorEnabledByEnterprisePolicy(connector.id) &&
     connector.available &&
     connector.add === 'link' &&
     (connector.id === 'linear' ||
@@ -129,13 +156,15 @@ export function useBotConnectorState(bot: Bot): {
   return {
     catalog: BOT_CONNECTORS.filter(
       (connector) =>
+        isBotConnectorEnabledByEnterprisePolicy(connector.id) &&
         (connector.id !== 'webhooks' || webhooks !== null) &&
         (connector.id !== 'telegram' || accountAvailable(connector))
     ),
     available: (connector) =>
-      connector.id === 'webhooks'
+      isBotConnectorEnabledByEnterprisePolicy(connector.id) &&
+      (connector.id === 'webhooks'
         ? webhooks !== null
-        : accountAvailable(connector) && (setUpHere || connector.id === 'google'),
+        : accountAvailable(connector) && (setUpHere || connector.id === 'google')),
     added: (connector) =>
       connector.id === 'webhooks' ? webhooks === 'added' : connectorAdded(bot, connector.id)
   }

@@ -8,6 +8,7 @@ import {
   normalizeVisibleTaskProviders,
   resolveVisibleTaskProvider
 } from '../../../../../shared/work-items/task-providers'
+import { isTaskProviderAllowedByEnterprisePolicy } from '../../../../../shared/enterprise'
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { LinearIcon } from '@/components/icons/LinearIcon'
 import { Button } from '@/components/ui/button'
@@ -105,12 +106,15 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
   const readinessByProvider = useTaskSourceProviderReadiness(visibleProviders)
   useIntegrationProviderStatusRefresh()
 
+  const allowedProviders = TASK_PROVIDERS.filter((provider) =>
+    isTaskProviderAllowedByEnterprisePolicy(provider)
+  )
   // Warn only about started-then-stalled setup; untouched providers are the default.
-  const stalledVisible = getStalledVisibleTaskProviders(TASK_PROVIDERS, readinessByProvider)
+  const stalledVisible = getStalledVisibleTaskProviders(allowedProviders, readinessByProvider)
   // Claim sticky expansion through render state before passive effects; rechecks must preserve open install terminals without impure ref writes.
   const [previousAutoExpanded, setPreviousAutoExpanded] = useState<TaskProvider | null>(null)
   const autoExpandedProvider = resolveStickyAutoExpandedTaskProvider({
-    providers: TASK_PROVIDERS,
+    providers: allowedProviders,
     readinessByProvider,
     previousAutoExpanded
   })
@@ -126,7 +130,7 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
 
     const nextProviders = isVisible
       ? visibleProviders.filter((entry) => entry !== provider)
-      : TASK_PROVIDERS.filter((entry) => entry === provider || visibleProviders.includes(entry))
+      : allowedProviders.filter((entry) => entry === provider || visibleProviders.includes(entry))
 
     updateSettings({
       visibleTaskProviders: nextProviders,
@@ -182,7 +186,7 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
         keywords={getTasksPaneSearchKeywords()}
         className="divide-y divide-border"
       >
-        {TASK_PROVIDERS.map((provider) => {
+        {allowedProviders.map((provider) => {
           const meta = PROVIDER_META[provider]
           const readiness = readinessByProvider[provider]
           const Icon = meta.Icon

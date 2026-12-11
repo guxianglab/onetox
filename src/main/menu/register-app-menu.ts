@@ -10,6 +10,11 @@ import { createAppMenuReloadAndDevToolsItems } from './app-menu-reload-devtools-
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { sendAppMenuPasteRequest } from '../window/editing/app-menu-paste-request'
 import { createAppWindowMenu } from './app-menu-window'
+import {
+  getEnterpriseBrandConfig,
+  isEnterpriseEdition,
+  isEnterpriseFeatureEnabled
+} from '../../shared/enterprise'
 
 export type AppearanceMenuState = {
   showTasksButton: boolean
@@ -97,6 +102,18 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     })
   }
 
+  const brand = isEnterpriseEdition() ? getEnterpriseBrandConfig().appName : null
+  const showUpdater = isEnterpriseFeatureEnabled('autoUpdater')
+  const showCrashReport = isEnterpriseFeatureEnabled('crashReporting')
+  const opt = (
+    enabled: boolean,
+    ...items: Electron.MenuItemConstructorOptions[]
+  ): Electron.MenuItemConstructorOptions[] => (enabled ? items : [])
+  const aboutLabel = brand ? `About ${brand}` : 'About Orca'
+  const gettingStartedLabel = brand
+    ? `Getting Started with ${brand}`
+    : translateMain('menu.gettingStarted', 'Getting Started with Orca')
+
   const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
     click: checkForUpdatesClick
@@ -116,12 +133,12 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   const featureTourItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.exploreOrca', 'Explore Orca'),
+    label: brand ? `Explore ${brand}` : translateMain('menu.exploreOrca', 'Explore Orca'),
     click: (_menuItem, window) => onOpenFeatureTour(window)
   }
 
   const setupGuideItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.gettingStarted', 'Getting Started with Orca'),
+    label: gettingStartedLabel,
     click: (_menuItem, window) => onOpenSetupGuide(window)
   }
 
@@ -133,13 +150,13 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const macAppMenu: Electron.MenuItemConstructorOptions = {
     label: options.appMenuLabel ?? app.name,
     submenu: [
-      labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-      checkForUpdatesItem,
+      labeledAppMenuRole('about', 'menu.about', aboutLabel),
+      ...opt(showUpdater, checkForUpdatesItem),
       settingsItem,
       { type: 'separator' },
       labeledAppMenuRole('services', 'menu.services', 'Services'),
       { type: 'separator' },
-      labeledAppMenuRole('hide', 'menu.hide', 'Hide Orca'),
+      labeledAppMenuRole('hide', 'menu.hide', brand ? `Hide ${brand}` : 'Hide Orca'),
       labeledAppMenuRole('hideOthers', 'menu.hideOthers', 'Hide Others'),
       labeledAppMenuRole('unhide', 'menu.unhide', 'Show All'),
       { type: 'separator' },
@@ -230,12 +247,12 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         checked: appearance.showAutomationsButton,
         click: () => onToggleAppearance('showAutomationsButton')
       },
-      {
+      ...opt(isEnterpriseFeatureEnabled('mobileClient'), {
         label: translateMain('menu.showMobileButton', 'Show Orca Mobile Button'),
         type: 'checkbox',
         checked: appearance.showMobileButton,
         click: () => onToggleAppearance('showMobileButton')
-      },
+      }),
       {
         label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
         type: 'checkbox',
@@ -284,17 +301,11 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const helpMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.help', 'Help'),
     submenu: [
-      crashReportItem,
-      { type: 'separator' },
+      ...opt(showCrashReport, crashReportItem, { type: 'separator' }),
       featureTourItem,
       setupGuideItem,
-      ...(isMac
-        ? []
-        : ([
-            { type: 'separator' },
-            labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-            checkForUpdatesItem
-          ] satisfies Electron.MenuItemConstructorOptions[]))
+      ...opt(!isMac, { type: 'separator' }, labeledAppMenuRole('about', 'menu.about', aboutLabel)),
+      ...opt(!isMac && showUpdater, checkForUpdatesItem)
     ]
   }
 

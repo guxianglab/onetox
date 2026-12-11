@@ -1,5 +1,6 @@
 import React from 'react'
 import { Loader2, LogIn, LogOut, Settings } from 'lucide-react'
+import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -42,7 +43,8 @@ export function AppRailAccountMenuContent({
   viewAtOpenRef
 }: AppRailAccountMenuContentProps): React.JSX.Element {
   const t = useTranslate()
-  const canSignIn = useAppStore((s) => s.orcaProfileAuthStatus?.configured === true)
+  const cloudAuthConfigured = useAppStore((s) => s.orcaProfileAuthStatus?.configured === true)
+  const canSignIn = isEnterpriseFeatureEnabled('upstreamCloud') && cloudAuthConfigured
   const reconnect = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'reconnect-required')
   const signingIn = useAppStore((s) => Boolean(s.orcaProfileSignInProgress))
   const settingsShortcut = useOptionalShortcutLabel('app.settings')

@@ -42,6 +42,7 @@ import {
   resolveTuiAgentLaunchEnv
 } from '../../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { isTuiAgentEnabled } from '../../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { isAgentAllowedByEnterprisePolicy } from '../../../../../../shared/enterprise'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import {
   readChatProgram,
@@ -144,7 +145,7 @@ export function AgentLaunchSettingsCatalog({
       .join(' ')
   })
   const chatOnly = new Set(chatOnlyKey.split(' '))
-  const catalog = getAgentCatalog()
+  const catalog = getAgentCatalog().filter((agent) => isAgentAllowedByEnterprisePolicy(agent.id))
   const installedAgents = catalog.filter(
     (agent) => detectedIds?.has(agent.id) || chatOnly.has(agent.id)
   )

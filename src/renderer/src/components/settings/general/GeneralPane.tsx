@@ -147,9 +147,12 @@ function GeneralRootSettings({
   const nestWorkspaces = useNestWorkspacesSetting(hostScope, settings, updateSettings)
   const tabsEntries = getGeneralNavigationSearchEntries()
   const runtimeEntries = getGeneralProjectRuntimeSearchEntries()
-  const showRuntime = shouldShowProjectRuntimeSection(wslSupportedPlatform, query, runtimeEntries)
+  const showRuntime =
+    isEnterpriseFeatureEnabled('wslHosts') &&
+    shouldShowProjectRuntimeSection(wslSupportedPlatform, query, runtimeEntries)
   const hasDefaultWorktreeHostChoice = useAppStore(selectHasDefaultWorktreeHostChoice)
   const showDefaultWorktreeHost =
+    isEnterpriseFeatureEnabled('sshAndRemoteHosts') &&
     hasDefaultWorktreeHostChoice &&
     matchesSettingsSearch(query, [getDefaultWorktreeHostSearchEntry()])
   const autoSaveEntries = getGeneralEditorSearchDescriptors()

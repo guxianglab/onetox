@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
+import { getEnterpriseDefaultConfig, isEnterpriseEdition } from './enterprise'
 
 export const LARK_REGIONS = ['feishu', 'lark'] as const
 export type LarkRegion = (typeof LARK_REGIONS)[number]
@@ -42,7 +43,19 @@ const REGION_ENDPOINTS: Record<LarkRegion, LarkEndpoints> = {
 }
 
 export function larkEndpoints(region: LarkRegion): LarkEndpoints {
-  return REGION_ENDPOINTS[region]
+  const base = REGION_ENDPOINTS[region]
+  if (region !== 'feishu' || !isEnterpriseEdition()) {
+    return base
+  }
+  const { openApiBaseUrl, accountsBaseUrl } = getEnterpriseDefaultConfig().lark
+  const normalizedOpenApi = openApiBaseUrl.replace(/\/+$/, '')
+  const normalizedAccounts = accountsBaseUrl.replace(/\/+$/, '')
+  return {
+    ...base,
+    openApiBaseUrl: normalizedOpenApi,
+    accountsBaseUrl: normalizedAccounts,
+    consoleUrl: `${normalizedOpenApi}/app`
+  }
 }
 
 export const LARK_GROUP_MSG_SCOPE = 'im:message.group_msg' as const

@@ -16,12 +16,13 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
+import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
 ): boolean {
   // Default-off: existing profiles without a choice were migrated to an explicit true on load.
-  return settings?.showMobileButton === true
+  return isEnterpriseFeatureEnabled('mobileClient') && settings?.showMobileButton === true
 }
 
 export function shouldShowAutomationsButton(
@@ -33,7 +34,7 @@ export function shouldShowAutomationsButton(
 export function shouldShowArtifactsButton(
   settings: Partial<Pick<GlobalSettings, 'showArtifactsButton'>> | null | undefined
 ): boolean {
-  return settings?.showArtifactsButton === true
+  return isEnterpriseFeatureEnabled('upstreamCloud') && settings?.showArtifactsButton === true
 }
 
 export function shouldShowSkillsButton(

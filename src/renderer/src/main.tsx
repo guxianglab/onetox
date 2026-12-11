@@ -5,6 +5,11 @@ import './assets/main.css'
 
 import { StrictMode } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  getEnterpriseBrandConfig,
+  isEnterpriseEdition,
+  isEnterpriseFeatureEnabled
+} from '../../shared/enterprise'
 import App from './App'
 import { RecoverableRenderErrorBoundary } from './components/error-boundaries/RecoverableRenderErrorBoundary'
 import { installRendererCrashDiagnostics } from './diagnostics/crash-reporting/crash-diagnostics'
@@ -39,11 +44,20 @@ const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
 import.meta.hot?.dispose(disposeOsFileDropGuard)
 const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
 import.meta.hot?.dispose(disposeBodyOverlayAttributes)
-recordRendererCrashBreadcrumb('renderer_bootstrap_started', { dev: import.meta.env.DEV })
-installRendererCrashDiagnostics()
-installTypingLatencyDiagnostic()
+if (isEnterpriseEdition()) {
+  document.title = getEnterpriseBrandConfig().appName
+}
+if (isEnterpriseFeatureEnabled('crashReporting')) {
+  recordRendererCrashBreadcrumb('renderer_bootstrap_started', { dev: import.meta.env.DEV })
+  installRendererCrashDiagnostics()
+}
+if (isEnterpriseFeatureEnabled('perfNotices')) {
+  installTypingLatencyDiagnostic()
+}
 installFocusedHostGestureWake()
-import.meta.hot?.dispose(installRelayedWslHostStatuses())
+if (isEnterpriseFeatureEnabled('wslHosts')) {
+  import.meta.hot?.dispose(installRelayedWslHostStatuses())
+}
 installAppKeyboardRouter()
 installOwnerNoticeSound()
 installAutomationHostDiagnostic()

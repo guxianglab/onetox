@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { larkEndpoints } from '../connector-bot-lark-contract'
 import { createGlobalSettingsFixture } from '../settings/global-settings-test-fixture'
 import {
   applyEnterpriseDefaultSettings,
@@ -44,12 +45,14 @@ describe('enterprise edition and feature flags', () => {
       sshAndRemoteHosts: false,
       mobileClient: false,
       githubIntegration: false,
+      gitlabIntegration: true,
+      bitbucketIntegration: false,
+      azureDevOpsIntegration: false,
+      giteaIntegration: true,
       jiraIntegration: false,
       linearIntegration: false,
       googleIntegration: false,
       telegramIntegration: false,
-      gitlabIntegration: true,
-      giteaIntegration: true,
       larkIntegration: true,
       webhooksAndBots: true,
       automations: true,
@@ -202,5 +205,45 @@ describe('enterprise settings defaults and enforcement', () => {
     const defaults = getEnterpriseDefaultConfig(env)
     expect(defaults.lark.openApiBaseUrl).toBe('https://open.feishu.cn')
     expect(defaults.lark.accountsBaseUrl).toBe('https://accounts.feishu.cn')
+  })
+})
+
+describe('larkEndpoints enterprise integration', () => {
+  it('uses enterprise Feishu URLs only in enterprise mode while keeping upstream and lark intact', () => {
+    expect(larkEndpoints('feishu').openApiBaseUrl).toBe('https://open.feishu.cn')
+
+    const prevEdition = process.env.ONETOX_EDITION
+    const prevOpenApi = process.env.ONETOX_LARK_OPEN_API_BASE_URL
+    const prevAccounts = process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+    try {
+      process.env.ONETOX_EDITION = 'enterprise'
+      process.env.ONETOX_LARK_OPEN_API_BASE_URL = 'https://open.feishu.internal/'
+      process.env.ONETOX_LARK_ACCOUNTS_BASE_URL = 'https://accounts.feishu.internal/'
+
+      expect(larkEndpoints('feishu')).toEqual({
+        region: 'feishu',
+        openApiBaseUrl: 'https://open.feishu.internal',
+        accountsBaseUrl: 'https://accounts.feishu.internal',
+        consoleUrl: 'https://open.feishu.internal/app',
+        adminConsoleUrl: 'https://feishu.cn/admin'
+      })
+      expect(larkEndpoints('lark').openApiBaseUrl).toBe('https://open.larksuite.com')
+    } finally {
+      if (prevEdition === undefined) {
+        delete process.env.ONETOX_EDITION
+      } else {
+        process.env.ONETOX_EDITION = prevEdition
+      }
+      if (prevOpenApi === undefined) {
+        delete process.env.ONETOX_LARK_OPEN_API_BASE_URL
+      } else {
+        process.env.ONETOX_LARK_OPEN_API_BASE_URL = prevOpenApi
+      }
+      if (prevAccounts === undefined) {
+        delete process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+      } else {
+        process.env.ONETOX_LARK_ACCOUNTS_BASE_URL = prevAccounts
+      }
+    }
   })
 })

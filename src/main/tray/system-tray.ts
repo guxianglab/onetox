@@ -6,6 +6,7 @@ import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
 import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
 import { MacMenuBarTray, waitForMacMenuBarRetirement, type TrayMenuItem } from './mac-menu-bar-tray'
+import { getEnterpriseBrandConfig, isEnterpriseEdition } from '../../shared/enterprise'
 
 import type { MenuBarQACommand } from './mac-menu-bar-protocol'
 import {
@@ -58,10 +59,8 @@ let nativeThemeUpdatedListener: (() => void) | null = null
 
 // Per-worktree tooltips distinguish concurrent dev instances.
 function baseTooltip(): string {
-  if (!devIndicator) {
-    return 'Orca'
-  }
-  return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'
+  const name = getEnterpriseBrandConfig().appName
+  return devIndicator ? `${name} DEV${devIndicator.label ? ` (${devIndicator.label})` : ''}` : name
 }
 
 // Downscale the app image for Windows' 16px notification-area slot.
@@ -93,7 +92,7 @@ function applyTrayImage(): void {
         attentionImage.setTemplateImage(false)
         tray.setImage(attentionImage)
         tray.setToolTip(
-          devIndicator
+          devIndicator || isEnterpriseEdition()
             ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
             : translateMain('tray.activityWaiting', 'Orca - activity waiting')
         )
@@ -263,51 +262,50 @@ function setTrayMenu(opts: SystemTrayOptions): void {
 }
 
 function buildTrayMenu(opts: SystemTrayOptions): TrayMenuItem[] {
-  return [
-    ...(devIndicator
-      ? ([
-          // Label dev trays by worktree/branch to distinguish concurrent instances.
-          { label: baseTooltip(), enabled: false },
-          { type: 'separator' }
-        ] satisfies TrayMenuItem[])
-      : []),
+  const items: TrayMenuItem[] = []
+  if (devIndicator) {
+    // Label dev trays by worktree/branch to distinguish concurrent instances.
+    items.push({ label: baseTooltip(), enabled: false }, { type: 'separator' })
+  }
+  items.push(
     {
       id: 'open',
-      label: translateMain('tray.openOrca', 'Open Orca'),
+      label: isEnterpriseEdition()
+        ? `Open ${getEnterpriseBrandConfig().appName}`
+        : translateMain('tray.openOrca', 'Open Orca'),
       click: safeMenuAction(() => opts.onOpen())
     },
-    { type: 'separator' },
-    // Share app-menu translation keys so tray labels cannot drift.
-    ...(process.platform === 'darwin'
-      ? ([
-          {
-            id: 'settings',
-            label: translateMain('menu.settings', 'Settings'),
-            click: safeMenuAction(() => opts.onOpenSettings())
-          },
-          {
-            id: 'updates',
-            label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
-            click: safeMenuAction(() => opts.onCheckForUpdates())
-          },
-          { type: 'separator' }
-        ] satisfies TrayMenuItem[])
-      : []),
-    ...(opts.onQuitAndStopAllSessions
-      ? ([
-          {
-            id: 'quit-completely',
-            ...quitAndStopAllSessionsMenuText(),
-            click: safeMenuAction(opts.onQuitAndStopAllSessions)
-          }
-        ] satisfies TrayMenuItem[])
-      : []),
-    {
-      id: 'quit',
-      label: translateMain('tray.quit', 'Quit'),
-      click: safeMenuAction(() => opts.onQuit())
-    }
-  ]
+    { type: 'separator' }
+  )
+  // Share app-menu translation keys so tray labels cannot drift.
+  if (process.platform === 'darwin') {
+    items.push(
+      {
+        id: 'settings',
+        label: translateMain('menu.settings', 'Settings'),
+        click: safeMenuAction(() => opts.onOpenSettings())
+      },
+      {
+        id: 'updates',
+        label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
+        click: safeMenuAction(() => opts.onCheckForUpdates())
+      },
+      { type: 'separator' }
+    )
+  }
+  if (opts.onQuitAndStopAllSessions) {
+    items.push({
+      id: 'quit-completely',
+      ...quitAndStopAllSessionsMenuText(),
+      click: safeMenuAction(opts.onQuitAndStopAllSessions)
+    })
+  }
+  items.push({
+    id: 'quit',
+    label: translateMain('tray.quit', 'Quit'),
+    click: safeMenuAction(() => opts.onQuit())
+  })
+  return items
 }
 
 /** Refreshes translated labels without recreating the tray or its actions. */
@@ -352,9 +350,9 @@ export function destroySystemTray(): Promise<void> {
   if (tray) {
     reportMenuBarHost(null)
     markMacIconShown(false)
-  }
-  if (tray && !tray.isDestroyed()) {
-    void tray.destroy()
+    if (!tray.isDestroyed()) {
+      void tray.destroy()
+    }
   }
   tray = null
   trayOptions = null

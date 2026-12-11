@@ -3,10 +3,10 @@
 import React, { useState } from 'react'
 import { ChevronDown, ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
 import {
-  ACCOUNT_CONNECTORS,
   type BotConnector,
   botsLinkSummary,
-  useBotConnectorAvailable
+  useBotConnectorAvailable,
+  visibleAccountConnectors
 } from '@/components/bots/bot-connectors'
 import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
 import { ComposioKeyControl } from '@/components/bots/composio/ComposioKeyControl'
@@ -180,7 +180,7 @@ function ComputerConnectors({ computer }: { computer: BotSettingsComputer }): Re
         <BotHostSignInNotice hostId={computer.hostId} host={computer.name} />
       )}
       <ul className="divide-y divide-border rounded-md border border-border">
-        {ACCOUNT_CONNECTORS.filter((c) => c.id !== 'telegram' || available(c)).map((connector) => (
+        {visibleAccountConnectors(available).map((connector) => (
           <li
             key={connector.id}
             aria-disabled={!available(connector)}

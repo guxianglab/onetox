@@ -1,4 +1,5 @@
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import { isEnterpriseFeatureEnabled } from '../../../../../../shared/enterprise'
 
 import {
   type GlobalWindowsRuntimeDefault,
@@ -40,7 +41,7 @@ export function AgentRuntimeSetting({
   wslCapabilitiesLoading = false
 }: AgentRuntimeSettingProps): React.JSX.Element | null {
   const t = useTranslate()
-  if (!wslSupportedPlatform) {
+  if (!wslSupportedPlatform || !isEnterpriseFeatureEnabled('wslHosts')) {
     return null
   }
 

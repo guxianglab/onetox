@@ -15,6 +15,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { INTEGRATION_SETTING_TARGET_IDS } from './integrations-search'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 
 // Flat presentation turns each provider into one row: -mx-4 cancels its inset, and inner rules are dropped so only rows divide.
 function ProviderRow({
@@ -40,6 +41,13 @@ export function IntegrationsPane({
 }): React.JSX.Element {
   const t = useTranslate()
   useIntegrationProviderStatusRefresh(hostScope)
+  const showGithub = isEnterpriseFeatureEnabled('githubIntegration')
+  const showGitlab = isEnterpriseFeatureEnabled('gitlabIntegration')
+  const showBitbucket = isEnterpriseFeatureEnabled('bitbucketIntegration')
+  const showAzureDevOps = isEnterpriseFeatureEnabled('azureDevOpsIntegration')
+  const showGitea = isEnterpriseFeatureEnabled('giteaIntegration')
+  const showLinear = isEnterpriseFeatureEnabled('linearIntegration')
+  const showJira = isEnterpriseFeatureEnabled('jiraIntegration')
 
   return (
     <IntegrationCardPresentationProvider value="setup-guide">
@@ -51,37 +59,53 @@ export function IntegrationsPane({
             'Connect the source hosts Orca can use for pull requests, merge requests, checks, and review status.'
           )}
         >
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.github}>
-            <GitHubIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitlab}>
-            <GitLabIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
-            <BitbucketIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-            <AzureDevOpsIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
-            <GiteaIntegrationCard />
-          </ProviderRow>
+          {showGithub ? (
+            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.github}>
+              <GitHubIntegrationCard />
+            </ProviderRow>
+          ) : null}
+          {showGitlab ? (
+            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitlab}>
+              <GitLabIntegrationCard />
+            </ProviderRow>
+          ) : null}
+          {showBitbucket ? (
+            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
+              <BitbucketIntegrationCard />
+            </ProviderRow>
+          ) : null}
+          {showAzureDevOps ? (
+            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
+              <AzureDevOpsIntegrationCard />
+            </ProviderRow>
+          ) : null}
+          {showGitea ? (
+            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
+              <GiteaIntegrationCard />
+            </ProviderRow>
+          ) : null}
         </SettingsGroup>
 
-        <SettingsGroup
-          title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
-          description={t(
-            'auto.components.settings.IntegrationsPane.3ba07f933b',
-            'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
-          )}
-        >
-          <ProviderRow>
-            <LinearIntegrationCard hostScope={hostScope} />
-          </ProviderRow>
-          <ProviderRow>
-            <JiraIntegrationCard hostScope={hostScope} />
-          </ProviderRow>
-        </SettingsGroup>
+        {showLinear || showJira ? (
+          <SettingsGroup
+            title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
+            description={t(
+              'auto.components.settings.IntegrationsPane.3ba07f933b',
+              'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
+            )}
+          >
+            {showLinear ? (
+              <ProviderRow>
+                <LinearIntegrationCard hostScope={hostScope} />
+              </ProviderRow>
+            ) : null}
+            {showJira ? (
+              <ProviderRow>
+                <JiraIntegrationCard hostScope={hostScope} />
+              </ProviderRow>
+            ) : null}
+          </SettingsGroup>
+        ) : null}
       </div>
     </IntegrationCardPresentationProvider>
   )

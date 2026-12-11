@@ -16,12 +16,14 @@ export type EnterpriseFeatureFlags = {
   sshAndRemoteHosts: boolean
   mobileClient: boolean
   githubIntegration: boolean
+  gitlabIntegration: boolean
+  bitbucketIntegration: boolean
+  azureDevOpsIntegration: boolean
+  giteaIntegration: boolean
   jiraIntegration: boolean
   linearIntegration: boolean
   googleIntegration: boolean
   telegramIntegration: boolean
-  gitlabIntegration: boolean
-  giteaIntegration: boolean
   larkIntegration: boolean
   webhooksAndBots: boolean
   automations: boolean
@@ -54,12 +56,14 @@ export const UPSTREAM_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object.f
   sshAndRemoteHosts: true,
   mobileClient: true,
   githubIntegration: true,
+  gitlabIntegration: true,
+  bitbucketIntegration: true,
+  azureDevOpsIntegration: true,
+  giteaIntegration: true,
   jiraIntegration: true,
   linearIntegration: true,
   googleIntegration: true,
   telegramIntegration: true,
-  gitlabIntegration: true,
-  giteaIntegration: true,
   larkIntegration: true,
   webhooksAndBots: true,
   automations: true,
@@ -90,12 +94,14 @@ export const ENTERPRISE_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object
   sshAndRemoteHosts: false,
   mobileClient: false,
   githubIntegration: false,
+  gitlabIntegration: true,
+  bitbucketIntegration: false,
+  azureDevOpsIntegration: false,
+  giteaIntegration: true,
   jiraIntegration: false,
   linearIntegration: false,
   googleIntegration: false,
   telegramIntegration: false,
-  gitlabIntegration: true,
-  giteaIntegration: true,
   larkIntegration: true,
   webhooksAndBots: true,
   automations: true,

@@ -9,8 +9,19 @@ import {
 import { navigateFromRail } from './app-rail-navigation'
 import { shouldShowPluginsRailPage } from './plugins-rail-page-visibility'
 import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
+import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
 
 export { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
+
+export function isRailDestinationEnabledByEnterprisePolicy(id: AppRailDestinationId): boolean {
+  if (id === 'mobile') {
+    return isEnterpriseFeatureEnabled('mobileClient')
+  }
+  if (id === 'artifacts') {
+    return isEnterpriseFeatureEnabled('upstreamCloud')
+  }
+  return true
+}
 
 // The same visibility preferences the list rows read.
 const DESTINATION_VISIBLE: Record<
