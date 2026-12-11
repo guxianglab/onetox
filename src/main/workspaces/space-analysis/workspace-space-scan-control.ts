@@ -1,6 +1,5 @@
 import type { WorkspaceSpaceScanStatus } from '../../../shared/workspace-disk-space/workspace-space-types'
 import { WorkspaceSpaceScanCapacityError } from '../../../shared/workspace-disk-space/workspace-space-scan-budget'
-import { WslBridgeOfflineError } from '../../wsl/host-lifecycle/wsl-bridge-offline'
 
 export type AsyncLimiter = <T>(task: () => Promise<T>) => Promise<T>
 
@@ -26,8 +25,8 @@ export function classifyWorkspaceSpaceError(error: unknown): {
       ? String((error as { code?: unknown }).code)
       : ''
   const message = error instanceof Error ? error.message : String(error)
-  // An offline bridge project is not scanned (slice 10): unavailable, never a failed scan.
-  if (error instanceof WorkspaceSpaceScanCapacityError || error instanceof WslBridgeOfflineError) {
+  // An out-of-budget project is not scanned: unavailable, never a failed scan.
+  if (error instanceof WorkspaceSpaceScanCapacityError) {
     return { status: 'unavailable', message }
   }
   if (code === 'ENOENT' || code === 'ENOTDIR') {

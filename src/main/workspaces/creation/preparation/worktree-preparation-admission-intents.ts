@@ -1,4 +1,3 @@
-import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import { preparationEntryKey, preparationPathKey } from './worktree-create-preparation-claim'
 import type { DeferredPreparation } from './worktree-create-preparation-claim-registry'
@@ -151,12 +150,8 @@ async function recoverPreparationCapacity(
 ): Promise<void> {
   const { args } = intent
   const valid = (): boolean => intent.current() && canPrepare(args)
-  const hostAvailable = (): Promise<boolean> =>
-    intent
-      .wait(blockedWslDistroForPath(args.repoPath, args.options.wslDistro))
-      .then((blocked) => !blocked)
   await intent.wait(actions.retry)
-  if (!valid() || !(await hostAvailable()) || !valid()) {
+  if (!valid()) {
     return
   }
   let reused = actions.reuse(args, intent.kind)

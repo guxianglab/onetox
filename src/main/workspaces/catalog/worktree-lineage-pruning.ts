@@ -10,7 +10,6 @@ import {
 import { splitWorktreeId } from '../../../shared/worktree/id'
 import { worktreeRetentionPathComparisonKey } from './worktree-retention-path-comparison'
 import type { Store } from '../../persistence/loading-store/store'
-import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import { hostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
 import { isLocalWorktreeScanGenerationCurrent } from './local-worktree-scan-generation'
 
@@ -84,9 +83,7 @@ export function pruneLineageForMissingRepoWorktrees(
   } = {}
 ): void {
   const { platform = process.platform, preservedMetadataCandidateIds, scanGeneration } = options
-  // Mid-move a scan can miss paths that still exist; lineage waits for the move to settle.
   if (
-    isWslMoveRepoBlocked(repo) ||
     (scanGeneration !== undefined &&
       !isLocalWorktreeScanGenerationCurrent(repo.id, scanGeneration)) ||
     typeof store.getAllWorktreeLineage !== 'function' ||

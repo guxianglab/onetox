@@ -12,10 +12,7 @@ import { getProjectProviderIdentity } from '../../../shared/project/host-setup/p
 import { getStoredRepoExecutionHostId } from '../execution-host/repo-execution-host'
 import { probeGitRemoteIdentity } from './repo-git-remote-identity'
 import { getProjectRuntimeReadGitOptions } from '../execution-host/project-runtime-git-options'
-import { isLocalGitRuntimeRouterInstalled } from '../../git/command-runner/host-routing/local-git-runtime-route'
 import type { ProjectRuntimeResolutionStore } from '../execution-host/local-project-runtime-resolution'
-import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
-import { blockedWslDistroForPath, wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 
 const NO_IDENTITY_RETRY_TTL_MS = 5 * 60 * 1000
 // Refresh renamed/transferred projects without probing on every list call.
@@ -144,8 +141,7 @@ function writeIdentity(
 
 async function enrichRepoGitRemoteIdentity(store: RepoIdentityStore, repo: Repo): Promise<boolean> {
   const hostId = getRepoProbeHostId(repo)
-  // Leave no deadline so the first sweep after a move can retry.
-  if (!hostId || isWslMoveRepoBlocked(repo)) {
+  if (!hostId) {
     return false
   }
   const locationKey = getRepoLocationKey(repo)
@@ -163,28 +159,13 @@ async function enrichRepoGitRemoteIdentity(store: RepoIdentityStore, repo: Repo)
     : NO_IDENTITY_RETRY_TTL_MS
   const controller = new AbortController()
   const promise = (async () => {
-    // A local project's runtime may run its Git in a distro, whatever its path.
     const git = getProjectRuntimeReadGitOptions(store, repo)
-    // E9: git on a stopped distro's repo boots it; no deadline, so the next sweep retries once it runs.
-    // Checked synchronously first so host repos keep probing without an extra await.
-    if (
-      wslDistroForPath(repo.path, git.wslDistro) &&
-      (await blockedWslDistroForPath(repo.path, git.wslDistro))
-    ) {
-      return false
-    }
     const result = await probeGitRemoteIdentity(repo.path, hostId, {
       signal: controller.signal,
-      // Only the D1c router reads it, to wait for a stopped distro; main's sweep keeps its tier.
-      ...(isLocalGitRuntimeRouterInstalled() ? { admissionTier: 'background' as const } : {}),
       ...git
     })
     // Aborted probes resolve as unavailable; prevent retired probes from re-seeding deadlines.
     if (controller.signal.aborted) {
-      return false
-    }
-    if (isWslMoveRepoBlocked(repo)) {
-      probeRetryAfterByLocation.delete(locationKey)
       return false
     }
     if (result.status !== 'resolved') {

@@ -28,8 +28,6 @@ import {
 } from './worktree-retirement-namespace'
 import { discoverRetiredWorktreeNames } from './worktree-retirement-discovery'
 import { runRetirementBackfillScan } from './worktree-retirement-backfill-scan'
-import { hasCachedWslHome } from '../../../wsl/discovery/wsl-home-cache'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import { getWorktreeMirrorDistro } from '../../execution-host/project-runtime-git-options'
 import type { ProjectRuntimeResolutionStore } from '../../execution-host/local-project-runtime-resolution'
 
@@ -135,11 +133,6 @@ async function getRetirementCollisionKey(
     return cached
   }
   const key = retirementNamespaceKey(hostIdentity, await getRetirementProbePath(repo, settings))
-  // Do not cache a stopped distro's fallback namespace; a later successful home probe can change it.
-  const wsl = parseWslPath(repo.path)
-  if (wsl && !hasCachedWslHome(wsl.distro)) {
-    return key
-  }
   if (collisionKeyCache.size >= COLLISION_KEY_CACHE_MAX) {
     collisionKeyCache.clear()
   }

@@ -1,6 +1,5 @@
 // Apply routed-partition commands first while carrying in-memory editor views through saved-session loads.
 
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type {
@@ -13,7 +12,6 @@ import {
   keepPartitionHeldLayout,
   partitionHeldLayoutOf
 } from '../../loading-store/workspace-sessions/held-layouts'
-import { keepWslMoveFrozenSessionsForStore } from '../../moving-wsl-projects/terminal-state/wsl-move-session-freeze'
 import {
   applyCommandToSession,
   type LayoutLiveContext,
@@ -35,15 +33,13 @@ export type LayoutCommandRun = {
   noteEffects?: (effects: LayoutEffects) => void
 }
 
-// Preserve quiesced WSL rows.
+// Preserved as the callers' seam; nothing stays frozen now that WSL moves are gone.
 export function keepFrozen(
-  hostId: WorkspaceSessionPartitionId,
+  _hostId: WorkspaceSessionPartitionId,
   session: WorkspaceSessionState,
-  context: TerminalTopologyCommitContext
+  _context: TerminalTopologyCommitContext
 ): WorkspaceSessionState {
-  return hostId === LOCAL_EXECUTION_HOST_ID
-    ? keepWslMoveFrozenSessionsForStore(session, context.getSession(hostId))
-    : session
+  return session
 }
 
 /** Validate all partition holders before one atomic detach write. */

@@ -7,8 +7,6 @@ import {
 } from '../../../../shared/worktree/removal/removal'
 import { enrichGitRemovalBusyError } from '../../../filesystem/host-tree-removal-failure'
 import { removeUnregisteredHostCheckout } from '../../../filesystem/host-tree-removal'
-import { withSpan } from '../../../observability/tracer'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { runWithGitReadCacheInvalidation } from '../../source-control/git-read-cache-invalidation'
 import { withGitCatFileBatchPoolSuspended } from '../../source-control/diffs/git-cat-file-batch-pool'
@@ -17,8 +15,6 @@ import {
   preserveDetachedHeadAfterWorktreeRemoval,
   readDetachedHeadBeforeRemoval
 } from './detached-worktree-head-preservation'
-import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
-
 import {
   type RemoveWorktreeOptions,
   getErrorCode,
@@ -74,7 +70,6 @@ export async function removeWorktree(
     removeError = error
   } finally {
     await Promise.all(writers)
-    invalidateWslLinkedWorktreeGitRouting(worktreePath)
     invalidateSparseCheckoutState(repoPath, worktreePath)
     bumpWorktreeScanGeneration(repoPath)
   }
@@ -188,9 +183,7 @@ async function performRemoveWorktree(
   if (!branchName) {
     return detachedHead
       ? runKeyedSerializedOperation(branchCleanupQueueByRepo, repoPath, () =>
-          withSpan('worktree.remove.detached_head_preserve', () =>
-            preserveDetachedHeadAfterWorktreeRemoval(repoPath, worktreePath, detachedHead, options)
-          )
+          preserveDetachedHeadAfterWorktreeRemoval(repoPath, worktreePath, detachedHead, options)
         )
       : { branchDeleted: false, branchDeleteOutcome: 'detached' }
   }
@@ -215,9 +208,7 @@ function deleteBranchOfRemovedWorktree(
 ): Promise<RemoveWorktreeResult> {
   // Time network-capable branch cleanup separately and serialize per repo to avoid ref-lock races.
   return runKeyedSerializedOperation(branchCleanupQueueByRepo, repoPath, () =>
-    withSpan('worktree.remove.branch_delete', () =>
-      deleteBranchAfterWorktreeRemoval(repoPath, branchName, branchHead, options)
-    )
+    deleteBranchAfterWorktreeRemoval(repoPath, branchName, branchHead, options)
   )
 }
 
@@ -296,7 +287,7 @@ async function removeCheckoutLeftByGit(
   expectedRoot?: string
 ): Promise<void> {
   // WSL-owned checkouts must be removed inside the distro.
-  if (options.wslDistro || parseWslPath(worktreePath)) {
+  if (options.wslDistro) {
     return
   }
   try {

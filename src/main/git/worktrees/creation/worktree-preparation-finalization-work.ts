@@ -11,7 +11,6 @@ import { bumpWorktreeScanGeneration as notifyPreparedWorktreeMutation } from '..
 import type { WorktreePreparationOperation } from './worktree-preparation-operation'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { runWithGitReadCacheInvalidation } from '../../source-control/git-read-cache-invalidation'
-import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
 import {
   unlockWorktreePreparationAtPath,
   verifyWorktreePreparationLock,
@@ -108,10 +107,6 @@ export async function performPreparedWorktreeFinalization(
               finalizeGitOptions.observeChildTermination?.(terminated, writes)
             }
           })
-        } finally {
-          // The move rewrites both `.git` markers, and a failure can have rewritten one.
-          invalidateWslLinkedWorktreeGitRouting(preparedPath)
-          invalidateWslLinkedWorktreeGitRouting(worktreePath)
         }
         await verifyOwnership()
         await gitExecFileAsync(

@@ -15,10 +15,8 @@ import {
   findLinkedWorktreeGitDirectory
 } from '../../../../shared/git/worktrees/git-worktree-admin'
 import { SUBMODULE_REMOVAL_REFUSAL } from '../../../../shared/worktree/removal/removal'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import { getLocalWorktreePathAccess } from '../../../workspaces/removal/local-worktree-filesystem'
 import { isWorktreePathMissing } from '../../../workspaces/removal/worktree-removal-safety'
-import { translateWslOutputPath } from '../../command-runner/host-routing/wsl-path-translation'
 import { listWorktreesStrict } from '../catalog/worktree-listing'
 import { areWorktreePathsEqual } from '../catalog/worktree-path-comparison'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
@@ -28,20 +26,11 @@ import { bumpWorktreeScanGeneration } from '../catalog/worktree-scan-cache'
 import { invalidateSparseCheckoutState } from '../sparse-checkout/worktree-sparse-checkout-cache'
 import type { GitWorktreeExecOptions } from '../worktree-operation-options'
 
-export function buildWorktreeAdminOptions(repoPath: string, options: GitWorktreeExecOptions) {
-  const wslRepo = parseWslPath(repoPath)
-  const wslDistro = wslRepo?.distro ?? options.wslDistro
+export function buildWorktreeAdminOptions(_repoPath: string, options: GitWorktreeExecOptions) {
   return {
-    wslRepo,
     adminOptions: {
       ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
-      ...(options.signal ? { signal: options.signal } : {}),
-      ...(wslDistro
-        ? {
-            translateGuestPath: (linuxPath: string) =>
-              translateWslOutputPath(linuxPath, repoPath, options)
-          }
-        : {})
+      ...(options.signal ? { signal: options.signal } : {})
     }
   }
 }
@@ -51,11 +40,10 @@ export async function resolveLinkedWorktreeAdminDir(
   worktreePath: string,
   options: GitWorktreeExecOptions
 ) {
-  const { wslRepo, adminOptions } = buildWorktreeAdminOptions(repoPath, options)
+  const { adminOptions } = buildWorktreeAdminOptions(repoPath, options)
   let adminDir = await findLinkedWorktreeGitDirectory(repoPath, worktreePath, adminOptions)
-  // A direct cold-start call on a Windows-drive WSL repo may run before the distro's automount root is settled;
-  // listing settles it via Git routing without importing a blocking helper here.
-  if (!adminDir && !wslRepo && options.wslDistro && process.platform === 'win32') {
+  // A direct cold-start call on a Windows-drive repo may miss a just-created admin dir; listing settles it via Git routing.
+  if (!adminDir && options.wslDistro && process.platform === 'win32') {
     const listed = await listWorktreesStrict(repoPath, options)
     if (!listed.some((row) => areWorktreePathsEqual(row.path, worktreePath))) {
       return { adminDir: null, adminOptions }

@@ -11,7 +11,6 @@ import {
 import type { ProjectHostSetupExistingFolderArgs } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import { assertWslMoveHostSetupWritable } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { readCurrentGitRemoteIdentity } from './repo-git-remote-identity'
 
 export type RepositoryMetadataOwner = {
@@ -46,11 +45,6 @@ export async function linkImportedFolderToProject(
     ) {
       throw new Error(`Project setup repo disappeared before it could be linked: ${initialRepo.id}`)
     }
-    assertWslMoveHostSetupWritable(store, {
-      projectId: args.projectId,
-      hostId: getRepoExecutionHostId(repo),
-      repoId: repo.id
-    })
     return repo
   }
   const project = store.getProjects?.().find((entry) => entry.id === args.projectId)

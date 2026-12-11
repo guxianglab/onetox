@@ -37,10 +37,6 @@ import { bumpLocalWorktreeScanGeneration } from '../../../workspaces/catalog/loc
 import { dropOrcadTerminalRestoreHintsForWorktrees } from '../../migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import {
-  applyWslMoveRetainedMarks,
-  type WslMoveRetainedMark
-} from '../../moving-wsl-projects/cutover-recovery/wsl-move-retained-marks'
-import {
   FOLDER_SCAN_UPGRADE_SAVE_DOMAINS,
   upgradeFolderScanGroupToMultiRepoProject,
   type FolderScanGroupUpgradeResult
@@ -224,16 +220,6 @@ export class ProjectCollectionOperations {
 
   moveProjectToGroup(target: RepoHostTarget, groupId: string | null, order?: number): Repo | null {
     return getFolderWorkspaceOperations(this).moveProjectToGroup(target, groupId, order)
-  }
-
-  /** The WSL mover's retention pass only; returns how many rows changed. */
-  setWslMoveRetainedMarks(marks: readonly WslMoveRetainedMark[]): number {
-    const { runtime, scheduling } = this[projectCollectionOperationsContext]
-    const changed = applyWslMoveRetainedMarks(runtime.state, marks)
-    if (changed > 0) {
-      scheduleSave(scheduling, ['repos', 'folderWorkspaces'])
-    }
-    return changed
   }
 }
 

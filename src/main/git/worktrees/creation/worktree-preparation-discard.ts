@@ -29,7 +29,6 @@ import {
   WorktreePreparationLockOwnershipError
 } from './worktree-preparation-lock'
 import { restoreMissingGitlink } from './worktree-preparation-gitlink'
-import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
 import { gitCleanupOptions } from './worktree-preparation-cleanup-options'
 import { preparationPathAbsent } from './worktree-preparation-path-state'
 
@@ -224,8 +223,6 @@ export async function performDiscardPreparedWorktree(
       throw new Error('The prepared checkout or its registration remains after removal.')
     }
     return 'removed'
-  } finally {
-    invalidateWslLinkedWorktreeGitRouting(worktreePath)
   }
 }
 

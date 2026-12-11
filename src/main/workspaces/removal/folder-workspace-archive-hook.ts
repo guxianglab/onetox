@@ -6,8 +6,6 @@ import { removeFolderSetupRunnerFiles } from '../../workspace-hooks/folder-setup
 import { getEffectiveHooks, runHook } from '../../workspace-hooks/hooks'
 import type { HookRuntimeTarget } from '../../workspace-hooks/hook-runtime-target'
 import { gateWorktreeRemovalOnArchiveHook } from './worktree-archive-hook-gate'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
-import { wslBridgeOfflineDistroOfPath } from '../../wsl/host-lifecycle/wsl-bridge-offline'
 
 /**
  * Run a folder workspace's archive script before anything is torn down, as worktree removal does.
@@ -24,11 +22,6 @@ export async function gateFolderWorkspaceRemovalOnArchiveHook(args: {
 }): Promise<ArchiveHookOverride | undefined> {
   const { repo } = args
   if (!args.runArchive || !isRepoOnCatalogHost(repo)) {
-    return undefined
-  }
-  // An offline bridge project (slice 10): its hook file and script are reached only through the
-  // bridge, so removal skips the archive step rather than stalling on a 9P read or wsl.exe.
-  if (wslBridgeOfflineDistroOfPath(args.workspacePath || repo.path)) {
     return undefined
   }
   const hooks = getEffectiveHooks(repo)
@@ -56,10 +49,7 @@ export function removeFolderWorkspaceRunnerFiles(repo: Repo, worktreeId: string)
   if (!isRepoOnCatalogHost(repo)) {
     return
   }
-  // A stopped distro keeps its leftover runners rather than starting for cleanup.
-  void blockedWslDistroForPath(repo.path)
-    .then((blocked) => (blocked ? undefined : removeFolderSetupRunnerFiles(repo.path, worktreeId)))
-    .catch((error: unknown) => {
-      console.warn(`[hooks] could not clean setup runners in ${repo.path}:`, error)
-    })
+  void removeFolderSetupRunnerFiles(repo.path, worktreeId).catch((error: unknown) => {
+    console.warn(`[hooks] could not clean setup runners in ${repo.path}:`, error)
+  })
 }

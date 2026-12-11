@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { WorktreeCreateTiming } from '../../../shared/worktree/create-types'
+import type { WorktreeCreateTiming, WorktreeCreateTimingPhase } from '../../../shared/worktree/create-types'
 import {
   WORKTREE_CREATE_PHASES,
   type WorkspaceCreateEntryPoint,
@@ -14,7 +14,40 @@ import type {
 import type { WorktreeCreateTimingRecorder } from './worktree-create-timing'
 import type { WorktreeCreateConcurrency } from './worktree-create-concurrency'
 import type { CreateEventRepoFacts } from '../../git/worktrees/creation/create-event-repo-probe'
-import { worktreeCreateUnattributedMs } from '../../observability/instrumentation'
+
+type WorktreePhaseInterval = Pick<WorktreeCreateTimingPhase, 'startedAtMs' | 'durationMs'>
+
+// Wall-clock covered by at least one measured phase, so overlapping phases are not double-counted.
+function measuredWallClockMs(phases: readonly WorktreePhaseInterval[]): number {
+  const intervals = [...phases]
+    .map((phase) => [phase.startedAtMs, phase.startedAtMs + phase.durationMs] as const)
+    .sort((left, right) => left[0] - right[0])
+  let covered = 0
+  let openedAt: number | null = null
+  let closesAt = 0
+  for (const [start, end] of intervals) {
+    if (openedAt === null) {
+      openedAt = start
+      closesAt = end
+      continue
+    }
+    if (start <= closesAt) {
+      closesAt = Math.max(closesAt, end)
+      continue
+    }
+    covered += closesAt - openedAt
+    openedAt = start
+    closesAt = end
+  }
+  return openedAt === null ? 0 : covered + (closesAt - openedAt)
+}
+
+function worktreeCreateUnattributedMs(timing: {
+  totalDurationMs: number
+  phases: readonly WorktreePhaseInterval[]
+}): number {
+  return Math.max(0, Math.round(timing.totalDurationMs - measuredWallClockMs(timing.phases)))
+}
 
 type OptionalEventFields<P extends Record<string, z.ZodType>> = { [K in keyof P]?: z.infer<P[K]> }
 export type WorkspaceCreateTimingFields = OptionalEventFields<

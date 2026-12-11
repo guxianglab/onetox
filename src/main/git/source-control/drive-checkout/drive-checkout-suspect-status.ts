@@ -10,11 +10,6 @@ import {
 } from '../../../ipc/filesystem/watchers/local-watcher-event-observers'
 import { gitOptionalLocksDisabledEnv } from '../../command-runner/git-environment/git-process-env'
 import { gitStreamStdout } from '../../command-runner/git-stream-stdout'
-import { usesHostGitForWslLinkedWorktree } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
-import {
-  withWslWindowsCheckoutGitConfig,
-  wslWindowsCheckoutKey
-} from '../../command-runner/host-routing/wsl-windows-checkout-git-config'
 import { DriveCheckoutSuspectPaths } from './drive-checkout-suspect-paths'
 import { bulkPathspecCommands } from '../git-pathspec'
 import type { GetStatusOptions } from '../status/get-status-options'
@@ -37,17 +32,8 @@ const STAT_CONCURRENCY = 8
 const trackers = new Map<string, DriveCheckoutSuspectPaths>()
 let stopObserving: (() => void) | null = null
 
-function runsMinimalStat(
-  args: string[],
-  worktreePath: string,
-  options: GitRuntimeOptions
-): boolean {
-  if (usesHostGitForWslLinkedWorktree(worktreePath, options.wslDistro)) {
-    return false
-  }
-  return withWslWindowsCheckoutGitConfig(args, worktreePath, options.wslDistro).includes(
-    'core.checkStat=minimal'
-  )
+function runsMinimalStat(args: string[]): boolean {
+  return args.includes('core.checkStat=minimal')
 }
 
 function trackerFor(worktreePath: string, options: GetStatusOptions): DriveCheckoutSuspectPaths {
@@ -63,7 +49,7 @@ function trackerFor(worktreePath: string, options: GetStatusOptions): DriveCheck
       }
     }
   })
-  const key = wslWindowsCheckoutKey(worktreePath, options.wslDistro ?? '')
+  const key = worktreePath
   const existing = trackers.get(key)
   if (existing) {
     return existing
@@ -172,7 +158,7 @@ export async function reconcileDriveCheckoutSuspects(
   entries: GitStatusEntry[],
   options: GetStatusOptions
 ): Promise<GitStatusEntry[]> {
-  if (!runsMinimalStat(['status'], worktreePath, options)) {
+  if (!runsMinimalStat(['status'])) {
     return entries
   }
   const tracker = trackerFor(worktreePath, options)
@@ -247,8 +233,8 @@ export function driveCheckoutSuspectsWithin(
   pathspecs: readonly string[],
   options: GitRuntimeOptions
 ): string[] {
-  const tracker = trackers.get(wslWindowsCheckoutKey(worktreePath, options.wslDistro ?? ''))
-  if (!tracker || tracker.size === 0 || !runsMinimalStat(['add'], worktreePath, options)) {
+  const tracker = trackers.get(worktreePath)
+  if (!tracker || tracker.size === 0 || !runsMinimalStat(['add'])) {
     return []
   }
   const scopes = pathspecs.map(pathspecScope)

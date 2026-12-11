@@ -22,7 +22,6 @@ import {
   verifyWorktreePreparationLock,
   WorktreePreparationLockOwnershipError
 } from './worktree-preparation-lock'
-import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
 
 async function isAbsent(worktreePath: string, options: GitWorktreeExecOptions): Promise<boolean> {
   const hostPath = resolveWorktreeHostPath(worktreePath, options)
@@ -101,8 +100,6 @@ export async function addLockedWorktreePreparation(
               }
             }
           )
-        } finally {
-          invalidateWslLinkedWorktreeGitRouting(worktreePath)
         }
       }
       return capabilities.runWithFallback(

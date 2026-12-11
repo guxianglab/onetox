@@ -4,11 +4,6 @@ import { access } from 'node:fs/promises'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import { wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
-import {
-  resolveLocalProjectRuntimeForRepo,
-  resolveLocalWorkspaceRuntime
-} from '../execution-host/local-project-runtime-resolution'
 import { isUsageLimitChatOpen } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-disposition'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredAgentSessionHostRefusal } from '../../runtime/agent-session/installation/structured-agent-session-host-refusal'
@@ -48,28 +43,6 @@ export type BotUsageLimitHoldChecker = {
   }) => Promise<BotUsageLimitHoldOutcome>
   coldReadsUsed: () => number
   dispose: () => void
-}
-
-/** Derives every WSL distro a chat in this checkout could have launched under (checkout path + project runtime). */
-export function resolveCandidateChatWslDistros(
-  store: RuntimeStore,
-  repo: Repo,
-  worktreePath: string
-): (string | null)[] {
-  const distros = new Set<string | null>([null])
-  const pathDistro = wslDistroForPath(worktreePath)
-  if (pathDistro) {
-    distros.add(pathDistro)
-  }
-  const workspaceRuntime = resolveLocalWorkspaceRuntime(store, repo, worktreePath)
-  if (workspaceRuntime?.status === 'resolved' && workspaceRuntime.runtime.kind === 'wsl') {
-    distros.add(workspaceRuntime.runtime.distro)
-  }
-  const projectRuntime = resolveLocalProjectRuntimeForRepo(store, repo)
-  if (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl') {
-    distros.add(projectRuntime.runtime.distro)
-  }
-  return [...distros]
 }
 
 async function isExistingFile(candidate: string): Promise<boolean> {
@@ -119,7 +92,7 @@ export function createBotUsageLimitHoldChecker(args: {
   return {
     coldReadsUsed: () => coldReads,
     dispose: openChatIndex.dispose,
-    checkWorkspace: async ({ worktreeId, path, repo }) => {
+    checkWorkspace: async ({ worktreeId }) => {
       if (args.signal?.aborted) {
         return 'unverified'
       }
@@ -140,24 +113,22 @@ export function createBotUsageLimitHoldChecker(args: {
       const recordStore = host.deps.store
       const openSessionIds = new Set<string>()
       try {
-        // 1. Check workspace sessions across host + path WSL + project-runtime WSL distros (catches unreadable records too).
-        for (const wslDistro of resolveCandidateChatWslDistros(args.store, repo, path)) {
-          const listed = recordStore.listWorkspaceSessions({
-            executionHostId: LOCAL_EXECUTION_HOST_ID,
-            workspaceKind: 'git-worktree',
-            workspaceId: worktreeId,
-            wslDistro
-          })
-          if (listed.hasUnreadable) {
-            return 'unverified'
-          }
-          for (const sessionId of listed.sessionIds) {
-            if (isUsageLimitChatOpen(recordStore, sessionId)) {
-              openSessionIds.add(sessionId)
-            }
+        // 1. Check this host's workspace sessions for the worktree (catches unreadable records too).
+        const listed = recordStore.listWorkspaceSessions({
+          executionHostId: LOCAL_EXECUTION_HOST_ID,
+          workspaceKind: 'git-worktree',
+          workspaceId: worktreeId,
+          wslDistro: null
+        })
+        if (listed.hasUnreadable) {
+          return 'unverified'
+        }
+        for (const sessionId of listed.sessionIds) {
+          if (isUsageLimitChatOpen(recordStore, sessionId)) {
+            openSessionIds.add(sessionId)
           }
         }
-        // 2. Include any open/background chat in this worktree regardless of distro via store's incremental key index.
+        // 2. Include any open/background chat in this worktree via store's incremental key index.
         if (openChatIndex.collectOpenSessionIds(recordStore, worktreeId, openSessionIds) !== 'ok') {
           return 'unverified'
         }

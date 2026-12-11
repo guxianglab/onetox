@@ -1,9 +1,6 @@
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { resolveLocalGitUsernameDetailed } from '../../git/repositories/git-username'
-import { blockedWslDistroForPath, wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
-import { outsideWslUserAct } from '../../wsl/discovery/wsl-user-act-scope'
-import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 
 type RepoUsernameStore = {
   getRepos(): Repo[]
@@ -48,15 +45,6 @@ async function enrichRepoGitUsernamesInBackground(
   )
   let changed = false
   for (const repo of candidates) {
-    // A moving project, or one a committed move gave to its WSL host, keeps its Git off wsl.exe.
-    // It stays unattempted, so a move that resets is probed on a later pass.
-    if (isWslMoveRepoBlocked(repo)) {
-      continue
-    }
-    // E9: git on a stopped distro's repo boots it; leave it unattempted so a later pass retries.
-    if (wslDistroForPath(repo.path) && (await blockedWslDistroForPath(repo.path))) {
-      continue
-    }
     attemptedLocations.add(getRepoLocationKey(repo))
     const { username, authoritative } = await resolveLocalGitUsernameDetailed(repo.path)
     // Preserve cached usernames on failure; authoritative empty results clear stale accounts.
@@ -82,8 +70,8 @@ export function enrichRepoGitUsernames(
     rerunRequested = true
     return
   }
-  // One shared pass for every repo: a request inside a WSL user act must not lend it that act (E9).
-  enrichmentInFlight = outsideWslUserAct(() => enrichRepoGitUsernamesInBackground(store, options))
+  // One shared pass for every repo added since the previous one started.
+  enrichmentInFlight = enrichRepoGitUsernamesInBackground(store, options)
     .catch((error: unknown) => {
       console.error('[repo-username] Failed to enrich git usernames:', error)
     })

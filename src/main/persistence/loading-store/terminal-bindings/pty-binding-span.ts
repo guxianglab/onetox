@@ -1,4 +1,3 @@
-import { startSpan } from '../../../observability/tracer'
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { PtyBindingFastLaneMiss } from './pty-binding-fast-lane'
 import {
@@ -33,23 +32,6 @@ export function spawnCommitBindingOrigin(
     : 'spawn'
 }
 
-// Cap successful match traces; always record mutations, refusals and failures.
-export const PTY_BINDING_FAST_LANE_SPAN_BUDGET_PER_WINDOW = 200
-const FAST_LANE_WINDOW_MS = 60_000
-
-let fastLaneWindow: { startMs: number; emitted: number } | null = null
-
-function admitFastLaneSpan(nowMs: number): boolean {
-  if (!fastLaneWindow || nowMs - fastLaneWindow.startMs >= FAST_LANE_WINDOW_MS) {
-    fastLaneWindow = { startMs: nowMs, emitted: 0 }
-  }
-  if (fastLaneWindow.emitted >= PTY_BINDING_FAST_LANE_SPAN_BUDGET_PER_WINDOW) {
-    return false
-  }
-  fastLaneWindow.emitted += 1
-  return true
-}
-
 export type PtyBindingSpan = {
   setEligibility(verdict: { eligible: boolean; misses: readonly PtyBindingFastLaneMiss[] }): void
   setPath(path: PtyBindingPath): void
@@ -59,59 +41,20 @@ export type PtyBindingSpan = {
   finish(outcome: PtyBindingSpanOutcome, error?: unknown): void
 }
 
-/** Exclude pane/PTY/worktree/target IDs and paths from low-cardinality local traces. */
-export function startPtyBindingSpan(entry: {
+/** The tracer sink is gone with observability; binding writes report into nothing. */
+export function startPtyBindingSpan(_entry: {
   hostKind: 'local' | 'ssh' | 'runtime'
   origin: PtyBindingOrigin
   savePending: boolean
   generationGap: number
 }): PtyBindingSpan {
-  const span = startSpan('persistence.pty-binding', {
-    attributes: {
-      kind: 'persistence',
-      'binding.host': entry.hostKind,
-      'binding.origin': entry.origin,
-      'binding.save_pending': entry.savePending,
-      'binding.generation_gap': entry.generationGap
-    },
-    shouldRecord(record) {
-      const path = record.attributes['binding.path']
-      const frequentMatch =
-        record.attributes['binding.outcome'] === 'fast_lane' ||
-        (path === 'durability_only' && record.attributes['binding.outcome'] === 'flushed')
-      if (!frequentMatch) {
-        return true
-      }
-      return admitFastLaneSpan(Date.now())
-    }
-  })
   return {
-    setEligibility(verdict) {
-      span.setAttribute('binding.eligible', verdict.eligible)
-      span.setAttribute('binding.misses', verdict.misses.join(','))
-    },
-    setPath(path) {
-      span.setAttribute('binding.path', path)
-    },
-    setPlacement(agreement) {
-      span.setAttribute('binding.placement', agreement)
-    },
-    setOwnerConflict(reason) {
-      span.setAttribute('binding.owner_conflict', reason)
-    },
-    finish(outcome, error) {
-      span.setAttribute('binding.outcome', outcome)
-      if (outcome === 'threw') {
-        span.fail(error instanceof Error ? error : String(error))
-        return
-      }
-      span.end()
-    }
+    setEligibility() {},
+    setPath() {},
+    setPlacement() {},
+    setOwnerConflict() {},
+    finish() {}
   }
-}
-
-export function _resetPtyBindingSpanSamplingForTests(): void {
-  fastLaneWindow = null
 }
 
 /** Reporting must not turn malformed state into a binding failure. */

@@ -2,7 +2,6 @@ import { lstat, readdir, readlink, realpath, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, sep } from 'node:path'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { isWslBackedPath } from '../../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
 import { buildKnownOrcaWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
 import { isPathAbsentError } from '../../../filesystem/local-file-io/filesystem-path-containment'
@@ -53,8 +52,7 @@ function listedPaths(store: RuntimeStore, botsRoot?: string | null): string[] {
       }
     }
   }
-  // A WSL path (UNC or a drive mapped there) can't protect a local parent, and touching it can boot a stopped distro.
-  return paths.filter((path) => !isWslBackedPath(path))
+  return paths
 }
 
 /** Changes whenever what Orca lists, or where it nests workspaces, changes: archive and rename both write rows. */
@@ -122,10 +120,6 @@ async function linkTargets(path: string): Promise<{ targets: string[]; complete:
     // in the target is the OS's to resolve, not a string operation's.
     const linkFolder = await realpath(dirname(existing)).catch(() => dirname(existing))
     current = [isAbsolute(link) ? link : `${linkFolder}${sep}${link}`, ...rest].join(sep)
-    // A link into WSL is never followed: reading its target can boot a stopped distro, so it's unknown.
-    if (isWslBackedPath(current)) {
-      return { targets, complete: false }
-    }
     targets.push(current)
   }
 }
@@ -235,7 +229,7 @@ export async function readWorkspaceParents(
   const botsRootPaths: string[] = []
   const ids = new Set<Identity>()
   const addParent = async (directory: string, collect?: string[]): Promise<void> => {
-    const id = isWslBackedPath(directory) ? null : await identityOf(directory)
+    const id = await identityOf(directory)
     if (
       !id ||
       ids.has(id) ||
@@ -254,11 +248,10 @@ export async function readWorkspaceParents(
   for (const repo of listWorkspaceCleanupOwnedRepos(store).values()) {
     signal?.throwIfAborted()
     const repoName = basename(repo.path).replace(/\.git$/, '')
-    if (!repoName || isWslBackedPath(repo.path)) {
+    if (!repoName) {
       continue
     }
     for (const layout of buildKnownOrcaWorkspaceLayouts(settings, repo)) {
-      // A layout in WSL nests a WSL parent, which addParent never reads.
       if (layout.nestWorkspaces) {
         await addParent(join(layout.path, repoName))
       }
