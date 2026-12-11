@@ -143,21 +143,21 @@ it('starts a worker in Ask only when its CLI predates the version that offers Au
   const current = await workerCreatedInAuto()
   // Too old for any mode: Ask would fail the same way, so the worker keeps Auto.
   current.failNextStart(
-    AgentCliInstallationError.tooOld('copilot', { version: '1.0.87', minimumVersion: '1.0.88' })
+    AgentCliInstallationError.tooOld('dsh', { version: '1.0.87', minimumVersion: '1.0.88' })
   )
   await returnedToThePerson(current, 'before updating')
   expect(current.store.getRecord(WORKER)?.permissionMode).toBe('auto')
 
   // Handshake version below the 1.0.88 launch floor reporting Auto's 1.0.119 gate must still fail.
   current.failNextStart(
-    AgentCliInstallationError.tooOld('copilot', { version: '1.0.87', minimumVersion: '1.0.119' })
+    AgentCliInstallationError.tooOld('dsh', { version: '1.0.87', minimumVersion: '1.0.119' })
   )
   await returnedToThePerson(current, 'below launch floor')
   expect(current.store.getRecord(WORKER)?.permissionMode).toBe('auto')
 
-  // As Copilot's launch check does for Auto below 1.0.119, before anything spawns.
+  // As the launch check does for Auto below 1.0.119, before anything spawns.
   current.failNextStart(
-    AgentCliInstallationError.tooOld('copilot', { version: '1.0.100', minimumVersion: '1.0.119' })
+    AgentCliInstallationError.tooOld('dsh', { version: '1.0.100', minimumVersion: '1.0.119' })
   )
   expect(await sendToWorker(current, 'the brief').result).toMatchObject({ ok: true })
   await eventually(() => expect(deliveries(current, 'the brief')).toBe(1))

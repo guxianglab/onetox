@@ -1,15 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import {
-  BackendBootstrapSchema,
-  BACKEND_CAPABILITIES,
-  BACKEND_PUBLIC_USAGE_METHOD,
-  UsageCallParams
-} from '../../shared/backend/backend-service-contract'
+import { BackendBootstrapSchema, BACKEND_CAPABILITIES } from '../../shared/backend/backend-service-contract'
 import { BACKEND_RUNTIME_RPC_LIMITS } from '../../shared/backend/backend-runtime-contract'
 import { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { agentTokenUsageDailySchema } from '../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
 import { backendMessagePort, type BackendNativePort } from './backend-message-port'
 import { createBackendChildIpcParent, type BackendParentChannel } from './backend-ipc-port'
 import { createDesktopBackendEnvironment } from './node-service-environment'
@@ -22,16 +16,11 @@ import { clearWindowsStdHandleInheritance } from '../startup/windows-startup/win
 import { installWindowsIsolatedSpawner } from '../startup/windows-startup/windows-isolated-spawner'
 import { dropE2eSpawnLogOutsideE2e } from '../startup/testing/e2e-spawn-log-env'
 import { ignoreInheritedWslHostsGateState } from '../../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
-import type { createUsageService } from './usage-service'
 import type { DesktopBackendRuntimeHost } from './backend-runtime-host'
-import type { UsageWorktreeCatalog } from '../usage/usage-store-host'
-import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal-listener-guard'
 import { stripElectronJsFlagsFromExecArgv } from '../worker-threads/strip-electron-js-flags'
 import { stripInternalCompileCacheEnv } from '../worker-threads/worker-compile-cache-env'
 import { DESKTOP_OWNER_POLL_MS, watchDesktopOwner } from './backend-desktop-owner-watch'
 
-// A fatal V8 trap must crash, never spin on a JS fault-signal listener.
-installFatalSignalListenerGuard()
 stripElectronJsFlagsFromExecArgv()
 stripInternalCompileCacheEnv()
 dropE2eSpawnLogOutsideE2e()
@@ -47,14 +36,12 @@ const incarnation = randomUUID()
 const lifetime = new BackendServiceLifetime()
 const abort = new AbortController()
 let control: BackendPortRpc | undefined
-let usage: ReturnType<typeof createUsageService> | undefined
 let runtimeHost: DesktopBackendRuntimeHost | undefined
 const documents = new BackendDocumentPeers(incarnation, async (binding, method, params, signal) => {
-  if (runtimeHost) {
-    return runtimeHost.invokeDocument(binding, method, params, signal)
+  if (!runtimeHost) {
+    throw new Error('Orca backend is still starting. Try again shortly.')
   }
-  await usage!.ready
-  return usage!.invoke(method, params, false, signal)
+  return runtimeHost.invokeDocument(binding, method, params, signal)
 })
 let stopping: Promise<void> | undefined
 let booting = false
@@ -148,23 +135,14 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
         void stop()
         return null
       }
-      if (runtimeHost) {
-        return runtimeHost.invokeControl(method, params, signal)
-      }
-      if (!usage) {
+      if (!runtimeHost) {
         throw new Error(
           isRuntime
             ? 'Orca backend is still starting. Try again shortly.'
-            : 'Usage is still starting. Try again shortly.'
+            : 'Backend service is unavailable.'
         )
       }
-      await usage.ready
-      // Paired clients reach usage through main's runtime RPC, with a renderer's privileges.
-      if (method === BACKEND_PUBLIC_USAGE_METHOD) {
-        const call = UsageCallParams.parse(params)
-        return usage.invoke(call.method, call.params, false, signal)
-      }
-      return usage.invoke(method, params, true, signal)
+      return runtimeHost.invokeControl(method, params, signal)
     },
     () => {
       void stop()
@@ -199,36 +177,7 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
           registerCleanup,
           runQuitHandlers: () => host.runQuitHandlers()
         })
-        return
       }
-      const { createUsageService } = await import('./usage-service')
-      abort.signal.throwIfAborted()
-      const call = async (method: string, params?: unknown): Promise<unknown> => {
-        // Stopping cancels reads main is still serving instead of holding shutdown on them.
-        return control!.call(method, params, abort.signal)
-      }
-      usage = createUsageService({
-        signal: abort.signal,
-        userDataPath: config.paths.userData,
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private control peer returns the catalog directly from its typed Store adapter.
-        readCatalog: async () => (await call('usage.catalog')) as UsageWorktreeCatalog,
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private control peer returns the account owner's typed string array.
-        claudeProfileDirs: async () => (await call('usage.claudeProfileDirs')) as string[],
-        openCodeAccountDataDirs: async () => {
-          const dirs = await call('usage.openCodeAccountDataDirs')
-          return Array.isArray(dirs) ? dirs.filter((dir) => typeof dir === 'string') : []
-        },
-        telemetry: {
-          isEnabled: async () => (await call('usage.telemetry.enabled')) === true,
-          capture: async (totals) =>
-            (await call(
-              'usage.telemetry.captureDaily',
-              agentTokenUsageDailySchema.parse(totals)
-            )) === true
-        }
-      })
-      registerCleanup(() => usage!.stop())
-      await usage.ready
     }
   })
   abort.signal.throwIfAborted()
@@ -264,7 +213,7 @@ parent.on('message', (event) => {
     port?.close()
     return
   }
-  if (message?.type === 'client' && port && (usage || runtimeHost) && !stopping) {
+  if (message?.type === 'client' && port && runtimeHost && !stopping) {
     documents.admit(message, backendMessagePort(port))
     return
   }

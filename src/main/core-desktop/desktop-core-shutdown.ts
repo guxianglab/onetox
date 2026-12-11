@@ -5,10 +5,8 @@ import { settleWithinMs } from '../startup/quit/quit-teardown-deadline'
 import { markHostShuttingDown } from '../startup/quit/host-shutdown-state'
 import { killAllPty } from '../ipc/pty/provider/kill-all'
 import * as daemon from '../daemon/providers/lifecycle/daemon-provider-state'
-import { beginSshShutdown } from '../ipc/ssh/ssh-shutdown-drain'
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { botToolRelay } from '../bots/tool-relay/bot-tool-relay'
-import { disposeLoadedWslHookRelays } from '../agent-hooks/wsl-relay/lazy-wsl-hook-relay'
 import { stopStructuredAgentSessionRuntime } from '../runtime/agent-session/installation/structured-agent-session-runtime'
 import { setStructuredAgentSessionTeardownTrigger } from '../runtime/agent-session/installation/structured-agent-session-runtime-teardown'
 import {
@@ -18,7 +16,6 @@ import {
 import { awaitRuntimeFileWatcherUnsubscribes } from '../runtime/files/watch/file-watcher-leases'
 import { clearRuntimeMetadataIfOwned } from '../runtime/rpc/server/runtime-metadata'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
-import { ConnectorTurnEvents } from '../connector-cloud/connector-turn-events'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { getWorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { shutdownWatchersOnce } from '../startup/quit/filesystem-watcher-quit-shutdown'
@@ -32,8 +29,6 @@ export type DesktopCoreShutdownNative = {
   afterPushStopped(): void
   /** Before emulator stop and the final save: browser guests, cookies and routes. */
   retireBrowsers(): NamedQuitTeardown[]
-  /** After the final-save chain starts: the usage child and paired browser client hosts. */
-  stopUsageBackend(): Promise<void> | undefined
   retireBrowserClientHosts(): NamedQuitTeardown[]
   /** Dev-parent death leaves its temporary profile ownerless, so the daemon is shut down instead. */
   isDevParentShutdown(): boolean
@@ -44,11 +39,8 @@ function stopPluginsAndSessions(
   trigger: 'update' | 'quit'
 ): {
   pluginHostShutdown: Promise<void>
-  codexBackfillRecoveryShutdown: Promise<unknown>
   structuredAgentSessionShutdown: Promise<unknown>
 } {
-  // Final stats flush closes working sessions synchronously; quit supplies no terminating hook to preserve their duration.
-  core.starNag?.stop()
   core.automations?.stop()
   core.stopTeamPolicyRefresh?.()
   core.stopTeamPolicyRefresh = null
@@ -67,20 +59,12 @@ function stopPluginsAndSessions(
   core.pluginAutoUpdater = null
   core.pluginUpdateReviewNotices = null
   const pluginHostShutdown = core.pluginService?.dispose() ?? Promise.resolve()
-  const codexBackfillRecoveryShutdown = Promise.all([
-    import('../codex/history/index/codex-state-db-backfill-recovery').then(
-      ({ stopCodexStateDbBackfillRecoveries }) => stopCodexStateDbBackfillRecoveries()
-    ),
-    import('../codex/history/shared-store/codex-account-history-index').then(
-      ({ stopCodexAccountHistoryWork }) => stopCodexAccountHistoryWork()
-    )
-  ]).then(() => {})
   // Stamp resume reasons before stopping sessions; an update restart was not a user quit.
   setStructuredAgentSessionTeardownTrigger(trigger)
   beginProviderRelayQuit()
   const structuredAgentSessionShutdown = stopStructuredAgentSessionRuntime()
   core.pluginService = null
-  return { pluginHostShutdown, codexBackfillRecoveryShutdown, structuredAgentSessionShutdown }
+  return { pluginHostShutdown, structuredAgentSessionShutdown }
 }
 
 /**
@@ -112,9 +96,8 @@ export function beginDesktopCoreShutdown(
     }
   )
   core.desktopPushService?.stop()
-  core.rateLimits?.stop()
   native.afterPushStopped()
-  const { pluginHostShutdown, codexBackfillRecoveryShutdown, structuredAgentSessionShutdown } =
+  const { pluginHostShutdown, structuredAgentSessionShutdown } =
     stopPluginsAndSessions(core, trigger)
   // Wait briefly for ref maintenance instead of killing mid-prune and stranding its lock; an orphan can finish safely.
   const refMaintenanceShutdown = settleWithinMs(
@@ -127,24 +110,10 @@ export function beginDesktopCoreShutdown(
   // Chat teardown reads background work afterward; clearing status loses subagent/command-only resume offers.
   agentHookServer.stop({ keepStatus: true })
   botToolRelay.close()
-  // Dispose relay timers and wsl.exe children explicitly rather than rely on pipe teardown.
-  disposeLoadedWslHookRelays()
-  // A closed WSL-host channel still in its EOF grace must not outlive the app.
-  const wslChannelCleanup =
-    process.platform === 'win32'
-      ? import('../wsl/execution/wsl-command-channel').then(({ killWslChannelsInCloseGrace }) =>
-          killWslChannelsInCloseGrace()
-        )
-      : Promise.resolve()
-  const statsFlush = core.stats?.flushAsync() ?? Promise.resolve()
-  // The connector is fenced; previously queued turn ends and memory history rows land now.
-  const connectorTurnEndsFlush = ConnectorTurnEvents.settled()
   const botMemoryHistoryFlush = runtime?.bots.memory.historySettled() ?? Promise.resolve()
   const browserJoins = native.retireBrowsers()
   const finalStore = profile.store
-  const beginSshShutdownAndFinalSave = (removalStopped: boolean) => {
-    // Mark SSH leases detached synchronously immediately before final flush; no await may separate mutation from save.
-    const sshShutdown = beginSshShutdown()
+  const beginFinalSave = (removalStopped: boolean) => {
     killAllPty()
     const watcherShutdown = shutdownWatchersOnce()
     const storeFlush = (async () => {
@@ -161,7 +130,7 @@ export function beginDesktopCoreShutdown(
         console.error('[persistence] Failed to finalize profile state:', error)
       }
     })()
-    return { sshShutdown, watcherShutdown, storeFlush }
+    return { watcherShutdown, storeFlush }
   }
   // Removal writers and pending pane grids must settle before the profile freezes.
   const finalSaves = Promise.all([
@@ -169,17 +138,9 @@ export function beginDesktopCoreShutdown(
     paintLedgerSave,
     removalQuiescence,
     profileCheckpoint.catch(() => {})
-  ]).then(([, , stopped]) => beginSshShutdownAndFinalSave(stopped))
-  const sshShutdown = finalSaves.then((saves) => saves.sshShutdown)
+  ]).then(([, , stopped]) => beginFinalSave(stopped))
   const storeFlush = finalSaves.then((saves) => saves.storeFlush)
   const watcherShutdown = finalSaves.then((saves) => saves.watcherShutdown)
-  const usageCacheFlush = Promise.all([
-    native.stopUsageBackend(),
-    (() => {
-      core.usageWorktreeHistory?.dispose()
-      return core.usageWorktreeHistory?.flush()
-    })()
-  ]).then(() => {})
   const browserClientHostJoins = native.retireBrowserClientHosts()
   const skillUploadShutdown = runtime?.disposeSkillUploadSessions() ?? Promise.resolve()
   // Capture ownership before awaits let other teardown paths clear runtime state.
@@ -218,17 +179,11 @@ export function beginDesktopCoreShutdown(
     { name: 'runtime-rpc', promise: rpcStopAndClear },
     { name: 'watchers', promise: watcherShutdown },
     ...browserClientHostJoins,
-    { name: 'ssh', promise: sshShutdown },
     { name: 'plugin-hosts', promise: pluginHostShutdown },
     { name: 'skill-uploads', promise: skillUploadShutdown },
-    { name: 'wsl-channels', promise: wslChannelCleanup },
     { name: 'ref-maintenance', promise: refMaintenanceShutdown },
-    { name: 'codex-backfill-recovery', promise: codexBackfillRecoveryShutdown },
     { name: 'structured-agent-session', promise: structuredAgentSessionShutdown },
-    { name: 'usage-cache', promise: usageCacheFlush },
     { name: 'notification-dismissals', promise: notificationDismissalClose },
-    { name: 'stats', promise: statsFlush },
-    { name: 'connector-turn-ends', promise: connectorTurnEndsFlush },
     { name: 'bot-memory-history', promise: botMemoryHistoryFlush },
     { name: 'state', promise: storeFlush }
   ]

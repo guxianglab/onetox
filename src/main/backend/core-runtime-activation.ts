@@ -21,11 +21,6 @@ import {
   orcadSchedulersKeepHostBusy,
   startOrcadSchedulers
 } from '../orcad/host-runtime/orcad-schedulers'
-import {
-  changedAiVaultSearchSettings,
-  type AiVaultSearchSettings
-} from '../../shared/ai-vault/search/ai-vault-search-settings'
-import { adoptWslHostLoginEnvironmentLogged } from '../orcad/host-runtime/orcad-wsl-host-login-environment'
 import { createOrcadStartupTimingForHost } from '../orcad/diagnostics/orcad-startup-timing'
 import { restoreOrcadTerminalAuthority } from '../orcad/host-runtime/orcad-restored-terminal-authority'
 import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/orcad-readiness'
@@ -34,38 +29,27 @@ import {
   commitOrcadCandidateWithHealth,
   orcadCandidateUncommitted
 } from '../orcad/host-lifecycle/orcad-supervisor-channel'
-import { installOrcadConnectorHost } from '../orcad/orcad-orca-account'
 import {
   attachOrcadRuntimeServices,
   installOrcadDaemonProviderRelayRoute,
   publishOrcadRuntimeGraph,
   registerOrcadRuntimeShutdownSteps,
   repairOrcadDuplicatePtyPanes,
-  startOrcadHostSearchAndModels,
   startOrcadManagedRuntimeReleases
 } from '../orcad/host-runtime/orcad-runtime-attachments'
 
 export async function activateBackendRuntime(
   host: BackendCoreHost,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
-  profileShutdown: BackendCoreProfileShutdown,
-  setObservabilityCleanup: (close: () => Promise<void>) => void
+  profileShutdown: BackendCoreProfileShutdown
 ): Promise<Pick<OrcadHandle, 'readiness'>> {
   const { time: timed, report } = createOrcadStartupTimingForHost(host.onProgress)
-  // Overlap login-shell probing with imports and store startup.
-  const loginEnvironment = adoptWslHostLoginEnvironmentLogged()
-  const { ready: daemonStartup } = await prepareBackendDaemon(
-    loginEnvironment,
-    timed,
-    registerCleanup
-  )
+  const { ready: daemonStartup } = await prepareBackendDaemon(Promise.resolve(), timed, registerCleanup)
   const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedOrcaRuntime } =
     await import('./shared-runtime-construction')
   const { createOrcadRuntimeRpcServer } = await import('../orcad/host-runtime/orcad-runtime-rpc')
   const { registerHeadlessPtyRuntime } = await import('../ipc/pty/register-headless-runtime')
   const { getLocalPtyProvider } = await import('../ipc/pty/provider/registry')
-  const { installOrcadObservability } = await import('../orcad/diagnostics/orcad-observability')
-  setObservabilityCleanup(installOrcadObservability())
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
   const { servePublishMode } = await import('../server/serve-pairing-readiness')
   const { buildOrcadServeReadiness } = await import('../orcad/serve-startup/orcad-serve-readiness')
@@ -113,9 +97,6 @@ export async function activateBackendRuntime(
     console.warn('[orcad] Could not prepare the profile CLI launcher', error)
   })
   const idleExitStartup = beginOrcadIdleExit(runtimeUserDataPath)
-  const { applyOrcadSessionScannerIdleTimeout } =
-    await import('../orcad/host-runtime/orcad-session-scanner-idle')
-  await applyOrcadSessionScannerIdleTimeout()
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
@@ -123,8 +104,6 @@ export async function activateBackendRuntime(
   )
   profileShutdown.store = profileStore
   installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
-  const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
-  const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
@@ -132,9 +111,6 @@ export async function activateBackendRuntime(
   uninstallObservedStatusIdentity = agentHookServer.subscribeEnrichedStatus((enriched) =>
     observedStatusCapture.observe(enriched)
   )
-  // Subscribe before hooks start so early turns are counted.
-  const { startOrcadStats } = await import('../orcad/host-runtime/orcad-stats')
-  const stats = startOrcadStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
   await startOrcadAgentHookServer(agentHookServer, {
     env: 'production',
     userDataPath: runtimeUserDataPath,
@@ -143,8 +119,6 @@ export async function activateBackendRuntime(
     holdIngress: orcadCandidateUncommitted()
   })
 
-  // Reconcile, daemon and runtime all consume this environment.
-  await timed('login-env-wait', () => loginEnvironment)
   const managedAgentHooks = startOrcadManagedAgentHooks(
     profileStore,
     (enabled) => agentHookServer.setStatusHooksEnabled(enabled),
@@ -161,75 +135,43 @@ export async function activateBackendRuntime(
   await daemonStartup
 
   // Runtime constructor callbacks use this index only after it is installed.
-  let sessionSearch: { apply(settings: AiVaultSearchSettings): void; dispose(): void } | null = null
-  const { orcadCodexAccountHomes } =
-    await import('../orcad/account-launch/orcad-codex-account-homes')
-  const getSettings = () => profileStore.getSettings()
-  const codexAccountHomes = orcadCodexAccountHomes(getSettings, registerCleanup)
-
-  // Gates open where each phase finishes today; RPC starts after all of them.
   const featureReadiness = installOrcadFeatureReadiness()
-  const { createOrcadAccountServices } =
-    await import('../orcad/account-launch/orcad-account-services')
-  const accountLaunch = createOrcadAccountServices({
-    store: profileStore,
-    setClaudeStatusLineListener: (listener) =>
-      agentHookServer.setClaudeStatusLineListener(listener),
-    registerCleanup,
-    clientCodexHomes: codexAccountHomes
-  })
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
   const { createOrcadPairedEnvironmentOptions } =
     await import('../orcad/host-runtime/orcad-paired-environment-options')
   const pairedEnvironments = createOrcadPairedEnvironmentOptions()
-  const getAdditionalCodexHomePaths = (): readonly string[] => [
-    ...codexAccountHomes.listSessionHomes(),
-    ...(accountLaunch?.listCodexSessionHomes() ?? [])
-  ]
   const { runtime } = createSharedOrcaRuntime({
     store: profileStore,
-    stats,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(runtimeUserDataPath, runtimeUserDataPath),
     agentHookServer,
     observedPaneIdentities,
     legacyStructuredSessionTabIds: chatJournal.open.legacySessionTabIds,
-    accounts: {
-      getAdditionalAiVaultCodexHomePaths: getAdditionalCodexHomePaths,
-      ...accountLaunch?.runtimeDeps
-    },
     pairedEnvironments: pairedEnvironments.runtimeOptions,
     ptyHost: {
       canRecoverPersistentLocalPtys: () => daemonOwnsFreshPersistentPtys(),
       headlessTerminalScrollbackRows: resolveDaemonSessionScrollbackRows()
-    },
-    applySessionSearchSettings: (before, after) => {
-      const next = changedAiVaultSearchSettings(before, after)
-      if (next) {
-        sessionSearch?.apply(next)
-      }
     }
   })
   bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
   profileShutdown.paneGrids = profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
-  const relay = await attachOrcadRuntimeServices({
+  await attachOrcadRuntimeServices({
     runtime,
     store: profileStore,
-    registerCleanup,
-    attachAccounts: () => accountLaunch?.attachToRuntime(runtime)
+    registerCleanup
   })
   // A headless host dials its own paired servers; one removed by `orca environment rm` must stop.
   const { watchRemovedRuntimeEnvironmentTransports } =
     await import('../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
   registerCleanup(watchRemovedRuntimeEnvironmentTransports(runtimeUserDataPath))
-  // Restore prior desktop-pushed account selection before automations or CLI launches.
-  const { restoreOrcadHostAccountLaunchEnv } =
-    await import('../orcad/account-launch/orcad-host-account-launch-env-store')
-  restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
-  sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
-  featureReadiness.open('sessionSearch')
+
+  const { startAgentStateRulesLiveUpdates } =
+    await import('../../runtime/agent-state-rules/agent-state-rules-live-update')
+  startAgentStateRulesLiveUpdates(profileStore, (rules) =>
+    console.info(`[orcad] agent state rules ${rules.version} (${rules.source})`)
+  )
   await repairOrcadDuplicatePtyPanes(profileStore, runtime)
 
   // Status changes must republish session.tabs to paired clients.
@@ -239,18 +181,8 @@ export async function activateBackendRuntime(
   )
   registerCleanup(runtime.attachAgentStatusStore(agentHookServer))
 
-  // Headless registration threads Store into persistence; account homes prefer client then host selection.
-  // WSL has no host selection and keeps the desktop-prepared environment.
-  await registerHeadlessPtyRuntime(
-    runtime,
-    async (target, launchEnv, context) =>
-      (await codexAccountHomes.selectLaunchHome(target, launchEnv, context)) ??
-      (accountLaunch ? accountLaunch.prepareCodexHome(target, launchEnv, context) : null),
-    () => profileStore.getSettings(),
-    accountLaunch?.prepareClaudeAuth,
-    profileStore,
-    accountLaunch?.prepareCodexSessionResume
-  )
+  // Headless registration threads Store into persistence.
+  await registerHeadlessPtyRuntime(runtime, undefined, () => profileStore.getSettings(), undefined, profileStore)
 
   // Recover browser/orchestration authority before clients attach to the runtime graph.
   attachSharedRuntimeHostPorts(runtime, {})
@@ -270,8 +202,6 @@ export async function activateBackendRuntime(
   observedStatusCapture.attach(runtime)
   bindSharedRuntimeAgentHooks(runtime, agentHookServer, observedPaneIdentities)
   await publishOrcadRuntimeGraph(runtime)
-
-  const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
 
   const bindHost = resolveOrcadBindHost(host.options.bind)
   const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
@@ -309,9 +239,7 @@ export async function activateBackendRuntime(
     .catch((error) => {
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
-  const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
-  connector.connect()
-  relay.start(rpc)
+  const { automations } = startOrcadSchedulers(runtime, profileStore, registerCleanup)
   startOrcadDesktopPushService(runtime, rpc)
   console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
 
@@ -337,6 +265,6 @@ export async function activateBackendRuntime(
     emulatorsBusy: async () => false,
     registerCleanup
   })
-  host.exposeRuntime?.(runtime, profileStore, { stats, automations, getAdditionalCodexHomePaths })
+  host.exposeRuntime?.(runtime, profileStore, { automations })
   return { readiness }
 }

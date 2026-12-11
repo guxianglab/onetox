@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { getOwnedAgentBrowserSocketDirectory } from '../browser/agent-browser/helper-process/agent-browser-process-environment'
 import type { DesktopCore } from './desktop-core'
 import type { Store } from '../persistence/loading-store/store'
-import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import type { RuntimeDesktopHostPorts } from '../backend/runtime-desktop-host-ports'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
@@ -16,15 +15,11 @@ import {
 } from '../runtime/rpc/callers/rpc-caller-identity'
 import { BrowserExpectedUrlMismatch } from '../../shared/browser/client-hosting/browser-expected-url'
 import { BrowserClientPageCommandError } from '../browser/client-pages/execution/browser-client-page-command-failure'
-import { startCodexHooks } from '../codex/hooks/reconciliation/codex-hook-reconcile'
-import { hydrateAgentCliShellPath } from '../agent-hooks/installation/local-agent-cli-presence'
-import { isAgentStatusHooksEnabledForAgent } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { reconcileStartupManagedAgentHooks } from '../agent-hooks/installation/managed-agent-hook-startup'
 import { shouldInstallManagedHooks } from '../startup/configure-process'
 import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-work/first-work-rename-hook-subscription'
 import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
 import { firstWorkRenameDeps } from '../agent-hooks/first-work/first-work-rename-runtime'
-import { initializeMainProcessAccountServices } from '../startup/agent-accounts/main-process-account-services'
 import {
   initializeMainProcessRuntime,
   configureRuntimeServices
@@ -48,11 +43,6 @@ import { installRepoMaintenanceIdleGate } from '../workspaces/catalog/repo-maint
 import { recoverPendingSkillTransactionsLazy } from '../skills/transaction-state/lazy-skill-transaction-startup-recovery'
 import { initCohortClassifier } from '../telemetry/cohort-classifier'
 import { initOnboardingCohortClassifier } from '../telemetry/onboarding-cohort-classifier'
-import { StatsCollector } from '../stats/collector'
-import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
-import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
-import { feedPRRefreshStats } from '../stats/pr-refresh-stats-feed'
-import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 
 export type DesktopCorePaths = {
   userData: string
@@ -70,10 +60,6 @@ export type DesktopCoreNative = {
   /** Power, presence, awake, telemetry and hang observers, started right after removal records load. */
   startObservers(): void
   getWorkingAgentCount(): number
-  startUsageBackend(history: UsageWorktreeHistory): {
-    claudeUsage: AutomationUsageClient
-    codexUsage: AutomationUsageClient
-  }
   desktopHost: RuntimeDesktopHostPorts
   createAgentBrowserBridge(
     onTabsChanged: (worktreeId?: string) => void
@@ -128,17 +114,6 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   // Hydrate repo count before IPC/window tracking; cohort classification reads it synchronously.
   initCohortClassifier(store)
   initOnboardingCohortClassifier(store)
-  core.stats = new StatsCollector()
-  feedAgentSessionStats(core.stats, agentHookServer)
-  feedPRRefreshStats(core.stats, () => store.getRepos())
-  const usageWorktrees = new UsageWorktreeHistory(
-    store,
-    join(getCanonicalUserDataPath(), 'orca-usage-worktree-history.json')
-  )
-  core.usageWorktreeHistory = usageWorktrees
-  const usage = native.startUsageBackend(usageWorktrees)
-  core.claudeUsage = usage.claudeUsage
-  core.codexUsage = usage.codexUsage
 }
 
 async function sweepOrphanedAgentBrowserSessionsIfPresent(
@@ -209,15 +184,8 @@ export async function composeDesktopCore(
   await prepareWorktreeRemovalsForStore(store)
   native.startObservers()
   startCoreObservers(core, store, deps)
-  await initializeMainProcessAccountServices(core, {
-    store,
-    homePath: paths.home,
-    isQuitting: native.isQuitting,
-    openExternal: native.openExternal
-  })
   const runtime = initializeMainProcessRuntime(core, {
     store,
-    stats: core.stats!,
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged,
     servedOrcaProfileId: native.servedOrcaProfileId(),
@@ -238,8 +206,6 @@ export async function composeDesktopCore(
   core.automations = createRuntimeAutomationService({
     store,
     runtime,
-    claudeUsage: core.claudeUsage!,
-    codexUsage: core.codexUsage!,
     // Remote clients mirror schedules; only server processes execute remote_host_service ownership.
     allowRemoteHostScheduling: native.isServeMode(),
     // A macOS update closes windows long before will-quit.
@@ -267,30 +233,10 @@ export async function composeDesktopCore(
   )
   scheduleDeferredMaintenance(runtime, store, deps, () => releaseProviderMaintenance())
   native.startThemeAndSpeech(WORKTREE_TRASH_SWEEP_FALLBACK_MS)
-  void providerMaintenanceReady.then(async () => {
-    const [{ startCodexStateDbBackfillRecoveryInBackground }, { getOrcaManagedCodexHomePath }] =
-      await Promise.all([
-        import('../codex/history/index/codex-state-db-backfill-recovery'),
-        import('../codex/configuration/homes/codex-home-paths')
-      ])
-    startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
-  })
-  // Grok's, Cursor's and Droid's own MCP files follow the host list.
+  // Retained agents' own MCP files follow the host list.
   void providerMaintenanceReady.then(async () => {
     const { startMcpAgentFileSync } = await import('../mcp-servers/agent-files/mcp-agent-file-sync')
     deps.registerCleanup(startMcpAgentFileSync())
-  })
-  // Register launch reconciliation now; defer background probes and scratch cleanup until first paint.
-  startCodexHooks({
-    startAfter: providerMaintenanceReady,
-    pathReady: paths.isPackaged ? hydrateAgentCliShellPath() : Promise.resolve(),
-    isEnabled: () => isAgentStatusHooksEnabledForAgent(store.getSettings(), 'codex'),
-    resolveLaunchHome: () => {
-      if (!core.codexRuntimeHome) {
-        throw new Error('Codex runtime home service is not initialized')
-      }
-      return core.codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnly()
-    }
   })
   if (shouldInstallManagedHooks(!paths.isPackaged)) {
     reconcileStartupManagedAgentHooks({

@@ -1,5 +1,4 @@
 import { join } from 'node:path'
-import type { StatsCollector } from '../stats/collector'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { agentHookRuntimeDeps } from '../agent-hooks/runtime/agent-hook-runtime-deps'
 import { getLocalPtyProvider } from '../ipc/pty/provider/registry'
@@ -18,7 +17,6 @@ import type {
 
 export type SharedRuntimeConstructionOptions = {
   store: RuntimeStore
-  stats: StatsCollector
   agentSessionClaimSigner?: RuntimeConstructionDependencies['agentSessionClaimSigner']
   agentHookServer: AgentHookServer
   /** Callers that buffer hook status before construction pass the same instance here. */
@@ -110,7 +108,7 @@ export function createSharedOrcaRuntime(
   options: SharedRuntimeConstructionOptions
 ): SharedRuntimeConstructionResult {
   const { deps, observedPaneIdentities } = buildSharedRuntimeConstructionDeps(options)
-  const runtime = new OrcaRuntimeService(options.store, options.stats, deps)
+  const runtime = new OrcaRuntimeService(options.store, deps)
   return { runtime, observedPaneIdentities }
 }
 

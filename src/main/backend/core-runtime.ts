@@ -4,14 +4,11 @@ import type { OrcadHandle, OrcadOptions } from '../orcad/serve-startup/orcad-sta
 import type { AutomationService } from '../automations/automation-service'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { StatsCollector } from '../stats/collector'
 import { activateBackendServices } from './service-composition'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
 
 export type BackendExposedCoreServices = {
-  stats: StatsCollector
   automations: AutomationService
-  getAdditionalCodexHomePaths: () => readonly string[]
 }
 
 export type BackendCoreHost = {
@@ -31,7 +28,6 @@ export type BackendCoreHost = {
 
 export async function startBackendCore(host: BackendCoreHost): Promise<OrcadHandle> {
   const { userDataPath } = host
-  let closeObservability = (): Promise<void> => Promise.resolve()
   const profileShutdown = new BackendCoreProfileShutdown()
   const { readiness, instance, stop } = await startOrcadWithHost(
     userDataPath,
@@ -41,20 +37,11 @@ export async function startBackendCore(host: BackendCoreHost): Promise<OrcadHand
         registerCleanup,
         activate: async (cleanup) => {
           const { activateBackendRuntime } = await import('./core-runtime-activation')
-          return activateBackendRuntime(host, cleanup, profileShutdown, (close) => {
-            closeObservability = close
-          })
+          return activateBackendRuntime(host, cleanup, profileShutdown)
         }
       }),
     async () => {
-      try {
-        host.runQuitHandlers()
-      } finally {
-        // Close after quit handlers, including failed ones, so their spans reach disk.
-        const closing = closeObservability()
-        closeObservability = () => Promise.resolve()
-        await closing
-      }
+      host.runQuitHandlers()
     },
     profileShutdown.checkpoint
   )

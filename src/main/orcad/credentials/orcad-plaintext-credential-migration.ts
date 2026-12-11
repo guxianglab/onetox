@@ -1,5 +1,5 @@
-// Seal legacy integration credentials after key loading; gh/glab own their tokens separately.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+// Seal legacy integration credentials after key loading; glab owns its tokens separately.
+import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { SecretStore } from '../../../shared/secure-storage/secret-store'
@@ -9,16 +9,8 @@ import {
   writeSecureFile
 } from '../../../shared/secure-storage/secure-file'
 import { writeCredentialFileAtomic } from '../../credentials/integration-credential-file'
-import {
-  getWorkspaceTokenDir,
-  getWorkspaceTokenPath,
-  LEGACY_WORKSPACE_ID
-} from '../../linear/accounts/linear-credential-paths'
-import { getTokenDir as getJiraTokenDir } from '../../jira/site-credential-store'
-import { getOpenAiKeyPath } from '../../speech/openai-api-key-store'
 import { deepSeekApiKeyEnvelopeFile } from '../../deepseek/deepseek-api-key-store'
 import { openCodeGoApiKeyEnvelopeFile } from '../../opencode/accounts/opencode-go-api-key-store'
-import { openAiCompatibleSpeechProviderEnvelopeFile } from '../../speech/openai-compatible-speech-provider-store'
 
 type PlaintextCredentialTarget = {
   path: string
@@ -29,31 +21,13 @@ type PlaintextCredentialTarget = {
 
 type PlaintextCredentialMigrationResult = { sealed: number; failed: number }
 
-function encFilesIn(dir: string): string[] {
-  try {
-    return readdirSync(dir)
-      .filter((name) => name.endsWith('.enc'))
-      .map((name) => join(dir, name))
-  } catch {
-    return []
-  }
-}
-
 /** Keep credentials outside disposable ORCA_USER_DATA roots. */
 export function orcadCredentialRoot(): string {
   return join(homedir(), '.orca')
 }
 
 function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {
-  return [
-    { path: getWorkspaceTokenPath(LEGACY_WORKSPACE_ID), raw: true },
-    ...encFilesIn(getWorkspaceTokenDir()).map((path) => ({ path, raw: true })),
-    ...encFilesIn(getJiraTokenDir()).map((path) => ({ path, raw: true })),
-    { path: getOpenAiKeyPath(), raw: true },
-    deepSeekApiKeyEnvelopeFile(),
-    openCodeGoApiKeyEnvelopeFile(),
-    openAiCompatibleSpeechProviderEnvelopeFile()
-  ]
+  return [deepSeekApiKeyEnvelopeFile(), openCodeGoApiKeyEnvelopeFile()]
 }
 
 async function sealTarget(store: SecretStore, target: PlaintextCredentialTarget): Promise<boolean> {
@@ -78,12 +52,12 @@ async function sealTarget(store: SecretStore, target: PlaintextCredentialTarget)
     const envelope = `${target.envelopePrefix}encrypted:${sealed.toString('base64')}`
     return writeSecureFile(target.path, envelope, { durable: true, shouldPublish: unchanged })
   }
-  // Old speech JSON may already wrap a sealed key.
+  // Old JSON may already wrap a sealed key.
   if (
     !target.raw ||
     original.length === 0 ||
     classifyUnenvelopedCredential(original) !== 'plaintext' ||
-    (target.path === getOpenAiKeyPath() && text.trimStart().startsWith('{'))
+    text.trimStart().startsWith('{')
   ) {
     return false
   }

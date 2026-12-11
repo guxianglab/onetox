@@ -1,12 +1,8 @@
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcadRelay } from '../orcad-relay'
-import type { AiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
-import { installOrcadRelayAndAccount } from '../orcad-orca-account'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
 import { admitOrcadProviderRelaySpawn } from '../host-lifecycle/managed-stop/orcad-stop-terminal-admission'
 
@@ -29,8 +25,7 @@ export async function attachOrcadRuntimeServices(args: {
   runtime: OrcaRuntimeService
   store: Store
   registerCleanup: (cleanup: BackendServiceCleanup) => void
-  attachAccounts: () => void
-}): Promise<OrcadRelay> {
+}): Promise<void> {
   const { runtime, store, registerCleanup } = args
   // Agent detection answers RPC before release reclaim, and must count Orca's copies then too.
   const { provideManagedAgentDetection } =
@@ -46,15 +41,6 @@ export async function attachOrcadRuntimeServices(args: {
     await import('../../agent-hooks/runtime/agent-turn-worktree-activity')
   registerCleanup(installAgentTurnWorktreeActivity())
 
-  args.attachAccounts()
-  const { wireGitHubIssueLinkTitleFill } =
-    await import('../../github/workspace-links/github-issue-link-title-wiring')
-  registerCleanup(wireGitHubIssueLinkTitleFill(store, runtime))
-  // No renderer writes this host's PR cache; served reads fill it for worktree.ps and cleanup (#50758).
-  const { installHostPRCache } =
-    await import('../../github/pull-requests/refresh/host-pr-cache-backfill')
-  installHostPRCache(store, runtime)
-  const relay = await installOrcadRelayAndAccount(runtime, registerCleanup)
   const { configureSharedBotShareClient } =
     await import('../../backend/shared-runtime-construction')
   const appEnv = getAppEnvironment()
@@ -62,37 +48,6 @@ export async function attachOrcadRuntimeServices(args: {
     userDataPath: appEnv.getPath('userData'),
     isPackaged: appEnv.isPackaged()
   })
-  // Agents here set Google up through a paired desktop's browser; their key and secret stay here.
-  const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')
-  registerCleanup(installGoogleSetupHostWatch(runtime))
-  return relay
-}
-
-/** Starts session search plus the rule and speech services paired clients read through this host. */
-export async function startOrcadHostSearchAndModels(
-  store: Store,
-  userDataPath: string
-): Promise<{ apply(settings: AiVaultSearchSettings): void; dispose(): void } | null> {
-  const { installOrcadSessionSearchService } = await import('./orcad-session-search')
-  const { sessionSearchScopeCatalogFromStore } =
-    await import('../../ai-vault-search/scope/session-search-store-scope-catalog')
-  const sessionSearch = await installOrcadSessionSearchService({
-    userDataPath,
-    getSettings: () => store.getSettings(),
-    // Workspace/Project scopes resolve through this host's own registrations, read per search.
-    getScopeCatalog: () => sessionSearchScopeCatalogFromStore(store, LOCAL_EXECUTION_HOST_ID)
-  })
-  getAppEnvironment().onWillQuit(() => sessionSearch?.dispose())
-
-  const { startAgentStateRulesLiveUpdates } =
-    await import('../../runtime/agent-state-rules/agent-state-rules-live-update')
-  startAgentStateRulesLiveUpdates(store, (rules) =>
-    console.info(`[orcad] agent state rules ${rules.version} (${rules.source})`)
-  )
-  // Paired phones dictate through this host; keep its model loaded the same way the desktop does.
-  const { startSpeechModelWarmup } = await import('../../speech/speech-model-warmup')
-  startSpeechModelWarmup(store)
-  return sessionSearch
 }
 
 export async function repairOrcadDuplicatePtyPanes(
