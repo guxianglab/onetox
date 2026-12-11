@@ -1,29 +1,16 @@
 import { app } from 'electron'
 import { registerAppHandlers } from '../app'
 import { registerBunAotRuntimeHandlers } from '../bun-aot-runtime'
-import { registerWslDistroUnregisteredHandler } from '../wsl/wsl-distro-unregistered-handler'
-import { canCreateWslHostService } from '../wsl/wsl-host-service-availability'
-import { registerNonWindowsWslIpcStubs } from '../wsl/non-windows-wsl-ipc-stubs'
 import { installProjectRuntimeGitRouter } from '../../workspaces/execution-host/project-runtime-git-router'
 import type { Store } from '../../persistence/loading-store/store'
 import { resolveDesktopAuthorizedPath } from '../filesystem/access/local-file-access-resolution'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import type { StatsCollector } from '../../stats/collector'
 import { registerFilesystemHandlers } from '../filesystem/filesystem'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generation/execution/commit-message-agent-environment'
 import { registerFilesystemWatcherHandlers } from '../filesystem/watchers/filesystem-watcher-handlers'
-import { registerGitHubHandlers } from '../source-control/github'
 import { registerLazyGitLabHandlers } from '../source-control/lazy-gitlab-handlers'
-import { registerLazyLinearHandlers } from '../linear/lazy-linear-handlers'
-import { registerLazyJiraHandlers } from '../jira/lazy-jira-handlers'
-import { registerLazyCrashReportingHandlers } from '../crash-reporting/lazy-crash-reporting-handlers'
-import { registerStatsHandlers } from '../stats'
-import { registerLazyRateLimitHandlers } from '../lazy-rate-limits-handlers'
 import { registerRuntimeHandlers } from '../runtime'
 import { registerRuntimeHostHandlers } from './runtime-host-handler-registration'
-import { registerLazyEphemeralVmHandlers } from '../ephemeral-vm/lazy-ephemeral-vm-handlers'
-import { registerLazyAiVaultHandlers } from '../ai-vault/lazy-ai-vault-handlers'
-import { folderWorkspacePathsFromList } from '../../ai-vault/discovery/ai-vault-session-sources-registry'
 import { registerLazyNativeChatHandlers } from '../lazy-native-chat-handlers'
 import { registerLazyNativeChatFrameCaptureHandler } from '../../window/capture/lazy-native-chat-frame-capture'
 import { registerNotificationHandlers } from '../notifications/notifications'
@@ -42,22 +29,14 @@ import { registerLazyKeybindingHandlers } from '../lazy-keybindings-handlers'
 import { registerTelemetryHandlers } from '../telemetry'
 import { registerPluginHandlers } from '../plugins/plugins'
 import { registerUIHandlers, setTrustedUIRendererWebContentsId } from '../ui'
-import { registerLazySpeechHandlers } from '../lazy-speech-handlers'
 import { registerOrcaProfileHandlers } from '../profiles/orca-profiles'
-import { registerLazyCodexAccountHandlers } from '../accounts/lazy-codex-accounts-handlers'
 import { registerAgentHookHandlers } from '../agent-hooks/agent-hooks'
 import { getPtyIdForPaneKey } from '../pty/pane/key-state'
-import { registerLazyClaudeAccountHandlers } from '../accounts/lazy-claude-accounts-handlers'
-import { registerUpdaterHandlers } from '../../updater/lifecycle/updater-ipc-handlers'
 import { registerLazyClipboardHandlers } from '../../window/clipboard/lazy-clipboard-ipc-handlers'
 import { setTrustedClipboardRendererWebContentsId } from '../../window/clipboard/clipboard-ipc-sender-trust'
 import { isDashboardPopoutRenderer } from '../../window/dashboard-popout-window'
-import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
-import type { CodexAccountService } from '../../codex-accounts/service'
-import type { ClaudeAccountService } from '../../claude-accounts/service'
 import type { AutomationService } from '../../automations/automation-service'
 import type { AgentAwakeService } from '../../power/agent-awake-service'
-import type { CrashReportStore } from '../../crash-reporting/reports/crash-report-store'
 import type { KeybindingService } from '../../keybindings/keybinding-service'
 import type { PluginService } from '../../plugins/plugin-service'
 import type { PluginMarketplaceHandlerServicesSource } from '../plugins/lazy-plugin-marketplaces-ipc'
@@ -75,15 +54,10 @@ let registration: Promise<void> | null = null
 export async function registerCoreHandlers(
   store: Store,
   runtime: OrcaRuntimeService,
-  stats: StatsCollector,
-  codexAccounts: CodexAccountService,
-  claudeAccounts: ClaudeAccountService,
-  rateLimits: RateLimitService,
   mainWindowWebContentsId: number | null = null,
   automations?: AutomationService,
   commitMessageAgentEnv?: CommitMessageAgentEnvironmentResolvers,
   agentAwakeService?: AgentAwakeService,
-  crashReports?: CrashReportStore,
   keybindings?: KeybindingService,
   lifecycleOptions: CoreHandlerLifecycleOptions = {},
   pluginService?: PluginService,
@@ -108,25 +82,12 @@ export async function registerCoreHandlers(
       onBeforeRelaunchExit: () => closeNotificationDismissalsBeforeRelaunch(runtime)
     })
     registerBunAotRuntimeHandlers(store)
-    registerWslDistroUnregisteredHandler()
     registerLazyRareIpcHandlers(store)
-    registerLazySetupIpcHandlers(store, codexAccounts, keybindings)
-    registerLazyCodexAccountHandlers(codexAccounts, () => store.getSettings())
+    registerLazySetupIpcHandlers(store, keybindings)
     registerAgentHookHandlers(runtime, { getPtyIdForPaneKey })
-    registerLazyClaudeAccountHandlers(claudeAccounts, (change, held) =>
-      runtime.moveRunningClaudePanes(change, held)
-    )
-    registerLazyAccountAndDiagnosticIpcHandlers(rateLimits)
-    registerLazyRateLimitHandlers(rateLimits, codexAccounts, () => store.getSettings())
-    registerGitHubHandlers(store, stats, runtime)
+    registerLazyAccountAndDiagnosticIpcHandlers()
     registerLazyGitLabHandlers(store)
-    registerLazySecondaryIpcHandlers(store, stats, runtime, keybindings)
-    registerLazyLinearHandlers()
-    registerLazyJiraHandlers(store, commitMessageAgentEnv)
-    if (crashReports) {
-      registerLazyCrashReportingHandlers(crashReports)
-    }
-    registerStatsHandlers(stats)
+    registerLazySecondaryIpcHandlers(store, runtime, keybindings)
     registerNotificationHandlers(store, runtime)
     registerSettingsHandlers(store, agentAwakeService)
     registerLazySkillsHandlers(store, runtime)
@@ -152,11 +113,7 @@ export async function registerCoreHandlers(
       registerPluginHandlers(store, pluginService, marketplaceServices)
     }
     registerTelemetryHandlers(store)
-    const orcaAccount = lifecycleOptions.orcaAccount
-    if (!orcaAccount) {
-      throw new Error('Orca account service must be initialized before core handlers')
-    }
-    registerOrcaProfileHandlers(store, orcaAccount, {
+    registerOrcaProfileHandlers(store, {
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
       onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted
     })
@@ -167,37 +124,8 @@ export async function registerCoreHandlers(
     registerFilesystemHandlers(store, commitMessageAgentEnv)
     registerFilesystemWatcherHandlers()
     registerRuntimeHandlers(runtime)
-    const hostsReady = registerRuntimeHostHandlers(
-      store,
-      () => runtime.getConnectorCloud()?.knownAccount() ?? null,
-      lifecycleOptions.hostInitialization
-    )
-    if (process.platform === 'win32' || canCreateWslHostService()) {
-      const [{ registerWslMoveWiring }, { registerWslDriveProjectHandlers }] = await Promise.all([
-        import('../wsl/wsl-move-driver-wiring'),
-        import('../wsl/wsl-drive-project-handlers')
-      ])
-      registerWslMoveWiring(store, runtime)
-      registerWslDriveProjectHandlers(store, runtime)
-    } else {
-      registerNonWindowsWslIpcStubs()
-    }
+    const hostsReady = registerRuntimeHostHandlers(store, lifecycleOptions.hostInitialization)
     installProjectRuntimeGitRouter(store)
-    registerLazyEphemeralVmHandlers(store, pluginService)
-    // Session history and terminal resume are not chats; skip booting an empty chat journal host.
-    const ensureStructuredSessionOwnership = async () => {
-      const { ensurePersistedStructuredAgentSessionHostUnlessRefused } =
-        await import('../../runtime/agent-session/installation/structured-agent-session-host-refusal')
-      return ensurePersistedStructuredAgentSessionHostUnlessRefused(() =>
-        runtime.ensureStructuredAgentSessionHost()
-      )
-    }
-    registerLazyAiVaultHandlers({
-      ensureStructuredSessionOwnership,
-      getAdditionalCodexHomePaths: lifecycleOptions.getAdditionalAiVaultCodexHomePaths,
-      getFolderWorkspacePathsById: () => folderWorkspacePathsFromList(store.getFolderWorkspaces()),
-      prepareSessionResume: lifecycleOptions.prepareAiVaultSessionResume
-    })
     registerLazyNativeChatHandlers()
     registerLazyNativeChatFrameCaptureHandler()
     registerLazyClipboardHandlers((path) => resolveDesktopAuthorizedPath(path, store), {
@@ -215,8 +143,6 @@ export async function registerCoreHandlers(
         return getAgentSessionAttachmentStore()
       }
     })
-    registerUpdaterHandlers()
-    registerLazySpeechHandlers(store, commitMessageAgentEnv)
     void hostsReady.catch((error: unknown) =>
       console.warn('[startup] Host initialization failed:', error)
     )

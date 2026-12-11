@@ -1,8 +1,7 @@
 import { installElectronNativeServices } from '../host/electron-native-services'
 import { captureBackendBootstrap } from '../backend-desktop/backend-supervisor'
-import { app, net } from 'electron'
+import { app } from 'electron'
 import os from 'node:os'
-import { join } from 'node:path'
 import { maybeRedirectCliLaunch } from './cli-launch/cli-launch-redirect'
 import { runProfileStateRecoveryPreflight } from './profile-startup/profile-state-recovery-preflight'
 import { argvRequestsServeMode, normalizeServeModeArgv } from './serve-launch/serve-mode-argv'
@@ -18,13 +17,10 @@ import {
   patchPackagedProcessPath,
   optOutOfHiddenPageWakeUpThrottling
 } from './configure-process'
-import { installServeSupervisorDisconnectQuit } from '../updater/serve-update-handoff'
 import {
   installUncaughtExceptionQuitGuard,
   installUnhandledRejectionLogging
 } from './process-failure/main-process-error-guards'
-import { configureRemoteServerUpdater } from '../runtime/hosts/management/remote-server-updater'
-import { isQuittingForUpdate, loadUpdaterService } from '../updater/updater-service-slot'
 import {
   getDevInstanceIdentity,
   shouldApplyPreReadyAppName
@@ -63,25 +59,18 @@ import { ElectronSecretStore } from '../host/electron-secret-store'
 import { selectLinuxKeyringBackend } from './linux-runtime/select-linux-keyring-backend'
 import { initDataPath, getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { applyMacPressAndHoldDefaultAtStartup } from '../window/desktop-integration/macos-press-and-hold-default'
-import { configureSessionParseCachePersistence } from '../ai-vault/parse-cache/session-parse-cache-persistence'
 import '../orca-profiles/profile-index-store'
 // oxfmt-ignore
 import { getProfileUserDataPath, initOrcaProfilePaths } from '../orca-profiles/profile-storage-paths'
 import { recoverPendingProfileProjectMoves } from '../orca-profiles/project-transfer/profile-project-move-intent'
-import { initStatsPath } from '../stats/collector'
 import { registerDocPreviewSchemePrivileges } from '../browser/document-preview/doc-preview-protocol'
 import { PRIVILEGED_CUSTOM_SCHEMES } from './chromium-policy/privileged-custom-schemes'
-import { startCrashpadCapture } from '../crash-reporting/capture/crashpad-capture'
-import { CrashReportStore } from '../crash-reporting/reports/crash-report-store'
-import { recordCrashBreadcrumb } from '../crash-reporting/breadcrumbs/crash-breadcrumb-store'
-import { getMainProcessLifecycleIdentity } from '../crash-reporting/process-exits/main-process-lifecycle-identity'
 import {
   ensureVirtualDisplayForHeadlessServe,
   hasUsableLinuxDisplay,
   missingLinuxDisplayMessage
 } from './linux-display/ensure-virtual-display'
 import {
-  createGpuCrashDiagnosticsRecorder,
   maybeApplyGpuFallbackForThisLaunch,
   registerGpuLifecycleHandlers
 } from './gpu-recovery/gpu-lifecycle'
@@ -150,10 +139,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     // Hold activation until the startup window exists; early second-instance activation otherwise opens a duplicate and aborts launch.
     initialState: 'initializing',
     activateWindow: (request) => {
-      // Updater replacement must not resurrect the old bundle.
-      if (!isQuittingForUpdate()) {
-        options.focusExistingWindow(request)
-      }
+      options.focusExistingWindow(request)
     },
     onBlocked: (reason) => console.error(`[serve] Desktop activation blocked: ${reason}`)
   })
@@ -162,21 +148,6 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   installUnhandledRejectionLogging()
   // Expose version without Electron imports for main/daemon TERM_PROGRAM_VERSION.
   process.env.ORCA_APP_VERSION = app.getVersion()
-  configureRemoteServerUpdater(
-    {
-      getSnapshot: async (runtimeId) =>
-        (await loadUpdaterService()).getRemoteServerUpdaterSnapshot(runtimeId),
-      check: async (runtimeId, options) =>
-        (await loadUpdaterService()).checkForRemoteServerUpdate(runtimeId, options),
-      download: async (runtimeId) =>
-        (await loadUpdaterService()).downloadRemoteServerUpdate(runtimeId),
-      install: async (runtimeId, options) =>
-        (await loadUpdaterService()).installRemoteServerUpdate(runtimeId, options)
-    },
-    state.isServeMode ? 'unsupported-headless-serve' : 'interactive',
-    true,
-    (input, init) => net.fetch(input, init)
-  )
   patchPackagedProcessPath()
   // The synchronous seed covers early IPC; packaged login-shell hydration adds rc PATH later.
   if (app.isPackaged && process.platform !== 'win32') {
@@ -204,16 +175,6 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   initDataPath()
   void warnIfLayoutOwnerFlagMoved(getCanonicalUserDataPath())
   startEventLoopDelayProbe('main', getCanonicalUserDataPath(), process.env, readMainPowerContext)
-  if (process.platform === 'win32') {
-    void Promise.all([
-      import('../antigravity/hook-service'),
-      import('../daemon/executable-host/windows/daemon-host-relocation')
-    ]).then(([{ antigravityHookService }, { getRelocatedDaemonHost }]) => {
-      antigravityHookService.setWindowsRuntimePathProvider(
-        async () => (await getRelocatedDaemonHost())?.execPath ?? process.execPath
-      )
-    })
-  }
 
   // Electron fixes the Keychain service name before ready; dev userData is already pinned so renaming cannot shift it.
   if (state.devInstanceIdentity && shouldApplyPreReadyAppName(state.devInstanceIdentity)) {
@@ -290,11 +251,6 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   installServeSupervisorDisconnectQuit(state.isServeMode)
   // Use captured userData for the next-launch press-and-hold record.
   applyMacPressAndHoldDefaultAtStartup(getCanonicalUserDataPath())
-  // Late app.getPath may change across restarts; persistence needs canonical userData.
-  configureSessionParseCachePersistence({
-    filePath: join(getCanonicalUserDataPath(), 'ai-vault', 'session-parse-cache.json'),
-    appVersion: app.getVersion()
-  })
   initOrcaProfilePaths()
   // Recover cross-profile moves before Store opens either profile so no reader sees half-committed ownership.
   const profileUserDataPath = getProfileUserDataPath()
@@ -302,20 +258,9 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     profileUserDataPath,
     getActiveProfileStateLocation(profileUserDataPath)?.profileId
   )
-  // Capture stats/usage paths before app naming can shift userData.
-  initStatsPath()
   captureBackendBootstrap()
   // Register preview privileges before ready freezes the table or webviews lose fetch/secure-origin access.
   registerDocPreviewSchemePrivileges(PRIVILEGED_CUSTOM_SCHEMES)
-  // Install Crashpad before first renderer; earlier CHECK failures have exit-code evidence only.
-  startCrashpadCapture()
-  state.crashReports = CrashReportStore.fromUserData()
-  state.gpuCrashDiagnostics = createGpuCrashDiagnosticsRecorder()
-  recordCrashBreadcrumb('app_started', {
-    packaged: app.isPackaged,
-    platform: process.platform,
-    ...getMainProcessLifecycleIdentity()
-  })
   disableUnsupportedChromiumFeatures()
   // Keep unconditional because GPU-fallback launches skip feature setup.
   optOutOfHiddenPageWakeUpThrottling()

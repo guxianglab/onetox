@@ -1,5 +1,4 @@
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
-import type { MainThreadHangWatchdogHandle } from '../hang-watchdog/main-thread-hang-watchdog'
 import { writeHttp1CompatibilityMarker } from './network-compatibility/http1-compatibility-marker'
 import { syncMacMenuBarIcon } from './main-window/main-window-actions'
 
@@ -9,7 +8,6 @@ export function followNativeSettingChanges(
   options: {
     canonicalUserDataPath: string
     profileId: string
-    hangWatchdog: MainThreadHangWatchdogHandle | null
   }
 ): void {
   nativeSettings.onSettingsChanged((updates, settings) => {
@@ -29,7 +27,6 @@ export function followNativeSettingChanges(
         )
     }
     if ('showMenuBarIcon' in updates) {
-      options.hangWatchdog?.setMenuBarIconSetting(settings.showMenuBarIcon !== false)
       // Store owns settings mutations; sync every menu-bar toggle through this listener.
       syncMacMenuBarIcon(settings.showMenuBarIcon !== false)
     }

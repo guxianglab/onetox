@@ -1,6 +1,4 @@
 import { app } from 'electron'
-import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
-import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { runWithLaunchPath } from '../shell-environment/hydrate-shell-path'
 import { getWindowsAdministratorRelaunchOptions } from '../../windows/windows-administrator-restart'
 import { BACKGROUND_OPEN_ARG } from '../../../shared/app-lifecycle/launch/background-open-argv'
@@ -21,35 +19,27 @@ export type AppRelaunchReason =
 
 export function relaunchApp(
   reason: AppRelaunchReason,
-  data?: CrashReportBreadcrumbData,
+  data?: Record<string, unknown>,
   options?: Electron.RelaunchOptions
 ): void {
-  // Persist the cause before relaunch can exit this process.
-  recordDurableCrashBreadcrumb('app_relaunch_requested', { ...data, reason })
-  try {
-    // Typed void, but Electron returns false when it cannot start the relauncher.
-    const registered: unknown = runWithLaunchPath(() =>
-      app.relaunch(options ?? defaultRelaunchOptions())
-    )
-    if (registered === false) {
-      throw new Error('Electron could not register the relaunch')
-    }
-  } catch (error) {
-    const cause = error instanceof Error ? error.name : typeof error
-    recordDurableCrashBreadcrumb('app_relaunch_failed', { reason }, cause)
-    throw error
+  // Typed void, but Electron returns false when it cannot start the relauncher.
+  const registered: unknown = runWithLaunchPath(() =>
+    app.relaunch(options ?? defaultRelaunchOptions())
+  )
+  if (registered === false) {
+    throw new Error('Electron could not register the relaunch')
   }
 }
 
-/** For restarts that quit either way: a failure is already recorded, so the caller quits without relaunching. */
+/** For restarts that quit either way: a failure is already surfaced, so the caller quits without relaunching. */
 export function relaunchAppIfPossible(
   reason: AppRelaunchReason,
-  data?: CrashReportBreadcrumbData
+  data?: Record<string, unknown>
 ): void {
   try {
     relaunchApp(reason, data)
   } catch {
-    // relaunchApp recorded app_relaunch_failed.
+    // relaunchApp already threw after a failed registration.
   }
 }
 

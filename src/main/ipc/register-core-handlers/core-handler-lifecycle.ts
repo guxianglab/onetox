@@ -1,8 +1,3 @@
-import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
-import type {
-  AiVaultPrepareSessionResumeArgs,
-  AiVaultPrepareSessionResumeResult
-} from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RendererShutdownCheckpointService } from '../../core-desktop/renderer-shutdown-checkpoint-service'
 import { settleWithinMs } from '../../startup/quit/quit-teardown-deadline'
@@ -27,10 +22,5 @@ export type CoreHandlerLifecycleOptions = {
   onBeforeRelaunch?: () => void | Promise<void>
   onRelaunchCommitted?: () => void
   onQuit?: () => void
-  orcaAccount?: OrcaAccountService
   rendererCheckpoint?: RendererShutdownCheckpointService
-  getAdditionalAiVaultCodexHomePaths?: () => readonly string[]
-  prepareAiVaultSessionResume?: (
-    args: AiVaultPrepareSessionResumeArgs
-  ) => Promise<AiVaultPrepareSessionResumeResult>
 }

@@ -8,22 +8,13 @@ import { memorySaverIdleMs } from '../../browser/backends/offscreen-page-idle-fr
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { setAgentBrowserUseEnabledResolver } from '../../browser/browser-team-policy'
 import { setGiteaApiBaseUrlResolver } from '../../gitea/auth-config'
-import { startMainProcessRelayService } from '../cloud-startup/main-process-relay-startup'
 import type { ServeOptions } from '../serve-launch/serve-options'
 import { printServeReady } from '../serve-launch/main-process-serve'
-import { handleCodexHomePtySpawned, handlePtyExit } from '../pty-startup/main-process-pty-startup'
-import { prepareCodexRuntimeHomeForLaunch } from '../agent-accounts/codex-launch-preparation'
-import { prepareCodexSessionResumeForLaunch } from '../agent-accounts/codex-session-resume-launch'
 import { installServeQuitHandling } from '../serve-launch/serve-quit-handling'
-import { registerHeadlessServeSshHandlers } from '../serve-launch/headless-serve-ssh-registration'
 import { registerCliForHeadlessServe } from '../serve-launch/serve-cli-registration'
 import { scheduleAllPendingHistoryTreeRemovals } from '../../pty/history/terminal-history-deletion'
-import { startDesktopPushService } from '../cloud-startup/main-process-push-startup'
-import { connectMainProcessConnectorCloud } from '../cloud-startup/main-process-connector-startup'
 import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
-import { setupHeadlessServeAutoUpdater } from '../../updater/lifecycle/main-window-updater'
-import { preserveStateBeforeUpdateRestart } from '../../core-desktop/update-restart-preservation'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { emitServeBrowserIdentityActionLine } from '../../server/serve-stdout-boundary'
 import { getBrowserIdentityModeStatus } from '../../browser/identity/mode/browser-identity-mode-store'
@@ -38,13 +29,12 @@ export async function launchServeMode(
   runtimeRpc: OrcaRuntimeRpcServer,
   serveOptions: ServeOptions
 ): Promise<void> {
-  // Headless serve has no first paint to prioritize; apply persisted proxy before relay/CLI/RPC fetchers.
+  // Headless serve has no first paint to prioritize; apply persisted proxy before CLI/RPC fetchers.
   setAgentBrowserUseEnabledResolver(
     () => state.store?.getSettings().agentBrowserUseEnabled !== false
   )
   setGiteaApiBaseUrlResolver(() => state.store?.getSettings().giteaApiBaseUrl)
   await state.initialProxyApplicationReady
-  connectMainProcessConnectorCloud()
   // Give WSL registration brief migration time without letting slow repair hold all RPC readiness.
   logStartupMilestone('wsl-cli-barrier-start')
   await state.managedWslCliStartupBarrierReady
@@ -56,12 +46,12 @@ export async function launchServeMode(
   await state.localPtyProviderStartupReady
   await registerHeadlessPtyRuntime(
     runtime,
-    prepareCodexRuntimeHomeForLaunch,
+    undefined,
     () => state.store!.getSettings(),
-    (target) => state.core.claudeRuntimeAuth!.prepareForClaudeLaunch(target),
+    undefined,
     state.store!,
-    prepareCodexSessionResumeForLaunch,
-    { onCodexHomePtySpawned: handleCodexHomePtySpawned, onPtyExit: handlePtyExit }
+    undefined,
+    {}
   )
   await runtime.refreshRestoredOrchestrationAuthority()
   await runtime.reconcileLegacyWorkerTerminals()
@@ -85,17 +75,11 @@ export async function launchServeMode(
     void runtime.browserCloseServerPagesOfMissingProfiles()
   }
   publishHeadlessRuntimeGraph(runtime)
-  // Register SSH before binding RPC so the first paired client sees targets.
-  await registerHeadlessServeSshHandlers(state.store!, runtime)
   await runtimeRpc.start().catch((error) => {
     console.error('[runtime] Failed to start headless RPC transport:', error)
     throw error
   })
-  // After RPC has its pairing identity, so a signed-in server reaches phones through the relay too.
-  startMainProcessRelayService(runtimeRpc)
   scheduleAgentLaunchRecordWarmup(null)
-  // Serve pushes like the desktop: its own attention (chat turns, bot runs) reaches paired phones through this service.
-  startDesktopPushService(runtimeRpc)
   settleDesktopActivation()
   installServeQuitHandling()
   await registerCliForHeadlessServe()
@@ -106,11 +90,4 @@ export async function launchServeMode(
   emitServeBrowserIdentityActionLine(getBrowserIdentityModeStatus())
   await printServeReady(serveOptions)
   chatJournalHostServing()
-  const store = state.store!
-  setupHeadlessServeAutoUpdater(state.nativeSettings!, runtime, {
-    onBeforeUpdateQuit: () =>
-      preserveStateBeforeUpdateRestart({ codexRuntimeHome: state.core.codexRuntimeHome, store }),
-    onBeforeUpdateQuitFailure: 'abort',
-    isServeMode: true
-  })
 }

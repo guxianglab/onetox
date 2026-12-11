@@ -12,14 +12,11 @@ import { quitTeardownStartGate } from './quit-teardown-start-gate'
 import { setUnreadDockBadgeCount } from '../../dock/unread-badge'
 import { destroySystemTray } from '../../tray/system-tray'
 import { waitForMacMenuBarRetirement } from '../../tray/mac-menu-bar-tray'
-import { applyTeamPolicyBeforeQuit, isQuittingForUpdate } from '../../updater/updater-service-slot'
-import { recordUpdaterLifecycle } from '../../updater/updater-lifecycle-diagnostics'
 import { stopTccPromptNotice } from '../../macos-permissions/macos-tcc-prompt-notice'
 import { installWindowAllClosedHandler } from './window-all-closed-quit-handler'
 import { mainProcessState as state } from '../main-process-state'
 import { isDevParentShutdownRequested } from '../configure-process'
 import { fenceDesktopCore } from '../../core-desktop/desktop-core-quit-fence'
-import { fenceMainProcessCloudOnQuit } from '../cloud-startup/main-process-connector-startup'
 import { stopQuitService } from './quit-service-stop'
 
 // First will-quit pass awaits teardown; the re-fired pass must exit without starting writes again.
@@ -30,18 +27,12 @@ function installBeforeQuitHandler(): void {
     if (event.defaultPrevented) {
       return
     }
-    applyTeamPolicyBeforeQuit()
-    if (isQuittingForUpdate()) {
-      recordUpdaterLifecycle('before_quit_allowed', undefined, {
-        message: 'before-quit allowed for update install'
-      })
-    }
     state.isQuitting = true
     fenceDesktopCore(state.core)
   })
 }
 
-function stopNativeObserversAndTray(updateQuitInProgress: boolean): void {
+function stopNativeObserversAndTray(): void {
   state.unsubscribeSystemResumeBroadcast?.()
   state.unsubscribeSystemResumeBroadcast = null
   state.unsubscribeWakeSignalClock?.()
@@ -50,13 +41,6 @@ function stopNativeObserversAndTray(updateQuitInProgress: boolean): void {
   state.stopDesktopPresenceReporter = null
   // Keep log-stream diagnostics alive through renderer quit vetoes.
   stopTccPromptNotice()
-  if (updateQuitInProgress) {
-    recordUpdaterLifecycle(
-      'will_quit_cleanup_started',
-      { daemonTeardown: 'disconnect' },
-      { message: 'will-quit cleanup for update install; daemonTeardown=disconnect' }
-    )
-  }
   // Remove the Windows tray icon only after renderer vetoes are past.
   destroySystemTray()
   setUnreadDockBadgeCount(0)

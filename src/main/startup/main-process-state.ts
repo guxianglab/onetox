@@ -3,7 +3,6 @@ import { type BrowserWindow, type Tray, app } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
 import type { AgentAwakeService } from '../power/agent-awake-service'
-import type { CrashReportStore } from '../crash-reporting/reports/crash-report-store'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { GpuFallbackMarker, GpuFallbackEnvironment } from './gpu-recovery/gpu-fallback-marker'
 import type { getDevInstanceIdentity } from './profile-startup/dev-instance-identity'
@@ -11,17 +10,10 @@ import type { createServeDesktopActivationGate } from './serve-launch/serve-desk
 import type { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
 import type { createWindowsShellPathHydration } from './shell-environment/windows-shell-path-hydration'
 import type { ServeOptions } from './serve-launch/serve-options'
-import type { HangDetectionMarker } from '../hang-watchdog/hang-detection-marker'
 import { DeepLinkState } from './deep-link-state'
 import { DesktopCore } from '../core-desktop/desktop-core'
 import { PluginInstallLinkState } from './open-routing/skill-share-deep-link-state'
 import { OsOpenedDocumentState } from './open-routing/os-opened-documents'
-import {
-  DEFAULT_GPU_CRASH_FALLBACK_THRESHOLD,
-  DEFAULT_GPU_CRASH_FALLBACK_WINDOW_MS,
-  GpuCrashFallbackTracker
-} from '../crash-reporting/recovery/gpu-crash-fallback-decision'
-import type { GpuCrashDiagnosticsRecorder } from '../crash-reporting/capture/gpu-crash-diagnostics'
 import { createWebContentsTimedFlag } from './main-window/web-contents-timed-flag'
 import type { ProfileStateStorageClassification } from '../persistence/profile-state/database/profile-state-storage-classification'
 import type { ProfileStateRuntimeAdmission } from '../persistence/profile-state/access/profile-state-access'
@@ -63,7 +55,6 @@ export const mainProcessState = {
   // Advertise headless browser panes only when offscreen display initialization succeeds.
   headlessBrowserDisplayAvailable: false,
   agentAwakeService: null as AgentAwakeService | null,
-  crashReports: null as CrashReportStore | null,
   unsubscribeAgentAwakeStatusChanges: null as (() => void) | null,
   unsubscribeSystemResumeBroadcast: null as (() => void) | null,
   unsubscribeWakeSignalClock: null as (() => void) | null,
@@ -94,15 +85,9 @@ export const mainProcessState = {
   managedWslCliStartupBarrierReady: Promise.resolve(),
   // Fail-open serve barrier exposes pending migration to headless clients; settled is the off-Windows no-op.
   managedWslCliReconciliationStatus: 'settled' as 'pending' | 'settled' | 'failed',
-  gpuCrashFallbackTracker: new GpuCrashFallbackTracker({
-    windowMs: DEFAULT_GPU_CRASH_FALLBACK_WINDOW_MS,
-    threshold: DEFAULT_GPU_CRASH_FALLBACK_THRESHOLD
-  }),
   activeGpuFallbackMarker: null as GpuFallbackMarker | null,
   gpuFallbackActiveThisLaunch: false,
   gpuFeatureStatus: null as Electron.GPUFeatureStatus | null,
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: initial null slot populated during preflight on Windows.
-  gpuCrashDiagnostics: null as Pick<GpuCrashDiagnosticsRecorder, 'warm' | 'record'> | null,
   localPtyStartupReady: Promise.resolve(),
   localPtyProviderStartupReady: Promise.resolve(),
   isServeMode: false,
@@ -113,7 +98,6 @@ export const mainProcessState = {
   activeOrcaProfile: null as ReturnType<typeof ensureActiveOrcaProfile> | null,
   windowsShellPathHydration: null as ReturnType<typeof createWindowsShellPathHydration> | null,
   shellPathReady: Promise.resolve(),
-  hangDetection: null as HangDetectionMarker | null,
   serveOptions: null as ServeOptions | null,
   desktopWindow: null as BrowserWindow | null,
   agentBrowserBridge: null as AgentBrowserBridge | null,

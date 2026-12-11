@@ -2,14 +2,8 @@ import type { BrowserWindow } from 'electron'
 import { registerCoreHandlers } from '../../ipc/register-core-handlers/register-core-handlers'
 import { attachMainWindowServices } from '../../window/attach-main-window-services'
 import { initTccPromptNotice } from '../../macos-permissions/macos-tcc-prompt-notice'
-import { fenceMainProcessCloudOnQuit } from '../cloud-startup/main-process-connector-startup'
 import { mainProcessState as state } from '../main-process-state'
-import {
-  emitPluginWorktreeLifecycle,
-  handleCodexHomePtySpawned,
-  handlePtyExit
-} from '../pty-startup/main-process-pty-startup'
-import { prepareCodexRuntimeHomeForLaunch } from '../agent-accounts/codex-launch-preparation'
+import { emitPluginWorktreeLifecycle } from '../pty-startup/main-process-pty-startup'
 import { resolveHostAgentBaseEnvironment } from '../../runtime/agent-session/environment/structured-agent-shell-environment'
 import { isRecoveryReloadInFlight } from './main-window-lifecycle-flags'
 import { quitFromUserCommand } from './main-window-actions'
@@ -41,82 +35,29 @@ async function installMainWindowCoreServices(
     throw new Error('Main window closed while preparing services')
   }
   const store = state.store
-  const nativeSettings = state.nativeSettings
   const runtime = state.core.runtime
-  const stats = state.core.stats
-  const codexAccounts = state.core.codexAccounts
-  const claudeAccounts = state.core.claudeAccounts
-  const rateLimits = state.core.rateLimits
   const automations = state.core.automations
   const keybindings = state.core.keybindings
-  const codexRuntimeHome = state.core.codexRuntimeHome
-  const claudeRuntimeAuth = state.core.claudeRuntimeAuth
-  const orcaAccount = state.core.orcaAccount
-  if (
-    !store ||
-    !nativeSettings ||
-    !runtime ||
-    !stats ||
-    !codexAccounts ||
-    !claudeAccounts ||
-    !rateLimits ||
-    !automations ||
-    !keybindings ||
-    !codexRuntimeHome ||
-    !claudeRuntimeAuth ||
-    !orcaAccount
-  ) {
+  if (!store || !runtime || !automations || !keybindings) {
     throw new Error('Main window services must be initialized before attaching')
   }
   await registerCoreHandlers(
     store,
     runtime,
-    stats,
-    codexAccounts,
-    claudeAccounts,
-    rateLimits,
     window.webContents.id,
     automations,
     {
-      prepareForCodexLaunch: prepareCodexRuntimeHomeForLaunch,
-      prepareForClaudeLaunch: (target) => claudeRuntimeAuth.prepareForClaudeLaunch(target),
       resolveBaseEnvironment: () => resolveHostAgentBaseEnvironment(store.getSettings())
     },
     state.agentAwakeService ?? undefined,
-    state.crashReports ?? undefined,
     keybindings,
     {
       deferHostInitialization: true,
       hostInitialization: deps.hostInitialization,
-      getAdditionalAiVaultCodexHomePaths: () =>
-        codexRuntimeHome.getHostCodexHomePathsForSessionDiscovery(),
-      prepareAiVaultSessionResume: async (args) => {
-        const [
-          { prepareCodexAiVaultSessionResume },
-          { resolveHostCodexSessionSourceHome },
-          { prepareCodexPinnedLaunchHome }
-        ] = await Promise.all([
-          import('../../codex/history/resume/codex-ai-vault-session-resume'),
-          import('../../codex/history/rollouts/codex-session-source-home'),
-          import('../agent-accounts/codex-session-resume-launch')
-        ])
-        return prepareCodexAiVaultSessionResume(args, {
-          runtimeHome: codexRuntimeHome,
-          systemCodexHomePath: resolveHostCodexSessionSourceHome(store.getSettings()),
-          preparePinnedLaunchHome: (home) => prepareCodexPinnedLaunchHome(home)
-        })
-      },
       onRelaunchCommitted: () => {
         state.isQuitting = true
-        fenceMainProcessCloudOnQuit()
-      },
-      onBeforeRelaunch: async () => {
-        const { preserveAgentAuthBeforeRestart } =
-          await import('../../providers/accounts/agent-auth-restart-preservation')
-        await preserveAgentAuthBeforeRestart({ codexRuntimeHome, store })
       },
       onQuit: quitFromUserCommand,
-      orcaAccount,
       rendererCheckpoint: state.core.rendererCheckpoint ?? undefined
     },
     state.core.pluginService ?? undefined,
@@ -148,17 +89,9 @@ async function installMainWindowCoreServices(
   await attachMainWindowServices(
     window,
     store,
-    nativeSettings,
     runtime,
-    prepareCodexRuntimeHomeForLaunch,
-    (target) => claudeRuntimeAuth.prepareForClaudeLaunch(target),
+    undefined,
     {
-      prepareCodexSessionResume: async (...args) => {
-        const { prepareCodexSessionResumeForLaunch } =
-          await import('../agent-accounts/codex-session-resume-launch')
-        return prepareCodexSessionResumeForLaunch(...args)
-      },
-      deferSshInitialization: true,
       hostInitialization: deps.hostInitialization,
       awaitLocalPtyStartup: () => state.localPtyStartupReady,
       awaitLocalPtyProviderStartup: () => state.localPtyProviderStartupReady,
@@ -170,14 +103,6 @@ async function installMainWindowCoreServices(
       },
       // Recovery did-finish-load must skip orphan sweeping to preserve live PTYs (#5787).
       isRecoveryReloadInFlight,
-      onCodexHomePtySpawned: handleCodexHomePtySpawned,
-      onPtyExit: handlePtyExit,
-      onBeforeUpdateQuit: async () => {
-        const { preserveStateBeforeUpdateRestart } =
-          await import('../../core-desktop/update-restart-preservation')
-        return preserveStateBeforeUpdateRestart({ codexRuntimeHome, store })
-      },
-      onBeforeUpdateQuitFailure: 'abort',
       isServeMode: state.isServeMode,
       onWorktreeLifecycle: emitPluginWorktreeLifecycle
     }
@@ -187,5 +112,4 @@ async function installMainWindowCoreServices(
   }
   // Attach durable diagnostic pulls now, defer process launch past first paint.
   initTccPromptNotice(window, { deferWatchUntilReadyToShow: true })
-  rateLimits.attach(window)
 }

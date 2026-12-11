@@ -7,7 +7,6 @@ import {
 import { installProviderRelayRoute } from '../../provider-relay/app-provider-relays'
 import { connectedRelayClient } from '../../provider-relay/provider-relay-connected-client'
 import { nativeChatIdleStopMs } from '../../../shared/native-chat/settings/native-chat-idle-stop'
-import { recordCodexMigrationPtySpawn } from '../../codex/history/backfill/desktop-codex-session-migration'
 import { app } from 'electron'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { isLocalExecutionHost } from '../../../shared/execution-host/execution-host'
@@ -20,23 +19,12 @@ import {
   getDaemonEndpointFacts,
   getProviderProcessHostClient,
   getProviderRelayHostClient,
-  getProviderRelayHostClients,
-  listLiveDaemonPtyIds
+  getProviderRelayHostClients
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
-import { reportDaemonPtyCwdVerdict } from '../../daemon/observability/daemon-adoption-telemetry-event'
 import { initDaemonPtyProvider } from '../../daemon/providers/lifecycle/daemon-provider-init'
 import { newerDaemonUnreachable } from '../../daemon/providers/routing/daemon-newer-protocol-relay-clients'
 import { resolveTerminalSpawnAdmissionMode } from '../../daemon/admission/terminal-spawn-admission-mode'
-import {
-  hasAnyRecordedLegacyWslCodexPane,
-  hasRecordedManagedHostCodexPane,
-  reconcileCodexPaneAccountsWithLivePtys
-} from '../../codex/configuration/homes/codex-pane-account-registry'
-import type { CodexPaneHomeRoute } from '../../codex/configuration/homes/codex-pane-account-registry-types'
-import {
-  isAgentStatusHooksEnabled,
-  isAgentStatusHooksEnabledForAgent
-} from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
+import { isAgentStatusHooksEnabled } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { createLocalTmuxManagedPtyResolver } from '../../agent-hooks/observations/local-tmux-managed-pty'
 import { installLocalHookRootEvidence } from '../../agent-hooks/observations/local-hook-root-evidence'
@@ -79,22 +67,6 @@ export function emitPluginWorktreeLifecycle(event: RuntimeWorktreeLifecycleEvent
       ? { ...identity, branch: shortPluginBranchName(event.branch) }
       : identity
   )
-}
-
-export function handleCodexHomePtySpawned(args: {
-  id: string
-  codexHomePath: string | null
-  reattached?: boolean
-  reattachedHomeRoute?: CodexPaneHomeRoute | null
-  launchEnv?: NodeJS.ProcessEnv
-  startedAt?: Date
-  startedSequence?: number
-}): void {
-  recordCodexMigrationPtySpawn(state.core.codexSessionMigration, state.core.codexRuntimeHome, args)
-}
-
-export function handlePtyExit(id: string, exitSequence: number): void {
-  state.core.codexSessionMigration?.finishLaunch(id, exitSequence)
 }
 
 /** Runs once provider and hook hydration settle, so targeted PTY liveness can answer. */
@@ -145,39 +117,6 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
       const { restartLocalTerminalsAfterElevation } =
         await import('../../windows/windows-administrator-restart')
       await restartLocalTerminalsAfterElevation(signal)
-      // Retained shells keep their launch-time Codex home despite routing changes.
-      const hasRetainedManagedHostPane = hasRecordedManagedHostCodexPane()
-      if (
-        state.core.codexRuntimeHome &&
-        (hasRetainedManagedHostPane || hasAnyRecordedLegacyWslCodexPane())
-      ) {
-        const livePtyIds = await listLiveDaemonPtyIds()
-        if (livePtyIds) {
-          reconcileCodexPaneAccountsWithLivePtys(livePtyIds)
-          const settings = state.store?.getSettings()
-          // #16441: retained homes may each need an app-server grant; awaiting N sessions delays first paint, while shells cannot invoke Codex before provider readiness.
-          if (hasRetainedManagedHostPane) {
-            const runtimeHomePaths =
-              state.core.codexRuntimeHome.getRetainedHostCodexHookHomePaths(livePtyIds)
-            void Promise.all([
-              import('../../codex/hooks/installation/retained-codex-hook-state'),
-              import('../../codex/hooks/installation/hook-service')
-            ])
-              .then(([{ reconcileRetainedCodexHookHomes }, { codexHookService }]) =>
-                reconcileRetainedCodexHookHomes({
-                  hookService: codexHookService,
-                  hooksEnabled: isAgentStatusHooksEnabledForAgent(settings, 'codex'),
-                  runtimeHomePaths
-                })
-              )
-              .catch((error) =>
-                console.warn('[codex-hook-service] retained Codex home reconcile failed:', error)
-              )
-          }
-        }
-      }
-      // Retained shells may invoke Codex as soon as the startup gate opens.
-      state.core.codexRuntimeHome?.reconcileLegacySharedHomeForRetainedPanes()
       logStartupMilestone('startup-service-done', { service: 'daemon-pty-provider' })
     },
     // Restored PTYs need live ORCA_AGENT_HOOK_* endpoint state before reconnecting.
@@ -248,12 +187,6 @@ export function bindTerminalRuntimeStartupServices(
           return primary
         }
         return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
-      },
-      (verdict) => {
-        void reportDaemonPtyCwdVerdict({
-          ...verdict,
-          pidPath: getDaemonEndpointFacts()?.pidPath ?? null
-        })
       }
     )
   }

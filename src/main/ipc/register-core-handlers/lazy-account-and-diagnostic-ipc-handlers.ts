@@ -1,5 +1,4 @@
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
-import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 
 const DIAGNOSTICS_CHANNELS = [
   'diagnostics:getStatus',
@@ -35,7 +34,7 @@ const DEEPSEEK_CREDENTIALS_CHANNELS = [
   'deepseekCredentials:clearApiKey'
 ] as const
 
-export function registerLazyAccountAndDiagnosticIpcHandlers(rateLimits: RateLimitService): void {
+export function registerLazyAccountAndDiagnosticIpcHandlers(): void {
   registerLazyIpcHandleGroup(DIAGNOSTICS_CHANNELS, async (ipc) => {
     const { registerDiagnosticsHandlers } = await import('../diagnostics')
     registerDiagnosticsHandlers(ipc)
@@ -60,11 +59,11 @@ export function registerLazyAccountAndDiagnosticIpcHandlers(rateLimits: RateLimi
   registerLazyIpcHandleGroup(OPENCODE_GO_CREDENTIALS_CHANNELS, async (ipc) => {
     const { registerOpenCodeGoCredentialsHandlers } =
       await import('../accounts/opencode-go-credentials')
-    registerOpenCodeGoCredentialsHandlers(rateLimits, ipc)
+    registerOpenCodeGoCredentialsHandlers(ipc)
   })
 
   registerLazyIpcHandleGroup(DEEPSEEK_CREDENTIALS_CHANNELS, async (ipc) => {
     const { registerDeepSeekCredentialsHandlers } = await import('../accounts/deepseek-credentials')
-    registerDeepSeekCredentialsHandlers(rateLimits, ipc)
+    registerDeepSeekCredentialsHandlers(ipc)
   })
 }

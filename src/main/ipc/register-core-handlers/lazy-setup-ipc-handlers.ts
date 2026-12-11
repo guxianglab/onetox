@@ -1,5 +1,4 @@
 import { ipcMain } from 'electron'
-import type { CodexAccountService } from '../../codex-accounts/service'
 import type { KeybindingService } from '../../keybindings/keybinding-service'
 import type { Store } from '../../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
@@ -28,8 +27,6 @@ export const ONBOARDING_IPC_CHANNELS = [
   'onboarding:update',
   'onboarding:getChatUiLaunchTipVariant'
 ] as const
-
-export const CODEX_CONFIG_SYNC_IPC_CHANNELS = ['codexConfigSync:status'] as const
 
 export const LOCALHOST_WORKTREE_LABELS_IPC_CHANNELS = ['localhostWorktreeLabels:register'] as const
 
@@ -71,7 +68,6 @@ export const OAUTH_LOOPBACK_IPC_CHANNELS = [
 
 export function registerLazySetupIpcHandlers(
   store: Store,
-  codexAccounts: CodexAccountService,
   keybindings?: KeybindingService
 ): void {
   registerLazyIpcHandleGroup(CLI_IPC_CHANNELS, async (ipc) => {
@@ -85,10 +81,6 @@ export function registerLazySetupIpcHandlers(
   registerLazyIpcHandleGroup(ONBOARDING_IPC_CHANNELS, async (ipc) => {
     const { registerOnboardingHandlers } = await import('../onboarding')
     registerOnboardingHandlers(store, ipc)
-  })
-  registerLazyIpcHandleGroup(CODEX_CONFIG_SYNC_IPC_CHANNELS, async (ipc) => {
-    const { registerCodexConfigSyncHandlers } = await import('../accounts/codex-config-sync')
-    registerCodexConfigSyncHandlers(codexAccounts.runtimeHomeService, ipc)
   })
   registerLazyIpcHandleGroup(LOCALHOST_WORKTREE_LABELS_IPC_CHANNELS, async (ipc) => {
     const { registerLocalhostWorktreeLabelHandlers } =
