@@ -1,6 +1,6 @@
 import { parentPort } from 'node:worker_threads'
-import { handleOpenCodeSqliteRequest } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-dispatch'
-import type { OpenCodeSqliteWorkerRequest } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-protocol'
+import { handleOpenCodeSqliteRequest } from '../native-chat/opencode-reader/reader-transport/session-scanner-opencode-sqlite-dispatch'
+import type { OpenCodeSqliteWorkerRequest } from '../native-chat/opencode-reader/reader-transport/session-scanner-opencode-sqlite-worker-protocol'
 import {
   isOrcaJournalSqliteRequest,
   type OrcaJournalSqliteRequest,

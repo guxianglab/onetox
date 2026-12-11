@@ -2,32 +2,15 @@ import { homedir } from 'node:os'
 import { wslGatedAccess } from '../../transcript-filesystem/wsl-transcript-fs-access'
 import { join } from 'node:path'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
-import { getAiVaultWslScanHomeDirs } from '../../../ai-vault/discovery/ai-vault-scan-roots'
-import { prepareOpenCodeWslReaders } from '../../../ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation'
-import {
-  configureOpenCodeWslReaders,
-  openCodeWslPath
-} from '../../../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client'
-import { readOpenCodeTranscriptSignalViaWorker } from '../../../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
+import { readOpenCodeTranscriptSignalViaWorker } from '../../opencode-reader/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
 import {
   compareOpenCodeClaimPriority,
-  listOpenCodeDatabases,
-  listOpenCodeDatabasesInDirectory
+  listOpenCodeDatabases
 } from '../../../opencode-usage/opencode-database-discovery'
 
 // ZCode sessions belong only to its own store.
-function zcodeTranscriptDatabasePaths(wslHomeDirs: readonly string[]): string[] {
-  return [homedir(), ...wslHomeDirs].map((home) => join(home, '.zcode', 'cli', 'db', 'db.sqlite'))
-}
-
-/** Readers for every listed WSL root; the registry drops any distro left out. */
-export async function configureOpenCodeTranscriptWslReaders(
-  roots: readonly string[],
-  signal: AbortSignal
-): Promise<void> {
-  const readers = await waitForPromiseWithSignal(prepareOpenCodeWslReaders(roots), signal)
-  signal.throwIfAborted()
-  configureOpenCodeWslReaders(readers)
+function zcodeTranscriptDatabasePaths(): string[] {
+  return [join(homedir(), '.zcode', 'cli', 'db', 'db.sqlite')]
 }
 
 export async function discoverOpenCodeTranscriptDatabase(
@@ -100,19 +83,9 @@ export async function discoverOpenCodeTranscriptDatabase(
   }
   try {
     if (agent === 'zcode') {
-      const native = await findSession(zcodeTranscriptDatabasePaths([]))
+      const native = await findSession(zcodeTranscriptDatabasePaths())
       if (native) {
         return native
-      }
-      const homes = (
-        await waitForPromiseWithSignal(getAiVaultWslScanHomeDirs(), boundedSignal)
-      ).slice(0, 32)
-      if (homes.length > 0) {
-        await configureOpenCodeTranscriptWslReaders(homes, boundedSignal)
-      }
-      const wsl = await findSession(zcodeTranscriptDatabasePaths(homes))
-      if (wsl) {
-        return wsl
       }
       if (refusals[0]) {
         throw refusals[0]
@@ -123,34 +96,9 @@ export async function discoverOpenCodeTranscriptDatabase(
       listOpenCodeDatabases(onRefusal, undefined, boundedSignal),
       boundedSignal
     )
-    // Unrelated WSL setup must not hold up a matching native database.
-    const native = await findSession(primary.filter((path) => !openCodeWslPath(path)))
+    const native = await findSession(primary)
     if (native) {
       return native
-    }
-    const homes = await waitForPromiseWithSignal(getAiVaultWslScanHomeDirs(), boundedSignal)
-    const sources = await waitForPromiseWithSignal(
-      Promise.all(
-        homes
-          .slice(0, 32)
-          .map((home) =>
-            listOpenCodeDatabasesInDirectory(
-              join(home, '.local', 'share', 'opencode'),
-              onRefusal,
-              boundedSignal
-            )
-          )
-      ),
-      boundedSignal
-    )
-    const primaryWsl = primary.filter((path) => openCodeWslPath(path))
-    const readerRoots = [...new Set([...homes, ...primaryWsl])]
-    if (readerRoots.length > 0) {
-      await configureOpenCodeTranscriptWslReaders(readerRoots, boundedSignal)
-    }
-    const wsl = await findSession([...primaryWsl, ...sources.flat()])
-    if (wsl) {
-      return wsl
     }
     if (refusals[0]) {
       throw refusals[0]

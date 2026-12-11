@@ -1,4 +1,4 @@
-import { openOpenCodeDatabaseReadonly } from '../../../ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open'
+import { openOpenCodeDatabaseReadonly } from '../../opencode-reader/sqlite/session-scanner-opencode-sqlite-open'
 import { zcodeVisibleMessageFilter } from '../../../ai-vault/scanners/zcode/session-scanner-zcode-visibility'
 import { zcodeTranscriptOrder } from '../../../ai-vault/scanners/zcode/session-scanner-zcode-order'
 import {

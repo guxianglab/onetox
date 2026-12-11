@@ -1,4 +1,4 @@
-import { readOpenCodeDatabase } from '../../ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open'
+import { readOpenCodeDatabase } from '../../../native-chat/opencode-reader/sqlite/session-scanner-opencode-sqlite-open'
 import { tableExists } from '../../opencode-usage/schema-helpers'
 import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import {
