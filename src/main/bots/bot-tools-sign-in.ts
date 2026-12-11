@@ -49,7 +49,7 @@ export async function connectBotTool(
   botId: string,
   name: string,
   resolveCli: () => Promise<BotToolsHome>,
-  caller?: RpcCallerIdentity
+  _caller?: RpcCallerIdentity
 ): Promise<{ authorizationUrl: string | null }> {
   // Pending from the start, replacing any earlier try: the CLI can take seconds to name its page,
   // and a client waiting on this must not read an earlier try's outcome, or none, meanwhile.

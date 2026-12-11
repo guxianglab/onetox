@@ -31,13 +31,6 @@ export type BotChatSearchHost = BotChatTreeHost & {
   contentMatches?: (bot: Bot, query: string) => Promise<readonly string[]>
 }
 
-export type BotChatSearchHost = BotChatTreeHost & {
-  /** The bot's chats-tree read the search matches against. */
-  treeParts: (botId: string) => Promise<BotChatTreeParts>
-  /** Native chats whose conversation text matches, from the session search index; [] when it is off. */
-  contentMatches: (bot: Bot, query: string) => Promise<readonly string[]>
-}
-
 /** A typing burst searches at each pause; the tree read behind it is the costly part, so one serves this long. */
 export const BOT_CHAT_SEARCH_TREE_REUSE_MS = 5_000
 

@@ -58,7 +58,7 @@ async function createRetryAndScheduledFixture() {
   const eventWait = store.createAutomation({
     name: 'A: PR CI wait',
     prompt: 'Read the PR fresh.',
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: 'r1',
     workspaceMode: 'existing',
     workspaceId: 'r1::wt1',
@@ -102,7 +102,7 @@ async function createRetryAndScheduledFixture() {
   const scheduled = store.createAutomation({
     name: 'Z: Every minute check',
     prompt: 'Check status',
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: 'r1',
     workspaceMode: 'existing',
     workspaceId: 'r1::wt1',

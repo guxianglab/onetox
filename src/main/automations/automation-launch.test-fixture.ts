@@ -39,7 +39,7 @@ export async function storeWith(input: Partial<AutomationCreateInput> = {}) {
   const automation = store.createAutomation({
     name: 'Every half hour',
     prompt: 'Check',
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: 'r1',
     workspaceMode: 'existing',
     workspaceId: 'r1::wt1',

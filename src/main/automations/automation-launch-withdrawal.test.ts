@@ -231,7 +231,7 @@ describe('a launch step that timed out is withdrawn', () => {
       selectWritableRecord: () => ({ kind: 'writable' }),
       isSessionUnreadable: () => false,
       getConversation: () => ({
-        provider: 'claude',
+        provider: 'opencode',
         location: { workspaceId: 'r1::wt1' },
         currentFence: 1
       })
@@ -396,8 +396,8 @@ describe('a launch step that timed out is withdrawn', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an at-rest create reads only the resolved intent here
     const runtime = {
       resolveStructuredAgentSessionCreateIntent: async () => ({
-        provider: 'claude',
-        agent: 'claude',
+        provider: 'opencode',
+        agent: 'opencode',
         options: {},
         location: { workspaceId: 'r1::wt1' }
       })
@@ -419,7 +419,7 @@ describe('a launch step that timed out is withdrawn', () => {
         payloadFingerprint: 'fp'
       },
       worktree: 'id:r1::wt1',
-      agent: 'claude',
+      agent: 'opencode',
       activate: false,
       atRest: true,
       person: 'no-one',
@@ -662,7 +662,7 @@ describe('a launch step that timed out is withdrawn', () => {
         selectWritableRecord: () => ({ kind: 'writable' }),
         isSessionUnreadable: () => false,
         getConversation: () => ({
-          provider: 'claude',
+          provider: 'opencode',
           location: { workspaceId: 'r1::wt1' },
           currentFence: 1
         })
