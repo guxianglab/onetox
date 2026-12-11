@@ -21,8 +21,6 @@ import {
   isENOENT
 } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { readLocalFilePrefix } from '../../filesystem/local-file-io/local-regular-file-read'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
-import { guardWslUncPathAccess } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { NATIVE_CHAT_VISUAL_OPEN_FLAGS } from './native-chat-visual-file-read'
 
 const SNIFF_BYTES = 4096
@@ -190,11 +188,10 @@ async function readCandidate(
 ): Promise<AgentSessionReadVisualImageResult | null> {
   let handle: FileHandle
   try {
-    // Automatic loads never wake a stopped WSL distro.
-    const real = await guardWslUncPathAccess(path, () =>
-      authorizedPath(path, args.folder, args.store, args.scratchOnly === true)
+    handle = await open(
+      await authorizedPath(path, args.folder, args.store, args.scratchOnly === true),
+      NATIVE_CHAT_VISUAL_OPEN_FLAGS
     )
-    handle = await open(windowsFsPath(real), NATIVE_CHAT_VISUAL_OPEN_FLAGS)
   } catch (error) {
     if (isMissing(error)) {
       return null
@@ -221,7 +218,7 @@ export async function readNativeChatVisualImageFile(
     }
     return { ok: false, error: 'not_found' }
   } catch (error) {
-    // Refused by the rule, a symlink swapped in after it (ELOOP), no permission, a stopped WSL distro.
+    // Refused by the rule, a symlink swapped in after it (ELOOP), or no permission.
     return { ok: false, error: error instanceof ImageRefusal ? error.refusal : 'denied' }
   }
 }

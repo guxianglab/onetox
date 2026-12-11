@@ -31,7 +31,7 @@ export async function assertAdoptedSourceIdentity(
   actual: AdoptedSourceIdentity,
   requireCwd = true,
   signal?: AbortSignal,
-  agent?: AgentType
+  _agent?: AgentType
 ): Promise<void> {
   if (actual.sessionId !== source.providerSessionId) {
     throw new Error('The saved conversation does not match the requested provider identity.')
@@ -43,10 +43,7 @@ export async function assertAdoptedSourceIdentity(
     throw new Error('This conversation belongs to another directory.')
   }
   // Create resolves a sub-folder conversation's source to that folder, so the import matches exactly.
-  if (
-    (await adoptedSourceFolder(source.workspaceCwd, actual.cwd, signal, agent)) !==
-    source.workspaceCwd
-  ) {
+  if ((await adoptedSourceFolder(source.workspaceCwd, actual.cwd, signal)) !== source.workspaceCwd) {
     throw otherFolderRefusal()
   }
 }
@@ -187,12 +184,7 @@ export async function resolveAdoptedTranscriptFolder(
     if (!actual?.cwd) {
       return source.workspaceCwd
     }
-    const folder = await adoptedSourceFolder(
-      source.workspaceCwd,
-      actual.cwd,
-      input.signal,
-      input.agent
-    )
+    const folder = await adoptedSourceFolder(source.workspaceCwd, actual.cwd, input.signal)
     if (folder === null) {
       throw otherFolderRefusal()
     }

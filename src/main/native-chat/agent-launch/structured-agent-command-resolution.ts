@@ -6,8 +6,8 @@ import {
   expandHomeArgs,
   isSpawnableCommand,
   pathEnvRelativeTo,
-  resolveExecutableCommand,
-  type resolveCliCommand
+  resolveCliCommand,
+  resolveExecutableCommand
 } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import {
   resolveCliCommandAsync,
@@ -26,13 +26,6 @@ import {
   AgentSessionPreSpawnError,
   isAgentSessionPreSpawnError
 } from '../agent-session-wire/providers/structured-agent-session-adapter-errors'
-import {
-  guestNativePathEnv,
-  readGuestWindowsDriveMountsAsync,
-  resolveGuestNativeProgram,
-  resolveGuestNativeProgramAsync,
-  withoutWindowsDriveMountDirs
-} from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { managedAgentCommandFor } from '../../managed-agent-cli/managed-agent-cli-registry'
 
 export type StructuredAgentResolutionOperation = {
@@ -83,7 +76,7 @@ function resolveOverride(
   const command = plan
     ? resolveExecutableCommand(plan.program, {
         ...options,
-        pathEnv: guestNativePathEnv(options.pathEnv ?? overlay?.PATH ?? overlay?.Path)
+        pathEnv: options.pathEnv ?? overlay?.PATH ?? overlay?.Path
       })
     : null
   return command && plan
@@ -116,16 +109,9 @@ async function resolveOverrideAsync(
   }
   const overlay = settings?.agentDefaultEnv?.[agent]
   options.signal?.throwIfAborted()
-  const mounts = await readGuestWindowsDriveMountsAsync()
-  options.signal?.throwIfAborted()
-  const rawPath = options.pathEnv ?? overlay?.PATH ?? overlay?.Path
-  const effectivePath = mounts.length === 0 ? rawPath : (rawPath ?? process.env.PATH ?? null)
   const command = await resolveExecutableCommandAsync(plan.program, {
     ...options,
-    pathEnv:
-      mounts.length === 0 || effectivePath === null || effectivePath === undefined
-        ? effectivePath
-        : withoutWindowsDriveMountDirs(effectivePath, mounts)
+    pathEnv: options.pathEnv ?? overlay?.PATH ?? overlay?.Path
   })
   return command
     ? {
@@ -176,10 +162,9 @@ function finalizeStockCommand(
     return { command: managed, prefixArgs: [] }
   }
   if (resolved === null) {
-    throw new AgentSessionPreSpawnError(
-      `${command} is installed only on Windows, not in WSL ${process.env.WSL_DISTRO_NAME ?? 'distro'}`,
-      { reason: 'cliMissing' }
-    )
+    throw new AgentSessionPreSpawnError(`${command} was not found on this host`, {
+      reason: 'cliMissing'
+    })
   }
   return { command: resolved, prefixArgs: [] }
 }
@@ -192,9 +177,8 @@ export function resolveStructuredAgentCommand(
   stock: { command?: string; resolve?: typeof resolveCliCommand } = {}
 ): StructuredAgentCommand {
   if (!hasExplicitTuiLaunchCommand(settings, agent)) {
-    // WSL PATH may contain drive-mounted Windows shims after native entries.
     const command = stock.command ?? agent
-    const resolved = resolveGuestNativeProgram(command, options, stock.resolve)
+    const resolved = (stock.resolve ?? resolveCliCommand)(command, options)
     return finalizeStockCommand(agent, command, resolved)
   }
   return finalizeOverride(agent, settings, options, resolveOverride(agent, settings, options))
@@ -209,7 +193,7 @@ export async function resolveStructuredAgentCommandAsync(
 ): Promise<StructuredAgentCommand> {
   if (!hasExplicitTuiLaunchCommand(settings, agent)) {
     const command = stock.command ?? agent
-    const resolved = await resolveGuestNativeProgramAsync(command, options)
+    const resolved = await resolveCliCommandAsync(command, options)
     return finalizeStockCommand(agent, command, resolved)
   }
   return finalizeOverride(

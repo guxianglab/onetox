@@ -1,6 +1,5 @@
 import type { AgentSessionSubscribers } from '../publication/subscribers/structured-agent-session-subscribers'
 import type { AttachFlowInput } from './structured-agent-session-attach-flow'
-import type { AgentSessionCreatePhaseRecorder } from '../../../observability/agent-session-instrumentation'
 import type { StructuredAgentSessionAttachLock } from './structured-agent-session-attach-lock'
 // What attaching needs from the host, named explicitly.
 //
@@ -61,7 +60,6 @@ export type StructuredAgentSessionAttachOptions = {
   hostLaunchDirectory?: string
   /** The saved list a new chat's options are admitted against, for the folder its picker read. */
   catalogModels?: AttachFlowInput['models']
-  recordPhase?: AgentSessionCreatePhaseRecorder
   onAcquisitionFailed?: AttachFlowInput['onAcquisitionFailed']
   /** The queued message a start is for; see `StructuredAgentSessionProviderChild.startedFor`. */
   startedFor?: string

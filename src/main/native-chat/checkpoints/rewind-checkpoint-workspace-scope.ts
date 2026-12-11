@@ -1,6 +1,5 @@
 import { realpath } from 'node:fs/promises'
 import path from 'node:path'
-import { parseWslPath, resolveWslGuestRealDirAsync } from '../../wsl/filesystem/unc-path-access'
 import { runCheckpointGit } from './git-checkpoint-env'
 import { resolveLocalGitTopLevel } from './git-checkpoint-repo-probe'
 
@@ -57,8 +56,12 @@ function pathsOverlap(a: string, b: string, isWsl: boolean): boolean {
     : localPathContains(a, b) || localPathContains(b, a)
 }
 
-export function normalizeWorkspaceWslDistro(cwd: string, wslDistro: string | null): string | null {
-  return (parseWslPath(cwd)?.distro ?? wslDistro)?.toLowerCase() ?? null
+/** WSL guests are gone; only an explicit distro from legacy call sites is honored. */
+export function normalizeWorkspaceWslDistro(
+  _cwd: string,
+  wslDistro: string | null
+): string | null {
+  return wslDistro?.toLowerCase() ?? null
 }
 
 /** Resolve canonical workspace path and worktree top-level for overlap checks across symlinks and subdirs. */
@@ -67,23 +70,14 @@ export async function resolveWorkspaceScope(
   wslDistro: string | null,
   options?: { resolveWslTopLevel?: boolean; resolveWslRealPath?: boolean; signal?: AbortSignal }
 ): Promise<WorkspaceScope> {
-  const parsedWsl = parseWslPath(cwd)
-  const effectiveDistro = (parsedWsl?.distro ?? wslDistro)?.toLowerCase() ?? null
+  const effectiveDistro = wslDistro?.toLowerCase() ?? null
   if (effectiveDistro !== null) {
-    const rawDistro = parsedWsl?.distro ?? wslDistro ?? effectiveDistro
-    let linuxCwd = normalizePosixPath(parsedWsl ? parsedWsl.linuxPath : cwd)
-    if (options?.resolveWslRealPath && process.platform === 'win32' && !options.signal?.aborted) {
-      const realGuest = await resolveWslGuestRealDirAsync(rawDistro, linuxCwd).catch(() => null)
-      if (realGuest) {
-        linuxCwd = normalizePosixPath(realGuest)
-      }
-    }
-    let root = linuxCwd
+    let root = normalizePosixPath(cwd)
     if (options?.resolveWslTopLevel && !options.signal?.aborted) {
       const result = await runCheckpointGit(
         {
           cwd,
-          wslDistro: rawDistro,
+          wslDistro,
           ...(options.signal ? { signal: options.signal } : {}),
           timeoutMs: WSL_TOP_LEVEL_PROBE_TIMEOUT_MS
         },
@@ -95,7 +89,7 @@ export async function resolveWorkspaceScope(
         root = normalizePosixPath(topLevel)
       }
     }
-    return { wslDistro: effectiveDistro, cwd: linuxCwd, root }
+    return { wslDistro: effectiveDistro, cwd: normalizePosixPath(cwd), root }
   }
   const fallbackCwd = path.resolve(cwd)
   if (options?.signal?.aborted) {

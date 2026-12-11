@@ -1,6 +1,5 @@
 import { stat } from 'node:fs/promises'
 import { basename, isAbsolute } from 'node:path'
-import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import { parseAgentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
@@ -100,7 +99,7 @@ async function missingAttachments(
   const found = await Promise.all(
     paths.map(
       async (path) =>
-        isAbsolute(path) && (await stat(windowsFsPath(path)).catch(() => null))?.isFile()
+        isAbsolute(path) && (await stat(path).catch(() => null))?.isFile()
     )
   )
   return paths.filter((_, index) => !found[index])

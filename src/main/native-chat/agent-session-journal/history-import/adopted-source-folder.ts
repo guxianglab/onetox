@@ -1,10 +1,8 @@
 import { join } from 'node:path'
-import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import {
   normalizeRuntimePathForComparison,
   relativePathInsideRoot
 } from '../../../../shared/file-access/cross-platform-path'
-import { samePiDirectory } from '../../../pi/rpc/launch/rpc-launch-resolution'
 import { adoptedDirectoryProbes } from './adopted-directory-probe'
 
 /** The folder a conversation recorded in `cwd` resumes in under this workspace: the workspace
@@ -13,8 +11,7 @@ import { adoptedDirectoryProbes } from './adopted-directory-probe'
 export async function adoptedSourceFolder(
   workspaceCwd: string,
   recordedCwd: string,
-  signal?: AbortSignal,
-  agent?: AgentType
+  signal?: AbortSignal
 ): Promise<string | null> {
   const cwd = recordedCwd.trim()
   if (
@@ -30,13 +27,9 @@ export async function adoptedSourceFolder(
   if (inside) {
     return join(workspaceCwd, inside)
   }
-  // Pi's launch compares real paths, so its adoption must agree with that compare.
-  if (agent === 'pi' && (await samePiDirectory(cwd, workspaceCwd))) {
-    return workspaceCwd
-  }
   const relative = await adoptedDirectoryProbes.relate(workspaceCwd, cwd, signal)
   if (relative && nested) {
     return join(workspaceCwd, relative)
   }
-  return relative === '' && agent !== 'pi' ? workspaceCwd : null
+  return relative === '' ? workspaceCwd : null
 }
