@@ -7,12 +7,9 @@ import {
   resolveRuntimePath
 } from '../../../../shared/file-access/cross-platform-path'
 import {
-  isWslUncPath,
   resolveWslRepoWorktreeBasePath
 } from '../../../../shared/file-access/wsl-paths'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
-import { getWslHome, getWslHomeAsync } from '../../../wsl/discovery/distro-catalog'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 
 type WorktreeBasePathRepo = Pick<Repo, 'path' | 'worktreeBasePath'>
 
@@ -63,7 +60,7 @@ function computeWorktreePathFromWorkspaceRoot(
   return pathOps.join(workspaceRoot, sanitizedName)
 }
 
-/** Resolve WSL home asynchronously so a stopped distro cannot block main. */
+/** Resolve the workspace root for a new worktree. WSL-mirrored roots are gone with WSL hosting. */
 export async function computeWorktreePathAsync(
   sanitizedName: string,
   repoPath: string,
@@ -77,85 +74,39 @@ export async function computeWorktreePathAsync(
   )
 }
 
-/** Async WSL home probes avoid blocking main; synchronous callers retain the matching resolver below. */
 export async function computeWorkspaceRootAsync(
   repoPath: string,
   settings: { workspaceDir: string; wslMirrorDistro?: string }
 ): Promise<string> {
-  const distro = mirrorDistroForWorkspaceRoot(repoPath, settings)
-  return workspaceRootForMirrorHome(
-    repoPath,
-    settings.workspaceDir,
-    distro ? await getWslHomeAsync(distro) : null
-  )
+  return computeWorkspaceRoot(repoPath, settings)
 }
 
 /**
- * For authorization: never waits more than `deadlineMs` for a WSL home. Past it the root falls back
- * as if the home were unknown, while the probe keeps running and fills the cache for later checks.
+ * Kept for authorization callers; with WSL hosting gone the root resolves without any probe,
+ * so the deadline and injected home probe no longer affect the result.
  */
 export async function computeWorkspaceRootWithin(
   repoPath: string,
   settings: { workspaceDir: string; wslMirrorDistro?: string },
-  deadlineMs: number,
-  // Injected by main so this shared module stays free of main-only gate imports.
-  readHome: (distro: string) => Promise<string | null> = getWslHomeAsync
+  _deadlineMs: number,
+  _readHome?: (distro: string) => Promise<string | null>
 ): Promise<string> {
-  const distro = mirrorDistroForWorkspaceRoot(repoPath, settings)
-  if (!distro) {
-    return workspaceRootForMirrorHome(repoPath, settings.workspaceDir, null)
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const deadline = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), deadlineMs)
-  })
-  try {
-    const home = await Promise.race([readHome(distro), deadline])
-    return workspaceRootForMirrorHome(repoPath, settings.workspaceDir, home)
-  } finally {
-    clearTimeout(timer)
-  }
+  return computeWorkspaceRoot(repoPath, settings)
 }
 
 export function computeWorkspaceRoot(
   repoPath: string,
   settings: { workspaceDir: string; wslMirrorDistro?: string }
 ): string {
-  const distro = mirrorDistroForWorkspaceRoot(repoPath, settings)
-  return workspaceRootForMirrorHome(
-    repoPath,
-    settings.workspaceDir,
-    distro ? getWslHome(distro) : null
-  )
+  return resolveWorkspaceDirForRepo(repoPath, settings.workspaceDir)
 }
 
-/** Whether the workspace root mirrors into a WSL home, which only a wsl.exe probe can resolve. */
+/** Whether the workspace root mirrors into a WSL home: always false without WSL hosting. */
 export function workspaceRootMirrorsIntoWsl(
-  repoPath: string,
-  settings: { workspaceDir: string; wslMirrorDistro?: string }
+  _repoPath: string,
+  _settings: { workspaceDir: string; wslMirrorDistro?: string }
 ): boolean {
-  return mirrorDistroForWorkspaceRoot(repoPath, settings) !== undefined
-}
-
-function mirrorDistroForWorkspaceRoot(
-  repoPath: string,
-  settings: { workspaceDir: string; wslMirrorDistro?: string }
-): string | undefined {
-  const distro = resolveMirrorDistro(repoPath, settings)
-  return distro && shouldMirrorWorkspaceDirInsideWsl(repoPath, settings.workspaceDir)
-    ? distro
-    : undefined
-}
-
-function workspaceRootForMirrorHome(
-  repoPath: string,
-  workspaceDir: string,
-  wslHome: string | null
-): string {
-  // Desktop absolute roots must mirror into WSL; repo-relative roots already resolve inside the distro.
-  return wslHome
-    ? win32.join(wslHome, 'orca', 'workspaces')
-    : resolveWorkspaceDirForRepo(repoPath, workspaceDir)
+  return false
 }
 
 export function computeRemoteWorktreePath(
@@ -237,25 +188,6 @@ function getEffectiveWorktreeBasePath(
 function getRepoWorktreeBasePath(repo: Pick<Repo, 'worktreeBasePath'>): string | undefined {
   const trimmed = repo.worktreeBasePath?.trim()
   return trimmed || undefined
-}
-
-/** Prefer WSL filesystem for WSL-owned repos or Windows-drive repos executed by WSL Git, avoiding slow 9p stats. */
-function resolveMirrorDistro(
-  repoPath: string,
-  settings: { wslMirrorDistro?: string }
-): string | undefined {
-  const wsl = parseWslPath(repoPath)
-  if (wsl) {
-    return wsl.distro
-  }
-  return isWindowsAbsolutePathLike(repoPath) ? settings.wslMirrorDistro : undefined
-}
-
-function shouldMirrorWorkspaceDirInsideWsl(repoPath: string, workspaceDir: string): boolean {
-  if (isWorkspaceDirRelativeToRepo(repoPath, workspaceDir)) {
-    return false
-  }
-  return !isWslUncPath(workspaceDir)
 }
 
 export function parseWorktreeId(worktreeId: string): { repoId: string; worktreePath: string } {
