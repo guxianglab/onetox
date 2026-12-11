@@ -188,42 +188,40 @@ export async function performDiscardPreparedWorktree(
       }
     }
   }
-  try {
-    let gitDir: string | null = null
-    if (expectedLockReason !== undefined) {
-      gitDir = await verifyDiscardPreparationOwner(
-        repoPath,
-        worktreePath,
-        expectedLockReason,
-        cleanupGitOptions,
-        originalLockPath
-      )
-      if (gitDir === null) {
-        return 'removed'
-      }
-    }
-    if (cleanupGitOptions.canStart?.() === false) {
-      return 'skipped'
-    }
-    await gitExecFileAsync(
-      [
-        'worktree',
-        'remove',
-        '--force',
-        ...(expectedLockReason === undefined ? [] : ['--force']),
-        worktreePath
-      ],
-      cleanupGitOptions
+  let gitDir: string | null = null
+  if (expectedLockReason !== undefined) {
+    gitDir = await verifyDiscardPreparationOwner(
+      repoPath,
+      worktreePath,
+      expectedLockReason,
+      cleanupGitOptions,
+      originalLockPath
     )
-    await Promise.allSettled(writers)
-    if (
-      !(await preparationPathAbsent(worktreePath, options)) ||
-      (gitDir && !(await preparationPathAbsent(gitDir)))
-    ) {
-      throw new Error('The prepared checkout or its registration remains after removal.')
+    if (gitDir === null) {
+      return 'removed'
     }
-    return 'removed'
   }
+  if (cleanupGitOptions.canStart?.() === false) {
+    return 'skipped'
+  }
+  await gitExecFileAsync(
+    [
+      'worktree',
+      'remove',
+      '--force',
+      ...(expectedLockReason === undefined ? [] : ['--force']),
+      worktreePath
+    ],
+    cleanupGitOptions
+  )
+  await Promise.allSettled(writers)
+  if (
+    !(await preparationPathAbsent(worktreePath, options)) ||
+    (gitDir && !(await preparationPathAbsent(gitDir)))
+  ) {
+    throw new Error('The prepared checkout or its registration remains after removal.')
+  }
+  return 'removed'
 }
 
 export async function removeFailedFinalization(

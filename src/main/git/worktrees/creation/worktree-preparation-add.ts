@@ -78,29 +78,27 @@ export async function addLockedWorktreePreparation(
       let issued = false
       const add = async (lockArgs: string[]): Promise<void> => {
         options.signal?.throwIfAborted()
-        try {
-          await gitExecFileAsync(
-            ['worktree', 'add', '--detach', '--no-checkout', ...lockArgs, worktreePath, baseRef],
-            {
-              ...gitExecOptions(repoPath, options),
-              observeChildTermination: (terminated, writes) => {
-                if (writes) {
-                  issued = true
-                  operation.setDiscard((cleanupOptions) =>
-                    discardPreparedWorktree(
-                      repoPath,
-                      worktreePath,
-                      cleanupOptions,
-                      lockReason,
-                      initiallyAbsent ? null : undefined
-                    )
+        await gitExecFileAsync(
+          ['worktree', 'add', '--detach', '--no-checkout', ...lockArgs, worktreePath, baseRef],
+          {
+            ...gitExecOptions(repoPath, options),
+            observeChildTermination: (terminated, writes) => {
+              if (writes) {
+                issued = true
+                operation.setDiscard((cleanupOptions) =>
+                  discardPreparedWorktree(
+                    repoPath,
+                    worktreePath,
+                    cleanupOptions,
+                    lockReason,
+                    initiallyAbsent ? null : undefined
                   )
-                }
-                options.observeChildTermination?.(terminated, writes)
+                )
               }
+              options.observeChildTermination?.(terminated, writes)
             }
-          )
-        }
+          }
+        )
       }
       return capabilities.runWithFallback(
         'worktree-add-lock-reason',

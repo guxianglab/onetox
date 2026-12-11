@@ -95,19 +95,17 @@ export async function performPreparedWorktreeFinalization(
       }
 
       try {
-        try {
-          await verifyOwnership()
-          // Git >= 2.25 needs two force flags to move a locked preparation without losing its lock reason.
-          await gitExecFileAsync(['worktree', 'move', '-f', '-f', preparedPath, worktreePath], {
-            ...gitExecOptions(repoPath, finalizeGitOptions),
-            observeChildTermination: (terminated, writes) => {
-              if (writes) {
-                captured.targetWriter = true
-              }
-              finalizeGitOptions.observeChildTermination?.(terminated, writes)
+        await verifyOwnership()
+        // Git >= 2.25 needs two force flags to move a locked preparation without losing its lock reason.
+        await gitExecFileAsync(['worktree', 'move', '-f', '-f', preparedPath, worktreePath], {
+          ...gitExecOptions(repoPath, finalizeGitOptions),
+          observeChildTermination: (terminated, writes) => {
+            if (writes) {
+              captured.targetWriter = true
             }
-          })
-        }
+            finalizeGitOptions.observeChildTermination?.(terminated, writes)
+          }
+        })
         await verifyOwnership()
         await gitExecFileAsync(
           ['checkout', '--no-track', '-b', branch, targetHead],
