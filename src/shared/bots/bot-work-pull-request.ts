@@ -2,7 +2,7 @@ import type {
   CheckStatus,
   PRReviewDecision,
   PRState
-} from '../github/pull-requests/pull-request-types'
+} from '../source-control/hosted-review/pull-request-types'
 
 /** The pull request of a bot worker's branch, as the GitHub client read it. */
 export type BotWorkPullRequest = {

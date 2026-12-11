@@ -1,4 +1,4 @@
-import type { PRCheckJob, PRCheckStep } from '../../github/checks/check-types'
+import type { PRCheckJob, PRCheckStep } from '../hosted-review/check-types'
 
 export type StepOutcome = 'success' | 'failure' | 'skipped' | 'pending'
 

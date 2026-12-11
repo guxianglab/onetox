@@ -1,5 +1,5 @@
 import { CLAUDE_IDLE, containsAgentSpinnerGlyph } from './agent-title-glyphs'
-import { isClaudeIdentityFrameSegment, isClaudeManagementTitle } from './agent-title-core'
+import { isClaudeManagementTitle } from './agent-title-core'
 import {
   isOpenCodeNativeTitle,
   isOpenCodeNativeTitleHeader,
@@ -19,7 +19,6 @@ import {
   agentForOwnerSuffix,
   agentForShellCommand,
   agentForWholeTitle,
-  namesConsumedByAnchoredLabels,
   namesIn
 } from './agent-title-name-anchoring'
 
@@ -40,8 +39,6 @@ export type AgentTitleEvidence = {
   readonly agent: TerminalAgent | null
   readonly reason: AgentTitleEvidenceReason
 }
-
-const ANTIGRAVITY_MODEL_TITLE_RE = /^(?:agy|antigravity)(?:\s*[\u00B7\u2014:-]\s*|\s+)gemini\s+\d/i
 
 /** Orca owns the final - <agent> suffix. Require leading whitespace to avoid treating hyphenated cwd names as ownership. */
 const OWNER_SUFFIX_RE = /\s-\s+([A-Za-z][\w-]*)\s*$/
@@ -94,25 +91,7 @@ function agentForSyntheticTitle(text: string): TerminalAgent | null {
   return null
 }
 
-function collectVendorMarkers(segments: readonly string[]): TerminalAgent[] {
-  const markers = new Set<TerminalAgent>()
-  for (const segment of segments) {
-    if (
-      segment.startsWith(`${CLAUDE_IDLE} `) ||
-      segment === CLAUDE_IDLE ||
-      segment.startsWith('. ') ||
-      segment.startsWith('* ')
-    ) {
-      markers.add('claude')
-    }
-  }
-  return [...markers]
-}
-
-function collectAnchoredNames(
-  segments: readonly string[],
-  _vendorMarkers: readonly TerminalAgent[]
-): TerminalAgent[] {
+function collectAnchoredNames(segments: readonly string[]): TerminalAgent[] {
   const anchored = new Set<TerminalAgent>()
 
   for (const segment of segments) {
@@ -141,15 +120,6 @@ function collectAnchoredNames(
     if (synthetic) {
       anchored.add(synthetic)
     }
-    if (isClaudeIdentityFrameSegment(segment)) {
-      anchored.add('claude')
-    }
-
-    // Parse agy identity plus Gemini model metadata structurally instead of giving Gemini a competitor-specific exception.
-    const undecorated = stripLeadingAgentTitleDecorationOrEmpty(segment).trim()
-    if (ANTIGRAVITY_MODEL_TITLE_RE.test(undecorated)) {
-      anchored.add('antigravity')
-    }
   }
 
   return [...anchored]
@@ -168,7 +138,6 @@ function observerFrameStart(title: string): number {
       isOpenCodeNativeTitleHeader(header) ||
       undecorated.startsWith('🐋') ||
       agentForNamedTitlePrefix(header) ||
-      ANTIGRAVITY_MODEL_TITLE_RE.test(undecorated) ||
       !neutralWrapper
     ) {
       break
@@ -201,13 +170,12 @@ function collectObserverAnchors(title: string): TerminalAgent[] {
   } else if (isDshTerminalTitle(segment) && undecorated.startsWith('🐋')) {
     agent = 'dsh'
   } else if (genericClaude) {
-    agent = agentForNativeFrame(segment) === 'claude' ? 'claude' : null
+    agent = null
   } else {
     agent =
       agentForNativeFrame(segment) ??
       agentForWholeTitle(segment) ??
       agentForSyntheticTitle(segment) ??
-      (ANTIGRAVITY_MODEL_TITLE_RE.test(undecorated) ? 'antigravity' : null) ??
       (!suffixAgent ? agentForShellCommand(segment) : null)
   }
   if (agent) {
@@ -225,15 +193,12 @@ function collectTitleEvidence(title: string, nativeFrames: boolean): AgentTitleE
   }
 
   const segments = getEvidenceTitleSegments(title)
-  const vendorMarkers = collectVendorMarkers(segments)
+  const vendorMarkers: TerminalAgent[] = []
   const anchoredNames = nativeFrames
     ? collectObserverAnchors(title)
-    : collectAnchoredNames(segments, vendorMarkers)
+    : collectAnchoredNames(segments)
   const anchoredSet = new Set(anchoredNames)
-  const anchoredLabelNames = namesConsumedByAnchoredLabels(segments, anchoredSet)
-  const freeTextNames = namesIn(title).filter(
-    (agent) => !anchoredSet.has(agent) && !anchoredLabelNames.has(agent)
-  )
+  const freeTextNames = namesIn(title).filter((agent) => !anchoredSet.has(agent))
   const evidence = { vendorMarkers, anchoredNames, freeTextNames } as const
 
   if (anchoredNames.length === 1) {

@@ -1,87 +1,16 @@
 import { generationOptionTokens, type GenerationArgument } from './generation-argument'
 import { findOptionOccurrence } from '../../../cli/command-option-occurrence'
-import { stripAntigravityPolicyArgs } from './antigravity-recipe-options'
 import { compactRecipeOptions, findRecipeOption } from './commit-message-generation-options'
 
 export function taskPolicyRecipeArgs(
   agent: string,
   args: string[],
-  options: { toolFree?: boolean; isPrefix?: boolean; binary?: string } = {}
+  _options: { toolFree?: boolean; isPrefix?: boolean; binary?: string } = {}
 ): string[] {
-  if (agent === 'antigravity') {
-    return stripAntigravityPolicyArgs(
-      args,
-      options.toolFree === true,
-      options.isPrefix === true,
-      options.binary
-    )
-  }
   if (agent === 'jcode') {
     return compactRecipeOptions(args, ['--tool-profile', '--tools'])
   }
-  if (agent === 'codex') {
-    const result = compactRecipeOptions(args, ['--sandbox', '-s']).filter(
-      (token) =>
-        !['--dangerously-bypass-approvals-and-sandbox', '--yolo', '--full-auto'].includes(token)
-    )
-    let option = findOptionOccurrence(result, ['--enable'], true)
-    while (option) {
-      const next = option.index + option.consumed
-      if (option.value === 'apps' || option.value === 'plugins') {
-        result.splice(option.index, option.consumed)
-        option = findOptionOccurrence(result, ['--enable'], true, [], option.index)
-      } else {
-        option = findOptionOccurrence(result, ['--enable'], true, [], next)
-      }
-    }
-    return result
-  }
-  if (agent !== 'copilot') {
-    return args
-  }
-  const result: string[] = []
-  for (let index = 0; index < args.length; index++) {
-    const token = args[index]
-    if (token === '--') {
-      return [...result, ...args.slice(index)]
-    }
-    if (token.startsWith('--available-tools=')) {
-      continue
-    }
-    if (token === '--available-tools') {
-      while (args[index + 1] !== undefined && !args[index + 1].startsWith('-')) {
-        index++
-      }
-    } else {
-      result.push(token)
-    }
-  }
-  return result
-}
-
-export function codexRecipeConfigArgs(args: string[]): string[] {
-  const valueOptions = [
-    '-c',
-    '--config',
-    '-p',
-    '--profile',
-    '--profile-v2',
-    '-C',
-    '--cd',
-    '--enable',
-    '--disable',
-    '--local-provider'
-  ]
-  const result: string[] = []
-  for (let index = 0; index < args.length; index++) {
-    const option = findOptionOccurrence(args, valueOptions, true, [], index)
-    if (!option) {
-      break
-    }
-    result.push(...args.slice(option.index, option.index + option.consumed))
-    index = option.index + option.consumed - 1
-  }
-  return result
+  return args
 }
 
 function applyRecipeOptionOverride<T extends GenerationArgument>(args: {

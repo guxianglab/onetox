@@ -19,24 +19,8 @@ import {
   formatWebhookTrigger,
   parseWebhookTrigger
 } from '../webhooks/webhook-trigger-spec'
-import {
-  describeGoogleTrigger,
-  formatGoogleTrigger,
-  parseGoogleTrigger
-} from '../google/google-event-trigger-spec'
-import { isGoogleTrigger } from '../../shared/automation-google-triggers'
 
-const FILTER_KEYS = [
-  'in',
-  'project',
-  'contains',
-  'subject',
-  'from',
-  'except',
-  'on',
-  'label',
-  'run'
-] as const
+const FILTER_KEYS = ['in', 'contains', 'subject', 'from', 'except', 'label', 'run'] as const
 type FilterKey = (typeof FILTER_KEYS)[number]
 
 // A word, or key="quoted value" where \" and \\ stand for themselves.
@@ -47,9 +31,7 @@ function invalid(message: string): RuntimeClientError {
 }
 
 const EVENTS: Pick<AutomationConnectorEventTrigger, 'source' | 'event'>[] = [
-  ...AUTOMATION_EVENT_KINDS.slack.map((event) => ({ source: 'slack' as const, event })),
-  ...AUTOMATION_EVENT_KINDS.github.map((event) => ({ source: 'github' as const, event })),
-  ...AUTOMATION_EVENT_KINDS.linear.map((event) => ({ source: 'linear' as const, event }))
+  ...AUTOMATION_EVENT_KINDS.github.map((event) => ({ source: 'github' as const, event }))
 ]
 
 function eventOf(head: string): Pick<AutomationConnectorEventTrigger, 'source' | 'event'> {
@@ -84,7 +66,7 @@ function filtersOf(spec: string, tokens: RegExpMatchArray[]): Map<FilterKey, str
     const known = FILTER_KEYS.find((entry) => entry === key)
     if (!known) {
       throw invalid(
-        `Unknown filter "${written}" in --on "${spec}". Use in=, project=, contains=, subject=, from=, except=, on=mine, label= or run=.`
+        `Unknown filter "${written}" in --on "${spec}". Use in=, contains=, subject=, from=, except=, label= or run=.`
       )
     }
     if (filters.has(known) || !value) {
@@ -104,32 +86,24 @@ export function formatAutomationEventTrigger(trigger: AutomationEventTrigger): s
   if (isWebhookTrigger(trigger)) {
     return formatWebhookTrigger(trigger)
   }
-  if (isGoogleTrigger(trigger)) {
-    return formatGoogleTrigger(trigger)
-  }
   return [
     `${trigger.source}.${trigger.event}`,
     ...(trigger.in?.length ? [`in=${quoteValue(trigger.in.join(','))}`] : []),
-    ...(trigger.project?.length ? [`project=${quoteValue(trigger.project.join(','))}`] : []),
     ...(trigger.textContains ? [`contains=${quoteValue(trigger.textContains)}`] : []),
     ...(trigger.label ? [`label=${quoteValue(trigger.label)}`] : []),
     ...(trigger.run ? [`run=${trigger.run}`] : []),
     ...(trigger.subject ? [`subject=${quoteValue(trigger.subject)}`] : []),
-    ...own.peopleFilters(trigger, quoteValue),
-    ...(trigger.onOwnerMessage ? ['on=mine'] : [])
+    ...own.peopleFilters(trigger, quoteValue)
   ].join(' ')
 }
 
 export function parseAutomationEventTrigger(spec: string): AutomationEventTrigger {
   const [head, ...rest] = [...spec.matchAll(TOKEN)]
   if (!head || head[3] === undefined) {
-    throw invalid(`--on needs an event such as slack.mentioned, not "${spec}".`)
+    throw invalid(`--on needs an event such as github.labeled, not "${spec}".`)
   }
   if (head[3] === 'webhook.call') {
     return parseWebhookTrigger(spec, entriesOf(spec, rest))
-  }
-  if (head[3] === 'gmail.new_email' || head[3] === 'calendar.starting_soon') {
-    return parseGoogleTrigger(spec, head[3], entriesOf(spec, rest))
   }
   const filters = filtersOf(spec, rest)
   const sourceEvent = eventOf(head[3])
@@ -147,25 +121,8 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
   if (ids?.some((place) => !place)) {
     throw invalid(`--on "${spec}" needs in= to list places, separated by commas.`)
   }
-  const projects = filters
-    .get('project')
-    ?.split(',')
-    .map((project) => project.trim())
-  if (projects && sourceEvent.source !== 'linear') {
-    throw invalid(`--on "${spec}": project= is for Linear events only.`)
-  }
-  // A blank project would silently widen the rule to every project.
-  if (projects?.some((project) => !project)) {
-    throw invalid(`--on "${spec}" needs project= to list projects, separated by commas.`)
-  }
   const { others, fromOwner } = own.parseFromPeople(spec, sourceEvent, filters.get('from'))
   const except = own.parseExceptPeople(spec, filters.get('except'))
-  const onMine = filters.get('on')
-  if (onMine !== undefined && (onMine !== 'mine' || head[3] !== 'slack.reaction')) {
-    throw invalid(
-      `--on "${spec}": on=mine is for slack.reaction only, for reactions on your own messages.`
-    )
-  }
   const label = filters.get('label')?.trim()
   if (label !== undefined && head[3] !== 'github.labeled') {
     throw invalid(`--on "${spec}": label= is for github.labeled only.`)
@@ -180,14 +137,12 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
     { id: '' },
     sourceEvent,
     (waited.in ?? ids)?.length ? { in: [...new Set(waited.in ?? ids)].sort() } : {},
-    projects ? { project: [...new Set(projects)].sort() } : {},
     filters.has('contains') ? { textContains: filters.get('contains') } : {},
     label ? { label } : {},
     waited.run ? { run: waited.run } : {},
     onSubject ? { subject: legacySubjectOf(sourceEvent.source, onSubject) ?? onSubject } : {},
     others?.length ? { from: [...new Set(others)].sort() } : {},
     except ? { exceptFrom: except } : {},
-    onMine ? { onOwnerMessage: true as const } : {},
     fromOwner ? { fromOwner: true as const } : {}
   )
   // The same rule keeps its id, so run history and the cloud's copy still name it after an edit; the
@@ -229,20 +184,15 @@ export function describeAutomationEventTrigger(trigger: AutomationEventTrigger):
   if (isWebhookTrigger(trigger)) {
     return describeWebhookTrigger(trigger)
   }
-  if (isGoogleTrigger(trigger)) {
-    return describeGoogleTrigger(trigger)
-  }
   const words: Record<string, string> = EVENT_WORDS[trigger.source]
   return [
     words[trigger.event] ?? `${trigger.source}.${trigger.event}`,
     ...(trigger.in?.length ? [`in ${trigger.in.join(', ')}`] : []),
-    ...(trigger.project?.length ? [`in project ${trigger.project.join(', ')}`] : []),
     ...(trigger.subject ? [`on ${trigger.subject}`] : []),
     ...(trigger.textContains ? [`containing "${trigger.textContains}"`] : []),
     ...(trigger.label ? [`labeled "${trigger.label}"`] : []),
     ...(trigger.run ? [`run ${trigger.run}`] : []),
     ...(own.peopleOf(trigger).length ? [`from ${own.peopleOf(trigger, 'you').join(', ')}`] : []),
-    ...(trigger.exceptFrom?.length ? [`except from ${trigger.exceptFrom.join(', ')}`] : []),
-    ...(trigger.onOwnerMessage ? ['on your own messages'] : [])
+    ...(trigger.exceptFrom?.length ? [`except from ${trigger.exceptFrom.join(', ')}`] : [])
   ].join(', ')
 }

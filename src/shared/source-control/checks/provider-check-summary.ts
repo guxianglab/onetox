@@ -1,7 +1,7 @@
 import type {
   CheckStatus,
   ProviderCheckSummary
-} from '../../github/pull-requests/pull-request-types'
+} from '../hosted-review/pull-request-types'
 
 export type CheckOutcome = 'passed' | 'failed' | 'pending' | 'neutral'
 

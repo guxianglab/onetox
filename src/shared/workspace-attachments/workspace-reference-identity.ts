@@ -1,5 +1,3 @@
-import { parseJiraIssueUrl, JIRA_ISSUE_KEY_PATTERN } from '../jira/jira-issue-url'
-import { parseLinearIssueInput, parseLinearIssueUrlIntent } from '../linear/links'
 import { getTaskSourceCacheScope } from '../work-items/task-source-context'
 import type { WorkspaceAttachment } from '../worktree/types'
 import { getPublicForgeProviderForHost } from '../git/remotes/public-forge-host'
@@ -21,9 +19,6 @@ const PUBLIC_REFERENCE_HOSTS = new Set([
 ])
 
 function referenceHostProvider(host: string): WorkspaceAttachment['provider'] | undefined {
-  if (host === 'linear.app') {
-    return 'linear'
-  }
   return PUBLIC_REFERENCE_HOSTS.has(host)
     ? (getPublicForgeProviderForHost(host) ?? undefined)
     : undefined
@@ -90,40 +85,11 @@ function parseReferenceRoute(
   providerHint: WorkspaceAttachment['provider'] | undefined,
   input: string
 ): WorkspaceAttachment {
-  const linear = parseLinearIssueUrlIntent(url.href)
-  if (linear) {
-    url.pathname = `/${linear.organizationUrlKey.toLowerCase()}/issue/${linear.identifier}`
-    return {
-      provider: 'linear',
-      type: 'issue',
-      number: 0,
-      identifier: linear.identifier,
-      linearIdentifier: linear.identifier,
-      linearOrganizationUrlKey: linear.organizationUrlKey.toLowerCase(),
-      url: url.href
-    }
-  }
-  // Git hosts (and Bitbucket Server /repos/ file views) also serve /browse/KEY-1 paths.
-  const jira =
-    (!providerHint || providerHint === 'jira') && !url.pathname.includes('/repos/')
-      ? parseJiraIssueUrl(input)
-      : null
-  if (jira) {
-    url.pathname = `${jira.sitePath}/browse/${jira.issueKey}`
-    return {
-      provider: 'jira',
-      type: 'issue',
-      number: 0,
-      identifier: jira.issueKey,
-      jiraIdentifier: jira.issueKey,
-      url: url.href
-    }
-  }
   // /-/work_items/N is GitLab's newer route for issues.
   const gitlab = /^(\/.+)\/-\/(merge_requests|issues|work_items)\/(\d+)(?:\/.*)?$/.exec(
     toGitLabIssueRoutePath(url.pathname)
   )
-  if (gitlab && url.hostname !== 'github.com' && url.hostname !== 'linear.app') {
+  if (gitlab && url.hostname !== 'github.com') {
     return numberedReference(
       url,
       'gitlab',
@@ -132,30 +98,15 @@ function parseReferenceRoute(
       gitlab[3]
     )
   }
-  const azure = /^(\/.+\/_git\/[^/]+)\/pullrequest\/(\d+)(?:\/.*)?$/.exec(url.pathname)
-  if (azure) {
-    return numberedReference(url, 'azure-devops', 'pr', `${azure[1]}/pullrequest`, azure[2])
-  }
-  const bitbucket = /^(\/.+)\/pull-requests\/(\d+)(?:\/.*)?$/.exec(url.pathname)
-  if (
-    bitbucket &&
-    (url.hostname === 'bitbucket.org' ||
-      /\/projects\/[^/]+\/repos\/[^/]+$/.test(bitbucket[1]) ||
-      providerHint === 'bitbucket')
-  ) {
-    return numberedReference(url, 'bitbucket', 'pr', `${bitbucket[1]}/pull-requests`, bitbucket[2])
-  }
   const git = /^(\/[^/]+\/[^/]+)\/(pull|pulls|issues)\/(\d+)(?:\/.*)?$/.exec(url.pathname)
-  if (git && url.hostname !== 'linear.app' && url.hostname !== 'gitlab.com') {
+  if (git && url.hostname !== 'gitlab.com') {
     const provider =
       url.hostname === 'github.com' || git[2] === 'pull'
         ? 'github'
         : url.hostname === 'codeberg.org' || git[2] === 'pulls'
           ? 'gitea'
-          : url.hostname === 'bitbucket.org'
-            ? 'bitbucket'
-            : providerHint
-    if (provider === 'github' || provider === 'gitea' || provider === 'bitbucket') {
+          : providerHint
+    if (provider === 'github' || provider === 'gitea') {
       if (
         (git[2] === 'pulls' && provider !== 'gitea') ||
         (git[2] === 'pull' && provider !== 'github')
@@ -185,10 +136,6 @@ function externalUrl(item: WorkspaceAttachment): string | undefined {
     return item.url
   }
   const identity = item.taskSourceContext?.providerIdentity
-  const identifier = getWorkspaceReferenceIdentifier(item)
-  if (item.provider === 'linear' && item.linearOrganizationUrlKey && identifier) {
-    return `https://linear.app/${encodeURIComponent(item.linearOrganizationUrlKey)}/issue/${encodeURIComponent(identifier)}`
-  }
   if (!identity || identity.provider !== item.provider) {
     return undefined
   }
@@ -199,11 +146,7 @@ function externalUrl(item: WorkspaceAttachment): string | undefined {
       return identity.webUrl
         ? `${identity.webUrl.replace(/\/+$/, '')}/-/${item.type === 'mr' ? 'merge_requests' : 'issues'}/${item.number}`
         : undefined
-    case 'jira':
-      return identity.siteUrl && identifier
-        ? `${identity.siteUrl.replace(/\/+$/, '')}/browse/${identifier}`
-        : undefined
-    case 'linear':
+    default:
       return undefined
   }
 }
@@ -260,10 +203,6 @@ export function getWorkspaceReferenceIdentity(item: WorkspaceAttachment): string
 
 export function parseWorkspaceReferenceQuery(input: string): WorkspaceReferenceQuery {
   const value = input.trim()
-  const linear = parseLinearIssueInput(value)
-  if (JIRA_ISSUE_KEY_PATTERN.test(value) || (linear && !value.includes('://'))) {
-    return { kind: 'issue-key', identifier: value.toUpperCase() }
-  }
   try {
     return {
       kind: 'url',

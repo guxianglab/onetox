@@ -6,98 +6,6 @@ import { agentPermissionArgs, agentPermissionChoices } from './tui-agent-permiss
 import { tokenizeStartupCommand, type AgentStartupShell } from '../startup/tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
 
-export const CODEX_PERMISSION_CONFIG_ROOTS = [
-  'approval_policy',
-  'sandbox_mode',
-  'approvals_reviewer',
-  'sandbox_workspace_write'
-] as const
-
-const CLAUDE_PERMISSION_OPTIONS = [
-  '--permission-mode',
-  '--dangerously-skip-permissions',
-  '--allow-dangerously-skip-permissions',
-  '--permission-prompt-tool',
-  '--permission-prompts',
-  '--allowedTools',
-  '--allowed-tools',
-  '--disallowedTools',
-  '--disallowed-tools'
-]
-// Zero-operand switches from Claude's CLI help; optional-value options remain uncertain.
-const CLAUDE_SWITCHES = [
-  '--allow-dangerously-skip-permissions',
-  '--ax-screen-reader',
-  '--bg',
-  '--background',
-  '--bare',
-  '--brief',
-  '--chrome',
-  '-c',
-  '--continue',
-  '--dangerously-skip-permissions',
-  '--desktop',
-  '--disable-slash-commands',
-  '--exclude-dynamic-system-prompt-sections',
-  '--fork-session',
-  '--forward-subagent-text',
-  '-h',
-  '--help',
-  '--ide',
-  '--include-hook-events',
-  '--include-partial-messages',
-  '--no-chrome',
-  '--no-session-persistence',
-  '-p',
-  '--print',
-  '--replay-user-messages',
-  '--restricted',
-  '--safe-mode',
-  '--strict-mcp-config',
-  '--verbose',
-  '-v',
-  '--version'
-]
-const EXTRA_CARRIERS: Partial<Record<TuiAgent, readonly string[]>> = {
-  claude: CLAUDE_PERMISSION_OPTIONS,
-  'claude-agent-teams': CLAUDE_PERMISSION_OPTIONS,
-  codex: ['-a', '--ask-for-approval', '-s', '--sandbox', '--yolo', '--not-so-yolo', '--full-auto'],
-  // Why: agy parses Go flags, accepting single-dash aliases for --mode and --dangerously-skip-permissions.
-  antigravity: ['-mode', '-dangerously-skip-permissions']
-}
-const CODEX_VALUES = [
-  '-a',
-  '--ask-for-approval',
-  '-s',
-  '--sandbox',
-  '-c',
-  '--config',
-  '-m',
-  '--model',
-  '--local-provider',
-  '--enable',
-  '--disable'
-]
-const EXTRA_VALUES: Partial<Record<TuiAgent, readonly string[]>> = {
-  codex: CODEX_VALUES,
-  antigravity: ['-mode']
-}
-const EXTRA_SWITCHES: Partial<Record<TuiAgent, readonly string[]>> = {
-  claude: CLAUDE_SWITCHES,
-  'claude-agent-teams': CLAUDE_SWITCHES
-}
-const MODEL_VALUES = ['--model', '--effort']
-export const CLAUDE_VARIADIC = [
-  '--tools',
-  '--allowedTools',
-  '--allowed-tools',
-  '--disallowedTools',
-  '--disallowed-tools',
-  '--add-dir',
-  '--mcp-config',
-  '--betas',
-  '--plugin-dir'
-]
 export const PERMISSION_LAUNCH_GRAMMARS: readonly AgentStartupShell[] = [
   'posix',
   'powershell',
@@ -110,23 +18,10 @@ function words(text: string): string[] {
 }
 
 export function optionName(agent: TuiAgent, token: string): string {
-  // Why: Go flags like agy's -mode are multi-letter single-dash names, not packed -m<value>.
-  if (
-    agent !== 'antigravity' &&
-    ((agent === 'codex' && /^-[acs].+/.test(token)) || /^-m.+/.test(token))
-  ) {
+  if (agent === 'dsh' && /^-m.+/.test(token)) {
     return token.slice(0, 2)
   }
   return token.split('=', 1)[0]
-}
-
-/** Literal CLI roots: shell quoting is already removed; TOML quoted keys are not decoded. */
-function isPermissionConfig(value: string | undefined): boolean {
-  if (!value?.includes('=')) {
-    return false
-  }
-  const root = value.slice(0, value.indexOf('=')).trim().split('.')[0]
-  return CODEX_PERMISSION_CONFIG_ROOTS.some((key) => key === root)
 }
 
 type PermissionOptionInventory = {
@@ -140,9 +35,9 @@ export function permissionOptionInventory(agent: TuiAgent): PermissionOptionInve
     const tokens = words(agentPermissionArgs(agent, choice))
     return tokens.map((token, index) => ({ token, next: tokens[index + 1] }))
   })
-  const carriers = new Set(EXTRA_CARRIERS[agent])
-  const values = new Set(EXTRA_VALUES[agent])
-  const switches = new Set(EXTRA_SWITCHES[agent])
+  const carriers = new Set<string>()
+  const values = new Set<string>()
+  const switches = new Set<string>()
   for (const { token, next } of recipes) {
     if (!token.startsWith('-')) {
       continue
@@ -171,7 +66,6 @@ export function analyzeAgentChoiceWords(
   tokens: readonly string[],
   inventory = permissionOptionInventory(agent)
 ) {
-  const claude = agent === 'claude' || agent === 'claude-agent-teams'
   const required = agentRequiredValueOptions(agent)
   const roles: string[] = []
   const optionIndices = new Set<number>()
@@ -194,22 +88,12 @@ export function analyzeAgentChoiceWords(
     const value = inline
       ? token.slice(name.length + (token[name.length] === '=' ? 1 : 0))
       : tokens[index + 1]
-    const policy =
-      inventory.carriers.has(name) ||
-      (agent === 'codex' && ['-c', '--config'].includes(name) && isPermissionConfig(value))
+    const policy = inventory.carriers.has(name)
     if (policy) {
       carrierIndices.push(index)
     }
-    const knownValue =
-      inventory.values.has(name) ||
-      required.includes(name) ||
-      (['claude', 'claude-agent-teams', 'grok', 'codex'].includes(agent) &&
-        MODEL_VALUES.includes(name))
-    const known =
-      knownValue ||
-      inventory.carriers.has(name) ||
-      inventory.switches.has(name) ||
-      (agent === 'codex' && ['--search', '--oss', '--no-alt-screen'].includes(name))
+    const knownValue = inventory.values.has(name) || required.includes(name)
+    const known = knownValue || inventory.carriers.has(name) || inventory.switches.has(name)
     roles[index] = uncertain || !known ? 'uncertain' : `option:${name}`
     if (!uncertain && known) {
       optionIndices.add(index)
@@ -225,11 +109,6 @@ export function analyzeAgentChoiceWords(
       continue
     }
     roles[++index] = uncertain ? 'uncertain' : `value:${name}`
-    if (claude && CLAUDE_VARIADIC.includes(name)) {
-      while (tokens[index + 1] !== undefined && !tokens[index + 1].startsWith('-')) {
-        roles[++index] = uncertain ? 'uncertain' : `value:${name}`
-      }
-    }
   }
   return { roles, optionIndices, carrier: carrierIndices.length > 0, carrierIndices }
 }

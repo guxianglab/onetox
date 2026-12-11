@@ -111,14 +111,8 @@ describe('enterprise branding and agent allowlist', () => {
     for (const agent of ENTERPRISE_ALLOWED_TUI_AGENTS) {
       expect(isAgentAllowedByEnterprisePolicy(agent, 'enterprise')).toBe(true)
     }
-    expect(isAgentAllowedByEnterprisePolicy('claude', 'enterprise')).toBe(false)
-    expect(isAgentAllowedByEnterprisePolicy('codex', 'enterprise')).toBe(false)
-    expect(isAgentAllowedByEnterprisePolicy('cursor', 'enterprise')).toBe(false)
-    expect(isAgentAllowedByEnterprisePolicy('gemini', 'enterprise')).toBe(false)
 
     const disabled = getEnterpriseDisabledTuiAgents('enterprise')
-    expect(disabled).toContain('claude')
-    expect(disabled).toContain('codex')
     expect(disabled).not.toContain('opencode')
     expect(disabled).not.toContain('opencode2')
     expect(disabled).not.toContain('dsh')
@@ -189,8 +183,6 @@ describe('enterprise settings defaults and enforcement', () => {
 
     const enforced = enforceEnterpriseSettingsPolicy(base, 'enterprise', env)
     expect(enforced.defaultTuiAgent).toBe('opencode')
-    expect(enforced.disabledTuiAgents).toContain('claude')
-    expect(enforced.disabledTuiAgents).toContain('codex')
     expect(enforced.disabledTuiAgents).not.toContain('opencode')
     expect(enforced.visibleTaskProviders).toEqual(['gitlab'])
     expect(enforced.defaultTaskSource).toBe('gitlab')

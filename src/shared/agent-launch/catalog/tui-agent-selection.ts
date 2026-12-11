@@ -27,7 +27,7 @@ export const TUI_AGENT_AUTO_PICK_ORDER = [
   'dsh'
 ] as const satisfies readonly TuiAgent[]
 
-// Fresh installs show Agent Teams; the migration separately preserves legacy hidden defaults.
+// Fresh installs enable every retained terminal agent.
 export const DEFAULT_DISABLED_TUI_AGENTS = [] as const satisfies readonly TuiAgent[]
 
 export function pickTuiAgent(

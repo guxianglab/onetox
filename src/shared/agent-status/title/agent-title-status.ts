@@ -1,49 +1,20 @@
 import { getDeepSeekBuildTitleStatus } from './providers/dsb-terminal-title'
-import { qoderTitleStatus } from './providers/qoder-terminal-title'
 import { mcodeTitleStatus } from './providers/mcode-terminal-title'
 import { isJcodeIdentityTerminalTitle } from './providers/jcode-terminal-title'
-import { cursorTitleStatus } from './providers/cursor-terminal-title'
 import {
-  AGY_AGENT_NAME_RE,
-  DROID_AGENT_NAME_RE,
-  HERMES_AGENT_NAME_RE,
-  titleHasAgentName
-} from './agent-name-token-match'
-import {
-  CLAUDE_IDLE,
-  GEMINI_IDLE,
-  GEMINI_PERMISSION,
-  GEMINI_WORKING,
   QUARTER_CIRCLE_SPINNER_RE,
   containsAgentSpinnerGlyph,
   containsQuarterCircleSpinner
 } from './agent-title-glyphs'
 import {
-  CURSOR_NATIVE_TITLE_LOWER,
   STRONG_IDLE_KEYWORDS_RE,
   STRONG_PERMISSION_KEYWORDS_RE,
   STRONG_WORKING_KEYWORDS_RE,
   containsLegacyAgentName,
-  isClaudeManagementTitle,
-  isPiAgentTitle,
-  isPiTerminalTitle,
-  isGeminiTerminalTitle,
-  leadingGeminiGlyphStatus,
-  grokFrameTitleStatus,
-  GROK_PERMISSION_TITLE,
-  GROK_WORKING_TITLE,
   type AgentStatus
 } from './agent-title-core'
-import { isDshTerminalTitle } from './providers/dsh-terminal-title'
-
 import { isOpenCodeNativeTitle } from './providers/opencode-terminal-title'
-import {
-  getPiCompatibleTitleSeparatorStatus,
-  getPiCompatibleSyntheticAgentStatus
-} from './providers/pi-compatible-synthetic-title'
-import { getPiStateTitleStatus } from './providers/pi-state-title-marker'
 import { getWrapperTitleSegments } from './terminal-title-wrapper-segments'
-import { resolveExplicitTerminalTitleAgentType } from './terminal-title-agent-type'
 import { memoizeTitleClassification } from './terminal-title-classification-memo'
 
 /** Where a working agent settled: at rest, or on a prompt that needs the user. */
@@ -148,117 +119,25 @@ export function createAgentStatusTracker(
 }
 
 /**
- * Normalize high-churn agent titles into stable display labels before storage.
+ * Remaining agents keep the raw terminal title. Deleted-agent glyph stamps are gone.
  */
 export function normalizeTerminalTitle(title: string): string {
-  const proposal = proposeTerminalTitle(title)
-  return proposal === title ||
-    resolveExplicitTerminalTitleAgentType(title) === resolveExplicitTerminalTitleAgentType(proposal)
-    ? proposal
-    : title
-}
-
-const GEMINI_DISPLAY_LABEL = 'Gemini CLI'
-const QODER_DISPLAY_LABEL = 'Qoder CLI'
-const QODER_CN_DISPLAY_LABEL = 'Qoder CLI CN'
-const QODER_TITLE_GLYPHS = { working: GEMINI_WORKING, permission: '▲', idle: GEMINI_IDLE } as const
-const DESTRUCTIVE_TITLE_STAMPS: ReadonlySet<string> = new Set([
-  ...[GEMINI_WORKING, GEMINI_PERMISSION, GEMINI_IDLE].map(
-    (glyph) => `${glyph} ${GEMINI_DISPLAY_LABEL}`
-  ),
-  ...Object.values(QODER_TITLE_GLYPHS).flatMap((glyph) =>
-    [QODER_DISPLAY_LABEL, QODER_CN_DISPLAY_LABEL].map((label) => `${glyph} ${label}`)
-  ),
-  GROK_WORKING_TITLE,
-  GROK_PERMISSION_TITLE
-])
-
-export function isNormalizedAgentTitleStamp(title: string): boolean {
-  return DESTRUCTIVE_TITLE_STAMPS.has(title)
-}
-
-function proposeTerminalTitle(title: string): string {
-  if (getDeepSeekBuildTitleStatus(title)) {
-    return title
-  }
-  const qoderStatus = qoderTitleStatus(title)
-  if (qoderStatus) {
-    const label = title.includes(QODER_CN_DISPLAY_LABEL)
-      ? QODER_CN_DISPLAY_LABEL
-      : QODER_DISPLAY_LABEL
-    return `${QODER_TITLE_GLYPHS[qoderStatus]} ${label}`
-  }
-  if (!title) {
-    return title
-  }
-
-  // Pi/OMP explicit markers outrank Gemini glyphs embedded in free-form session/cwd labels.
-  if (!getPiStateTitleStatus(title) && isGeminiTerminalTitle(title)) {
-    const status = detectAgentStatusFromTitle(title)
-    if (status === 'permission') {
-      return `${GEMINI_PERMISSION} ${GEMINI_DISPLAY_LABEL}`
-    }
-    if (status === 'working') {
-      return `${GEMINI_WORKING} ${GEMINI_DISPLAY_LABEL}`
-    }
-    // Require a leading idle glyph before stamping Gemini rest state; a buried glyph is not readiness evidence.
-    if (status === 'idle' && leadingGeminiGlyphStatus(title) === 'idle') {
-      return `${GEMINI_IDLE} ${GEMINI_DISPLAY_LABEL}`
-    }
-  }
-
-  // Canonicalize Pi/OMP braille frames in place, including medial frames and multiplexer segments, retaining session/cwd (#16093, #8032).
-  if (getWrapperTitleSegments(title).some(isPiAgentTitle)) {
-    return canonicalizeBrailleSpinnerFrame(title)
-  }
-
-  // Collapse Grok spinner/activity/blink churn to one label per state; idle titles pass through so the final semantic title remains (#7863).
-  const grokStatus = grokFrameTitleStatus(title)
-  if (grokStatus) {
-    return grokStatus === 'permission' ? GROK_PERMISSION_TITLE : GROK_WORKING_TITLE
-  }
-
   return title
 }
 
-/** Why: any braille frame reads as the same animation step, so consecutive frames dedupe. */
-function canonicalizeBrailleSpinnerFrame(title: string): string {
-  let canonical = ''
-  for (const char of title) {
-    const codePoint = char.codePointAt(0)
-    canonical +=
-      codePoint !== undefined && codePoint >= 0x2800 && codePoint <= 0x28ff ? '\u280b' : char
-  }
-  return canonical
-}
-
-// agy titles carry its conversation summary and its waits arrive only through hooks.
 function hasPermissionTitleSegment(title: string): boolean {
   return getWrapperTitleSegments(title).some(
     (segment) =>
-      !AGY_AGENT_NAME_RE.test(segment) &&
-      !titleHasAgentName(segment, 'antigravity') &&
-      (containsLegacyAgentName(segment) ||
-        DROID_AGENT_NAME_RE.test(segment) ||
-        HERMES_AGENT_NAME_RE.test(segment)) &&
-      STRONG_PERMISSION_KEYWORDS_RE.test(segment)
+      containsLegacyAgentName(segment) && STRONG_PERMISSION_KEYWORDS_RE.test(segment)
   )
 }
 
 function computeAgentStatusFromTitle(title: string): AgentStatus | null {
-  const providerStatus =
-    getDeepSeekBuildTitleStatus(title) ??
-    qoderTitleStatus(title) ??
-    cursorTitleStatus(title) ??
-    mcodeTitleStatus(title) ??
-    grokFrameTitleStatus(title)
+  const providerStatus = getDeepSeekBuildTitleStatus(title) ?? mcodeTitleStatus(title)
   if (providerStatus) {
     return providerStatus
   }
-  if (!title || isClaudeManagementTitle(title)) {
-    return null
-  }
-  if (title.trim().toLowerCase() === CURSOR_NATIVE_TITLE_LOWER) {
+  if (!title) {
     return null
   }
 
@@ -266,49 +145,14 @@ function computeAgentStatusFromTitle(title: string): AgentStatus | null {
     return containsAgentSpinnerGlyph(title) ? 'working' : 'idle'
   }
 
-  // Pi/OMP explicit markers outrank glyphs/keywords embedded in free-form cwd/session labels.
-  const piStateStatus = getPiStateTitleStatus(title)
-  if (piStateStatus) {
-    return piStateStatus
-  }
-
-  // DSH uses Gemini's ✦ working glyph at rest; ignore it here. DSH braille covers active spinners and hooks remain authoritative.
-  if (!isDshTerminalTitle(title)) {
-    const geminiGlyphStatus = leadingGeminiGlyphStatus(title)
-    if (geminiGlyphStatus) {
-      return geminiGlyphStatus
-    }
-  }
-
-  // Resolve synthetic Pi/OMP idle/permission labels before generic Pi/braille checks.
-  const piCompatibleSyntheticAgentStatus = getPiCompatibleSyntheticAgentStatus(title)
-  if (piCompatibleSyntheticAgentStatus) {
-    return piCompatibleSyntheticAgentStatus
-  }
-
-  if (title.startsWith(`${CLAUDE_IDLE} `) || title === CLAUDE_IDLE) {
-    return 'idle'
-  }
   // Activity comes from jcodePaneTitleStatus; the identity alone says Jcode is at rest.
   if (isJcodeIdentityTerminalTitle(title)) {
-    return 'idle'
-  }
-  // Read π ! as blocked before generic idle or OMP user waits disappear.
-  const piCompatibleSeparatorStatus = getPiCompatibleTitleSeparatorStatus(title)
-  if (piCompatibleSeparatorStatus) {
-    return piCompatibleSeparatorStatus
-  }
-  if (isPiTerminalTitle(title)) {
     return 'idle'
   }
   if (containsAgentSpinnerGlyph(title)) {
     return 'working'
   }
-  const hasDroidAgentName = DROID_AGENT_NAME_RE.test(title)
-  const hasHermesAgentName = HERMES_AGENT_NAME_RE.test(title)
-  const hasAgyAgentName = AGY_AGENT_NAME_RE.test(title)
-  const hasLegacyAgentName = containsLegacyAgentName(title)
-  if (!hasLegacyAgentName && !hasDroidAgentName && !hasHermesAgentName && !hasAgyAgentName) {
+  if (!containsLegacyAgentName(title)) {
     return null
   }
   if (hasPermissionTitleSegment(title)) {
@@ -326,11 +170,6 @@ function computeAgentStatusFromTitle(title: string): AgentStatus | null {
   }
   if (title.startsWith('* ')) {
     return 'idle'
-  }
-
-  // Droid hooks own completion; name-only titles cannot end a still-sleeping execute tool.
-  if (hasDroidAgentName && !hasLegacyAgentName) {
-    return null
   }
 
   return 'idle'

@@ -17,11 +17,7 @@ import { withPowerShellCallOperator } from './powershell-call-operator'
 import { TUI_AGENT_CONFIG } from '../catalog/tui-agent-config'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { buildAgentResumeLaunchCommand } from './agent-resume-launch-command'
-import { buildAiVaultResumeShellCommand } from '../../ai-vault/resume/ai-vault-resume-command'
 import { normalizeRuntimePathForComparison } from '../../file-access/cross-platform-path'
-import { parseWslUncPath } from '../../file-access/wsl-paths'
-import { dropRecordedAgentPermissionArgs } from '../permissions/tui-agent-permission-lift'
-import { claudeResumeFolderPrefix, type ClaudeResumeFolder } from './claude-resume-folder'
 import { agentSessionRecordedOnAnotherOs } from './agent-resume-recorded-os'
 
 export function buildAgentResumeStartupPlan(args: {
@@ -45,8 +41,6 @@ export function buildAgentResumeStartupPlan(args: {
   fork?: boolean
   /** OS that runs the agent when `platform` only picks quoting; null when unreported. */
   agentHostPlatform?: NodeJS.Platform | null
-  /** Claude only: the folder this one launch runs in, over the pane's selected account. */
-  claudeResumeFolder?: ClaudeResumeFolder
   /** The shell typing the launch line, by name (`zsh`, `fish`); unset when unknown. */
   typedLineShell?: string
 }): AgentStartupPlan | null {
@@ -56,25 +50,15 @@ export function buildAgentResumeStartupPlan(args: {
   if (!resumeArgv) {
     return null
   }
-  // Why: WSL and Windows chats can't resume on each other by id, nor open the other's Linux session path.
   const { cwd, transcriptPath } = args.providerSession
   const agentHostPlatform =
     args.agentHostPlatform === undefined ? args.platform : args.agentHostPlatform
   if (agentSessionRecordedOnAnotherOs({ cwd, transcriptPath }, agentHostPlatform)) {
     return null
   }
-  // Codex otherwise asks for its old folder, even if deleted (#17745). Keep before resume so argv removal preserves the folder choice.
-  const argv =
-    args.agent === 'codex' && args.resumeInLaunchCwd
-      ? [resumeArgv[0], '-c', 'tui.resume_cwd=current', ...resumeArgv.slice(1)]
-      : resumeArgv
+  const argv = resumeArgv
   const shell = resolveStartupShell(args.platform, args.shell)
-  // Why: Codex restores a resumed thread's saved permissions unless the launch passes one, so
-  // replaying Orca's launch-time flag would undo a change made inside the session (#10886).
-  const recorded =
-    args.agent === 'codex' && !args.fork
-      ? dropRecordedAgentPermissionArgs(args.agent, args, shell)
-      : args
+  const recorded = args
   const resolvedAgentCommand = recorded.agentCommand?.trim()
   const baseCommand = resolvedAgentCommand
     ? ({
@@ -117,17 +101,12 @@ export function buildAgentResumeStartupPlan(args: {
     buildAgentResumeLaunchCommand(args.agent, suppressedCommand, argv, shell),
     args.shell
   )
-  const resumeCommand = `${claudeResumeFolderPrefix(args.claudeResumeFolder, shell, args.typedLineShell)}${agentLaunch}`
+  const resumeCommand = agentLaunch
   const env = suppression.env ? { ...args.agentEnv, ...suppression.env } : args.agentEnv
   const agentCwd = args.providerSession.cwd
   const launchCommand =
     agentCwd && args.launchCwd && !args.resumeInLaunchCwd && !isSameFolder(agentCwd, args.launchCwd)
-      ? buildAiVaultResumeShellCommand({
-          resumeCommand,
-          cwd: agentCwd,
-          platform: args.platform,
-          shell
-        })
+      ? resumeCommandInFolder(resumeCommand, agentCwd, shell)
       : resumeCommand
   const applied = baseCommand.appliedSessionOptions
   return {
@@ -136,16 +115,26 @@ export function buildAgentResumeStartupPlan(args: {
     expectedProcess: TUI_AGENT_CONFIG[args.agent].expectedProcess,
     followupPrompt: null,
     launchConfig,
-    ...(args.agent === 'codex' ? { startupCommandDelivery: 'shell-ready' as const } : {}),
     ...(Object.keys(applied).length > 0 ? { sessionOptions: { ...applied } } : {}),
     ...(env ? { env: { ...env } } : {})
   }
 }
 
-/** WSL panes start at a UNC path while the agent reports its Linux path. */
+function resumeCommandInFolder(
+  resumeCommand: string,
+  cwd: string,
+  shell: AgentStartupShell
+): string {
+  const quoted = quoteStartupArg(cwd, shell)
+  if (shell === 'cmd') {
+    return `cd /d ${quoted} && ${resumeCommand}`
+  }
+  if (shell === 'powershell') {
+    return `Set-Location -LiteralPath ${quoted}; ${resumeCommand}`
+  }
+  return `cd ${quoted} && ${resumeCommand}`
+}
+
 function isSameFolder(agentCwd: string, launchCwd: string): boolean {
-  const launchPath = parseWslUncPath(launchCwd)?.linuxPath ?? launchCwd
-  return (
-    normalizeRuntimePathForComparison(agentCwd) === normalizeRuntimePathForComparison(launchPath)
-  )
+  return normalizeRuntimePathForComparison(agentCwd) === normalizeRuntimePathForComparison(launchCwd)
 }

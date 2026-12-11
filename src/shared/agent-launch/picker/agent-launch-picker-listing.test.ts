@@ -22,22 +22,21 @@ it('lists only agents the host can launch until a search names another', () => {
     catalog: { origin: 'unknown' }
   })
   const notInstalled = [
-    entry('Cline', { kind: 'chat', agent: 'cline', setup: true }),
-    entry('Grok', { kind: 'chat-unavailable', agent: 'grok', reason: 'not-installed' })
+    entry('Harness', { kind: 'chat', agent: 'dsh', setup: true }),
+    entry('Beta', { kind: 'chat-unavailable', agent: 'opencode2', reason: 'not-installed' })
   ]
   const entries = [
-    entry('Claude', { kind: 'chat', agent: 'claude' }),
-    entry('Codex', { kind: 'cli', agent: 'codex' }),
+    entry('OpenCode', { kind: 'chat', agent: 'opencode' }),
+    entry('DeepSeek', { kind: 'cli', agent: 'dsh' }),
     ...notInstalled
   ]
   const listed = (...args: Parameters<typeof listAgentPickerEntries>) =>
     listAgentPickerEntries(...args).map((row) => row.label)
-  expect(listed(entries, '')).toEqual(['Claude', 'Codex'])
-  expect(listed(entries, 'cli')).toEqual(['Cline'])
-  // `kept` stays only when it has a launchable surface; an unlaunchable default is dropped.
-  expect(listed(entries, ' ', 'cline')).toEqual(['Claude', 'Codex', 'Cline'])
-  expect(listed(entries, ' ', 'grok')).toEqual(['Claude', 'Codex'])
-  expect(listed(notInstalled, '')).toEqual(['Cline', 'Grok'])
+  expect(listed(entries, '')).toEqual(['OpenCode', 'DeepSeek'])
+  expect(listed(entries, 'har')).toEqual(['Harness'])
+  expect(listed(entries, ' ', 'dsh')).toEqual(['OpenCode', 'DeepSeek', 'Harness'])
+  expect(listed(entries, ' ', 'opencode2')).toEqual(['OpenCode', 'DeepSeek'])
+  expect(listed(notInstalled, '')).toEqual(['Harness', 'Beta'])
 })
 
 it('detects 0-ready settled menus and filters disabled install offer candidates', () => {
@@ -48,8 +47,8 @@ it('detects 0-ready settled menus and filters disabled install offer candidates'
     isAgentMenuZeroReady({
       state: 'settled',
       rows: [
-        { kind: 'chat', agent: 'claude', setup: true },
-        { kind: 'chat-unavailable', agent: 'codex', reason: 'not-installed' }
+        { kind: 'chat', agent: 'opencode', setup: true },
+        { kind: 'chat-unavailable', agent: 'opencode2', reason: 'not-installed' }
       ]
     })
   ).toBe(true)
@@ -70,26 +69,17 @@ it('detects 0-ready settled menus and filters disabled install offer candidates'
   expect(
     isAgentMenuZeroReady({
       state: 'settled',
-      rows: [{ kind: 'cli', agent: 'codex' }]
+      rows: [{ kind: 'cli', agent: 'opencode' }]
     })
   ).toBe(false)
-  expect(agentInstallOfferCandidates(undefined)).toEqual(['claude', 'codex'])
-  expect(agentInstallOfferCandidates(['claude'])).toEqual(['codex'])
-  expect(agentInstallOfferCandidates(['claude', 'codex'])).toEqual([])
+  expect(agentInstallOfferCandidates(undefined)).toEqual(['opencode2', 'opencode', 'dsh'])
+  expect(agentInstallOfferCandidates(['opencode2'])).toEqual(['opencode', 'dsh'])
+  expect(agentInstallOfferCandidates(['opencode2', 'opencode', 'dsh'])).toEqual([])
 })
 
 it('omits setup-only chats unsearched and agrees agent-for-agent with listAgentPickerEntries', () => {
-  const installed: TuiAgent[] = ['claude', 'codex']
-  const roster: TuiAgent[] = [
-    'claude',
-    'codex',
-    'copilot',
-    'goose',
-    'kiro',
-    'cline',
-    'qoder',
-    'kilo'
-  ]
+  const installed: TuiAgent[] = ['opencode', 'opencode2']
+  const roster: TuiAgent[] = ['opencode', 'opencode2', 'dsh']
   const rows = buildNewTabAgentMenuRows({
     settings: { agentDefaultSurface: 'chat', disabledTuiAgents: [] },
     detectedOnHost: installed,
@@ -111,62 +101,61 @@ it('omits setup-only chats unsearched and agrees agent-for-agent with listAgentP
   const listedEntries = listAgentPickerEntries(entries, '')
 
   expect(listedRows.some((row) => row.kind === 'chat' && row.setup)).toBe(false)
-  expect([...new Set(listedRows.map((row) => row.agent))]).toEqual(['claude', 'codex'])
+  expect([...new Set(listedRows.map((row) => row.agent))]).toEqual(['opencode', 'opencode2'])
   expect([...new Set(listedRows.map((row) => row.agent))]).toEqual(
     listedEntries.map((entry) => entry.agent)
   )
 
   // A typed query keeps setup rows; a host with nothing ready keeps all rows.
   expect(
-    listAgentMenuRows(rows, 'cop').some(
-      (row) => row.agent === 'copilot' && row.kind === 'chat' && row.setup
+    listAgentMenuRows(rows, 'dsh').some(
+      (row) => row.agent === 'dsh' && row.kind === 'chat' && row.setup
     )
   ).toBe(true)
   const setupOnly: NewTabAgentMenuRow[] = [
-    { kind: 'chat', agent: 'cline', setup: true },
-    { kind: 'chat-unavailable', agent: 'grok', reason: 'not-installed' }
+    { kind: 'chat', agent: 'dsh', setup: true },
+    { kind: 'chat-unavailable', agent: 'opencode', reason: 'not-installed' }
   ]
   expect(listAgentMenuRows(setupOnly)).toEqual(setupOnly)
 
-  // `kept` retains a launchable agent (setup chat) but drops an unlaunchable chat-unavailable one.
   const mixed: NewTabAgentMenuRow[] = [
-    { kind: 'chat', agent: 'claude' },
-    { kind: 'chat', agent: 'cline', setup: true },
-    { kind: 'chat-unavailable', agent: 'grok', reason: 'not-installed' }
+    { kind: 'chat', agent: 'opencode' },
+    { kind: 'chat', agent: 'dsh', setup: true },
+    { kind: 'chat-unavailable', agent: 'opencode2', reason: 'not-installed' }
   ]
-  expect(listAgentMenuRows(mixed, '', 'cline').map((row) => row.agent)).toEqual(['claude', 'cline'])
-  expect(listAgentMenuRows(mixed, '', 'grok').map((row) => row.agent)).toEqual(['claude'])
+  expect(listAgentMenuRows(mixed, '', 'dsh').map((row) => row.agent)).toEqual(['opencode', 'dsh'])
+  expect(listAgentMenuRows(mixed, '', 'opencode2').map((row) => row.agent)).toEqual(['opencode'])
 })
 
 it('listedAgentIds returns enabled detected agents, is null-safe, keeps kept, and agrees with menu/picker listing', () => {
-  const detected = ['codex', 'claude', 'goose', 'unknown-agent']
-  const disabled: TuiAgent[] = ['goose']
+  const detected = ['opencode', 'opencode2', 'dsh', 'unknown-agent']
+  const disabled: TuiAgent[] = ['dsh']
 
-  expect(listedAgentIds({ detected, disabled })).toEqual(['claude', 'codex'])
+  expect(listedAgentIds({ detected, disabled })).toEqual(['opencode2', 'opencode'])
   expect(listedAgentIds({ detected: null, disabled })).toEqual([])
   expect(listedAgentIds({ detected: undefined, disabled })).toEqual([])
-  expect(listedAgentIds({ detected: ['claude'], disabled: ['claude'], kept: 'claude' })).toEqual([
-    'claude'
-  ])
-  expect(listedAgentIds({ detected: null, disabled, kept: 'cline' })).toEqual(['cline'])
-  expect(listedAgentIds({ detected: ['claude'], disabled, kept: ['claude', 'goose'] })).toEqual([
-    'claude',
-    'goose'
-  ])
+  expect(
+    listedAgentIds({ detected: ['opencode'], disabled: ['opencode'], kept: 'opencode' })
+  ).toEqual(['opencode'])
+  expect(listedAgentIds({ detected: null, disabled, kept: 'dsh' })).toEqual(['dsh'])
+  expect(
+    listedAgentIds({ detected: ['opencode'], disabled, kept: ['opencode', 'dsh'] })
+  ).toEqual(['opencode', 'dsh'])
 
   // Agrees with listAgentMenuRows and listAgentPickerEntries when CLI-installed agents are listed.
   const rows = buildNewTabAgentMenuRows({
     settings: { agentDefaultSurface: 'terminal', disabledTuiAgents: disabled },
-    detectedOnHost: ['codex', 'claude', 'goose'],
-    chatAgents: ['claude', 'codex', 'copilot', 'goose'],
-    chatProgram: (agent) => (agent === 'claude' || agent === 'codex' ? 'available' : 'installable'),
+    detectedOnHost: ['opencode', 'opencode2', 'dsh'],
+    chatAgents: ['opencode', 'opencode2', 'dsh'],
+    chatProgram: (agent) =>
+      agent === 'opencode' || agent === 'opencode2' ? 'available' : 'installable',
     hostChatAnswer: () => 'yes',
     offerAgentSetup: true,
     hostPlatform: 'linux'
   })
   const entries = agentPickerEntriesFromRows(
     rows,
-    ['codex', 'claude', 'goose'],
+    ['opencode', 'opencode2', 'dsh'],
     () => ({ terminal: {}, structured: {} }),
     (agent) => agent,
     undefined

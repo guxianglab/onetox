@@ -3,20 +3,9 @@ import type { TuiAgent } from '../catalog/tui-agent'
 
 export type AgentPermissionMode = 'yolo' | 'manual' | 'auto' | 'mixed'
 
-export const AUTO_TUI_AGENT_ARGS: Partial<Record<TuiAgent, string>> = {
-  claude: '--permission-mode auto',
-  'claude-agent-teams': '--permission-mode auto',
-  codex: '--approve-for-me',
-  // Why: agy --mode auto approves safe actions and asks on risky ones; ACP chats keep their own modes.
-  antigravity: '--mode auto'
-}
+export const AUTO_TUI_AGENT_ARGS: Partial<Record<TuiAgent, string>> = {}
 
-export const YOLO_TUI_AGENT_ARGS: Partial<Record<TuiAgent, string>> = {
-  claude: '--dangerously-skip-permissions',
-  'claude-agent-teams': '--dangerously-skip-permissions',
-  codex: '--dangerously-bypass-approvals-and-sandbox',
-  antigravity: '--dangerously-skip-permissions'
-}
+export const YOLO_TUI_AGENT_ARGS: Partial<Record<TuiAgent, string>> = {}
 
 export const YOLO_TUI_AGENT_ENV: Partial<Record<TuiAgent, Record<string, string>>> = {
   // Why: DSH 0.2 reads its launch permission plane from env; this is its official full-access preset.

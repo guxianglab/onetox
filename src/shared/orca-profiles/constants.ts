@@ -11,11 +11,7 @@ import type { PersistedState } from './persisted-state-types'
 import type { PersistedUIState } from './persisted-ui-state-types'
 
 import type { WorkspaceSessionState } from '../workspace-session/workspace-session-state-types'
-import { EMPTY_CODEX_RESET_CREDIT_ATTEMPT_LEDGER } from '../agent-accounts/codex/codex-reset-credit-attempt-ledger'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../status-bar/status-bar-defaults'
-import type { VoiceSettings } from '../speech/speech-types'
-import { DICTATION_LANGUAGE_AUTO } from '../speech/models/dictation-language'
-import { DEFAULT_UNLOAD_MODEL_AFTER_MINUTES } from '../speech/models/voice-model-unload'
 import { cloneDefaultWorkspaceStatuses } from '../workspace/status/workspace-statuses'
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../worktree/row-display/card-properties'
 import { DEFAULT_BOT_SIDEBAR_VIEW } from '../bots/bot-sidebar-view'
@@ -24,7 +20,6 @@ import {
   DEFAULT_AGENTS_GROUP_BY,
   DEFAULT_AGENTS_READ_FILTER
 } from '../agent-status/presentation/agents-view-thread-filters'
-import { DEFAULT_USAGE_PERCENTAGE_DISPLAY } from '../agent-usage/display/usage-percentage-display'
 import { DEFAULT_STATUS_BAR_USAGE_MODE } from '../status-bar/status-bar-usage-mode'
 import { DEFAULT_STATUS_BAR_USAGE_FORMAT } from '../status-bar/status-bar-usage-format'
 import { buildDefaultSettings } from '../settings/default-global-settings'
@@ -68,26 +63,8 @@ export function getDefaultSettings(homedir: string): GlobalSettings {
       terminalRightClickToPaste: getDefaultTerminalRightClickToPaste(),
       notifications: getDefaultNotificationSettings(),
 
-      voice: getDefaultVoiceSettings()
     })
   )
-}
-
-export function getDefaultVoiceSettings(): VoiceSettings {
-  return {
-    enabled: false,
-    sttModel: '',
-    modelsDir: '',
-    dictationLanguage: DICTATION_LANGUAGE_AUTO,
-    dictationMode: 'toggle' as const,
-    dictationHoldToRecord: true,
-    removeFillerWords: true,
-    terminalConfirmBeforeInsert: false,
-    openAiApiKeyConfigured: false,
-    microphoneDeviceId: null,
-    microphoneDeviceLabel: null,
-    unloadModelAfterMinutes: DEFAULT_UNLOAD_MODEL_AFTER_MINUTES
-  }
 }
 
 export function getDefaultPersistedState(homedir: string): PersistedState {
@@ -106,7 +83,6 @@ export function getDefaultPersistedState(homedir: string): PersistedState {
     workspaceLineageByChildKey: {},
     settings: getDefaultSettings(homedir),
     ui: getDefaultUIState(),
-    githubCache: { pr: {}, issue: {} },
     workspaceSession: getDefaultWorkspaceSession(),
     workspaceSessionsByHostId: {},
     sshTargets: [],
@@ -120,7 +96,6 @@ export function getDefaultPersistedState(homedir: string): PersistedState {
     automationRuns: [],
     onboarding: getDefaultOnboardingState(),
     featureInteractionTelemetryBuckets: {},
-    codexResetCreditAttemptLedger: structuredClone(EMPTY_CODEX_RESET_CREDIT_ATTEMPT_LEDGER)
   }
 }
 
@@ -191,7 +166,6 @@ export function getDefaultUIState(): PersistedUIState {
     _workspaceStatusesDefaultVisualsMigrated: true,
     statusBarItems: [...DEFAULT_STATUS_BAR_ITEMS],
     statusBarVisible: true,
-    usagePercentageDisplay: DEFAULT_USAGE_PERCENTAGE_DISPLAY,
     statusBarUsageMode: DEFAULT_STATUS_BAR_USAGE_MODE,
     statusBarUsageFormat: { ...DEFAULT_STATUS_BAR_USAGE_FORMAT },
     dismissedUpdateVersion: null,

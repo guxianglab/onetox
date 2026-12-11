@@ -128,7 +128,7 @@ export const COMMIT_MESSAGE_AGENT_SPECS: Partial<Record<TuiAgent, CommitMessageA
   })
 }
 
-export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'claude'
+export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'opencode'
 
 // Their CLIs can't take the read-only tool policy, so they run only chat naming (source-control-read-only-policy.ts).
 const NAMING_ONLY_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>([])

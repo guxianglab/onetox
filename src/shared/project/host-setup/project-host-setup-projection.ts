@@ -4,10 +4,6 @@ import {
   normalizeProjectRow
 } from '../catalog/project-catalog-row-normalization'
 import { normalizeGitHubRemoteHost } from '../../git/remotes/git-remote-host-alias'
-import {
-  githubRepoIdentityKey,
-  isDefaultGitHubHost
-} from '../../github/repositories/repository-identity-key'
 import type { Project, ProjectHostSetup, ProjectProviderIdentity } from '../project-types'
 import type { Repo } from '../../repository/repo-types'
 
@@ -21,6 +17,20 @@ type ProjectAccumulator = {
 export type ProjectHostSetupProjection = {
   projects: readonly Project[]
   setups: readonly ProjectHostSetup[]
+}
+
+function isDefaultGitHubHost(host: string | undefined): boolean {
+  const hostname = host?.trim().toLowerCase().replace(/:\d+$/, '') ?? ''
+  return hostname.length === 0 || hostname === 'github.com' || hostname === 'www.github.com'
+}
+
+function githubRepoIdentityKey(identity: {
+  owner: string
+  repo: string
+  host?: string
+}): string {
+  const slug = `${identity.owner}/${identity.repo}`
+  return identity.host && !isDefaultGitHubHost(identity.host) ? `${identity.host}/${slug}` : slug
 }
 
 export function getProjectProviderIdentity(

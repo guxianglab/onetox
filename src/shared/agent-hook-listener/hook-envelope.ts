@@ -8,7 +8,6 @@ import type { HookListenerState } from './listener-state'
 import { parseAgentHookJson } from './request-body'
 import { readFirstString } from './interactive-tool'
 import { readString } from './tool-input-preview'
-import { ANTIGRAVITY_TUI_CONVERSATION_EVENT } from './providers/antigravity/antigravity-event-rules'
 
 // Known process-exit reasons end the agent's presence; /clear, /resume and unknown reasons do not.
 // 'other' is a signal's end (a host power-off's SIGTERM, #9827) and `claude -p` finishing alike.
@@ -178,7 +177,7 @@ export function parseHookEnvelope(
   source: AgentHookSource,
   body: unknown,
   expectedEnv: string,
-  isReplay = false
+  _isReplay = false
 ): ParsedHookEnvelope | null {
   if (typeof body !== 'object' || body === null) {
     return null
@@ -228,10 +227,6 @@ export function parseHookEnvelope(
     readFirstString(record, ['hook_event_name', 'hookEventName', 'hook_type', 'hookType']) ??
     ('hook_event_name' in hookPayload ? hookPayload.hook_event_name : undefined) ??
     ('hookEventName' in hookPayload ? hookPayload.hookEventName : undefined)
-  // A replayed TUI callback carries stale active-conversation state and must never displace live state.
-  if (source === 'antigravity' && eventName === ANTIGRAVITY_TUI_CONVERSATION_EVENT && isReplay) {
-    return null
-  }
   return {
     record,
     paneKey,

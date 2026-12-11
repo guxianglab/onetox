@@ -7,7 +7,7 @@ import type {
   ConnectorAsker,
   ConnectorContextItem,
   ConnectorEarlierOwn
-} from './connectors/connector-cloud-contract'
+} from './connector-asker-contract'
 import {
   CONNECTOR_SOURCE_NAMES,
   type ConnectorSource

@@ -124,9 +124,6 @@ export const getAgentLabel: (title: string) => string | null =
 
 const TITLE_LABEL_TO_AGENT: Partial<Record<string, TerminalAgent>> = {
   'DeepSeek Harness': 'dsh',
-  'Claude Code': 'claude',
-  Codex: 'codex',
-  Antigravity: 'antigravity',
   OpenCode: 'opencode',
   'OpenCode 2': 'opencode2'
 }
@@ -152,16 +149,7 @@ export const resolveExplicitTerminalTitleAgentType: (title: string) => TerminalA
 
 /** Readiness and confirmed-shell cleanup retain their pre-existing title policy. */
 function computeTerminalTitlePolicyAgentType(title: string): TerminalAgent | null {
-  const agent = resolveTerminalTitleAgentType(title)
-  const genericClaudeStatus =
-    containsAgentSpinnerGlyph(title) ||
-    title.startsWith(`${CLAUDE_IDLE} `) ||
-    title === CLAUDE_IDLE ||
-    title.startsWith('. ') ||
-    title.startsWith('* ')
-  return agent === 'claude' && genericClaudeStatus && !titleHasAgentName(title, 'claude')
-    ? null
-    : agent
+  return resolveTerminalTitleAgentType(title)
 }
 
 export const resolveTerminalTitlePolicyAgentType: (title: string) => TerminalAgent | null =

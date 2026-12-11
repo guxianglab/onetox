@@ -1,5 +1,4 @@
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
-import type { CodexInstallationProblem } from '../startup/codex-cli-installation'
 import type { TuiAgent } from './tui-agent'
 import { isTuiAgent } from './tui-agent-config'
 
@@ -34,14 +33,8 @@ export function readAgentCliInstallationProblem(
   }
 }
 
-/** Include legacy Codex fields for clients predating agentInstallation. */
 export function agentCliInstallationFacts(problem: AgentCliInstallationProblem): {
   agentInstallation: AgentCliInstallationProblem
-  codexInstallation?: CodexInstallationProblem
 } {
-  const { agent, installedVersion, minimumVersion } = problem
-  return {
-    agentInstallation: problem,
-    ...(agent === 'codex' ? { codexInstallation: { installedVersion, minimumVersion } } : {})
-  }
+  return { agentInstallation: problem }
 }
