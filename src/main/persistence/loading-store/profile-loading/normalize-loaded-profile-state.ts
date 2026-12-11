@@ -1,6 +1,5 @@
 import { decodeSavedLocalPtyReference } from '../../restoring-sessions/saved-local-terminal-ids'
 import { normalizePersistedMobileClientTabSelections } from '../../../runtime/client/navigation/client-session-tab-selection-persistence'
-import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { normalizeFeatureInteractionTelemetryBuckets } from '../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeFolderWorkspaceDiffComments } from '../../../workspaces/catalog/folder-workspace-diff-comments'
 import { normalizeFolderWorkspaces } from '../../../../shared/folder-workspaces/folder-workspaces'
@@ -22,12 +21,6 @@ import {
   orderBotsBySavedOrder
 } from '../../../../shared/bots/bot-lookup-index'
 import { withBotAutomationAgents } from '../../../bots/bot-automation-agent-sync'
-import {
-  normalizeSshRemotePtyLease,
-  normalizeSshTarget
-} from '../../leasing-ssh-ptys/ssh-normalization'
-import { migrateExistingHostsRemoteCliControl } from '../../leasing-ssh-ptys/ssh-remote-cli-control-migration'
-import { migrateBitbucketSshProjectIds } from './bitbucket-ssh-project-id-migration'
 import { migrateExistingReposAgentWorkspaceTrust } from '../../tracking-repos/agent-workspace-trust-existing-repos-migration'
 import {
   normalizeLegacyPaneKeyAliasEntries,
@@ -38,7 +31,6 @@ import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-s
 import type { PreparedLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeLoadedGlobalSettings } from './normalize-loaded-global-settings'
 import { normalizeLoadedUiState } from './normalize-loaded-ui-state'
-import { recordWslDriveLegacyGitProjects } from '../../../wsl/filesystem/wsl-drive-legacy-git-projects'
 import {
   normalizeLoadedAutomationRuns,
   normalizeLoadedHostSessions,
@@ -185,11 +177,7 @@ export function normalizeLoadedProfileState(
       workspaceSession,
       markNeedsSave
     ),
-    sshTargets: migrateExistingHostsRemoteCliControl(
-      (parsed.sshTargets ?? []).map(normalizeSshTarget),
-      parsed.settings?.sshRemoteCliControlExistingHostsMigrated === true,
-      markNeedsSave
-    ),
+    sshTargets: parsed.sshTargets ?? [],
     deletedSshConfigAliases: Array.isArray(parsed.deletedSshConfigAliases)
       ? parsed.deletedSshConfigAliases.filter((alias): alias is string => typeof alias === 'string')
       : [],
@@ -197,9 +185,7 @@ export function normalizeLoadedProfileState(
     retiredWorktreeNamesByNamespace: normalizeRetiredNameRegistryMap(
       parsed.retiredWorktreeNamesByNamespace
     ),
-    sshRemotePtyLeases: (parsed.sshRemotePtyLeases ?? [])
-      .map(normalizeSshRemotePtyLease)
-      .filter((lease): lease is SshRemotePtyLease => lease !== null),
+    sshRemotePtyLeases: parsed.sshRemotePtyLeases ?? [],
     sshPtyConsumerRecoveries: parsed.sshPtyConsumerRecoveries,
     migrationUnsupportedPtyEntries,
     legacyPaneKeyAliasEntries,
@@ -235,13 +221,6 @@ export function normalizeLoadedProfileState(
       parsed.orcadMigrationStagedCatalogs
     ),
     onboarding: normalizedOnboarding
-  }
-  // Before the Git router installs, and from the saved profile: only it shows a pre-rollout opt-in.
-  if (recordWslDriveLegacyGitProjects(state, parsed.settings)) {
-    markNeedsSave()
-  }
-  if (migrateBitbucketSshProjectIds(state)) {
-    markNeedsSave()
   }
   return state
 }

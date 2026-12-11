@@ -32,10 +32,7 @@ import { normalizeDefaultTuiAgent } from '../../../../shared/agent-launch/catalo
 import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-host/default-worktree-host'
 import { normalizeMachineName } from '../../../../shared/remote-runtime/host-metadata/machine-name'
 import { normalizeWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import { replaceRetiredSpeechModelId } from '../../../speech/model-catalog'
 import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
-import type { VoiceSettings } from '../../../../shared/speech/speech-types'
-import { dictationShortcutModeSettings } from '../../../../shared/speech/dictation/dictation-shortcut-mode'
 import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import type { PreparedLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeWslHostsDefaultOn } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
@@ -93,8 +90,7 @@ export function normalizeLoadedGlobalSettings(
   const pluginOwnedSettings = normalizePluginOwnedSettings(parsed.settings ?? {})
   const voice = {
     ...getDefaultVoiceSettings(),
-    ...parsed.settings?.voice,
-    ...migrateDictationShortcutMode(parsed.settings)
+    ...parsed.settings?.voice
   }
   const matchTerminalSidebarInputs = {
     pluginAppThemeLight: pluginOwnedSettings.pluginAppThemeLight,
@@ -242,23 +238,7 @@ export function normalizeLoadedGlobalSettings(
       migratedSourceControlAi,
       parsed.settings?.commitMessageAi ?? defaults.settings.commitMessageAi
     ),
-    voice: { ...voice, sttModel: replaceRetiredSpeechModelId(voice.sttModel) },
+    voice,
     voiceDictationModeDefaultedToAuto: true
   })
-}
-
-function migrateDictationShortcutMode(
-  settings: PersistedState['settings'] | undefined
-): Pick<VoiceSettings, 'dictationMode' | 'dictationHoldToRecord'> {
-  const stored: { dictationMode?: unknown; dictationHoldToRecord?: unknown } = settings?.voice ?? {}
-  if (stored.dictationMode === 'hold') {
-    return dictationShortcutModeSettings('hold')
-  }
-  // Builds from 3d2b0b12812 stored Auto as 'auto'. A 'toggle' saved before the marker was everyone's old default.
-  const dictationHoldToRecord =
-    stored.dictationMode === 'auto' ||
-    (typeof stored.dictationHoldToRecord === 'boolean'
-      ? stored.dictationHoldToRecord
-      : settings?.voiceDictationModeDefaultedToAuto !== true)
-  return dictationShortcutModeSettings(dictationHoldToRecord ? 'auto' : 'toggle')
 }
