@@ -3,7 +3,7 @@
 import { dirname, join } from 'node:path'
 import { botFailure, botFailureEnglish } from '../../shared/bots/bot-failure-copy'
 import type { BotMemoryChange, BotMemoryLine } from '../../shared/bot-memory-lines'
-import { redactSecretLike } from '../../shared/crash-reporting/crash-report-redaction'
+import { redactSecretLike } from '../../shared/secure-storage/secret-redaction'
 import type { BotHomeFilesystem } from './bot-home'
 import { withLimit } from './bot-background-run'
 import type { BotMemoryRecord } from './bot-memory-record'

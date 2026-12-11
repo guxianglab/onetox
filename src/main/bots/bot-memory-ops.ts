@@ -10,7 +10,7 @@ import {
   parseBotMemoryFacts
 } from '../../shared/bot-memory-lines'
 import { isProtectedBotMemoryLine } from '../../shared/bot-memory-line-kinds'
-import { redactSecretLike } from '../../shared/crash-reporting/crash-report-redaction'
+import { redactSecretLike } from '../../shared/secure-storage/secret-redaction'
 import { TIDY_UP_ARCHIVE } from './bot-memory-tidy-up'
 import { TIDY_UP_TOPIC_NAME, type TidyUpPlan } from './bot-memory-tidy-up-draft'
 
