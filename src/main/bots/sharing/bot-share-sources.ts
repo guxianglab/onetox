@@ -3,7 +3,6 @@
 import { readdir, readFile, realpath } from 'node:fs/promises'
 import { basename, relative, sep } from 'node:path'
 import { isConnectorTrigger } from '../../../shared/automation-event-triggers'
-import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import {
   BOT_AVATAR_FILE,
@@ -115,7 +114,7 @@ function readAutomations(
       continue
     }
     for (const trigger of automation.on) {
-      if (!isConnectorTrigger(trigger) && !isGoogleTrigger(trigger)) {
+      if (!isConnectorTrigger(trigger)) {
         leftOut.push({ kind: 'automation', name: automation.name, why: 'webhook' })
         continue
       }
