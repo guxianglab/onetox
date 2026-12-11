@@ -134,10 +134,6 @@ export class TrustDialogStatusObserver {
     emulator: HeadlessEmulator,
     read?: { prompt: string }
   ): void {
-    // Only Claude's, Codex's, and OMP's startup dialogs are verified to precede their hooks and repaint without flicker.
-    if (agent !== 'claude' && agent !== 'codex' && agent !== 'omp') {
-      return
-    }
     const before = this.deps.readStatus(ptyId)
     if (before?.observation?.origin === 'hook' && !before.providerSessionOnly) {
       return
