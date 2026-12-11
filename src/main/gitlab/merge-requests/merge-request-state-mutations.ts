@@ -6,7 +6,16 @@ import type { LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
 import type { ProjectRef } from '../projects/project-ref-parser'
 import { withProjectRef } from './merge-request-project-resolution'
 import { codeHostFailure } from '../../../shared/source-control/code-host-failure-copy'
-import { invalidateReviewLookupsAfterPRMutation } from '../../github/pull-requests/refresh/pr-mutation-review-invalidation'
+import { invalidateHostedReviewBranchCache } from '../../source-control/hosted-review-branch-cache'
+import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
+
+/** A post-mutation refresh must not join an older lookup or reuse its cached answer. */
+function invalidateReviewLookupsAfterMRMutation(
+  repoPath: string,
+  connectionId: string | null | undefined
+): void {
+  invalidateHostedReviewBranchCache(repoPath, getRepoExecutionHostId({ connectionId }))
+}
 
 // Why: glab's MRCheckErrors refuses a no-op close/reopen with these fixed texts; every other
 // failure, including "has already been merged", must surface.
@@ -43,7 +52,7 @@ export async function closeMR(
       } finally {
         release()
         // Even a failed write may have landed; later reads must not reuse an answer from before it.
-        invalidateReviewLookupsAfterPRMutation(repoPath, connectionId)
+        invalidateReviewLookupsAfterMRMutation(repoPath, connectionId)
       }
     },
     codeHostFailure('gitlab.projectUnresolved'),
@@ -81,7 +90,7 @@ export async function reopenMR(
       } finally {
         release()
         // Even a failed write may have landed; later reads must not reuse an answer from before it.
-        invalidateReviewLookupsAfterPRMutation(repoPath, connectionId)
+        invalidateReviewLookupsAfterMRMutation(repoPath, connectionId)
       }
     },
     codeHostFailure('gitlab.projectUnresolved'),
@@ -121,7 +130,7 @@ export async function mergeMR(
       } finally {
         release()
         // Even a failed write may have landed; later reads must not reuse an answer from before it.
-        invalidateReviewLookupsAfterPRMutation(repoPath, connectionId)
+        invalidateReviewLookupsAfterMRMutation(repoPath, connectionId)
       }
     },
     codeHostFailure('gitlab.projectUnresolved'),

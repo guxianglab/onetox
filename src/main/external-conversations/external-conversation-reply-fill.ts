@@ -1,19 +1,16 @@
 import type { AgentJournalTurnOutcome } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
 import {
-  JOURNAL_CONNECTOR_REPLY_PROSE_BYTES,
   type JournalConnectorReplyFill,
   type JournalConnectorReplyKey,
-  type JournalConnectorReplyReadOptions,
   type JournalConnectorReplyRow
 } from '../../shared/agent-session/journal/journal-connector-reply'
 import {
   connectorReplyTurnOutcome,
   type ConnectorReplyStamp
 } from '../../shared/agent-session/journal/journal-connector-reply-turn'
-import type { ConnectorFailure } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorFailure } from '../../shared/connectors/connector-failure-contract'
 import type { ConnectorWorkLink } from '../../shared/connector-work-link-contract'
-import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
-import { capAnswer } from '../connector-cloud/connector-snapshot'
+import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
 import { isQuietBotResult } from '../../shared/bot-quiet-result'
 import type { EmptyTurnRetry } from './external-conversation-reply-empty-retry'
@@ -101,12 +98,8 @@ const LEGACY_QUIET_ENDING = /(?:^|\s)[`*_]*NO_REPLY[`*_.!]*\s*$/
  * conversations (external ids) those rows cover: their answer goes through the outbox, never the
  * legacy turn end.
  */
-type ReplyFillJournal = Omit<ConnectorReplyJournal, 'read'> & {
-  read(
-    sessionId?: string,
-    options?: JournalConnectorReplyReadOptions
-  ): Promise<JournalConnectorReplyRow[]>
-}
+/** The reply journal's writes, as the retained store exposes them. */
+type ReplyFillJournal = Pick<JournalSqlConnectorReplies, 'read' | 'readOwed' | 'fillOutcomes' | 'sent'>
 
 export function conversationReplyFill(
   journal: () => ReplyFillJournal | null,
@@ -278,7 +271,7 @@ export function conversationReplyFill(
         outcome,
         answerDeliveryId,
         turnItemId: turn.turnItemId,
-        ...(prose ? { prose: capAnswer(prose, JOURNAL_CONNECTOR_REPLY_PROSE_BYTES) } : {}),
+        ...(prose ? { prose } : {}),
         ...(outcome === 'failed' && turn.failure ? { failure: turn.failure } : {}),
         ...(turn.links.length > 0 ? { links: turn.links } : {}),
         ...(outcome === 'answered' && turn.tookMs !== undefined ? { tookMs: turn.tookMs } : {}),

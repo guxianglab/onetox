@@ -1,7 +1,7 @@
 // Whether a chat conversation's orchestration workers still run, so its connector shows it working
 // after the turn that started them ends.
 import type { ConversationEvent, ConversationEventsDeps } from './external-conversation-events'
-import { CONNECTOR_CLIENT_LIMITS } from '../../shared/connectors/connector-cloud-contract'
+import { CONNECTOR_CLIENT_LIMITS } from '../../shared/connectors/connector-client-limits'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import type { LinkedConversation } from './external-conversation-links'
 import { conversationPane, type ConversationPane } from './external-conversation-types'

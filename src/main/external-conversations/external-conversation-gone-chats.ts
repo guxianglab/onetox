@@ -1,6 +1,6 @@
 // A linked chat deleted in Orca: its conversation's link goes, and a cloud that frees threads
 // (threads.owner) is told, so the thread's next message starts a new chat.
-import { CHAT_GONE_REFUSAL } from '../../shared/connectors/connector-cloud-contract'
+import type { EndedChatTurn } from './external-conversation-ended-turn'
 import { linkedChat, type LinkableChat } from './external-conversation-chat-delivery'
 import type { ExternalConversationHost } from './external-conversation-host'
 import {
@@ -24,7 +24,7 @@ export class GoneChats {
   /** A send's outcome: one to a deleted chat frees its thread where the cloud takes that, and reads
    *  as unreachable to an older cloud, as before. */
   settle(key: ConversationKey, delivered: Delivery): Delivery {
-    if (delivered.outcome !== 'refused' || delivered.reason !== CHAT_GONE_REFUSAL) {
+    if (delivered.outcome !== 'refused' || delivered.reason !== 'chat_gone') {
       return delivered
     }
     if (!this.deps.freesGoneChats?.()) {

@@ -1,7 +1,13 @@
 // Host lifecycle coordinator for Feishu/Lark: runs on Desktop and paired orca serve / orcad.
 import { join } from 'node:path'
 import type { Bot } from '../../shared/bot-types'
-import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
+import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
+
+/** The reply journal's reads and writes, as the retained store exposes them. */
+type ConnectorReplyJournal = Pick<
+  JournalSqlConnectorReplies,
+  'read' | 'readOwed' | 'fillOutcomes' | 'sent'
+>
 import type { ExternalConversationHost } from '../external-conversations/external-conversation-host'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'

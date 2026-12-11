@@ -34,7 +34,7 @@ afterEach(async () => {
 const bot = makeTestBot({
   id: '3f2b6c1e-8d4a-4b7e-9c1f-5a6d7e8f9a0b',
   name: 'Release notes',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: 'mascot:H1',
   github: {}
 })
@@ -190,7 +190,7 @@ describe('bot package export and archive', () => {
       name: 'Release notes',
       avatar: { mascot: 'H1' },
       purpose: 'Drafts release notes from merged pull requests.',
-      agentHint: 'claude',
+      agentHint: 'opencode',
       skills: [{ name: 'changelog-style' }],
       tools: [
         {
@@ -336,7 +336,7 @@ describe('what a bot export may read', () => {
       join(home, '.claude/skills/triage'),
       'junction'
     )
-    for (const agent of ['claude', 'codex'] as const) {
+    for (const agent of ['opencode', 'codex'] as const) {
       const shareable = await readBotShareable({ bot: { ...bot, agent }, home, automations: [] })
       expect(shareable.skills.map((skill) => skill.homePath)).toEqual(['.agents/skills/triage'])
       expect(shareable.leftOut.filter((entry) => entry.kind === 'skill')).toEqual([])
@@ -519,7 +519,7 @@ const BOT_JSON = {
   schemaVersion: 1,
   name: 'Crafted',
   purpose: '',
-  agentHint: 'claude',
+  agentHint: 'opencode',
   skills: [],
   tools: [],
   connectors: [],

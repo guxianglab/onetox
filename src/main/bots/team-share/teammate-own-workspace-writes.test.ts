@@ -609,7 +609,7 @@ it("launches a teammate's chat agent in the Home in their own workspace, never t
     const before = await probe.ownerState()
     const hostChats = await r.hostChats()
     const launched = await r.send('mate-desk', 'agent.launch', {
-      agent: 'codex',
+      agent: 'opencode',
       target: { kind: 'existing', worktree: `id:${r.home}` },
       surface: 'chat',
       operationId: `${Date.now()}-${randomUUID().replaceAll('-', '')}`

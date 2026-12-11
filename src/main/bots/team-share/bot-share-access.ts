@@ -11,10 +11,6 @@ import type {
 import type { BotHostUpdates } from '../../../shared/rpc-contract/bots-params'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { BotShareOfferMint } from '../bot-team-share-deliveries'
-import type {
-  ConnectorDelivery,
-  ConnectorDeliveryResult
-} from '../../../shared/connectors/connector-cloud-contract'
 
 /** The RPC server's teammate devices; null until it starts, and on a host without one. */
 export type BotShareDevices = {
@@ -37,9 +33,6 @@ export type BotShareDevices = {
   teammateOfDevice: (deviceId: string) => { botId: string; accountId: string } | null
   /** Each bot's teammates (accounts) with a share device on it. */
   reachedAccounts: () => ReadonlyMap<string, ReadonlySet<string>>
-  deliverBotShareHeldMessage: (
-    delivery: Extract<ConnectorDelivery, { kind: 'share_send' }>
-  ) => Promise<ConnectorDeliveryResult>
 }
 
 /** Whether the bot is still shared with the account: every teammate device stands on this alone. */

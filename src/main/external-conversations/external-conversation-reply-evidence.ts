@@ -7,9 +7,8 @@ import type {
   AgentJournalConnectorClaim,
   AgentJournalConnectorDelivery
 } from '../../shared/agent-session/journal/agent-journal-bot-message-fields'
-import type { ConnectorReplyCutJournal } from '../connector-cloud/connector-reply-outbox'
+import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
 import {
-  JOURNAL_CONNECTOR_REPLY_PROSE_BYTES,
   type JournalConnectorReplyCut,
   type JournalConnectorReplyExpect,
   type JournalConnectorReplyOutcome,
@@ -20,11 +19,10 @@ import {
   readAgentJournalTurn,
   readAgentJournalTurnOutcome
 } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import type { ConnectorFailure } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorFailure } from '../../shared/connectors/connector-failure-contract'
 import type { ReplyRecoveryChat } from './external-conversation-reply-recovery'
 import { connectorReplyTurnOutcome } from '../../shared/agent-session/journal/journal-connector-reply-turn'
 import { structuredAgentSessionTurnReply } from '../../shared/agent-session/requests/structured-agent-session-turn-reply'
-import { capAnswer } from '../connector-cloud/connector-snapshot'
 import { DISPATCH_DOUBT_PROVIDER_EXITED } from '../native-chat/agent-session-journal/projection/journal-dispatch-doubt-reasons'
 import { rejectedSendVerdict } from './external-conversation-failure'
 import { claimReportCut } from './external-conversation-report-claim'
@@ -33,6 +31,12 @@ import { claimReportCut } from './external-conversation-report-claim'
 // continuation became, and the verdict a turn carries, derived ones included.
 
 type Unfilled = JournalConnectorReplyRow
+
+/** The reply journal's cut writes, as the retained store exposes them. */
+type ConnectorReplyCutJournal = Pick<
+  JournalSqlConnectorReplies,
+  'read' | 'readOwed' | 'fillOutcomes' | 'sent' | 'cut' | 'recut' | 'releaseClaim' | 'holdForRetry'
+>
 
 export type ReplyRecoveryVerdict = {
   outcome: JournalConnectorReplyOutcome
@@ -342,7 +346,5 @@ function heldAnswer(
       ? { outcome: 'quiet' }
       : { outcome: 'no_answer', ...(row.retryToolsRan ? { toolsRan: true as const } : {}) }
   }
-  return prose
-    ? { outcome, prose: capAnswer(prose, JOURNAL_CONNECTOR_REPLY_PROSE_BYTES) }
-    : { outcome }
+  return prose ? { outcome, prose } : { outcome }
 }

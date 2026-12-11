@@ -13,8 +13,6 @@ import {
   type BotItemOpenWork
 } from '../../shared/bots/bot-item-open-work'
 import { ghExecFileAsync } from '../git/command-runner/hosted-cli/gh-exec-file'
-import type { HostPRCacheStore } from '../github/pull-requests/refresh/host-pr-cache-recording'
-import { noteMainRecordedPREntry } from '../github/pull-requests/refresh/main-recorded-pr-entries'
 import { BotItemError } from './bot-item-error'
 import {
   disposePrRefreshPool,
@@ -40,47 +38,11 @@ const GitHubPullSchema = lazyZodSchema(() =>
   })
 )
 
-export type OptionalGitHubCacheStore = Pick<HostPRCacheStore, 'getGitHubCache'> &
-  Partial<Pick<HostPRCacheStore, 'setGitHubCache'>>
-
-const isWritableCacheStore = (
-  s: OptionalGitHubCacheStore | null | undefined
-): s is HostPRCacheStore => Boolean(s && typeof s.setGitHubCache === 'function')
-
-function updateCachedPrState(
-  store: OptionalGitHubCacheStore | null | undefined,
-  result: LivePrCheckResult,
-  now: number
-): void {
-  if (!isWritableCacheStore(store)) {
-    return
-  }
-  const cache = store.getGitHubCache()
-  const targetUrl = result.url.toLowerCase()
-  const updatedKeys: string[] = []
-  const nextPr = { ...cache.pr }
-  for (const [key, entry] of Object.entries(cache.pr)) {
-    if (!entry?.data || entry.data.url.toLowerCase() !== targetUrl) {
-      continue
-    }
-    const title = result.title ?? entry.data.title
-    if (entry.data.state !== result.state || entry.data.title !== title) {
-      nextPr[key] = { data: { ...entry.data, state: result.state, title }, fetchedAt: now }
-      updatedKeys.push(key)
-    }
-  }
-  if (updatedKeys.length > 0) {
-    store.setGitHubCache({ ...cache, pr: nextPr })
-    updatedKeys.forEach((key) => noteMainRecordedPREntry(store, key, now))
-  }
-}
-
-/** Reads one GitHub PR's live state via `gh api` and updates matching local cache entries.
+/** Reads one GitHub PR's live state via `gh api`.
  *  Returns null on any error (including 404 on private repos) so cached open/draft PRs fail closed. */
 export async function fetchLiveBotItemPrState(
   ref: string,
-  cacheStore?: OptionalGitHubCacheStore | null,
-  now: () => number = Date.now,
+  _now?: () => number,
   signal?: AbortSignal
 ): Promise<LivePrCheckResult | null> {
   const parsed = signal?.aborted ? null : parseBotItemPrRef(ref)
@@ -119,7 +81,6 @@ export async function fetchLiveBotItemPrState(
       state,
       title: d.title || null
     }
-    updateCachedPrState(cacheStore, found, now())
     return found
   } catch {
     return null

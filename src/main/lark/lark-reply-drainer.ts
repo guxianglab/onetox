@@ -1,11 +1,48 @@
 // Drains filled Feishu/Lark rows from Orca's shared journal reply outbox with bounded backoff retry.
-import type { JournalConnectorReplyRow } from '../../shared/agent-session/journal/journal-connector-reply'
-import { outcomeSentence } from '../connector-cloud/connector-reply-outcome-sentence'
-import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
+import type { JournalConnectorReplyOutcome, JournalConnectorReplyRow } from '../../shared/agent-session/journal/journal-connector-reply'
+import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
 import { deliverLarkAnswer, type LarkDeliveryTarget } from './lark-bridge-delivery'
 import { parseLarkConversationExternalId } from './lark-message-text'
 import type { LarkRestClient } from './lark-rest-client'
 import type { LarkStateStore } from './lark-state-store'
+
+/** The reply journal's reads and writes, as the retained store exposes them. */
+type ConnectorReplyJournal = Pick<
+  JournalSqlConnectorReplies,
+  'read' | 'readOwed' | 'fillOutcomes' | 'sent'
+>
+
+// The thread's words for a row with no prose.
+const NO_ANSWER = 'I finished without writing a reply. Ask again if you still need one.'
+const TOOLS_RAN_NOTE = 'I may have already taken some actions, so check before asking again.'
+
+/** What the thread reads for an outcome with no prose. */
+function outcomeSentence(
+  outcome: JournalConnectorReplyOutcome,
+  hostName: string,
+  toolsRan?: boolean
+): string {
+  switch (outcome) {
+    case 'no_answer':
+      return toolsRan ? `${NO_ANSWER} ${TOOLS_RAN_NOTE}` : NO_ANSWER
+    case 'answered':
+    case 'quiet':
+      return `Done on ${hostName}, without a written answer.`
+    case 'interrupted':
+    case 'failed':
+      return `The agent on ${hostName} stopped before it answered. Send again to retry.`
+    case 'cancelled':
+    case 'withdrawn':
+    case 'stop_covered':
+      return `Stopped on ${hostName}.`
+    case 'cleared':
+      return 'The chat was cleared in Orca before this was answered. Ask again.'
+    case 'not_found':
+      return `Orca on ${hostName} no longer has this request. Ask again.`
+    case 'unattributed':
+      return `Done on ${hostName}, answered together with the earlier messages.`
+  }
+}
 
 const OUTBOX_PAGE_SIZE = 50
 const OUTBOX_RETRY_BASE_MS = 1_000

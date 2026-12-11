@@ -3,7 +3,7 @@ import type { PendingPrompt } from '../../shared/agent-status/contracts/agent-pe
 import type {
   ConnectorPrompt,
   ConnectorPromptAudience
-} from '../../shared/connectors/connector-cloud-contract'
+} from '../../shared/connector-prompt-contract'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import type { ConversationEvent } from './external-conversation-events'
 import type { LinkedConversation } from './external-conversation-links'

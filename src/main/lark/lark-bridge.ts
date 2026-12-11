@@ -1,5 +1,11 @@
 // Bridges LarkRouter events to ExternalConversationSeam and delegates reply outbox draining.
-import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
+import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
+
+/** The reply journal's reads and writes, as the retained store exposes them. */
+type ConnectorReplyJournal = Pick<
+  JournalSqlConnectorReplies,
+  'read' | 'readOwed' | 'fillOutcomes' | 'sent'
+>
 import type {
   ConversationEvent,
   ConversationSnapshot

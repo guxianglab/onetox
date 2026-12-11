@@ -8,7 +8,7 @@ import type {
 import {
   CONNECTOR_PROMPT_LIMITS,
   type ConnectorAnswer
-} from '../../shared/connectors/connector-cloud-contract'
+} from '../../shared/connector-prompt-contract'
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { agentSessionPromptQuestions } from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { refusalOf } from './external-conversation-chain'

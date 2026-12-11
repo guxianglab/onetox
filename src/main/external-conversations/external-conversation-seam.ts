@@ -1,7 +1,5 @@
-import type {
-  ConnectorAsker,
-  ConnectorAnswer
-} from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorAsker } from '../../shared/connector-asker-contract'
+import type { ConnectorAnswer } from '../../shared/connector-prompt-contract'
 import type { AdmittedMessage } from '../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import { nameLinkedPlace } from './external-conversation-place'
 import { isBotAgent } from '../../shared/bot-types'

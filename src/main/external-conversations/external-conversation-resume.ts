@@ -1,4 +1,3 @@
-import { NOT_FAILED_REFUSAL } from '../../shared/connectors/connector-cloud-contract'
 import type { ConversationChat, ConversationChatHost } from './external-conversation-chat'
 import { refused, type Delivery } from './external-conversation-types'
 import { turnOpenerOf } from './external-conversation-ended-turn'
@@ -64,5 +63,5 @@ export async function resumeRefusal(
   }
   return (await chatAwaitsResume(chat, sessionId, conversation))
     ? null
-    : refused(NOT_FAILED_REFUSAL)
+    : refused('not_failed')
 }

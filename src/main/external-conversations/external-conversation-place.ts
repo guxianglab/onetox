@@ -1,5 +1,5 @@
 // A conversation's place as people name it, kept on its link so a bot's sidebar row can say where it is.
-import type { ConnectorAsker } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorAsker } from '../../shared/connector-asker-contract'
 import type { ConnectorSource } from '../../shared/connectors/external-conversation-link'
 import { findLink, type ExternalConversationLinkStore } from './external-conversation-links'
 import { writeLinkFact } from './external-conversation-link-writes'

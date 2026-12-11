@@ -1,5 +1,5 @@
 import type { AgentStatusState } from '../../shared/agent-status/contracts/agent-status-types'
-import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorPrompt } from '../../shared/connector-prompt-contract'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { chatPaneKey, type ChatNews } from './external-conversation-chat'
 import { PromptTurns } from './external-conversation-prompt-turns'

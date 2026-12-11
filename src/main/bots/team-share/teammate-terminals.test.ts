@@ -140,7 +140,7 @@ it('sleeps a teammate’s own terminals alone, telling only their devices', asyn
           paneKey: matesPane,
           tabId: matesTabId!,
           worktreeId,
-          agent: 'claude',
+          agent: 'opencode',
           providerSession: { key: 'session_id', id: 'claude-session-1' },
           prompt: '',
           state: 'done',

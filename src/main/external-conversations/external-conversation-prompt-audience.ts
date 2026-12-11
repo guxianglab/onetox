@@ -6,7 +6,7 @@ import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/
 import {
   CONNECTOR_PROMPT_LIMITS,
   type ConnectorPromptAudience
-} from '../../shared/connectors/connector-cloud-contract'
+} from '../../shared/connector-prompt-contract'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { opensConversationReport } from './external-conversation-turn-opener'
 

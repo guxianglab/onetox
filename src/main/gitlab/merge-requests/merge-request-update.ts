@@ -14,7 +14,16 @@ import {
   codeHostFailure,
   classifiedFailure
 } from '../../../shared/source-control/code-host-failure-copy'
-import { invalidateReviewLookupsAfterPRMutation } from '../../github/pull-requests/refresh/pr-mutation-review-invalidation'
+import { invalidateHostedReviewBranchCache } from '../../source-control/hosted-review-branch-cache'
+import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
+
+/** A post-mutation refresh must not join an older lookup or reuse its cached answer. */
+function invalidateReviewLookupsAfterMRMutation(
+  repoPath: string,
+  connectionId: string | null | undefined
+): void {
+  invalidateHostedReviewBranchCache(repoPath, getRepoExecutionHostId({ connectionId }))
+}
 
 export async function updateMR(
   repoPath: string,
@@ -134,7 +143,7 @@ export async function updateMR(
       } finally {
         release()
         // Even a failed write may have landed; later reads must not reuse an answer from before it.
-        invalidateReviewLookupsAfterPRMutation(repoPath, connectionId)
+        invalidateReviewLookupsAfterMRMutation(repoPath, connectionId)
       }
     },
     codeHostFailure('gitlab.projectUnresolved'),

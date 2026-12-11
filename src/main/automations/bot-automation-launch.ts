@@ -244,8 +244,7 @@ export function createBotAutomationDispatcher(
               target: {
                 runsIn,
                 resultsTo,
-                letBotReact: automation.bot?.letBotReact === true,
-                ...(route.kind === 'take' ? {} : { threadPost: route.conversation })
+                letBotReact: automation.bot?.letBotReact === true
               },
               sessionId: send.sessionId,
               ended

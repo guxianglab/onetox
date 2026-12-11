@@ -1,8 +1,10 @@
 import { extname } from 'node:path'
-import type { ConnectorAsker } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorAsker } from '../../shared/connector-asker-contract'
 import type { ConnectorActionResponse } from '../../shared/connector-action-contract'
 import { detectImageFileSignature } from '../../shared/file-content/image-file-signature'
-import type { ConnectorResult } from '../connector-cloud/connector-cloud-request'
+
+/** A read's answer: its value, or a refusal (this file never reads why). */
+type ConnectorResult<T> = { ok: true; value: T } | { ok: false }
 
 /** The images on a request, saved where a chat's attachments live; each path is one the agent can
  *  read as an image. Never throws: an image that can't be had is left to the agent's own download. */
