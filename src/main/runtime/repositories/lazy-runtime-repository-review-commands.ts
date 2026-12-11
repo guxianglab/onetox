@@ -9,7 +9,6 @@ import type { RuntimeRepositoryIssueCommand } from './runtime-repository-issue-c
 export type HostedReviewCommandName =
   | 'getRepoSlug'
   | 'getRepoUpstream'
-  | 'getRepoPRForBranch'
   | 'detectHostedReviewProvider'
   | 'getHostedReviewForBranch'
   | 'getHostedReviewCreationEligibility'
@@ -48,9 +47,6 @@ export class LazyRuntimeHostedReviewCommands implements RuntimeHostedReviewSurfa
 
   getRepoUpstream: RuntimeHostedReviewSurface['getRepoUpstream'] = async (...args) =>
     (await this.load()).getRepoUpstream(...args)
-
-  getRepoPRForBranch: RuntimeHostedReviewSurface['getRepoPRForBranch'] = async (...args) =>
-    (await this.load()).getRepoPRForBranch(...args)
 
   detectHostedReviewProvider: RuntimeHostedReviewSurface['detectHostedReviewProvider'] = async (
     ...args

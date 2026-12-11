@@ -202,7 +202,6 @@ export function installRuntimeRepositoryCommandSurface(
     getRepoBaseRefDefault: refs.getDefault.bind(refs),
     getRepoSlug: reviews.getRepoSlug.bind(reviews),
     getRepoUpstream: reviews.getRepoUpstream.bind(reviews),
-    getRepoPRForBranch: reviews.getRepoPRForBranch.bind(reviews),
     detectHostedReviewProvider: reviews.detectHostedReviewProvider.bind(reviews),
     getHostedReviewForBranch: reviews.getHostedReviewForBranch.bind(reviews),
     getHostedReviewCreationEligibility: reviews.getHostedReviewCreationEligibility.bind(reviews),

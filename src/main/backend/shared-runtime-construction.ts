@@ -25,7 +25,6 @@ export type SharedRuntimeConstructionOptions = {
   legacyStructuredSessionTabIds?: readonly string[]
   servedOrcaProfileId?: string
   skillTransactionRecovery?: Promise<unknown>
-  applySessionSearchSettings?: RuntimeConstructionDependencies['applySessionSearchSettings']
   workspaceSleepPlatform?: RuntimeConstructionDependencies['workspaceSleepPlatform']
   desktopHost?: RuntimeDesktopHostPorts
   accounts?: RuntimeAccountsHostPort
@@ -92,9 +91,6 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
     ...pairedEnvironments,
     ...(options.workspaceSleepPlatform
       ? { workspaceSleepPlatform: options.workspaceSleepPlatform }
-      : {}),
-    ...(options.applySessionSearchSettings
-      ? { applySessionSearchSettings: options.applySessionSearchSettings }
       : {}),
     ...(options.skillTransactionRecovery !== undefined
       ? { skillTransactionRecovery: options.skillTransactionRecovery }
