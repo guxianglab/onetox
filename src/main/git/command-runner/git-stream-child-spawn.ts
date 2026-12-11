@@ -1,4 +1,4 @@
-import { type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
 import { spawnNativeProcess } from '@orca/process-host/native-process-spawn'
 import { createPosixGroupTermination } from '@orca/process-host/posix-group-termination'
 import { recordSubprocessSpawn } from '../../diagnostics/main-thread-churn-probe'

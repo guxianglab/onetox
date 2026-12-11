@@ -5,8 +5,6 @@ import {
 } from '../../../../shared/concurrency/abort-signal-reason'
 import { mapWithConcurrencyUntilFailure } from '../../../../shared/concurrency/map-with-concurrency'
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
-import { throwIfWslStopTripped } from '../../../wsl/filesystem/wsl-stop-tripwire-scope'
-import { throwIfWslStopTripped } from '../../../wsl/filesystem/wsl-stop-tripwire-scope'
 import { getErrorCode, type GitWorktreeExecOptions } from '../worktree-operation-options'
 import { translateWorktreePath } from './worktree-path-comparison'
 
@@ -19,8 +17,7 @@ export async function annotatePrunableByExistence(
   options: GitWorktreeExecOptions = {}
 ): Promise<GitWorktreeInfo[]> {
   const annotated = [...worktrees]
-  // Until-failure, not Promise.all: after a stop refusal no worker may start another stat, and the
-  // read must not settle (ending its tripwire scope) while a worker is still mid-queue.
+  // Until-failure, not Promise.all: once one worker fails, no worker starts another stat.
   await waitForPromiseWithSignal(
     mapWithConcurrencyUntilFailure(
       worktrees,
@@ -37,8 +34,7 @@ export async function annotatePrunableByExistence(
         ) {
           return
         }
-        // Outside the try: a stop refusal must end the read, not read as a missing worktree.
-        throwIfWslStopTripped()
+        // Outside the try: a probe failure must end the read, not read as a missing worktree.
         try {
           await stat(translateWorktreePath(worktree.path, repoPath, options))
         } catch (err) {

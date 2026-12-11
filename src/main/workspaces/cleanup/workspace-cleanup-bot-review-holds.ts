@@ -5,7 +5,7 @@ import {
   getRepoRoutingConnectionId
 } from '../../../shared/execution-host/execution-host'
 import { getGitHubPRCacheKeyCandidates } from '../../../shared/github/cache/github-cache-key'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
   readWorkspaceReviewPR,
