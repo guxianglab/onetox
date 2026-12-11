@@ -127,7 +127,7 @@ export class RepoUpdatePersistenceOperations {
       workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
       externalWorktreeDiscoverySuppressedAt?: Repo['externalWorktreeDiscoverySuppressedAt'] | null
       hiddenAt?: Repo['hiddenAt'] | null
-      ghAccount?: GhAccountBinding | null
+      ghAccount?: Repo['ghAccount'] | null
       browserProfileId?: string | null
     }
   ): Repo | null {
@@ -143,7 +143,6 @@ export class RepoUpdatePersistenceOperations {
     if (updates.kind === 'folder' && !isFolderRepo(repo)) {
       repo.hadGitWorktreeCatalog = true
     }
-    const previousGhAccount = repo.ghAccount
     const sanitizedUpdates = sanitizeRepoUpdatesForPersistence(updates)
     if (
       'executionHostId' in updates &&
@@ -286,13 +285,6 @@ export class RepoUpdatePersistenceOperations {
         delete sanitizedUpdates.workspaceCleanupPolicy
       } else {
         sanitizedUpdates.workspaceCleanupPolicy = workspaceCleanupPolicy
-      }
-    }
-    if ('ghAccount' in updates) {
-      // Rebind/unbind must invalidate credentials cached for the old account.
-      invalidateGhAccountTokenCache(previousGhAccount)
-      if (sanitizedUpdates.ghAccount) {
-        invalidateGhAccountTokenCache(sanitizedUpdates.ghAccount)
       }
     }
     Object.assign(repo, sanitizedUpdates)

@@ -1,41 +1,12 @@
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type { HostedReviewProvider } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { HostedReviewCreationProvider } from '../../shared/source-control/hosted-review/hosted-review-creation-providers'
-import { getEnterpriseGitHubRepoSlug } from '../github/repositories/github-enterprise-repository'
-import { acquire, release } from '../github/execution/github-operation-slots'
-import { ghExecFileAsync } from '../git/command-runner/hosted-cli/gh-exec-file'
 import { glabExecFileAsync } from '../git/command-runner/hosted-cli/glab-exec-file'
 import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
 import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
-
-async function isGitHubAuthenticated(
-  repoPath: string,
-  connectionId: string | null,
-  options: HostedReviewExecutionOptions = {}
-): Promise<boolean> {
-  // Enterprise resolution already proved host authentication; avoid a redundant probe (#8312).
-  if (await getEnterpriseGitHubRepoSlug(repoPath, connectionId, options)) {
-    return true
-  }
-  await acquire()
-  try {
-    // Scope rate-limit breaker to the probed github.com host, independent of GH_HOST.
-    await ghExecFileAsync(
-      ['auth', 'status', '--hostname', 'github.com'],
-      connectionId
-        ? { host: 'github.com' }
-        : { cwd: repoPath, ...getHostedReviewLocalGitOptions(options), host: 'github.com' }
-    )
-    return true
-  } catch {
-    return false
-  } finally {
-    release()
-  }
-}
 
 async function isGitLabAuthenticated(
   repoPath: string,
@@ -129,5 +100,6 @@ export async function isProviderAuthenticated(
   if (provider === 'gitlab') {
     return isGitLabAuthenticated(repoPath, connectionId, options)
   }
-  return isGitHubAuthenticated(repoPath, connectionId, options)
+  // The GitHub forge was removed: its reviews can no longer be authenticated.
+  return false
 }

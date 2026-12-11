@@ -8,7 +8,23 @@ import {
 } from '../../../../shared/worktree/naming/retired-name-registry'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { worktreePathComparisonKey } from '../../catalog/worktree-path-comparison-key'
-import { sshEndpointKey, type SshIdentityFields } from '../../../ssh/targets/ssh-target-identity'
+
+/** Endpoint/account fields retirement namespaces share; see the removed ssh-target-identity rules. */
+export type SshIdentityFields = {
+  configHost?: string
+  host?: string
+  port?: number
+  username?: string
+}
+
+function normalizeSshIdentityPart(value: string | undefined): string {
+  return value?.trim().toLowerCase() ?? ''
+}
+
+/** Host/port/user define the endpoint/account for re-adoption and path ownership. */
+export function sshEndpointKey(fields: SshIdentityFields): string {
+  return `${normalizeSshIdentityPart(fields.host)}|${fields.port}|${normalizeSshIdentityPart(fields.username)}`
+}
 
 /** Repo-id storage survives settings changes; this path-derived copy survives project remove/re-add. */
 
