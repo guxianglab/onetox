@@ -155,7 +155,6 @@ export abstract class OrcaRuntimeWithStateFields extends OrcaRuntimeWithBotSessi
       repositorySettings: this.repositorySettings,
       repositoryRefQueries: this.repositoryRefQueries,
       hostedReviews: this.hostedReviews,
-      gitHubRepositoryQueries: this.gitHubRepositoryQueries,
       repositoryHooks: this.repositoryHooks,
       repositoryIssueCommand: this.repositoryIssueCommand
     })
