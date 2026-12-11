@@ -70,7 +70,7 @@ export abstract class OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission 
   protected readTerminalInteractiveWaitEvidence(
     handle: string,
     ptyId: string,
-    paneAgent: TerminalAgent | null = this.getPaneAgentForTuiIdle(ptyId)
+    _paneAgent: TerminalAgent | null = this.getPaneAgentForTuiIdle(ptyId)
   ): TerminalInteractiveWaitEvidence | Promise<TerminalInteractiveWaitEvidence | undefined> {
     return this.buildTerminalInteractiveWaitEvidence(handle, ptyId)
   }

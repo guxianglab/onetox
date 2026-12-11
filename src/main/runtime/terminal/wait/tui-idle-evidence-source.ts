@@ -181,7 +181,7 @@ export function ptyTuiIdleEvidence(
   source: TuiIdleEvidenceSource,
   pty: RuntimePtyWorktreeRecord,
   readWaitText: () => string,
-  acceptsMidTurnInput = false
+  _acceptsMidTurnInput = false
 ): TuiIdleEvaluationInput {
   const tailText = lazyWaitText(readWaitText)
   // Why only after a tail block: the screen may clear one (#24187), and a clear tail never pays the read.

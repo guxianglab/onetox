@@ -57,7 +57,7 @@ export function isKnownReadyPromptBody(
   agent: TuiAgent | null,
   readScreenLines: () => readonly string[] | null,
   hasOutputClock: boolean,
-  readCursor?: (rowsAroundCursor: number) => TerminalCursorContext | null
+  _readCursor?: (rowsAroundCursor: number) => TerminalCursorContext | null
 ): boolean {
   // With an output clock, this agent settles only after quiet.
   if (hasOutputClock && holdsReadyTextToQuiet(agent)) {
@@ -106,8 +106,8 @@ export function detectTerminalWaitBlockedReason(
 /** Readiness-only blocked reason: blocking dialogs in the tail or on screen. */
 export function detectTuiIdleBlockedReason(
   text: string,
-  agent: TuiAgent | null,
-  screenLines?: readonly string[] | null
+  _agent: TuiAgent | null,
+  _screenLines?: readonly string[] | null
 ): RuntimeTerminalWaitBlockedReason | null {
   return detectTerminalWaitBlockedReason(text)
 }
