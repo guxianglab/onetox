@@ -11,9 +11,6 @@ import type { AgentMainAgentStatus } from '../../agent-status/lifecycle/main-age
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
 export const RESUMABLE_TUI_AGENTS = [
-  'claude',
-  'codex',
-  'antigravity',
   'opencode',
   'opencode2',
   'dsh'

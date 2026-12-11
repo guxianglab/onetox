@@ -1,8 +1,5 @@
 import type { TuiAgent } from './tui-agent'
-import {
-  getOrcaCliCommandNameForPlatform,
-  skipsLinuxOrcaCliRename
-} from '../../cli/orca-cli-command-name'
+import { skipsLinuxOrcaCliRename } from '../../cli/orca-cli-command-name'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
 
 function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
@@ -14,54 +11,6 @@ function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
 }
 
 const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
-  claude: {
-    detectCmd: 'claude',
-    promptInjectionMode: 'argv',
-    // Why: a trailing `--disallowedTools Agent` or `--debug` default arg would take the prompt as its value (#48072).
-    argvPromptSeparator: '--',
-    pasteNeedsTypedRequest: true,
-    // Native --prefill avoids paste-after-ready races (https://github.com/stablyai/orca/pull/926).
-    draftPromptFlag: '--prefill',
-    preflightTrust: 'claude',
-    // Why: CLAUDE_CODE_DISABLE_TERMINAL_TITLE drops the `✳` title tui-idle waits on (#22655).
-    draftPasteReadySignal: 'claude-composer-prompt',
-    workerStartReadsComposerMarker: true,
-    // Why: Claude decodes CSI-u Ctrl+Enter on local ConPTY; CR made a remapped ctrl+enter act as Enter (#29711).
-    ctrlEnterEncoding: 'csi-u'
-  },
-  'claude-agent-teams': {
-    // This launch mode uses Orca’s CLI wrapper rather than a separate agent binary.
-    detectCmd: 'orca',
-    detectCmdAliases: ['orca-dev', 'orca-ide'],
-    // Orca’s always-present shim alone must not report installed Agent Teams without Claude.
-    detectRequiredCommands: ['claude'],
-    // Windows/WSL use Claude’s in-process fallback, not this native-pane/tmux wrapper.
-    detectUnsupportedRuntimes: ['win32', 'wsl'],
-    launchCmd: 'orca claude-teams',
-    launchCmdByPlatform: {
-      linux: `${getOrcaCliCommandNameForPlatform('linux')} claude-teams`,
-      win32: `${getOrcaCliCommandNameForPlatform('win32')} claude-teams`
-    },
-    expectedProcess: 'claude',
-    promptInjectionMode: 'stdin-after-start',
-    pasteNeedsTypedRequest: true,
-    preflightTrust: 'claude',
-    draftPasteReadySignal: 'claude-composer-prompt',
-    workerStartReadsComposerMarker: true,
-    // Why: runs the same Claude binary, so Ctrl+Enter must match `claude`.
-    ctrlEnterEncoding: 'csi-u'
-  },
-  codex: {
-    detectCmd: 'codex',
-    promptInjectionMode: 'argv',
-    // Why: without it clap reads `- [ ] …`/`-zz` as flags, `exec`/`help` as subcommands, and a trailing `--image` takes the prompt.
-    argvPromptSeparator: '--',
-    windowsInputRecordPasteNewline: 'alt-enter',
-    preflightTrust: 'codex',
-    draftPasteReadySignal: 'codex-composer-prompt',
-    draftPasteReadyTimeoutMs: 20_000,
-    submitRetryDelayMs: 1200
-  },
   opencode: {
     detectCmd: 'opencode',
     promptInjectionMode: 'flag-prompt',
@@ -99,18 +48,6 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
       'opencode-2-0-21-timed-natural-load-enter-dropped',
       'opencode-2-0-14-timed-cold-standalone'
     ]
-  },
-  antigravity: {
-    detectCmd: 'agy',
-    promptInjectionMode: 'flag-prompt-interactive',
-    // Antigravity trust is exact-path, so every child workspace can show a menu that consumes paste; pre-write trust (agent-trust-presets.ts).
-    preflightTrust: 'antigravity',
-    // The shell's own 2004h armed the quiet window, so a slow agy start got the paste in cooked mode (#18088).
-    draftPasteReadySignal: 'antigravity-composer-prompt',
-    draftPasteReadyTimeoutMs: 20_000,
-    // agy 1.2.x expands collapsed multiline pastes over seconds; byte ingest finishing does not prove submit readiness.
-    submitLineSettleMsPerLine: 45,
-    suppressOscColorQueryReplies: true
   },
   dsh: {
     detectCmd: 'dsh-tui',

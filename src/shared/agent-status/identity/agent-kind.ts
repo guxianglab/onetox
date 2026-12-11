@@ -6,12 +6,8 @@ import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 type ConcreteAgentKind = Exclude<AgentKind, 'other'>
 
 const TUI_AGENT_KIND_BY_AGENT = {
-  claude: 'claude-code',
-  'claude-agent-teams': 'claude-agent-teams',
-  codex: 'codex',
   opencode: 'opencode',
   opencode2: 'opencode2',
-  antigravity: 'antigravity',
   dsh: 'dsh'
 } satisfies Record<TuiAgent, ConcreteAgentKind>
 

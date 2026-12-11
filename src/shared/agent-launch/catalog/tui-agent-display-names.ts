@@ -2,13 +2,9 @@ import type { TuiAgent } from './tui-agent'
 
 /** English names for shared/nonlocalized keybinding surfaces; keep aligned with renderer agent-catalog.tsx labels. */
 export const TUI_AGENT_DISPLAY_NAMES: Record<TuiAgent, string> = {
-  claude: 'Claude',
-  'claude-agent-teams': 'Claude Agent Teams',
-  codex: 'Codex',
   dsh: 'DeepSeek Harness',
   opencode: 'OpenCode',
-  opencode2: 'OpenCode 2',
-  antigravity: 'Antigravity'
+  opencode2: 'OpenCode 2'
 }
 
 /** Derive the exhaustive list here so shared modules need no renderer import. */
