@@ -1,18 +1,13 @@
-import { escapeRegex } from '../../text/regex-escaping'
-import { JIRA_ISSUE_KEY_PATTERN } from '../../jira/jira-issue-url'
-import { prefixJiraReviewTitle } from '../../jira/jira-review-title'
 import { humanizeBranchSlug } from '../ai/naming/branch-name-from-work'
 import type { HostedReviewCreationEligibility } from './hosted-review-contracts'
 import { normalizeHostedReviewHeadRef } from './hosted-review-refs'
 
 export function resolveCreateReviewDraftTitle({
   branch,
-  eligibilityTitle,
-  jiraIssueKey
+  eligibilityTitle
 }: {
   branch: string
   eligibilityTitle?: string | null
-  jiraIssueKey?: string | null
 }): string {
   const title = eligibilityTitle?.trim()
   if (title) {
@@ -20,39 +15,22 @@ export function resolveCreateReviewDraftTitle({
   }
   const normalizedBranch = normalizeHostedReviewHeadRef(branch)
   let branchLeaf = normalizedBranch.split('/').pop() ?? ''
-  if (jiraIssueKey && JIRA_ISSUE_KEY_PATTERN.test(jiraIssueKey)) {
-    branchLeaf = branchLeaf.replace(
-      new RegExp(`^${escapeRegex(jiraIssueKey)}(?:[-_\\s]+|$)`, 'i'),
-      ''
-    )
-  }
   branchLeaf = branchLeaf.replace(/_/g, '-')
   return humanizeBranchSlug(branchLeaf) || normalizedBranch
 }
 
 export function resolveCreateReviewSeedText({
   branch,
-  eligibility,
-  jiraIssueKey
+  eligibility
 }: {
   branch: string
   eligibility:
     | (Pick<HostedReviewCreationEligibility, 'title' | 'body'> &
         Partial<Pick<HostedReviewCreationEligibility, 'provider'>>)
     | null
-  jiraIssueKey?: string | null
 }): { title: string; body: string } {
-  const reviewJiraIssueKey =
-    eligibility?.provider === 'github' || eligibility?.provider === 'gitlab' ? jiraIssueKey : null
   return {
-    title: prefixJiraReviewTitle(
-      resolveCreateReviewDraftTitle({
-        branch,
-        eligibilityTitle: eligibility?.title,
-        jiraIssueKey: reviewJiraIssueKey
-      }),
-      reviewJiraIssueKey
-    ),
+    title: resolveCreateReviewDraftTitle({ branch, eligibilityTitle: eligibility?.title }),
     body: eligibility?.body ?? ''
   }
 }
@@ -77,12 +55,8 @@ export function resolveCreateReviewSeedFromCommits({
     return seed
   }
   if (subjects.length === 1) {
-    const reviewJiraIssueKey =
-      input.eligibility?.provider === 'github' || input.eligibility?.provider === 'gitlab'
-        ? input.jiraIssueKey
-        : null
     return {
-      title: hostTitle ? seed.title : prefixJiraReviewTitle(subjects[0], reviewJiraIssueKey),
+      title: hostTitle ? seed.title : subjects[0],
       body: seed.body.trim() ? seed.body : (commits[0].body?.trim() ?? '')
     }
   }

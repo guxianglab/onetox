@@ -1,6 +1,5 @@
-import { projectPRCheckOwner } from '../../github/checks/complete-pr-check-owner'
 import type { HostedReviewInfo } from './hosted-review-contracts'
-import type { PRInfo } from '../../github/pull-requests/pull-request-types'
+import type { PRInfo } from './pull-request-types'
 
 export function hostedReviewInfoFromGitHubPRInfo(pr: PRInfo): HostedReviewInfo {
   const review: HostedReviewInfo = {
@@ -25,5 +24,5 @@ export function hostedReviewInfoFromGitHubPRInfo(pr: PRInfo): HostedReviewInfo {
       : {}),
     ...(pr.conflictSummary ? { conflictSummary: pr.conflictSummary } : {})
   }
-  return projectPRCheckOwner(pr, review)
+  return review
 }
