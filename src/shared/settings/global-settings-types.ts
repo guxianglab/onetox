@@ -4,9 +4,6 @@ import type { BrowserProfileScope } from '../browser/profiles/browser-profile-sc
 import type { GlobalSettingsBase } from './global-settings-base'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { OrcaWorkspaceLayout } from '../worktree/paths/orca-workspace-layout'
-import type { GitHubProjectSettings } from '../github/projects/project-types'
-import type { VoiceSettings } from '../speech/speech-types'
-import type { AiVaultSearchSettings } from '../ai-vault/search/ai-vault-search-settings'
 import type { GitLabProjectSettings } from '../gitlab/gitlab-types'
 import type { TaskProvider } from '../work-items/task-providers'
 import type { AppIconId } from '../app-lifecycle/identity/app-icon'
@@ -472,8 +469,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   experimentalCompactWorktreeCards?: boolean
   /** Active non-local runtime environment for client-routed RPC; null keeps local desktop behavior. */
   activeRuntimeEnvironmentId?: string | null
-  /** GitHub Project pinned/recent/active/last-view state; persistence hydrates defaults for older profiles. */
-  githubProjects?: GitHubProjectSettings
   /** AI commit-message config (agent, model, per-model thinking, prompt suffix). Optional to avoid migrating existing profiles. */
   commitMessageAi?: CommitMessageAiSettings
   /** Source-control AI generation settings for commit messages and hosted-review drafts. */
@@ -482,10 +477,4 @@ export type GlobalSettings = GlobalSettingsBase & {
   gitlabProjects?: GitLabProjectSettings
   /** Anonymous telemetry consent, identity, frozen experiments, and daily usage limits; optional before migration. */
   telemetry?: TelemetrySettings
-  /** Voice/dictation settings; persistence merge hydrates getDefaultSettings() values for older profiles. */
-  voice?: VoiceSettings
-  /** One-shot migration flag for the Auto dictation-mode default; after migration an explicit Toggle sticks. */
-  voiceDictationModeDefaultedToAuto?: boolean
-  /** Transcript full-text search consent + retention. Absent means off; nothing indexes until the user opts in. */
-  aiVaultSearch?: AiVaultSearchSettings
 }

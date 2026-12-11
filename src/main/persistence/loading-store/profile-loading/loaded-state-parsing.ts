@@ -11,6 +11,7 @@ import { clearMissingProjectGroupMemberships } from '../../../../shared/project/
 import { migrateWorkspaceSessionTerminalScrollbackSnapshots } from '../../../pty/scrollback/terminal-scrollback-snapshots'
 import { logStartupMilestone } from '../../../startup/diagnostics/startup-diagnostics'
 import { PROTECTED_SECRET_SLOT } from '../../../credentials/protected-secret-persistence'
+import { isLegacyOpenCodeSessionCookie } from '../../../../shared/secure-storage/legacy-opencode-session-cookie'
 import { retainLegacyOpenCodeGoApiKey } from './legacy-opencode-go-api-key-migration'
 import {
   gcStaleWorktreeMeta,
@@ -255,12 +256,4 @@ export class LoadedStateParsingOperations {
     }))
     return migrated
   }
-}
-
-function isLegacyOpenCodeSessionCookie(value: string): boolean {
-  const trimmed = value.trim()
-  return (
-    trimmed.startsWith('Fe26.2**') ||
-    trimmed.split(';').some((pair) => /^(?:auth|__Host-auth)=\S+$/i.test(pair.trim()))
-  )
 }
