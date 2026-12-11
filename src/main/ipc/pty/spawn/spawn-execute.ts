@@ -26,8 +26,6 @@ import { providerSnapshotLead } from '../../../runtime/terminal/output/provider-
 import type { PtySpawnOperationState, PtySpawnExecutionFacts } from './spawn-operation-state'
 import { excludeReplacedPaneOwner } from '../pane/replaced-pane-owner'
 import { attachViewWithoutOwner } from '../pane/attach-only-view'
-import { noteLocalWslTerminalSpawn } from './spawn-wsl-distro-notes'
-
 export async function executePtySpawn(
   ctx: PtySpawnOperationState,
   facts: PtySpawnExecutionFacts,
@@ -36,8 +34,7 @@ export async function executePtySpawn(
   const args = ctx.args
   let awaitingAnotherStart = false
   // A terminal start proves its distro started only if it began after any stop of it.
-  const spawnStartedAt = performance.now()
-  try {
+    try {
     if (facts.preAllocatedHandle) {
       ctx.deps.trustedTerminalHandleEnv.add(facts.preAllocatedHandle)
     }
@@ -259,15 +256,6 @@ export async function executePtySpawn(
     }
       const spawnedWslDistro =
       ctx.result.wslDistro === undefined ? ctx.expectedWslDistro : ctx.result.wslDistro
-    noteLocalWslTerminalSpawn({
-      ptyId: ctx.result.id,
-      wslDistro: spawnedWslDistro,
-      reattach: ctx.result.isReattach === true || ctx.spawnOptions.attachOnly === true,
-      spawnStartedAt,
-      connectionId: args.connectionId,
-      shellOverride: ctx.spawnOptions.shellOverride,
-      cwd: ctx.spawnOptions.cwd
-    })
     ctx.deps.runtime?.preparePtyExecutionContext?.(ctx.result.id, spawnedWslDistro)
     ctx.spawnTiming?.mark('provider_spawn')
   } catch (err) {
