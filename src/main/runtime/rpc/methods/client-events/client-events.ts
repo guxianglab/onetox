@@ -1,7 +1,3 @@
-import {
-  getRegisteredSshState,
-  listRegisteredSshTargets
-} from '../../../../ssh/targets/ssh-target-registry'
 import { getPublicSshState } from '../../../hosts/platform-probe/public-ssh-state'
 import { defineMethod, defineStreamingMethod } from '../../core'
 import {
@@ -11,8 +7,6 @@ import {
 } from '../../../../../shared/rpc-contract/client-ui/client-events-params'
 import { BROWSER_CLIENT_HOST_REQUEST_CAPABILITY } from '../../../../../shared/browser/client-hosting/browser-client-host-request-protocol'
 import { getBrowserHostRequestRegistry } from '../../../browser-host/leases/browser-host-request-registry'
-import { GOOGLE_SETUP_CARDS_CLIENT_CAPABILITY } from '../../../../../shared/google/google-connect-types'
-import { registerGoogleCardRenderer } from '../../../../google/google-card-reach'
 import {
   STRUCTURED_CHAT_START_TELEMETRY_CLIENT_CAPABILITY,
   STRUCTURED_CHAT_PROMPT_TELEMETRY_CLIENT_CAPABILITY
@@ -130,11 +124,6 @@ export const CLIENT_EVENT_METHODS = [
           clientCapabilities?.includes(BROWSER_CLIENT_HOST_REQUEST_CAPABILITY)
             ? getBrowserHostRequestRegistry(runtime).register({ pairedDeviceId, emit })
             : undefined
-        const unregisterCardRenderer =
-          clientKind === 'runtime' &&
-          clientCapabilities?.includes(GOOGLE_SETUP_CARDS_CLIENT_CAPABILITY)
-            ? registerGoogleCardRenderer()
-            : undefined
         const readsStarts = clientCapabilities?.includes(
           STRUCTURED_CHAT_START_TELEMETRY_CLIENT_CAPABILITY
         )
@@ -163,7 +152,6 @@ export const CLIENT_EVENT_METHODS = [
             subscribed = false
             unsubscribe()
             unregisterHostVolunteer?.()
-            unregisterCardRenderer?.()
             unsubscribeTelemetry?.()
             tracker?.dispose()
             unsubscribeRetirement?.()
@@ -183,18 +171,14 @@ export const CLIENT_EVENT_METHODS = [
           []) {
           deliver(event)
         }
-        const sshStates = listRegisteredSshTargets().flatMap((target) => {
-          const state = getPublicSshState(getRegisteredSshState(target.id) ?? null)
-          return state ? [{ targetId: target.id, state }] : []
-        })
+        // No SSH targets remain: remote hosts were removed, so the snapshot list is always empty.
         const settings = runtime.getClientSettings()
         // Listen before snapshotting to close reload gaps without exposing HUB-private target configuration.
         emit({
           type: 'ready',
           subscriptionId,
           snapshot: {
-            // The host's SSH targets are its own, as `sshStateChanged` is.
-            sshStates: teammate ? [] : sshStates,
+            sshStates: [],
             nativeChatQueueFollowUps: settings.nativeChatQueueFollowUps,
             nativeChatCiResultLines: settings.nativeChatCiResultLines
           }

@@ -3,7 +3,6 @@ import type { RuntimeTerminalWaitBlockedReason } from '../../../../shared/termin
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { hookAuthority } from '../../agent-state-rules/agent-state-rules-engine'
 import { selectFreshExplicitAgentStatusRow } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
-import { terminalHostConnectionMatches } from '../../orchestration/workers/transcripts/worker-provider-session'
 import {
   hookLeadTurnState,
   type HookTurnState
@@ -14,7 +13,6 @@ import { tailLineAt, type TerminalTailLineSource } from '../output/tail/terminal
 export type TuiIdleHookTurn = {
   state: HookTurnState
   blockedReason: RuntimeTerminalWaitBlockedReason | null
-  taskWakeupPending?: true
   /** When a fresh `done`'s turn has had time to paint its last frame. */
   finalFrameAt?: number
 }
@@ -78,22 +76,6 @@ export function readTuiIdleHookTurn(read: TuiIdleHookTurnRead): TuiIdleHookTurn 
     return null
   }
   const blockedReason = read.resolveBlockedText(state, row)
-  // Why the hook alone blocks: a question or custom modal paints no dialog text the arbiter knows,
-  // and these hooks report its answer. Input since may have answered it before the hook arrived.
-  const taskWakeupPending =
-    read.agent === 'claude' &&
-    row.state !== 'done' &&
-    (row.claudeTaskWakeupPending === 'notification' ||
-      (row.claudeTaskWakeupPending === 'finishing-turn' &&
-        !(
-          read.hasExplicitIdleTitle &&
-          typeof read.titleObservedAtEpochMs === 'number' &&
-          read.titleObservedAtEpochMs > (row.turnStartedAt ?? row.receivedAt)
-        ))) &&
-    row.observation?.origin === 'hook' &&
-    row.providerSession?.key === 'session_id' &&
-    terminalHostConnectionMatches(row.connectionId, read.connectionId ?? null, read.wslDistro) &&
-    (!read.launchToken || row.launchToken === read.launchToken)
   const finalFrameAt = row.receivedAt + TURN_END_FINAL_FRAME_MS
   const finalFramePending =
     state === 'done' &&
@@ -102,7 +84,6 @@ export function readTuiIdleHookTurn(read: TuiIdleHookTurnRead): TuiIdleHookTurn 
     read.tailIncludes?.(CODEX_PROPOSED_PLAN_HEADER) === true
   return {
     state,
-    ...(taskWakeupPending ? { taskWakeupPending: true as const } : {}),
     ...(finalFramePending ? { finalFrameAt } : {}),
     blockedReason:
       blockedReason ??
@@ -122,15 +103,6 @@ export function evaluateHookTurn(
   agent: TuiAgent | null | undefined,
   readHookTurn: () => TuiIdleHookTurn | null
 ): TuiIdleHookVerdict | null {
-  // A ready composer can still owe a task wake-up; only that owner-produced fact vetoes Claude rest.
-  if (agent === 'claude') {
-    const turn = readHookTurn()
-    return turn?.taskWakeupPending
-      ? turn.blockedReason
-        ? { kind: 'blocked', reason: turn.blockedReason }
-        : { kind: 'working' }
-      : null
-  }
   const authority = hookAuthority(agent)
   if (authority === 'identity-only') {
     return null

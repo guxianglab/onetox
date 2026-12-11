@@ -1,9 +1,7 @@
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import { isHeldAgentPromptDraft } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { hasAntigravityIdleComposerBody } from '../../../../shared/terminal/input/antigravity-composer'
-import { readCopilotBarPasteDraft } from '../../../../shared/terminal/input/copilot-composer-draft'
 import { readOpenCodeComposerDraft } from '../../../../shared/terminal/input/opencode-composer'
-import { readPiComposerDraft } from '../../../../shared/terminal/input/pi-composer'
 import {
   detectTerminalComposerDraft,
   readTerminalComposerTypedText,
@@ -130,13 +128,6 @@ export function readRecognizedAgentComposerDraftFromContext(
   if (isAntigravity) {
     return readAntigravityComposerDraft(context)
   }
-  if (agent === 'pi') {
-    const piDraft = readPiComposerDraft(context)
-    if (piDraft !== null) {
-      return piDraft
-    }
-    return detectTerminalComposerDraft(context)?.text ?? readTerminalComposerTypedText(context)
-  }
   if (agent === 'opencode' || agent === 'opencode2') {
     const draft = readOpenCodeComposerDraft(context)
     if (draft !== null) {
@@ -144,12 +135,7 @@ export function readRecognizedAgentComposerDraftFromContext(
     }
     return isInsideOpenCodeComposerBox(context) ? '' : null
   }
-  const standard =
-    detectTerminalComposerDraft(context)?.text ?? readTerminalComposerTypedText(context)
-  if (standard !== null) {
-    return standard
-  }
-  return agent === 'copilot' ? readCopilotBarPasteDraft(context) : null
+  return detectTerminalComposerDraft(context)?.text ?? readTerminalComposerTypedText(context)
 }
 
 /** Reads the composer's current draft from a projected screen, preferring cursor context when available. */
@@ -166,17 +152,10 @@ export function readAgentComposerDraftFromScreen(
         : readAntigravityComposerDraftFromLines(screen.lines)) || undefined
     )
   }
-  if (agent === 'pi') {
-    const piDraft = readPiComposerDraft(context)
-    return piDraft === null ? screen.draft : piDraft || undefined
-  }
   if (agent === 'opencode' || agent === 'opencode2') {
     return (context && readOpenCodeComposerDraft(context)) ?? undefined
   }
-  if (screen.draft !== undefined || agent !== 'copilot') {
-    return screen.draft
-  }
-  return readCopilotBarPasteDraft(context) ?? undefined
+  return screen.draft
 }
 
 /** Classifies a deferred pointer on a provider-preferred snapshot (no live cursor context). */
@@ -196,12 +175,12 @@ export function verifyDeferredPointerOnProviderScreen(
     }
     return isHeldAgentPromptDraft(agyDraft || undefined, pointer, 0) ? 'matched' : 'missing'
   }
-  if (agent === 'opencode' || agent === 'opencode2' || agent === 'pi' || agent === 'copilot') {
+  if (agent === 'opencode' || agent === 'opencode2') {
     return screen.draft && isHeldAgentPromptDraft(screen.draft, pointer, 0)
       ? 'matched'
       : 'unreadable'
   }
-  if (agent === 'claude' || agent === 'codex' || agent === 'dsh') {
+  if (agent === 'dsh') {
     return isHeldAgentPromptDraft(screen.draft, pointer, 0) ? 'matched' : 'missing'
   }
   return 'matched'

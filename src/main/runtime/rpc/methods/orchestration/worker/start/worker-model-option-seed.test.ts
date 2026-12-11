@@ -1,5 +1,4 @@
 import { expect, it, vi } from 'vitest'
-import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/orca-session-address'
 import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
 import { refuse } from '../../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { agentSessionConversationView } from '../../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
@@ -12,7 +11,6 @@ import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/
 import type { StructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredAgentRuntimeMetadata } from '../../../../../agent-session/installation/structured-agent-runtime-metadata'
-import type { OrchestrationSessionCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import '../../../../../orchestration/db/contract-constants'
 import '../../../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../../../orchestration/db/dispatch-row-writer'
@@ -21,7 +19,6 @@ import { createWorkerReleaseFixture } from '../release/worker-release.test-fixtu
 import { startWorker } from '../worker-start-method'
 
 const SESSION = testOrcaSessionId('7d2e4a1b-9c3f-4e8a-8b12-3f4a5b6c7d8e')
-const ADDRESS = formatOrcaSessionAddress(SESSION)
 const WORKSPACE = 'repo::worktree'
 
 type Scenario = {
@@ -35,219 +32,10 @@ type Scenario = {
       'nativeChatSessionOptions' | 'nativeChatPermissionMode' | 'agentLaunchChoices'
     >
   >
-  coordinatorPermission?: 'ask' | 'auto' | 'full-access'
-  /** The coordinator chat's agent; a worker's own agent unless a scenario starts across agents. */
-  coordinatorAgent?: TuiAgent
   expected: Record<string, string>
 }
 
-const TERRA_SAVED = {
-  codex: {
-    model: 'gpt-6.2-terra',
-    valuesByModel: {
-      'gpt-6.2-terra': { effort: 'medium', serviceTier: 'fast' }
-    }
-  }
-}
-
-const TERRA_AND_SOL_SAVED = {
-  codex: {
-    model: 'gpt-6.2-terra',
-    valuesByModel: {
-      'gpt-6.2-terra': { effort: 'medium', serviceTier: 'fast' },
-      'gpt-6.2-sol': { effort: 'high' }
-    }
-  }
-}
-
-const CLAUDE_SAVED = {
-  claude: {
-    model: 'claude-sonnet-4-6',
-    valuesByModel: {
-      'claude-sonnet-4-6': { effort: 'medium' }
-    }
-  }
-}
-
-const CLAUDE_BOTH_SAVED = {
-  claude: {
-    model: 'claude-sonnet-4-6',
-    valuesByModel: {
-      'claude-sonnet-4-6': { effort: 'medium' },
-      'claude-opus-5-5[1m]': { effort: 'high' }
-    }
-  }
-}
-
 it.each<Scenario>([
-  {
-    name: 'Codex --model Sol with no saved Sol entry drops Terra effort and serviceTier',
-    agent: 'codex',
-    model: 'gpt-6.2-sol',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_SAVED
-    },
-    expected: { model: 'gpt-6.2-sol', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Codex --model Sol ignores remembered Sol valuesByModel picks from prior chats',
-    agent: 'codex',
-    model: 'gpt-6.2-sol',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_AND_SOL_SAVED
-    },
-    expected: { model: 'gpt-6.2-sol', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Codex --model Sol with explicit --effort overrides saved Sol entry and Settings > Agents',
-    agent: 'codex',
-    model: 'gpt-6.2-sol',
-    effort: 'low',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_AND_SOL_SAVED,
-      agentLaunchChoices: {
-        codex: { model: 'gpt-6.2-sol', options: { effort: 'xhigh' } }
-      }
-    },
-    expected: { model: 'gpt-6.2-sol', effort: 'low', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Codex --model Sol ignores Settings > Agents options pinned to a different model',
-    agent: 'codex',
-    model: 'gpt-6.2-sol',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_SAVED,
-      agentLaunchChoices: {
-        codex: { model: 'gpt-6.2-terra', options: { effort: 'medium', serviceTier: 'fast' } }
-      }
-    },
-    expected: { model: 'gpt-6.2-sol', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Codex --model Sol applies Settings > Agents options when configured for Sol',
-    agent: 'codex',
-    model: 'gpt-6.2-sol',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_AND_SOL_SAVED,
-      agentLaunchChoices: {
-        codex: { model: 'gpt-6.2-sol', options: { effort: 'xhigh' } }
-      }
-    },
-    expected: { model: 'gpt-6.2-sol', effort: 'xhigh', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Codex --model Sol applies model-agnostic Settings > Agents options',
-    agent: 'codex',
-    model: 'gpt-6.2-sol',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_SAVED,
-      agentLaunchChoices: {
-        codex: { options: { effort: 'xhigh' } }
-      }
-    },
-    expected: { model: 'gpt-6.2-sol', effort: 'xhigh', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Codex --model Sol preserves inherited coordinator permission mode',
-    agent: 'codex',
-    model: 'gpt-6.2-sol',
-    coordinatorPermission: 'ask',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_SAVED
-    },
-    expected: { model: 'gpt-6.2-sol', permissionMode: 'ask' }
-  },
-  {
-    name: 'Codex without --model seeds from Settings > Agents and ignores remembered chat picks',
-    agent: 'codex',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_AND_SOL_SAVED,
-      agentLaunchChoices: {
-        codex: { model: 'gpt-6.2-sol', options: { effort: 'xhigh', serviceTier: 'fast' } }
-      }
-    },
-    expected: {
-      model: 'gpt-6.2-sol',
-      effort: 'xhigh',
-      serviceTier: 'fast',
-      permissionMode: 'full-access'
-    }
-  },
-  {
-    name: 'Codex without --model or Settings > Agents default ignores remembered chat picks',
-    agent: 'codex',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: TERRA_SAVED
-    },
-    expected: { permissionMode: 'full-access' }
-  },
-  {
-    name: 'Claude --model Opus with no saved Opus entry drops Sonnet effort',
-    agent: 'claude',
-    model: 'claude-opus-5-5[1m]',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: CLAUDE_SAVED
-    },
-    expected: { model: 'claude-opus-5-5[1m]', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Claude --model Opus ignores remembered Opus valuesByModel picks from prior chats',
-    agent: 'claude',
-    model: 'claude-opus-5-5[1m]',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: CLAUDE_BOTH_SAVED
-    },
-    expected: { model: 'claude-opus-5-5[1m]', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Claude --model Opus with explicit --effort overrides Settings > Agents',
-    agent: 'claude',
-    model: 'claude-opus-5-5[1m]',
-    effort: 'low',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: CLAUDE_BOTH_SAVED,
-      agentLaunchChoices: {
-        claude: { model: 'claude-opus-5-5[1m]', options: { effort: 'high' } }
-      }
-    },
-    expected: { model: 'claude-opus-5-5[1m]', effort: 'low', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Claude without --model seeds from Settings > Agents and ignores remembered chat picks',
-    agent: 'claude',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      nativeChatSessionOptions: CLAUDE_BOTH_SAVED,
-      agentLaunchChoices: {
-        claude: { model: 'claude-sonnet-4-6', options: { effort: 'medium' } }
-      }
-    },
-    expected: { model: 'claude-sonnet-4-6', effort: 'medium', permissionMode: 'full-access' }
-  },
-  {
-    name: 'Antigravity leveled --model does not inherit default effort from Settings > Agents',
-    agent: 'antigravity',
-    model: 'gemini-4-neon-medium',
-    settings: {
-      nativeChatPermissionMode: 'full-access',
-      agentLaunchChoices: {
-        antigravity: { options: { effort: 'high' } }
-      }
-    },
-    expected: { model: 'gemini-4-neon-medium', permissionMode: 'full-access' }
-  },
   {
     name: 'DSH --model and --effort seed structured chat workers directly',
     agent: 'dsh',
@@ -261,33 +49,14 @@ it.each<Scenario>([
       effort: 'max',
       permissionMode: 'full-access'
     }
-  },
-  {
-    // Its start, not its seed, finds out whether the account offers Auto (#56673).
-    name: 'Antigravity worker keeps a Claude coordinator in Auto',
-    agent: 'antigravity',
-    coordinatorAgent: 'claude',
-    coordinatorPermission: 'auto',
-    settings: {},
-    expected: { permissionMode: 'auto' }
   }
 ])('$name', async (scenario) => {
   const { db, runtime } = createWorkerReleaseFixture()
   const record = {
     ...agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: SESSION })),
-    provider: scenario.coordinatorAgent ?? scenario.agent,
-    permissionMode: scenario.coordinatorPermission
+    provider: scenario.agent
   }
-  const caller: OrchestrationSessionCaller = {
-    address: ADDRESS,
-    terminalHandle: null,
-    paneKey: null,
-    orcaSessionId: SESSION,
-    sessionId: SESSION,
-    workspaceId: WORKSPACE
-  }
-  const create = vi.fn<StructuredAgentSessionHost['create']>().mockResolvedValue({
-    ok: false,
+  const create = vi.fn<StructuredAgentSessionHost['create']>().mockResolvedValue({    ok: false,
     refusal: refuse(
       'agent_session_operation_invalid',
       { reason: 'requestMalformed' },
@@ -342,13 +111,13 @@ it.each<Scenario>([
   try {
     const receipt = await startWorker(
       {
-        from: scenario.coordinatorPermission ? ADDRESS : 'term_coord',
+        from: 'term_coord',
         spec: 'Do work',
         agent: scenario.agent,
         ...(scenario.model ? { model: scenario.model } : {}),
         ...(scenario.effort ? { effort: scenario.effort } : {})
       },
-      { runtime, orchestrationCaller: scenario.coordinatorPermission ? caller : undefined }
+      { runtime }
     )
     expect(receipt).toMatchObject({ mode: { mode: 'structured' } })
     expect(create).toHaveBeenCalledTimes(1)

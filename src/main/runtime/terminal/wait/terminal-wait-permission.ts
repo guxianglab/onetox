@@ -9,8 +9,7 @@ import {
 import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type {
-  RuntimePtyWorktreeRecord,
-  RuntimeVisibleTerminalState
+  RuntimePtyWorktreeRecord
 } from '../records/runtime-terminal-state-records'
 import { renewRuntimeMobileAgentStatusFromPtyTitle } from '../../session-lifecycle/projection/runtime-mobile-agent-status-projection'
 import { getDisplayPromptLifecycle } from '../../workspaces/process-listing/runtime-worktree-status-projection'
@@ -31,7 +30,6 @@ import { selectFreshExplicitAgentStatusRow } from '../../workspaces/process-list
 import { isClaudeDialogHoldingPane } from './claude-open-dialog-hold'
 import { isAntigravityConfirmedPermissionScreen } from './antigravity-mail-screen-guard'
 import { isPtyActivelyTyping, type PtyDeliveryHold } from './terminal-delivery-hold'
-import { isHeadlessScreenLagging } from './blocked-tail-screen-clear'
 
 export type TerminalWaitPermissionInputs = ReturnType<
   OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission['getTerminalWaitPermissionInputs']
@@ -68,46 +66,20 @@ export abstract class OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission 
     return this.terminalRunFacts.read(ptyId, incarnationId)
   }
 
-  /** Undefined when the pane changed or exited during a screen read; the caller then has no answer. */
+  /** The rendered-screen lane was only for deleted agents (Claude/Copilot in-place dialogs); the tail evidence answers directly. */
   protected readTerminalInteractiveWaitEvidence(
     handle: string,
     ptyId: string,
     paneAgent: TerminalAgent | null = this.getPaneAgentForTuiIdle(ptyId)
   ): TerminalInteractiveWaitEvidence | Promise<TerminalInteractiveWaitEvidence | undefined> {
-    const readScreen =
-      (paneAgent === 'claude' || paneAgent === 'copilot') && this.headlessTerminals.has(ptyId)
-    const immediate = readScreen
-      ? null
-      : this.buildTerminalInteractiveWaitEvidence(handle, ptyId, 'not-read')
-    if (
-      immediate &&
-      (!immediate.promptReason ||
-        !isHeadlessScreenLagging(
-          this.headlessTerminals.get(ptyId),
-          this.getPtyOutputSequence(ptyId)
-        ))
-    ) {
-      return immediate
-    }
-    return this.readCurrentTerminalWaitScreen(ptyId).then((screen) =>
-      this.getTerminalAgentStatusPtyId(handle) !== ptyId || screen === undefined
-        ? undefined
-        : this.buildTerminalInteractiveWaitEvidence(handle, ptyId, readScreen ? screen : 'not-read')
-    )
+    return this.buildTerminalInteractiveWaitEvidence(handle, ptyId)
   }
 
   private buildTerminalInteractiveWaitEvidence(
     handle: string,
-    ptyId: string,
-    screen: RuntimeVisibleTerminalState | null | 'not-read'
+    ptyId: string
   ): TerminalInteractiveWaitEvidence {
-    const observed = screen !== null && screen !== 'not-read'
-    // Why the rendered screen: Claude and Copilot draw dialogs in place, so the raw tail can drop or retain stale rows.
-    const { terminal, lifecycle } = this.getTerminalWaitPermissionInputs(
-      handle,
-      ptyId,
-      observed ? screen.lines.join('\n') : undefined
-    )
+    const { terminal, lifecycle } = this.getTerminalWaitPermissionInputs(handle, ptyId)
     const explicitStatus = this.getFreshExplicitAgentStatusForHandle(handle, ptyId)
     const confirmedNonPermissionTitle =
       terminal.titleStatusIsLive &&
@@ -119,11 +91,10 @@ export abstract class OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission 
       promptReason: this.resolveAuthoritativeTerminalWaitPermission(
         terminal,
         explicitStatus,
-        lifecycle,
-        observed
+        lifecycle
       ),
-      // A screen-rendered dialog could not be ruled out: no screen, no hook status, no live working/idle title.
-      unconfirmed: screen === null && !explicitStatus && !confirmedNonPermissionTitle
+      // A screen-rendered dialog could not be ruled out: no hook status, no live working/idle title.
+      unconfirmed: !explicitStatus && !confirmedNonPermissionTitle
     }
   }
 

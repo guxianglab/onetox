@@ -57,10 +57,6 @@ export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntime
   ): Promise<number> {
     const agent = this.getPtyAgent(ptyId)
     if (agent !== 'opencode' && agent !== 'opencode2') {
-      // Why: a busy Pi steers or queues the send and clears its editor, with no new turn edge to end the wait on.
-      if (agent === 'pi' && held.baseline.status === 'working') {
-        return Promise.resolve(0)
-      }
       return this.resubmitHeldAgentPrompt(ptyId, generation, agent, options, held)
     }
     if (armsOpenCodePasteRetry(held)) {
@@ -153,7 +149,6 @@ export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntime
     const retryDelayMs = agent ? TUI_AGENT_CONFIG[agent]?.submitRetryDelayMs : undefined
     const prompt = held.prompt
     const openCode = agent === 'opencode' || agent === 'opencode2'
-    const copilot = agent === 'copilot'
     const gated = held.heldBudgetMs > 0 && prompt !== undefined
     // Why: the draft reader knows dsh's launchpad and chat composer; its first-run guide covers them once ready.
     const readsDshDraft = agent === 'dsh'
@@ -201,14 +196,13 @@ export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntime
           )
         if (!blind && !(await holdsPrompt())) {
           // Gone after a gated retry means it was taken; before one, the burst may still be read.
-          // dsh and Pi paint their draft at once and OpenCode once a file stat resolves; gated retries
-          // and Copilot require two consecutive gone reads so a single mid-repaint frame does not abort
+          // dsh paints its draft at once and OpenCode once a file stat resolves; other gated retries
+          // require two consecutive gone reads so a single mid-repaint frame does not abort
           // the retry budget.
           if (
             readsDshDraft ||
             openCode ||
-            agent === 'pi' ||
-            ((gatedResubmits > 0 || copilot) && ++consecutiveGoneReads >= 2)
+            (gatedResubmits > 0 && ++consecutiveGoneReads >= 2)
           ) {
             return resubmits
           }
@@ -219,7 +213,7 @@ export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntime
         // Recheck after yielding: read the screen before the synchronous deadline/turn checks to avoid stale writes.
         if (!blind) {
           if (!(await holdsPrompt())) {
-            if (readsDshDraft || openCode || agent === 'pi' || ++consecutiveGoneReads >= 2) {
+            if (readsDshDraft || openCode || ++consecutiveGoneReads >= 2) {
               return resubmits
             }
             continue
@@ -258,7 +252,7 @@ export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntime
     pointer: string
   ): DeferredPointerComposerState {
     const agent = this.getPaneTerminalAgent(ptyId) ?? this.getPtyAgent(ptyId)
-    const isAntigravity = agent === 'antigravity' || this.isAntigravityMailGuardTarget(ptyId)
+    const isAntigravity = this.isAntigravityMailGuardTarget(ptyId)
     if (this.providerSnapshotPreferredPtys.has(ptyId)) {
       return verifyDeferredPointerOnProviderScreen(
         this.readCurrentProviderVisibleState(ptyId),
@@ -303,7 +297,7 @@ export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntime
       screen,
       this.readWholeScreenModel(ptyId)?.emulator.getCursorLineContext() ?? null,
       agent,
-      agent === 'antigravity' || this.isAntigravityMailGuardTarget(ptyId)
+      this.isAntigravityMailGuardTarget(ptyId)
     )
   }
 }

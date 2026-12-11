@@ -1,12 +1,9 @@
 import { defineMethod, type RpcContext, notShared } from '../../core'
-import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
-import { CLAUDE_RESET_GRANT_METHOD } from './claude-reset-grant-method'
 import type { OrcadFeature } from '../../startup/orcad-readiness'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import type { RateLimitService } from '../../../../rate-limits/service/rate-limit-service'
 import {
   AddDataAccountParams,
   SelectDataAccountParams,
@@ -17,7 +14,6 @@ import {
   AddClaudeFromConfigDirParams,
   AddCodexFromHomeParams,
   ConsumeCodexResetCreditParams,
-  type ExplicitUsageRefreshProvider,
   ListAccountsParams,
   RemoveAccountParams,
   SelectAccountParams,
@@ -52,47 +48,6 @@ function signInOwner({ caller }: Pick<RpcContext, 'caller'>): string {
     throw new Error('This client cannot add accounts on this host.')
   }
   return rpcCallerOperationKey(caller)
-}
-
-async function refreshExplicitProviderUsage(
-  rateLimits: RateLimitService | null,
-  provider: ExplicitUsageRefreshProvider
-): Promise<void> {
-  if (!rateLimits) {
-    return
-  }
-  if (provider === 'claude' || provider === 'codex') {
-    const state = await rateLimits.getState()
-    await Promise.all(
-      provider === 'claude'
-        ? [
-            rateLimits.refreshClaudeForTarget(state.claudeTarget, true),
-            rateLimits.fetchInactiveClaudeAccountsOnOpen(false, true)
-          ]
-        : [
-            rateLimits.refreshCodexForTarget(state.codexTarget, true),
-            rateLimits.fetchInactiveCodexAccountsOnOpen()
-          ]
-    )
-    return
-  }
-  const byProvider: Record<
-    Exclude<ExplicitUsageRefreshProvider, 'claude' | 'codex'>,
-    () => Promise<unknown>
-  > = {
-    antigravity: async () => {
-      await rateLimits.refreshAntigravity({ allowDisabled: false })
-      void rateLimits.fetchInactiveAntigravityAccountsOnOpen(true).catch(() => {})
-    },
-    kimi: () => rateLimits.refreshKimi(),
-    grok: () => rateLimits.refreshGrok(),
-    cursor: () => rateLimits.refreshCursor(),
-    copilot: () => rateLimits.refreshCopilot(),
-    'opencode-go': () => rateLimits.refreshOpenCodeGo(),
-    zcode: () => rateLimits.refreshZcode(),
-    deepseek: () => rateLimits.refreshDeepSeek()
-  }
-  await byProvider[provider]()
 }
 
 const ACCOUNT_METHOD_DEFINITIONS = [
@@ -181,9 +136,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: ListAccountsParams,
     handler: async (params, { runtime }) => {
       // Refresh before replying: unfocused desktop polling and unopened account caches can leave mobile usage stale.
-      if (params.refreshProvider) {
-        await refreshExplicitProviderUsage(runtime.getUsageRateLimits(), params.refreshProvider)
-      } else if (params.refreshUsage) {
+      if (params.refreshUsage) {
         await runtime.refreshAccountsForMobile(params.displayedAccounts)
       } else if (params.refreshStaleUsage) {
         // Slow inactive-account probes keep running; the caller gets what settled in time.
@@ -224,7 +177,6 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     handler: async (params, { runtime }) =>
       runtime.consumeCodexRateLimitResetCredit(params.idempotencyKey, params.expectedScope)
   }),
-  CLAUDE_RESET_GRANT_METHOD,
   defineMethod({
     name: 'accounts.removeClaude',
     ...notShared('accounts-admin'),
@@ -291,7 +243,6 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     handler: async ({ flowId }, ctx) =>
       hostSignInFlows(ctx.runtime).cancel(signInOwner(ctx), flowId)
   }),
-  ACCOUNT_SUBSCRIPTION_METHOD,
   defineMethod({
     name: 'accounts.unsubscribe',
     ...notShared('workspace'),

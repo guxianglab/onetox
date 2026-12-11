@@ -1,10 +1,6 @@
 // Gathers each tui-idle evaluation's evidence from runtime state; tui-idle-evidence.ts ranks it.
 import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import {
-  antigravityComposerHoldsDraft,
-  isAntigravityEmptyIdleComposer
-} from '../../../../shared/terminal/input/antigravity-composer'
 import type { TerminalCursorContext } from '../../../../shared/terminal/input/terminal-composer-draft'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import {
@@ -14,12 +10,6 @@ import {
 } from './terminal-wait-detection'
 import { readScreenInputVeto, type RuledScreen } from './screen-input-veto'
 import { screenClearsBlockedTail } from './blocked-tail-screen-clear'
-import {
-  detectPaneAntigravityAnnouncement,
-  isAntigravitySigningInScreen,
-  isAntigravitySigningInTail
-} from './antigravity-readiness-screen'
-import { isProgramSignInWaitScreen } from './program-sign-in-screen'
 import {
   evaluateAgentStateRules,
   readsTrustedScreen,
@@ -223,19 +213,6 @@ export function ptyTuiIdleEvidence(
     )
   // A ready screen speaks only for a command now running that painted it.
   const readScreenPainted = () => !isShellInFront(pty) && readCommandPainted()
-  let antigravityDraftRead = false
-  let antigravityDraft = false
-  const readAntigravityComposerDraft = (): boolean => {
-    if (agent !== 'antigravity') {
-      return false
-    }
-    if (!antigravityDraftRead) {
-      const cursor = source.readCursorLineContext?.(pty.ptyId) ?? null
-      antigravityDraft = cursor !== null && antigravityComposerHoldsDraft(cursor)
-      antigravityDraftRead = true
-    }
-    return antigravityDraft
-  }
   return {
     record,
     readTailBlockedReason: () => {
@@ -253,20 +230,12 @@ export function ptyTuiIdleEvidence(
           return reason
         }
       }
-      // Dismissible agy announcement cards block tui-idle readiness only, never permission/submit guards (#51191).
-      if ((agent !== null && agent !== 'antigravity') || isShellInFront(pty)) {
-        return null
-      }
-      return detectPaneAntigravityAnnouncement(agent, record.lastOscTitle, readScreen, tail)
+      return null
     },
     // Why the paint fence on screens: a reused pane still shows the previous agent's ready screen
     // until the command now running paints its own.
     readPositiveBodyEvidence: () =>
-      (agent !== 'qoder' &&
-        agent !== 'qoder-cn' &&
-        agent !== 'hermes' &&
-        titleIsCurrent &&
-        source.getAdoptedPtyIdleStatus(pty) === 'idle') ||
+      (titleIsCurrent && source.getAdoptedPtyIdleStatus(pty) === 'idle') ||
       (isKnownReadyPromptBody(
         waitText(),
         agent,
@@ -279,19 +248,6 @@ export function ptyTuiIdleEvidence(
       isQuietReadyScreenBody(waitText(), agent, readScreen) && readScreenPainted(),
     readAgentRuleVerdict: () => readAgentRuleVerdict(agent, record, readScreen, waitText),
     readScreenInputVeto: screenInputVetoReader(source, agent, pty.ptyId),
-    readComposerHoldsDraft: agent === 'antigravity' ? readAntigravityComposerDraft : undefined,
-    readReusableComposer:
-      acceptsMidTurnInput && agent === 'claude'
-        ? () => readScreenPainted() && source.hasEmptyInputComposer?.(pty.ptyId) === true
-        : acceptsMidTurnInput && agent === 'antigravity'
-          ? () => {
-              if (!readScreenPainted() || source.readCaughtUpRuledScreen?.(pty.ptyId) == null) {
-                return false
-              }
-              const cursor = source.readCursorLineContext?.(pty.ptyId) ?? null
-              return cursor !== null && isAntigravityEmptyIdleComposer(cursor)
-            }
-          : undefined,
     readLaunchUnexpectedComposerText: source.hasUnexpectedLaunchComposerText
       ? () =>
           !isShellInFront(pty) &&
@@ -301,17 +257,6 @@ export function ptyTuiIdleEvidence(
             readsTrustedScreen(agent) ? readScreen : undefined
           ) === true
       : undefined,
-    readProgramSignInWaitScreen: () => isProgramSignInWaitScreen(waitText()),
-    readProgramSigningIn: () => {
-      // Why scoped: another agent's transcript, or a shell left after agy quit, can quote the splash.
-      if ((agent !== null && agent !== 'antigravity') || isShellInFront(pty)) {
-        return false
-      }
-      const screen = readScreen()
-      return screen !== null
-        ? isAntigravitySigningInScreen(screen)
-        : isAntigravitySigningInTail(waitText())
-    },
     titleObservedAtEpochMs: pty.lastOscTitleEpochMs,
     agent,
     firstPartyStatus:

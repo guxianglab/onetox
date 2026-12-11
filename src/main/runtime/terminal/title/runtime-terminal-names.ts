@@ -22,7 +22,6 @@ export abstract class RuntimeTerminalNames extends RuntimeWorkspaceArchive {
       // Keep manual names out of process-title evidence or they read as the shell reclaiming the pane (#20626).
       pty.pty.manualTitle = customTitle
       const recordedTabId = (): string | null => this.paneOfPty(pty.pty).tabId
-      this.touchMobileSessionSnapshotsForPty(pty.pty.ptyId)
       const list = pty.pty.worktreeId
       if (!windowOwns(list)) {
         // A teammate's own terminal is named in their workspace, headless as on a paired server.
