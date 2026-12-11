@@ -26,18 +26,11 @@ import {
 import { isPathAbsentError } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import { listMarkdownDocuments } from '../search/markdown-documents'
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
-import { recordCrashBreadcrumb } from '../../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
-import { buildReadDirErrorBreadcrumb, type ReadDirThrowSite } from './readdir-error-diagnostics'
-import type { FilesystemHandlerContext } from '../filesystem-handler-context'
+import { explainRefusedReadDir } from './refused-read-dir-error'
 import { registerFilesystemChunkReadHandler } from './filesystem-chunk-read-handler'
+import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { grantRemoteFilePreview, readLocalFilePreview } from '../../../media/media-preview-protocol'
 import { readPreviewGrantRange } from '../../../media/preview-grant-range-read'
-import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
-import { explainRefusedReadDir } from './refused-read-dir-error'
-import {
-  assertWslUncPathRunning,
-  guardWslUncPathAccess
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { parseRemoteFilePreviewAddress } from '../../../../shared/file-preview/remote-file-preview-address'
 import { getAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import {
@@ -61,44 +54,23 @@ export function registerFilesystemReadHandlers(
         dirPath: string
         connectionId?: string
         followSymlinks?: boolean
-        /** A user act (open or Retry); may start a stopped WSL distro. */
-        wakeWslDistro?: boolean
         access?: LocalFileAccess
       }
     ): Promise<DirEntry[]> => {
-      // Record throw site and redacted path shape because fs:readDir IPC errors otherwise lack context.
-      let throwSite: ReadDirThrowSite = 'authorize'
       try {
         if (args.connectionId) {
-          throwSite = 'ssh-provider'
           throw new SshHostNotServedError(args.connectionId)
         }
-        return await guardWslUncPathAccess(
+        const dirPath = await resolveLocalListRequestPath(args.dirPath, args.access, store)
+        const entries = await readdir(dirPath, { withFileTypes: true })
+        const mapped = await classifyFilesystemDirectoryEntries(
           args.dirPath,
-          async () => {
-            const dirPath = await resolveLocalListRequestPath(args.dirPath, args.access, store)
-            throwSite = 'readdir'
-            const entries = await readdir(windowsFsPath(dirPath), { withFileTypes: true })
-            const mapped = await classifyFilesystemDirectoryEntries(
-              args.dirPath,
-              entries,
-              args.followSymlinks ?? store.getSettings().followSymlinkedDirectories ?? false,
-              (path) => resolveLocalListRequestPath(path, args.access, store)
-            )
-            return sortDirEntries(mapped)
-          },
-          { wake: args.wakeWslDistro === true }
+          entries,
+          args.followSymlinks ?? store.getSettings().followSymlinkedDirectories ?? false,
+          (path) => resolveLocalListRequestPath(path, args.access, store)
         )
+        return sortDirEntries(mapped)
       } catch (error: unknown) {
-        recordCrashBreadcrumb(
-          'fs_readdir_error',
-          buildReadDirErrorBreadcrumb({
-            dirPath: args.dirPath,
-            connectionId: args.connectionId,
-            throwSite,
-            error
-          })
-        )
         throw await explainRefusedReadDir(error, args, store)
       }
     }
@@ -122,28 +94,22 @@ export function registerFilesystemReadHandlers(
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
-      return guardWslUncPathAccess(
-        args.filePath,
-        async () => {
-          if (args.access?.kind === 'chat-image') {
-            // A tool image's bytes may still be landing in the store; resolving would miss them.
-            await getAgentSessionAttachmentStore()?.whenWritten(args.filePath)
-          }
-          const filePath = await resolveLocalFileRequestPath(args.filePath, args.access, store)
-          const media = await readLocalFilePreview(event, args, store, {
-            documents: args.rangePreview === true
+      if (args.access?.kind === 'chat-image') {
+        // A tool image's bytes may still be landing in the store; resolving would miss them.
+        await getAgentSessionAttachmentStore()?.whenWritten(args.filePath)
+      }
+      const filePath = await resolveLocalFileRequestPath(args.filePath, args.access, store)
+      const media = await readLocalFilePreview(event, args, store, {
+        documents: args.rangePreview === true
+      })
+      if (media) {
+        return media
+      }
+      return args.includeLocalLogMetadata === true
+        ? readLocalLogSnapshot(filePath)
+        : readLocalFileContent(filePath, {
+            imageBySignature: args.access?.kind === 'chat-image'
           })
-          if (media) {
-            return media
-          }
-          return args.includeLocalLogMetadata === true
-            ? readLocalLogSnapshot(filePath)
-            : readLocalFileContent(filePath, {
-                imageBySignature: args.access?.kind === 'chat-image'
-              })
-        },
-        { wake: args.wakeWslDistro === true }
-      )
     }
   )
 
@@ -170,7 +136,6 @@ export function registerFilesystemReadHandlers(
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
-      await assertWslUncPathRunning(args.rootPath)
       const isFolderRoot = store
         .getFolderWorkspaces?.()
         .some((workspace) => workspace.folderPath === args.rootPath)
@@ -198,26 +163,19 @@ export function registerFilesystemReadHandlers(
         filePath: string
         connectionId?: string
         access?: LocalFileAccess
-        wakeWslDistro?: boolean
       }
     ): Promise<PathStat> => {
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
-      return guardWslUncPathAccess(
-        args.filePath,
-        async () => {
-          const filePath = await resolveLocalFileRequestPath(args.filePath, args.access, store)
-          const stats = await statWithoutArchiveLock(windowsFsPath(filePath))
-          return {
-            size: stats.size,
-            isDirectory: stats.isDirectory(),
-            mtime: stats.mtimeMs,
-            mode: stats.mode & 0o777
-          }
-        },
-        { wake: args.wakeWslDistro === true }
-      )
+      const filePath = await resolveLocalFileRequestPath(args.filePath, args.access, store)
+      const stats = await statWithoutArchiveLock(filePath)
+      return {
+        size: stats.size,
+        isDirectory: stats.isDirectory(),
+        mtime: stats.mtimeMs,
+        mode: stats.mode & 0o777
+      }
     }
   )
 
@@ -244,16 +202,17 @@ export function registerFilesystemReadHandlers(
     (
       _event,
       args: { rootPath: string; path: string; which: 'first' | 'deepest' }
-    ): Promise<string | null> =>
-      guardWslUncPathAccess(args.rootPath, async () => {
-        // Why the root: the walk only lstats the segments of a path lexically below it, never lists or reads.
+    ): Promise<string | null> => {
+      // Why the root: the walk only lstats the segments of a path lexically below it, never lists or reads.
+      return (async () => {
         await resolveDesktopAuthorizedPath(args.rootPath, store)
         return findSymlinkBelowRoot(
           args.rootPath,
           args.path,
           args.which === 'first' ? 'first' : 'deepest'
         )
-      })
+      })()
+    }
   )
 
   ipc.handle(
@@ -270,11 +229,7 @@ export function registerFilesystemReadHandlers(
         args.filePaths.map((filePath) =>
           capturePathExistence(async () => {
             try {
-              await guardWslUncPathAccess(filePath, async () =>
-                statWithoutArchiveLock(
-                  windowsFsPath(await resolveDesktopAuthorizedPath(filePath, store))
-                )
-              )
+              await statWithoutArchiveLock(await resolveDesktopAuthorizedPath(filePath, store))
               return true
             } catch (error) {
               if (isPathAbsentError(error)) {
@@ -298,10 +253,8 @@ export function registerFilesystemReadHandlers(
         if (args.connectionId) {
           throw new SshHostNotServedError(args.connectionId)
         }
-        await guardWslUncPathAccess(args.filePath, async () =>
-          statWithoutArchiveLock(
-            windowsFsPath(await resolveLocalFileRequestPath(args.filePath, args.access, store))
-          )
+        await statWithoutArchiveLock(
+          await resolveLocalFileRequestPath(args.filePath, args.access, store)
         )
         return true
       } catch (error) {

@@ -3,9 +3,7 @@ import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { lstat, writeFile } from 'node:fs/promises'
 import { rm } from '../../../filesystem/asar-transparent-fs'
 import type { SshMutationExpectation } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { assertSshMutationExpectation } from '../../../ssh/connection/authority/ssh-connection-generation'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
-import { tryDeleteWslUncPath } from '../../../wsl/filesystem/wsl-unc-delete'
 import type { LocalFileAccess } from '../../../../shared/file-access/local-file-access'
 import {
   resolveDesktopAuthorizedPath,
@@ -22,7 +20,6 @@ import type {
 import { writeLocalTextFileWithDiskPrecondition } from '../../../filesystem/local-file-io/local-disk-write-precondition'
 import { replaceLocalFileBytesIfUnchanged } from '../../../filesystem/local-file-io/local-disk-bytes-replace'
 import type { FileBytesWritePrecondition } from '../../../../shared/file-write/file-bytes-write'
-import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { TRASH_DELETE_FAILED_MESSAGE } from '../../../../shared/file-access/trash-delete-failure'
 
 export function registerFilesystemWriteHandlers(
@@ -43,18 +40,12 @@ export function registerFilesystemWriteHandlers(
         diskPrecondition?: FileWriteDiskPrecondition
       } & SshMutationExpectation
     ): Promise<FileWriteResult> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
       const filePath = await resolveLocalWriteRequestPath(args.filePath, args.access, store)
       try {
-        const fileStats = await lstat(windowsFsPath(filePath))
+        const fileStats = await lstat(filePath)
         if (fileStats.isDirectory()) {
           throw new Error('Cannot write to a directory')
         }
@@ -79,12 +70,6 @@ export function registerFilesystemWriteHandlers(
         diskPrecondition: FileBytesWritePrecondition
       } & SshMutationExpectation
     ): Promise<FileWriteResult> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
@@ -111,12 +96,6 @@ export function registerFilesystemWriteHandlers(
         permanent?: boolean
       } & SshMutationExpectation
     ): Promise<void> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
@@ -124,12 +103,8 @@ export function registerFilesystemWriteHandlers(
       const targetPath = await resolveDesktopAuthorizedPath(args.targetPath, store, {
         preserveSymlink: true
       })
-      // WSL UNC has no Recycle Bin; hard-delete inside the distro (#6415).
-      if (await tryDeleteWslUncPath(targetPath, { recursive: args.recursive })) {
-        return
-      }
       if (args.permanent === true) {
-        await rm(windowsFsPath(targetPath), { recursive: args.recursive === true, force: true })
+        await rm(targetPath, { recursive: args.recursive === true, force: true })
         return
       }
       // Concurrent external deletion must leave UI deletion idempotent.
