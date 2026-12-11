@@ -3,7 +3,6 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 
 export type RuntimeStore = {
   getRepos: Store['getRepos']
-  getSshTargets?: Store['getSshTargets']
   getRepo: Store['getRepo']
   getRepoForHost?: Store['getRepoForHost']
   getRepoRegistrations?: Store['getRepoRegistrations']
@@ -103,7 +102,6 @@ export type RuntimeStore = {
   moveTerminalLeafToNewTab?: Store['moveTerminalLeafToNewTab']
   moveTabToWorkspaceAcrossPartitions?: Store['moveTabToWorkspaceAcrossPartitions']
   applyEditorFileRenamesAcrossPartitions?: Store['applyEditorFileRenamesAcrossPartitions']
-  getSshRemotePtyLeases?: Store['getSshRemotePtyLeases']
   getUI?: Store['getUI']
   onUIChanged?: Store['onUIChanged']
   updateUI?: Store['updateUI']
@@ -212,7 +210,6 @@ export type RuntimeStore = {
     visibleTaskProviders?: GlobalSettings['visibleTaskProviders']
     defaultRepoSelection?: GlobalSettings['defaultRepoSelection']
     defaultLinearTeamSelection?: GlobalSettings['defaultLinearTeamSelection']
-    githubProjects?: GlobalSettings['githubProjects']
     experimentalNewWorktreeCardStyle?: GlobalSettings['experimentalNewWorktreeCardStyle']
     experimentalWorktreeCardV2?: GlobalSettings['experimentalWorktreeCardV2']
     worktreeCardStyleInSettings?: GlobalSettings['worktreeCardStyleInSettings']
@@ -260,7 +257,6 @@ export type RuntimeStore = {
     experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']
     nativeChatInheritShellEnvironment?: GlobalSettings['nativeChatInheritShellEnvironment']
     nativeChatShellEnvironmentVariables?: GlobalSettings['nativeChatShellEnvironmentVariables']
-    aiVaultSearch?: GlobalSettings['aiVaultSearch']
     sourceControlAi?: GlobalSettings['sourceControlAi']
     commitMessageAi?: GlobalSettings['commitMessageAi']
   }

@@ -25,11 +25,9 @@ import { RuntimeLegacyWorkerTerminalRecoveryPersistence } from '../orchestration
 import { RuntimeLegacyWorkerTerminalRecoveryController } from '../orchestration/terminal-authority/runtime-legacy-worker-terminal-recovery-controller'
 
 import { RuntimeAccountController } from '../agent-session/environment/runtime-account-controller'
-import { createLazyMobileSpeechOwners } from '../speech/lazy-mobile-speech-owners'
 import { RuntimeProjectHostSetupController } from '../repositories/runtime-project-host-setup-controller'
 import { RuntimeProjectGroupController } from '../repositories/runtime-project-group-controller'
 import { RuntimeWorkspaceSessionController } from '../workspaces/session-hosts/runtime-workspace-session-controller'
-import { ClaudeAgentTeamsService } from '../terminal/agent-teams/claude-agent-teams-service'
 import * as Lazy from './lazy-runtime-host-controllers'
 import { teardownFolderWorkspacePtys } from '../workspaces/removal/folder-workspace-pty-teardown'
 import { countRepoTerminalsNotKnownExited } from '../workspaces/removal/project-removal-impact'
@@ -91,8 +89,6 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
 
   protected readonly onTerminalSideEffects!: HostBindings['onTerminalSideEffects'] | null
 
-  protected readonly onClaudeTerminalEvidence!: HostBindings['onClaudeTerminalEvidence'] | null
-
   protected terminalSideEffectLocalConsumerAvailable = false
 
   protected terminalSideEffectConsumerAvailable = false
@@ -132,22 +128,6 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
   protected readonly buildAgentHookPtyEnv!: HostBindings['buildAgentHookPtyEnv'] | null
 
   protected readonly getDesktopWindowStatusFn!: HostBindings['getDesktopWindowStatus']
-
-  protected readonly prepareAiVaultSessionResumeFn!:
-    | HostBindings['prepareAiVaultSessionResume']
-    | null
-
-  protected readonly prepareCodexStructuredLaunchFn!:
-    | HostBindings['prepareCodexStructuredLaunch']
-    | null
-
-  protected readonly resolveCodexStructuredLaunchHomeFn!:
-    | HostBindings['resolveCodexStructuredLaunchHome']
-    | null
-
-  protected readonly prepareCodexCatalogProbeHomeFn!:
-    | HostBindings['prepareCodexCatalogProbeHome']
-    | null
 
   protected readonly agentSessionClaimSigner!: HostBindings['agentSessionClaimSigner']
 
@@ -251,8 +231,6 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
     ...change: Parameters<ClaudeAccountSelectedHandler>
   ): ReturnType<ClaudeAccountSelectedHandler>
 
-  protected readonly mobileSpeechOwners = createLazyMobileSpeechOwners(() => this.store)
-
   protected readonly projectHostSetups = new RuntimeProjectHostSetupController({
     getStore: () => this.store,
     listRepos: () => this.listRepos(),
@@ -348,12 +326,6 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
       this.collectRecentExpiredSshLeaseTabIdsByWorktree(),
     getCachedWorktrees: () => this.resolvedWorktrees.peek()?.worktrees ?? null
   })
-
-  protected readonly aiVault = new Lazy.LazyRuntimeAiVaultCommands(
-    () => this.prepareAiVaultSessionResumeFn
-  )
-
-  protected readonly claudeAgentTeams = new ClaudeAgentTeamsService()
 
   getNativeChatLaunchDraftResolutionClientEventSnapshot =
     this.nativeChatDraftResolutions.snapshot.bind(this.nativeChatDraftResolutions)

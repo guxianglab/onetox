@@ -469,7 +469,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   experimentalCompactWorktreeCards?: boolean
   /** Active non-local runtime environment for client-routed RPC; null keeps local desktop behavior. */
   activeRuntimeEnvironmentId?: string | null
-  /** GitHub Project pinned/recent/active/last-view state; persistence hydrates defaults for older profiles. */
   /** AI commit-message config (agent, model, per-model thinking, prompt suffix). Optional to avoid migrating existing profiles. */
   commitMessageAi?: CommitMessageAiSettings
   /** Source-control AI generation settings for commit messages and hosted-review drafts. */
@@ -478,7 +477,4 @@ export type GlobalSettings = GlobalSettingsBase & {
   gitlabProjects?: GitLabProjectSettings
   /** Anonymous telemetry consent, identity, frozen experiments, and daily usage limits; optional before migration. */
   telemetry?: TelemetrySettings
-  /** Voice/dictation settings; persistence merge hydrates getDefaultSettings() values for older profiles. */
-  /** One-shot migration flag for the Auto dictation-mode default; after migration an explicit Toggle sticks. */
-  /** Transcript full-text search consent + retention. Absent means off; nothing indexes until the user opts in. */
 }

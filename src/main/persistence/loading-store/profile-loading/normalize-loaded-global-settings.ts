@@ -1,7 +1,6 @@
 import { normalizeAgentDefaultSurface } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeUsageLimitAutoContinueDefaultOn } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { normalizeNativeChatAppearanceSettings } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { getDefaultVoiceSettings } from '../../../../shared/orca-profiles/constants'
 import { normalizePRBotAuthorOverrides } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../../shared/source-control/gitea-settings'
 import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-tab-menu-layout'
@@ -32,10 +31,7 @@ import { normalizeDefaultTuiAgent } from '../../../../shared/agent-launch/catalo
 import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-host/default-worktree-host'
 import { normalizeMachineName } from '../../../../shared/remote-runtime/host-metadata/machine-name'
 import { normalizeWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import { replaceRetiredSpeechModelId } from '../../../speech/model-catalog'
 import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
-import type { VoiceSettings } from '../../../../shared/speech/speech-types'
-import { dictationShortcutModeSettings } from '../../../../shared/speech/dictation/dictation-shortcut-mode'
 import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import type { PreparedLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeWslHostsDefaultOn } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
@@ -91,11 +87,6 @@ export function normalizeLoadedGlobalSettings(
     normalizedSourceControlGroupOrder
   } = profile
   const pluginOwnedSettings = normalizePluginOwnedSettings(parsed.settings ?? {})
-  const voice = {
-    ...getDefaultVoiceSettings(),
-    ...parsed.settings?.voice,
-    ...migrateDictationShortcutMode(parsed.settings)
-  }
   const matchTerminalSidebarInputs = {
     pluginAppThemeLight: pluginOwnedSettings.pluginAppThemeLight,
     pluginAppThemeDark: pluginOwnedSettings.pluginAppThemeDark,
@@ -241,24 +232,6 @@ export function normalizeLoadedGlobalSettings(
     commitMessageAi: projectSourceControlAiToLegacyCommitMessageAi(
       migratedSourceControlAi,
       parsed.settings?.commitMessageAi ?? defaults.settings.commitMessageAi
-    ),
-    voice: { ...voice, sttModel: replaceRetiredSpeechModelId(voice.sttModel) },
-    voiceDictationModeDefaultedToAuto: true
+    )
   })
-}
-
-function migrateDictationShortcutMode(
-  settings: PersistedState['settings'] | undefined
-): Pick<VoiceSettings, 'dictationMode' | 'dictationHoldToRecord'> {
-  const stored: { dictationMode?: unknown; dictationHoldToRecord?: unknown } = settings?.voice ?? {}
-  if (stored.dictationMode === 'hold') {
-    return dictationShortcutModeSettings('hold')
-  }
-  // Builds from 3d2b0b12812 stored Auto as 'auto'. A 'toggle' saved before the marker was everyone's old default.
-  const dictationHoldToRecord =
-    stored.dictationMode === 'auto' ||
-    (typeof stored.dictationHoldToRecord === 'boolean'
-      ? stored.dictationHoldToRecord
-      : settings?.voiceDictationModeDefaultedToAuto !== true)
-  return dictationShortcutModeSettings(dictationHoldToRecord ? 'auto' : 'toggle')
 }

@@ -8,10 +8,6 @@ import { exposeLayoutOwner } from './renderer/layout-owner-bridge'
 import { appApi } from './api/app-bridge'
 import { orcaProfilesApi } from './api/profiles/orca-profiles-bridge'
 import { platformApi } from './api/platform-bridge'
-import { wslApi } from './api/wsl/wsl-bridge'
-import { wslMoveApi } from './api/wsl/wsl-move-bridge'
-import { wslDriveProjectApi } from './api/wsl/wsl-drive-project-bridge'
-import { wslDriveUncConversionApi } from './api/wsl/wsl-drive-unc-conversion-bridge'
 import { pwshApi } from './api/terminal/pwsh-bridge'
 import { gitBashApi } from './api/terminal/git-bash-bridge'
 import { pluginsApi } from './api/plugins/plugins-bridge'
@@ -29,12 +25,8 @@ import { ptyApi } from './api/terminal/pty-bridge'
 import { feedbackApi } from './api/diagnostics/feedback-bridge'
 import { crashReportsApi } from './api/diagnostics/crash-reports-bridge'
 import { exportApi } from './api/document-preview/export-bridge'
-import { ghApi } from './api/github/gh-bridge'
 import { hostedReviewApi } from './api/hosted-review/hosted-review-bridge'
 import { glApi } from './api/gitlab/gitlab'
-import { linearApi } from './api/work-items/linear-bridge'
-import { jiraApi } from './api/work-items/jira-bridge'
-import { starNagApi } from './api/onboarding/star-nag-bridge'
 import { diagnosticsApi } from './api/diagnostics/diagnostics-bridge'
 import { settingsApi } from './api/preferences/settings-bridge'
 import { agentAwakeApi } from './api/agent-status/agent-awake-bridge'
@@ -57,44 +49,29 @@ import { developerPermissionsApi } from './api/desktop-permissions/developer-per
 import { computerUsePermissionsApi } from './api/desktop-permissions/computer-use-permissions-bridge'
 import { shellApi } from './api/terminal/shell-bridge'
 import { botChangesApi } from './api/bot-changes-bridge'
-import { googleSetupApi } from './api/google-setup-bridge'
 import { oauthLoopbackApi } from './api/oauth-loopback-bridge'
 import { sharedBotHostsApi } from './api/shared-bot-hosts-bridge'
 import { avatarGenerationApi } from './api/avatar-generation-bridge'
 import { skillsApi } from './api/skills/skills-bridge'
 import { appIconApi } from './api/window-ui/app-icon-bridge'
-import { browserPasswordsApi } from './api/browser/browser-passwords-bridge'
 import { browserApi } from './api/browser/browser-bridge'
 import { hooksApi } from './api/agent-hooks/hooks-bridge'
 import { ephemeralVmApi } from './api/cloud-workspaces/ephemeral-vm-bridge'
-import { cacheApi } from './api/github/cache-bridge'
 import { sessionApi } from './api/workspaces/session-bridge'
-import { updaterApi } from './api/updater/updater-bridge'
 import { docPreviewApi } from './api/document-preview/doc-preview-bridge'
 import { notebookApi } from './api/document-preview/notebook-bridge'
 import { fsApi } from './api/filesystem/fs-bridge'
 import { gitApi } from './api/source-control/git-bridge'
 import { uiApi } from './api/window-ui/ui-bridge'
-import { statsApi } from './api/diagnostics/stats-bridge'
 import { memoryApi } from './api/diagnostics/memory-bridge'
-import { claudeUsageApi } from './api/agent-usage/claude-usage-bridge'
-import { codexUsageApi } from './api/agent-usage/codex-usage-bridge'
-import { openCodeUsageApi } from './api/agent-usage/open-code-usage-bridge'
-import { aiVaultApi } from './api/ai-vault/ai-vault-bridge'
 import { nativeChatApi } from './api/native-chat/native-chat-bridge'
 import { runtimeApi } from './api/runtime/runtime-bridge'
 import { runtimeEnvironmentsApi } from './api/runtime/runtime-environments-bridge'
-import { rateLimitsApi } from './api/agent-usage/rate-limits-bridge'
 import { opencodeGoCredentialsApi } from './api/agent-accounts/opencode-go-credentials-bridge'
 import { deepseekCredentialsApi } from './api/agent-accounts/deepseek-credentials-bridge'
-import { sshApi } from './api/ssh/ssh-bridge'
-import { plainSshTerminalApi } from './api/terminal/plain-ssh-terminal-bridge'
-import { legacyRelayBridgeApi } from './api/mobile/legacy-relay-bridge-api'
 import { automationsApi } from './api/automations/automations-bridge'
 import { e2eApi } from './api/diagnostics/e2e-bridge'
-import { mobileApi } from './api/mobile/mobile-bridge'
 import { agentStatusApi } from './api/agent-status/agent-status-bridge'
-import { speechApi } from './api/speech/speech-bridge'
 
 installBrowserFindListener()
 
@@ -113,10 +90,6 @@ const api = {
   app: appApi,
   orcaProfiles: orcaProfilesApi,
   platform: platformApi,
-  wsl: wslApi,
-  wslMove: wslMoveApi,
-  wslDriveProject: wslDriveProjectApi,
-  wslDriveUnc: wslDriveUncConversionApi,
   pwsh: pwshApi,
   gitBash: gitBashApi,
   plugins: pluginsApi,
@@ -134,12 +107,8 @@ const api = {
   feedback: feedbackApi,
   crashReports: crashReportsApi,
   export: exportApi,
-  gh: ghApi,
   hostedReview: hostedReviewApi,
   gl: glApi,
-  linear: linearApi,
-  jira: jiraApi,
-  starNag: starNagApi,
   telemetryTrack: telemetryTrackApi,
   telemetrySetOptIn: telemetrySetOptInApi,
   telemetryAcknowledgeBanner: telemetryAcknowledgeBannerApi,
@@ -167,44 +136,29 @@ const api = {
   computerUsePermissions: computerUsePermissionsApi,
   shell: shellApi,
   botChanges: botChangesApi,
-  googleSetup: googleSetupApi,
   oauthLoopback: oauthLoopbackApi,
   sharedBotHosts: sharedBotHostsApi,
   avatarGeneration: avatarGenerationApi,
   skills: skillsApi,
   appIcon: appIconApi,
   browser: browserApi,
-  browserPasswords: browserPasswordsApi,
   hooks: hooksApi,
   ephemeralVm: ephemeralVmApi,
-  cache: cacheApi,
   session: sessionApi,
-  updater: updaterApi,
   docPreview: docPreviewApi,
   notebook: notebookApi,
   fs: fsApi,
   git: gitApi,
   ui: uiApi,
-  stats: statsApi,
   memory: memoryApi,
-  claudeUsage: claudeUsageApi,
-  codexUsage: codexUsageApi,
-  openCodeUsage: openCodeUsageApi,
-  aiVault: aiVaultApi,
   nativeChat: nativeChatApi,
   runtime: runtimeApi,
   runtimeEnvironments: runtimeEnvironmentsApi,
-  rateLimits: rateLimitsApi,
   opencodeGoCredentials: opencodeGoCredentialsApi,
   deepseekCredentials: deepseekCredentialsApi,
-  ssh: sshApi,
-  plainSsh: plainSshTerminalApi,
-  legacyRelayBridge: legacyRelayBridgeApi,
   automations: automationsApi,
   e2e: e2eApi,
-  mobile: mobileApi,
-  agentStatus: agentStatusApi,
-  speech: speechApi
+  agentStatus: agentStatusApi
 } satisfies PreloadApi
 
 exposeLayoutOwner(process.argv)
