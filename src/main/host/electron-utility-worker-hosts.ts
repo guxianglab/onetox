@@ -15,13 +15,7 @@ import {
 import { JOURNAL_SQL_READER_HOST_NAME } from '../native-chat/agent-session-journal/journal-sql-reader-host-name'
 import { setJournalSqlReaderSpawner } from '../native-chat/agent-session-journal/journal-sql-reader-spawn'
 import { JOURNAL_READER_REPLY_CREDIT_BYTES } from '../native-chat/agent-session-journal/journal-sql-reader-reply-credit'
-import {
-  journalReaderRequestData,
-  readJournalReaderRequests
-} from '../native-chat/agent-session-journal/journal-sql-reader-requests'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
-import { resolveObservabilityConsent } from '../observability'
-import { getLogsDirectory } from '../observability/logs-directory'
 import { setHeavyWorkerHost } from '../utility-worker-host/heavy-worker-spawn'
 import { HEAVY_WORKER_HOST_NAME } from '../utility-worker-host/heavy-worker-host-name'
 import {
@@ -52,10 +46,8 @@ function broadcast(channel: string): void {
 const hostEntry = (): string =>
   resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), 'utility-worker-host-entry.js')
 
-const largeSendLog = (): { largeSendLog?: string } =>
-  resolveObservabilityConsent().localFileEnabled
-    ? { largeSendLog: join(getLogsDirectory(), 'worker-large-sends.ndjson') }
-    : {}
+// Worker large-send diagnostics rode on observability, which is removed in the enterprise build.
+const largeSendLog = (): { largeSendLog?: string } => ({})
 
 /** Chat reads can hold hundreds of MB; outside main's process they can't fill its V8 cage. */
 export function installElectronJournalReaderHost(): void {
@@ -71,7 +63,6 @@ export function installElectronJournalReaderHost(): void {
             : workerData,
         execArgv: []
       }),
-    (workers) => journalReaderRequestData(readJournalReaderRequests(workers)),
     undefined,
     // Hosted replies past this wait in the reader process; in-process readers use shared credit.
     JOURNAL_READER_REPLY_CREDIT_BYTES

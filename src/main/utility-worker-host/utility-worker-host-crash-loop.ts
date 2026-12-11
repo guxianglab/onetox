@@ -1,4 +1,3 @@
-import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { ManagedOrcadEventWindow } from '../managed-server/lifecycle/orcad-managed-event-window'
 import { UtilityWorkerHostPausedError } from './utility-worker-host-protocol'
 
@@ -38,13 +37,8 @@ export class UtilityWorkerHostCrashLoop {
       return
     }
     this.crashes.record(this.serviceName)
-    const recent = this.crashes.recent(this.serviceName).length
-    if (recent >= this.cap.crashes) {
+    if (this.crashes.recent(this.serviceName).length >= this.cap.crashes) {
       this.paused = true
-      recordDurableCrashBreadcrumb('utility_worker_host_paused', {
-        serviceName: this.serviceName,
-        crashes: recent
-      })
       this.cap.onPause()
     }
   }
@@ -53,7 +47,6 @@ export class UtilityWorkerHostCrashLoop {
     if (!this.paused) {
       return
     }
-    recordDurableCrashBreadcrumb('utility_worker_host_retried', { serviceName: this.serviceName })
     this.paused = false
     this.crashes.forget(this.serviceName)
     this.cap.onResume()

@@ -1,7 +1,5 @@
 import type { Worker } from 'node:worker_threads'
 import { app, MessageChannelMain } from 'electron'
-import type { CrashReportBreadcrumbData } from '../../shared/crash-reporting/crash-reporting'
-import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import {
   UtilityWorkerHostCrashLoop,
   type UtilityWorkerHostCrashCap
@@ -18,11 +16,6 @@ import {
   stopChild,
   type Host
 } from './utility-worker-host-process'
-import {
-  recordUtilityWorkerHeapPressure,
-  utilityWorkerHostExitData,
-  utilityWorkerOutOfMemoryData
-} from './utility-worker-heap-report'
 import {
   UtilityWorkerHostPausedError,
   type HostedWorkerThread,
@@ -62,10 +55,6 @@ export class UtilityWorkerHost {
     private readonly serviceName: string,
     private readonly entryPath: () => string,
     private readonly spawnInProcess: (spawn: UtilityWorkerSpawn) => Worker,
-    /** The owner's account of what this host's workers were doing, for exit and OOM breadcrumbs. */
-    private readonly exitContext?: (
-      workers: readonly HostedWorkerThread[]
-    ) => CrashReportBreadcrumbData,
     crashCap?: UtilityWorkerHostCrashCap,
     /** Serialized reply bytes main may hold unconsumed; past it the host holds replies itself. */
     private readonly relayBudgetBytes?: number
@@ -99,14 +88,13 @@ export class UtilityWorkerHost {
       // is still on the way, and a request arriving meanwhile must start a fresh host.
       portLost: () => {
         if (!host.retired && host.ready) {
-          host.exitContext ??= this.exitContext?.([...host.workers.values()])
           this.countLoss(host)
           if (this.host === host) {
             this.host = undefined
           }
         }
       },
-      outOfMemory: () => this.workerOutOfMemory(host, worker),
+      outOfMemory: () => this.workerOutOfMemory(host),
       // A lost host keeps its workers listed for the exit breadcrumb; retiring it clears them.
       exited: (exited) => {
         flushHostAcks(host)
@@ -184,7 +172,6 @@ export class UtilityWorkerHost {
     }
     if (event.type === 'heap') {
       recordHostHeapSample(host, event.report, () => this.retireAndStop(host))
-      recordUtilityWorkerHeapPressure(this.serviceName, event.report, [...host.workers.values()])
       return
     }
     clearTimeout(host.readyTimer)
@@ -225,17 +212,10 @@ export class UtilityWorkerHost {
   ): void {
     host.workers.delete(worker.id)
     if (error?.code && RESOURCE_START_FAILURES.has(error.code)) {
-      this.workerOutOfMemory(host, worker, error.code)
+      this.workerOutOfMemory(host)
       worker.fail(error, 1)
     } else {
       this.neverHost.add(worker.spawn.filename)
-      recordDurableCrashBreadcrumb('utility_worker_host_unavailable', {
-        serviceName: this.serviceName,
-        reason: 'worker-start-failed',
-        role: worker.spawn.name,
-        workers: host.workers.size,
-        retryMs: null
-      })
       this.adoptOrFail(worker)
     }
     this.scheduleIdleExit(host)
@@ -255,16 +235,8 @@ export class UtilityWorkerHost {
     }
   }
 
-  /** The host outlives a worker's own OOM, so no exit breadcrumb would name what it was doing. */
-  private workerOutOfMemory(host: Host, worker: HostedWorker, code?: string): void {
-    // A lost host's exit breadcrumb already names its workers' reads.
-    if (!quitting && !host.lossCounted) {
-      recordDurableCrashBreadcrumb('worker_thread_failed', {
-        ...utilityWorkerOutOfMemoryData(this.serviceName, worker, host.heap, code),
-        // Before the worker fails, which ends what its owner was waiting on.
-        ...this.exitContext?.([worker])
-      })
-    }
+  /** The host outlives a worker's own OOM, so the loss is accounted on the host. */
+  private workerOutOfMemory(host: Host): void {
     // A worker's own failure, heard while its host drains, is part of the host loss already counted.
     if (!host.lossCounted) {
       this.crashLoop?.record()
@@ -286,12 +258,6 @@ export class UtilityWorkerHost {
       return
     }
     this.backOff()
-    recordDurableCrashBreadcrumb('utility_worker_host_unavailable', {
-      serviceName: this.serviceName,
-      reason,
-      workers: host.workers.size,
-      retryMs: this.retryMs
-    })
     const workers = [...host.workers.values()]
     this.retire(host)
     stopChild(host)
@@ -315,13 +281,6 @@ export class UtilityWorkerHost {
     }
     const workers = [...host.workers.values()]
     this.retire(host)
-    if (!quitting) {
-      recordDurableCrashBreadcrumb('utility_worker_host_exited', {
-        ...utilityWorkerHostExitData(this.serviceName, code, workers, host.heap),
-        // Before the workers fail, which ends what their owners were waiting on.
-        ...(host.exitContext ?? this.exitContext?.(workers))
-      })
-    }
     // Counted before consumers hear, so none of them can start a host past the cap.
     this.countLoss(host)
     const error = new Error(`${this.serviceName} exited (${code})`)

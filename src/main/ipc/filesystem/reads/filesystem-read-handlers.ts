@@ -26,7 +26,6 @@ import {
 import { isPathAbsentError } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import { listMarkdownDocuments } from '../search/markdown-documents'
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
-import { explainRefusedReadDir } from './refused-read-dir-error'
 import { registerFilesystemChunkReadHandler } from './filesystem-chunk-read-handler'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { grantRemoteFilePreview, readLocalFilePreview } from '../../../media/media-preview-protocol'
@@ -57,22 +56,18 @@ export function registerFilesystemReadHandlers(
         access?: LocalFileAccess
       }
     ): Promise<DirEntry[]> => {
-      try {
-        if (args.connectionId) {
-          throw new SshHostNotServedError(args.connectionId)
-        }
-        const dirPath = await resolveLocalListRequestPath(args.dirPath, args.access, store)
-        const entries = await readdir(dirPath, { withFileTypes: true })
-        const mapped = await classifyFilesystemDirectoryEntries(
-          args.dirPath,
-          entries,
-          args.followSymlinks ?? store.getSettings().followSymlinkedDirectories ?? false,
-          (path) => resolveLocalListRequestPath(path, args.access, store)
-        )
-        return sortDirEntries(mapped)
-      } catch (error: unknown) {
-        throw await explainRefusedReadDir(error, args, store)
+      if (args.connectionId) {
+        throw new SshHostNotServedError(args.connectionId)
       }
+      const dirPath = await resolveLocalListRequestPath(args.dirPath, args.access, store)
+      const entries = await readdir(dirPath, { withFileTypes: true })
+      const mapped = await classifyFilesystemDirectoryEntries(
+        args.dirPath,
+        entries,
+        args.followSymlinks ?? store.getSettings().followSymlinkedDirectories ?? false,
+        (path) => resolveLocalListRequestPath(path, args.access, store)
+      )
+      return sortDirEntries(mapped)
     }
   )
 
