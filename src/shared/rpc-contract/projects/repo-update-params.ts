@@ -3,15 +3,12 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { normalizeRepoSourceControlAiOverrides } from '../../source-control/ai/settings/source-control-ai-repo-settings'
 import { normalizeRepoBadgeColor } from '../../repository/appearance/repo-badge-color'
 import { sanitizeRepoIcon } from '../../repository/appearance/repo-icon'
-import { normalizeGhAccountBinding } from '../../github/accounts/account-binding'
-import { normalizeJiraProjectReference } from '../../jira/jira-project-reference'
 import {
   normalizeCustomWorktreeVisibilitySources,
   normalizeWorktreeVisibilitySourcePreferences
 } from '../../worktree/visibility/visibility-sources'
 import { OptionalFiniteNumber, OptionalString } from '../rpc-param-primitives'
 import { editorFormatterSchema } from '../../editor/formatting/editor-formatter'
-import { normalizeDictationTerms } from '../../speech/dictation/dictation-dictionary'
 import { RepoWorkspaceCleanupPolicyParam } from '../workspace-cleanup/workspace-cleanup-policy-params'
 
 export const RepoSourceControlAiOverrides = lazyZodSchema(() =>
@@ -68,22 +65,7 @@ export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodTy
       worktreeBasePath: OptionalString,
       kind: z.enum(['git', 'folder']).optional(),
       symlinkPaths: z.array(z.string()).optional(),
-      dictationTerms: z.unknown().transform(normalizeDictationTerms).optional(),
       issueSourcePreference: z.enum(['auto', 'upstream', 'origin']).optional(),
-      defaultJiraProject: z.unknown().optional().transform(normalizeJiraProjectReference),
-      ghAccount: z
-        .unknown()
-        .optional()
-        .transform((value) => {
-          if (value === undefined) {
-            return undefined
-          }
-          if (value === null) {
-            return null
-          }
-          // Why: malformed bindings must omit the key (IPC deletes); never clear via undefined.
-          return normalizeGhAccountBinding(value) ?? undefined
-        }),
       forkSyncMode: z.enum(['ask', 'safe-auto', 'off']).optional(),
       agentWorkspaceTrust: z.enum(['pre-trust', 'agent-asks']).optional(),
       externalWorktreeVisibility: z.enum(['hide', 'show']).nullable().optional(),

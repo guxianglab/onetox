@@ -91,7 +91,7 @@ describe('layout command refusals', () => {
       paneKey,
       tabId: tabB,
       worktreeId: WS,
-      agent: 'codex' as const,
+      agent: 'opencode' as const,
       providerSession: { key: 'session_id' as const, id: 's' },
       prompt: 'p',
       state: 'done' as const,
@@ -124,7 +124,7 @@ describe('layout command refusals', () => {
     const { model, tabB, leafB } = setup()
     const paneKey = `${tabB}:${leafB}`
     const sleeping = {
-      agent: 'codex' as const,
+      agent: 'opencode' as const,
       providerSession: { key: 'session_id' as const, id: 's' },
       prompt: 'p',
       state: 'working' as const,
@@ -196,7 +196,7 @@ describe('layout command refusals', () => {
               paneKey,
               tabId: tabB,
               worktreeId: WS,
-              agent: 'codex' as const,
+              agent: 'opencode' as const,
               providerSession: { key: 'session_id' as const, id: 's' },
               prompt: 'p',
               state: 'done' as const,
@@ -254,7 +254,7 @@ describe('layout command refusals', () => {
       paneKey,
       tabId: tabB,
       worktreeId: WS,
-      agent: 'codex' as const,
+      agent: 'opencode' as const,
       providerSession: { key: 'session_id' as const, id: 's' },
       prompt: 'p',
       state: 'working' as const,
@@ -279,7 +279,7 @@ describe('layout command refusals', () => {
     expect(recordedModel.workspaces[WS]!.leaves![leafB]).toEqual({
       ptyId: 'pty-b',
       resume: {
-        agent: 'codex',
+        agent: 'opencode',
         providerSession: { key: 'session_id', id: 's' },
         prompt: 'p',
         state: 'working',
@@ -513,7 +513,7 @@ describe('layout command effects', () => {
           workspace: WS,
           tabId: 'tab-chat',
           sessionId: 'sess-1',
-          agent: 'claude'
+          agent: 'opencode'
         }
       ],
       model

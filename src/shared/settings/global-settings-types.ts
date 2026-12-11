@@ -8,7 +8,6 @@ import type { GitLabProjectSettings } from '../gitlab/gitlab-types'
 import type { TaskProvider } from '../work-items/task-providers'
 import type { AppIconId } from '../app-lifecycle/identity/app-icon'
 import type { SourceControlAiSettings } from '../source-control/ai/settings/source-control-ai-settings-types'
-import type { ClaudeAgentTeamsMode } from '../agent-launch/startup/claude-agent-teams-tmux-compat'
 import type { TerminalCustomTheme } from '../terminal-themes/terminal-custom-themes'
 import type { GlobalWindowsRuntimeDefault } from '../execution-host/project-runtime-preference'
 import type { PersistedNativeChatSessionOptions } from '../native-chat/input/native-chat-session-options'
@@ -170,8 +169,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   terminalAllowOsc52Clipboard: boolean
   /** One-shot stamp: profiles saved under the old off default get flipped on once, after which an explicit opt-out sticks. */
   terminalAllowOsc52ClipboardDefaultedOnForAllUsers?: boolean
-  /** Experimental Claude Agent Teams; native panes use a tmux-compatible shim so teammate output stays on the normal PTY path. */
-  claudeAgentTeamsMode?: ClaudeAgentTeamsMode
   terminalScrollbackRows: number
   /** Optional app-level proxy for Electron networking and local PTYs; empty preserves system/inherited proxy env. */
   httpProxyUrl?: string

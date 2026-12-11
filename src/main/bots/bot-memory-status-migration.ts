@@ -2,7 +2,7 @@
 // of MEMORY.md into the month's journal file, word for word and without a model. It rides in a
 // Tidy-up's one History row, so Undo puts every line back.
 import { botMemoryLineKey } from '../../shared/bot-memory-lines'
-import { redactSecretLike } from '../../shared/crash-reporting/crash-report-redaction'
+import { redactSecretLike } from '../../shared/secure-storage/secret-redaction'
 import { botMemoryLineKind, isOwnerRuleLine } from '../../shared/bot-memory-line-kinds'
 import type { TidyUpPlan } from './bot-memory-tidy-up-draft'
 import { lineGroups, memorySnapshot } from './bot-memory-ops'

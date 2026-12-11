@@ -12,25 +12,6 @@ type SkillInstallProviderEntry = {
 
 export const SKILL_INSTALL_PROVIDERS = Object.freeze([
   {
-    id: 'codex',
-    displayName: 'Codex',
-    globalSegments: null,
-    workspaceSegments: null
-  },
-  {
-    id: 'claude',
-    displayName: 'Claude Code',
-    globalSegments: ['.claude', 'skills'],
-    workspaceSegments: ['.claude', 'skills'],
-    homeEnv: 'CLAUDE_CONFIG_DIR'
-  },
-  {
-    id: 'antigravity',
-    displayName: 'Antigravity',
-    globalSegments: ['.gemini', 'config', 'skills'],
-    workspaceSegments: null
-  },
-  {
     id: 'opencode',
     displayName: 'OpenCode',
     globalSegments: null,

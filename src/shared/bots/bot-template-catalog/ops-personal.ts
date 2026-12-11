@@ -157,33 +157,5 @@ export const BOT_TEMPLATES_PERSONAL: readonly BotTemplate[] = [
       '2 need a reply: the security review date, and an invoice question.',
       '14 newsletters skipped.'
     ]
-  },
-  {
-    id: 'meeting-prep',
-    category: 'personal',
-    name: 'Meeting prep',
-    line: 'Before each meeting, the issues, pull requests and docs it’s about.',
-    firstChat: 'Looks at today’s calendar and writes a short prep note for each meeting.',
-    mascot: 'S2',
-    watches: 'Your calendar',
-    does: 'Before each meeting, lists the issues, pull requests and docs it is about.',
-    reports: 'Here, before each meeting',
-    connectors: ['google', 'github', 'linear'],
-    schedules: [],
-    events: [
-      {
-        id: 'meeting-soon',
-        name: '15 minutes before a meeting: prep note',
-        source: 'calendar',
-        event: 'starting_soon',
-        prompt:
-          'A meeting starts in 15 minutes. Write a short prep note: who is in it, and the issues, pull requests and docs it is about, with links.'
-      }
-    ],
-    skills: [],
-    example: [
-      'Mobile sync at 11: ORC-902 needs a decision; #4130 is waiting on you.',
-      'Doc: “Push permission copy”.'
-    ]
   }
 ]

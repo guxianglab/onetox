@@ -7,16 +7,14 @@ import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../shared/agent-accounts/managed-account-types'
-import { getWslAccountTarget } from './account-wsl-location'
 import { getManagedAccountLookupNames } from '../../shared/agent-accounts/managed-account-display-names'
 import { formatAccountsBlock, formatDataAccounts } from './account-list-format'
-import { antigravityAccounts } from './antigravity-account-commands'
 import { assertDataAccountsSupported, listDataAccounts } from './data-account-commands'
 
-const ACCOUNT_AGENTS = ['claude', 'codex', 'opencode', 'devin', 'antigravity'] as const
+const ACCOUNT_AGENTS = ['claude', 'codex', 'opencode', 'devin'] as const
 type AccountAgent = (typeof ACCOUNT_AGENTS)[number]
 
-const AGENT_FLAG_HINT = 'Use --agent claude|codex|opencode|devin|antigravity.'
+const AGENT_FLAG_HINT = 'Use --agent claude|codex|opencode|devin.'
 const ACCOUNT_FLAG_HINT = 'Use --account <id|email|label|system> from `orca account list`.'
 
 /** One saved account and the names `--account` may call it by (email, label, subject). */
@@ -65,10 +63,9 @@ function claudeAccounts({ client, json }: HandlerContext): ProviderAccounts {
   }
 }
 
-function codexAccounts({ client, cwd, json }: HandlerContext): ProviderAccounts {
+function codexAccounts({ client, json }: HandlerContext): ProviderAccounts {
   const read = () => client.call<ClaudeCodexSnapshot>('accounts.list', { refreshUsage: false })
   const format = (state: CodexRateLimitAccountsState) => formatAccountsBlock('Codex', state)
-  const wslTarget = getWslAccountTarget(cwd)
   return {
     label: 'Codex',
     hasSystemDefault: true,
@@ -77,15 +74,9 @@ function codexAccounts({ client, cwd, json }: HandlerContext): ProviderAccounts 
       const response = await read()
       printResult({ ...response, result: response.result.codex }, json, format)
     },
-    // Why ForTarget from WSL: plain selectCodex always writes the Windows host slot.
     select: async (accountId) =>
       printResult(
-        wslTarget
-          ? await client.call<CodexRateLimitAccountsState>('accounts.selectCodexForTarget', {
-              accountId,
-              target: wslTarget
-            })
-          : await client.call<CodexRateLimitAccountsState>('accounts.selectCodex', { accountId }),
+        await client.call<CodexRateLimitAccountsState>('accounts.selectCodex', { accountId }),
         json,
         format
       ),
@@ -142,8 +133,6 @@ function providerAccounts(ctx: HandlerContext, agent: AccountAgent): ProviderAcc
     case 'opencode':
     case 'devin':
       return dataAccounts(ctx, agent)
-    case 'antigravity':
-      return antigravityAccounts(ctx)
   }
 }
 
@@ -230,14 +219,6 @@ function resolveSavedAccountId(
 export async function selectAgentAccount(ctx: HandlerContext): Promise<void> {
   const agent = readAgentFlag(ctx)
   const query = readAccountFlag(ctx)
-  // Why: accounts.selectClaude carries no target, so `system` from the WSL bridge
-  // would reset the Windows host's selection instead of the distro's.
-  if (agent === 'claude' && query === 'system' && getWslAccountTarget(ctx.cwd)) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      'Select the Claude system default for a WSL distro in Orca Settings > AI Provider Accounts.'
-    )
-  }
   const provider = providerAccounts(ctx, agent)
   const accountId = resolveAccountId(provider.label, await provider.choices(), query, {
     allowSystem: provider.hasSystemDefault

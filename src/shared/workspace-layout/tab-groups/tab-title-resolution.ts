@@ -1,4 +1,4 @@
-import type { AiVaultSessionTitle } from '../../ai-vault/contracts/ai-vault-session-title'
+import type { AiVaultSessionTitle } from '../session-provider-title'
 import type { Tab } from './tab-types'
 import type { TerminalTab } from '../terminal-tab-types'
 import { isMeaningfulOpenCodeTerminalTitle } from '../../agent-status/title/providers/opencode-terminal-title'

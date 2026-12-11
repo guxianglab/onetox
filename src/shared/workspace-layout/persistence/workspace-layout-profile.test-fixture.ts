@@ -30,7 +30,7 @@ export function sleepingRecord(
     paneKey: `${tabId}:${leafId}`,
     tabId,
     worktreeId,
-    agent: 'claude',
+    agent: 'opencode',
     providerSession: { key: 'session_id', id: `session-${tabId}` },
     prompt: 'fix the flaky test',
     state: 'done',
@@ -72,7 +72,7 @@ export function localDesktopSession(): WorkspaceSessionState {
             color: '#7c3aed',
             isPinned: true,
             viewMode: 'chat',
-            launchAgent: 'claude',
+            launchAgent: 'opencode',
             generatedTitle: 'Fix flaky test',
             generation: 2
           },

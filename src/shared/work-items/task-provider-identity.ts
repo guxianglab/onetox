@@ -1,4 +1,3 @@
-import { githubRepoIdentityKey } from '../github/repositories/repository-identity-key'
 import type { TaskProvider } from './task-providers'
 import type { ProjectProviderIdentity } from '../project/project-types'
 
@@ -150,7 +149,7 @@ export function taskProviderIdentityCachePart(
   }
   switch (identity.provider) {
     case 'github':
-      return githubRepoIdentityKey(identity)
+      return githubTaskIdentityKey(identity)
     case 'gitlab':
       return identity.projectId ?? [identity.namespace, identity.project].filter(Boolean).join('/')
     case 'linear':
@@ -158,6 +157,12 @@ export function taskProviderIdentityCachePart(
     case 'jira':
       return [identity.siteId ?? identity.siteUrl, identity.projectKey].filter(Boolean).join('/')
   }
+}
+
+function githubTaskIdentityKey(repo: { owner: string; repo: string; host?: string }): string {
+  const slug = `${repo.owner.toLowerCase()}/${repo.repo.toLowerCase()}`
+  const host = repo.host?.trim().toLowerCase()
+  return host && host !== 'github.com' ? `${host}/${slug}` : slug
 }
 
 function normalizeNonEmptyString(value: unknown): string | null {

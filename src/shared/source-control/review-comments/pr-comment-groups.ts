@@ -1,4 +1,4 @@
-import type { PRComment } from '../../github/comments/comment-types'
+import type { PRComment } from '../hosted-review/comment-types'
 
 export type PRCommentGroup =
   | { kind: 'standalone'; comment: PRComment }

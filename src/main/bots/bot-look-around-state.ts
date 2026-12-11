@@ -2,7 +2,7 @@
 import type { BotTidyUpState } from './bot-memory-tidy-up'
 import { botRunFailure } from './bot-run-failure-code'
 import { randomUUID } from 'node:crypto'
-import { containsSecretLike } from '../../shared/crash-reporting/crash-report-redaction'
+import { containsSecretLike } from '../../shared/secure-storage/secret-redaction'
 import type { Bot } from '../../shared/bot-types'
 import {
   botLookAround,

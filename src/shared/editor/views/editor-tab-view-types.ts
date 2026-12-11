@@ -12,8 +12,8 @@ import type {
   GitStatusEntry
 } from '../../git/status/git-status-types'
 import type { GitLabProjectRef } from '../../gitlab/gitlab-types'
-import type { PRCheckDetail, PRCheckRunDetails } from '../../github/checks/check-types'
-import type { GitHubRepositoryIdentity } from '../../github/repositories/repository-identity'
+import type { PRCheckDetail, PRCheckRunDetails } from '../../source-control/hosted-review/check-types'
+import type { GitHubRepositoryIdentity } from '../../source-control/hosted-review/repository-identity'
 
 export type DiffSource =
   | 'unstaged'

@@ -25,7 +25,6 @@ import {
   type BotRequestRecord
 } from '../../main/bots/bot-request-view'
 import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
-import { OWNER_SLACK_ID } from '../bot-automation-eval/bot-automation-eval-slack'
 import type { StandInIo } from './bot-orchestration-eval-orca'
 import type { StandInMessage } from './bot-orchestration-eval-mail'
 
@@ -40,26 +39,22 @@ export function evalAskers(state: EvalHostState): BotRequestAsker[] {
     return state.actingOnRequest.askers
   }
   const { conversation } = state
-  if (!conversation) {
+  if (!conversation?.asker) {
     return [{ kind: 'owner' }]
   }
-  const asker = conversation.asker ?? OWNER_SLACK_ID
-  const dm = conversation.slack?.channel.startsWith('D')
   return [
     {
       kind: 'person',
       source: conversation.source,
-      userId: asker,
+      userId: conversation.asker,
       ...(conversation.askerName ? { name: conversation.askerName } : {}),
-      workspaceId: EVAL_BOT.slack.teamId,
-      role: asker === OWNER_SLACK_ID ? 'owner' : 'member',
-      placeKind: dm ? 'direct_message' : 'public_channel'
+      workspaceId: null,
+      role: 'member'
     }
   ]
 }
 
 function record(state: EvalHostState, target: StandInBot, purpose: BotRequestPurpose) {
-  const slack = state.conversation?.slack
   const value: BotRequestRecord = {
     fromBotId: EVAL_BOT.id,
     fromBotName: EVAL_BOT.name,
@@ -69,13 +64,7 @@ function record(state: EvalHostState, target: StandInBot, purpose: BotRequestPur
     depth: (state.actingOnRequest?.depth ?? 0) + 1,
     askers: evalAskers(state),
     request: null,
-    conversation:
-      state.conversation?.source === 'slack' && slack
-        ? {
-            source: 'slack',
-            externalId: `${EVAL_BOT.slack.teamId}:${slack.channel}:${slack.thread}:UEVAL`
-          }
-        : null
+    conversation: null
   }
   return value
 }

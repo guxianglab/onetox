@@ -5,7 +5,7 @@ import type { AgentPickerEntry } from './agent-launch-picker'
 import { agentMenuRowReady, type NewTabAgentMenuRow } from './agent-launch-picker-rows'
 import { filterAgentPickerEntries } from './agent-launch-picker-search'
 
-export const AGENT_INSTALL_OFFER_AGENTS: readonly TuiAgent[] = ['claude', 'codex']
+export const AGENT_INSTALL_OFFER_AGENTS: readonly TuiAgent[] = ['opencode2', 'opencode', 'dsh']
 
 export function isAgentMenuZeroReady(
   model:

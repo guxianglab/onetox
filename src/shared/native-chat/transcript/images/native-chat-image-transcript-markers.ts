@@ -1,4 +1,3 @@
-import { unwrapClaudePastedContent } from '../../../agent-hook-listener/providers/claude/transcripts/claude-pasted-content'
 import {
   stripAnsiEscapeSequences,
   TERMINAL_CONTROL_CHARACTER_PATTERN
@@ -56,7 +55,7 @@ export function isImageSourceUserTurn(message: NativeChatMessage): boolean {
 function cleanNativeChatUserText(text: string): string {
   // Strip sequences first so their printable tails cannot survive a lone-control pass.
   return stripImagePromptMarker(
-    stripAnsiEscapeSequences(unwrapClaudePastedContent(text)).replace(
+    stripAnsiEscapeSequences(text).replace(
       TERMINAL_CONTROL_CHARACTER_PATTERN,
       ''
     )
@@ -83,7 +82,7 @@ export function normalizedNativeChatUserMessageText(message: NativeChatMessage):
   const normalized = normalizeNativeChatUserText(
     message.blocks
       .filter(isTextBlock)
-      .map((block) => unwrapClaudePastedContent(block.text))
+      .map((block) => block.text)
       .join(' ')
   )
   return normalized || null
@@ -96,7 +95,7 @@ export function normalizedNativeChatUserMessageLines(message: NativeChatMessage)
   return normalizeNativeChatUserLines(
     message.blocks
       .filter(isTextBlock)
-      .map((block) => unwrapClaudePastedContent(block.text))
+      .map((block) => block.text)
       .join(' ')
   )
 }

@@ -1,48 +1,15 @@
-import { AGY_AGENT_NAME_RE, titleHasAgentName } from './agent-name-token-match'
+import { titleHasAgentName } from './agent-name-token-match'
 import { stripLeadingAgentTitleDecorationOrEmpty } from './agent-title-decoration'
 import type { TerminalAgent } from '../identity/terminal-agent'
-import { TUI_AGENT_DISPLAY_NAMES } from '../../agent-launch/catalog/tui-agent-display-names'
 
-/** Names matched as whole tokens, paired with the agent each identifies. */
-const NAME_TOKENS: readonly (readonly [string, TerminalAgent])[] = [
-  ['claude', 'claude'],
-  ['codex', 'codex'],
-  ['antigravity', 'antigravity'],
-  ['opencode', 'opencode']
-]
-
-/** Agents whose name is matched by a dedicated pattern rather than a plain token. */
-const PATTERN_NAMES: readonly (readonly [RegExp, TerminalAgent])[] = [
-  [AGY_AGENT_NAME_RE, 'antigravity']
-]
-
-/** Catalog labels known to be emitted as terminal titles, not merely presented in Orca's UI. */
-const EMITTED_DISPLAY_LABEL_AGENTS = [
-  'claude-agent-teams'
-] as const satisfies readonly TerminalAgent[]
-
-const DISPLAY_LABELS = [
-  ...EMITTED_DISPLAY_LABEL_AGENTS.map(
-    (agent) => [TUI_AGENT_DISPLAY_NAMES[agent].toLowerCase(), agent] as const
-  ),
-  ['claude code', 'claude'],
-  ['agent teams', 'claude-agent-teams']
-] satisfies readonly (readonly [string, TerminalAgent])[]
+const NAME_TOKENS: readonly (readonly [string, TerminalAgent])[] = [['opencode', 'opencode']]
 
 const WINDOWS_LAUNCHER_SUFFIX_RE = /\.(?:exe|cmd|bat|ps1)$/i
-const RESERVED_OWNER_IDS: ReadonlyMap<string, TerminalAgent> = new Map([
-  ['claude-agent-teams', 'claude-agent-teams']
-])
 
 export function namesIn(text: string): TerminalAgent[] {
   const found = new Set<TerminalAgent>()
   for (const [token, agent] of NAME_TOKENS) {
     if (titleHasAgentName(text, token)) {
-      found.add(agent)
-    }
-  }
-  for (const [pattern, agent] of PATTERN_NAMES) {
-    if (pattern.test(text)) {
       found.add(agent)
     }
   }
@@ -62,12 +29,6 @@ function agentForBareName(text: string): TerminalAgent | null {
     return null
   }
   const stripped = stripBareNameDecoration(trimmed)
-  // The entire vendor display label makes the same identity claim as a bare agent token.
-  const normalized = stripped.toLowerCase()
-  const label = DISPLAY_LABELS.find(([text]) => text === normalized)
-  if (label) {
-    return label[1]
-  }
   const bareToken = stripped.replace(WINDOWS_LAUNCHER_SUFFIX_RE, '')
   const names = namesIn(bareToken)
   // Require the whole remainder to be the name; task phrases and hyphenated directories cannot anchor identity.
@@ -80,11 +41,6 @@ export function agentForWholeTitle(text: string): TerminalAgent | null {
     return null
   }
   const stripped = stripBareNameDecoration(trimmed)
-  const normalized = stripped.toLowerCase()
-  const label = DISPLAY_LABELS.find(([text]) => text === normalized)
-  if (label) {
-    return label[1]
-  }
   if (!WINDOWS_LAUNCHER_SUFFIX_RE.test(stripped)) {
     return null
   }
@@ -92,8 +48,7 @@ export function agentForWholeTitle(text: string): TerminalAgent | null {
 }
 
 export function agentForOwnerSuffix(text: string): TerminalAgent | null {
-  const normalized = text.trim().toLowerCase()
-  return RESERVED_OWNER_IDS.get(normalized) ?? agentForBareName(text)
+  return agentForBareName(text)
 }
 
 const NATIVE_PAYLOAD_RE = /(?::\s+[\s\S]*|\s*[\u2013\u2014]\s*[\s\S]*)$/
@@ -142,11 +97,7 @@ function agentForNativeName(text: string): TerminalAgent | null {
     return normalized
   }
   const agent = agentForBareName(text)
-  return agent &&
-    (NAME_TOKENS.some(([, native]) => native === agent) ||
-      PATTERN_NAMES.some(([, native]) => native === agent))
-    ? agent
-    : null
+  return agent && NAME_TOKENS.some(([, native]) => native === agent) ? agent : null
 }
 
 /** Shell auto-titles keep arguments as content owned by the command-position name. */
@@ -158,19 +109,3 @@ export function agentForShellCommand(text: string): TerminalAgent | null {
   return command ? agentForNativeName(command[1]) : null
 }
 
-export function namesConsumedByAnchoredLabels(
-  segments: readonly string[],
-  anchoredNames: ReadonlySet<TerminalAgent>
-): Set<TerminalAgent> {
-  const consumed = new Set<TerminalAgent>()
-  for (const segment of segments) {
-    const normalized = stripBareNameDecoration(segment).toLowerCase()
-    const label = DISPLAY_LABELS.find(([text]) => text === normalized)
-    if (label && anchoredNames.has(label[1])) {
-      for (const name of namesIn(label[0])) {
-        consumed.add(name)
-      }
-    }
-  }
-  return consumed
-}

@@ -6,21 +6,9 @@ import type { TuiAgent } from '../catalog/tui-agent'
 
 /** Launch choices that the resume command must retain instead of the current picker defaults. */
 export function getAgentResumeLaunchModelArgs(
-  agent: TuiAgent,
-  tokens: readonly string[]
+  _agent: TuiAgent,
+  _tokens: readonly string[]
 ): string[] {
-  if (agent !== 'claude' && agent !== 'antigravity') {
-    return []
-  }
-  for (let index = 0; index < tokens.length; index += 1) {
-    const token = tokens[index]
-    if (token.startsWith('--model=')) {
-      return [token]
-    }
-    if (token === '--model' && index + 1 < tokens.length) {
-      return [token, tokens[index + 1]]
-    }
-  }
   return []
 }
 
@@ -32,19 +20,6 @@ export function getAgentResumeArgv(
 ): string[] | null {
   const id = providerSession.id
   switch (agent) {
-    case 'claude':
-      return providerSession.key === 'session_id'
-        ? [
-            'claude',
-            ...(providerSession.effort ? ['--effort', providerSession.effort] : []),
-            '--resume',
-            id
-          ]
-        : null
-    case 'codex':
-      return providerSession.key === 'session_id' ? ['codex', 'resume', id] : null
-    case 'antigravity':
-      return providerSession.key === 'conversation_id' ? ['agy', '--conversation', id] : null
     case 'opencode':
       return providerSession.key === 'session_id' ? ['opencode', '--session', id] : null
     case 'opencode2':
@@ -62,10 +37,7 @@ export function getAgentResumeArgv(
 /** CLI fork creates a new conversation ID so chat and terminal cannot write the same one. */
 const FORK_ARGV: Partial<
   Record<ResumableTuiAgent, (providerSession: AgentProviderSessionMetadata) => string[] | null>
-> = {
-  claude: ({ id }) => ['claude', '--resume', id, '--fork-session'],
-  codex: ({ id }) => ['codex', 'fork', id]
-}
+> = {}
 
 const FORKS_THROUGH_CHAT: ReadonlySet<string> = new Set<ResumableTuiAgent>([
   'opencode',

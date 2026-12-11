@@ -17,10 +17,9 @@ import {
   isCustomAgentId
 } from './commit-message-agent-spec'
 import { planCustomCommand } from './commit-message-prompt'
-import { planAdditionalAgentArgs, compactRecipeOptions } from './commit-message-generation-options'
+import { planAdditionalAgentArgs } from './commit-message-generation-options'
 import {
   taskPolicyRecipeArgs,
-  codexRecipeConfigArgs,
   applySingletonOptionOverrides
 } from './commit-message-recipe-options'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
@@ -29,7 +28,6 @@ import {
   openCodeGenerationLauncherBoundary,
   mergeOpenCodeGenerationArgs
 } from '../../../text-generation/launch/opencode-generation-command'
-import { buildAntigravityGenerationInput } from '../../../text-generation/output/antigravity-generation-stream'
 
 // Share pure request/prompt-to-spawn validation and argv planning between local main and SSH JSON-RPC generators.
 
@@ -250,12 +248,7 @@ export function planCommitMessageGeneration(
     plan: {
       binary: command.binary,
       args: generationArgs.map(generationArgumentText),
-      stdinPayload:
-        input.agentId === 'antigravity'
-          ? buildAntigravityGenerationInput(prompt)
-          : spec.promptDelivery === 'stdin'
-            ? prompt
-            : null,
+      stdinPayload: spec.promptDelivery === 'stdin' ? prompt : null,
       ...(spec.promptDelivery === 'file'
         ? {
             promptFile: {
@@ -265,20 +258,6 @@ export function planCommitMessageGeneration(
           }
         : {}),
       label: spec.label,
-      ...(input.agentId === 'codex'
-        ? {
-            policyProbeArgs: [
-              ...compactRecipeOptions(merged.prefixArgs.map(generationArgumentText), [
-                '--model',
-                '-m'
-              ]),
-              ...codexRecipeConfigArgs(merged.recipeArgs.map(generationArgumentText))
-            ]
-          }
-        : {}),
-      ...(input.agentId === 'antigravity'
-        ? { policyProbeArgs: merged.prefixArgs.map(generationArgumentText) }
-        : {}),
       ...(input.toolFree ? { toolFree: true } : {}),
       ...(input.agentId === 'opencode' || input.agentId === 'opencode2'
         ? {
@@ -294,9 +273,6 @@ export function planCommitMessageGeneration(
           }
         : {}),
       ...(formatOption?.value === 'json' ? { outputFormat: 'opencode-json' as const } : {}),
-      ...(input.agentId === 'antigravity'
-        ? { outputFormat: 'antigravity-stream-json' as const }
-        : {}),
       ...(command.env ? { env: command.env } : {})
     }
   }

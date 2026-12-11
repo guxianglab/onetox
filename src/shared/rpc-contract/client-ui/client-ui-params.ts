@@ -20,8 +20,6 @@ import {
   ACTIVITY_INBOX_STATUS_FILTER_VALUES,
   THREAD_READ_FILTER_VALUES
 } from '../../agent-status/presentation/agents-view-thread-filters'
-import { isReleaseChannel } from '../../updater/release-channel'
-import type { ReleaseChannel } from '../../updater/release-channel'
 import { ClientUiWorkspaceFilterFields } from './client-ui-workspace-filter-fields-params'
 import { TaskResumeState } from './task-resume-state-params'
 import { WorkspaceCleanup } from '../workspace-cleanup/workspace-cleanup-ui-params'
@@ -211,8 +209,6 @@ export const UiUpdateFields = lazyZodSchema(() =>
       lastUpdateCheckAt: z.number().finite().nullable().optional(),
       pendingUpdateNudgeId: NullableString.optional(),
       dismissedUpdateNudgeId: NullableString.optional(),
-      // Share the release-channel predicate so new channel overrides cannot silently fail parsing.
-      releaseChannelOverride: z.custom<ReleaseChannel>(isReleaseChannel).nullable().optional(),
       notificationPermissionRequested: z.boolean().optional(),
       updateReassuranceSeen: z.boolean().optional(),
       seenMacosUpdateRequirement: NullableString.optional(),

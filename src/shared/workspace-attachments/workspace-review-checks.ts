@@ -1,4 +1,4 @@
-import type { CheckStatus, ProviderCheckSummary } from '../github/pull-requests/pull-request-types'
+import type { CheckStatus, ProviderCheckSummary } from '../source-control/hosted-review/pull-request-types'
 import type { HostedReviewState } from '../source-control/hosted-review/hosted-review-contracts'
 import {
   resolveProviderCheckState,

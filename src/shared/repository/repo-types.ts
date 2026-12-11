@@ -1,13 +1,10 @@
-import type { DictationTerm } from '../speech/dictation/dictation-dictionary'
 import type { RepoIcon } from './appearance/repo-icon'
-import type { GhAccountBinding } from '../github/accounts/account-binding'
-import type { GitHubRepositoryIdentity } from '../github/repositories/repository-identity'
+import type { GitHubRepositoryIdentity } from '../source-control/hosted-review/repository-identity'
 import type { RepoHookSettings } from '../workspace-setup/orca-yaml-hook-types'
 import type { ForkSyncMode } from '../git/remotes/git-fork-sync'
 import type { GitRemoteIdentity } from '../git/remotes/git-remote-identity'
 import type { RepoSourceControlAiOverrides } from '../source-control/ai/settings/source-control-ai-settings-types'
 import type { RepoProjectHostSetupMethod } from '../project/project-types'
-import type { JiraProjectReference } from '../jira/jira-project-reference'
 import type { OrcadRetainedMarker } from '../remote-runtime/orcad-lifecycle/orcad-retained-marker'
 import type { EditorFormatter } from '../editor/formatting/editor-formatter'
 import type { AgentWorkspaceTrustDecision } from '../agent-launch/permissions/agent-workspace-trust-decision'
@@ -67,10 +64,6 @@ export type Repo = {
   executionHostId?: 'local' | `ssh:${string}` | `runtime:${string}` | null
   /** Absent means auto; writers omit on creation for persisted-record compatibility. */
   issueSourcePreference?: IssueSourcePreference
-  /** Host-owned Jira project default; users can override it in each composer. */
-  defaultJiraProject?: JiraProjectReference | null
-  /** Bind host/login only; resolve a short-lived gh token at spawn and inject into that child’s environment. */
-  ghAccount?: GhAccountBinding
   /** Controls Orca's fork-default-branch sync offer for repos with upstream metadata. */
   forkSyncMode?: ForkSyncMode
   /** Whether Orca pre-trusts this repo's worktrees for agents. Absent means undecided: desktop launches ask once. */
@@ -109,10 +102,8 @@ export type Repo = {
   workspaceCleanupPolicy?: RepoWorkspaceCleanupPolicy
   /** Transitional source for ProjectHostSetup.setupMethod while Repo remains compatibility storage. */
   projectHostSetupMethod?: RepoProjectHostSetupMethod
-  /** Local row a WSL host now owns, kept for a downgrade; set only by the mover's retention pass. */
+  /** Local row a moved host now owns, kept for a downgrade; set only by the mover's retention pass. */
   orcadRetained?: OrcadRetainedMarker
-  /** Dictation terms used only in this repo, kept in Orca (on the repo's host), never in the checkout. */
-  dictationTerms?: DictationTerm[]
   /** Browser profile new tabs in this repo use, on the repo's own host. Absent follows the Browser setting. */
   browserProfileId?: string
 }
@@ -121,8 +112,6 @@ export type Repo = {
 export type BaseRefDefaultResult = {
   defaultBaseRef: string | null
   remoteCount: number
-  /** This stopped (or unverifiable) WSL distro refused the read (E9); re-ask once it runs. */
-  refusedWslDistro?: string
 }
 
 export type BaseRefSearchResult = {

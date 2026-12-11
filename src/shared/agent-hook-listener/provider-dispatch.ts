@@ -6,13 +6,6 @@ import type { AgentHookEventPayload } from './listener-event'
 import { readFirstString } from './interactive-tool'
 import type { HookListenerState } from './listener-state'
 import type { ExtractedPromptText } from './prompt-fields'
-import { isNewTurnEvent } from './provider-event-routing'
-import type { AntigravityTranscriptOrigin } from './pane-provider-session'
-import { normalizeAntigravityEvent } from './providers/antigravity/antigravity-events'
-import { normalizeClaudeEvent } from './providers/claude/claude-events'
-import { normalizeCodexEvent } from './providers/codex/codex-events'
-import { codexHookEventForEndedTurn } from './providers/codex/codex-ended-turn-event'
-import { codexHookEventForEphemeralThread } from './providers/codex/codex-ephemeral-threads'
 import { normalizeOpenCodeFamilyEvent } from './providers/opencode-family/opencode-family-events'
 import { normalizeDshEvent } from './providers/dsh/dsh-events'
 
@@ -21,7 +14,7 @@ export type ProviderDispatchResult = {
   resolvedPromptText: string
   promptInteractionKey?: string
   hasTranscriptPromptEvidence: boolean
-  /** The event the payload was normalized as, which a provider may restate (Codex ended turns). */
+  /** The event the payload was normalized as. */
   eventName: unknown
   hostTurnSignals: Pick<AgentHookEventPayload, 'stopHookActive' | 'nativeTurnKey'>
   /** Full reply text this hook carried, outside the cached tool snapshot; refreshes carry none. */
@@ -39,63 +32,16 @@ export function normalizeProviderEvent(input: {
   envelope: Record<string, unknown>
   extractedPrompt: ExtractedPromptText
   previousOpenCodeMainAgent?: AgentMainAgentStatus
-  /** A new Claude prompt_id opened the turn on this event. */
-  opensTurn?: boolean
-  /** First-record transcript classification from readPaneSessionContext for Antigravity hooks. */
-  antigravityTranscriptOrigin?: AntigravityTranscriptOrigin
 }): ProviderDispatchResult {
   const { state, source, promptText, paneKey, hookPayload, extractedPrompt } = input
-  // Ephemeral side chats share the pane but must not replace its recorded main turn.
-  const codexEventName =
-    source === 'codex'
-      ? codexHookEventForEphemeralThread(state, paneKey, input.eventName, hookPayload)
-      : undefined
-  const eventName =
-    source !== 'codex'
-      ? input.eventName
-      : codexEventName === undefined
-        ? undefined
-        : codexHookEventForEndedTurn(state, paneKey, codexEventName, hookPayload)
-  let resolvedPromptText = promptText
+  const eventName = input.eventName
+  const resolvedPromptText = promptText
   let promptInteractionKey: string | undefined
   const hasTranscriptPromptEvidence = false
   let payload: ParsedAgentStatusPayload | null = null
   state.eventReplyCandidate = undefined
 
   switch (source) {
-    case 'claude':
-      payload = normalizeClaudeEvent(
-        state,
-        eventName,
-        promptText,
-        paneKey,
-        hookPayload,
-        input.opensTurn
-      )
-      break
-    case 'codex':
-      payload = normalizeCodexEvent(
-        state,
-        eventName,
-        promptText,
-        paneKey,
-        hookPayload,
-        input.eventName
-      )
-      break
-    case 'antigravity':
-      payload = normalizeAntigravityEvent(
-        state,
-        eventName,
-        promptText,
-        paneKey,
-        hookPayload,
-        input.antigravityTranscriptOrigin
-      )
-      if (payload && isNewTurnEvent('antigravity', eventName)) {
-        resolvedPromptText = promptText || payload.prompt
-      }
-      break
     case 'opencode':
     case 'opencode2': {
       if (extractedPrompt.source === 'role_user_text') {

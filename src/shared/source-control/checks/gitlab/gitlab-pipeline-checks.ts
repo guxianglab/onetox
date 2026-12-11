@@ -1,6 +1,6 @@
 import type { GitLabPipeline, GitLabPipelineJob } from '../../../gitlab/gitlab-types'
-import type { PRCheckDetail } from '../../../github/checks/check-types'
-import type { CheckStatus } from '../../../github/pull-requests/pull-request-types'
+import type { PRCheckDetail } from '../../hosted-review/check-types'
+import type { CheckStatus } from '../../hosted-review/pull-request-types'
 import { checkRunTimes } from '../pr-check-time'
 
 export function mapGitLabPipelineJobStatusToCheckStatus(status: string): PRCheckDetail['status'] {

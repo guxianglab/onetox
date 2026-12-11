@@ -1,5 +1,4 @@
 import { spawnProcess } from '@orca/process-host'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
@@ -8,11 +7,6 @@ import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { stripElectronRunAsNode } from '../runtime/orca-app-executable'
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
-import {
-  buildWslExecArgs,
-  buildWslLoginShellCommand
-} from '../../shared/shell/wsl/wsl-login-shell-command'
-import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
 import { isWindowsFnmDefaultAliasDir } from '../../shared/shell/command-resolution/fnm-default-alias-dirs'
 import {
   getVersionManagerBinPaths,
@@ -35,28 +29,20 @@ import {
   type InteractiveLoginSession,
   withInteractiveLoginCleanup
 } from './interactive-login-interruption'
-import { getWslAccountTarget } from './account-wsl-location'
 import {
   addDataAccount,
   redactLoginAnswers,
   rejectOpenCodeLoginFlagsForAgent
 } from './data-account-commands'
-import {
-  formatAccountsBlock,
-  formatAntigravityAccounts,
-  formatDataAccounts
-} from './account-list-format'
+import { formatAccountsBlock, formatDataAccounts } from './account-list-format'
 import { resolveOpenCodeLoginCommand } from './opencode-account-login-command'
 import { listAgentAccounts, removeAgentAccount, selectAgentAccount } from './account-selection'
-import { readAntigravityAccountsForList } from './antigravity-account-commands'
-import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 
 type AccountsListSnapshot = {
   opencode?: ManagedDataAccountsState
   devin?: ManagedDataAccountsState
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
-  antigravity?: AntigravityAccountState
 }
 
 function addAgentNodePaths(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -136,10 +122,10 @@ async function runAgentLoginInTerminal(
   })
 }
 
-async function addClaudeAccount({ client, cwd, json }: HandlerContext): Promise<void> {
+async function addClaudeAccount({ client, json }: HandlerContext): Promise<void> {
   const { result: signIn } = await client.call<ClaudeAccountSignIn>(
     'accounts.beginClaudeSignIn',
-    getWslAccountTarget(cwd) ?? {},
+    {},
     { timeoutMs: 300_000 }
   )
   const session: InteractiveLoginSession = {
@@ -157,24 +143,13 @@ async function addClaudeAccount({ client, cwd, json }: HandlerContext): Promise<
         .catch((error: unknown) => console.warn('[account] Could not clean up sign-in:', error))
     },
     async () => {
-      if (signIn.runtime === 'wsl' && signIn.wslDistro) {
-        const login = `exec env CLAUDE_CONFIG_DIR=${quotePosixShell(signIn.configDir)} claude auth login`
-        await runAgentLoginInTerminal(
-          windowsSystem32Binary('wsl.exe'),
-          buildWslExecArgs(signIn.wslDistro, ['/bin/sh', '-c', buildWslLoginShellCommand(login)]),
-          {},
-          json,
-          session
-        )
-      } else {
-        await runAgentLoginInTerminal(
-          'claude',
-          ['auth', 'login'],
-          { CLAUDE_CONFIG_DIR: signIn.configDir },
-          json,
-          session
-        )
-      }
+      await runAgentLoginInTerminal(
+        'claude',
+        ['auth', 'login'],
+        { CLAUDE_CONFIG_DIR: signIn.configDir },
+        json,
+        session
+      )
       session.registering = true
       return client.call<ClaudeRateLimitAccountsState>(
         'accounts.finishClaudeSignIn',
@@ -186,7 +161,7 @@ async function addClaudeAccount({ client, cwd, json }: HandlerContext): Promise<
   printResult(result, json, (state) => formatAccountsBlock('Claude', state))
 }
 
-async function addCodexAccount({ client, cwd, json }: HandlerContext): Promise<void> {
+async function addCodexAccount({ client, json }: HandlerContext): Promise<void> {
   const codexHome = mkdtempSync(join(tmpdir(), 'orca-account-add-codex-'))
   const session: InteractiveLoginSession = {
     child: null,
@@ -209,8 +184,7 @@ async function addCodexAccount({ client, cwd, json }: HandlerContext): Promise<v
       )
       session.registering = true
       return client.call<CodexRateLimitAccountsState>('accounts.addCodexFromHome', {
-        sourceHome: codexHome,
-        ...getWslAccountTarget(cwd)
+        sourceHome: codexHome
       })
     }
   )
@@ -280,17 +254,12 @@ export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
       refreshUsage: false,
       ...(json ? { refreshStaleUsage: true } : {})
     })
-    // Why separate: Antigravity accounts live in their own native vault, not in the
-    // accounts.list snapshot, and an older host simply has none to show.
-    const antigravity = await readAntigravityAccountsForList(ctx)
-    const result = antigravity ? { ...response.result, antigravity } : response.result
-    printResult({ ...response, result }, json, (snapshot) =>
+    printResult(response, json, (snapshot) =>
       [
         formatAccountsBlock('Claude', snapshot.claude),
         formatAccountsBlock('Codex', snapshot.codex),
         ...(snapshot.opencode ? [formatDataAccounts('OpenCode', snapshot.opencode)] : []),
-        ...(snapshot.devin ? [formatDataAccounts('Devin', snapshot.devin)] : []),
-        ...(snapshot.antigravity ? [formatAntigravityAccounts(snapshot.antigravity)] : [])
+        ...(snapshot.devin ? [formatDataAccounts('Devin', snapshot.devin)] : [])
       ].join('\n\n')
     )
   },

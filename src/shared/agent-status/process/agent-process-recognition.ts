@@ -174,9 +174,7 @@ export function isExpectedAgentProcess(
 }
 
 /** Agents whose process names (orca, acli, cn, vibe) also belong to ordinary tools. */
-export const GENERIC_PROCESS_NAME_AGENTS: ReadonlySet<TerminalAgent> = new Set([
-  'claude-agent-teams'
-])
+export const GENERIC_PROCESS_NAME_AGENTS: ReadonlySet<TerminalAgent> = new Set()
 
 /** Before writing to `agent`: its expectedProcess, or a name it is recognized by (dsh-TUI 0.19 runs as `dsh-tui`, not `dsh`); generic names such as Agent Teams' `orca` launcher prove nothing. */
 export function isAgentForegroundProcess(
@@ -209,11 +207,7 @@ export function recognizeAgentProcessFromCommandLine(
   // Shell-agnostic: only PowerShell's call operator starts a line with a lone `&`.
   const tokens = commandTokens[0] === '&' ? commandTokens.slice(1) : commandTokens
   const firstNormalized = normalizeProcessName(tokens[0])
-  let direct = recognizedAgentForProcess(firstNormalized)
-  // Why: the generic Orca CLI is not an agent; only this subcommand launches its TUI mode.
-  if (direct?.agent === 'claude-agent-teams' && tokens[1]?.toLowerCase() !== 'claude-teams') {
-    direct = null
-  }
+  const direct = recognizedAgentForProcess(firstNormalized)
   const directRecognition = keep ? direct : filterHeadlessOneShotAgentCommand(direct, tokens)
   if (directRecognition) {
     return directRecognition
@@ -225,13 +219,6 @@ export function recognizeAgentProcessFromCommandLine(
   const viaEntrypoint = PYTHON_PROCESS_RE.test(firstNormalized)
     ? recognizePythonEntrypoint(entrypoint)
     : (recognizeAgentProcess(entrypoint.token) ?? recognizeNodeScriptEntrypoint(entrypoint.token))
-  const entrypointArg = tokens[entrypoint.index + 1]
-  if (
-    viaEntrypoint?.agent === 'claude-agent-teams' &&
-    entrypointArg?.toLowerCase() !== 'claude-teams'
-  ) {
-    return null
-  }
   return keep
     ? viaEntrypoint
     : filterHeadlessOneShotAgentCommand(viaEntrypoint, tokens.slice(entrypoint.index))

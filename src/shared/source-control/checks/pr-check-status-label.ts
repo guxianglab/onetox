@@ -1,4 +1,4 @@
-import type { PRCheckDetail } from '../../github/checks/check-types'
+import type { PRCheckDetail } from '../hosted-review/check-types'
 
 export function getCheckConclusion(check: PRCheckDetail): NonNullable<PRCheckDetail['conclusion']> {
   return check.conclusion ?? 'pending'

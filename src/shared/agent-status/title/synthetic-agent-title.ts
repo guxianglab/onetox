@@ -11,18 +11,10 @@ export type SyntheticAgentTitleProfile = {
 }
 
 export const SYNTHETIC_AGENT_TITLE_AGENTS = [
-  'codex',
   'opencode'
 ] as const satisfies readonly TuiAgent[]
 
 export const SYNTHETIC_AGENT_TITLE_PROFILES: Record<string, SyntheticAgentTitleProfile> = {
-  codex: {
-    workingLabel: 'Codex',
-    permissionLabel: 'Codex - action required',
-    idleLabel: 'Codex ready',
-    // Keep native Codex working/spinner titles; synthesize terminal states when its final OSC frame is missing.
-    synthesizeWorkingTitle: false
-  },
   opencode: {
     workingLabel: 'OpenCode',
     permissionLabel: 'OpenCode - action required',

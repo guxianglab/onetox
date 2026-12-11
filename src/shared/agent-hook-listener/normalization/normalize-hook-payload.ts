@@ -4,15 +4,9 @@ import { readHookProcessAdmission } from '../presence/agent-hook-owner-presence'
 import { normalizeAgentStatusPayload } from '../../agent-status/contracts/agent-status-types'
 import type { AgentMainAgentStatus } from '../../agent-status/lifecycle/main-agent-status'
 import type { AgentHookSource } from '../transport/agent-hook-relay'
-import {
-  canAcceptClaudeCompactCompletion,
-  isClaudeCompactCompletionConsumed,
-  markClaudeCompactCompletionConsumed
-} from '../providers/claude/lifecycle/claude-compact-completion'
 import { isProcessExitSessionEnd, isUserEndedSessionEnd, parseHookEnvelope } from '../hook-envelope'
 import { readFirstString } from '../interactive-tool'
 import type { AgentHookEventPayload } from '../listener-event'
-import { normalizeClaudePromptId } from '../listener-limits'
 import type { HookListenerState } from '../listener-state'
 import { extractPromptText } from '../prompt-fields'
 import { normalizeProviderEvent } from '../provider-dispatch'
@@ -23,12 +17,9 @@ import {
   suppressOpenCodeSharedServerPost,
   trackOpenCodePaneLaunchToken
 } from '../opencode-session-registry'
-import { claudeRowHasUnlistedLiveWork } from '../providers/claude/lifecycle/claude-pane-hold-evidence'
 import { readString } from '../tool-input-preview'
-import { readClaudeBatchSettledRequests } from '../claude-settled-permission-requests'
 import { hasSeparateHookSessionAdmission, readPaneSessionContext } from '../pane-provider-session'
 import { readTurnlessPost } from './turnless-post-placeholder'
-import { orderClaudeHook } from '../providers/claude/lifecycle/claude-prompt-turn-order'
 /** Canonical transport-agnostic normalization entry shared by main and relay listeners. */
 
 export function normalizeHookPayload(
@@ -37,7 +28,6 @@ export function normalizeHookPayload(
   body: unknown,
   expectedEnv: string,
   options: {
-    deferCompactOwnershipToClient?: boolean
     /** A restarted relay has no row to restate, but its client may. */
     deferRowRestatementToClient?: boolean
     previousOpenCodeMainAgent?: AgentMainAgentStatus
@@ -65,11 +55,8 @@ export function normalizeHookPayload(
     worktreeId: stampedWorktreeId,
     launchToken: stampedLaunchToken
   } = envelope
-  if (source === 'claude') {
-    state.claudeUnconfirmedRestoredStatusPaneKeys.delete(stampedPaneKey)
-  }
   const sessions = readPaneSessionContext(state, source, envelope, eventName)
-  const { providerSession, statusAdmissionSession, antigravityTranscriptOrigin } = sessions
+  const { providerSession, statusAdmissionSession } = sessions
   if (source === 'opencode' && record.opencodeTui === 1 && !providerSession) {
     return null
   }
@@ -116,22 +103,6 @@ export function normalizeHookPayload(
   if (tuiAdmission !== 'preserve-poster') {
     trackOpenCodePaneLaunchToken(state, paneKey, launchToken)
   }
-  const providerPromptId =
-    source === 'claude' ? normalizeClaudePromptId(hookPayloadRecord.prompt_id) : undefined
-  const compactTrigger =
-    source === 'claude' &&
-    (eventName === 'PreCompact' || eventName === 'PostCompact') &&
-    (hookPayloadRecord.trigger === 'manual' || hookPayloadRecord.trigger === 'auto')
-      ? hookPayloadRecord.trigger
-      : undefined
-  // Reject malformed Claude compacts without suppressing other providers' normalizers.
-  if (
-    source === 'claude' &&
-    (eventName === 'PreCompact' || eventName === 'PostCompact') &&
-    compactTrigger === undefined
-  ) {
-    return null
-  }
   const previousStatus = state.lastStatusByPaneKey.get(paneKey)
   const agentProcess = readHookAgentProcess(source, record.agentProcess)
   const admissionStatus =
@@ -162,38 +133,6 @@ export function normalizeHookPayload(
   ) {
     return null
   }
-  // Only manual PostCompact clears a turn; auto compaction must not consume its ownership slot.
-  const isCompactCompletion =
-    source === 'claude' && eventName === 'PostCompact' && compactTrigger === 'manual'
-  if (isCompactCompletion) {
-    // Relay restarts/evictions lose ownership evidence; defer the guard to client ingest, which owns pane retirement and hydrated rows.
-    if (options.deferCompactOwnershipToClient !== true) {
-      if (
-        isClaudeCompactCompletionConsumed(
-          state.claudeConsumedCompactPromptIdByPaneKey,
-          paneKey,
-          providerPromptId
-        ) ||
-        !canAcceptClaudeCompactCompletion(previousStatus, {
-          source,
-          connectionId: null,
-          providerPromptId,
-          providerSession: providerSession ?? undefined
-        })
-      ) {
-        return null
-      }
-      markClaudeCompactCompletionConsumed(
-        state.claudeConsumedCompactPromptIdByPaneKey,
-        paneKey,
-        providerPromptId
-      )
-    }
-    // Compacts have no prompt; retain the summarized turn's label.
-    if (previousStatus?.payload.prompt && !state.lastPromptByPaneKey.has(paneKey)) {
-      state.lastPromptByPaneKey.set(paneKey, previousStatus.payload.prompt)
-    }
-  }
 
   const agentPresence = agentProcess
     ? { agent: source, process: agentProcess, sessionOwner: true as const }
@@ -220,38 +159,25 @@ export function normalizeHookPayload(
     }
   }
 
-  // Only admitted events may advance turn identity.
-  const turnOrder = orderClaudeHook(state, source, paneKey, eventName, hookPayloadRecord, options)
-  if (!turnOrder) {
-    return null
-  }
   const dispatched = normalizeProviderEvent({
     state,
     source,
-    eventName: turnOrder.eventName,
-    opensTurn: turnOrder.opensTurn,
+    eventName,
     promptText: extractedPrompt.text,
     paneKey,
-    hookPayload: turnOrder.hookPayload,
+    hookPayload: hookPayloadRecord,
     envelope: record,
     extractedPrompt,
-    previousOpenCodeMainAgent: options.previousOpenCodeMainAgent,
-    antigravityTranscriptOrigin
+    previousOpenCodeMainAgent: options.previousOpenCodeMainAgent
   })
   const turnlessPost = readTurnlessPost(source, eventName, hookPayloadRecord, {
     hasProviderSession: providerSession !== null,
     clientMayHoldRow: options.deferRowRestatementToClient === true && !previousStatus
   })
   const transportPayload = dispatched.payload ?? turnlessPost.placeholder
-  const restoredUnconfirmed =
-    source === 'claude' && state.claudeUnconfirmedRestoredStatusPaneKeys.delete(paneKey)
   if (!transportPayload) {
     return null
   }
-  const claudeBatchSettledRequests =
-    source === 'claude' && eventName === 'PostToolBatch'
-      ? readClaudeBatchSettledRequests(hookPayloadRecord)
-      : undefined
 
   return {
     paneKey,
@@ -262,7 +188,6 @@ export function normalizeHookPayload(
     worktreeId,
     // Normalization is transport-agnostic; only ingestRemote knows the mux identity to stamp.
     connectionId: null,
-    ...(restoredUnconfirmed ? { restoredUnconfirmed: true } : {}),
     hasExplicitPrompt: hasExplicitUserPrompt(
       source,
       dispatched.eventName,
@@ -272,26 +197,13 @@ export function normalizeHookPayload(
     ),
     promptInteractionKey: dispatched.promptInteractionKey,
     hookEventName: typeof dispatched.eventName === 'string' ? dispatched.eventName : undefined,
-    providerPromptId,
-    compactTrigger,
-    toolUseId: readFirstString(turnOrder.hookPayload, ['tool_use_id', 'toolUseId']),
+    toolUseId: readFirstString(hookPayloadRecord, ['tool_use_id', 'toolUseId']),
     toolAgentId: readFirstString(hookPayloadRecord, ['agent_id', 'agentId']),
-    teammateName:
-      source === 'claude' && eventName === 'TeammateIdle'
-        ? readString(hookPayloadRecord, 'teammate_name')
-        : undefined,
     toolAgentType: readString(hookPayloadRecord, 'agent_type'),
-    ...(source === 'claude'
-      ? {
-          claudeRunningNonAgentTask: claudeRowHasUnlistedLiveWork(state, paneKey)
-        }
-      : {}),
-    ...(claudeBatchSettledRequests ? { claudeSettledRequests: claudeBatchSettledRequests } : {}),
     ...(providerSession ? { providerSession } : {}),
     ...(statusAdmissionSession ? { statusAdmissionSession } : {}),
     ...turnlessPost.markers,
     ...dispatched.hostTurnSignals,
-    ...turnOrder.hostTurnSignals,
     ...(dispatched.replyCandidate ? { replyCandidate: dispatched.replyCandidate } : {}),
     payload: transportPayload
   }

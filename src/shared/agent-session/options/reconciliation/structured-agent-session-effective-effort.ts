@@ -2,7 +2,6 @@ import type { CatalogOption } from '../catalog-providers/agent-session-option-ca
 import type { AgentSessionModelCatalogResult } from '../../agent-session-model-catalog-wire'
 import { agentSessionEffortLevels } from '../model-catalog/agent-session-effort-levels'
 import { listedModelDescribing } from '../model-catalog/structured-agent-session-listed-model'
-import { CURSOR_CHAT_EFFORT_IDS } from '../catalog-providers/agent-session-option-catalog-gemini-cursor'
 
 export const PI_THINKING_LEVELS: readonly string[] = [
   'off',
@@ -53,6 +52,5 @@ export function savedEffectiveEffort(
   if (!effort || !levels) {
     return effort
   }
-  const spelled = agent === 'cursor' ? CURSOR_CHAT_EFFORT_IDS.get(effort) : undefined
-  return levels.has(effort) || (spelled !== undefined && levels.has(spelled)) ? effort : undefined
+  return levels.has(effort) ? effort : undefined
 }
