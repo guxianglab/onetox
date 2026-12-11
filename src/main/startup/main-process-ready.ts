@@ -1,4 +1,6 @@
+import { app } from 'electron'
 import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
+import { loadEnterpriseRuntimeOverrides } from '../enterprise/enterprise-runtime-config'
 import { initializeMainProcessI18nAndMenu } from './main-window/main-process-i18n-menu'
 import { mainProcessState as state } from './main-process-state'
 import { markHostShuttingDown } from './quit/host-shutdown-state'
@@ -16,6 +18,10 @@ export async function initializeMainProcessReady(
     )
   }
   try {
+    await loadEnterpriseRuntimeOverrides({
+      isPackaged: app.isPackaged,
+      resourcesPath: process.resourcesPath
+    })
     if (ORCA_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode) {
       const { initializeBackendOwnedMainProcessReady } =
         await import('./main-process-ready-backend')

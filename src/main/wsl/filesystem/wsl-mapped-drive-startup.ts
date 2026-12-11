@@ -6,6 +6,7 @@ import {
   wslBridgeOfflineDistroOfPath
 } from '../host-lifecycle/wsl-bridge-offline'
 import { setFolderUpgradeBridgeOfflineCheck } from '../../workspaces/catalog/folder-upgrade-worktree-path'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 /** What a launch can read a project's drive for: repos, folders, worktrees and restored terminals. */
 export type WslMappedDriveLaunchStore = WslBridgeOfflineCatalog & {
@@ -63,7 +64,7 @@ export function wslMappedDriveLaunchPaths(store: WslMappedDriveLaunchStore): {
 export async function loadWslMappedDriveStartup(
   userDataPath: string
 ): Promise<(store: WslMappedDriveLaunchStore) => Promise<void>> {
-  if (process.platform !== 'win32') {
+  if (!isEnterpriseFeatureEnabled('wslHosts') || process.platform !== 'win32') {
     return async () => undefined
   }
   const { installMainWslMappedDriveChecks } = await import('./wsl-mapped-drive-check-install')

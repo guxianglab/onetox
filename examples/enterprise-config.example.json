@@ -1,0 +1,17 @@
+{
+  "appName": "OneTox",
+  "appId": "com.guxianglab.onetox",
+  "protocolScheme": "onetox",
+  "userDataDirName": "onetox",
+  "workspaceDirName": "onetox",
+  "gatewayBaseUrl": "https://llm-gateway.internal.company.com/v1",
+  "defaultModel": "deepseek-v3",
+  "gatewayApiKeyEnv": "OPENAI_API_KEY",
+  "giteaApiBaseUrl": "https://gitea.internal.company.com",
+  "larkOpenApiBaseUrl": "https://open.feishu.cn",
+  "larkAccountsBaseUrl": "https://accounts.feishu.cn",
+  "larkAppId": "",
+  "internalPluginMarketplaceUrl": "https://gitea.internal.company.com/platform/onetox-plugins.git",
+  "internalPluginMarketplaceRef": "main",
+  "internalSkillsRepoUrl": "https://gitea.internal.company.com/platform/onetox-skills.git"
+}

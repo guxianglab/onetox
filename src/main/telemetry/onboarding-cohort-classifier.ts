@@ -3,12 +3,16 @@
 import { ONBOARDING_FINAL_STEP } from '../../shared/onboarding/onboarding-defaults'
 import type { OnboardingCohort } from '../../shared/telemetry/telemetry-event-classification'
 import type { Store } from '../persistence/loading-store/store'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 let storeRef: Store | null = null
 
 let warnedThisSession = false
 
 export function initOnboardingCohortClassifier(store: Store): void {
+  if (!isEnterpriseFeatureEnabled('telemetry')) {
+    return
+  }
   storeRef = store
   warnedThisSession = false
 }

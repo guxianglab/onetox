@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store/index'
+import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
 
 const LOCAL_TARGET = { kind: 'local' } as const
 // Defer background CLI update probes past initial launch so they do not spike startup memory/CPU.
@@ -15,7 +16,7 @@ export function useLocalAgentCliUpdateCheck(): void {
     if (!settingsLoaded) {
       return
     }
-    if (!enabled) {
+    if (!enabled || !isEnterpriseFeatureEnabled('autoUpdater')) {
       clearAgentCliUpdates()
       return
     }

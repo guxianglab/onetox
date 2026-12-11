@@ -22,6 +22,7 @@ import {
   noteWslMoveAutoMoveDownloadFailed,
   noteWslMoveAutoMoveLive
 } from './wsl-move-auto-move-policy'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 export type WslHostsPolicyChannel = ReleaseAssetPolicyChannel
 
@@ -91,7 +92,11 @@ export class WslHostsPolicyLiveUpdater extends ReleaseAssetPolicyLiveUpdater<Wsl
 
 /** Fetches only where the launch environment opened the gate, even while a cached block closes it. */
 export function startWslHostsPolicyLiveUpdates(): void {
-  if (process.platform !== 'win32' || !isWslHostsInternalGateOpen(process.env)) {
+  if (
+    !isEnterpriseFeatureEnabled('wslHosts') ||
+    process.platform !== 'win32' ||
+    !isWslHostsInternalGateOpen(process.env)
+  ) {
     return
   }
   const environment = getAppEnvironment()

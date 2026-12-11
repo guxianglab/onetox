@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import type { AppIdentity } from '../../../shared/app-lifecycle/identity/app-identity'
+import { getEnterpriseBrandConfig } from '../../../shared/enterprise'
 
-const BASE_APP_NAME = 'Orca'
-const BASE_APP_USER_MODEL_ID = 'com.stablyai.orca'
 const MAX_LABEL_LENGTH = 80
 
 export type DevInstanceIdentity = AppIdentity & {
@@ -42,29 +41,30 @@ function formatLabel(branch: string | null, worktreeName: string | null): string
   return branch ?? worktreeName
 }
 
-function createDevAppUserModelId(identityKey: string | null): string {
+function createDevAppUserModelId(identityKey: string | null, baseAppUserModelId: string): string {
   if (!identityKey) {
-    return BASE_APP_USER_MODEL_ID
+    return baseAppUserModelId
   }
   const hash = createHash('sha1').update(identityKey).digest('hex').slice(0, 10)
-  return `${BASE_APP_USER_MODEL_ID}.dev.${hash}`
+  return `${baseAppUserModelId}.dev.${hash}`
 }
 
 export function getDevInstanceIdentity(
   isDev: boolean,
   env: NodeJS.ProcessEnv = process.env
 ): DevInstanceIdentity {
+  const brand = getEnterpriseBrandConfig(undefined, env)
   if (!isDev) {
     return {
-      name: BASE_APP_NAME,
-      appName: BASE_APP_NAME,
+      name: brand.appName,
+      appName: brand.appName,
       isDev: false,
       devLabel: null,
       devBranch: null,
       devWorktreeName: null,
       devRepoRoot: null,
       dockBadgeLabel: null,
-      appUserModelId: BASE_APP_USER_MODEL_ID
+      appUserModelId: brand.appUserModelId
     }
   }
 
@@ -75,18 +75,18 @@ export function getDevInstanceIdentity(
     cleanEnvValue(path.basename(repoRoot ?? process.cwd()))
   const devLabel = cleanEnvValue(env.ORCA_DEV_INSTANCE_LABEL) ?? formatLabel(branch, worktreeName)
   const dockTitle =
-    cleanEnvValue(env.ORCA_DEV_DOCK_TITLE) ?? `${BASE_APP_NAME}: ${branch ?? devLabel ?? 'dev'}`
+    cleanEnvValue(env.ORCA_DEV_DOCK_TITLE) ?? `${brand.appName}: ${branch ?? devLabel ?? 'dev'}`
 
   return {
     name: dockTitle,
     // Share one dev Keychain key; branch identity remains in the display name.
-    appName: `${BASE_APP_NAME} Dev`,
+    appName: brand.devAppName,
     isDev: true,
     devLabel,
     devBranch: branch,
     devWorktreeName: worktreeName,
     devRepoRoot: repoRoot,
     dockBadgeLabel: null,
-    appUserModelId: createDevAppUserModelId(repoRoot ?? devLabel)
+    appUserModelId: createDevAppUserModelId(repoRoot ?? devLabel, brand.appUserModelId)
   }
 }

@@ -10,6 +10,7 @@ import {
   isHostUpdatesDisabledByPolicy,
   type HostUpdatePolicyFetch
 } from './host-update-policy'
+import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
 
 type MaybePromise<T> = T | Promise<T>
 
@@ -63,6 +64,9 @@ export function configureRemoteServerUpdater(
   advertisesCapability = true,
   fetchFn: HostUpdatePolicyFetch = globalThis.fetch
 ): void {
+  if (!isEnterpriseFeatureEnabled('autoUpdater')) {
+    return
+  }
   adapter = next
   configuredInstallMode = installMode
   configured = advertisesCapability

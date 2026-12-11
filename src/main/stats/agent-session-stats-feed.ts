@@ -5,6 +5,7 @@ import {
   type AgentSessionStatusEvent
 } from './agent-session-transition-recorder'
 import { isOwnerFiled } from '../runtime/terminal/records/pty-audience'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 export type AgentStatusSource = {
   subscribeEnrichedStatus(listener: (event: AgentSessionStatusEvent) => void): () => void
@@ -16,6 +17,9 @@ export function feedAgentSessionStats(
   stats: AgentSessionSink,
   source: AgentStatusSource
 ): () => void {
+  if (!isEnterpriseFeatureEnabled('statsAndUsage')) {
+    return () => {}
+  }
   const recorder = new AgentSessionTransitionRecorder(stats)
   // The owner's stats count the owner's agents; a teammate's own is theirs.
   const unsubscribeStatus = source.subscribeEnrichedStatus((event) => {

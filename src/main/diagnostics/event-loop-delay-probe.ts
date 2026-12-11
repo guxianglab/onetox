@@ -21,6 +21,7 @@ import {
   recordSyncCallsOnThisThread,
   resetSyncCalls
 } from './main-sync-calls'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 export {
   createEventLoopStallSummary,
@@ -184,6 +185,9 @@ export function startEventLoopDelayProbe(
   env: NodeJS.ProcessEnv = process.env,
   readPowerContext?: () => EventLoopPowerContext | null
 ): void {
+  if (!isEnterpriseFeatureEnabled('perfNotices')) {
+    return
+  }
   const startedAt = performance.now()
   const startedWallAt = Date.now()
   const delayReport = isEventLoopDelayProbeEnabled(env)

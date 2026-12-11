@@ -28,6 +28,7 @@ import { DEFAULT_USAGE_PERCENTAGE_DISPLAY } from '../agent-usage/display/usage-p
 import { DEFAULT_STATUS_BAR_USAGE_MODE } from '../status-bar/status-bar-usage-mode'
 import { DEFAULT_STATUS_BAR_USAGE_FORMAT } from '../status-bar/status-bar-usage-format'
 import { buildDefaultSettings } from '../settings/default-global-settings'
+import { applyEnterpriseDefaultSettings, getEnterpriseBrandConfig } from '../enterprise'
 import { DEFAULT_BROWSER_PAGE_ZOOM_LEVEL } from '../browser/site-settings/browser-page-zoom'
 import { getDefaultNotificationSettings } from '../notifications/notification-settings-defaults'
 import { getDefaultOnboardingState } from '../onboarding/onboarding-defaults'
@@ -44,28 +45,32 @@ export const SCHEMA_VERSION = 1
 export function getDefaultWorkspaceDir(homeDir: string): string {
   const separator = homeDir.includes('\\') ? '\\' : '/'
   const trimmedHomeDir = homeDir.replace(/[\\/]+$/, '')
-  return [trimmedHomeDir, 'orca', 'workspaces'].join(separator)
+  return [trimmedHomeDir, getEnterpriseBrandConfig().workspaceRootFolderName, 'workspaces'].join(
+    separator
+  )
 }
 
 export function getDefaultSettings(homedir: string): GlobalSettings {
-  return buildDefaultSettings({
-    workspaceDir: getDefaultWorkspaceDir(homedir),
-    appFontFamily: DEFAULT_APP_FONT_FAMILY,
-    editorAutoSaveDelayMs: DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS,
-    primarySelectionMiddleClickPaste: getDefaultPrimarySelectionMiddleClickPaste(),
-    primarySelectionDefaultedForLinux:
-      typeof process !== 'undefined' && process.platform === 'linux',
-    terminalFontFamily: defaultTerminalFontFamily(),
-    terminalFontWeight: defaultTerminalFontWeight(),
-    // Fresh Windows profiles start on Regular, so a later 500 is a choice, not the old default.
-    terminalFontWeightWindowsRegular:
-      typeof process !== 'undefined' && process.platform === 'win32' ? 'done' : undefined,
-    terminalInactivePaneOpacity: DEFAULT_TERMINAL_INACTIVE_PANE_OPACITY,
-    terminalRightClickToPaste: getDefaultTerminalRightClickToPaste(),
-    notifications: getDefaultNotificationSettings(),
+  return applyEnterpriseDefaultSettings(
+    buildDefaultSettings({
+      workspaceDir: getDefaultWorkspaceDir(homedir),
+      appFontFamily: DEFAULT_APP_FONT_FAMILY,
+      editorAutoSaveDelayMs: DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS,
+      primarySelectionMiddleClickPaste: getDefaultPrimarySelectionMiddleClickPaste(),
+      primarySelectionDefaultedForLinux:
+        typeof process !== 'undefined' && process.platform === 'linux',
+      terminalFontFamily: defaultTerminalFontFamily(),
+      terminalFontWeight: defaultTerminalFontWeight(),
+      // Fresh Windows profiles start on Regular, so a later 500 is a choice, not the old default.
+      terminalFontWeightWindowsRegular:
+        typeof process !== 'undefined' && process.platform === 'win32' ? 'done' : undefined,
+      terminalInactivePaneOpacity: DEFAULT_TERMINAL_INACTIVE_PANE_OPACITY,
+      terminalRightClickToPaste: getDefaultTerminalRightClickToPaste(),
+      notifications: getDefaultNotificationSettings(),
 
-    voice: getDefaultVoiceSettings()
-  })
+      voice: getDefaultVoiceSettings()
+    })
+  )
 }
 
 export function getDefaultVoiceSettings(): VoiceSettings {

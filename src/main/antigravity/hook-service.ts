@@ -49,6 +49,7 @@ import {
   installLocalAntigravityTuiStateSettings,
   removeLocalAntigravityTuiStateSettings
 } from './tui-state-settings'
+import { isAgentAllowedByEnterprisePolicy } from '../../shared/enterprise'
 
 const MAX_INSTALL_CAS_ATTEMPTS = 3
 
@@ -66,6 +67,9 @@ export class AntigravityHookService {
   private getWindowsRuntimePath = (): Promise<string> => Promise.resolve(process.execPath)
 
   setWindowsRuntimePathProvider(provider: () => Promise<string>): void {
+    if (!isAgentAllowedByEnterprisePolicy('antigravity')) {
+      return
+    }
     this.getWindowsRuntimePath = provider
   }
 

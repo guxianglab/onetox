@@ -3,6 +3,7 @@ import type { PRSnapshotReply } from '../../shared/github/pull-requests/refresh/
 import type { Repo } from '../../shared/repository/repo-types'
 import { addPRRefreshOutcomeObserver } from '../github/pull-requests/refresh/pr-refresh-coordinator'
 import type { StatsCollector } from './collector'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 type PRStatsSink = Pick<StatsCollector, 'hasCountedPR' | 'record'>
 
@@ -26,6 +27,9 @@ export function feedPRRefreshStats(
   stats: PRStatsSink,
   getRepos: () => readonly Repo[]
 ): () => void {
+  if (!isEnterpriseFeatureEnabled('statsAndUsage')) {
+    return () => {}
+  }
   return addPRRefreshOutcomeObserver((candidate, outcome) => {
     const repos = getRepos()
     const repo =

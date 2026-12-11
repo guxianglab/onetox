@@ -47,6 +47,7 @@ import {
 } from './root-surfaces/app-root-surface-settings'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
+import { getEnterpriseFeatureFlags } from '../../../shared/enterprise'
 
 import {
   AddProjectFromFolderDialog,
@@ -81,6 +82,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { floatingWorkspace, onboardingGate } = props
+  const enterpriseFlags = getEnterpriseFeatureFlags()
   // Memoized: subscribe so a language change still repaints its labels.
   useTranslation()
   const languageReady = useLanguageReadiness((state) => state.ready)
@@ -178,14 +180,14 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
           </ModalBoundary>
         ) : null}
         {/* Own store, not activeModal: another modal must never evict a running move. */}
-        <WslMoveDialogHost />
+        {enterpriseFlags.wslHosts ? <WslMoveDialogHost /> : null}
         {/* Opened by toast, SSH host row and terminal pane. */}
         {activeModal === 'node-dist-mirror' ? (
           <ModalBoundary boundaryId="modal.node-dist-mirror" resetKey>
             <NodeDistMirrorDialog />
           </ModalBoundary>
         ) : null}
-        <AgentCliUpdateFailedDialogHost />
+        {enterpriseFlags.autoUpdater ? <AgentCliUpdateFailedDialogHost /> : null}
         {/* The viewer must outlive the virtualized chat row that opened it. */}
         {activeModal === 'diagram-viewer' ? (
           <ModalBoundary boundaryId="modal.diagram-viewer" resetKey>
@@ -234,7 +236,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
           </ModalBoundary>
         ) : null}
       </Suspense>
-      {persistedUIReady && (
+      {persistedUIReady && enterpriseFlags.telemetry && (
         <Suspense fallback={null}>
           <SetupGuideTelemetryObserver />
         </Suspense>
@@ -255,7 +257,9 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
       <MacosUpdateRequirementHost />
       <AppNotificationCards
         activeView={activeView}
-        shouldMountUpdateCard={shouldMountUpdateCardForStatus(updateStatus)}
+        shouldMountUpdateCard={
+          enterpriseFlags.autoUpdater && shouldMountUpdateCardForStatus(updateStatus)
+        }
         chatUiHereCornerCardOpen={onboardingGate.chatUiHereCornerCardOpen}
         onChatUiHereCornerCardClose={() => onboardingGate.setChatUiHereCornerCardOpen(false)}
       />
@@ -263,19 +267,23 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
         <NativeChatResumeToasts />
         <McpStaleTerminalsStartupOffer />
       </OverlayBoundary>
-      <OverlayBoundary boundaryId="overlay.star-nag-toast" resetKey={activeView}>
-        <StarNagToastHost />
-      </OverlayBoundary>
-      <StarNagAgentValueMomentObserver />
+      {enterpriseFlags.starNag ? (
+        <OverlayBoundary boundaryId="overlay.star-nag-toast" resetKey={activeView}>
+          <StarNagToastHost />
+        </OverlayBoundary>
+      ) : null}
+      {enterpriseFlags.starNag ? <StarNagAgentValueMomentObserver /> : null}
       <LanguagePackDiscoveryHost
         onboardingKnown={onboardingGate.onboarding !== null}
         onboardingVisible={onboardingGate.shouldRender}
       />
       <PluginInstallTrustDialogHost />
       {/* Mount once per session; the internal gate selects pre-telemetry users (telemetry-plan.md §First-launch experience). */}
-      <OverlayBoundary boundaryId="overlay.telemetry-first-launch" resetKey={telemetryOptedIn}>
-        <TelemetryFirstLaunchSurface />
-      </OverlayBoundary>
+      {enterpriseFlags.telemetry ? (
+        <OverlayBoundary boundaryId="overlay.telemetry-first-launch" resetKey={telemetryOptedIn}>
+          <TelemetryFirstLaunchSurface />
+        </OverlayBoundary>
+      ) : null}
       <OverlayBoundary boundaryId="overlay.zoom" resetKey={activeView}>
         <ZoomOverlay />
       </OverlayBoundary>
@@ -295,7 +303,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
         ) : null}
         <OrcaYamlTrustDialogHost />
       </Suspense>
-      {hasSshCredentialRequest ? (
+      {enterpriseFlags.sshAndRemoteHosts && hasSshCredentialRequest ? (
         <Suspense fallback={null}>
           <ModalBoundary boundaryId="modal.ssh-passphrase" resetKey={activeModal}>
             <SshPassphraseDialog />
@@ -305,18 +313,20 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
       <ModalBoundary boundaryId="modal.markdown-template-picker" resetKey={activeModal}>
         <MarkdownTemplatePicker />
       </ModalBoundary>
-      <ModalBoundary
-        boundaryId="modal.crash-report"
-        reportAsCrash={false}
-        resetKey={activeModal}
-        title={t('auto.App.722d03aa62', 'The crash report dialog hit an error.')}
-        description={t(
-          'auto.App.acd66311dc',
-          'Use the Help menu after retrying if you still need diagnostics.'
-        )}
-      >
-        <CrashReportDialog />
-      </ModalBoundary>
+      {enterpriseFlags.crashReporting ? (
+        <ModalBoundary
+          boundaryId="modal.crash-report"
+          reportAsCrash={false}
+          resetKey={activeModal}
+          title={t('auto.App.722d03aa62', 'The crash report dialog hit an error.')}
+          description={t(
+            'auto.App.acd66311dc',
+            'Use the Help menu after retrying if you still need diagnostics.'
+          )}
+        >
+          <CrashReportDialog />
+        </ModalBoundary>
+      ) : null}
       {onboardingGate.onboarding && onboardingGate.shouldRender
         ? createPortal(
             <Suspense fallback={null}>
@@ -357,7 +367,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
       <OverlayBoundary boundaryId="overlay.skill-freshness-update-dialog">
         <SkillFreshnessUpdateDialogHost />
       </OverlayBoundary>
-      {remoteServerUpdateDialogOpen && (
+      {enterpriseFlags.sshAndRemoteHosts && remoteServerUpdateDialogOpen && (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.remote-server-update-dialog">
             <RemoteServerUpdateDialog />

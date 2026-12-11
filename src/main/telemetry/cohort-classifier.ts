@@ -1,6 +1,7 @@
 // Read current repo count at emit time, after repo additions land; zero identifies pre-repo sessions. Uninitialized/failed reads omit the optional cohort field so telemetry never blocks the app (onboarding-funnel-cohort-addendum.md).
 
 import type { Store } from '../persistence/loading-store/store'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 let storeRef: Store | null = null
 
@@ -8,6 +9,9 @@ let storeRef: Store | null = null
 let warnedThisSession = false
 
 export function initCohortClassifier(store: Store): void {
+  if (!isEnterpriseFeatureEnabled('telemetry')) {
+    return
+  }
   storeRef = store
   warnedThisSession = false
 }

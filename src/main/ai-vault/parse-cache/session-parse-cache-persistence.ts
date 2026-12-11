@@ -21,6 +21,7 @@ import {
   type SessionScopeCwdRead,
   type SessionScopeCwdStamp
 } from './session-parse-cache-store'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 const WRITE_DEBOUNCE_MS = 1_500
 const WRITE_MAX_WAIT_MS = 15_000
@@ -52,6 +53,9 @@ let pendingSince: number | null = null
 export function configureSessionParseCachePersistence(
   next: SessionParseCachePersistenceOptions
 ): void {
+  if (!isEnterpriseFeatureEnabled('aiVault')) {
+    return
+  }
   options = { ...next }
 }
 

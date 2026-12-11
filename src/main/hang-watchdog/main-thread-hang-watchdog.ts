@@ -22,6 +22,7 @@ import {
   type HangWatchdogToMainMessage,
   type MainToHangWatchdogWorkerMessage
 } from './hang-watchdog-worker-protocol'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 export type MainThreadHangWatchdogHandle = {
   stop: () => void
@@ -38,6 +39,9 @@ function positiveTiming(value: string | undefined, fallback: number): number {
 export function installMainThreadHangWatchdog(options: {
   userDataPath: string
 }): MainThreadHangWatchdogHandle | null {
+  if (!isEnterpriseFeatureEnabled('hangWatchdog')) {
+    return null
+  }
   // The worker heartbeat watches any platform; native `sample` capture stays macOS-only in the worker.
   if (process.platform !== 'darwin' && process.platform !== 'win32') {
     return null

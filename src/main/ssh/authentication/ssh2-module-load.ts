@@ -1,4 +1,5 @@
 import type * as Ssh2 from 'ssh2'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 /** Load ssh2 on first use; requiring it at startup blocks the main process before any window (#35731). */
 export function loadSsh2(): typeof Ssh2 {
@@ -7,6 +8,9 @@ export function loadSsh2(): typeof Ssh2 {
 
 /** Load ssh2 during startup for profiles with saved SSH targets, matching their previous timing. */
 export function preloadSsh2(): void {
+  if (!isEnterpriseFeatureEnabled('sshAndRemoteHosts')) {
+    return
+  }
   try {
     loadSsh2()
   } catch (error) {

@@ -27,6 +27,7 @@ import {
   type CodexStateDbBackfillPendingRead,
   type CodexStateDbBackfillPollStatus
 } from './codex-state-db-off-main'
+import { isAgentAllowedByEnterprisePolicy } from '../../../../shared/enterprise'
 
 const RECOVERY_POLL_INTERVAL_MS = 5_000
 const RECOVERY_RETRY_DELAY_MS = 2_000
@@ -274,6 +275,9 @@ export async function startCodexStateDbBackfillRecoveryInBackground(
   codexHomePath: string,
   dependenciesOverride: Partial<RecoveryCoordinatorDependencies> = {}
 ): Promise<CodexStateDbBackfillRecoverySummary | null> {
+  if (!isAgentAllowedByEnterprisePolicy('codex')) {
+    return null
+  }
   const entry = await admitRecovery(codexHomePath, {
     ...defaultCoordinatorDependencies,
     ...dependenciesOverride

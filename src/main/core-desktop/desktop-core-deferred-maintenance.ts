@@ -7,6 +7,7 @@ import type { WorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cle
 import { registerWorkspaceCleanupRunnerLoader } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { wslHostsServing } from '../wsl/host-lifecycle/wsl-host-gate'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 const STAR_NAG_IPC_CHANNELS = [
   'star-nag:dismiss',
@@ -38,6 +39,7 @@ export function registerDeferredDesktopCoreServices(
     ))
   registerWorkspaceCleanupRunnerLoader(runtime, ensureCleanupRunner)
 
+  const starNagEnabled = isEnterpriseFeatureEnabled('starNag')
   let starNagPromise: Promise<StarNagService> | null = null
   const ensureStarNag = () =>
     (starNagPromise ??= import('../star-nag/service').then(({ StarNagService }) => {
@@ -47,6 +49,12 @@ export function registerDeferredDesktopCoreServices(
       return starNag
     }))
   registerLazyIpcHandleGroup(STAR_NAG_IPC_CHANNELS, async (ipc) => {
+    if (!starNagEnabled) {
+      for (const channel of STAR_NAG_IPC_CHANNELS) {
+        ipc.handle(channel, () => (channel === 'star-nag:agentValueMoment' ? null : false))
+      }
+      return
+    }
     const starNag = await ensureStarNag()
     starNag.registerIpcHandlers(ipc)
   })
@@ -60,9 +68,13 @@ export function registerDeferredDesktopCoreServices(
       ensureCleanupRunner().catch((error: unknown) =>
         console.warn('[workspace-cleanup] deferred startup failed:', error)
       ),
-      ensureStarNag().catch((error: unknown) =>
-        console.warn('[star-nag] deferred startup failed:', error)
-      )
+      ...(starNagEnabled
+        ? [
+            ensureStarNag().catch((error: unknown) =>
+              console.warn('[star-nag] deferred startup failed:', error)
+            )
+          ]
+        : [])
     ])
     if (!isQuitting()) {
       scheduleStalePluginGitTempSweep()
@@ -107,7 +119,11 @@ export function scheduleDeferredMaintenance(
       )
       .catch((error) => console.warn('[opencode] Failed to refresh status plugins:', error))
   })
-  if (process.platform === 'win32') {
+  if (
+    process.platform === 'win32' &&
+    isEnterpriseFeatureEnabled('telemetry') &&
+    isEnterpriseFeatureEnabled('wslHosts')
+  ) {
     afterFirstWindow(() => {
       void import('../telemetry/wsl-usage-reporter')
         .then(({ WslUsageReporter }) => new WslUsageReporter(store, paths.userData).start())
@@ -124,15 +140,19 @@ export function scheduleDeferredMaintenance(
         .catch((error) => console.warn('[permissions] Failed to reap leftover helpers:', error))
     })
   }
-  afterFirstWindow(() => {
-    void import('../orcad/artifact-slots/orcad-artifact-cache-retention')
-      .then(({ pruneDesktopOrcadArtifactCache }) => pruneDesktopOrcadArtifactCache(paths.userData))
-      .catch((error) => {
-        console.warn('[orcad-artifacts] Failed to bound the slot cache:', error)
-      })
-  })
+  if (isEnterpriseFeatureEnabled('sshAndRemoteHosts')) {
+    afterFirstWindow(() => {
+      void import('../orcad/artifact-slots/orcad-artifact-cache-retention')
+        .then(({ pruneDesktopOrcadArtifactCache }) =>
+          pruneDesktopOrcadArtifactCache(paths.userData)
+        )
+        .catch((error) => {
+          console.warn('[orcad-artifacts] Failed to bound the slot cache:', error)
+        })
+    })
+  }
   // The startup pass ran before browser sessions and any window existed, so `browser-cookies` paused.
-  if (wslHostsServing()) {
+  if (isEnterpriseFeatureEnabled('wslHosts') && wslHostsServing()) {
     afterFirstWindow(() => {
       void import('../persistence/moving-wsl-projects/desktop-state/wsl-move-desktop-rewrite')
         .then(({ runGatedWslMoveDesktopRewritePass }) =>

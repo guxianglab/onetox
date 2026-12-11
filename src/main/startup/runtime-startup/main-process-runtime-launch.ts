@@ -28,6 +28,7 @@ import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 type RuntimeService = NonNullable<typeof state.core.runtime>
 
@@ -191,13 +192,17 @@ async function launchDesktopMode(
       showRuntimeRpcStartupFailureDialog(win, runtimeRpcStartResult.error)
     })
   }
-  // Register before proxy await so concurrent token mints wait rather than fail provider_missing; installer requests are already guarded.
-  startMainProcessRelayService(runtimeRpc)
-  connectMainProcessConnectorCloud()
+  if (isEnterpriseFeatureEnabled('upstreamCloud')) {
+    // Register before proxy await so concurrent token mints wait rather than fail provider_missing; installer requests are already guarded.
+    startMainProcessRelayService(runtimeRpc)
+    connectMainProcessConnectorCloud()
+  }
   // Create the window before awaiting proxy readiness; the request guard already fences fetches.
   await state.initialProxyApplicationReady
-  // Apply persisted proxy before the push gateway's first request.
-  startDesktopPushService(runtimeRpc)
+  if (isEnterpriseFeatureEnabled('upstreamCloud')) {
+    // Apply persisted proxy before the push gateway's first request.
+    startDesktopPushService(runtimeRpc)
+  }
   // Request macOS notification permission after reveal or the maximized window can hide it.
   win.once('show', () => {
     // Await i18n so the one-time prompt is not stuck in the English fallback.
@@ -231,9 +236,13 @@ export async function initializeMainProcessRuntimeLaunch(
     }
   }
   state.serveOptions = serveOptions
-  installCloudSessionShutdownFlush()
+  if (isEnterpriseFeatureEnabled('upstreamCloud')) {
+    installCloudSessionShutdownFlush()
+  }
   const runtimeRpc = installRuntimeRpc(runtime, serveOptions)
-  installMainProcessConnectorCloud(serveOptions !== null)
+  if (isEnterpriseFeatureEnabled('upstreamCloud')) {
+    installMainProcessConnectorCloud(serveOptions !== null)
+  }
   const shellPathReady = shellPathHydration ? shellPathHydration.whenReady() : Promise.resolve()
   // Publish the same shell-PATH generation to renderer Git and terminal startup barriers.
   state.shellPathReady = shellPathReady

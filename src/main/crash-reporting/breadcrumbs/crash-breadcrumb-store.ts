@@ -6,6 +6,7 @@ import type {
   CrashReportBreadcrumbData,
   CrashReportBreadcrumb
 } from '../../../shared/crash-reporting/crash-reporting'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 const MAX_BREADCRUMBS = 30
 const MAX_RETAINED_BREADCRUMBS = 10
@@ -54,6 +55,9 @@ export function recordCrashBreadcrumb(
   data?: CrashReportBreadcrumbData,
   origin?: string
 ): CrashReportBreadcrumb | undefined {
+  if (!isEnterpriseFeatureEnabled('crashReporting')) {
+    return undefined
+  }
   const sanitized = sanitizeCrashReportBreadcrumbs([
     {
       createdAt: new Date().toISOString(),

@@ -8,6 +8,7 @@ import {
 } from '../../trust/hooks/codex-hook-hash-lookup'
 import type { CodexHookAnswer } from '../../trust/hooks/codex-hook-trust-derivation'
 import { reconcileRealHomeCodexHookEntries } from './codex-real-home-hook-install'
+import { isAgentAllowedByEnterprisePolicy } from '../../../../shared/enterprise'
 
 type ReconcileConfig = {
   isEnabled: () => boolean
@@ -48,6 +49,9 @@ export function startCodexHooks({
   /** Hold background work for host readiness or first paint; launches never wait on it. */
   startAfter?: Promise<unknown>
 }): void {
+  if (!isAgentAllowedByEnterprisePolicy('codex')) {
+    return
+  }
   const pathReady = hydrating.catch(() => {})
   config = appConfig
   const released = Promise.withResolvers<void>()

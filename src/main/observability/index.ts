@@ -25,6 +25,7 @@ import {
 import { setActiveSink, startSpan } from './tracer'
 import { setSecurePathHardeningReporter } from '../../shared/secure-storage/secure-path-hardening-report'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 const CI_ENV_VARS = [
   'CI',
@@ -61,6 +62,13 @@ function inCI(): boolean {
 }
 
 export function resolveObservabilityConsent(): ObservabilityConsent {
+  if (!isEnterpriseFeatureEnabled('observabilityTracing')) {
+    return {
+      localFileEnabled: false,
+      bundleEnabled: false,
+      disabledReason: 'orca_diagnostics_disabled'
+    }
+  }
   const dnt = envOn('DO_NOT_TRACK')
   const orcaDisabled = envOn('ORCA_TELEMETRY_DISABLED')
   const diagnosticsDisabled = envOn('ORCA_DIAGNOSTICS_DISABLED')

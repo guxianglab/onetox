@@ -10,6 +10,7 @@ import { updaterErrorMessage } from './updater-coded-error'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { getLoadedUpdateStatus, loadUpdaterService } from '../updater-service-slot'
 import { ensureAutoUpdaterConfigured } from './main-window-updater'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 const UPDATER_IPC_CHANNELS = [
   'updater:getStatus',
@@ -30,31 +31,62 @@ export function registerUpdaterHandlers(): void {
     ipcMain.removeHandler(channel)
   }
 
-  ipcMain.handle('updater:getStatus', () => getLoadedUpdateStatus())
+  const autoUpdaterEnabled = isEnterpriseFeatureEnabled('autoUpdater')
+  ipcMain.handle('updater:getStatus', () =>
+    autoUpdaterEnabled ? getLoadedUpdateStatus() : { state: 'idle' }
+  )
   ipcMain.handle('updater:getVersion', () => app.getVersion())
   ipcMain.handle('updater:check', async (_event, options?: UpdateCheckOptions) => {
+    if (!autoUpdaterEnabled) {
+      return
+    }
     await ensureAutoUpdaterConfigured()
     return (await loadUpdaterService()).checkForUpdatesFromMenu(options)
   })
-  ipcMain.handle('updater:download', async () => (await loadUpdaterService()).downloadUpdate())
-  ipcMain.handle('updater:quitAndInstall', async () =>
-    (await loadUpdaterService()).quitAndInstall()
-  )
-  ipcMain.handle('updater:dismissNudge', async () => (await loadUpdaterService()).dismissNudge())
-  ipcMain.handle('updater:dismissAvailableUpdate', async () =>
-    (await loadUpdaterService()).dismissAvailableUpdate()
-  )
+  ipcMain.handle('updater:download', async () => {
+    if (!autoUpdaterEnabled) {
+      return
+    }
+    return (await loadUpdaterService()).downloadUpdate()
+  })
+  ipcMain.handle('updater:quitAndInstall', async () => {
+    if (!autoUpdaterEnabled) {
+      return
+    }
+    return (await loadUpdaterService()).quitAndInstall()
+  })
+  ipcMain.handle('updater:dismissNudge', async () => {
+    if (!autoUpdaterEnabled) {
+      return
+    }
+    return (await loadUpdaterService()).dismissNudge()
+  })
+  ipcMain.handle('updater:dismissAvailableUpdate', async () => {
+    if (!autoUpdaterEnabled) {
+      return
+    }
+    return (await loadUpdaterService()).dismissAvailableUpdate()
+  })
   ipcMain.handle('updater:snoozeRequiredUpdate', async (event) => {
     assertTrustedUpdaterRecoverySender(event)
+    if (!autoUpdaterEnabled) {
+      return
+    }
     return (await loadUpdaterService()).snoozeRequiredUpdate()
   })
   // Package paths/native reveal belong only to the current trusted main renderer; refuse guests, popouts and stale/utility windows.
   ipcMain.handle('updater:getLinuxPackageInstallInstructions', async (event) => {
     assertTrustedUpdaterRecoverySender(event)
+    if (!autoUpdaterEnabled) {
+      return { ok: false, reason: 'no-package-manager', message: 'Updates are disabled.' }
+    }
     return (await loadUpdaterService()).getLinuxPackageInstallInstructions()
   })
   ipcMain.handle('updater:showLinuxPackage', async (event) => {
     assertTrustedUpdaterRecoverySender(event)
+    if (!autoUpdaterEnabled) {
+      return
+    }
     return (await loadUpdaterService()).showLinuxPackage()
   })
   ipcMain.handle(
@@ -66,6 +98,9 @@ export function registerUpdaterHandlers(): void {
     ): Promise<ReleaseBuildListResult> => {
       if (!RELEASE_CHANNELS.includes(channel)) {
         return { ok: false, channel, ...updaterCodedMessage('unknownReleaseChannel', { channel }) }
+      }
+      if (!autoUpdaterEnabled) {
+        return { ok: true, channel, builds: [] }
       }
       try {
         return {

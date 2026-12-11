@@ -12,6 +12,7 @@ import {
   type KnownHostsOutcome,
   type KnownHostsQuery
 } from './ssh-known-hosts'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 const STORE_FILE_NAME = 'ssh-host-keys.json'
 const STORE_VERSION = 1
@@ -46,6 +47,9 @@ export function getSshHostKeyStoreFile(dataFile: string): string {
 let configuredStoreFile: string | null = null
 
 export function initSshHostKeyStoreFile(dataFile: string): void {
+  if (!isEnterpriseFeatureEnabled('sshAndRemoteHosts')) {
+    return
+  }
   configuredStoreFile = getSshHostKeyStoreFile(dataFile)
 }
 

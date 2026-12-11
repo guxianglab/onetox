@@ -31,6 +31,7 @@ import { mainProcessState as state } from './main-process-state'
 import { initializeMainProcessI18nAndMenu } from './main-window/main-process-i18n-menu'
 import { installPreviewProtocolHandlers } from './preview-protocol-handlers'
 import type { MainProcessRuntimeLaunchOptions } from './runtime-startup/main-process-runtime-launch'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 /**
  * Starts desktop main when `ORCA_DESKTOP_CORE_OWNER=backend`: skips main's Store and runtime,
@@ -58,8 +59,10 @@ export async function initializeBackendOwnedMainProcessReady(
     handleBrowserGuestLogin(event, webContents, details, authInfo, callback)
   })
   const canonicalUserDataPath = getCanonicalUserDataPath()
-  preservePreviousHangDetection(canonicalUserDataPath)
-  installMainThreadHangWatchdog({ userDataPath: canonicalUserDataPath })
+  if (isEnterpriseFeatureEnabled('hangWatchdog')) {
+    preservePreviousHangDetection(canonicalUserDataPath)
+    installMainThreadHangWatchdog({ userDataPath: canonicalUserDataPath })
+  }
   app.on(
     'certificate-error',
     (event, webContents, url, error, certificate, callback, isMainFrame) =>

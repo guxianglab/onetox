@@ -47,6 +47,7 @@ import {
   findTeamPluginBlock,
   getRequiredTeamPlugins
 } from '../../plugins/installation/plugin-team-install-policy'
+import { getEnterpriseDefaultConfig, isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
 // Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
@@ -67,6 +68,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     pluginsDataDir,
     // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
     isFetchAllowed: () =>
+      isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
       store.getSettings().pluginSystemEnabled === true &&
       (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
   })
@@ -95,21 +97,38 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     ) {
       return
     }
+    const useUpstreamMarketplaces = isEnterpriseFeatureEnabled('upstreamPluginMarketplaces')
+    const internalMarketplace = getEnterpriseDefaultConfig().pluginMarketplace
+    if (!useUpstreamMarketplaces && !internalMarketplace.internalGitUrl) {
+      return
+    }
     void ensureMarketplaceServices()
       .then(({ marketplace }) => {
         if (core.ensurePluginMarketplaceServices !== ensureMarketplaceServices) {
           return
         }
-        void marketplace
-          .seedOfficialSource()
-          .catch((error) =>
-            console.warn('[plugins] failed to configure the official marketplace:', error)
-          )
-        void marketplace
-          .seedCommunitySource()
-          .catch((error) =>
-            console.warn('[plugins] failed to add the community marketplace:', error)
-          )
+        if (useUpstreamMarketplaces) {
+          void marketplace
+            .seedOfficialSource()
+            .catch((error) =>
+              console.warn('[plugins] failed to configure the official marketplace:', error)
+            )
+          void marketplace
+            .seedCommunitySource()
+            .catch((error) =>
+              console.warn('[plugins] failed to add the community marketplace:', error)
+            )
+        } else if (internalMarketplace.internalGitUrl) {
+          void marketplace
+            .addSource({
+              kind: 'git',
+              url: internalMarketplace.internalGitUrl,
+              ref: internalMarketplace.internalGitRef
+            })
+            .catch((error) =>
+              console.warn('[plugins] failed to configure the internal marketplace:', error)
+            )
+        }
       })
       .catch((error) =>
         console.warn('[plugins] failed to load plugin marketplace services:', error)
@@ -214,14 +233,22 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       requestBundledPluginBootstrap()
       requestOfficialMarketplaceSeed()
     }
-    if (app.isPackaged && updates.pluginSystemEnabled === true) {
+    if (
+      isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
+      app.isPackaged &&
+      updates.pluginSystemEnabled === true
+    ) {
       void core.pluginKillListService
         ?.refresh()
         .catch((error) =>
           console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
         )
     }
-    if (app.isPackaged && updates.pluginSystemEnabled !== undefined) {
+    if (
+      isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
+      app.isPackaged &&
+      updates.pluginSystemEnabled !== undefined
+    ) {
       core.pluginKillListService?.syncPeriodicRefresh(updates.pluginSystemEnabled === true)
     }
     if (updates.pluginSystemEnabled !== undefined || updates.pluginUpdatePolicy !== undefined) {
@@ -250,7 +277,11 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-  if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {
+  if (
+    isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
+    app.isPackaged &&
+    store.getSettings().pluginSystemEnabled === true
+  ) {
     void core.pluginKillListService
       .refresh()
       .catch((error) =>

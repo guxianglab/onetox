@@ -7,6 +7,7 @@ import path from 'node:path'
 import { app, crashReporter } from 'electron'
 import { installAppImageCrashpadHandlerExit } from './appimage-crashpad-handler-exit'
 import type { MinidumpCrashSignature } from '../minidumps/minidump-crash-signature'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 // Crashpad writes asynchronously after process-gone; poll briefly to avoid missing its dump.
 const DUMP_WAIT_TIMEOUT_MS = 8_000
@@ -40,6 +41,9 @@ export type CrashpadCaptureOptions = {
 
 /** Start before app.whenReady(); repeated calls must not restart the handler. */
 export function startCrashpadCapture(options: CrashpadCaptureOptions = {}): boolean {
+  if (!isEnterpriseFeatureEnabled('crashReporting')) {
+    return false
+  }
   if (captureStarted) {
     return true
   }

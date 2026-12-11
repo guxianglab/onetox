@@ -1,3 +1,5 @@
+import { isEnterpriseFeatureEnabled } from '../../enterprise'
+
 /** WSL hosts are on by default; `0`, `false`, `off` or `no` closes the gate for a launch. Main/preload agree through the same launch environment. */
 export const WSL_HOSTS_INTERNAL_GATE_ENV = 'ORCA_INTERNAL_WSL_HOSTS'
 
@@ -6,6 +8,9 @@ const GATE_OFF_VALUES = new Set(['0', 'false', 'off', 'no'])
 export function isWslHostsInternalGateOpen(
   env: Readonly<Record<string, string | undefined>>
 ): boolean {
+  if (!isEnterpriseFeatureEnabled('wslHosts')) {
+    return false
+  }
   const value = env[WSL_HOSTS_INTERNAL_GATE_ENV]
   if (value === undefined) {
     return true

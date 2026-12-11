@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { hostname, uptime } from 'node:os'
 import { dirname, join } from 'node:path'
 import { writeDurableSecureJsonFile } from '../../../shared/secure-storage/secure-file'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 export const ORCAD_HELD_FENCE_TOKENS_FILE_NAME = 'orcad-held-fence-tokens.json'
 // Older entries are leaks from releases never confirmed; the fence went stale long ago anyway.
@@ -16,6 +17,9 @@ type HeldFence = { token: string; pid: number; host: string; bootedAt: number; a
 let file: string | null = null
 
 export function initOrcadHeldFenceTokenFile(dataFile: string): void {
+  if (!isEnterpriseFeatureEnabled('sshAndRemoteHosts')) {
+    return
+  }
   file = join(dirname(dataFile), ORCAD_HELD_FENCE_TOKENS_FILE_NAME)
 }
 

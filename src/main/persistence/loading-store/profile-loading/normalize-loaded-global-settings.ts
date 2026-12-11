@@ -44,6 +44,7 @@ import { ONE_SHOT_MIGRATION_MARKERS } from './new-profile-cohort-seeds'
 import { isTaskViewPresetId } from '../../../../shared/work-items/task-preset-query'
 import { normalizeAllowedUncHosts } from '../../../../shared/file-access/unc-host'
 import { normalizePausedAccounts } from '../../../../shared/settings/paused-accounts'
+import { enforceEnterpriseSettingsPolicy } from '../../../../shared/enterprise'
 
 export function normalizeLoadedGlobalSettings(
   parsed: PersistedState,
@@ -103,7 +104,7 @@ export function normalizeLoadedGlobalSettings(
   }
   const loadedTaskViewPreset: unknown = parsed.settings?.defaultTaskViewPreset
 
-  return {
+  return enforceEnterpriseSettingsPolicy({
     ...defaults.settings,
     // Legacy stored booleans cannot distinguish opt-in from the old default; retain explicit true.
     ...normalizeLoadedWorkspaceDirSetting(
@@ -246,7 +247,7 @@ export function normalizeLoadedGlobalSettings(
     ),
     voice: { ...voice, sttModel: replaceRetiredSpeechModelId(voice.sttModel) },
     voiceDictationModeDefaultedToAuto: true
-  }
+  })
 }
 
 function migrateDictationShortcutMode(

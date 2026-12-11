@@ -4,6 +4,7 @@ import type { StatsSummary } from '../../shared/diagnostics/process-stats-types'
 import type { StatsEvent, StatsAggregates, StatsFile } from './types'
 import { loadStatsFile, STATS_SCHEMA_VERSION } from './stats-file-loader'
 import { AtomicSnapshotWriter } from '../persistence/atomic-snapshot-writer'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 // Bound persistent PR dedup URLs at 2000 (~100KB) across long-lived installs.
 const MAX_COUNTED_PRS = 2_000
@@ -56,6 +57,9 @@ export class StatsCollector {
 
   /** Folds the event into aggregates; no consumer reads raw events, so they are not retained (#35544). */
   record(event: StatsEvent): void {
+    if (!isEnterpriseFeatureEnabled('statsAndUsage')) {
+      return
+    }
     this.updateAggregates(event)
     this.scheduleSave()
   }
@@ -103,7 +107,7 @@ export class StatsCollector {
 
   /** Repeated before-quit passes must remain safe; retain in-memory state so later activity can be flushed again. */
   flush(): void {
-    if (this.quitFlushStarted) {
+    if (!isEnterpriseFeatureEnabled('statsAndUsage') || this.quitFlushStarted) {
       return
     }
     this.closeOutLiveAgents()
@@ -113,6 +117,9 @@ export class StatsCollector {
 
   /** Write off-thread so stalled network mounts cannot freeze main. Close agents synchronously before killAllPty skips runtime exit callbacks; never reject the quit barrier. */
   flushAsync(): Promise<void> {
+    if (!isEnterpriseFeatureEnabled('statsAndUsage')) {
+      return Promise.resolve()
+    }
     if (this.quitFlushPromise) {
       return this.quitFlushPromise
     }
@@ -167,6 +174,9 @@ export class StatsCollector {
   }
 
   private scheduleSave(): void {
+    if (!isEnterpriseFeatureEnabled('statsAndUsage')) {
+      return
+    }
     // After final quit flush, no unawaited debounce write may race teardown/rename.
     if (this.quitFlushStarted) {
       return

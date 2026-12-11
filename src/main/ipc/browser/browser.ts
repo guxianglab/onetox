@@ -35,6 +35,7 @@ import {
   registerBrowserPasswordsHandlers,
   type BrowserPasswordsSettingsSource
 } from './browser-passwords-ipc'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 let agentBrowserBridgeRef: AgentBrowserBridge | null = null
 
@@ -286,5 +287,7 @@ export function registerBrowserHandlers(
   registerLazyBrowserSessionProfileHandlers()
 
   registerLazyBrowserExtensionIpcHandlers()
-  registerBrowserPasswordsHandlers(store)
+  if (isEnterpriseFeatureEnabled('browserPasswordImport')) {
+    registerBrowserPasswordsHandlers(store)
+  }
 }

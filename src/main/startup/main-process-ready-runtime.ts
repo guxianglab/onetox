@@ -33,6 +33,10 @@ import { createElectronRuntimeDesktopHostPorts } from '../host/electron-runtime-
 import type { Store } from '../persistence/loading-store/store'
 import type { RuntimeDesktopWindowStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { windowHearsPty } from '../runtime/client/events/window-relay-guard'
+import {
+  isAgentAllowedByEnterprisePolicy,
+  isEnterpriseFeatureEnabled
+} from '../../shared/enterprise'
 
 function liveBrowserGuest(browserPageId: string): Electron.WebContents | null {
   const id = browserManager.getGuestWebContentsId(browserPageId)
@@ -49,6 +53,9 @@ function getDesktopWindowStatus(): RuntimeDesktopWindowStatus {
 }
 
 function startProcessCrashObservers(): void {
+  if (!isEnterpriseFeatureEnabled('crashReporting')) {
+    return
+  }
   setMainMemorySpikeCounts(() => ({
     openChats: getStructuredAgentSessionHost()?.reads.openConversationCount() ?? 0,
     workspaces: Object.keys(state.store?.getAllWorktreeMeta() ?? {}).length,
@@ -118,22 +125,24 @@ function startThemeAndSpeech(store: Store, fallbackMs: number): void {
     })
     startWarmupOnce()
   }, fallbackMs)
-  runAfterFirstWindowShown(() => {
-    void import('../claude/theme-sync/claude-code-theme-sync-schedule')
-      .then(({ startClaudeCodeThemeSync }) => {
-        startClaudeCodeThemeSync({
-          getSettings: () => store.getSettings(),
-          onSettingsChanged: (listener) => store.onSettingsChanged(listener),
-          systemPrefersDark: () => nativeTheme.shouldUseDarkColors,
-          onSystemThemeChanged: (listener) => nativeTheme.on('updated', listener),
-          onAppFocused: (listener) => app.on('browser-window-focus', listener),
-          userDataPath: app.getPath('userData')
+  if (isAgentAllowedByEnterprisePolicy('claude')) {
+    runAfterFirstWindowShown(() => {
+      void import('../claude/theme-sync/claude-code-theme-sync-schedule')
+        .then(({ startClaudeCodeThemeSync }) => {
+          startClaudeCodeThemeSync({
+            getSettings: () => store.getSettings(),
+            onSettingsChanged: (listener) => store.onSettingsChanged(listener),
+            systemPrefersDark: () => nativeTheme.shouldUseDarkColors,
+            onSystemThemeChanged: (listener) => nativeTheme.on('updated', listener),
+            onAppFocused: (listener) => app.on('browser-window-focus', listener),
+            userDataPath: app.getPath('userData')
+          })
         })
-      })
-      .catch((error: unknown) =>
-        console.warn('[claude] Could not load Claude Code theme sync:', error)
-      )
-  }, fallbackMs)
+        .catch((error: unknown) =>
+          console.warn('[claude] Could not load Claude Code theme sync:', error)
+        )
+    }, fallbackMs)
+  }
   nativeTheme.themeSource = store.getSettings().theme ?? 'system'
 }
 
@@ -208,10 +217,12 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   if (!store) {
     throw new Error('Store must be initialized before ready services')
   }
-  const codexRolloutReady = initializeSharedCodexServerRollout(
-    app.getVersion(),
-    store.getSettings().telemetry?.installId ?? null
-  )
+  const codexRolloutReady = isAgentAllowedByEnterprisePolicy('codex')
+    ? initializeSharedCodexServerRollout(
+        app.getVersion(),
+        store.getSettings().telemetry?.installId ?? null
+      )
+    : Promise.resolve()
   // Renderers fork from zygotes that exist already, so this must land before the first window.
   if (process.platform === 'linux') {
     const { refuseRealtimeSchedulingUnderZeroRtTime } =

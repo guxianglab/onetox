@@ -21,6 +21,7 @@ import {
 } from '../../../../shared/workspace-cleanup/orca-chat-history-disk-usage'
 import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
+import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -187,5 +188,11 @@ function startPerfNoticeLoop(): () => void {
 /** Disk and hidden-tab toasts for this machine. */
 export function usePerfNotices(): void {
   // Why: a paired web client's disk and tabs live on the host, not on this machine.
-  useEffect(() => (isPairedWebClientWindow() ? undefined : startPerfNoticeLoop()), [])
+  useEffect(
+    () =>
+      !isEnterpriseFeatureEnabled('perfNotices') || isPairedWebClientWindow()
+        ? undefined
+        : startPerfNoticeLoop(),
+    []
+  )
 }

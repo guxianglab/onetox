@@ -6,6 +6,7 @@ import type { Store } from '../persistence/loading-store/store'
 import { formatLocalDay, shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
 import { getActiveTeamCapabilities } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import { getActiveManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-state'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 // Retain pending-banner vs explicit-disabled reasons for UI; shared types cross IPC while this re-export preserves main callers.
 export type ConsentState = TelemetryConsentState
@@ -51,6 +52,7 @@ function isEnvVarTruthy(name: string): boolean {
 
 function resolveEnvOverride(): ConsentState | null {
   if (
+    !isEnterpriseFeatureEnabled('telemetry') ||
     getActiveManagedPolicy()?.disableTelemetry === true ||
     getActiveTeamCapabilities()?.teamPolicy?.disableTelemetry === true
   ) {

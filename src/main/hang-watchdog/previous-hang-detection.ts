@@ -22,12 +22,16 @@ import {
   type HangObservation
 } from './hang-observations'
 import { hangObservationUnresponsiveMs, isHangTierObservation } from './hang-observation-schema'
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 
 function previousMarkerPath(userDataPath: string): string {
   return `${hangDetectionMarkerPath(userDataPath)}.previous`
 }
 
 export function preservePreviousHangDetection(userDataPath: string): void {
+  if (!isEnterpriseFeatureEnabled('hangWatchdog')) {
+    return
+  }
   preservePreviousRendererHangs(userDataPath)
   if (!resolveObservabilityConsent().localFileEnabled) {
     return

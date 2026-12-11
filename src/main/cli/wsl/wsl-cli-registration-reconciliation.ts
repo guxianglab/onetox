@@ -14,6 +14,7 @@ import {
 import { WslCliInstaller } from './wsl-cli-installer'
 import { runSerializedWslCliRegistrationOperation } from './wsl-cli-registration-operation'
 import { readWslHostDeployments } from '../../../shared/remote-runtime/host-store/runtime-environment-registry'
+import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 // Why: each repair spawns a guest shell; a small cap bounds the startup fan-out.
 const MAX_CONCURRENT_DISTRO_REPAIRS = 2
@@ -79,7 +80,7 @@ export async function reconcileManagedWslCliRegistrations(
   options: WslCliRegistrationReconciliationOptions
 ): Promise<WslCliRegistrationReconciliationResult[]> {
   const platform = options.platform ?? process.platform
-  if (platform !== 'win32' || !options.isPackaged) {
+  if (!isEnterpriseFeatureEnabled('wslHosts') || platform !== 'win32' || !options.isPackaged) {
     return []
   }
 

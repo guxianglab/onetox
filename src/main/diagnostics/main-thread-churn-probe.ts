@@ -1,3 +1,4 @@
+import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 import { writeStartupDiagnosticLine } from '../startup/diagnostics/startup-diagnostics'
 
 export const MAIN_THREAD_DIAGNOSTICS_ENV = 'ORCA_MAIN_THREAD_DIAGNOSTICS'
@@ -7,6 +8,9 @@ const TICK_MS = 25
 const REPORT_EVERY_MS = 5_000
 
 export function isMainThreadDiagnosticsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (!isEnterpriseFeatureEnabled('perfNotices')) {
+    return false
+  }
   return env[MAIN_THREAD_DIAGNOSTICS_ENV] === '1'
 }
 

@@ -1,5 +1,6 @@
 import type React from 'react'
 import { useEffect, useRef } from 'react'
+import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useAppStore } from '../../../store/index'
 import { CliSection } from '../cli/install/CliSection'
@@ -88,10 +89,13 @@ export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   const showAbout =
     !props.subPage && matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
   useEffect(() => {
-    if (showAbout && !remoteUpdatesRequested.current) {
+    if (
+      isEnterpriseFeatureEnabled('sshAndRemoteHosts') &&
+      showAbout &&
+      !remoteUpdatesRequested.current
+    ) {
       remoteUpdatesRequested.current = true
-      // Passive check: keep earlier failure details; the server list reports its own check's failure.
-      refreshRemoteUpdates(undefined, { preserveFailureDetails: true }).catch((error: unknown) =>
+      refreshRemoteUpdates().catch((error: unknown) =>
         console.warn('[remote-server-updates] passive check failed:', error)
       )
     }
@@ -297,8 +301,12 @@ function GeneralRootSettings({
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
       ) : null}
-      {aboutMatches ? (
-        <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
+      {aboutMatches && isEnterpriseFeatureEnabled('autoUpdater') ? (
+        <GeneralUpdateSettingsSection
+          headerAction={
+            isEnterpriseFeatureEnabled('starNag') ? <GeneralSupportStarAction /> : undefined
+          }
+        />
       ) : null}
     </>
   )
