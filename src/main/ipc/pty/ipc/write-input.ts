@@ -236,17 +236,6 @@ export function createPtyWriteInput(deps: {
     verify = false
   ): boolean | Promise<boolean> => {
     const observe = (accepted: boolean): boolean => {
-      if (
-        accepted &&
-        args.inputKind === 'driving' &&
-        ptyOwnership.get(args.id) === LOCAL_EXECUTION_HOST_ID
-      ) {
-        runtime?.observeClaudeTerminalEvidence?.(args.id, {
-          kind: 'input',
-          data: args.data,
-          fromUser: true
-        })
-      }
       return accepted
     }
     const result = writePtyProviderInput(provider, args, verify)

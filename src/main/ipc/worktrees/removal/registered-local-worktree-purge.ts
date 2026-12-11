@@ -1,6 +1,5 @@
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { preservedBranchCleanupScopeKey } from '../../../../shared/git/branches/preserved-branch-cleanup'
-import { withWorktreeRemoveStageSpan } from '../../../observability/instrumentation'
 import { cleanupStoredWorktreeCompanions } from '../../../runtime/workspaces/task-folder/project-worktree-companion-cleanup'
 import type { RemoveWorktreeArgs } from '../ipc-context-schemas'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'
@@ -34,10 +33,7 @@ export async function purgeRemovedLocalWorktree(input: {
       args.snapshotPruneBatchId
     )
   const invalidateRoots = () => invalidateAuthorizedRootsCacheForRepo(context.store, repoId)
-  if (input.withStageSpans) {
-    await withWorktreeRemoveStageSpan('metadata_purge', 'local', purgeMetadata)
-    await withWorktreeRemoveStageSpan('cache_invalidation', 'local', async () => invalidateRoots())
-  } else {
+  {
     await purgeMetadata()
     preservedBranchCleanupByScope.delete(
       preservedBranchCleanupScopeKey({ worktreeId: args.worktreeId, hostId: removalHostId })

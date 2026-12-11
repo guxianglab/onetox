@@ -1,11 +1,5 @@
 import { app, type BrowserWindow } from 'electron'
 import { createMainWindow, loadMainWindow } from '../../window/createMainWindow'
-import {
-  recordCrashBreadcrumb,
-  recordCoalescedCrashBreadcrumb
-} from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
-import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
-import { shouldRecoverRendererAfterProcessGone } from '../../crash-reporting/process-exits/process-gone-classification'
 import { resolveConsent } from '../../telemetry/consent'
 import { trackAppOpenedOnce } from '../../telemetry/client'
 import { ensureWindowsUserDataAclGrant } from '../windows-startup/windows-user-data-acl'
@@ -23,7 +17,6 @@ import {
 } from '../../window/visibility/main-window-visibility'
 import { setTrayAttention } from '../../tray/system-tray'
 import { createSystemTrayDeferred } from './main-window-actions'
-import { showRendererRecoveryPrompt } from './main-window-renderer-recovery-prompt'
 import { attachMainWindowCoreServices } from './main-window-core-services'
 import {
   clearMainWindowAgentStatusListeners,
@@ -32,18 +25,13 @@ import {
 import { mainProcessState as state } from '../main-process-state'
 import {
   clearExpectedRendererReload,
-  markExpectedRendererReload,
-  markRecoveryReloadInFlight,
-  getExpectedTeardownScope,
-  recordProcessGoneCrash
+  markExpectedRendererReload
 } from './main-window-lifecycle-flags'
-import { presentGpuFallbackRecoveredLaunchPrompt } from '../gpu-recovery/gpu-lifecycle'
 import {
   resumeSyntheticTitleSpinnerTimer,
   stopSyntheticTitleSpinnerTimer
 } from './synthetic-title-runtime'
 import { requireMainWindowServices } from './main-window-service-readiness'
-import { recordRendererLaunchFailureProbe } from '../../window/renderer-recovery/renderer-launch-failure-probe'
 import { trackBrowserExtensionMainWindow } from '../../browser/extensions/tabs-and-windows/browser-extension-window-model'
 
 import { isResourceWindowVisible } from '../../window/visibility/resource-view-admission'
@@ -56,7 +44,6 @@ import type { MainWindowOpenOptions } from '../../window/main-window/main-window
 import { argvRequestsBackgroundOpen } from '../../../shared/app-lifecycle/launch/background-open-argv'
 
 const TRAY_CREATE_FALLBACK_MS = 12_000
-const AGENT_STATE_CRASH_BREADCRUMB_MIN_INTERVAL_MS = 30_000
 
 export async function openMainWindow(options: MainWindowOpenOptions = {}): Promise<BrowserWindow> {
   logStartupMilestone('open-main-window-start')
@@ -70,13 +57,7 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
     : requireMainWindowServices({
         store: state.store,
         runtime: state.core.runtime,
-        stats: state.core.stats,
-        rateLimits: state.core.rateLimits,
         automations: state.core.automations,
-        codexAccounts: state.core.codexAccounts,
-        codexRuntimeHome: state.core.codexRuntimeHome,
-        claudeAccounts: state.core.claudeAccounts,
-        claudeRuntimeAuth: state.core.claudeRuntimeAuth,
         keybindings: state.core.keybindings
       }).keybindings
   if (process.platform === 'win32') {
@@ -113,48 +94,8 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
       state.isQuitting = false
       clearExpectedRendererReload()
     },
-    onRendererProcessGone: (details, webContentsId, liveness) => {
-      recordProcessGoneCrash(
-        'renderer',
-        'renderer',
-        details.reason,
-        details.exitCode ?? null,
-        { processType: 'renderer', ...liveness },
-        webContentsId
-      )
-      // launch-failed hides cause; errno can prove process exhaustion such as EAGAIN.
-      if (details.reason === 'launch-failed' && !state.isQuitting) {
-        void recordRendererLaunchFailureProbe(details)
-      }
-    },
-    shouldRecoverRenderer: (details, webContentsId) =>
-      shouldRecoverRendererAfterProcessGone({
-        reason: details.reason,
-        expectedTeardown: getExpectedTeardownScope(webContentsId, false)
-      }),
-    onRendererRecoveryExhausted: ({ details, recentRecoveryCount, cause, lowCommit, retry }) => {
-      // Name non-breaker failures separately so diagnostics do not misreport an opened breaker.
-      recordDurableCrashBreadcrumb(
-        cause === 'reload-stalled'
-          ? 'renderer_recovery_reload_exhausted'
-          : cause === 'launch-failed'
-            ? 'renderer_recovery_launch_backoff_exhausted'
-            : cause === 'low-commit'
-              ? 'renderer_recovery_low_commit_prompt'
-              : 'renderer_recovery_circuit_breaker_open',
-        {
-          reason: details.reason,
-          exitCode: details.exitCode ?? null,
-          recentRecoveryCount,
-          ...lowCommit
-        }
-      )
-      void showRendererRecoveryPrompt(
-        recentRecoveryCount,
-        cause,
-        retry,
-        lowCommit?.availableCommitMB
-      )
+    onRendererProcessGone: (details) => {
+      console.error('[window] Renderer process gone', details)
     },
     deferLoad: true,
     ...(options.revealOnDidFinishLoad === true ? { revealOnDidFinishLoad: true } : {}),
@@ -167,21 +108,8 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
       if (state.mainWindow?.webContents.id === webContentsId) {
         markExpectedRendererReload(webContentsId)
       }
-      recordCrashBreadcrumb('manual_reload_requested', { ignoreCache })
-    },
-    // Manual retries also preserve PTYs, but have their own intent breadcrumb.
-    onBeforeRecoveryReload: (webContentsId, trigger) => {
-      markRecoveryReloadInFlight(webContentsId)
-      if (trigger === 'automatic') {
-        recordDurableCrashBreadcrumb('renderer_recovery_reload')
-      }
-    },
-    // Pair the intent breadcrumb with its path-free outcome.
-    onRecoveryReloadOutcome: ({ status, ...outcome }) => {
-      recordDurableCrashBreadcrumb(`renderer_recovery_reload_${status}`, outcome)
     }
   })
-  recordCrashBreadcrumb('main_window_created')
   logStartupMilestone('window-created')
   const createTray = createSystemTrayDeferred(window, () => logStartupMilestone('tray-created'))
   window.once('ready-to-show', () => {
@@ -190,14 +118,12 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   })
   window.once('show', () => {
     logStartupMilestone('window-shown')
-    void presentGpuFallbackRecoveredLaunchPrompt(window)
   })
   const trayCreateFallback = setTimeout(createTray, TRAY_CREATE_FALLBACK_MS)
   trayCreateFallback.unref?.()
   const rendererWebContentsId = window.webContents.id
   const onFirstWindowLoad = (): void => {
     clearExpectedRendererReload(rendererWebContentsId)
-    recordCrashBreadcrumb('main_window_loaded')
     logStartupMilestone('did-finish-load')
     // Reload removes the listener; hold pushes until the fresh renderer pulls to prove readiness.
     state.osDocumentOpenListenerReady = false
@@ -227,8 +153,8 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
       await attachMainWindowCoreServices(window, {
         hostInitialization: hostInitialization.promise,
         markExpectedRendererReload,
-        recordRendererReload: (ignoreCache) =>
-          recordCrashBreadcrumb('renderer_reload_requested', { ignoreCache })
+        // Reload-intent breadcrumbs went with crash reporting; reloads are marked via expectedRendererReload only.
+        recordRendererReload: () => {}
       })
       if (window.isDestroyed() || state.mainWindow !== window || state.isQuitting) {
         throw new Error('Main window closed while preparing services')
@@ -262,16 +188,7 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   window.on('minimize', notifyMainWindowHidden)
   window.on('show', () => setTrayAttention(false))
   window.on('restore', () => setTrayAttention(false))
-  installMainWindowAgentStatusListeners({
-    window,
-    onRecordAgentState: (agentType, status) =>
-      recordCoalescedCrashBreadcrumb({
-        name: 'agent_state_changed',
-        data: { agentType, state: status },
-        coalesceKey: `agent:${agentType}:${status}`,
-        minIntervalMs: AGENT_STATE_CRASH_BREADCRUMB_MIN_INTERVAL_MS
-      })
-  })
+  installMainWindowAgentStatusListeners({ window })
   logStartupMilestone('load-start')
   loadMainWindow(window, options.loadObserver)
   hostInitialization.resolve()

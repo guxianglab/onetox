@@ -21,7 +21,6 @@ import {
 } from '../../../git/worktrees/removal/worktree-removal'
 import { cleanupLocalOrphanedWorktreeDirectory } from '../../../workspaces/removal/local-orphaned-worktree-cleanup'
 import { recoverPartialLocalWorktreeRemoval } from '../../../workspaces/removal/local-worktree-removal-recovery'
-import { withWorktreeRemoveStageSpan } from '../../../observability/instrumentation'
 import { assertNestedWorktreeRemovalApproval } from '../../../workspaces/removal/nested-worktree-removal-plan'
 import { cleanupUnusedWorktreePushTargetRemote } from '../worktree-remote'
 import {
@@ -139,16 +138,12 @@ export async function removeRegisteredLocalWorktree(
     localWorktreeGitOptions
   )
   const prepare = async (): Promise<RemoveWorktreeResult> => {
-    const removalGate = await withWorktreeRemoveStageSpan('watcher_gate', 'local', async () =>
-      context.runtime.acquireFileWatcherRemoval(canonicalWorktreePath)
-    )
+    const removalGate = await context.runtime.acquireFileWatcherRemoval(canonicalWorktreePath)
     let accepted = false
     try {
       // Fence watcher/spawn installs through linked-path cleanup, Git removal and recursive fallback; PTYs must release handles first.
-      await withWorktreeRemoveStageSpan('pty_sweep', 'local', async () => {
-        await stopPtysForDestructiveWorktreeRemoval(context.runtime, args.worktreeId, {
-          allowUnverifiedStop: args.allowUnverifiedPtyStop
-        })
+      await stopPtysForDestructiveWorktreeRemoval(context.runtime, args.worktreeId, {
+        allowUnverifiedStop: args.allowUnverifiedPtyStop
       })
 
       await removeLinkedPaths()
@@ -177,9 +172,7 @@ export async function removeRegisteredLocalWorktree(
             beforeCheckoutDelete: guard.verify
           }
           removalResult = preserveBranchHeadFallback(
-            await withWorktreeRemoveStageSpan('git_remove', 'local', async () =>
-              removeWorktree(repo.path, canonicalWorktreePath, args.force ?? false, removeOptions)
-            ),
+            await removeWorktree(repo.path, canonicalWorktreePath, args.force ?? false, removeOptions),
             refreshedRegisteredWorktree.head
           )
         } catch (error) {

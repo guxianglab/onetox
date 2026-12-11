@@ -6,7 +6,6 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
 import { killAllProcessesForWorktree } from '../../../runtime/workspaces/removal/lazy-worktree-teardown'
-import { withWorktreeRemoveStageSpan } from '../../../observability/instrumentation'
 import { preservedBranchCleanupScopeKey } from '../../../../shared/git/branches/preserved-branch-cleanup'
 import { notifyWorktreesChanged } from '../worktree-remote'
 import { clearProviderPtyState } from '../../pty/provider/state-cleanup'
@@ -24,7 +23,6 @@ import {
 import { readWorktreeMetaForRepo } from '../../../persistence/host-qualified-worktree-meta'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive-hook-config-lookup'
-import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import {
   assertCompanionMembersCleanForRemoval,
   cleanupCompanionMembersForWorktree
@@ -60,12 +58,12 @@ export async function removeFolderWorkspace(
     allowFailure: args.allowFailedArchiveHook === true,
     runtimeTarget: () => getLocalProjectWorktreeGitOptions(store, repo)
   })
-  // When skipped, check for a configured archive script without starting a stopped WSL distro.
+  // When skipped, check for a configured archive script without reading the filesystem.
   const archiveSkipped =
     args.skipArchive === true &&
     isRepoOnCatalogHost(repo) &&
     (await hasEffectiveArchiveScriptAsync(repo, undefined, {
-      canReadFilesystem: async () => !(await blockedWslDistroForPath(repo.path))
+      canReadFilesystem: async () => true
     }))
   const ownerHost = parseExecutionHostId(removalHostId)
   const gate = await runtime.acquireFileWatcherRemoval(
@@ -74,7 +72,7 @@ export async function removeFolderWorkspace(
   )
   try {
     // Shared-root folder removal has no Git step to close shells; stop them before dropping metadata.
-    await withWorktreeRemoveStageSpan('pty_sweep', 'folder', async () => {
+    {
       // Fence by resolved repo ownership; same-ID metadata can describe another host's workspace.
       const externalHost = ownerHost?.kind === 'ssh' || ownerHost?.kind === 'runtime'
       await killAllProcessesForWorktree(args.worktreeId, {
@@ -92,7 +90,7 @@ export async function removeFolderWorkspace(
       }).catch((err) => {
         console.warn(`[worktree-teardown] failed for ${args.worktreeId}:`, err)
       })
-    })
+    }
     if (existingMeta?.taskFolderRoot && existingMeta.taskFolderMembers) {
       await cleanupCompanionMembersForWorktree({
         taskFolderRoot: existingMeta.taskFolderRoot,
@@ -102,14 +100,14 @@ export async function removeFolderWorkspace(
         deleteBranch: existingMeta.preserveBranchOnDelete !== true
       })
     }
-    await withWorktreeRemoveStageSpan('metadata_purge', 'folder', async () => {
+    {
       removeWorktreeMetadataAndTransientState(
         { store, runtime, entryPoint: 'folder-removal' },
         args.worktreeId,
         removalHostId,
         args.snapshotPruneBatchId
       )
-    })
+    }
     preservedBranchCleanupByScope.delete(
       preservedBranchCleanupScopeKey({ worktreeId: args.worktreeId, hostId: removalHostId })
     )

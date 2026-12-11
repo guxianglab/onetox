@@ -7,13 +7,10 @@ import {
 } from '../../menu/register-app-menu'
 import { zoomDashboardPopoutIfFocused } from '../../window/dashboard-popout-window'
 import { zoomWorkspaceSpaceWindowIfFocused } from '../../window/workspace-space-window'
-import { recordCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import { mainProcessState as state } from '../main-process-state'
 import {
   getAppMenuQuitHandlers,
   openSettingsFromSystemMenu,
-  runUserInitiatedUpdateCheck,
-  sendOpenCrashReport,
   sendOpenFeatureTour,
   sendOpenSetupGuide,
   sendOpenWorktreePalette
@@ -32,14 +29,12 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   registerAppMenu({
     appMenuLabel: state.devInstanceIdentity?.name ?? app.name,
     ...getAppMenuQuitHandlers(),
-    onCheckForUpdates: (options) => {
-      runUserInitiatedUpdateCheck(options)
-    },
+    // The auto-updater is removed in the enterprise build; the menu owner still requires the callback.
+    onCheckForUpdates: () => {},
     onBeforeReload: ({ ignoreCache, webContentsId }) => {
       if (state.mainWindow?.webContents.id === webContentsId) {
         state.expectedRendererReload.mark(webContentsId)
       }
-      recordCrashBreadcrumb('manual_reload_requested', { ignoreCache })
     },
     onOpenSettings: openSettingsFromSystemMenu,
     onOpenWorktreePalette: (targetWindow) =>
@@ -47,15 +42,11 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
     toggleFocusedPageDevTools: (focused, window) =>
       browserManager.toggleDevToolsOfFocusedPage(focused, window),
     onOpenSetupGuide: (targetWindow) => {
-      recordCrashBreadcrumb('setup_guide_opened')
       sendOpenSetupGuide(targetWindow instanceof BrowserWindow ? targetWindow : null)
     },
-    onOpenCrashReport: (targetWindow) => {
-      recordCrashBreadcrumb('crash_report_opened')
-      sendOpenCrashReport(targetWindow instanceof BrowserWindow ? targetWindow : null)
-    },
+    // Crash reporting is removed in the enterprise build; the menu owner still requires the callback.
+    onOpenCrashReport: () => {},
     onOpenFeatureTour: (targetWindow) => {
-      recordCrashBreadcrumb('feature_tour_opened')
       // Route to the invoking renderer so hidden tests/multiple windows do not depend on global focus.
       sendOpenFeatureTour(targetWindow instanceof BrowserWindow ? targetWindow : null)
     },

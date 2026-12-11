@@ -20,20 +20,11 @@ import {
   visibleRepos
 } from '../../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
 import {
-  assertWslMoveProjectWritable,
-  assertWslMoveReposWritable,
-  isWslMoveSourceHost
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
-import { listAndRecordWslMovedProjects } from '../../persistence/moving-wsl-projects/desktop-state/wsl-moved-projects'
-import { withoutRemovedWslMovedProjects } from '../wsl/wsl-move-new-host-wiring'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import {
   forgetHostRepoCatalogRepo,
   listHostRepoCatalogSnapshots
 } from '../../host-repo-catalog-snapshot/host-repo-catalog-snapshot-recorder'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { getRuntimeEnvironmentRegistryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'
-import { isGatedOffWslHost } from '../../wsl/host-lifecycle/wsl-host-gate'
 
 export function registerRepoCatalogHandlers(
   mainWindow: BrowserWindow,
@@ -50,25 +41,9 @@ export function registerRepoCatalogHandlers(
     return visibleRepos(store)
   })
 
-  // The local rows `repos:list` hides once their WSL host owns them; read-only, for their chats.
-  // Startup hydration calls this first, so it also records them for when those rows are gone.
-  ipcMain.handle('repos:listWslMoved', async () => {
-    const userDataPath = getAppEnvironment().getPath('userData')
-    const moved = await listAndRecordWslMovedProjects(userDataPath, () => ({
-      repos: store.getRepos(),
-      folderWorkspaces: store.getFolderWorkspaces()
-    }))
-    return withoutRemovedWslMovedProjects(moved, userDataPath)
-  })
-
-  // Desktop-only reads (environment registry and saved state): never wakes a stopped distro.
+  // Desktop-only reads (environment registry and saved state).
   ipcMain.handle('repos:listHostCatalogSnapshots', async () =>
-    listHostRepoCatalogSnapshots(
-      store,
-      (await listEnvironments(getRuntimeEnvironmentRegistryRoot())).filter(
-        (environment) => !isGatedOffWslHost(environment)
-      )
-    )
+    listHostRepoCatalogSnapshots(store, await listEnvironments(getRuntimeEnvironmentRegistryRoot()))
   )
 
   ipcMain.handle('projects:list', () => {
@@ -83,7 +58,6 @@ export function registerRepoCatalogHandlers(
       'project_update_invalid_args'
     )
     const project = store.getProjects().find((entry) => entry.id === args.projectId)
-    assertWslMoveReposWritable(store, project?.sourceRepoIds ?? [])
     const updated = store.updateProject(args.projectId, args.updates)
     if (updated) {
       notifyReposChanged(mainWindow)
@@ -137,9 +111,6 @@ export function registerRepoCatalogHandlers(
       const hostId = normalizeExecutionHostId(args.hostId)
       if (!hostId) {
         throw new Error(`Invalid host ID: ${args.hostId}`)
-      }
-      if (isWslMoveSourceHost(hostId)) {
-        assertWslMoveProjectWritable(store, { repoId: args.repoId })
       }
       const row = store
         .getRepos()

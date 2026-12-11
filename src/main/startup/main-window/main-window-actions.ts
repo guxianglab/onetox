@@ -7,22 +7,13 @@ import {
   type WebContents
 } from 'electron'
 import { isNativeBrowserPopupWindow } from '../../browser/guest-lifecycle/popups/presentation/native-browser-popup-windows'
-import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
 import type { AppMenuQuitHandlers } from '../../menu/app-menu-quit-item'
 import type { createWebContentsTimedFlag } from './web-contents-timed-flag'
-import { recordCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
-import {
-  isNativeUpdateInstallUnderWay,
-  isQuittingForUpdate,
-  loadUpdaterService
-} from '../../updater/updater-service-slot'
 import {
   createSystemTray,
   setMacMenuBarIconVisible,
   type SystemTrayOptions
 } from '../../tray/system-tray'
-import { loadCachedRolloutConfig } from '../../updater/rollout/rollout-flags'
-import { ensureAutoUpdaterConfigured } from '../../updater/lifecycle/main-window-updater'
 import {
   focusExistingMainWindow,
   safelyRevealWindow
@@ -50,9 +41,8 @@ export function setMainWindowOpener(
   openWindow = opener
 }
 
-// Not isQuittingForUpdate: preflight and deferred staging can abort or stall with the app still in use.
-const isWindowRevealBlocked = (): boolean =>
-  isNativeUpdateInstallUnderWay() || quitTeardownStartGate.hasStarted()
+// Not quit-teardown alone: preflight and deferred staging can abort or stall with the app still in use.
+const isWindowRevealBlocked = (): boolean => quitTeardownStartGate.hasStarted()
 
 export function focusExistingWindow(request: DesktopActivationRequest = {}): void {
   focusExistingMainWindow({
@@ -76,11 +66,9 @@ export function showMainWindowFromTray(): void {
     safelyRevealWindow(state.mainWindow)
     return
   }
-  if (!isQuittingForUpdate()) {
-    void Promise.resolve(openWindow()).catch((error: unknown) =>
-      console.warn('[window] Failed to open main window', error)
-    )
-  }
+  void Promise.resolve(openWindow()).catch((error: unknown) =>
+    console.warn('[window] Failed to open main window', error)
+  )
 }
 
 /** Shows the main window and sends it a one-shot intent, also queued for a renderer that mounts later. */
@@ -103,11 +91,7 @@ function sendOneShotToMainWindow(
 }
 
 export function openSettingsFromSystemMenu(): void {
-  if (
-    sendOneShotToMainWindow('ui:openSettings', state.pendingOpenSettings, Number.POSITIVE_INFINITY)
-  ) {
-    recordCrashBreadcrumb('settings_opened')
-  }
+  sendOneShotToMainWindow('ui:openSettings', state.pendingOpenSettings, Number.POSITIVE_INFINITY)
 }
 
 /** On serve, user Quit closes desktop windows while paired clients keep the server (#15537); signals/supervisor/updates still quit the process. */
@@ -217,15 +201,6 @@ export async function quitAfterRendererStoppedAllSessions(
   return true
 }
 
-export function runUserInitiatedUpdateCheck(options?: UpdateCheckOptions): void {
-  void ensureAutoUpdaterConfigured()
-    .then(() => loadUpdaterService())
-    .then((updaterService) => updaterService.checkForUpdatesFromMenu(options))
-    .catch((error: unknown) => {
-      console.warn('[updater] menu update check failed:', error)
-    })
-}
-
 export function getSystemTrayOptions(): SystemTrayOptions | null {
   const store = state.store
   if (!store) {
@@ -238,13 +213,8 @@ export function getSystemTrayOptions(): SystemTrayOptions | null {
     installId: store.getSettings().telemetry?.installId ?? null,
     onOpen: showMainWindowFromTray,
     onOpenSettings: openSettingsFromSystemMenu,
-    onCheckForUpdates: () => {
-      if (isWindowRevealBlocked()) {
-        return
-      }
-      showMainWindowFromTray()
-      runUserInitiatedUpdateCheck()
-    },
+    // The auto-updater is removed in the enterprise build; the tray owner still requires the callback.
+    onCheckForUpdates: () => {},
     onQuit: quitFromSystemTray,
     ...(state.isServeMode
       ? {}
@@ -258,14 +228,12 @@ export function getAppMenuQuitHandlers(): AppMenuQuitHandlers {
     : { onQuitAndStopAllSessions: quitAndStopAllSessionsFromUserCommand }
 }
 
-// Every caller waits for the saved rollout block so the launch's icon owner is decided once, correctly.
+// Every caller wants the icon owner decided once, correctly.
 export function syncMacMenuBarIcon(showMenuBarIcon: boolean, onCreated?: () => void): void {
-  void loadCachedRolloutConfig().then(() => {
-    const options = process.platform === 'darwin' && !state.isServeMode && getSystemTrayOptions()
-    if (options && !state.isQuitting) {
-      setMacMenuBarIconVisible(showMenuBarIcon, { ...options, onCreated })
-    }
-  })
+  const options = process.platform === 'darwin' && !state.isServeMode && getSystemTrayOptions()
+  if (options && !state.isQuitting) {
+    setMacMenuBarIconVisible(showMenuBarIcon, { ...options, onCreated })
+  }
 }
 
 export function createSystemTrayDeferred(
@@ -315,10 +283,6 @@ export function sendOpenFeatureTour(targetWindow?: BrowserWindow | null): void {
 
 export function sendOpenSetupGuide(targetWindow?: BrowserWindow | null): void {
   resolveMenuTargetRenderer(targetWindow)?.send('ui:openSetupGuide')
-}
-
-export function sendOpenCrashReport(targetWindow?: BrowserWindow | null): void {
-  resolveMenuTargetRenderer(targetWindow)?.send('ui:openCrashReport')
 }
 
 export function sendOpenWorktreePalette(targetWindow?: BrowserWindow | null): void {

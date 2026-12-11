@@ -82,7 +82,6 @@ function installWillQuitHandler(): void {
     if (!quitTeardownStartGate.tryStart(event)) {
       return
     }
-    fenceMainProcessCloudOnQuit()
     stopQuitService('hook status updates', () => state.core.uninstallHookStatusRepublish?.())
     state.core.uninstallHookStatusRepublish = null
     stopQuitService('keep-awake status updates', () => state.unsubscribeAgentAwakeStatusChanges?.())
@@ -96,7 +95,6 @@ function installWillQuitHandler(): void {
     void import('../../git/source-control/diffs/git-cat-file-batch-pool')
       .then(({ shutdownGitCatFileBatchPool }) => shutdownGitCatFileBatchPool())
       .catch(() => {})
-    const updateQuitInProgress = isQuittingForUpdate()
     void (async () => {
       try {
         const { beginDesktopCoreShutdown } =
@@ -110,11 +108,10 @@ function installWillQuitHandler(): void {
               state.profileStateAdmission = undefined
             }
           },
-          updateQuitInProgress ? 'update' : 'quit',
+          'quit',
           {
-            afterPushStopped: () => stopNativeObserversAndTray(updateQuitInProgress),
+            afterPushStopped: () => stopNativeObserversAndTray(),
             retireBrowsers,
-            stopUsageBackend: () => state.backend?.stop(),
             retireBrowserClientHosts: () => {
               disposeDesktopBrowserBridgeControl()
               return [
@@ -143,14 +140,8 @@ function installWillQuitHandler(): void {
             ...coreTeardowns,
             // Set by afterPushStopped above; quit observes the helper's exit.
             { name: 'menu-bar-helper', promise: waitForMacMenuBarRetirement() },
-            {
-              name: 'install-park',
-              promise: import('../../updater/lifecycle/serve-supervisor-install-park').then(
-                ({ pendingServeSupervisorQuitCommit }) => pendingServeSupervisorQuitCommit()
-              )
-            }
           ],
-          deadlineMs: quitTeardownDeadlineMs(updateQuitInProgress),
+          deadlineMs: quitTeardownDeadlineMs(false),
           // After the teardown, so they save every write it accepted; each never rejects.
           closeDataStores: async () => {
             const [
@@ -170,15 +161,12 @@ function installWillQuitHandler(): void {
               await import('../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client')
             await closeEnvironmentStore()
           },
-          workerStoreDeadlineMs: quitWorkerStoreDeadlineMs(updateQuitInProgress),
+          workerStoreDeadlineMs: quitWorkerStoreDeadlineMs(false),
           shutdownDiagnostics: async () => {
-            const [{ shutdownTelemetry }, { shutdownObservability }] = await Promise.all([
-              import('../../telemetry/client'),
-              import('../../observability/index')
-            ])
-            await Promise.allSettled([shutdownTelemetry(), shutdownObservability()])
+            const { shutdownTelemetry } = await import('../../telemetry/client')
+            await shutdownTelemetry()
           },
-          diagnosticsDeadlineMs: quitDiagnosticsDeadlineMs(updateQuitInProgress)
+          diagnosticsDeadlineMs: quitDiagnosticsDeadlineMs(false)
         })
         // Last: nothing reads the orchestration database again. Returns free pages (about 0.1 s), and on a
         // normal desktop quit converts a small legacy file (2.5 s at most, 3 tries per file); skipped during
@@ -187,7 +175,7 @@ function installWillQuitHandler(): void {
           const { maintainOrchestrationDbAtQuit } =
             await import('../../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
           await maintainOrchestrationDbAtQuit(state.core.runtime, {
-            convert: !state.isServeMode && !updateQuitInProgress
+            convert: !state.isServeMode
           })
         }
       } catch (error) {
