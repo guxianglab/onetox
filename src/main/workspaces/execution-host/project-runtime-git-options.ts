@@ -5,9 +5,6 @@ import {
   type ProjectRuntimeResolutionStore
 } from './local-project-runtime-resolution'
 import type { ProjectExecutionRuntimeResolution } from '../../../shared/execution-host/project-execution-runtime'
-import { wslHostsOptedIn } from '../../wsl/host-lifecycle/wsl-host-gate'
-import { isWslDriveLegacyGitRepo } from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
-import { assertWslBridgePathOnline } from '../../wsl/host-lifecycle/wsl-bridge-offline'
 
 export type LocalProjectGitExecOptions = {
   cwd: string
@@ -64,9 +61,6 @@ export function getLocalProjectGhExecOptions(
   store: ProjectRuntimeResolutionStore,
   repo: Repo
 ): LocalProjectGhExecOptions {
-  // gh/glab often run with no cwd, only the distro: refuse by the project's own path, so a moved
-  // project's runtime in the same distro keeps working (slice 10).
-  assertWslBridgePathOnline(repo.path)
   return {
     ...getLocalProjectWorktreeGitOptions(store, repo),
     ...(repo.ghAccount ? { ghAccount: repo.ghAccount } : {})
@@ -88,19 +82,12 @@ export function getWorktreeCreatePrefetchGitOptions(
   return getLocalProjectWorktreeGitOptionsForRuntime(repo, projectRuntime)
 }
 
-/** Base-ref and remote-identity reads follow the runtime only once the user opted in to WSL hosts. */
+/** Reads run on the host: no project runtime directs Git to a guest anymore. */
 export function getProjectRuntimeReadGitOptions(
-  store: ProjectRuntimeResolutionStore,
-  repo: Repo
+  _store: ProjectRuntimeResolutionStore,
+  _repo: Repo
 ): LocalProjectWorktreeGitOptions {
-  const settings = store.getSettings?.()
-  if (!wslHostsOptedIn(settings)) {
-    return {}
-  }
-  // Pre-rollout repos keep reading on the host, as they did before WSL hosts.
-  return isWslDriveLegacyGitRepo(settings, repo.id)
-    ? {}
-    : getWorktreeCreatePrefetchGitOptions(store, repo)
+  return {}
 }
 
 export function getLocalProjectWorktreeGitOptionsForRuntime(
