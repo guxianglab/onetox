@@ -76,7 +76,7 @@ export function runtimeBotItems(runtime: {
     return opened ? await host.store(false).newestNumber() : 0
   })
   const refreshPrState = (ref: string, signal?: AbortSignal) =>
-    fetchLiveBotItemPrState(ref, runtime.store(), Date.now, signal)
+    fetchLiveBotItemPrState(ref, Date.now, signal)
   const disposeHost = host.dispose.bind(host)
   host.dispose = () => {
     disposePrRefreshPool(refreshPrState)
