@@ -1,7 +1,6 @@
 import { installBrowserInitializationPresentationLifetime } from '@/runtime/web-session-tabs-sync/tab-projection/browser-initialization-presentation'
 import { followSharedHostsInRepoCatalog } from '@/store/repos/shared-host-repo-catalog'
 import { applySleepingMailWorktrees } from '@/attention/sleeping-mail-worktrees'
-import { observeJiraImageHostStatus } from '@/runtime/jira/runtime-jira-image-cache'
 import { observeRuntimeHostStatusForPendingRemovals } from '@/store/repos/pending-runtime-repo-removal-replay'
 import type { RuntimeHostStatusSnapshot } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -28,22 +27,13 @@ import {
 } from './browser/browser-request-ipc-bridge'
 import { registerBrowserTabActivateIpcBridge } from './browser/browser-tab-activate-ipc-bridge'
 import { registerBrowserStateIpcBridge } from './browser/browser-state-ipc-bridge'
-import { registerContentCreationIpcBridge } from '../../lib/simulator/launch/content-creation-ipc-bridge'
-import { registerDirectSshStateIpcBridge } from './direct-ssh/direct-ssh-state-ipc-bridge'
 import { registerRuntimePortForwardsIpcBridge } from './runtime-events/runtime-port-forwards-ipc-bridge'
-import { registerEphemeralVmLifecycleIpcBridge } from '../../runtime/ephemeral-vm/ephemeral-vm-lifecycle-ipc-bridge'
-import { registerMobileAndTerminalCloseIpcBridge } from './mobile-driver/mobile-terminal-close-ipc-bridge'
-import { registerMobileDriverIpcBridge } from './mobile-driver/mobile-driver-ipc-bridge'
 import { registerOrcaProfileAuthIpcBridge } from '../../components/orca-profiles/orca-profile-auth-ipc-bridge'
 import { registerPluginViewIpcBridge } from '../../components/plugins/view/plugin-view-ipc-bridge'
 import { registerPluginLinkIpcBridge } from '../../components/plugins/declarative/plugin-link-ipc-bridge'
-import { registerPreflightWslRetryIpcBridge } from '../../runtime/hosts/wsl/preflight-wsl-retry-ipc-bridge'
 import { registerOsMarkdownFileOpenBridge } from './native-app/os-markdown-file-open-bridge'
 import { registerBotDeepLinkIpcBridge } from './bot-deep-link-ipc-bridge'
 import { registerProjectCatalogIpcBridge } from './workspace-catalog/project-catalog-ipc-bridge'
-import { registerRateLimitIpcBridge } from './native-app/rate-limit-ipc-bridge'
-import { registerClaudeAccountSwitchIpcBridge } from '../../lib/provider-accounts/claude-account-switch-ipc-bridge'
-import { registerAntigravityAccountSwitchIpcBridge } from '../../lib/provider-accounts/antigravity-account-switch-ipc-bridge'
 import { registerRuntimeClientIpcBridge } from './runtime-events/runtime-client-ipc-bridge'
 import { startActivityMarkHostSync } from '@/runtime/activity-marks/activity-mark-host-sync'
 import {
@@ -65,12 +55,9 @@ import { registerAgentLaunchTabIpcBridge } from '../../lib/agent-session/launch/
 import { registerTerminalPaneRevealIpcBridge } from './terminal/terminal-pane-reveal-ipc-bridge'
 import { registerAgentPaneActivityIpcBridge } from '../../components/activity/paired-clients/agent-pane-activity-ipc-bridge'
 import { registerTerminalUiRoutingIpcBridge } from './terminal/terminal-ui-routing-ipc-bridge'
-import { registerUpdaterStatusIpcBridge } from './native-app/updater-status-ipc-bridge'
 import { createWorktreeEventRuntime } from './workspace-catalog/worktree-event-runtime'
 import { registerWorkspaceShortcutIpcBridge } from '../app-commands/workspace-shortcut-ipc-bridge'
 import { registerZoomIpcBridge } from './native-app/zoom-ipc-bridge'
-import { registerWslAccountNoticeIpcBridge } from '../../runtime/hosts/wsl/wsl-account-notice-ipc-bridge'
-import { registerWslHostIpcBridge } from '../../runtime/hosts/wsl/wsl-host-ipc-bridge'
 import { noteOrchestrationSessionWorkersChanged } from '@/lib/orchestration-session-workers'
 
 function isRuntimeEnvironmentActive(): boolean {
@@ -150,7 +137,6 @@ export function installAppLifetimeIpcEvents(): () => void {
       useAppStore.getState().applyRuntimeHostStatusSnapshot(snapshot)
       observeRuntimeHostStatusForPendingRemovals(snapshot)
       remoteRuntimeTerminalColorPush.observeStatusSnapshot(snapshot)
-      observeJiraImageHostStatus(snapshot)
     }
     let stopped = false
     unsubs.push(statusApi.onStatusChanged(apply), () => {
@@ -173,9 +159,7 @@ export function installAppLifetimeIpcEvents(): () => void {
     startBotItemMarkHostSync()
   )
   registerBackgroundWorktreeRemovalBridge(unsubs)
-  registerWslHostIpcBridge(unsubs)
   registerRuntimePortForwardsIpcBridge(unsubs)
-  registerEphemeralVmLifecycleIpcBridge(unsubs)
   registerProjectCatalogIpcBridge(
     unsubs,
     worktreeRuntime.worktreeChangeRefreshQueue,
@@ -187,11 +171,9 @@ export function installAppLifetimeIpcEvents(): () => void {
   registerAppRestartRequestIpcBridge(unsubs)
   registerBackgroundWorkerPausedIpcBridge(unsubs)
   registerOrcaProfileAuthIpcBridge(unsubs)
-  registerPreflightWslRetryIpcBridge(unsubs)
   registerWorkspaceShortcutIpcBridge(unsubs)
   registerOsMarkdownFileOpenBridge(unsubs)
   registerBotDeepLinkIpcBridge(unsubs)
-  registerWslAccountNoticeIpcBridge(unsubs)
   unsubs.push(
     window.api.ui.onActivateWorktree(
       ({ repoId, worktreeId, setup, startup, defaultTabs, providesInitialSurface }) => {
@@ -222,34 +204,21 @@ export function installAppLifetimeIpcEvents(): () => void {
   registerTerminalPaneRevealIpcBridge(unsubs)
   registerAgentPaneActivityIpcBridge(unsubs)
   registerSessionTabIpcBridge(unsubs)
-  registerMobileAndTerminalCloseIpcBridge(unsubs, backgroundWakeDispatcher.request)
-  registerUpdaterStatusIpcBridge(unsubs)
   registerBrowserStateIpcBridge(unsubs, isRuntimeEnvironmentActive)
-  registerContentCreationIpcBridge(unsubs, isRuntimeEnvironmentActive)
   registerBrowserRequestIpcBridge(unsubs)
   signalBrowserTabRequestsReadyAfterRestore(unsubs)
   registerBrowserTabActivateIpcBridge(unsubs)
   registerTabLifecycleIpcBridge(unsubs)
-  registerRateLimitIpcBridge(unsubs)
   registerPluginViewIpcBridge(unsubs)
   registerPluginLinkIpcBridge(unsubs)
-  registerClaudeAccountSwitchIpcBridge(unsubs)
-  registerAntigravityAccountSwitchIpcBridge(unsubs)
-  const stopDirectSshStateBridge = registerDirectSshStateIpcBridge(unsubs)
   registerZoomIpcBridge(unsubs)
   const agentStatusBridge = registerAgentStatusIpcBridge(unsubs)
-  const disposeMobileDriverHydration = registerMobileDriverIpcBridge(
-    unsubs,
-    isRuntimeEnvironmentActive
-  )
 
   return () => {
     agentStatusBridge.disposeAsyncState()
-    disposeMobileDriverHydration()
     unsubscribeRuntimeEnvironmentStore()
     agentStatusBridge.unsubscribeStore()
     unsubs.forEach((unsubscribe) => unsubscribe())
-    stopDirectSshStateBridge()
     resetAgentHookCompletionNotificationCoordinators()
   }
 }

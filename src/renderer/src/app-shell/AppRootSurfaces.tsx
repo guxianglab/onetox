@@ -10,16 +10,13 @@ import { CrashReportDialog } from '../components/crash-report/CrashReportDialog'
 import { MarkdownTemplatePicker } from '../components/editor/markdown/documents/MarkdownTemplatePicker'
 import RecentTabSwitcher from '../components/tab-bar/recent-switcher/RecentTabSwitcher'
 import { SkillFreshnessUpdateDialogHost } from '../components/skills/freshness/SkillFreshnessUpdateDialogHost'
-import { StarNagAgentValueMomentObserver } from '../components/star-nag/StarNagAgentValueMomentObserver'
 import { NativeChatResumeToasts } from '../components/native-chat-recovery/toast/NativeChatResumeToastHost'
 import { McpStaleTerminalsStartupOffer } from '../components/settings/mcp-servers/McpStaleTerminalsStartupOffer'
-import { StarNagToastHost } from '../components/star-nag/StarNagToastHost'
 import { LanguagePackDiscoveryHost } from '../components/languages/LanguagePackDiscoveryHost'
 import { PluginInstallTrustDialogHost } from '../components/plugins/dialogs/PluginInstallTrustDialogHost'
 import { TelemetryFirstLaunchSurface } from '../components/onboarding/telemetry/TelemetryFirstLaunchSurface'
 import { ZoomOverlay } from './chrome/ZoomOverlay'
 import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
-import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
 import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
 import { OrcaYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialogHost'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
@@ -36,13 +33,9 @@ import {
   usePreloadNewWorkspaceComposerModal
 } from '../components/new-workspace/composer/new-workspace-composer-modal-preload'
 import { NewWorkspaceComposerLoadingFallback } from '../components/new-workspace/composer/NewWorkspaceComposerLoadingFallback'
-import { AiVaultSessionHistoryDialog } from '../components/right-sidebar/ai-vault/session-list/agent-session-history-dialog-preload'
 import { usePrefetchAvatarCapability } from '../components/bots/avatar-generation-capability-store'
 import { useLocalAgentCliUpdateCheck } from '../components/agent-cli-update/use-local-agent-cli-update-check'
-import {
-  selectAppRootSurfaceTelemetryOptedIn,
-  selectAppRootSurfaceVoiceEnabled
-} from './root-surfaces/app-root-surface-settings'
+import { selectAppRootSurfaceTelemetryOptedIn } from './root-surfaces/app-root-surface-settings'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
 import { getEnterpriseFeatureFlags } from '../../../shared/enterprise'
@@ -53,7 +46,6 @@ import {
   ContextualTourOverlay,
   DeleteWorktreeDialog,
   DiagramViewerModal,
-  DictationController,
   FeatureTipsModal,
   FeatureWallModal,
   FloatingTerminalPanel,
@@ -64,7 +56,6 @@ import {
   PreservedBranchBatchReviewModal,
   ProjectAddedDialog,
   QuickOpen,
-  RemoteServerUpdateDialog,
   SetupGuideModal,
   SetupGuideTelemetryObserver,
   SshPassphraseDialog,
@@ -91,15 +82,12 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   const activeView = useAppStore((s) => s.activeView)
   const activeModal = useAppStore((s) => s.activeModal)
   // Subscribe only to consumed settings so unrelated preferences cannot rerender every overlay.
-  const voiceEnabled = useAppStore(selectAppRootSurfaceVoiceEnabled)
   const telemetryOptedIn = useAppStore(selectAppRootSurfaceTelemetryOptedIn)
   const statusBarVisible = useAppStore((s) => s.statusBarVisible)
   const persistedUIReady = useAppStore((s) => s.persistedUIReady)
-  const dictationState = useAppStore((s) => s.dictationState)
   const updateStatus = useAppStore((s) => s.updateStatus)
   const activeContextualTourId = useAppStore((s) => s.activeContextualTourId)
   const hasSshCredentialRequest = useAppStore((s) => s.sshCredentialQueue.length > 0)
-  const remoteServerUpdateDialogOpen = useAppStore((s) => s.remoteServerUpdateDialogOpen)
 
   return (
     <>
@@ -164,18 +152,11 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
           </ModalBoundary>
         ) : null}
         {/* Root hosting prevents chat capture handlers receiving /resume and /usage dialog events. */}
-        {activeModal === 'agent-session-history' ? (
-          <ModalBoundary boundaryId="modal.agent-session-history" resetKey>
-            <AiVaultSessionHistoryDialog />
-          </ModalBoundary>
-        ) : null}
         {activeModal === 'chat-account-usage' ? (
           <ModalBoundary boundaryId="modal.chat-account-usage" resetKey>
             <NativeChatAccountUsageDialog />
           </ModalBoundary>
         ) : null}
-        {/* Own store, not activeModal: another modal must never evict a running move. */}
-        {enterpriseFlags.wslHosts ? <WslMoveDialogHost /> : null}
         {/* Opened by toast, SSH host row and terminal pane. */}
         {activeModal === 'node-dist-mirror' ? (
           <ModalBoundary boundaryId="modal.node-dist-mirror" resetKey>
@@ -254,12 +235,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
         <NativeChatResumeToasts />
         <McpStaleTerminalsStartupOffer />
       </OverlayBoundary>
-      {enterpriseFlags.starNag ? (
-        <OverlayBoundary boundaryId="overlay.star-nag-toast" resetKey={activeView}>
-          <StarNagToastHost />
-        </OverlayBoundary>
-      ) : null}
-      {enterpriseFlags.starNag ? <StarNagAgentValueMomentObserver /> : null}
       <LanguagePackDiscoveryHost
         onboardingKnown={onboardingGate.onboarding !== null}
         onboardingVisible={onboardingGate.shouldRender}
@@ -340,13 +315,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
             document.body
           )
         : null}
-      {(voiceEnabled || dictationState !== 'idle') && (
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.dictation" resetKey={activeView}>
-            <DictationController />
-          </OverlayBoundary>
-        </Suspense>
-      )}
       <OverlayBoundary boundaryId="overlay.recent-tab-switcher" resetKey={activeView}>
         <RecentTabSwitcher />
       </OverlayBoundary>
@@ -354,13 +322,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
       <OverlayBoundary boundaryId="overlay.skill-freshness-update-dialog">
         <SkillFreshnessUpdateDialogHost />
       </OverlayBoundary>
-      {enterpriseFlags.sshAndRemoteHosts && remoteServerUpdateDialogOpen && (
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.remote-server-update-dialog">
-            <RemoteServerUpdateDialog />
-          </OverlayBoundary>
-        </Suspense>
-      )}
     </>
   )
 })
