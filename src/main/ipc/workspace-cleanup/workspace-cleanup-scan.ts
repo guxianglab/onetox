@@ -1,5 +1,5 @@
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import type {
   WorkspaceCleanupAutomationRunLookup,
