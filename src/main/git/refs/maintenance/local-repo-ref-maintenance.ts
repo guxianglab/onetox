@@ -9,8 +9,6 @@ import {
   type RepoRefMaintenanceOptions,
   type RepoRefMaintenanceTarget
 } from '../../../../shared/git/maintenance/repo-ref-maintenance-policy'
-import { isWslUncPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
-import { withSpan } from '../../../observability/tracer'
 import { PackRefsLockOwnership } from './pack-refs-lock-ownership'
 import {
   clearRepoPackIndexMaintenanceCache,
@@ -18,13 +16,9 @@ import {
   maintainRepoPackIndex
 } from './repo-pack-index-maintenance'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
-import {
-  assertWslUncPathRunning,
-  wslDistroForPath
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { readRepoCommonDirFromGit } from '../../worktrees/catalog/worktree-list-reader'
 
-// Maintain native/WSL repos locally; SSH maintenance belongs on its execution host.
+// Maintain native repos locally.
 
 export type RepoMaintenanceActivityProbe = () => boolean
 
@@ -67,10 +61,6 @@ function localMaintenanceOptions(): RepoRefMaintenanceOptions {
     // Without the app activity gate, defer maintenance.
     isBusy: () => activityProbe?.() ?? true,
     isPackIndexBusy: () => packIndexActivityProbe?.() ?? true,
-    observe: (attempt) =>
-      withSpan('repo.ref_maintenance', (span) => attempt(span), {
-        attributes: { kind: 'git', 'repo.maintenance_host': 'local' }
-      }),
     onError: (error) => {
       console.warn('[repo-ref-maintenance] attempt failed:', error)
     }
@@ -122,11 +112,7 @@ export function postponeRepoRefMaintenance(): void {
   shared?.postponeAll()
 }
 
-/** Translate WSL Git's common dir to a UNC refs directory the main process can enumerate. */
-function refsDirectoryForMainProcess(commonDir: string, wslDistro: string | undefined): string {
-  if (wslDistro && !isWslUncPath(commonDir) && !isWindowsAbsolutePathLike(commonDir)) {
-    return win32.join(toWindowsWslPath(commonDir, wslDistro), 'refs')
-  }
+function refsDirectoryForMainProcess(commonDir: string): string {
   // Decided by path syntax, not by platform: `win32.isAbsolute` accepts POSIX paths too.
   return (isWindowsAbsolutePathLike(commonDir) ? win32 : posix).join(commonDir, 'refs')
 }
@@ -142,10 +128,9 @@ export function isGitAutoMaintenanceDisabled(configOutput: string): boolean {
     )
 }
 
-/** Choose path syntax after WSL-to-UNC conversion; choosing before it would derive . instead. */
-function gitCommonDirForMainProcess(commonDir: string, wslDistro: string | undefined): string {
-  const refs = refsDirectoryForMainProcess(commonDir, wslDistro)
-  return (isWindowsAbsolutePathLike(refs) ? win32 : posix).dirname(refs)
+/** Choose path syntax before deriving the common dir; choosing after it would derive . instead. */
+function gitCommonDirForMainProcess(commonDir: string): string {
+  return (isWindowsAbsolutePathLike(commonDir) ? win32 : posix).dirname(refsDirectoryForMainProcess(commonDir))
 }
 
 export type LocalRepoRefMaintenanceTargetArgs = {
@@ -181,14 +166,9 @@ export function createLocalRepoRefMaintenanceTarget(
     isBusy: () => repoBusyProbes.get(args.key)?.() ?? false,
     async resolveRefsDirectory(signal: AbortSignal) {
       const resolved = await resolveCommonDir(signal)
-      return resolved ? refsDirectoryForMainProcess(resolved, args.wslDistro) : undefined
+      return resolved ? refsDirectoryForMainProcess(resolved) : undefined
     },
     async isOptedOut(signal: AbortSignal) {
-      // E9: this runs off a quiet-period timer, by which time the distro may have stopped; a refusal
-      // here defers and retries like any failed probe, so no maintenance step boots it.
-      if (wslDistroForPath(args.repoPath, args.wslDistro)) {
-        await assertWslUncPathRunning(args.repoPath, args.wslDistro)
-      }
       try {
         const { stdout } = await gitExecFileAsync(
           ['config', '--get-regexp', '^(maintenance\\.auto|gc\\.auto)$'],
@@ -208,7 +188,7 @@ export function createLocalRepoRefMaintenanceTarget(
       if (resolved) {
         return maintainRepoPackIndex({
           repoPath: args.repoPath,
-          commonDir: gitCommonDirForMainProcess(resolved, args.wslDistro),
+          commonDir: gitCommonDirForMainProcess(resolved),
           ...gitOptions,
           signal,
           span,
@@ -224,7 +204,7 @@ export function createLocalRepoRefMaintenanceTarget(
     ) {
       const resolved = await resolveCommonDir()
       const owner = resolved
-        ? new PackRefsLockOwnership(gitCommonDirForMainProcess(resolved, args.wslDistro))
+        ? new PackRefsLockOwnership(gitCommonDirForMainProcess(resolved))
         : null
       const claim = owner ? await owner.claim() : { ok: true as const }
       if (!claim.ok) {

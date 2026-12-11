@@ -2,17 +2,14 @@ import type { SpawnOptions } from 'node:child_process'
 import { execNativeFileSync } from '@orca/process-host/native-process-spawn'
 import { recordSubprocessSpawn } from '../../diagnostics/main-thread-churn-probe'
 import { baseGitProcessEnv } from './git-environment/git-process-env'
-import { resolveCommand } from './host-routing/wsl-command-resolution'
+import { resolveGitCommand } from './host-routing/git-command-resolution'
 
 // Bound synchronous Git: a dead network drive can freeze the main thread.
 const GIT_EXEC_SYNC_TIMEOUT_MS = 15_000
 
 type HostGitOnly = true
 
-/**
- * Return trimmed stdout; prefer async execution to avoid blocking main. Host Git, never routed:
- * routing would turn this one main-thread launch into a synchronous wsl.exe.
- */
+/** Return trimmed stdout; prefer async execution to avoid blocking main. */
 export function gitExecFileSync(
   args: string[],
   options: {
@@ -24,11 +21,7 @@ export function gitExecFileSync(
     timeout?: number
   }
 ): string {
-  const resolved = resolveCommand('git', args, options.cwd)
-  if (resolved.wsl) {
-    // Host Git only: a WSL path would make this a synchronous wsl.exe that can boot the distro.
-    throw new Error('Synchronous Git cannot run in a WSL folder. Use asynchronous Git for it.')
-  }
+  const resolved = resolveGitCommand(args, { cwd: options.cwd })
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: A BufferEncoding is always supplied, so execFileSync returns text.
   return execNativeFileSync(
     resolved.binary,

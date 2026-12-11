@@ -20,10 +20,6 @@ import {
 
 import { listOrcadMigrationSourceCutovers } from '../../cutover-journals/orcad-migration-cutover-journal'
 import { orderMigrationJournalChain } from '../../cutover-journals/migration-journal-directory'
-import {
-  withoutWslMovedFolderWorkspaces,
-  withoutWslMovedRepos
-} from '../../../moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 export const appUserDataPath = (): string => getAppEnvironment().getPath('userData')
 
@@ -100,11 +96,10 @@ export function visibleRepos(
 }
 
 function reposShownWith(allRepos: Repo[], hiddenTargets: ReadonlySet<string>): Repo[] {
-  const repos = withoutWslMovedRepos(allRepos)
   if (hiddenTargets.size === 0) {
-    return repos
+    return allRepos
   }
-  return repos.filter((repo) => !repoBelongsToAnyOrcadSource(repo, hiddenTargets))
+  return allRepos.filter((repo) => !repoBelongsToAnyOrcadSource(repo, hiddenTargets))
 }
 
 function projectGroupsShownWith(
@@ -131,7 +126,7 @@ export function visibleFolderWorkspaces(
   getUserDataPath = appUserDataPath
 ): FolderWorkspace[] {
   const hidden = hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets())
-  const folderWorkspaces = withoutWslMovedFolderWorkspaces(store.getFolderWorkspaces())
+  const folderWorkspaces = store.getFolderWorkspaces()
   if (hidden.length === 0) {
     return folderWorkspaces
   }
@@ -153,7 +148,7 @@ export function visibleFolderWorkspace(
   getUserDataPath = appUserDataPath
 ): FolderWorkspace | null {
   const row = store.getFolderWorkspace(folderWorkspaceId)
-  if (!row || withoutWslMovedFolderWorkspaces([row]).length === 0) {
+  if (!row) {
     return null
   }
   const fenced = store.getSshTargets().filter((target) => target.orcadFence)

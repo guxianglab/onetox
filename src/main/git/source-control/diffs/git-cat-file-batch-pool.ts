@@ -1,19 +1,9 @@
 import { tmpdir } from 'node:os'
-import { wslDistroForCommand } from '../../../../shared/file-access/wsl-paths'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import { gitReadOptionsForWorktree } from '../../command-runner/git-runtime-options'
 import { offlineGitEnv } from '../../command-runner/git-environment/git-process-env'
-import {
-  pendingWslDirectGitReadEnvironment,
-  resolveGitCommand
-} from '../../command-runner/host-routing/git-command-resolution'
-import { pendingWslDriveCheckoutGitRouting } from '../../command-runner/host-routing/wsl-drive-checkout-git-routing'
+import { resolveGitCommand } from '../../command-runner/host-routing/git-command-resolution'
 import { prepareWindowsHostGitEnvironment } from '../../command-runner/host-routing/windows-host-git-environment'
-import {
-  admitWslGit,
-  noteWslGitFailure,
-  routeLocalGitOptions
-} from '../../command-runner/host-routing/local-git-runtime-route'
 import {
   canProveUnchangedByStamp,
   readHeadAndIndexStampForGitDir
@@ -153,44 +143,23 @@ export async function tryReadGitBlobFromBatchPool(params: {
   const isImmutableOid = oid !== undefined && IMMUTABLE_HEX_OID_RE.test(oid)
   const mutableGenBefore = mutablePoolGeneration
   const termGenBefore = terminationGeneration
-  let failureDistro: string | undefined
 
   try {
-    const routed = routeLocalGitOptions(gitReadOptionsForWorktree(worktreePath, options))
-    const initialDistro = wslDistroForCommand(worktreePath) ?? routed.wslDistro ?? undefined
-    failureDistro = initialDistro
+    const routed = gitReadOptionsForWorktree(worktreePath, options)
     // Disable fsmonitor so workers running from tmpdir() never attach watchman/fsmonitor--daemon to the OS temp dir.
     const rawBaseArgs = ['--no-optional-locks', '-c', 'core.fsmonitor=false', 'cat-file', '--batch']
     const offlineRoute = () => ({ ...routed, env: offlineGitEnv() })
 
-    if (initialDistro) {
-      await admitWslGit({ ...routed, wslDistro: initialDistro })
-    }
-    await pendingWslDriveCheckoutGitRouting(rawBaseArgs, routed)
-    await pendingWslDirectGitReadEnvironment(rawBaseArgs, routed)
-    const probeResolved = resolveGitCommand(rawBaseArgs, offlineRoute(), false, true)
-    const effectiveWsl = Boolean(probeResolved.wsl)
-    failureDistro = probeResolved.wsl?.distro ?? (effectiveWsl ? initialDistro : undefined)
-
-    // Host Node cannot reliably stamp WSL `.git/index` or `refs/replace`, so never pool mutable reads on WSL.
-    if (!isImmutableOid && effectiveWsl) {
-      return { kind: 'fallback' }
-    }
-    if (effectiveWsl) {
-      await admitWslGit(failureDistro ? { ...routed, wslDistro: failureDistro } : routed)
-    }
-
     // Single gitdir/commondir lookup feeds both mutable stamping and --git-dir spawning to avoid pointer-edit skew.
-    const located =
-      !effectiveWsl && !RELATIVE_CWD_SPEC_RE.test(spec)
-        ? await withDeadlineAndSignal(
-            findEnclosingGitDir(worktreePath, {}),
-            HOST_FS_PROBE_DEADLINE_MS,
-            options.signal,
-            null
-          )
-        : null
-    if ((!isImmutableOid || (process.platform === 'win32' && !effectiveWsl)) && !located) {
+    const located = !RELATIVE_CWD_SPEC_RE.test(spec)
+      ? await withDeadlineAndSignal(
+          findEnclosingGitDir(worktreePath, {}),
+          HOST_FS_PROBE_DEADLINE_MS,
+          options.signal,
+          null
+        )
+      : null
+    if ((!isImmutableOid || process.platform === 'win32') && !located) {
       return { kind: 'fallback' }
     }
 
@@ -216,14 +185,10 @@ export async function tryReadGitBlobFromBatchPool(params: {
             null
           )
         : null
-    if (isImmutableOid && !effectiveWsl && located && fixedOidReplaceStamp === null) {
+    if (isImmutableOid && located && fixedOidReplaceStamp === null) {
       return { kind: 'fallback' }
     }
-    if (
-      !effectiveWsl &&
-      located &&
-      !(await verifyWorktreeGitDirOwnership(worktreePath, located, routed))
-    ) {
+    if (located && !(await verifyWorktreeGitDirOwnership(worktreePath, located, routed))) {
       return { kind: 'fallback' }
     }
 
@@ -240,19 +205,12 @@ export async function tryReadGitBlobFromBatchPool(params: {
         ]
       : rawBaseArgs
 
-    let resolved = resolveGitCommand(baseArgs, offlineRoute(), false, true)
+    let resolved = resolveGitCommand(baseArgs, offlineRoute())
     await prepareWindowsHostGitEnvironment(resolved, undefined, options.signal)
     // Rebuild env after Windows PATH hydration so resolveGitCommand sees the updated PATH.
-    resolved = resolveGitCommand(baseArgs, offlineRoute(), false, true)
+    resolved = resolveGitCommand(baseArgs, offlineRoute())
 
-    // WSL login-shell mode can emit rc banners onto stdout and corrupt binary batch framing.
-    if (
-      resolved.wsl &&
-      (resolved.wslMode !== 'direct-git' || !isImmutableOid || targetGitDir !== null)
-    ) {
-      return { kind: 'fallback' }
-    }
-    if (process.platform === 'win32' && !resolved.wsl && targetGitDir === null) {
+    if (process.platform === 'win32' && targetGitDir === null) {
       return { kind: 'fallback' }
     }
     if (
@@ -264,7 +222,7 @@ export async function tryReadGitBlobFromBatchPool(params: {
       return { kind: 'fallback' }
     }
 
-    const spawnCommand = !resolved.wsl && targetGitDir ? { ...resolved, cwd: tmpdir() } : resolved
+    const spawnCommand = targetGitDir ? { ...resolved, cwd: tmpdir() } : resolved
 
     const bucket = isImmutableOid ? 'imm' : 'mut'
     const key = `${bucket}::${JSON.stringify([spawnCommand.binary, spawnCommand.cwd ?? '', spawnCommand.args, fixedOidReplaceStamp ?? ''])}`
@@ -315,10 +273,7 @@ export async function tryReadGitBlobFromBatchPool(params: {
     }
 
     return await worker.request(spec, maxBytes, options.signal)
-  } catch (error) {
-    if (failureDistro) {
-      noteWslGitFailure({ wslDistro: failureDistro }, error)
-    }
+  } catch {
     return { kind: 'fallback' }
   }
 }

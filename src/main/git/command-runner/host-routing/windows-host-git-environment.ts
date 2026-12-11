@@ -1,6 +1,6 @@
 import { createAbortError } from '../process-capture/abort-error'
 import { resolveGitCommand } from './git-command-resolution'
-import type { ResolvedCommand } from './wsl-command-resolution'
+import type { ResolvedCommand } from './git-command-resolution'
 
 let waitForWindowsHostGitEnvironment: (() => Promise<void>) | null = null
 
@@ -43,13 +43,12 @@ function refreshWindowsHostPath(env: NodeJS.ProcessEnv | undefined): NodeJS.Proc
 }
 
 export function prepareWindowsHostGitEnvironment(
-  resolved: ResolvedCommand,
+  _resolved: ResolvedCommand,
   env: NodeJS.ProcessEnv | undefined,
   signal?: AbortSignal
 ): Promise<NodeJS.ProcessEnv | undefined> | null {
   if (
     process.platform !== 'win32' ||
-    resolved.wsl !== null ||
     waitForWindowsHostGitEnvironment === null
   ) {
     return null

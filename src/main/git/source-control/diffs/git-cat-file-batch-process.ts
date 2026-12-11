@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import { spawnNativeProcess } from '@orca/process-host/native-process-spawn'
 import { recordSubprocessSpawn } from '../../../diagnostics/main-thread-churn-probe'
-import type { ResolvedCommand } from '../../command-runner/host-routing/wsl-command-resolution'
+import type { ResolvedCommand } from '../../command-runner/host-routing/git-command-resolution'
 import {
   nonInteractiveGitEnv,
   offlineGitEnv
@@ -23,10 +23,10 @@ export function spawnBatchChild(
   command: ResolvedCommand,
   env: NodeJS.ProcessEnv | undefined
 ): { child: BatchChildProcess; ownedPosixGroup: boolean } {
-  // Never trigger remote/promisor fetches inside a shared batch worker (covers Git 2.25+ and WSL via WSLENV).
+  // Never trigger remote/promisor fetches inside a shared batch worker (covers Git 2.25+).
   const childEnv = offlineGitEnv(nonInteractiveGitEnv(env))
   const spawnStartedAt = performance.now()
-  if (process.platform !== 'win32' && !command.wsl) {
+  if (process.platform !== 'win32') {
     const child = spawnNativeProcess(
       command.binary,
       command.args,

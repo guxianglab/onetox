@@ -6,7 +6,6 @@ import {
 } from '../../../../shared/file-access/cross-platform-path'
 import { foldWslUncPathCaseInsensitiveParts } from '../../../../shared/file-access/wsl-paths'
 import type { GitWorktreeExecOptions } from '../worktree-operation-options'
-import { translateWslOutputPaths } from '../../command-runner/host-routing/wsl-path-translation'
 
 /** Path syntax determines case folding: preserve POSIX and WSL ext4 tails even on Windows to avoid merging checkouts. */
 export function canonicalWorktreePath(pathValue: string, platform = process.platform): string {
@@ -205,12 +204,10 @@ export function resolveRegisteredWorktreePath(
 
 export function translateWorktreePath(
   worktreePath: string,
-  repoPath: string,
-  options: GitWorktreeExecOptions = {}
+  _repoPath: string,
+  _options: GitWorktreeExecOptions = {}
 ): string {
-  const prefix = 'worktree '
-  const translated = translateWslOutputPaths(`${prefix}${worktreePath}`, repoPath, options)
-  return translated.startsWith(prefix) ? translated.slice(prefix.length) : worktreePath
+  return worktreePath
 }
 
 /** A Windows drive path as Git lists it (`C:/…`); worktree ids use that spelling (#57602). */
