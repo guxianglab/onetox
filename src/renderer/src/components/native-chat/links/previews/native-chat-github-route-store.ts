@@ -1,10 +1,10 @@
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { HostAuthorityKey } from '../../../../../../shared/execution-host/host-authority'
-import type { GitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
+import type { GitHubIssueOrPRLink } from '../../../../../../shared/source-control/hosted-review/repository-links'
 import {
   githubHostFromIdentityKey,
   githubRepoIdentityKey
-} from '../../../../../../shared/github/repositories/repository-identity-key'
+} from '../../../../../../shared/git/remotes/repository-identity-key'
 import {
   getRepoSlugCacheVersion,
   nextRepoSlugFailureRetryDelay,

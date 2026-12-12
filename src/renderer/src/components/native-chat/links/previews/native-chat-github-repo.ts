@@ -25,12 +25,12 @@ import {
   isUnresolvedOwnerHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/repositories/repository-identity'
+import type { GitHubRepositoryIdentity } from '../../../../../../shared/source-control/hosted-review/repository-identity'
 import {
   githubHostFromIdentityKey,
   githubRepoIdentityKey,
   repoUpstreamIdentityKey
-} from '../../../../../../shared/github/repositories/repository-identity-key'
+} from '../../../../../../shared/git/remotes/repository-identity-key'
 import {
   githubReferenceRepo,
   type GitHubRepoReference

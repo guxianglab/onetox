@@ -12,7 +12,7 @@ import type { WorkspaceCreateErrorDisplay } from '@/lib/workspace/creation/works
 import type { SmartNameMode } from '../../../../../shared/new-workspace/smart-workspace-source-results'
 
 import type { SmartWorkspaceNameSelection } from '@/components/new-workspace/name-field/smart-workspace-name-field-model'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
+import type { GitHubWorkItem } from '../../../../../shared/source-control/hosted-review/work-item-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import type { JiraIssue } from '../../../../../shared/jira/jira-types'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'

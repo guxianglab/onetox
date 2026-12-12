@@ -1,6 +1,6 @@
 import { resolveRepoSlug } from '@/lib/workspace/catalog/repo-slug-index'
 import { readRepoSlugCache, repoSlugCacheKey } from '@/lib/workspace/catalog/repo-slug-cache'
-import type { GitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
+import type { GitHubIssueOrPRLink } from '../../../../../../shared/source-control/hosted-review/repository-links'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
@@ -16,7 +16,7 @@ import {
   githubHostFromIdentityKey,
   githubRepoIdentityKey,
   repoUpstreamIdentityKey
-} from '../../../../../../shared/github/repositories/repository-identity-key'
+} from '../../../../../../shared/git/remotes/repository-identity-key'
 
 export type RepoWithOriginKey = { repo: Repo; originKey: string | null }
 

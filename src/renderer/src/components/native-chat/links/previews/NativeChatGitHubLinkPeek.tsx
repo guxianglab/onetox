@@ -18,8 +18,8 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import {
   parseGitHubIssueOrPRLink,
   type GitHubIssueOrPRLink
-} from '../../../../../../shared/github/repositories/links'
-import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
+} from '../../../../../../shared/source-control/hosted-review/repository-links'
+import type { GitHubWorkItem } from '../../../../../../shared/source-control/hosted-review/work-item-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { HostAuthorityKey } from '../../../../../../shared/execution-host/host-authority'
 import {

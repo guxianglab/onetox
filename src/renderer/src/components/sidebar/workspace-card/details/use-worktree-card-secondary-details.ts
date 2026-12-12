@@ -12,7 +12,7 @@ import {
 } from '../../../../../../shared/workspace-attachments/workspace-attachments'
 import { toast } from 'sonner'
 
-import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
+import type { GitHubWorkItem } from '../../../../../../shared/source-control/hosted-review/work-item-types'
 import { openLinkedUrlInWorkspaceBrowser } from './worktree-card-linked-url-open'
 import './WorktreeCardMeta'
 import { hasWorktreeCardDetails } from '../metadata/WorktreeCardMetaBadges'
