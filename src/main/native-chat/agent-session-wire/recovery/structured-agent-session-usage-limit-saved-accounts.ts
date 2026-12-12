@@ -1,8 +1,7 @@
-// Where one home holds several saved accounts (agy's), a limited chat moves when the selected saved
-// account is another than the one its cut hit. Each account's (and group's) last known reset is
-// kept, so moving to an account still out of quota on the same group waits instead of releasing.
+// Where one home holds several saved accounts, a limited chat moves when the selected saved
+// account is another than the one its cut hit. Each account's last known reset is
+// kept, so moving to an account still out of quota waits instead of releasing.
 
-import { agyRecordQuotaGroup } from '../../../antigravity/agy-quota-group'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 
 /** A move to another saved account in the same home; `limitedUntil` when that account is still out. */
@@ -10,19 +9,19 @@ export type UsageLimitSavedAccountMove = { account: string; limitedUntil?: numbe
 
 export class UsageLimitSavedAccountResets {
   private readonly resets = new Map<string, number>()
-  private readonly agyGroups = new Map<string, { cursor: string | undefined; group: string }>()
 
+  /** Saved-account groups were an Antigravity quota concept; with it gone every provider shares one key. */
   groupFor(
-    id: string,
-    record: Pick<AgentSessionRecord, 'provider' | 'providerHandleChain'> | null | undefined
+    _id: string,
+    _record: Pick<AgentSessionRecord, 'provider' | 'providerHandleChain'> | null | undefined
   ): string {
-    return agyRecordQuotaGroup(record, this.agyGroups, id)
+    return ''
   }
 
   retain(shown: ReadonlySet<string>): void {
-    for (const id of this.agyGroups.keys()) {
+    for (const id of this.resets.keys()) {
       if (!shown.has(id)) {
-        this.agyGroups.delete(id)
+        this.resets.delete(id)
       }
     }
   }
@@ -85,6 +84,5 @@ export class UsageLimitSavedAccountResets {
 
   clear(): void {
     this.resets.clear()
-    this.agyGroups.clear()
   }
 }
