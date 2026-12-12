@@ -43,9 +43,6 @@ export function useAutomationsPageStoreState() {
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   const closeAutomationsPage = useAppStore((s) => s.closeAutomationsPage)
   const activeModal = useAppStore((s) => s.activeModal)
-  const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
-  const sshStateByEnvironment = useAppStore((s) => s.sshStateByEnvironment)
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
   const settings = useAppStore((s) => s.settings)
@@ -97,9 +94,6 @@ export function useAutomationsPageStoreState() {
     openSettingsTarget,
     closeAutomationsPage,
     activeModal,
-    sshConnectionStates,
-    sshStateByEnvironment,
-    sshTargetLabels,
     runtimeEnvironments,
     runtimeStatusByEnvironmentId,
     settings,

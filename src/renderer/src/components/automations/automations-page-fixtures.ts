@@ -22,7 +22,7 @@ export function makeAutomation(overrides: Partial<Automation> = {}): Automation 
     name: 'Nightly',
     prompt: 'Run the nightly sweep',
     precheck: null,
-    agentId: 'claude',
+    agentId: 'opencode',
     runContext: null,
     projectId: REPO_ID,
     executionTargetType: 'local',
@@ -55,7 +55,7 @@ export function makeBot(overrides: Partial<Bot> = {}): Bot {
     hostId: 'local',
     folder: 'ops-helper',
     folderWorkspaceId: 'fw-ops',
-    agent: 'claude',
+    agent: 'opencode',
     avatar: mascotAvatar('D1'),
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -128,8 +128,8 @@ export function makeRun(overrides: Partial<AutomationRun> = {}): AutomationRun {
 export function makeRunUsage(overrides: Partial<AutomationRunUsage> = {}): AutomationRunUsage {
   return {
     status: 'known',
-    provider: 'claude',
-    model: 'claude-opus-5',
+    provider: 'opencode',
+    model: 'deepseek-chat',
     inputTokens: 1_000,
     outputTokens: 500,
     cacheReadTokens: null,

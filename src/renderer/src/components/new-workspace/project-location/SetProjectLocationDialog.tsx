@@ -200,7 +200,6 @@ function SetProjectLocationDialogBody({
   if (browsing && remoteHost) {
     return (
       <CreateProjectParentBrowser
-        sshTargetId={remoteHost.kind === 'ssh' ? remoteHost.targetId : null}
         runtimeEnvironmentId={remoteHost.kind === 'runtime' ? remoteHost.environmentId : null}
         createParent={pathFields[browseField].value}
         onParentChange={pathFields[browseField].set}

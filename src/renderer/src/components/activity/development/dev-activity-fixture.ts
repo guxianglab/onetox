@@ -56,7 +56,7 @@ function fixtureTab(id: string, title: string, sortOrder: number): TerminalTab {
     color: null,
     sortOrder,
     createdAt: Date.now(),
-    launchAgent: id === 'dev-fixture-tab-1' ? 'codex' : 'claude'
+    launchAgent: id === 'dev-fixture-tab-1' ? 'opencode2' : 'opencode'
   }
 }
 
@@ -91,8 +91,8 @@ export function seedDevActivityFixture(): void {
       payload: {
         state: 'working',
         prompt: 'Refactor the activity filters and keep the list responsive.',
-        agentType: 'codex',
-        model: 'gpt-5-codex',
+        agentType: 'opencode2',
+        model: 'deepseek-chat',
         toolName: 'Edit',
         toolInput: 'activity-scope-filter.ts'
       },
@@ -104,8 +104,8 @@ export function seedDevActivityFixture(): void {
       payload: {
         state: 'waiting',
         prompt: 'Review the new empty-state copy before merging.',
-        agentType: 'claude',
-        model: 'claude-sonnet-4',
+        agentType: 'opencode',
+        model: 'deepseek-chat',
         lastAssistantMessage: 'The copy is ready for your review.'
       },
       timing: { updatedAt: now - 45_000, stateStartedAt: now - 120_000 },
@@ -116,8 +116,8 @@ export function seedDevActivityFixture(): void {
       payload: {
         state: 'done',
         prompt: 'Add a shortcut to focus the activity search field.',
-        agentType: 'codex',
-        model: 'gpt-5-codex',
+        agentType: 'opencode2',
+        model: 'deepseek-chat',
         lastAssistantMessage: 'Added the shortcut and covered it with a test.'
       },
       timing: { updatedAt: now - 5 * 60_000, stateStartedAt: now - 8 * 60_000 },

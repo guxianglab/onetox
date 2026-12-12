@@ -59,7 +59,7 @@ const store = {
   pendingAutomationRunNavigation: null,
   runtimeEnvironments: [],
   selectedId: null,
-  defaultAgent: 'claude',
+  defaultAgent: 'opencode',
   setSelectedId: () => undefined
 } as unknown as AutomationsPageStoreState
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: partial stub of only the fields the page's local state and refresh hook read.
@@ -75,11 +75,11 @@ const destination = {
 } as unknown as AutomationsPageDestinationState
 
 const devbox: ExternalAutomationUncheckedHost = {
-  key: 'ssh:devbox',
+  key: 'runtime:devbox',
   label: 'devbox',
-  reasons: ['ssh: connect to host devbox port 22: Connection refused'],
+  reasons: ['Connection to the server was refused'],
   entry: null,
-  removal: { hostId: 'ssh:devbox', target: { kind: 'ssh', targetId: 'devbox' } }
+  removal: { hostId: 'runtime:devbox', target: { kind: 'runtime', environmentId: 'devbox' } }
 }
 const removable: ExternalAutomationUncheckedSummary = {
   text: "Couldn't check devbox",

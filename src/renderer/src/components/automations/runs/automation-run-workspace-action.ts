@@ -1,4 +1,3 @@
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
 import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -6,13 +5,11 @@ import {
   activateAndRevealWorktree,
   activateAndRevealFolderWorkspace
 } from '@/lib/workspace/activation/worktree-activation'
-import { activateWslMovedWorkspace } from '@/lib/workspace/activation/wsl-moved-chat-activation'
 import { useAppStore } from '@/store/index'
 import { activateTerminalTabOnOwner } from '@/lib/workspace/tabs/terminal-tab-owner-activation'
 import { activateWebRuntimeSessionTab } from '@/runtime/web-session-tabs-sync/actions/web-runtime-session-tab-lifecycle'
 import { resolveWebSessionVisibleTabId } from '@/runtime/web-session-tabs-sync/navigation/web-session-focus-intent'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { buildAutomationRunOpenLayout } from './automation-run-pane-layout'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
@@ -192,14 +189,6 @@ async function openRunChat(
   const target = environmentId
     ? ({ kind: 'environment', environmentId } as const)
     : ({ kind: 'local' } as const)
-  if (isBotGroupMemberSession(sessionId)) {
-    await activateAiVaultStructuredSession(
-      { structuredSession: { workspaceId: worktreeId, sessionId } },
-      undefined,
-      target
-    )
-    return
-  }
   try {
     await openExistingStructuredSession(
       { workspaceId: worktreeId, sessionId },
@@ -215,10 +204,7 @@ async function openRunChat(
         present: (outcome, result) => {
           if (result.kind === 'opened') {
             const workspace = result.target.worktreeId
-            if (
-              useAppStore.getState().activeWorktreeId !== workspace &&
-              !activateWslMovedWorkspace(workspace)
-            ) {
+            if (useAppStore.getState().activeWorktreeId !== workspace) {
               revealWorkspace(workspace)
             }
           } else if (result.kind === 'failed' && result.failure.reason === 'workspace-missing') {

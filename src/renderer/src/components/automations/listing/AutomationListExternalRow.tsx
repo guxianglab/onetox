@@ -21,7 +21,6 @@ import type {
   ExternalAutomationJob,
   ExternalAutomationManager
 } from '../../../../../shared/automations/external/external-automation'
-import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { ExternalAutomationListEntry } from '../external/external-automation-list-entries'
 import type { ExternalAutomationScope } from '../external/external-automation-scope-client'
 import {
@@ -51,7 +50,6 @@ export type AutomationListExternalRowProps = {
   entry: ExternalAutomationListEntry
   selectedExternalKey: string | null | undefined
   relativeNow: number
-  sshConnectionStates: ReadonlyMap<string, Pick<SshConnectionState, 'status'>>
   externalActionKey: string | null
   /** The list spans more than one host. */
   showHost?: boolean
@@ -69,7 +67,6 @@ export function AutomationListExternalRow({
   showHost = false,
   selectedExternalKey,
   relativeNow,
-  sshConnectionStates,
   externalActionKey,
   onSelect,
   onRequestAction
@@ -78,15 +75,10 @@ export function AutomationListExternalRow({
   const intlLocale = useIntlLocale()
   const providerLabel = getExternalProviderLabel(entry.manager)
   const isSelected = selectedExternalKey === entry.key
-  const sshStatus =
-    entry.manager.target.type === 'ssh'
-      ? sshConnectionStates.get(entry.manager.target.connectionId)?.status
-      : undefined
   const disabledMessage = getExternalAutomationActionDisabledMessage(
     {
       manager: entry.manager,
       providerLabel,
-      sshStatus,
       actionInProgress: externalActionKey !== null
     },
     t

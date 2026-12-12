@@ -1,5 +1,4 @@
 import type { SetupTrustMismatch } from '../../../../../shared/worktree/create-types'
-import type { RuntimeEnvironmentSshBucket } from '../../../store/slices/ssh/runtime-environment-ssh'
 import React, { useRef } from 'react'
 import { RailPageBody, RAIL_PAGE_GUTTER_X, RailPageScroll } from '@/components/rail-page/RailPage'
 import { RailPageToolbar } from '@/components/rail-page/RailPageToolbar'
@@ -10,7 +9,6 @@ import type {
   ExternalAutomationManager
 } from '../../../../../shared/automations/external/external-automation'
 
-import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
@@ -96,8 +94,6 @@ export type AutomationsListPanelProps = {
   repoForRow?: (row: AutomationListRow) => Repo | undefined
   worktreeForRow?: (row: AutomationListRow, repo: Repo | undefined) => Worktree | undefined
   projectHostSetups: readonly ProjectHostSetup[]
-  sshConnectionStates: ReadonlyMap<string, Pick<SshConnectionState, 'status'>>
-  sshStateByEnvironment?: ReadonlyMap<string, RuntimeEnvironmentSshBucket>
   runtimeStatusByEnvironmentId: ReadonlyMap<string, RuntimeEnvironmentStatus>
   hostTargetFor: (row: AutomationListRow) => AutomationHostTarget | null
   hostLabelById?: ReadonlyMap<string, string>
@@ -150,8 +146,6 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
     repoForRow,
     worktreeForRow,
     projectHostSetups,
-    sshConnectionStates,
-    sshStateByEnvironment,
     runtimeStatusByEnvironmentId,
     hostTargetFor,
     hostLabelById,
@@ -284,8 +278,6 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
     repoForRow,
     worktreeForRow,
     projectHostSetups,
-    sshConnectionStates,
-    sshStateByEnvironment,
     runtimeStatusByEnvironmentId,
     hostTargetFor,
     hostLabelById,
@@ -376,7 +368,6 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
                         showHost={showHost}
                         selectedExternalKey={selectedExternalKey}
                         relativeNow={relativeNow}
-                        sshConnectionStates={sshConnectionStates}
                         externalActionKey={externalActionKey}
                         onSelect={(entryKey) => {
                           selectAutomationRow(null)

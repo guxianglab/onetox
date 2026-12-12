@@ -6,7 +6,6 @@ import { boundHostList } from '@/components/host-picker/bounded-host-list'
 
 export type EphemeralVmRecipeOption = NonNullable<OrcaHooks['environmentRecipes']>[number]
 
-export const RUN_TARGET_ADD_HOST_KEY = 'add-host'
 export const RUN_TARGET_MANAGE_HOSTS_KEY = 'manage-hosts'
 export const RUN_TARGET_RECIPES_KEY = 'per-workspace-env'
 
@@ -30,7 +29,6 @@ export type RunTargetHostOption = {
 export type RunTargetRowModel =
   | { key: string; kind: 'host'; option: RunTargetHostOption }
   | { key: typeof RUN_TARGET_RECIPES_KEY; kind: 'recipes' }
-  | { key: typeof RUN_TARGET_ADD_HOST_KEY; kind: 'add-host' }
   | { key: typeof RUN_TARGET_MANAGE_HOSTS_KEY; kind: 'manage-hosts' }
 
 export function getEphemeralVmLabel(t: Translate = translate): string {
@@ -110,17 +108,10 @@ function matchRecipes(
   )
 }
 
-function buildSubmenuRows(
-  hasRecipes: boolean,
-  hasAddHost: boolean,
-  hasManageHosts: boolean
-): RunTargetRowModel[] {
+function buildSubmenuRows(hasRecipes: boolean, hasManageHosts: boolean): RunTargetRowModel[] {
   const rows: RunTargetRowModel[] = []
   if (hasRecipes) {
     rows.push({ key: RUN_TARGET_RECIPES_KEY, kind: 'recipes' })
-  }
-  if (hasAddHost) {
-    rows.push({ key: RUN_TARGET_ADD_HOST_KEY, kind: 'add-host' })
   }
   if (hasManageHosts) {
     rows.push({ key: RUN_TARGET_MANAGE_HOSTS_KEY, kind: 'manage-hosts' })
@@ -128,19 +119,17 @@ function buildSubmenuRows(
   return rows
 }
 
-/** Filter host/recipe rows but always keep Add host reachable; other submenus require matching contents. */
+/** Filter host/recipe rows but always keep Manage hosts reachable; the recipes submenu requires matching contents. */
 export function buildRunTargetRows(
   {
     hostOptions,
     recipes,
     query,
-    hasAddHost,
     hasManageHosts = false
   }: {
     hostOptions: readonly RunTargetHostOption[]
     recipes: readonly EphemeralVmRecipeOption[]
     query: string
-    hasAddHost: boolean
     hasManageHosts?: boolean
   },
   t?: Translate
@@ -155,7 +144,7 @@ export function buildRunTargetRows(
   const hostRows = buildHostRows(hostOptions, trimmed)
   const rows: RunTargetRowModel[] = [
     ...hostRows.rows,
-    ...buildSubmenuRows(matchedRecipes.length > 0, hasAddHost, hasManageHosts)
+    ...buildSubmenuRows(matchedRecipes.length > 0, hasManageHosts)
   ]
   return { rows, matchedRecipes, hiddenHostCount: hostRows.hiddenHostCount }
 }

@@ -5,15 +5,9 @@ import { cn } from '@/lib/class-names'
 import { getScreenSubmitModifierLabel } from '@/lib/keyboard/screen-submit-shortcut'
 import { resolveProjectCloneUrlPrefill } from '@/lib/workspace/creation/project-clone-url-prefill'
 import { useContextualTour } from '@/components/contextual-tours/use-contextual-tour'
-import {
-  AddRemoteHostDialog,
-  type AddRemoteHostMode
-} from '@/components/sidebar/host-admission/ssh/AddRemoteHostDialog'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type * as SetProjectLocationDialogModule from '@/components/new-workspace/project-location/SetProjectLocationDialog'
 import { unwrapRuntimeRpcResult } from '@/runtime/rpc/calls/runtime-rpc-result'
-import { withUiConnectTimeout } from '@/ssh/ssh-connect-ui-timeout'
-import { isSshConnectInFlight, trackSshConnect } from '@/ssh/ssh-connect-in-flight'
 import { useTranslate } from '@/i18n/use-translate'
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { AddRepoDialogEntryRequest } from '@/components/sidebar/project-admission/dialog/add-repo-dialog-types'
@@ -33,7 +27,6 @@ import {
 } from './new-workspace-composer-card-props'
 import type { NeedsSetupProjectHostOption } from '../../../lib/workspace/creation/project-host-setup-options'
 import { toastHostConnectFailure } from './new-workspace-composer-host-connect-failure'
-import { getSshStatusLabel } from './new-workspace-composer-ssh-status'
 import { useNewWorkspaceComposerFileDrop } from './use-new-workspace-composer-file-drop'
 import { useComposerFileDragOver } from './use-composer-file-drag-over'
 import { buildDefaultAgentSettingsUpdate } from '../../../../../shared/agent-launch/choices/default-agent-settings'
@@ -100,20 +93,6 @@ export default function NewWorkspaceComposerCard(
   const projectDescriptionId = React.useId()
   const [sparseDraftState, setSparseDraftState] = React.useState<SparsePresetDraftState>('idle')
   const sparseHasUnsavedChanges = sparseDraftState === 'unsaved'
-  const [addRemoteHostMode, setAddRemoteHostMode] = React.useState<AddRemoteHostMode | null>(null)
-  const [addWslDistro, setAddWslDistro] = React.useState<string>()
-  const remoteHostDialogOpenRef = React.useRef(false)
-  const handleRemoteHostModeChange = React.useCallback(
-    (nextMode: AddRemoteHostMode | null): void => {
-      const nextOpen = nextMode !== null
-      if (remoteHostDialogOpenRef.current !== nextOpen) {
-        remoteHostDialogOpenRef.current = nextOpen
-        onNestedDialogOpenChange?.(nextOpen)
-      }
-      setAddRemoteHostMode(nextMode)
-    },
-    [onNestedDialogOpenChange]
-  )
   const [setLocationOption, setSetLocationOption] =
     React.useState<NeedsSetupProjectHostOption | null>(null)
   // Retain the dialog while its cleared option drives the close animation.
@@ -144,9 +123,6 @@ export default function NewWorkspaceComposerCard(
     readyProjectHostSetupOptions.length > 0 ||
     ephemeralVmRecipes.length > 0 ||
     needsSetupProjectHostSetupOptions.length > 0
-  const sshStatusLabel = selectedRepoSshStatus
-    ? getSshStatusLabel(selectedRepoSshStatus)
-    : t('auto.components.NewWorkspaceComposerCard.notConnected', 'Not connected')
   const connectButtonLabel =
     selectedRepoSshStatus === 'disconnected' || selectedRepoSshStatus === null
       ? t('auto.components.NewWorkspaceComposerCard.connect', 'Connect')
@@ -219,20 +195,11 @@ export default function NewWorkspaceComposerCard(
   const handleConnectRunTargetHost = React.useCallback(
     async (option: NeedsSetupProjectHostOption): Promise<void> => {
       const action = option.connectAction
-      if (!action) {
+      if (!action || action.kind !== 'runtime') {
         return
       }
+      // Why: only an explicit connect lifts the sign-in gate, so a password host can prompt.
       try {
-        if (action.kind === 'ssh') {
-          if (isSshConnectInFlight(action.targetId)) {
-            return
-          }
-          await withUiConnectTimeout(
-            trackSshConnect(action.targetId, window.api.ssh.connect({ targetId: action.targetId }))
-          )
-          return
-        }
-        // Why: only an explicit connect lifts the sign-in gate, so a password host can prompt.
         const response = await window.api.runtimeEnvironments.connect({
           selector: action.environmentId,
           timeoutMs: 15_000
@@ -240,9 +207,7 @@ export default function NewWorkspaceComposerCard(
         unwrapRuntimeRpcResult<RuntimeStatus>(response)
         await useAppStore.getState().readRuntimeHostStatusSnapshots()
       } catch (error) {
-        if (action.kind === 'runtime') {
-          await useAppStore.getState().readRuntimeHostStatusSnapshots()
-        }
+        await useAppStore.getState().readRuntimeHostStatusSnapshots()
         toastHostConnectFailure(action, error)
       }
     },
@@ -297,19 +262,11 @@ export default function NewWorkspaceComposerCard(
           projectDescriptionId={projectDescriptionId}
           onAddProject={handleAddProject}
           onAddProjectEntryRequest={handleAddProjectEntryRequest}
-          handleOpenRemoteHostDialog={handleRemoteHostModeChange}
           focusNameInput={focusNameInput}
           shouldShowRunTargetPicker={shouldShowRunTargetPicker}
           handleProjectHostSetupChange={(setupId) => onProjectHostSetupChange?.(setupId)}
-          handleAddSshHost={() => handleRemoteHostModeChange('ssh')}
-          handleAddRemoteServer={() => handleRemoteHostModeChange('server')}
-          handleAddWslDistro={(distro) => {
-            setAddWslDistro(distro)
-            handleRemoteHostModeChange('wsl')
-          }}
           handleConnectRunTargetHost={handleConnectRunTargetHost}
           handleSetLocation={handleSetLocation}
-          sshStatusLabel={sshStatusLabel}
           connectButtonLabel={connectButtonLabel}
           selectedProjectName={selectedProjectName}
         />
@@ -357,11 +314,6 @@ export default function NewWorkspaceComposerCard(
           submitShortcutModifierLabel={getScreenSubmitModifierLabel()}
         />
       </div>
-      <AddRemoteHostDialog
-        mode={addRemoteHostMode}
-        onOpenChange={handleRemoteHostModeChange}
-        wslDistro={addWslDistro}
-      />
       {setLocationDialogMounted ? (
         <React.Suspense fallback={null}>
           <SetProjectLocationDialog

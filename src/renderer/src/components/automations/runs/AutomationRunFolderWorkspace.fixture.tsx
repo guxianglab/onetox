@@ -8,7 +8,7 @@ import { getAutomationRunViewState } from './automation-run-view-state'
 import { getAutomationRunDetailsWorkspaceName } from './automation-run-workspace-display'
 
 const timestamp = Date.UTC(2026, 10, 20, 19)
-const automation = makeAutomation({ name: 'Nightly triage', agentId: 'codex' })
+const automation = makeAutomation({ name: 'Nightly triage', agentId: 'opencode2' })
 const workspaceId = folderWorkspaceKey('sample-folder')
 const run = makeRun({
   runNumber: 12,

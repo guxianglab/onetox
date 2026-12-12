@@ -8,7 +8,6 @@ import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-
 import { useAppStore } from '@/store/index'
 import { mergeFetchedWorktrees } from '@/store/slices/worktrees/listing/fetched-worktree-merge'
 import { workspaceCatalogConfirmsAbsence } from '@/store/workspaces/catalog/workspace-catalog-absence'
-import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { AutomationRunDetailsPage } from './AutomationRunDetailsPage'
 import { resolveAutomationRunTarget } from './automation-run-open-target'
@@ -21,7 +20,7 @@ import { makeAutomation, makeRun, makeRunUsage } from '../automations-page-fixtu
 const NOW = Date.UTC(2026, 10, 20, 19, 0)
 const HOUR = 60 * 60 * 1000
 
-const automation = makeAutomation({ name: 'Nightly triage', agentId: 'codex' })
+const automation = makeAutomation({ name: 'Nightly triage', agentId: 'opencode2' })
 
 // Newest first, as the page receives them.
 const runs = [24, 23, 22].map((runNumber, index) => {
@@ -304,7 +303,7 @@ function applyWorkspaceCatalog(hostId: ExecutionHostId, authoritative: boolean):
     hostId === PAIRED_HOST_ID
       ? {
           environmentId: PAIRED_ENVIRONMENT_ID,
-          connectionGeneration: getEnvironmentSshStateGeneration(PAIRED_ENVIRONMENT_ID),
+          connectionGeneration: 0,
           runtimeConnectionGeneration:
             getRuntimeEnvironmentConnectionGeneration(PAIRED_ENVIRONMENT_ID)
         }

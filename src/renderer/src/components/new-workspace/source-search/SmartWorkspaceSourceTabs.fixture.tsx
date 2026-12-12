@@ -31,7 +31,7 @@ export const tooltip = defineFixture({
     </div>
   ),
   interact: async (frame) => {
-    const trigger = frame.querySelector('[data-smart-name-mode="github"]')
+    const trigger = frame.querySelector('[data-smart-name-mode="gitlab"]')
     trigger?.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }))
     trigger?.dispatchEvent(new FocusEvent('focus'))
     await new Promise((resolve) => setTimeout(resolve, 800))
