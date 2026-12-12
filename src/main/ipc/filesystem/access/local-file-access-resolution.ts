@@ -67,7 +67,7 @@ export async function resolveUserNamedRegularFile(
   store: RuntimeStore
 ): Promise<string> {
   const filePath = await resolveLocalRequestPath(targetPath, USER_FILE_ACCESS, store, 'read')
-  if (!(await stat(filePath))).isFile()) {
+  if (!(await stat(filePath)).isFile()) {
     throw new Error(NOT_A_REGULAR_FILE_MESSAGE)
   }
   return filePath
@@ -100,9 +100,7 @@ async function resolveDocumentResourcePath(
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
   const realTarget = resolve(await realpath(resolvedTarget))
-  if (
-    !isDescendantOrEqual(realTarget, resolve(await realpath(documentFolder)))
-  ) {
+  if (!isDescendantOrEqual(realTarget, resolve(await realpath(documentFolder)))) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
   if (isRefusedAutomaticLoadPath(realTarget)) {
