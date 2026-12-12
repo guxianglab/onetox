@@ -8,7 +8,6 @@ import {
   getPreferredPairedRuntimeConnection,
   type KnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/orcad-managed-tunnel-identity'
 import { recoverRefusedPairing } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { recordRuntimeEnvironmentUsage } from '../../../../shared/remote-runtime/host-store/runtime-environment-usage-record'
 import { RuntimeHostStatusOwner } from '../../../../shared/remote-runtime/host-status/runtime-host-status-owner'
@@ -28,13 +27,7 @@ import {
 } from '../connections/runtime-environment-capability-evidence'
 import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtime-environment-manual-disconnect'
 import { runtimeEnvironmentChangedFailure } from '../requests/runtime-environment-revision-guard'
-import { resolveManagedRuntimeEnvironment } from '../managed-orcad/runtime-environment-managed-tunnel'
-import { isRecipeVmEnvironmentAsleep } from '../../../ephemeral-vm/recipe-vm-asleep'
 import { noteRuntimeEnvironmentStatusContact } from './runtime-environment-contact-loss'
-import {
-  RUNTIME_ENVIRONMENT_ASLEEP_ERROR_CODE,
-  RUNTIME_ENVIRONMENT_ASLEEP_MESSAGE
-} from '../../../../shared/remote-runtime/recipe-vm-wake'
 import { pairedRuntimeConnectionToken } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { sharedHostEnvironment } from '../../../../shared/remote-runtime/pairing/shared-host-keys'
 import { isTeammateViewOwner } from '../../../../shared/workspace/identity/teammate-view-owner-name'
@@ -61,10 +54,7 @@ async function answerRefusedPairing(
   try {
     outcome = await recovery
   } catch (error) {
-    const code = managedOrcadRefusalNeedingUserCode(error)
-    return code && error instanceof Error
-      ? runtimeHostStatusFailure(code, error.message)
-      : runtimeHostStatusError(error)
+    return runtimeHostStatusError(error)
   }
   if (outcome === null) {
     return refused
@@ -103,32 +93,9 @@ export function createRuntimeEnvironmentStatusOwner(
     const incarnation = getRuntimeEnvironmentCapabilityIncarnation(environment.id)
     const isCurrent = (): boolean =>
       getRuntimeEnvironmentCapabilityIncarnation(environment.id) === incarnation
-    // A sleeping VM's health probe would be the dial that wakes it; answer without dialing.
-    // (A tunnelled server is refused the same way by its preparation below.)
-    if (await isRecipeVmEnvironmentAsleep(userDataPath, environment.id)) {
-      return runtimeHostStatusFailure(
-        RUNTIME_ENVIRONMENT_ASLEEP_ERROR_CODE,
-        RUNTIME_ENVIRONMENT_ASLEEP_MESSAGE
-      )
-    }
     signal.throwIfAborted()
     if (!isCurrent()) {
       return runtimeEnvironmentChangedFailure(environment, 'status.get')
-    }
-    if (environment.connectionDependency === 'ssh-tunnel') {
-      try {
-        await resolveManagedRuntimeEnvironment(userDataPath, environment.id)
-      } catch (error) {
-        const code = managedOrcadRefusalNeedingUserCode(error)
-        if (code && error instanceof Error) {
-          return runtimeHostStatusFailure(code, error.message)
-        }
-        throw error
-      }
-      if (!isCurrent()) {
-        return runtimeEnvironmentChangedFailure(environment, 'status.get')
-      }
-      signal.throwIfAborted()
     }
     evidence = captureRuntimeEnvironmentCapabilityEvidence(environment.id, connection)
     let response: RuntimeHostStatusResponse
