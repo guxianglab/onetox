@@ -25,7 +25,6 @@ import {
   type ServeOrcaAppArgs
 } from '../../../../shared/remote-runtime/serve-supervisor/orcad-serve-argv'
 import { ORCA_SERVE_APPIMAGE_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
-import { SPEECH_RECOGNIZER_DIR_ENV } from '../../../../shared/speech/native-recognizer/speech-recognizer-package'
 import {
   ORCA_SERVE_CANDIDATE_TXN_ENV,
   ORCA_SERVE_SUPERVISOR_IPC_ENV,
@@ -112,7 +111,6 @@ export function orcadServeProcessSpec(
   userDataPath: string,
   baseEnv: NodeJS.ProcessEnv,
   webClientRoot?: string,
-  speechRecognizerDir?: string,
   appImagePath?: string,
   supervisor?: OrcadSupervisorOwnership
 ): ProcessSpec {
@@ -122,7 +120,6 @@ export function orcadServeProcessSpec(
     ORCA_USER_DATA: userDataPath,
     ORCA_VERSION: selection.version,
     // Always set: a value inherited from an Orca terminal would name another install's copy.
-    [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
     [ORCA_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.
     [ORCA_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '',
@@ -157,8 +154,6 @@ export function serveWithOrcad(
   baseEnv: NodeJS.ProcessEnv,
   /** The app's browser client; the slot does not carry one, so orcad serves it from here. */
   webClientRoot?: string,
-  /** orcad’s slot has no speech recognizer; use the app’s copy. */
-  speechRecognizerDir?: string,
   appImagePath?: string
 ): Promise<number> {
   const spec = orcadServeProcessSpec(
@@ -167,7 +162,6 @@ export function serveWithOrcad(
     userDataPath,
     baseEnv,
     webClientRoot,
-    speechRecognizerDir,
     appImagePath
   )
   const spawnChild = shouldRedactSupervisedStdout(args.supervise === true)

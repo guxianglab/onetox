@@ -27,7 +27,6 @@ export const ORCAD_CHILD_ENTRY_POINTS = {
   daemonRelay: 'src/main/daemon/daemon-relay-entry.ts',
   writer: 'src/main/persistence/profile-state/writer/profile-state-writer-worker-entry.ts',
   backup: 'src/main/persistence/profile-state/backup/profile-state-backup-worker-entry.ts',
-  sessionSearch: 'src/main/ai-vault-search/worker/session-search-worker-entry.ts',
   foreignSqliteReader: 'src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry.ts',
   journalSql: 'src/main/native-chat/agent-session-journal/journal-sql-worker-entry.ts',
   journalSqlReader: 'src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts',
@@ -37,26 +36,11 @@ export const ORCAD_CHILD_ENTRY_POINTS = {
     'src/main/runtime/orchestration/db/reader-worker/orchestration-reader-entry.ts',
   portScanCommandWorker: 'src/main/ports/port-scan-command-worker-entry.ts',
   commandPathDirectoryWorker: 'src/main/ipc/command-path/command-path-directory-worker-entry.ts',
-  sessionScanner: 'src/main/ai-vault/scan-service/session-scanner-service-entry.ts',
   workerThreadChildProcess:
     'src/main/worker-thread-child-process/worker-thread-child-process-entry.ts',
-  claudeProfileSetup:
-    'src/main/claude-accounts/profiles/setup/claude-profile-setup-worker-entry.ts',
-  codexHistoryDiskUsage:
-    'src/main/codex/history/disk-usage/codex-history-disk-usage-worker-entry.ts',
-  codexAccountCopies: 'src/main/codex/history/shared-store/codex-account-copies-worker-entry.ts',
-  githubCacheWriter:
-    'src/main/persistence/loading-store/github-cache/github-cache-writer-worker-entry.ts',
-  codexRolloutHistoryReferences:
-    'src/main/codex/history/cleanup/codex-rollout-history-references-worker-entry.ts',
-  codexProjectTrust: 'src/main/codex/trust/project-trust/codex-project-trust-worker-entry.ts',
-  claudeConversationFork: 'src/main/claude/transcripts/claude-conversation-fork-worker-entry.ts',
-  usageScanWorker: 'src/main/usage/scan-worker/usage-scan-worker-entry.ts',
   workspaceSpaceScanWorker:
     'src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.ts',
-  sttWorker: 'src/main/speech/stt-worker.ts',
-  computerSidecar: 'src/main/computer/computer-sidecar.ts',
-  googlePdfText: 'src/main/google/google-pdf-text-worker-entry.ts'
+  computerSidecar: 'src/main/computer/computer-sidecar.ts'
 }
 
 /** Each child ships flat beside orcad.js under its source basename; the runtime resolvers look there. */
