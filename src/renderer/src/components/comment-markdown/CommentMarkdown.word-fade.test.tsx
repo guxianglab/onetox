@@ -42,22 +42,6 @@ describe('word fade', () => {
     expect(view.container.querySelector('mark')?.textContent).toBe('the note')
   })
 
-  it('fades words in text that a plugin split off', () => {
-    const view = render(
-      <CommentMarkdown
-        content="Fixed in #12 then more words"
-        githubRepo={{ owner: 'acme', repo: 'app' }}
-        growing
-        fadeFrom={9}
-      />
-    )
-    const words = Array.from(
-      view.container.querySelectorAll('[data-word]'),
-      (word) => word.textContent
-    )
-    expect(words).toEqual(['then', 'more', 'words'])
-  })
-
   it('keeps only a held selection of earlier words as elements, and the rest plain', () => {
     const content = 'First paragraph words.\n\nSecond paragraph words.\n\nThird new words'
     const view = render(

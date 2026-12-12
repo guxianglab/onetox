@@ -7,8 +7,6 @@ import remarkFrontmatter from 'remark-frontmatter'
 import remarkGfm from 'remark-gfm'
 import { remarkMarkdownDocLinks } from '../../markdown/documents/markdown-doc-links'
 import { MARKDOWN_FRONT_MATTER_FORMATS } from '../../markdown/source-scanning/markdown-frontmatter'
-import { GITHUB_CALLOUT_SANITIZE_ATTRIBUTE } from '../../../../../../shared/github/markdown/github-callouts'
-import { remarkGitHubCallouts } from '../../../../../../shared/markdown/remark-github-callouts'
 import { remarkLineBreaks } from '../../../../../../shared/markdown/remark-line-breaks'
 import { remarkAutolinkLiteralProseBoundary } from '@/lib/markdown/remark-autolink-literal-prose-boundary'
 import { rehypePierreHighlight } from '@/lib/markdown/markdown-code-highlight'
@@ -99,10 +97,6 @@ const markdownPreviewSanitizeSchema = {
     ...defaultSchema.attributes,
     '*': [...(defaultSchema.attributes?.['*'] ?? []), 'id'],
     a: [...(defaultSchema.attributes?.a ?? []), 'href', 'title'],
-    blockquote: [
-      ...(defaultSchema.attributes?.blockquote ?? []),
-      GITHUB_CALLOUT_SANITIZE_ATTRIBUTE
-    ],
     code: [
       ...(defaultSchema.attributes?.code ?? []),
       ['className', /^language-[\w-]+$/, 'math-inline', 'math-display']
@@ -134,7 +128,6 @@ export const MARKDOWN_REMARK_PLUGINS: MarkdownPluginList = [
   remarkGfm,
   remarkAutolinkLiteralProseBoundary,
   remarkCjkFriendly,
-  remarkGitHubCallouts,
   remarkLineBreaks,
   [remarkFrontmatter, MARKDOWN_FRONT_MATTER_FORMATS],
   remarkWindowsDriveFileLinks,

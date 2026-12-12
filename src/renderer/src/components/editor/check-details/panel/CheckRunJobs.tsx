@@ -7,8 +7,10 @@ import {
   MinusCircle,
   XCircle
 } from 'lucide-react'
-import { isGitLabAllowedFailureJob } from '@/components/github/pr-check-presentation'
-import { CHECK_COLOR } from '@/components/right-sidebar/checks-panel/presentation/check-presentation'
+import {
+  CHECK_COLOR,
+  isGitLabAllowedFailureJob
+} from '@/components/right-sidebar/checks-panel/presentation/check-presentation'
 import { CheckJobLogTail } from '@/components/right-sidebar/checks-panel/logs/check-job-log-tail'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -16,7 +18,7 @@ import type {
   PRCheckDetail,
   PRCheckJob,
   PRCheckStep
-} from '../../../../../../shared/github/checks/check-types'
+} from '../../../../../../shared/source-control/hosted-review/check-types'
 import {
   resolveStepOutcome,
   summarizeJobSteps,
