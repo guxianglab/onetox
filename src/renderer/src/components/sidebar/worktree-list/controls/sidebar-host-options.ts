@@ -80,7 +80,8 @@ export type SidebarHostScopeOption = {
 export function buildSidebarHostOptions(
   args: {
     repos: readonly Pick<Repo, 'connectionId' | 'executionHostId'>[]
-    sshTargetLabels: ReadonlyMap<string, string>
+    /** SSH targets no longer exist; absent means no configured SSH labels. */
+    sshTargetLabels?: ReadonlyMap<string, string>
     sshConnectionStates?: ReadonlyMap<string, SshConnectionState>
     settings: Pick<GlobalSettings, 'activeRuntimeEnvironmentId'> | null | undefined
     // Reuse live server status for compatibility and health without re-probing.
@@ -100,7 +101,7 @@ export function buildSidebarHostOptions(
   },
   t?: Translate
 ): SidebarHostOption[] {
-  const configuredSshTargetIds = new Set(args.sshTargetLabels.keys())
+  const configuredSshTargetIds = new Set(args.sshTargetLabels?.keys() ?? [])
   const projectSshTargetIds = new Set<string>()
   for (const repo of args.repos) {
     if (repo.connectionId?.trim()) {
@@ -125,8 +126,6 @@ export function buildSidebarHostOptions(
   return buildExecutionHostRegistry({
     repos: args.repos,
     settings: args.settings,
-    sshTargetLabels: args.sshTargetLabels,
-    sshConnectionStates: args.sshConnectionStates,
     runtimeEnvironments: args.runtimeEnvironments,
     runtimeStatusByEnvironmentId: args.runtimeStatusByEnvironmentId,
     hostLabelOverrides: args.hostLabelOverrides,

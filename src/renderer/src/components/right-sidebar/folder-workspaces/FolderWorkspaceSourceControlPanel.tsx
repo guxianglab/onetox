@@ -44,7 +44,6 @@ type SectionProps = {
 
 const WorktreeSection = memo(
   function WorktreeSection({ owner, scrollRoot, refreshers }: SectionProps) {
-    const t = useTranslate()
     useUiLanguageRevision()
     const id = owner.worktreeId
     const entries = useAppStore((state) => state.gitStatusByWorktree[id] ?? EMPTY_ENTRIES)
@@ -142,14 +141,7 @@ const WorktreeSection = memo(
           actionsSlotRef={setActionsSlot}
         />
         {isExpanded &&
-          (!connected ? (
-            <div className="px-4 pb-2 text-xs text-muted-foreground">
-              {t(
-                'auto.components.rightSidebar.FolderWorkspaceSourceControl.reconnect',
-                'Reconnect to see this worktree’s changes.'
-              )}
-            </div>
-          ) : !bodyShown ? (
+          (!bodyShown ? (
             <div className="h-24 space-y-2 p-3" aria-busy="true">
               <div className="h-2 w-3/4 rounded bg-muted" />
               <div className="h-2 w-1/2 rounded bg-muted" />

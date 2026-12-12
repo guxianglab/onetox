@@ -60,7 +60,7 @@ export function HostedReviewHeaderLink({
   const ReviewIcon = review.provider === 'gitlab' ? GitMerge : GitPullRequestArrow
   const content = (
     <>
-      <ReviewIcon review={review} className="size-3 shrink-0" aria-hidden="true" />
+      <ReviewIcon className="size-3 shrink-0" aria-hidden="true" />
       <span className="underline decoration-border underline-offset-2 opacity-80 group-hover:decoration-foreground group-focus-visible:decoration-foreground">
         {label}
       </span>
