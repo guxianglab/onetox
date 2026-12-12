@@ -11,7 +11,7 @@ import { agentMenuShortcutLabels } from './agent-menu-shortcut-labels'
 describe('agentMenuShortcutLabels', () => {
   // A hand-edited file can give the Dashboard toggle the same chord as an agent's new-tab shortcut.
   const keybindings: KeybindingOverrides = {
-    [agentTabActionId('claude')]: ['Mod+Alt+Shift+J'],
+    [agentTabActionId('opencode')]: ['Mod+Alt+Shift+J'],
     'dashboard.toggle': ['Mod+Alt+Shift+J']
   }
 
@@ -20,7 +20,7 @@ describe('agentMenuShortcutLabels', () => {
       experimentalAgentDashboardPopout: false
     })
     expect(
-      agentMenuShortcutLabels('wt-1', keybindings, 'darwin', false, unavailable).get('claude')
+      agentMenuShortcutLabels('wt-1', keybindings, 'darwin', false, unavailable).get('opencode')
     ).toBeTruthy()
   })
 })
@@ -29,8 +29,8 @@ describe('agentPickerSurfaceReady', () => {
   // Its chat installs the agent first, while its CLI is ready; a launch chord only belongs beside the ready one.
   const entry = {
     rows: [
-      { kind: 'chat', agent: 'claude', setup: true },
-      { kind: 'cli', agent: 'claude' }
+      { kind: 'chat', agent: 'opencode', setup: true },
+      { kind: 'cli', agent: 'opencode' }
     ] satisfies NewTabAgentMenuRow[]
   }
 

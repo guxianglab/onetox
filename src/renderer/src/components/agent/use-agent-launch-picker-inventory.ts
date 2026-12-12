@@ -87,7 +87,7 @@ export function useAgentLaunchPickerInventorySource(
   const settings = context ? context.settings : state.settings
   const pickerRoute = () =>
     buildRouteInputForStatuses(store.getState(), readRuntimeStatusesForView(store), {
-      agent: 'claude',
+      agent: 'opencode',
       workspace: context?.workspace ?? {
         kind: worktreeId ? workspaceKindForWorktreeId(worktreeId) : 'floating',
         ...(worktreeId ? { worktreeId } : {})

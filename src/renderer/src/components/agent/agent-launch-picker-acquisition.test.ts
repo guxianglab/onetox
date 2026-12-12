@@ -11,8 +11,8 @@ import {
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 
 const ENTRY: AgentPickerEntry = {
-  agent: 'antigravity',
-  label: 'Antigravity',
+  agent: 'opencode2',
+  label: 'OpenCode 2',
   rows: [],
   surfaces: ['chat'],
   defaultSurface: 'chat',
@@ -44,11 +44,11 @@ it('a Refresh of a settled catalog shows what the listing it started found', asy
       },
       support: async () => undefined
     },
-    { publish: (entries) => (shown = entries), selected: () => 'antigravity' }
+    { publish: (entries) => (shown = entries), selected: () => 'opencode2' }
   )
   await settle()
   expect(shown[0].catalogRead).toBe('settled')
-  retryAgentPickerCatalog('refresh-settled', 'antigravity', true)
+  retryAgentPickerCatalog('refresh-settled', 'opencode2', true)
   await settle()
   expect(shown[0].catalog.origin !== 'unknown' && shown[0].catalog.models[0].id).toBe(
     'after-refresh'
@@ -109,11 +109,11 @@ it('demands efforts on selection sequentially without losing queued models', asy
 })
 
 it('unlocks Pi model and effort selection once empty launch support settles without injecting defaults', async () => {
-  const piCatalog = catalog('anthropic/claude-sonnet-4-5')
+  const piCatalog = catalog('deepseek-chat')
   const piEntry: AgentPickerEntry = {
     ...ENTRY,
-    agent: 'pi',
-    label: 'Pi',
+    agent: 'opencode',
+    label: 'OpenCode',
     structuredDefaultsPending: true,
     catalog: piCatalog,
     catalogRead: 'settled'
@@ -130,7 +130,7 @@ it('unlocks Pi model and effort selection once empty launch support settles with
           resolveSupport = resolve
         })
     },
-    { publish: (entries) => (shown = entries), selected: () => 'pi' }
+    { publish: (entries) => (shown = entries), selected: () => 'opencode' }
   )
 
   expect(shown[0].structuredDefaultsPending).toBe(true)

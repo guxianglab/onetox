@@ -6,60 +6,12 @@ import { TaskPageFrame } from './Frame'
 
 type TaskDialogProps = { model: TaskPageComposerActionsModel }
 
-const LazyGitHubIssueDialog = lazyWithRetry(
-  () =>
-    import('./github/issue-creation/IssueDialog').then((m) => ({
-      default: m.TaskPageGitHubIssueDialog
-    })),
-  { reloadKey: 'task-page-github-issue-dialog' }
-)
-
-const LazyLinearProjectDialog = lazyWithRetry(
-  () =>
-    import('./linear/creation/ProjectDialog').then((m) => ({
-      default: m.TaskPageLinearProjectDialog
-    })),
-  { reloadKey: 'task-page-linear-project-dialog' }
-)
-
-const LazyLinearIssueDialog = lazyWithRetry(
-  () =>
-    import('./linear/creation/IssueDialog').then((m) => ({
-      default: m.TaskPageLinearIssueDialog
-    })),
-  { reloadKey: 'task-page-linear-issue-dialog' }
-)
-
-const LazyJiraIssueDialog = lazyWithRetry(
-  () =>
-    import('./jira/creation/IssueDialog').then((m) => ({
-      default: m.TaskPageJiraIssueDialog
-    })),
-  { reloadKey: 'task-page-jira-issue-dialog' }
-)
-
 const LazyGitLabDialog = lazyWithRetry(
   () =>
     import('./gitlab/Dialog').then((m) => ({
       default: m.TaskPageGitLabDialog
     })),
   { reloadKey: 'task-page-gitlab-dialog' }
-)
-
-const LazyLinearConnectDialog = lazyWithRetry(
-  () =>
-    import('./linear/ConnectDialog').then((m) => ({
-      default: m.TaskPageLinearConnectDialog
-    })),
-  { reloadKey: 'task-page-linear-connect-dialog' }
-)
-
-const LazyJiraConnectDialog = lazyWithRetry(
-  () =>
-    import('./jira/ConnectDialog').then((m) => ({
-      default: m.TaskPageJiraConnectDialog
-    })),
-  { reloadKey: 'task-page-jira-connect-dialog' }
 )
 
 /** Mounts a lazy dialog on first open and keeps it mounted so Radix exit animations complete. */
@@ -94,41 +46,9 @@ export function TaskPageSurface({
     >
       <TaskPageFrame model={model} />
 
-      <DeferredTaskDialog open={model.newIssueOpen} Dialog={LazyGitHubIssueDialog} model={model} />
-
-      <DeferredTaskDialog
-        open={model.newLinearProjectOpen}
-        Dialog={LazyLinearProjectDialog}
-        model={model}
-      />
-
-      <DeferredTaskDialog
-        open={model.newLinearIssueOpen}
-        Dialog={LazyLinearIssueDialog}
-        model={model}
-      />
-
-      <DeferredTaskDialog
-        open={model.newJiraIssueOpen}
-        Dialog={LazyJiraIssueDialog}
-        model={model}
-      />
-
       <DeferredTaskDialog
         open={model.gitlabDialogItem !== null}
         Dialog={LazyGitLabDialog}
-        model={model}
-      />
-
-      <DeferredTaskDialog
-        open={model.linearConnectOpen}
-        Dialog={LazyLinearConnectDialog}
-        model={model}
-      />
-
-      <DeferredTaskDialog
-        open={model.jiraConnectOpen}
-        Dialog={LazyJiraConnectDialog}
         model={model}
       />
     </div>

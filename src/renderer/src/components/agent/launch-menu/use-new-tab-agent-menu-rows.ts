@@ -108,7 +108,7 @@ export function useAgentMenuObservation(
     [worktreeId, repoId, repoHostId]
   )
   const terminalPending = useAppStateValueWithHostStatuses(terminalPendingSelector)
-  const input = buildRouteInputForStatuses(state, hostStatuses, { agent: 'claude', workspace })
+  const input = buildRouteInputForStatuses(state, hostStatuses, { agent: 'opencode', workspace })
   const hostPreferences = useHostAgentMenuSettings(
     unresolvedTarget ? null : facts,
     desktopSettings,
@@ -140,8 +140,6 @@ export function useAgentMenuObservation(
     readHostStructuredAgents(facts.executionHostId, hostStatuses)?.map(({ agent }) => agent)
   const chatAgents = [
     ...new Set([
-      'claude',
-      'codex',
       ...(localCatalog ?? []),
       ...(hostCatalog ?? []),
       ...Object.keys(settings?.nativeChatProviders ?? {})
