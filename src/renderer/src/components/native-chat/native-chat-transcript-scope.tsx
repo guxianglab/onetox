@@ -33,10 +33,7 @@ export function NativeChatTranscriptScope({
     <NativeChatVisualOwnerContext.Provider value={value.visualOwner}>
       <NativeChatFileLinkExistenceContext.Provider value={value.existence}>
         <NativeChatMarkdownImageOwnerContext.Provider value={value.image}>
-          <NativeChatLinkPeekProvider
-            fileLinkContext={value.image.fileLinkContext}
-            isVisible={value.image.isVisible}
-          >
+          <NativeChatLinkPeekProvider fileLinkContext={value.image.fileLinkContext}>
             {children}
           </NativeChatLinkPeekProvider>
         </NativeChatMarkdownImageOwnerContext.Provider>

@@ -2,22 +2,6 @@ import type { WorkspaceAttachment } from '../../../../../../shared/worktree/type
 import { parseGitLabIssueOrMRLink } from '../../../../../../shared/new-workspace/gitlab-links'
 import { getWorkspaceAttachmentUrlScope } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 
-function humanText(value: string | null | undefined): string | null {
-  const text = value?.trim()
-  return text && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(text) ? text : null
-}
-
-function joinSourceParts(...parts: (string | null | undefined)[]): string | null {
-  const labels = new Map<string, string>()
-  for (const part of parts) {
-    const label = humanText(part)
-    if (label && !labels.has(label.toLowerCase())) {
-      labels.set(label.toLowerCase(), label)
-    }
-  }
-  return labels.size ? [...labels.values()].join(' · ') : null
-}
-
 function urlLabel(value: string | null | undefined): string | null {
   if (!value) {
     return null

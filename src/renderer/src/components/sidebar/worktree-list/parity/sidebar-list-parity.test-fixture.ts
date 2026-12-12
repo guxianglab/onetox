@@ -8,6 +8,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { withRepoHostOwnership } from '@/store/slices/worktrees/listing/worktree-host-ownership'
 import { getHostDisplayLabelOverrides } from '../../../../../../shared/execution-host/host-setting-overrides'
+import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { getPinnedWorktreeDisplayPolicy } from '../../../../../../shared/sidebar-list/row-types'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import { buildWorkspaceRows } from '../../../../../../shared/sidebar-list/feed-facts/workspace-rows'
@@ -199,7 +200,7 @@ export function feedDomainsFromWindowState(
     })),
     domain('review', () => ({
       // Paired-server hosts are gone; the review facts read only the window's own review cache.
-      ...buildWorkspaceReviewFacts(worktrees, state.repos, null)
+      ...buildWorkspaceReviewFacts(worktrees, state.repos, {})
     })),
     domain('creations', () =>
       Object.fromEntries(

@@ -1,6 +1,7 @@
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { useAppStore } from '@/store/index'
 import {
   getWorktreeCardReviewCacheKeys,
   resolveWorktreeCardReview

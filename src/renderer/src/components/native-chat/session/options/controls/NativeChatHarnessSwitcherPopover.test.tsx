@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { useState } from 'react'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AgentPickerEntry } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type {
@@ -421,25 +421,27 @@ it('marks the empty-catalog default row current only when no explicit model is s
   expect(
     screen.getByRole('option', { name: 'gpt-custom-unlisted' }).getAttribute('data-current')
   ).toBe('true')
-  expect(screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')).toBe(
-    'false'
-  )
+  expect(
+    screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')
+  ).toBe('false')
   expect(document.querySelectorAll('[data-agent-launch-setup] [data-current="true"]')).toHaveLength(
     1
   )
 
   cleanup()
   render(
-    <Harness entries={[entry('opencode', 'OpenCode'), opencode2SettledEntry({ catalog: emptyCatalog })]} />
+    <Harness
+      entries={[entry('opencode', 'OpenCode'), opencode2SettledEntry({ catalog: emptyCatalog })]}
+    />
   )
   await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
-  expect(screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')).toBe(
-    'false'
-  )
+  expect(
+    screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')
+  ).toBe('false')
   await act(async () => fireEvent.click(screen.getByRole('option', { name: 'OpenCode 2 default' })))
-  expect(screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')).toBe(
-    'true'
-  )
+  expect(
+    screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')
+  ).toBe('true')
   expect(document.querySelectorAll('[data-agent-launch-setup] [data-current="true"]')).toHaveLength(
     1
   )

@@ -136,8 +136,7 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
         }
       : runtimeContext
   const target = resolveNativeChatFileLink(imageHref, fileLinkContext)
-  const localSrc =
-    !external && !attachment && target ? filesystemPathToFileUri(target.absolutePath) : undefined
+  const localSrc = !external && target ? filesystemPathToFileUri(target.absolutePath) : undefined
   const loadedSrc = useLocalImageSrc(
     leaseActive ? localSrc : undefined,
     target?.absolutePath ?? '',
@@ -164,7 +163,7 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
       setNear(nextNear)
     })
   }, [visible])
-  const imageSrc = external || attachment ? src : leaseActive ? loadedSrc : undefined
+  const imageSrc = external ? src : leaseActive ? loadedSrc : undefined
   const displaySrc = imageSrc === failedSrc ? undefined : imageSrc
   const onFileLinkClick = useNativeChatFileLinkClick(fileLinkContext)
   // The image's own name, when it has one; a failure in the image set names it.
@@ -177,7 +176,7 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
   const canOfferActions = Boolean(fileLinkContext && (target || /^https?:/i.test(src ?? '')))
   const galleryMessageId = useContext(NativeChatGalleryMessageContext)
   const gallerySource: NativeChatGalleryImageSource | null =
-    (external || attachment) && src
+    external && src
       ? { kind: 'url', url: src }
       : localSrc && target
         ? {

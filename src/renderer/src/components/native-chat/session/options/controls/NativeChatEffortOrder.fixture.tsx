@@ -85,9 +85,9 @@ const OPENCODE_MODELS = [
 ]
 
 const OPENCODE_ENTRY: AgentPickerEntry = {
-  agent: 'OPENCODE',
-  label: 'OPENCODE',
-  rows: [{ kind: 'cli', agent: 'OPENCODE', chat: true }],
+  agent: 'opencode',
+  label: 'opencode',
+  rows: [{ kind: 'cli', agent: 'opencode', chat: true }],
   surfaces: ['chat', 'terminal'],
   defaultSurface: 'chat',
   terminal: {},
@@ -103,7 +103,7 @@ const OPENCODE_ENTRY: AgentPickerEntry = {
 
 function OPENCODELaunchField(): React.JSX.Element {
   const [draft, setDraft] = useState<AgentPickerDraft>({
-    agent: 'OPENCODE',
+    agent: 'opencode',
     surface: 'chat',
     choices: { model: 'OPENCODE-4.7', options: { effort: 'high' } }
   })
@@ -115,12 +115,12 @@ function OPENCODELaunchField(): React.JSX.Element {
             state: 'settled',
             rows: OPENCODE_ENTRY.rows,
             detection: {
-              detectedIds: ['OPENCODE'],
+              detectedIds: ['opencode'],
               isLoading: false,
               isRefreshing: false,
               detectionFailed: false,
               needsServerUpdate: false,
-              refresh: async () => ['OPENCODE']
+              refresh: async () => ['opencode']
             }
           }}
           entries={[OPENCODE_ENTRY]}

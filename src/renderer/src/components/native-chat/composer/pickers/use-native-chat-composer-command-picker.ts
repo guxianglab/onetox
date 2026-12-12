@@ -49,7 +49,7 @@ export function useNativeChatComposerCommandPicker(
   sideChatSent: (draft: string) => boolean
 } {
   const { structuredTransport, editor, setNotice, mode, room, ...pickerArgs } = args
-  const { agent, terminalTabId } = pickerArgs
+  const { agent } = pickerArgs
   const { agentCommands, sessionSkills } = useNativeChatComposerCatalog(agent, structuredTransport)
   const reported = structuredTransport?.sessionCommands
   const hostSetsGoals = structuredTransport?.threadGoal !== undefined

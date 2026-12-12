@@ -1,5 +1,5 @@
 import React from 'react'
-import { Gitlab, List } from 'lucide-react'
+import { EyeOff, Gitlab, List } from 'lucide-react'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -80,7 +80,12 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
         },
         defaultTaskSource
       ),
-    [defaultTaskSource, preferredVisibleTaskProviders, preflightStatusCurrent, preflightStatus?.glab?.installed]
+    [
+      defaultTaskSource,
+      preferredVisibleTaskProviders,
+      preflightStatusCurrent,
+      preflightStatus?.glab?.installed
+    ]
   )
 
   React.useEffect(() => {

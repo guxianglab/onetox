@@ -1,4 +1,5 @@
 import type React from 'react'
+import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import { cn } from '@/lib/class-names'
 import { getAgentCatalog, getAgentLabel } from '../../../lib/agent-catalog/agent-catalog'
 import { OpenCodeIcon, AgentLetterIcon } from './agent-icon-glyphs'

@@ -211,7 +211,7 @@ export const dropdownChatInSubfolder = defineFixture({
     <HandOffField
       entries={[
         chatInSubfolder('dsh', 'DeepSeek Harness', dshModels),
-        chatInSubfolder('opencode2', 'OpenCode 2')
+        chatInSubfolder('opencode2', 'OpenCode 2', [])
       ]}
     />
   ),

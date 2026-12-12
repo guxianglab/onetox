@@ -24,7 +24,6 @@ import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { formatWaitTime } from './bot-wait-copy'
-import { CONNECTOR_SOURCE_ICONS } from '../native-chat/NativeChatConnectorAskerTag'
 import { selectBotRowLine, type BotRowLine, type BotRowPlace } from './bot-row-activity-line'
 import { botRowLineText, botRowReplyingAt } from '../../../../shared/bots/bot-row-line'
 import { countLiveBotWorkspaces } from '../../../../shared/bots/bot-sidebar-workspaces'
@@ -292,13 +291,7 @@ export function BotHoverLatestLine({
 }
 
 function BotRowPlaceLabel({ place }: { place: BotRowPlace }): React.JSX.Element {
-  const SourceIcon = place.source ? CONNECTOR_SOURCE_ICONS[place.source] : undefined
-  return (
-    <span className="font-medium text-foreground">
-      {SourceIcon ? <SourceIcon className="mr-1 inline-block size-3 align-[-2px]" /> : null}
-      {place.label}
-    </span>
-  )
+  return <span className="font-medium text-foreground">{place.label}</span>
 }
 
 const PLACE_SLOT = '\u0000'

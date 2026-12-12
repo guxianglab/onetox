@@ -32,7 +32,7 @@ export function agentPickerModelCatalogReads(
       entry: AgentPickerEntry,
       waitForListing: boolean,
       signal: AbortSignal,
-      relist = false,
+      _relist = false,
       selectedModel?: string
     ) =>
       cliDiscoveryRuntime && agentPickerListsCliModels(entry)

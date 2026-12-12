@@ -26,7 +26,7 @@ import { useSharedBotRequestAnswer } from './use-shared-bot-request-answer'
 
 const SERVICES: Record<
   AgentCardService,
-  { name: string; Icon: (props: SVGProps<SVGSVGElement>) => React.JSX.Element | null }
+  { name: string; Icon: LucideIcon | ((props: SVGProps<SVGSVGElement>) => React.JSX.Element) }
 > = {
   github: { name: 'GitHub', Icon: GitHubIcon },
   slack: { name: 'Slack', Icon: MessageSquare },

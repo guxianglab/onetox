@@ -45,9 +45,7 @@ export function getFolderWorkspaceCardPrDisplay({
     worktrees: attachedWorktrees,
     repoById: repoMap,
     settings: settings ?? null,
-    hostedReviewCache: hostedReviewCache ?? {},
-    // Folder cards only need the compact status icon; avoid check-detail cache fanout.
-    checksCache: {}
+    hostedReviewCache: hostedReviewCache ?? {}
   })
     .map(parentPrChecksRowToCardDisplay)
     .filter((review): review is WorktreeCardPrDisplay => review !== null)

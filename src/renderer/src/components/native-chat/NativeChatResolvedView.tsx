@@ -1,5 +1,4 @@
 import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
-import { useNativeChatDeliveryProjection } from './session/terminal/delivery/use-native-chat-delivery-projection'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '../../store/index'
 import { useNativeChatLaunchDraftSignal } from './drafts/use-native-chat-launch-draft-adoption'
@@ -147,7 +146,8 @@ export function NativeChatResolvedView({
     session,
     commandMarkers
   )
-  const launchPromptDeliveryNotices = useNativeChatLaunchPromptDeliveryNotice(    paneLaunchPrompt?.failed ? launchPromptMessage?.id : null,
+  const launchPromptDeliveryNotices = useNativeChatLaunchPromptDeliveryNotice(
+    paneLaunchPrompt?.failed ? launchPromptMessage?.id : null,
     sessionAfterCommandBoundaries.messages
   )
   // Why memoized: a fresh map each render would re-render every memoized transcript row.

@@ -159,9 +159,6 @@ function ChatInContext(): React.JSX.Element {
         isWorking={false}
         hasDraft={false}
         attachDisabled={false}
-        dictationDisabled={false}
-        isDictating={false}
-        isDictationHoldMode={false}
         imeEnterGesture={ime}
         onDraftChange={noop}
         onTextareaSelect={noop}

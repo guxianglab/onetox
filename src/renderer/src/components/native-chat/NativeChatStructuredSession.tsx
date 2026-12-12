@@ -194,7 +194,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     onError: reportComposerError,
     reveal: submits,
     sendBlockedReason: hostSendGate.sendBlockedReason ?? install.sendBlockedReason
-  )
+  })
 
   const home = ownerWorktreeId ? { worktreeId: ownerWorktreeId, target: props.target } : null
   const bot = useNativeChatBotHome(session, controller, transport, home, hostExecution)
@@ -262,11 +262,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   pane={{ slot: install.slot, agent: activeAgent, home }}
                 />
               ) : (
-                <NativeChatRowActionsProvider
-                  pane={activeProps}
-                  chat={submits.rows}
-                  forks={forks}
-                >
+                <NativeChatRowActionsProvider pane={activeProps} chat={submits.rows} forks={forks}>
                   <NativeChatOrcaStopContext.Provider value={orcaStopView}>
                     <NativeChatHostSetupContext.Provider value={setup}>
                       <NativeChatWorkerApprovalTimeline

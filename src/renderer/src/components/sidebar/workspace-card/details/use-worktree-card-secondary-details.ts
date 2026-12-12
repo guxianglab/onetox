@@ -121,8 +121,7 @@ export function useWorktreeCardSecondaryDetails({
           case 'gitea':
             updates = { linkedGiteaPR: null }
             break
-          case 'unsupported':
-          case undefined:
+          default:
             return
         }
       }

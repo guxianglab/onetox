@@ -57,7 +57,6 @@ it('includes a key-missing tool in Needs you before any problems check runs', ()
     {
       linear: null,
       linearWorkspaces: undefined,
-      members: [],
       github: null,
       google: false
     },

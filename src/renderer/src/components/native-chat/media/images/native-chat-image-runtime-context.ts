@@ -164,7 +164,8 @@ function resolveNativeChatImageRouteContext(
     target: stableTargetForRoute(route.runtimeEnvironmentId),
     worktreeId: owner,
     worktreePath,
-    expectedExecutionHostId: host.id
+    // Paired-server hosts no longer exist; only this machine's and SSH ids are expected here.
+    expectedExecutionHostId: host.kind === 'runtime' ? undefined : host.id
   }
   if (route.runtimeEnvironmentId) {
     const environment = state.runtimeEnvironments.find(
