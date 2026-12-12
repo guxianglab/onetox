@@ -3,21 +3,11 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
-import type { GitHubPRAutoMergeAction } from '@/components/github/github-pr-merge-state'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import type {
-  GitHubPRMergeMethod,
-  PRInfo
-} from '../../../../../../shared/github/pull-requests/pull-request-types'
+import type { GitHubPRMergeMethod } from '../../../../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import {
-  mergeGitHubHostedReview,
-  setGitHubHostedReviewAutoMerge,
-  updateGitHubHostedReviewState
-} from './hosted-review-github-actions'
 import { translate } from '@/i18n/i18n'
 import { getHostedReviewStateChangeCopy } from './hosted-review-state-change-copy'
-import { buildGitHubPRStackMergeConfirmation } from './github-pr-stack-confirmation'
 import { useReadyHostedReviewAction } from './use-ready-hosted-review-action'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
@@ -40,23 +30,19 @@ export type HostedReviewActionInfo = Pick<
 
 export function useHostedReviewActions({
   review,
-  githubPR,
   repo,
   isGitLab,
   shortLabel,
   reviewLabel,
   defaultMergeMethod,
-  autoMergeAction,
   onRefreshReview
 }: {
   review: HostedReviewActionInfo
-  githubPR?: PRInfo | null
   repo: Repo
   isGitLab: boolean
   shortLabel: string
   reviewLabel: string
   defaultMergeMethod: GitHubPRMergeMethod
-  autoMergeAction: GitHubPRAutoMergeAction | null
   onRefreshReview: () => Promise<void>
 }): {
   merging: boolean
@@ -64,7 +50,6 @@ export function useHostedReviewActions({
   stateUpdating: 'open' | 'closed' | null
   actionError: string | null
   handleMerge: (method?: GitHubPRMergeMethod) => Promise<void>
-  handleAutoMerge: () => Promise<void>
   handleMarkReadyForReview: () => Promise<void>
   handleCloseReview: () => Promise<void>
   handleReopenReview: () => Promise<void>
@@ -76,7 +61,6 @@ export function useHostedReviewActions({
   const { readying, handleMarkReadyForReview } = useReadyHostedReviewAction({
     reviewNumber: review.number,
     gitlabProject: review.gitlabProject,
-    githubPR,
     repo,
     isGitLab,
     shortLabel,
@@ -87,42 +71,23 @@ export function useHostedReviewActions({
 
   const handleMerge = useCallback(
     async (method: GitHubPRMergeMethod = defaultMergeMethod) => {
-      if (!isGitLab && githubPR?.stack) {
-        const usesMergeQueue =
-          review.mergeQueueRequired === true || githubPR.mergeQueueRequired === true
-        const confirmed = await confirm(
-          buildGitHubPRStackMergeConfirmation({
-            stack: githubPR.stack,
-            currentPRNumber: review.number,
-            method,
-            usesMergeQueue
-          })
-        )
-        if (!confirmed) {
-          return
-        }
+      // Review writes are implemented for GitLab; other providers surface state read-only here.
+      if (!isGitLab) {
+        return
       }
       setMerging(true)
       setActionError(null)
       try {
-        const result = isGitLab
-          ? await gitLabApiFor({
-              repoPath: repo.path,
-              repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
-            }).mergeMR({
-              repoPath: repo.path,
-              repoId: repo.id,
-              iid: review.number,
-              projectRef: review.gitlabProject,
-              method
-            })
-          : await mergeGitHubHostedReview({
-              repo,
-              prNumber: review.number,
-              method,
-              prRepo: githubPR?.prRepo ?? null,
-              expectedHeadSha: githubPR?.headSha ?? null
-            })
+        const result = await gitLabApiFor({
+          repoPath: repo.path,
+          repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
+        }).mergeMR({
+          repoPath: repo.path,
+          repoId: repo.id,
+          iid: review.number,
+          projectRef: review.gitlabProject,
+          method
+        })
         if (!result.ok) {
           setActionError(codeHostErrorText(result))
         }
@@ -133,63 +98,16 @@ export function useHostedReviewActions({
         await onRefreshReview().catch(() => {})
       }
     },
-    [
-      confirm,
-      githubPR?.headSha,
-      githubPR?.prRepo,
-      githubPR?.mergeQueueRequired,
-      githubPR?.stack,
-      isGitLab,
-      defaultMergeMethod,
-      onRefreshReview,
-      repo,
-      review.gitlabProject,
-      review.mergeQueueRequired,
-      review.number
-    ]
+    [isGitLab, defaultMergeMethod, onRefreshReview, repo, review.gitlabProject, review.number]
   )
-
-  const handleAutoMerge = useCallback(async () => {
-    if (isGitLab || !autoMergeAction) {
-      return
-    }
-    const enabled = autoMergeAction.kind === 'enable'
-    setMerging(true)
-    setActionError(null)
-    try {
-      const result = await setGitHubHostedReviewAutoMerge({
-        repo,
-        prNumber: review.number,
-        enabled,
-        method: enabled ? defaultMergeMethod : undefined,
-        prRepo: githubPR?.prRepo ?? null
-      })
-      if (!result.ok) {
-        setActionError(codeHostErrorText(result))
-      }
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Auto-merge update failed')
-    } finally {
-      setMerging(false)
-      await onRefreshReview().catch(() => {})
-    }
-  }, [
-    githubPR?.prRepo,
-    isGitLab,
-    autoMergeAction,
-    defaultMergeMethod,
-    onRefreshReview,
-    repo,
-    review.number
-  ])
 
   const handleReviewStateChange = useCallback(
     async (nextState: 'open' | 'closed') => {
-      if (stateUpdating) {
+      if (stateUpdating || !isGitLab) {
         return
       }
       const isClosing = nextState === 'closed'
-      const reviewRef = `${shortLabel} ${isGitLab ? '!' : '#'}${review.number}`
+      const reviewRef = `${shortLabel} !${review.number}`
       const copy = getHostedReviewStateChangeCopy(isClosing, reviewRef, reviewLabel)
       const confirmed = await confirm({
         title: copy.title,
@@ -203,31 +121,24 @@ export function useHostedReviewActions({
       setStateUpdating(nextState)
       setActionError(null)
       try {
-        const result = isGitLab
-          ? isClosing
-            ? await gitLabApiFor({
-                repoPath: repo.path,
-                repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
-              }).closeMR({
-                repoPath: repo.path,
-                repoId: repo.id,
-                iid: review.number,
-                projectRef: review.gitlabProject
-              })
-            : await gitLabApiFor({
-                repoPath: repo.path,
-                repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
-              }).reopenMR({
-                repoPath: repo.path,
-                repoId: repo.id,
-                iid: review.number,
-                projectRef: review.gitlabProject
-              })
-          : await updateGitHubHostedReviewState({
-              repo,
-              prNumber: review.number,
-              prRepo: githubPR?.prRepo ?? null,
-              nextState
+        const result = isClosing
+          ? await gitLabApiFor({
+              repoPath: repo.path,
+              repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
+            }).closeMR({
+              repoPath: repo.path,
+              repoId: repo.id,
+              iid: review.number,
+              projectRef: review.gitlabProject
+            })
+          : await gitLabApiFor({
+              repoPath: repo.path,
+              repoOwnerExecutionHostId: getRepoExecutionHostId(repo)
+            }).reopenMR({
+              repoPath: repo.path,
+              repoId: repo.id,
+              iid: review.number,
+              projectRef: review.gitlabProject
             })
         if (!result.ok) {
           const message = codeHostErrorText(result)
@@ -259,7 +170,6 @@ export function useHostedReviewActions({
     },
     [
       confirm,
-      githubPR?.prRepo,
       isGitLab,
       onRefreshReview,
       repo,
@@ -285,7 +195,6 @@ export function useHostedReviewActions({
     stateUpdating,
     actionError,
     handleMerge,
-    handleAutoMerge,
     handleMarkReadyForReview,
     handleCloseReview,
     handleReopenReview

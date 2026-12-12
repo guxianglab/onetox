@@ -5,16 +5,13 @@ import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
-import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/repositories/repository-identity'
+import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
+import type { GitHubRepositoryIdentity } from '../../../../../../shared/source-control/hosted-review/repository-identity'
 import { CheckJobLogTail } from '../logs/check-job-log-tail'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { checkJobIdentities } from '@/components/editor/check-details/reading/check-details-reading-cache'
 import { resolveStepOutcome } from '../../../../../../shared/source-control/checks/pr-check-step-status'
-import {
-  getCheckStatusLabel,
-  isGitLabAllowedFailureJob
-} from '@/components/github/pr-check-presentation'
+import { getCheckStatusLabel, isGitLabAllowedFailureJob } from './check-presentation'
 import {
   type CheckDetailsLoadState,
   type CheckDetailsStickySurface,

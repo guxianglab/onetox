@@ -11,7 +11,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type {
   PRCheckDetail,
   PRCheckRunDetails
-} from '../../../../../../shared/github/checks/check-types'
+} from '../../../../../../shared/source-control/hosted-review/check-types'
 import { getAttachedWorktreesForFolderWorkspace } from '../../folder-workspaces/folder-workspace-attached-worktrees'
 import { FolderWorkspacePrChecksRow } from './FolderWorkspacePrChecksRow'
 import type { ParentPrChecksRefreshOutcome, ParentPrChecksRow } from './parent-pr-checks-row-types'
@@ -41,8 +41,6 @@ export default function FolderWorkspacePrChecksPanel({
   const repos = useAppStore((s) => s.repos)
   const settings = useAppStore((s) => s.settings)
   const fetchHostedReviewForBranch = useAppStore((s) => s.fetchHostedReviewForBranch)
-  const fetchPRChecks = useAppStore((s) => s.fetchPRChecks)
-  const fetchPRCheckDetails = useAppStore((s) => s.fetchPRCheckDetails)
   const [refreshOutcomes, setRefreshOutcomes] = useState<
     ReadonlyMap<string, ParentPrChecksRefreshOutcome>
   >(() => new Map())
@@ -130,7 +128,6 @@ export default function FolderWorkspacePrChecksPanel({
       concurrency: 3,
       force: forceRefresh,
       fetchHostedReviewForBranch,
-      fetchPRChecks,
       onOutcome: (identity, outcome) => {
         if (cancelled) {
           return
@@ -146,7 +143,6 @@ export default function FolderWorkspacePrChecksPanel({
     folderWorkspaceId,
     childWorktrees.length,
     fetchHostedReviewForBranch,
-    fetchPRChecks,
     refreshCandidateSignature,
     manualRefreshGeneration
   ])
@@ -180,23 +176,10 @@ export default function FolderWorkspacePrChecksPanel({
   }, [])
 
   const loadCheckDetails = useCallback(
-    (row: ParentPrChecksRow, check: PRCheckDetail): Promise<PRCheckRunDetails | null> => {
-      if (!row.repo) {
-        return Promise.resolve(null)
-      }
-      return fetchPRCheckDetails(
-        row.repo.path,
-        {
-          checkRunId: check.checkRunId,
-          workflowRunId: check.workflowRunId,
-          checkName: check.name,
-          url: check.url,
-          prRepo: row.githubRepository ?? null
-        },
-        { repoId: row.repo.id }
-      )
-    },
-    [fetchPRCheckDetails]
+    (_row: ParentPrChecksRow, _check: PRCheckDetail): Promise<PRCheckRunDetails | null> =>
+      // Per-run detail loading was a GitHub checks-cache path; retained providers surface summary state only.
+      Promise.resolve(null),
+    []
   )
 
   if (!folderWorkspace) {

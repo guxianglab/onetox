@@ -62,7 +62,6 @@ type ChecksPanelGitStatusEffectsInput = Pick<
     | 'linkedGiteaPR'
     | 'linkedGitLabMR'
     | 'linkedPR'
-    | 'fallbackGitHubPRNumber'
   >
 
 const GIT_STATUS_FAILURE_RETRY_MS = 3000
@@ -99,7 +98,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     linkedGiteaPR,
     linkedGitLabMR,
     linkedPR,
-    fallbackGitHubPRNumber,
     localExecutionScope,
     ownerTarget,
     panelContextKey,
@@ -354,7 +352,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
       ahead: remoteStatus?.ahead,
       behind: remoteStatus?.behind,
       linkedGitHubPR: linkedPR,
-      fallbackGitHubPR: fallbackGitHubPRNumber,
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
@@ -398,7 +395,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     isFolder,
     isPanelVisible,
     linkedPR,
-    fallbackGitHubPRNumber,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,

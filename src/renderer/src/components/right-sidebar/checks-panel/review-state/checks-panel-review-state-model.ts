@@ -2,7 +2,7 @@ import type { HostedReviewCreationBlockedReason } from '../../../../../../shared
 import type {
   GitHubPRRefreshSkippedReason,
   PRRefreshErrorType
-} from '../../../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
+} from '../../../../../../shared/source-control/hosted-review/refresh/pull-request-refresh-types'
 import type { HostedReviewLookupAuthority as ChecksPanelReviewLookup } from '../../../../../../shared/source-control/hosted-review/hosted-review-create-confirmation'
 
 /** Refresh failures may preserve a confirmed composer but must never open a new one. */

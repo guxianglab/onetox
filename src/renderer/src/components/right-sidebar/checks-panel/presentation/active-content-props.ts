@@ -71,11 +71,7 @@ export type ChecksPanelActiveContentModel = Pick<
   > &
   Pick<
     ChecksPanelCheckAndReviewActionsState,
-    | 'handleFixChecksWithAI'
-    | 'handleLinkAnotherReview'
-    | 'handleOpenPR'
-    | 'handleOpenStackPR'
-    | 'handleUnlinkReview'
+    'handleFixChecksWithAI' | 'handleLinkAnotherReview' | 'handleOpenPR' | 'handleUnlinkReview'
   > &
   Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
   Pick<ChecksPanelAiQueueState, 'handleResolveCommentsWithAI' | 'handleResolveConflictsWithAI'> &

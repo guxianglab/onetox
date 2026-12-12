@@ -1,6 +1,12 @@
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../../shared/github/repositories/repository-identity'
-import { githubRepoIdentityKey } from '../../../../../../shared/github/repositories/repository-identity-key'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
+
+// Same shape the cache identity used before the module folded into hosted-review.
+function githubRepoIdentityKey(repo: { owner: string; repo: string; host?: string }): string {
+  const slug = `${repo.owner.toLowerCase()}/${repo.repo.toLowerCase()}`
+  const host = repo.host?.trim().toLowerCase()
+  return host && host !== 'github.com' ? `${host}/${slug}` : slug
+}
 
 function normalizedPRRepoIdentity(prRepo?: GitHubOwnerRepo | null): string {
   return prRepo ? githubRepoIdentityKey(prRepo) : 'none'

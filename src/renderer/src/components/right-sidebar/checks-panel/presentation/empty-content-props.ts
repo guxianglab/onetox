@@ -5,7 +5,6 @@ import type { ChecksPanelComposerState } from '../review-actions/use-checks-pane
 import type { ChecksPanelCreateReviewState } from '../review-actions/use-checks-panel-create-review'
 import type { ChecksPanelBranchActionsState } from '../review-actions/use-checks-panel-branch-actions'
 import type { ChecksPanelRefreshState } from '../refresh/use-checks-panel-manual-refresh'
-import type { ChecksPanelCheckAndReviewActionsState } from '../review-actions/use-checks-panel-check-and-review-actions'
 
 export type ChecksPanelEmptyContentModel = Pick<
   ChecksPanelContextState,
@@ -81,5 +80,4 @@ export type ChecksPanelEmptyContentModel = Pick<
   > &
   Pick<ChecksPanelCreateReviewState, 'handleCreatePullRequest'> &
   Pick<ChecksPanelBranchActionsState, 'handlePublishBranch' | 'handleSyncBranch'> &
-  Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
-  Pick<ChecksPanelCheckAndReviewActionsState, 'handleLinkSuppressedPullRequest'>
+  Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'>

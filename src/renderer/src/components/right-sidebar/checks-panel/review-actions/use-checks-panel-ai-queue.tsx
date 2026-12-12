@@ -15,7 +15,7 @@ import {
   buildPRCommentsResolutionPrompt,
   isResolvablePRCommentGroup
 } from '../../../../../../shared/source-control/review-comments/pr-comments-resolution-prompt'
-import { parseGitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
+import { parseGitHubIssueOrPRLink } from '../../../../../../shared/source-control/hosted-review/repository-links'
 import type { PRCommentGroup } from '../../../../../../shared/source-control/review-comments/pr-comment-groups'
 import { useTranslate } from '@/i18n/use-translate'
 

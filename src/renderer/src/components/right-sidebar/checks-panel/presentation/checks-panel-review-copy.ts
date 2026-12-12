@@ -1,7 +1,6 @@
-import type { GitHubPRRefreshSkippedReason } from '../../../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
+import type { GitHubPRRefreshSkippedReason } from '../../../../../../shared/source-control/hosted-review/refresh/pull-request-refresh-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { getGitHubUnavailableEmptyStateCopy } from '../../hosted-review/provider-actions/github-refresh-error-copy'
 import {
   autoRetrySchedule,
   capitalizeReviewLabel,
@@ -65,13 +64,6 @@ export function transientRefreshState(
     workflowAction,
     recovery: ['retry'] as ChecksPanelRecoveryAction[],
     ...schedule
-  }
-  const githubUnavailableCopy =
-    refresh?.errorType === 'server_error'
-      ? getGitHubUnavailableEmptyStateCopy(refresh.errorType, t)
-      : null
-  if (githubUnavailableCopy) {
-    return { ...base, ...githubUnavailableCopy }
   }
   if (isRateLimitRefresh(refresh)) {
     return {

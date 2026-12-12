@@ -13,17 +13,21 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/class-names'
 import { SpinnerFrame } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
-import { CHECK_COLOR, CHECK_ICON, checkPresentationKey } from './check-presentation'
+import {
+  CHECK_COLOR,
+  CHECK_ICON,
+  checkPresentationKey,
+  getCheckStatusLabel
+} from './check-presentation'
 import { CheckRunDetails } from './check-run-details'
 import { CheckRunTime } from './check-run-time'
 import { ChecksListLoading } from './checks-list-loading'
-import { getCheckStatusLabel } from '@/components/github/pr-check-presentation'
 import { type ChecksListProps, useChecksListState } from '../refresh/use-checks-list-state'
 import {
   openAppHttpLink,
   openAppHttpLinkFromAnchor
 } from '@/lib/browser/navigation/app-http-link-open'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
 
 export function ChecksList(
   props: ChecksListProps & {

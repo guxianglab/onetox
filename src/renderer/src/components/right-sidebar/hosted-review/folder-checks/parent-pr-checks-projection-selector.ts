@@ -5,12 +5,9 @@ import type {
   ParentPrChecksProjection
 } from './parent-pr-checks-row-types'
 
-type ReviewCacheState = Pick<AppState, 'checksCache' | 'hostedReviewCache' | 'prCache'>
+type ReviewCacheState = Pick<AppState, 'hostedReviewCache'>
 type ReviewCacheName = keyof ReviewCacheState
-type ProjectionInputs = Omit<
-  BuildParentPrChecksRowsArgs,
-  'checksCache' | 'hostedReviewCache' | 'prCache'
->
+type ProjectionInputs = Omit<BuildParentPrChecksRowsArgs, 'hostedReviewCache'>
 type ProjectionBuilder = (args: BuildParentPrChecksRowsArgs) => ParentPrChecksProjection
 type CacheDependency = {
   cacheName: ReviewCacheName
@@ -21,9 +18,7 @@ type CacheDependency = {
 function selectCacheReferences(state: ReviewCacheState): ReviewCacheState {
   // Pick narrows the type, not the object received from the store.
   return {
-    hostedReviewCache: state.hostedReviewCache,
-    prCache: state.prCache,
-    checksCache: state.checksCache
+    hostedReviewCache: state.hostedReviewCache
   }
 }
 
@@ -58,11 +53,7 @@ function cacheReferencesAreCurrent(
   state: ReviewCacheState,
   previousState: ReviewCacheState
 ): boolean {
-  return (
-    state.hostedReviewCache === previousState.hostedReviewCache &&
-    state.prCache === previousState.prCache &&
-    state.checksCache === previousState.checksCache
-  )
+  return state.hostedReviewCache === previousState.hostedReviewCache
 }
 
 export function createParentPrChecksProjectionSelector(
@@ -91,9 +82,7 @@ export function createParentPrChecksProjectionSelector(
     // Provider refreshes replace maps frequently; track only keys read by this projection.
     const projection = buildProjection({
       ...inputs,
-      hostedReviewCache: trackCacheReads(state, 'hostedReviewCache', dependencies),
-      prCache: trackCacheReads(state, 'prCache', dependencies),
-      checksCache: trackCacheReads(state, 'checksCache', dependencies)
+      hostedReviewCache: trackCacheReads(state, 'hostedReviewCache', dependencies)
     })
     cached = { cacheReferences: selectCacheReferences(state), dependencies, projection }
     return projection

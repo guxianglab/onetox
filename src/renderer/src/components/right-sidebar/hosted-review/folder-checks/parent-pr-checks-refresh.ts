@@ -1,5 +1,3 @@
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
-import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/repositories/repository-identity'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
@@ -25,15 +23,6 @@ type FetchHostedReview = (
   }
 ) => Promise<HostedReviewInfo | null>
 
-type FetchPRChecks = (
-  repoPath: string,
-  prNumber: number,
-  branch?: string,
-  headSha?: string,
-  prRepo?: GitHubRepositoryIdentity | null,
-  options?: { repoId?: string; force?: boolean }
-) => Promise<PRCheckDetail[]>
-
 export type ParentPrChecksRefreshCandidate = {
   identity: string
   worktree: Worktree
@@ -48,7 +37,6 @@ export type RunLimitedParentPrChecksRefreshesArgs = {
   concurrency?: number
   force?: boolean
   fetchHostedReviewForBranch: FetchHostedReview
-  fetchPRChecks?: FetchPRChecks
   onOutcome?: (identity: string, outcome: ParentPrChecksRefreshOutcome) => void
 }
 
@@ -88,7 +76,6 @@ export async function runLimitedParentPrChecksRefreshes({
   concurrency = 3,
   force = false,
   fetchHostedReviewForBranch,
-  fetchPRChecks,
   onOutcome
 }: RunLimitedParentPrChecksRefreshesArgs): Promise<Map<string, ParentPrChecksRefreshOutcome>> {
   const outcomes = new Map<string, ParentPrChecksRefreshOutcome>()
@@ -105,7 +92,6 @@ export async function runLimitedParentPrChecksRefreshes({
       const outcome = await refreshParentPrChecksCandidate(
         candidate,
         fetchHostedReviewForBranch,
-        fetchPRChecks,
         force
       )
       outcomes.set(candidate.identity, outcome)
@@ -120,7 +106,6 @@ export async function runLimitedParentPrChecksRefreshes({
 async function refreshParentPrChecksCandidate(
   candidate: ParentPrChecksRefreshCandidate,
   fetchHostedReviewForBranch: FetchHostedReview,
-  fetchPRChecks: FetchPRChecks | undefined,
   force: boolean
 ): Promise<ParentPrChecksRefreshOutcome> {
   try {
@@ -138,16 +123,6 @@ async function refreshParentPrChecksCandidate(
     if (!review) {
       // This API conflates misses and provider errors as null; keep it neutral rather than claiming absence or failure.
       return { kind: 'unavailable' }
-    }
-    if (review.provider === 'github') {
-      await fetchPRChecks?.(
-        candidate.repo.path,
-        review.number,
-        candidate.branch,
-        review.headSha,
-        review.githubRepository ?? null,
-        { repoId: candidate.repo.id, force }
-      )
     }
     return { kind: 'found', review }
   } catch (error) {
