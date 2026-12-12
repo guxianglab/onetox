@@ -1,4 +1,3 @@
-import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
 import {
   BACKGROUND_WORKER_IS_PAUSED_CHANNEL,
@@ -90,7 +89,6 @@ export function installElectronHeavyWorkerHost(): void {
     HEAVY_WORKER_HOST_NAME,
     hostEntry,
     ({ filename, name, workerData }) => spawnWorkerThread(filename, { name, workerData }),
-    undefined,
     {
       crashes: CRASH_LIMIT,
       windowMs: CRASH_WINDOW_MS,

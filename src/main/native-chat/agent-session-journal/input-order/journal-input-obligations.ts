@@ -9,8 +9,7 @@ import {
 } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentJournalRenderItem,
-  AgentJournalSubmission,
-  AgentJournalStatusItem
+  AgentJournalSubmission
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { JournalInputSource } from './journal-input-source-schema'

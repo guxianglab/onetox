@@ -57,7 +57,6 @@ export function registerRepoCatalogHandlers(
       rawArgs,
       'project_update_invalid_args'
     )
-    const project = store.getProjects().find((entry) => entry.id === args.projectId)
     const updated = store.updateProject(args.projectId, args.updates)
     if (updated) {
       notifyReposChanged(mainWindow)

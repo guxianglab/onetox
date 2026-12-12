@@ -55,8 +55,6 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
           const admission = new PtyProcessListAdmission()
           const processes: PtyProcessInfo[] = []
           const aliveSessionIds = new Map<string, string | undefined>()
-          const wslIncarnations =
-            inventory && process.platform === 'win32' ? new Map<string, string>() : undefined
           for (const session of result.sessions) {
             if (requested && !requested.has(session.sessionId)) {
               continue
@@ -64,7 +62,6 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
             if (!session.isAlive) {
               continue
             }
-            const duplicate = wslIncarnations && aliveSessionIds.has(session.sessionId)
             aliveSessionIds.set(session.sessionId, session.incarnationId)
             const { worktreeId } = parsePtySessionId(session.sessionId)
             const process = admission.admit({
@@ -81,22 +78,13 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
               ...(worktreeId ? { worktreeId } : {}),
               ...(session.terminalHandle ? { terminalHandle: session.terminalHandle } : {}),
               ...(session.paneKey ? { paneKey: session.paneKey } : {}),
-              ...(session.wslDistro !== undefined ? { wslDistro: session.wslDistro } : {}),
-              ...(session.wslGuestRoot ? { wslGuestRoot: session.wslGuestRoot } : {}),
               ...(session.state === 'exiting' ? { exiting: true as const } : {}),
               ...this.validatedAgentSessionOwners(session.agentSessionOwners)
             })
             processes.push(process)
-            if (wslIncarnations) {
-              if (duplicate) {
-                wslIncarnations.delete(process.id)
-              } else if (process.incarnationId && process.wslDistro?.trim() && !process.exiting) {
-                wslIncarnations.set(process.id, process.incarnationId)
-              }
-            }
           }
           if (inventory) {
-            this.ptyInventory.commit(inventory, aliveSessionIds, wslIncarnations)
+            this.ptyInventory.commit(inventory, aliveSessionIds)
           }
           return processes
         } finally {

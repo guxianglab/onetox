@@ -2,12 +2,10 @@ import type Database from '../../sqlite/sync-database'
 import { invalidateJournalDomainQueue } from './journal-domain-queue-revision'
 import type {
   AgentJournalRenderItem,
-  AgentJournalSubmission,
-  AgentJournalStatusItem
+  AgentJournalSubmission
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { readCodexErrorWillRetry } from '../../codex/app-server/codex-structured-thread-facts'
 import type { JournalInputEnd } from './input-order/journal-input-obligations'
 import type { JournalDomainSubmissionStoredFacts } from './journal-domain-submission-records'
 import type { JournalItemRow, JournalStopEvent } from './durable-rows/journal-row-schema'
@@ -73,21 +71,6 @@ function ended(db: Database.Database, target: Target, messageId: string) {
   }
 }
 
-function providerAttemptEnded(frame: AgentJournalStatusItem['providerFrame']) {
-  if (
-    frame?.provider !== 'codex' ||
-    frame.kind !== 'notification:error' ||
-    frame.payload.truncated
-  ) {
-    return false
-  }
-  try {
-    return !readCodexErrorWillRetry(JSON.parse(frame.payload.head))
-  } catch {
-    return false
-  }
-}
-
 /** Observe only admitted source items, never a placement change or a derived display rewrite. */
 export function observeJournalDomainInputItem(
   db: Database.Database,
@@ -100,9 +83,7 @@ export function observeJournalDomainInputItem(
   }
   const fence = source.executionOwner ?? source.ownerFence ?? source.fence
   const turn = readAgentJournalTurn(item.body)
-  const terminal =
-    (turn && turn.state !== 'running' && turn.state !== 'unverifiable') ||
-    providerAttemptEnded(item.body.kind === 'status' ? item.body.providerFrame : undefined)
+  const terminal = turn && turn.state !== 'running' && turn.state !== 'unverifiable'
   if (!turn && !terminal) {
     return
   }

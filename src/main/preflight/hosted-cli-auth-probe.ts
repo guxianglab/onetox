@@ -12,7 +12,6 @@ import {
 } from '../git/command-runner/hosted-cli/gh-rate-limit-breaker'
 import { GH_NOT_LOGGED_IN } from '../git/command-runner/hosted-cli/github-cli-host-fallback'
 import { extractExecError } from '../git/command-runner/process-capture/exec-error'
-import { noteRepositoryRateLimitSpend } from '../github/api/rate-limit'
 import { DEFAULT_GITLAB_HOSTS } from '../gitlab/projects/project-ref-parser'
 
 export type HostedCliAuthProbeTarget = {
@@ -74,9 +73,6 @@ export async function isGhAuthenticated(
           configuredProxy: true,
           terminationBarrier: true
         }))
-    if (!probe.wslTarget) {
-      noteRepositoryRateLimitSpend({ host: ghHost }, 'core', 1)
-    }
     return true
   } catch (error) {
     if (isTimeout(error)) {

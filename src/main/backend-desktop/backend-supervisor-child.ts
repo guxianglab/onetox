@@ -33,7 +33,6 @@ import {
   createResettableTimer,
   type BackendSupervisorOptions
 } from './backend-supervisor-state'
-import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
 
 export function spawnBackendChild(args: {
   role: BackendSupervisorRole
@@ -86,7 +85,6 @@ export function spawnBackendChild(args: {
       })
   let isReady = false,
     settled = false,
-    disposed = false,
     exitHandled = false
   let incarnation: string | undefined
   let childPid = child.pid
@@ -142,7 +140,7 @@ export function spawnBackendChild(args: {
       child.kill()
     }
   })
-  const finalizeExit = (code: number | null): void => {
+  const finalizeExit = (_code: number | null): void => {
     if (exitHandled) {
       return
     }
@@ -162,7 +160,7 @@ export function spawnBackendChild(args: {
       startupTimer.clear()
       args.onDisposer(child, ready, () =>
         exitWatcher.ensureDeadForRetry()
-          ? ((disposed = true), clearAll(), terminateBackendChild(child, control), true)
+          ? (clearAll(), terminateBackendChild(child, control), true)
           : false
       )
       reject(error)

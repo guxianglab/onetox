@@ -120,7 +120,6 @@ export function refreshAgentModelCatalogListing(input: {
   const holders = new Map<AbortSignal, () => void>()
   // A listing started without a signal is held until it settles.
   let admitted = false
-  const queuedAt = Date.now()
   let held = signal === undefined
   const setDeadline = (next: number | undefined): void => {
     deadline = next

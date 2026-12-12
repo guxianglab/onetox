@@ -66,7 +66,7 @@ export function createBackendDesktopCapabilities(
   secretsHost: DesktopSecretsHost = createDesktopSecretsHost(),
   onRuntimeControl?: (method: string, params: unknown) => Promise<unknown>
 ): (method: string, params: unknown, signal: AbortSignal) => Promise<unknown> {
-  return async (method, params, signal) => {
+  return async (method, params, _signal) => {
     if (
       (method === BACKEND_RUNTIME_STREAM_EVENT_METHOD ||
         method === BACKEND_RUNTIME_CORE_IPC_HOST_METHOD) &&

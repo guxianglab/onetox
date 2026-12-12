@@ -31,7 +31,7 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
     ...getAppMenuQuitHandlers(),
     // The auto-updater is removed in the enterprise build; the menu owner still requires the callback.
     onCheckForUpdates: () => {},
-    onBeforeReload: ({ ignoreCache, webContentsId }) => {
+    onBeforeReload: (_reload, webContentsId) => {
       if (state.mainWindow?.webContents.id === webContentsId) {
         state.expectedRendererReload.mark(webContentsId)
       }

@@ -3,7 +3,6 @@ import {
   isUnavailablePathError,
   watchForPathAvailability
 } from '../../../filesystem/path-availability-watch'
-import { WATCHER_IGNORE_DIRS } from '../../../../shared/file-watch/watcher-ignore-dirs'
 import type { WatchedRoot } from './filesystem-watcher-wsl'
 import { WatcherChildCapacityError } from '../watcher-process/child-lifecycle/parcel-watcher-child-registry'
 import {
@@ -16,7 +15,7 @@ import type {
   LocalWatcherInstallToken
 } from './filesystem-watcher-lifecycle-state'
 import { watcherLifecycleState } from './filesystem-watcher-lifecycle-state'
-import { createLocalWatcher, scheduleLocalBatchFlush } from './filesystem-watcher-local-events'
+import { createLocalWatcher } from './filesystem-watcher-local-events'
 import {
   registerWatcherSenderCleanup,
   rememberUnwatchableRoot,

@@ -18,8 +18,8 @@ export type AppRelaunchReason =
   | 'wsl-drive-conversion'
 
 export function relaunchApp(
-  reason: AppRelaunchReason,
-  data?: Record<string, unknown>,
+  _reason: AppRelaunchReason,
+  _data?: Record<string, unknown>,
   options?: Electron.RelaunchOptions
 ): void {
   // Typed void, but Electron returns false when it cannot start the relauncher.
