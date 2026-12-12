@@ -1,13 +1,7 @@
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   authorityKey,
   type HostAuthority
 } from '../../../../../shared/execution-host/host-authority'
-import {
-  getEnvironmentSshStateGeneration,
-  getEnvironmentSshTargetConnectionGeneration
-} from '@/store/slices/ssh/runtime-environment-ssh'
-import { getLocalSshTargetConnectionGeneration } from '@/store/slices/ssh/create-ssh-slice'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import {
@@ -26,9 +20,6 @@ export type WorktreeOperationGenerationSnapshot = {
   authority?: HostAuthority
   runtimeConnectionGeneration: number | null
   runtimePairingRevision: number | undefined
-  runtimeSshGeneration: number | null
-  nestedSshGeneration: number | null
-  directSshGeneration: number | null
 }
 
 export function captureWorktreeOperationGenerationSnapshot(
@@ -36,25 +27,13 @@ export function captureWorktreeOperationGenerationSnapshot(
   authority?: HostAuthority
 ): WorktreeOperationGenerationSnapshot {
   const environmentId = expectedRoute.runtimeEnvironmentId
-  const executionHost = parseExecutionHostId(authority?.at ?? expectedRoute.executionHostId)
   return {
     route: expectedRoute,
     ...(authority ? { authority: { endpoint: { ...authority.endpoint }, at: authority.at } } : {}),
     runtimeConnectionGeneration: environmentId
       ? getRuntimeEnvironmentConnectionGeneration(environmentId)
       : null,
-    runtimePairingRevision: environmentId
-      ? getRuntimeEnvironmentRevision(environmentId)
-      : undefined,
-    runtimeSshGeneration: environmentId ? getEnvironmentSshStateGeneration(environmentId) : null,
-    nestedSshGeneration:
-      environmentId && executionHost?.kind === 'ssh'
-        ? getEnvironmentSshTargetConnectionGeneration(environmentId, executionHost.targetId)
-        : null,
-    directSshGeneration:
-      !environmentId && executionHost?.kind === 'ssh'
-        ? getLocalSshTargetConnectionGeneration(executionHost.targetId)
-        : null
+    runtimePairingRevision: environmentId ? getRuntimeEnvironmentRevision(environmentId) : undefined
   }
 }
 
@@ -67,9 +46,6 @@ export function assertWorktreeOperationGenerationSnapshotCurrent(
   resolveCurrentAuthority?: () => HostAuthority | undefined
 ): WorktreeOperationRoute {
   const environmentId = snapshot.route.runtimeEnvironmentId
-  const executionHost = parseExecutionHostId(
-    snapshot.authority?.at ?? snapshot.route.executionHostId
-  )
   const currentRoute = resolveCurrentRoute
     ? resolveCurrentRoute()
     : resolveWorktreeOperationRoute(getState(), worktreeId)
@@ -82,17 +58,7 @@ export function assertWorktreeOperationGenerationSnapshotCurrent(
       getRuntimeEnvironmentConnectionGeneration(environmentId) !==
         snapshot.runtimeConnectionGeneration) ||
     (environmentId &&
-      getRuntimeEnvironmentRevision(environmentId) !== snapshot.runtimePairingRevision) ||
-    (environmentId &&
-      getEnvironmentSshStateGeneration(environmentId) !== snapshot.runtimeSshGeneration) ||
-    (environmentId &&
-      executionHost?.kind === 'ssh' &&
-      getEnvironmentSshTargetConnectionGeneration(environmentId, executionHost.targetId) !==
-        snapshot.nestedSshGeneration) ||
-    (!environmentId &&
-      executionHost?.kind === 'ssh' &&
-      getLocalSshTargetConnectionGeneration(executionHost.targetId) !==
-        snapshot.directSshGeneration)
+      getRuntimeEnvironmentRevision(environmentId) !== snapshot.runtimePairingRevision)
   ) {
     throw createError()
   }

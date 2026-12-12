@@ -12,11 +12,8 @@ import {
   focusRuntimeTerminalHandle
 } from '@/components/terminal-pane/links/handles/terminal-handle-links'
 import { showAgentPaneUnavailable } from '@/components/terminal-pane/agent-status/stale-agent-row'
-import {
-  activateAiVaultStructuredSession,
-  structuredSessionOpenFeedback
-} from './activate-ai-vault-structured-session'
-import type { StructuredSessionOpenFeedback } from './activate-ai-vault-structured-session'
+import { openStructuredSession, structuredSessionOpenFeedback } from './open-structured-session'
+import type { StructuredSessionOpenFeedback } from './open-structured-session'
 import { agentMessageSenderUnavailableText } from '@/components/native-chat/messages/agent-senders/native-chat-agent-message-sender-target'
 import type { AgentMessageSenderTarget } from '@/components/native-chat/messages/agent-senders/native-chat-agent-message-sender-target'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
@@ -74,7 +71,7 @@ async function openLocatedChat(
   const session = {
     structuredSession: { workspaceId: location.worktreeId, sessionId }
   }
-  await activateAiVaultStructuredSession(session, undefined, host)
+  await openStructuredSession(session, undefined, host)
 }
 
 /** The tab the sidebar activation opens for the located pane, when this window holds one. */

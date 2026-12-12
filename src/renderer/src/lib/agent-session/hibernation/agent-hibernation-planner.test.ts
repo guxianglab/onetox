@@ -292,16 +292,16 @@ describe('agent sleep planner', () => {
 
   it.each([
     {
-      agent: 'pi' as const,
+      agent: 'opencode' as const,
       providerSession: {
         key: 'session_id' as const,
-        id: 'pi-session-1',
-        transcriptPath: '/tmp/pi-session-1.jsonl'
+        id: 'opencode-session-1',
+        transcriptPath: '/tmp/opencode-session-1.jsonl'
       }
     },
     {
-      agent: 'omp' as const,
-      providerSession: { key: 'session_id' as const, id: 'omp-session-1' }
+      agent: 'dsh' as const,
+      providerSession: { key: 'session_id' as const, id: 'dsh-session-1' }
     }
   ])(
     'still hibernates completed $agent panes that only retain live resume identity',

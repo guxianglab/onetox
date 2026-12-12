@@ -1,8 +1,5 @@
 import type { HttpLinkSourceOwner, HttpLinkStoreState } from './http-link-routing'
-import {
-  serverForwardsWorkspacePorts,
-  sshForwardsPorts
-} from '@/lib/workspace-ports/server-port-forward-support'
+import { serverForwardsWorkspacePorts } from '@/lib/workspace-ports/server-port-forward-support'
 import { isLoopbackBrowserUrl } from '../../../../../shared/browser/navigation/loopback-browser-url'
 import {
   isLoopbackHttpUrl,
@@ -27,14 +24,14 @@ export type LocalhostLinkWorktree = {
 }
 
 // Why: a remote process's loopback URL names its own host; only that host's Orca browser reaches it,
-// unless its SSH host or paired server forwards its ports here, where the system browser opens the forward.
+// unless its paired server forwards its ports here, where the system browser opens the forward.
 export function isRemoteLoopbackHttpLink(
   url: string | undefined,
   sourceOwner: HttpLinkSourceOwner | undefined,
   worktreeId?: string | null
 ): boolean {
   return (
-    ((sourceOwner?.kind === 'ssh' && !sshForwardsPorts(sourceOwner.connectionId)) ||
+    (sourceOwner?.kind === 'ssh' ||
       (sourceOwner?.kind === 'runtime' &&
         !serverForwardsWorkspacePorts(sourceOwner.runtimeEnvironmentId, worktreeId))) &&
     url !== undefined &&

@@ -6,7 +6,7 @@ import {
   quotePowerShellLiteral,
   quotePowerShellNativeArgument
 } from '../../../../../shared/shell/launch/powershell-native-argument'
-import { buildWslLoginShellCommand } from '../../../../../shared/shell/wsl/wsl-login-shell-command'
+import { quotePosixShell } from '../../../../../shared/shell/launch/shell-argument-quoting'
 import { isWslShellName } from '../../../../../shared/shell/launch/local-windows-terminal-runtime'
 import {
   resolveAvailableWindowsTerminalShell,
@@ -59,7 +59,8 @@ export function getSelectedAgentRuntime(
 }
 
 function encodeWslLoginShellScript(command: string): string {
-  const bytes = new TextEncoder().encode(buildWslLoginShellCommand(command))
+  // The WSL login-shell probe module went with WSL hosts; wrappers persist only to run the copied command.
+  const bytes = new TextEncoder().encode(quotePosixShell(command))
   let binary = ''
   for (const byte of bytes) {
     binary += String.fromCharCode(byte)

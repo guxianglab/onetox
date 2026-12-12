@@ -5,7 +5,13 @@ import { AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY } from '../.
 import { runtimeChatPermissionSetting } from './web-preference-normalization'
 import { callEnvironmentEnvelope } from '../../runtime/client/web-runtime-calls'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
-import { zcodePlanSiteOwner } from './web-zcode-plan-site'
+
+/** Consent is scoped to one paired environment: its id together with its pairing revision. */
+function consentOwner(environment: StoredWebRuntimeEnvironment | null): string | null {
+  return environment
+    ? JSON.stringify([environment.id, environment.pairingRevision ?? environment.createdAt])
+    : null
+}
 
 let consent: { owner: string | null; value: boolean | undefined } | undefined
 
@@ -13,8 +19,8 @@ export function publish(
   environment: StoredWebRuntimeEnvironment,
   settings: Partial<GlobalSettings>
 ): void {
-  const owner = zcodePlanSiteOwner(environment)
-  if (owner === zcodePlanSiteOwner(requireActiveEnvironmentOrNull())) {
+  const owner = consentOwner(environment)
+  if (owner === consentOwner(requireActiveEnvironmentOrNull())) {
     consent = {
       owner,
       value:
@@ -30,7 +36,7 @@ export function project(settings: GlobalSettings): GlobalSettings {
   return {
     ...settings,
     nativeChatAutoContinueAfterUsageLimit:
-      consent?.owner === zcodePlanSiteOwner(environment) ? consent?.value : undefined
+      consent?.owner === consentOwner(environment) ? consent?.value : undefined
   }
 }
 

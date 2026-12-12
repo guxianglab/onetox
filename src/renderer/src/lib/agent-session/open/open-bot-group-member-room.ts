@@ -13,7 +13,7 @@ import { readBotGroupsForOpen } from '../../bot-group-list'
 import { readBotGroupsOnHost } from '../../bot-group-catalog-snapshot'
 import { BotGroupRoomUnavailableError, openBotGroupRoom } from '../../bot-group-catalog'
 import { botGroupRoomOfRow } from '../../bot-group-room-history'
-import type { StructuredSessionOpenFeedback } from './activate-ai-vault-structured-session'
+import type { StructuredSessionOpenFeedback } from './open-structured-session'
 
 export type LocatedBotGroupMember = {
   sessionId: string

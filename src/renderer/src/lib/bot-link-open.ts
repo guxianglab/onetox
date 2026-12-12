@@ -1,39 +1,32 @@
 // "Open in Orca" and "Review in Orca" across this computer and every paired server, as the phone resolves them.
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../shared/bot-types'
-import { BOT_ACCESS_LINK_COPY } from '../../../shared/bots/bot-access-link-copy'
 import {
-  redeemOnFirstHost,
-  resolveAccessRequestNotHere,
   resolveBotLink,
   type BotLinkHostAnswer,
   type BotLinkResolution
 } from '../../../shared/bots/bot-link-resolution'
 import { openBotItemNumber, type BotItemNumberOpen } from '@/components/bots/items/bot-item-open'
-import type { BotAccessRedeemOutcome } from '../../../shared/connector-bot-access-contract'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import { reviewAccessRequest } from './bot-access-requests'
 import {
   readBotHostIds,
   readBotHostState,
   readHostBots,
-  readLiveBotHostIds,
   readUpdateNeededBotHosts
 } from './bot-catalog-snapshot'
 import { openBotHome, openBotHomeTab, refreshBots } from './bot-catalog'
-import { botHostTarget, botTarget } from './bot-hosts'
+import { botTarget } from './bot-hosts'
 import {
-  activateAiVaultStructuredSession,
-  structuredSessionOpenFeedback
-} from './agent-session/open/activate-ai-vault-structured-session'
-import { pairedBotThreadOpenDeps } from './agent-session/open/open-existing-structured-session'
+  openExistingStructuredSession,
+  pairedBotThreadOpenDeps
+} from './agent-session/open/open-existing-structured-session'
+import { showChatOpenUnavailable } from './agent-session/open/chat-open-failure-toast'
 import { activateStructuredAgentSessionById } from './agent-session/structured-agent-session-tab-activation'
 import { isHome } from '../../../shared/bots/bot-homes'
 import type { BotDeepLink } from '../../../shared/bot-deep-link'
@@ -60,7 +53,7 @@ function sayThreadMissing(): void {
 }
 
 /** Every bot host's answer from the catalog: a disconnected server can't say, an older one can't list. */
-function botLinkHostAnswers(): BotLinkHostAnswer<Bot, ExecutionHostId>[] {
+export function botLinkHostAnswers(): BotLinkHostAnswer<Bot, ExecutionHostId>[] {
   return [
     ...readBotHostIds().map((hostId): BotLinkHostAnswer<Bot, ExecutionHostId> => ({
       hostId,
@@ -81,7 +74,7 @@ function hostNames(hostIds: readonly ExecutionHostId[]): string {
   return hostIds.map((hostId) => selectExecutionHostDisplayLabel(state, hostId)).join(', ')
 }
 
-function sayUnreachable(hostIds: readonly ExecutionHostId[]): void {
+export function sayUnreachable(hostIds: readonly ExecutionHostId[]): void {
   toast.info(
     translate(
       'bots.deepLink.unreachable',
@@ -194,18 +187,32 @@ async function resolveBotLinkHome(
           activeView === 'terminal'
         )
       }
-      await activateAiVaultStructuredSession(
-        { structuredSession: { workspaceId, sessionId } },
+      await openExistingStructuredSession(
+        { workspaceId, sessionId },
         {
-          deps: {
-            ...structuredSessionOpenFeedback,
-            ...pairedBotThreadOpenDeps(workspaceId, sessionId, target, signal, current, (args) =>
-              navigate(() => activateStructuredAgentSessionById(args))
-            )
-          },
-          retry: () => openBotLinkHome(botId, conversation)
-        },
-        target
+          target,
+          deps: pairedBotThreadOpenDeps(workspaceId, sessionId, target, signal, current, (args) =>
+            navigate(() => activateStructuredAgentSessionById(args))
+          ),
+          current,
+          present: (outcome, result) => {
+            if (outcome === 'gone') {
+              sayThreadMissing()
+            } else if (outcome === 'host-cannot-open') {
+              toast.error(
+                translate(
+                  'auto.lib.activateAiVaultStructuredSession.hostCannotOpen',
+                  "This chat can't be reopened until Orca is updated."
+                )
+              )
+            } else if (outcome === 'unavailable') {
+              showChatOpenUnavailable({
+                detail: result.kind === 'failed' ? result.failure.detail : undefined,
+                retry: () => openBotLinkHome(botId, conversation)
+              })
+            }
+          }
+        }
       )
       return
     }
@@ -296,33 +303,4 @@ export function sayBotItemNotOpened(outcome: BotItemNumberOpen, hostId: Executio
   } else if (outcome === 'unreachable') {
     sayUnreachable([hostId])
   }
-}
-
-/** The owner's "Review in Orca": each connected computer in turn, until the one with the request's bot takes it. */
-export async function openAccessRequestLink(token: string): Promise<void> {
-  const outcome = await redeemOnFirstHost(readLiveBotHostIds(), (hostId) =>
-    callRuntimeRpc<BotAccessRedeemOutcome>(botHostTarget(hostId), 'bots.access.redeem', {
-      token
-    }).catch((): BotAccessRedeemOutcome => ({ kind: 'failed' }))
-  )
-  if (outcome.kind === 'redeemed') {
-    reviewAccessRequest({ ...outcome.request, hostId: outcome.hostId })
-    return
-  }
-  if (outcome.kind === 'not-here') {
-    const notHere = resolveAccessRequestNotHere(botLinkHostAnswers())
-    if (notHere.kind === 'unreachable') {
-      sayUnreachable(notHere.hostIds)
-      return
-    }
-  }
-  toast.error(
-    outcome.kind === 'not-owner'
-      ? translate('bots.accessRequest.notOwner', BOT_ACCESS_LINK_COPY.notOwner)
-      : outcome.kind === 'expired'
-        ? translate('bots.accessRequest.expired', BOT_ACCESS_LINK_COPY.expired)
-        : outcome.kind === 'not-here'
-          ? translate('bots.accessRequest.notHere', BOT_ACCESS_LINK_COPY.notHere)
-          : translate('bots.accessRequest.failed', BOT_ACCESS_LINK_COPY.failed)
-  )
 }

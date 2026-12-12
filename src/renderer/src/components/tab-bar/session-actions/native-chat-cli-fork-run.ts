@@ -25,7 +25,7 @@ import {
 import { resolveNativeChatCliForkIdentity } from './tab-session-history-switch'
 import type { NativeChatCliForkIdentity } from './tab-session-history-switch'
 import { translate } from '@/i18n/i18n'
-import { openDesktopStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openDesktopStructuredSession } from '@/lib/agent-session/open/open-structured-session'
 import { moveStructuredAgentLaunchDraft } from '@/lib/agent-session/launch/structured-agent-session-launch-draft'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import type { AppState } from '@/store/types'

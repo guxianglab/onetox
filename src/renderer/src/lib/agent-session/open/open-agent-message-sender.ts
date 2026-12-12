@@ -4,14 +4,13 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { isRuntimeCompatBlockError } from '@/runtime/rpc/compatibility/runtime-protocol-compat'
 import {
-  activateAiVaultStructuredSession,
   openDesktopStructuredSession,
-  structuredSessionOpenFeedbackText
-} from './activate-ai-vault-structured-session'
+  openStructuredSession,
+  structuredSessionOpenFeedbackText,
+  type StructuredSessionOpenFeedback
+} from './open-structured-session'
 import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import { showChatOpenUnavailable } from './chat-open-failure-toast'
-import { pairedServerTerminalFeedback } from './paired-server-open'
-import type { StructuredSessionOpenFeedback } from './activate-ai-vault-structured-session'
 import { useAppStore } from '@/store/index'
 import {
   focusTerminal,
@@ -202,8 +201,7 @@ export async function openOrchestrationDispatch(
       }
     )
     if (result.kind === 'terminal') {
-      const onServer = pairedServerTerminalFeedback(terminal, host, result, label)
-      await focusTerminal(result.handle, terminalEnvironmentId(host, result), onServer)
+      await focusTerminal(result.handle, terminalEnvironmentId(host, result), terminal)
     }
   } catch (error) {
     showLookupFailure(
@@ -280,7 +278,7 @@ export async function openOrchestrationCrewAgent(
     const session = { workspaceId: target.worktreeId, sessionId: target.sessionId }
     const retry = () => openOrchestrationCrewAgent(row, host)
     if (isBotGroupMemberSession(target.sessionId)) {
-      await activateAiVaultStructuredSession(
+      await openStructuredSession(
         { structuredSession: session, agent: row.label },
         { feedback, retry },
         host

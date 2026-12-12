@@ -1,9 +1,7 @@
 import type { ILinkProvider, Terminal } from '@xterm/xterm'
-import '@/diagnostics/crash-reporting/crash-diagnostics'
-import { recordRendererCrashBreadcrumb } from '../../../diagnostics/crash-reporting/crash-breadcrumb-recorder'
 
 /** Convert synchronous provideLinks errors to no-link results. Pathological wrapped lines can make web-links LinkComputer throw RangeError into window.onerror and kill the renderer; degrading one hover preserves retry on mouse movement. */
-export function guardLinkProvider(provider: ILinkProvider, label: string): ILinkProvider {
+export function guardLinkProvider(provider: ILinkProvider): ILinkProvider {
   return {
     provideLinks(bufferLineNumber, callback) {
       let callbackInvoked = false
@@ -13,13 +11,7 @@ export function guardLinkProvider(provider: ILinkProvider, label: string): ILink
       }
       try {
         provider.provideLinks(bufferLineNumber, trackedCallback)
-      } catch (error: unknown) {
-        recordRendererCrashBreadcrumb('terminal_link_provider_error', {
-          provider: label,
-          bufferLineNumber,
-          errorName: error instanceof Error ? error.name : typeof error,
-          errorMessage: error instanceof Error ? error.message : String(error)
-        })
+      } catch {
         // Resolve only if the throwing provider has not delivered already; callbacks must remain single-shot.
         if (!callbackInvoked) {
           callback(undefined)
@@ -36,9 +28,7 @@ export function installGuardedLinkProviderRegistration(terminal: Terminal): void
     return
   }
   const register = terminal.registerLinkProvider.bind(terminal)
-  let providerCount = 0
   terminal.registerLinkProvider = (provider: ILinkProvider) => {
-    providerCount += 1
-    return register(guardLinkProvider(provider, `provider-${providerCount}`))
+    return register(guardLinkProvider(provider))
   }
 }

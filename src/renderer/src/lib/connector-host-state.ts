@@ -1,14 +1,9 @@
-// One account connector's state per host as Orca Cloud reports it (GitHub's link and installs, Linear's
-// workspaces): read on demand, shared by every surface for that host, and followed while the owner is
-// away on the provider's page. Each connector supplies only how to read it and what a change is.
+// One account connector's state per host as the host reports it: read on demand, shared by every
+// surface for that host, and followed while the owner is away on the provider's page. Each
+// connector supplies only how to read it and what a change is.
 import { useEffect, useSyncExternalStore } from 'react'
-import { useAppStore } from '@/store'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { followProviderReturn } from './browser-return-watch'
-import { hostConnectorAccount, signedInOrcaAccount } from './signed-in-orca-account'
 
 /** `unchanged`: the last wait ran out with nothing new from the provider. */
 export type ConnectorAwait = 'checking' | 'unchanged' | null
@@ -28,9 +23,8 @@ const SLOW_POLL_MS = 30_000
 type Host<View> = {
   view: View
   latestRequest: number
-  // The newest ask still out, and the account it asked as; a surface that mounts meanwhile under
-  // that account takes its answer instead of asking again.
-  inFlight: { asked: Promise<View>; account: string | null } | null
+  // The newest ask still out, so a surface that mounts while it is out takes its answer.
+  inFlight: { asked: Promise<View> } | null
   awaiting: ConnectorWait | null
   unchanged: boolean
   // The running wait's teardown: its next tick and its return listeners.
@@ -43,7 +37,7 @@ export function createConnectorHostState<View>({
   shape,
   returnUrl
 }: {
-  /** Before any answer, and after this window's Orca account changes. */
+  /** Before any answer. */
   loading: View
   /** One read of the host's state; never rejects. */
   ask: (hostId: ExecutionHostId) => Promise<View>
@@ -76,7 +70,6 @@ export function createConnectorHostState<View>({
   const read = (hostId: ExecutionHostId): View => hosts.get(hostId)?.view ?? loading
 
   const askNow = async (hostId: ExecutionHostId): Promise<View> => {
-    watchSignedInAccount()
     const host = hostOf(hostId)
     const request = ++host.latestRequest
     const next = await ask(hostId)
@@ -91,11 +84,11 @@ export function createConnectorHostState<View>({
     return host.view
   }
 
-  /** Asks the host's cloud again; an answer to an older ask never replaces a newer one. */
+  /** Asks the host again; an answer to an older ask never replaces a newer one. */
   const refresh = (hostId: ExecutionHostId): Promise<View> => {
     const host = hostOf(hostId)
     const asked = askNow(hostId)
-    const current = { asked, account: hostConnectorAccount(hostId) }
+    const current = { asked }
     host.inFlight = current
     void asked.finally(() => {
       if (host.inFlight === current) {
@@ -107,11 +100,10 @@ export function createConnectorHostState<View>({
 
   const readOnShow = (hostId: ExecutionHostId): Promise<View> => {
     const { inFlight } = hostOf(hostId)
-    return inFlight?.account === hostConnectorAccount(hostId) ? inFlight.asked : refresh(hostId)
+    return inFlight ? inFlight.asked : refresh(hostId)
   }
 
   const subscribe = (listener: () => void): (() => void) => {
-    watchSignedInAccount()
     listeners.add(listener)
     return () => listeners.delete(listener)
   }
@@ -153,7 +145,6 @@ export function createConnectorHostState<View>({
     waitMs = AWAIT_MS,
     options: AwaitConnectorOptions = {}
   ): ConnectorWait => {
-    watchSignedInAccount()
     const host = hostOf(hostId)
     endWait(host)
     const started: ConnectorWait = { id: ++waitsStarted }
@@ -213,38 +204,6 @@ export function createConnectorHostState<View>({
       }
     })()
     return started
-  }
-
-  let watching = false
-  let shownAccount: string | null = null
-  // Another Orca account's state must never show as this window's own host's: it reads as loading and
-  // is asked again at once. Starts on first use, not import: importers may mock the store.
-  function watchSignedInAccount(): void {
-    if (watching) {
-      return
-    }
-    watching = true
-    shownAccount = signedInOrcaAccount()
-    useAppStore.subscribe(() => {
-      const account = signedInOrcaAccount()
-      if (account === shownAccount) {
-        return
-      }
-      shownAccount = account
-      const host = hosts.get(LOCAL_EXECUTION_HOST_ID)
-      if (!host) {
-        return
-      }
-      host.latestRequest++
-      host.inFlight = null
-      endWait(host)
-      host.unchanged = false
-      host.view = loading
-      notify()
-      if (listeners.size > 0) {
-        void refresh(LOCAL_EXECUTION_HOST_ID)
-      }
-    })
   }
 
   return {

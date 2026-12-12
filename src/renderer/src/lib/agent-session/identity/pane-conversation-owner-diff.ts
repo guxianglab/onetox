@@ -15,7 +15,7 @@ import {
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { worktreeOwnerRowsTokenOf } from '../../workspace/ownership/worktree-owner-rows-token'
-import type { AiVaultTitleRequestInputs } from '../history/title-sync/ai-vault-tab-title-request-inputs'
+import type { PaneConversationInputs } from './pane-conversation-inputs'
 import type { PaneRecordTabIndex } from './pane-conversation-record-index'
 import { findLastTabWithId, type AgentPaneConversation } from './pane-tab-conversation-resolution'
 
@@ -48,8 +48,8 @@ export function sameAgentPaneConversation<Agent extends AgentType>(
 }
 
 export function nonActiveOwnerInputsChanged(
-  current: AiVaultTitleRequestInputs,
-  previous: AiVaultTitleRequestInputs
+  current: PaneConversationInputs,
+  previous: PaneConversationInputs
 ): boolean {
   return (
     current.repos !== previous.repos ||
@@ -68,8 +68,8 @@ export function nonActiveOwnerInputsChanged(
 }
 
 export function activeOwnerInputsChanged(
-  current: AiVaultTitleRequestInputs,
-  previous: AiVaultTitleRequestInputs
+  current: PaneConversationInputs,
+  previous: PaneConversationInputs
 ): boolean {
   return (
     current.activeWorktreeId !== previous.activeWorktreeId ||
@@ -105,7 +105,7 @@ export function sameWorkspaceOwnerFact(
 
 export function collectDirtyConversationTabs(args: {
   state: AppState
-  prev: AiVaultTitleRequestInputs
+  prev: PaneConversationInputs
   includeLastReported: boolean
   skipHostNamedTabs: boolean
   sleepingIndex: PaneRecordTabIndex<AppState['sleepingAgentSessionsByPaneKey'][string]> | null

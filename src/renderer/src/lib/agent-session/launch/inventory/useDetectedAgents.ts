@@ -125,14 +125,6 @@ export function useDetectedAgents(
   // A relayed WSL host's own reason (or a check still running) replaces a failed list's generic one.
   const relayedReach = useRelayedWslHostReach(targetKind === 'runtime' ? targetId : null)
 
-  // The SSH counterpart: its disconnect clears the list, so only the return to connected re-lists it.
-  // Null when the connection has no state yet: probe as before.
-  const sshConnected = useAppStateValue((s) => {
-    const status =
-      targetKind === 'ssh' && targetId ? s.sshConnectionStates.get(targetId)?.status : undefined
-    return status === undefined ? null : status === 'connected'
-  })
-
   const detectedIds = useAppStateValue((s) => {
     if (isUnknown) {
       return null
@@ -223,12 +215,8 @@ export function useDetectedAgents(
     }
     const state = useAppStore.getState()
     if (targetKind === 'ssh' && targetId) {
-      const failedWhileOffline =
-        sshConnected === false && state.remoteAgentInventoryOutcome(targetId) === 'failed'
       if (detectedIds === null) {
-        if (!failedWhileOffline) {
-          void state.ensureRemoteDetectedAgents(targetId)
-        }
+        void state.ensureRemoteDetectedAgents(targetId)
       } else if (isNewRemoteTarget && detectedIds.length > 0) {
         // Refresh once when a new launch surface observes a host; cached inventory may predate installs.
         void state.refreshRemoteDetectedAgents(targetId)
@@ -270,7 +258,6 @@ export function useDetectedAgents(
     recordKey,
     pairingRevision,
     runtimeContactEpoch,
-    sshConnected,
     detectedIds,
     localProbePending,
     localWorktreeId,

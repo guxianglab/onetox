@@ -1,29 +1,18 @@
 import type { StartFixChecksAgentArgs } from './fix-checks-agent-launch-request'
 import { ensureAgentLaunchPreferences } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
-import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
-import {
-  resolveChecksActionAgent,
-  sourceControlRepoAgentRows
-} from '@/lib/source-control/ai/source-control-agent-picker'
+import { resolveChecksActionAgent } from '@/lib/source-control/ai/source-control-agent-picker'
 
 import {
   AgentLaunchChoiceCancelled,
   acquireAgentLaunchChoices
 } from '../../agent-session/launch/inventory/host-chat-program-acquisition'
 import { toast } from 'sonner'
-import {
-  ensureDetectedAgentsForRepo,
-  ensureDetectedAgentsForWorktree,
-  type RepoHostFields
-} from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
+import { ensureDetectedAgentsForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
-import type { ProspectiveWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import { worktreeLaunchWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
-import { findGithubPrWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { launchWorkItemDirect } from '@/lib/workspace/creation/work-item/launch-work-item-direct'
 import { readSourceControlLaunchRecipeAgentId } from '../../../../../shared/source-control/ai/source-control-launch-agent-selection'
 import { resolveRepoWorktreeLaunchPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { reportAgentWorkspaceActivation } from '@/lib/workspace/activation/worktree-activation-outcome'
@@ -36,60 +25,10 @@ import {
   DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES,
   renderSourceControlActionCommandTemplate
 } from '../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
-import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+
 import { translate } from '@/i18n/i18n'
 import { projectSourceControlActionLaunch } from '../../../../../shared/source-control/ai/recipes/source-control-action-launch-preferences'
-
-type SavedAgentOverrideResult =
-  | { kind: 'agent'; agent: TuiAgent }
-  | { kind: 'launch-default' }
-  | { kind: 'blocked' }
-
-async function resolveSavedAgentOverride(
-  savedAgentId: () => TuiAgent | null | undefined,
-  repo: (RepoHostFields & { id: string }) | null,
-  workspace: ProspectiveWorkspace,
-  preferencesPromise: Promise<AgentLaunchPreferences>,
-  recipe: SourceControlActionRecipe
-): Promise<SavedAgentOverrideResult> {
-  if (!savedAgentId()) {
-    return { kind: 'launch-default' }
-  }
-  const pendingAgents = ensureDetectedAgentsForRepo(useAppStore.getState(), repo ?? {})
-  // Paired installation can only be checked after its workspace exists.
-  const [choices, preferences] = await Promise.all([
-    pendingAgents ? acquireAgentLaunchChoices(workspace, () => pendingAgents) : null,
-    preferencesPromise
-  ])
-  const detected = choices?.detected ?? null
-  const current = useAppStore.getState()
-  const savedAgent = savedAgentId()
-  if (!savedAgent) {
-    return { kind: 'launch-default' }
-  }
-  const available = pendingAgents
-    ? resolveChecksActionAgent(
-        current,
-        'fixChecks',
-        repo?.id,
-        workspace,
-        detected,
-        preferences,
-        recipe
-      ) === savedAgent
-    : isTuiAgentEnabled(savedAgent, preferences.disabledTuiAgents)
-  if (!available) {
-    toast.error(
-      translate(
-        'auto.lib.fix.checks.agent.launch.4c7f783a7a',
-        'Saved checks agent is not available on this workspace host.'
-      )
-    )
-    return { kind: 'blocked' }
-  }
-  return { kind: 'agent', agent: savedAgent }
-}
 
 async function pickExistingWorktreeAgent(
   worktreeId: string,
@@ -155,7 +94,6 @@ async function launchFixChecksAgent(args: StartFixChecksAgentArgs): Promise<bool
       actionId: 'fixChecks'
     })
   )
-  const savedAgentId = () => readSourceControlLaunchRecipeAgentId(recipe)
   const commandInput = (): string => {
     const prompt = renderSourceControlActionCommandTemplate(
       recipe.commandInputTemplate ?? DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES.fixChecks,
@@ -172,16 +110,7 @@ async function launchFixChecksAgent(args: StartFixChecksAgentArgs): Promise<bool
     return prompt
   }
 
-  const attachedWorkspace =
-    args.worktreeId || !args.item
-      ? null
-      : findGithubPrWorkspaceAttachment(
-          store.allWorktrees(),
-          args.repoId,
-          args.item.number,
-          args.item.url
-        )
-  const targetWorktreeId = args.worktreeId ?? attachedWorkspace?.id ?? null
+  const targetWorktreeId = args.worktreeId ?? null
   if (targetWorktreeId) {
     const targetWorktree = store.allWorktrees().find((worktree) => worktree.id === targetWorktreeId)
     if (!targetWorktree) {
@@ -251,43 +180,11 @@ async function launchFixChecksAgent(args: StartFixChecksAgentArgs): Promise<bool
     return true
   }
 
-  if (!args.item || !args.openModalFallback) {
-    toast.error(
-      translate(
-        'auto.lib.fix.checks.agent.launch.027228a06b',
-        'Unable to find a workspace for these checks.'
-      )
+  toast.error(
+    translate(
+      'auto.lib.fix.checks.agent.launch.027228a06b',
+      'Unable to find a workspace for these checks.'
     )
-    return false
-  }
-
-  const { target } = sourceControlRepoAgentRows(repo)
-  const workspace = typeof target === 'string' ? worktreeLaunchWorkspace(target) : target.workspace
-  const preferences = ensureAgentLaunchPreferences(store, workspace)
-  const [agentOverride, agentLaunchPreferences] = await Promise.all([
-    resolveSavedAgentOverride(savedAgentId, repo, workspace, preferences, recipe),
-    preferences
-  ])
-  const prompt = agentOverride.kind === 'blocked' ? '' : commandInput()
-  if (!prompt) {
-    return false
-  }
-
-  const result = await launchWorkItemDirect({
-    item: { ...args.item, pasteContent: prompt },
-    repoId: args.repoId,
-    agentLaunchPreferences,
-    launchSource: args.launchSource,
-    telemetrySource: args.telemetrySource,
-    promptDelivery: 'submit-after-ready',
-    resolveLaunchInputs: (agent) =>
-      projectSourceControlActionLaunch(recipe, agent, {
-        renderedPrompt: prompt,
-        settings: store.settings
-      }),
-    ...(agentOverride.kind === 'agent' ? { agentOverride: agentOverride.agent } : {}),
-    openModalFallback: args.openModalFallback,
-    onSetupRequired: args.onSetupRequired
-  })
-  return result === true
+  )
+  return false
 }

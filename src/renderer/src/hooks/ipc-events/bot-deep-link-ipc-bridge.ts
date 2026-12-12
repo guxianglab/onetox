@@ -5,7 +5,8 @@ import { useAppStore } from '../../store'
 import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import type { BotDeepLinkOutcome } from '../../../../shared/bot-deep-link'
 import { watchAccessRequests } from '@/lib/bot-access-requests'
-import { openAccessRequestLink, openBotLinkHome, openBotLinkItem } from '@/lib/bot-link-open'
+import { openBotLinkHome, openBotLinkItem } from '@/lib/bot-link-open'
+import { openAccessRequestLink } from '@/lib/bot-access-request-open'
 import { openBotShareLink } from '@/components/bots/sharing/bot-share-receive-open'
 
 function openBotLink(outcome: BotDeepLinkOutcome): void {

@@ -8,7 +8,6 @@ import type {
   TerminalPaneLayoutNode,
   TerminalTab
 } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import { parseAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import {
   parseLegacyNumericPaneKey,
   parsePaneKey
@@ -198,15 +197,6 @@ export function recordPaneIsOwnedByPreservedPane(
         state.terminalLayoutsByTabId[tabId]
       )
     ) {
-      return true
-    }
-    // Disconnect clears the live map while remote processes survive; unreachable SSH is unverifiable. Connected targets’ runtime map is authoritative, including sleep-killed PTYs with preserved IDs.
-    const layout = state.terminalLayoutsByTabId[tabId]
-    const isSingleLeafLayout = layout?.root?.type === 'leaf' && layout.root.leafId === stable.leafId
-    const leafPtyId =
-      layout?.ptyIdsByLeafId?.[stable.leafId] ?? (isSingleLeafLayout ? tab.ptyId : null)
-    const sshPty = leafPtyId ? parseAppSshPtyId(leafPtyId) : null
-    if (sshPty && state.sshConnectionStates.get(sshPty.connectionId)?.status !== 'connected') {
       return true
     }
     // In-place restart clears bindings with either layout owner; its active start still owns the session.

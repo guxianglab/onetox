@@ -8,10 +8,6 @@ import type {
   BotAccessDecision,
   ConnectorAccessRequest
 } from '../../../shared/connector-bot-access-contract'
-import {
-  BOT_SLACK_DESKTOP_ERRORS,
-  type BotSlackResult
-} from '../../../shared/connector-bot-slack-contract'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { BOT_ACCESS_COPY } from '../../../shared/bots/bot-access-copy'
 import { readBots, readBotsEnabled, refreshBotHost } from './bot-catalog'
@@ -111,9 +107,12 @@ function show(hostId: ExecutionHostId, listed: readonly HostAccessRequest[]): vo
   publish()
 }
 
+/** A host's access RPC answer: its value, or an error code (the host's or the cloud's). */
+type AccessCallResult<T> = { ok: true; value: T } | { ok: false; error: string }
+
 /** Reads one host's waiting requests, and toasts the ones this window has not listed before. */
 async function refreshHostAccessRequests(hostId: ExecutionHostId): Promise<void> {
-  const result = await callRuntimeRpc<BotSlackResult<ConnectorAccessRequest[]>>(
+  const result = await callRuntimeRpc<AccessCallResult<ConnectorAccessRequest[]>>(
     botHostTarget(hostId),
     'bots.access.list'
   ).catch(() => null)
@@ -174,13 +173,13 @@ export async function decideAccessRequest(
     review = null
   }
   publish()
-  const result = await callRuntimeRpc<BotSlackResult<undefined>>(
+  const result = await callRuntimeRpc<AccessCallResult<undefined>>(
     botHostTarget(request.hostId),
     'bots.access.decide',
     { requestId: request.requestId, decision }
-  ).catch((): BotSlackResult<undefined> => ({
+  ).catch((): AccessCallResult<undefined> => ({
     ok: false,
-    error: BOT_SLACK_DESKTOP_ERRORS.unreachable
+    error: 'cloud_unreachable'
   }))
   if (decision === 'granted') {
     await refreshBotHost(request.hostId)

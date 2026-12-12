@@ -2,7 +2,7 @@ import type { NativeChatMessage } from '../../../../../../shared/native-chat/nat
 import { useMemo } from 'react'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { selectNativeChatForkSourceOpenable } from './native-chat-fork-source-openable'
-import { openDesktopStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openDesktopStructuredSession } from '@/lib/agent-session/open/open-structured-session'
 import {
   NativeChatForkContext,
   NativeChatForkedFromContext,
