@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { refuseWslHostWindowsDrivePath } from '../terminal/launch/wsl-host-windows-drive-guard'
 import { DEFAULT_REPO_BADGE_COLOR } from '../../../shared/repository/appearance/repo-badge-color'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -120,13 +119,9 @@ export class RuntimeRepositoryCloneController {
       destination: trimmedDestination,
       folderName
     })
-    await refuseWslHostWindowsDrivePath(trimmedDestination)
     return runWithResolvedClonePathLock(
       clonePath,
       async ({ resolvedDestination, resolvedClonePath }) => {
-        if (resolvedDestination !== trimmedDestination) {
-          await refuseWslHostWindowsDrivePath(resolvedDestination)
-        }
         return this.cloneAfterPathLock(
           trimmedUrl,
           resolvedDestination,

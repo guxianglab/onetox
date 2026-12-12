@@ -28,7 +28,6 @@ export function finalizeLocalPtySpawnEnvironment(args: {
   const { spawn, getOptions, plan, env } = args
   seedStartupPromptSuppressionEnv(env, {
     hasStartupCommand: Boolean(spawn.command),
-    shellPath: plan.shellPath,
     envToDelete: spawn.envToDelete
   })
   expandWindowsPathEnvironmentVariables(env)

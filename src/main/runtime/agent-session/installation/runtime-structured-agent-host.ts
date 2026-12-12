@@ -9,9 +9,7 @@ import {
 } from '../records/local-agent-session-record-store-startup-open'
 import { ensureStructuredAgentModelCatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
 import type { StructuredAgentModelCatalogDeps } from './structured-agent-runtime-registration-types'
-import { resolveStructuredCodexAccountKind } from '../environment/structured-agent-account-home'
 import { nativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat/settings/native-chat-shell-environment'
-import { claudeStructuredAuthPolicyForSettings } from '../../../claude-accounts/runtime-auth/claude-structured-auth-policy'
 import { resolveStructuredAgentCommandAsync } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
 import { structuredAgentConfiguredArgs } from '../../../native-chat/agent-launch/structured-agent-configured-args'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
@@ -48,13 +46,7 @@ import {
   AutomaticPaneMover,
   type AutomaticPaneMoveDeps
 } from '../../session-lifecycle/projection/automatic-pane-move'
-import {
-  isCodexPaneAccountsWarm,
-  peekCodexPaneAccount,
-  warmCodexPaneAccounts
-} from '../../../codex/configuration/homes/codex-pane-account-registry'
 import { createHostAutomaticSwitchAdapters } from './automatic-switch-host-adapters'
-import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
 type CreateSupport = OrcaRuntimeWithGetStructuredAgentSessionCreateSupport
@@ -92,8 +84,7 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
     return structuredAgentLaunchEnv(agent, settings, this.accounts.hostLaunchEnvFor(agent))
   }
 
-  protected structuredAgentCatalogDependencies(): StructuredAgentModelCatalogDeps &
-    Pick<StructuredAgentSessionRuntimeDeps, 'bindClaudeRateLimits'> {
+  protected structuredAgentCatalogDependencies(): StructuredAgentModelCatalogDeps {
     return {
       stateDirectory: getProfileUserDataPath(),
       // Resolve plain folder workspaces as well as git worktrees (using TaskFolder root for multi-repo workspaces).
@@ -109,21 +100,12 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
         structuredAgentConfiguredArgs(agent, this.requireStore().getSettings()),
       resolveShellEnvironmentPolicy: () =>
         nativeChatShellEnvironmentPolicy(this.requireStore().getSettings()),
-      resolveClaudeAuthPolicy: () =>
-        claudeStructuredAuthPolicyForSettings(this.requireStore().getSettings()),
       resolveAgentLaunchEnv: (agent) =>
         isTuiAgent(agent)
           ? this.structuredAgentLaunchEnv(agent, this.requireStore().getSettings())
           : {},
       resolveAgentCommandSettings: () => this.requireStore().getSettings(),
-      resolveCodexAccountKind: (home) =>
-        resolveStructuredCodexAccountKind(home, this.requireStore().getSettings()),
-      bindClaudeRateLimits: (home, accountId) =>
-        this.accounts.usageRateLimits()?.bindClaudeRateLimits(home, accountId),
-      resolveAgentAccountHome: (agent) => this.resolveStructuredAgentAccountHome(agent, 'catalog'),
-      ...(this.prepareCodexCatalogProbeHomeFn
-        ? { prepareCodexCatalogProbeHome: this.prepareCodexCatalogProbeHomeFn }
-        : {})
+      resolveAgentAccountHome: (agent) => this.resolveStructuredAgentAccountHome(agent, 'catalog')
     }
   }
 
@@ -143,13 +125,9 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
 
   private buildAutomaticSwitchRuntime() {
     const settings = (): AccountSwitchSettings => this.requireStore().getSettings()
-    let agyHost =
-      process.platform !== 'linux' ||
-      !(process.env.WSL_DISTRO_NAME?.trim() || process.env.WSL_INTEROP?.trim())
-    const agyHostReady =
-      process.platform === 'linux' && agyHost
-        ? isWslGuestProcessAsync().then((wsl) => (agyHost = !wsl))
-        : Promise.resolve(agyHost)
+    // Antigravity-in-WSL was the only host doubt; that guest is gone, so any host is an agy host.
+    const agyHost = true
+    const agyHostReady = Promise.resolve(agyHost)
     const sources = usageLimitAccountSources({
       rateLimits: () => this.accounts.usageRateLimits(),
       settings,
@@ -217,24 +195,11 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
         listClaudePanes: () => this.listClaudePanes(),
         snapshotAgyHostPtys: () => this.snapshotAgyHostPtys(),
         claudePaneOf: (pty) => this.claudePaneOf(pty),
-        codexPaneAccount: (ptyId) => peekCodexPaneAccount(ptyId),
-        codexLaunchHome: () => {
-          try {
-            const codex = this.accounts.hostAccountSelection('codex')
-            return codex && 'runtimeHomeService' in codex
-              ? codex.runtimeHomeService.resolveHostCodexHomePathForLaunchReadOnly()
-              : undefined
-          } catch {
-            return undefined
-          }
-        },
         readLiveTerminalScreenLines: (ptyId) =>
           this.readHeadlessVisibleTerminalState(ptyId).then(
             (state) => state?.lines ?? null,
             () => null
           ),
-        isCodexPaneAccountsWarm,
-        warmCodexPaneAccounts,
         sleepingAgentSessionForPane: (worktreeId, paneKey) =>
           this.getWorkspaceSessionForWorktree(worktreeId)?.sleepingAgentSessionsByPaneKey?.[
             paneKey

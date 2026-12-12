@@ -17,7 +17,6 @@ import type { SkillCloudDownloadGrant } from '../../../shared/skills/sharing/ski
 import { getRuntimeEnvironmentStatus } from '../../ipc/runtime-environments/status/runtime-environment-status-probe'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { skillInstallFailureFromError } from '../install/skill-install-operation-error'
-import { recordSkillCapabilityAbsence } from '../observability/skill-operation-observability'
 import {
   installSkillBundleOnRemoteRuntime,
   installSkillOnRemoteRuntime
@@ -109,12 +108,6 @@ export async function installSkillBundleCloudGrant(
       status.ok !== true ||
       status.result.capabilities?.includes(SKILL_BUNDLE_INSTALL_CAPABILITY) !== true
     ) {
-      if (status.ok === true) {
-        recordSkillCapabilityAbsence({
-          capability: SKILL_BUNDLE_INSTALL_CAPABILITY,
-          destination: 'remote-runtime'
-        })
-      }
       return { status: 'unsupported' as const, message: SKILL_INSTALL_UPDATE_REQUIRED_MESSAGE }
     }
     return {
@@ -175,12 +168,6 @@ export async function installSkillCloudGrant(
       status.ok !== true ||
       status.result.capabilities?.includes(SKILL_INSTALL_CAPABILITY) !== true
     ) {
-      if (status.ok === true) {
-        recordSkillCapabilityAbsence({
-          capability: SKILL_INSTALL_CAPABILITY,
-          destination: 'remote-runtime'
-        })
-      }
       return { status: 'unsupported' as const, message: SKILL_INSTALL_UPDATE_REQUIRED_MESSAGE }
     }
     return {

@@ -69,7 +69,7 @@ export async function spawnLocalPty(
     throwIfCanceled()
     if (args.prevalidatedCwd !== plan.validationCwd) {
       try {
-        await validateWorkingDirectory(plan.validationCwd, cancellation)
+        await validateWorkingDirectory(plan.validationCwd)
       } catch (error) {
         // Shared validation may continue for other waiters; surface this spawn cancellation independently.
         if (error instanceof WorkingDirectoryValidationAbortedError) {

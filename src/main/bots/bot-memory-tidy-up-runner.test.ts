@@ -36,7 +36,7 @@ function rig(count: number) {
     hostId: 'local',
     folder: `bot-${index}`,
     folderWorkspaceId: `fw-${index}`,
-    agent: 'codex',
+    agent: 'opencode2',
     avatar: null,
     paused: false,
     permissionMode: 'ask',

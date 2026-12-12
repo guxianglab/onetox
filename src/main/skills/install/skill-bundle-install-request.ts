@@ -12,7 +12,6 @@ import { installSkillBundle } from './skill-bundle-installation'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
 import { detectSkillProvidersInWsl } from '../providers/skill-wsl-provider-detection'
 import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
-import { startSkillBundleInstallOperation } from '../observability/skill-operation-observability'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
 
 type StagedSkillBundle = { archivePath: string; cleanup(): Promise<void> }
@@ -127,13 +126,5 @@ export async function executeSkillBundleInstallRequest(
   dependencies: SkillBundleInstallRequestDependencies
 ): Promise<SkillBundleInstallResult> {
   const request = SkillBundleInstallRequestSchema.parse(input)
-  const operation = startSkillBundleInstallOperation(request)
-  try {
-    const result = await executeParsedSkillBundleInstallRequest(request, dependencies)
-    operation.complete(result)
-    return result
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await executeParsedSkillBundleInstallRequest(request, dependencies)
 }

@@ -221,8 +221,7 @@ export function deriveConnectors(
   const connected: [boolean, BotPackageConnector][] = [
     [botSlackApps(bot).length > 0, 'slack'],
     [botLinearWorkspaces(bot).length > 0, 'linear'],
-    [bot.github !== null, 'github'],
-    [bot.google === true, 'google']
+    [bot.github !== null, 'github']
   ]
   for (const [on, kind] of connected) {
     if (on) {
@@ -235,7 +234,7 @@ export function deriveConnectors(
     }
   }
   for (const { source } of parts.eventSuggestions) {
-    kinds.add(source === 'gmail' || source === 'calendar' ? 'google' : source)
+    kinds.add(source)
   }
   return [...kinds].sort()
 }

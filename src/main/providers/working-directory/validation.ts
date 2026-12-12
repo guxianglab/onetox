@@ -1,8 +1,7 @@
 import { existsSync, statSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { release } from 'node:os'
-import { isWslUncPath, uncRouteKey } from '../../../shared/file-access/wsl-paths'
-import { wslUncDirectoryExistsAsync } from '../../wsl/filesystem/unc-path-access'
+import { uncRouteKey } from '../../../shared/file-access/wsl-paths'
 import { PrioritySemaphore } from '../../../shared/concurrency/priority-semaphore'
 
 const pendingWorkingDirectoryValidations = new Map<string, Promise<void>>()
@@ -80,12 +79,7 @@ function throwMissingWorkingDirectory(cwd: string): never {
   )
 }
 
-export async function validateWorkingDirectory(cwd: string, signal?: AbortSignal): Promise<void> {
-  // Distro probes spawn wsl.exe; never run them synchronously on main.
-  if (isWslUncPath(cwd)) {
-    return validateWorkingDirectoryAsync(cwd, { signal })
-  }
-
+export async function validateWorkingDirectory(cwd: string): Promise<void> {
   if (!existsSync(cwd)) {
     throwMissingWorkingDirectory(cwd)
   }
@@ -125,17 +119,6 @@ function validateWorkingDirectoryUncached(cwd: string): Promise<void> {
 }
 
 async function probeWorkingDirectory(cwd: string): Promise<void> {
-  // WSL 9P stat can falsely report ENOENT; ask the distro first, then fall back only if inconclusive.
-  if (isWslUncPath(cwd)) {
-    const existsInDistro = await wslUncDirectoryExistsAsync(cwd)
-    if (existsInDistro === false) {
-      throwMissingWorkingDirectory(cwd)
-    }
-    if (existsInDistro === true) {
-      return
-    }
-  }
-
   let stats: Awaited<ReturnType<typeof stat>>
   try {
     stats = await stat(cwd)

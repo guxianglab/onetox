@@ -293,7 +293,7 @@ describe('bot own skills on Windows Antigravity', () => {
     ])
     expect(view.agentOnly).toEqual([])
 
-    const bot = makeTestBot({ id: 'bot-agy', name: 'Agy Bot', agent: 'antigravity' })
+    const bot = makeTestBot({ id: 'bot-agy', name: 'Agy Bot', agent: 'dsh' })
     const shareable = await readBotShareable({ bot, home, automations: [] })
     expect(
       shareable.skills.map((skill) => ({ name: skill.name, homePath: skill.homePath }))
@@ -444,7 +444,7 @@ describe('linkBotOwnSkills', () => {
       expect(view.agentOnly).toEqual([])
 
       // Share gathers skills/ without a false 'linked' warning for the agent folder links.
-      const bot = makeTestBot({ id: 'bot-fresh', name: 'Fresh Bot', agent: 'claude' })
+      const bot = makeTestBot({ id: 'bot-fresh', name: 'Fresh Bot', agent: 'opencode' })
       const shareable = await readBotShareable({ bot, home, automations: [] })
       expect(shareable.skills.map((skill) => skill.name)).toEqual(['mid-chat'])
       expect(shareable.leftOut.filter((entry) => entry.kind === 'skill')).toEqual([])
@@ -520,7 +520,7 @@ describe('linkBotOwnSkills', () => {
       ])
       expect(view.agentOnly).toEqual([])
 
-      const bot = makeTestBot({ id: 'bot-migrated', name: 'Migrated Bot', agent: 'claude' })
+      const bot = makeTestBot({ id: 'bot-migrated', name: 'Migrated Bot', agent: 'opencode' })
       const shareable = await readBotShareable({ bot, home, automations: [] })
       expect(shareable.skills.map((skill) => skill.name)).toEqual(['alpha', 'beta', 'gamma'])
       expect(shareable.leftOut.filter((entry) => entry.kind === 'skill')).toEqual([])

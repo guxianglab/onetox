@@ -8,7 +8,6 @@ import { getEffectiveSetupRunPolicy } from '../../workspace-hooks/effective-hook
 import { getSetupConfig } from '../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 import type { FolderWorkspaceCreateResult } from '../../../shared/folder-workspaces/folder-workspace-create'
 import type { RuntimeGroupFolderCreateInput } from '../workspaces/creation/runtime-group-folder-setup'
-import { refuseWslHostWindowsDrivePath } from '../terminal/launch/wsl-host-windows-drive-guard'
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
 import type {
   ProjectGroup,
@@ -178,10 +177,6 @@ export class RuntimeProjectGroupController {
         : group?.parentPath
     if (!group || !folderPath) {
       throw new FolderWorkspaceCreateRefusedError('folder_workspace_project_group_not_found')
-    }
-    if (folderPath === input.folderPath) {
-      // An explicit folder on a WSL host must not be a Windows drive; refused before any store write.
-      await refuseWslHostWindowsDrivePath(folderPath)
     }
     const status = await getFolderWorkspacePathStatusForPath({
       folderPath,

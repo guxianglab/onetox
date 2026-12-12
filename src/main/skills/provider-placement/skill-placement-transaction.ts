@@ -189,8 +189,7 @@ export async function recoverSkillPlacementTransaction(
       packageDigest: journal.packageDigest,
       fileModes: journal.fileModes,
       filesystem,
-      transaction: { stagingPath: action.stagingPath, backupPath: action.backupPath },
-      ...(journal.wslDistro ? { targetPlatform: 'linux' as const } : {})
+      transaction: { stagingPath: action.stagingPath, backupPath: action.backupPath }
     })
     if (placement) {
       placements.push(placement)

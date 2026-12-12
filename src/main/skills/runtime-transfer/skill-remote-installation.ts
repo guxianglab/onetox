@@ -22,7 +22,6 @@ import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/
 import { transferSkillPackageToRuntime } from './skill-client-mediated-transfer'
 import { SkillInstallFailureSchema } from '../../../shared/skills/installation/skill-install-failure'
 import { SkillInstallOperationError } from '../install/skill-install-operation-error'
-import { recordSkillCapabilityAbsence } from '../observability/skill-operation-observability'
 import { startSkillInstallProgressPolling } from './skill-install-progress-polling'
 import { retrySkillTransferRpc } from './skill-transfer-rpc-retry'
 import {
@@ -144,10 +143,6 @@ export async function installSkillOnRemoteRuntime(input: {
     return SkillInstallResultSchema.parse(direct.result)
   }
   if (!input.capabilities.includes(SKILL_UPLOAD_CAPABILITY)) {
-    recordSkillCapabilityAbsence({
-      capability: SKILL_UPLOAD_CAPABILITY,
-      destination: 'remote-runtime'
-    })
     throw new Error('skill-install-remote-download-unavailable')
   }
 
@@ -205,10 +200,6 @@ export async function installSkillBundleOnRemoteRuntime(input: {
     throw new Error('skill-bundle-remote-ingress-invalid')
   }
   if (!input.capabilities.includes(SKILL_BUNDLE_INSTALL_CAPABILITY)) {
-    recordSkillCapabilityAbsence({
-      capability: SKILL_BUNDLE_INSTALL_CAPABILITY,
-      destination: 'remote-runtime'
-    })
     throw new Error('skill-bundle-remote-ingress-invalid')
   }
   const stopProgress =

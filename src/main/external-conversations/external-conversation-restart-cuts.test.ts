@@ -17,7 +17,7 @@ const linked: LinkedConversation = {
     source: 'slack',
     externalId: 'C1:111.222',
     sessionId: 'chat-1',
-    agent: 'claude',
+    agent: 'opencode',
     paneKey: 'pane-1',
     createdAt: 1,
     bot: { kind: 'bot', botId: 'bot-1' }

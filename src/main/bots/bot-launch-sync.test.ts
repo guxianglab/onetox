@@ -28,7 +28,7 @@ describe('bot launch settings apply on the next turn', () => {
     const workerId = testOrcaSessionId('bot-home-worker')
     let saved = makeTestBot({
       id: 'bot-1',
-      agent: 'claude',
+      agent: 'opencode',
       folderWorkspaceId: 'home-bot-1',
       chatSessionId: 'home-chat',
       launch: { model: m, options: { effort: 'medium', fastMode: 'true' } }
@@ -36,7 +36,7 @@ describe('bot launch settings apply on the next turn', () => {
     const ws = folderWorkspaceKey(saved.folderWorkspaceId)
     const loc = { ...HOST_TEST_LOCATION, workspaceId: ws, workspaceKind: 'folder' as const }
     const cur = await createQueuedMessageTestRig({
-      agent: 'claude',
+      agent: 'opencode',
       sessionId: 'home-chat',
       restartable: true,
       location: loc,
@@ -72,7 +72,7 @@ describe('bot launch settings apply on the next turn', () => {
         locWs = ws,
         codex = false
       ) => {
-        const prov = codex ? 'codex' : 'claude'
+        const prov = codex ? 'opencode2' : 'opencode'
         const p = hostTestAttachParams(null, {
           agent: prov,
           provider: prov,
@@ -162,9 +162,9 @@ describe('bot launch settings apply on the next turn', () => {
       await send('t7', 't-7', { model: m, effort: 'high' })
       expect(cur.starts.mock.calls.length).toBe(opensAfter)
       expect(rec('home-chat')).toMatchObject({ model: m, effort: 'high' })
-      expect(botLaunchOptionsMatch('claude', sonnet, { ...sonnet, fastMode: 'false' })).toBe(true)
-      expect(botLaunchOptionsMatch('claude', sonnet, { model: 'claude-opus-4-6' })).toBe(false)
-      expect(botLaunchOptionsMatch('claude', sonnet, {})).toBe(false)
+      expect(botLaunchOptionsMatch('opencode', sonnet, { ...sonnet, fastMode: 'false' })).toBe(true)
+      expect(botLaunchOptionsMatch('opencode', sonnet, { model: 'claude-opus-4-6' })).toBe(false)
+      expect(botLaunchOptionsMatch('opencode', sonnet, {})).toBe(false)
     } finally {
       vi.restoreAllMocks()
       setStructuredAgentSessionHost(null)

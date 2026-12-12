@@ -2,7 +2,6 @@
   "scoped": [
     "agent.launch",
     "agent.launchReplay",
-    "agentSession.accountUsage",
     "agentSession.acknowledgeAttention",
     "agentSession.agents",
     "agentSession.approveAutoReviewDenial",
@@ -1431,7 +1430,6 @@
       "agent.launch",
       "agent.launchReplay",
       "agent.list",
-      "agentSession.accountUsage",
       "agentSession.acknowledgeAttention",
       "agentSession.agents",
       "agentSession.approveAutoReviewDenial",

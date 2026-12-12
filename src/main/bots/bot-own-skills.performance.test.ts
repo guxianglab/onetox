@@ -99,7 +99,7 @@ describe('bot own skills managed copy performance contracts (PR #56296)', () => 
     expect(view.agentOnly).toEqual([])
     expect(counts.fullDigests).toBe(0)
 
-    const bot = makeTestBot({ id: 'bot-agy', name: 'Agy Bot', agent: 'antigravity' })
+    const bot = makeTestBot({ id: 'bot-agy', name: 'Agy Bot', agent: 'dsh' })
     const shareable = await readBotShareable({ bot, home, automations: [] })
     expect(shareable.skills).toHaveLength(skillCount)
     expect(counts.fullDigests).toBe(0)

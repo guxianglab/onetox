@@ -33,7 +33,6 @@ import {
 import { removeSkillInstallReceipt } from '../transaction-state/skill-install-provenance'
 import type { SkillInstallFilesystem } from '../filesystem/skill-install-filesystem'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
-import { recordSkillDeleteOperation } from '../observability/skill-operation-observability'
 
 export type SkillDeleteServiceInput = {
   request: SkillDeleteRequest
@@ -74,19 +73,6 @@ export async function deleteSkills(input: SkillDeleteServiceInput): Promise<Skil
   }
   // Clear coalesced, per-root and retained pre-delete answers or the removed skill row reappears.
   clearSkillDiscoveryCaches()
-  recordSkillDeleteOperation({
-    operationId: resolved.plan.operationId,
-    hostKind: input.target.kind,
-    skills,
-    // Log hashed root ids only; labels and paths expose private names.
-    rootIds: [
-      ...new Set(
-        [...resolved.placementRoots.values()].flatMap((placements) =>
-          placements.map((placement) => placement.root.id)
-        )
-      )
-    ]
-  })
   return { operationId: resolved.plan.operationId, skills }
 }
 

@@ -1,13 +1,9 @@
-import { realpath, stat } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { isAbsolute, stat } from 'node:fs/promises'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { findCodexStoreRollout } from '../../../codex/history/rollouts/codex-store-rollout'
 import { agentSessionPinnedLaunchDirectory } from '../records/agent-session-record-launch-directory'
 import { structuredAgentRuntimeMetadata } from '../installation/structured-agent-runtime-metadata'
 import type { StructuredAgentTranscriptImport } from '../../../native-chat/conversation-adoption/structured-agent-cli-conversations'
-import { resolveSessionFilePath } from '../../../native-chat/session-file-resolver'
 
 export type RecoveryContextCache = {
   key?: string
@@ -53,7 +49,9 @@ async function readableContext(
   }
 }
 
-/** Facts are rederived at action time; only the identified readable content is reusable. */
+/** Facts are rederived at action time; only the identified readable content is reusable.
+ *  Account switching answered the claude/codex providers; those are gone, so a recovered chat
+ *  keeps its account and only its saved transcript is reported. */
 export async function structuredSessionRecoveryOptions(
   record: AgentSessionRecord | null,
   launchEnv: NodeJS.ProcessEnv,
@@ -87,54 +85,18 @@ export async function structuredSessionRecoveryOptions(
     }
     const key = JSON.stringify([record.providerHandleChain, source])
     const assertCurrent = input.assertCurrent
-    const provider = record.provider
-    const transcriptPath = await readableContext(input.cache, key, store, importer, () => {
-      if (assertCurrent && provider === 'claude') {
-        return resolveSessionFilePath('claude', source.providerSessionId, {
-          assertCurrent,
-          strictErrors: true,
-          cwd: source.workspaceCwd,
-          claudeProjectsDir: store
-        })
-      }
-      if (assertCurrent && provider === 'codex') {
-        return findCodexStoreRollout(store, source.providerSessionId, {
-          assertCurrent,
-          strictErrors: true
-        })
-      }
-      return importer.handleNamesTranscript
+    const transcriptPath = await readableContext(input.cache, key, store, importer, () =>
+      importer.handleNamesTranscript
         ? importer.admitTranscriptPath({ store, transcriptPath: head.handle.nativeId })
         : importer.findTranscript({ ...source, launchEnv })
-    })
+    )
     if (!transcriptPath) {
       return { canSwitchAccount: false }
     }
     if (assertCurrent) {
       assertCurrent()
-      return { canSwitchAccount: false, transcriptPath }
     }
-    const router = getClaudeProfileRouter()
-    let canSwitchAccount = false
-    if (
-      router &&
-      record.provider === 'claude' &&
-      record.location.wslDistro === null &&
-      metadata.launchFollowsSelection?.()
-    ) {
-      try {
-        const roots = await Promise.all(
-          [
-            store,
-            ...(await router.accountSelectionHomes(launchEnv)).map((home) => join(home, 'projects'))
-          ].map((root) => realpath(root))
-        )
-        canSwitchAccount = roots.every((root) => root === roots[0])
-      } catch {
-        canSwitchAccount = false
-      }
-    }
-    return { canSwitchAccount, transcriptPath }
+    return { canSwitchAccount: false, transcriptPath }
   } catch (error) {
     console.warn('Could not read chat recovery options', error)
     return { canSwitchAccount: false }

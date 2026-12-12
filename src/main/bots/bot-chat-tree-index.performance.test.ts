@@ -49,7 +49,7 @@ it.each([10, 100])(
                   source: 'slack',
                   externalId: 'test',
                   sessionId: ownerSession,
-                  agent: 'codex',
+                  agent: 'opencode2',
                   paneKey: chatPaneKey(ownerSession),
                   createdAt: 0
                 }
@@ -104,7 +104,7 @@ it.each([10, 100, 1_000])(
         source: 'slack' as const,
         externalId: 't',
         sessionId: session,
-        agent: 'codex' as const,
+        agent: 'opencode2' as const,
         paneKey: chatPaneKey(session),
         createdAt: 0
       }

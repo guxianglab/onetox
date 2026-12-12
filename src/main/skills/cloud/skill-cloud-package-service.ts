@@ -16,7 +16,6 @@ import { runSkillCloudOperation } from './skill-cloud-auth'
 import { uploadSkillPackageToSignedPolicy } from './skill-cloud-direct-upload'
 import { skillCloudRequest } from './skill-cloud-request'
 import { SkillCloudRequestError } from './skill-cloud-request-error'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 
@@ -90,58 +89,36 @@ export class SkillCloudService {
         }
         throw error
       }
-      const uploadOperation = startSkillPhaseOperation({
-        phase: 'upload',
-        compressedBytes: request.compressedBytes
+      await uploadSkillPackageToSignedPolicy({
+        policy: upload.upload.policy,
+        archivePath: request.archivePath,
+        expectedBytes: request.compressedBytes,
+        signal: request.signal,
+        onProgress: (bytesSent) =>
+          request.onProgress?.({
+            phase: 'uploading',
+            bytesSent,
+            totalBytes: request.compressedBytes
+          })
       })
-      try {
-        await uploadSkillPackageToSignedPolicy({
-          policy: upload.upload.policy,
-          archivePath: request.archivePath,
-          expectedBytes: request.compressedBytes,
-          signal: request.signal,
-          onProgress: (bytesSent) =>
-            request.onProgress?.({
-              phase: 'uploading',
-              bytesSent,
-              totalBytes: request.compressedBytes
-            })
-        })
-        uploadOperation.complete({
-          status: 'complete',
-          compressedBytes: request.compressedBytes
-        })
-      } catch (error) {
-        uploadOperation.fail(error)
-        throw error
-      }
       request.onProgress?.({
         phase: 'finalizing',
         bytesSent: request.compressedBytes,
         totalBytes: request.compressedBytes
       })
-      const finalizationOperation = startSkillPhaseOperation({
-        phase: 'finalization',
-        compressedBytes: request.compressedBytes
+      const finalized: { version: SkillCloudVersion } = await skillCloudRequest<{
+        version: SkillCloudVersion
+      }>({
+        apiUrl,
+        authToken: token,
+        path: `/v1/skill-packages/uploads/${id(upload.upload.id)}/finalize`,
+        method: 'POST',
+        body: { releaseNotes: request.releaseNotes },
+        idempotencyKey: upload.upload.id,
+        signal: request.signal
       })
-      let finalized: { version: SkillCloudVersion }
-      try {
-        finalized = await skillCloudRequest<{ version: SkillCloudVersion }>({
-          apiUrl,
-          authToken: token,
-          path: `/v1/skill-packages/uploads/${id(upload.upload.id)}/finalize`,
-          method: 'POST',
-          body: { releaseNotes: request.releaseNotes },
-          idempotencyKey: upload.upload.id,
-          signal: request.signal
-        })
-        if (finalized.version.packageId !== request.packageId) {
-          throw new Error('skill-cloud-published-package-mismatch')
-        }
-        finalizationOperation.complete({ status: 'complete' })
-      } catch (error) {
-        finalizationOperation.fail(error)
-        throw error
+      if (finalized.version.packageId !== request.packageId) {
+        throw new Error('skill-cloud-published-package-mismatch')
       }
       return finalized.version
     })

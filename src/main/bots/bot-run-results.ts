@@ -6,6 +6,7 @@ import type {
 } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import type { Bot } from '../../shared/bot-types'
+import type { AutomationLaunch } from '../automations/launch/automation-launch'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId

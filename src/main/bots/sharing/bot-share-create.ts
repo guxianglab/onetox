@@ -63,7 +63,7 @@ export async function createBotFromShare(
 ): Promise<Bot> {
   const { fromShare, ...params } = input
   const recipient = await deps.reviewed(fromShare.reviewId)
-  const agent = params.agent ?? 'claude'
+  const agent = params.agent ?? 'opencode'
   const plan = recipientPlan(recipient, { agent, toolIds: fromShare.toolIds })
   const { source } = recipient
   const bot = await deps.bots.create(

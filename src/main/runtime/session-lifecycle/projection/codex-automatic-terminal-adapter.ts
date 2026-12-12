@@ -6,7 +6,6 @@ import {
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { getSystemCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
-import type { CodexPaneAccountRecord } from '../../../codex/configuration/homes/codex-pane-account-registry-types'
 import { codexUsageLimitResetFromText } from '../../../codex/structured/catalog/codex-usage-limits'
 import { isCodexHistorySharedAcrossAccounts } from '../../../codex-accounts/runtime-home/routing/codex-history-sharing'
 import { readCodexThreadGoalStatusFromWorker } from '../../../foreign-sqlite-readers/foreign-sqlite-reader-spawn'
@@ -23,7 +22,6 @@ type CodexSettings = Parameters<typeof isCodexHistorySharedAcrossAccounts>[0] &
   Parameters<typeof hostSelectionId>[1]
 export type CodexAutomaticTerminalRuntime = Omit<AutomaticTerminalRuntime, 'store'> & {
   readonly store: () => { getSettings(): CodexSettings } | undefined
-  codexPaneAccount(ptyId: string): CodexPaneAccountRecord | null
   /** The home a host-account Codex launches in; null is ~/.codex, undefined unknown. */
   codexLaunchHome?(): string | null | undefined
   readLiveTerminalScreenLines?(ptyId: string): string[] | null | Promise<string[] | null>
@@ -123,10 +121,8 @@ export function createCodexAutomaticTerminalAdapter(
       )
       return isCodexResumePausedGoalPickerVisible(lines) ? '\x1b' : undefined
     },
-    paneAccount: (pane) => {
-      const record = rt.codexPaneAccount(pane.pty.ptyId)
-      return record?.selectionKey === 'host' ? record.accountId : undefined
-    },
+    // The pane-account registry is gone: no codex pane names a host account any more.
+    paneAccount: () => undefined,
     paneStillMoves: async (pane) => {
       const pty = rt.ptysById.get(pane.pty.ptyId)
       const current = pty?.connected ? codexPaneOf(pty) : null

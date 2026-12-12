@@ -37,17 +37,6 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
               : null
         },
         {
-          getClaudeConfigDirectory: (target) => this.accounts.getClaudeConfigDirectory(target),
-          prepareCodexLaunchHome: this.prepareCodexStructuredLaunchFn,
-          readCodexLaunchHome: this.resolveCodexStructuredLaunchHomeFn,
-          workspaceTrustSettings: () => this.requireStore().getSettings(),
-          workspaceTrustRepoDecision: (launchLocation) =>
-            launchLocation?.workspaceKind === 'folder'
-              ? undefined
-              : agentWorkspaceTrustDecisionForWorkspace(
-                  launchLocation?.workspaceId,
-                  this.requireStore()
-                ),
           // The chat host's own state root (ensureStructuredAgentSessionHost).
           stateDirectory: getProfileUserDataPath(),
           hostLaunchEnvironment: (agent) =>

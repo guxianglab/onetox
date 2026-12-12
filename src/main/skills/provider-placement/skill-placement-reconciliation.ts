@@ -14,7 +14,6 @@ import {
   createSkillPlacementCopyAtMissingDestination,
   replaceOwnedSkillPlacementCopy
 } from './skill-placement-copy'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 
 type PlacementObservation = { copyFallback: boolean }
 
@@ -231,7 +230,6 @@ export async function reconcileSkillProviderPlacement(input: {
   packageDigest: string
   filesystem?: SkillInstallFilesystem
   fileModes?: readonly SkillInstalledFileMode[]
-  targetPlatform?: 'darwin' | 'linux' | 'win32' | 'other'
   transaction?: { stagingPath: string; backupPath: string }
 }): Promise<SkillPlacementResult | null> {
   if (input.destination.readsCanonicalRoot) {
@@ -240,12 +238,6 @@ export async function reconcileSkillProviderPlacement(input: {
   const destinationPath = join(input.destination.rootPath, input.skillName)
   const filesystem = input.filesystem ?? nativeSkillInstallFilesystem
   const observation: PlacementObservation = { copyFallback: false }
-  const operation = startSkillPhaseOperation({
-    phase: 'placement',
-    platform: input.targetPlatform,
-    destination: 'provider-placement',
-    provider: input.destination.provider
-  })
   try {
     const aliasExists = filesystem.aliasTargets
       ? await filesystem.aliasTargets(input.canonicalPath, destinationPath).catch(() => false)
@@ -259,20 +251,6 @@ export async function reconcileSkillProviderPlacement(input: {
             observation
           })
         : await createMissingPlacement({ ...input, destinationPath, filesystem, observation })
-    operation.complete({
-      status: result.status,
-      errorCategory: result.errorCategory ?? 'none',
-      topology: result.topology,
-      aliasMechanism:
-        result.topology !== 'provider-alias'
-          ? 'none'
-          : filesystem.createAlias
-            ? 'filesystem'
-            : process.platform === 'win32'
-              ? 'junction'
-              : 'symlink',
-      copyFallbackCount: observation.copyFallback ? 1 : 0
-    })
     return result
   } catch {
     const result: SkillPlacementResult = {
@@ -282,13 +260,6 @@ export async function reconcileSkillProviderPlacement(input: {
       status: 'failed',
       ...placementFailure('skill-placement-reconciliation-failed', true)
     }
-    operation.complete({
-      status: result.status,
-      errorCategory: result.errorCategory,
-      topology: result.topology,
-      aliasMechanism: 'none',
-      copyFallbackCount: observation.copyFallback ? 1 : 0
-    })
     return result
   }
 }

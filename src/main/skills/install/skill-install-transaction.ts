@@ -47,7 +47,6 @@ import {
   skillInstallReplacementAllowed,
   skillInstallUnchangedResult
 } from './skill-install-transaction-result'
-import { settleObservedSkillTransactionRecovery } from '../transaction-state/skill-transaction-recovery-observability'
 import { recoverSkillPlacementTransaction } from '../provider-placement/skill-placement-transaction'
 import { historicalSuccessfulProviderRoots } from '../provider-placement/skill-install-historical-provider-roots'
 
@@ -279,11 +278,7 @@ export async function installLocalExtractedSkillPackage(
     }
   } catch (error) {
     if (journal) {
-      await settleObservedSkillTransactionRecovery({
-        rollback: journal.phase === 'backup-created',
-        recover: () =>
-          recoverSkillInstallTransaction(input.stateDirectory, canonicalPath, filesystem)
-      })
+      await recoverSkillInstallTransaction(input.stateDirectory, canonicalPath, filesystem)
     }
     const result = skillInstallFailureResult(input, extracted.manifest, canonicalPath, error)
     if (result) {

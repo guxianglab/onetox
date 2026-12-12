@@ -233,9 +233,9 @@ describe('bot package export and archive', () => {
     expect(candidate.notIncluded).toEqual(['scripts/collect.sh in changelog-style'])
     expect(candidate.blocked).toBe(false)
     expect(
-      planBotFromPackage(read.bot, read.transport.files, { agent: 'codex', toolIds: ['t1'] })
+      planBotFromPackage(read.bot, read.transport.files, { agent: 'opencode2', toolIds: ['t1'] })
     ).toMatchObject({
-      create: { name: 'Release notes', agent: 'codex', avatar: 'mascot:H1' },
+      create: { name: 'Release notes', agent: 'opencode2', avatar: 'mascot:H1' },
       avatarImage: null,
       files: [
         { from: 'SOUL.md', to: 'SOUL.md', executable: false },
@@ -309,7 +309,7 @@ describe('what a bot export may read', () => {
       join(home, '.agents/skills/changelog-style/SKILL.md'),
       '---\nname: changelog-style\ndescription: Codex copy\n---\n'
     )
-    const codexBot = { ...bot, agent: 'codex' as const }
+    const codexBot = { ...bot, agent: 'opencode2' as const }
     const shareable = await readBotShareable({ bot: codexBot, home, automations: [] })
     expect(shareable.skills).toEqual([
       expect.objectContaining({ name: 'changelog-style', description: 'Codex copy' })
@@ -336,7 +336,7 @@ describe('what a bot export may read', () => {
       join(home, '.claude/skills/triage'),
       'junction'
     )
-    for (const agent of ['opencode', 'codex'] as const) {
+    for (const agent of ['opencode', 'opencode2'] as const) {
       const shareable = await readBotShareable({ bot: { ...bot, agent }, home, automations: [] })
       expect(shareable.skills.map((skill) => skill.homePath)).toEqual(['.agents/skills/triage'])
       expect(shareable.leftOut.filter((entry) => entry.kind === 'skill')).toEqual([])

@@ -64,7 +64,7 @@ const parentChatLink: ExternalConversationLink = {
   source: 'slack',
   externalId: 'x',
   sessionId: CHAT,
-  agent: 'codex',
+  agent: 'opencode2',
   paneKey: chatPaneKey(CHAT),
   createdAt: 0
 }

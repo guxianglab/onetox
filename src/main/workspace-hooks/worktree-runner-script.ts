@@ -47,7 +47,7 @@ export async function createSetupRunnerScript(
   repo: WorkspaceHookOwner,
   worktreePath: string,
   script: string,
-  projectRuntime?: ProjectExecutionRuntimeResolution | HookRuntimeTarget,
+  _projectRuntime?: ProjectExecutionRuntimeResolution | HookRuntimeTarget,
   setupShell?: SetupRunnerShell,
   projectStartupPolicy?: SetupAgentStartupPolicy,
   identity?: HookWorkspaceIdentity

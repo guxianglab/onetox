@@ -111,7 +111,7 @@ function observeAfterRestart(chat: Chat, sentByRun: boolean) {
     ensureStructuredAgentSessionHost: async () => {},
     openAgentSessionRecordStore: async () => ({
       getOperationRow: () => chat.operationRow,
-      getConversation: () => ({ provider: 'claude', location: { workspaceId: 'ws-1' } })
+      getConversation: () => ({ provider: 'opencode', location: { workspaceId: 'ws-1' } })
     })
   } as unknown as OrcaRuntimeService
   return observeAutomationChatRun(runtime, run, new AbortController().signal, sentByRun)
@@ -150,7 +150,7 @@ it('finds a room run by the same derived id', async () => {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: reservation reads only these fields
   const room = { id: 'room-1', members: [{ botId: 'b1', sessionId: 'chat-1' }] } as BotGroup
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: reservation reads only these fields
-  const member = { id: 'b1', name: 'Reporter', agent: 'claude' } as Bot
+  const member = { id: 'b1', name: 'Reporter', agent: 'opencode' } as Bot
   const { turns } = await reserveGroupTurns(
     groups,
     room,

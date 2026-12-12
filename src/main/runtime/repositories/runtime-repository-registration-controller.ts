@@ -16,11 +16,6 @@ import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-contain
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { runtimePathsEqual } from '../workspaces/catalog/runtime-worktree-path-identity'
 import { runtimeRepoIsRegistrationCandidate } from '../workspaces/catalog/runtime-worktree-selection'
-import { refuseWindowsDriveProject } from './windows-drive-folder-exemption'
-import {
-  WslHostWindowsDriveRefusalError,
-  type WslHostWindowsDriveRefusal
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
 import { getDefaultCreateProjectParent } from './default-create-project-parent'
 
@@ -45,7 +40,6 @@ export class RuntimeRepositoryRegistrationController {
     if (!isAbsolute(path)) {
       throw new Error('Project path must be an absolute path')
     }
-    await refuseWindowsDriveProject(path, { kind, allowWindowsDrive: options?.allowWindowsDrive })
     if (kind === 'folder') {
       const { getResolvedFolderWorkspacePathStatus } = await import(
         '../../project-groups/folder-workspace-path-status'
@@ -187,14 +181,6 @@ export class RuntimeRepositoryRegistrationController {
     }
     if (!isAbsolute(trimmedParentPath)) {
       return repoCreateFailure('parentNotAbsolute')
-    }
-    try {
-      await refuseWindowsDriveProject(trimmedParentPath)
-    } catch (error) {
-      // An optional field: older clients read only `error`.
-      return error instanceof WslHostWindowsDriveRefusalError
-        ? { error: error.message, windowsDriveRefusal: error.data }
-        : { error: error instanceof Error ? error.message : String(error) }
     }
     const { ensureCloneDestination, getClonePathComparisonKey, getSavedProjectPathKeys } =
       await import('../../git/repositories/cloning/repo-clone-path')

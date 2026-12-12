@@ -10,7 +10,6 @@ import {
 } from '../../../shared/skills/packages/skill-package-manifest'
 import { summarizeSkillMarkdown } from '../../../shared/skills/discovery/skill-metadata'
 import { renameSkillPathWithWindowsRetry } from '../filesystem/skill-windows-rename-retry'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import {
   observedSkillPackagesMatch,
   observeSkillPackage,
@@ -134,22 +133,5 @@ export async function createSkillPackageArchive(input: {
   versionId: string
   createdAt?: string
 }): Promise<CreatedSkillPackage> {
-  const operation = startSkillPhaseOperation({
-    phase: 'package',
-    packageKind: 'single',
-    skillCount: 1
-  })
-  try {
-    const created = await createSkillPackageArchiveUnobserved(input)
-    operation.complete({
-      status: 'complete',
-      fileCount: created.manifest.files.length,
-      totalBytes: created.manifest.files.reduce((total, file) => total + file.size, 0),
-      compressedBytes: created.compressedBytes
-    })
-    return created
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await createSkillPackageArchiveUnobserved(input)
 }

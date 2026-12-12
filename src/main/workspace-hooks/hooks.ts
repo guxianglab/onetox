@@ -179,7 +179,7 @@ export function runHook(
   cwd: string,
   repo: WorkspaceHookOwner,
   hooksPath?: string,
-  projectRuntime?: ProjectExecutionRuntimeResolution | HookRuntimeTarget,
+  _projectRuntime?: ProjectExecutionRuntimeResolution | HookRuntimeTarget,
   options: {
     identity?: HookWorkspaceIdentity
     timeoutMs?: number

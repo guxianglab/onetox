@@ -75,7 +75,7 @@ describe('commands shown to a bot', () => {
     ]
     const told = [
       ...generatedBotHomeFiles(makeTestBot()).map((file) => file.text),
-      botRulesBlock('claude'),
+      botRulesBlock('opencode'),
       BOT_UNANSWERED_QUESTION_NOTE,
       WAKING_PLACE_REFUSAL,
       ...BOT_ROSTER_COMMANDS,

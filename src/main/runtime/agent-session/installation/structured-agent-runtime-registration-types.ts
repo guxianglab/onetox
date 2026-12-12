@@ -1,6 +1,5 @@
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { applyStructuredCodexWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { AgentCliMinimumVersionPolicy } from '../../../agent-launch/preflight/agent-cli-minimum-version'
 import type { StructuredAgentCliConversations } from '../../../native-chat/conversation-adoption/structured-agent-cli-conversations'
 import type {
@@ -17,10 +16,6 @@ import type { AgentSessionRecordStore } from '../records/agent-session-record-st
 import type { createStructuredAgentSessionDispatchFollowUps } from '../lifecycle/structured-agent-session-dispatch-followups'
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 import type { createStructuredAgentEnvironmentResolvers } from '../environment/structured-agent-shell-environment'
-import type {
-  StructuredClaudeAccountHomeDeps,
-  StructuredCodexAccountHomeDeps
-} from '../environment/structured-agent-account-home'
 
 /** What an agent's adapter is built from: the open store and the runtime around it. */
 export type StructuredAgentAdapterContext = {
@@ -60,15 +55,6 @@ export type StructuredAgentAccountHomeRequest = {
 
 /** What resolving an account may ask of the runtime around it. */
 export type StructuredAgentAccountHomeServices = {
-  getClaudeConfigDirectory: StructuredClaudeAccountHomeDeps['getClaudeConfigDirectory']
-  /** Codex's home for a launch, prepared for it; and the same answer with no side effects. */
-  prepareCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
-  readCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
-  workspaceTrustSettings: () => Parameters<typeof applyStructuredCodexWorkspaceTrust>[0]['settings']
-  /** The launching repo's pre-trust decision; undefined outside a repo or before one is made. */
-  workspaceTrustRepoDecision: (
-    location: AgentSessionExecutionLocation | null
-  ) => Parameters<typeof applyStructuredCodexWorkspaceTrust>[0]['repoDecision']
   /** Orca's data folder on this host, where an agent's chats may keep an account of their own. */
   stateDirectory: string
   /** The environment a chat start of `agent` on this host would launch from. */
@@ -86,12 +72,8 @@ export type StructuredAgentModelCatalogDeps = Pick<
   | 'resolveWorkspacePath'
   | 'resolveAgentAccountHome'
   | 'resolveLaunchArgs'
-  | 'resolveClaudeAuthPolicy'
   | 'resolveClaudeCommand'
   | 'resolveCodexCommand'
-  | 'resolveCodexAccountKind'
-  | 'runCodexCatalogSession'
-  | 'prepareCodexCatalogProbeHome'
   | 'resolveAgentCommandSettings'
   | 'resolveEnvironment'
   | 'resolveShellEnvironmentPolicy'
