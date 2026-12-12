@@ -1,18 +1,13 @@
 import React from 'react'
 import { Plus } from 'lucide-react'
-import { AddConnectorButton } from '@/components/bots/AddConnectorButton'
-import { BotAppBrandLogo } from '@/components/bots/apps/BotAppBrandLogo'
 import { BotToolAppRow } from '@/components/bots/apps/BotToolAppRow'
 import {
   type BotConnectorEntry,
   useBotConnectorInventory
 } from '@/components/bots/bot-connector-entries'
-import { ACCOUNT_CONNECTORS, useBotConnectorAvailable } from '@/components/bots/bot-connectors'
 import { useWebhooksConnector } from '@/components/bots/webhooks/use-webhooks-connector'
 import { Button } from '@/components/ui/button'
 import { BotWebhooksCard } from '@/components/bots/webhooks/BotWebhooksCard'
-import { BotCloudSignInNotice } from '@/components/bots/BotCloudSignInNotice'
-import { BotConnectorsHostNotice } from '@/components/bots/BotConnectorsHostNotice'
 import {
   BotConnectorPageShown,
   BotConnectorRowKey,
@@ -58,37 +53,22 @@ function BotConnectorEntryCard({
   }
 }
 
-/** The bot page's Connectors tab when the bot has none: what they're for, and Add a connector. */
-/** No connectors yet: their logos, what they're for, and Add a connector. */
+/** No connectors yet: what they're for. */
 export function BotNoConnectors({ bot }: { bot: Bot }): React.JSX.Element {
-  return (
-    <AddConnectorButton bot={bot} trigger={(open) => <NoConnectors bot={bot} onAdd={open} />} />
-  )
+  return <NoConnectors bot={bot} />
 }
 
-function NoConnectors({ bot, onAdd }: { bot: Bot; onAdd: (() => void) | null }): React.JSX.Element {
+function NoConnectors({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
-  const available = useBotConnectorAvailable(bot.hostId)
   return (
     <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
-      <div className="flex gap-2">
-        {ACCOUNT_CONNECTORS.filter((connector) => available(connector)).map((connector) => (
-          <BotAppBrandLogo key={connector.id} app={connector} />
-        ))}
-      </div>
       <p className="max-w-64 text-xs leading-5 text-muted-foreground">
         {t(
           'bots.connectors.emptyNote',
-          'Let people reach {{name}} in Slack, GitHub and Linear, and let it work in your Google and other apps.',
+          'Connect {{name}} to the world around it: webhook links and the apps it signs in to.',
           { name: bot.name }
         )}
       </p>
-      {onAdd ? (
-        <Button size="sm" onClick={onAdd}>
-          <Plus />
-          {t('settings.bots.addConnector', 'Add a connector')}
-        </Button>
-      ) : null}
     </div>
   )
 }
@@ -139,17 +119,10 @@ export function BotConnectorList({
 }
 
 /**
- * The bot's connectors, one row per workspace, org or app, with Add in the list's header: the
- * bot page's Connectors tab and the Connectors page of its settings.
+ * The bot's connectors, one row per workspace, org or app: the bot page's Connectors tab and the
+ * Connectors page of its settings.
  */
-export function BotConnectorsSection({
-  bot,
-  readOnly = false
-}: {
-  bot: Bot
-  /** A shared agent seen by a teammate: the list without Add. */
-  readOnly?: boolean
-}): React.JSX.Element {
+export function BotConnectorsSection({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
   const webhooks = useWebhooksConnector(bot)
   const inventory = useBotConnectorInventory(bot, 'apps')
@@ -180,33 +153,15 @@ export function BotConnectorsSection({
       openBotConnectorPage(null)
     }
   }
-  return (
-    <AddConnectorButton
-      bot={bot}
-      trigger={(open) =>
-        entries.length === 0 ? (
-          <section className="flex flex-col gap-0.5">
-            <BotConnectorsHostNotice bot={bot} />
-            <NoConnectors bot={bot} onAdd={readOnly ? null : open} />
-          </section>
-        ) : (
-          <section className="flex flex-col gap-0.5" onKeyDown={onKeyDown}>
-            <BotConnectorList
-              title={t('settings.bots.connectors', 'Connectors')}
-              onAdd={readOnly ? null : open}
-              page={page}
-              notices={
-                <>
-                  <BotCloudSignInNotice bot={bot} webhooks={webhooks === 'added'} />
-                  <BotConnectorsHostNotice bot={bot} />
-                </>
-              }
-            >
-              <BotConnectorPageShown.Provider value={page}>{rows}</BotConnectorPageShown.Provider>
-            </BotConnectorList>
-          </section>
-        )
-      }
-    />
+  return entries.length === 0 ? (
+    <section className="flex flex-col gap-0.5">
+      <NoConnectors bot={bot} />
+    </section>
+  ) : (
+    <section className="flex flex-col gap-0.5" onKeyDown={onKeyDown}>
+      <BotConnectorList title={t('settings.bots.connectors', 'Connectors')} page={page}>
+        <BotConnectorPageShown.Provider value={page}>{rows}</BotConnectorPageShown.Provider>
+      </BotConnectorList>
+    </section>
   )
 }

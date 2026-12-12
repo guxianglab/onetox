@@ -1,21 +1,12 @@
 // Settings › Bots below the switches: each computer's own group (its Enable switch and connectors).
 import React, { useState } from 'react'
 import { ChevronDown, ChevronRight, Laptop, Server } from 'lucide-react'
-import {
-  type BotConnector,
-  botsLinkSummary,
-  useBotConnectorAvailable,
-  visibleAccountConnectors
-} from '@/components/bots/bot-connectors'
-import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
 import { useAppStore } from '@/store'
-import type { Bot } from '../../../../../shared/bot-types'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
@@ -23,7 +14,6 @@ import {
 import { useSharedBotHosts } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { SettingsSubsectionHeader, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
-import type { BotSettingsComputer } from './bot-settings-computers'
 import { useServerBotsEnabled } from './use-server-bots-enabled'
 import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
 import { PairedHostServerAccessSwitches } from './PairedHostServerAccessSwitches'
@@ -83,39 +73,9 @@ function SettingsGroup({
   )
 }
 
-function connectorSummary(
-  id: BotConnector['id'],
-  bots: readonly Bot[],
-  googleConnected: boolean
-): string {
-  if (id === 'discord' || id === 'telegram') {
-    return botsLinkSummary(bots, id)
-  }
-  const connected =
-    id === 'linear'
-      ? bots.some((bot) => bot.linear)
-      : id === 'github'
-        ? bots.some((bot) => bot.github)
-        : id === 'google'
-          ? googleConnected
-          : false
-  if (connected) {
-    return translate('settings.bots.slackConnected', 'Connected')
-  }
-  return id === 'linear'
-    ? translate('settings.bots.noLinearBots', 'No bots on Linear yet')
-    : id === 'github'
-      ? translate('settings.bots.noGitHubBots', 'No bots on GitHub yet')
-      : id === 'google'
-        ? translate('settings.bots.googleNotConnected', 'Not connected yet')
-        : translate('settings.bots.noSlackWorkspaces', 'No Slack workspaces yet')
-}
-
-/** Where people can reach one computer's bots, and why not when its server isn't signed in. */
+/** Where people can reach one computer's bots: only the retained connectors remain. */
 function ComputerConnectors({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
   const t = useTranslate()
-  const bots = useHostBots(computer.hostId)
-  const available = useBotConnectorAvailable(computer.hostId)
   return (
     <section className="space-y-3">
       <SettingsSubsectionHeader
@@ -128,26 +88,6 @@ function ComputerConnectors({ computer }: { computer: BotSettingsComputer }): Re
               })
         }
       />
-      {computer.local ? null : (
-        <BotHostSignInNotice hostId={computer.hostId} host={computer.name} />
-      )}
-      <ul className="divide-y divide-border rounded-md border border-border">
-        {visibleAccountConnectors(available).map((connector) => (
-          <li
-            key={connector.id}
-            aria-disabled={!available(connector)}
-            className="flex items-center gap-3 px-3 py-2.5 text-sm aria-disabled:text-muted-foreground"
-          >
-            <connector.Icon className="size-4 shrink-0" />
-            <span className="min-w-0 flex-1">{connector.label}</span>
-            <span className="text-xs text-muted-foreground">
-              {available(connector)
-                ? connectorSummary(connector.id, bots, false)
-                : t('settings.bots.comingSoon', 'Coming soon')}
-            </span>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
