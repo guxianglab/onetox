@@ -46,7 +46,7 @@ const SLEEPING_RECORD: SleepingAgentSessionRecord = {
   paneKey: PANE_KEY,
   tabId: TAB_ID,
   worktreeId: WORKTREE,
-  agent: 'claude',
+  agent: 'opencode',
   providerSession: { key: 'session_id', id: 's-1' },
   prompt: '',
   state: 'done',
@@ -88,8 +88,8 @@ function makeSession(
       clearTabPtyId: vi.fn()
     },
     buildColdRestoreAgentResumeStartup: () => ({
-      agent: 'claude',
-      command: 'claude --resume s-1',
+      agent: 'opencode',
+      command: 'opencode --resume s-1',
       env: {},
       launchConfig: undefined,
       resumeProviderSession: SLEEPING_RECORD.providerSession,
@@ -284,7 +284,7 @@ describe('deferred dead-session reattach admission and live-replacement attach',
     storeState.ptyIdsByTabId[TAB_ID] = [PRESERVED_SESSION_ID]
 
     expect(session.consumeHibernatedAgentWake()).toBe(
-      'repo::/wt\u0000claude\u0000session_id\u0000s-1'
+      'repo::/wt\u0000opencode\u0000session_id\u0000s-1'
     )
     await vi.waitFor(() => expect(connect).toHaveBeenCalledTimes(1))
     expect(connect).toHaveBeenCalledWith(
@@ -307,7 +307,7 @@ describe('deferred dead-session reattach admission and live-replacement attach',
     storeState.ptyIdsByTabId[TAB_ID] = []
 
     expect(session.consumeHibernatedAgentWake()).toBe(
-      'repo::/wt\u0000claude\u0000session_id\u0000s-1'
+      'repo::/wt\u0000opencode\u0000session_id\u0000s-1'
     )
     expect(wakeHibernated).toHaveBeenCalledTimes(1)
     expect(connect).not.toHaveBeenCalled()
@@ -338,7 +338,7 @@ describe('deferred dead-session reattach admission and live-replacement attach',
     expect(wakeHibernatedPaneIfArmed(pane3, new Set(), `${TAB_ID}:2`)).toBeNull()
     expect(wake3).not.toHaveBeenCalled()
     expect(wakeHibernatedPaneIfArmed(pane2, new Set(), `${TAB_ID}:2`)).toBe(
-      'repo::/wt\u0000claude\u0000session_id\u0000s-1'
+      'repo::/wt\u0000opencode\u0000session_id\u0000s-1'
     )
     expect(wake2).toHaveBeenCalledTimes(1)
   })

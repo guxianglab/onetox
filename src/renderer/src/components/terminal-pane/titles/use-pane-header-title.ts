@@ -25,7 +25,7 @@ import {
 } from '../../../../../shared/agent-status/presentation/pane-header-title'
 import { generatedTitleReplacesExisting } from '../../../../../shared/agent-status/presentation/agent-generated-tab-title-rules'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import type { AiVaultSessionTitle } from '../../../../../shared/ai-vault/contracts/ai-vault-session-title'
+import type { AiVaultSessionTitle } from '../../../../../shared/workspace-layout/session-provider-title'
 
 /** Title inputs every pane of one tab shares; read once per tab, not once per pane. */
 export type PaneHeaderTabSources = {

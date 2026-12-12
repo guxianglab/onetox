@@ -19,15 +19,15 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
     vi.useRealTimers()
   })
 
-  it('confirms and trusts CSI-u routing for an unseeded visible-pty read discovering Claude', async () => {
+  it('confirms and trusts CSI-u routing for an unseeded visible-pty read discovering opencode', async () => {
     let published: PaneForegroundAgentEntry | undefined
     const settled = vi.fn<(outcome: 'agent' | 'shell' | 'inconclusive') => void>()
-    const confirmForegroundProcess = vi.fn(async () => 'claude')
+    const confirmForegroundProcess = vi.fn(async () => 'opencode')
 
     const tracker = createPaneForegroundAgentTracker({
       getPtyId: () => 'pty-1',
       isTrackablePtyId: () => true,
-      readForegroundProcess: async () => 'claude',
+      readForegroundProcess: async () => 'opencode',
       confirmForegroundProcess,
       publish: (entry) => {
         published = entry
@@ -41,7 +41,7 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
 
     expect(confirmForegroundProcess).toHaveBeenCalledWith('pty-1')
     expect(published).toEqual({
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       shellForeground: false,
       routingTrusted: true
@@ -56,18 +56,18 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
     ).toBe(true)
   })
 
-  it('retries an inconclusive confirmation on the bounded ladder and recovers when Claude confirms', async () => {
+  it('retries an inconclusive confirmation on the bounded ladder and recovers when opencode confirms', async () => {
     let published: PaneForegroundAgentEntry | undefined
     const settled = vi.fn<(outcome: 'agent' | 'shell' | 'inconclusive') => void>()
     const confirmForegroundProcess = vi
       .fn<() => Promise<string | null>>()
       .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce('claude')
+      .mockResolvedValueOnce('opencode')
 
     const tracker = createPaneForegroundAgentTracker({
       getPtyId: () => 'pty-1',
       isTrackablePtyId: () => true,
-      readForegroundProcess: async () => 'claude',
+      readForegroundProcess: async () => 'opencode',
       confirmForegroundProcess,
       publish: (entry) => {
         published = entry
@@ -84,7 +84,7 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
     await vi.advanceTimersByTimeAsync(FOREGROUND_COMMAND_READS.retryDelaysMs[0])
     expect(confirmForegroundProcess).toHaveBeenCalledTimes(2)
     expect(published).toEqual({
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       shellForeground: false,
       routingTrusted: true
@@ -106,7 +106,7 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
       const tracker = createPaneForegroundAgentTracker({
         getPtyId: () => 'pty-1',
         isTrackablePtyId: () => true,
-        readForegroundProcess: async () => 'claude',
+        readForegroundProcess: async () => 'opencode',
         confirmForegroundProcess,
         publish: (entry) => {
           published = entry
@@ -138,7 +138,7 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
         hasCtrlEnterCsiUAuthorityForPane(
           { paneForegroundAgentByPaneKey: { 'tab:leaf': published } },
           'tab:leaf',
-          '✳ Claude Code'
+          'opencode'
         )
       ).toBe(false)
     }
@@ -156,12 +156,12 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
           })
       )
       .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce('claude')
+      .mockResolvedValueOnce('opencode')
 
     const tracker = createPaneForegroundAgentTracker({
       getPtyId: () => 'pty-1',
       isTrackablePtyId: () => true,
-      readForegroundProcess: async () => 'claude',
+      readForegroundProcess: async () => 'opencode',
       confirmForegroundProcess,
       publish: (entry) => {
         published.push(entry)
@@ -177,14 +177,14 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
     expect(tracker.onCommandFinished()).toBe(true)
     expect(published).toEqual([])
 
-    resolveConfirm('claude')
+    resolveConfirm('opencode')
     await vi.advanceTimersByTimeAsync(FOREGROUND_COMMAND_READS.settleMs)
     expect(published).toEqual([])
 
-    // The transient null on the replacement command-finished read retries and confirms live Claude.
+    // The transient null on the replacement command-finished read retries and confirms live opencode.
     await vi.advanceTimersByTimeAsync(FOREGROUND_COMMAND_READS.retryDelaysMs[0])
     expect(published.at(-1)).toEqual({
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       shellForeground: false,
       routingTrusted: true
@@ -200,7 +200,7 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
     const tracker = createPaneForegroundAgentTracker({
       getPtyId: () => ptyId,
       isTrackablePtyId: () => true,
-      readForegroundProcess: async () => 'claude',
+      readForegroundProcess: async () => 'opencode',
       confirmForegroundProcess: () =>
         new Promise<string | null>((resolve) => {
           resolveConfirm = resolve
@@ -214,16 +214,16 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
     await vi.advanceTimersByTimeAsync(VISIBLE_PTY_SETTLE_MS)
 
     ptyId = 'pty-2'
-    resolveConfirm('claude')
+    resolveConfirm('opencode')
     await vi.advanceTimersByTimeAsync(1)
 
     expect(publish).not.toHaveBeenCalled()
     expect(settled).toHaveBeenCalledWith('inconclusive')
   })
 
-  it('vetoes stale Claude titles when fresh reattach confirmations identify a concrete non-consumer like Vim', async () => {
+  it('vetoes stale opencode titles when fresh reattach confirmations identify a concrete non-consumer like Vim', async () => {
     let foreground: PaneForegroundAgentEntry | undefined = {
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       shellForeground: false,
       routingTrusted: true
@@ -284,14 +284,14 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
       hasCtrlEnterCsiUAuthorityForPane(
         { paneForegroundAgentByPaneKey: { 'tab:leaf': foreground } },
         'tab:leaf',
-        '✳ Claude Code'
+        'opencode'
       )
     ).toBe(false)
   })
 
   it('keeps the concrete non-consumer Vim veto when OSC 133;D supersedes a visible reattach check', async () => {
     let foreground: PaneForegroundAgentEntry | undefined = {
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       shellForeground: false,
       routingTrusted: true
@@ -349,18 +349,18 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
       hasCtrlEnterCsiUAuthorityForPane(
         { paneForegroundAgentByPaneKey: { 'tab:leaf': foreground } },
         'tab:leaf',
-        '✳ Claude Code'
+        'opencode'
       )
     ).toBe(false)
   })
 
-  it('vetoes stale Claude titles when an unseeded command confirmation proves Vim or nested 133;D returns Vim', async () => {
-    // 1. Unseeded command sees cached Claude, then all fresh confirmations report Vim.
+  it('vetoes stale opencode titles when an unseeded command confirmation proves Vim or nested 133;D returns Vim', async () => {
+    // 1. Unseeded command sees cached opencode, then all fresh confirmations report Vim.
     let commandPublished: PaneForegroundAgentEntry | undefined
     const commandTracker = createPaneForegroundAgentTracker({
       getPtyId: () => 'pty-1',
       isTrackablePtyId: () => true,
-      readForegroundProcess: async () => 'claude',
+      readForegroundProcess: async () => 'opencode',
       confirmForegroundProcess: async () => 'vim.exe',
       publish: (entry) => {
         commandPublished = entry
@@ -382,17 +382,17 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
       hasCtrlEnterCsiUAuthorityForPane(
         { paneForegroundAgentByPaneKey: { 'tab:leaf': commandPublished } },
         'tab:leaf',
-        '✳ Claude Code'
+        'opencode'
       )
     ).toBe(false)
 
-    // 1b. Last-retry discovery (node.exe, node.exe, claude -> fresh vim.exe) must revoke instead of republishing Claude.
+    // 1b. Last-retry discovery (node.exe, node.exe, opencode -> fresh vim.exe) must revoke instead of republishing opencode.
     let lastRetryPublished: PaneForegroundAgentEntry | undefined
     const readForegroundProcess = vi.fn<() => Promise<string | null>>()
     for (let i = 0; i < FOREGROUND_COMMAND_READS.retryDelaysMs.length; i += 1) {
       readForegroundProcess.mockResolvedValueOnce('node.exe')
     }
-    readForegroundProcess.mockResolvedValueOnce('claude')
+    readForegroundProcess.mockResolvedValueOnce('opencode')
     const lastRetryTracker = createPaneForegroundAgentTracker({
       getPtyId: () => 'pty-1',
       isTrackablePtyId: () => true,
@@ -418,18 +418,18 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
       hasCtrlEnterCsiUAuthorityForPane(
         { paneForegroundAgentByPaneKey: { 'tab:leaf': lastRetryPublished } },
         'tab:leaf',
-        '✳ Claude Code'
+        'opencode'
       )
     ).toBe(false)
 
-    // 2. Cold pane with unseeded Claude confirmation interrupted by nested 133;D returning Vim must not fake shell exit.
+    // 2. Cold pane with unseeded opencode confirmation interrupted by nested 133;D returning Vim must not fake shell exit.
     let resolveConfirm: (value: string | null) => void = () => {}
     let coldPublished: PaneForegroundAgentEntry | undefined
     const confirmedShell = vi.fn()
     const coldTracker = createPaneForegroundAgentTracker({
       getPtyId: () => 'pty-1',
       isTrackablePtyId: () => true,
-      readForegroundProcess: async () => 'claude',
+      readForegroundProcess: async () => 'opencode',
       confirmForegroundProcess: vi
         .fn<() => Promise<string | null>>()
         .mockImplementationOnce(
@@ -449,7 +449,7 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
     coldTracker.onVisiblePtyBound(false)
     await vi.advanceTimersByTimeAsync(VISIBLE_PTY_SETTLE_MS)
     expect(coldTracker.onCommandFinished()).toBe(true)
-    resolveConfirm('claude')
+    resolveConfirm('opencode')
     await vi.advanceTimersByTimeAsync(FOREGROUND_COMMAND_READS.settleMs)
 
     expect(confirmedShell).not.toHaveBeenCalled()
@@ -462,14 +462,14 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
       hasCtrlEnterCsiUAuthorityForPane(
         { paneForegroundAgentByPaneKey: { 'tab:leaf': coldPublished } },
         'tab:leaf',
-        '✳ Claude Code'
+        'opencode'
       )
     ).toBe(false)
   })
 
   it('releases retained routingConfirmationPending while preserving routingRevoked when command-finished is unavailable', async () => {
     let foreground: PaneForegroundAgentEntry | undefined = {
-      agent: 'pi',
+      agent: 'opencode2',
       agentEvidence: 'process-read',
       routingRevoked: true,
       routingConfirmationPending: true,
@@ -528,7 +528,7 @@ describe('Windows ConPTY CSI-u foreground routing confirmation tracker', () => {
       hasCtrlEnterCsiUAuthorityForPane(
         { paneForegroundAgentByPaneKey: { 'tab:leaf': foreground } },
         'tab:leaf',
-        '✳ Claude Code'
+        'opencode'
       )
     ).toBe(false)
   })

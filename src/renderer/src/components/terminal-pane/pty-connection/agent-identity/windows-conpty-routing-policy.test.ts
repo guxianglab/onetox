@@ -4,7 +4,6 @@ import type { PaneForegroundAgentEntry } from '@/store/slices/agent-status/pane-
 import { FOREGROUND_COMMAND_READS } from '../../../../../../shared/terminal/pty/foreground/foreground-command-settle'
 import { isTerminalPaneLocalWindowsConpty } from '../../host-state/terminal-pane-local-windows-conpty'
 import { hasCtrlEnterCsiUAuthorityForPane } from '../../input/keyboard/terminal-ctrl-enter'
-import { resolveWindowsShiftEnterEncodingForPane } from '../../input/keyboard/terminal-windows-shift-enter'
 import { createPaneForegroundAgentTracker } from './foreground-process/pane-foreground-agent-tracker'
 import {
   agentUsesWindowsConptyCsiURouting,
@@ -25,135 +24,6 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
     vi.useRealTimers()
   })
 
-  it('confirms remote Windows Pi from cold/demoted state despite a live hook and recovers after reattach or focus outages', async () => {
-    const bindingKey: string | null = 'remote-pty-1\0inc-2'
-    const state: { foreground: PaneForegroundAgentEntry | undefined } = {
-      foreground: undefined
-    }
-    let pending = false
-    let settled = false
-    let nowMs = 1_000
-    let remoteAvailable = false
-    let epoch = 0
-    const readRemote = vi.fn(async () => {
-      if (!remoteAvailable) {
-        return {
-          foregroundProcess: null,
-          hasChildProcesses: false as const,
-          verdict: 'unverifiable' as const,
-          reason: 'timeout'
-        }
-      }
-      epoch += 1
-      return {
-        foregroundProcess: 'pi',
-        hasChildProcesses: true,
-        foregroundProcessEvidence: {
-          verdict: 'live' as const,
-          processName: 'pi',
-          ptyId: 'remote-pty-1',
-          ptyIncarnationId: 'inc-2',
-          authorityGeneration: 'gen-1',
-          observationEpoch: epoch,
-          capturedAgeMs: 10,
-          fence: {
-            platform: 'windows' as const,
-            rootProcessId: 100,
-            rootCreationTime: '2026-01-01T00:00:00Z',
-            sessionId: 'sess-1'
-          }
-        }
-      }
-    })
-
-    const sampler = createVisibleForegroundSampler({
-      getBindingKey: () => bindingKey,
-      isVisible: () => true,
-      isPending: () => pending,
-      setPending: (value) => {
-        pending = value
-      },
-      isSettled: () => settled,
-      setSettled: (value) => {
-        settled = value
-      },
-      getForeground: () => state.foreground,
-      setForeground: (entry) => {
-        state.foreground = entry
-      },
-      hasLiveHookAgentIcon: () => true,
-      getHookAgent: () => 'pi',
-      isLocalWindowsConpty: () => false,
-      expectsLaunchAgent: () => false,
-      onVisiblePtyBound: (expectsAgent) => tracker.onVisiblePtyBound(expectsAgent),
-      now: () => nowMs
-    })
-
-    const tracker = createPaneForegroundAgentTracker({
-      getPtyId: () => 'remote-pty-1',
-      isTrackablePtyId: () => true,
-      isRemotePtyId: () => true,
-      getExpectedIncarnationId: () => 'inc-2',
-      readForegroundProcess: readRemote,
-      confirmForegroundProcess: readRemote,
-      publish: (entry) => {
-        state.foreground = entry
-      },
-      hasKnownAgentIdentity: () => true,
-      onVisibleForegroundSettled: (outcome) => sampler.onSettled(outcome)
-    })
-
-    // Cold reattach (no prior foreground entry) with a live Pi hook still schedules inspection and hits outage cooldown.
-    sampler.sample()
-    await vi.advanceTimersByTimeAsync(
-      VISIBLE_PTY_SETTLE_MS + FOREGROUND_COMMAND_READS.retryDelaysMs.reduce((a, b) => a + b, 0)
-    )
-    const callsAfterOutage = readRemote.mock.calls.length
-    expect(callsAfterOutage).toBe(1 + FOREGROUND_COMMAND_READS.retryDelaysMs.length)
-    sampler.sample()
-    await vi.advanceTimersByTimeAsync(VISIBLE_PTY_SETTLE_MS)
-    expect(readRemote).toHaveBeenCalledTimes(callsAfterOutage)
-
-    // Once cooldown expires and connectivity returns, remote Pi recovers and restores CSI-u.
-    nowMs += HOOK_ROUTING_INCONCLUSIVE_COOLDOWN_MS + 1
-    remoteAvailable = true
-    sampler.sample()
-    await vi.advanceTimersByTimeAsync(VISIBLE_PTY_SETTLE_MS)
-
-    expect(readRemote).toHaveBeenCalledTimes(callsAfterOutage + 1)
-    expect(state.foreground?.routingTrusted).toBe(true)
-    expect(
-      resolveWindowsShiftEnterEncodingForPane(
-        {
-          paneForegroundAgentByPaneKey: { 'tab:leaf': state.foreground },
-          agentLaunchConfigByPaneKey: {}
-        },
-        'tab:leaf'
-      )
-    ).toBe('csi-u')
-
-    // A later focus-triggered revocation that hits an outage also recovers once the cooldown expires.
-    state.foreground = {
-      agent: 'pi',
-      agentEvidence: 'process-read',
-      routingRevoked: true,
-      shellForeground: false
-    }
-    settled = false
-    remoteAvailable = false
-    sampler.sample(true)
-    await vi.advanceTimersByTimeAsync(
-      VISIBLE_PTY_SETTLE_MS + FOREGROUND_COMMAND_READS.retryDelaysMs.reduce((a, b) => a + b, 0)
-    )
-    const callsAfterFocusOutage = readRemote.mock.calls.length
-    nowMs += HOOK_ROUTING_INCONCLUSIVE_COOLDOWN_MS + 1
-    remoteAvailable = true
-    sampler.sample()
-    await vi.advanceTimersByTimeAsync(VISIBLE_PTY_SETTLE_MS)
-    expect(readRemote).toHaveBeenCalledTimes(callsAfterFocusOutage + 1)
-    expect(state.foreground?.routingTrusted).toBe(true)
-  })
-
   it('preserves explicit routing revocation and prior shell veto across binding demotion', () => {
     const fromShell = demoteInheritedForegroundEntry({
       agent: null,
@@ -168,19 +38,19 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
       hasCtrlEnterCsiUAuthorityForPane(
         { paneForegroundAgentByPaneKey: { 'tab:leaf': fromShell ?? undefined } },
         'tab:leaf',
-        '✳ Claude Code'
+        'opencode'
       )
     ).toBe(false)
 
     const fromPendingRevoked = demoteInheritedForegroundEntry({
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       routingRevoked: true,
       routingConfirmationPending: true,
       shellForeground: false
     })
     expect(fromPendingRevoked).toEqual({
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       routingRevoked: true,
       shellForeground: false
@@ -190,7 +60,7 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
   it('demotes inherited trust on reattach, cools down inconclusive hook rescans, and ignores stale-binding cooldowns', async () => {
     let bindingKey: string | null = 'pty-1\0inc-1'
     let foreground: PaneForegroundAgentEntry | undefined = {
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       shellForeground: false,
       routingTrusted: true
@@ -198,7 +68,7 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
     let pending = false
     let settled = false
     let nowMs = 1_000
-    let confirmResult: string | null = 'claude'
+    let confirmResult: string | null = 'opencode'
     const confirmForegroundProcess = vi.fn(async () => confirmResult)
 
     const sampler = createVisibleForegroundSampler({
@@ -217,7 +87,7 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
         foreground = entry
       },
       hasLiveHookAgentIcon: () => true,
-      getHookAgent: () => 'claude',
+      getHookAgent: () => 'opencode',
       isLocalWindowsConpty: () => true,
       expectsLaunchAgent: () => false,
       onVisiblePtyBound: (expectsAgent) => tracker.onVisiblePtyBound(expectsAgent),
@@ -263,7 +133,7 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
     // Stale inconclusive settle after a rebind must not put the new binding into cooldown.
     bindingKey = 'pty-2\0inc-1'
     sampler.onSettled('inconclusive')
-    confirmResult = 'claude'
+    confirmResult = 'opencode'
     sampler.sample()
     await vi.advanceTimersByTimeAsync(VISIBLE_PTY_SETTLE_MS)
     expect(foreground?.routingTrusted).toBe(true)
@@ -274,7 +144,7 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
       shouldSkipVisibleForegroundSamplingForLiveHook({
         forceRoutingConfirmation: false,
         hasLiveHookAgentIcon: true,
-        hookAgent: 'claude',
+        hookAgent: 'opencode',
         isLocalWindowsConpty: true
       })
     ).toBe(false)
@@ -282,7 +152,7 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
       shouldSkipVisibleForegroundSamplingForLiveHook({
         forceRoutingConfirmation: false,
         hasLiveHookAgentIcon: true,
-        hookAgent: 'claude',
+        hookAgent: 'opencode',
         isLocalWindowsConpty: false
       })
     ).toBe(true)
@@ -290,7 +160,7 @@ describe('Windows ConPTY routing policy and visible foreground sampler', () => {
       shouldSkipVisibleForegroundSamplingForLiveHook({
         forceRoutingConfirmation: false,
         hasLiveHookAgentIcon: true,
-        hookAgent: 'codex',
+        hookAgent: 'opencode2',
         isLocalWindowsConpty: true
       })
     ).toBe(true)

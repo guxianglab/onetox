@@ -17,7 +17,7 @@ function countedRecord(
   const fields: SleepingAgentSessionRecord = {
     paneKey,
     worktreeId: 'wt',
-    agent: 'claude',
+    agent: 'opencode',
     providerSession: { key: 'session_id', id: conversation },
     prompt: '',
     state: 'done',

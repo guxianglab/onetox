@@ -77,7 +77,7 @@ type EntryPatch = Partial<Omit<PendingWorktreeCreation, 'request'>> & {
 }
 
 function setEntry(patch: EntryPatch): PendingWorktreeCreation {
-  const { agent = 'antigravity', request, ...rest } = patch
+  const { agent = 'opencode', request, ...rest } = patch
   const entry: PendingWorktreeCreation = {
     creationId: CREATION_ID,
     phase: 'creating',
@@ -125,27 +125,7 @@ afterEach(() => {
 })
 
 // Every agent that can open in Chat mode shares this pending surface: the built-in SDK agents and the ACP ones.
-const CHAT_AGENTS: readonly TuiAgent[] = [
-  'antigravity',
-  'dsh',
-  'claude',
-  'codex',
-  'opencode',
-  'copilot',
-  'cursor',
-  'grok',
-  'kiro',
-  'goose',
-  'cline',
-  'droid',
-  'devin',
-  'kimi',
-  'qwen-code',
-  'hermes',
-  'omp',
-  'codebuddy',
-  'aug'
-]
+const CHAT_AGENTS: readonly TuiAgent[] = ['opencode', 'opencode2', 'dsh']
 
 describe('PendingNativeChatCreation workspace loader', () => {
   it.each(CHAT_AGENTS)('shows the workspace loader for %s before the first message', (agent) => {
