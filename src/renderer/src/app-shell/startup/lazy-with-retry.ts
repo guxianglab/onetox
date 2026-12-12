@@ -216,10 +216,6 @@ export async function loadLazyWithRetry<T extends AnyComponent>(
     try {
       // A landed reload tears down this document before the promise settles.
       outcome = await requestLazyChunkRecoveryReload(window, undefined, options.canRecover)
-      if (outcome === 'recovery-withdrawn') {
-        // Nothing navigated, so a later caller that still needs a chunk keeps this attempt.
-        reloadRequestsThisDocument -= 1
-      }
     } finally {
       inFlightReload = null
       clearChunkReloadGuard()

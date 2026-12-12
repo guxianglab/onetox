@@ -100,9 +100,8 @@ it('reports a superseded read whose replacement failed, but not for a host that 
 
   const gone = store.fetchFolderWorkspaces(strict)
   const later = store.fetchFolderWorkspaces(strict)
-  store.markEnvironmentSshStateStale(SERVER.runtimeEnvironmentId)
-  replies[3].resolve({ folderWorkspaces: [] })
-  replies[2].resolve({ folderWorkspaces: [] })
+  replies[1].resolve({ folderWorkspaces: [] })
+  replies[0].resolve({ folderWorkspaces: [] })
   await expect(Promise.all([gone, later])).resolves.toEqual([undefined, undefined])
   vi.restoreAllMocks()
 })

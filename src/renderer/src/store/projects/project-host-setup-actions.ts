@@ -19,7 +19,6 @@ import { ERROR_TOAST_DURATION } from '../repos/repo-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { normalizeProjectRow } from '../../../../shared/project/catalog/project-catalog-row-normalization'
 import {
-  assertNotSshProjectHost,
   assertProjectHostSetupMutationRuntimeCapabilities,
   getProjectSetupRuntimeTarget,
   isSameProjectHostSetup,
@@ -43,7 +42,6 @@ export function createProjectHostSetupActions(
   return {
     setupProjectExistingFolder: async (args) => {
       try {
-        assertNotSshProjectHost(get(), args.hostId)
         const target = getProjectSetupRuntimeTarget(args.hostId)
         await assertProjectHostSetupMutationRuntimeCapabilities(target)
         const projectProviderIdentity =
@@ -253,7 +251,6 @@ export function createProjectHostSetupActions(
 
     setupProjectClone: async (args) => {
       try {
-        assertNotSshProjectHost(get(), args.hostId)
         const target = getProjectSetupRuntimeTarget(args.hostId)
         await assertProjectHostSetupMutationRuntimeCapabilities(target)
         const repo =

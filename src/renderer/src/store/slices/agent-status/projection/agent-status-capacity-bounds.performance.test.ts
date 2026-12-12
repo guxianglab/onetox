@@ -93,7 +93,7 @@ it('materializes sleepingAgentSessionsByPaneKey once per eviction frame across R
     const makeRecovery = (paneKey: string, index: number): SleepingAgentSessionRecord => ({
       paneKey,
       worktreeId: `wt-${index}`,
-      agent: 'claude',
+      agent: 'opencode',
       providerSession: {
         key: 'session_id',
         id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`
@@ -333,7 +333,7 @@ it('preserves placed sleeping panes and their resume records when live overflow 
   const makeRecovery = (paneKey: string): SleepingAgentSessionRecord => ({
     paneKey,
     worktreeId: 'wt-sleep',
-    agent: 'claude',
+    agent: 'opencode',
     providerSession: { key: 'session_id', id: '00000000-0000-4000-8000-000000000001' },
     prompt: 'done',
     state: 'done',

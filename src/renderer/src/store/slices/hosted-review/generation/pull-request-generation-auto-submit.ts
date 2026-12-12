@@ -1,4 +1,3 @@
-import { prefixJiraReviewTitle } from '../../../../../../shared/jira/jira-review-title'
 import type {
   PullRequestGenerationFields,
   PullRequestGenerationRecord
@@ -27,14 +26,9 @@ export function resolveGeneratedFields(
   result: PullRequestGenerationFields
 ): PullRequestGenerationFields {
   const draft = resolveGeneratedDraft(record, result)
-  const jiraIssueKey = record.context?.jiraIssueKey
-  const title =
-    jiraIssueKey && record.seedFieldRevisions.title > 0
-      ? record.seed.title
-      : prefixJiraReviewTitle(result.title, jiraIssueKey)
   const resolved = record.autoSubmit
-    ? { ...result, base: record.seed.base, title, draft }
-    : { ...result, title, draft }
+    ? { ...result, base: record.seed.base, title: result.title, draft }
+    : { ...result, title: result.title, draft }
   const edited = record.editedFields
   if (record.autoSubmit && edited) {
     for (const field of ['base', 'title', 'body', 'draft'] as const) {

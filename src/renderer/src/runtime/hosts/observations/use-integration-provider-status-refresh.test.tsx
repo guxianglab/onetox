@@ -8,9 +8,7 @@ describe('integration provider status', () => {
   beforeEach(() => {
     useAppStore.setState({
       preflightStatus: null,
-      preflightStatusContextKey: null,
-      checkLinearConnection: async () => {},
-      checkJiraConnection: async () => {}
+      preflightStatusContextKey: null
     })
   })
 

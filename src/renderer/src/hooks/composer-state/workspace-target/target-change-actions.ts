@@ -40,11 +40,6 @@ type TargetChangeActionsInput = Pick<
 
 import { useCallback } from 'react'
 import {
-  isLinearLinkedWorkItem,
-  getLinearLinkedWorkItemBranchName
-} from '@/lib/work-items/linear/linear-linked-work-item'
-import { shouldPreserveWorkspaceSourceOnRepoChange } from '../../../../../shared/new-workspace/workspace-source'
-import {
   buildProjectHostSetupOptions,
   getProjectHostSetupSelectionKey,
   type ProjectHostSetupOption,
@@ -57,7 +52,6 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
   const {
     baseBranch,
     branchAutoNameRef,
-    decisions,
     folderSourceRepos,
     hostOptions,
     linkedWorkItem,
@@ -89,7 +83,6 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
     smartSourceSelectionRef,
     userSelectedHostRef
   } = input
-  const { retargetGitHubPrStartPointSelection } = decisions
 
   const handleRepoChange = useCallback(
     (
@@ -117,28 +110,10 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
           hint = `was ${baseBranch}`
         }
       }
-      const preserveLinearLinkedWorkItem = isLinearLinkedWorkItem(linkedWorkItem)
-      const preservedLinearBranchName = preserveLinearLinkedWorkItem
-        ? getLinearLinkedWorkItemBranchName(linkedWorkItem)
-        : undefined
       setRepoId(value)
       if (!options.preserveStartFrom) {
         setSelectedProjectHostSetupOverrideId(null)
         setSelectedProjectHostSetupOverrideHostId(null)
-      }
-      // Why: only a GitHub PR re-resolves on the new host; other review bases are kept as before.
-      if (options.preserveStartFrom && smartSourceSelectionRef.current?.kind === 'github-pr') {
-        smartSourceSelectionRef.current = retargetGitHubPrStartPointSelection(
-          smartSourceSelectionRef.current,
-          value
-        )
-        setBaseBranch(undefined)
-        setCompareBaseRef(undefined)
-        setPushTarget(undefined)
-        setBranchNameOverride(undefined)
-        setBranchNameOverridePreservesNameEdits(false)
-        branchAutoNameRef.current = ''
-        setForkPushWarning(null)
       }
       if (!options.preserveStartFrom) {
         smartSourceSelectionRef.current = null
@@ -146,8 +121,8 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
         setLinkedPR(null)
         setLinkedGitLabIssue(null)
         setLinkedGitLabMR(null)
-        // Keep workspace-scoped Jira/Linear sources while changing their implementation repo; repo-scoped sources reset.
-        if (linkedWorkItem && !shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
+        // Repo-scoped sources reset; no workspace-scoped providers remain.
+        if (linkedWorkItem) {
           setLinkedWorkItem(null)
           setLinkedTaskSourceContext(null)
         }
@@ -160,11 +135,9 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
         setBaseBranch(undefined)
         setCompareBaseRef(undefined)
         setPushTarget(undefined)
-        // Why: Linear sources are workspace-scoped, so their canonical branch survives choosing a different implementation repo.
-        setBranchNameOverride(preservedLinearBranchName)
-        setBranchNameOverridePreservesNameEdits(Boolean(preservedLinearBranchName))
-        branchAutoNameRef.current = preservedLinearBranchName ?? ''
-        // Clear branch-reuse state on repo switch even when a workspace-scoped Linear override survives (#5181).
+        setBranchNameOverride(undefined)
+        setBranchNameOverridePreservesNameEdits(false)
+        branchAutoNameRef.current = ''
         setReuseEligibleBranch(null)
         setReuseSelectedBranch(false)
         setForkPushWarning(null)
@@ -175,7 +148,6 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
       baseBranch,
       linkedWorkItem,
       repoId,
-      retargetGitHubPrStartPointSelection,
       setRepoId,
       branchAutoNameRef,
       setBaseBranch,
@@ -210,10 +182,8 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
       }
       setRepoId(value)
       smartSourceSelectionRef.current = null
-      setLinkedWorkItem((current) =>
-        current && !shouldPreserveWorkspaceSourceOnRepoChange(current) ? null : current
-      )
-      if (linkedWorkItem && !shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
+      setLinkedWorkItem((current) => (current ? null : current))
+      if (linkedWorkItem) {
         setLinkedTaskSourceContext(null)
       }
       setLinkedIssue('')

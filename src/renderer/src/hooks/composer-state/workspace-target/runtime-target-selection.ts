@@ -8,8 +8,6 @@ import '@/components/sidebar/workspace-creation/folder/folder-workspace-source-r
 import { getFolderSourceRepos } from '../../../../../shared/folder-workspaces/folder-workspace-source-repos'
 // oxfmt-ignore
 import { parseExecutionHostId, getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { getSelectedRepoSshGate } from '@/lib/workspace/creation/new-workspace-ssh-gate'
-import { selectRepoSshGateInput } from '@/lib/workspace/catalog/repo-ssh-connection'
 import { useFolderWorkspaceComposerPathStatus } from '@/components/sidebar/workspace-creation/folder/folder-workspace-composer-path-status'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { resolveWorkspaceCreationTarget } from '@/lib/workspace/creation/project-host-workspace-target'
@@ -19,7 +17,6 @@ import { getLocalRepoProjectExecutionRuntimeContext } from '@/runtime/hosts/pref
 // oxfmt-ignore
 import { resolveExecutionHostAgentStartupShell, resolveRepoExecutionHostPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { useAppStore } from '@/store/index'
 import { repoIsRemote } from '../../../../../shared/agent-launch/startup/agent-launch-remote'
 import { getRuntimeEnvironmentIdForRepo } from '@/lib/workspace/ownership/repo-runtime-owner'
 import { useEphemeralVmRecipeOptions } from '@/hooks/composer-state/workspace-target/useEphemeralVmRecipeOptions'
@@ -46,7 +43,6 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     selectedProjectHostSetupOverrideId,
     selectedProjectHostSetupOverrideHostId,
     settings,
-    sshConnectionStates,
     workspaceHostScope,
     worktreesByRepo
   } = input
@@ -77,18 +73,8 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
         ? { kind: 'local' as const }
         : undefined
 
-  const folderTargetSshState = folderTargetConnectionId
-    ? (sshConnectionStates.get(folderTargetConnectionId) ?? null)
-    : null
-
-  const {
-    selectedRepoSshStatus: folderTargetSshStatus,
-    selectedRepoRequiresConnection: folderTargetRequiresConnection,
-    selectedRepoConnectInProgress: folderTargetConnectInProgress
-  } = getSelectedRepoSshGate({
-    connectionId: folderTargetConnectionId,
-    status: folderTargetSshState?.status ?? null
-  })
+  // A folder target never waits on a connect: direct SSH hosts are gone.
+  const folderTargetRequiresConnection = false
 
   const { pathStatusBlocksCreate: folderPathStatusBlocksCreate, pathStatusProjectError } =
     useFolderWorkspaceComposerPathStatus(
@@ -159,30 +145,26 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     ? JSON.stringify([selectedRepoExecutionHostId ?? 'local', resolvedRepoId])
     : null
 
-  const sshStateByEnvironment = useAppStore((s) => s.sshStateByEnvironment)
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
   // Quote for the repo execution host’s OS, not the client’s (#22204).
   const selectedRepoAgentLaunchFact = useMemo((): ExecutionHostPlatformFact => {
     if (!selectedRepo) {
       return { kind: 'withheld', reason: selectProjectFirstReason(), recovery: 'refreshProjects' }
     }
-    return resolveRepoExecutionHostPlatform(
-      { sshConnectionStates, sshStateByEnvironment },
-      runtimeStatusByEnvironmentId,
-      selectedRepo,
-      () =>
-        getLocalRepoProjectExecutionRuntimeContext(
-          {
-            activeRepoId,
-            activeWorktreeId: null,
-            projects,
-            repos,
-            settings,
-            worktreesByRepo
-          },
-          selectedRepo.id,
-          CLIENT_PLATFORM
-        )
+    return resolveRepoExecutionHostPlatform({}, runtimeStatusByEnvironmentId, selectedRepo, () =>
+      getLocalRepoProjectExecutionRuntimeContext(
+        {
+          activeRepoId,
+          activeWorktreeId: null,
+          activeWorkspaceExecutionHostId: null,
+          projects,
+          repos,
+          settings,
+          worktreesByRepo
+        },
+        selectedRepo.id,
+        CLIENT_PLATFORM
+      )
     )
   }, [
     activeRepoId,
@@ -191,8 +173,6 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     runtimeStatusByEnvironmentId,
     selectedRepo,
     settings,
-    sshConnectionStates,
-    sshStateByEnvironment,
     worktreesByRepo
   ])
 
@@ -272,24 +252,8 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     initialRecipeId: initialEphemeralVmRecipeId
   })
 
-  // Why the shared gate: a paired server's own SSH target is read from that server (#25887).
-  const selectedRepoSshGateInput = selectedRepo
-    ? selectRepoSshGateInput(
-        { sshConnectionStates, sshStateByEnvironment },
-        runtimeStatusByEnvironmentId,
-        selectedRepo
-      )
-    : null
-  const selectedRepoConnectionId = selectedRepoSshGateInput?.connectionId ?? null
-  const selectedRepoSshState = selectedRepoConnectionId
-    ? (sshConnectionStates.get(selectedRepoConnectionId) ?? null)
-    : null
-
-  const { selectedRepoSshStatus, selectedRepoRequiresConnection, selectedRepoConnectInProgress } =
-    getSelectedRepoSshGate({
-      connectionId: selectedRepoConnectionId,
-      status: selectedRepoSshGateInput?.status ?? null
-    })
+  // A repo's paired-server connection id stays available for identity; there is no connect gate anymore.
+  const selectedRepoConnectionId = selectedRepo?.connectionId ?? null
 
   const repoIdRef = useRef(resolvedRepoId)
 
@@ -305,10 +269,7 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     folderTargetConnectionId,
     folderTargetIsRemote,
     folderTargetAgentDetectionTarget,
-    folderTargetSshState,
-    folderTargetSshStatus,
     folderTargetRequiresConnection,
-    folderTargetConnectInProgress,
     folderPathStatusBlocksCreate,
     pathStatusProjectError,
     folderDetectedIds,
@@ -337,10 +298,8 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     setSelectedEphemeralVmRecipeId,
     ephemeralVmRecipeError,
     selectedRepoConnectionId,
-    selectedRepoSshState,
-    selectedRepoSshStatus,
-    selectedRepoRequiresConnection,
-    selectedRepoConnectInProgress,
+    selectedRepoSshStatus: null,
+    selectedRepoRequiresConnection: false,
     repoIdRef
   }
 }

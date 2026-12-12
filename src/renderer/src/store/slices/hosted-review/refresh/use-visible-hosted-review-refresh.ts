@@ -4,16 +4,8 @@ import { useAppStore } from '@/store/index'
 import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { createVisibleHostedReviewRefreshScheduler } from '@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-scheduler'
-import {
-  pauseBridgeTargetsWhileBlurred,
-  trackWindowActive
-} from '@/store/slices/hosted-review/refresh/bridge-review-blur-pause'
 import { followOwningHostCadence } from '@/store/slices/hosted-review/refresh/owning-host-cadence-replan'
 import { createWorkspaceReferenceRefreshTargetsSelector } from '@/components/sidebar/workspace-card/review/workspace-reference-refresh-targets'
-import {
-  getVisibleHostedReviewRefreshTargets,
-  visibleHostedReviewRefreshInputsChanged
-} from '@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-targets'
 
 export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean }): void {
   useEffect(() => {
@@ -21,19 +13,15 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
       return
     }
     const scheduler = createVisibleHostedReviewRefreshScheduler()
-    const bridgePause = pauseBridgeTargetsWhileBlurred(scheduler)
-    const selectedOnly = isWebClientLocation()
-    const selectReferences = createWorkspaceReferenceRefreshTargetsSelector({ selectedOnly })
-    let hostedTargets: ReturnType<typeof getVisibleHostedReviewRefreshTargets> = []
+    const selectReferences = createWorkspaceReferenceRefreshTargetsSelector({
+      selectedOnly: isWebClientLocation()
+    })
     let referenceTargets: ReturnType<typeof selectReferences> = []
     let referenceInputs = referenceTargets
     const { update: applyTargets, dispose: stopFollowingCadence } = followOwningHostCadence(
-      () => [...hostedTargets, ...referenceTargets],
+      () => [...referenceTargets],
       (targets) => {
-        // Keep the cached targets at the host's current cadence without rebuilding their inputs.
-        referenceTargets = targets.slice(hostedTargets.length)
-        hostedTargets = targets.slice(0, hostedTargets.length)
-        bridgePause.update(targets)
+        referenceTargets = targets
       }
     )
     const update = (reviewInputsChanged: boolean): void => {
@@ -47,11 +35,6 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
       }
       referenceInputs = references
       referenceTargets = references
-      if (reviewInputsChanged) {
-        hostedTargets = getVisibleHostedReviewRefreshTargets(state, useAppStore.getState, {
-          selectedOnly
-        })
-      }
       applyTargets()
     }
     const visibilityChanged = (): void => {
@@ -60,10 +43,15 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
       scheduler.setVisible(isWindowVisible())
     }
     const unsubscribe = useAppStore.subscribe((state, previous) => {
-      update(visibleHostedReviewRefreshInputsChanged(state, previous))
+      update(
+        state.repos !== previous.repos ||
+          state.worktreesByRepo !== previous.worktreesByRepo ||
+          state.detectedWorktreesByRepo !== previous.detectedWorktreesByRepo ||
+          state.folderWorkspaces !== previous.folderWorkspaces ||
+          state.projectGroups !== previous.projectGroups
+      )
     })
     const stopRevisionChanges = onRuntimeEnvironmentRevisionsChanged(() => update(true))
-    const stopTrackingFocus = trackWindowActive(bridgePause.setFocused)
     visibilityChanged()
     document.addEventListener('visibilitychange', visibilityChanged)
     return () => {
@@ -71,7 +59,6 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
       stopRevisionChanges()
       stopFollowingCadence()
       document.removeEventListener('visibilitychange', visibilityChanged)
-      stopTrackingFocus()
       scheduler.dispose()
     }
   }, [enabled])

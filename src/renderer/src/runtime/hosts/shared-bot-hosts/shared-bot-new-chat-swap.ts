@@ -2,7 +2,7 @@
 // that computer is reachable, its host starts (or finds, if a held message already did) the chat for
 // the placeholder's id, and the tab moves to it.
 import { useAppStore } from '@/store'
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import {
   isSharedBotNewChatId,
@@ -24,9 +24,9 @@ export async function swapSharedBotNewChat(
     'bots.session.start',
     { botId: host.botId, newChatId: tab.entityId }
   )
-  const opened = await activateAiVaultStructuredSession({
-    structuredSession: { workspaceId, sessionId }
-  })
+  const opened =
+    (await openExistingStructuredSession({ workspaceId, sessionId }, { present: () => {} })) ===
+    'opened'
   if (opened) {
     useAppStore.getState().closeUnifiedTab(tab.id)
   }

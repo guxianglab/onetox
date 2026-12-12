@@ -170,7 +170,6 @@ describe('a shared agent’s chats in this window', () => {
       getRuntimeClientEventEnvironmentIds({
         runtimeEnvironments: [],
         settings: null,
-        sshStateByEnvironment: new Map(),
         runtimeStatusByEnvironmentId: new Map([[HOST.environmentId, connected]])
       })
     ).toEqual([HOST.environmentId])

@@ -1,5 +1,4 @@
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { composeRepoCacheKey } from '../../../../../shared/github/cache/github-cache-key'
 import {
   getSettingsFocusedExecutionHostId,
   normalizeExecutionHostId,
@@ -25,7 +24,7 @@ export function getHostedReviewCacheKey(
   hasRepoOwner = false
 ): string {
   const scope = getHostedReviewCacheHostScope(settings, connectionId, executionHostId, hasRepoOwner)
-  return composeRepoCacheKey(scope, repoId ?? repoPath, branch)
+  return `${scope}\u0000${repoId ?? repoPath}\u0000${branch}`
 }
 
 function getHostedReviewCacheHostScope(

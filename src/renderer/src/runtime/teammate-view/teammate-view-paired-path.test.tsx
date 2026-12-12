@@ -636,7 +636,7 @@ describe("a teammate's workspace, viewed as one more of their devices", () => {
           paneKey: `${ownerTabId}:leaf-0`,
           tabId: ownerTabId,
           worktreeId: HOME,
-          agent: 'claude',
+          agent: 'opencode',
           providerSession: { key: 'session_id', id: 'owner-session' },
           prompt: 'ship it',
           state: 'working',

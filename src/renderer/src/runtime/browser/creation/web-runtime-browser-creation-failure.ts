@@ -4,7 +4,6 @@ import {
   browserCreateFailureCode,
   DEFINITIVE_BROWSER_CREATE_FAILURE_CODES
 } from './web-runtime-browser-create-failure-code'
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { clearWebSessionFocusIntentIfMatches } from '../../web-session-tabs-sync/navigation/web-session-focus-intent'
 import {
   claimWebSessionBrowserPlacementGroupCleanup,
@@ -99,7 +98,6 @@ export function finishWebRuntimeBrowserCreationFailure(
     console.warn(
       `[web-runtime-session] failed to open browser tab at ${info.stage} (${info.code ?? 'no code'})`
     )
-    recordRendererCrashBreadcrumb('web_runtime_browser_create_failed', info)
   } else {
     console.warn(
       '[web-runtime-session] failed to create browser tab:',

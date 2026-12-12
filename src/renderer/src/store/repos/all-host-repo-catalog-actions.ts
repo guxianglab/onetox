@@ -36,10 +36,6 @@ import { mergeFetchedHostProjectCatalog } from '../../../../shared/project/catal
 import { scheduleSafeAutoForkSync } from './safe-auto-fork-sync'
 import { noteLiveRepoCatalogApplied } from './saved-host-catalog-rows'
 import { dropReplacedDistroSessionBindings } from './live-catalog-stale-bindings'
-import {
-  withWslMovedRepoIds,
-  withWslMovedSetupScriptDismissals
-} from './wsl-moved-repo-ui-retention'
 
 export function createAllHostRepoCatalogActions(
   set: Parameters<StateCreator<AppState>>[0],
@@ -137,24 +133,15 @@ export function createAllHostRepoCatalogActions(
         set((s) => {
           const validRepoIds = new Set(s.repos.map((repo) => repo.id))
           const validRepoHostIdentities = new Set(s.repos.map(getRepoHostIdentity))
-          // A moved repo's host may be the catalog that didn't load (e.g. its WSL environment).
-          const retainedRepoIds = withWslMovedRepoIds(validRepoIds, s.wslMovedProjects)
           return {
             activeRepoId:
               s.activeRepoId && validRepoIds.has(s.activeRepoId) ? s.activeRepoId : null,
-            filterRepoIds: retainValidFilterRepoIds(s.filterRepoIds, retainedRepoIds),
-            setupScriptPromptDismissedRepoIds: withWslMovedSetupScriptDismissals(
+            filterRepoIds: retainValidFilterRepoIds(s.filterRepoIds, validRepoIds),
+            setupScriptPromptDismissedRepoIds: filterSetupScriptPromptDismissalsToValidRepos(
               s.setupScriptPromptDismissedRepoIds,
-              filterSetupScriptPromptDismissalsToValidRepos(
-                s.setupScriptPromptDismissedRepoIds,
-                validRepoHostIdentities
-              ),
-              s.wslMovedProjects
+              validRepoHostIdentities
             ),
-            trustedOrcaHooks: filterTrustedOrcaHooksToValidRepos(
-              s.trustedOrcaHooks,
-              retainedRepoIds
-            )
+            trustedOrcaHooks: filterTrustedOrcaHooksToValidRepos(s.trustedOrcaHooks, validRepoIds)
           }
         })
       }
@@ -165,14 +152,7 @@ export function createAllHostRepoCatalogActions(
       const localFence = claimHostCatalogFence(get, 'repos', { kind: 'local' })
       try {
         if (
-          !applyCatalog(
-            await fetchRepoCatalogForTarget(
-              { kind: 'local' },
-              get().repos,
-              get().githubSourceCollections
-            ),
-            localFence
-          )
+          !applyCatalog(await fetchRepoCatalogForTarget({ kind: 'local' }, get().repos), localFence)
         ) {
           failed = true
         }
@@ -199,7 +179,7 @@ export function createAllHostRepoCatalogActions(
         'repos',
         async (target, fence) => {
           const [catalogResult, visibilitySnapshot] = await Promise.all([
-            fetchRepoCatalogForTarget(target, get().repos, get().githubSourceCollections).then(
+            fetchRepoCatalogForTarget(target, get().repos).then(
               (catalog) => ({ ok: true as const, catalog }),
               (error: unknown) => ({ ok: false as const, error })
             ),

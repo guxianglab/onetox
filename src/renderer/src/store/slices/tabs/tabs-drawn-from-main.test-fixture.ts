@@ -48,8 +48,7 @@ const FRAME_SLICES: Partial<AppState> = {
   groupsByWorktree: {},
   layoutByWorktree: {},
   activeGroupIdByWorktree: {},
-  browserUrlHistory: [],
-  sshConnectionStates: new Map()
+  browserUrlHistory: []
 }
 
 function missingFrameSlices(state: AppState): Partial<AppState> {

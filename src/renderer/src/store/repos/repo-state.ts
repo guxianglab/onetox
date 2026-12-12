@@ -4,7 +4,6 @@ import type {
 } from '../../../../shared/folder-workspaces/folder-workspace-create'
 import type { AddRepoPathOptions } from './add-repo-path-options'
 import type { WorkspaceAttachmentMutation } from '../../../../shared/workspace-attachments/workspace-attachment-mutation'
-import type { GhAccountBinding } from '../../../../shared/github/accounts/account-binding'
 import type { SshRepoReadoption } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type {
@@ -35,7 +34,6 @@ import type {
   FolderWorkspacePathStatusRequest
 } from '../../../../shared/folder-workspaces/folder-workspace-path-status'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { WslMovedProject } from '../../../../shared/wsl-move/wsl-moved-project'
 import type { ConfirmedUnsavedDiscards } from '../slices/worktrees/teardown/removed-workspace-unsaved-files'
 import type { HostCatalogIdentity } from '../host-catalog/host-catalog-fence'
 
@@ -61,9 +59,7 @@ export type RepoUpdate = Partial<
     | 'worktreeBasePath'
     | 'kind'
     | 'symlinkPaths'
-    | 'dictationTerms'
     | 'issueSourcePreference'
-    | 'defaultJiraProject'
     | 'forkSyncMode'
     | 'agentWorkspaceTrust'
     | 'externalWorktreeVisibilityPromptDismissedAt'
@@ -80,7 +76,6 @@ export type RepoUpdate = Partial<
   sourceControlAi?: Repo['sourceControlAi'] | null
   externalWorktreeDiscoverySuppressedAt?: Repo['externalWorktreeDiscoverySuppressedAt'] | null
   hiddenAt?: Repo['hiddenAt'] | null
-  ghAccount?: GhAccountBinding | null
   workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
   browserProfileId?: string | null
 }
@@ -185,10 +180,7 @@ export type RepoSlice = {
   folderWorkspaces: readonly FolderWorkspace[]
   repoCatalogByHost: Partial<Record<ExecutionHostId, HostCatalogIdentity>>
   folderWorkspaceCatalogByHost: Partial<Record<ExecutionHostId, HostCatalogIdentity>>
-  /** Local projects a WSL host now owns: never in `repos`/`folderWorkspaces`, read-only, chats only. */
-  wslMovedProjects: readonly WslMovedProject[]
-  fetchWslMovedProjects: () => Promise<void>
-  /** Startup only: a stopped WSL host's saved project list, before its live catalog is asked for. */
+  /** Startup only: a stopped host's saved project list, before its live catalog is asked for. */
   seedReposFromHostCatalogSnapshots: () => Promise<void>
   folderWorkspacePathStatuses: Record<string, FolderWorkspacePathStatusCacheEntry>
   /** Host-resolved floating workspace directory; null until the host has answered. */

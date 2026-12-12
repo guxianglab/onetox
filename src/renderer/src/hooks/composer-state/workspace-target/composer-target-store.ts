@@ -8,7 +8,6 @@ import { buildExecutionHostRegistry } from '../../../../../shared/execution-host
 import { normalizeDefaultWorktreeHostId } from '../../../../../shared/execution-host/default-worktree-host'
 import { indexExecutionHostsById } from '../../../../../shared/execution-host/managed-orcad-execution-host'
 import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { WorkspaceStatus } from '../../../../../shared/worktree/types'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
@@ -26,7 +25,6 @@ export type ComposerStateInput = {
   initialNote?: string
   initialPrompt?: string
   initialLinkedWorkItem?: LinkedWorkItemSummary | null
-  initialGitHubWorkItem?: GitHubWorkItem | null
   initialTaskSourceContext?: TaskSourceContext | null
   initialWorkspaceTarget?: WorkspaceCreationTargetHint | null
   initialWorkspaceStatus?: WorkspaceStatus
@@ -51,7 +49,6 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
     initialPrompt = '',
     initialNote = '',
     initialLinkedWorkItem = null,
-    initialGitHubWorkItem = null,
     initialTaskSourceContext = null,
     initialWorkspaceTarget = null,
     initialWorkspaceStatus,
@@ -78,7 +75,6 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
       openSettingsTarget: s.openSettingsTarget,
       setActiveRuntimeEnvironmentPreference: s.setActiveRuntimeEnvironmentPreference,
       prefetchWorktreeCreateBase: s.prefetchWorktreeCreateBase,
-      prefetchWorkItems: s.prefetchWorkItems,
       fetchSparsePresets: s.fetchSparsePresets
     }))
   )
@@ -93,7 +89,6 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
     openSettingsTarget,
     setActiveRuntimeEnvironmentPreference,
     prefetchWorktreeCreateBase,
-    prefetchWorkItems,
     fetchSparsePresets
   } = actions
 
@@ -122,12 +117,6 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
   // Every paired host's columns too, so a host-only lane's + keeps its status; submit scopes it to the target.
   const workspaceStatuses = useAppStore(useShallow(selectAllKnownWorkspaceStatuses))
 
-  const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
-
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
-
-  const sshConnectedGeneration = useAppStore((s) => s.sshConnectedGeneration)
-
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
 
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
@@ -142,20 +131,11 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
         repos,
         settings,
         hostSource: 'configured-only',
-        sshTargetLabels,
-        sshConnectionStates,
         runtimeEnvironments,
         runtimeStatusByEnvironmentId,
         hostLabelOverrides: getHostDisplayLabelOverrides(settings)
       }),
-    [
-      repos,
-      settings,
-      sshConnectionStates,
-      sshTargetLabels,
-      runtimeEnvironments,
-      runtimeStatusByEnvironmentId
-    ]
+    [repos, settings, runtimeEnvironments, runtimeStatusByEnvironmentId]
   )
 
   const actionableHostIds = useMemo(
@@ -184,7 +164,6 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
     initialPrompt,
     initialNote,
     initialLinkedWorkItem,
-    initialGitHubWorkItem,
     initialTaskSourceContext,
     initialWorkspaceTarget,
     initialWorkspaceStatus,
@@ -209,7 +188,6 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
     openSettingsTarget,
     setActiveRuntimeEnvironmentPreference,
     prefetchWorktreeCreateBase,
-    prefetchWorkItems,
     fetchSparsePresets,
     repos,
     projects,
@@ -223,9 +201,6 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
     worktreesByRepo,
     sparsePresetsByRepo,
     workspaceStatuses,
-    sshConnectionStates,
-    sshTargetLabels,
-    sshConnectedGeneration,
     runtimeEnvironments,
     runtimeStatusByEnvironmentId,
     workspaceHostScope,

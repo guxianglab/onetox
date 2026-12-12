@@ -16,13 +16,9 @@ import {
   isBatchingRuntimePaneTitleWrites
 } from './runtime-pane-title-batch-scope'
 import { clearPaneTitleAuthoritativeRevision } from './renderer-owned-pane-title'
-import {
-  adoptTerminalTabOwnerMetadataOnlyBuckets,
-  getTerminalTabOwnerWorktreeId
-} from '../../ownership/terminal-tab-owner-index'
+import { getTerminalTabOwnerWorktreeId } from '../../ownership/terminal-tab-owner-index'
 import { getTabIdFromPaneKey } from '../../pty/terminal-pty-identities'
 import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../../terminal-state'
-import { sameAiVaultSessionTitle } from '../../../../../../shared/ai-vault/contracts/ai-vault-session-title'
 import type { StoreApi } from 'zustand'
 import type { AppState } from '../../../types'
 
@@ -90,37 +86,6 @@ export function createTerminalTabPresentationActions(
       updateTabTitles([{ tabId, title }])
     },
     updateTabTitles,
-    setAiVaultTabTitle: (tabId, aiVaultTitle) => {
-      set((s) => {
-        const ownerWorktreeId = getTerminalTabOwnerWorktreeId(s.tabsByWorktree, tabId)
-        if (!ownerWorktreeId) {
-          return s
-        }
-        const tabs = s.tabsByWorktree[ownerWorktreeId] ?? []
-        const current = tabs.find((tab) => tab.id === tabId)
-        if (!current || sameAiVaultSessionTitle(current.aiVaultTitle, aiVaultTitle)) {
-          return s
-        }
-        const ownerTabs = tabs.map((tab) => (tab.id === tabId ? { ...tab, aiVaultTitle } : tab))
-        const nextTabsByWorktree = replaceTabBuckets(s.tabsByWorktree, [
-          [ownerWorktreeId, ownerTabs]
-        ])
-        const unifiedTabs = s.unifiedTabsByWorktree[ownerWorktreeId] ?? []
-        const nextUnifiedTabs = unifiedTabs.map((tab) =>
-          tab.contentType === 'terminal' && tab.entityId === tabId ? { ...tab, aiVaultTitle } : tab
-        )
-        adoptTerminalTabOwnerMetadataOnlyBuckets(s.tabsByWorktree, nextTabsByWorktree, [
-          ownerWorktreeId
-        ])
-        scheduleRuntimeGraphSync()
-        return {
-          tabsByWorktree: nextTabsByWorktree,
-          unifiedTabsByWorktree: replaceTabBuckets(s.unifiedTabsByWorktree, [
-            [ownerWorktreeId, nextUnifiedTabs]
-          ])
-        }
-      })
-    },
     setGeneratedTabTitleFromAgentPrompt: (paneKey, prompt, options) => {
       // setAgentStatus is frequent; derive only when enabled and this tab needs a generated title.
       const state = get()

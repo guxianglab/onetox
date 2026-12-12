@@ -111,7 +111,7 @@ describe('refused createTerminalTab starts no terminal anywhere', () => {
         tabId: TAB_ID,
         leafId: LEAF_ID,
         createdAt: 1,
-        creation: { defaultTitle: 'Codex', launchAgent: 'codex' }
+        creation: { defaultTitle: 'OpenCode', launchAgent: 'opencode2' }
       },
       {
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal tab and store fixture for main-start dispatch.

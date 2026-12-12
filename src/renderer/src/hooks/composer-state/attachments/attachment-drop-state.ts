@@ -3,8 +3,6 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { joinPath } from '@/lib/path'
 import { DROP_STAGING_RELATIVE_DIR } from '../../../../../shared/file-import/drop-staging-ignore'
-import { captureDirectSshMutationExpectation } from '@/runtime/hosts/ssh/ssh-mutation-expectation'
-import { useAppStore } from '@/store/index'
 import { importExternalPathsToRuntime } from '@/runtime/files/imports/runtime-file-import-client'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { showComposerDropFailureToast } from './composer-drop-failure-toast'
@@ -146,44 +144,16 @@ export function useAttachmentDropState(input: AttachmentDropStateInput) {
         return { filePaths: [], folderPaths: [] }
       }
       const destinationDir = joinPath(targetRepoPath, DROP_STAGING_RELATIVE_DIR)
-      const sshExpectation = targetConnectionId
-        ? captureDirectSshMutationExpectation(
-            useAppStore.getState(),
-            targetConnectionId,
-            targetRuntimeEnvironmentId
-          )
-        : {
-            expectedExecutionHostId: 'local' as const,
-            expectedSshTargetId: undefined,
-            expectedSshConnectionGeneration: undefined
-          }
-      const assertCurrent = targetConnectionId
-        ? () => {
-            const current = captureDirectSshMutationExpectation(
-              useAppStore.getState(),
-              targetConnectionId,
-              targetRuntimeEnvironmentId
-            )
-            if (
-              current.expectedSshTargetId !== sshExpectation.expectedSshTargetId ||
-              current.expectedSshConnectionGeneration !==
-                sshExpectation.expectedSshConnectionGeneration
-            ) {
-              throw new Error('Attachment upload host changed; retry the upload.')
-            }
-          }
-        : undefined
       const { results } = await importExternalPathsToRuntime(
         {
           target: runtimeTargetForOwnerEnvironment(targetRuntimeEnvironmentId),
           worktreeId: targetWorktreeId ?? targetRepoPath,
           worktreePath: targetRepoPath,
-          connectionId: targetConnectionId ?? undefined,
-          ...sshExpectation
+          connectionId: targetConnectionId ?? undefined
         },
         sourcePaths,
         destinationDir,
-        { ensureDestinationDir: true, assertCurrent, nameExtensionlessImages: true }
+        { ensureDestinationDir: true, nameExtensionlessImages: true }
       )
       const uploadResult = collectComposerDropResult(results)
       if (uploadResult.failureCount > 0 && canReportFailure()) {

@@ -6,7 +6,6 @@ import { useComposerAttachmentDropState } from './attachments/composer-attachmen
 import { useTargetChangeActions } from './workspace-target/target-change-actions'
 import { useProjectTargetActions } from './workspace-target/project-target-actions'
 import { useBranchStartPointActions } from './workspace-start-point/branch-start-point-actions'
-import { useGitHubProviderSelection } from './linked-work-items/github-provider-selection'
 import { useGitLabProviderSelection } from './linked-work-items/gitlab-provider-selection'
 import { useWorkItemSourceActions } from './workspace-start-point/work-item-source-actions'
 import { useIssueSourceActions } from './linked-work-items/issue-source-actions'
@@ -14,10 +13,9 @@ import { useComposerNavigationActions } from './card-projection/composer-navigat
 
 export function useComposerSourceState(
   target: ComposerTargetState,
-  external: ComposerExternalSyncState
+  _external: ComposerExternalSyncState
 ): ComposerSourceState {
   const sourceIdentityActions = useSourceIdentityActions({
-    applyLinkedWorkItem: external.githubSourceApplication.applyLinkedWorkItem,
     branchAutoNameRef: target.asyncComposerState.branchAutoNameRef,
     branchIntent: target.workspaceIdentityState.branchIntent,
     branchNameOverride: target.workspaceIdentityState.branchNameOverride,
@@ -35,7 +33,6 @@ export function useComposerSourceState(
     setCreateError: target.asyncComposerState.setCreateError,
     setForkPushWarning: target.workspaceIdentityState.setForkPushWarning,
     setLinkDebouncedQuery: target.asyncComposerState.setLinkDebouncedQuery,
-    setLinkDirectItem: target.asyncComposerState.setLinkDirectItem,
     setLinkPopoverOpen: target.asyncComposerState.setLinkPopoverOpen,
     setLinkQuery: target.asyncComposerState.setLinkQuery,
     setLinkedGitLabIssue: target.workspaceIdentityState.setLinkedGitLabIssue,
@@ -135,7 +132,6 @@ export function useComposerSourceState(
     baseBranch: target.workspaceIdentityState.baseBranch,
     baseBranchNamesWorkspace: target.workspaceIdentityState.baseBranchNamesWorkspace,
     applyLinkedGitLabWorkItem: sourceIdentityActions.applyLinkedGitLabWorkItem,
-    applyLinkedWorkItem: external.githubSourceApplication.applyLinkedWorkItem,
     branchAutoNameRef: target.asyncComposerState.branchAutoNameRef,
     handleRepoChange: targetChangeActions.handleRepoChange,
     initialProjectGroupAppliedRef: target.initialTargetState.initialProjectGroupAppliedRef,
@@ -158,36 +154,6 @@ export function useComposerSourceState(
     setSparseEnabled: target.asyncComposerState.setSparseEnabled,
     setSparseSelectedPresetId: target.asyncComposerState.setSparseSelectedPresetId,
     setStartFromResetHint: target.workspaceIdentityState.setStartFromResetHint,
-    smartSourceSelectionRef: target.asyncComposerState.smartSourceSelectionRef
-  })
-  const githubProviderSelection = useGitHubProviderSelection({
-    baseBranchNamesWorkspace: target.workspaceIdentityState.baseBranchNamesWorkspace,
-    applyLinkedWorkItem: external.githubSourceApplication.applyLinkedWorkItem,
-    branchAutoNameRef: target.asyncComposerState.branchAutoNameRef,
-    eligibleRepos: target.composerTargetStore.eligibleRepos,
-    handleBaseBranchPrSelect: branchStartPointActions.handleBaseBranchPrSelect,
-    isProjectGroupTarget: target.runtimeTargetSelection.isProjectGroupTarget,
-    lastAutoNameRef: target.asyncComposerState.lastAutoNameRef,
-    linkedWorkItem: target.sourceContextState.linkedWorkItem,
-    name: target.sourceContextState.name,
-    selectedRepo: target.runtimeTargetSelection.selectedRepo,
-    selectedRepoGitHubSourceContext: target.sourceContextState.selectedRepoGitHubSourceContext,
-    setBaseBranch: target.workspaceIdentityState.setBaseBranch,
-    setBranchNameOverride: target.workspaceIdentityState.setBranchNameOverride,
-    setBranchNameOverridePreservesNameEdits:
-      target.workspaceIdentityState.setBranchNameOverridePreservesNameEdits,
-    setCompareBaseRef: target.workspaceIdentityState.setCompareBaseRef,
-    setForkPushWarning: target.workspaceIdentityState.setForkPushWarning,
-    setLinkedGitLabIssue: target.workspaceIdentityState.setLinkedGitLabIssue,
-    setLinkedGitLabMR: target.workspaceIdentityState.setLinkedGitLabMR,
-    setLinkedIssue: target.workspaceIdentityState.setLinkedIssue,
-    setLinkedPR: target.workspaceIdentityState.setLinkedPR,
-    setLinkedTaskSourceContext: target.sourceContextState.setLinkedTaskSourceContext,
-    setLinkedWorkItem: target.sourceContextState.setLinkedWorkItem,
-    setName: target.sourceContextState.setName,
-    setPushTarget: target.workspaceIdentityState.setPushTarget,
-    setStartFromResetHint: target.workspaceIdentityState.setStartFromResetHint,
-    settings: target.composerTargetStore.settings,
     smartSourceSelectionRef: target.asyncComposerState.smartSourceSelectionRef
   })
   const gitlabProviderSelection = useGitLabProviderSelection({
@@ -288,7 +254,6 @@ export function useComposerSourceState(
     targetChangeActions,
     projectTargetActions,
     branchStartPointActions,
-    githubProviderSelection,
     gitlabProviderSelection,
     workItemSourceActions,
     issueSourceActions,

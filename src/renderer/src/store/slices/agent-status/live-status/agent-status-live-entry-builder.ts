@@ -9,7 +9,6 @@ import {
   resolveAgentStatusIdentity,
   shouldSuppressInheritedTerminalStatus
 } from '../../../../../../shared/agent-status/identity/agent-status-identity'
-import { isCommandCodeNewTurnWhileWorking } from '../../../../../../shared/agent-status/output/command-code-turn-boundary'
 import {
   invocationLaunchConfig,
   ownerLaunchAttested,
@@ -72,25 +71,15 @@ export function buildAgentStatusLiveEntry(
           incomingSession: metadata?.providerSession?.id,
           now: updatedAt
         })
-  const commandCodeNewTurn =
-    existing !== undefined &&
-    isCommandCodeNewTurnWhileWorking({
-      agentType: identity.agentType,
-      previousState: existing.state,
-      incomingState: payload.state,
-      previousPrompt: existing.prompt,
-      incomingPrompt: payload.prompt,
-      previousPromptInteractionKey: existing.promptInteractionKey,
-      incomingPromptInteractionKey: payload.promptInteractionKey
-    })
   const promptInteractionKey =
     payload.promptInteractionKey ??
     (payload.prompt === existing?.prompt ? existing?.promptInteractionKey : undefined)
+  // Command-code turn boundaries are gone with that agent; timing treats every change as the default path.
   const { stateStartedAt, turnStartedAt, turnEnd } = resolveAgentStatusLiveEntryTiming(
     existing,
     identity.agentType,
     { payload, timing, routing, metadata, updatedAt },
-    commandCodeNewTurn
+    false
   )
   if (
     existing &&

@@ -12,7 +12,6 @@ import {
 } from '@/lib/browser/palette/open-client-hosted-link-beside-page'
 import { redactKagiSessionToken } from '../../../../../shared/browser/navigation/browser-url'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { getLocalFloatingBrowserPageIds } from '../mobile-driver/mobile-driver-ipc-bridge'
 import { useAppStore } from '../../../store/index'
 import { findPage } from '../../../store/slices/browser/pages/browser-page-records'
 import {
@@ -45,11 +44,6 @@ function isClientHostedBrowserPage(browserPageId: string): boolean {
     useAppStore.getState().remoteBrowserPageHandlesByPageId[browserPageId]?.placement?.kind ===
     'client'
   )
-}
-
-/** Local floating pages stay hosted in this desktop even while viewing a remote server. */
-function isLocalFloatingBrowserPage(browserPageId: string): boolean {
-  return getLocalFloatingBrowserPageIds().has(browserPageId)
 }
 
 /** One automation-visibility lease per page while main reports it held; repeats are ignored. */
@@ -89,7 +83,7 @@ export function registerBrowserStateIpcBridge(
   )
   unsubs.push(
     window.api.browser.onGuestLoadFailed(({ browserPageId, loadError }) => {
-      if (isRuntimeEnvironmentActive() && !isLocalFloatingBrowserPage(browserPageId)) {
+      if (isRuntimeEnvironmentActive()) {
         return
       }
       useAppStore.getState().updateBrowserPageState(browserPageId, {
@@ -107,11 +101,7 @@ export function registerBrowserStateIpcBridge(
   }
   const unsubscribeCertificateFailure = window.api.browser.onCertificateFailureChanged?.(
     ({ browserPageId, failure }) => {
-      if (
-        isRuntimeEnvironmentActive() &&
-        !isClientHostedBrowserPage(browserPageId) &&
-        !isLocalFloatingBrowserPage(browserPageId)
-      ) {
+      if (isRuntimeEnvironmentActive() && !isClientHostedBrowserPage(browserPageId)) {
         return
       }
       useAppStore.getState().setBrowserPageCertificateFailure(browserPageId, failure)
@@ -163,7 +153,7 @@ export function registerBrowserStateIpcBridge(
   }
   unsubs.push(
     window.api.browser.onNavigationUpdate(({ browserPageId, url, title }) => {
-      if (isRuntimeEnvironmentActive() && !isLocalFloatingBrowserPage(browserPageId)) {
+      if (isRuntimeEnvironmentActive()) {
         return
       }
       const store = useAppStore.getState()

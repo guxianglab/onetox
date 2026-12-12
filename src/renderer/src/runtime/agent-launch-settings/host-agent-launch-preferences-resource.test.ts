@@ -76,16 +76,16 @@ describe('host agent launch preferences resource', () => {
   it('waits for a cold host instead of reporting inherited preferences', async () => {
     const launch = ensure('env-cold')
     expect(answered('env-cold')).toBeNull()
-    await answerHost('env-cold', 'antigravity')
-    await expect(launch).resolves.toMatchObject({ defaultTuiAgent: 'antigravity' })
-    expect(answered('env-cold')?.defaultTuiAgent).toBe('antigravity')
+    await answerHost('env-cold', 'opencode')
+    await expect(launch).resolves.toMatchObject({ defaultTuiAgent: 'opencode' })
+    expect(answered('env-cold')?.defaultTuiAgent).toBe('opencode')
   })
 
   it("keeps a slow host's answer that lands after the last launch released it", async () => {
     await launchPastFirstReadDeadline('env-slow')
-    await answerHost('env-slow', 'antigravity')
-    expect(answered('env-slow')?.defaultTuiAgent).toBe('antigravity')
-    await expect(ensure('env-slow')).resolves.toMatchObject({ defaultTuiAgent: 'antigravity' })
+    await answerHost('env-slow', 'opencode')
+    expect(answered('env-slow')?.defaultTuiAgent).toBe('opencode')
+    await expect(ensure('env-slow')).resolves.toMatchObject({ defaultTuiAgent: 'opencode' })
     expect(readCount('env-slow')).toBe(1)
   })
 
@@ -99,7 +99,7 @@ describe('host agent launch preferences resource', () => {
 
   it('drops an unheld answer when the host settings change', async () => {
     const launch = ensure('env-changed')
-    await answerHost('env-changed', 'antigravity')
+    await answerHost('env-changed', 'opencode')
     await launch
     settingsListeners.forEach((listener) => listener({ environmentId: 'env-changed' }))
     expect(answered('env-changed')).toBeNull()

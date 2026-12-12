@@ -8,7 +8,6 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { applyWorktreeUpdates } from './worktree-meta-update-application'
 import { applyDetectedWorktreeUpdates } from '../listing/detected-worktree-meta'
 import { getHostedReviewCacheKey } from '../../hosted-review/hosted-review-cache-identity'
-import { getGitHubPRCacheKeyCandidates } from '../../../../../../shared/github/cache/github-cache-key'
 
 type WorktreeMetaStateUpdate = WorktreeMetaBatchUpdate & {
   reviewRepo?: Repo
@@ -40,16 +39,11 @@ export function buildWorktreeMetaStateUpdate(
           true
         )
       : null
-  const prCacheKeys =
-    reviewRepo && reviewBranch ? getGitHubPRCacheKeyCandidates(reviewRepo, reviewBranch) : []
-  const prCacheKey = prCacheKeys[0] ?? null
   const hostedReviewCache = s.hostedReviewCache ?? {}
-  const prCache = s.prCache ?? {}
   if (
     nextWorktrees === worktreesByRepo &&
     nextDetectedWorktrees === detectedWorktreesByRepo &&
-    !cacheKey &&
-    !prCacheKey
+    !cacheKey
   ) {
     return s
   }
@@ -62,15 +56,6 @@ export function buildWorktreeMetaStateUpdate(
           return next
         })()
       : hostedReviewCache
-  const nextPRCache = prCacheKeys.some((key) => prCache[key])
-    ? (() => {
-        const next = { ...prCache }
-        for (const key of prCacheKeys) {
-          delete next[key]
-        }
-        return next
-      })()
-    : prCache
 
   return {
     ...(nextWorktrees !== worktreesByRepo
@@ -81,7 +66,6 @@ export function buildWorktreeMetaStateUpdate(
       : {}),
     ...(nextHostedReviewCache !== hostedReviewCache
       ? { hostedReviewCache: nextHostedReviewCache }
-      : {}),
-    ...(nextPRCache !== prCache ? { prCache: nextPRCache } : {})
+      : {})
   }
 }

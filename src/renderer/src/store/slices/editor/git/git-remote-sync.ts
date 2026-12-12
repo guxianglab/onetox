@@ -1,6 +1,6 @@
 import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
-import { gitOperationExecutionHostId, resolveGitOperationTarget } from './git-operation-target'
+import { resolveGitOperationTarget } from './git-operation-target'
 import { toast } from 'sonner'
 import { refreshUpstreamAfterRemoteMutation } from './git-remote-mutation-upstream-refresh'
 import { translate } from '@/i18n/i18n'
@@ -29,7 +29,6 @@ export function createGitRemoteSync(
       const endRemoteOperation = get().beginRemoteOperation('sync', worktreeId)
       // Why: the inner push stage toasts as Sync and marks the error so the outer catch skips toasting, avoiding a double-toast.
       let pushStageToastShown = false
-      let pushed = false
       try {
         const context = { target: runtimeTarget, worktreeId, worktreePath, connectionId }
         await fetchRuntimeGit(context, pushTarget)
@@ -85,15 +84,6 @@ export function createGitRemoteSync(
         connectionId,
         pushTarget
       })
-      if (pushed) {
-        const refreshGitHubForWorktree = get().refreshGitHubForWorktree
-        if (typeof refreshGitHubForWorktree === 'function') {
-          refreshGitHubForWorktree(
-            worktreeId,
-            gitOperationExecutionHostId(runtimeTarget, connectionId)
-          )
-        }
-      }
     },
     rebaseFromBase: async (
       worktreeId,
@@ -124,13 +114,6 @@ export function createGitRemoteSync(
         connectionId,
         pushTarget
       })
-      const refreshGitHubForWorktree = get().refreshGitHubForWorktree
-      if (typeof refreshGitHubForWorktree === 'function') {
-        refreshGitHubForWorktree(
-          worktreeId,
-          gitOperationExecutionHostId(runtimeTarget, connectionId)
-        )
-      }
       if (result.autostashConflict) {
         // The rebase landed, so this is not a failure, but it is not a clean success either.
         toast.warning(

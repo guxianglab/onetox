@@ -90,12 +90,7 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
         title: item.title,
         url: item.url
       })
-      const suggestedName = getLinkedWorkItemSuggestedName({
-        type: item.type === 'mr' ? 'pr' : 'issue',
-        number: item.number,
-        title: item.title,
-        branchName: item.branchName
-      })
+      const suggestedName = getLinkedWorkItemSuggestedName(item)
       const titleName = getLinkedWorkItemWorkspaceName({
         type: item.type,
         provider: 'gitlab',

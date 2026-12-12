@@ -3,7 +3,6 @@ export type ComposerSourceState = {
   sourceIdentityActions: Pick<
     ComposerModel,
     | 'applyLinkedGitLabWorkItem'
-    | 'handleSelectLinkedItem'
     | 'handleLinkPopoverChange'
     | 'handleRemoveLinkedWorkItem'
     | 'handleNameValueChange'
@@ -28,23 +27,15 @@ export type ComposerSourceState = {
     | 'showProjectRequiredError'
     | 'handleSparseSelectPreset'
     | 'handleBaseBranchChange'
-    | 'handleBaseBranchPrSelect'
     | 'handleBaseBranchMrSelect'
     | 'selectAddedProjectRepo'
   >
-  githubProviderSelection: Pick<ComposerModel, 'handleSmartGitHubItemSelect'>
   gitlabProviderSelection: Pick<ComposerModel, 'handleSmartGitLabItemSelect'>
   workItemSourceActions: Pick<
     ComposerModel,
     'handleSmartBranchSelect' | 'handleReuseSelectedBranchChange'
   >
-  issueSourceActions: Pick<
-    ComposerModel,
-    | 'handleSmartLinearIssueSelect'
-    | 'handleSmartJiraIssueSelect'
-    | 'handleClearSmartNameSelection'
-    | 'smartNameSelection'
-  >
+  issueSourceActions: Pick<ComposerModel, 'handleClearSmartNameSelection' | 'smartNameSelection'>
   composerNavigationActions: Pick<
     ComposerModel,
     'handleOpenAgentSettings' | 'handleOpenJiraSettings' | 'folderCreateDisabled'

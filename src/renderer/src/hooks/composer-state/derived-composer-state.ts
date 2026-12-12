@@ -7,12 +7,6 @@ import {
   normalizeSparseDirectoryLines,
   sparseDirectoriesMatch
 } from '../../../../shared/worktree/creation/sparse-directory-paths'
-import {
-  parseGitHubIssueOrPRNumber,
-  parseGitHubIssueOrPRLink
-} from '../../../../shared/github/repositories/links'
-import { normalizeGitHubLinkQuery } from '../../../../shared/new-workspace/github-links'
-import { githubRepoIdentityKey } from '../../../../shared/github/repositories/repository-identity-key'
 import { getWorkspaceSourceProvider } from '../../../../shared/new-workspace/workspace-source'
 import {
   canUseIssueCommandForLinkedItemProvider,
@@ -36,10 +30,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     enableIssueAutomation,
     hasLoadedIssueCommand,
     issueCommandTemplate,
-    linkDebouncedQuery,
-    linkDirectItem,
-    linkItems,
-    linkedIssue,
     linkedPR,
     linkedWorkItem,
     name,
@@ -47,7 +37,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     selectedRepo,
     selectedRepoHookContextKey,
     selectedRepoIsGit,
-    selectedRepoSlug,
     setupDecision,
     sparseDirectories,
     sparseEnabled,
@@ -103,29 +92,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     return null
   }, [normalizedSparseDirectories, selectedRepo?.connectionId, selectedRepoIsGit, sparseEnabled])
 
-  const parsedLinkedIssueNumber = useMemo(
-    () => (linkedIssue.trim() ? parseGitHubIssueOrPRNumber(linkedIssue) : null),
-    [linkedIssue]
-  )
-
-  // Recover pasted PR numbers when no picker populated linkedPR.
-  const effectiveLinkedPR = useMemo<number | null>(() => {
-    if (linkedPR !== null) {
-      return linkedPR
-    }
-    const fromName = parseGitHubIssueOrPRLink(name)
-    if (fromName && fromName.type === 'pr') {
-      // Require the resolved selected-repo slug to match, preventing links to a foreign same-numbered PR.
-      if (
-        selectedRepoSlug &&
-        githubRepoIdentityKey(fromName.slug) === githubRepoIdentityKey(selectedRepoSlug)
-      ) {
-        return fromName.number
-      }
-    }
-    return null
-  }, [linkedPR, name, selectedRepoSlug])
-
   const currentYamlHooks = checkedHooksContextKey === selectedRepoHookContextKey ? yamlHooks : null
 
   const setupSupport = useFolderSetupSupport(selectedRepo)
@@ -176,11 +142,11 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
       getWorkspaceSeedName({
         explicitName: name,
         prompt: agentPrompt,
-        linkedIssueNumber: parsedLinkedIssueNumber,
+        linkedIssueNumber: null,
         linkedPR,
         fallbackName: fallbackCreatureName
       }),
-    [agentPrompt, fallbackCreatureName, linkedPR, name, parsedLinkedIssueNumber]
+    [agentPrompt, fallbackCreatureName, linkedPR, name]
   )
 
   // Why: Jira/Linear use sentinel numbers that are invalid in legacy {{issue}} templates.
@@ -201,46 +167,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
       artifactUrl: linkedWorkItem.url
     })
   }, [issueCommandTemplate, linkedWorkItem, shouldApplyLinkedOnlyTemplate])
-
-  const normalizedLinkQuery = useMemo(
-    () => normalizeGitHubLinkQuery(linkDebouncedQuery),
-    [linkDebouncedQuery]
-  )
-
-  const filteredLinkItems = useMemo(() => {
-    if (normalizedLinkQuery.tooLarge) {
-      return []
-    }
-    if (normalizedLinkQuery.directNumber !== null) {
-      return linkDirectItem ? [linkDirectItem] : []
-    }
-
-    const query = normalizedLinkQuery.query.trim().toLowerCase()
-    if (!query) {
-      return linkItems
-    }
-
-    return linkItems.filter((item) => {
-      const text = [
-        item.type,
-        item.number,
-        item.title,
-        item.author ?? '',
-        item.labels.join(' '),
-        item.branchName ?? '',
-        item.baseRefName ?? ''
-      ]
-        .join(' ')
-        .toLowerCase()
-      return text.includes(query)
-    })
-  }, [
-    linkDirectItem,
-    linkItems,
-    normalizedLinkQuery.directNumber,
-    normalizedLinkQuery.query,
-    normalizedLinkQuery.tooLarge
-  ])
 
   return {
     groupSetup,
@@ -265,8 +191,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     fallbackCreatureName,
     workspaceSeedName,
     shouldApplyLinkedOnlyTemplate,
-    linkedOnlyTemplatePrompt,
-    normalizedLinkQuery,
-    filteredLinkItems
+    linkedOnlyTemplatePrompt
   }
 }

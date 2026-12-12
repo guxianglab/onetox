@@ -145,16 +145,12 @@ export const createRuntimeStatusSlice: (
     for (const id of new Set([...removedIds, ...replacedEnvironmentIds])) {
       get().setRuntimeAgentOrchestrationByPaneKey?.({}, toRuntimeExecutionHostId(id))
     }
-    get().forgetRemoteServerUpdates?.([...removedIds, ...replacedEnvironmentIds])
     // Prune removed environments’ agent/command caches; partial test stores may omit these slices.
     get().retainRuntimeDetectedAgents?.(environments.map((environment) => environment.id))
     get().retainRuntimeTerminalQuickCommands?.(environments.map((environment) => environment.id))
-    // A detached environment's mirrored SSH state must not outlive it.
-    get().retainEnvironmentSshState?.(environments.map((environment) => environment.id))
     for (const id of replacedEnvironmentIds) {
       clearRuntimeCompatibilityCache(id)
       get().clearRuntimeDetectedAgents?.(id)
-      get().markEnvironmentSshStateStale?.(id)
     }
     // Why: a same-id re-pair to another peer retires it as surely as a removal.
     const retiredEnvironmentIds = [...new Set([...removedIds, ...peerReplacement.retired])]

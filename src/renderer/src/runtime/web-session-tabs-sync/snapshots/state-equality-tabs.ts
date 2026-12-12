@@ -10,7 +10,6 @@ import {
   sameRuntimeBrowserPlacement
 } from '../../../../../shared/browser/client-hosting/runtime-browser-placement'
 import { sameStringArray } from './state-equality-core'
-import { sameAiVaultSessionTitle } from '../../../../../shared/ai-vault/contracts/ai-vault-session-title'
 
 export function terminalTabEqual(a: TerminalTab, b: TerminalTab): boolean {
   return (
@@ -22,7 +21,6 @@ export function terminalTabEqual(a: TerminalTab, b: TerminalTab): boolean {
     a.quickCommandLabel === b.quickCommandLabel &&
     a.startupCwd === b.startupCwd &&
     a.generatedTitle === b.generatedTitle &&
-    sameAiVaultSessionTitle(a.aiVaultTitle, b.aiVaultTitle) &&
     a.sessionTitleFromHost === b.sessionTitleFromHost &&
     a.customTitle === b.customTitle &&
     a.color === b.color &&

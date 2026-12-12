@@ -5,10 +5,7 @@ import type {
   ParsedExecutionHost
 } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import type {
-  SshConnectionState,
-  SshConnectionStatus
-} from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { OrcaVmRecipe } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { AgentStartupShell } from '../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
@@ -29,10 +26,7 @@ export type ComposerRuntimeTargetModel = {
     | { kind: 'ssh'; connectionId: string; environmentId?: undefined }
     | { kind: 'local'; environmentId?: undefined; connectionId?: undefined }
     | undefined
-  folderTargetSshState: SshConnectionState | null
-  folderTargetSshStatus: SshConnectionStatus | null
   folderTargetRequiresConnection: boolean
-  folderTargetConnectInProgress: boolean
   folderPathStatusBlocksCreate: boolean
   pathStatusProjectError: string | null
   folderDetectedIds: TuiAgent[] | null
@@ -63,11 +57,10 @@ export type ComposerRuntimeTargetModel = {
   setSelectedEphemeralVmRecipeId: (recipeId: string | null) => void
   ephemeralVmRecipeError: string | null
   selectedRepoConnectionId: string | null
-  selectedRepoSshState: SshConnectionState | null
+  /** Direct SSH hosts are gone; no connection status can gate creation, so these stay neutral. */
   selectedRepoSshStatus: SshConnectionStatus | null
   selectedRepoRequiresConnection: boolean
   /** The resolved target is a per-workspace VM, which Run on never lists. */
   selectedTargetNeedsVisibleHost: boolean
-  selectedRepoConnectInProgress: boolean
   repoIdRef: RefObject<string>
 }

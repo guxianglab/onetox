@@ -161,9 +161,6 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
       .catch(lose)
   }
   const checkPastInterval = (target: RuntimeClientTarget, interval: number): Promise<void> => {
-    if (get().settings?.checkAgentCliUpdates === false) {
-      return Promise.resolve()
-    }
     const key = agentCliUpdateHostKey(target)
     const last = checkedAt.get(key)
     if (!hostAnswers(target)) {

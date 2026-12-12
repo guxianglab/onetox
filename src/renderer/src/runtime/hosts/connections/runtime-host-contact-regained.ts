@@ -1,5 +1,4 @@
 import { useAppStore } from '@/store/index'
-import type { AppState } from '@/store/types'
 import {
   runtimeStatusSubscriptionsFor,
   type RuntimeStatuses
@@ -7,7 +6,7 @@ import {
 import { runtimeEnvironmentContinuityStamp } from '../../rpc/environment-revisions/runtime-environment-revision'
 
 /** This client's contact with an environment's runtime at one moment; compare with `runtimeHostContactRegainedSince`. */
-export type RuntimeHostContact = { readonly marks: string; readonly wslReady: boolean }
+export type RuntimeHostContact = { readonly marks: string }
 
 type ContactWatch = {
   environmentId: string
@@ -27,35 +26,15 @@ function contactMarks(statuses: RuntimeStatuses, environmentId: string): string 
     : runtimeEnvironmentContinuityStamp(environmentId)
 }
 
-function wslHostReady(state: AppState, environmentId: string): boolean {
-  // Optional: test stores built from one slice carry no WSL host statuses.
-  return state.wslHostStatuses?.[environmentId]?.state === 'ready'
-}
-
 const watchesByEnvironment = new Map<string, Set<ContactWatch>>()
 let stopSources: (() => void) | null = null
 
-function currentContact(
-  state: AppState,
-  statuses: RuntimeStatuses,
-  environmentId: string
-): RuntimeHostContact {
-  return {
-    marks: contactMarks(statuses, environmentId),
-    wslReady: wslHostReady(state, environmentId)
-  }
-}
-
-function contactRegainedBetween(before: RuntimeHostContact, after: RuntimeHostContact): boolean {
-  return after.marks !== before.marks || (after.wslReady && !before.wslReady)
+function currentContact(statuses: RuntimeStatuses, environmentId: string): RuntimeHostContact {
+  return { marks: contactMarks(statuses, environmentId) }
 }
 
 export function readRuntimeHostContact(environmentId: string): RuntimeHostContact {
-  return currentContact(
-    useAppStore.getState(),
-    runtimeStatusSubscriptionsFor(useAppStore).readStatuses(),
-    environmentId
-  )
+  return currentContact(runtimeStatusSubscriptionsFor(useAppStore).readStatuses(), environmentId)
 }
 
 /** Whether contact with the environment's runtime was regained after `contact` was read. */
@@ -63,23 +42,25 @@ export function runtimeHostContactRegainedSince(
   contact: RuntimeHostContact,
   environmentId: string
 ): boolean {
-  return contactRegainedBetween(contact, readRuntimeHostContact(environmentId))
+  return (
+    currentContact(runtimeStatusSubscriptionsFor(useAppStore).readStatuses(), environmentId)
+      .marks !== contact.marks
+  )
 }
 
-function regained(watch: ContactWatch, state: AppState, statuses: RuntimeStatuses): boolean {
-  const contact = currentContact(state, statuses, watch.environmentId)
-  const regainedContact = contactRegainedBetween(watch.contact, contact)
+function regained(watch: ContactWatch, statuses: RuntimeStatuses): boolean {
+  const contact = currentContact(statuses, watch.environmentId)
+  const regainedContact = contact.marks !== watch.contact.marks
   watch.contact = contact
   return regainedContact
 }
 
 function evaluate(environmentIds: Iterable<string>): void {
-  const state = useAppStore.getState()
   const statuses = runtimeStatusSubscriptionsFor(useAppStore).readStatuses()
   const due: ContactWatch[] = []
   for (const environmentId of environmentIds) {
     for (const watch of watchesByEnvironment.get(environmentId) ?? []) {
-      if (regained(watch, state, statuses)) {
+      if (regained(watch, statuses)) {
         due.push(watch)
       }
     }
@@ -102,15 +83,12 @@ function ensureSources(): void {
   if (stopSources) {
     return
   }
-  // A status write re-checks only the hosts it touched; catalog and WSL changes re-check every host.
+  // A status write re-checks only the hosts it touched; catalog changes re-check every host.
   const stopStatuses = runtimeStatusSubscriptionsFor(useAppStore).subscribeStatusChanges((change) =>
     evaluate([...change.ids])
   )
   const stopStore = useAppStore.subscribe((state, previous) => {
-    if (
-      state.wslHostStatuses !== previous.wslHostStatuses ||
-      state.runtimeEnvironments !== previous.runtimeEnvironments
-    ) {
+    if (state.runtimeEnvironments !== previous.runtimeEnvironments) {
       evaluate([...watchesByEnvironment.keys()])
     }
   })
@@ -123,8 +101,7 @@ function ensureSources(): void {
 /**
  * Calls `listener` each time this client regains contact with an environment's runtime: the
  * same-runtime return (`hostContactEpoch`) or a new runtime session (`connectionGeneration`),
- * resolved pairing continuity published by runtime-status.ts, or its WSL host's connection
- * becoming ready, which a status kept verified across a relaunch does not show.
+ * or resolved pairing continuity published by runtime-status.ts.
  */
 export function subscribeRuntimeHostContactRegained(
   environmentId: string,

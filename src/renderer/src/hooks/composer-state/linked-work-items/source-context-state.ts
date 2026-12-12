@@ -81,6 +81,9 @@ export function useComposerSourceContextState(input: ComposerSourceContextStateI
     initialTaskSourceContext
   )
 
+  const draftLinkedWorkItemSeed = normalizedDraftLinkedWorkItem
+  const initialLinkedWorkItemSeed = normalizedInitialLinkedWorkItem
+
   const linkedWorkItemSeed = persistDraft
     ? (draftLinkedWorkItemSeed ?? initialLinkedWorkItemSeed)
     : initialLinkedWorkItemSeed

@@ -1,6 +1,5 @@
 import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusObservation } from '../../../../../../shared/agent-status/contracts/agent-status-observation'
-import { isCommandCodeNewTurnWhileWorking } from '../../../../../../shared/agent-status/output/command-code-turn-boundary'
 
 export type AgentConversationSource = Partial<
   Pick<
@@ -100,30 +99,12 @@ export function classifyConversationContinuity(
   const transition = !source.isReplay && source.observation?.kind !== 'snapshot'
   const phaseSuccessor =
     previous?.state === 'done' && source.state !== 'done' && (transition || sourceAdvanced)
-  const commandCodeTurn = isCommandCodeNewTurnWhileWorking({
-    agentType,
-    previousState: previous?.state,
-    incomingState: source.state,
-    previousPrompt: previous?.prompt,
-    incomingPrompt: source.prompt?.trim().slice(0, 1024) ?? '',
-    previousPromptInteractionKey: previous?.promptInteractionKey,
-    incomingPromptInteractionKey: source.promptInteractionKey
-  })
   const boundary = Boolean(after?.boundary && after.kind === 'transition')
   const successor =
     !confirmedProvider &&
-    Boolean(
-      incarnationChanged ||
-      newTurn ||
-      (!sameTurn && (phaseSuccessor || commandCodeTurn || boundary))
-    )
+    Boolean(incarnationChanged || newTurn || (!sameTurn && (phaseSuccessor || boundary)))
   const meaningful =
-    !previous ||
-    successor ||
-    newTurn ||
-    incarnationChanged ||
-    previous.state !== source.state ||
-    commandCodeTurn
+    !previous || successor || newTurn || incarnationChanged || previous.state !== source.state
   if (!meaningful) {
     return { successor, continuity: previous }
   }

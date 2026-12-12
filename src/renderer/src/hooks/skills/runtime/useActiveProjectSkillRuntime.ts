@@ -27,6 +27,7 @@ export function useActiveProjectSkillRuntime(hostId?: ExecutionHostId): ProjectS
     useShallow((state) => ({
       activeRepoId: state.activeRepoId,
       activeWorktreeId: state.activeWorktreeId,
+      activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId,
       projects: state.projects,
       repos: state.repos,
       folderWorkspaces: selectFolderWorkspaces(state),

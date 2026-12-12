@@ -116,7 +116,7 @@ function sleepingRecord(
   return {
     paneKey: sideOf.paneKey,
     worktreeId: workspaceKey,
-    agent: 'claude',
+    agent: 'opencode',
     providerSession: { key: 'session_id', id: sideOf.paneKey },
     prompt: '',
     state: 'done',

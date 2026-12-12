@@ -27,10 +27,6 @@ export type ComposerCardSourceProps = Pick<
   | 'linkedWorkItem'
   | 'linkPopoverOpen'
   | 'linkQuery'
-  | 'filteredLinkItems'
-  | 'linkItemsLoading'
-  | 'linkDirectLoading'
-  | 'normalizedLinkQuery'
   | 'tuiAgent'
   | 'detectedAgentIds'
   | 'advancedOpen'
@@ -43,8 +39,6 @@ export type ComposerCardSourceProps = Pick<
   | 'selectedRepoConnectionId'
   | 'selectedRepoSshStatus'
   | 'selectedRepoRequiresConnection'
-  | 'selectedRepoConnectInProgress'
-  | 'onConnectSelectedRepo'
   | 'startFromResetHint'
   | 'forkPushWarning'
   | 'setupConfig'
@@ -72,14 +66,10 @@ export type ComposerCardActionProps = {
   onNameValueChange: ComposerModel['handleNameValueChange']
   onBranchNameOverrideChange: ComposerModel['handleBranchNameOverrideChange']
   onParentWorktreeIdChange: ComposerModel['setParentWorktreeId']
-  onSmartGitHubItemSelect: ComposerModel['handleSmartGitHubItemSelect']
   onSmartGitLabItemSelect: ComposerModel['handleSmartGitLabItemSelect']
   onSmartBranchSelect: ComposerModel['handleSmartBranchSelect']
   onSmartNameModeChange?: ComposerModel['setSmartNameMode']
-  onSmartLinearIssueSelect: ComposerModel['handleSmartLinearIssueSelect']
-  onSmartJiraIssueSelect: ComposerModel['handleSmartJiraIssueSelect']
   onOpenJiraSettings: ComposerModel['handleOpenJiraSettings']
-  smartNameGitHubSourceContext?: ComposerModel['selectedRepoGitHubSourceContext']
   smartNameJiraSourceContext?: ComposerModel['smartNameJiraSourceContext']
   onBaseBranchMrSelect?: ComposerModel['handleBaseBranchMrSelect']
   onClearSmartNameSelection: ComposerModel['handleClearSmartNameSelection']
@@ -98,7 +88,6 @@ export type ComposerCardActionProps = {
   onRemoveLinkedWorkItem: ComposerModel['handleRemoveLinkedWorkItem']
   onLinkPopoverOpenChange: ComposerModel['handleLinkPopoverChange']
   onLinkQueryChange: ComposerModel['setLinkQuery']
-  onSelectLinkedItem: ComposerModel['handleSelectLinkedItem']
   onTuiAgentChange: ComposerModel['setTuiAgent']
   onOpenAgentSettings: ComposerModel['handleOpenAgentSettings']
   onToggleAdvanced: () => void
@@ -106,8 +95,6 @@ export type ComposerCardActionProps = {
   createDisabled: boolean
   onNoteChange: ComposerModel['setNote']
   onBaseBranchChange: ComposerModel['handleBaseBranchChange']
-  onBaseBranchPrSelect: ComposerModel['handleBaseBranchPrSelect']
-  baseBranchLinkedPrNumber: number | null
   branchesEnabled?: boolean
   setupControlsEnabled?: boolean
   defaultSetupDecision?: 'run' | 'skip' | null
