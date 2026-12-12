@@ -1,4 +1,4 @@
-// New bot's Computer field: ready computers first, then the rest with their fix (Reconnect, Update).
+// New bot's Computer field: ready computers first, then the rest with their fix (Reconnect).
 import React, { useEffect, useState } from 'react'
 import { ServerOff } from 'lucide-react'
 import { noHostsMatchLabel } from '@/components/host-picker/host-picker-copy'
@@ -51,35 +51,18 @@ export function BotComputerPicker({
 }): React.JSX.Element {
   const t = useTranslate()
   const { host, hosts } = hostChoice
-  const remoteServerUpdates = useAppStore((s) => s.remoteServerUpdates)
-  const setUpdateDialogOpen = useAppStore((s) => s.setRemoteServerUpdateDialogOpen)
   const updatable = useServerUpdatable()
   const [readyAtOpen, setReadyAtOpen] = useState<ReadonlySet<ExecutionHostId> | null>(null)
   // Only an open list reads servers' accounts and update state (both go over the network); its rows are
   // built from what is already known, closed too, so a key that opens it arms the row it will show.
   const listOpen = readyAtOpen !== null
   const [reconnecting, setReconnecting] = useState<ReadonlySet<string>>(new Set())
-  const refreshUpdates = useAppStore((s) => s.refreshRemoteServerUpdates)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const { setListing, wslSetup } = hostChoice
   useEffect(() => {
     setListing(listOpen)
     return () => setListing(false)
   }, [listOpen, setListing])
-  // The update check asks every server, so it waits for the list, as it did behind New bot's Change.
-  const needsUpdateCheck =
-    listOpen &&
-    hosts.some(
-      (entry) =>
-        entry.blocked === 'no-bots' &&
-        entry.environmentId &&
-        !remoteServerUpdates.has(entry.environmentId)
-    )
-  useEffect(() => {
-    if (needsUpdateCheck) {
-      void refreshUpdates()
-    }
-  }, [needsUpdateCheck, refreshUpdates])
 
   const reconnect = (environmentId: string): void => {
     setReconnecting((previous) => new Set(previous).add(environmentId))

@@ -37,7 +37,6 @@ import type { ShellApi } from './api/terminal/shell-api'
 import type { BotChangesApi } from './api/bot-changes-api'
 import type { OauthLoopbackApi } from '../shared/oauth-loopback-ipc'
 import type { SharedBotHostsApi } from './api/shared-bot-hosts-api'
-import type { AvatarGenerationApi } from '../shared/avatar-generation/avatar-generation-contract'
 import type { DiagnosticsApi, MemoryApi, TelemetryApi } from './api/diagnostics/telemetry-api'
 import type { UiCommandEventApi } from './api/window-ui/ui-command-event-api'
 import type { HistorySwipeUiApi } from './api/window-ui/ui-history-swipe-api'
@@ -105,7 +104,6 @@ export type PreloadApi = {
   /** Desktop only: catches local loopback OAuth redirects and relays them to remote hosts. */
   oauthLoopback?: OauthLoopbackApi
   sharedBotHosts: SharedBotHostsApi
-  avatarGeneration: AvatarGenerationApi
   skills: SkillsApi
   appIcon: AppIconApi
   browser: BrowserApi

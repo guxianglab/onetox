@@ -44,8 +44,5 @@ describe('unsaved-picture tracking', () => {
     expect(result.current.dirty).toBe(false)
     act(() => result.current.onColorChange?.('#f4c4cf'))
     expect(result.current.dirty).toBe(true)
-    act(() => result.current.reset())
-    act(() => result.current.descriptionDraft.onChange('a fox in a scarf'))
-    expect(result.current.dirty).toBe(true)
   })
 })

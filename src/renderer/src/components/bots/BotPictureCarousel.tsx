@@ -15,18 +15,15 @@ import { BotPictureVeil } from './BotPictureIntakeLine'
 const FACE_CLASS =
   'absolute top-1/2 left-1/2 rounded-xl transition-[transform,opacity] duration-300 ease-out outline-none motion-reduce:transition-none data-[position=current]:z-20 data-[position=current]:cursor-default data-[position=current]:group-focus-visible:ring-[3px] data-[position=current]:group-focus-visible:ring-ring/50 data-[position=hidden]:pointer-events-none data-[position=hidden]:opacity-0 data-[position=neighbour]:z-10 data-[position=neighbour]:opacity-40 data-[position=neighbour]:data-dropping:opacity-20'
 
-/** A picture, or a face that draws itself (Generate): interactive when current, a thumbnail beside it. */
-export type BotPictureFace =
-  | {
-      key: string
-      src: string | null
-      outfit?: BotOutfitArt | null
-      fallback: string
-      /** A mascot, drawn from its bitmap instead of `src`. */
-      mascot?: { id: BotMascotId; color: string | null; face?: BotOutfitSprite | null }
-      render?: undefined
-    }
-  | { key: string; render: (current: boolean) => React.ReactNode; label: string }
+/** A picture face: interactive when current, a thumbnail beside it. */
+export type BotPictureFace = {
+  key: string
+  src: string | null
+  outfit?: BotOutfitArt | null
+  fallback: string
+  /** A mascot, drawn from its bitmap instead of `src`. */
+  mascot?: { id: BotMascotId; color: string | null; face?: BotOutfitSprite | null }
+}
 
 // Keep the size unitless so the transform also works without CSS typed division.
 const NEIGHBOUR_SIZE = 'var(--picture-neighbour-size, 48)'
@@ -84,7 +81,7 @@ export function BotPictureCarousel({
   const t = useTranslate()
   const count = faces.length
   // Faces slide only for a move the user made, over the list it was made on; a list that changes
-  // under them (Generate arriving once its agents are known, a picture taking a slot) lands in place.
+  // under them (a picture taking a slot) lands in place.
   const order = faces.map((face) => face.key).join(' ')
   const [slideOver, setSlideOver] = useState<string | null>(null)
   // A slide ends with its list, so a list put back (a refused upload) never revives it.
@@ -93,7 +90,7 @@ export function BotPictureCarousel({
   }
   const sliding = slideOver === order
   // Every face in view since the slide began, so faces leaving view keep their outfit until it ends,
-  // whatever moved the current face (an arrow, or a pasted picture taking Generate).
+  // whatever moved the current face (an arrow, or a pasted picture taking a slot).
   const [dressed, setDressed] = useState<ReadonlySet<string>>(() => new Set())
   const [seenIndex, setSeenIndex] = useState(index)
   if (index !== seenIndex) {
@@ -158,20 +155,6 @@ export function BotPictureCarousel({
           const style = {
             transform: `translate(calc(-50% + ${x}), -50%) scale(${distance === 0 ? 1 : NEIGHBOUR_SCALE})`
           }
-          // A face that draws itself holds its own controls when current, so it isn't a button then.
-          if (face.render && distance === 0) {
-            return (
-              <div
-                key={face.key}
-                data-face={face.key}
-                data-position={position}
-                style={style}
-                className={faceClass}
-              >
-                {face.render(true)}
-              </div>
-            )
-          }
           return (
             <button
               key={face.key}
@@ -185,9 +168,7 @@ export function BotPictureCarousel({
               style={style}
               className={faceClass}
             >
-              {face.render ? (
-                face.render(false)
-              ) : face.mascot ? (
+              {face.mascot ? (
                 <BotMascotBitmapTile
                   id={face.mascot.id}
                   color={face.mascot.color}

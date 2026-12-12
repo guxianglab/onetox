@@ -46,7 +46,6 @@ import { shellApi } from './api/terminal/shell-bridge'
 import { botChangesApi } from './api/bot-changes-bridge'
 import { oauthLoopbackApi } from './api/oauth-loopback-bridge'
 import { sharedBotHostsApi } from './api/shared-bot-hosts-bridge'
-import { avatarGenerationApi } from './api/avatar-generation-bridge'
 import { skillsApi } from './api/skills/skills-bridge'
 import { appIconApi } from './api/window-ui/app-icon-bridge'
 import { browserApi } from './api/browser/browser-bridge'
@@ -128,7 +127,6 @@ const api = {
   botChanges: botChangesApi,
   oauthLoopback: oauthLoopbackApi,
   sharedBotHosts: sharedBotHostsApi,
-  avatarGeneration: avatarGenerationApi,
   skills: skillsApi,
   appIcon: appIconApi,
   browser: browserApi,

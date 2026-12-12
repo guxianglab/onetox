@@ -39,7 +39,7 @@ const imported: Bot = {
   hostId: 'local',
   folder: 'hermes',
   folderWorkspaceId: 'fw-hermes',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

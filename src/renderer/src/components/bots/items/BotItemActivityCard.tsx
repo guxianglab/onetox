@@ -10,7 +10,6 @@ import { botFallback, botInitial } from '../../../../../shared/bots/bot-avatar-f
 import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/NativeChatMessageTimestamp'
 import { BotAvatar, BotAvatarTile } from '../BotAvatar'
 import { useBotAvatarLook } from '../bot-avatar-image'
-import { useBotPictureGenerating } from '../avatar-generation-requests'
 
 const AVATAR = 'size-5 rounded text-2xs'
 
@@ -25,19 +24,12 @@ export function BotItemOwnFaceProvider({
   children: React.ReactNode
 }): React.JSX.Element {
   const look = useBotAvatarLook(bot)
-  const generating = useBotPictureGenerating(bot)
   const fallback = botFallback(bot)
   const face = useMemo(
     () => (
-      <BotAvatarTile
-        src={look.src}
-        outfit={look.outfit}
-        fallback={fallback}
-        generating={generating}
-        className={AVATAR}
-      />
+      <BotAvatarTile src={look.src} outfit={look.outfit} fallback={fallback} className={AVATAR} />
     ),
-    [look.src, look.outfit, fallback, generating]
+    [look.src, look.outfit, fallback]
   )
   return <OwnFace.Provider value={face}>{children}</OwnFace.Provider>
 }
