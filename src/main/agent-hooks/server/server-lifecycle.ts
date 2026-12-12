@@ -168,7 +168,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerStatusHook
               this.port = address.port
             }
             this.maybeWriteEndpointFile()
-            this.scheduleReplayTranscriptPolls()
           },
           (error) => console.error('[agent-hooks] server error', error)
         )

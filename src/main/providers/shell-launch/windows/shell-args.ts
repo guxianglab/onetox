@@ -1,5 +1,6 @@
 import { win32 as pathWin32 } from 'node:path'
 import { isWindowsGitBashShellPath } from '../../../pty/shell-startup/git-bash'
+import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { msysDrivePathToWindows } from '../../../../shared/file-access/cross-platform-path'
 import { getBashWrapperLaunchArgs } from '../../local-pty/local-pty-shell-ready'
 import { ensureShellReadyWrappersAt } from '../../local-pty/local-pty-shell-ready-wrapper-generation'
@@ -102,7 +103,7 @@ function getPowerShellEncodedCommand(
 export function resolveWindowsShellLaunchArgs(
   shellPath: string,
   cwd: string,
-  defaultCwd: string,
+  _defaultCwd: string,
   _wslContext?: WindowsShellWslContext,
   startupCommand?: string,
   _codexLaunchPreflightCommand?: string

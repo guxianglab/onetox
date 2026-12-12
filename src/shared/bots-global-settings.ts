@@ -1,5 +1,3 @@
-import type { AvatarImageAgent } from './avatar-generation/avatar-generation-contract'
-
 /** Settings › Bots. */
 export type BotsGlobalSettings = {
   /**
@@ -11,8 +9,4 @@ export type BotsGlobalSettings = {
   skipNewHomeChatConfirm?: boolean
   /** Remove access (Share dialog and People panel) removes without asking, once the owner ticked Don't ask again. */
   skipRemoveAccessConfirm?: boolean
-  /** The agent the avatar Generate tab used last; it opens on that agent while it can still run. */
-  avatarGenerationAgent?: AvatarImageAgent
-  /** The description that made a bot's saved picture, by `host|bot|avatar`; shown as its caption. */
-  generatedAvatarDescriptions?: Record<string, string>
 }

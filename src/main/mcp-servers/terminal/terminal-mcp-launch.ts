@@ -4,10 +4,7 @@ import { createHash } from 'node:crypto'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { unwrapAgentCommandSlice } from '../../../shared/agent-launch/startup/agent-executable-args'
-import {
-  tokenizeStartupCommand,
-  type AgentStartupShell
-} from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
+import type { AgentStartupShell } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
 import { botToolRelay, type BotToolRelay } from '../../bots/tool-relay/bot-tool-relay'
@@ -192,10 +189,7 @@ export async function withTerminalMcpServers(
     return { command: input.command, pane: pane(null) }
   }
   const ownConfig = await agentOwnMcpConfig(adapter.agent, ownEnv, resolvedCwd.cwd ?? null)
-  const { tools, skipped } = offered.tools.beside([
-    ...ownConfig.names,
-    ...ownConfig.bridged
-  ])
+  const { tools, skipped } = offered.tools.beside([...ownConfig.names, ...ownConfig.bridged])
   if (skipped.length > 0) {
     console.warn(
       `[mcp-servers] ${adapter.agent}'s own settings already have ${skipped.join(', ')}; this terminal uses those instead of Orca's`

@@ -14,10 +14,7 @@ import {
 } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { overlayEnvironmentVariables } from '../../../shared/shell/launch/environment-overlay'
 import { RELAY_AUTHORIZATION } from './codex-terminal-mcp-args'
-import {
-  terminalMcpCliSupports,
-  type TerminalMcpCliRequirement
-} from './terminal-mcp-cli-support'
+import { terminalMcpCliSupports, type TerminalMcpCliRequirement } from './terminal-mcp-cli-support'
 import { writeTerminalMcpLaunchFile } from './terminal-mcp-launch-files'
 
 const WINDOWS_CMD_SHIMS = new Set(['npx', 'npm', 'pnpm', 'pnpx', 'yarn'])
@@ -144,7 +141,7 @@ export async function launchFilePath(
 
 /** `launchFilePath` for a file of any kind (a Pi extension's source). */
 export async function launchTextFilePath(
-  launch: TerminalMcpLaunch,
+  _launch: TerminalMcpLaunch,
   agent: string,
   extension: string,
   contents: string
