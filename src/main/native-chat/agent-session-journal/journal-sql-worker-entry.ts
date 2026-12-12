@@ -20,8 +20,7 @@ import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger
 import { JournalSqlQueueClock } from './journal-sql-writer-timing'
 import { JournalSqlWriterQueue } from './journal-sql-writer-queue'
 import { SqliteIdleShrinkTimer } from '../../sqlite/row-cache/sqlite-idle-shrink-timer'
-import { setJournalStoredOutputWrites, settleJournalLazyOutputs } from './journal-stored-output'
-import { setJournalTextTailWrites } from './journal-text-tail-writes'
+import { settleJournalLazyOutputs } from './journal-stored-output'
 
 installWorkerSendLedger('orca-journal-sql-writer')
 
@@ -35,13 +34,9 @@ if (
 }
 const port = parentPort
 const stateDirectory: string = workerData.stateDirectory
-setJournalStoredOutputWrites(workerData.storedOutputWrites !== false)
-setJournalTextTailWrites(workerData.textTailWrites !== false)
 const CONTROL_COMMANDS = new Set([
   'close',
   'promote',
-  'stored-output-writes',
-  'text-tail-writes',
   'start-deferred-indexes'
 ])
 let db: Database.Database | undefined
@@ -66,7 +61,6 @@ async function open(): Promise<void> {
     const opened = await openJournalSqlWorkerDatabase(
       workerData.filename,
       stateDirectory,
-      workerData.measureWriteVolume,
       workerData.initialized === true
     )
     db = opened.db
@@ -106,17 +100,6 @@ function discardLegacyCustody(): void {
 port.on('message', (request: JournalSqlRequest) => {
   if (request.command.type === 'promote') {
     queue.promote(request.command.sessionId)
-    return
-  }
-  if (request.command.type === 'stored-output-writes') {
-    setJournalStoredOutputWrites(request.command.enabled)
-    return
-  }
-  if (request.command.type === 'text-tail-writes') {
-    setJournalTextTailWrites(request.command.enabled)
-    if (!request.command.enabled && !closing && !readOnly && db) {
-      tryFoldJournalTextTails(db)
-    }
     return
   }
   if (request.command.type === 'start-deferred-indexes') {

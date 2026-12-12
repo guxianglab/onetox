@@ -34,9 +34,6 @@ export type NeedsYouBadgeSource = BotBadgeSource & {
   botItems?: {
     needsYouCounts: (now: number) => Promise<BotNeedsYouCounts | null>
   }
-  botAccessWatch?: {
-    cachedPendingCount: () => number
-  } | null
   onClientEvent?: (
     listener: (event: RuntimeClientEvent) => void,
     options?: { consumesTerminalSideEffects?: boolean }
@@ -135,10 +132,8 @@ export async function countNeedsYouForBadge(
     }
   }
 
-  const accessCount = includeBots ? (source.botAccessWatch?.cachedPendingCount() ?? 0) : 0
-
   return {
-    count: agents.count + (botSubtotal?.total ?? 0) + accessCount,
+    count: agents.count + (botSubtotal?.total ?? 0),
     ...(botSubtotal ? { botSubtotal } : {}),
     ...(nextExpiryMs !== undefined ? { nextExpiryMs } : {})
   }

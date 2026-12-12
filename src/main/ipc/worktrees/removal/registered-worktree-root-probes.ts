@@ -9,10 +9,6 @@ import { getWorktreeMirrorDistroForRuntime } from '../../../workspaces/execution
 import { listRepoWorktreeGraph } from '../../../workspaces/catalog/repo-worktrees'
 import { isTrueEmptyWorktreeListing } from '../../../git/worktrees/catalog/worktree-listing'
 import { WorktreeCatalogUnavailableError } from '../../../../shared/worktree/catalog/worktree-catalog-availability'
-import {
-  blockedWslDistroForPath,
-  wslDistroForPath
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
 
 const CREATED_WORKTREE_ROOT_PROBE_TIMEOUT_MS = 1_000
 const AUTHORIZED_ROOTS_REBUILD_CONCURRENCY = 8
@@ -47,14 +43,6 @@ export async function listWorktreeRootsWithConcurrency(
           const wslDistro = getWorktreeMirrorDistroForRuntime(runtimes.get(repo.id))
           const repoPath = repo.path
           const roots = new Set([resolve(repoPath)])
-          // Any authorization miss rebuilds; listing a stopped distro's repo would boot it (E9).
-          if (
-            wslDistroForPath(repoPath, wslDistro) &&
-            (await blockedWslDistroForPath(repoPath, wslDistro))
-          ) {
-            results[index] = { roots, listingFailed: true, wslDistro, deferred: true }
-            continue
-          }
           let listingFailed = false
           let deferred = false
           try {

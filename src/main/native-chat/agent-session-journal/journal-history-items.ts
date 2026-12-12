@@ -2,8 +2,6 @@ import type {
   AgentJournalItemBody,
   AgentJournalRenderItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { parseAgentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { claudePromptUuidForSubmission } from '../../claude/structured/lifecycle/claude-structured-session-id'
 import { JOURNAL_KEY_BATCH_KEYS, journalKeyBatch } from './journal-key-batches'
 
 export const JOURNAL_HISTORY_ITEMS_LIMIT = 4_096
@@ -25,7 +23,6 @@ export type JournalHistoryItemSource = {
 }
 
 export type JournalHistoryReadOptions = { includeOpeners?: boolean; signal?: AbortSignal }
-export type JournalHistoryPrompt = { uuid: string; itemId: string }
 
 export type JournalHistoryItemsPageRequest = {
   /** A leading slice of main's pending keys in first-discovery order (see `journalKeyBatch`). */
@@ -261,29 +258,3 @@ export function createJournalHistoryItems() {
 }
 
 export type JournalHistoryItems = ReturnType<typeof createJournalHistoryItems>
-
-/** Lost acknowledgements can still name a native submission by its deterministic prompt UUID. */
-export function readClaudeHistoryPrompts(
-  userItemIds: Iterable<string>,
-  sessionId: string,
-  uuids: readonly string[]
-): JournalHistoryPrompt[] {
-  if (uuids.length > JOURNAL_HISTORY_ITEMS_LIMIT) {
-    throw new Error('history-workspace-too-large')
-  }
-  const wanted = new Set(uuids)
-  const result: JournalHistoryPrompt[] = []
-  if (!wanted.size) {
-    return result
-  }
-  for (const itemId of userItemIds) {
-    if (parseAgentJournalItemKey(itemId)?.provider !== 'orca') {
-      continue
-    }
-    const uuid = claudePromptUuidForSubmission(sessionId, itemId)
-    if (wanted.has(uuid)) {
-      result.push({ uuid, itemId })
-    }
-  }
-  return result
-}

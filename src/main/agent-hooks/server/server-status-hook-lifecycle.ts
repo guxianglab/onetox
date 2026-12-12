@@ -1,4 +1,3 @@
-import { ClaudeSessionContinuationTracker } from '../../../shared/agent-hook-listener/claude-session-continuation'
 import {
   drainAgentHookSpoolAsync,
   type SpoolRecord
@@ -14,13 +13,11 @@ import { clearAgentToolCallInputs } from '../tool-events/agent-tool-input-cache'
 import { ClaudePermissionHookHolds } from './claude-permission-hook-hold'
 
 export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServerRuntimeEnv {
-  protected readonly claudeContinuations = new ClaudeSessionContinuationTracker()
   protected readonly claudePermissionHooks = new ClaudePermissionHookHolds()
   private statusHookInitialization: Promise<void> | null = null
   private restoredOwnersChecked: Promise<void> = Promise.resolve()
 
   protected stopStatusHookLifecycle(): void {
-    this.claudeContinuations.requests.clear()
     this.claudePermissionHooks.drain()
     clearAgentToolCallInputs()
   }
@@ -59,9 +56,6 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
     after: EnrichedAgentHookEventPayload | null | undefined,
     emit = true
   ): boolean {
-    if (before && before !== after) {
-      this.claudeContinuations.requests.cancel(before.paneKey)
-    }
     const committed = super.commitStatusRowMutation(before, after, emit)
     if (
       before &&
@@ -76,7 +70,6 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
     if (enabled === this.statusHooksEnabled) {
       return
     }
-    this.claudeContinuations.requests.clear()
     this.statusHookGeneration += 1
     if (!enabled) {
       clearAgentToolCallInputs()

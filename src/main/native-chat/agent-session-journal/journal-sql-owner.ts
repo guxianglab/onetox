@@ -4,14 +4,11 @@ import type {
   JournalSqlResponse,
   JournalSqlTiming
 } from './journal-sql-protocol'
-import { JournalSqlWriterStallReport } from './journal-sql-writer-stall-report'
-import { createJournalSqlWriteVolumeReport } from './journal-sql-write-volume-report'
 import type { JournalWriterCommand } from './journal-writer-command'
 import type { JournalWriterCommit } from './journal-writer-changes'
 import type { JournalWriterEffect, JournalWriterEffectResult } from './journal-writer-effects'
 import type { JournalSqlMaintenance, JournalSqlMaintenanceResult } from './journal-sql-maintenance'
 import type { JournalSqlStoredRecords } from './journal-sql-database-read'
-import { loadJournalRolloutConfig } from './journal-rollout-flag'
 import * as ownerHolds from './journal-sql-owner-holds'
 import * as ownerWorker from './journal-sql-owner-worker'
 
@@ -23,7 +20,6 @@ export { JournalIndeterminateWriteError } from './journal-sql-owner-worker'
 
 /** A lost acknowledgement never authorizes replay; close waits for the owned worker's observed exit. */
 export class JournalSqlOwner {
-  private readonly rollout: ownerWorker.JournalSqlRolloutState
   private deferredIndexesStarted = false
   private activeWorker: ownerWorker.JournalSqlWorkerHandle | undefined
   private workerReadySettled = false
@@ -40,10 +36,6 @@ export class JournalSqlOwner {
   private recordInstallation: Promise<JournalSqlStoredRecords> | undefined
   private closed: Promise<void> | undefined
   onFault: (error: Error) => void = () => {}
-  /** Each mid-run change of compressed tool-output writes, after the writer has it. */
-  onStoredOutputWrites: (enabled: boolean) => void = () => {}
-  private readonly stalls = new JournalSqlWriterStallReport()
-  private readonly writeVolume = createJournalSqlWriteVolumeReport()
   /** Every acknowledged request's round trip, for benchmarks. */
   onTiming: ((roundTripMs: number, timing: JournalSqlTiming | undefined) => void) | undefined
 
@@ -61,14 +53,13 @@ export class JournalSqlOwner {
     return this.activeWorker !== undefined
   }
 
-  /** After the saved kill switch loads, so it applies from the launch's first write. */
+  /** One writer per launch; the rollout kill switches that gated it are gone. */
   static async start(
     filename: string,
     stateDirectory: string,
     workerPath?: string,
     options?: ownerHolds.JournalSqlOwnerOptions
   ): Promise<JournalSqlOwner> {
-    await loadJournalRolloutConfig()
     return new JournalSqlOwner(filename, stateDirectory, workerPath, options)
   }
 
@@ -98,10 +89,6 @@ export class JournalSqlOwner {
         onCloseError: (worker, exited, error) => this.failAndTerminate(worker, exited, error)
       }
     )
-    this.rollout = ownerWorker.startJournalSqlRolloutWatches({
-      postControl: (command) => this.postControl(command),
-      onStoredOutputWrites: (enabled) => this.onStoredOutputWrites(enabled)
-    })
     this.spawnWorker()
   }
 
@@ -159,7 +146,6 @@ export class JournalSqlOwner {
 
   close(): Promise<void> {
     this.idle.clear()
-    this.rollout.stop()
     this.closed ??= this.finishClose().catch((error: unknown) => {
       this.closed = undefined
       throw error
@@ -182,9 +168,6 @@ export class JournalSqlOwner {
       workerPath: this.workerPath,
       filename: this.filename,
       stateDirectory: this.stateDirectory,
-      storedOutputWrites: this.rollout.storedOutputWrites,
-      textTailWrites: this.rollout.textTailWrites,
-      measureWriteVolume: this.writeVolume !== undefined,
       initialized: this.hasOpened,
       onMessage: (worker, ready, response) =>
         tracked(worker) && this.receive(worker, ready, response),
@@ -202,12 +185,9 @@ export class JournalSqlOwner {
       this.workerReadySettled = false
     }
     if (wasIdleStop && !this.closing && this.pending.size === 0 && code === 0) {
-      this.writeVolume?.flush()
       return
     }
     this.idle.clear()
-    this.rollout.stop()
-    this.writeVolume?.flush()
     if (!this.closing || this.pending.size > 0) {
       const error = new Error(`journal SQL owner exited (${code})`)
       exitedHandle?.ready.reject(error)
@@ -278,7 +258,6 @@ export class JournalSqlOwner {
   private async finishClose(): Promise<void> {
     this.closing = true
     this.idle.clear()
-    this.writeVolume?.flush()
     if (this.idle.inFlight) {
       await this.idle.inFlight
     }
@@ -311,8 +290,6 @@ export class JournalSqlOwner {
       return
     }
     ownerWorker.settleJournalSqlResponse(response, this.pending, {
-      stalls: this.stalls,
-      writeVolume: this.writeVolume,
       onTiming: this.onTiming,
       onComplete: (command, settled) => this.holds.recordCompletion(command, settled),
       onFail: (cause) => this.fail(cause),

@@ -165,7 +165,7 @@ async function recoverPreparationCapacity(
       return
     }
     await intent.wait(removal)
-    if (!valid() || !(await hostAvailable()) || !valid()) {
+    if (!valid()) {
       return
     }
     reused = actions.reuse(args, intent.kind)

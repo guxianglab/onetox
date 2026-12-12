@@ -1,13 +1,9 @@
 import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signal-reason'
-import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import { getPreferredPairedRuntimeConnection } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { openRelayHostLink } from '../connections/runtime-environment-relay-host-link'
 import { desktopRuntimeClientCapabilities } from '../connections/runtime-environment-shared-control-policy'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import {
-  resolveManagedRuntimeEnvironment,
-  type ManagedRuntimeCallPreparation
-} from '../managed-orcad/runtime-environment-managed-tunnel'
+import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { recordRuntimeEnvironmentUsage } from '../../../../shared/remote-runtime/host-store/runtime-environment-usage-record'
 import type * as Rpc from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { subscribeRemoteRuntimeTransport } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-transport'
@@ -26,6 +22,7 @@ import {
   subscribeSupportRoutedRuntimeEnvironment
 } from './runtime-environment-support-routing'
 import { prepareSharedHostOutboundParams } from '../shared-host-folder-scope'
+import type { ManagedRuntimeCallPreparation } from './runtime-environment-request-preparation'
 
 const DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS = 15_000
 // A browser pane on a host's page or dev server is use the host's idle probes cannot see.
@@ -53,27 +50,13 @@ export async function subscribeRuntimeEnvironment(
   },
   isCurrent: () => boolean = () => true,
   signal?: AbortSignal,
-  preparation?: ManagedRuntimeCallPreparation,
-  /** Relays the stream to the paired machine's own WSL host (relayed-wsl-host-calls.ts). */
-  executionHost?: `runtime:${string}`
+  preparation?: ManagedRuntimeCallPreparation
 ): Promise<RemoteRuntimeTransportSubscription> {
   const rawParams = prepareSharedHostOutboundParams(selector, method, params)
-  const environment = await resolveManagedRuntimeEnvironment(
-    userDataPath,
-    selector,
-    preparation,
-    method,
-    signal
-  )
+  const environment = await resolveEnvironment(userDataPath, selector)
   throwIfSignalAborted(signal)
-  // Loaded only for a relayed stream: every other stream keeps this module's import graph as it was.
-  const relayed = executionHost ? await import('../relayed-wsl/relayed-wsl-host-calls') : null
-  const refusal = relayed?.relayedWslHostRefusal(environment.id) ?? null
-  if (refusal) {
-    throw new RemoteRuntimeClientError(refusal.code, refusal.message)
-  }
   const retirement =
-    method === 'runtime.clientEvents.subscribe' && !executionHost
+    method === 'runtime.clientEvents.subscribe'
       ? observeRemoteLegacyJournalRetirement(async (runtimeId, params) => {
           const response = await executeSupportRoutedCall({
             userDataPath,
@@ -124,8 +107,7 @@ export async function subscribeRuntimeEnvironment(
   const effectiveTimeoutMs = timeoutMs ?? DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS
   let markedUsed = false
   const markUsedOnce = (runtimeId: string): void => {
-    // A relayed stream's answers carry its WSL host's runtime, never the paired machine's.
-    if (markedUsed || !isCurrent() || executionHost) {
+    if (markedUsed || !isCurrent()) {
       return
     }
     markedUsed = true
@@ -154,21 +136,6 @@ export async function subscribeRuntimeEnvironment(
   // Initial connection failures reject; midstream errors use onError above.
   const connect = async (): Promise<RemoteRuntimeTransportSubscription> => {
     try {
-      if (relayed && executionHost) {
-        return await relayed.subscribeRelayedWslHost(
-          pairedConnection,
-          environment.id,
-          executionHost,
-          {
-            method,
-            params: rawParams,
-            timeoutMs: effectiveTimeoutMs,
-            callbacks: callbacksWithMarkUsed,
-            idlePassive: preparation?.background,
-            signal
-          }
-        )
-      }
       if (shouldRouteSubscriptionBySupport(method)) {
         return await subscribeSupportRoutedRuntimeEnvironment({
           userDataPath,

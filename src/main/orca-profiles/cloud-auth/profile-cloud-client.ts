@@ -1,6 +1,5 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
-import { collectAuthorizedDesktopReport } from './desktop-client-report'
 import type {
   OrcaCloudCapabilities,
   OrcaCloudOrgSummary,
@@ -254,21 +253,6 @@ export async function refreshOrcaCloudCapabilities(
     cloud: response.cloud === undefined ? undefined : normalizeCloudSummary(response.cloud),
     organizations: normalizeOrganizations(response.organizations),
     capabilities: normalizeCapabilities(response.capabilities)
-  }
-}
-
-export async function uploadDesktopReportAfterCapabilityRefresh(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
-  capabilities: OrcaCloudCapabilities
-): Promise<void> {
-  const reportHeaders = collectAuthorizedDesktopReport(capabilities, session.identity)
-  if (reportHeaders) {
-    await postJson(
-      config.capabilitiesEndpoint,
-      {},
-      { accessToken: session.accessToken, reportHeaders }
-    )
   }
 }
 

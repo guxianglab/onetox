@@ -81,7 +81,6 @@ export function sanitizeRepoUpdatesForPersistence<
       | 'worktreeVisibilitySourcePreferences'
     >
   > & {
-    ghAccount?: Repo['ghAccount'] | null
     browserProfileId?: string | null
   }
 >(updates: T): T {

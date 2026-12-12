@@ -33,7 +33,6 @@ import type {
   JournalReaderReplyCredit,
   JournalReaderReplyCreditClaim
 } from './journal-sql-reader-reply-credit'
-import { reportSlowReaderReply } from './journal-read-snapshot-span'
 import type { ReaderSlotRequestOptions } from './journal-sql-reader-coalescing'
 
 export class ReaderSlot {
@@ -106,7 +105,6 @@ export class ReaderSlot {
         this.admission.creditWaitExpired()
       }
       const pending = reply.id === undefined ? undefined : this.pending.get(reply.id)
-      reportSlowReaderReply(reply, pending?.operation.kind)
       if (reply.id !== undefined) {
         this.deletePending(reply.id)
       }

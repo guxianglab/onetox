@@ -114,11 +114,9 @@ describe('worker-composed Git env recipe', () => {
 
     const resolution = await import('../host-routing/git-command-resolution')
     const resolveSpy = vi.spyOn(resolution, 'resolveGitCommand').mockReturnValue({
-      binary: 'wsl.exe',
-      args: ['-d', 'Ubuntu', '--', 'git', 'status'],
-      cwd: process.cwd(),
-      wsl: { distro: 'Ubuntu', linuxPath: '/repo' },
-      wslMode: 'login-shell'
+      binary: 'git',
+      args: ['status'],
+      cwd: process.cwd()
     })
     const streamSpawn = await import('../git-stream-child-spawn')
     vi.spyOn(streamSpawn, 'spawnGitStreamChild').mockImplementation(() => {
@@ -143,7 +141,7 @@ describe('worker-composed Git env recipe', () => {
     expect(resolveSpy).toHaveBeenCalled()
     expect(resolveSpy.mock.calls[0]?.[1]?.env?.GIT_OPTIONAL_LOCKS).toBe('0')
 
-    // UNC-routed WSL cwd with wslDistro omitted must also forward GIT_OPTIONAL_LOCKS=0.
+    // UNC WSL cwd with wslDistro omitted must also forward GIT_OPTIONAL_LOCKS=0.
     resolveSpy.mockClear()
     await gitStreamStdout(['status'], {
       cwd: '\\\\wsl.localhost\\Ubuntu\\home\\user\\repo',

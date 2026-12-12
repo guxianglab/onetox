@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -40,12 +40,6 @@ const host = vi.hoisted(() => ({
 }))
 vi.mock('../../../native-chat/agent-session-wire/host/structured-agent-session-registry', () => ({
   getStructuredAgentSessionHost: () => host
-}))
-
-vi.mock('../../../codex/history/cleanup/codex-archived-rollout-discovery', () => ({
-  createHostChatHistorySessionLister: () => async () => {
-    throw new Error('A selected Orca chat sweep must never list transcripts')
-  }
 }))
 
 let root = ''
@@ -198,7 +192,7 @@ it('drops a swept chat from the status readers, so its usage-limit stop goes too
   expect(host.mutations.removeStatus).toHaveBeenCalledWith([{ sessionId: 'swept', agent: 'codex' }])
 })
 
-it('sweeps deleted-bot native chats and transcripts while keeping live bots, kept folders, recent chats, and user folders', async () => {
+it('sweeps deleted-bot native chats while keeping live bots, kept folders, recent chats, and user folders', async () => {
   root = mkdtempSync(join(tmpdir(), 'orca-deleted-bot-chats-'))
   const botsRoot = join(root, 'bots')
   const [deletedBotHome, liveBotHome, pendingBotHome, keptFolderBotHome] = [
@@ -214,14 +208,6 @@ it('sweeps deleted-bot native chats and transcripts while keeping live bots, kep
   const now = Date.parse('2026-06-01T12:00:00.000Z')
   const oldAt = now - WORKSPACE_CLEANUP_RULE_GRACE_MS - 60_000
   const recentAt = now - WORKSPACE_CLEANUP_RULE_GRACE_MS + 60_000
-  const writeTranscript = (name: string, cwd: string) => {
-    const file = join(root, name)
-    writeFileSync(file, `${JSON.stringify({ cwd })}\n`)
-    utimesSync(file, new Date(oldAt), new Date(oldAt))
-    return file
-  }
-  const claudeTranscript = writeTranscript('deleted-bot-transcript.jsonl', deletedBotHome)
-  const userTranscript = writeTranscript('user-folder-transcript.jsonl', deletedUserFolder)
   const liveBot = { id: 'bot-live', hostId: LOCAL_EXECUTION_HOST_ID, folder: 'live-bot' }
   const pendingBot = { id: 'bot-pending', hostId: LOCAL_EXECUTION_HOST_ID, folder: 'pending-bot' }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double with the catalog methods the sweep reads.
@@ -236,9 +222,6 @@ it('sweeps deleted-bot native chats and transcripts while keeping live bots, kep
   } as unknown as RuntimeStore
 
   const forgotten: string[] = []
-  const deletedTranscripts: string[] = []
-  const scopePathsSeen: string[] = []
-  const modifiedAt = new Date(oldAt).toISOString()
   const collect =
     <T>(out: string[], idOf: (item: T) => string) =>
     async (items: T[], allow: (item: T) => Promise<boolean>) => {
@@ -249,14 +232,6 @@ it('sweeps deleted-bot native chats and transcripts while keeping live bots, kep
       }
       return { deleted: out.length, failed: 0, freedBytes: 0 }
     }
-  const session = (filePath: string, cwd: string) =>
-    ({
-      agent: 'claude',
-      filePath,
-      cwd,
-      modifiedAt,
-      executionHostId: LOCAL_EXECUTION_HOST_ID
-    }) as const
   const swept = await sweepDeletedWorkspaceChatHistory({
     store,
     now,
@@ -270,20 +245,9 @@ it('sweeps deleted-bot native chats and transcripts while keeping live bots, kep
       folderChat('user-folder-old', 'folder:fw-user', deletedUserFolder, oldAt)
     ],
     forgetNativeChats: collect(forgotten, (chat) => chat.sessionId),
-    listSessions: async (scopePaths) => {
-      scopePathsSeen.push(...scopePaths)
-      return [session(claudeTranscript, deletedBotHome), session(userTranscript, deletedUserFolder)]
-    },
-    deleteSessions: collect(deletedTranscripts, (target) => target.filePath),
-    isEnabled: () => true,
     isOrcaChatsEnabled: () => true
   })
 
-  expect([
-    scopePathsSeen.includes(botsRoot),
-    swept.orcaChats.deleted,
-    swept.transcripts.deleted
-  ]).toEqual([true, 1, 1])
+  expect(swept.orcaChats.deleted).toBe(1)
   expect(forgotten).toEqual(['deleted-bot-old'])
-  expect(deletedTranscripts).toEqual([claudeTranscript])
 })

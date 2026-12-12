@@ -70,9 +70,6 @@ export function applyAutomaticAccountSwitchSettingsUpdate(
   const enabled = !legacyOptOut && requested.automaticAccountSwitching === true
   updates.automaticAccountSwitching = enabled
   if (current.automaticAccountSwitching === true && !enabled) {
-    Object.assign(
-      updates,
-      dismissAutomaticAccountSwitchCuts(current, AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS)
-    )
+    Object.assign(updates, dismissAutomaticAccountSwitchCuts(current, ['antigravity']))
   }
 }

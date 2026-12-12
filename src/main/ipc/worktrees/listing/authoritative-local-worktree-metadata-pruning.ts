@@ -10,7 +10,6 @@ import {
   splitWorktreeId
 } from '../../../../shared/worktree/id'
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
-import { isWslBackedPath } from '../../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { NativeLocalWorktreeMetadataScanExpectation } from '../../../persistence/tracking-repos/missing-local-worktree-metadata-pruning'
@@ -19,7 +18,6 @@ import { pruneWorkspaceSpaceAnalysisSnapshots } from '../../../workspaces/space-
 import { isLocalWorktreeScanGenerationCurrent } from '../../../workspaces/catalog/local-worktree-scan-generation'
 import { localWorktreePathsExistOrAreUnverifiable } from '../../../workspaces/catalog/local-worktree-path-presence'
 import { worktreeRetentionPathComparisonKey } from '../../../workspaces/catalog/worktree-retention-path-comparison'
-import { isWslMoveRepoBlocked } from '../../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 
 type AuthoritativeLocalMetadataPruneStore = Pick<
   Store,
@@ -101,9 +99,7 @@ export async function pruneMetadataMissingFromAuthoritativeLocalScan({
   }
   const generationCurrent = () => isLocalWorktreeScanGenerationCurrent(repo.id, scanGeneration)
   const repoOwners = store.getRepos().filter((candidate) => candidate.id === repo.id)
-  // A WSL move can hide live paths temporarily; defer pruning until it settles.
   if (
-    isWslMoveRepoBlocked(repo) ||
     !generationCurrent() ||
     !isCallerCurrent() ||
     gitWorktrees.length === 0 ||
@@ -112,9 +108,7 @@ export async function pruneMetadataMissingFromAuthoritativeLocalScan({
     repo.path !== scan.repo.path ||
     repo.connectionId ||
     isFolderRepo(repo) ||
-    getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID ||
-    (platform === 'win32' &&
-      (isWslBackedPath(repo.path) || gitWorktrees.some(({ path }) => isWslBackedPath(path))))
+    getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID
   ) {
     return result([], generationCurrent())
   }
@@ -159,7 +153,6 @@ export async function pruneMetadataMissingFromAuthoritativeLocalScan({
     if (
       parsed?.repoId !== repo.id ||
       !nativeAbsolute ||
-      isWslBackedPath(parsed.worktreePath) ||
       worktreeId.includes(FOLDER_WORKSPACE_INSTANCE_SEPARATOR) ||
       isLivePath(parsed.worktreePath)
     ) {
@@ -206,8 +199,8 @@ export async function pruneMetadataMissingFromAuthoritativeLocalScan({
     return result([], generationCurrent())
   }
 
-  // Path probes yield, allowing a WSL move to begin after the entry guard.
-  if (!generationCurrent() || !isCallerCurrent() || isWslMoveRepoBlocked(repo)) {
+  // Path probes yield; the generation and caller recheck keeps them current.
+  if (!generationCurrent() || !isCallerCurrent()) {
     return result([], generationCurrent())
   }
   const releasedIds = new Set(

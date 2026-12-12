@@ -12,10 +12,6 @@ import { getRuntimeEnvironmentTransportGeneration } from '../connections/runtime
 import { subscribeRuntimeEnvironment } from '../requests/runtime-environment-transport-routing'
 import { registerDocumentClientEventsStream } from './shared-runtime-client-events'
 import { scopeSharedHostWindowResponse } from '../shared-host-folder-scope'
-import {
-  parseRelayedWslHostEnvironmentId,
-  relayedWslExecutionHost
-} from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 
 /** Opens one runtime subscription owned by `document`; it retires with that document. */
 export async function subscribeRuntimeEnvironmentForDocument(
@@ -51,19 +47,9 @@ export async function subscribeRuntimeEnvironmentForDocument(
   try {
     assertUniqueSubscriptionId(subscriptionId, remoteRuntimeSubscriptions, pendingSubscriptions)
     pendingSubscriptions.set(subscriptionId, pending)
-    // A relayed WSL host streams on its paired machine's transport, naming the host.
-    const relayed = parseRelayedWslHostEnvironmentId(args.selector)
     const { environment, pairingRevision } = await resolveSubscriptionEnvironment(
       getUserDataPath(),
-      relayed
-        ? // The window's expectations name the WSL host, not the machine its stream rides.
-          {
-            ...args,
-            selector: relayed.pairedEnvironmentId,
-            expectedEnvironmentPairingRevision: undefined,
-            expectedEnvironmentRuntimeId: undefined
-          }
-        : args
+      args
     )
     setupController.signal.throwIfAborted()
     pending.environmentId = environment.id
@@ -76,8 +62,7 @@ export async function subscribeRuntimeEnvironmentForDocument(
       throw new Error('The window that started this subscription went away')
     }
     const associationObserver =
-      // The paired machine's own streams only: a relayed host's would be filed under the machine.
-      args.method === 'agentSession.subscribeStatus' && !relayed
+      args.method === 'agentSession.subscribeStatus'
         ? createAssociationObserver?.(
             environment.id,
             JSON.stringify([
@@ -87,7 +72,7 @@ export async function subscribeRuntimeEnvironmentForDocument(
           )
         : undefined
     const sharedClientEvents =
-      args.method === 'runtime.clientEvents.subscribe' && !relayed
+      args.method === 'runtime.clientEvents.subscribe'
         ? registerDocumentClientEventsStream(environment.id, transportGeneration)
         : undefined
     let rendererGone = document.isGone()
@@ -176,9 +161,7 @@ export async function subscribeRuntimeEnvironmentForDocument(
               // After the send, so recording never delays or changes what the window gets.
               if (payload.type === 'response') {
                 sharedClientEvents?.onResponse(payload.response)
-                if (!relayed) {
-                  recordLayoutFrame(environment.id, args.method, payload.response)
-                }
+                recordLayoutFrame(environment.id, args.method, payload.response)
               }
             }
           },
@@ -197,8 +180,7 @@ export async function subscribeRuntimeEnvironmentForDocument(
         },
         () => transportIsCurrent() && !setupController.signal.aborted,
         setupController.signal,
-        args.background || args.wake ? { background: args.background, wake: args.wake } : undefined,
-        relayed ? relayedWslExecutionHost(relayed) : undefined
+        args.background || args.wake ? { background: args.background, wake: args.wake } : undefined
       )
     } catch (error) {
       if (pendingSubscriptions.get(subscriptionId) === pending) {

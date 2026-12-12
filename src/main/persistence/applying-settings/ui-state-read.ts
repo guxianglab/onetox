@@ -59,10 +59,6 @@ export function getPersistedUI(
     sidebarBotsHeight: normalizeSidebarBotsHeight(state.ui?.sidebarBotsHeight) ?? undefined,
     sidebarProjectsFirst: state.ui?.sidebarProjectsFirst === true,
     syncTaskStatusFromWorkspaceBoard: state.ui?.syncTaskStatusFromWorkspaceBoard === true,
-    usagePercentageDisplay:
-      state.ui?.usagePercentageDisplay === 'used' || state.ui?.usagePercentageDisplay === 'remaining'
-        ? state.ui.usagePercentageDisplay
-        : 'used',
     statusBarUsageMode: normalizeStatusBarUsageMode(state.ui?.statusBarUsageMode),
     statusBarUsageFormat: normalizeStatusBarUsageFormat(state.ui?.statusBarUsageFormat),
     statusBarCompactChangeNoticeDismissed:

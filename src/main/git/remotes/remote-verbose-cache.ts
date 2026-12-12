@@ -2,7 +2,6 @@ import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { readEffectiveLocalGitConfigSignature } from './effective-git-config-signature'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
-import { routeLocalGitOptions } from '../command-runner/host-routing/local-git-runtime-route'
 import { withRepositoryGitCause } from '../repository-git-cause'
 import { runCoalescedProbe, type CoalescedProbes } from './coalesced-probe'
 import { REMOTE_URL_PROBE_TIMEOUT_MS } from './remote-git-probe-timeout'
@@ -67,14 +66,9 @@ export async function readCachedRemoteVerbose(
   options: RemoteVerboseReadOptions = {}
 ): Promise<string> {
   options.signal?.throwIfAborted()
-  const routed = routeLocalGitOptions({
-    cwd: repoPath,
-    ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
-    ...(options.hostGit ? { hostGit: options.hostGit } : {})
-  })
   const effectiveWslDistro = options.hostGit
     ? undefined
-    : (wslDistroForCommand(repoPath) ?? routed.wslDistro ?? undefined)
+    : (wslDistroForCommand(repoPath) ?? options.wslDistro ?? undefined)
   const hostGit = options.hostGit === true
   const configContext = {
     repoPath,

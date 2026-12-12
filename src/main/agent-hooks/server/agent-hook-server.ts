@@ -14,7 +14,6 @@ import {
 } from '../../../shared/agent-status/process/agent-process-presence'
 import { probeAgentProcessPresence } from '../../../shared/agent-status/process/agent-process-presence-probe'
 import { readHostAgentProcess } from './windows-hook-agent-process'
-import { followPaneClaudeContinuation } from './server-claude-continuation'
 import { AgentHookServerLifecycle } from './server-lifecycle'
 
 export class AgentHookServer extends AgentHookServerLifecycle {
@@ -25,10 +24,6 @@ export class AgentHookServer extends AgentHookServerLifecycle {
       statusHookGeneration: number
       promise: Promise<AgentProcessVerdict | null>
     }
-  >()
-  private readonly continuationChecks = new WeakMap<
-    AgentHookEventPayload,
-    { token: string; generation: number; promise: Promise<AgentProcessVerdict | null> }
   >()
 
   /** The runtime that answers workers' Claude PermissionRequests; null passes them all. */
@@ -183,37 +178,7 @@ export class AgentHookServer extends AgentHookServerLifecycle {
     if (!row) {
       return Promise.resolve(null)
     }
-    const token = this.token
-    const generation = this.statusHookGeneration
-    const pending = this.continuationChecks.get(row)
-    if (pending?.token === token && pending.generation === generation) {
-      return pending.promise
-    }
-    const promise = followPaneClaudeContinuation(
-      this.claudeContinuations,
-      this.state.lastStatusByPaneKey,
-      resolved,
-      () =>
-        this.statusHooksEnabled && this.token === token && this.statusHookGeneration === generation,
-      (event) => this.applyNormalizedStatus(event, undefined, 'process')
-    )
-      .then(() => {
-        if (
-          !this.statusHooksEnabled ||
-          this.token !== token ||
-          this.statusHookGeneration !== generation
-        ) {
-          return null
-        }
-        return this.probePaneAgentPresence(resolved)
-      })
-      .finally(() => {
-        if (this.continuationChecks.get(row)?.promise === promise) {
-          this.continuationChecks.delete(row)
-        }
-      })
-    this.continuationChecks.set(row, { token, generation, promise })
-    return promise
+    return this.probePaneAgentPresence(resolved)
   }
 
   private probePaneAgentPresence(resolved: string): Promise<AgentProcessVerdict | null> {

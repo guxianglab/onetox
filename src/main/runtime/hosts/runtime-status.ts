@@ -11,10 +11,6 @@ import {
 } from '../../../shared/browser/runtime/browser-runtime-capabilities'
 import { PAGE_HOSTING_RUNTIME_CAPABILITIES } from './runtime-status-page-hosting-capabilities'
 import {
-  hasOrcaServerSignInInstalled,
-  orcaAccountRuntimeCapabilities
-} from '../../orca-profiles/orca-server-sign-in-slot'
-import {
   googleRuntimeCapabilities,
   hasGoogleConnectInstalled
 } from '../../google/google-connect-slot'
@@ -33,11 +29,7 @@ import {
 } from '../../orcad/migration/orcad-migration-wsl-destination'
 import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
 import { advertisedOrcadMigrationDestinationCapabilities } from '../../orcad/migration/orcad-migration-destination-capabilities'
-import {
-  MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
-  USAGE_POLLER_REQUIRED_CAPABILITIES
-} from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import { hostAccountSignInRunsOn } from '../agent-session/environment/host-account-sign-in-flows'
+import { USAGE_POLLER_REQUIRED_CAPABILITIES } from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
   RUNTIME_CAPABILITIES,
@@ -127,13 +119,11 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const durablePromptDelivery = supportsDurableTerminalPromptDelivery()
     const remoteUpdater = isRemoteServerUpdaterConfigured()
     const hasUsageRateLimits = this.getUsageRateLimits() !== null
-    const hostAccountSignIn = hostAccountSignInRunsOn(process.platform)
     const hasBrowserIdentity =
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
     const localWslSource = servesLocalWslMigrationSource()
     const wslMovedPaneHistory =
       localWslSource || process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
-    const hasOrcaAccount = hasOrcaServerSignInInstalled()
     const hasGoogleConnect = hasGoogleConnectInstalled()
     const hasManagedServer = Boolean(getManagedServerActions())
     const hasRecipeVmWaker = Boolean(getRecipeVmWaker())
@@ -160,11 +150,9 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (durablePromptDelivery ? 1 << 9 : 0) |
       (remoteUpdater ? 1 << 10 : 0) |
       (hasUsageRateLimits ? 1 << 11 : 0) |
-      (hostAccountSignIn ? 1 << 12 : 0) |
       (hasBrowserIdentity ? 1 << 13 : 0) |
       (localWslSource ? 1 << 14 : 0) |
       (wslMovedPaneHistory ? 1 << 15 : 0) |
-      (hasOrcaAccount ? 1 << 16 : 0) |
       (hasGoogleConnect ? 1 << 17 : 0) |
       (hasManagedServer ? 1 << 18 : 0) |
       (hasRecipeVmWaker ? 1 << 19 : 0) |
@@ -201,8 +189,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
           (capability !== REMOTE_SERVER_UPDATE_CAPABILITY || remoteUpdater) &&
           (capability !== REMOTE_SERVER_UPDATE_PINNED_CAPABILITY || remoteUpdater) &&
           // Only hosts running their own usage poller can consume saved keys or spend Claude resets.
-          (hasUsageRateLimits || !USAGE_POLLER_REQUIRED_CAPABILITIES.has(capability)) &&
-          (capability !== MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY || hostAccountSignIn)
+          (hasUsageRateLimits || !USAGE_POLLER_REQUIRED_CAPABILITIES.has(capability))
       )
       capabilities.push(BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY)
       if (hasOffscreen || hasHeadlessCommands) {
@@ -226,7 +213,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         capabilities.push(BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY)
       }
       capabilities.push(
-        ...(hasOrcaAccount ? orcaAccountRuntimeCapabilities() : []),
         ...(hasGoogleConnect ? googleRuntimeCapabilities() : []),
         ...(hasManagedServer
           ? [MANAGED_SERVER_RUNTIME_CAPABILITY, MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY]

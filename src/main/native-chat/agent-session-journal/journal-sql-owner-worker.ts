@@ -11,17 +11,7 @@ import type {
 } from './journal-sql-protocol'
 import { prepareJournalSqlRequest } from './journal-sql-ready-batch'
 import { restoreJournalSqlFailure } from './journal-sql-failure'
-import {
-  journalStoredOutputWritesForLaunch,
-  watchJournalStoredOutputRollout
-} from './journal-stored-output-rollout'
-import {
-  journalTextTailWritesForLaunch,
-  watchJournalTextTailRollout
-} from './journal-text-tail-rollout'
-import { setJournalTextTailWrites } from './journal-text-tail-writes'
-import type { JournalSqlWriterStallReport } from './journal-sql-writer-stall-report'
-import type { JournalSqlWriteVolumeReport } from './journal-sql-write-volume-report'
+import type { JournalSqlTiming } from './journal-sql-protocol'
 
 export class JournalIndeterminateWriteError extends Error {
   override readonly name = 'JournalIndeterminateWriteError'
@@ -31,9 +21,6 @@ export type JournalSqlWorkerSpawnParams = {
   workerPath: string
   filename: string
   stateDirectory: string
-  storedOutputWrites: boolean
-  textTailWrites: boolean
-  measureWriteVolume: boolean
   initialized: boolean
   onMessage: (
     worker: Worker,
@@ -63,9 +50,6 @@ export function spawnJournalSqlWorker(params: JournalSqlWorkerSpawnParams): Jour
     workerData: {
       filename: params.filename,
       stateDirectory: params.stateDirectory,
-      storedOutputWrites: params.storedOutputWrites,
-      textTailWrites: params.textTailWrites,
-      measureWriteVolume: params.measureWriteVolume,
       initialized: params.initialized
     },
     execArgv: []
@@ -216,8 +200,6 @@ export function settleJournalSqlResponse(
   response: Exclude<JournalSqlResponse, { type: 'ready' }>,
   pendingMap: Map<number, PendingJournalSqlRequest>,
   deps: {
-    stalls: JournalSqlWriterStallReport
-    writeVolume: JournalSqlWriteVolumeReport | undefined
     onTiming: ((roundTripMs: number, timing: JournalSqlTiming | undefined) => void) | undefined
     onComplete: (command: JournalSqlRequest['command'], response: JournalSqlResponse) => void
     onFail: (error: Error) => void
@@ -229,10 +211,7 @@ export function settleJournalSqlResponse(
     pendingMap.delete(response.id)
   }
   if (pending && 'timing' in response) {
-    const roundTripMs = performance.now() - pending.postedAt
-    deps.stalls.record(roundTripMs, response.timing)
-    deps.writeVolume?.record(response.timing?.op, response.writeVolume)
-    deps.onTiming?.(roundTripMs, response.timing)
+    deps.onTiming?.(performance.now() - pending.postedAt, response.timing)
   }
   if (response.type === 'failed') {
     const cause = restoreJournalSqlFailure(response.error)
@@ -253,37 +232,4 @@ export function settleJournalSqlResponse(
     pending.resolve(response)
   }
   deps.onIdle()
-}
-
-export type JournalSqlRolloutState = {
-  storedOutputWrites: boolean
-  textTailWrites: boolean
-  stop: () => void
-}
-
-export function startJournalSqlRolloutWatches(callbacks: {
-  postControl: (command: JournalSqlRequest['command']) => void
-  onStoredOutputWrites: (enabled: boolean) => void
-}): JournalSqlRolloutState {
-  const state: JournalSqlRolloutState = {
-    storedOutputWrites: journalStoredOutputWritesForLaunch(),
-    textTailWrites: journalTextTailWritesForLaunch(),
-    stop: () => {}
-  }
-  setJournalTextTailWrites(state.textTailWrites)
-  const stopStoredOutput = watchJournalStoredOutputRollout(state.storedOutputWrites, (enabled) => {
-    state.storedOutputWrites = enabled
-    callbacks.postControl({ type: 'stored-output-writes', enabled })
-    callbacks.onStoredOutputWrites(enabled)
-  })
-  const stopTextTail = watchJournalTextTailRollout(state.textTailWrites, (enabled) => {
-    state.textTailWrites = enabled
-    setJournalTextTailWrites(enabled)
-    callbacks.postControl({ type: 'text-tail-writes', enabled })
-  })
-  state.stop = () => {
-    stopStoredOutput()
-    stopTextTail()
-  }
-  return state
 }

@@ -180,8 +180,6 @@ export function journalSqlReads(
         const { items, bytes } = await read({ kind: 'history-items', ...request }, { signal })
         return { items, bytes }
       }),
-    claudeHistoryPrompts: async (sessionId, uuids, signal) =>
-      (await read({ kind: 'claude-history-prompts', sessionId, uuids }, { signal })).prompts,
     submission: async (clientMessageId) =>
       (await read({ kind: 'submission', clientMessageId })).submission,
     submissionBody: async (clientMessageId, options) =>

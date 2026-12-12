@@ -171,10 +171,6 @@ export function updatePersistedUI(
       sanitizedUpdates.syncTaskStatusFromWorkspaceBoard !== undefined
         ? sanitizedUpdates.syncTaskStatusFromWorkspaceBoard === true
         : operations.state.ui?.syncTaskStatusFromWorkspaceBoard === true,
-    usagePercentageDisplay: (() => {
-      const value = sanitizedUpdates.usagePercentageDisplay ?? operations.state.ui?.usagePercentageDisplay
-      return value === 'used' || value === 'remaining' ? value : 'used'
-    })(),
     statusBarUsageMode: normalizeStatusBarUsageMode(
       sanitizedUpdates.statusBarUsageMode ?? operations.state.ui?.statusBarUsageMode
     ),

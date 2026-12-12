@@ -23,10 +23,6 @@ import { pruneLineageForMissingRepoWorktrees } from '../../../workspaces/catalog
 import { requireLocalWorktreeMetadataPrune } from '../../../workspaces/catalog/local-worktree-metadata-prune-gate'
 import { pruneMetadataMissingFromAuthoritativeLocalScan } from './authoritative-local-worktree-metadata-pruning'
 import {
-  assertWslUncPathRunning,
-  wslDistroForPath
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
-import {
   invalidateWorktreeCatalogForRepo,
   isCurrentWorktreeCatalogObservation,
   peekWorktreeCatalog,
@@ -96,22 +92,6 @@ export async function listDetectedGitWorktrees(
   }
   // Git options, runtime key and hygiene all come from one admitted route snapshot.
   const runtimeKey = resolveWorktreeScanRuntime(store, repo).runtimeKey
-  // A stopped distro fails as unavailable (rows are retained) instead of booting it (E9); host scans keep their ticks.
-  if (wslDistroForPath(repo.path, localWorktreeGitOptions.wslDistro)) {
-    await assertWslUncPathRunning(repo.path, localWorktreeGitOptions.wslDistro)
-    if (
-      resolveWorktreeScanRuntime(store, repo).runtimeKey !== runtimeKey ||
-      getLocalProjectWorktreeGitOptions(store, repo).wslDistro !== localWorktreeGitOptions.wslDistro
-    ) {
-      // The route changed during admission; the bounded overtaken rescan admits the new one.
-      return {
-        gitWorktrees: [],
-        fresh: false,
-        superseded: true,
-        generation: getLocalWorktreeScanGeneration(repo.id)
-      }
-    }
-  }
   const { observation, superseded } = await readDesktopWorktreeCatalog(
     store,
     repo,

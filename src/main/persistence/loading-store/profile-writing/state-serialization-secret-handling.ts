@@ -55,10 +55,6 @@ const DEPENDENT_SAVE_DOMAINS = new Map<string, readonly string[]>([
 function withDependentSaveDomains(domains: ReadonlySet<string>): ReadonlySet<string> {
   const saved = new Set<string>()
   for (const domain of domains) {
-    // Memory-only state never reaches disk.
-    if (domain === 'githubCache') {
-      continue
-    }
     saved.add(domain)
     for (const dependent of DEPENDENT_SAVE_DOMAINS.get(domain) ?? []) {
       saved.add(dependent)
@@ -79,9 +75,8 @@ export class StateSerializationSecretHandlingOperations {
 
   constructor(private readonly runtime: StateSerializationSecretHandlingOperationsRuntime) {}
 
-  getDurableState(): Omit<PersistedState, 'githubCache'> {
-    const { githubCache: _memoryOnly, ...durable } = this.runtime.state
-    return durable
+  getDurableState(): PersistedState {
+    return this.runtime.state
   }
 
   /** Pending encryption requires full serialization so secret retention stays complete. Patched
@@ -269,8 +264,6 @@ export class StateSerializationSecretHandlingOperations {
   ): unknown {
     const { state } = this.runtime
     switch (domain) {
-      case 'githubCache':
-        return undefined
       case 'settings':
         return this.buildSettingsToSave(encrypt)
       case 'ui':

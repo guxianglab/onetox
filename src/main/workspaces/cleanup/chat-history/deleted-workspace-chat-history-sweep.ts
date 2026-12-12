@@ -1,7 +1,7 @@
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { readListedFolders, readWorkspaceParents } from './deleted-workspace-folders'
-import type { ChatHistorySweepResult, GoneFolderGroupKeptCounts } from './gone-workspace-folder-groups'
+import type { ChatHistorySweepResult } from './gone-workspace-folder-groups'
 import {
   sweepNativeChatsWithTelemetry,
   type OrcaChatDeletionObserver
@@ -10,8 +10,7 @@ import type { ChatHistoryCleanupTelemetry } from '../../../telemetry/deleted-cha
 import {
   buildCleanupTelemetry,
   emptyAgentTotals,
-  emptyCleanupTelemetry,
-  emptyGroupKeptCounts
+  emptyCleanupTelemetry
 } from './chat-history-cleanup-telemetry-builder'
 
 export type { ChatHistorySweepResult }
@@ -89,7 +88,12 @@ export async function sweepDeletedWorkspaceChatHistory(
       codex: emptyAgentTotals(),
       otherAgents: emptyAgentTotals()
     },
-    groupKept: emptyGroupKeptCounts(),
+    groupKept: {
+      stillExists: 0,
+      notInParent: 0,
+      listedClaim: 0,
+      stillAllowedFalse: 0
+    },
     nativeGroupKept: nativePass.groupKept,
     kept: { idleGrace: 0, resumedElsewhere: 0, unreadable: 0 },
     nativeKept: nativePass.nativeKept
