@@ -1,7 +1,6 @@
 import type { IPty } from 'node-pty'
 import { isBunStandaloneRuntime } from '../../shared/runtime/bun-compiled-executable'
 import { installSiblingRequire } from '../../shared/runtime/install-sibling-require'
-import { recordSelfInitiatedTreeKill } from '../crash-reporting/process-exits/self-initiated-tree-kill-log'
 import { hasActiveRustPtyHostClient } from '../pty/rust-pty-host/pty-backend'
 import { windowsJobObjectApi } from './windows-job-object'
 import {
@@ -83,26 +82,12 @@ export function terminatePtyJob(
 ): JobTerminationOutcome | Promise<JobTerminationOutcome> {
   const owned: SelfOwnedPty = proc
   if (typeof owned.terminateOwnedTree === 'function') {
-    let outcomeOrPromise: JobTerminationOutcome | Promise<JobTerminationOutcome>
     try {
-      outcomeOrPromise = owned.terminateOwnedTree()
+      const outcome = owned.terminateOwnedTree()
+      return outcome instanceof Promise ? outcome.catch(() => 'unavailable' as const) : outcome
     } catch {
       return 'unavailable'
     }
-    const recordIfTerminated = (outcome: JobTerminationOutcome): JobTerminationOutcome => {
-      if (outcome === 'terminated') {
-        recordSelfInitiatedTreeKill({
-          pid: proc.pid,
-          site: 'windows-pty-job-teardown',
-          scope: 'win-pty-job'
-        })
-      }
-      return outcome
-    }
-    if (outcomeOrPromise instanceof Promise) {
-      return outcomeOrPromise.then(recordIfTerminated, () => 'unavailable' as const)
-    }
-    return recordIfTerminated(outcomeOrPromise)
   }
   const target = ptyJobTarget(proc)
   const native = nativeLoader()
@@ -115,16 +100,7 @@ export function terminatePtyJob(
   } catch {
     return 'unavailable'
   }
-  if (!terminated) {
-    return 'unavailable'
-  }
-  // Keep diagnostics outside the native catch: a breadcrumb throw must not downgrade termination and escalate taskkill.
-  recordSelfInitiatedTreeKill({
-    pid: target.shellPid,
-    site: 'windows-pty-job-teardown',
-    scope: 'win-pty-job'
-  })
-  return 'terminated'
+  return terminated ? 'terminated' : 'unavailable'
 }
 
 /** Null means unverifiable, never dead: shell exit closes the job even while its handle record survives until kill(). Tracked jobs include detached descendants; see docs/reference/ssh-execution-boundary.md. */

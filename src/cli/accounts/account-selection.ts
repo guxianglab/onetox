@@ -11,10 +11,10 @@ import { getManagedAccountLookupNames } from '../../shared/agent-accounts/manage
 import { formatAccountsBlock, formatDataAccounts } from './account-list-format'
 import { assertDataAccountsSupported, listDataAccounts } from './data-account-commands'
 
-const ACCOUNT_AGENTS = ['claude', 'codex', 'opencode', 'devin'] as const
+const ACCOUNT_AGENTS = ['claude', 'codex', 'opencode'] as const
 type AccountAgent = (typeof ACCOUNT_AGENTS)[number]
 
-const AGENT_FLAG_HINT = 'Use --agent claude|codex|opencode|devin.'
+const AGENT_FLAG_HINT = 'Use --agent claude|codex|opencode.'
 const ACCOUNT_FLAG_HINT = 'Use --account <id|email|label|system> from `orca account list`.'
 
 /** One saved account and the names `--account` may call it by (email, label, subject). */
@@ -91,7 +91,7 @@ function codexAccounts({ client, json }: HandlerContext): ProviderAccounts {
 
 function dataAccounts(ctx: HandlerContext, provider: ManagedDataAccountProvider): ProviderAccounts {
   const { client, json } = ctx
-  const label = provider === 'opencode' ? 'OpenCode' : 'Devin'
+  const label = 'OpenCode'
   const read = async () => {
     await assertDataAccountsSupported(ctx)
     const response =
@@ -131,7 +131,6 @@ function providerAccounts(ctx: HandlerContext, agent: AccountAgent): ProviderAcc
     case 'codex':
       return codexAccounts(ctx)
     case 'opencode':
-    case 'devin':
       return dataAccounts(ctx, agent)
   }
 }

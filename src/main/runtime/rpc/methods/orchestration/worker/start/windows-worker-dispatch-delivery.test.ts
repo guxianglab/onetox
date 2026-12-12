@@ -102,13 +102,13 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'orca-dev')).toBe(EXPECTED_DEV_POINTER)
 
     for (const agent of [
-      'codex',
-      'claude',
+      'opencode2',
+      'opencode',
       'pi',
-      'antigravity',
+      'dsh',
       'opencode',
       'copilot',
-      'grok'
+      'opencode'
     ] as const) {
       for (const shell of ['powershell', 'cmd'] as const) {
         const offered = planStartupWithPromptCandidate(
@@ -182,7 +182,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime(),
         dispatchId: DISPATCH_ID,
-        agent: 'claude',
+        agent: 'opencode',
         mode: TERMINAL_MODE,
         reusesTerminal: false,
         retainedChat: false,
@@ -197,7 +197,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime(),
         dispatchId: DISPATCH_ID,
-        agent: 'claude',
+        agent: 'opencode',
         mode: TERMINAL_MODE,
         reusesTerminal: false,
         retainedChat: false,
@@ -213,7 +213,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime(),
         dispatchId: DISPATCH_ID,
-        agent: 'codex',
+        agent: 'opencode2',
         mode: TERMINAL_MODE,
         reusesTerminal: false,
         retainedChat: false,
@@ -229,7 +229,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime(),
         dispatchId: DISPATCH_ID,
-        agent: 'muse',
+        agent: 'opencode2',
         mode: TERMINAL_MODE,
         reusesTerminal: false,
         retainedChat: false,
@@ -245,7 +245,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime(),
         dispatchId: DISPATCH_ID,
-        agent: 'claude',
+        agent: 'opencode',
         mode: TERMINAL_MODE,
         reusesTerminal: true,
         retainedChat: false,
@@ -262,7 +262,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
         resolveWindowsWorkerStartupPrompt({
           runtime: baseRuntime(),
           dispatchId: DISPATCH_ID,
-          agent: 'claude',
+          agent: 'opencode',
           mode: TERMINAL_MODE,
           reusesTerminal: false,
           retainedChat: false,
@@ -279,7 +279,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime({ worktreePath: '\\\\wsl$\\Ubuntu\\home\\alice\\repo' }),
         dispatchId: DISPATCH_ID,
-        agent: 'claude',
+        agent: 'opencode',
         mode: TERMINAL_MODE,
         reusesTerminal: false,
         retainedChat: false,
@@ -298,7 +298,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime({ terminalWindowsShell: 'wsl.exe' }),
         dispatchId: DISPATCH_ID,
-        agent: 'claude',
+        agent: 'opencode',
         mode: TERMINAL_MODE,
         reusesTerminal: false,
         retainedChat: false,
@@ -314,7 +314,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       resolveWindowsWorkerStartupPrompt({
         runtime: baseRuntime({ connectionId: 'ssh_1' }),
         dispatchId: DISPATCH_ID,
-        agent: 'claude',
+        agent: 'opencode',
         mode: TERMINAL_MODE,
         reusesTerminal: false,
         retainedChat: false,
@@ -339,7 +339,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       maxDepth: 4,
       taskSpec: 'Implement feature X\nLine 2',
       taskRunId: run.id,
-      startOptions: { agent: 'muse' },
+      startOptions: { agent: 'opencode2' },
       runtimeEpoch: 'epoch_1'
     })
     const { task, dispatch } = started
@@ -382,7 +382,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       coordinatorHandle: 'term_coord',
       devMode: false,
       requestId: 'req_win',
-      launchedAgent: 'muse'
+      launchedAgent: 'opencode2'
     })
     expect(sentCalls).toHaveLength(1)
     expect(sentCalls[0].prompt).toBe(buildWindowsDispatchBriefPointer(dispatch.id, 'orca'))
@@ -419,7 +419,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       coordinatorHandle: 'term_coord',
       devMode: false,
       requestId: 'req_posix',
-      launchedAgent: 'claude'
+      launchedAgent: 'opencode'
     })
     expect(sentCalls).toHaveLength(2)
     expect(sentCalls[1].prompt).toBe(expectedNonWindowsPreamble)
@@ -441,7 +441,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       maxDepth: 4,
       taskSpec: 'Verify fresh launch arg delivery',
       taskRunId: run.id,
-      startOptions: { agent: 'claude' },
+      startOptions: { agent: 'opencode' },
       runtimeEpoch: 'epoch_1'
     })
     const { task, dispatch } = started
@@ -479,7 +479,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       db,
       dispatchId: dispatch.id,
       handle: 'term_worker',
-      agent: 'claude',
+      agent: 'opencode',
       requestId: 'req_carried'
     })
     const effects: WorkerEffect[] = []
@@ -495,12 +495,12 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       coordinatorHandle: 'term_coord',
       devMode: false,
       requestId: 'req_carried',
-      agent: 'claude',
-      launchedAgent: 'claude',
+      agent: 'opencode',
+      launchedAgent: 'opencode',
       startupPromptCarried: true,
       carriedPromptDelivery: carried.promptDelivery(),
       setupReceipt: EXISTING_WORKTREE_SETUP,
-      launchReceipt: createWorkerLaunchReceipt({ agent: 'claude' }),
+      launchReceipt: createWorkerLaunchReceipt({ agent: 'opencode' }),
       mode: TERMINAL_MODE,
       timeoutMs: 10_000,
       readinessDeadline: FIXED_TEST_TIME_MS + 10_000,
@@ -524,7 +524,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     vi.useFakeTimers()
     vi.setSystemTime(FIXED_TEST_TIME_MS)
 
-    const createCarriedFixture = (agent: 'pi' | 'claude') => {
+    const createCarriedFixture = (agent: 'pi' | 'opencode') => {
       const db = new OrchestrationDb(':memory:')
       openDbs.push(db)
       const run = db.createRun({
@@ -710,7 +710,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     expect(piHung.db.getWorkerDispatch(piHung.dispatch.id)?.last_error).toContain('10 min')
 
     // 3. Hook agent (Claude): mid-turn Claude never reaches tui-idle, yet real observeTerminalAgentPrompt settles immediately on working hook.
-    const claudeReady = createCarriedFixture('claude')
+    const claudeReady = createCarriedFixture('opencode')
     const claudeReadyPromise = claudeReady.runHandOver()
     await vi.advanceTimersByTimeAsync(100)
     claudeReady.setHookWorking()
@@ -719,7 +719,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     expect(claudeReady.sendSpy).not.toHaveBeenCalled()
 
     // 4. Hook agent (Claude) that never starts a turn or fetches brief: never ready at spawn, enters awaiting_agent, then fails at 10 min.
-    const claudeHung = createCarriedFixture('claude')
+    const claudeHung = createCarriedFixture('opencode')
     const claudeHungPromise = claudeHung.runHandOver()
     await vi.advanceTimersByTimeAsync(10_000)
     expect(await claudeHungPromise).toMatchObject({ state: 'starting', stage: 'awaiting_agent' })
@@ -731,14 +731,14 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     expect(claudeHung.db.getWorkerDispatch(claudeHung.dispatch.id)?.last_error).toContain('10 min')
 
     // 5. Hook agent (Claude) where brief fetch wins before turn-start poll: releases the carried registration so a later hook-only send still observes its turn start.
-    const claudeBriefWins = createCarriedFixture('claude')
+    const claudeBriefWins = createCarriedFixture('opencode')
     const claudeBriefPromise = claudeBriefWins.runHandOver()
     claudeBriefWins.db.recordDispatchBriefFetched(claudeBriefWins.dispatch.id)
     expect(await claudeBriefPromise).toMatchObject({ state: 'ready', turnStart: 'observed' })
 
     const followUpPrompt = claudeBriefWins.runtime.registerCarriedLaunchPromptDelivery(
       'term_worker',
-      'claude',
+      'opencode',
       'req_followup_after_brief'
     )
     expect(followUpPrompt).toBeDefined()
@@ -757,7 +757,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
 
   it('builds valid launch plans without altering non-Windows empty-prompt launches', () => {
     const plan = buildAgentStartupPlan({
-      agent: 'codex',
+      agent: 'opencode2',
       prompt: '',
       cmdOverrides: {},
       platform: 'darwin',

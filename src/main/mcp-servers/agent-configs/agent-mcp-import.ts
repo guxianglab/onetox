@@ -16,10 +16,9 @@ import {
   normalizeRuntimePathForComparison
 } from '../../../shared/file-access/cross-platform-path'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
-import { listClaudeProfileHomesAsync } from '../../claude-accounts/profiles/claude-profile-homes'
-import { getOrcaUserDataPath } from '../../codex/configuration/homes/codex-home-paths'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
-import { claudeGlobalConfigFile, type AgentMcpConfigContext } from './agent-mcp-config-locations'
+import type { AgentMcpConfigContext } from './agent-mcp-config-locations'
 import {
   discoverAgentMcpServers,
   type AgentMcpConfigSource,
@@ -90,7 +89,7 @@ export function localAgentMcpImportHost(
 
 // Bots' sign-in folders under Orca's data hold Orca's own mirrors of bot tools.
 function isOrcaDataProject(projectPath: string): boolean {
-  return [getProfileUserDataPath(), getOrcaUserDataPath()].some((root) =>
+  return [getProfileUserDataPath(), getAppEnvironment().getPath('userData')].some((root) =>
     isPathInsideOrEqual(root, projectPath)
   )
 }
@@ -228,25 +227,11 @@ export async function copyAgentMcpServer<T>(
   })
 }
 
-// Orca's managed Claude accounts copy ~/.claude.json's servers forward and never drop one.
-async function claudeProfileCopies(
-  host: AgentMcpImportHost,
-  sources: readonly AgentMcpConfigSource[]
-): Promise<AgentMcpConfigSource[]> {
-  const claude = sources.filter((source) => source.agent === 'claude' && source.scope === 'user')
-  if (claude.length === 0) {
-    return []
-  }
-  const homes = await listClaudeProfileHomesAsync(host.userDataPath)
-  const files = await Promise.all(homes.map((home) => claudeGlobalConfigFile(host.context, home)))
-  return files.flatMap((path) => claude.map((source) => ({ ...source, path })))
-}
-
 /**
  * Move to Orca: adds it (limited to the workspaces a project-scoped copy was for), then removes it
- * from the files of the agents Orca's list reaches and from Orca's Claude account profiles, keeping
- * a backup of each. With no such agent it is a Copy. `confirmed`: the agents the user was shown it
- * leaves (absent from older clients); no other agent ever loses its copy.
+ * from the files of the agents Orca's list reaches, keeping a backup of each. With no such agent it
+ * is a Copy. `confirmed`: the agents the user was shown it leaves (absent from older clients); no
+ * other agent ever loses its copy.
  */
 export async function moveAgentMcpServer<T>(
   host: AgentMcpImportHost,
@@ -267,18 +252,6 @@ export async function moveAgentMcpServer<T>(
     const configName = found.sources[0]!.keyPath.at(-1)!
     const mergeKey = agentMcpServerMergeKey(configName, found.server)
     await removeAgentMcpServerEntries(removing, mergeKey)
-    try {
-      // A profile entry the user changed in that account is theirs to keep.
-      await removeAgentMcpServerEntries(await claudeProfileCopies(host, removing), mergeKey, {
-        differing: 'skip'
-      })
-    } catch (error) {
-      // The move itself is done; an account profile that keeps its copy only shadows it there.
-      console.warn(
-        '[mcp-servers] Couldn’t remove a moved server from a Claude account profile:',
-        error
-      )
-    }
     return added
   })
 }

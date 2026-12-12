@@ -1,13 +1,12 @@
 import { isAbsolute } from 'node:path'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import { pathEnvRelativeTo } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { mergeCommandEnvironment } from '../../../shared/shell/launch/command-environment'
 import {
   installedManagedAgentCommand,
   isManagedAgentCli,
   managedAgentCommand
 } from '../../managed-agent-cli/managed-agent-cli-registry'
-import { resolveGuestNativeProgramAsync } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import type { LocalGenerationTarget } from '../source-control-text-generation-types'
 
 /** The user's own resolved executable, else Orca's installed copy; null keeps the planned command.
@@ -20,15 +19,11 @@ export async function managedGenerationBinary(
   useCwdForNative = true,
   signal?: AbortSignal
 ): Promise<string | null> {
-  if (
-    !isManagedAgentCli(agentId) ||
-    !installedManagedAgentCommand(agentId) ||
-    wslDistroForCommand(target.cwd, target.wslDistro)
-  ) {
+  if (!isManagedAgentCli(agentId) || !installedManagedAgentCommand(agentId)) {
     return null
   }
   const env = mergeCommandEnvironment(target.env, plan.env, process.platform) ?? process.env
-  const own = await resolveGuestNativeProgramAsync(plan.binary, {
+  const own = await resolveCliCommandAsync(plan.binary, {
     pathEnv: pathEnvRelativeTo(env.PATH ?? env.Path, useCwdForNative ? target.cwd : process.cwd()),
     homePath: process.platform === 'win32' ? (env.USERPROFILE ?? env.HOME) : env.HOME,
     ...(signal ? { signal } : {})

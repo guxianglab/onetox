@@ -15,8 +15,7 @@ import { dispatchStarter, dispatchStarterBotId } from './bot-item-dispatch-facts
 import { botItemsFileExists, botItemsStoreFile } from './bot-items-input'
 import {
   BotItemLinkJoin,
-  type BotItemAutomations,
-  type BotItemGitHubCache
+  type BotItemAutomations
 } from './bot-items-link-join'
 import {
   readBotNeedsYouCounts,
@@ -38,8 +37,8 @@ export type BotItemsHostDeps = {
   /** The bots DB worker the store's SQL runs in. */
   db: Pick<BotsDbWorkerClient, 'items' | 'dispose'>
   bots: () => readonly Bot[]
-  /** The host's GitHub PR and issue caches: the desktop's, read on use, never a GitHub call. */
-  githubCache: BotItemGitHubCache
+  /** The host's GitHub caches went with GitHub; the field stays until its callers drop it. */
+  githubCache: () => unknown
   automations: BotItemAutomations
   chatTitle: (chatId: string) => string | null
   /** False only when the chat records were read and this chat's is gone; unread is not gone. */

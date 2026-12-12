@@ -1,5 +1,4 @@
 import type Database from '../../sqlite/sync-database'
-import { readPRWatchStorage } from '../../github/pr-watch/pr-watch-storage'
 import { readRewindCheckpointStorage } from '../checkpoints/rewind-checkpoint-sqlite'
 import { loadAgentSessionStoreRows } from '../../runtime/agent-session/records/agent-session-record-rows'
 import { storedAgentSessionBackground } from '../../runtime/agent-session/records/agent-session-tab-table'
@@ -62,8 +61,6 @@ function read(
   operation: JournalSqlDatabaseRead
 ): JournalSqlDatabaseReadResult {
   switch (operation.kind) {
-    case 'pr-watch':
-      return { kind: 'pr-watch', value: readPRWatchStorage(db, operation.operation) }
     case 'rewind-checkpoints':
       return {
         kind: 'rewind-checkpoints',

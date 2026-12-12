@@ -40,7 +40,6 @@ import {
   SkillsDiscoverParams,
   SkillsGetInstallProgressParams
 } from '../../../../../shared/rpc-contract/skills/skills-params'
-import { unavailableWhileWslDistroStopped } from '../../../../skills/discovery/skill-discovery-stopped-wsl-roots'
 import { resolveReplySnapshot } from '../../workspace-client-views/content-snapshot-id'
 import {
   boundSkillDiscoveryDescriptions,
@@ -89,19 +88,16 @@ export const SKILL_METHODS = [
     share: 'not-shared',
     params: SkillsDiscoverParams,
     handler: async (params, { runtime, clientKind }) => {
-      const result = await unavailableWhileWslDistroStopped(async () => {
-        // Resolve WSL preferences on the executing host; remote clients provide workspace identity, not trusted runtime absence.
-        const resolvedTarget = withBotLinkedSkills(
-          await resolveDiscoveryTarget(await withWorkspaceCwd(params, runtime), runtime, {
-            refuseStoppedWslDistro: true
-          }),
-          runtime.botLinkedSkillsFolderOfHome(params.worktreeId)
-        )
-        return discoverSkillsOnTarget(resolvedTarget, runtime.listRepos(), {
-          providerRootOverrides: await runtime.resolveSkillDiscoveryProviderRoots(resolvedTarget),
-          refresh: params.refresh === true
-        })
-      }, params.sourceKinds)
+      const resolvedTarget = withBotLinkedSkills(
+        await resolveDiscoveryTarget(await withWorkspaceCwd(params, runtime), runtime, {
+          refuseStoppedWslDistro: true
+        }),
+        runtime.botLinkedSkillsFolderOfHome(params.worktreeId)
+      )
+      const result = await discoverSkillsOnTarget(resolvedTarget, runtime.listRepos(), {
+        providerRootOverrides: await runtime.resolveSkillDiscoveryProviderRoots(resolvedTarget),
+        refresh: params.refresh === true
+      })
       if (params.compact === true) {
         return resolveReplySnapshot(
           compactSkillDiscoveryReply(result, params.agent),

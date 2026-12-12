@@ -65,15 +65,12 @@ describe('countNeedsYouForBadge', () => {
           at: NOW,
           staleInMs: 60_000
         })
-      },
-      botAccessWatch: {
-        cachedPendingCount: () => 1
       }
     }
 
     const result = await countNeedsYouForBadge(source, () => NOW)
-    // 3 live agents + 3 bot items + 1 access request
-    expect(result.count).toBe(7)
+    // 3 live agents + 3 bot items
+    expect(result.count).toBe(6)
     expect(result.nextExpiryMs).toBe(60_000)
   })
 
@@ -132,23 +129,20 @@ describe('countNeedsYouForBadge', () => {
     expect(needsYouCounts).toHaveBeenCalledTimes(1)
   })
 
-  it('skips bot item reads and cached access requests when bots are disabled or absent', async () => {
+  it('skips bot item reads when bots are disabled or absent', async () => {
     const needsYouCounts = vi.fn(async () => ({ counts: { 'bot-a': 2 }, othersLast: {}, at: NOW }))
-    const cachedPendingCount = vi.fn(() => 3)
 
     const disabled = await countNeedsYouForBadge(
       {
         bots: { enabled: () => false, list: () => [{ id: 'bot-a' }] },
-        botItems: { needsYouCounts },
-        botAccessWatch: { cachedPendingCount }
+        botItems: { needsYouCounts }
       },
       () => NOW
     )
     const empty = await countNeedsYouForBadge(
       {
         bots: { enabled: () => true, list: () => [] },
-        botItems: { needsYouCounts },
-        botAccessWatch: { cachedPendingCount }
+        botItems: { needsYouCounts }
       },
       () => NOW
     )
@@ -156,7 +150,6 @@ describe('countNeedsYouForBadge', () => {
     expect(disabled.count).toBe(0)
     expect(empty.count).toBe(0)
     expect(needsYouCounts).not.toHaveBeenCalled()
-    expect(cachedPendingCount).not.toHaveBeenCalled()
   })
 
   it('skips a teammate’s own waiting terminal and unplaced terminals, matching alerts, while counting chats', async () => {

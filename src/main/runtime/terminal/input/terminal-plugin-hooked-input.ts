@@ -1,6 +1,5 @@
 import type { RuntimeTerminalSend } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import type { TerminalInputKind } from '../../../../shared/terminal/input/terminal-input-kind'
-import { assertLegacyAiVaultResumeCommandAllowed } from '../../../ai-vault/structured-sessions/structured-session-ownership'
 import {
   PluginHookDeniedError,
   pluginHookWanted
@@ -39,9 +38,7 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
       (value) =>
         options.inputKind === 'query-reply' || options.bypassPluginHooks
           ? Promise.resolve(value)
-          : runTerminalSendPluginHook(handle, value, options.inputKind, (text) =>
-              this.assertRewrittenTerminalTextAllowed(text)
-            ),
+          : runTerminalSendPluginHook(handle, value, options.inputKind, async () => undefined),
       (final) => this.sendTerminalAfterPluginHooks(handle, final, options)
     )
   }
@@ -65,7 +62,7 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
             inputKind: options.inputKind,
             agent: pty?.foregroundAgent ?? pty?.launchAgent ?? null
           },
-          (text) => this.assertRewrittenTerminalTextAllowed(text)
+          async () => undefined
         )
       },
       // Why outside the order: a delivery may wait on a permission answer (`onPermission: 'wait'`).
@@ -92,9 +89,7 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
         'hooked',
         action,
         (value) =>
-          runTerminalSendPluginHook(handle, value, inputKind, (rewritten) =>
-            this.assertRewrittenTerminalTextAllowed(rewritten)
-          ),
+          runTerminalSendPluginHook(handle, value, inputKind, async () => undefined),
         async (final) => ({
           allowed: true as const,
           text: final.text ?? text,
@@ -107,12 +102,5 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
       }
       throw error
     }
-  }
-
-  /** The checks callers ran on the original text, run again on what a plugin wrote. */
-  protected async assertRewrittenTerminalTextAllowed(text: string): Promise<void> {
-    await assertLegacyAiVaultResumeCommandAllowed(text, () =>
-      this.ensureStructuredAgentSessionHost()
-    )
   }
 }

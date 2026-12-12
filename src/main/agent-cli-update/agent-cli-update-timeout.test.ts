@@ -50,7 +50,7 @@ async function runFakeUpdater(
   { realPath, releaseAfterSeconds }: { realPath?: string; releaseAfterSeconds?: number } = {}
 ) {
   dir = mkdtempSync(join(tmpdir(), 'agent-cli-update-timeout-'))
-  const program = join(dir, 'claude')
+  const program = join(dir, 'opencode')
   writeFileSync(
     program,
     [
@@ -66,13 +66,13 @@ async function runFakeUpdater(
     program,
     realPath: realPath ?? program,
     env: { PATH: process.env.PATH ?? '' },
-    command: 'claude',
+    command: 'opencode',
     version: { prefixArgs: [], env: { PATH: process.env.PATH ?? '' } }
   })
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   let settled = false
   let seconds = 0
-  const run = runAgentCliUpdate('claude', {}).finally(() => {
+  const run = runAgentCliUpdate('opencode', {}).finally(() => {
     settled = true
   })
   // Steps the fake clock while the real processes answer in between.

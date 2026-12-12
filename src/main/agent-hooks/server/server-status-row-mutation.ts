@@ -5,27 +5,21 @@ import { RelaySessionGenerations } from './server-relay-sessions'
 
 import type { EnrichedAgentHookEventPayload, IncomingAgentHookEvent } from './server-types'
 
-import { ClaudeOwedNotificationExpiryTimers } from '../../../shared/agent-hook-listener/providers/claude/background-tasks/claude-owed-notification-expiry-timers'
 import { DshChildLivenessExpiryTimers } from '../../../shared/agent-hook-listener/providers/dsh/dsh-child-liveness-expiry-timers'
 import { dshHookPaneKey } from '../../../shared/agent-hook-listener/providers/dsh/dsh-child-liveness'
 
-import {
-  shouldKeepClaudePermissionVisible,
-  withHeldChildWaitMainAgent
-} from './server-claude-status-rules'
 import { AgentHookServerStatusApplication } from './server-status-application'
 
 export abstract class AgentHookServerStatusRowMutation extends AgentHookServerStatusApplication {
   protected stripIngestOnlyFields(event: IncomingAgentHookEvent) {
     const {
       authorityRestartId,
-      codexRosterAuthority,
       rooted: _rooted,
       liftRestartTokenFence,
       endedByUser: _endedByUser,
       ...payload
     } = event
-    return { authorityRestartId, codexRosterAuthority, liftRestartTokenFence, payload }
+    return { authorityRestartId, liftRestartTokenFence, payload }
   }
 
   protected writeAdmittedLegacyStatusRow(
@@ -37,39 +31,6 @@ export abstract class AgentHookServerStatusRowMutation extends AgentHookServerSt
     }
     onCommitted?.()
     return true
-  }
-
-  protected holdClaudePermissionRow(
-    previous: EnrichedAgentHookEventPayload,
-    incoming: AgentHookEventPayload,
-    rowBefore: EnrichedAgentHookEventPayload | undefined,
-    onAccepted?: () => void,
-    onCommitted?: () => void
-  ): EnrichedAgentHookEventPayload | null | undefined {
-    if (!shouldKeepClaudePermissionVisible(previous, incoming)) {
-      return null
-    }
-    const held = withHeldChildWaitMainAgent(previous, incoming)
-    // Child prompts preserve main-agent progress and its paired shell evidence; the main agent's own waits do not.
-    if (previous.toolAgentId) {
-      onAccepted?.()
-    }
-    if (held !== previous) {
-      if (
-        !this.writeAdmittedLegacyStatusRow(held, previous.toolAgentId ? onCommitted : undefined)
-      ) {
-        return undefined
-      }
-      this.scheduleStatusPersist()
-    } else if (previous.toolAgentId) {
-      onCommitted?.()
-    }
-    this.commitStatusRowMutation(rowBefore, held)
-    // Pushed readers need main-agent changes already visible in snapshots.
-    if (held.payload !== previous.payload) {
-      this.emitEnrichedStatus(held)
-    }
-    return held
   }
 
   protected preserveAcceptedTurn(
@@ -91,10 +52,6 @@ export abstract class AgentHookServerStatusRowMutation extends AgentHookServerSt
     this.scheduleStatusPersist()
     return resumed
   }
-
-  protected readonly claudeOwedNotificationExpiry = new ClaudeOwedNotificationExpiryTimers(
-    this.state
-  )
 
   protected readonly dshChildLivenessExpiry = new DshChildLivenessExpiryTimers(this.state)
 
@@ -126,7 +83,6 @@ export abstract class AgentHookServerStatusRowMutation extends AgentHookServerSt
       this.dshChildLivenessExpiry.clear(before.paneKey)
     }
     if (after) {
-      this.claudeOwedNotificationExpiry.arm(after.paneKey, this.publishRestatedRow)
       this.dshChildLivenessExpiry.arm(after.paneKey, this.publishRestatedRow)
     }
     return super.commitStatusRowMutation(before, after, emit)

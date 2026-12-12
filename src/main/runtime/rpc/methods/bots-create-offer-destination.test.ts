@@ -312,11 +312,11 @@ describe('a bot offering to create on a paired server', () => {
     expect(saved.proposal).toMatchObject({
       name: 'Local proposal',
       worktrees,
-      agent: 'codex'
+      agent: 'opencode2'
     })
     const target = { templatePackages: true }
-    expect(proposalCreateParams(saved.proposal, 'codex', target).launch).toEqual(launch)
-    expect(proposalCreateParams(saved.proposal, 'claude', target)).not.toHaveProperty('launch')
+    expect(proposalCreateParams(saved.proposal, 'opencode2', target).launch).toEqual(launch)
+    expect(proposalCreateParams(saved.proposal, 'opencode', target)).not.toHaveProperty('launch')
     expect(methods).toEqual([])
   })
 })

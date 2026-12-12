@@ -7,7 +7,6 @@ import type {
   BrowserHistorySqliteFormat,
   BrowserHistorySqliteReadResult
 } from './browser-history-result'
-import type { CursorDesktopProfileReadResult } from './cursor-profile-result'
 import { ForeignSqliteReaderClient } from './foreign-sqlite-reader-client'
 import { resolveForeignSqliteReaderEntryPath } from './foreign-sqlite-reader-entry-path'
 import type { BinderSessionRow, OpenCodeSessionCursor } from './opencode-binder-sessions-result'
@@ -16,9 +15,6 @@ import type {
   OpenCodePromptFailureQuery,
   OpenCodePromptFailureResult
 } from './opencode-prompt-failure-result'
-import type { CodexStateThreadInfo } from './foreign-sqlite-reader-protocol'
-import type { CodexStateDbBackfillRead } from './codex-state-db-backfill-result'
-import type { CodexStateDbIndexedThreadsResult } from '../codex/history/index/codex-state-db'
 
 function defaultWorkerFactory(): Worker {
   const workerPath = resolveForeignSqliteReaderEntryPath(currentWorkerEntryLayout(__dirname))
@@ -32,13 +28,6 @@ const sharedClient = new ForeignSqliteReaderClient({
   workerFactory: defaultWorkerFactory
 })
 
-const lastCursorProfileByPath = new Map<
-  string,
-  {
-    stamp: string
-    result: Extract<CursorDesktopProfileReadResult, { status: 'ok' }>
-  }
->()
 const lastEmptyOpenCodeBinderStampByPath = new Map<string, string>()
 // A write landing in the same coarse mtime tick as the stat (WAL reset rewriting in
 // place at the same size, journal-mode page overwrites, FAT's 2s resolution, or
@@ -95,30 +84,6 @@ async function readSqliteTripletStamp(dbPath: string): Promise<SqliteTripletStam
   }
 }
 
-export async function readCursorDesktopProfile(
-  dbPath: string
-): Promise<CursorDesktopProfileReadResult> {
-  // Skip absent or unchanged Cursor DBs before waking a worker on every rate-limit poll.
-  const triplet = await readSqliteTripletStamp(dbPath)
-  if (triplet.missing) {
-    lastCursorProfileByPath.delete(dbPath)
-    return { status: 'missing' }
-  }
-  if (triplet.token !== null) {
-    const cached = lastCursorProfileByPath.get(dbPath)
-    if (cached && cached.stamp === triplet.token) {
-      return cached.result
-    }
-  }
-  const result = await sharedClient.readCursorProfile(dbPath)
-  if (result.status === 'ok' && triplet.token !== null && triplet.settled) {
-    lastCursorProfileByPath.set(dbPath, { stamp: triplet.token, result })
-  } else {
-    lastCursorProfileByPath.delete(dbPath)
-  }
-  return result
-}
-
 /** OpenCode writes this database during every session, so a stat stamp would rarely skip the worker. */
 export function readOpenCodeGoCredential(dbPath: string): Promise<OpenCodeGoStoredCredentialRead> {
   return sharedClient.readOpenCodeGoCredential(dbPath)
@@ -128,37 +93,6 @@ export function readOpenCodePromptFailure(
   query: OpenCodePromptFailureQuery
 ): Promise<OpenCodePromptFailureResult> {
   return sharedClient.readOpenCodePromptFailure(query)
-}
-
-export function readCodexStateThreadInfoFromWorker(
-  dbPath: string,
-  threadId: string
-): Promise<CodexStateThreadInfo> {
-  return sharedClient.readCodexStateThreadInfo(dbPath, threadId)
-}
-
-export function readCodexThreadGoalStatusFromWorker(
-  codexHomePath: string,
-  sqliteHomeEnv: string | null,
-  threadId: string
-): Promise<string | null> {
-  return sharedClient.readCodexThreadGoalStatus(codexHomePath, sqliteHomeEnv, threadId)
-}
-
-/** Never falls back to a main-thread read: a worker that does not answer resolves null. */
-export function readCodexStateDbBackfillFromWorker(
-  request: { codexHomePath: string; sqliteHomeEnv: string | null; countSessions: boolean },
-  generation: number
-): Promise<CodexStateDbBackfillRead | null> {
-  return sharedClient.readCodexStateDbBackfill(request, generation)
-}
-
-export function readCodexStateDbIndexedThreadsFromWorker(request: {
-  codexHomePath: string
-  sqliteHomeEnv: string | null
-  threadIds: readonly string[]
-}): Promise<CodexStateDbIndexedThreadsResult | null> {
-  return sharedClient.readCodexStateDbIndexedThreads(request)
 }
 
 export function readForeignBrowserHistory(

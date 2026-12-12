@@ -1,7 +1,6 @@
 import type { AgentSessionOwnerBinding } from '../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { PtyIncarnationId } from '../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import type { ForegroundProcessEvidence } from '../../../shared/terminal/pty/foreground/foreground-process-evidence'
-import type { WslGuestRoot } from '../../../shared/shell/wsl/wsl-guest-root-marker'
 
 export type PtyProcessInfo = {
   id: string
@@ -22,10 +21,6 @@ export type PtyProcessInfo = {
   terminalHandle?: string
   /** ORCA_PANE_KEY this PTY was spawned with, when the provider recorded it. */
   paneKey?: string
-  /** Exact WSL owner reported by the PTY provider; null means native Windows. */
-  wslDistro?: string | null
-  /** A live WSL PTY's guest root shell, seen once at its launch; absent from older owners. */
-  wslGuestRoot?: WslGuestRoot
   /** Optional host-side process evidence attached to an inventory seed. */
   foregroundProcessEvidence?: ForegroundProcessEvidence
   agentSessionOwners?: AgentSessionOwnerBinding[]

@@ -17,7 +17,6 @@ import { ORCA_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-m
 import { mcpServerWorkspaceKeyOf } from '../../shared/mcp-servers/mcp-servers'
 import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 import { botOwnTools } from '../bots/bot-tools-file'
-import { claudeConfigDirEnvPatch } from '../claude/structured/launch/claude-config-dir-pin'
 import { agentOwnMcpConfig } from './agent-own-mcp-server-names'
 import type { AgentMcpConfigName } from './agent-configs/agent-mcp-config-read'
 import { isMcpAgentBlocked } from './mcp-agent-problems'
@@ -81,9 +80,7 @@ function accountHomeEnv(
     return process.env
   }
   if (isLegacyAgentSessionAccountHome(accountHome)) {
-    return agent === 'claude'
-      ? { ...process.env, ...claudeConfigDirEnvPatch(accountHome.path) }
-      : { ...process.env, [accountHome.variable]: accountHome.path }
+    return { ...process.env, [accountHome.variable]: accountHome.path }
   }
   const spec = acpLaunchSpecFor(agent)
   if (!spec) {
@@ -134,7 +131,7 @@ async function knownRows(
       const disabled = entry.disabled || config.folderDisabled.has(entry.name)
       own.set(
         `${entry.scope}\0${entry.projectPath ?? ''}\0${entry.name}`,
-        ownRow(launch.agent, entry, disabled ? 'disabled' : status)
+        ownRow(entry, disabled ? 'disabled' : status)
       )
     }
   }
@@ -292,13 +289,10 @@ export async function readRunningOrcaMcpMeta(
 }
 
 function ownRow(
-  agent: string,
-  { name, scope, projectPath }: AgentMcpConfigName,
+  { name, scope }: AgentMcpConfigName,
   status: AgentSessionMcpServerStatus
 ): AgentSessionMcpServer {
-  // Claude keeps a folder's own servers in its user file: its `/mcp` calls them local.
-  const source =
-    scope === 'project' ? 'project' : agent === 'claude' && projectPath ? 'local' : 'user'
+  const source = scope === 'project' ? 'project' : 'user'
   return row(name, source, status)
 }
 

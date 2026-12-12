@@ -13,23 +13,11 @@ import type { PreflightStatus } from '../../preflight/agent-detection'
 import type { PreflightRuntimeContext } from './preflight-runtime-target'
 import type { RemoteWindowsTerminalCapabilities } from './preflight-remote-windows-terminal-capabilities'
 
-import { getPreflightWslTarget } from './preflight-runtime-target'
-import { runAsWslExecUserAct } from '../../wsl/discovery/wsl-background-exec-gate'
-import { deferRefusedPreflight } from './preflight-wsl-refusal-retry'
 import { agentCommandOverrideDetectionOptions } from '../../preflight/installed-agent-detection'
 
 type AgentDetectionRequest = PreflightRuntimeContext & { enabledOnly?: boolean }
-/** Set by a user act meant to start the distro (a click, a refresh); opening a menu is not one. */
-type PreflightWake = { wakeWslDistro?: boolean }
-
-function runPreflightAct<T>(
-  context: (PreflightRuntimeContext & PreflightWake) | undefined,
-  act: () => Promise<T>
-): Promise<T> {
-  const wslTarget = context?.wakeWslDistro ? getPreflightWslTarget(context) : null
-  return deferRefusedPreflight(() =>
-    wslTarget ? runAsWslExecUserAct(wslTarget.distro, act) : act()
-  )
+function runPreflightAct<T>(act: () => Promise<T>): Promise<T> {
+  return act()
 }
 
 export function registerPreflightHandlers(
@@ -54,17 +42,17 @@ export function registerPreflightHandlers(
     'preflight:check',
     async (
       _event,
-      args?: PreflightRuntimeContext & PreflightWake & { force?: boolean }
+      args?: PreflightRuntimeContext & { force?: boolean }
     ): Promise<PreflightStatus> => {
-      return runPreflightAct(args, () => runPreflightCheck(args?.force, args))
+      return runPreflightAct(() => runPreflightCheck(args?.force))
     }
   )
 
-  // Background and picker detection must not start a stopped distro (E9); only an explicit refresh wakes it.
+  // Background and picker detection share the host preflight.
   ipc.handle(
     'preflight:detectAgents',
-    async (_event, args?: AgentDetectionRequest & PreflightWake) =>
-      runPreflightAct(args, async () => {
+    async (_event, args?: AgentDetectionRequest) =>
+      runPreflightAct(async () => {
         const host: AgentDetectionHost = { kind: 'local', context: args }
         await assertAgentDetectionHostRunning(host)
         return detectAgentsOnHost(host, detectionOptions(args))
@@ -73,8 +61,8 @@ export function registerPreflightHandlers(
 
   ipc.handle(
     'preflight:refreshAgents',
-    async (_event, args?: AgentDetectionRequest & PreflightWake & { userInitiated?: boolean }) =>
-      runPreflightAct(args, async () => {
+    async (_event, args?: AgentDetectionRequest & { userInitiated?: boolean }) =>
+      runPreflightAct(async () => {
         const host: AgentDetectionHost = { kind: 'local', context: args }
         await assertAgentDetectionHostRunning(host)
         return refreshAgentsOnHost(host, detectionOptions(args), args?.userInitiated)

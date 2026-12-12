@@ -29,7 +29,7 @@ describe('Windows missing Git Bash startup shell fallback', () => {
     expect(shell).toBe('powershell')
 
     const plan = buildAgentStartupPlan({
-      agent: 'claude',
+      agent: 'opencode',
       prompt: "fix C:\\repo\\app's bug",
       cmdOverrides: {},
       platform: 'win32',

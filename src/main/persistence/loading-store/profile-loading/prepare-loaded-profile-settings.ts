@@ -128,20 +128,9 @@ export function prepareLoadedProfileSettings(
   ) {
     markNeedsSave()
   }
-  const rawTaskProviderSettings = normalizeTaskProviderSettings({
+  const taskProviderSettings = normalizeTaskProviderSettings({
     visibleTaskProviders: parsed.settings?.visibleTaskProviders,
     defaultTaskSource: parsed.settings?.defaultTaskSource
-  })
-  const visibleTaskProvidersDefaultedForJira =
-    parsed.settings?.visibleTaskProvidersDefaultedForJira === true
-  const migratedVisibleTaskProviders = visibleTaskProvidersDefaultedForJira
-    ? rawTaskProviderSettings.visibleTaskProviders
-    : rawTaskProviderSettings.visibleTaskProviders.includes('jira')
-      ? rawTaskProviderSettings.visibleTaskProviders
-      : [...rawTaskProviderSettings.visibleTaskProviders, 'jira' as const]
-  const taskProviderSettings = normalizeTaskProviderSettings({
-    visibleTaskProviders: migratedVisibleTaskProviders,
-    defaultTaskSource: rawTaskProviderSettings.defaultTaskSource
   })
   const primarySelectionDefaultedForLinux =
     parsed.settings?.primarySelectionMiddleClickPasteDefaultedForLinux === true
@@ -157,14 +146,6 @@ export function prepareLoadedProfileSettings(
   const stampPrimarySelectionTerminalDefaults =
     primarySelectionPlatformDefaultEnabled && !primarySelectionDefaultedForTerminalDefaults
   if (migratePrimarySelectionPlatformDefault || stampPrimarySelectionTerminalDefaults) {
-    markNeedsSave()
-  }
-  if (!visibleTaskProvidersDefaultedForJira) {
-    markNeedsSave()
-  }
-  const claudeAgentTeamsDefaultDisabledMigrated =
-    parsed.settings?.claudeAgentTeamsDefaultDisabledMigrated === true
-  if (!claudeAgentTeamsDefaultDisabledMigrated) {
     markNeedsSave()
   }
   const migratedDisabledTuiAgents = normalizeDisabledTuiAgents(parsed.settings?.disabledTuiAgents)
@@ -184,8 +165,6 @@ export function prepareLoadedProfileSettings(
     parsed.settings?.agentLaunchChoices === undefined ||
     JSON.stringify(parsed.settings.agentLaunchChoices) !==
       JSON.stringify(migratedAgentPermission.agentLaunchChoices) ||
-    parsed.settings?.agentDefaultArgs?.devin !==
-      migratedAgentYoloDefaults.agentDefaultArgs?.devin ||
     hasUnsupportedTuiAgentArgs('opencode', parsed.settings?.agentDefaultArgs?.opencode)
   ) {
     markNeedsSave()

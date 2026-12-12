@@ -15,7 +15,6 @@ import {
   type PairedFolderChildren
 } from './workspace-cleanup-paired-folder-children'
 import { scanWorkspaceCleanup } from '../../ipc/workspace-cleanup/workspace-cleanup-scan'
-import { backfillWorkspaceCleanupPRCache } from '../../ipc/workspace-cleanup/workspace-cleanup-pr-backfill'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -49,7 +48,6 @@ import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanu
 import {
   cleanupInputWithoutGit,
   dirtyEditorWorktreeIds,
-  findBotCleanupPRBackfillIds,
   isOwnedCleanupSummary,
   listWorkspaceCleanupOwnedRepos,
   needsCleanupGitEvidence,
@@ -158,15 +156,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
       globalRules,
       scopedWorktreeId
     })
-    // When general rules are on, backfill before getWorktreePs so active/live blockers reflect post-backfill state.
-    if (anyGeneralRuleEnabled && !repoOverride) {
-      await backfillWorkspaceCleanupPRCache({
-        store,
-        runtime,
-        worktreeId: scopedWorktreeId,
-        signal
-      })
-    }
+    // Re-read the inventory before evidence collection so folder projections reflect the catalog.
     const readPairedFolderChildren =
       args.readPairedFolderChildren ?? pairedFolderChildrenOnce(runtime)
     const loadSummaries = async () => {
@@ -186,49 +176,9 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
               : owned
       return { membership, summaries }
     }
-    let { membership, summaries } = await loadSummaries()
-    const scopedIds = repoOverride
-      ? summaries
-          .filter((s) => hasEnabledGeneralWorkspaceCleanupRule(policies.get(s.repoId)!.rules))
-          .map((s) => s.worktreeId)
-      : []
-    if (scopedIds.length > 0) {
-      await backfillWorkspaceCleanupPRCache({ store, runtime, worktreeIds: scopedIds, signal })
-      ;({ membership, summaries } = await loadSummaries())
-    }
+    const { membership, summaries } = await loadSummaries()
     const basePre = { store, runtime, anyRuleEnabled, readAutomationIndex, signal }
-    let preGit = await collectBotCleanupPreGitContext({ ...basePre, summaries })
-
-    // Backfill PR cache for candidate bot worktrees and any bot-associated stale unlinked closed PRs.
-    const backfillIds = await findBotCleanupPRBackfillIds({
-      summaries,
-      repos,
-      policies,
-      store,
-      runtime,
-      preGit,
-      anyRuleEnabled,
-      anyGeneralRuleEnabled,
-      hasRepoOverride: repoOverride !== undefined,
-      alreadyBackfilledIds: scopedIds,
-      now: args.reviewNow ? args.reviewNow() : now,
-      signal
-    })
-    const isRecheck = worktreeId !== undefined || folderKey !== undefined
-    if (backfillIds.length > 0) {
-      await backfillWorkspaceCleanupPRCache({
-        store,
-        runtime,
-        worktreeIds: backfillIds,
-        includeClosedUnlinked: true,
-        signal
-      })
-      // Full passes reuse the first inventory (removals always run a fresh pre-removal recheck); rechecks refresh after backfill.
-      if (isRecheck) {
-        ;({ membership, summaries } = await loadSummaries())
-        preGit = await collectBotCleanupPreGitContext({ ...basePre, summaries })
-      }
-    }
+    const preGit = await collectBotCleanupPreGitContext({ ...basePre, summaries })
 
     const gitTargets = summaries
       .filter((summary) =>

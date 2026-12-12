@@ -7,16 +7,9 @@ import { MANAGED_AGENT_HOOK_TARGETS } from '../../../shared/agent-hook-listener/
 import { normalizeDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { TuiAgentDetectionCommand } from '../../../shared/agent-launch/catalog/tui-agent-detection-commands'
-import { parseClaudeCliVersionOutput } from '../../claude/cli-capabilities/claude-hook-event-versions'
 
 export type ManagedHookDetectionSettings = Partial<
-  Pick<
-    GlobalSettings,
-    | 'agentCmdOverrides'
-    | 'disabledTuiAgents'
-    | 'agentStatusHooksEnabled'
-    | 'claudeSubagentNavigationEnabled'
-  >
+  Pick<GlobalSettings, 'agentCmdOverrides' | 'disabledTuiAgents' | 'agentStatusHooksEnabled'>
 > | null
 
 export function buildManagedHookDetectionCommands(
@@ -35,8 +28,7 @@ export function buildManagedHookDetectionCommands(
       }
       return [...commands].map((cmd) => ({
         id: target.tuiAgent,
-        cmd,
-        ...(target.agent === 'claude' ? { reportVersion: true as const } : {})
+        cmd
       }))
     }
   )

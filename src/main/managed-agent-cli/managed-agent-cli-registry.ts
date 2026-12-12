@@ -2,16 +2,6 @@
 
 import { basename, delimiter, dirname } from 'node:path'
 import type { ManagedAgentCli } from '../node-runtime/managed-runtime-release'
-import {
-  CLAUDE_MANAGED_RUNTIME,
-  claudeManagedExecutable,
-  claudeManagedPlatform
-} from '../claude/managed-runtime/claude-managed-runtime'
-import {
-  CODEX_MANAGED_RUNTIME,
-  codexManagedExecutable,
-  codexManagedTarget
-} from '../codex/managed-runtime/codex-managed-runtime'
 import { acpRegistryManagedRuntime } from '../acp/registry/acp-registry-managed-runtime'
 import {
   OPENCODE2_MINIMUM_VERSIONS,
@@ -20,24 +10,13 @@ import {
 import { readInheritedPath } from '../ipc/pty/host-env/path'
 import { resolvePathEnvKey } from '../pty/environment/windows-path-segment-merge'
 
-// Google's installer keeps agy current itself, so it stays the user's own install.
-export const MANAGED_AGENT_CLI_IDS = ['claude', 'codex', 'opencode', 'opencode2'] as const
+export const MANAGED_AGENT_CLI_IDS = ['opencode', 'opencode2'] as const
 export type ManagedAgentCliId = (typeof MANAGED_AGENT_CLI_IDS)[number]
 
 const openCodeBinary = (platform: NodeJS.Platform): string =>
   platform === 'win32' ? 'opencode.exe' : 'opencode'
 
 const MANAGED_AGENT_CLIS: Record<ManagedAgentCliId, ManagedAgentCli> = {
-  claude: {
-    runtime: CLAUDE_MANAGED_RUNTIME,
-    available: () => claudeManagedPlatform() !== null,
-    executable: claudeManagedExecutable
-  },
-  codex: {
-    runtime: CODEX_MANAGED_RUNTIME,
-    available: () => codexManagedTarget() !== null,
-    executable: codexManagedExecutable
-  },
   opencode: acpRegistryManagedRuntime({
     label: 'OpenCode',
     agent: 'opencode',

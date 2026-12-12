@@ -13,7 +13,6 @@ import type { AgentAwakeService } from '../../power/agent-awake-service'
 import { isAgentStatusHooksEnabledForAgent } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { applyElectronProxySettings } from '../../network/proxy-settings'
 import { applyBrowserSessionProxies } from '../../browser/sessions/proxy/browser-session-proxy'
-import { applyProxyToElectronUpdaterSession } from '../../updater/lifecycle/electron-updater-proxy-session'
 import { browserSessionRegistry } from '../../browser/sessions/profiles/browser-session-registry'
 import { prepareLocalWorktreeRootsForRepos } from '../../workspaces/creation/worktree-root-preparation'
 import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/creation/worktree-base-directory-watcher'
@@ -55,8 +54,7 @@ export async function applySettingsUpdateSideEffects(args: {
     // Start every authority before yielding so requests cannot enter between their barriers.
     const [defaultSessionResult, browserSessionsResult] = await Promise.allSettled([
       applyElectronProxySettings(result),
-      applyBrowserSessionProxies(browserSessionRegistry.listProfiles(), result),
-      applyProxyToElectronUpdaterSession(result)
+      applyBrowserSessionProxies(browserSessionRegistry.listProfiles(), result)
     ])
     if (defaultSessionResult.status === 'rejected') {
       console.warn('[settings] failed to apply network proxy settings')
@@ -70,8 +68,6 @@ export async function applySettingsUpdateSideEffects(args: {
       normalizeComputerAwakeMode(result.computerAwakeMode, result.keepComputerAwakeWhileAgentsRun)
     )
   }
-  const { getClaudeAgentViewService } = await import('../../claude/agent-view/agent-view-service')
-  await getClaudeAgentViewService().reconcile(result)
   const hookSettingChanged =
     ('agentStatusHooksEnabled' in sanitizedArgs &&
       (result.agentStatusHooksEnabled ||

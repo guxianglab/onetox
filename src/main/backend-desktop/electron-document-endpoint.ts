@@ -2,11 +2,9 @@ import type { IpcMainInvokeEvent } from 'electron'
 import type { DocumentDeliveryEndpoint } from '../../shared/backend/document-delivery-endpoint'
 import { abortWhenRendererGone } from '../ipc/renderer-requests/renderer-lifetime-abort'
 import { addFanoutListeners } from '../runtime/events/event-listener-fanout'
-import { recordCoalescedDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 
 // An error page commits without did-navigate; these fire after it, so a token check retires on them.
 const DOCUMENT_REPLACEMENT_EVENTS = ['did-fail-load', 'dom-ready'] as const
-const DOCUMENT_REFUSAL_BREADCRUMB_INTERVAL_MS = 60_000
 const DOCUMENT_REPLACED_MESSAGE = 'The window that started this request moved to another page'
 
 function readFrameToken(frame: { readonly frameToken: string } | null | undefined): string | null {
@@ -34,24 +32,7 @@ export function electronDocumentEndpoint(
   return {
     hostId: sender.id,
     isGone: () => sender.isDestroyed(),
-    isCurrent: () => {
-      if (isCurrent()) {
-        return true
-      }
-      if (!sender.isDestroyed()) {
-        recordCoalescedDurableCrashBreadcrumb({
-          name: 'renderer_document_refused',
-          data: {
-            isCrashed: sender.isCrashed(),
-            hasFrame: documentToken !== null,
-            liveFrame: readFrameToken(sender.mainFrame) !== null
-          },
-          coalesceKey: `renderer_document_refused:${sender.id}`,
-          minIntervalMs: DOCUMENT_REFUSAL_BREADCRUMB_INTERVAL_MS
-        })
-      }
-      return false
-    },
+    isCurrent: () => isCurrent(),
     // Fenced per send: between a replacement commit and its retirement event, nothing reaches the new page.
     send: (channel, payload) => {
       if (isCurrent()) {

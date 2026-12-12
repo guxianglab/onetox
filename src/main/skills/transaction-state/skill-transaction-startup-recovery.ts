@@ -16,7 +16,6 @@ import {
   readSkillRemovalRecoveryJournal,
   recoverSkillRemovalTransaction
 } from '../managed-remove/skill-remove-recovery'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import { WslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 import { readSkillPlacementRecoveryJournal } from '../provider-placement/skill-placement-recovery-journal'
 import {
@@ -287,20 +286,5 @@ async function recoverPendingSkillTransactionsUnobserved(
 export async function recoverPendingSkillTransactions(
   stateDirectory: string
 ): Promise<SkillTransactionStartupRecoveryReport> {
-  const operation = startSkillPhaseOperation({ phase: 'recovery', destination: 'startup' })
-  try {
-    const report = await recoverPendingSkillTransactionsUnobserved(stateDirectory)
-    operation.complete({
-      status: report.failures.length || report.truncated ? 'partial' : 'complete',
-      scannedCount: report.scanned,
-      recoveredCount: report.recovered,
-      failureCount: report.failures.length,
-      orphanCount: report.orphanedExtractionsRecovered + report.orphanedLocksReclaimed,
-      truncated: report.truncated
-    })
-    return report
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await recoverPendingSkillTransactionsUnobserved(stateDirectory)
 }

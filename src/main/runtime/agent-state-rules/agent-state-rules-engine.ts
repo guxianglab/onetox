@@ -1,6 +1,6 @@
 import type { AgentStatus } from '../../../shared/agent-status/title/agent-title-core'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import { hasAntigravityIdleComposerBody } from '../../../shared/terminal/input/antigravity-composer'
+
 import { compileScreenCondition } from './agent-state-rule-matchers'
 import { compiledFromActiveAgentStateRules } from './active-agent-state-rules'
 import {
@@ -88,14 +88,7 @@ export function compileAgentRules(file: AgentStateRulesFile): CompiledRule[] {
   return file.rules
     .toSorted((left, right) => right.priority - left.priority)
     .map((rule) => {
-      const baseMatches = compileCondition(rule.when, file)
-      // Why: row-by-row JSON rules cannot verify arbitrary-width wrapped Antigravity placeholders;
-      // require the bottom-most composer body to match `>` or an exact official mode placeholder.
-      const matches =
-        file.id === 'antigravity' && rule.when.region === 'screen' && rule.answer.state === 'idle'
-          ? (reads: RegionReads) =>
-              baseMatches(reads) && readThen(reads.screen, hasAntigravityIdleComposerBody)
-          : baseMatches
+      const matches = compileCondition(rule.when, file)
       return {
         verdict: { ruleId: rule.id, ...rule.answer },
         region: rule.when.region,

@@ -16,12 +16,6 @@ import {
   type WorktreeSortOrderRequest
 } from '../../../persistence/worktree-sort-order-write'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import {
-  isWslMoveSourceHost,
-  isWslMoveWorkspaceBlocked,
-  shouldDropWslMoveProjectUpdate,
-  wslMoveProjectRefForWorkspace
-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { RuntimeLineageError, explicitParentError } from '../lineage/runtime-lineage-error'
 import type { ResolvedWorkspaceParent } from '../lineage/runtime-worktree-lineage-resolution'
 import { assertParentInAnotherStore } from '../lineage/cross-store-parent-store-check'
@@ -73,16 +67,6 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
     : undefined
   let nextParentRepoId: string | undefined
   const executionHostId = worktree.identity?.executionHostId ?? worktree.hostId
-  if (
-    isWslMoveSourceHost(executionHostId) &&
-    shouldDropWslMoveProjectUpdate(
-      args.store,
-      wslMoveProjectRefForWorkspace(worktree.id),
-      lineage ? args.updates : metaUpdates
-    )
-  ) {
-    return worktree
-  }
   const target = worktreeRowTarget(args.store, { id: worktree.id, hostId: executionHostId })
   if (!target) {
     throw new Error('selector_ambiguous')
@@ -210,11 +194,11 @@ export function persistRuntimeManagedWorktreeSortOrder(args: {
   notifyChanged: (repoId: string, sortOrders?: WorktreeSortOrderUpdate[]) => void
 }): { updated: number } {
   const repos = createRepoRowExecutionHostLookup(args.store.getRepos())
-  // Skip moving projects but save/publish the rest; report only written orders.
+  // Nothing blocks sort-order writes anymore; WSL project moves are gone.
   const updates = writeWorktreeSortOrder(
     args.store,
     { orderedIds: args.orderedIds, hostIds: args.hostIds },
-    (worktreeId) => isWslMoveWorkspaceBlocked(args.store, worktreeId),
+    () => false,
     Date.now(),
     repos
   )

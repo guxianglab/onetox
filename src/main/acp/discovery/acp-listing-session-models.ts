@@ -16,7 +16,6 @@ import {
   type AcpSessionStarted,
   type AcpSessionStartOptions
 } from '../protocol/acp-session-setup'
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
 import { acpConfiguredSelection } from '../options/acp-new-session-model'
 import {
@@ -96,7 +95,6 @@ export async function readSessionModels(
   onSessionStarted?: (sessionId: string) => void,
   authContext?: {
     env: Readonly<Record<string, string>>
-    antigravityChatAuth?: AntigravityChatAuthConfig
   },
   configEfforts?: ReadonlyMap<string, readonly AgentSessionOptionChoice[]>
 ): Promise<AcpReadSessionModelsResult> {
@@ -108,7 +106,7 @@ export async function readSessionModels(
     throw new Error(`${spec.agent} cannot delete a session, so it lists its models only in chats`)
   }
   const auth = authContext
-    ? acpSessionAuthOptions(spec, initialized, authContext.env, authContext.antigravityChatAuth)
+    ? acpSessionAuthOptions(spec, initialized, authContext.env)
     : undefined
   const started = await startListingSession(connection, workspace, operation, auth)
   onSessionStarted?.(started.sessionId)
@@ -272,7 +270,7 @@ export async function readSessionModels(
     // when the session lists it, else where it opened, so a removed model cannot stay the default.
     const settings = acpConfiguredSelection(
       spec.dialect,
-      await spec.configuredModel(authContext.env, authContext.antigravityChatAuth),
+      await spec.configuredModel(authContext.env),
       started.response.models?.availableModels,
       models
     )

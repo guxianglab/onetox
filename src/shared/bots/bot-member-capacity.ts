@@ -10,7 +10,7 @@ import {
   linearMembersOf,
   type BotMember
 } from '../bot-types'
-import { CONNECTOR_CLIENT_LIMITS } from '../connectors/connector-cloud-contract'
+import { CONNECTOR_CLIENT_LIMITS } from '../connectors/connector-client-limits'
 
 const BotMembersFullSchema = lazyZodSchema(() =>
   z.object({

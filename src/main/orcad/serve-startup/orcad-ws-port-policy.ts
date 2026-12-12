@@ -1,5 +1,5 @@
 import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
-import { DEFAULT_WS_PORT } from '../../runtime/rpc/server/runtime-rpc-pairing-types'
+import { DEFAULT_WS_PORT } from '../../runtime/rpc/server/runtime-rpc-request-admission'
 import {
   clearWsFallbackPort,
   readWsFallbackPort,

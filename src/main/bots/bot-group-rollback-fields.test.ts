@@ -17,7 +17,7 @@ const ATLAS = {
   joinedAfter: 0,
   name: 'Atlas',
   avatar: null,
-  agent: 'claude' as const
+  agent: 'opencode' as const
 }
 
 const databases: OrchestrationDb[] = []

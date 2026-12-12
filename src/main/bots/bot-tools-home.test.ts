@@ -64,7 +64,7 @@ describe('bot-tools-home', () => {
     }
     const nonCliHome: BotToolsHome = {
       ...base,
-      agent: 'antigravity'
+      agent: 'dsh'
     }
 
     expect(hasBotToolsCli(claudeHome)).toBe(true)

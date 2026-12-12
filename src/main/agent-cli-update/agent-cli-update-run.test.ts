@@ -23,13 +23,12 @@ vi.mock('./agent-cli-latest-release', () => ({ latestAgentCliRelease }))
 vi.mock('./agent-cli-model-requirements', () => ({ readModelsNeedingCliUpdate: async () => [] }))
 
 import { checkAgentCliUpdates, runAgentCliUpdate } from './agent-cli-update-service'
-import type { AgentCliReleaseSource } from './agent-cli-latest-release'
 
 const cliAt = (program: string) => ({
   program,
   realPath: program,
   env: {},
-  command: 'claude',
+  command: 'opencode',
   version: { prefixArgs: [], env: {} }
 })
 
@@ -52,43 +51,21 @@ beforeEach(() => {
 })
 
 describe('runAgentCliUpdate', () => {
-  it('keeps npm Claude current while the native release leads npm latest', async () => {
-    found = '/nvm/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe'
-    onDisk = new Map([[found, '2.1.337']])
-    update = () => {}
-    latestAgentCliRelease.mockImplementation(async (source: AgentCliReleaseSource) =>
-      source.kind === 'claude-npm' ? '2.1.337' : '2.1.339'
-    )
-
-    expect(await checkAgentCliUpdates({}, ['claude'])).toEqual({
-      updates: [],
-      current: ['claude']
-    })
-    expect(await runAgentCliUpdate('claude', {})).toEqual({ ok: true })
-
-    found = '/native/claude/versions/2.1.337'
-    onDisk.set(found, '2.1.337')
-    expect(await checkAgentCliUpdates({}, ['claude'])).toMatchObject({
-      updates: [{ agent: 'claude', installedVersion: '2.1.337', latestVersion: '2.1.339' }],
-      current: []
-    })
-  })
-
   it('reads the CLI a new chat finds once the update moved it', async () => {
-    onDisk = new Map([['/old/bin/claude', '1.0.0']])
-    found = '/old/bin/claude'
+    onDisk = new Map([['/old/bin/opencode', '1.0.0']])
+    found = '/old/bin/opencode'
     update = () => {
-      onDisk.set('/new/bin/claude', '2.0.0')
-      found = '/new/bin/claude'
+      onDisk.set('/new/bin/opencode', '2.0.0')
+      found = '/new/bin/opencode'
     }
 
-    expect(await runAgentCliUpdate('claude', {})).toEqual({ ok: true })
+    expect(await runAgentCliUpdate('opencode', {})).toEqual({ ok: true })
   })
 
   it('answers checks asked before and during an update with the updated version', async () => {
-    onDisk = new Map([['/slow/bin/claude', '1.0.0']])
-    found = '/slow/bin/claude'
-    update = () => onDisk.set('/slow/bin/claude', '2.0.0')
+    onDisk = new Map([['/slow/bin/opencode', '1.0.0']])
+    found = '/slow/bin/opencode'
+    update = () => onDisk.set('/slow/bin/opencode', '2.0.0')
     let lookupStarted = () => {}
     const started = new Promise<void>((resolve) => {
       lookupStarted = resolve
@@ -101,15 +78,15 @@ describe('runAgentCliUpdate', () => {
       })
     })
 
-    const before = checkAgentCliUpdates({}, ['claude'])
+    const before = checkAgentCliUpdates({}, ['opencode'])
     await started
-    const run = runAgentCliUpdate('claude', {})
-    const during = checkAgentCliUpdates({}, ['claude'])
+    const run = runAgentCliUpdate('opencode', {})
+    const during = checkAgentCliUpdates({}, ['opencode'])
     answerLookup()
 
     expect(await run).toEqual({ ok: true })
-    expect(await before).toEqual({ updates: [], current: ['claude'] })
-    expect(await during).toEqual({ updates: [], current: ['claude'] })
+    expect(await before).toEqual({ updates: [], current: ['opencode'] })
+    expect(await during).toEqual({ updates: [], current: ['opencode'] })
   })
 
   it('reports success when the update fails but the CLI is already the latest', async () => {
@@ -128,46 +105,23 @@ describe('runAgentCliUpdate', () => {
 
   it('names the CLI Orca reads when the update landed in a copy shadowed by it', async () => {
     onDisk = new Map([
-      ['/npm/bin/claude', '1.0.0'],
-      ['/home/bin/claude', '1.0.0']
+      ['/npm/bin/opencode', '1.0.0'],
+      ['/home/bin/opencode', '1.0.0']
     ])
-    found = '/npm/bin/claude'
-    update = () => onDisk.set('/home/bin/claude', '2.0.0')
+    found = '/npm/bin/opencode'
+    update = () => onDisk.set('/home/bin/opencode', '2.0.0')
 
-    const failed = await runAgentCliUpdate('claude', {})
+    const failed = await runAgentCliUpdate('opencode', {})
 
     expect(failed).toMatchObject({ ok: false })
     expect(failed.ok ? '' : failed.output).toContain(
-      'Orca reads Claude Code 1.0.0 from /npm/bin/claude; the latest release is 2.0.0.'
+      'Orca reads opencode 1.0.0 from /npm/bin/opencode; the latest release is 2.0.0.'
     )
     // The user drops the shadowing PATH entry; the check now reads the updated copy at its latest release.
-    found = '/home/bin/claude'
-    expect(await checkAgentCliUpdates({}, ['claude'])).toEqual({
+    found = '/home/bin/opencode'
+    expect(await checkAgentCliUpdates({}, ['opencode'])).toEqual({
       updates: [],
-      current: ['claude']
+      current: ['opencode']
     })
-  })
-
-  it('keeps unified Cursor CLI current and accepts legacy-to-unified migration updates', async () => {
-    latestAgentCliRelease.mockImplementation(async (source: AgentCliReleaseSource) =>
-      source.kind === 'grok-unified' ? '2.0.15' : '2026.12.04'
-    )
-
-    // Unified 2.0.15 must compare against the unified feed (2.0.15), not ACP registry (2026.12.04).
-    found = '/Users/a/.grok/downloads/agent-host-2.0.15-macos-aarch64'
-    onDisk = new Map([[found, '2.0.15']])
-    expect(await checkAgentCliUpdates({}, ['cursor'])).toEqual({
-      updates: [],
-      current: ['cursor']
-    })
-
-    // Legacy dated Cursor CLI migrating to unified 2.0.15 during `cursor-agent update` succeeds.
-    found = '/Users/a/.local/share/cursor-agent/versions/2026.10.20/cursor-agent'
-    onDisk = new Map([[found, '2026.10.20']])
-    update = () => {
-      found = '/Users/a/.grok/downloads/agent-host-2.0.15-macos-aarch64'
-      onDisk.set(found, '2.0.15')
-    }
-    expect(await runAgentCliUpdate('cursor', {})).toEqual({ ok: true })
   })
 })

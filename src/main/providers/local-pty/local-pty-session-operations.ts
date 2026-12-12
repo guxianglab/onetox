@@ -5,7 +5,6 @@ import { readPtsName } from '../../pty/process-retirement/node-pty-pts-name'
 import { readPtyForegroundGroup } from '../../pty/process-retirement/pty-master-foreground-observation'
 import { signalPosixPtyForegroundGroup } from '../../pty/process-retirement/posix-pty-foreground-group'
 import { ptyShellProcessId } from '../../windows/windows-pty-job'
-import { isWslAvailableAsync } from '../../wsl/discovery/wsl-availability'
 import { resolveGitBashPath } from '../../pty/shell-startup/git-bash'
 import { resolveProcessCwd } from '../working-directory/process-cwd'
 import {
@@ -18,7 +17,6 @@ import {
   ptyTerminalHandle,
   ptyWorktreeId,
   ptyWslDistroById,
-  ptyWslGuestRootById,
   startupIngressByPty,
   type DataCallback,
   type ExitCallback
@@ -139,8 +137,7 @@ export async function listLocalPtyProcesses(ptyIds?: readonly string[]): Promise
     title: proc.process || getPtyShellName(id) || 'shell',
     ...(ptyWorktreeId.get(id) ? { worktreeId: ptyWorktreeId.get(id) } : {}),
     ...(ptyTerminalHandle.get(id) ? { terminalHandle: ptyTerminalHandle.get(id) } : {}),
-    ...(ptyWslDistroById.has(id) ? { wslDistro: ptyWslDistroById.get(id) ?? null } : {}),
-    ...(ptyWslGuestRootById.has(id) ? { wslGuestRoot: ptyWslGuestRootById.get(id) } : {})
+    ...(ptyWslDistroById.has(id) ? { wslDistro: ptyWslDistroById.get(id) ?? null } : {})
   }))
 }
 
@@ -162,9 +159,6 @@ export async function getLocalPtyProfiles(): Promise<{ name: string; path: strin
     const gitBashPath = resolveGitBashPath()
     if (gitBashPath) {
       profiles.push({ name: 'Git Bash', path: gitBashPath })
-    }
-    if (await isWslAvailableAsync()) {
-      profiles.push({ name: 'WSL', path: 'wsl.exe' })
     }
     return profiles
   }

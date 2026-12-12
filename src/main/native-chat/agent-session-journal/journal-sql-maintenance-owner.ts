@@ -13,7 +13,7 @@ import type { JournalSqlActivity } from './journal-sql-activity'
 export function createJournalSqlMaintenance(
   writer: Pick<
     JournalSqlOwner,
-    'maintain' | 'onStoredOutputWrites' | 'startDeferredIndexes' | 'mutationGeneration'
+    'maintain' | 'startDeferredIndexes' | 'mutationGeneration'
   >,
   readers: JournalSqlReaderPool,
   conversions: JournalBackgroundConversions,
@@ -35,8 +35,6 @@ export function createJournalSqlMaintenance(
       options.onMaintenanceTick?.()
     }
   )
-  // Writes turned back on: the saved-output pass resumes from its cursor.
-  writer.onStoredOutputWrites = (enabled) => enabled && maintenance.storedOutput.resume()
   if (legacySource !== null) {
     const retirement = new JournalLegacyRetirement(
       legacySource,

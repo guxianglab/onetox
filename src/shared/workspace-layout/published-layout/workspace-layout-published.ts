@@ -93,7 +93,6 @@ export type PublishedEditorFile = Pick<
   | 'readOnly'
   | 'liveTail'
   | 'runtimeEnvironmentId'
-  | 'externalSshTargetId'
 >
 
 /** `createdAt` is optional on the wire: a host from before it was published omits it. */
@@ -119,12 +118,7 @@ export function publishEditorView(editorView: LayoutEditorView): LayoutEditorVie
       filePath: file.filePath,
       relativePath: file.relativePath,
       language: file.language,
-      ...pickStoredFields(file, [
-        'worktreeId',
-        'runtimeEnvironmentId',
-        'externalSshTargetId',
-        'readOnly'
-      ])
+      ...pickStoredFields(file, ['worktreeId', 'runtimeEnvironmentId', 'readOnly'])
     }
   }
 }
@@ -134,12 +128,7 @@ export function publishEditorFile(file: LayoutEditorFile): PublishedEditorFile {
     filePath: file.filePath,
     relativePath: file.relativePath,
     language: file.language,
-    ...pickStoredFields(file, [
-      'readOnly',
-      'liveTail',
-      'runtimeEnvironmentId',
-      'externalSshTargetId'
-    ])
+    ...pickStoredFields(file, ['readOnly', 'liveTail', 'runtimeEnvironmentId'])
   }
 }
 

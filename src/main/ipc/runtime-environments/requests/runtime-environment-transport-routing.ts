@@ -7,11 +7,7 @@ import { getPreferredPairedRuntimeConnection } from '../../../../shared/remote-r
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { prepareFencedRuntimeRequest } from './runtime-environment-request-preparation'
-import {
-  requireWslHostWithoutStart,
-  wakeIdleStoppedWslHost,
-  type ManagedRuntimeCallPreparation
-} from '../managed-orcad/runtime-environment-managed-tunnel'
+import type { ManagedRuntimeCallPreparation } from './runtime-environment-request-preparation'
 import type * as Rpc from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import '../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import { withRuntimeUnreachableHint } from './runtime-environment-unreachable-hint'
@@ -78,17 +74,7 @@ export async function callPairedRuntimeEnvironment(
 ): Promise<Rpc.RuntimeRpcResponse<unknown>> {
   const rawParams = prepareSharedHostOutboundParams(selector, method, params)
   if (method === 'status.get' && !options?.observeOnly) {
-    let statusOptions = options
-    // Why: the status probe dials on its own, so a no-start caller's WSL host is checked first.
-    if (options?.preparation) {
-      const { preparation, ...rest } = options
-      await requireWslHostWithoutStart(userDataPath, selector, preparation)
-      statusOptions = rest
-    }
     const environment = await resolveEnvironment(userDataPath, selector)
-    if (options?.wake) {
-      await wakeIdleStoppedWslHost(environment.id)
-    }
     const failure = runtimeEnvironmentRevisionFailure(
       environment,
       expectedEnvironmentPairingRevision,
@@ -100,7 +86,7 @@ export async function callPairedRuntimeEnvironment(
         userDataPath,
         selector,
         timeoutMs,
-        statusOptions,
+        options,
         expectedEnvironmentPairingRevision === undefined
       )
     )

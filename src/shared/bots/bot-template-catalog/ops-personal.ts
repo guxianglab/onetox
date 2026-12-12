@@ -120,42 +120,5 @@ export const BOT_TEMPLATES_PERSONAL: readonly BotTemplate[] = [
       'Yesterday: merged #4121, relay retry. Agents finished 2 workspaces.',
       'Today: ORC-702, review #4130.'
     ]
-  },
-  {
-    id: 'email-digest',
-    category: 'personal',
-    name: 'Email digest',
-    line: 'Twice a day, the emails that need a reply from you.',
-    firstChat:
-      'Reads today’s inbox and lists emails that need your reply, newest first. It never sends email.',
-    mascot: 'I1',
-    watches: 'Your inbox',
-    does: 'Lists emails that need a reply from you, newest first. Never sends email.',
-    reports: 'Here, weekdays at 9 AM and 2 PM',
-    connectors: ['google'],
-    schedules: [
-      {
-        id: 'morning',
-        when: 'Weekdays at 9 AM',
-        what: 'Emails that need you',
-        rrule: '0 9 * * 1-5',
-        prompt:
-          'List emails since yesterday afternoon that need a reply from my owner, newest first, one line each. Skip newsletters and notifications. Never send email.'
-      },
-      {
-        id: 'afternoon',
-        when: 'Weekdays at 2 PM',
-        what: 'Emails that need you',
-        rrule: '0 14 * * 1-5',
-        prompt:
-          'List emails since this morning that need a reply from my owner, newest first, one line each. Skip newsletters and notifications. Never send email.'
-      }
-    ],
-    events: [],
-    skills: [],
-    example: [
-      '2 need a reply: the security review date, and an invoice question.',
-      '14 newsletters skipped.'
-    ]
   }
-]
+];

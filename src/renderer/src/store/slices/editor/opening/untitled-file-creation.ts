@@ -24,7 +24,6 @@ export type UntitledFileCreationContext = {
   target: RuntimeClientTarget
   /** Absent for the floating workspace, whose files no host owns. */
   operationProvenance?: EditorFileOperationProvenance
-  expectedSshConnectionGeneration?: number
   expectedSshTargetId?: string
   expectedExecutionHostId?: 'local' | `ssh:${string}`
   assertOperationCurrent?: () => void
@@ -66,7 +65,6 @@ export async function createUntitledFileInActiveWorkspace(
       connectionId: operationContext.connectionId,
       target: operationContext.target,
       operationProvenance,
-      expectedSshConnectionGeneration: operationContext.expectedSshConnectionGeneration,
       expectedSshTargetId: operationContext.expectedSshTargetId,
       expectedExecutionHostId: operationContext.expectedExecutionHostId,
       assertOperationCurrent: () =>
@@ -137,7 +135,6 @@ async function openSeededUntitledFile(
           newFile: { extension, content: await readContent() },
           operationProvenance: context.operationProvenance,
           expectedSshTargetId: context.expectedSshTargetId,
-          expectedSshConnectionGeneration: context.expectedSshConnectionGeneration,
           expectedExecutionHostId: context.expectedExecutionHostId,
           assertOperationCurrent: context.assertOperationCurrent
         }

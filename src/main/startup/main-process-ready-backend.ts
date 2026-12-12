@@ -18,7 +18,6 @@ import { handleElectronProxyLogin } from '../network/electron-proxy-credentials'
 import { installElectronProxyRequestGuard } from '../network/electron-proxy-request-guard'
 import { applyElectronProxySettings } from '../network/proxy-settings'
 import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
-import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import * as activation from '../window/activation/foreground-activation-policy'
 import { logStartupMilestone } from './diagnostics/startup-diagnostics'
 import { updateGpuAccelerationAboutPanel } from './gpu-recovery/gpu-lifecycle'
@@ -52,7 +51,6 @@ export async function initializeBackendOwnedMainProcessReady(
     )
     handleBrowserGuestLogin(event, webContents, details, authInfo, callback)
   })
-  const canonicalUserDataPath = getCanonicalUserDataPath()
   app.on(
     'certificate-error',
     (event, webContents, url, error, certificate, callback, isMainFrame) =>

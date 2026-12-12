@@ -1,12 +1,6 @@
 import { parentPort } from 'node:worker_threads'
 import { handleOpenCodeSqliteRequest } from '../native-chat/opencode-reader/reader-transport/session-scanner-opencode-sqlite-dispatch'
 import type { OpenCodeSqliteWorkerRequest } from '../native-chat/opencode-reader/reader-transport/session-scanner-opencode-sqlite-worker-protocol'
-import {
-  isOrcaJournalSqliteRequest,
-  type OrcaJournalSqliteRequest,
-  type OrcaJournalSqliteResponse
-} from '../ai-vault/scanners/orca-journal/orca-journal-sqlite-protocol'
-import { handleOrcaJournalSqliteRequest } from '../ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-dispatch'
 import { handleForeignSqliteReaderRequest } from './foreign-sqlite-reader-dispatch'
 import type {
   ForeignSqliteReaderRequest,
@@ -16,17 +10,14 @@ import { installWorkerSendLedger } from '../worker-threads/worker-send-ledger'
 
 installWorkerSendLedger('orca-foreign-sqlite-reader')
 
-// Keep OpenCode dispatch separate because SSH/WSL relays bundle it without the other readers.
+// Keep OpenCode dispatch separate because relays bundle it without the other readers.
 
 if (!parentPort) {
   throw new Error('Foreign SQLite reader worker must run with a parent port.')
 }
 const port = parentPort
 
-type ReaderRequest =
-  | OpenCodeSqliteWorkerRequest
-  | ForeignSqliteReaderRequest
-  | OrcaJournalSqliteRequest
+type ReaderRequest = OpenCodeSqliteWorkerRequest | ForeignSqliteReaderRequest
 
 // A Record so a new OpenCode request kind fails typecheck until it is routed here.
 const OPENCODE_REQUEST_KINDS: Record<OpenCodeSqliteWorkerRequest['kind'], true> = {
@@ -48,14 +39,9 @@ function isOpenCodeRequest(request: ReaderRequest): request is OpenCodeSqliteWor
   return Object.hasOwn(OPENCODE_REQUEST_KINDS, request.kind)
 }
 
-function handle(
-  request: ReaderRequest
-): Promise<ForeignSqliteReaderResponse | OrcaJournalSqliteResponse> {
+function handle(request: ReaderRequest): Promise<ForeignSqliteReaderResponse> {
   if (isOpenCodeRequest(request)) {
     return handleOpenCodeSqliteRequest(request)
-  }
-  if (isOrcaJournalSqliteRequest(request)) {
-    return Promise.resolve(handleOrcaJournalSqliteRequest(request))
   }
   return Promise.resolve(handleForeignSqliteReaderRequest(request))
 }

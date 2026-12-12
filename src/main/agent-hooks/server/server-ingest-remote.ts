@@ -5,12 +5,6 @@ import {
   MAX_PANE_KEY_LEN,
   warnOnHookEnvOrVersionMismatch
 } from '../../../shared/agent-hook-listener/listener-limits'
-import {
-  canAcceptClaudeCompactCompletion,
-  isClaudeCompactCompletionConsumed,
-  markClaudeCompactCompletionConsumed,
-  resolveLegacyCompactTrigger
-} from '../../../shared/agent-hook-listener/providers/claude/lifecycle/claude-compact-completion'
 import { launchTokenHash } from '../../../shared/agent-hook-listener/transport/agent-hook-spool'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import type { IncomingAgentHookEvent } from './server-types'
@@ -100,13 +94,11 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
     }
     let tabId = paneKey !== physicalPaneKey ? parsedPaneKey.tabId : reportedTabId
     const fields = normalizeRemoteEnvelopeFields(envelope)
-    const { hostTurnEnd, claudeSettledRequests, ...envelopeFields } = fields
+    const { hostTurnEnd, ...envelopeFields } = fields
     const {
       hookEventName,
       source,
-      providerPromptId,
       opensTurn,
-      compactTrigger,
       worktreeId: reportedWorktreeId,
       providerSession,
       agentPresence
@@ -142,7 +134,7 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
     // Later restatements are matched on worktree and session, so one that omits either must not clear it.
     const restatedRow = envelope.restatesClientRow === true ? shownRow : undefined
     // Restore shed fields only against a matching digest and turn; a restated row supplies that turn.
-    let normalizedPayload = restoreShedStatusFields(
+    const normalizedPayload = restoreShedStatusFields(
       validatedPayload,
       envelope.shedFields,
       shownRow?.payload
@@ -189,58 +181,6 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
       // Rebind the resolved stable key so a new session cannot inherit retired observation order.
       this.observations.rebind(paneKey)
     }
-    const previousStatus = this.state.lastStatusByPaneKey.get(paneKey)
-    let acceptedCompactCompletion = false
-    if (hookEventName === 'PreCompact' || hookEventName === 'PostCompact') {
-      // PreCompact alone proves no completed compact, including on older peers.
-      if (hookEventName === 'PreCompact' || source !== 'claude') {
-        return
-      }
-      // Older relays omit the trigger; their state supplies it without bypassing ownership.
-      const effectiveTrigger = resolveLegacyCompactTrigger(compactTrigger, normalizedPayload.state)
-      // Older relays map auto-compaction to working; it resumes the existing turn and must not mint new work.
-      if (effectiveTrigger !== 'manual' || normalizedPayload.agentType !== source) {
-        return
-      }
-      if (
-        isClaudeCompactCompletionConsumed(
-          this.state.claudeConsumedCompactPromptIdByPaneKey,
-          paneKey,
-          providerPromptId
-        ) ||
-        !canAcceptClaudeCompactCompletion(previousStatus, {
-          source,
-          connectionId: trimmedConnectionId,
-          providerPromptId,
-          providerSession
-        })
-      ) {
-        return
-      }
-      markClaudeCompactCompletionConsumed(
-        this.state.claudeConsumedCompactPromptIdByPaneKey,
-        paneKey,
-        providerPromptId
-      )
-      // Older relays omit the boundary flag; stamp it so compact completion stays silent.
-      if (normalizedPayload.sessionBoundary !== true) {
-        normalizedPayload = { ...normalizedPayload, sessionBoundary: true }
-      }
-      acceptedCompactCompletion = true
-    }
-    // Accepted compact completions retain the summarized turn label, including trigger-stripped replays.
-    if (
-      source === 'claude' &&
-      (compactTrigger !== undefined || acceptedCompactCompletion) &&
-      normalizedPayload.prompt.length === 0 &&
-      previousStatus?.payload.prompt
-    ) {
-      normalizedPayload = { ...normalizedPayload, prompt: previousStatus.payload.prompt }
-    }
-    const applyClaudeBackgroundWork =
-      normalizedPayload.agentType === 'claude' &&
-      typeof envelope.claudeRunningNonAgentTask === 'boolean' &&
-      (envelope.isReplay !== true || !this.runtimeObservedStatusPaneKeys.has(paneKey))
     warnOnHookEnvOrVersionMismatch(this.state, {
       version: envelope.version,
       env: envelope.env,
@@ -251,7 +191,6 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
       ...hostTurnEnd,
       ...remoteRootProof,
       ...(liftRestartTokenFence ? { liftRestartTokenFence } : {}),
-      ...(claudeSettledRequests ? { claudeSettledRequests } : {}),
       paneKey,
       source: effectiveSource,
       hostTurnRevision: normalizeHostTurnRevision(envelope.hostTurnRevision),
@@ -263,29 +202,12 @@ export abstract class AgentHookServerIngestRemote extends AgentHookServerIngestS
       providerSession: providerSession ?? restatedRow?.providerSession,
       providerSessionOnly: envelope.providerSessionOnly === true ? true : undefined,
       isReplay: envelope.isReplay === true ? true : undefined,
-      claudeRunningNonAgentTask:
-        typeof envelope.claudeRunningNonAgentTask === 'boolean'
-          ? envelope.claudeRunningNonAgentTask
-          : undefined,
-      codexRosterAuthority: this.relaySessions.codexRosterAuthority(
-        trimmedConnectionId,
-        normalizedPayload,
-        envelope.shedFields
-      ),
       payload: normalizedPayload
     }
     this.recordCurrentAuthorityObservation(event)
-    const tasks = this.state.claudeRunningNonAgentTasksByPaneKey
     this.applyNormalizedStatus(
       event,
       () => {
-        if (applyClaudeBackgroundWork) {
-          if (envelope.claudeRunningNonAgentTask) {
-            tasks.set(paneKey, [])
-          } else {
-            tasks.delete(paneKey)
-          }
-        }
         this.observeRemoteModelWaitHook(event)
       },
       'hook',

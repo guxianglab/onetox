@@ -21,7 +21,6 @@ import { bindTerminalPaneStatusLifecycle } from '../../ipc/pty/pane/terminal-pan
 import { startAgentStateRulesLiveUpdates } from '../../runtime/agent-state-rules/agent-state-rules-live-update'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { installLegacyJournalRetirementReporting } from '../../native-chat/agent-session-journal/journal-legacy-retirement-reporting'
-import { providePairedDesktopComputerName } from '../../ipc/runtime-environments/connections/paired-desktop-account-declaration'
 import type { RuntimeDesktopHostPorts } from '../../backend/runtime-desktop-host-ports'
 import {
   attachSharedRuntimeHostPorts,
@@ -79,7 +78,6 @@ export function initializeMainProcessRuntime(
   startAgentStateRulesLiveUpdates(store, () => {})
   bindTerminalPaneStatusLifecycle(runtime, store)
   core.runtime = runtime
-  providePairedDesktopComputerName(() => runtime.readMachineName())
   runtime.attachAgentStatusStore(agentHookServer)
   agentHookServer.subscribeEnrichedStatus((enriched) =>
     recordObservedAgentStatusPaneIdentity(observedPaneIdentities, enriched, runtime)

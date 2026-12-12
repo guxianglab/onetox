@@ -1,8 +1,6 @@
 import { app, BrowserWindow, nativeTheme, powerMonitor, screen } from 'electron'
 import { release } from 'node:os'
-import { pathToFileURL } from 'node:url'
 import { desktopPreloadPath, desktopRendererHtmlPath } from './desktop-bundle-paths'
-import { installRendererHangStackPolicy } from '../hang-watchdog/renderer-hang-stack-policy'
 import { getAppIconPath } from './desktop-integration/app-icon'
 import { browserManager } from '../browser/guest-lifecycle/manager/browser-manager'
 import { getBrowserClientHostId } from '../browser/client-hosts/lifecycle/browser-client-host-id'
@@ -13,9 +11,7 @@ import {
 } from '../../shared/app-lifecycle/windows/window-material'
 import { windowMaterialOptions } from './presentation/window-material-options'
 import { rememberWindowMaterial } from './presentation/window-material-suppression'
-import { markSystemSessionEnding } from '../crash-reporting/process-exits/expected-teardown-state'
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
-import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { clearTrustedUIRendererWebContentsId, setTrustedUIRendererWebContentsId } from '../ipc/ui'
 import { flushUnsavedCloudSessions } from '../orca-profiles/cloud-session/profile-cloud-session-owner'
 import { isSignInRequiredByManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-state'
@@ -27,7 +23,6 @@ import type {
   CreateMainWindowOptions,
   MainWindowLoadObserver
 } from './main-window/main-window-contracts'
-import { mainWindowLoadErrorCode } from './renderer-recovery/main-window-load-error-code'
 import { installMainWindowFocusLifecycle } from './main-window/main-window-focus-lifecycle'
 import { installMainWindowShortcutRouting } from './main-window/main-window-shortcut-routing'
 import { installMainWindowSwipeNavigation } from './main-window/main-window-swipe-navigation'
@@ -57,12 +52,6 @@ import { WEB_CONTENTS_MAX_LISTENERS_PER_EVENT } from './web-contents-listener-bu
 import { setUnreadDockBadgeCount } from '../dock/unread-badge'
 
 export function loadMainWindow(mainWindow: BrowserWindow, observer?: MainWindowLoadObserver): void {
-  installRendererHangStackPolicy(
-    mainWindow.webContents,
-    !app.isPackaged && process.env.ELECTRON_RENDERER_URL
-      ? process.env.ELECTRON_RENDERER_URL
-      : pathToFileURL(desktopRendererHtmlPath('index.html')).href
-  )
   const load =
     !app.isPackaged && process.env.ELECTRON_RENDERER_URL
       ? mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
@@ -72,11 +61,6 @@ export function loadMainWindow(mainWindow: BrowserWindow, observer?: MainWindowL
     () => observer?.onLoaded?.(),
     (cause: unknown) => {
       const error = cause instanceof Error ? cause : new Error(String(cause))
-      const errorCode = mainWindowLoadErrorCode(error)
-      // Keep durable diagnostics path-free and exclude shutdown/navigation aborts.
-      if (!mainWindow.isDestroyed() && errorCode !== 'ERR_ABORTED') {
-        recordDurableCrashBreadcrumb('main_window_load_failed', { errorCode })
-      }
       console.error('[window] Main window load failed', error)
       observer?.onError?.(error)
     }
@@ -190,14 +174,7 @@ export function createMainWindow(
     mainWindow.on('query-session-end', () => {
       agentHookServer.noteSystemSessionQueryEnding()
     })
-    mainWindow.on('session-end', (event) => {
-      markSystemSessionEnding()
-      // Record positive OS shutdown evidence; task-kill and shutdown tree deaths otherwise look identical.
-      recordDurableCrashBreadcrumb('system_session_end', {
-        reasons: Array.isArray(event?.reasons)
-          ? event.reasons.filter((reason) => typeof reason === 'string').join(',')
-          : ''
-      })
+    mainWindow.on('session-end', () => {
       agentHookServer.flushStatusPersistSync()
       flushUnsavedCloudSessions()
       // Windows emits no will-quit for an OS shutdown or logoff, so its teardown never records it.

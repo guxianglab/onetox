@@ -30,11 +30,6 @@ import {
   countRepoWorkspacesWithMetadata,
   describeProjectRemovalRefusal
 } from '../workspaces/removal/project-removal-impact'
-import {
-  assertWslMoveHostSetupIdWritable,
-  assertWslMoveHostSetupWritable,
-  assertWslMoveReposWritable
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { runtimeVisibleProjectHostSetups } from '../workspaces/catalog/runtime-visible-catalog'
 import { assertNoProjectWorktreeCreate } from '../../workspaces/creation/worktree-create-in-flight'
 import { releaseWorktreeCreatePreparationsForRepo } from '../../workspaces/creation/preparation/worktree-create-preparation-project-removal'
@@ -81,8 +76,6 @@ export class RuntimeProjectHostSetupController {
     if (!store?.updateProject) {
       throw new Error('runtime_unavailable')
     }
-    const existing = store.getProjects?.().find((entry) => entry.id === projectId)
-    assertWslMoveReposWritable(store, existing?.sourceRepoIds ?? [])
     const project = store.updateProject(projectId, updates)
     if (!project) {
       throw new Error(`Project not found: ${projectId}`)
@@ -106,7 +99,6 @@ export class RuntimeProjectHostSetupController {
     if (!store?.createProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
-    assertWslMoveHostSetupWritable(store, args)
     const result = store.createProjectHostSetup(args)
     if (!result) {
       throw new Error(`Project not found: ${args.projectId}`)
@@ -171,7 +163,6 @@ export class RuntimeProjectHostSetupController {
     if (!store || !updateProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
-    assertWslMoveHostSetupIdWritable(store, args)
     return this.finishSetupUpdate(store, updateProjectHostSetup, args)
   }
 
@@ -185,7 +176,6 @@ export class RuntimeProjectHostSetupController {
     const result = await updateProjectHostSetupWithProvenKind(
       store,
       (setupArgs) => {
-        assertWslMoveHostSetupIdWritable(store, setupArgs)
         return updateProjectHostSetup(setupArgs)
       },
       args,
@@ -213,7 +203,6 @@ export class RuntimeProjectHostSetupController {
     if (!store?.deleteProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
-    assertWslMoveHostSetupIdWritable(store, args)
     const repo = this.findSetupRepo(args)
     if (repo) {
       assertNoProjectWorktreeCreate(repo)

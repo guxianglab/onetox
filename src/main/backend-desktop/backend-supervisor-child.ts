@@ -1,7 +1,6 @@
 import { spawnProcess } from '@orca/process-host'
 import { dirname } from 'node:path'
 import { MessageChannelMain, utilityProcess, type UtilityProcess } from 'electron'
-import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import { resolveDesktopBunAotRuntimePath } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
@@ -34,11 +33,9 @@ import {
   createResettableTimer,
   type BackendSupervisorOptions
 } from './backend-supervisor-state'
-import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
 
 export function spawnBackendChild(args: {
   role: BackendSupervisorRole
-  store: UsageWorktreeSource | null
   options?: BackendSupervisorOptions
   stallTimeoutMs: number
   startupTimeoutMs: number
@@ -88,7 +85,6 @@ export function spawnBackendChild(args: {
       })
   let isReady = false,
     settled = false,
-    disposed = false,
     exitHandled = false
   let incarnation: string | undefined
   let childPid = child.pid
@@ -122,7 +118,7 @@ export function spawnBackendChild(args: {
   const control = new BackendPortRpc(
     backendMessagePort(port1),
     'desktop',
-    createBackendDesktopCapabilities(args.store, undefined, args.options?.onRuntimeControl),
+    createBackendDesktopCapabilities(undefined, args.options?.onRuntimeControl),
     undefined,
     undefined,
     {
@@ -144,18 +140,12 @@ export function spawnBackendChild(args: {
       child.kill()
     }
   })
-  const finalizeExit = (code: number | null): void => {
+  const finalizeExit = (_code: number | null): void => {
     if (exitHandled) {
       return
     }
     exitHandled = true
     clearAll()
-    recordDurableCrashBreadcrumb('backend_process_exited', {
-      pid: childPid ?? null,
-      incarnation: incarnation ?? null,
-      exitCode: code,
-      expected: disposed || args.isIdleRetired(child) || !args.isDesiredRunning()
-    })
     failed(new Error(msg.disconnected))
     args.onExited(child)
     settleExit()
@@ -170,7 +160,7 @@ export function spawnBackendChild(args: {
       startupTimer.clear()
       args.onDisposer(child, ready, () =>
         exitWatcher.ensureDeadForRetry()
-          ? ((disposed = true), clearAll(), terminateBackendChild(child, control), true)
+          ? (clearAll(), terminateBackendChild(child, control), true)
           : false
       )
       reject(error)

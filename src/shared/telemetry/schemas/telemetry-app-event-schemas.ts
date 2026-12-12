@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { appStarSourceSchema } from '../../github/repositories/gh-star-source'
 import {
   FEATURE_INTERACTION_CATEGORIES,
   getFeatureInteractionCategory
@@ -79,7 +78,15 @@ export const repoAddedSchema = lazyZodSchema(() =>
 export const appStarredOrcaSchema = lazyZodSchema(() =>
   z
     .object({
-      source: appStarSourceSchema,
+      source: lazyZodSchema(() =>
+        z.enum([
+          'star_nag',
+          'agent_value_moment',
+          'onboarding_completed',
+          'settings',
+          'landing'
+        ])
+      ),
       nth_repo_added: nthRepoAddedSchema
     })
     .strict()

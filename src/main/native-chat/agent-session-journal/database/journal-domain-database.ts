@@ -1,4 +1,3 @@
-import { ensurePRWatchTables } from '../../../github/pr-watch/pr-watch-tables'
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from '../../../sqlite/sync-database'
@@ -25,7 +24,6 @@ import {
 } from './journal-legacy-reconcile'
 import { JOURNAL_LEGACY_SOURCE_RECEIPT } from './journal-legacy-source-receipt'
 import { captureJournalLegacySourceReceipt } from './journal-legacy-source-capture'
-import { JournalSqlWriteVolumeDatabase } from './journal-sql-write-volume-database'
 
 /** Run once on the writer worker, before opening its steady-state writable connection. */
 export async function initializeJournalDomainDatabase(stateDirectory: string): Promise<string> {
@@ -128,14 +126,8 @@ function removeAbandonedInitializers(directory: string): void {
   }
 }
 
-export function openJournalDomainDatabase(
-  filename: string,
-  measureWriteVolume = false
-): OpenJournalDatabase {
-  const db =
-    measureWriteVolume === true
-      ? new JournalSqlWriteVolumeDatabase(filename)
-      : new Database(filename)
+export function openJournalDomainDatabase(filename: string): OpenJournalDatabase {
+  const db = new Database(filename)
   let transferred = false
   try {
     const stored = journalPragmaNumber(db, 'user_version')
@@ -156,7 +148,6 @@ export function openJournalDomainDatabase(
     migrateJournalDomainSchema(db)
     // Before any chat opens or reader starts, so recovery settles the whole saved text.
     tryFoldJournalTextTails(db)
-    ensurePRWatchTables(db)
     hardenSqliteDatabaseFiles(filename)
     transferred = true
     return { db, readOnly: false }

@@ -1,10 +1,6 @@
 /** Bot, bot Google panel and webhook methods a phone may call, run on the bot's own host; spread into the execution-host routes.
- *  The paired phone is the owner, so it calls every bot method the desktop does. bots.access.*
- *  answers are logged with the phone's device (decision D3). */
+ *  The paired phone is the owner, so it calls every bot method the desktop does. */
 export const MOBILE_BOT_RPC_METHODS = [
-  'bots.access.decide',
-  'bots.access.list',
-  'bots.access.redeem',
   'bots.activity',
   'bots.agentChoices',
   'bots.avatar.read',

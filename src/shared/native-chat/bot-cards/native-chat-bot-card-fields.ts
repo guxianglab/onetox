@@ -3,7 +3,6 @@ import type { ConnectorOffer } from '../../bots/bot-connector-offer'
 import type { BotCreateOffer } from '../../bots/bot-proposal'
 import type { BotImportDone, BotImportPlan } from '../../bots/bot-import-cards'
 import type { BotRequestCard } from '../../bots/bot-request-card'
-import type { GoogleSetupCardRef } from '../../google/google-setup-card'
 import type { AgentJournalToolAddedItem } from '../../agent-journal-orca-card-items'
 import type { SentSessionRequest } from '../transcript/events/sent-session-request'
 
@@ -19,8 +18,6 @@ export type NativeChatBotCardFieldValues = {
   /** A request to a bot, in the chat that sent it; read with `botRequestCardOf`. */
   botRequest: BotRequestCard
   sentSessionRequest: SentSessionRequest
-  /** A Google setup card in a bot's chat; read with `googleSetupCardOf`. */
-  googleSetup: GoogleSetupCardRef
   /** A bot's proposal for a new bot; read with `botCreateOfferOf`. */
   botCreateOffer: BotCreateOffer
 }

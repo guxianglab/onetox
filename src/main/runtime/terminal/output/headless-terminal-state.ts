@@ -8,22 +8,14 @@ import { PtyShellOwnershipMirror } from '../query/pty-shell-ownership-mirror'
 import { PROCESS_BOUNDARY_GROUND } from '../../../../shared/terminal/protocol/input-modes/terminal-mode-reset-profiles'
 import { release } from 'node:os'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
-import { parseAppSshPtyId } from '../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import {
   windowsPtyForOwnerMachine,
   type XtermConptyOptions
 } from '../../../../shared/terminal/pty/native-process/xterm-conpty-options'
-import { getRegisteredSshState } from '../../../ssh/targets/ssh-target-registry'
 
 export abstract class OrcaRuntimeWithCreatePtyHeadlessTerminalState extends OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer {
-  /** SSH and paired-runtime panes run on their host's PTY, so the ConPTY model follows that machine. */
+  /** Paired-runtime panes run on their host's PTY; this host's panes follow this machine's ConPTY model. */
   private windowsPtyForHeadlessPty(ptyId: string): XtermConptyOptions | undefined {
-    // Why the id too: main's copy starts on the first byte, before a restored relay PTY has a record.
-    const sshConnectionId =
-      this.ptysById.get(ptyId)?.connectionId || parseAppSshPtyId(ptyId)?.connectionId
-    if (sshConnectionId) {
-      return windowsPtyForOwnerMachine(getRegisteredSshState(sshConnectionId)?.remotePlatform)
-    }
     // Paired-server panes never stream into this process's runtime.
     if (isRemoteRuntimePtyId(ptyId)) {
       return undefined

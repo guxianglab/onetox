@@ -174,12 +174,6 @@ export function normalizeProfileProjectState(parsed: Partial<PersistedState>): P
       ...defaults.ui,
       ...(telemetryOnly ? NEW_PROFILE_WORKTREE_CARD_NOTICES : recordOrEmpty(parsed.ui))
     },
-    githubCache: isRecord(parsed.githubCache)
-      ? {
-          pr: recordOrEmpty(parsed.githubCache.pr),
-          issue: recordOrEmpty(parsed.githubCache.issue)
-        }
-      : defaults.githubCache,
     workspaceSession: isRecord(parsed.workspaceSession)
       ? { ...getDefaultWorkspaceSession(), ...parsed.workspaceSession }
       : defaults.workspaceSession,

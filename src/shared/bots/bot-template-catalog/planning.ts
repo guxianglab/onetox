@@ -70,7 +70,7 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
     watches: 'Slack threads and docs you hand it',
     does: 'Drafts a one-page spec: problem, decision, scope, open questions.',
     reports: 'Here, when you ask',
-    connectors: ['slack', 'google'],
+    connectors: ['slack'],
     schedules: [],
     events: [],
     skills: ['spec-format'],

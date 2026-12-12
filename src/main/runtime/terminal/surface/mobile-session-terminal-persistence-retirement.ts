@@ -10,10 +10,6 @@ import { collectTerminalLayoutPaneLeafIds } from '../../../../shared/workspace-l
 import { rebaseWorkspaceSessionTerminalMembership } from './workspace-session-terminal-membership-authority'
 import type { MembershipRewrites } from './workspace-session-membership-rewrites'
 import { advanceTerminalTopologyRevision } from '../../../persistence/terminal-topology/pane-ownership/terminal-topology-membership'
-import {
-  changedRelayKeys,
-  forgetDesktopRelayKeys
-} from '../../../../shared/workspace-session/desktop-relay-ownership'
 
 function visibleTypeForContentType(
   contentType: string | undefined
@@ -178,26 +174,9 @@ export function retireTerminalSurfaceFromPersistence(
   } else {
     delete activeGroupIdByWorktree[surface.worktreeId]
   }
-  const remoteSessionIdsByTabId = { ...session.remoteSessionIdsByTabId }
-  if (removeParent) {
-    delete remoteSessionIdsByTabId[surface.parentTabId]
-  } else if (remoteSessionIdsByTabId[surface.parentTabId] === surface.ptyId) {
-    remoteSessionIdsByTabId[surface.parentTabId] =
-      nextLayout?.ptyIdsByLeafId?.[nextLayout.activeLeafId ?? ''] ??
-      Object.values(nextLayout?.ptyIdsByLeafId ?? {})[0] ??
-      ''
-    if (!remoteSessionIdsByTabId[surface.parentTabId]) {
-      delete remoteSessionIdsByTabId[surface.parentTabId]
-    }
-  }
   return recordTerminalSurfaceRetirement(
     {
-      ...forgetDesktopRelayKeys(
-        session,
-        changedRelayKeys(session.remoteSessionIdsByTabId, remoteSessionIdsByTabId, [
-          surface.parentTabId
-        ])
-      ),
+      ...session,
       activeTabId:
         session.activeTabId === surface.parentTabId ? nextActiveTabId : session.activeTabId,
       tabsByWorktree: {
@@ -210,8 +189,7 @@ export function retireTerminalSurfaceFromPersistence(
       ...(tabGroups ? { tabGroups } : {}),
       ...(tabGroupLayouts ? { tabGroupLayouts } : {}),
       ...(session.activeGroupIdByWorktree ? { activeGroupIdByWorktree } : {}),
-      ...(session.activeTabTypeByWorktree ? { activeTabTypeByWorktree } : {}),
-      ...(session.remoteSessionIdsByTabId ? { remoteSessionIdsByTabId } : {})
+      ...(session.activeTabTypeByWorktree ? { activeTabTypeByWorktree } : {})
     },
     surface,
     paneKey

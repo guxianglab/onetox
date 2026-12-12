@@ -7,7 +7,6 @@ import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { listRegisteredPtys } from '../../memory/pty-registry'
 import { writePluginFileAtomically } from '../../plugins/installation/plugin-atomic-file-write'
-import { wslAutomountRootFor } from '../../wsl/filesystem/wsl-automount-root'
 import { terminalMcpPanes } from './terminal-mcp-panes'
 
 const DIR = 'mcp-terminal-launch'
@@ -69,15 +68,3 @@ export async function writeTerminalMcpLaunchFile(
   return path
 }
 
-const DRIVE_PATH = /^([A-Za-z]):[/\\](.*)$/
-
-/** A host path as `distro` reads it through its drive mount; null when it isn't on a drive. */
-export function wslGuestDrivePath(distro: string | null, path: string): string | null {
-  const match = DRIVE_PATH.exec(path)
-  if (!match) {
-    return null
-  }
-  const root = wslAutomountRootFor(distro ?? '')
-  const base = root.endsWith('/') ? root : `${root}/`
-  return `${base}${match[1].toLowerCase()}/${match[2].replace(/\\/g, '/')}`
-}

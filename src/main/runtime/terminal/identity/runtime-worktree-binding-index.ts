@@ -23,7 +23,6 @@ export function indexPersistedPtyWorktreeBindings(
   for (const [worktreeId, tabs] of Object.entries(session?.tabsByWorktree ?? {})) {
     for (const tab of tabs) {
       bind(tab.ptyId, worktreeId)
-      bind(session?.remoteSessionIdsByTabId?.[tab.id], worktreeId)
       const layout = session?.terminalLayoutsByTabId[tab.id]
       for (const ptyId of Object.values(layout?.ptyIdsByLeafId ?? {})) {
         bind(ptyId, worktreeId)

@@ -225,7 +225,6 @@ export async function composeDesktopCore(
     releaseProviderMaintenance = resolve
   })
   registerDeferredDesktopCoreServices(
-    core,
     runtime,
     store,
     native.isQuitting,

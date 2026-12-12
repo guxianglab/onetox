@@ -15,6 +15,7 @@ import {
 import { preserveRuntimeAuthoredWorkspaceSessionFields } from '../../runtime-authored-workspace-session-fields'
 import { dropClosedTerminalTabs } from '../../closed-terminal-tab-write-fence'
 import { registerPersistedPaneKeyAlias } from '../../restoring-sessions/pane-alias-normalization'
+import { orderTerminalRowsByTabGroups } from '../../../../shared/workspace-layout/terminal-topology/terminal-row-order'
 import {
   normalizeWorkspaceSessionPaneIdentities,
   remapSshRemotePtyLeaseLeafIds,

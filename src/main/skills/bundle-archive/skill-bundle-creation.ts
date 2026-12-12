@@ -26,7 +26,6 @@ import {
   type ObservedSkillPackage
 } from '../package-archive/skill-package-identity'
 import { writeSkillTarGzip, type SkillTarWriteEntry } from '../package-archive/skill-package-tar'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import { copyPath } from '../../../shared/copy-path'
 
 export type SkillBundleSource = {
@@ -260,23 +259,5 @@ export async function createSkillBundleArchive(
   },
   dependencies: SkillBundleCreationDependencies = {}
 ): Promise<CreatedSkillBundle> {
-  const operation = startSkillPhaseOperation({
-    phase: 'package',
-    packageKind: 'bundle',
-    skillCount: input.sources.length
-  })
-  try {
-    const created = await createSkillBundleArchiveUnobserved(input, dependencies)
-    const files = created.manifest.skills.flatMap((skill) => skill.files)
-    operation.complete({
-      status: 'complete',
-      fileCount: files.length,
-      totalBytes: files.reduce((total, file) => total + file.size, 0),
-      compressedBytes: created.compressedBytes
-    })
-    return created
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await createSkillBundleArchiveUnobserved(input, dependencies)
 }

@@ -35,17 +35,10 @@ import {
   readWorkingTurnAfterSequence
 } from '../../db/worker-presence/worker-presence-store'
 import { resolveTerminalWorkerDispatch } from './terminal-worker-dispatch'
-import { terminalRequestError, type TerminalAdapterLimitMatch } from './terminal-request-error'
-import type { TerminalLimitSwitchOutcome } from '../../../terminal/recovery/terminal-usage-limit'
 export { resolveTerminalWorkerDispatch }
 
 export type TerminalWorkerTurnStopsDeps = WorkerTurnStopReportDeps & {
   readHookRow: (paneKey: string) => AgentStatusIpcPayload | null
-  awaitLimitSwitch?: (
-    paneKey: string,
-    stateStartedAt: number
-  ) => Promise<TerminalLimitSwitchOutcome> | null
-  classifyLimit?: (row: AgentStatusIpcPayload, now: number) => TerminalAdapterLimitMatch | null
   setTimer: (run: () => void, delayMs: number) => { cancel: () => void }
   getHandle: (paneKey: string) => string | null
   getProcessIncarnation: (handle: string) => string | null
@@ -145,22 +138,13 @@ export class TerminalWorkerTurnStops {
   }
 
   /** `latest` is the stop's row at delivery, holding a reply read from the transcript since. */
-  private async report(stop: PreparedStop, latest: AgentStatusIpcPayload, fromRest = false) {
+  private async report(stop: PreparedStop, latest: AgentStatusIpcPayload, _fromRest = false) {
     const { incarnation } = stop
     if (!incarnation) {
       return
     }
-    const pendingSwitch = fromRest
-      ? null
-      : this.deps.awaitLimitSwitch?.(stop.paneKey, stop.row.stateStartedAt)
-    const switchOutcome = pendingSwitch ? await pendingSwitch : null
-    if (
-      switchOutcome?.outcome === 'superseded' ||
-      (switchOutcome?.outcome === 'moved' && switchOutcome.continued)
-    ) {
-      return
-    }
-    const moved = switchOutcome?.outcome === 'moved'
+    // The account-switch engine is gone, so a stop reports straight through.
+    const moved = false
     const stopped = this.stillStopped(stop, moved)
     if (!stopped) {
       return
@@ -171,23 +155,13 @@ export class TerminalWorkerTurnStops {
         : agentVerdictDisplayMark(stop.row) === 'failed'
           ? 'errored'
           : 'finished'
-    // A failure the agent typed is worded as chat workers word it; the screen adds nothing.
-    const at = stop.row.mainAgent?.stateStartedAt ?? Date.now()
-    const requestError =
-      reason === 'errored'
-        ? terminalRequestError(stop.row, {
-            adapterLimit: this.deps.classifyLimit?.(stop.row, at),
-            reasonText: switchOutcome?.outcome === 'unmoved' ? switchOutcome.reasonText : undefined
-          })
-        : null
     // A clean finish has the agent's own last words; an error or prompt is on the screen.
-    const lastOutput = requestError
-      ? undefined
-      : (reason === 'finished' && (latest.lastAssistantMessage || stop.row.lastAssistantMessage)) ||
-        (await this.readStopScreen(
-          stopped.handle,
-          reason === 'needs-input' ? stop.row.agentType : undefined
-        ))
+    const lastOutput =
+      (reason === 'finished' && (latest.lastAssistantMessage || stop.row.lastAssistantMessage)) ||
+      (await this.readStopScreen(
+        stopped.handle,
+        reason === 'needs-input' ? stop.row.agentType : undefined
+      ))
     const before = this.stillStopped(stop, moved)
     // One report per approval; the screen shows Claude's own reason for asking.
     const approval =

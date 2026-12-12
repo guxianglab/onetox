@@ -217,8 +217,7 @@ export function useFileExplorerInlineInput({
               worktreePath,
               connectionId: operationRoute.connectionId,
               expectedExecutionHostId: operationRoute.expectedExecutionHostId,
-              expectedSshTargetId: operationRoute.expectedSshTargetId,
-              expectedSshConnectionGeneration: operationRoute.expectedSshConnectionGeneration
+              expectedSshTargetId: operationRoute.expectedSshTargetId
             }
             const kind = inlineInput.type === 'folder' ? 'directory' : 'file'
             const currentContext = (): RuntimeFileOperationArgs => {

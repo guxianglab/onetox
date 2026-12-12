@@ -1,6 +1,5 @@
 import { hasControllingTty } from '../../../shared/terminal/pty/native-process/posix-controlling-terminal'
 import { IdlePtyTeardownRefusal, type PosixIdlePtyGuard } from './idle-pty-teardown-refusal'
-import { recordSelfInitiatedTreeKill } from '../../crash-reporting/process-exits/self-initiated-tree-kill-log'
 import {
   parseProcessRows,
   readLinuxProcessSessionId,
@@ -235,14 +234,6 @@ function deliverPosixPtyGroupSignal(
         firstError = error
       }
       continue
-    }
-    // Keep breadcrumbs outside the kill catch so diagnostic errors cannot be classified as signal failures.
-    if (signal === 'SIGKILL') {
-      recordSelfInitiatedTreeKill({
-        pid: pgid,
-        site: 'posix-pty-process-group-sweep',
-        scope: 'posix-process-group'
-      })
     }
   }
   if (firstError !== undefined) {

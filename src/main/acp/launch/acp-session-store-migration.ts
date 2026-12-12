@@ -5,7 +5,6 @@ import type { AcpSessionStarted } from '../protocol/acp-session-setup'
 
 export type AcpSessionMigrationLaunch = AcpSessionStoreLaunchFields & {
   spec: { conversationBackend?: AcpLaunchSpec['conversationBackend'] }
-  antigravityChatAuth?: AcpStructuredLaunch['antigravityChatAuth']
   mcpServers?: AcpStructuredLaunch['mcpServers']
   orcaMcpServerNames?: AcpStructuredLaunch['orcaMcpServerNames']
   botScopedMcp?: AcpStructuredLaunch['botScopedMcp']

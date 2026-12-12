@@ -70,7 +70,7 @@ export function parseWorkspaceReferenceUrl(
 ): WorkspaceAttachment {
   const url = referenceUrl(input)
   const knownProvider = referenceHostProvider(url.hostname)
-  const item = parseReferenceRoute(url, knownProvider ?? providerHint, input)
+  const item = parseReferenceRoute(url, knownProvider ?? providerHint)
   if (
     (knownProvider && item.provider !== knownProvider) ||
     (providerHint && item.provider !== providerHint)
@@ -82,8 +82,7 @@ export function parseWorkspaceReferenceUrl(
 
 function parseReferenceRoute(
   url: URL,
-  providerHint: WorkspaceAttachment['provider'] | undefined,
-  input: string
+  providerHint: WorkspaceAttachment['provider'] | undefined
 ): WorkspaceAttachment {
   // /-/work_items/N is GitLab's newer route for issues.
   const gitlab = /^(\/.+)\/-\/(merge_requests|issues|work_items)\/(\d+)(?:\/.*)?$/.exec(

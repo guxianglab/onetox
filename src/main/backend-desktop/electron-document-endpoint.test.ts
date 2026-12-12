@@ -2,10 +2,6 @@ import { EventEmitter } from 'node:events'
 import { expect, it, vi } from 'vitest'
 import type { IpcMainInvokeEvent } from 'electron'
 
-vi.mock('../crash-reporting/breadcrumbs/durable-crash-breadcrumb', () => ({
-  recordCoalescedDurableCrashBreadcrumb: () => {}
-}))
-
 const { electronDocumentEndpoint } = await import('./electron-document-endpoint')
 
 type InvokeSource = Pick<IpcMainInvokeEvent, 'sender' | 'senderFrame'>

@@ -32,7 +32,6 @@ export type EditorFileOperationProvenance = {
   generation: WorktreeOperationGenerationSnapshot
   ownershipProjection: 'explicit' | 'qualified' | 'legacy'
   childRepo?: { id: string; path: string }
-  expectedSshConnectionGeneration?: number
 }
 
 type EditorOwnerState = Pick<

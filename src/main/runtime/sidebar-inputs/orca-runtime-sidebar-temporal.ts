@@ -32,10 +32,6 @@ import {
 } from '../../../shared/worktree/host-qualified-identity'
 import { anySleepKeyNames } from '../terminal/stop/worktree-terminal-sleep-key'
 import { resolveAgentWorkspaceExecutionHostId } from '../../agent-hooks/observations/restored-status-dead-terminal-sweep'
-import {
-  isWslMoveProjectBlocked,
-  wslMoveProjectRefForWorkspace
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { ownsHostReadMarks } from '../../bots/team-share/teammate-rules'
 import type { RpcCallerScope } from '../rpc/callers/rpc-caller-scope'
 
@@ -62,8 +58,8 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
   readonly workspaceViewers = new WorkspaceViewers(Date.now)
   readonly sortStamps = new SortStampsProducer({
     store: () => this.store,
-    isWriteFenced: (worktreeId) =>
-      isWslMoveProjectBlocked(this.store ?? undefined, wslMoveProjectRefForWorkspace(worktreeId)),
+    // WSL project moves are gone; nothing fences workspace writes.
+    isWriteFenced: () => false,
     onClientEvent: (listener, options) => this.onClientEvent(listener, options),
     isViewing: (worktreeId, paneKey) => this.workspaceViewers.isViewing(worktreeId, paneKey),
     onStampsWritten: (worktreeId) => {
@@ -74,6 +70,8 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
   })
   readonly terminalUse = new TerminalUseProducer({
     store: () => this.store,
+    // WSL project moves are gone; nothing fences workspace writes.
+    isWriteFenced: () => false,
     workspaceOfPty: (ptyId) => {
       // A paired server's terminal is that server's to record.
       const pty = isRemoteRuntimePtyId(ptyId) ? undefined : this.ptysById.get(ptyId)
@@ -85,9 +83,7 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
         worktreeId: pty.worktreeId,
         sshHostId: hostId === LOCAL_EXECUTION_HOST_ID ? null : hostId
       }
-    },
-    isWriteFenced: (worktreeId) =>
-      isWslMoveProjectBlocked(this.store ?? undefined, wslMoveProjectRefForWorkspace(worktreeId))
+    }
   })
 
   constructor(

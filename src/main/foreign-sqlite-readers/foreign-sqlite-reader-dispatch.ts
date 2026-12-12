@@ -3,14 +3,9 @@ import type {
   ForeignSqliteReaderResponse
 } from './foreign-sqlite-reader-protocol'
 import { readBrowserHistorySqlite } from './readers/browser-history'
-import { readCursorProfile } from './readers/cursor-profile'
 import { readOpenCodeBinderSessions } from './readers/opencode-binder-sessions'
 import { readOpenCodePromptFailure } from './readers/opencode-prompt-failure'
 import { readOpenCodeGoStoredCredential } from './readers/opencode-go-credential'
-import { readCodexStateThreadInfo } from './readers/codex-state-thread-info'
-import { readCodexThreadGoalStatus } from './readers/codex-thread-goal-status'
-import { readCodexStateDbBackfillInWorker } from './readers/codex-state-db-backfill'
-import { readCodexStateDbIndexedThreads } from '../codex/history/index/codex-state-db'
 
 /** Structured-clone requests may carry unknown kinds despite the static type. */
 export function handleForeignSqliteReaderRequest(
@@ -20,8 +15,6 @@ export function handleForeignSqliteReaderRequest(
   const { id, kind } = request
   try {
     switch (kind) {
-      case 'cursorProfile':
-        return { id, ok: true, value: readCursorProfile(request.dbPath) }
       case 'openCodeBinderSessions':
         return {
           id,
@@ -35,38 +28,6 @@ export function handleForeignSqliteReaderRequest(
           id,
           ok: true,
           value: readOpenCodeGoStoredCredential(request.dbPath)
-        }
-      case 'codexStateThreadInfo':
-        return {
-          id,
-          ok: true,
-          value: readCodexStateThreadInfo(request.dbPath, request.threadId)
-        }
-      case 'codexThreadGoalStatus':
-        return {
-          id,
-          ok: true,
-          value: readCodexThreadGoalStatus(
-            request.codexHomePath,
-            request.sqliteHomeEnv,
-            request.threadId
-          )
-        }
-      case 'codexStateDbBackfill':
-        return {
-          id,
-          ok: true,
-          value: readCodexStateDbBackfillInWorker(request)
-        }
-      case 'codexStateDbIndexedThreads':
-        return {
-          id,
-          ok: true,
-          value: readCodexStateDbIndexedThreads(
-            request.codexHomePath,
-            request.sqliteHomeEnv,
-            request.threadIds
-          )
         }
       case 'browserHistory':
         return {

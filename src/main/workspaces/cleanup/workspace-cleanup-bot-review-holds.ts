@@ -4,7 +4,7 @@ import {
   getRepoExecutionHostId,
   getRepoRoutingConnectionId
 } from '../../../shared/execution-host/execution-host'
-import { getGitHubPRCacheKeyCandidates } from '../../../shared/github/cache/github-cache-key'
+import { getGitHubPRCacheKeyCandidates } from '../../../shared/git/cache/repo-cache-key'
 import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
@@ -14,8 +14,6 @@ import {
 import { getReadonlyWorkspaceAttachments } from '../../../shared/workspace-attachments/workspace-attachments'
 import { isGitHubPRSuppressed } from '../../../shared/worktree/hosted-review/github-pr-suppression'
 import type { WorkspaceAttachment, Worktree } from '../../../shared/worktree/types'
-import { HOST_PR_BACKFILL_TTL_MS } from '../../github/pull-requests/refresh/host-pr-cache-backfill'
-import { cachedGitHubPRUrl } from '../../github/pull-requests/refresh/host-pr-cache-read'
 import {
   buildHeldFileAncestorKeySet,
   normalizePathForContainment
@@ -127,6 +125,9 @@ function readCachedReviewPREntry(
 type ReviewPRRepo = Pick<Repo, 'id' | 'path' | 'connectionId' | 'executionHostId'>
 type ReadPrVerifiedAt = (repo: ReviewPRRepo, branch: string, prNumber: number) => number | undefined
 
+/** A cached closed PR stays trusted this long past its fetch without a re-verification read. */
+const CLOSED_PR_FRESH_TTL_MS = 300_000
+
 function isCachedClosedPRFresh(
   cachedEntry: { pr: PRInfo; fetchedAt?: number },
   repo: ReviewPRRepo,
@@ -140,7 +141,7 @@ function isCachedClosedPRFresh(
       : -Infinity
   const verifiedAt = readPrVerifiedAt?.(repo, branch, cachedEntry.pr.number) ?? -Infinity
   const freshestAt = Math.max(fetchedAt, verifiedAt)
-  return Number.isFinite(freshestAt) && (now ?? Date.now()) - freshestAt < HOST_PR_BACKFILL_TTL_MS
+  return Number.isFinite(freshestAt) && (now ?? Date.now()) - freshestAt < CLOSED_PR_FRESH_TTL_MS
 }
 
 /** True when an unlinked cached closed PR with a pinned URL has aged past the closed-PR verification TTL. */
@@ -157,7 +158,7 @@ export function hasStaleUnlinkedClosedPR(
   const cachedEntry = readCachedReviewPREntry(worktree, repo, prCache)
   return (
     cachedEntry?.pr.state === 'closed' &&
-    cachedGitHubPRUrl(cachedEntry.pr) !== undefined &&
+    parseGitHubPrUrl(cachedEntry.pr.url) !== null &&
     !isCachedClosedPRFresh(cachedEntry, repo, worktree.branch, now, readPrVerifiedAt)
   )
 }

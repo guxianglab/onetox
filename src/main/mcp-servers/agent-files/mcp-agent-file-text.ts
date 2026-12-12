@@ -13,7 +13,6 @@ import {
   stripManagedTomlRegions,
   type ManagedTomlMarkers
 } from '../../agent-hooks/installation/configuration/managed-toml-ownership'
-import { escapeTomlBasicString } from '../../codex/configuration/toml/config-toml-syntax'
 import { parseAgentMcpConfigText, valueAtKeyPath } from '../agent-configs/agent-mcp-config-read'
 import { insertJsonProperties } from '../agent-configs/json-property-insertion'
 import {
@@ -21,6 +20,31 @@ import {
   removeJsonProperties
 } from '../agent-configs/json-property-removal'
 import { mcpHostServerNameOfEntry, type McpAgentFileEntry } from './mcp-agent-file-entry'
+
+/** A TOML basic string literal for `value`, with the spec's escapes. */
+function tomlString(value: string): string {
+  const escaped = value.replace(/[\\"\u0000-\u001f\u007f]/g, (character) => {
+    switch (character) {
+      case '\\':
+        return '\\\\'
+      case '"':
+        return '\\"'
+      case '\b':
+        return '\\b'
+      case '\f':
+        return '\\f'
+      case '\n':
+        return '\\n'
+      case '\r':
+        return '\\r'
+      case '\t':
+        return '\\t'
+      default:
+        return `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`
+    }
+  })
+  return `"${escaped}"`
+}
 
 export type McpAgentFileFormat = 'toml' | 'json'
 
@@ -153,8 +177,6 @@ export function withoutOrcaEntries(
   const next = removeJsonProperties(text, [key], ours)
   return addedTable ? removeEmptyJsonObjectProperty(next, [key]) : next
 }
-
-const tomlString = (value: string): string => `"${escapeTomlBasicString(value)}"`
 
 function tomlTable(name: string, entry: McpAgentFileEntry, eol: string): string {
   const env = Object.entries(entry.env)

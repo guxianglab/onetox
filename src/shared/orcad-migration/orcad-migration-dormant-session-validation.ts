@@ -40,9 +40,6 @@ export function assertOrcadMigrationDormantWorkspaceSessionReferences(args: {
     assertOwner(args.owns, ownerKey)
     for (const file of files) {
       assertOwner(args.owns, file.worktreeId)
-      if (file.externalSshTargetId) {
-        throw new Error('orcad_migration_dormant_workspace_session_external_file_invalid')
-      }
       if (file.runtimeEnvironmentId) {
         throw new Error('orcad_migration_dormant_workspace_session_file_runtime_invalid')
       }
@@ -204,8 +201,6 @@ export function assertOrcadMigrationDormantWorkspaceSessionReferences(args: {
   }
   if (
     (session.activeWorktreeIdsOnShutdown?.length ?? 0) > 0 ||
-    (session.activeConnectionIdsAtShutdown?.length ?? 0) > 0 ||
-    Object.keys(session.remoteSessionIdsByTabId ?? {}).length > 0 ||
     Object.keys(session.terminalPtyIncarnationsByPaneKey ?? {}).length > 0
   ) {
     throw new Error('orcad_migration_dormant_workspace_session_live_or_client_state_invalid')

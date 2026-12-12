@@ -5,7 +5,6 @@ import type { TaskSourceContext } from '../../../shared/work-items/task-source-c
 import type { Store } from '../../persistence/loading-store/store'
 import type { LocalGitExecOptions } from '../../gitlab/projects/gitlab-known-host-probe'
 import { getLocalProjectWorktreeGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
-import { assertWslBridgePathOnline } from '../../wsl/host-lifecycle/wsl-bridge-offline'
 import type { HostedReviewExecutionOptions } from '../../source-control/hosted-review-git-options'
 
 export type GitLabRepoSelectorArgs = {

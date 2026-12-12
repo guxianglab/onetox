@@ -36,7 +36,7 @@ describe('resolveUnlaunchedIntent', () => {
   )
 
   it.each([
-    ['an enabled agent', ['codex'], { surface: 'chat' as const }],
+    ['an enabled agent', ['opencode2'], { surface: 'chat' as const }],
     [
       'a prompt for a terminal a disabled agent already runs',
       ['opencode'],
@@ -59,12 +59,12 @@ describe('resolveUnlaunchedIntent', () => {
         }),
         showTerminal: async () => ({ worktreeId: 'wt' }),
         isTerminalLaunchStarting: (handle: string, agent: string) =>
-          launchStarting && handle === 'term-1' && agent === 'antigravity',
+          launchStarting && handle === 'term-1' && agent === 'dsh',
         isTerminalRunningAgent: async () => false
       } as unknown as OrcaRuntimeService
       return resolveUnlaunchedIntent(
         {
-          agent: 'antigravity',
+          agent: 'dsh',
           target: { kind: 'existing', worktree: 'id:wt' },
           reuseTerminal: { handle: 'term-1' }
         },

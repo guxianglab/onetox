@@ -1,6 +1,5 @@
 import type { DaemonEndpointIdentity } from '../daemon/protocol/daemon-hello-protocol'
 import type { ProviderRelayCapability } from '../daemon/protocol/daemon-provider-relay-protocol'
-import { startSpan } from '../observability/tracer'
 
 const traced = new Set<string>()
 
@@ -26,9 +25,6 @@ export function traceProviderRelayCapabilityFallback(
   }
   traced.add(key)
   const daemonAppVersion = identity?.appVersion ?? 'unknown'
-  startSpan('provider-relay.direct-fallback', {
-    attributes: { capability, daemonAppVersion, daemonPid: identity?.pid ?? null }
-  }).end()
   console.warn(
     `[provider-relay] daemon from ${daemonAppVersion} lacks ${capability}; chats launch direct`
   )
@@ -42,7 +38,6 @@ export function traceProviderRelayLaunchFallback(reason: string, detail?: unknow
   traced.add(reason)
   const message =
     detail instanceof Error ? detail.message : detail === undefined ? '' : String(detail)
-  startSpan('provider-relay.launch-fallback', { attributes: { reason, detail: message } }).end()
   console.warn(`[provider-relay] chat launches direct: ${reason}${message ? ` (${message})` : ''}`)
   return null
 }

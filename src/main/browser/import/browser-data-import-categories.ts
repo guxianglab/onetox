@@ -1,7 +1,6 @@
 import type {
   BrowserCookiesImportCategoryResult,
-  BrowserHistoryImportCategoryResult,
-  BrowserPasswordsImportCategoryResult
+  BrowserHistoryImportCategoryResult
 } from '../../../shared/browser/import/browser-data-import-types'
 import type { BrowserCookieImportResult } from '../../../shared/browser/workspaces/browser-workspace-types'
 import type { EncryptionKeyResult } from '../cookies/sources/chromium-encryption-key-contract'
@@ -147,89 +146,6 @@ export async function importCookiesCategory(
     ...(result.googleCookieClearTarget
       ? { googleCookieClearTarget: result.googleCookieClearTarget }
       : {})
-  }
-}
-
-export async function importPasswordsCategory(
-  browser: DetectedBrowser,
-  profileId: string,
-  getSharedKey: (() => Promise<EncryptionKeyResult | null>) | undefined,
-  signal?: AbortSignal
-): Promise<BrowserPasswordsImportCategoryResult> {
-  const emptyCounts = { imported: 0, duplicates: 0, conflicts: 0, invalid: 0, undecryptable: 0 }
-  if (signal?.aborted) {
-    return { status: 'error', ...emptyCounts, error: 'Import was canceled.' }
-  }
-  const chromiumDef = CHROMIUM_BROWSERS.find((entry) => entry.family === browser.family)
-  if (!chromiumDef) {
-    return {
-      status: 'error',
-      ...emptyCounts,
-      error: `Passwords can't be imported directly from ${browser.label}.`
-    }
-  }
-  const [{ browserPasswordVaultFor }, { readChromiumBrowserPasswords }] = await Promise.all([
-    import('../../browser-passwords/browser-password-vault-access'),
-    import('../../browser-passwords/browser-password-chromium-import')
-  ])
-  if (signal?.aborted) {
-    return { status: 'error', ...emptyCounts, error: 'Import was canceled.' }
-  }
-  if (!browserSessionRegistry.getProfile(profileId)) {
-    return { status: 'error', ...emptyCounts, error: 'Session profile not found.' }
-  }
-  const vault = browserPasswordVaultFor(profileId)
-  const availability = vault.availability()
-  if (!availability.available) {
-    return {
-      status: 'error',
-      ...emptyCounts,
-      error: availability.reason || "Passwords couldn't be imported."
-    }
-  }
-
-  const read = await readChromiumBrowserPasswords({
-    browserFamily: chromiumDef.family,
-    profileDirectory: browser.selectedProfile,
-    ...(getSharedKey ? { getKey: getSharedKey } : {})
-  })
-  if (signal?.aborted) {
-    return { status: 'error', ...emptyCounts, error: 'Import was canceled.' }
-  }
-  if (!read.ok) {
-    return {
-      status: 'error',
-      ...emptyCounts,
-      error:
-        read.reason === 'copy-failed' ? `Make sure ${browser.label} is fully closed` : read.message
-    }
-  }
-
-  const imported = vault.importRows(read.rows)
-  if (!imported.ok) {
-    return {
-      status: 'error',
-      ...emptyCounts,
-      undecryptable: read.undecryptable,
-      error: "Passwords couldn't be imported"
-    }
-  }
-
-  const { imported: importedCount, duplicates, conflicts, invalid } = imported.value
-  const warning =
-    read.undecryptable > 0
-      ? `${read.undecryptable} saved passwords couldn't be decrypted. Export a CSV from ${browser.label} to import them.`
-      : undefined
-  const allUndecryptable = importedCount + duplicates + conflicts === 0 && read.undecryptable > 0
-
-  return {
-    status: allUndecryptable ? 'error' : warning ? 'warning' : 'success',
-    imported: importedCount,
-    duplicates,
-    conflicts,
-    invalid,
-    undecryptable: read.undecryptable,
-    ...(allUndecryptable ? { error: warning } : warning ? { warning } : {})
   }
 }
 

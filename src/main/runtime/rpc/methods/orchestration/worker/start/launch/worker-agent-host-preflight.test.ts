@@ -22,7 +22,7 @@ it('refuses a worker whose agent its computer lacks before any terminal or Dispa
   )
   // The host's detection answer: only Claude is installed there.
   vi.spyOn(runtime, 'detectProjectLaunchContext').mockResolvedValue({
-    agents: ['claude'],
+    agents: ['opencode'],
     workspaceKind: 'git-worktree',
     executionContext: { kind: 'ssh' }
   })
@@ -31,7 +31,7 @@ it('refuses a worker whose agent its computer lacks before any terminal or Dispa
   const refused = await call('orchestration.workerStart', {
     task: task.id,
     from: 'term_coord',
-    agent: 'codex'
+    agent: 'opencode2'
   }).catch((error: unknown) => error)
 
   expect(refused).toMatchObject({
@@ -62,7 +62,7 @@ function repoHost(support: { supported: boolean; reason?: 'agent' }) {
       return support
     },
     detectProjectLaunchContext: async () => ({
-      agents: ['claude' as const],
+      agents: ['opencode' as const],
       workspaceKind: 'git-worktree' as const,
       executionContext: { kind: 'ssh' as const }
     })
@@ -83,7 +83,7 @@ it("reads a new workspace's chat support from the repo it will be created in, be
   const mode = await preflightWorkerAgentOnHost({
     runtime,
     mode: DEFAULT_CHAT,
-    agent: 'claude',
+    agent: 'opencode',
     creationTarget: { repoSelector: 'repo' }
   })
   expect(asked).toEqual(['repo'])
@@ -96,7 +96,7 @@ it("refuses a new workspace's chat worker whose agent the repo's computer lacks"
   const refused = await preflightWorkerAgentOnHost({
     runtime,
     mode: DEFAULT_CHAT,
-    agent: 'codex',
+    agent: 'opencode2',
     creationTarget: { repoSelector: 'repo' }
   }).catch((error: unknown) => error)
   expect(refused).toMatchObject({ code: 'worker_agent_unavailable' })

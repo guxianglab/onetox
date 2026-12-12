@@ -6,7 +6,7 @@ import { readOpenCodeTranscriptSignalViaWorker } from '../../opencode-reader/rea
 import {
   compareOpenCodeClaimPriority,
   listOpenCodeDatabases
-} from '../../../opencode-usage/opencode-database-discovery'
+} from '../../opencode-reader/opencode-database-discovery'
 
 // ZCode sessions belong only to its own store.
 function zcodeTranscriptDatabasePaths(): string[] {

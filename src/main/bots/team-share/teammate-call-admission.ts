@@ -21,14 +21,6 @@ import {
 import { withTeammateLists } from './teammate-workspace-lists'
 import { withWireWorkspaces } from './teammate-wire-workspaces'
 
-function webhookAgentOf(runtime: RpcContext['runtime'], hookId: string): string | null {
-  try {
-    return runtime.getWebhooks()?.automationOf(hookId).bot?.botId ?? null
-  } catch {
-    return null
-  }
-}
-
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
@@ -55,7 +47,6 @@ function namedWorktree(params: unknown): { worktree: string } | 'new' | 'none' {
 const NamedAgent = lazyZodSchema(() =>
   z.looseObject({
     botId: z.string().nullable().optional().catch(undefined),
-    hookId: z.string().optional().catch(undefined),
     botToken: z.unknown().optional(),
     callerSessionId: z.string().optional().catch(undefined),
     workspaceId: z.string().optional().catch(undefined),
@@ -94,7 +85,7 @@ function namesAnotherAgent(
       return true
     }
   }
-  return named.hookId !== undefined && webhookAgentOf(context.runtime, named.hookId) !== scope.botId
+  return false
 }
 
 /** Rule 4: in their own Home a teammate's tab writes land in their own workspace; the host's list

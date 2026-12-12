@@ -1,5 +1,4 @@
 import { gitExecFileAsyncBuffer } from '../../git/command-runner/git-exec-file'
-import { routeLocalGitOptions } from '../../git/command-runner/host-routing/local-git-runtime-route'
 import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import {
   WORKTREE_REMOVAL_REGISTRATION_TIMEOUT_MS,
@@ -91,7 +90,6 @@ async function readCertifiedWorktreeGraph(
   // WSL output is translated line by line, which is lossy, so only host Git can certify.
   if (
     options.wslDistro ||
-    routeLocalGitOptions<{ cwd: string; wslDistro?: string }>({ cwd: record.repoPath }).wslDistro ||
     isWslPathInAnySpelling(record.repoPath) ||
     isWslPathInAnySpelling(record.worktreePath) ||
     !isHostNativeAbsolutePath(record.repoPath) ||

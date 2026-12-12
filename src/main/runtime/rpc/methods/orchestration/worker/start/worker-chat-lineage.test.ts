@@ -31,14 +31,14 @@ describe('a chat-lineage worker start', () => {
   it('falls back to a terminal with its reason instead of refusing where no chat can run', () => {
     const lead = "Workers started from a persistent agent's home"
     const reused = decideWorkerStartMode({
-      params: { agent: 'claude', terminal: 'term_x' },
+      params: { agent: 'opencode', terminal: 'term_x' },
       settings: TERMINAL_SETTINGS,
       chatLineage: true
     })
     expect(reused).toMatchObject({ mode: 'terminal', reason: 'reused_terminal' })
     expect(reused.detail).toContain(lead)
     const chosen = decideWorkerStartMode({
-      params: { agent: 'codex' },
+      params: { agent: 'opencode2' },
       settings: TERMINAL_SETTINGS,
       chatLineage: true
     })
@@ -59,26 +59,26 @@ describe('a chat-lineage worker start', () => {
     const runtime = { getStructuredAgentSessionCreateSupport }
     const place = { worktreeId: 'bot-home' }
     const lineage = decideWorkerStartMode({
-      params: { agent: 'hermes' },
+      params: { agent: 'opencode2' },
       settings: TERMINAL_SETTINGS,
       chatLineage: true
     })
-    const fallback = await resolveWorkerStartModeOnHost(runtime, lineage, place, 'hermes')
+    const fallback = await resolveWorkerStartModeOnHost(runtime, lineage, place, 'opencode2')
     expect(fallback).toMatchObject({ mode: 'terminal', reason: 'chat_cannot_run_orca_commands' })
     expect(fallback.detail).toBe(
       `Workers started from a persistent agent's home, and their workers, run as structured chat sessions, but ${gap}, so its chats here can't run Orca commands as themselves; started a terminal agent worker instead.`
     )
     // A chat the settings chose keeps the check it had.
     const chosen = decideWorkerStartMode({
-      params: { agent: 'hermes' },
+      params: { agent: 'opencode2' },
       settings: { ...TERMINAL_SETTINGS, nativeChatProviders: { hermes: true } }
     })
-    await expect(resolveWorkerStartModeOnHost(runtime, chosen, place, 'hermes')).resolves.toBe(
+    await expect(resolveWorkerStartModeOnHost(runtime, chosen, place, 'opencode2')).resolves.toBe(
       chosen
     )
     expect(getStructuredAgentSessionCreateSupport).toHaveBeenLastCalledWith(
       'id:bot-home',
-      'hermes',
+      'opencode2',
       { requireInstalledChatProgram: true, requireChatToolIdentity: false }
     )
   })
@@ -229,7 +229,7 @@ describe('a chat-lineage start that took a terminal', () => {
       chatLineage: true
     })
     expect(decided.mode).toBe('terminal')
-    const start = { chatLineage: true, params, agent: 'claude' }
+    const start = { chatLineage: true, params, agent: 'opencode' }
     expect(lineageModeForResolvedAgent(runtime, decided, start).mode).toBe('structured')
     expect(lineageModeForResolvedAgent(runtime, decided, { ...start, chatLineage: false })).toBe(
       decided

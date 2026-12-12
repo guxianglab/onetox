@@ -40,13 +40,9 @@ import {
   collectWorktreePrItemRefs,
   toWorktreeReviewView
 } from '../../workspaces/cleanup/workspace-cleanup-bot-review-holds'
-import {
-  readWorkspaceCleanupPRVerifiedAt,
-  type WorkspaceCleanupPRBackfillRuntime
-} from './workspace-cleanup-pr-backfill'
 import { throwIfWorkspaceCleanupScanAborted } from './workspace-cleanup-scan-primitives'
 
-export type WorkspaceCleanupBotHoldsRuntime = WorkspaceCleanupPRBackfillRuntime & {
+export type WorkspaceCleanupBotHoldsRuntime = {
   botItems?: OrcaRuntimeService['botItems']
   readStoreInstallationId?: OrcaRuntimeService['readStoreInstallationId']
   getExistingOrchestrationDb?: OrcaRuntimeService['getExistingOrchestrationDb']
@@ -204,11 +200,6 @@ export async function collectManualScanBotHoldsSnapshot(args: {
         ]
       : []
   )
-  const readPrVerifiedAt = (
-    targetRepo: Pick<Repo, 'id' | 'path' | 'connectionId' | 'executionHostId'>,
-    branch: string,
-    prNumber: number
-  ) => readWorkspaceCleanupPRVerifiedAt({ store, runtime, repo: targetRepo, branch, prNumber })
   const resolveDeltaPrHolds = async (repo: Repo, summary: RuntimeWorktreePsSummary) => {
     if (sharedHolds.status !== 'ok') {
       return sharedHolds
@@ -300,8 +291,7 @@ export async function collectManualScanBotHoldsSnapshot(args: {
         heldFileWorktreeIds,
         isSharedFolderMember: false,
         ownInstallationId,
-        now: scannedAt,
-        readPrVerifiedAt
+        now: scannedAt
       })
       const effective =
         isFolderRepo(repo) || summary.isMainWorktree

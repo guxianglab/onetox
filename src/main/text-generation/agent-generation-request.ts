@@ -17,14 +17,12 @@ import {
 } from '../../shared/source-control/ai/generation/commit-message-plan'
 import type { ResolvedSourceControlAiGenerationParams } from '../../shared/source-control/ai/source-control-ai-operation-resolution'
 import { openCodeVariantRetryPlan } from '../../shared/text-generation/launch/opencode-generation-command'
-import { codexUnavailableModelRetryPlan } from './failures/codex-unavailable-model-retry'
 import { runLocalPlanForAgent } from './execution/source-control-local-generation'
 import { SOURCE_CONTROL_GENERATION_TIMEOUT_MS } from './execution/source-control-generation-limits'
 import { managedGenerationBinary } from './execution/managed-generation-binary'
 import { runCancelableLocalGeneration } from './execution/source-control-generation-lanes'
 import { runOpenCodeTextTask } from '../opencode/text-tasks/opencode-text-task'
 import { cleanAgentAnswer, emptyResultFailure } from './failures/source-control-agent-failure'
-import { runRemoteSourceControlPlan } from './execution/source-control-remote-generation'
 import type {
   CommitMessageGenerationTarget,
   InternalTextGenerationResult,
@@ -103,13 +101,7 @@ export async function runGenerationRequest(input: {
   const launch = (
     plan: CommitMessagePlan<GenerationArgument>
   ): Promise<InternalTextGenerationResult> =>
-    input.target.kind === 'remote'
-      ? runRemoteSourceControlPlan({
-          plan: plainPlan(plan),
-          target: input.target,
-          operation: input.operation
-        })
-      : plan.openCodeTask
+    plan.openCodeTask
         ? runOpenCodeTextTask({
             plan: plainPlan(plan),
             target: input.target,
@@ -174,24 +166,6 @@ export async function runGenerationRequest(input: {
     const retry = openCodeVariantRetryPlan(plan, result.failureOutput?.stderr ?? '')
     if (retry) {
       result = await execute(retry)
-    }
-  }
-  if (!result.success && input.params.agentId === 'codex') {
-    const retry = codexUnavailableModelRetryPlan(plan, params, result.failureOutput)
-    if (retry) {
-      const rerun = await execute(retry.plan)
-      result =
-        rerun.success || rerun.canceled
-          ? rerun
-          : {
-              ...rerun,
-              ...textGenerationFailure('planModelUnavailable', {
-                model: retry.refusedModel,
-                label: 'Codex'
-              }),
-              // What Codex's own default then hit, for the details view.
-              errorDetail: rerun.error
-            }
     }
   }
   // Custom raw models can omit the opening think tag; built-in replies may mention it literally. PR JSON strips only after parsing fails.

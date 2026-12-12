@@ -13,7 +13,6 @@ import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { assertWslUncPathRunning } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { broadcastWhenRefusedWslDistroRuns } from '../../preflight/preflight-wsl-refusal-retry'
 import { wslDistrosInUseBy } from '../wsl-distro-still-used'
 

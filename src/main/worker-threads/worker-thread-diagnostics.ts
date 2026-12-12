@@ -1,34 +1,14 @@
-import { join } from 'node:path'
 import { getHeapSpaceStatistics, getHeapStatistics } from 'node:v8'
 import type { Worker } from 'node:worker_threads'
 import { crashReporter } from 'electron'
-import type { CrashReportBreadcrumbData } from '../../shared/crash-reporting/crash-reporting'
-import {
-  recordCoalescedDurableCrashBreadcrumb,
-  recordDurableCrashBreadcrumb
-} from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
-import { resolveObservabilityConsent } from '../observability'
-import { getLogsDirectory } from '../observability/logs-directory'
-import {
-  readWorkerSendLedger,
-  setWorkerLargeSendLog,
-  type WorkerSendLedgerEntry
-} from './worker-send-ledger'
+import { readWorkerSendLedger, type WorkerSendLedgerEntry } from './worker-send-ledger'
 import type { WorkerThreadRole } from './worker-thread-roles'
 import { readJournalReaderRetention } from '../native-chat/agent-session-journal/journal-sql-reader-retention'
 import { readSubscriberRetention } from '../native-chat/agent-session-wire/publication/subscribers/agent-session-subscriber-retention'
-import {
-  journalReaderRequestData,
-  onJournalReaderRequest,
-  readJournalReaderRequests
-} from '../native-chat/agent-session-journal/journal-sql-reader-requests'
-import { ReaderRequestAnnotator } from './reader-request-annotator'
 import { liveTextCapReachedCount } from '../native-chat/retention/subscriber-live-text-cap'
 import { observeWorkerThreads } from './worker-thread-spawn'
 import {
   readWorkerHeap,
-  WORKER_HEAP_BREADCRUMB_BYTES,
-  WORKER_HEAP_BREADCRUMB_MIN_INTERVAL_MS,
   WORKER_HEAP_PRESSURED_BYTES,
   WORKER_HEAP_PRESSURED_SAMPLE_INTERVAL_MS,
   WORKER_HEAP_SAMPLE_INTERVAL_MS
@@ -37,8 +17,7 @@ import {
 /**
  * The main thread and every worker share one V8 pointer cage (~3.25 GB measured on Electron 43):
  * when it fills, whichever isolate allocates next aborts the whole app. Committed heap per isolate
- * goes into the crash report's annotations, and a breadcrumb names the largest isolates once the
- * total is high, so the next such crash names the isolate that grew.
+ * goes into the crash report's annotations, so the next such crash names the isolate that grew.
  */
 const REPORTED_WORKERS = 4
 /** Electron truncates crash annotation values past this many bytes. */
@@ -51,9 +30,6 @@ type WorkerHeap = { entry: LiveWorker; heap: number }
 const live = new Set<LiveWorker>()
 
 export function installWorkerThreadDiagnostics(): void {
-  let largeSendLogSet = false
-  const readerAnnotations = new ReaderRequestAnnotator()
-  onJournalReaderRequest((reader, request) => readerAnnotations.record(reader, request))
   let sampling: ReturnType<typeof setTimeout> | undefined
   const schedule = (delayMs: number): void => {
     sampling = setTimeout(() => {
@@ -70,27 +46,8 @@ export function installWorkerThreadDiagnostics(): void {
     sampling.unref?.()
   }
   observeWorkerThreads({
-    beforeSpawn: () => {
-      if (!largeSendLogSet && resolveObservabilityConsent().localFileEnabled) {
-        largeSendLogSet = true
-        setWorkerLargeSendLog(join(getLogsDirectory(), 'worker-large-sends.ndjson'))
-      }
-    },
     spawned: (worker, role) => {
-      const entry = { worker, role, threadId: worker.threadId }
-      live.add(entry)
-      worker.on('error', (error: Error & { code?: unknown }) => {
-        const ledger = readWorkerSendLedger().find((slot) => slot.threadId === entry.threadId)
-        recordDurableCrashBreadcrumb('worker_thread_failed', {
-          role,
-          code: typeof error?.code === 'string' ? error.code : null,
-          ...(ledger ? ledgerData('', ledger) : {}),
-          ...journalReaderRequestData(
-            readJournalReaderRequests().filter((request) => request.threadId === entry.threadId)
-          ),
-          mainHeapMB: Math.round(getHeapStatistics().total_heap_size / MB)
-        })
-      })
+      live.add({ worker, role, threadId: worker.threadId })
       if (!sampling) {
         schedule(WORKER_HEAP_SAMPLE_INTERVAL_MS)
       }
@@ -114,22 +71,6 @@ async function readLiveWorkerHeaps(live: Set<LiveWorker>): Promise<WorkerHeap[]>
   return heaps.sort((a, b) => b.heap - a.heap)
 }
 
-/** Worker heaps, largest first, and what main retains for chats; for the memory spike record. */
-export async function readWorkerThreadMemoryData(): Promise<CrashReportBreadcrumbData> {
-  const heaps = await readLiveWorkerHeaps(live)
-  const data: CrashReportBreadcrumbData = {
-    workers: heaps.length,
-    workersHeapMB: Math.round(heaps.reduce((sum, { heap }) => sum + heap, 0) / MB),
-    ...mainHeapSpaces(),
-    ...retentionData(readRetention())
-  }
-  heaps.slice(0, REPORTED_WORKERS).forEach(({ entry, heap }, index) => {
-    data[`w${index}_role`] = entry.role
-    data[`w${index}_heapMB`] = Math.round(heap / MB)
-  })
-  return data
-}
-
 /** Returns the committed heap of main plus every live worker. */
 async function sampleHeaps(live: Set<LiveWorker>): Promise<number> {
   const heaps = await readLiveWorkerHeaps(live)
@@ -137,32 +78,7 @@ async function sampleHeaps(live: Set<LiveWorker>): Promise<number> {
   const sent = new Map(readWorkerSendLedger().map((slot) => [slot.threadId, slot]))
   const mainHeap = getHeapStatistics().total_heap_size
   const total = heaps.reduce((sum, { heap }) => sum + heap, mainHeap)
-  const retention = readRetention()
-  annotateCrashReport(mainHeap, total, heaps, sent, retention)
-  if (total >= WORKER_HEAP_BREADCRUMB_BYTES) {
-    const data: CrashReportBreadcrumbData = {
-      totalHeapMB: Math.round(total / MB),
-      mainHeapMB: Math.round(mainHeap / MB),
-      ...mainHeapSpaces(),
-      ...retentionData(retention),
-      workers: heaps.length
-    }
-    Object.assign(data, journalReaderRequestData(readJournalReaderRequests()))
-    heaps.slice(0, REPORTED_WORKERS).forEach(({ entry, heap }, index) => {
-      const slot = sent.get(entry.threadId)
-      Object.assign(data, {
-        [`w${index}_role`]: entry.role,
-        [`w${index}_heapMB`]: Math.round(heap / MB),
-        ...(slot ? ledgerData(`w${index}_`, slot) : {})
-      })
-    })
-    recordCoalescedDurableCrashBreadcrumb({
-      name: 'worker_heap_pressure',
-      data,
-      coalesceKey: 'worker_heap_pressure',
-      minIntervalMs: WORKER_HEAP_BREADCRUMB_MIN_INTERVAL_MS
-    })
-  }
+  annotateCrashReport(mainHeap, total, heaps, sent)
   return total
 }
 
@@ -171,8 +87,7 @@ function annotateCrashReport(
   mainHeap: number,
   total: number,
   heaps: readonly WorkerHeap[],
-  ledger: ReadonlyMap<number, WorkerSendLedgerEntry>,
-  retention: Retention
+  ledger: ReadonlyMap<number, WorkerSendLedgerEntry>
 ): void {
   const spaces = mainHeapSpaces()
   const annotations: [string, string][] = [
@@ -182,7 +97,7 @@ function annotateCrashReport(
         `large=${spaces.mainLargeObjectMB}MB total=${Math.round(total / MB)}MB ` +
         `workers=${heaps.length} at=${new Date().toISOString()}`
     ],
-    ...retentionAnnotations(retention)
+    ...retentionAnnotations(readRetention())
   ]
   for (let index = 0; index < REPORTED_WORKERS; index += 1) {
     const sample = heaps[index]
@@ -230,22 +145,6 @@ function retentionAnnotations({ reads, lanes }: Retention): [string, string][] {
   ]
 }
 
-function retentionData({ reads, lanes }: Retention): CrashReportBreadcrumbData {
-  return {
-    readsInFlight: reads.inFlight,
-    readsUnconsumed: reads.unconsumed,
-    readsWaiting: reads.waiting,
-    readsOldestWaitMs: reads.oldestWaitMs,
-    readsHeldMB: Math.round(reads.outstandingBytes / MB),
-    readsCreditWaitsExpired: reads.creditWaitsExpired,
-    subscribersBusy: lanes.busy,
-    subscriberPending: lanes.pending,
-    subscriberOldestMs: lanes.oldestMs,
-    subscriberLiveTextMB: Math.round(lanes.liveTextBytes / MB),
-    subscriberStreamsCapped: liveTextCapReachedCount()
-  }
-}
-
 /** Large-object growth means retained big strings or arrays (payloads); old space, many objects. */
 function mainHeapSpaces(): { mainOldMB: number; mainLargeObjectMB: number } {
   const spaces = getHeapSpaceStatistics()
@@ -263,19 +162,4 @@ function workerAnnotation(sample: WorkerHeap, slot: WorkerSendLedgerEntry | unde
   const maxKB = Math.round(slot.maxBytes / 1024)
   const producedMB = Math.round(slot.producedBytes / MB)
   return `${heap} prod=${producedMB}MB last=${slot.lastKind}/${slot.lastItems}/${lastKB}KB max=${slot.maxKind}/${maxKB}KB`
-}
-
-function ledgerData(prefix: string, slot: WorkerSendLedgerEntry): CrashReportBreadcrumbData {
-  return {
-    [`${prefix}sends`]: slot.sends,
-    [`${prefix}producedMB`]: Math.round(slot.producedBytes / MB),
-    [`${prefix}lastKind`]: slot.lastKind,
-    [`${prefix}lastItems`]: slot.lastItems,
-    [`${prefix}lastBytes`]: slot.lastBytes,
-    [`${prefix}lastDepth`]: slot.lastDepth,
-    [`${prefix}lastTruncated`]: slot.lastTruncated,
-    [`${prefix}lastAgoMs`]: slot.lastAt > 0 ? Date.now() - slot.lastAt : null,
-    [`${prefix}maxKind`]: slot.maxKind,
-    [`${prefix}maxBytes`]: slot.maxBytes
-  }
 }

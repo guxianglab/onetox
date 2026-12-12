@@ -13,7 +13,6 @@ import { downloadSkillPackageGrant } from '../package-download/skill-package-dow
 import { detectSkillProvidersInWsl } from '../providers/skill-wsl-provider-detection'
 import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 import { skillInstallFailureFromError } from './skill-install-operation-error'
-import { startSkillInstallOperation } from '../observability/skill-operation-observability'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
 
 type StagedSkillPackage = {
@@ -76,15 +75,7 @@ export async function executeSkillInstallRequest(
   dependencies: SkillInstallRequestDependencies
 ): Promise<SkillInstallResult> {
   const request = SkillInstallRequestSchema.parse(input)
-  const operation = startSkillInstallOperation(request)
-  try {
-    const result = await executeParsedSkillInstallRequest(request, dependencies)
-    operation.complete(result)
-    return result
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await executeParsedSkillInstallRequest(request, dependencies)
 }
 
 async function executeParsedSkillInstallRequest(

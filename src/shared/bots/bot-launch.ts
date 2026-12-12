@@ -9,7 +9,6 @@ import {
   findCatalogModel,
   getAgentSessionOptionLaunchCatalog
 } from '../agent-session/options/agent-session-option-catalog'
-import { isAntigravityLeveledModel } from '../agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import type { AgentType } from '../agent-status/contracts/agent-status-types'
 import { confirmsListedEffortAtSend } from '../agent-session/options/model-catalog/agent-model-catalog-ownership'
 
@@ -86,10 +85,6 @@ function optionsModelOffers(
   modelId: string,
   options: Readonly<Record<string, string>>
 ): Record<string, string> {
-  // A leveled Antigravity id carries its effort, so it keeps no option.
-  if (isAntigravityLeveledModel(agent, modelId)) {
-    return {}
-  }
   const catalog = getAgentSessionOptionLaunchCatalog(agent)
   const offered = catalog
     ? (findCatalogModel(catalog, modelId)?.options ?? catalog.unknownModelOptions ?? [])

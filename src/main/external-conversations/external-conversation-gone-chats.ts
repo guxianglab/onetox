@@ -1,6 +1,5 @@
 // A linked chat deleted in Orca: its conversation's link goes, and a cloud that frees threads
 // (threads.owner) is told, so the thread's next message starts a new chat.
-import type { EndedChatTurn } from './external-conversation-ended-turn'
 import { linkedChat, type LinkableChat } from './external-conversation-chat-delivery'
 import type { ExternalConversationHost } from './external-conversation-host'
 import {

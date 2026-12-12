@@ -11,7 +11,6 @@ import { assertRuntimeFileMutationExpectation } from './file-mutation-expectatio
 import { requireLocalRuntimeFileRoute, resolveFileExplorerPath } from './file-target'
 import { assertNotExists } from '../../filesystem/local-file-io/filesystem-create-path'
 import { assertWindowsUsableEntryName } from '../../filesystem/windows-entry-name'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { StagedFileSaves, type StagedSaveKind } from './staged-file-saves'
 
 // Private to this host's profile: a staged save never puts a file in the user's folders.
@@ -25,10 +24,9 @@ function profileStagingDir(): string | null {
 
 // Early and best effort: the commit's exclusive create is what actually refuses a taken name.
 async function assertUploadTargetFree(targetPath: string): Promise<void> {
-  const fsPath = windowsFsPath(targetPath)
-  assertWindowsUsableEntryName(fsPath)
-  await assertNotExists(fsPath)
-  const folder = await stat(dirname(fsPath)).catch(() => null)
+  assertWindowsUsableEntryName(targetPath)
+  await assertNotExists(targetPath)
+  const folder = await stat(dirname(targetPath)).catch(() => null)
   if (!folder?.isDirectory()) {
     throw new Error('The folder to upload into no longer exists')
   }

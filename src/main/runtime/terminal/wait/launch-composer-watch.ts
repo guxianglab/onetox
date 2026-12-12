@@ -9,12 +9,6 @@ import {
   type WorktreeStartupReadinessHost
 } from '../../workspaces/startup/runtime-worktree-startup-readiness'
 
-// Why: a paste that lands before Claude's composer mounts stays in its input, but its Enter is lost (#34580).
-const SUBMIT_WAITS_FOR_LAUNCH_COMPOSER: ReadonlySet<TuiAgent> = new Set([
-  'claude',
-  'claude-agent-teams'
-])
-
 /** A startup dialog or hold anchor on the pane's tail or screen vetoes a ready signal. */
 export function readPtyFreshComposerHold(
   pty: Pick<RuntimePtyWorktreeRecord, 'tailBuffer' | 'tailPartialLine' | 'tailPreview'> | undefined,
@@ -61,33 +55,13 @@ export function waitForFreshComposerOnPty(
   )
 }
 
-/** Watched from launch: the replay buffer loses the startup marker on a busy pane, so a send cannot check it later. */
+/** Watched from launch: the replay buffer loses the startup marker on a busy pane, so a send cannot check it later.
+ *  The paste-before-composer watch only ever applied to Claude, so nothing is watched now. */
 export function watchLaunchComposer(
-  watches: Map<string, Promise<boolean>>,
-  host: FreshComposerPtyHost,
-  ptyId: string,
-  agent: TuiAgent | null
+  _watches: Map<string, Promise<boolean>>,
+  _host: FreshComposerPtyHost,
+  _ptyId: string,
+  _agent: TuiAgent | null
 ): void {
-  // A new launch on a reused PTY id replaces its predecessor's watch.
-  if (!agent || !SUBMIT_WAITS_FOR_LAUNCH_COMPOSER.has(agent)) {
-    return
-  }
-  const stop = new AbortController()
-  const ready = waitForFreshComposerOnPty(
-    host,
-    ptyId,
-    agent,
-    resolveDraftPasteReadyTimeoutMs(agent),
-    { requireComposerMarker: false, stopOnDialog: true, stop }
-  ).then(
-    // A startup dialog stops the watch: it takes the next input, so sends reach it as before.
-    (readyPtyId) => readyPtyId !== null || stop.signal.aborted,
-    () => false
-  )
-  watches.set(ptyId, ready)
-  void ready.then(() => {
-    if (watches.get(ptyId) === ready) {
-      watches.delete(ptyId)
-    }
-  })
+  // No retained agent pastes before its composer mounts.
 }

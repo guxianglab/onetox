@@ -13,7 +13,7 @@ import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-er
 import type { PreparationRearmHolder } from '../../../workspaces/creation/preparation/worktree-create-preparation'
 import { invalidateAuthorizedRootsCacheForRepo } from '../../../ipc/worktrees/removal/registered-worktree-roots-scoped-invalidation'
 import type { RuntimeWorkspaceCreateEvents } from '../../../workspaces/creation/workspace-create-telemetry'
-import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
+
 import type { WorkspaceCreationHandle } from '../lifecycle/workspace-lifecycle-creations'
 import { workspaceLifecycleKey } from '../lifecycle/workspace-lifecycle-commands'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -86,7 +86,6 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWi
       creation?.named(worktreeId)
       args.onWorkspaceCreated?.(worktreeId)
     }
-    assertWslMoveRepoWritable(store, repo)
     const createSettings = store.getSettings()
     const [
       { resolveManagedWorktreeCreateStartup },

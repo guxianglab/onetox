@@ -162,7 +162,7 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
           addedAt: 1,
           acceptedAt: 2,
           homeSessionId: 'bo-home',
-          homeAgent: { sessionId: 'bo-home', agent: 'claude' }
+          homeAgent: { sessionId: 'bo-home', agent: 'opencode2' }
         },
         {
           kind: 'account',
@@ -176,14 +176,14 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
         }
       ]
     })
-    const stamped = withUnrecordedBotHomeAgents(bot, 'codex')
+    const stamped = withUnrecordedBotHomeAgents(bot, 'opencode')
     expect(botHomeAgent(stamped, 'owner')).toBe('codex')
     expect(botHomeAgent(stamped, ALICE)).toBe('codex')
-    expect(botHomeAgent(stamped, { accountId: 'acct-bo' })).toBe('claude')
+    expect(botHomeAgent(stamped, { accountId: 'acct-bo' })).toBe('opencode2')
     expect(stamped.shares?.[2]).toEqual(bot.shares?.[2])
-    expect(withUnrecordedBotHomeAgents(stamped, 'gemini')).toBe(stamped)
+    expect(withUnrecordedBotHomeAgents(stamped, 'dsh')).toBe(stamped)
     const noOwnerHome = BotSchema.parse({ ...OLD_BOT_FILE, chatSessionId: null })
-    expect(withUnrecordedBotHomeAgents(noOwnerHome, 'codex')).toBe(noOwnerHome)
+    expect(withUnrecordedBotHomeAgents(noOwnerHome, 'opencode')).toBe(noOwnerHome)
   })
 
   it('never writes a Home for a removed or declined share, leaving the list as it was', () => {

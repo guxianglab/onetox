@@ -4,7 +4,6 @@ import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-exe
 import { usesNodePtySpawnHelper } from '../../orcad/native-runtime/node-pty-spawn-helper'
 import { getNodePtySpawnHelperCandidates } from '../../providers/local-pty/local-pty-executable-spawn'
 import { spawnWithSystemConptyFallback } from '../../windows/bundled-conpty-fallback'
-import { registerWslConsolePtyBackend } from '../../wsl/discovery/wsl-console-running-distros'
 import { isRustPtyHostEnabled, resolveRustPtyHostBinaryCandidates } from './rust-pty-binary-path'
 import {
   ensureDetachedRustPtyHostServer,

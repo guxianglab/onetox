@@ -33,10 +33,7 @@ export function getEditorFileOperationContext(
   ...args: Parameters<typeof getEditorFileReadContext>
 ) {
   const context = getEditorFileReadContext(...args)
-  if (
-    !context.expectedExecutionHostId ||
-    (context.expectedSshTargetId && context.expectedSshConnectionGeneration === undefined)
-  ) {
+  if (!context.expectedExecutionHostId) {
     throw new Error(OWNER_CHANGED_MESSAGE)
   }
   return { ...context, expectedExecutionHostId: context.expectedExecutionHostId }
@@ -58,7 +55,6 @@ export function getEditorFileReadContext(
   worktreePath: string | null
   connectionId?: string
   expectedSshTargetId?: string
-  expectedSshConnectionGeneration?: number
   expectedExecutionHostId?: 'local' | `ssh:${string}`
 } {
   const provenance = file.operationProvenance
@@ -106,10 +102,7 @@ function editorFileReadContext(
     ...(route.runtimeEnvironmentId === null && host?.kind === 'ssh'
       ? { connectionId: host.targetId }
       : {}),
-    ...(host?.kind === 'ssh' ? { expectedSshTargetId: host.targetId } : {}),
-    ...(provenance.expectedSshConnectionGeneration === undefined
-      ? {}
-      : { expectedSshConnectionGeneration: provenance.expectedSshConnectionGeneration })
+    ...(host?.kind === 'ssh' ? { expectedSshTargetId: host.targetId } : {})
   }
 }
 
@@ -217,10 +210,7 @@ export function acquireEditorFileOperation(
     }
   }
   const mutationContext = () => {
-    if (
-      !context.expectedExecutionHostId ||
-      (context.expectedSshTargetId && context.expectedSshConnectionGeneration === undefined)
-    ) {
+    if (!context.expectedExecutionHostId) {
       throw new Error(OWNER_CHANGED_MESSAGE)
     }
     return { ...context, expectedExecutionHostId: context.expectedExecutionHostId }

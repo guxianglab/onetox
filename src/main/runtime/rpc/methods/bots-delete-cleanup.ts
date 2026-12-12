@@ -5,7 +5,6 @@ import { forEachWithConcurrency } from '../../../../shared/concurrency/map-with-
 import type { BotDeleteParams } from '../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { teammateTabListKey } from '../../../bots/team-share/teammate-rules'
-import { googleSetupRuns } from '../../../google/google-setup-runs'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { workspaceConversationKeys } from '../../agent-session/records/agent-session-conversation-key-index'
 import type { OrcaRuntimeService } from '../../orca-runtime'
@@ -144,6 +143,5 @@ export async function deleteBotHandler(
   }
   await dropUnreadBotRequests(runtime, params.botId, 'deleted')
   await cleanupDeletedBotOrchestration(runtime, params.botId, sessionIds)
-  googleSetupRuns().forget(params.botId)
   return deleted
 }

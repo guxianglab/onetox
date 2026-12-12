@@ -17,7 +17,6 @@ import { legacyDestinationFileIdentity } from './journal-legacy-retirement-files
 import { JournalSqlBatchError, type JournalSqlBatch } from './journal-sql-batch'
 import { journalSqlFailure } from './journal-sql-failure'
 import type { JournalSqlResponse } from './journal-sql-protocol'
-import { JournalSqlWriteVolumeDatabase } from './database/journal-sql-write-volume-database'
 import {
   applyJournalSqlWriteRequest,
   journalSqlLeavesForksAlone,
@@ -41,7 +40,6 @@ export type JournalSqlWorkerWriteResult = {
 export async function openJournalSqlWorkerDatabase(
   filename: string,
   stateDirectory: string,
-  measureWriteVolume?: boolean,
   initialized = false
 ): Promise<{
   db: Database.Database
@@ -59,7 +57,7 @@ export async function openJournalSqlWorkerDatabase(
   if (beforeInitialization && !initialized) {
     await initializeJournalDomainDatabase(stateDirectory)
   }
-  const opened = openJournalDomainDatabase(filename, measureWriteVolume)
+  const opened = openJournalDomainDatabase(filename)
   const { db, readOnly } = opened
   const destinationMain = captureJournalDestinationMain(filename)
   const legacyCustody =
@@ -122,17 +120,7 @@ export async function runJournalSqlWorkerWrites(
       return { responses, rolledBack: false, fault }
     }
     const apply = (request: JournalSqlWriteRequest) => applyJournalSqlWriteRequest(context, request)
-    const database = context.database
-    const result = await writer.run(
-      list,
-      database instanceof JournalSqlWriteVolumeDatabase
-        ? async (request) => {
-            const { value, volume } = await database.measureWrite(() => apply(request))
-            return volume ? { ...value, writeVolume: volume } : value
-          }
-        : apply,
-      journalSqlWriteDurability(list)
-    )
+    const result = await writer.run(list, apply, journalSqlWriteDurability(list))
     context.forks.acknowledge()
     // All acknowledged commits precede a fault notice; it never retracts a successful COMMIT.
     return {

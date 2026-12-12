@@ -20,7 +20,7 @@ function makeBot(overrides: Partial<Bot> = {}): Bot {
     hostId: 'local',
     folder: 'reviewer',
     folderWorkspaceId: 'fw-1',
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     permissionMode: 'ask',
@@ -64,7 +64,7 @@ describe('bot home', () => {
     expect(JSON.parse(await readFile(join(folder, 'bot.json'), 'utf8'))).toEqual({
       id: 'bot-1',
       name: 'Reviewer',
-      agent: 'claude',
+      agent: 'opencode',
       avatar: null,
       members: []
     })
@@ -78,7 +78,7 @@ describe('bot home', () => {
     await writeFile(join(folder, 'memory', 'repos.md'), 'notes\n')
     await writeFile(join(folder, 'AGENTS.md'), 'hand edit\n')
 
-    await writeBotHome(fs, folder, makeBot({ name: 'Critic', agent: 'codex' }))
+    await writeBotHome(fs, folder, makeBot({ name: 'Critic', agent: 'opencode2' }))
 
     expect(await readFile(join(folder, 'SOUL.md'), 'utf8')).toBe('Terse and kind.\n')
     expect(await readFile(join(folder, 'MEMORY.md'), 'utf8')).toBe(
@@ -86,7 +86,7 @@ describe('bot home', () => {
     )
     expect(await readFile(join(folder, 'memory', 'repos.md'), 'utf8')).toBe('notes\n')
     expect(await readFile(join(folder, 'AGENTS.md'), 'utf8')).toContain('You are Critic')
-    expect(JSON.parse(await readFile(join(folder, 'bot.json'), 'utf8')).agent).toBe('codex')
+    expect(JSON.parse(await readFile(join(folder, 'bot.json'), 'utf8')).agent).toBe('opencode2')
   })
 
   it('refuses only a home another bot owns', async () => {

@@ -19,7 +19,6 @@ import {
   supportsSkillRuntimeBundleInstall,
   supportsSkillRuntimeManagement
 } from '../../skills/runtime-transfer/skill-runtime-capability'
-import { listWslDistrosAsync } from '../../wsl/discovery/distro-catalog'
 import { callRuntimeEnvironment } from '../runtime-environments/requests/runtime-environment-transport-routing'
 import { handleMainWindowSkillIpc } from './skill-ipc-main-window'
 import { getRuntimeEnvironmentRegistryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'

@@ -3,12 +3,10 @@ import { readJournalStoredItem } from './journal-stored-output-rows'
 import type Database from '../../sqlite/sync-database'
 import {
   readJournalHistoryItemsPage,
-  readClaudeHistoryPrompts,
   type JournalHistoryItemsPage,
-  type JournalHistoryItemsPageRequest,
-  type JournalHistoryPrompt
+  type JournalHistoryItemsPageRequest
 } from './journal-history-items'
-import { journalDomainHistoryOpeners, journalDomainUserItemIds } from './journal-sql-history-items'
+import { journalDomainHistoryOpeners } from './journal-sql-history-items'
 import { readItemsByKind } from './journal-items-by-kind-page'
 import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalCursor } from '../../../shared/agent-session/journal/agent-session-journal-identity'
@@ -51,7 +49,6 @@ export type JournalSqlItemRead =
       limit: number
     } & JournalItemKindsSelection)
   | ({ kind: 'history-items' } & JournalHistoryItemsPageRequest)
-  | { kind: 'claude-history-prompts'; sessionId: string; uuids: readonly string[] }
   | { kind: 'canonical-item-ids'; itemIds: readonly string[] }
   | { kind: 'context-floor' }
   | { kind: 'running-turn'; root?: true }
@@ -67,7 +64,6 @@ export type JournalSqlItemRead =
 export type JournalSqlItemReadResult =
   | { kind: 'items-by-kind'; items: AgentJournalRenderItem[]; nextOrdinal: number | null }
   | ({ kind: 'history-items' } & JournalHistoryItemsPage)
-  | { kind: 'claude-history-prompts'; prompts: readonly JournalHistoryPrompt[] }
   | { kind: 'canonical-item-ids'; items: { itemId: string; canonicalItemId: string }[] }
   | { kind: 'context-floor'; floor: AgentJournalCursor | null }
   | { kind: 'running-turn'; running: { item: AgentJournalRenderItem; turnId: string } | null }
@@ -127,15 +123,6 @@ export function readJournalDomainItems(
         )
       }
     }
-    case 'claude-history-prompts':
-      return {
-        kind: 'claude-history-prompts',
-        prompts: readClaudeHistoryPrompts(
-          journalDomainUserItemIds(db, prefix),
-          operation.sessionId,
-          operation.uuids
-        )
-      }
     case 'restart-cut':
       return { kind: 'restart-cut', cut: readJournalDomainRestartCut(db, target) }
     case 'continuation-context':

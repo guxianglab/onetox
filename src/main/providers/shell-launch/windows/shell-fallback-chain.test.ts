@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildAgentStartupPlan } from '../../../../shared/agent-launch/startup/tui-agent-startup'
 import { buildShellCommandFromArgv } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { withCodexStartupImageCommand } from '../../../../shared/agent-launch/startup/codex-startup-image-command'
 import {
   buildWindowsPowerShellSpawnAttempts,
   convertPowerShellStartupCommandToCmd,
@@ -29,7 +28,7 @@ function attemptsFor(startupCommand: string) {
 describe('Windows PowerShell spawn chain startup command', () => {
   it('re-quotes an Orca-built PowerShell launch line for the cmd.exe fallback only', () => {
     const plan = buildAgentStartupPlan({
-      agent: 'claude',
+      agent: 'opencode',
       prompt: `fix 100% of "it" & <x> | y ^ z 'q'`,
       cmdOverrides: {},
       platform: 'win32',
@@ -42,7 +41,7 @@ describe('Windows PowerShell spawn chain startup command', () => {
 
     expect(powershell.startupCommand).toBeUndefined()
     expect(cmd.startupCommand).toBe(
-      `claude --dangerously-skip-permissions -- "fix 100"^%" of ""it"" & <x> | y ^ z 'q'"`
+      `opencode --dangerously-skip-permissions -- "fix 100"^%" of ""it"" & <x> | y ^ z 'q'"`
     )
     // Quotes cannot survive cmd /K argv, so this line is typed into cmd.exe instead.
     expect(cmd.startupCommandDeliveredInShellArgs).toBe(false)
@@ -53,16 +52,16 @@ describe('Windows PowerShell spawn chain startup command', () => {
 
   it('runs a double-quoted override head behind PowerShell & in the cmd.exe fallback', () => {
     const plan = buildAgentStartupPlan({
-      agent: 'claude',
+      agent: 'opencode',
       prompt: 'fix it',
-      cmdOverrides: { claude: '"C:\\Program Files\\Vendor\\claude.exe" --model "a b"' },
+      cmdOverrides: { opencode: '"C:\\Program Files\\Vendor\\opencode.exe" --model "a b"' },
       platform: 'win32',
       shell: 'powershell'
     })
     const command = plan?.launchCommand ?? ''
-    expect(command.startsWith('& "C:\\Program Files\\Vendor\\claude.exe"')).toBe(true)
+    expect(command.startsWith('& "C:\\Program Files\\Vendor\\opencode.exe"')).toBe(true)
     expect(attemptsFor(command)[1].startupCommand).toBe(
-      '"C:\\Program Files\\Vendor\\claude.exe" --model "a b" -- "fix it"'
+      '"C:\\Program Files\\Vendor\\opencode.exe" --model "a b" -- "fix it"'
     )
   })
 
@@ -75,28 +74,28 @@ describe('Windows PowerShell spawn chain startup command', () => {
   it('converts commas, @ and single quotes inside a double-quoted argument after PowerShell &', () => {
     expect(
       convertPowerShellStartupCommandToCmd(
-        `& "C:\\Program Files\\Vendor\\claude.exe" --allowedTools "Bash(git:*),Read" "it's @home"`
+        `& "C:\\Program Files\\Vendor\\opencode.exe" --allowedTools "Bash(git:*),Read" "it's @home"`
       )
-    ).toBe(`"C:\\Program Files\\Vendor\\claude.exe" --allowedTools "Bash(git:*),Read" "it's @home"`)
+    ).toBe(`"C:\\Program Files\\Vendor\\opencode.exe" --allowedTools "Bash(git:*),Read" "it's @home"`)
   })
 
   it('delivers a plain converted line in cmd.exe /K argv', () => {
-    const cmd = attemptsFor("claude '--dangerously-skip-permissions'")[1]
-    expect(cmd.startupCommand).toBe('claude --dangerously-skip-permissions')
+    const cmd = attemptsFor("opencode '--dangerously-skip-permissions'")[1]
+    expect(cmd.startupCommand).toBe('opencode --dangerously-skip-permissions')
     expect(cmd.shellArgs).toEqual([
       '/K',
-      'chcp 65001 > nul & claude --dangerously-skip-permissions'
+      'chcp 65001 > nul & opencode --dangerously-skip-permissions'
     ])
     expect(cmd.startupCommandDeliveredInShellArgs).toBe(true)
   })
 
   it.each([
     [
-      buildShellCommandFromArgv(['C:\\Program Files\\x\\claude.exe', 'a b', ''], 'powershell'),
-      '"C:\\Program Files\\x\\claude.exe" "a b" ""'
+      buildShellCommandFromArgv(['C:\\Program Files\\x\\opencode.exe', 'a b', ''], 'powershell'),
+      '"C:\\Program Files\\x\\opencode.exe" "a b" ""'
     ],
-    ["& claude 'it''s' 'C:\\my dir\\'", `claude it's "C:\\my dir\\\\"`],
-    ["codex '--yolo' '%PATH%'", 'codex --yolo ^%"PATH"^%'],
+    ["& opencode 'it''s' 'C:\\my dir\\'", `opencode it's "C:\\my dir\\\\"`],
+    ["opencode '--yolo' '%PATH%'", 'opencode --yolo ^%"PATH"^%'],
     // A quoted URL would become start's window title, so bare words cmd accepts stay bare.
     ['start https://x/?a=1', 'start https://x/?a=1'],
     ["echo 'Ready!' ~/x 'a*b' 'café'", 'echo Ready! ~/x a*b café']
@@ -105,39 +104,29 @@ describe('Windows PowerShell spawn chain startup command', () => {
   })
 
   it.each([
-    'claude $env:ORCA_ARGS',
-    'claude "a b"',
-    'gemini --prompt-interactive "multi`nline"',
-    "'claude' 'x'",
-    '"claude" x',
-    "claude 'a'b",
-    'claude --% a',
-    'claude @args',
-    'claude a,b',
-    'Remove-Item Env:X -ErrorAction SilentlyContinue; claude',
-    "if ($x) { claude 'x' }",
-    "claude 'unterminated",
+    'opencode $env:ORCA_ARGS',
+    'opencode "a b"',
+    'opencode --prompt-interactive "multi`nline"',
+    "'opencode' 'x'",
+    '"opencode" x',
+    "opencode 'a'b",
+    'opencode --% a',
+    'opencode @args',
+    'opencode a,b',
+    'Remove-Item Env:X -ErrorAction SilentlyContinue; opencode',
+    "if ($x) { opencode 'x' }",
+    "opencode 'unterminated",
     // Typed line by line on main; one cmd line would run something else.
-    "claude 'a'\nclaude 'b'",
-    "claude 'a'\r\nclaude 'b'"
+    "opencode 'a'\nopencode 'b'",
+    "opencode 'a'\r\nopencode 'b'"
   ])('keeps %j unchanged', (command) => {
     expect(convertPowerShellStartupCommandToCmd(command)).toBeNull()
     expect(attemptsFor(command)[1].startupCommand).toBeUndefined()
   })
 
-  it('keeps the Codex image wrapper rejected in the cmd.exe fallback', () => {
-    const command = withCodexStartupImageCommand(
-      "& 'C:\\tools\\codex.exe' 'fix a & calc & b'",
-      'powershell'
-    )
-    expect(command.startsWith('& { ')).toBe(true)
-    expect(convertPowerShellStartupCommandToCmd(command)).toBeNull()
-    expect(attemptsFor(command)[1].startupCommand).toBeUndefined()
-  })
-
   it.each([
-    ['is longer than cmd.exe can run', `claude '${'x'.repeat(8192)}'`],
-    ['grows past that limit once quoted for cmd', `claude '${'x%'.repeat(3000)}'`]
+    ['is longer than cmd.exe can run', `opencode '${'x'.repeat(8192)}'`],
+    ['grows past that limit once quoted for cmd', `opencode '${'x%'.repeat(3000)}'`]
   ])('keeps a line that %s unchanged', (_label, command) => {
     expect(convertPowerShellStartupCommandToCmd(command)).toBeNull()
     expect(attemptsFor(command)[1].startupCommand).toBeUndefined()

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import type SyncDatabase from '../../../sqlite/sync-database'
 import { openCodeTranscriptPageLimit } from '../../../../shared/agent-session/lifecycle/provider-handles/opencode-transcript-page-limit'
-import { columnExists, tableExists } from '../../../opencode-usage/schema-helpers'
-import { asRecord } from '../../../ai-vault/parsing/session-record-fields'
+import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-helpers'
+import { asRecord } from '../../transcript-decoding/session-record-fields'
 import { extractString } from '../../../../shared/text/trimmed-string'
-import { parseJsonObject } from '../../../ai-vault/parsing/session-json-object'
+import { parseJsonObject } from '../../transcript-decoding/session-json-object'
 import {
   opencodeMessages,
   OPENCODE_TRANSCRIPT_MAX_ROW_BYTES

@@ -1,7 +1,5 @@
-import type { DesktopCore } from './desktop-core'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { Store } from '../persistence/loading-store/store'
-import { registerLazyIpcHandleGroup } from '../ipc/lazy-ipc-handle-group'
 import type { WorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cleanup-runner'
 import { registerWorkspaceCleanupRunnerLoader } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
@@ -11,7 +9,6 @@ import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
 export const WORKTREE_TRASH_SWEEP_FALLBACK_MS = 15_000
 
 export function registerDeferredDesktopCoreServices(
-  core: DesktopCore,
   runtime: OrcaRuntimeService,
   store: Store,
   isQuitting: () => boolean,

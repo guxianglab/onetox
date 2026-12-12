@@ -1,7 +1,7 @@
 import type { AgentSessionIdleConfirmation } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { acpRelayOpenWork } from '../process/acp-relay-work-markers'
 import type { AcpTimelineTranslator } from '../timeline/acp-timeline-translator'
-import type { AcpStructuredChild } from './children/acp-structured-child'
+import { isAcpReadySession, type AcpStructuredChild } from './children/acp-structured-child'
 
 /**
  * The open work a detached agent's idle stop counts. A turn the agent began itself has no end the
@@ -50,10 +50,6 @@ export function acpChildConfirmIdle(
   ) {
     return undefined
   }
-  // OMP background jobs/services can outlive their turn without sending ACP completion frames.
-  if (ompHasUnknownBackgroundWork(session)) {
-    return Promise.resolve('unknown')
-  }
   // A call that outran its turn is hidden from child work, but stopping the agent can end it.
   const translator = session.lane?.translator
   if (
@@ -76,11 +72,6 @@ export async function acpChildKeptLaunchOutgrown(
   owesWork: () => Promise<boolean>
 ): Promise<boolean | 'pending' | undefined> {
   const kept = isAcpReadySession(session) ? session.connection.kept : null
-  // OMP background work is invisible once its turn ends, so no tools refresh ends a kept agent
-  // while unconfirmed background work may still be running.
-  if (session && ompHasUnknownBackgroundWork(session)) {
-    return kept ? false : undefined
-  }
   // A kept agent waits for its replay only when a tools refresh could follow (one owing a fresh
   // agent, or the host's tools changed since launch) and it owes no work that would keep it.
   if (kept && (kept.freshOwed || toolsOutdated)) {
@@ -88,9 +79,6 @@ export async function acpChildKeptLaunchOutgrown(
       return false
     }
     await kept.replaySettled()
-    if (session && ompHasUnknownBackgroundWork(session)) {
-      return false
-    }
   }
   return kept?.launchOutgrown
 }

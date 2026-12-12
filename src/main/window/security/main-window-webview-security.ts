@@ -14,10 +14,6 @@ import { normalizeBrowserNavigationUrl } from '../../../shared/browser/navigatio
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { browserSessionRegistry } from '../../browser/sessions/profiles/browser-session-registry'
 import {
-  enforceLocalSshWebRtcPolicyForGuest,
-  isLocalSshBrowserPartition
-} from '../../browser/routing/local-host-partitions/local-ssh-browser-partitions'
-import {
   ensureLocalBrowserWebRtcGuard,
   syncLocalBrowserWebRtcPolicyForGuest
 } from '../../browser/network/egress/local-browser-webrtc-policy'
@@ -148,8 +144,6 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     const profileId = browserSessionRegistry.profileIdForPartition(partition)
     const isProfilePartition = profileId !== null
     const isRoutePartition = browserRouteSessionRegistry.isAllowedPartition(partition)
-    // Direct-SSH partitions exist only after proxy verification; renderer URLs need no main-side grants, like profile partitions.
-    const isLocalSshPartition = isLocalSshBrowserPartition(partition)
     if (isBrowserPageAttachMarker(src)) {
       try {
         attachArgument = admitBrowserPageAttach(src, mainWindow.webContents.id, partition)
@@ -162,7 +156,7 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     // SSH and This-device pages run their local profile's extensions in their own session.
     const extensionProfileId =
       profileId ??
-      (isRoutePartition || isLocalSshPartition
+      (isRoutePartition
         ? linkBrowserExtensionsToRouteSession(session.fromPartition(partition))
         : null)
     const isExtensionPageAttach = isAdmissibleExtensionPageAttach(
@@ -189,7 +183,7 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
       !isExtensionPageAttach &&
       !isSidePanelAttach &&
       ((!normalizedSrc && !attachArgument) ||
-        (!isProfilePartition && !isRoutePartition && !isLocalSshPartition) ||
+        (!isProfilePartition && !isRoutePartition) ||
         (isRoutePartition && normalizedSrc !== ORCA_BROWSER_BLANK_URL && !attachArgument))
     ) {
       event.preventDefault()
@@ -253,28 +247,10 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     // Route guests stay blank until exact main-owned registration and override generic popup routing.
     const routeGuest = browserRouteWebContentsRegistry.attachGuest(guest)
     // Proxies cannot block WebRTC UDP; enforce it per WebContents.
-    enforceLocalSshWebRtcPolicyForGuest(guest)
     // Chromium copies the host's disable_non_proxied_udp into new webviews; restore default only for direct local profiles.
     if (!routeGuest) {
       syncLocalBrowserWebRtcPolicyForGuest(guest)
     }
-    let domReadyFired = false
-    const onEarlyDomReady = (): void => {
-      domReadyFired = true
-    }
-    guest.once('dom-ready', onEarlyDomReady)
-    void import('../../browser-passwords/browser-password-guest-service')
-      .then(({ attachBrowserPasswordGuest }) => {
-        if (guest.isDestroyed()) {
-          return
-        }
-        guest.removeListener('dom-ready', onEarlyDomReady)
-        attachBrowserPasswordGuest(guest, domReadyFired)
-      })
-      .catch((error) => {
-        guest.removeListener('dom-ready', onEarlyDomReady)
-        console.warn('[browser-passwords] Failed to load password guest service:', error)
-      })
     if (!routeGuest) {
       startBrowserPageAttach(guest)
     }

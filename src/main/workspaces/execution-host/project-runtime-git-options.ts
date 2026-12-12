@@ -15,9 +15,7 @@ export type LocalProjectWorktreeGitOptions = {
   wslDistro?: string
 }
 
-export type LocalProjectGhExecOptions = LocalProjectWorktreeGitOptions & {
-  ghAccount?: Repo['ghAccount']
-}
+export type LocalProjectGhExecOptions = LocalProjectWorktreeGitOptions
 
 export function getLocalProjectGitExecOptions(
   store: ProjectRuntimeResolutionStore,
@@ -56,15 +54,12 @@ export function getLocalProjectWorktreeGitOptions(
   return wslDistro ? { wslDistro } : {}
 }
 
-/** Include the repo’s gh account binding; worktree Git options alone use the ambient login. */
+/** Worktree Git options extended for gh/glab callers; the ambient login is used. */
 export function getLocalProjectGhExecOptions(
   store: ProjectRuntimeResolutionStore,
   repo: Repo
 ): LocalProjectGhExecOptions {
-  return {
-    ...getLocalProjectWorktreeGitOptions(store, repo),
-    ...(repo.ghAccount ? { ghAccount: repo.ghAccount } : {})
-  }
+  return getLocalProjectWorktreeGitOptions(store, repo)
 }
 
 /** Speculative prefetch falls back to host Git for unresolved runtimes instead of raising a repair error. */

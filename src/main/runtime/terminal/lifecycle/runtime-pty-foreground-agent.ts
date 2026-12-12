@@ -239,9 +239,6 @@ export class RuntimePtyForegroundAgent {
     if (attach) {
       await withTimeoutResult(attach, PENDING_ATTACH_WAIT_MS)
     }
-    if (this.deps.getPty(ptyId)?.launchAgent === 'claude') {
-      return { agent: 'claude', superseded: this.foregroundEpochs.get(ptyId) !== epoch }
-    }
     const confirmedAgent =
       recognizeAgentProcess(await this.confirm(result.controller, ptyId))?.agent ?? null
     const superseded = this.foregroundEpochs.get(ptyId) !== epoch

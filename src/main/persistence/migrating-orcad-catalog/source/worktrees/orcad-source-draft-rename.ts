@@ -16,7 +16,7 @@ import { orcadMigrationSessionPartitions } from '../sessions/orcad-source-sessio
 export type OrcadMigrationSourceDrafts = Record<string, PersistedOpenFile[]>
 
 export function isHostBoundOpenFile(file: PersistedOpenFile): boolean {
-  return file.externalSshTargetId !== undefined || Boolean(file.runtimeEnvironmentId)
+  return Boolean(file.runtimeEnvironmentId)
 }
 
 export function collectOrcadMigrationSourceDrafts(

@@ -19,15 +19,6 @@ import {
   stablePathId
 } from './skill-discovery-classification'
 import { rootMayContainSourceKind } from './skill-discovery-source-filter'
-import {
-  isOnStoppedWslDistro,
-  splitStoppedWslDistroRoots,
-  stoppedPluginRoot,
-  stoppedRootReader,
-  unavailableSkillSource,
-  type StoppedWslRootsReadScope
-} from './skill-discovery-stopped-wsl-roots'
-import { wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { buildRemoteRepoSkillSources } from './skill-remote-repo-sources'
 import { discoverPluginSkillSources } from './plugin-skill-sources'
 import { findSkillFiles } from './skill-root-file-walk'
@@ -227,12 +218,6 @@ export async function discoverSkills(args: {
   refresh?: boolean
   names?: string[]
   sourceKinds?: SkillSourceKind[]
-  /**
-   * A user act (Share) may read stopped WSL distros' folders: 'all', those on named distros, or only
-   * the roots holding these skill directories. Every other stopped root is reported unavailable, so
-   * its distro stays down.
-   */
-  readStoppedWslRootsFor?: StoppedWslRootsReadScope
 }): Promise<SkillDiscoveryResult> {
   args.signal?.throwIfAborted()
   const startedAt = Date.now()
@@ -245,31 +230,17 @@ export async function discoverSkills(args: {
     (!args.sourceKinds?.length || args.sourceKinds.includes('plugin'))
       ? args.cwd
       : undefined
-  const gateStopped = args.readStoppedWslRootsFor !== 'all'
-  const mayReadStopped = stoppedRootReader(args.readStoppedWslRootsFor)
-  const pluginCwdStopped =
-    gateStopped &&
-    pluginCwd !== undefined &&
-    !mayReadStopped(pluginCwd) &&
-    wslDistroForPath(pluginCwd) !== null &&
-    (await isOnStoppedWslDistro(pluginCwd))
-  // Filter before the WSL gate: a home-only scan must not ask wsl.exe about repo roots it drops.
   const candidateRoots = [
     ...buildSkillDiscoverySources({ ...args, homeDir }),
-    ...(pluginCwd && !pluginCwdStopped
+    ...(pluginCwd
       ? await waitForPromiseWithSignal(
           discoverPluginSkillSources({ homeDir, cwd: pluginCwd, signal: args.signal }),
           args.signal
         )
       : [])
   ].filter((root) => rootMayContainSourceKind(root, args.sourceKinds))
-  // Host-only root sets never await the WSL gate.
-  const { readable, unavailable } =
-    gateStopped && candidateRoots.some((root) => wslDistroForPath(root.path))
-      ? await splitStoppedWslDistroRoots(candidateRoots, mayReadStopped)
-      : { readable: candidateRoots, unavailable: [] }
-  // Fold only roots that may be touched, so a relocated home in a stopped distro stays down.
-  const roots = await waitForPromiseWithSignal(withoutLinkedDefaultHomes(readable), args.signal)
+  // Fold only linked homes that resolve inside the scan set.
+  const roots = await waitForPromiseWithSignal(withoutLinkedDefaultHomes(candidateRoots), args.signal)
   args.signal?.throwIfAborted()
   const summaryReads: SkillSummaryReads = new Map()
   const scans = await waitForPromiseWithSignal(
@@ -289,10 +260,7 @@ export async function discoverSkills(args: {
     })),
     ...(!args.sourceKinds?.length || args.sourceKinds.includes('repo')
       ? buildRemoteRepoSkillSources(args.repos ?? [])
-      : []),
-    ...[...unavailable, ...(pluginCwd && pluginCwdStopped ? [stoppedPluginRoot(pluginCwd)] : [])]
-      .filter((root) => rootMayContainSourceKind(root, args.sourceKinds))
-      .map(unavailableSkillSource)
+      : [])
   ]
   const normalizedNames = args.names
     ?.flatMap((name) => bundledSkillNames(name.trim().toLowerCase()))

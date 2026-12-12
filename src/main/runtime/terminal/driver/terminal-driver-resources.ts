@@ -36,7 +36,6 @@ import { getBrowserHostRequestRegistry } from '../../browser-host/leases/browser
 
 import { RuntimeBrowserDriverController } from '../../browser/driver/runtime-browser-driver-controller'
 import { RemoteDesktopTerminalFloor } from '../layout/remote-desktop-terminal-floor'
-import type { StatsCollector } from '../../../stats/collector'
 import { RuntimeRemoteFetchController } from '../../repositories/runtime-remote-fetch-controller'
 import { RuntimeWorktreeBaseReconciliation } from '../../workspaces/metadata/runtime-worktree-base-reconciliation'
 import { RuntimeWorktreeRemovalInFlight } from '../../workspaces/removal/runtime-worktree-removal-in-flight'
@@ -305,7 +304,6 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
   // The first subscribe creates the layout entry; bypass the missing-entry short circuit until that enqueue resolves.
   protected freshSubscribeGuard = new Set<string>()
 
-  protected stats: StatsCollector | null = null
 
   // Why: create and drift probes must share one fetch/freshness owner.
   protected readonly remoteFetches = new RuntimeRemoteFetchController()

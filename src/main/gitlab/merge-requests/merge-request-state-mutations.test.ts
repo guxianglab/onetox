@@ -5,9 +5,6 @@ import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec
 vi.mock('../../git/command-runner/hosted-cli/glab-exec-file', () => ({
   glabExecFileAsync: vi.fn(async () => ({ stdout: '', stderr: '' }))
 }))
-vi.mock('../../github/pull-requests/refresh/pr-mutation-review-invalidation', () => ({
-  invalidateReviewLookupsAfterPRMutation: vi.fn()
-}))
 
 it('targets the project host for local repositories, not glab default host', async () => {
   await closeMR('/repo', 7, undefined, null, { host: 'gitlab.example.internal', path: 'grp/app' })

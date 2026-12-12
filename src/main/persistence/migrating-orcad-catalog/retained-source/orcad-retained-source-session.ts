@@ -1,22 +1,13 @@
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { Store } from '../../loading-store/store'
-import {
-  appUserDataPath,
-  hiddenRetainedSourceTargetIds
-} from '../source/catalog/orcad-source-visibility'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
-/** A hidden source's session goes with its repos: a window adopting it at startup brings closed tabs back (#33539). */
+/**
+ * All session host ids are visible: no source host hides behind a migration fence anymore, so
+ * the ssh-partition filtering this read used to do is gone with SSH hosts.
+ */
 export function visibleSessionHostIds(
-  store: Pick<Store, 'getSshTargets'>,
+  _store: object,
   hostIds: readonly ExecutionHostId[],
-  getUserDataPath = appUserDataPath
+  _getUserDataPath?: () => string
 ): ExecutionHostId[] {
-  const hidden = new Set(hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets()))
-  return hostIds.filter((hostId) => {
-    const parsed = parseExecutionHostId(hostId)
-    return parsed?.kind !== 'ssh' || !hidden.has(parsed.targetId)
-  })
+  return [...hostIds]
 }

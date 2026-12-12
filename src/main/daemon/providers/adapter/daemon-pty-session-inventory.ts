@@ -8,8 +8,6 @@ import {
 } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { MAX_CLAIMED_AGENT_PTY_OWNER_ENTRIES } from '../../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner'
 import { cloneAgentSessionOwnerBinding } from '../../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner-snapshot'
-import { recordAuthenticatedInventory } from '../../observability/daemon-audit-classifier'
-import { isMissingWindowsNamedPipeError } from '../../endpoint/identity/daemon-endpoint-errors'
 import { DaemonPtyProcessInspection } from './daemon-pty-process-inspection'
 import { remainingDaemonRequestTimeoutMs } from '../../launch/daemon-request-deadline'
 import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
@@ -35,10 +33,9 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
     ptyIds?: readonly string[]
     targetOwnerOnly?: boolean
   }): Promise<PtyProcessInfo[]> {
-    try {
-      // Retry connect and inventory together; reconcile only once after both succeed.
-      // Share the teardown deadline so handshake cannot consume a fresh budget before inventory.
-      return await this.withDaemonRetry(async () => {
+    // Retry connect and inventory together; reconcile only once after both succeed.
+    // Share the teardown deadline so handshake cannot consume a fresh budget before inventory.
+    return await this.withDaemonRetry(async () => {
         await this.ensureConnected(opts?.deadlineMs)
         // A target read skips unrelated rows and never reconciles them as absent,
         // so it takes no snapshot of every terminal this adapter owns.
@@ -58,8 +55,6 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
           const admission = new PtyProcessListAdmission()
           const processes: PtyProcessInfo[] = []
           const aliveSessionIds = new Map<string, string | undefined>()
-          const wslIncarnations =
-            inventory && process.platform === 'win32' ? new Map<string, string>() : undefined
           for (const session of result.sessions) {
             if (requested && !requested.has(session.sessionId)) {
               continue
@@ -67,7 +62,6 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
             if (!session.isAlive) {
               continue
             }
-            const duplicate = wslIncarnations && aliveSessionIds.has(session.sessionId)
             aliveSessionIds.set(session.sessionId, session.incarnationId)
             const { worktreeId } = parsePtySessionId(session.sessionId)
             const process = admission.admit({
@@ -84,25 +78,13 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
               ...(worktreeId ? { worktreeId } : {}),
               ...(session.terminalHandle ? { terminalHandle: session.terminalHandle } : {}),
               ...(session.paneKey ? { paneKey: session.paneKey } : {}),
-              ...(session.wslDistro !== undefined ? { wslDistro: session.wslDistro } : {}),
-              ...(session.wslGuestRoot ? { wslGuestRoot: session.wslGuestRoot } : {}),
               ...(session.state === 'exiting' ? { exiting: true as const } : {}),
               ...this.validatedAgentSessionOwners(session.agentSessionOwners)
             })
             processes.push(process)
-            if (wslIncarnations) {
-              if (duplicate) {
-                wslIncarnations.delete(process.id)
-              } else if (process.incarnationId && process.wslDistro?.trim() && !process.exiting) {
-                wslIncarnations.set(process.id, process.incarnationId)
-              }
-            }
           }
           if (inventory) {
-            this.ptyInventory.commit(inventory, aliveSessionIds, wslIncarnations)
-            this.publishAuditObservation(
-              recordAuthenticatedInventory(this.auditContext, this.exactDaemonIncarnation)
-            )
+            this.ptyInventory.commit(inventory, aliveSessionIds)
           }
           return processes
         } finally {
@@ -111,22 +93,6 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
           }
         }
       })
-    } catch (error) {
-      const missingAuthenticatedToken = this.isRetiredEndpointTokenMissing()
-      const missingNamedPipe = isMissingWindowsNamedPipeError(error)
-      this.observeAuditFailure(
-        missingAuthenticatedToken
-          ? 'token_missing_after_authenticated_disconnect'
-          : 'inventory_failed',
-        this.exactDaemonIncarnation,
-        [
-          ...(missingAuthenticatedToken ? (['token_file'] as const) : []),
-          ...(missingNamedPipe ? (['windows_named_pipe'] as const) : [])
-        ],
-        missingNamedPipe ? 'windows_named_pipe_missing' : undefined
-      )
-      throw error
-    }
   }
 
   protected validatedAgentSessionOwners(

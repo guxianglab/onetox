@@ -1,12 +1,17 @@
-import { lstatSync, readFileSync, rmSync } from 'node:fs'
+import { lstatSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { parse } from 'smol-toml'
 import SyncDatabase from '../sqlite/sync-database'
-import { tableExists } from '../opencode-usage/schema-helpers'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
+
+function tableExists(database: SyncDatabase, name: string): boolean {
+  const row = database
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+    .get(name)
+  return row !== undefined
+}
 
 const credential = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
@@ -87,25 +92,6 @@ export async function captureDataAccountCredentials(
   sourceDataHome: string,
   destinationDataHome: string
 ): Promise<string[]> {
-  if (provider === 'devin') {
-    const source = join(sourceDataHome, 'devin', 'credentials.toml')
-    requireRegularFile(source)
-    const content = readFileSync(source, 'utf8')
-    let parsed: unknown
-    try {
-      parsed = parse(content)
-    } catch {
-      throw new Error('Unsupported Devin credential format.')
-    }
-    if (!z.object({ windsurf_api_key: z.string().trim().min(1) }).safeParse(parsed).success) {
-      throw new Error('Devin login did not save supported credentials.')
-    }
-    if (!writeSecureFile(join(destinationDataHome, 'devin', 'credentials.toml'), content)) {
-      throw new Error('Could not restrict Devin credential file permissions.')
-    }
-    return ['devin']
-  }
-
   const databasePath = join(sourceDataHome, 'opencode', 'opencode.db')
   requireRegularFile(databasePath)
   const database = new SyncDatabase(databasePath, {

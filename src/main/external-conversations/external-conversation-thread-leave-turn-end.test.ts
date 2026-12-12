@@ -10,7 +10,7 @@ const thread = { source: 'slack' as const, externalId: 'T0TEAM:C0CHANNEL:1.0:U0B
 const link: ExternalConversationLink = {
   ...thread,
   sessionId: 'chat-1',
-  agent: 'claude',
+  agent: 'opencode',
   paneKey: 'pane',
   bot: { kind: 'bot', botId: 'bot-1' },
   createdAt: 0

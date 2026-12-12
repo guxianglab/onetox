@@ -1,12 +1,7 @@
-import type { ProviderRateLimits } from '../agent-usage/rate-limits/rate-limit-types'
-
-export type StatusBarUsageProvider = ProviderRateLimits['provider']
+export type StatusBarUsageProvider = 'opencode-go' | 'deepseek'
 
 const STATUS_BAR_USAGE_PROVIDERS: ReadonlySet<string> = new Set<StatusBarUsageProvider>([
-  'claude',
-  'codex',
   'opencode-go',
-  'antigravity',
   'deepseek'
 ])
 

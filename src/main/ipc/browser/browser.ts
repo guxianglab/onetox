@@ -19,7 +19,6 @@ import {
 } from '../../browser/guest-lifecycle/browser-memory-saver-settings-sync'
 import {
   disposeLazyGrabModeStateForPage,
-  registerLazyBrowserDictationHandlers,
   registerLazyBrowserGrabHandlers,
   resetLazyGrabModeState
 } from './lazy-browser-grab-and-dictation-ipc'
@@ -31,10 +30,6 @@ import { announceRegisteredBrowserExtensionTab } from '../../browser/extensions/
 import { isBrowserClientPageGuest } from '../../browser/client-pages/lifecycle/browser-client-page-memory-registry'
 import { registerLazyBrowserExtensionIpcHandlers } from './lazy-browser-extension-ipc'
 import { registerBrowserPromptHandlers } from './browser-prompt-ipc'
-import {
-  registerBrowserPasswordsHandlers,
-  type BrowserPasswordsSettingsSource
-} from './browser-passwords-ipc'
 import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 let agentBrowserBridgeRef: AgentBrowserBridge | null = null
@@ -52,7 +47,7 @@ export function setAgentBrowserBridgeRef(bridge: AgentBrowserBridge | null): voi
 }
 
 export function registerBrowserHandlers(
-  store: BrowserPasswordsSettingsSource & BrowserMemorySaverSettingsSource
+  store: BrowserMemorySaverSettingsSource
 ): void {
   resetLazyGrabModeState()
   ipcMain.removeHandler('browser:registerGuest')
@@ -134,45 +129,6 @@ export function registerBrowserHandlers(
         return undefined
       }
       return readBrowserGuestMetadata(guest)
-    }
-  )
-
-  // Block SSH webview mounting until its proxy-verified partition is ready.
-  ipcMain.handle(
-    'browser:prepareSshWorkspacePartition',
-    async (
-      event,
-      args: {
-        targetId?: unknown
-        browserProfileId?: unknown
-        skipProbe?: unknown
-        expectedSshTargetGeneration?: unknown
-      }
-    ) => {
-      // Preparation can evict cookie jars; require a trusted renderer and registered target.
-      if (!isTrustedBrowserRenderer(event.sender)) {
-        throw new Error('browser_local_route_renderer_untrusted')
-      }
-      if (typeof args?.targetId !== 'string' || args.targetId.length === 0) {
-        throw new Error('browser_local_route_target_invalid')
-      }
-      const { getSshConnectionStore } = await import('../ssh/ssh')
-      const { requireLocalSshBrowserRouteTarget } =
-        await import('../../browser/routing/local-host-partitions/local-ssh-browser-route')
-      requireLocalSshBrowserRouteTarget(
-        getSshConnectionStore()?.getTarget(args.targetId),
-        args.expectedSshTargetGeneration
-      )
-      const { prepareLocalSshBrowserPartition } =
-        await import('../../browser/routing/local-host-partitions/local-ssh-browser-partitions')
-      return prepareLocalSshBrowserPartition({
-        targetId: args.targetId,
-        browserProfileId:
-          typeof args.browserProfileId === 'string' && args.browserProfileId.length > 0
-            ? args.browserProfileId
-            : 'default',
-        skipProbe: args.skipProbe === true
-      })
     }
   )
 
@@ -280,7 +236,6 @@ export function registerBrowserHandlers(
   registerBrowserGuestViewHandlers()
   registerBrowserGuestDiscardHandlers()
   syncBrowserMemorySaverPolicy(store)
-  registerLazyBrowserDictationHandlers()
 
   registerLazyBrowserGrabHandlers()
 
@@ -288,6 +243,5 @@ export function registerBrowserHandlers(
 
   registerLazyBrowserExtensionIpcHandlers()
   if (isEnterpriseFeatureEnabled('browserPasswordImport')) {
-    registerBrowserPasswordsHandlers(store)
   }
 }

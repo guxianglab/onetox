@@ -401,7 +401,7 @@ describe('worktree-catalog-host-transport', () => {
                     source: 'slack' as const,
                     externalId: `C${i}:1700000000.000100`,
                     sessionId: `sess-${i}`,
-                    agent: 'codex' as const,
+                    agent: 'opencode' as const,
                     paneKey: `pane-${i}`,
                     createdAt: 100,
                     mirrorHeld: [

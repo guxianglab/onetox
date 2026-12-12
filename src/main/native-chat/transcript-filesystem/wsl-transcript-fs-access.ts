@@ -15,7 +15,6 @@ import {
 import type { WslTranscriptFsProcessHandle } from './process/wsl-transcript-fs-process-slot'
 import type { WslTranscriptFsReusableProcessCall } from './process/wsl-transcript-fs-process-protocol'
 import { wslTranscriptFsLaneKey } from './wsl-transcript-fs-route'
-import { admitWslTranscriptPath } from './wsl-transcript-running-admission'
 import {
   readSshTranscript,
   statSshTranscript,
@@ -44,19 +43,14 @@ function runReusableFsOperation<T>(
 ): Promise<T> {
   abort.throwIfSignalAborted(signal)
   const pending = isWslUncPath(request.path)
-    ? admitWslTranscriptPath(request.path).then(() =>
-        runWslTranscriptFsTask(
-          { operation: request.operation, path: request.path, priority, signal },
-          async (taskSignal) => {
-            // Queued work runs later: ask again right before the touch.
-            await abort.waitForPromiseWithSignal(admitWslTranscriptPath(request.path), taskSignal)
-            return runWslTranscriptFsProcess<T>(
-              request,
-              taskSignal,
-              wslTranscriptFsLaneKey(request.path, priority)
-            )
-          }
-        )
+    ? runWslTranscriptFsTask(
+        { operation: request.operation, path: request.path, priority, signal },
+        (taskSignal) =>
+          runWslTranscriptFsProcess<T>(
+            request,
+            taskSignal,
+            wslTranscriptFsLaneKey(request.path, priority)
+          )
       )
     : localTask()
   return abort.waitForPromiseWithSignal(pending, signal)
@@ -152,7 +146,6 @@ async function openAdmittedWslTranscriptFile(
   priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Promise<TranscriptFileHandle> {
-  await abort.waitForPromiseWithSignal(admitWslTranscriptPath(path), signal)
   return runWslTranscriptFsTask<TranscriptFileHandle>(
     {
       operation: 'open',
@@ -162,10 +155,8 @@ async function openAdmittedWslTranscriptFile(
       dedupe: false,
       onAbandonedResult: (handle) => void closeTranscriptHandle(handle, path)
     },
-    async (taskSignal) => {
-      await abort.waitForPromiseWithSignal(admitWslTranscriptPath(path), taskSignal)
-      return openWslTranscriptFsProcess(path, taskSignal, wslTranscriptFsLaneKey(path, priority))
-    }
+    (taskSignal) =>
+      openWslTranscriptFsProcess(path, taskSignal, wslTranscriptFsLaneKey(path, priority))
   )
 }
 
@@ -194,8 +185,6 @@ export function readTranscriptFile(
   return runWslTranscriptFsTask(
     { operation: 'read', path, priority, signal, dedupe: false },
     async (taskSignal) => {
-      // An open 9P handle still reconnects (and boots) a distro that stopped since the open.
-      await abort.waitForPromiseWithSignal(admitWslTranscriptPath(path), taskSignal)
       if (!isWslTranscriptFsProcessHandle(handle)) {
         return (handle as FileHandle).read(buffer, offset, length, position)
       }

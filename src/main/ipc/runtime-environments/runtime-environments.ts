@@ -18,9 +18,6 @@ import {
   closeRemoteRuntimeRequestConnection,
   getRuntimeEnvironmentStatusOwner
 } from './connections/runtime-environment-request-connections'
-import { setRefusedPairingHandlers } from './pairing/runtime-environment-pairing-refusal-registry'
-import { setManagedOrcadPairingRepairedListener } from '../../managed-server/lifecycle/orcad-managed-pairing-repaired-listener'
-import { forgetManagedOrcadAutomaticFailures } from '../../managed-server/lifecycle/orcad-managed-tunnel'
 import {
   advanceRuntimeEnvironmentTransportGeneration,
   onRuntimeEnvironmentTransportGenerationRetired
@@ -217,21 +214,6 @@ export async function registerRuntimeEnvironmentHandlers(
       recordHostRepoCatalogAnswer(store, environment, method, response),
     store
   )
-  setManagedOrcadPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
-  setRefusedPairingHandlers({
-    recover: async (environmentId) => {
-      const { recoverRefusedManagedPairing } =
-        await import('./pairing/runtime-environment-managed-pairing-refusal')
-      return await recoverRefusedManagedPairing(getUserDataPath(), environmentId)
-    },
-    sharedControl: async (environmentId) => {
-      const { handleManagedSharedControlRefusal } =
-        await import('./pairing/runtime-environment-managed-pairing-refusal')
-      return await handleManagedSharedControlRefusal(getUserDataPath(), environmentId)
-    },
-    connectRequested: (environmentId) =>
-      forgetManagedOrcadAutomaticFailures(getUserDataPath(), environmentId)
-  })
   registerLazyRuntimeEnvironmentHandlers({
     store,
     getUserDataPath,

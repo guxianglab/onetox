@@ -1,13 +1,21 @@
 // Why: the single security boundary for the bundled CLI — auth-token enforcement, metadata publication, transport orchestration.
-import { RuntimeRpcMobilePairing } from './runtime-rpc-mobile-pairing'
-import { publishHostDescriptor } from '../../hosts/platform-probe/host-descriptor'
-import type { OrcaRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
-import { peerViewEnded } from '../../../bots/team-share/teammate-peer-view-request'
-import { onTeamSharingSwitched } from '../../../bots/team-share/team-sharing-switch'
+import { basename, join } from 'node:path'
+import { stat } from 'node:fs/promises'
+import { RuntimeRpcRequestAdmission } from './runtime-rpc-request-admission'
+import type { OrcaRuntimeRpcServerOptions } from './runtime-rpc-request-admission'
+import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+import type { RpcTransport } from '../transport'
+import { UnixSocketTransport } from '../transports/unix-socket-transport'
 import {
-  ORCAD_IDLE_STOP_CLOSE_CODE,
-  ORCAD_IDLE_STOP_CLOSE_REASON
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+  createRuntimeTransportMetadata,
+  runtimeSocketDirs,
+  sweepOrphanedRuntimeSockets
+} from './runtime-rpc-socket-metadata'
+import {
+  daemonSocketDirIsTrusted,
+  ensureDaemonSocketDir
+} from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -15,40 +23,91 @@ export type RuntimeRpcClientActivity = {
   lastRequestAt: number
 }
 
-export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
-  private readonly stopFollowingSharing: () => void
+export class OrcaRuntimeRpcServer extends RuntimeRpcRequestAdmission {
+  async start(): Promise<void> {
+    if (this.activeTransports.length > 0) {
+      return
+    }
 
-  constructor(options: OrcaRuntimeRpcServerOptions) {
-    super(options)
-    // Its share device store owns teammates' devices; the share list and connector reach them here.
-    this.runtime.botShareDevices = this
-    // A teammate's view of another's workspace ends with that share, as the owner's view does.
-    this.runtime.onBotsWritten(() => {
-      const bots = this.runtime.bots.list()
-      this.mobileSocketWiring?.closeSockets((socket) => peerViewEnded(socket.device, bots))
-    })
-    // Sharing off: every teammate's socket closes at once; their devices stay stored for when it's back.
-    this.stopFollowingSharing = onTeamSharingSwitched((on) => {
-      if (on) {
-        void this.phoneCredentialOutbox.drain()
-      } else {
-        this.phoneCredentialOutbox.stop()
-        this.mobileSocketWiring?.closeSockets(
-          (socket) =>
-            socket.device.botShare !== undefined || socket.device.teammateView !== undefined
-        )
+    const transportMeta = createRuntimeTransportMetadata(
+      this.userDataPath,
+      this.pid,
+      this.platform,
+      this.runtime.getRuntimeId()
+    )
+
+    // Verify a relocated dir's owner before anything lists or unlinks inside it.
+    if (transportMeta.kind === 'unix') {
+      ensureDaemonSocketDir(transportMeta.endpoint)
+    }
+
+    // Sweep sockets orphaned by SIGKILL/OOM; Windows pipes leave no files.
+    if (this.platform !== 'win32') {
+      for (const dir of runtimeSocketDirs(this.userDataPath)) {
+        if (
+          dir === this.userDataPath ||
+          ((await stat(dir).then(
+            () => true,
+            () => false
+          )) &&
+            daemonSocketDirIsTrusted(join(dir, basename(transportMeta.endpoint))))
+        ) {
+          sweepOrphanedRuntimeSockets(dir, this.pid)
+        }
       }
+    }
+
+    const socketTransport = new UnixSocketTransport({
+      endpoint: transportMeta.endpoint,
+      kind: transportMeta.kind as 'unix' | 'named-pipe',
+      keepaliveIntervalMs: this.keepaliveIntervalMs
     })
+
+    // Always reply on unexpected throws so clients and dispatch controllers cannot be stranded.
+    socketTransport.onMessage((msg, reply, context) => {
+      void this.trackClientRequest(() => this.handleMessage(msg, context))
+        .then((response) => {
+          reply(JSON.stringify(response))
+        })
+        .catch((error) => {
+          const message = errorMessage(error)
+          // Recover request id best-effort so clients can correlate failure.
+          let id = 'unknown'
+          try {
+            const parsed = JSON.parse(msg) as { id?: unknown }
+            if (typeof parsed.id === 'string' && parsed.id.length > 0) {
+              id = parsed.id
+            }
+          } catch {}
+          reply(JSON.stringify(this.buildError(id, 'internal_error', message)))
+        })
+    })
+
+    await socketTransport.start()
+
+    const activeTransports: RpcTransport[] = [socketTransport]
+    const transportsMeta: RuntimeTransportMetadata[] = [transportMeta]
+
+    // Set live endpoint/token before metadata publication.
+    this.activeTransports = activeTransports
+    this.transports = transportsMeta
+
+    try {
+      this.writeMetadata()
+    } catch (error) {
+      // Without metadata CLI cannot discover runtime; close transports rather than serve invisibly.
+      this.activeTransports = []
+      this.transports = []
+      await Promise.all(activeTransports.map((t) => t.stop().catch(() => {}))).catch(() => {})
+      throw error
+    }
+
+    this.watchMetadataOwnership()
   }
 
-  /** Each bot's teammates with a share device on it: who already accepted its share. */
+  /** Each bot's teammates with a share device on it: who already accepted its share. No share devices exist without the pairing stack. */
   reachedAccounts(): ReadonlyMap<string, ReadonlySet<string>> {
-    const reached = new Map<string, Set<string>>()
-    for (const device of this.getBotShareDevices()?.list() ?? []) {
-      const accounts = reached.get(device.botId) ?? new Set<string>()
-      reached.set(device.botId, accounts.add(device.accountId))
-    }
-    return reached
+    return new Map()
   }
 
   /** Why: test-only seam — runs one ownership check instead of waiting out the poll interval. */
@@ -59,8 +118,7 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
   /** What a host's idle exit reads to know whether any client is still using this server. */
   readClientActivity(): RuntimeRpcClientActivity {
     return {
-      // Passive watchers (keep-awake on a WSL host) must not hold the server and its distro up.
-      openConnections: this.mobileSocketWiring?.idleBlockingConnectionCount ?? 0,
+      openConnections: 0,
       requestsInFlight: this.clientRequestsInFlight,
       lastRequestAt: this.lastClientRequestAt
     }
@@ -78,47 +136,19 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
   /** Refuses every later message undispatched; 4410 promises nothing unanswered ran, else 1012. */
   fenceForIdleStop(): void {
     this.idleStopFenced = true
-    const clean = this.clientRequestsInFlight === 0
-    this.mobileSocketWiring?.closeAllConnections(
-      clean ? ORCAD_IDLE_STOP_CLOSE_CODE : 1012,
-      clean ? ORCAD_IDLE_STOP_CLOSE_REASON : 'orcad stopping'
-    )
   }
 
   async stop(): Promise<void> {
-    this.stopFollowingSharing()
     // Fence new exposure and await pending rebind before snapshotting transports, or late wide listeners can leak into cleared arrays (STA-2370).
     this.stopping = true
-    const pendingExposure = this.networkExposurePromise
-    if (pendingExposure) {
-      await pendingExposure.catch(() => {
-        // Failed widening already logged/recovered; await only its transport-array mutations.
-      })
-    }
     const transports = this.activeTransports
     this.activeTransports = []
     this.transports = []
     this.metadataOwnershipWatch?.stop()
     this.metadataOwnershipWatch = null
-    this.phoneCredentialOutbox.stop()
-    if (this.hostDescriptor) {
-      publishHostDescriptor(this.runtime.getRuntimeId(), null)
-    }
-    this.mobileSocketWiring?.dispose()
-    this.mobileSocketWiring = null
-    this.detachPairedServerRows?.()
-    this.detachPairedServerRows = null
-    this.detachRelayHostsChanges?.()
-    this.detachRelayHostsChanges = null
-    this.detachWebSocketWiring = null
     const stopResults = await Promise.allSettled(
       transports.map(async (transport) => transport.stop())
     )
-    // Relay input is fenced before quit; direct auth may still update lastSeen while transports close.
-    this.deviceRegistry?.flushPendingLastSeen()
-    // Direct sockets have closed; relay sockets may still close later, so close() also records who is attached.
-    this.clientConnectionLog?.close()
-    this.clientConnectionLog = null
     const failedStop = stopResults.find((result) => result.status === 'rejected')
     if (failedStop?.status === 'rejected') {
       throw failedStop.reason

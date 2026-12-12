@@ -1,6 +1,5 @@
 import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
 import { extractExecError, parseRetryAfterMs } from '../process-capture/exec-error'
-import { isHostCommandMissing } from './github-cli-host-fallback'
 import { execFileCaptureToTermination } from '../process-capture/exec-file-capture'
 import { withBridgeCliDistroSlot } from './bridge-cli-distro-gate'
 import { logHostedCliDeadlineKill } from './hosted-cli-deadline-log'

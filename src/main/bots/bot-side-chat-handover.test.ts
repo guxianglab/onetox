@@ -53,7 +53,10 @@ const SIDE = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c1201')
 const IDLE_SIDE = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c1202')
 const OTHER_CHAT = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c1203')
 const HOME_FOLDER_ID = 'fw-bot-1200'
-const makeBot = (chatSessionId: string = HOME, agent: 'codex' | 'claude' = 'codex'): Bot => ({
+const makeBot = (
+  chatSessionId: string = HOME,
+  agent: 'opencode2' | 'opencode' = 'opencode2'
+): Bot => ({
   id: 'bot-1200',
   name: 'Builder Bot',
   hostId: 'local',
@@ -406,7 +409,7 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
   it('hands over Runs on direct side-chat close and Home /new replacement, flushes/rolls back durable Home save, suppresses during bot delete, and blocks sender spoofing', async () => {
     tmpDir = mkdtempSync(join(tmpdir(), 'orca-side-chat-close-replace-'))
     db = new OrchestrationDb(join(tmpDir, 'orchestration.db'))
-    const bot = makeBot(HOME, 'claude')
+    const bot = makeBot(HOME, 'opencode')
     const records = new Map<string, ReturnType<typeof agentSessionConversationView>>([
       [HOME, botRecord(HOME, 'Home')],
       [SIDE, botRecord(SIDE, 'Review lane')]

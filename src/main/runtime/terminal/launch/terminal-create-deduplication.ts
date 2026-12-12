@@ -15,12 +15,7 @@ import {
   type ResolvedWorktree,
   inferWorktreeIdFromPtyId
 } from '../../workspaces/catalog/runtime-worktree-path-identity'
-import { getRegisteredSshState } from '../../../ssh/targets/ssh-target-registry'
-import {
-  getConnectionExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import { getConnectionExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { resolveWorktreeLaunchHost } from '../../workspaces/catalog/worktree-launch-host-repo'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
@@ -167,14 +162,6 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
     const pty = this.ptysById.get(ptyId)
     if (!pty) {
       return {}
-    }
-    if (pty.connectionId) {
-      const remotePlatform = getRegisteredSshState(pty.connectionId)?.remotePlatform
-      return {
-        executionHostId: toSshExecutionHostId(pty.connectionId),
-        ...(pty.incarnationId ? { incarnationId: pty.incarnationId } : {}),
-        ...(remotePlatform ? { hostPlatform: remotePlatform } : {})
-      }
     }
     return {
       executionHostId: LOCAL_EXECUTION_HOST_ID,

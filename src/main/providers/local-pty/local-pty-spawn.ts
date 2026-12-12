@@ -8,7 +8,6 @@ import { prepareMacosTccLoginShell } from '../shell-launch/macos/tcc-login-shell
 import { finalizeLocalPtySpawnEnvironment } from './local-pty-finalize-environment'
 import { normalizeLocalCallerSessionId } from './local-pty-launch-context'
 import { createLocalPtyLaunchPlan, DeferredLocalPtyLaunchPlan } from './local-pty-launch-plan'
-import { holdPassiveRestoreOfStoppedWslDistro } from '../../daemon/providers/wsl/daemon-wsl-passive-restore-hold'
 import type { LocalPtyProviderOptions } from './local-pty-provider-types'
 import {
   validateWorkingDirectory,
@@ -68,12 +67,9 @@ export async function spawnLocalPty(
       plan = plan.finish(pwsh)
     }
     throwIfCanceled()
-    // Daemon-off (the daemon failed to start) a restore spawns here: same E9 hold as the daemon's.
-    await holdPassiveRestoreOfStoppedWslDistro(args, plan.launchWslDistro ?? undefined)
-    throwIfCanceled()
     if (args.prevalidatedCwd !== plan.validationCwd) {
       try {
-        await validateWorkingDirectory(plan.validationCwd, cancellation)
+        await validateWorkingDirectory(plan.validationCwd)
       } catch (error) {
         // Shared validation may continue for other waiters; surface this spawn cancellation independently.
         if (error instanceof WorkingDirectoryValidationAbortedError) {

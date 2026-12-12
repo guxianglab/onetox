@@ -32,6 +32,12 @@ import { readJournalDomainDispatchItem } from '../native-chat/agent-session-jour
 import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/journal-domain-schema'
 import { applyJournalDomainSubmission } from '../native-chat/agent-session-journal/journal-domain-submission-admission'
 import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
+
+/** The reply journal's cut writes, as the retained store exposes them. */
+type ConnectorReplyCutJournal = Pick<
+  JournalSqlConnectorReplies,
+  'read' | 'readOwed' | 'fillOutcomes' | 'sent' | 'cut' | 'recut' | 'releaseClaim' | 'holdForRetry'
+>
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import '../runtime/orchestration/db/contract-constants'
 import '../runtime/orchestration/db/messages/mailbox-routing-page'
@@ -61,7 +67,7 @@ export const RESTART_ACTIVITY = { state: 'working' as const, prompts: [], tasks:
 export const LINK: ExternalConversationLink = {
   ...THREAD,
   sessionId: SESSION_ID,
-  agent: 'antigravity',
+  agent: 'opencode',
   paneKey: PANE_KEY,
   bot: { kind: 'bot', botId: 'agent-example' },
   place: '#example-channel',

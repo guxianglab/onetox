@@ -1,33 +1,30 @@
 import type * as Rpc from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import {
-  prepareManagedRuntimeRequest,
-  type ManagedRuntimeCallPreparation
-} from '../managed-orcad/runtime-environment-managed-tunnel'
 import { runtimeEnvironmentRevisionFailure } from './runtime-environment-revision-guard'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 
-type Expected = { pairingRevision: number | undefined; runtimeId: string | undefined }
+type Expected = { pairingRevision: number | undefined; runtimeId: undefined }
+
+/** Call hints retained for callers; the managed tunnel they fed is gone. */
+export type ManagedRuntimeCallPreparation = Record<string, unknown> | undefined
 
 /**
- * Prepares the server for a request and holds it to its caller's pairing fence. A recipe VM wake
- * this request asked for re-pairs the server; the caller's fence named the pairing before that
- * wake, so it is checked against the record from before it, and past the fence the request
- * expects the pairing its own wake made, whatever process now serves it. Any other change still
- * refuses the request.
+ * Holds the request to its caller's pairing fence against the saved environment record. The
+ * managed tunnel that could wake and re-pair a server mid-request is gone, so one fence check
+ * against the record suffices.
  */
 export async function prepareFencedRuntimeRequest(
   userDataPath: string,
   environmentId: string,
   method: string,
-  preparation: ManagedRuntimeCallPreparation | undefined,
-  expected: Expected,
+  _preparation: ManagedRuntimeCallPreparation,
+  expected: { pairingRevision: number | undefined; runtimeId: string | undefined },
   signal?: AbortSignal
 ): Promise<
   | { failure: Rpc.RuntimeRpcResponse<never> }
   | { failure: null; environment: KnownRuntimeEnvironment; expected: Expected }
 > {
-  // A stale caller is refused before its request can wake (and re-pair) a VM.
+  void signal
   const stale = runtimeEnvironmentRevisionFailure(
     await resolveEnvironment(userDataPath, environmentId),
     expected.pairingRevision,
@@ -37,44 +34,9 @@ export async function prepareFencedRuntimeRequest(
   if (stale) {
     return { failure: stale }
   }
-  const prepared = await prepareManagedRuntimeRequest(
-    userDataPath,
-    environmentId,
-    preparation,
-    method,
-    signal
-  )
-  const { environment, wokenPairingRevision: woken } = prepared
-  const failure =
-    woken === null
-      ? runtimeEnvironmentRevisionFailure(
-          environment,
-          expected.pairingRevision,
-          method,
-          expected.runtimeId
-        )
-      : (runtimeEnvironmentRevisionFailure(
-          prepared.before,
-          expected.pairingRevision,
-          method,
-          expected.runtimeId
-        ) ??
-        // Past its own wake, the request is held to exactly the pairing that wake made.
-        runtimeEnvironmentRevisionFailure(environment, woken, method))
-  if (failure) {
-    return { failure }
-  }
   return {
     failure: null,
-    environment,
-    expected:
-      woken === null
-        ? expected
-        : {
-            pairingRevision: expected.pairingRevision === undefined ? undefined : woken,
-            // The resumed server may be a new process the saved record has not learned yet; the
-            // new pairing already authenticates it.
-            runtimeId: undefined
-          }
+    environment: await resolveEnvironment(userDataPath, environmentId),
+    expected: { pairingRevision: expected.pairingRevision, runtimeId: undefined }
   }
 }

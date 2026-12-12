@@ -1,4 +1,4 @@
-import { readLocalGitConfigSignature } from '../../github/repositories/local-git-config-signature'
+import { readLocalGitConfigSignature } from '../../../shared/git/config/local-git-config-signature'
 import { runCoalescedProbe, type CoalescedProbes } from './coalesced-probe'
 import { isTransientGitProbeError, readRemoteUrl } from './remote-url-probe'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'

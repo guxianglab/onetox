@@ -6,7 +6,6 @@ type PersistedTerminalTabIdentity = {
   createdAt: number
   generation: number
   ptyId: string | null
-  remoteSessionId: string | null
   leaves: Map<string, { ptyId: string | null; incarnationId: string | null }>
 }
 function capturePersistedTerminalTabRetirementIdentity(
@@ -23,7 +22,6 @@ function capturePersistedTerminalTabRetirementIdentity(
     createdAt: row.createdAt,
     generation: row.generation ?? 0,
     ptyId: row.ptyId,
-    remoteSessionId: session.remoteSessionIdsByTabId?.[tabId] ?? null,
     leaves: new Map(
       collectPersistedTerminalLeafIds(layout).map((leafId) => [
         leafId,
@@ -48,10 +46,7 @@ function isRetainedTerminalTabRetirementIdentity(
     captured.generation !== current.generation ||
     (current.ptyId !== null &&
       current.ptyId !== captured.ptyId &&
-      ![...captured.leaves.values()].some((leaf) => leaf.ptyId === current.ptyId)) ||
-    (current.remoteSessionId !== null &&
-      current.remoteSessionId !== captured.remoteSessionId &&
-      ![...captured.leaves.values()].some((leaf) => leaf.ptyId === current.remoteSessionId))
+      ![...captured.leaves.values()].some((leaf) => leaf.ptyId === current.ptyId))
   ) {
     return false
   }
@@ -88,7 +83,6 @@ export function isSamePersistedTerminalTabCopy(
     left.createdAt === right.createdAt &&
     left.generation === right.generation &&
     left.ptyId === right.ptyId &&
-    left.remoteSessionId === right.remoteSessionId &&
     left.leaves.size === right.leaves.size &&
     [...left.leaves].every(([leafId, binding]) => {
       const other = right.leaves.get(leafId)
@@ -120,7 +114,6 @@ export function captureAcknowledgedTerminalTabRetirement(
   )
   const ptyIds = new Set([
     identity?.ptyId,
-    identity?.remoteSessionId,
     ...[...(identity?.leaves.values() ?? [])].map((leaf) => leaf.ptyId),
     ...surfaces.values(),
     ...(snapshot?.tabs.flatMap((tab) =>

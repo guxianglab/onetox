@@ -1,25 +1,8 @@
 // What a call came to, in the words of its automation's run history; kept on this host alone.
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import {
-  UNREADABLE_ANSWER,
-  type ConnectorFailure
-} from '../connector-cloud/connector-cloud-request'
-import { connectorRetryDelayMs } from '../connector-cloud/connector-outbox'
-import type { LedgerCall } from './webhook-host-ledger'
+import type { WebhookCallState } from '../../shared/connector-webhook-contract'
 
-// Every host retries every pending call, so a cloud incident must thin out to this.
-const WEBHOOK_RETRY_MAX_MS = 10 * 60_000
-
-/** The connector's own backoff, growing to 10 minutes, and never sooner than the cloud's Retry-After. */
-export function webhookRetryDelayMs(
-  failures: number,
-  failure: ConnectorFailure | null,
-  random: () => number = Math.random
-): number {
-  return connectorRetryDelayMs(failures, failure ?? UNREADABLE_ANSWER, random, WEBHOOK_RETRY_MAX_MS)
-}
-
-const SETTLED: ReadonlySet<LedgerCall['state']> = new Set([
+const SETTLED: ReadonlySet<WebhookCallState> = new Set([
   'cancelled',
   'refused',
   'missed',
@@ -29,12 +12,16 @@ const SETTLED: ReadonlySet<LedgerCall['state']> = new Set([
   'unverifiable'
 ])
 
-export function isSettledWebhookCall(call: Pick<LedgerCall, 'state'>): boolean {
+export function isSettledWebhookCall(call: { state: WebhookCallState }): boolean {
   return SETTLED.has(call.state)
 }
 
-export type WebhookCallOutcome = Pick<LedgerCall, 'state'> &
-  Partial<Pick<LedgerCall, 'runId' | 'reason' | 'retryAt'>>
+export type WebhookCallOutcome = {
+  state: WebhookCallState
+  runId?: string
+  reason?: string
+  retryAt?: number
+}
 
 /** A run's final status in the words of its call; null while it runs. */
 export function settledRunOutcome(run: AutomationRun): WebhookCallOutcome | null {

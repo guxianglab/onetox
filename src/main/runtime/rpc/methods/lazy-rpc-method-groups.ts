@@ -58,9 +58,6 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./host-management/agent-cli-update')).AGENT_CLI_UPDATE_METHODS,
     { streamingNames: ['agentCliUpdate.subscribe'] }
   ),
-  group(['pairing.'], async () => (await import('./pairing/pairing')).PAIRING_METHODS, {
-    exactNames: ['host.peerDesktops', 'host.declareClient', 'host.declareAccount']
-  }),
   group(
     ['orchestration.'],
     async () => (await import('./orchestration/orchestration')).ORCHESTRATION_METHODS,

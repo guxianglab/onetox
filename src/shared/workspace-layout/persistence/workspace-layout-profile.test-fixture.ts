@@ -207,7 +207,7 @@ export function localDesktopSession(): WorkspaceSessionState {
   }
 }
 
-/** A relay-fallback SSH host's partition, written by the window with remote session ids. */
+/** An SSH host's partition, as a legacy profile snapshot holds it. */
 export function relaySshSession(targetId: string): WorkspaceSessionState {
   const pty = (n: number) => toAppSshPtyId(targetId, `pty-${n}`)
   const session = addWorkspace(
@@ -232,11 +232,9 @@ export function relaySshSession(targetId: string): WorkspaceSessionState {
   )
   return {
     ...session,
-    remoteSessionIdsByTabId: { 'tab-ssh-1': pty(1), 'tab-ssh-2': pty(3) },
     terminalPtyIncarnationsByPaneKey: { [`tab-ssh-1:${leaf(6)}`]: 'relay-inc-1' },
     // Today's writers keep an empty revision map once created.
-    terminalTopologyRevisionByRepoId: {},
-    activeConnectionIdsAtShutdown: [targetId]
+    terminalTopologyRevisionByRepoId: {}
   }
 }
 

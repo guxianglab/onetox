@@ -11,7 +11,6 @@ export type LayoutEditorView = {
     | 'relativePath'
     | 'language'
     | 'runtimeEnvironmentId'
-    | 'externalSshTargetId'
     | 'readOnly'
   >
 }

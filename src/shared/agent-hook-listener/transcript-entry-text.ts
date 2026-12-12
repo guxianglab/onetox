@@ -1,6 +1,5 @@
 import { isRecord } from '../agent-status/child-work/agent-status-child-work-value-guards'
 import { parseAgentHookJson } from './request-body'
-import { claudeMessageWithoutSyntheticText } from './providers/claude/transcripts/claude-synthetic-message'
 
 export function parseTranscriptRecord(line: string): Record<string, unknown> | undefined {
   let entry: unknown
@@ -34,19 +33,15 @@ export function extractAssistantTextFromLine(line: string): string | undefined {
   ) {
     return record.content
   }
-  const effective = claudeMessageWithoutSyntheticText(record)
-  if (!effective) {
-    return undefined
-  }
-  const nestedMessage = isRecord(effective.message) ? effective.message : undefined
+  const nestedMessage = isRecord(record.message) ? record.message : undefined
   const role =
-    effective.role ??
+    record.role ??
     nestedMessage?.role ??
-    (effective.type === 'assistant' ? 'assistant' : undefined)
+    (record.type === 'assistant' ? 'assistant' : undefined)
   if (role !== 'assistant') {
     return undefined
   }
-  const content = (nestedMessage ?? effective).content
+  const content = (nestedMessage ?? record).content
   return extractAssistantContentText(content)
 }
 

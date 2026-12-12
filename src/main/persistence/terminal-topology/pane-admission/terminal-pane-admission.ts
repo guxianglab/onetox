@@ -23,10 +23,6 @@ import {
 import { saveWorkspaceLayout } from '../../../../shared/workspace-layout/persistence/workspace-layout-save'
 import { patchStoredSession } from '../../../../shared/workspace-layout/persistence/workspace-layout-record-patch'
 import { recordCleanCommittedSlice } from './committed-slice-projection'
-import {
-  followRemoteSessionAfterPaneClose,
-  followRemoteSessionAfterPaneDetach
-} from '../pane-moves/pane-remote-session-follow'
 import { noteSlicedSessionPatch } from '../../../../shared/workspace-layout/persistence/workspace-layout-session-refs-cache'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { closedIds, heldTabAdmission, takenIds } from './held-tab-pane-admission'
@@ -202,10 +198,7 @@ export function applyCommandToSession(
     }
     const pruned = pruneClosedTabTombstonesForCommand(command, patched)
     prunedElsewhere = pruned.pruned
-    const next = followRemoteSessionAfterPaneDetach(
-      command,
-      followRemoteSessionAfterPaneClose(command, session, pruned.session)
-    )
+    const next = pruned.session
     if (ORCA_LAYOUT_OWNER_IS_MAIN && sliced && !pruned.pruned && next !== patched) {
       noteSlicedSessionPatch(patched, next, [])
     }

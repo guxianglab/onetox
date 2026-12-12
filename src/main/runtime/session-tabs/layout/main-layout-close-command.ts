@@ -5,7 +5,6 @@ import type { LayoutApplyReply } from '../../../../shared/workspace-layout/works
 import type { WindowLayoutCommand } from '../../terminal/layout/runtime-layout-apply'
 // Type-only: the stops module sits late in the runtime's class chain, and this runs early in it.
 import type { ExplicitCloseStop } from '../terminal-retirement/explicit-terminal-close-pty-stops'
-import { parseAppSshPtyId } from '../../../../shared/remote-runtime/ssh/ssh-pty-id'
 
 const NO_STOP: ExplicitCloseStop = { stopped: false }
 
@@ -14,8 +13,6 @@ export type MainLayoutCloseHost = {
   panesOfTab: (tabId: string) => { leafId: string; ptyId: string | null }[]
   applyLayoutCommand: (command: WindowLayoutCommand) => Promise<LayoutApplyReply>
   stop: (ptyIds: string[], addressedPtyId: string) => Promise<ExplicitCloseStop>
-  /** The tab's saved remote session id, which a relay may still run with no pane bound to it. */
-  remoteSessionIdOf: (tabId: string) => string | undefined
 }
 
 export type MainLayoutCloseTarget = {
@@ -51,9 +48,6 @@ export async function closeInMainLayout(
   target: MainLayoutCloseTarget
 ): Promise<MainLayoutClose | null> {
   const panes = host.panesOfTab(target.tabId)
-  // Read before the close drops it. Only an SSH relay id is a durable identity worth a stop.
-  const remoteSessionId = host.remoteSessionIdOf(target.tabId)
-  const dormant = remoteSessionId && parseAppSshPtyId(remoteSessionId) ? [remoteSessionId] : []
   const pane = panes.find((entry) => entry.leafId === target.leafId)
   if (!pane) {
     return null
@@ -88,7 +82,7 @@ export async function closeInMainLayout(
   }
   const addressedPtyId = target.addressedPtyId === undefined ? pane.ptyId : target.addressedPtyId
   const ended = closesTab
-    ? [...new Set([...panes.flatMap((entry) => (entry.ptyId ? [entry.ptyId] : [])), ...dormant])]
+    ? [...new Set(panes.flatMap((entry) => (entry.ptyId ? [entry.ptyId] : [])))]
     : addressedPtyId
       ? [addressedPtyId]
       : []

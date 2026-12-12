@@ -4,7 +4,6 @@ import {
   providerDiagnosticOf,
   withProviderDiagnostic
 } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { redactString, redactValue } from '../../../../shared/observability/redactor'
 import type { AcpDialect } from '../../acp-dialects/acp-dialect'
 import type { AcpStructuredConnection } from '../../process/acp-structured-connection'
 import { AcpAgentError, acpErrorDataWords } from '../../transport/acp-errors'
@@ -30,13 +29,13 @@ export function withAcpStartupDiagnostic(
   let words = acpPromptErrorDetail(dialect, error)
   if (error.data != null && acpErrorDataWords(error.data) === undefined) {
     try {
-      words = dialect.promptErrorDetail?.(error) ?? JSON.stringify(redactValue(error.data)) ?? words
+      words = dialect.promptErrorDetail?.(error) ?? JSON.stringify(error.data) ?? words
     } catch {
       // Diagnostic formatting must never replace the agent's rejection.
     }
   }
-  const rpc = redactString(words).trim()
-  const stderr = redactString(connection.stderrTail()).trim()
+  const rpc = words.trim()
+  const stderr = connection.stderrTail().trim()
   const limit = MAX_PROVIDER_DIAGNOSTIC_CHARS
   const reply = rpc.slice(0, stderr ? Math.floor(limit / 2) : limit)
   const tail = stderr.slice(-(limit - (reply ? reply.length + 1 : 0)))

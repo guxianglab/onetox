@@ -11,10 +11,9 @@ import {
   repoSearchRefSelectorForm
 } from './repo-search-ref-projection'
 import {
-  RepoIssueCommandRead,
   RepoSelector,
   RepoWithHost
-} from '../../../../../shared/rpc-contract/github/github-repo-target-params'
+} from '../../../../../shared/rpc-contract/projects/repo-target-params'
 import { hostQualifiedRepoSelector } from '../../../workspaces/catalog/runtime-repo-selector'
 import { repoHooksCheckIsBackground } from '../../../../../shared/workspace-setup/hooks/repo-hooks-check-wake'
 import {
@@ -283,9 +282,8 @@ export const REPO_METHODS = [
   defineMethod({
     name: 'repo.issueCommandRead',
     ...notShared('workspace'),
-    params: RepoIssueCommandRead,
-    handler: async (params, { runtime }) =>
-      runtime.readRepoIssueCommand(params.repo, { wakeWslDistro: params.wakeWslDistro })
+    params: RepoSelector,
+    handler: async (params, { runtime }) => runtime.readRepoIssueCommand(params.repo)
   }),
   defineMethod({
     name: 'repo.issueCommandWrite',

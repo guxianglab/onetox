@@ -2,10 +2,8 @@ import {
   pathEnvRelativeTo,
   withCliRuntimeOnPath
 } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { resolveGuestNativeAgentCommand } from '../../codex-cli/command'
 import { createProviderSpawnSpec } from '../../provider-process/provider-process-supervisor'
 import { spawnProviderProcess } from '../../provider-process/provider-process-spawn'
-import { guestNativeSpawnEnv } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import type {
   SourceControlAgentSpawnInput,
   SpawnedSourceControlAgentProcess
@@ -16,19 +14,17 @@ export function spawnSupervisedAgent(
   input: SourceControlAgentSpawnInput,
   spawnEnv: NodeJS.ProcessEnv
 ): SpawnedSourceControlAgentProcess {
-  // On a WSL-host orcad, a missing CLI must fail rather than run a Windows shim found via PATH.
-  const env = guestNativeSpawnEnv(spawnEnv)
   const cwd = input.useCwdForNative ? input.cwd : undefined
   // Match native chats' install discovery from the agent's cwd, not Orca's.
   const binary = input.binary.includes('/')
     ? input.binary
-    : resolveGuestNativeAgentCommand(input.binary, {
-        pathEnv: pathEnvRelativeTo(env.PATH, cwd ?? process.cwd()),
-        homePath: env.HOME
-      })
+    : (resolveCliCommand(input.binary, {
+        pathEnv: pathEnvRelativeTo(spawnEnv.PATH, cwd ?? process.cwd()),
+        homePath: spawnEnv.HOME
+      }) ?? input.binary)
   const spec = createProviderSpawnSpec(
     { command: binary, args: input.args, ...(cwd !== undefined ? { cwd } : {}) },
-    withCliRuntimeOnPath(binary, env),
+    withCliRuntimeOnPath(binary, spawnEnv),
     process.platform,
     { lifetime: 'one-shot' }
   )

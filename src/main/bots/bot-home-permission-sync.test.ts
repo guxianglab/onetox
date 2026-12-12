@@ -16,7 +16,7 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
   it('moves the Home chat to the pick, to the default on reset, and refuses a teammate', async () => {
     let saved = makeTestBot({
       id: 'bot-1',
-      agent: 'claude',
+      agent: 'opencode',
       folderWorkspaceId: 'home-bot-1',
       chatSessionId: 'home-chat'
     })
@@ -26,7 +26,7 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
       workspaceKind: 'folder' as const
     }
     const cur = await createQueuedMessageTestRig({
-      agent: 'claude',
+      agent: 'opencode',
       sessionId: 'home-chat',
       restartable: true,
       location,

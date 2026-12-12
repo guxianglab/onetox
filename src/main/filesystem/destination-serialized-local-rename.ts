@@ -2,7 +2,6 @@ import { realpath, rename } from 'node:fs/promises'
 import { basename, dirname, normalize } from 'node:path'
 import { assertNoClobberRenameDestinationAvailable } from './filesystem-rename-collision'
 import { assertWindowsUsableEntryName, isWindowsUnusableEntryName } from './windows-entry-name'
-import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 
 // Parent-scoped serialization covers Unicode aliases without guessing filesystem collation.
 const pendingRenamesByParent = new Map<string, Promise<void>>()
@@ -64,9 +63,8 @@ export async function renameLocalPathSerializedByDestination(
   requestedOldPath: string,
   requestedNewPath: string
 ): Promise<void> {
-  // UNC drive-mount paths open only through their drive paths.
-  const oldPath = windowsFsPath(requestedOldPath)
-  const newPath = windowsFsPath(requestedNewPath)
+  const oldPath = requestedOldPath
+  const newPath = requestedNewPath
   assertRenameDestinationUsable(oldPath, newPath)
   const key = await serializedParentDirectoryKey(newPath)
   const previous = pendingRenamesByParent.get(key) ?? Promise.resolve()

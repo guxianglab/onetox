@@ -20,12 +20,6 @@ import {
   copyBesidePinnedMembersAsync,
   resolveInstalledRuntimeReleaseAsync
 } from '../../node-runtime/managed-runtime-release-async'
-import {
-  isUnderWindowsDriveMount,
-  isWslGuestProcessAsync,
-  readGuestWindowsDriveMountsAsync,
-  withoutWindowsDriveMountDirs
-} from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
 import type {
   AcpHostBackendInput,
@@ -157,6 +151,11 @@ export function selectAcpHostAccountHomeForCatalog(
 
 const WINDOWS_DRIVE_MOUNT = /^\/mnt\/[a-z]\//i
 
+/** True when `value` sits under one of the caller-supplied Windows-drive mounts (a WSL guest's). */
+function isUnderWindowsDriveMount(value: string, guestMounts: readonly string[]): boolean {
+  return guestMounts.some((mount) => value.startsWith(mount))
+}
+
 function stripWslDriveMountDirs(
   pathValue: string | null,
   guestMounts: readonly string[],
@@ -164,7 +163,13 @@ function stripWslDriveMountDirs(
 ): string | null {
   if (guestMounts.length > 0) {
     const value = pathValue ?? process.env.PATH ?? null
-    return value === null ? null : withoutWindowsDriveMountDirs(value, guestMounts)
+    if (value === null) {
+      return null
+    }
+    return value
+      .split(delimiter)
+      .filter((dir) => !isUnderWindowsDriveMount(dir, guestMounts))
+      .join(delimiter)
   }
   if (!isWslGuest) {
     return pathValue
@@ -197,9 +202,9 @@ export async function findHostProgram(
     installDirectories.length > 0
       ? [path, ...installDirectories].filter(Boolean).join(delimiter)
       : path
-  const guestMounts = options?.guestWindowsDriveMounts ?? (await readGuestWindowsDriveMountsAsync())
-  const isWslGuest =
-    options?.isWslGuest ?? (guestMounts.length > 0 || (await isWslGuestProcessAsync(env)))
+  // WSL hosts are gone; callers pin the guest mounts explicitly (tests).
+  const guestMounts = options?.guestWindowsDriveMounts ?? []
+  const isWslGuest = options?.isWslGuest ?? false
   const resolve = options?.resolveCommand ?? resolveCliCommandAsync
   const resolved = await resolve(command, {
     pathEnv: stripWslDriveMountDirs(combinedPath, guestMounts, isWslGuest),

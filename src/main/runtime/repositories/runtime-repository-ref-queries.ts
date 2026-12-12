@@ -12,7 +12,6 @@ import {
 } from '../../../shared/git/refs/repo-search-limits'
 import type { RepoSearchRefSelectorForm } from '../../git/refs/resolution/legacy-ref-selectors'
 import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 
 type RuntimeRepositoryRefQueryDependencies = {
   resolveRepo: (selector: string) => Promise<Repo>
@@ -80,16 +79,6 @@ export class RuntimeRepositoryRefQueries {
     }
     if (getRepoRoutingConnectionId(repo)) {
       return { defaultBaseRef: null, remoteCount: 0 }
-    }
-    // A client's Settings pane must not start this host's stopped distro over `\\wsl.localhost` (E9).
-    const blocked = await blockedWslDistroForPath(repo.path)
-    if (blocked?.state === 'offline') {
-      // An offline bridge project (slice 10): unknown for good this run, so nothing re-asks.
-      return { defaultBaseRef: null, remoteCount: 0 }
-    }
-    if (blocked) {
-      // Optional, so older clients read plain unknown; newer ones re-ask while it is set.
-      return { defaultBaseRef: null, remoteCount: 0, refusedWslDistro: blocked.distro }
     }
     const [{ getDefaultBaseRefAsync: getBaseRefDefault }, { getRemoteCount }] = await Promise.all([
       import('../../git/refs/resolution/repo-default-base-ref'),

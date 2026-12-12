@@ -16,10 +16,6 @@ export type JournalSqlRequest = {
     | { type: 'close' }
     /** Mark a chat's already queued writes urgent; no reply. */
     | { type: 'promote'; sessionId: string }
-    /** Compressed tool-output writes, applied on receipt so no later write runs before it; no reply. */
-    | { type: 'stored-output-writes'; enabled: boolean }
-    /** Appended streamed-text writes, applied on receipt so no later write runs before it; no reply. */
-    | { type: 'text-tail-writes'; enabled: boolean }
     /** Admit deferred index builds once the host reaches its serving milestone; no reply. */
     | { type: 'start-deferred-indexes' }
 }
@@ -33,12 +29,6 @@ export type JournalSqlTiming = {
   runMs: number
   batch: number
   walFrames: number
-}
-
-export type JournalSqlWriteVolume = {
-  rows: number
-  /** UTF-8 text and blob bindings of statements that changed rows. */
-  boundBytes: number
 }
 
 type JournalSqlTimedResponse = (
@@ -66,7 +56,6 @@ type JournalSqlTimedResponse = (
     }
 ) & {
   timing?: JournalSqlTiming
-  writeVolume?: JournalSqlWriteVolume
 }
 
 export type JournalSqlResponse =

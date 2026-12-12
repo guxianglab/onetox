@@ -137,7 +137,7 @@ describe("bots.roster's paired computers", () => {
       structuredWorkerIdentities.register({
         handle: mintedHandle,
         sessionId: workerSession,
-        agent: 'claude',
+        agent: 'opencode',
         paneKey: mintStructuredWorkerPaneKey(workerSession),
         processIncarnation: structuredWorkerProcessIncarnation(workerSession),
         worktreeId: 'wt-worker-1',

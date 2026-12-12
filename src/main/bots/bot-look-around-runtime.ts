@@ -1,8 +1,4 @@
 // The runtime's one Look around runner, shared by the scheduler tick, Look now and a bot's onboarding.
-import {
-  onSavedAccountSelected,
-  selectedSavedAccount
-} from '../providers/accounts/selected-saved-account'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { AutomationService } from '../automations/automation-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -62,8 +58,6 @@ export function runtimeLookAroundRunner(runtime: OrcaRuntimeService): BotLookAro
         ...(accountId ? { accountId } : {})
       }
     },
-    selectedAccount: (agent) =>
-      selectedSavedAccount(agent, runtime.requireStore().getSettings().antigravityChatAuth),
     usageLimitContinues: async (sessionId) => {
       const host = await requireStructuredHost(runtime)
       const cut = await (await host.journalReads(sessionId)).usageLimitCut()
@@ -121,12 +115,6 @@ export function bindLookAroundToAutomations(
   service: Pick<AutomationService, 'onTick'>,
   runtime: OrcaRuntimeService
 ): void {
-  // A new saved account lifts a look's wait for the limit another account hit: look now.
-  onSavedAccountSelected(() => {
-    void Promise.resolve()
-      .then(() => runtimeLookAroundRunner(runtime).tick())
-      .catch((error: unknown) => console.warn('[bots] look-around tick failed', error))
-  })
   let tidyUpLoaded = false
   const hasEnabledBots = (): boolean => runtime.bots.enabled() && runtime.bots.list().length > 0
   // Deferred so a failure here, even building a runner, never stops the scheduler's own tick.

@@ -1,6 +1,4 @@
 import type { JournalDomainItemWrite, JournalDomainItemCommit } from './journal-domain-item-write'
-import { capturePRPendingAction } from '../../github/pr-watch/pr-pending-actions'
-import { withUncappedToolOutput } from './journal-tool-output-cap'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { JournalSqlScope } from './journal-sql-scope'
 import {
@@ -223,13 +221,6 @@ export function applyJournalDomainItem(
           ownerFence: row.ownerFence!,
           executionOwner
         })
-  if (!input.options.recovered) {
-    const storedItem = items.find((item) => item.itemId === itemId)
-    if (storedItem) {
-      const whole = withUncappedToolOutput(storedItem, next)
-      capturePRPendingAction(db, sessionId, whole, savedAt, previous?.body)
-    }
-  }
   const result: JournalDomainItemCommit = {
     cursor: { epoch, sequence },
     publicCursor: { epoch: journalContextEpoch(epoch, Number(head.context_boundary)), sequence },

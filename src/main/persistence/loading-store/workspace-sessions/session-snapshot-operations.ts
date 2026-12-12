@@ -33,7 +33,6 @@ import {
   type WrittenWorkspaceScope
 } from './workspace-session-write-listeners'
 import { orderTerminalRowsByTabGroups } from '../../../../shared/workspace-layout/terminal-topology/terminal-row-order'
-import { rowShareRef } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-slice'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { noteSlicedSessionPatch } from '../../../../shared/workspace-layout/persistence/workspace-layout-session-refs-cache'
 
@@ -118,26 +117,6 @@ export class SessionSnapshotOperations {
       Object.hasOwn(patch, 'tabGroups') ||
       Object.hasOwn(patch, 'unifiedTabs')
     this.publishSession(next, resolved, written, rewrites, topologyChanged, previous)
-  }
-
-  /** Relay ids and their ownership only: no rows change, so topology is untouched, and listeners hear
-   *  only about the tabs whose relay ids changed. */
-  patchWorkspaceSessionRelays(
-    patch: Pick<
-      WorkspaceSessionPatch,
-      'remoteSessionIdsByTabId' | 'desktopRelayOwnerByTabId' | 'desktopRelayAdoptionVersion'
-    >,
-    hostId: string | null | undefined,
-    changedTabIds: readonly string[]
-  ): void {
-    const resolved = resolveHostId(hostId)
-    const session = this[sessionSnapshotOperationsContext].sessions.getWorkspaceSession(resolved)
-    let next: WorkspaceSessionState = { ...session, ...patch }
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
-      noteSlicedSessionPatch(session, next, [])
-    }
-    const written = { workspaces: new Set<string>(), refs: new Set(changedTabIds.map(rowShareRef)) }
-    this.publishSession(next, resolved, written, undefined, false)
   }
 
   /** Drops one pane's saved resume when `retire` accepts it. Topology is untouched, so rows keep

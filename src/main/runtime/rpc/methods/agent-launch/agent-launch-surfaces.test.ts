@@ -36,7 +36,7 @@ describe('agentLaunchSurfaceFactory terminal prompt delivery', () => {
     const deliver = (handle: string) =>
       surfaces.deliverTerminalPrompt?.({
         handle,
-        agent: 'antigravity',
+        agent: 'dsh',
         freshLaunch: false,
         prompt: { text: 'fix the bug', delivery: 'submit' }
       })
@@ -44,7 +44,7 @@ describe('agentLaunchSurfaceFactory terminal prompt delivery', () => {
     await expect(deliver('starting')).resolves.toBe(true)
     expect(runtime.deliverStartupFollowup).toHaveBeenCalledWith(
       'starting',
-      { agent: 'antigravity', prompt: 'fix the bug' },
+      { agent: 'dsh', prompt: 'fix the bug' },
       { agentLaunch: true, terminalCreation: undefined }
     )
 
@@ -117,7 +117,7 @@ describe('agentLaunchSurfaceFactory structured model seeding', () => {
       await expect(
         surfaces.createStructuredSession({
           worktreeId: 'repo::wt',
-          agent: 'codex',
+          agent: 'opencode2',
           options: { model: 'gpt-6.2-sol' },
           withoutPrompt: true
         })
@@ -173,7 +173,7 @@ describe('executeAgentLaunch draft prompt delivery for task worktrees', () => {
       runtime: runtime as unknown as RpcContext['runtime'],
       decidedMode: structuredReceipt,
       intent: {
-        agent: 'pi',
+        agent: 'dsh',
         target: { kind: 'create-worktree', create: { repo: 'id:repo-1', linkedIssue: 57398 } },
         prompt: { text: TASK_URL, delivery: 'draft' }
       },
@@ -194,7 +194,7 @@ describe('executeAgentLaunch draft prompt delivery for task worktrees', () => {
     expect(createStructuredSession).toHaveBeenCalledWith(
       expect.objectContaining({
         worktreeId: 'wt-pi',
-        agent: 'pi',
+        agent: 'dsh',
         withoutPrompt: true
       })
     )
@@ -232,7 +232,7 @@ describe('executeAgentLaunch draft prompt delivery for task worktrees', () => {
       runtime: runtime as unknown as RpcContext['runtime'],
       decidedMode: terminalReceipt,
       intent: {
-        agent: 'pi',
+        agent: 'dsh',
         target: { kind: 'create-worktree', create: { repo: 'id:repo-1', linkedIssue: 57398 } },
         prompt: { text: TASK_URL, delivery: 'draft' }
       },
@@ -245,7 +245,7 @@ describe('executeAgentLaunch draft prompt delivery for task worktrees', () => {
 
     expect(createTerminalWorktree).toHaveBeenCalledWith(
       expect.objectContaining({
-        startupAgent: 'pi',
+        startupAgent: 'dsh',
         startupDraft: TASK_URL
       })
     )
@@ -257,7 +257,7 @@ describe('executeAgentLaunch draft prompt delivery for task worktrees', () => {
       runtime: runtime as unknown as RpcContext['runtime'],
       decidedMode: structuredReceipt,
       intent: {
-        agent: 'pi',
+        agent: 'dsh',
         target: { kind: 'create-worktree', create: { repo: 'id:repo-1', linkedIssue: 57398 } },
         prompt: { text: TASK_URL, delivery: 'draft' }
       },
@@ -273,7 +273,7 @@ describe('executeAgentLaunch draft prompt delivery for task worktrees', () => {
     })
 
     expect(deliverStartupDraft).toHaveBeenCalledWith('term-2', {
-      agent: 'pi',
+      agent: 'dsh',
       content: TASK_URL
     })
   })

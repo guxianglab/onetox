@@ -1,7 +1,5 @@
 import { defineMethod } from '../../core'
 import { isWindowsPwshInstalledAsync } from '../../../../providers/shell-launch/windows/powershell-launch-async'
-import { isWslAvailableAsync } from '../../../../wsl/discovery/wsl-availability'
-import { listWslDistrosAsync } from '../../../../wsl/discovery/distro-catalog'
 import { isGitBashAvailable } from '../../../../pty/shell-startup/git-bash'
 
 export const HOST_CAPABILITY_METHODS = [
@@ -12,21 +10,7 @@ export const HOST_CAPABILITY_METHODS = [
     params: null,
     handler: async () => ({ platform: process.platform })
   }),
-  // Paired capability reads must not block this host's main loop with synchronous wsl.exe/pwsh.exe probes (up to 5s).
-  defineMethod({
-    name: 'host.wsl.isAvailable',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: async () => isWslAvailableAsync()
-  }),
-  defineMethod({
-    name: 'host.wsl.listDistros',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: async () => listWslDistrosAsync()
-  }),
+  // Paired capability reads must not block this host's main loop with synchronous pwsh.exe probes (up to 5s).
   defineMethod({
     name: 'host.pwsh.isAvailable',
     permission: 'workspace',

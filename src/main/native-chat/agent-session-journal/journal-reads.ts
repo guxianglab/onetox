@@ -13,8 +13,7 @@ import type { AgentSessionContextUsage } from '../../../shared/agent-session/con
 import type { JournalItemLinkageVisitor } from './journal-store-contracts'
 import type {
   JournalHistoryItem,
-  JournalHistoryReadOptions,
-  JournalHistoryPrompt
+  JournalHistoryReadOptions
 } from './journal-history-items'
 import type { JournalReducerState } from './projection/journal-reducer'
 import type { JournalItemEcho } from './projection/journal-item-echo'
@@ -151,11 +150,6 @@ export type AgentSessionJournalReads = {
     itemIds: readonly string[],
     options?: JournalHistoryReadOptions
   ): Promise<readonly JournalHistoryItem[]>
-  claudeHistoryPrompts(
-    sessionId: string,
-    uuids: readonly string[],
-    signal?: AbortSignal
-  ): Promise<readonly JournalHistoryPrompt[]>
   submission(clientMessageId: string): Promise<AgentJournalSubmission | undefined>
   /** `family`: when no send has that id, the current send a queued card of that id was handed over
    *  as (its admission family). */

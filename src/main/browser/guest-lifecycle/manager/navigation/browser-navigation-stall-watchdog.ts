@@ -2,8 +2,6 @@ import type {
   BrowserLoadStall,
   BrowserLoadStallPhase
 } from '../../../../../shared/browser/guest-lifecycle/browser-guest-events'
-import { isEligibleLocalCertificateHost } from '../../../../../shared/browser/navigation/browser-url'
-import { startSpan } from '../../../../observability/tracer'
 import { observeBrowserGuestRequests } from '../../../sessions/requests/browser-session-web-request-observer'
 import { isBrowserSessionWebRequestHeld } from '../../../sessions/requests/browser-session-web-request-owner'
 import { blockedMainFrameRequestBeingReported } from '../../../sessions/requests/browser-session-request-decisions'
@@ -18,7 +16,6 @@ export const BROWSER_LOAD_STALL_AFTER_MS = 5_000
 type PendingLoad = {
   origin: string
   url: URL
-  startedAt: number
   phase: BrowserLoadStallPhase
   requestId: number | null
   timer: ReturnType<typeof setTimeout> | null
@@ -106,7 +103,7 @@ export function installBrowserNavigationStallWatchdog(
   }
   recordCommit()
 
-  const finish = (outcome: 'committed' | 'failed' | 'stopped' | 'replaced' | 'closed'): void => {
+  const finish = (): void => {
     const load = pending
     if (!load) {
       return
@@ -118,13 +115,6 @@ export function installBrowserNavigationStallWatchdog(
     if (!load.stalled) {
       return
     }
-    startSpan('browser.loadStallEnded', {
-      attributes: {
-        'browser.load.outcome': outcome,
-        'browser.load.phase': load.phase,
-        'browser.load.stalledMs': Math.round(performance.now() - load.startedAt)
-      }
-    }).end()
     report(null)
   }
 
@@ -141,15 +131,6 @@ export function installBrowserNavigationStallWatchdog(
     }
     load.stalled = true
     const current = describe(load)
-    startSpan('browser.loadStalled', {
-      attributes: {
-        'browser.load.phase': current.phase,
-        'browser.load.scheme': load.url.protocol.slice(0, -1),
-        'browser.load.local': isEligibleLocalCertificateHost(load.url.hostname),
-        'browser.load.port': Number(load.url.port) || (load.url.protocol === 'https:' ? 443 : 80),
-        'browser.load.hiddenSameOriginPages': current.hiddenSameOriginPages
-      }
-    }).end()
     report(current)
   }
 
@@ -159,7 +140,7 @@ export function installBrowserNavigationStallWatchdog(
     if (!details.isMainFrame || details.isSameDocument) {
       return
     }
-    finish('replaced')
+    finish()
     const url = webOrigin(details.url)
     if (!url) {
       return
@@ -167,8 +148,7 @@ export function installBrowserNavigationStallWatchdog(
     const load: PendingLoad = {
       origin: url.origin,
       url,
-      startedAt: performance.now(),
-      phase: isBrowserSessionWebRequestHeld(session, 'onBeforeRequest')
+        phase: isBrowserSessionWebRequestHeld(session, 'onBeforeRequest')
         ? 'no-request-seen'
         : 'unobserved',
       requestId: null,
@@ -209,7 +189,7 @@ export function installBrowserNavigationStallWatchdog(
 
   const committed = (): void => {
     recordCommit()
-    finish('committed')
+    finish()
   }
   // Electron reports no failure for a navigation a newer one replaced; only an extension block
   // decided late can arrive after that, so it ends the watch only if it names this load's request.
@@ -222,16 +202,16 @@ export function installBrowserNavigationStallWatchdog(
   ): void => {
     const blocked = blockedMainFrameRequestBeingReported()
     if (isMainFrame && pending && (blocked === null || blocked === pending.requestId)) {
-      finish('failed')
+      finish()
     }
   }
   // A 204 or a download ends the navigation without a commit or a failure.
   const stopped = (): void => {
     if (!guest.isLoadingMainFrame()) {
-      finish('stopped')
+      finish()
     }
   }
-  const closed = (): void => finish('closed')
+  const closed = (): void => finish()
 
   guest.on('did-start-navigation', started)
   guest.on('did-redirect-navigation', redirected)
@@ -240,7 +220,7 @@ export function installBrowserNavigationStallWatchdog(
   guest.on('did-stop-loading', stopped)
   guest.on('destroyed', closed)
   return () => {
-    finish('closed')
+    finish()
     stopRequests()
     const entry = indexedGuests.get(guest)
     if (entry) {

@@ -10,7 +10,6 @@ import {
   isSkillDownloadGrantExpiredAbort,
   throwIfSkillDownloadUnavailable
 } from './skill-package-download-availability'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
@@ -296,17 +295,5 @@ async function downloadSkillPackageGrantUnobserved(
 export async function downloadSkillPackageGrant(
   input: SkillPackageDownloadInput
 ): Promise<SkillPackageDownloadResult> {
-  const operation = startSkillPhaseOperation({
-    phase: 'download',
-    transport: 'download-grant',
-    compressedBytes: input.expectedCompressedBytes
-  })
-  try {
-    const downloaded = await downloadSkillPackageGrantUnobserved(input)
-    operation.complete({ status: 'complete', compressedBytes: downloaded.compressedBytes })
-    return downloaded
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await downloadSkillPackageGrantUnobserved(input)
 }

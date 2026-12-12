@@ -25,7 +25,7 @@ describe('TrustDialogStatusObserver', () => {
     const published: ParsedAgentStatusPayload[] = []
     let currentRow: AgentStatusIpcPayload | undefined
     const observer = new TrustDialogStatusObserver({
-      getPaneAgent: () => 'omp',
+      getPaneAgent: () => 'opencode',
       refreshForegroundAgent: async () => undefined,
       readLaunchedAgentForeground: async () => 'agent',
       getEmulator: () => emulator,
@@ -46,7 +46,7 @@ describe('TrustDialogStatusObserver', () => {
       expect(published).toEqual([
         {
           state: 'waiting',
-          agentType: 'omp',
+          agentType: 'opencode',
           prompt: '',
           interactivePrompt: JSON.stringify({ startupMenu: { choices: [] } })
         }

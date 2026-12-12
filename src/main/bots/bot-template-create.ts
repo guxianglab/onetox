@@ -67,7 +67,7 @@ export function botTemplateCreation(
   if (!template) {
     return { params, finish: async (bot) => bot }
   }
-  const agent = params.agent ?? 'claude'
+  const agent = params.agent ?? 'opencode'
   return {
     params: { ...params, agent },
     origin: { templateId: template.id },

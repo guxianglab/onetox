@@ -10,7 +10,7 @@ import { isFolderWorkspaceInstanceId, splitWorktreeId } from '../../shared/workt
 import type { WorktreeMeta } from '../../shared/worktree/meta-types'
 import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import { readWorkspaceReviewPR } from '../../shared/sidebar-list/feed-facts/workspace-review-facts'
-import { getGitHubPRCacheKeyCandidates } from '../../shared/github/cache/github-cache-key'
+import { getGitHubPRCacheKeyCandidates } from '../../shared/git/cache/repo-cache-key'
 import { canonicalWorktreePath } from '../git/worktrees/catalog/worktree-path-comparison'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import type { ScopedWorktreeReads } from '../runtime/workspaces/catalog/scoped-worktree-row-resolution'

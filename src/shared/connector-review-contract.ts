@@ -1,6 +1,6 @@
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
-import { CONNECTOR_CLIENT_LIMITS } from './connectors/connector-cloud-contract'
+import { CONNECTOR_CLIENT_LIMITS } from './connectors/connector-client-limits'
 
 // One inline note on a pull request's diff: a file, a line in its new version (LEFT: the old one),
 // and what it says.

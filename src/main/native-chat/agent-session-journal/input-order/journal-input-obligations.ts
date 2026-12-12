@@ -9,11 +9,9 @@ import {
 } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentJournalRenderItem,
-  AgentJournalSubmission,
-  AgentJournalStatusItem
+  AgentJournalSubmission
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { readCodexErrorWillRetry } from '../../../codex/app-server/codex-structured-thread-facts'
 import type { JournalInputSource } from './journal-input-source-schema'
 import {
   journalInputSourceBody,
@@ -136,14 +134,10 @@ export function foldJournalInputObligations(
       continue
     }
     const turn = readAgentJournalTurn(item.body)
-    const frame = item.body.kind === 'status' ? item.body.providerFrame : undefined
     if (turn) {
       input.ends.set(item.itemId, { kind: 'item', turnId: turn?.turnId ?? null })
     }
-    if (
-      (turn && turn.state !== 'running' && turn.state !== 'unverifiable') ||
-      providerAttemptEnded(frame)
-    ) {
+    if (turn && turn.state !== 'running' && turn.state !== 'unverifiable') {
       input.ends.set(item.itemId, { kind: 'item', turnId: turn?.turnId ?? null })
       const candidates = state.queries.candidatesForFence(
         state,
@@ -210,21 +204,6 @@ export function foldJournalInputObligations(
       }
     }
     input.revision++
-  }
-}
-
-function providerAttemptEnded(frame: AgentJournalStatusItem['providerFrame']): boolean {
-  if (
-    frame?.provider !== 'codex' ||
-    frame.kind !== 'notification:error' ||
-    frame.payload.truncated
-  ) {
-    return false
-  }
-  try {
-    return !readCodexErrorWillRetry(JSON.parse(frame.payload.head))
-  } catch {
-    return false
   }
 }
 

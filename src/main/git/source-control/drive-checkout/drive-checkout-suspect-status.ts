@@ -36,7 +36,7 @@ function runsMinimalStat(args: string[]): boolean {
   return args.includes('core.checkStat=minimal')
 }
 
-function trackerFor(worktreePath: string, options: GetStatusOptions): DriveCheckoutSuspectPaths {
+function trackerFor(worktreePath: string): DriveCheckoutSuspectPaths {
   stopObserving ??= observeLocalWatcherEvents({
     onEvents: (root, events) => {
       for (const tracker of trackers.values()) {
@@ -161,7 +161,7 @@ export async function reconcileDriveCheckoutSuspects(
   if (!runsMinimalStat(['status'])) {
     return entries
   }
-  const tracker = trackerFor(worktreePath, options)
+  const tracker = trackerFor(worktreePath)
   // Why reuse only: a watcher per repo for git alone would double Windows watcher cost.
   const snapshot = tracker.beginPoll(findCoveringLocalWatchRoot(worktreePath))
   if (!snapshot) {
@@ -231,7 +231,7 @@ function pathspecScope(pathspec: string): string {
 export function driveCheckoutSuspectsWithin(
   worktreePath: string,
   pathspecs: readonly string[],
-  options: GitRuntimeOptions
+  _options: GitRuntimeOptions
 ): string[] {
   const tracker = trackers.get(worktreePath)
   if (!tracker || tracker.size === 0 || !runsMinimalStat(['add'])) {

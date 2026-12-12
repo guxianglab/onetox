@@ -19,7 +19,6 @@ import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger
 import { settleJournalLazyOutputs } from './journal-stored-output'
 import { measureJournalReaderReply } from './journal-sql-reader-reply-limit'
 import * as ReplyCredit from './journal-sql-reader-reply-credit'
-import { SlowSnapshotTimer } from './journal-read-snapshot-span'
 import { JournalSqlReaderWalGap } from './journal-sql-reader-wal-gap'
 
 installWorkerSendLedger('orca-journal-sql-reader')
@@ -40,21 +39,19 @@ let fork: { id: number; preparation: JournalForkPreparation } | undefined
 const conversions = new Map<number, JournalDomainImport['pages']>()
 const replyCredit = ReplyCredit.parseJournalReaderReplyCreditGrant(workerData.replyCredit)
 let requests = Promise.resolve()
-const snapshotTimer = new SlowSnapshotTimer()
 function reply(message: JournalSqlReaderReply): void {
   // No getter crosses to main: anything still lazy is restored before it is measured.
   settleJournalLazyOutputs(message)
   // An oversized reply fails its request instead of the receiving thread running out of memory.
   const { reply: limited, bytes } = measureJournalReaderReply(message)
-  const timed = snapshotTimer.attach(limited)
   // Releases free other readers' state, so they never wait behind credit.
-  if (bytes === undefined || !replyCredit || timed.type === 'released') {
-    port.postMessage(timed)
+  if (bytes === undefined || !replyCredit || limited.type === 'released') {
+    port.postMessage(limited)
     return
   }
   const granted = takeJournalReaderReplyCredit(replyCredit, bytes)
   try {
-    port.postMessage({ ...timed, bytes, ...(granted ? {} : { creditWaitExpired: true }) })
+    port.postMessage({ ...limited, bytes, ...(granted ? {} : { creditWaitExpired: true }) })
   } catch (error) {
     // Main will never see this reply, so it can never return the credit.
     ReplyCredit.returnJournalReaderReplyCredit(replyCredit, bytes)
@@ -148,7 +145,6 @@ async function handle(id: number, operation: JournalSqlReaderRequest['operation'
     if (!fork && operation.kind !== 'conversion-release') {
       await walGap.wait()
     }
-    snapshotTimer.start(operation)
     switch (operation.kind) {
       case 'fork-prepare':
         if (fork || conversions.size) {

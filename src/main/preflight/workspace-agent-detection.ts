@@ -27,10 +27,6 @@ import {
 } from '../workspaces/execution-host/local-project-runtime-resolution'
 import { resolveLocalMultiRepoFolderRuntime } from '../workspaces/execution-host/local-folder-runtime'
 import {
-  getPreflightWslTarget,
-  type PreflightRuntimeContext
-} from '../ipc/preflight/preflight-runtime-target'
-import {
   resolveWorktreeHostRouting,
   type WorktreeHostRouting
 } from '../runtime/workspaces/catalog/worktree-launch-host-repo'
@@ -44,7 +40,6 @@ import {
   agentCommandOverrideDetectionOptions,
   type InstalledAgentDetectionOptions
 } from './installed-agent-detection'
-import { assertWslDistroRunningForExec } from '../wsl/discovery/wsl-background-exec-gate'
 import { notifyAgentsRefreshedOnHost } from './agents-refreshed-on-host'
 
 export type AgentDetectionHost =
@@ -197,16 +192,11 @@ export async function detectAgentsOnHost(
   if (host.kind === 'ssh') {
     throw new SshHostNotServedError(host.connectionId)
   }
-  return detectInstalledAgentsWithShellPathHydration(host.context, options)
+  return detectInstalledAgentsWithShellPathHydration(options)
 }
 
-/** Background detection in a WSL runtime refuses a stopped distro (E9); a user act for it passes. */
-export async function assertAgentDetectionHostRunning(host: AgentDetectionHost): Promise<void> {
-  const wslTarget = host.kind === 'local' ? getPreflightWslTarget(host.context) : null
-  if (wslTarget) {
-    await assertWslDistroRunningForExec(wslTarget.distro)
-  }
-}
+/** Background detection needs no host wake now that WSL hosting is gone. */
+export async function assertAgentDetectionHostRunning(_host: AgentDetectionHost): Promise<void> {}
 
 export async function refreshAgentsOnHost(
   host: AgentDetectionHost,
@@ -216,17 +206,13 @@ export async function refreshAgentsOnHost(
   if (host.kind === 'ssh') {
     throw new SshHostNotServedError(host.connectionId)
   }
-  const wsl = getPreflightWslTarget(host.context)
-  const refresh = async (): Promise<RefreshAgentsResult> => {
-    const detect = () =>
-      options
-        ? refreshShellPathAndDetectAgents(host.context, options)
-        : refreshShellPathAndDetectAgents(host.context)
-    const result = wsl ? await detect() : await captureHostShellEnvironment(detect)
-    notifyAgentsRefreshedOnHost(userInitiated && !wsl)
-    return result
-  }
-  return wsl ? refresh() : refreshAtRestCommandContext(refresh)
+  const refresh = async (): Promise<RefreshAgentsResult> =>
+    options
+      ? refreshShellPathAndDetectAgents(options)
+      : refreshShellPathAndDetectAgents()
+  const result = await captureHostShellEnvironment(refresh)
+  notifyAgentsRefreshedOnHost(userInitiated)
+  return result
 }
 
 /** A prospective workspace uses the create route's resolved repo, never a client host guess. */

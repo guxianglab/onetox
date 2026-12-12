@@ -6,14 +6,8 @@ import type {
   ArchiveHookSkipped
 } from '../../../shared/worktree/removal/archive-hook-removal-gate'
 import { UNSAVED_DRAFTS_REMOVAL_REFUSAL } from '../../../shared/worktree/removal/removal'
-import { botHomeFolder } from '../../bots/bot-home'
 import { hasEffectiveArchiveScriptAsync } from '../../workspace-hooks/archive-hook-config-lookup'
 import { gateFolderWorkspaceRemovalOnArchiveHook } from '../../workspaces/removal/folder-workspace-archive-hook'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
-import {
-  assertWslMoveProjectWritable,
-  isLocalWslMoveRow
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import {
   assertUniqueIdWhenRequired,
   type FolderWorkspaceMutationOptions
@@ -70,16 +64,9 @@ export async function deleteFolderWorkspaceRow(
   if (options.requireUniqueId && !workspace) {
     return { deleted: false }
   }
-  const local = workspace && isLocalWslMoveRow(workspace)
   if (workspace && !options.allowBotHome) {
     const bots = store.getBotsIncludingPending?.() ?? store.getBots?.()
-    if (
-      bots?.some(
-        (bot) =>
-          bot.folderWorkspaceId === folderWorkspaceId ||
-          (local && bot.folderWorkspaceId === bot.id && botHomeFolder(bot) === workspace.folderPath)
-      )
-    ) {
+    if (bots?.some((bot) => bot.folderWorkspaceId === folderWorkspaceId)) {
       throw new Error('Cannot delete a bot home folder workspace directly. Delete the bot instead.')
     }
     if (await deps.isBotGroupHome?.(folderWorkspaceId)) {
@@ -87,9 +74,6 @@ export async function deleteFolderWorkspaceRow(
         'Cannot delete a bot group home folder workspace directly. Delete the bot group instead.'
       )
     }
-  }
-  if (local) {
-    assertWslMoveProjectWritable(store, { folderWorkspaceId })
   }
   // The purge drops the session's unsaved editor text, which lives nowhere else; desktop blocks first.
   // Checked again before the purge: a draft can land while the archive hook or teardown runs.
@@ -133,7 +117,7 @@ export async function deleteFolderWorkspaceRow(
           options.runHooks !== true &&
           isRepoOnCatalogHost(owner) &&
           (await hasEffectiveArchiveScriptAsync(owner, undefined, {
-            canReadFilesystem: async () => !(await blockedWslDistroForPath(owner.path))
+            canReadFilesystem: async () => true
           }))
         ) {
           archiveHookSkipped = { reason: 'skipped' }

@@ -253,7 +253,7 @@ export class UtilityWorkerHost {
   }
 
   /** A host that never got ready never received a spawn, so its workers move in-process unrun. */
-  private giveUp(host: Host, reason: 'ready-timeout' | 'exited-before-ready'): void {
+  private giveUp(host: Host, _reason: 'ready-timeout' | 'exited-before-ready'): void {
     if (host.retired) {
       return
     }

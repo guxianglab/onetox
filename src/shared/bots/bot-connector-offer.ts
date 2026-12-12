@@ -8,7 +8,6 @@ import type {
 } from '../agent-session/journal/agent-session-journal-types'
 import { CONNECTOR_SOURCE_NAMES } from '../connectors/external-conversation-link'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
-import { googleBotAsk, type GoogleBotConnectState } from '../google/google-bot-connect-state'
 import { CONNECTOR_OFFER_NO_DIRECTIONS } from './connector-offer-directions'
 import {
   orcaCloudNeedsSignIn,
@@ -17,14 +16,12 @@ import {
   type OrcaSignInServer
 } from './host-orca-sign-in'
 
-export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github', 'google'] as const
+export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github'] as const
 export type ConnectorOfferSource = (typeof CONNECTOR_OFFER_SOURCES)[number]
-/** The sources whose card a bot's own links decide; Google's depends on this computer too. */
-export type LinkedOfferSource = Exclude<ConnectorOfferSource, 'google'>
+export type LinkedOfferSource = ConnectorOfferSource
 
 export const CONNECTOR_OFFER_NAMES: Record<ConnectorOfferSource, string> = {
-  ...CONNECTOR_SOURCE_NAMES,
-  google: 'Google'
+  ...CONNECTOR_SOURCE_NAMES
 }
 
 /** What `--offer` takes: the connectors, and webhooks, which are offered only as Sign in. */
@@ -74,7 +71,7 @@ export function connectorOfferText(
       : `${signInWhat(offer.source)} need Orca Cloud sign-in. Sign in to Orca Cloud on your computer, then tell ${botName}.`
   }
   const name = CONNECTOR_OFFER_NAMES[offer.source]
-  if (offer.addAccess && offer.source !== 'google') {
+  if (offer.addAccess) {
     return `${botName} asks to add ${addAccessWhat(offer.source)}. Add them from ${name} on ${botName}'s page in Orca on your computer.`
   }
   const what = offer.workspace ? `${name} (${offer.workspace})` : name
@@ -135,7 +132,7 @@ export function signInOfferReply(
   server?: OrcaSignInServer
 ): { offered: boolean; message: string } | null {
   const signedOut = orcaCloudNeedsSignIn(status)
-  if (source === 'google' || (source !== 'webhook' && !(signedOut && connected(bot, source)))) {
+  if (source !== 'webhook' && !(signedOut && connected(bot, source))) {
     return null
   }
   // Only a known link says signed in: no Orca Cloud at all is no proof of it.
@@ -191,13 +188,4 @@ export function connectorOfferReply(
     offered: true,
     message: `Your owner now sees a Connect card for ${name}${workspace ? ` (${workspace})` : ''} in this chat; it turns to Connected once they connect it.${CONNECTOR_OFFER_NO_DIRECTIONS} Before using it, check with \`orca bot connectors\`.`
   }
-}
-
-/** What `bot connectors --offer google` answers; a card only where the owner can answer it. */
-export function googleOfferReply(
-  state: GoogleBotConnectState,
-  context: { headless: boolean; botName: string }
-): { offered: boolean; message: string } {
-  const ask = googleBotAsk(state, { ...context, from: 'offer' })
-  return { offered: ask.kind === 'card', message: ask.message }
 }

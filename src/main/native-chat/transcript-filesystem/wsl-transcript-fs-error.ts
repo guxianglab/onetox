@@ -52,19 +52,6 @@ export function wslTranscriptFsProcessFailureError(detail: unknown): WslTranscri
   )
 }
 
-/** Reading would boot the distro (E9), or WSL couldn't say it runs; nothing touched its files. */
-export function wslTranscriptFsDistroNotRunningError(
-  distro: string,
-  state: 'stopped' | 'unverifiable'
-): WslTranscriptFsError {
-  return codedError(
-    'unavailable',
-    aiVaultScanIssueText(state === 'stopped' ? 'wslDistroNotRunning' : 'wslDistroUnverifiable', {
-      params: { distro }
-    })
-  )
-}
-
 export function isWslTranscriptFsRefusalMessage(message: string): boolean {
   return (
     message === WSL_TRANSCRIPT_FS_SLOW_MESSAGE ||

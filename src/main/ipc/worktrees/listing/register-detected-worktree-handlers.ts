@@ -4,15 +4,9 @@ import type {
   HostQualifiedDetectedWorktreeResult,
   ProviderRequestId
 } from '../../../../shared/worktree/catalog/detected-worktree-provider-contract'
-import {
-  parseExecutionHostId,
-  getRepoDialableSshTargetId
-} from '../../../../shared/execution-host/execution-host'
+import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { DetectedWorktreeRequestArgs } from '../ipc-context-schemas'
-import {
-  hasValidDirectSshAuthority,
-  listDetectedWorktreesForCapturedRepo
-} from './detected-provider-listing'
+import { listDetectedWorktreesForCapturedRepo } from './detected-provider-listing'
 import { listHostQualifiedDetectedWorktrees } from './host-qualified-worktree-listing'
 import { findExactRepoOwner, isCapturedRepoCurrent } from './worktree-host-ownership'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'
@@ -90,7 +84,6 @@ export function registerDetectedWorktreeHandlers(context: WorktreeIpcContext): v
           worktrees: []
         }
       }
-      const connectionId = getRepoDialableSshTargetId(repo)
       const result = await listDetectedWorktreesForCapturedRepo(store, repo, () =>
         isCapturedRepoCurrent(store, repo)
       )

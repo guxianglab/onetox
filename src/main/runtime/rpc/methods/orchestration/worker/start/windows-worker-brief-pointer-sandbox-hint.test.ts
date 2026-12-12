@@ -44,7 +44,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         maxDepth: 4,
         taskSpec: 'Sandboxed paste task',
         taskRunId: run.id,
-        startOptions: { agent: 'codex' },
+        startOptions: { agent: 'opencode2' },
         runtimeEpoch: 'epoch_1'
       })
       db.prepareStartingWorkerAuthority({
@@ -73,7 +73,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         cliCommand: 'orca',
         runsOnNativeWindows: true,
         runsInAntigravity: false,
-        agent: 'codex'
+        agent: 'opencode2'
       })
 
       await deliverWorkerDispatchPreamble({
@@ -89,7 +89,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         coordinatorHandle: 'term_coord',
         devMode: false,
         requestId: `req_win_codex_${permission}`,
-        launchedAgent: 'codex'
+        launchedAgent: 'opencode2'
       })
       const pointer = `You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running \`orca orchestration brief --dispatch ${dispatch.id}\`, then follow it.`
       expect(sent).toEqual([

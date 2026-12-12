@@ -36,7 +36,6 @@ export type FileExplorerOperationRoute = {
   connectionId?: string
   expectedExecutionHostId?: 'local' | `ssh:${string}`
   expectedSshTargetId?: string
-  expectedSshConnectionGeneration?: number
 }
 
 export type FileExplorerOperationGuard = {
@@ -207,51 +206,22 @@ export function captureFileExplorerOperationGuard(
     ownerUnresolved,
     () => getFileExplorerGenerationRoute(getFileExplorerOperationOwner(worktreeId))
   )
-  const expectedSshConnectionGeneration = getExpectedSshConnectionGeneration(
-    useAppStore.getState(),
-    operationRoute
-  )
   const operationHost = parseExecutionHostId(operationRoute.executionHostId)
   if (!operationHost) {
-    throw ownerUnresolved()
-  }
-  if (operationHost.kind === 'ssh' && expectedSshConnectionGeneration === undefined) {
     throw ownerUnresolved()
   }
   const guardedRoute: FileExplorerOperationRoute = {
     ...route,
     expectedExecutionHostId: operationHost.kind === 'ssh' ? operationHost.id : 'local',
-    ...(operationHost.kind === 'ssh' ? { expectedSshTargetId: operationHost.targetId } : {}),
-    ...(expectedSshConnectionGeneration === undefined ? {} : { expectedSshConnectionGeneration })
+    ...(operationHost.kind === 'ssh' ? { expectedSshTargetId: operationHost.targetId } : {})
   }
   return {
     route: guardedRoute,
     assertCurrent: () => {
       generationGuard.assertCurrent()
-      if (
-        getExpectedSshConnectionGeneration(useAppStore.getState(), operationRoute) !==
-        expectedSshConnectionGeneration
-      ) {
-        throw ownerUnresolved()
-      }
       return guardedRoute
     }
   }
-}
-
-function getExpectedSshConnectionGeneration(
-  state: Pick<AppState, 'sshConnectionStates' | 'sshStateByEnvironment'>,
-  route: WorktreeOperationRoute
-): number | undefined {
-  const host = parseExecutionHostId(route.executionHostId)
-  if (host?.kind !== 'ssh') {
-    return undefined
-  }
-  return route.runtimeEnvironmentId
-    ? state.sshStateByEnvironment
-        .get(route.runtimeEnvironmentId)
-        ?.connectionStates.get(host.targetId)?.connectionGeneration
-    : state.sshConnectionStates.get(host.targetId)?.connectionGeneration
 }
 
 function getFileExplorerGenerationRoute(

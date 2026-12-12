@@ -6,10 +6,6 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     async () => (await import('./bot-rpc-methods')).BOT_RPC_METHODS,
     { exactNames: ['worktree.releaseBotHome'] }
   ),
-  prefixRpcMethodGroup(['connector.'], async () => {
-    const { CONNECTOR_METHODS } = await import('./connectors/connector')
-    return CONNECTOR_METHODS
-  }),
   prefixRpcMethodGroup(
     ['gitlab.'],
     async () => (await import('./source-control/gitlab/gitlab')).GITLAB_METHODS

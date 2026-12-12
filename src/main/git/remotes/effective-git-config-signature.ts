@@ -1,16 +1,15 @@
 import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { BoundedMap } from '../../../shared/collections/bounded-map'
-import type { GitHubRepoContext } from '../../github/repositories/github-repository-identity'
-import { readLocalGitConfigSignature } from '../../github/repositories/local-git-config-signature'
-import { parseIncludedConfigPaths } from '../../github/repositories/local-git-config-include-parser'
+import { readLocalGitConfigSignature, type LocalGitConfigContext } from '../../../shared/git/config/local-git-config-signature'
+import { parseIncludedConfigPaths } from '../../../shared/git/config/local-git-config-include-parser'
 import {
   gitConfigEnvSignatureKey,
   normalizeConfigPathKey,
   readConfigFileSignatureEntry,
   resolveGlobalAndSystemGitConfigRoots,
   type ConfigFileStats
-} from '../../github/repositories/local-git-config-signature-files'
+} from '../../../shared/git/config/local-git-config-signature-files'
 import { runCoalescedProbe, type CoalescedProbes } from './coalesced-probe'
 
 type CachedGlobalIncludes = ConfigFileStats & { paths: readonly string[]; onBranch: boolean }
@@ -37,7 +36,7 @@ export async function readGlobalAndSystemGitConfigSignature(
  * Delegates repo-local signing to `readLocalGitConfigSignature` so existing repo-local-only callers keep their TTL contract.
  */
 export async function readEffectiveLocalGitConfigSignature(
-  context: GitHubRepoContext
+  context: LocalGitConfigContext
 ): Promise<string | undefined> {
   const localSig = await readLocalGitConfigSignature(context)
   if (localSig === undefined) {

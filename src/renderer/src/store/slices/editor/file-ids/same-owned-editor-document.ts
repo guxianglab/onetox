@@ -29,7 +29,6 @@ export function isSameOwnedDocument(candidate: OpenFile, closedFile: OpenFile): 
     !closedFile.externalSshTargetId &&
     !candidate.externalSshTargetId &&
     actual?.ownershipProjection === expected?.ownershipProjection &&
-    actual?.expectedSshConnectionGeneration === expected?.expectedSshConnectionGeneration &&
     (actualAuthority ? authorityKey(actualAuthority) : undefined) ===
       (expectedAuthority ? authorityKey(expectedAuthority) : undefined) &&
     actualGeneration?.runtimeConnectionGeneration ===

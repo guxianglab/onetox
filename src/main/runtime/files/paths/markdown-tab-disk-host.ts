@@ -1,5 +1,4 @@
-/** Local workspaces use local disk; runtime environments use their server's file RPCs/compare-write.
- * Raw SSH routes remain unsupported instead of falling back to client paths. */
+/** Local workspaces use local disk; runtime environments use their server's file RPCs/compare-write. */
 import { isBinaryBuffer } from '../../../../shared/file-preview/binary-buffer'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
@@ -31,7 +30,6 @@ import type {
   MarkdownTabDiskHost
 } from './markdown-tab-disk-documents'
 import { OrchestrationError } from '../../orchestration/orchestration-error'
-import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { holderOfTabList } from '../../session-tabs/person/person-workspace-target'
 
 type EnvironmentCall = (
@@ -57,13 +55,7 @@ type MarkdownFileRoute =
 
 /** `worktreeId` names the tab's list; its file lives in that list's workspace. */
 export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): MarkdownTabDiskHost {
-  const routeOf = async (
-    worktreeId: string,
-    file: MarkdownFileAddress
-  ): Promise<MarkdownFileRoute> => {
-    if (file.externalSshTargetId) {
-      throw new SshHostNotServedError(file.externalSshTargetId)
-    }
+  const routeOf = async (worktreeId: string): Promise<MarkdownFileRoute> => {
     const target = await runtime.resolveRuntimeFileTarget(`id:${holderOfTabList(worktreeId).home}`)
     const host = parseExecutionHostId(target.executionHostId)
     if (host?.kind === 'runtime') {
@@ -73,10 +65,10 @@ export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): Mark
     return { environmentId: null, target }
   }
   const fileIo = (
-    routeFor: (worktreeId: string, file: MarkdownFileAddress) => Promise<MarkdownFileRoute>
+    routeFor: (worktreeId: string) => Promise<MarkdownFileRoute>
   ): MarkdownFileIo => ({
     readFile: async (worktreeId, file, maxBytes) => {
-      const route = await routeFor(worktreeId, file)
+      const route = await routeFor(worktreeId)
       if (route.environmentId !== null) {
         return readFileOnEnvironment(
           runtime.callEnvironment,
@@ -97,7 +89,7 @@ export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): Mark
       return { content: bytes.toString('utf8'), byteLength: size }
     },
     writeFileIfUnchanged: async (worktreeId, file, content, precondition) => {
-      const route = await routeFor(worktreeId, file)
+      const route = await routeFor(worktreeId)
       if (route.environmentId !== null) {
         return writeFileOnEnvironment(
           runtime.callEnvironment,
@@ -146,7 +138,7 @@ async function pairingRevisionOf(
   }
 }
 
-type MarkdownFileAddress = Pick<PersistedOpenFile, 'relativePath' | 'externalSshTargetId'>
+type MarkdownFileAddress = Pick<PersistedOpenFile, 'relativePath'>
 
 /** The server's answer passes through; losing it is `remote_runtime_unavailable`, never a disk verdict. */
 async function callEnvironment(

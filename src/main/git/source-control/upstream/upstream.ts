@@ -13,7 +13,6 @@ import {
 import { getEffectiveGitUpstreamStatus } from '../../../../shared/git/remotes/git-effective-upstream'
 import { getPublishTargetStatus } from '../../../../shared/git/remotes/git-publish-target-status'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
-import { routeLocalGitOptions } from '../../command-runner/host-routing/local-git-runtime-route'
 import { validateGitPushTarget } from '../../remotes/push-target-validation'
 import {
   type CommitPairStore,
@@ -176,8 +175,7 @@ async function probeDivergedUpstream(
   options: GitExecOptions = {}
 ): Promise<DivergedUpstreamProbe> {
   try {
-    const routed = routeLocalGitOptions({ ...options, cwd: worktreePath })
-    const scopeOptions = routed.wslDistro ? { wslDistro: routed.wslDistro } : {}
+    const scopeOptions = options.wslDistro ? { wslDistro: options.wslDistro } : {}
     const readScope = (): Promise<string | null> =>
       readDivergedProbeScopeBounded(worktreePath, scopeOptions)
     const scope = await readScope()

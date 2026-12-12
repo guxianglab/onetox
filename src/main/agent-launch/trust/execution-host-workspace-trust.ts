@@ -1,19 +1,5 @@
-import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { resolve } from 'node:path'
-import {
-  type AgentTrustPreset,
-  markAntigravityWorkspaceTrusted,
-  markCodexProjectTrusted
-} from './agent-trust-presets'
-import { awaitAgentTrustWriteWithinDeadline } from './agent-trust-write-deadline'
-import { getAntigravityTrustLedgerPath } from './antigravity-workspace-trust-ownership'
-import { runExclusivelyForCodexTrustConfig } from '../../codex/trust/toml/codex-trust-config-mutation-queue'
-import {
-  type ClaudeTrustConfigTarget,
-  grantClaudeWorkspaceTrust
-} from '../../claude/configuration/claude-folder-trust-file'
-import { isTooBroadToPreTrust } from '../../../shared/agent-launch/permissions/workspace-pretrust-scope'
+import type { AgentTrustPreset } from './agent-trust-presets'
 
 /** Resolve trust on the agent’s execution host, including WSL guests and SSH relays. */
 export type WorkspaceTrustHost = {
@@ -21,16 +7,6 @@ export type WorkspaceTrustHost = {
   homes: readonly (string | null | undefined)[]
   /** The home the launched agent resolves `~` to, where the per-user trust files live. */
   agentHome: string
-  /** The config Claude reads on this host, or null when this host cannot tell. */
-  claudeConfig: () => ClaudeTrustConfigTarget | null | Promise<ClaudeTrustConfigTarget | null>
-  /** Every config.toml the launched Codex may read, in the hook installer's lock order. */
-  codexConfigFiles: () => readonly string[]
-  /** The workspace as a WSL agent sees it, when it differs from the host path. */
-  guestWorkspacePath?: string
-  /** KIMI_CODE_HOME for the launched Kimi; unset means `<agentHome>/.kimi-code`. */
-  kimiHome?: string
-  /** The launched agent's env, for agents whose config root an env var moves (Qwen). */
-  agentEnv?: Record<string, string | undefined>
   deadlineMs: number
 }
 
@@ -57,75 +33,14 @@ export const AGENT_TRUST_KEYED_BY_START_FOLDER: Record<AgentTrustPreset, boolean
   antigravity: false
 }
 
-// Claude stores resolved paths; resolve also collapses .. when realpath fails.
-async function withResolvedFormAsync(path: string): Promise<string[]> {
-  try {
-    return [path, resolve(path), await realpath(path)]
-  } catch {
-    return [path, resolve(path)]
-  }
-}
-
-/** Compare raw and resolved forms because writers store realpaths. */
-async function wouldTrustAHomeAsync(
-  storedPath: string,
-  homes: readonly string[]
-): Promise<boolean> {
-  const [storedForms, ...homeFormLists] = await Promise.all([
-    withResolvedFormAsync(storedPath),
-    ...homes.map(withResolvedFormAsync)
-  ])
-  const homeForms = homeFormLists.flat()
-  return storedForms.some((form) => isTooBroadToPreTrust(form, homeForms))
-}
-
-async function writePreset(
-  preset: AgentTrustPreset,
-  storedPath: string,
-  host: WorkspaceTrustHost
-): Promise<void> {
-  switch (preset) {
-    case 'claude': {
-      const target = await host.claudeConfig()
-      if (target) {
-        await grantClaudeWorkspaceTrust(target, storedPath)
-      }
-      return
-    }
-    case 'codex':
-      return markCodexProjectTrusted(storedPath, host.codexConfigFiles())
-    case 'antigravity':
-      return markAntigravityWorkspaceTrusted(storedPath, host.agentHome, host.guestWorkspacePath)
-  }
-}
-
-/** Reject inherited home trust; failures and deadline misses leave the agent to ask. */
+/** Every preset belongs to a deleted agent, so there is nothing to prewrite on any host;
+ *  the agent simply asks for trust on first launch as it would without Orca. */
 export async function applyWorkspaceTrustOnThisHost(
   preset: AgentTrustPreset,
   workspacePath: string,
   describeHost: () => WorkspaceTrustHost
 ): Promise<void> {
-  try {
-    const host = describeHost()
-    if (AGENT_TRUST_INHERITS_FROM_A_HOME[preset] || AGENT_TRUST_UNSAFE_AT_A_HOME.has(preset)) {
-      const homes = host.homes.filter((home): home is string => Boolean(home))
-      if (homes.length === 0 || (await wouldTrustAHomeAsync(workspacePath, homes))) {
-        return
-      }
-    }
-    // Why: removals edit the same Antigravity files on the worker; the deadline bounds the wait
-    // behind them, and a late grant still runs in queue order.
-    const write = (): Promise<void> => writePreset(preset, workspacePath, host)
-    await awaitAgentTrustWriteWithinDeadline(
-      preset === 'antigravity'
-        ? runExclusivelyForCodexTrustConfig(getAntigravityTrustLedgerPath(), write)
-        : write(),
-      { preset, workspacePath, deadlineMs: host.deadlineMs }
-    )
-  } catch (error) {
-    console.warn(
-      `[agent-trust] ${preset} trust for ${workspacePath} failed; the agent will ask`,
-      error
-    )
-  }
+  void preset
+  void workspacePath
+  void describeHost
 }

@@ -1,8 +1,40 @@
 import { statSync } from 'node:fs'
-import { readOpenCodeDatabase } from '../../../native-chat/opencode-reader/sqlite/session-scanner-opencode-sqlite-open'
-import { columnExists, tableExists } from '../../opencode-usage/schema-helpers'
+import SyncDatabase from '../../sqlite/sync-database'
 import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import type { BinderSessionRow, OpenCodeSessionCursor } from '../opencode-binder-sessions-result'
+
+// Allow bounded contention waits for native reads without adding retries atop SQLite's busy handler.
+const OPENCODE_SQLITE_BUSY_TIMEOUT_MS = 1_500
+
+/** Materialize the read synchronously; the database closes before this function returns. */
+function readOpenCodeDatabase<T>(args: {
+  dbPath: string
+  read: (db: SyncDatabase) => T
+}): T {
+  const db = new SyncDatabase(args.dbPath, {
+    readonly: true,
+    fileMustExist: true,
+    timeout: OPENCODE_SQLITE_BUSY_TIMEOUT_MS
+  })
+  try {
+    db.pragma('query_only = ON')
+    return args.read(db)
+  } finally {
+    db.close()
+  }
+}
+
+function tableExists(db: SyncDatabase, tableName: string): boolean {
+  const row = db
+    .prepare("SELECT 1 AS found FROM sqlite_master WHERE type = 'table' AND name = ?")
+    .get(tableName) as { found?: number } | undefined
+  return row?.found === 1
+}
+
+function columnExists(db: SyncDatabase, tableName: string, columnName: string): boolean {
+  const rows = db.prepare(`PRAGMA table_info(${tableName})`).all() as { name?: string }[]
+  return rows.some((row) => row.name === columnName)
+}
 
 /** Composite cursor pagination preserves same-millisecond rows; unknown schemas or absent stores return empty. */
 export function readOpenCodeBinderSessions(
