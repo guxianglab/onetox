@@ -11,7 +11,6 @@ import {
 } from '../../../../shared/git/refs/git-default-base-ref'
 import { readEffectiveLocalGitConfigSignature } from '../../remotes/effective-git-config-signature'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
-import { routeLocalGitOptions } from '../../command-runner/host-routing/local-git-runtime-route'
 import { withRepositoryGitCause } from '../../repository-git-cause'
 import { findEnclosingGitDir } from '../../source-control/resolve-git-dir'
 import {
@@ -130,11 +129,7 @@ async function readReftableStamp(commonDir: string): Promise<string | null> {
 async function readDefaultBaseRefStamp(
   options: LocalDefaultBaseRefGitOptions
 ): Promise<string | null> {
-  const routed = routeLocalGitOptions({
-    cwd: options.cwd,
-    ...(options.wslDistro ? { wslDistro: options.wslDistro } : {})
-  })
-  if (routed.wslDistro || wslDistroForCommand(options.cwd)) {
+  if (options.wslDistro || wslDistroForCommand(options.cwd)) {
     return null
   }
   try {

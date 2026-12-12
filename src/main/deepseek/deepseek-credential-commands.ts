@@ -11,11 +11,10 @@ import {
   refuseCredentialSealedElsewhere,
   savedCredentialUnreadable
 } from '../credentials/saved-credential-readability'
-import { refreshAfterCredentialChange } from '../ipc/accounts/credential-change-rate-limit-refresh'
-import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type { DeepSeekCredentialsStatus } from '../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
 
-type UsageRefresher = Pick<RateLimitService, 'refresh' | 'invalidateDeepSeekCredentialState'>
+/** Callers still hand a usage refresher in; usage polling is gone, so the param is unused. */
+type UsageRefresher = object
 
 export async function getDeepSeekCredentialsStatus(): Promise<DeepSeekCredentialsStatus> {
   const apiKeyConfigured = await hasSavedDeepSeekApiKey()
@@ -38,12 +37,8 @@ export async function assertDeepSeekApiKeyOpensHere(): Promise<void> {
   }
 }
 
-function refreshAfterChange(rateLimits: UsageRefresher | null, action: 'save' | 'clear'): void {
-  refreshAfterCredentialChange(
-    rateLimits,
-    (service) => service.invalidateDeepSeekCredentialState(),
-    `[deepseek] failed to trigger rate-limit refresh after ${action}:`
-  )
+function refreshAfterChange(_rateLimits: UsageRefresher | null, _action: 'save' | 'clear'): void {
+  // Usage polling is gone; DeepSeek keys are plain storage now.
 }
 
 export async function saveDeepSeekApiKeyCredential(

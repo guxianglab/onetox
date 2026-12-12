@@ -5,7 +5,6 @@ import { basename, dirname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { initialContentForNewFile } from '../../../shared/editor/notebooks/new-ipynb-content'
 import { isENOENT } from './filesystem-path-containment'
-import { tryLinkInsideWslDistro } from '../../wsl/filesystem/wsl-unc-hard-link'
 import { assertWindowsUsableNewPath } from '../windows-entry-name'
 
 export async function createLocalFile(filePath: string): Promise<void> {
@@ -70,9 +69,6 @@ async function publishNoClobber(tempPath: string, filePath: string): Promise<voi
     const code = error instanceof Error && 'code' in error ? String(error.code) : ''
     if (!NO_HARD_LINKS.has(code)) {
       throw error
-    }
-    if (process.platform === 'win32' && (await tryLinkInsideWslDistro(tempPath, filePath))) {
-      return
     }
     throw new Error(
       `Can't add '${basename(filePath)}' here: this drive can't create files safely`,

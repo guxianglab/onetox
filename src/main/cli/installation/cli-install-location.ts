@@ -6,7 +6,7 @@ import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
 import {
   hasAppImagePathEnvironment,
   resolveAppImageRuntimeIdentity
-} from '../../updater/linux-package/appimage-runtime-identity'
+} from '../appimage/appimage-copy-pre-extraction'
 import {
   getAppImageCacheRootPath,
   resolveAppImageExtractedRoot,

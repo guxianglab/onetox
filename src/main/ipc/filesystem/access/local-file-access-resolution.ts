@@ -1,5 +1,5 @@
 import { dirname, isAbsolute, resolve } from 'node:path'
-import { stat } from 'node:fs/promises'
+import { realpath, stat } from 'node:fs/promises'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import {
   formatUncHostNotAllowedMessage,
@@ -18,10 +18,6 @@ import { isDeviceNamespacePath, isNetworkSharePath } from './automatic-load-path
 import { isWindowsReservedDeviceName } from '../../../filesystem/windows-entry-name'
 import { NOT_A_REGULAR_FILE_MESSAGE } from '../../../filesystem/local-file-io/local-regular-file-read'
 import { isChatImageTarget } from './chat-image-target'
-import {
-  realpathAcrossWslDriveMount,
-  windowsFsPath
-} from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { resolveProjectFolderLinkPath } from '../../shell/project-folder-link-path'
 
 const USER_FILE_NEEDS_ABSOLUTE_PATH_MESSAGE =
@@ -71,7 +67,7 @@ export async function resolveUserNamedRegularFile(
   store: RuntimeStore
 ): Promise<string> {
   const filePath = await resolveLocalRequestPath(targetPath, USER_FILE_ACCESS, store, 'read')
-  if (!(await stat(windowsFsPath(filePath))).isFile()) {
+  if (!(await stat(filePath))).isFile()) {
     throw new Error(NOT_A_REGULAR_FILE_MESSAGE)
   }
   return filePath
@@ -103,9 +99,9 @@ async function resolveDocumentResourcePath(
   if (isNetworkSharePath(resolvedTarget) || !isDescendantOrEqual(resolvedTarget, documentFolder)) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
-  const realTarget = resolve(await realpathAcrossWslDriveMount(resolvedTarget))
+  const realTarget = resolve(await realpath(resolvedTarget))
   if (
-    !isDescendantOrEqual(realTarget, resolve(await realpathAcrossWslDriveMount(documentFolder)))
+    !isDescendantOrEqual(realTarget, resolve(await realpath(documentFolder)))
   ) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
@@ -127,7 +123,7 @@ async function resolveChatImagePath(targetPath: string, store: RuntimeStore): Pr
   if (isNetworkSharePath(resolvedTarget)) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
-  const realTarget = resolve(await realpathAcrossWslDriveMount(resolvedTarget))
+  const realTarget = resolve(await realpath(resolvedTarget))
   if (isRefusedAutomaticLoadPath(realTarget)) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
@@ -163,8 +159,8 @@ async function resolveDocumentFolderPath(
   ) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
-  const realTarget = resolve(await realpathAcrossWslDriveMount(resolvedTarget))
-  const realFolder = resolve(await realpathAcrossWslDriveMount(documentFolder))
+  const realTarget = resolve(await realpath(resolvedTarget))
+  const realFolder = resolve(await realpath(documentFolder))
   if (isRefusedAutomaticLoadPath(realTarget) || !isDescendantOrEqual(realTarget, realFolder)) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }

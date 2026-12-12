@@ -4,7 +4,6 @@ import { runCoalescedProbe, type CoalescedProbes } from './coalesced-probe'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { REMOTE_URL_PROBE_TIMEOUT_MS } from './remote-git-probe-timeout'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
-import { routeLocalGitOptions } from '../command-runner/host-routing/local-git-runtime-route'
 import { withRepositoryGitCause } from '../repository-git-cause'
 
 export type RemoteNameListingGitOptions = {
@@ -44,11 +43,7 @@ function effectiveRemoteListingOptions(
   repoPath: string,
   localGitOptions: RemoteNameListingGitOptions = {}
 ): RemoteNameListingGitOptions {
-  const routed = routeLocalGitOptions({
-    cwd: repoPath,
-    ...(localGitOptions.wslDistro ? { wslDistro: localGitOptions.wslDistro } : {})
-  })
-  const wslDistro = wslDistroForCommand(repoPath) ?? routed.wslDistro ?? undefined
+  const wslDistro = wslDistroForCommand(repoPath) ?? localGitOptions.wslDistro
   return {
     ...(wslDistro ? { wslDistro } : {}),
     ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {})

@@ -19,13 +19,7 @@ import {
   getManagedAgentHookStatuses,
   removeManagedAgentHooks
 } from '../agent-hooks/installation/managed-agent-hook-controls'
-import {
-  findPluginHookFiles,
-  removePluginHookFiles,
-  type PluginHookRemoval
-} from '../agent-hooks/installation/opencode-pi-plugin-hook-files'
 import type { OrcaInstallIdentity } from './orca-install-identity'
-import { forgetClaudeAgentViewMarkers } from '../claude/agent-view/agent-view-uninstall'
 import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
 import { describeOrcaUninstallPath } from './orca-uninstall-path-display'
 import {
@@ -58,7 +52,7 @@ export type OrcaUninstallHost = {
   stopTerminalDaemon: () => Promise<void>
 }
 
-const PLUGIN_AGENTS: ReadonlySet<string> = new Set(['opencode', 'pi', 'omp', 'prime-agent'])
+const PLUGIN_AGENTS: ReadonlySet<string> = new Set(['opencode'])
 
 function isOrcaOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
   return status !== null && (status.state === 'installed' || status.state === 'stale')
@@ -74,20 +68,12 @@ export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<O
       state: 'present',
       detail: null
     }))
-  const pluginAgents: OrcaUninstallAgentEntry[] = (
-    await findPluginHookFiles({ homeDir: host.homeDir })
-  ).map((entry) => ({
-    ...entry,
-    paths: entry.paths.map((path) => describeOrcaUninstallPath(path, host)),
-    state: 'present',
-    detail: null
-  }))
   const cli = await host.getCliStatus().catch(() => null)
   const scripts = join(host.homeDir, '.orca', 'agent-hooks')
   const scriptsMissing = await access(scripts).catch(() => true)
   return {
     installKind: host.identity.installKind,
-    agents: [...registryAgents, ...pluginAgents],
+    agents: registryAgents,
     cliCommand: isOrcaOwnedCli(cli)
       ? {
           commandName: cli.commandName,
@@ -153,14 +139,6 @@ async function runAgentHooks(
     const detail = `Could not turn off agent status hooks: ${errorText(error)}`
     return update(() => ({ state: 'error', detail }))
   }
-  const pluginRemovals = new Map<string, PluginHookRemoval>(
-    (
-      await removePluginHookFiles({
-        homeDir: host.homeDir,
-        agents: pending.map((entry) => entry.agent)
-      })
-    ).map((removal) => [removal.agent, removal])
-  )
   const registryAgents = pending.map((entry) => entry.agent).filter(isManagedAgentHookTarget)
   const statuses = new Map<string, AgentHookInstallStatus>(
     registryAgents.length === 0
@@ -172,17 +150,7 @@ async function runAgentHooks(
           })
         ).map((status) => [status.agent, status])
   )
-  const claude = statuses.get('claude')
-  if (claude && registryOutcome(claude).state === 'removed') {
-    await forgetClaudeAgentViewMarkers().catch(() => {})
-  }
   return update((entry) => {
-    const plugin = pluginRemovals.get(entry.agent)
-    if (plugin) {
-      return plugin.error
-        ? { state: 'error', detail: plugin.error }
-        : { state: 'removed', detail: null }
-    }
     return PLUGIN_AGENTS.has(entry.agent)
       ? { state: 'removed', detail: null }
       : registryOutcome(statuses.get(entry.agent))

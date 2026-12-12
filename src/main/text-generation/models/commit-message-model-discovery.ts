@@ -12,7 +12,6 @@ import {
   type ClaudeBackgroundFailedExit
 } from '../../../shared/text-generation/launch/claude-background-run-isolation'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import { resolveCodexHomeProcessLockKeyForSpawnEnv } from '../../codex-cli/codex-home-process-lock'
 import {
   finalizeModelDiscoveryOutput,
   planModelDiscovery,
@@ -22,18 +21,10 @@ import {
   MAX_SOURCE_CONTROL_AGENT_OUTPUT_BYTES,
   SOURCE_CONTROL_GENERATION_TIMEOUT_MS
 } from '../execution/source-control-generation-limits'
-import { runCodexProcessWithHomeLock } from '../execution/source-control-local-generation'
 import { managedGenerationBinary } from '../execution/managed-generation-binary'
 import {
-  agentHostFailure,
-  formatAgentCliFailureMessage
+  agentHostFailure
 } from '../failures/source-control-agent-failure'
-import {
-  settleCodexModelListing,
-  startCodexModelListDiscovery,
-  type CodexModelListDiscovery
-} from './codex-model-list-discovery'
-import { claudeLoginRenewalDue } from '../../claude-accounts/runtime-auth/claude-login-renewal-due'
 import { killSourceControlAgentProcess } from '../execution/source-control-agent-termination'
 import type {
   DiscoverCommitMessageModelsResult,
@@ -95,20 +86,12 @@ export async function discoverModelsLocal(
     planned.plan.env,
     input.options.wslDistro ? 'linux' : process.platform
   )
-  // A listing that renews the login can exit before saving it; pickers keep their saved list.
-  if (
-    input.agentId === 'claude' &&
-    !input.options.wslDistro &&
-    (await claudeLoginRenewalDue(env ?? process.env))
-  ) {
-    return { success: false, error: 'Claude models are listed again after its sign-in renews.' }
-  }
   const attempt = await runClaudeBackgroundAttempts({
     agentId: input.agentId,
     run: (strictMcp): ReturnType<typeof discoverModelsOnce> => {
       const rebuilt = strictMcp
         ? planned
-        : planModelDiscovery(spec, input.agentCommandOverride, input.backslash, strictMcp)
+        : planModelDiscovery(spec, input.agentCommandOverride, input.backslash)
       return rebuilt.ok
         ? discoverModelsOnce(probe, spec, rebuilt.plan, env)
         : Promise.resolve({ result: { success: false as const, error: rebuilt.error } })
@@ -136,7 +119,6 @@ async function discoverModelsOnce(
     error: couldNotStart
   })
   // The app-server answers `model/list` over the stdin it must keep open.
-  const appServer = spec.modelDiscovery !== undefined && 'listing' in spec.modelDiscovery
   const startDiscovery = (): LocalProcessExecution<DiscoverCommitMessageModelsResult> => {
     let markProcessClosed!: () => void
     const processClosed = new Promise<void>((resolve) => {
@@ -144,7 +126,6 @@ async function discoverModelsOnce(
     })
     const result = new Promise<DiscoverCommitMessageModelsResult>((resolve) => {
       let child: SpawnedSourceControlAgentProcess
-      let listing: CodexModelListDiscovery | null = null
       try {
         child = input.spawnAgent({
           binary,
@@ -153,14 +134,10 @@ async function discoverModelsOnce(
           env: input.options.wslDistro ? input.env : env,
           commandEnv: plan.env,
           wslDistro: input.options.wslDistro,
-          stdinMode: plan.stdinPayload === null && !appServer ? 'ignore' : 'pipe',
+          stdinMode: plan.stdinPayload === null ? 'ignore' : 'pipe',
           useCwdForNative: false
         })
-        if (appServer && child.stdin) {
-          const stdin = child.stdin
-          listing = startCodexModelListDiscovery(stdin)
-          stdin.on('error', (error) => listing?.fail(error))
-        } else if (plan.stdinPayload !== null) {
+        if (plan.stdinPayload !== null) {
           child.stdin?.on?.('error', () => {})
           child.stdin?.end(plan.stdinPayload)
         }
@@ -196,11 +173,7 @@ async function discoverModelsOnce(
           timer = null
         }
         detachChildListeners()
-        // Waiting listing requests have no timers of their own.
-        listing?.fail(new Error(`${spec.label} model discovery ended`))
-        if (input.agentId !== 'codex') {
-          markProcessClosed()
-        }
+        markProcessClosed()
         resolve(value)
       }
       timer = setTimeout(() => {
@@ -224,9 +197,7 @@ async function discoverModelsOnce(
         append(chunk)
       }
       const onStdoutData = (chunk: Buffer): void =>
-        listing
-          ? onData(chunk, () => listing?.receive(chunk))
-          : onData(chunk, (bytes) => (stdout += stdoutDecoder.write(bytes)))
+        onData(chunk, (bytes) => (stdout += stdoutDecoder.write(bytes)))
       const onStderrData = (chunk: Buffer): void =>
         onData(chunk, (bytes) => (stderr += stderrDecoder.write(bytes)))
       const onError = (error: Error): void => {
@@ -246,7 +217,6 @@ async function discoverModelsOnce(
       }
       const onClose = (code: number | null): void => {
         markClosedAfterTermination()
-        listing?.fail(new Error(`${spec.label} app-server exited`))
         if (child.outcomeLost) {
           finish({ success: false, ...agentHostFailure(spec.label) })
           return
@@ -259,38 +229,11 @@ async function discoverModelsOnce(
         finish(
           outputLimitExceeded
             ? { success: false, error: `${spec.label} returned too much model data.` }
-            : listing
-              ? listingFailure(code)
-              : finalizeModelDiscoveryOutput(spec, stdout, stderr, code)
+            : finalizeModelDiscoveryOutput(spec, stdout, stderr, code)
         )
-      }
-      const listingFailure = (code: number | null): DiscoverCommitMessageModelsResult => {
-        console.error('[commit-message] Model discovery failed:', {
-          label: spec.label,
-          exitCode: code,
-          stderr
-        })
-        return {
-          success: false,
-          error: formatAgentCliFailureMessage(spec.label, '', stderr, code)
-        }
-      }
-      if (listing) {
-        settleCodexModelListing({
-          listing,
-          spec,
-          child,
-          isSettled: () => settled,
-          stop: startTermination,
-          finish
-        })
       }
       child.stdout?.on('data', onStdoutData)
       child.stderr?.on('data', onStderrData)
-      if (input.agentId === 'codex') {
-        child.once('exit', markClosedAfterTermination)
-        child.once('close', markClosedAfterTermination)
-      }
       child.on('error', onError)
       child.on('close', onClose)
       detachChildListeners = () => {
@@ -302,11 +245,6 @@ async function discoverModelsOnce(
     })
     return { result, processClosed }
   }
-  const result = await (input.agentId === 'codex'
-    ? runCodexProcessWithHomeLock(
-        resolveCodexHomeProcessLockKeyForSpawnEnv(env, input.options.wslDistro, plan.env),
-        startDiscovery
-      )
-    : startDiscovery().result)
+  const result = await startDiscovery().result
   return { result, failedExit }
 }

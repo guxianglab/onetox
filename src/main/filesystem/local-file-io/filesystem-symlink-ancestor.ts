@@ -1,6 +1,5 @@
 import { lstat } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { isDescendantOrEqualExact } from './filesystem-path-containment'
 
 /** The first or deepest component strictly below `rootPath` on the way to `targetPath` that is a symlink or junction, or null. */
@@ -19,7 +18,7 @@ export async function findSymlinkBelowRoot(
   for (const segment of relative(root, target).split(sep)) {
     current = join(current, segment)
     // Why lstat, not realpath: realpath also folds letter case, which would flag ordinary folders.
-    if ((await lstat(windowsFsPath(current))).isSymbolicLink()) {
+    if ((await lstat(current)).isSymbolicLink()) {
       found = current
       if (which === 'first') {
         return found

@@ -27,7 +27,7 @@ vi.mock('./source-control-agent-launch', () => ({ spawnSourceControlAgent: disco
 const release = join('/managed', 'release')
 
 async function spawnedBinary(
-  agentId: 'claude' | 'opencode2',
+  agentId: 'opencode' | 'opencode2',
   agentCommandOverride?: string
 ): Promise<string> {
   const spawned: string[] = []
@@ -47,7 +47,7 @@ async function spawnedBinary(
 describe('managed agent copies in text tasks', () => {
   afterEach(() => {
     vi.useRealTimers()
-    rememberManagedAgentRelease('claude', null)
+    rememberManagedAgentRelease('opencode', null)
     rememberManagedAgentRelease('opencode2', null)
     lookup.mockReset()
     discoverySpawn.mockClear()
@@ -56,7 +56,7 @@ describe('managed agent copies in text tasks', () => {
   // #53795: chats ran Orca's copy while naming spawned a bare `opencode2` that PATH lacks.
   it.each([
     ['opencode2', process.platform === 'win32' ? 'opencode.exe' : 'opencode'],
-    ['claude', process.platform === 'win32' ? 'claude.exe' : 'claude']
+    ['opencode', process.platform === 'win32' ? 'opencode.exe' : 'opencode']
   ] as const)("runs Orca's %s when the user has none of their own", async (agent, executable) => {
     rememberManagedAgentRelease(agent, release)
     lookup.mockImplementation(async (name) => name)
@@ -64,19 +64,19 @@ describe('managed agent copies in text tasks', () => {
   })
 
   it("keeps the user's own install", async () => {
-    rememberManagedAgentRelease('claude', release)
-    const own = join('/task-home', '.local', 'bin', 'claude')
+    rememberManagedAgentRelease('opencode', release)
+    const own = join('/task-home', '.local', 'bin', 'opencode')
     lookup.mockResolvedValue(own)
-    expect(await spawnedBinary('claude')).toBe(own)
+    expect(await spawnedBinary('opencode')).toBe(own)
   })
 
   it('stops when canceled during the lookup', async () => {
-    rememberManagedAgentRelease('claude', release)
+    rememberManagedAgentRelease('opencode', release)
     const found = Promise.withResolvers<string>()
     lookup.mockReturnValue(found.promise)
     const spawnAgent = vi.fn()
     const run = runGenerationRequest({
-      params: { agentId: 'claude', model: 'sonnet' },
+      params: { agentId: 'opencode', model: 'sonnet' },
       prompt: 'Write a commit message.',
       target: { kind: 'local', cwd: '/repo', env: { PATH: '/empty', HOME: '/home' } },
       operation: 'commit-message',
@@ -84,15 +84,15 @@ describe('managed agent copies in text tasks', () => {
     })
     await vi.waitFor(() => expect(lookup).toHaveBeenCalled())
     cancelLocalGeneration('commit-message', '/repo')
-    found.resolve('claude')
+    found.resolve('opencode')
     expect(await run).toMatchObject({ canceled: true })
     expect(spawnAgent).not.toHaveBeenCalled()
   })
 
   it('skips the lookup for a Command setting or without a managed copy', async () => {
-    expect(await spawnedBinary('claude')).toBe('claude')
-    rememberManagedAgentRelease('claude', release)
-    expect(await spawnedBinary('claude', 'my-claude')).toBe('my-claude')
+    expect(await spawnedBinary('opencode')).toBe('opencode')
+    rememberManagedAgentRelease('opencode', release)
+    expect(await spawnedBinary('opencode', 'my-opencode')).toBe('my-opencode')
     expect(lookup).not.toHaveBeenCalled()
   })
 
@@ -132,7 +132,7 @@ describe('managed agent copies in text tasks', () => {
 
   it('bounds a stalled managed-binary lookup by the task execution deadline', async () => {
     vi.useFakeTimers()
-    rememberManagedAgentRelease('claude', release)
+    rememberManagedAgentRelease('opencode', release)
     let seenSignal: AbortSignal | undefined
     lookup.mockImplementation((_name, options) => {
       seenSignal = options?.signal
@@ -140,7 +140,7 @@ describe('managed agent copies in text tasks', () => {
     })
     const spawnAgent = vi.fn()
     const run = runGenerationRequest({
-      params: { agentId: 'claude', model: 'sonnet' },
+      params: { agentId: 'opencode', model: 'sonnet' },
       prompt: 'Write a commit message.',
       target: { kind: 'local', cwd: '/repo', env: { PATH: '/empty', HOME: '/home' } },
       operation: 'commit-message',
@@ -156,7 +156,7 @@ describe('managed agent copies in text tasks', () => {
 
   it('deducts managed-binary lookup elapsed time from the remaining execution budget', async () => {
     vi.useFakeTimers()
-    rememberManagedAgentRelease('claude', release)
+    rememberManagedAgentRelease('opencode', release)
     const found = Promise.withResolvers<string>()
     lookup.mockReturnValue(found.promise)
     const child = createFakeSpawnedChild()
@@ -166,7 +166,7 @@ describe('managed agent copies in text tasks', () => {
     })
     const spawnAgent = vi.fn(() => child)
     const run = runGenerationRequest({
-      params: { agentId: 'claude', model: 'sonnet' },
+      params: { agentId: 'opencode', model: 'sonnet' },
       prompt: 'Write a commit message.',
       target: { kind: 'local', cwd: '/repo', env: { PATH: '/empty', HOME: '/home' } },
       operation: 'commit-message',
@@ -174,7 +174,7 @@ describe('managed agent copies in text tasks', () => {
     })
     await vi.waitFor(() => expect(lookup).toHaveBeenCalled())
     await vi.advanceTimersByTimeAsync(20_000)
-    found.resolve('claude')
+    found.resolve('opencode')
     await vi.waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1))
     // 40s remain of the 60s budget, not another full 60s.
     await vi.advanceTimersByTimeAsync(SOURCE_CONTROL_GENERATION_TIMEOUT_MS - 20_000)

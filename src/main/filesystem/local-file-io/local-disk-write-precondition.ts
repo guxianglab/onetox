@@ -15,7 +15,6 @@ import { open, readlink, realpath, stat, writeFile, type FileHandle } from 'node
 import { basename, dirname, isAbsolute, join, normalize, resolve } from 'node:path'
 import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
 import { serializedParentDirectoryKey } from '../destination-serialized-local-rename'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import {
   assertLocalWriteTargetIsRegularFile,
   FileTooLargeError,
@@ -175,7 +174,7 @@ export async function writeLocalTextFileWithDiskPrecondition(
   precondition: FileWriteDiskPrecondition | undefined
 ): Promise<FileWriteResult> {
   // A UNC drive-mount file opens only through its drive path; locks key on that one spelling.
-  const filePath = windowsFsPath(requestedPath)
+  const filePath = requestedPath
   // Unguarded writes bypass locks held by stalled guarded saves.
   if (!precondition) {
     await assertLocalWriteTargetIsRegularFile(filePath)
@@ -228,7 +227,7 @@ export async function runSerializedLocalFileWrite<T>(
   write: () => Promise<T>,
   unprovableLock: () => T
 ): Promise<T> {
-  const lockPath = windowsFsPath(filePath)
+  const lockPath = filePath
   const pathKey = await editorWritePathKey(lockPath)
   if (pathKey === null) {
     return unprovableLock()

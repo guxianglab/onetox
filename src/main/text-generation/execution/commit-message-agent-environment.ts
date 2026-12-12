@@ -1,26 +1,24 @@
-import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
-import { applyClaudeEnvPatch } from '../../claude-accounts/runtime-auth/environment'
 import { readShellStartupEnvVar } from '../../pty/shell-startup/shell-startup-env'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import {
   processEnvWithoutAgentSession,
   stripInheritedAgentSessionEnv
 } from '../../../shared/agent-launch/startup/parent-agent-session-env'
 
+export type CommitMessageAgentRuntimeTarget = {
+  runtime?: 'host' | 'wsl'
+  wslDistro?: string | null
+}
+
 export type CommitMessageAgentEnvironmentResolvers = {
+  /** Legacy Claude/Codex account resolvers; their agents are gone, so these stay unset. */
   prepareForCodexLaunch?: (
     target?: CommitMessageAgentRuntimeTarget
   ) => string | null | Promise<string | null>
   prepareForClaudeLaunch?: (
     target?: CommitMessageAgentRuntimeTarget
-  ) => Promise<ClaudeRuntimeAuthPreparation>
-  /** The login-shell base env chats start from; a host-only source, never used for WSL. */
+  ) => Promise<Record<string, string | undefined>>
+  /** The login-shell base env chats start from; a host-only source. */
   resolveBaseEnvironment?: () => Promise<Record<string, string>>
-}
-
-export type CommitMessageAgentRuntimeTarget = {
-  runtime?: 'host' | 'wsl'
-  wslDistro?: string | null
 }
 
 function cloneProcessEnv(): Record<string, string> {
@@ -30,16 +28,6 @@ function cloneProcessEnv(): Record<string, string> {
       env[key] = value
     }
   }
-  return env
-}
-
-// System-default routing strips only Orca-marked inherited CODEX_HOME overlays; preserve user overrides.
-function withoutOrcaCodexHomeOverride(base: Record<string, string>): Record<string, string> {
-  const env = { ...base }
-  if (env.ORCA_CODEX_HOME && env.CODEX_HOME === env.ORCA_CODEX_HOME) {
-    delete env.CODEX_HOME
-  }
-  delete env.ORCA_CODEX_HOME
   return env
 }
 
@@ -62,25 +50,11 @@ function prepareShellConfigDirEnv(
   base: Record<string, string> | undefined
 ): { ok: true; env?: NodeJS.ProcessEnv } | null {
   const configVar =
-    agentId === 'opencode' || agentId === 'opencode2'
-      ? 'OPENCODE_CONFIG_DIR'
-      : agentId === 'pi' || agentId === 'omp'
-        ? 'PI_CODING_AGENT_DIR'
-        : agentId === 'grok'
-          ? 'GROK_HOME'
-          : null
+    agentId === 'opencode' || agentId === 'opencode2' ? 'OPENCODE_CONFIG_DIR' : null
   if (!configVar) {
     return null
   }
-  // Pi/OMP share a binary config var but need distinct source shadows or nested legacy overlays restore the wrong agent directory.
-  const sourceVar =
-    agentId === 'opencode' || agentId === 'opencode2'
-      ? 'ORCA_OPENCODE_SOURCE_CONFIG_DIR'
-      : agentId === 'pi'
-        ? 'ORCA_PI_SOURCE_AGENT_DIR'
-        : agentId === 'omp'
-          ? 'ORCA_OMP_SOURCE_AGENT_DIR'
-          : undefined
+  const sourceVar = 'ORCA_OPENCODE_SOURCE_CONFIG_DIR'
 
   const value = readInheritedOrShellEnvVar(configVar, sourceVar, base)
   if (!value) {
@@ -110,61 +84,14 @@ export async function prepareLocalCommitMessageAgentEnv(
   resolvers: CommitMessageAgentEnvironmentResolvers | undefined,
   target?: CommitMessageAgentRuntimeTarget
 ): Promise<{ ok: true; env?: NodeJS.ProcessEnv } | { ok: false; error: string }> {
-  // Host agents need shell proxies/tokens; WSL resolves them in the guest.
-  const hostBase = target?.runtime === 'wsl' ? undefined : await resolveHostBaseEnv(resolvers)
-  // Shell-config agents short-circuit below; never put a Codex/Claude-style resolver agent on this path.
-  const shellConfigEnv =
-    target?.runtime === 'wsl' ? null : prepareShellConfigDirEnv(agentId, hostBase)
+  void target
+  const hostBase = await resolveHostBaseEnv(resolvers)
+  // Shell-config agents short-circuit below.
+  const shellConfigEnv = prepareShellConfigDirEnv(agentId, hostBase)
   if (shellConfigEnv) {
     return shellConfigEnv
   }
-  if (!resolvers && agentId !== 'claude') {
-    return { ok: true }
-  }
   const base = hostBase ?? cloneProcessEnv()
   stripInheritedAgentSessionEnv(base)
-  if (!resolvers) {
-    return { ok: true, env: base }
-  }
-
-  try {
-    if (agentId === 'codex' && resolvers.prepareForCodexLaunch) {
-      const codexHomePath = await resolvers.prepareForCodexLaunch(target)
-      const wslCodexHome = codexHomePath ? parseWslUncPath(codexHomePath) : null
-      if (target?.runtime === 'wsl') {
-        const codexHomeForTarget = wslCodexHome?.linuxPath ?? null
-        // Fallback still strips Orca overlays so system-default WSL cannot inherit managed CODEX_HOME.
-        return {
-          ok: true,
-          env: codexHomeForTarget
-            ? { ...withoutOrcaCodexHomeOverride(base), CODEX_HOME: codexHomeForTarget }
-            : withoutOrcaCodexHomeOverride(base)
-        }
-      }
-      if (codexHomePath && wslCodexHome) {
-        // Host-binary generation cannot use a guest managed home without wsl.exe routing.
-        return hostBase ? { ok: true, env: hostBase } : { ok: true }
-      }
-      return {
-        ok: true,
-        env: codexHomePath
-          ? { ...base, CODEX_HOME: codexHomePath }
-          : withoutOrcaCodexHomeOverride(base)
-      }
-    }
-
-    if (agentId === 'claude' && resolvers.prepareForClaudeLaunch) {
-      const preparation = await resolvers.prepareForClaudeLaunch(target)
-      const env = applyClaudeEnvPatch({ ...base }, preparation.envPatch)
-      return { ok: true, env }
-    }
-  } catch (error) {
-    console.error('[commit-message] Failed to prepare agent environment:', error)
-    return {
-      ok: false,
-      error: 'Failed to prepare the selected agent account for commit message generation.'
-    }
-  }
-
-  return hostBase || agentId === 'claude' ? { ok: true, env: base } : { ok: true }
+  return { ok: true, env: base }
 }

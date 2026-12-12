@@ -1,6 +1,3 @@
-import { app } from 'electron'
-import { cachedRolloutConfig, resolveRolloutFlag } from '../updater/rollout/rollout-flags'
-
 /** Which process owns the macOS menu-bar item; null while none is shown. */
 export type MenuBarHost = 'helper' | 'in-process' | 'in-process-fallback' | 'helper-gave-up'
 /** Who owns the icon for this launch; 'off' after started helpers kept failing. */
@@ -26,15 +23,9 @@ export function reportMenuBarHost(host: MenuBarHost | null): void {
 
 let launchHost: LaunchMenuBarHost | null = null
 
-/** Decided once per launch from the last saved rollout block, so a hide/show keeps the same owner. */
-export function launchMacMenuBarHost(installId: string | null): LaunchMenuBarHost {
-  launchHost ??= resolveRolloutFlag('mac-menu-bar-helper', {
-    config: cachedRolloutConfig(),
-    appVersion: app.getVersion(),
-    installId
-  })
-    ? 'helper'
-    : 'in-process'
+/** Decided once per launch; rollout gating is gone, so the helper is always tried first. */
+export function launchMacMenuBarHost(_installId: string | null): LaunchMenuBarHost {
+  launchHost ??= 'helper'
   return launchHost
 }
 

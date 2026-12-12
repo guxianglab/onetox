@@ -10,8 +10,6 @@ import { resolveWindowsShellStartupFamily } from '../../shared/shell/launch/wind
 import { resolveWindowsGitBashShellPath } from '../pty/shell-startup/git-bash'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import { withRepositoryGitCause } from '../git/repository-git-cause'
-import { isLocalGitRuntimeRouterInstalled } from '../git/command-runner/host-routing/local-git-runtime-route'
-import { readWorktreeGitPath } from '../git/worktrees/catalog/worktree-git-path'
 import type { HookRuntimeTarget } from './hook-runtime-target'
 import {
   SETUP_RUNNER_PATH_ENV_KEYS,
@@ -154,11 +152,7 @@ async function resolveGitRunnerScriptPath(
 ): Promise<string> {
   // Linked worktrees have .git files; resolve the per-worktree gitdir through Git.
   const gitRelPath = `orca/${runnerBaseName}.${runnerExtension}`
-  // Read the link with the D1c Git router when it is installed.
-  const fromLink = isLocalGitRuntimeRouterInstalled()
-    ? await readWorktreeGitPath(worktreePath, gitRelPath, [])
-    : null
-  return fromLink ?? (await getGitPath(worktreePath, gitRelPath))
+  return getGitPath(worktreePath, gitRelPath)
 }
 
 export function resolveSetupRunnerShell(

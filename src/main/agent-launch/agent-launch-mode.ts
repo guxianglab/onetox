@@ -32,10 +32,6 @@ import {
   type AgentLaunchModeVocabulary,
   type ChatPreference
 } from './agent-launch-mode-wording'
-import {
-  withWslHostChatRecovery,
-  type WslHostChatSettingsSource
-} from './agent-launch-wsl-host-recovery'
 
 export type { AgentLaunchModeVocabulary }
 
@@ -171,7 +167,7 @@ export function decideAgentLaunchMode(args: {
 export type { AgentLaunchSupportPlace }
 
 export async function resolveAgentLaunchModeOnHost(
-  runtime: CreateSupportRuntime & WslHostChatSettingsSource,
+  runtime: CreateSupportRuntime,
   receipt: AgentLaunchModeReceipt,
   place: AgentLaunchSupportPlace | undefined,
   agent: TuiAgent | undefined,
@@ -196,11 +192,7 @@ export async function resolveAgentLaunchModeOnHost(
   const lineage = chatPreferenceOf(receipt) === 'lineage'
   const support = await readStructuredCreateSupport(runtime, place, agent, lineage)
   const settlement = context ? { ...context, agent } : undefined
-  try {
-    return downgradeAgentLaunchModeForHost(receipt, support, vocabulary, settlement)
-  } catch (error) {
-    throw await withWslHostChatRecovery(error, context?.workspacePath, runtime)
-  }
+  return downgradeAgentLaunchModeForHost(receipt, support, vocabulary, settlement)
 }
 
 export function downgradeAgentLaunchModeForHost(

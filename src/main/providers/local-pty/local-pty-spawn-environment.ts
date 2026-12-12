@@ -5,7 +5,6 @@ import { removeAppImageRuntimeEnv } from '../../pty/shell-startup/appimage-termi
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { removeChromiumCrashpadPipeName } from '../../pty/shell-startup/chromium-crashpad-pipe-env'
 import { stripInheritedBuildModeEnv } from '../../pty/shell-startup/build-mode-env'
-import { stripPiProcessOwnerEnv } from '../../pty/shell-startup/pi-process-owner-env'
 import { removeInheritedNoColor } from '../../pty/shell-startup/terminal-color-env'
 import { stampInheritedTmuxEnv } from '../../pty/shell-startup/inherited-tmux-env'
 import { isWindowsGitBashShellPath } from '../../pty/shell-startup/git-bash'
@@ -75,7 +74,6 @@ export function buildInheritedLocalPtyEnvironment(
   }
   removeUnspecifiedPaneIdentityEnv(spawnEnv, explicitEnv)
   stampInheritedTmuxEnv(spawnEnv, explicitEnv)
-  stripPiProcessOwnerEnv(spawnEnv)
   removeAppImageRuntimeEnv(spawnEnv)
   removeChromiumDisabledSessionBus(spawnEnv)
   removeInheritedNoColor(spawnEnv)
@@ -98,7 +96,6 @@ export function enforceLocalPtySpawnEnvironmentOverrides(
   spawn: PtySpawnOptions,
   finalEnv: Record<string, string>
 ): void {
-  stripPiProcessOwnerEnv(finalEnv)
   stripInheritedAgentSessionEnv(finalEnv, {
     launchEnv: spawn.env,
     envToDelete: spawn.envToDelete

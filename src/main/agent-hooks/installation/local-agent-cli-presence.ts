@@ -22,10 +22,6 @@ import {
 } from '../../startup/shell-environment/hydrate-shell-path'
 import { mergePersistedWindowsPathAsync } from '../../pty/environment/windows-environment-path'
 import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-merge'
-import {
-  isUnderWindowsDriveMount,
-  readGuestWindowsDriveMounts
-} from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 
 export type LocalCliPresenceState = 'found' | 'missing' | 'unknown'
 type LocalCliPresence =
@@ -54,7 +50,6 @@ type DetectOptions = {
   shouldHydrateShellPath?: boolean
   homeDir?: string
   /** Windows drive mounts to skip in a WSL guest; defaults to this process's own. */
-  guestWindowsDriveMounts?: readonly string[]
 }
 
 type CommandOverrideSettings = Partial<Pick<GlobalSettings, 'agentCmdOverrides'>> | null | undefined
@@ -194,10 +189,7 @@ export async function detectLocalManagedAgentCliPresence<K extends string = Agen
   await maybeHydrateShellPath(options)
   const platform = options.platform ?? process.platform
   const delimiter = options.pathDelimiter ?? pathApiForPlatform(platform).delimiter
-  const guestMounts = options.guestWindowsDriveMounts ?? readGuestWindowsDriveMounts()
-  const dirs = pathEntries(await resolveSearchPath(options, platform), delimiter, platform).filter(
-    (dir) => !isUnderWindowsDriveMount(dir, guestMounts)
-  )
+  const dirs = pathEntries(await resolveSearchPath(options, platform), delimiter, platform)
   const homeDir = options.homeDir ?? homedir()
   const fileProbe = options.fileProbe ?? {
     isExecutableFile: (filePath: string) => isRunnableCommandAsync(platform, filePath)

@@ -6,7 +6,7 @@ import type * as RepositoryRef from './repository-ref'
 
 const { getReviewBranchSource } = vi.hoisted(() => ({ getReviewBranchSource: vi.fn() }))
 
-vi.mock('../github/client/lookup/tracked-upstream-branch', () => ({ getReviewBranchSource }))
+vi.mock('../git/remotes/tracked-upstream-branch', () => ({ getReviewBranchSource }))
 vi.mock('./repository-ref', async (importOriginal) => ({
   ...(await importOriginal<typeof RepositoryRef>()),
   getGiteaRepoRef: async () => ({

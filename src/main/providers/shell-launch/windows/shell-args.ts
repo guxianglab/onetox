@@ -1,14 +1,6 @@
 import { win32 as pathWin32 } from 'node:path'
 import { isWindowsGitBashShellPath } from '../../../pty/shell-startup/git-bash'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
-import { toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
-import { buildWslPaneCdCommand } from './wsl-pane-cd-command'
 import { msysDrivePathToWindows } from '../../../../shared/file-access/cross-platform-path'
-import {
-  buildWslExecArgs,
-  buildWslInteractiveLoginShellCommand
-} from '../../../../shared/shell/wsl/wsl-login-shell-command'
-import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { getBashWrapperLaunchArgs } from '../../local-pty/local-pty-shell-ready'
 import { ensureShellReadyWrappersAt } from '../../local-pty/local-pty-shell-ready-wrapper-generation'
 import { encodePowerShellCommand } from '../../../../shared/shell/launch/powershell-command-encoding'
@@ -17,7 +9,6 @@ import {
   getPowerShellOsc133StartupCommandMark
 } from '../../../pty/shell-startup/powershell-osc133-bootstrap'
 import { quoteStartupArg } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { WSL_GUEST_ROOT_MARKER_COMMAND } from '../../../../shared/shell/wsl/wsl-guest-root-marker'
 
 /** cmd.exe's own documented ceiling; callers that go through sshd budget below it. */
 export const CMD_EXE_COMMAND_LINE_MAX_CHARS = 8191
@@ -26,7 +17,6 @@ const STARTUP_COMMAND_TEXT_MAX_CHARS = 6000
 const POWERSHELL_ENCODED_COMMAND_ARG_MAX_CHARS = 28_400
 const CMD_UTF8_SETUP_COMMAND = 'chcp 65001 > nul'
 export const ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV = 'ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE'
-const CMD_CODEX_LAUNCH_PREFLIGHT = `if defined ORCA_CODEX_LAUNCH_PREFLIGHT call %${ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV}%%ORCA_CODEX_LAUNCH_PREFLIGHT%%${ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV}% agent hooks prepare-codex > nul 2>&1`
 // Git Bash inherits OEM codepage; select UTF-8 before TUIs write bytes, but keep startup working if chcp.com is missing.
 const GIT_BASH_UTF8_LOGIN_COMMAND = 'chcp.com 65001 >/dev/null 2>&1; exec "$BASH" --login -i'
 
@@ -108,27 +98,14 @@ function getPowerShellEncodedCommand(
   }
 }
 
-function buildWslShellArgs(cwd: string | null, distro?: string): string[] {
-  ensureShellReadyWrappersAt()
-  const setupCommand = [
-    buildWslPaneCdCommand(cwd),
-    'export PATH="$HOME/.local/bin:$PATH"',
-    // Before any user startup file: the PTY owner binds this guest root to its live terminal.
-    WSL_GUEST_ROOT_MARKER_COMMAND,
-    buildWslInteractiveLoginShellCommand()
-  ].join(' && ')
-  // Match the distro login shell used by environment detection, including customized zsh.
-  return buildWslExecArgs(distro, ['sh', '-c', setupCommand])
-}
-
 /** Apply UTF-8/bootstrap profiles, preserve guest cwd, and share argv semantics across local and daemon spawns. */
 export function resolveWindowsShellLaunchArgs(
   shellPath: string,
   cwd: string,
   defaultCwd: string,
-  wslContext?: WindowsShellWslContext,
+  _wslContext?: WindowsShellWslContext,
   startupCommand?: string,
-  codexLaunchPreflightCommand?: string
+  _codexLaunchPreflightCommand?: string
 ): WindowsShellLaunchArgs {
   const shellBasename = pathWin32.basename(shellPath).toLowerCase()
   const nativeCwd = msysDrivePathToWindows(cwd)
@@ -137,7 +114,6 @@ export function resolveWindowsShellLaunchArgs(
     const shellArgStartupCommand = getCmdShellArgStartupCommand(startupCommand)
     const startupCommands = [
       CMD_UTF8_SETUP_COMMAND,
-      ...(codexLaunchPreflightCommand ? [CMD_CODEX_LAUNCH_PREFLIGHT] : []),
       ...(shellArgStartupCommand ? [shellArgStartupCommand] : [])
     ]
     return {
@@ -165,33 +141,6 @@ export function resolveWindowsShellLaunchArgs(
     return {
       shellArgs: ['-c', getGitBashLaunchCommand()],
       effectiveCwd: nativeCwd,
-      validationCwd: nativeCwd
-    }
-  }
-
-  if (shellBasename === 'wsl.exe') {
-    const wslInfo = parseWslPath(cwd)
-    if (wslInfo) {
-      return {
-        shellArgs: buildWslShellArgs(wslInfo.linuxPath, wslInfo.distro),
-        effectiveCwd: defaultCwd,
-        validationCwd: cwd
-      }
-    }
-    if (wslContext?.treatPosixCwdAsWsl && cwd.startsWith('/')) {
-      return {
-        shellArgs: buildWslShellArgs(cwd, wslContext.distro),
-        effectiveCwd: defaultCwd,
-        validationCwd: toWindowsWslPath(cwd, wslContext.distro)
-      }
-    }
-    const driveMatch = nativeCwd.replace(/\\/g, '/').match(/^([A-Za-z]):\/?(.*)$/)
-    return {
-      shellArgs: buildWslShellArgs(
-        driveMatch ? `${driveMatch[1]}:\\${driveMatch[2]}` : null,
-        wslContext?.distro
-      ),
-      effectiveCwd: defaultCwd,
       validationCwd: nativeCwd
     }
   }

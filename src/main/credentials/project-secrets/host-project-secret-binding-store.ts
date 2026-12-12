@@ -16,7 +16,6 @@ import {
 import { getSecretStore, hasSecretStore } from '../../../shared/secure-storage/secret-store'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import { ProjectSecretResolver } from './project-secret-resolver'
-import { foldBitbucketSshBindings, takeBindingWithShadows } from './bitbucket-binding-fold'
 import {
   sealProjectSecretString,
   unsealProjectSecretString,
@@ -116,7 +115,7 @@ export class HostProjectSecretBindingStore {
         )
         return {
           version: 1,
-          bindings: foldBitbucketSshBindings(bindings),
+          bindings,
           sealedBlobs:
             record.sealedBlobs && typeof record.sealedBlobs === 'object' ? record.sealedBlobs : {}
         }
@@ -223,19 +222,20 @@ export class HostProjectSecretBindingStore {
   deleteBinding(projectId: string, name: string): Promise<boolean> {
     return this.runSerializedWrite(async () => {
       const data = await this.readFile()
-      const taken = takeBindingWithShadows(data.bindings, projectId, name)
-      if (taken.removed.length === 0) {
+      const matches = (entry: HostProjectSecretBinding): boolean =>
+        entry.projectId === projectId && entry.name === name
+      const removed = data.bindings.filter(matches)
+      if (removed.length === 0) {
         return false
       }
-      for (const target of taken.removed) {
+      for (const target of removed) {
         if (target.value.kind === 'host-vault') {
           delete data.sealedBlobs[target.value.sealedRef]
         }
       }
-      data.bindings = taken.kept
+      data.bindings = data.bindings.filter((entry) => !matches(entry))
       await this.writeFile(data)
       this.resolver.invalidate(projectId)
-      this.resolver.invalidate(taken.foldedProjectId)
       return true
     })
   }

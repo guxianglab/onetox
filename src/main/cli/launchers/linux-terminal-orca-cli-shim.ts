@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import {
   hasAppImagePathEnvironment,
   resolveAppImageRuntimeIdentity
-} from '../../updater/linux-package/appimage-runtime-identity'
+} from '../appimage/appimage-copy-pre-extraction'
 import {
   getAppImageCacheRootPath,
   isAppImageInstalledLauncherCurrent

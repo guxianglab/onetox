@@ -3,10 +3,27 @@
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../shared/telemetry/telemetry-consent-types'
 import type { Store } from '../persistence/loading-store/store'
-import { formatLocalDay, shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
 import { getActiveTeamCapabilities } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import { getActiveManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-state'
 import { isEnterpriseFeatureEnabled } from '../../shared/enterprise'
+
+/** Local calendar day of `now`, `YYYY-MM-DD`. */
+function formatLocalDay(now: Date): string {
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+/** The local calendar day `n` days after `day` (`YYYY-MM-DD`). */
+function shiftDay(day: string, n: number): string {
+  const [year, month, date] = day.split('-').map(Number)
+  if (year === undefined || month === undefined || date === undefined) {
+    return day
+  }
+  const shifted = new Date(year, month - 1, date + n)
+  return formatLocalDay(shifted)
+}
 
 // Retain pending-banner vs explicit-disabled reasons for UI; shared types cross IPC while this re-export preserves main callers.
 export type ConsentState = TelemetryConsentState

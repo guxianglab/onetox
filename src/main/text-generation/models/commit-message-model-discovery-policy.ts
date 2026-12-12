@@ -1,6 +1,4 @@
-import { buildClaudeModelListArgs } from '../../../shared/agent-session/options/model-catalog/claude-model-list-probe'
 import type { CommitMessageModel } from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
-import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../codex-cli/codex-read-only-app-server-args'
 import type { CommandTemplateBackslash } from '../../../shared/source-control/ai/generation/commit-message-prompt'
 import type { CommitMessagePlan } from '../../../shared/source-control/ai/generation/commit-message-plan'
 import { planAgentBinary } from '../../../shared/agent-launch/startup/agent-command-plan'
@@ -88,8 +86,7 @@ export function discoveredModelsResult(
 export function planModelDiscovery(
   spec: AgentModelProbeSpec,
   agentCommandOverride?: string,
-  backslash: CommandTemplateBackslash = 'escape',
-  strictMcp = true
+  backslash: CommandTemplateBackslash = 'escape'
 ): { ok: true; plan: CommitMessagePlan } | { ok: false; error: string } {
   const modelDiscovery = spec.modelDiscovery
   if (!modelDiscovery) {
@@ -99,12 +96,7 @@ export function planModelDiscovery(
   if (!command.ok) {
     return command
   }
-  const args =
-    'listing' in modelDiscovery
-      ? CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS
-      : spec.id === 'claude'
-        ? buildClaudeModelListArgs(strictMcp, command.prefixArgs)
-        : modelDiscovery.args
+  const args = modelDiscovery.args
   return {
     ok: true,
     plan: {

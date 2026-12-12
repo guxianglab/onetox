@@ -3,7 +3,6 @@ import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { readLocalGitConfigSignature } from '../../../shared/git/config/local-git-config-signature'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
-import { routeLocalGitOptions } from '../command-runner/host-routing/local-git-runtime-route'
 import { withRepositoryGitCause } from '../repository-git-cause'
 import { runCoalescedProbe, type CoalescedProbes } from './coalesced-probe'
 import { REMOTE_URL_PROBE_TIMEOUT_MS } from './remote-git-probe-timeout'
@@ -37,8 +36,7 @@ type SharedRemoteUrlReads = { open: boolean; reads: Map<string, SharedRemoteUrlR
 const sharedRemoteUrlReads = new AsyncLocalStorage<SharedRemoteUrlReads>()
 
 function resolveEffectiveContext(context: RemoteUrlProbeContext): RemoteUrlProbeContext {
-  const routed = routeLocalGitOptions({ cwd: context.repoPath, wslDistro: context.wslDistro })
-  const effectiveWslDistro = routed.wslDistro ?? wslDistroForCommand(context.repoPath) ?? undefined
+  const effectiveWslDistro = context.wslDistro ?? wslDistroForCommand(context.repoPath) ?? undefined
   if (effectiveWslDistro === context.wslDistro) {
     return context
   }

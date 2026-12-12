@@ -1,7 +1,3 @@
-import {
-  antigravityChatAuthEnvironment,
-  launchAntigravityChatAuth
-} from '../../antigravity/antigravity-chat-auth-environment'
 import { resolveAcpVersionedSpec } from './acp-launch-version'
 import type { McpServer } from '../generated/acp-protocol.generated'
 import { botToolsOffInstruction } from '../../bots/bot-launch-tools'
@@ -20,7 +16,6 @@ import {
 } from '../../native-chat/agent-launch/structured-agent-command-resolution'
 // Launch from durable record values for the working directory, pinned account and resume session.
 
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { agentSessionProviderHandleChainHead } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { resolveCliCommand } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
@@ -49,7 +44,6 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
   AcpInstructionsLaunchFields &
   contract.AcpSessionStoreLaunchFields & {
     spec: contract.AcpLaunchSpec
-    antigravityChatAuth?: AntigravityChatAuthConfig
     args: string[]
     cwd: string
     /** Sealed for spawns; recovery reads use the unsealed agent environment. */
@@ -141,28 +135,19 @@ async function readAcpLaunchInvocation(
   accountHome: AgentSessionAccountHome,
   deps: AcpLaunchInvocationDeps
 ): Promise<AcpLaunchInvocation> {
-  const baseSpec = acpLaunchSpecForAccount(agentSpec, accountHome)
+  const spec = acpLaunchSpecForAccount(agentSpec, accountHome)
   assertStructuredAgentResolutionCurrent(deps.operation)
   const base = await deps.resolveEnvironment()
   assertStructuredAgentResolutionCurrent(deps.operation)
-  const env: Record<string, string> = baseSpec.account.environment(
+  const env: Record<string, string> = spec.account.environment(
     accountHome,
-    overlayEnvironmentVariables(base, deps.resolveLaunchEnv?.(baseSpec.agent), process.platform)
+    overlayEnvironmentVariables(base, deps.resolveLaunchEnv?.(spec.agent), process.platform)
   )
   const commandSettings = deps.resolveCommandSettings?.()
-  const auth = launchAntigravityChatAuth(baseSpec, commandSettings?.antigravityChatAuth)
-  const spec = baseSpec.dialectForAuth
-    ? { ...baseSpec, dialect: baseSpec.dialectForAuth(auth) }
-    : baseSpec
-  const scrubbed = spec.scrubEnvironment?.(env, deps.inheritedEnv ?? process.env, auth) ?? []
-  const authEnv = auth ? await antigravityChatAuthEnvironment(auth, env) : undefined
-  if (auth) {
-    assertStructuredAgentResolutionCurrent(deps.operation)
-  }
+  const scrubbed = spec.scrubEnvironment?.(env, deps.inheritedEnv ?? process.env) ?? []
   const resolved = overlayLaunchEnvironment(
     { env, envToDelete: scrubbed },
     process.platform,
-    authEnv,
     spec.env
   )
   const kept =
@@ -181,7 +166,7 @@ async function readAcpLaunchInvocation(
     }
     invocation = { command: spec.command, prefixArgs: [], kept: 'only' }
   }
-  return { ...invocation, ...resolved, spec, ...(auth ? { antigravityChatAuth: auth } : {}) }
+  return { ...invocation, ...resolved, spec }
 }
 
 export function acpStructuredLaunchPart(
@@ -204,7 +189,7 @@ export function acpStructuredLaunchPart(
       ...(deps.inheritedEnv ? { inheritedEnv: deps.inheritedEnv } : {}),
       dataDirectory: deps.dataDirectory
     })
-    const { env, envToDelete, command, prefixArgs, spec, antigravityChatAuth, version } = invocation
+    const { env, envToDelete, command, prefixArgs, spec, version } = invocation
     noteManagedServerUse(spec.agent, spec.managedRuntime, version)
     const cwd = await basis.launchDirectory()
     const visuals = spec.skillRoots || visualsByInstructions(spec) ? await basis.visuals() : null
@@ -285,7 +270,6 @@ export function acpStructuredLaunchPart(
         spec: effectiveSpec,
         sessionId: identity.sessionId,
         dataDirectory: deps.dataDirectory,
-        ...(antigravityChatAuth ? { antigravityChatAuth } : {}),
         command,
         prefixArgs,
         args: [...prefixArgs, ...args],

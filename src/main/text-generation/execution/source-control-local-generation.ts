@@ -1,11 +1,6 @@
 import type { GenerationArgument } from '../../../shared/source-control/ai/generation/generation-argument'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import { mergeCommandEnvironment } from '../../../shared/shell/launch/command-environment'
 import type { CommitMessagePlan } from '../../../shared/source-control/ai/generation/commit-message-plan'
-import {
-  resolveCodexHomeProcessLockKeyForSpawnEnv,
-  withCodexHomeProcessLock
-} from '../../codex-cli/codex-home-process-lock'
 import {
   clearLocalGenerationCancelToken,
   localGenerationLaneKey,
@@ -23,6 +18,9 @@ import type {
   TextGenerationOperation
 } from '../source-control-text-generation-types'
 
+/** Agents whose launch runs through the read-only preparation policy. */
+const POLICY_AGENT_IDS: ReadonlySet<string> = new Set(['dsh'])
+
 export function runLocalPlanForAgent(input: {
   agentId: string
   plan: CommitMessagePlan<GenerationArgument>
@@ -33,29 +31,20 @@ export function runLocalPlanForAgent(input: {
   /** How long the agent may run; the source-control default when absent. */
   timeoutMs?: number
 }): Promise<InternalTextGenerationResult> {
-  const needsPolicy = ['codex', 'kimi', 'dsh', 'antigravity', 'amp', 'muse'].includes(input.agentId)
-  const wslDistro =
-    input.plan.promptFile || input.plan.taskFiles?.length || needsPolicy
-      ? (wslDistroForCommand(input.target.cwd, input.target.wslDistro) ?? undefined)
-      : input.target.wslDistro
+  const needsPolicy = POLICY_AGENT_IDS.has(input.agentId)
   const target = {
     ...input.target,
-    wslDistro,
-    env: mergeCommandEnvironment(
-      input.target.env,
-      input.plan.env,
-      wslDistro ? 'linux' : process.platform
-    )
+    env: mergeCommandEnvironment(input.target.env, input.plan.env, process.platform)
   }
   const totalTimeoutMs = input.timeoutMs ?? SOURCE_CONTROL_GENERATION_TIMEOUT_MS
   const launch = (plan: CommitMessagePlan<GenerationArgument>, timeoutMs?: number) =>
     runLocalSourceControlPlan({
       plan,
       cwd: input.target.cwd,
-      env: wslDistro ? input.target.env : target.env,
+      env: target.env,
       operation: input.operation,
       laneId: input.target.laneId,
-      wslDistro,
+      wslDistro: input.target.wslDistro,
       spawnAgent: input.spawnAgent,
       timeoutMs: timeoutMs ?? input.timeoutMs
     })
@@ -128,93 +117,8 @@ export function runLocalPlanForAgent(input: {
         }
       : launch(input.plan)
   }
-  if (input.agentId !== 'codex') {
-    const execution = start()
-    return Promise.resolve(execution).then((execution) =>
-      input.shouldExecute
-        ? execution.result.finally(() => execution.processClosed)
-        : execution.result
-    )
-  }
-  return runCodexLocalPlanUnderHomeLock(
-    start,
-    target,
-    input.operation,
-    input.plan.env,
-    !!input.shouldExecute
+  const execution = start()
+  return Promise.resolve(execution).then((settled) =>
+    input.shouldExecute ? settled.result.finally(() => settled.processClosed) : settled.result
   )
-}
-
-function runCodexLocalPlanUnderHomeLock(
-  start: () =>
-    | LocalProcessExecution<InternalTextGenerationResult>
-    | Promise<LocalProcessExecution<InternalTextGenerationResult>>,
-  target: LocalGenerationTarget,
-  operation: TextGenerationOperation,
-  commandEnv?: Record<string, string>,
-  awaitSettlement = false
-): Promise<InternalTextGenerationResult> {
-  const laneKey = localGenerationLaneKey(operation, target.cwd, target.laneId)
-  let canceledWhileQueued = false
-  let publishResult!: (result: InternalTextGenerationResult) => void
-  let rejectResult!: (error: unknown) => void
-  let resultPublished = false
-  const result = new Promise<InternalTextGenerationResult>((resolve, reject) => {
-    publishResult = (value) => {
-      if (!resultPublished) {
-        resultPublished = true
-        resolve(value)
-      }
-    }
-    rejectResult = reject
-  })
-  const queuedCancel = (): void => {
-    canceledWhileQueued = true
-    publishResult({ success: false, error: 'Generation canceled.', canceled: true })
-  }
-  setLocalGenerationCancelToken(laneKey, queuedCancel)
-  const operationSettled = withCodexHomeProcessLock(
-    resolveCodexHomeProcessLockKeyForSpawnEnv(target.env, target.wslDistro, commandEnv),
-    async () => {
-      if (canceledWhileQueued) {
-        publishResult({ success: false, error: 'Generation canceled.', canceled: true })
-        return
-      }
-      const execution = await start()
-      try {
-        publishResult(await execution.result)
-      } catch (error) {
-        if (!resultPublished) {
-          rejectResult(error)
-        }
-      } finally {
-        await execution.processClosed
-      }
-    }
-  )
-    .catch((error: unknown) => {
-      if (!resultPublished) {
-        rejectResult(error)
-      }
-    })
-    .finally(() => clearLocalGenerationCancelToken(laneKey, queuedCancel))
-  return awaitSettlement ? result.finally(() => operationSettled) : result
-}
-
-export function runCodexProcessWithHomeLock<T>(
-  lockKey: string,
-  start: () => LocalProcessExecution<T>
-): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    void withCodexHomeProcessLock(lockKey, async () => {
-      const execution = start()
-      try {
-        resolve(await execution.result)
-      } catch (error) {
-        reject(error)
-      } finally {
-        await execution.processClosed
-      }
-    }).catch(reject)
-  })
 }

@@ -1,9 +1,15 @@
 import { app } from 'electron'
 import { runProcess } from '@orca/process-host'
-import {
-  isVenturaRequirement,
-  type MacosUpgradeSupport
-} from '../../shared/updater/requirements/macos-upgrade-support'
+
+/** Whether the requested macOS floor needs Ventura-or-later (was shared/updater/requirements/macos-upgrade-support). */
+type MacosUpgradeSupport = 'supported' | 'unsupported' | 'unknown'
+
+function isVenturaRequirement(minimumMacosVersion: unknown): boolean {
+  return (
+    typeof minimumMacosVersion === 'string' &&
+    Number(minimumMacosVersion.split('.')[0] ?? 0) >= 13
+  )
+}
 
 // Ventura's Intel model boundaries: https://support.apple.com/en-us/102861.
 const VENTURA_INTEL_MODELS = {

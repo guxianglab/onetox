@@ -4,8 +4,10 @@ import {
   AGENT_SHARE_CLOUD_REASONS,
   type AgentShareFailure
 } from '../../shared/telemetry/schemas/telemetry-agent-share-event-schemas'
-import type { ConnectorFailure } from '../connector-cloud/connector-cloud-request'
 import { track } from './client'
+
+/** The connector failure shape sharing callers report: an HTTP status and a named error code. */
+type SharedFailure = { status: number | null; error?: string }
 
 export function reportAgentShareFailure(failure: AgentShareFailure): void {
   try {
@@ -18,9 +20,7 @@ export function reportAgentShareFailure(failure: AgentShareFailure): void {
 type CloudReason = (typeof AGENT_SHARE_CLOUD_REASONS)[number]
 
 /** An Orca Cloud failure as a closed reason: its error code when it is one we name, else its status. */
-export function agentShareCloudReason(
-  failure: Pick<ConnectorFailure, 'status' | 'error'>
-): CloudReason {
+export function agentShareCloudReason(failure: Pick<SharedFailure, 'status' | 'error'>): CloudReason {
   const named = AGENT_SHARE_CLOUD_REASONS.find((reason) => reason === failure.error)
   if (named) {
     return named

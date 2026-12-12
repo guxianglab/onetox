@@ -1,4 +1,4 @@
-import { getReviewBranchSource } from '../../github/client/lookup/tracked-upstream-branch'
+import { getReviewBranchSource } from '../../git/remotes/tracked-upstream-branch'
 import { createGitLabBranchDiscovery } from './branch-review-discovery'
 import { resolveReviewSourceProject } from './branch-review-source'
 import { forgetReviewProjectIdentity } from './review-project-identity'

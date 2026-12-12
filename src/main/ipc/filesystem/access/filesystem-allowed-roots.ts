@@ -5,7 +5,6 @@ import {
   computeWorkspaceRootWithin,
   getWorktreePathSettings
 } from '../../worktrees/paths/worktree-logic'
-import { wslHomeUnlessStopped } from '../../../wsl/discovery/wsl-home-unless-stopped'
 import { getWorktreeMirrorDistroForRuntime } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { resolveLocalProjectRuntimesForRepos } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import { isPathInsideOrEqual } from '../../../../shared/file-access/cross-platform-path'
@@ -164,15 +163,12 @@ export async function getAllowedRoots(store: RuntimeStore): Promise<string[]> {
         localRepos.map((repo) =>
           computeWorkspaceRootWithin(
             repo.path,
-            // Match creation placement, including WSL, so newly created worktrees remain authorized.
             getWorktreePathSettings(
               repo,
               settings,
               getWorktreeMirrorDistroForRuntime(projectRuntimeByRepoId.get(repo.id))
             ),
-            ALLOWED_ROOT_WSL_HOME_DEADLINE_MS,
-            // An uncached home is only probed while its distro runs (E9).
-            wslHomeUnlessStopped
+            ALLOWED_ROOT_WSL_HOME_DEADLINE_MS
           )
         )
       )

@@ -3,13 +3,7 @@ import { recognizeAgentProcessFromCommandLine } from '../../../shared/agent-stat
 import { isWindowsGitBashShell } from '../../../shared/shell/launch/windows-terminal-shell'
 import { resolveWindowsGitBashShellPath } from '../../pty/shell-startup/git-bash'
 import { resolveUnixPaneShellPath } from '../../daemon/shell-readiness/shell-ready'
-import { getDefaultWslDistro } from '../../wsl/discovery/distro-catalog'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
-import {
-  getDefaultCwd,
-  getWslContextFromPreferredDistro,
-  getWslContextFromWorktreeId
-} from './local-pty-launch-context'
+import { getDefaultCwd } from './local-pty-launch-context'
 import type { LocalPtyProviderOptions } from './local-pty-provider-types'
 import type { getShellLaunchConfig } from './local-pty-shell-ready'
 import { ensureNodePtySpawnHelperExecutable } from './local-pty-executable-spawn'
@@ -24,12 +18,14 @@ import { assertSafeAgentStartupCwd } from '../working-directory/default-cwd'
 import type { PtySpawnOptions } from '../pty/provider-contract'
 
 type WslLaunchContext = { distro: string; treatPosixCwdAsWsl: true }
+/** Kept for plan-shape compatibility; WSL hosts are gone, so this is always null. */
+type WslPathInfo = { distro: string; linuxPath: string } | null
 type LocalPtyLaunchSeed = {
   args: PtySpawnOptions
   startupAgentRecognition: ReturnType<typeof recognizeAgentProcessFromCommandLine>
   defaultCwd: string
   cwd: string
-  wslInfo: ReturnType<typeof parseWslPath>
+  wslInfo: WslPathInfo
   worktreeWslContext: WslLaunchContext | undefined
   preferredWslContext: WslLaunchContext | undefined
   launchWslContext: WslLaunchContext | undefined
@@ -39,7 +35,7 @@ export type LocalPtyLaunchPlan = {
   startupAgentRecognition: ReturnType<typeof recognizeAgentProcessFromCommandLine>
   defaultCwd: string
   cwd: string
-  wslInfo: ReturnType<typeof parseWslPath>
+  wslInfo: WslPathInfo
   worktreeWslContext: WslLaunchContext | undefined
   preferredWslContext: WslLaunchContext | undefined
   launchWslContext: WslLaunchContext | undefined
@@ -106,17 +102,14 @@ function createWindowsLocalPtyLaunchPlan(
   seed: LocalPtyLaunchSeed,
   getOptions: () => LocalPtyProviderOptions
 ): LocalPtyLaunchPlan | DeferredLocalPtyLaunchPlan {
-  const { args, cwd, defaultCwd, worktreeWslContext } = seed
+  const { args, cwd, defaultCwd } = seed
   // A per-tab override wins over the default shell setting.
   const requestedShellFamily =
     args.shellOverride ||
     getOptions().getWindowsShell?.() ||
     process.env.COMSPEC ||
     'powershell.exe'
-  const shellFamily = worktreeWslContext ? 'wsl.exe' : requestedShellFamily
-  if (!seed.launchWslContext && pathWin32.basename(shellFamily).toLowerCase() === 'wsl.exe') {
-    seed.launchWslContext = getWslContextFromPreferredDistro(getDefaultWslDistro())
-  }
+  const shellFamily = requestedShellFamily
   const normalizedShellFamily = pathWin32.basename(shellFamily).toLowerCase()
   const resolvedGitBashPath = resolveWindowsGitBashShellPath(shellFamily)
   // Normalize family names and paths so PowerShell resolution can fall back to inbox powershell.exe.
@@ -204,13 +197,9 @@ export function createLocalPtyLaunchPlan(
   if (args.command && startupAgentRecognition) {
     assertSafeAgentStartupCwd(cwd, args.command)
   }
-  const wslInfo = process.platform === 'win32' ? parseWslPath(cwd) : null
-  const worktreeWslContext =
-    process.platform === 'win32' ? getWslContextFromWorktreeId(args.worktreeId) : undefined
-  const preferredWslContext =
-    process.platform === 'win32'
-      ? getWslContextFromPreferredDistro(args.terminalWindowsWslDistro)
-      : undefined
+  const wslInfo: WslPathInfo = null
+  const worktreeWslContext: WslLaunchContext | undefined = undefined
+  const preferredWslContext: WslLaunchContext | undefined = undefined
   const seed: LocalPtyLaunchSeed = {
     args,
     startupAgentRecognition,
@@ -219,20 +208,7 @@ export function createLocalPtyLaunchPlan(
     wslInfo,
     worktreeWslContext,
     preferredWslContext,
-    launchWslContext:
-      wslInfo !== null
-        ? getWslContextFromPreferredDistro(wslInfo.distro)
-        : (worktreeWslContext ?? preferredWslContext)
-  }
-  if (wslInfo) {
-    const shellPath = 'wsl.exe'
-    const resolved = resolveWindowsShellLaunchArgs(shellPath, cwd, defaultCwd)
-    return finalizeLocalPtyLaunchPlan(seed, {
-      shellPath,
-      shellArgs: resolved.shellArgs,
-      effectiveCwd: resolved.effectiveCwd,
-      validationCwd: resolved.validationCwd
-    })
+    launchWslContext: undefined
   }
   if (process.platform === 'win32') {
     return createWindowsLocalPtyLaunchPlan(seed, getOptions)
