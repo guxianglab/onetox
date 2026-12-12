@@ -9,12 +9,9 @@ import { agentJournalItemKey } from '../../../../../shared/agent-session/journal
 import { acpLaunchSpecFor } from '../../../../acp/launch/acp-launch-registry'
 import { acpStructuredAgentDefinition } from '../../../../acp/session/acp-structured-agent-definitions'
 import { AcpTimelineTranslator } from '../../../../acp/timeline/acp-timeline-translator'
-import { ANTIGRAVITY_ACP_DIALECT } from '../../../../acp/acp-dialects/antigravity-dialect'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionRequestFailure } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
 import { structuredAgentsDeclaringNothing } from '../../../../native-chat/agent-session-wire/providers/testing/structured-agent-session-adapter-router.test-fixture'
-import { CLAUDE_STRUCTURED_AGENT } from '../../../../claude/structured/claude-structured-agent-definition'
-import { CODEX_STRUCTURED_AGENT } from '../../../../codex/structured/launch/codex-structured-agent-definition'
 import {
   HOST_TEST_NOW as NOW,
   HOST_TEST_THREAD as THREAD
@@ -39,46 +36,19 @@ export async function disposeSupervisedHarnesses(): Promise<void> {
   }
 }
 
-export function translateAntigravityTurn(chunks: string[], promptId = 'prompt-1') {
-  const lane = new AcpTimelineTranslator({
-    sessionId: THREAD,
-    dialect: ANTIGRAVITY_ACP_DIALECT,
-    agentName: 'Antigravity'
-  })
-  try {
-    lane.openPrompt(promptId, NOW)
-    const events = chunks.flatMap((text) =>
-      lane.notification(
-        'session/update',
-        {
-          sessionId: THREAD,
-          update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text } }
-        },
-        NOW + 1
-      )
-    )
-    const ended = lane.promptResult(promptId, { stopReason: 'end_turn' }, NOW + 2)
-    return { events, ending: ended.find((event) => event.type === 'turn.end') }
-  } finally {
-    lane.dispose()
-  }
-}
-
 export async function createSupervisedHarness(options?: {
-  agent?: 'antigravity' | 'claude'
+  agent?: 'opencode'
   supervised?: boolean
   sessionId?: OrcaSessionId
   queuedAgentMessageOwed?: NonNullable<
     NonNullable<Parameters<typeof createQueuedMessageTestRig>[0]>['hostDeps']
   >['queuedAgentMessageOwed']
 }) {
-  const agent = options?.agent ?? 'antigravity'
+  const agent = options?.agent ?? 'opencode'
   const sessionId = options?.sessionId ?? WORKER
   const supervised = options?.supervised ?? true
   const agents = structuredAgentsDeclaringNothing([
-    acpStructuredAgentDefinition(acpLaunchSpecFor('antigravity')!),
-    CLAUDE_STRUCTURED_AGENT,
-    CODEX_STRUCTURED_AGENT
+    acpStructuredAgentDefinition(acpLaunchSpecFor('opencode')!)
   ])
   const failures: StructuredAgentSessionRequestFailure[] = []
   let clock = NOW
@@ -92,20 +62,12 @@ export async function createSupervisedHarness(options?: {
         : {})
     },
     onRequestFailure: (failure) => failures.push(failure),
-    attach:
-      agent === 'antigravity'
-        ? {
-            provider: 'antigravity',
-            agent: 'antigravity',
-            accountHome: { variable: 'GEMINI_HOME', path: '/private-fixture/antigravity' },
-            providerHandle: undefined
-          }
-        : {
-            provider: 'claude',
-            agent: 'claude',
-            accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' },
-            providerHandle: { kind: 'claude', sessionId: THREAD, leafUuid: null }
-          }
+    attach: {
+      provider: 'opencode',
+      agent: 'opencode',
+      accountHome: { variable: 'OPENCODE_HOME', path: '/private-fixture/opencode' },
+      providerHandle: undefined
+    }
   })
   const db = new OrchestrationDb(':memory:')
   disposals.push(async () => {

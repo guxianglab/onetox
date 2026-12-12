@@ -130,9 +130,6 @@ export async function dispatchTaskToWorker(params: {
       ...(strippedSpec !== task.spec ? { taskSpecOverride: strippedSpec } : {}),
       ...(baseDrift ? { baseDrift } : {}),
       ...(gateContext ? { gateContext } : {}),
-      ...(cliTarget?.runsInAntigravity !== undefined
-        ? { runsInAntigravity: cliTarget.runsInAntigravity }
-        : {}),
       coordinatorHandle: params.coordinatorHandle
     })
   }

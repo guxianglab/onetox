@@ -47,9 +47,6 @@ export function parseDispatchBriefContext(
       ...(typeof parsed.gateContext === 'string' ? { gateContext: parsed.gateContext } : {}),
       ...(typeof parsed.coordinatorHandle === 'string'
         ? { coordinatorHandle: parsed.coordinatorHandle }
-        : {}),
-      ...(typeof parsed.runsInAntigravity === 'boolean'
-        ? { runsInAntigravity: parsed.runsInAntigravity }
         : {})
     }
   } catch {
@@ -67,8 +64,7 @@ export function recordDispatchBriefContext(
     context.taskSpecOverride !== undefined ||
     context.baseDrift !== undefined ||
     context.gateContext !== undefined ||
-    context.coordinatorHandle !== undefined ||
-    context.runsInAntigravity !== undefined
+    context.coordinatorHandle !== undefined
   if (!hasFields) {
     return
   }

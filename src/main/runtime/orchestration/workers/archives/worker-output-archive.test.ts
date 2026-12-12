@@ -3,7 +3,7 @@ import { deriveWorkerOutputReferenceFromSavedState } from './worker-output-archi
 
 function savedSession(transcriptPath?: string): string {
   return JSON.stringify({
-    agent: 'claude',
+    agent: 'opencode',
     providerSession: {
       key: 'session_id',
       id: 'claude-session-1',
@@ -60,7 +60,7 @@ describe('output reference for a worker whose process is gone', () => {
         structuredWorker: {
           handle: 'structured-worker-1',
           sessionId: 'chat-session-1',
-          agent: 'codex',
+          agent: 'opencode2',
           paneKey: 'tab_chat:leaf',
           processIncarnation: 'structured:chat-session-1',
           worktreeId: 'repo::wt',
@@ -70,7 +70,7 @@ describe('output reference for a worker whose process is gone', () => {
     ).toEqual({
       kind: 'structured_journal',
       status: 'captured',
-      content: { version: 3, agent: 'codex', processIncarnation: 'structured:chat-session-1' }
+      content: { version: 3, agent: 'opencode2', processIncarnation: 'structured:chat-session-1' }
     })
   })
 })

@@ -20,7 +20,7 @@ vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
 const SESSION_ID = '0bc9e9f8-192c-4bd4-beb8-8b745c59c8b0'
 const RESUMES = new RegExp(`resume'? '?${SESSION_ID}`)
 const HINT: PaneResumeHint = {
-  agent: 'codex',
+  agent: 'opencode2',
   providerSession: { key: 'session_id', id: SESSION_ID }
 }
 
@@ -121,7 +121,7 @@ describe('opening a host pane whose host lost its record of the agent (#9827)', 
     const host = await hostAfterReboot(rows)
     rows.push({
       paneKey: host.paneKey,
-      agentType: 'codex',
+      agentType: 'opencode2',
       providerSession: { key: 'session_id', id: 'host-own-session' },
       prompt: '',
       state: 'done',
@@ -140,7 +140,7 @@ describe('opening a host pane whose host lost its record of the agent (#9827)', 
     const host = await hostAfterReboot(rows)
     rows.push({
       paneKey: host.paneKey,
-      agentType: 'codex',
+      agentType: 'opencode2',
       providerSession: HINT.providerSession,
       prompt: '',
       state: 'done',

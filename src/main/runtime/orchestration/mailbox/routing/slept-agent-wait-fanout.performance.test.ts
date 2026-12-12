@@ -54,7 +54,7 @@ function sleeper(index: number, manual: boolean): SleepingAgentSessionRecord {
     tabId: `tab-${index}`,
     worktreeId: `folder:${index}`,
     terminalHandle: `term_${index}`,
-    agent: 'codex',
+    agent: 'opencode2',
     providerSession: { key: 'session_id', id: `conversation-${index}` },
     prompt: '',
     state: 'done',

@@ -107,7 +107,7 @@ function seed(paired = false, stage: 'ready' | 'stopping' = 'ready') {
     structuredWorkerIdentities.register({
       handle: HANDLE,
       sessionId: SESSION,
-      agent: 'codex',
+      agent: 'opencode2',
       paneKey: PANE,
       processIncarnation: inc,
       worktreeId: auth.worktreeId,
@@ -165,7 +165,7 @@ async function startChat(
   lane = new AcpStructuredLane({
     sink,
     sessionId: SESSION,
-    agent: 'codex',
+    agent: 'opencode2',
     agentName: 'Worker',
     generation: child.generation,
     providerSessionId: 'fixture-thread',

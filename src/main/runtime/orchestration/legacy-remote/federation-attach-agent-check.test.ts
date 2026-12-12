@@ -19,7 +19,7 @@ it("refuses an older home's worker whose agent this computer lacks before attach
     { id: 'repo::worktree', repoId: 'repo' } as never
   )
   vi.spyOn(runtime, 'detectProjectLaunchContext').mockResolvedValue({
-    agents: ['claude'],
+    agents: ['opencode'],
     workspaceKind: 'git-worktree',
     executionContext: { kind: 'ssh' }
   })
@@ -46,7 +46,7 @@ it("refuses an older home's worker whose agent this computer lacks before attach
           taskSpec: 'work',
           protocolVersion: 3,
           worktree: 'id:repo::worktree',
-          agent: 'codex'
+          agent: 'opencode2'
         }),
         ctx
       )

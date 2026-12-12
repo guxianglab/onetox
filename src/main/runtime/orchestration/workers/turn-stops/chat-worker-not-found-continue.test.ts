@@ -8,19 +8,16 @@ import {
   EXACT_404_WARNING,
   WORKER,
   createSupervisedHarness,
-  disposeSupervisedHarnesses,
-  translateAntigravityTurn
+  disposeSupervisedHarnesses
 } from './chat-worker-not-found-continue.test-fixture'
 
 afterEach(async () => {
   await disposeSupervisedHarnesses()
 })
 
-describe('supervised Antigravity NOT_FOUND (code 404) one-shot auto-continue', () => {
+describe('supervised worker NOT_FOUND (code 404) one-shot auto-continue', () => {
   it('continues once on exact NOT_FOUND (code 404), is idempotent per turn, and escalates a second 404 with autoContinueExhausted', async () => {
     const h = await createSupervisedHarness()
-    const translated = translateAntigravityTurn([`\n${EXACT_404_WARNING}\n`])
-    expect(translated.ending).toMatchObject({ state: 'completed', outcome: 'failure' })
 
     const first = await h.appendFailedTurn('turn-1', EXACT_404_WARNING)
     await escalateChatWorkerError(first.failure, h.deps)
@@ -327,9 +324,6 @@ describe('supervised Antigravity NOT_FOUND (code 404) one-shot auto-continue', (
     }
     expect(await hVariants.hostContinuations()).toHaveLength(0)
     expect(hVariants.coordinatorMail().every((m) => m.type === 'escalation')).toBe(true)
-
-    const normal = translateAntigravityTurn([`Note: ${EXACT_404_WARNING}`])
-    expect(normal.ending).toMatchObject({ state: 'completed', outcome: 'success' })
     expect(COORDINATOR).not.toBe(WORKER)
   })
 

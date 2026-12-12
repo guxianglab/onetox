@@ -12,7 +12,7 @@ const sleeper = (index: number, worktreeId: string): SleepingAgentSessionRecord 
   paneKey: `tab:${String(index).padStart(8, '0')}-1111-4111-8111-111111111111`,
   tabId: 'tab',
   worktreeId,
-  agent: 'codex',
+  agent: 'opencode2',
   providerSession: { key: 'session_id', id: `conversation-${index}` },
   prompt: '',
   state: 'done',

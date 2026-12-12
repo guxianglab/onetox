@@ -15,7 +15,6 @@ import {
 import type { ProjectHostSetup } from '../../../../shared/project/project-types'
 import {
   appUserDataPath,
-  hiddenRetainedSourceTargetIds,
   visibleFolderWorkspace,
   visibleFolderWorkspaces,
   visibleProjectCatalog,
@@ -33,7 +32,6 @@ type CatalogSource = Pick<
   | 'getProjectGroup'
   | 'getFolderWorkspace'
   | 'getFolderWorkspaces'
-  | 'getSshTargets'
   | 'getProjectHostSetups'
 >
 
@@ -48,7 +46,6 @@ function catalogStore(store: CatalogSource) {
         ? store.getProjectGroup(id)
         : store.getProjectGroups?.().findLast((group) => group.id === id),
     getFolderWorkspaces: () => store.getFolderWorkspaces?.() ?? [],
-    getSshTargets: () => store.getSshTargets?.() ?? [],
     getProjectHostSetups: () => store.getProjectHostSetups?.() ?? []
   }
 }
@@ -71,8 +68,9 @@ export function runtimeVisibleProjectHostSetups(store: CatalogSource | null): Pr
   return store ? visibleProjectHostSetups(catalogStore(store)) : []
 }
 
-export function runtimeHiddenRetainedSourceTargetIds(store: CatalogSource | null): string[] {
-  return store ? hiddenRetainedSourceTargetIds(appUserDataPath, store.getSshTargets?.() ?? []) : []
+/** No SSH/WSL source rows are retained for downgrades anymore; nothing is hidden. */
+export function runtimeHiddenRetainedSourceTargetIds(_store: CatalogSource | null): string[] {
+  return []
 }
 
 export function runtimeVisibleProjectCatalog(

@@ -20,8 +20,6 @@ export type PreambleParams = {
   cliCommand?: OrchestrationCliCommand
   // Codex's Windows sandbox account cannot read Orca's install there (#49301).
   runsOnNativeWindows?: boolean
-  // Antigravity's terminal sandbox blocks Orca runtime metadata/socket access (#55341).
-  runsInAntigravity?: boolean
   // Supply actual preflight drift only; spurious warnings train workers to ignore stale-base evidence.
   baseDrift?: {
     base: string
@@ -58,26 +56,10 @@ function dispatchIdentityLines(params: PreambleParams): string {
   ].join('\n')
 }
 
-function windowsSandboxLine(
-  cli: string,
-  runsOnNativeWindows: boolean | undefined,
-  runsInAntigravity: boolean | undefined
-): string {
-  // Antigravity gets its own closed-list BypassSandbox instruction below; avoid a second blanket escalation rule.
-  return runsOnNativeWindows && !runsInAntigravity
+function windowsSandboxLine(cli: string, runsOnNativeWindows: boolean | undefined): string {
+  return runsOnNativeWindows
     ? `${windowsSandboxCliEscalationRule(cli, 'worker_done')}\n`
     : ''
-}
-
-// Antigravity tries commands sandboxed first "unless mentioned otherwise"; stating the bypass up front avoids a failing turn per call.
-function antigravitySandboxLine(cli: string, runsInAntigravity: boolean | undefined): string {
-  if (!runsInAntigravity) {
-    return ''
-  }
-  return `Run only these \`${cli} orchestration\` commands (\`check\`, \`ask\`, \`send\`, \`task-update\`, \`reply\`)
-with the terminal sandbox bypassed (\`BypassSandbox: true\`); Antigravity's sandbox blocks Orca runtime access.
-
-`
 }
 
 // Chat mail arrives directly; terminal workers need the check syntax so they never guess `check --from`.
@@ -129,12 +111,12 @@ below: ask, report a blocker, and finish with one worker_done; it needs no progr
 the task asks. An unthreaded status to your own coordinator is recorded passively and does not wake it when sent without --item.
 Use task-update --note for progress. ${AGENT_MAIL_ANSWER_RULE}
 If your work is waiting on CI or a review, send worker_done now and say what is still pending.
-${windowsSandboxLine(cli, params.runsOnNativeWindows, params.runsInAntigravity)}Do only this task, yourself: no subagents or helper workers unless the task asks.
+${windowsSandboxLine(cli, params.runsOnNativeWindows)}Do only this task, yourself: no subagents or helper workers unless the task asks.
 Terminals you open with \`${cli} terminal create\` or \`split\` close with this worker; add --keep-open to one the user keeps.
 
 === CLI COMMANDS ===
 
-${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
+\`\`\`sh
 ${checkLines({ chat, unreadMail: params.unreadMail, cli, workerHandle: params.workerHandle })}  # Ask the coordinator, then end your turn; Orca wakes you with the answer.
   # Never use a local question prompt such as AskUserQuestion; the
   # coordinator cannot see or answer it.

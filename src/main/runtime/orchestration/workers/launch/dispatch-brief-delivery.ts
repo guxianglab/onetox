@@ -94,12 +94,7 @@ export function buildStoredDispatchBriefPreamble(args: {
     null,
     fallbackAgent
   )
-  const cliTarget =
-    resolvedCliTarget.runsInAntigravity === undefined &&
-    briefContext?.runsInAntigravity !== undefined
-      ? { ...resolvedCliTarget, runsInAntigravity: briefContext.runsInAntigravity }
-      : resolvedCliTarget
-  const preamble = buildDispatchPreamble({
+  const cliTarget = resolvedCliTarget  const preamble = buildDispatchPreamble({
     canDispatchSubWorkers: dispatch.depth < runtime.getNestedWorkerMaxDepth(),
     taskId: task.id,
     dispatchId: dispatch.id,

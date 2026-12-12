@@ -72,7 +72,7 @@ describe('switch-off parity: activateMobileSessionTab', () => {
       paneKey,
       tabId,
       worktreeId: WORKTREE_ID,
-      agent: 'claude',
+      agent: 'opencode',
       providerSession: { key: 'session_id', id: 'session-abc' },
       prompt: 'resume',
       state: 'done',
