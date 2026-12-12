@@ -93,9 +93,7 @@ export function BotComputerPicker({
       ? () => hostChoice.setHostId(rowHost.hostId)
       : action === 'reconnect' && environmentId
         ? () => reconnect(environmentId)
-        : action === 'update'
-          ? () => setUpdateDialogOpen(true)
-          : undefined
+        : undefined
     return {
       id: rowHost.hostId,
       hostId: rowHost.hostId,
