@@ -33,10 +33,8 @@ import {
 } from '../environment/structured-agent-shell-environment'
 import {
   usageLimitAccountSources,
-  usageLimitAutoContinueSwitchDeps,
-  withSavedAccounts
+  usageLimitAutoContinueSwitchDeps
 } from './usage-limit-account-usage'
-import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
 import { continuesAfterUsageLimit } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { hostSleepKey } from '../../terminal/stop/worktree-terminal-sleep-key'
@@ -46,7 +44,6 @@ import {
   AutomaticPaneMover,
   type AutomaticPaneMoveDeps
 } from '../../session-lifecycle/projection/automatic-pane-move'
-import { createHostAutomaticSwitchAdapters } from './automatic-switch-host-adapters'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
 type CreateSupport = OrcaRuntimeWithGetStructuredAgentSessionCreateSupport
@@ -92,10 +89,6 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
         const resolved = await this.resolveRuntimeFileTarget(`id:${workspaceId}`)
         return resolved.worktree.taskFolderRoot ?? resolved.worktree.path
       },
-      resolveClaudeCommand: (options) =>
-        resolveStructuredAgentCommandAsync('claude', this.requireStore().getSettings(), options),
-      resolveCodexCommand: (options) =>
-        resolveStructuredAgentCommandAsync('codex', this.requireStore().getSettings(), options),
       resolveLaunchArgs: (agent) =>
         structuredAgentConfiguredArgs(agent, this.requireStore().getSettings()),
       resolveShellEnvironmentPolicy: () =>
@@ -125,9 +118,6 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
 
   private buildAutomaticSwitchRuntime() {
     const settings = (): AccountSwitchSettings => this.requireStore().getSettings()
-    // Antigravity-in-WSL was the only host doubt; that guest is gone, so any host is an agy host.
-    const agyHost = true
-    const agyHostReady = Promise.resolve(agyHost)
     const sources = usageLimitAccountSources({
       rateLimits: () => this.accounts.usageRateLimits(),
       settings,
@@ -135,7 +125,7 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
       shellEnvironmentRevision: hostShellEnvironmentRevision,
       claudeLaunchEnv: (value) => this.structuredAgentLaunchEnv('claude', value)
     })
-    const accountSources = withSavedAccounts(sources, () => settings().antigravityChatAuth)
+    const accountSources = sources
     const stateKey = (provider: AutomaticAccountSwitchProvider, now: number, extra = '') => {
       const activeCooldowns = Object.entries(settings().accountCooldowns?.[provider] ?? {})
         .filter(([, until]) => Number.isFinite(until) && until > now)
@@ -158,57 +148,10 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
         paneMover.clearHolderSnapshots()
       }
     })
-    const adapters = createHostAutomaticSwitchAdapters({
-      settings,
-      isAgyHost: () => agyHost,
-      isAgyHostReady: () => agyHostReady,
-      stateKey,
-      launchAccountId: accountSources.launchAccountId,
-      hostAccountSelection: (provider) => this.accounts.hostAccountSelection(provider),
-      usageRateLimits: () => this.accounts.usageRateLimits(),
-      structuredAgentLaunchEnv: (provider, value) => this.structuredAgentLaunchEnv(provider, value),
-      launchHome: (record) => this.resolveStructuredAgentLaunchAccountHome(record, 'identity'),
-      hostLaunchHome: (provider) => this.resolveStructuredAgentAccountHome(provider, 'read'),
-      resolveWorkspacePath: async (id) =>
-        (await this.resolveRuntimeFileTarget(`id:${id}`)).worktree.path,
-      requireStore: () => this.requireStore(),
-      onAntigravityAccountSwitched: (change) => this.onAntigravityAccountSwitched(change),
-      onAutomaticClaudeAccountSelected: () => {
-        this.claudeSelectionEpoch += 1
-      },
-      paneMover,
-      paneMove,
-      terminalRuntime: {
-        ptysById: this.ptysById,
-        ptyController: () => this.ptyController,
-        restartedClaudePanes: this.restartedClaudePanes,
-        getClaudeSelectionEpoch: () => this.claudeSelectionEpoch,
-        agyTerminalNotes: this.agyTerminalNotes,
-        agyPanePlans: () => this.agyPanePlans,
-        handleByPtyId: this.handleByPtyId,
-        claudeAgentTeams: this.claudeAgentTeams,
-        accounts: this.accounts,
-        store: () => this.store ?? undefined,
-        isReattachedPty: (pty) => this.reattachedProviderSequenceByPtyId.has(pty.ptyId),
-        getPtyRecordForPaneKey: (paneKey) => this.getPtyRecordForPaneKey(paneKey) ?? undefined,
-        paneOfPty: (pty) => this.paneOfPty(pty),
-        listClaudePanes: () => this.listClaudePanes(),
-        snapshotAgyHostPtys: () => this.snapshotAgyHostPtys(),
-        claudePaneOf: (pty) => this.claudePaneOf(pty),
-        sleepingAgentSessionForPane: (worktreeId, paneKey) =>
-          this.getWorkspaceSessionForWorktree(worktreeId)?.sleepingAgentSessionsByPaneKey?.[
-            paneKey
-          ],
-        getAgentStatusRowsForPane: (paneKey) => this.getAgentStatusRowsForPane(paneKey),
-        getAgentStatusRowsForSessionId: (sessionId) =>
-          agentHookServer.getProviderSessionSourceRowsForSessionId(sessionId),
-        agyTerminalOf: (pty) => this.agyTerminalOf(pty),
-        agyInFront: (ptyId) => this.agyInFront(ptyId),
-        forgetAgyInvocation: (ptyId) => this.forgetAgyInvocation(ptyId)
-      }
-    })
+    // The Claude/Codex/Antigravity account switchers are gone; the runtime keeps the pane mover
+    // and cooldown reads, and no adapter can ever match.
     return {
-      adapters,
+      adapters: new Map(),
       paneMover,
       accountSources,
       readCooldowns: (provider: AutomaticSwitchProvider) => settings().accountCooldowns?.[provider]
@@ -221,7 +164,6 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
     return {
       ...usageLimitAutoContinueSwitchDeps(
         () => this.requireStore().getSettings(),
-        () => this.accounts.usageRateLimits(),
         (patch) => this.requireStore().updateSettings?.(patch)
       ),
       isAccountSwitchingEnabled: () => true,

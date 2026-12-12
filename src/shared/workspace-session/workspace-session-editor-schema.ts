@@ -10,7 +10,6 @@ export const persistedOpenFileSchema = lazyZodSchema(() =>
     isPreview: z.boolean().optional(),
     runtimeEnvironmentId: z.string().nullable().optional(),
     mirroredFromRuntimeSession: z.literal(true).optional(),
-    externalSshTargetId: z.string().trim().min(1).optional(),
     dirtyDraftContent: z.string().optional(),
     lastKnownDiskSignature: z.string().optional(),
     readOnly: z.boolean().optional(),

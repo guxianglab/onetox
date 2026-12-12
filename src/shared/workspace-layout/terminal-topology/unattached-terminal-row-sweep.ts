@@ -42,8 +42,8 @@ function sweepRows(
     if (canonical.tabIds.has(row.id)) {
       continue
     }
-    // Main cannot know the window’s SSH catalog at load; keep uncertain rows rather than risk losing a terminal.
-    const named = [live ? row.ptyId : null, session.remoteSessionIdsByTabId?.[row.id]]
+    // Main cannot know the window's SSH catalog at load; keep uncertain rows rather than risk losing a terminal.
+    const named = [live ? row.ptyId : null]
     const reattaches =
       named.some((ptyId) => ptyId && !claim.releasedPtyIds.has(ptyId)) || claim.reconnectPtyId
     if (!reattaches) {

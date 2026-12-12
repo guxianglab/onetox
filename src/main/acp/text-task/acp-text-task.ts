@@ -205,8 +205,7 @@ export class AcpTextTasks {
       const initialized = await waitForPromiseWithSignal(server.initialize(), taskSignal)
       const authMethodId = spec.authMethod?.({
         advertised: initialized.authMethods?.map((method) => method.id) ?? [],
-        env: launch.env,
-        antigravityChatAuth: launch.antigravityChatAuth
+        env: launch.env
       })
       starting = true
       const askPermissionWrite = await waitForPromiseWithSignal(

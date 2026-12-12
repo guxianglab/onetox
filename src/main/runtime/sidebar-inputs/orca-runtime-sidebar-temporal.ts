@@ -70,6 +70,8 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
   })
   readonly terminalUse = new TerminalUseProducer({
     store: () => this.store,
+    // WSL project moves are gone; nothing fences workspace writes.
+    isWriteFenced: () => false,
     workspaceOfPty: (ptyId) => {
       // A paired server's terminal is that server's to record.
       const pty = isRemoteRuntimePtyId(ptyId) ? undefined : this.ptysById.get(ptyId)

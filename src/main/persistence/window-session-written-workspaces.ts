@@ -49,11 +49,6 @@ const KEYED_BY = {
   tabGroupLayouts: 'workspace',
   // The Loader files a workspace's unplaced browser tabs into its active group.
   activeGroupIdByWorktree: 'workspace',
-  activeConnectionIdsAtShutdown: 'none',
-  // Main recomputes it for every row, and the Loader reads it to fold rows.
-  remoteSessionIdsByTabId: 'whole',
-  desktopRelayOwnerByTabId: 'none',
-  desktopRelayAdoptionVersion: 'none',
   lastVisitedAtByWorktreeId: 'none',
   tabListChangedAtByWorktree: 'none',
   defaultTerminalTabsAppliedByWorktreeId: 'none',

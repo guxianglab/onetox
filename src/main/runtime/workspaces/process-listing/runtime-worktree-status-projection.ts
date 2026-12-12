@@ -168,7 +168,7 @@ export function agentTitleProvesAgentPresence(
 }
 
 export function ptyTitleProvesAgentPresence(
-  pty: PtyAgentPresenceRecord,
+  _pty: PtyAgentPresenceRecord,
   title: string | null,
   classification: 'agent' | 'management' | 'neutral'
 ): boolean {

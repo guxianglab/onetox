@@ -49,8 +49,7 @@ export function useFileDuplicate({
           worktreePath,
           connectionId: operationGuard.route.connectionId,
           expectedExecutionHostId: operationGuard.route.expectedExecutionHostId,
-          expectedSshTargetId: operationGuard.route.expectedSshTargetId,
-          expectedSshConnectionGeneration: operationGuard.route.expectedSshConnectionGeneration
+          expectedSshTargetId: operationGuard.route.expectedSshTargetId
         }
         // Find an available copy name; the exclusive copy below handles concurrent creation races.
         let n = 1

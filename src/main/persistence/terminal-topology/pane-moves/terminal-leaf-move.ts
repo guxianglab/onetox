@@ -24,10 +24,6 @@ import {
   isTerminalOwnerPartition,
   type TerminalSessionPartition
 } from '../pane-ownership/terminal-topology-membership'
-import {
-  changedRelayKeys,
-  forgetDesktopRelayKeys
-} from '../../../../shared/workspace-session/desktop-relay-ownership'
 
 type PlannedTerminalLeafMove = {
   result: TerminalLeafMoveResult
@@ -132,27 +128,11 @@ function moveLeafInPartition(
     // A sibling never bound here can recreate its layout when its own binding arrives.
     delete terminalLayoutsByTabId[sourceTabId]
   }
-  const remoteSessionIdsByTabId = { ...session.remoteSessionIdsByTabId }
-  if (ptyId && remoteSessionIdsByTabId[sourceTabId] === ptyId) {
-    remoteSessionIdsByTabId[targetTabId] = ptyId
-    if (remainingPtyIds[0]) {
-      remoteSessionIdsByTabId[sourceTabId] = remainingPtyIds[0]
-    } else {
-      delete remoteSessionIdsByTabId[sourceTabId]
-    }
-  }
   return advanceTerminalTopologyRevision(
     {
-      ...forgetDesktopRelayKeys(
-        session,
-        changedRelayKeys(session.remoteSessionIdsByTabId, remoteSessionIdsByTabId, [
-          sourceTabId,
-          targetTabId
-        ])
-      ),
+      ...session,
       tabsByWorktree: { ...session.tabsByWorktree, [worktreeId]: [...nextTabs, targetTab] },
       terminalLayoutsByTabId,
-      ...(session.remoteSessionIdsByTabId ? { remoteSessionIdsByTabId } : {}),
       // Stale copies cannot carry another PTY's incarnation to the destination.
       terminalPtyIncarnationsByPaneKey: moveRecordKey(
         session.terminalPtyIncarnationsByPaneKey,

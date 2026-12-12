@@ -173,7 +173,7 @@ export class StagedFileSaves {
     authorize: (requestedPath: string) => Promise<string>
   ): Promise<void> {
     await this.finish(owner, saveId, 'upload', authorize, (save) =>
-      createLocalFileFromSource(save.tempPath, windowsFsPath(save.targetPath))
+      createLocalFileFromSource(save.tempPath, save.targetPath)
     )
   }
 

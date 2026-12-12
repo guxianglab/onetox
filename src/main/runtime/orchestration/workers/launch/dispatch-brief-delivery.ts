@@ -37,7 +37,7 @@ export function buildWindowsDispatchBriefPointerForTarget(
   dispatchId: string,
   cliTarget: OrchestrationCliTarget | undefined,
   devMode: boolean | undefined,
-  runtime?: { requireStore?: () => { getSettings(): AgentLaunchProfileSettings } }
+  runtime?: { requireStore?: () => { getSettings(): AgentLaunchProfileSettings } } | undefined
 ): string {
   const cli = resolveBriefPointerCliCommand(cliTarget ?? { cliCommand: 'orca' }, devMode)
   return buildWindowsDispatchBriefPointerWithHint(dispatchId, cli)

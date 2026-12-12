@@ -22,7 +22,6 @@ import {
 } from './structured-agent-runtime-metadata'
 import type {
   StructuredAgentAdapterContext,
-  StructuredAgentRuntimeAdapter,
   StructuredAgentRuntimeRegistration
 } from './structured-agent-runtime-registration-types'
 

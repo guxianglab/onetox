@@ -1,16 +1,12 @@
 import {
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../execution-host/execution-host'
 import type { TabContentType } from '../tab-groups/tab-types'
 import type { PersistedOpenFile } from '../../workspace-session/workspace-session-state-types'
 import { editorTabFile } from './workspace-layout-editor-tab-file'
 
-type FileOwner = Pick<
-  PersistedOpenFile,
-  'filePath' | 'externalSshTargetId' | 'runtimeEnvironmentId'
->
+type FileOwner = Pick<PersistedOpenFile, 'filePath' | 'runtimeEnvironmentId'>
 
 /** Editor tabs follow file ownership; all other tabs follow their partition. */
 export function tabExecutionHostId(
@@ -23,9 +19,6 @@ export function tabExecutionHostId(
   hostId: ExecutionHostId
 ): ExecutionHostId {
   const file = tab.kind === 'editor' ? editorTabFile(workspace, tab.entityId) : undefined
-  if (file?.externalSshTargetId) {
-    return toSshExecutionHostId(file.externalSshTargetId)
-  }
   if (file?.runtimeEnvironmentId) {
     return toRuntimeExecutionHostId(file.runtimeEnvironmentId)
   }

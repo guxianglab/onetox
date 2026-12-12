@@ -172,7 +172,7 @@ export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extend
   /** Accepted for caller compatibility; WSL distro starts are gone, so the folder check never waits on one. */
   protected async resolveFolderWorkspaceLaunchScope(
     selector: string,
-    options: { wslUserAct?: boolean } = {},
+    _options: { wslUserAct?: boolean } = {},
     resolvedFolder?: FolderWorkspace,
     checkPath = true
   ): Promise<(TerminalWorkspaceLaunchScope & { folderWorkspace: FolderWorkspace }) | null> {

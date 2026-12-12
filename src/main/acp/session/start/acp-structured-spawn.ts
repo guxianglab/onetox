@@ -182,19 +182,9 @@ export async function spawnAcpStructuredConnection(input: {
             if (input.sharedServers && !relayed) {
               let accountKey = sharedLaunchAccountKey(spawning)
               const directLoginRevision = spawning.spec.launchAccount?.directLoginRevision
-              const authSignature = spawning.antigravityChatAuth
-                ? JSON.stringify(spawning.antigravityChatAuth)
-                : undefined
               const sharedServerConfig =
                 typeof spec.sharedServer === 'object' ? spec.sharedServer : undefined
               const stripArgs = sharedServerConfig?.stripArgs
-              let pendingRefresh: Promise<unknown> | null = null
-              const refreshTracker = {
-                set: (run: Promise<unknown> | null) => {
-                  pendingRefresh = run
-                },
-                get: () => pendingRefresh
-              }
               try {
                 opened = await input.sharedServers.open({
                   launch: { ...processLaunch, args: spawning.args, cwd },
@@ -207,25 +197,6 @@ export async function spawnAcpStructuredConnection(input: {
                   options: connectionOptions,
                   version: spawning.version,
                   accountKey,
-                  refreshAccountKey: async () => {
-                    const run = currentAcpLaunchAccount(spawning, closedBeforeSpawn, {
-                      force: true
-                    }).then((next) => {
-                      spawning = next
-                      spawnedLaunch = next
-                      accountKey = sharedLaunchAccountKey(next)
-                      return accountKey
-                    })
-                    refreshTracker.set(run)
-                    try {
-                      return await run
-                    } finally {
-                      if (refreshTracker.get() === run) {
-                        refreshTracker.set(null)
-                      }
-                    }
-                  },
-                  authSignature,
                   ...(directLoginRevision
                     ? {
                         loginRevision: () => (accountKey === '' ? directLoginRevision() : undefined)
@@ -251,8 +222,6 @@ export async function spawnAcpStructuredConnection(input: {
                     })
                 })
               } catch (error) {
-                // Keep the spawn window held until an aborted mid-open credential preparation settles.
-                await refreshTracker.get()?.catch(() => undefined)
                 await spawning.release?.().catch(() => undefined)
                 throw error
               }

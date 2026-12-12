@@ -87,7 +87,6 @@ export async function prepareAcpLaunch<
     if (prepare && next.kept !== 'only') {
       const preparedAccount = await prepare(
         next.env,
-        next.antigravityChatAuth,
         closedBeforeSpawn,
         'chat',
         next.envToDelete
@@ -127,7 +126,6 @@ async function applyAcpSessionStore<Launch extends StoreLaunchBase>(
     dataDirectory: launch.dataDirectory,
     accountHome: launch.accountHome,
     env: launch.env,
-    antigravityChatAuth: launch.antigravityChatAuth,
     resumeNativeId: shouldSkipAcpSessionMigration(launch) ? undefined : launch.resume?.sessionId,
     assertCurrent: closedBeforeSpawn
   }).catch((error: unknown) => (launch.kept ? ('keptOnly' as const) : onFailure(error)))
@@ -215,7 +213,6 @@ export async function currentAcpLaunchAccount<
     if (needsPrepare && prepare) {
       const again = await prepare(
         next.env,
-        next.antigravityChatAuth,
         closedBeforeSpawn,
         'chat',
         next.envToDelete

@@ -82,7 +82,7 @@ export function createAcpModelCatalogProbe(
     }
     // Start in home; only explicit chat-folder discovery reads project config.
     const cwd = deps.homePath ?? homedir()
-    const { command, prefixArgs, env, envToDelete, antigravityChatAuth, spec } =
+    const { command, prefixArgs, env, envToDelete, spec } =
       await resolveAcpLaunchInvocation(accountSpec, accountHome, {
         ...deps,
         ...(lookup !== 'recover'
@@ -130,10 +130,10 @@ export function createAcpModelCatalogProbe(
         const gate = await enterAcpListingGate(spec.launchGate, signal, accountHome)
         let models: AgentSessionModelOption[], attemptedModels: string[] | undefined
         let configured: { model?: string; effort?: string } | undefined
-        const authSnapshot = spec.captureAuthSnapshot?.({ antigravityChatAuth, env, envToDelete })
+        const authSnapshot = spec.captureAuthSnapshot?.({ env, envToDelete })
         try {
           const current = () => assertStructuredAgentResolutionCurrent(operation)
-          await prepareAcpListingAccount(spec, env, antigravityChatAuth, current, envToDelete)
+          await prepareAcpListingAccount(spec, env, current, envToDelete)
           const launch = {
             command,
             args: [...prefixArgs, ...spec.args({ fullAccess: false, pluginDirs: [] })],
@@ -190,9 +190,8 @@ export function createAcpModelCatalogProbe(
               try {
                 assertStructuredAgentResolutionCurrent(operation)
                 const base = spec.args({ fullAccess: false, pluginDirs: [], model })
-                const auth = { env, antigravityChatAuth }
                 const listed =
-                  folderArgs && folder ? await folderArgs(folder.path, base, env, auth) : base
+                  folderArgs && folder ? await folderArgs(folder.path, base, env) : base
                 const args = [...prefixArgs, ...listed]
                 assertStructuredAgentResolutionCurrent(operation)
                 return await runAgentModelCatalogSession<
@@ -283,7 +282,7 @@ export function createAcpModelCatalogProbe(
         if (models.length === 0) {
           throw new Error(`${spec.agent} listed no models`)
         }
-        spec.onAuthObserved?.(true, { antigravityChatAuth, env, envToDelete, authSnapshot })
+        spec.onAuthObserved?.(true, { env, envToDelete, authSnapshot })
         return discoveryPolicy.acpModelCatalogProbeResult(models, attemptedModels, configured)
       }
     }

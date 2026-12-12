@@ -52,7 +52,7 @@ function isSelectedReviewBranchOverride(
 }
 
 export function isMatchingSelectedGitHubPr(
-  existingPR: Awaited<ReturnType<typeof getPRForBranch>>,
+  existingPR: { number: number } | null | undefined,
   args: SelectedReviewBranchInput,
   branchName: string
 ): boolean {

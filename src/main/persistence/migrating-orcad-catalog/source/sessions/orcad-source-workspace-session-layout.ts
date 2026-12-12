@@ -37,9 +37,6 @@ export function dropOrcadMigrationTerminalBindings(fragment: WorkspaceSessionSta
   for (const layout of Object.values(fragment.terminalLayoutsByTabId ?? {})) {
     delete layout.ptyIdsByLeafId
   }
-  delete fragment.remoteSessionIdsByTabId
-  delete fragment.desktopRelayOwnerByTabId
-  delete fragment.desktopRelayAdoptionVersion
   delete fragment.terminalPtyIncarnationsByPaneKey
   delete fragment.activeWorktreeIdsOnShutdown
   // Folder fences guarded relay PTYs; only repo fences migrate.

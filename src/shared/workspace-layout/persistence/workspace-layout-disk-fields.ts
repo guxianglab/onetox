@@ -161,7 +161,7 @@ const CONTENT_ENTRY = {
   ...ENTRY_FIELDS,
   executionHostId: {
     from: 'model.hostId',
-    via: ['file.externalSshTargetId', 'file.runtimeEnvironmentId']
+    via: ['file.runtimeEnvironmentId']
   },
   label: own('facts', 'tabLabels')
 } as const satisfies Record<keyof Tab, DiskFieldWritten>
@@ -194,7 +194,6 @@ const FILE = {
   isPreview: tab('isPreview'),
   runtimeEnvironmentId: own('file', 'runtimeEnvironmentId'),
   mirroredFromRuntimeSession: own('file', 'mirroredFromRuntimeSession'),
-  externalSshTargetId: own('file', 'externalSshTargetId'),
   dirtyDraftContent: own('editorDraft', 'dirtyDraftContent'),
   lastKnownDiskSignature: own('editorDraft', 'lastKnownDiskSignature'),
   readOnly: own('file', 'readOnly'),

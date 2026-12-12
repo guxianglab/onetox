@@ -1,4 +1,3 @@
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { AcpHistoryTurnIdentity } from '../history/acp-history-replay'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
@@ -93,10 +92,10 @@ export type AcpLaunchAccount = {
   /** What a running child should match: the selection, or null while moving to it is known to fail. */
   target(): string | null
   /** False for a launch that signs in some other way (a key, gcloud), which no saved account names. */
-  usedBy?(launch: { antigravityChatAuth?: AntigravityChatAuthConfig }): boolean
+  usedBy?(launch: { spec: AcpLaunchSpec }): boolean
   /** Billing/auth identity stored on `launchedAccount.accountId` for usage-limit attribution. */
   launchedId?(
-    launch: { antigravityChatAuth?: AntigravityChatAuthConfig; spec: AcpLaunchSpec },
+    launch: { spec: AcpLaunchSpec },
     accountKey: string | undefined
   ): string | undefined
   /** A chat's process spawned on `key` (none: on a login no saved account names); `prepared` when
@@ -132,10 +131,7 @@ export type AcpLaunchSpec = {
   ownPermissionGrantsFullAccess?(env: Readonly<Record<string, string>>): Promise<boolean>
   /** The model (name or id) the agent's own settings start it on, which its ACP server does not
    *  apply to a new session. */
-  configuredModel?(
-    env: Readonly<Record<string, string>>,
-    antigravityChatAuth?: AntigravityChatAuthConfig
-  ): Promise<string | undefined>
+  configuredModel?(env: Readonly<Record<string, string>>): Promise<string | undefined>
   /** The ACP model option cannot name every selection the CLI resolves, so the launch line carries it. */
   launchesWithModel?: true
   /** Applied after the account and user environment. */
@@ -145,23 +141,15 @@ export type AcpLaunchSpec = {
     cwd: string
     env: Readonly<Record<string, string | undefined>>
   }): Promise<string> | string
-  /** Scrubs inherited Orca plumbing and returns keys to omit entirely; the chat's saved
-   *  Antigravity account type keeps the credentials it reads. */
-  scrubEnvironment?(
-    env: Record<string, string>,
-    inherited: NodeJS.ProcessEnv,
-    antigravityChatAuth?: AntigravityChatAuthConfig
-  ): string[]
+  /** Scrubs inherited Orca plumbing and returns keys to omit entirely. */
+  scrubEnvironment?(env: Record<string, string>, inherited: NodeJS.ProcessEnv): string[]
   dialect: AcpDialect
-  /** Dialect override when a host-home launch runs under a saved auth method. */
-  dialectForAuth?(auth?: AntigravityChatAuthConfig): AcpDialect
   /** Initialize's fixed identity for an agent that needs one; absent sends Orca's. */
   clientInfo?: acpProtocol.Implementation
   loginCommand: readonly string[]
   /** Selects authentication from the execution host's resolved launch inputs. */
   authMethod?(input: {
     advertised: readonly string[]
-    antigravityChatAuth?: AntigravityChatAuthConfig
     env: Readonly<Record<string, string>>
   }): string | undefined
   /** Authenticate before opening or resuming a session instead of waiting for -32000. */
@@ -172,21 +160,16 @@ export type AcpLaunchSpec = {
   /** Captures the auth/config snapshot at launch or discovery start so late completions cannot
    *  vouch for a config edited while the probe or handshake was in flight. */
   captureAuthSnapshot?(
-    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'> &
-      Partial<Pick<AcpStructuredLaunch, 'env' | 'envToDelete'>>
+    launch: Partial<Pick<AcpStructuredLaunch, 'env' | 'envToDelete'>>
   ): Promise<string> | undefined
   /** Called when a session handshake or catalog probe proves this launch is signed in, or when
    *  opening a session fails with `notSignedIn`. */
   onAuthObserved?(
     signedIn: boolean,
-    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'> &
-      Partial<Pick<AcpStructuredLaunch, 'env' | 'envToDelete'>> & {
-        authSnapshot?: Promise<string>
-      }
+    launch: Partial<Pick<AcpStructuredLaunch, 'env' | 'envToDelete'>> & {
+      authSnapshot?: Promise<string>
+    }
   ): void
-  /** Launches read the account type Orca's Chat saves (its key, gcloud project and settings),
-   *  like the managed server's; set for a host program run on Orca's own home for it. */
-  readsAntigravityChatAuth?: boolean
   account: AcpAccountBinding
   /** Release floors or a family selector, checked before creation and at every launch. */
   minimumVersions?: AgentCliMinimumVersionPolicy
@@ -304,7 +287,6 @@ export type AcpLaunchSpec = {
     dataDirectory: string
     accountHome?: AgentSessionAccountHome
     env: Readonly<Record<string, string>>
-    antigravityChatAuth?: AntigravityChatAuthConfig
     resumeNativeId?: string
     assertCurrent: () => void
   }): Promise<
@@ -323,7 +305,6 @@ export type AcpLaunchSpec = {
     providerSessionId: string
     accountHome?: AgentSessionAccountHome
     env: Readonly<Record<string, string>>
-    antigravityChatAuth?: AntigravityChatAuthConfig
     assertCurrent: () => void
   }): Promise<{
     args: readonly string[]
@@ -392,7 +373,6 @@ export type AcpTextTaskHome = {
   admits(launch: {
     env: Readonly<Record<string, string>>
     envToDelete: readonly string[]
-    antigravityChatAuth?: AntigravityChatAuthConfig
   }): Promise<boolean>
 }
 
@@ -419,8 +399,8 @@ export type AcpHostBackend = {
   onSelectionChanged?(listener: () => void): () => void
 }
 
-/** The settings a host backend weighs; a change to any of them can change its answers. */
-export const ACP_HOST_BACKEND_SETTING_KEYS = ['antigravityChatAuth'] as const
-export type AcpHostBackendSettings = Partial<
-  Pick<GlobalSettings, (typeof ACP_HOST_BACKEND_SETTING_KEYS)[number]>
->
+/** The settings a host backend weighs. The last one it weighed (a saved Antigravity chat login)
+ *  is gone with Antigravity, so nothing is weighed yet; the chain stays until the host-backend
+ *  settings plumbing is removed. */
+export const ACP_HOST_BACKEND_SETTING_KEYS = [] as const
+export type AcpHostBackendSettings = Partial<Pick<GlobalSettings, never>>

@@ -222,23 +222,13 @@ export abstract class OrcaRuntimeWithRestoredTerminalPlacement extends LegacyWor
 
   shutdownReconnectFactsFor(
     session: WorkspaceSessionState,
-    partition: ExecutionHostId
+    _partition: ExecutionHostId
   ): ShutdownReconnectFacts {
-    const store = this.store
     return deriveShutdownReconnectFacts(session, {
       isLiveLocalPty: (ptyId) => {
         const pty = this.ptysById.get(ptyId)
         return pty?.connected === true && pty.connectionId === null
-      },
-      isKnownExited: (ptyId) => this.isPtyKnownExited(ptyId),
-      // SSH remote hosts are gone; no connection states exist to consult.
-      sshStatusByTargetId: new Map(),
-      // The connection list is global: relay sessions in every partition name its targets.
-      otherPartitions: () =>
-        (store?.getWorkspaceSessionHostIds?.() ?? []).flatMap((hostId) => {
-          const other = hostId === partition ? null : store?.getWorkspaceSession?.(hostId)
-          return other ? [other] : []
-        })
+      }
     })
   }
 }

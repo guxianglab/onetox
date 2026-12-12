@@ -9,7 +9,6 @@ export const EditorFileRecord = lazyZodSchema(() =>
     relativePath: z.string(),
     language: z.string(),
     runtimeEnvironmentId: z.string().nullable().optional(),
-    externalSshTargetId: z.string().min(1).optional(),
     readOnly: z.literal(true).optional(),
     liveTail: z.literal(true).optional()
   })

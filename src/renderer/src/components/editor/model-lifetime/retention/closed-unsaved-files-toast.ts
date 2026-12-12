@@ -70,7 +70,6 @@ export async function reopenClosedUnsavedFiles(
             ? { originalPath: file.filePath }
             : { originalPath: file.filePath, content: file.content },
           operationProvenance,
-          expectedSshConnectionGeneration: context.expectedSshConnectionGeneration,
           expectedSshTargetId: context.expectedSshTargetId,
           expectedExecutionHostId: context.expectedExecutionHostId,
           assertOperationCurrent: () =>

@@ -21,10 +21,6 @@ import type {
   ScopedSessionTitleAuthority,
   SessionTitleAuthority
 } from '../session-tabs/publication/session-title-publisher'
-import {
-  changedRelayKeys,
-  forgetDesktopRelayKeys
-} from '../../../shared/workspace-session/desktop-relay-ownership'
 
 export abstract class OrcaRuntimeWithAttachWindow extends OrcaRuntimeWithNotifySshStateChanged {
   protected abstract captureSessionTitleAuthority(): SessionTitleAuthority
@@ -260,41 +256,18 @@ export abstract class OrcaRuntimeWithAttachWindow extends OrcaRuntimeWithNotifyS
     }
 
     for (const [hostId, { session, ptys }] of partitions) {
-      // Hand windowless SSH PTYs to desktop through their SSH partition, never the local session.
+      // Hand windowless PTYs to their partition so a restart respawns them there.
       const activeWorktreeIdsOnShutdown = [
         ...new Set([
           ...(session.activeWorktreeIdsOnShutdown ?? []),
           ...ptys.map(({ pty }) => pty.worktreeId)
         ])
       ]
-      const activeConnectionIdsAtShutdown = [
-        ...new Set([
-          ...(session.activeConnectionIdsAtShutdown ?? []),
-          ...ptys
-            .map(({ pty }) => pty.connectionId)
-            .filter((connectionId): connectionId is string => connectionId !== null)
-        ])
-      ]
-      const remoteSessionIdsByTabId = { ...session.remoteSessionIdsByTabId }
-      for (const { pty, tabId } of ptys) {
-        if (pty.connectionId && tabId) {
-          remoteSessionIdsByTabId[tabId] = pty.ptyId
-        }
-      }
 
       this.store.setWorkspaceSession(
         {
-          ...forgetDesktopRelayKeys(
-            session,
-            changedRelayKeys(
-              session.remoteSessionIdsByTabId,
-              remoteSessionIdsByTabId,
-              ptys.flatMap(({ tabId }) => (tabId ? [tabId] : []))
-            )
-          ),
-          activeWorktreeIdsOnShutdown,
-          ...(activeConnectionIdsAtShutdown.length > 0 ? { activeConnectionIdsAtShutdown } : {}),
-          ...(Object.keys(remoteSessionIdsByTabId).length > 0 ? { remoteSessionIdsByTabId } : {})
+          ...session,
+          activeWorktreeIdsOnShutdown
         },
         hostId
       )

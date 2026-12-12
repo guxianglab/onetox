@@ -1,8 +1,17 @@
 import type { WindowViewRecord } from '../workspace-layout/persistence/window-view-record'
 import type { ExecutionHostId } from '../execution-host/execution-host'
-import type { DesktopRelayHostWrite } from './desktop-relay-ownership'
 
 export const DESKTOP_RELAY_WRITE_VERSION = 1
+
+/** The desktop window's relay ids for one host partition. A baseline carries every id the window holds
+ *  there; `complete` then means an owned id it leaves out has ended. A delta (after a baseline main
+ *  accepted) sets and removes only the ids it names. */
+export type DesktopRelayHostWrite = {
+  relayIdsByTabId: Record<string, string>
+  complete: boolean
+  /** Present on a delta: the ids the window no longer holds. */
+  removedTabIds?: string[]
+}
 
 /** The desktop window's relay ids, per host partition, for main to apply by ownership. */
 export type DesktopRelayWrite = {

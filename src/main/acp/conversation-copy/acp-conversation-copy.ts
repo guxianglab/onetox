@@ -52,7 +52,6 @@ export async function copyAcpConversation(
     | Awaited<ReturnType<NonNullable<AcpStructuredSessionAdapterDeps['spec']['prepareCopyStore']>>>
     | undefined
   let result: { sessionId: string }
-  let launchEnv: Record<string, string>
   let release: (() => Promise<void>) | undefined
   let releaseSpawnWindow: (() => void) | undefined
   const releaseWindow = (): void => {
@@ -86,7 +85,6 @@ export async function copyAcpConversation(
         () => undefined
       )
       const launch = await waitForPromiseWithSignal(reading, signal)
-      launchEnv = launch.env
       release = launch.release
       signal.throwIfAborted()
       deps.spec.assertCopyLaunchArgs?.([], launch.prefixArgs)
@@ -105,7 +103,6 @@ export async function copyAcpConversation(
         providerSessionId: input.providerSessionId,
         accountHome: input.accountHome,
         env: launch.env,
-        antigravityChatAuth: launch.antigravityChatAuth,
         assertCurrent: () => signal.throwIfAborted()
       })
       signal.throwIfAborted()

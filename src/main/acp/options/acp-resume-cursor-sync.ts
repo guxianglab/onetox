@@ -93,7 +93,6 @@ export function buildAcpHandshakeLink(input: {
   kept: boolean
   launch: Pick<
     AcpStructuredLaunch,
-    | 'antigravityChatAuth'
     | 'mcpServers'
     | 'orcaMcpServerNames'
     | 'botScopedMcp'

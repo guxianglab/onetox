@@ -15,22 +15,16 @@ import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote
 import { headlessBrowserTabsUnchanged } from './mobile-session-browser-equality'
 import { withReconciledBrowserTabs } from './mobile-session-browser-group-projection'
 import { normalizeMobileSessionTabSelection } from '../../session-tabs/layout/mobile-session-tab-selection'
-import {
-  parseAppSshPtyId,
-  toComparableRelaySshPtyId
-} from '../../../../shared/remote-runtime/ssh/ssh-pty-id'
+import { parseAppSshPtyId } from '../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import { toSshExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { SSH_PANE_RECOVERY_GRACE_MS } from '../../terminal/recovery/ssh-pane-recovery-window'
 import { findTerminalTabIdForLeaf } from '../../../persistence/terminal-topology/pane-ownership/terminal-topology-membership'
 import { isServeMintedPtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 import { windowOwns } from '../../session-tabs/person/person-workspace-target'
 import {
-  collectRecentExpiredSshLeaseTabIdsForWorktree,
   EMPTY_EXPIRED_LEASE_TAB_IDS,
-  indexRecentExpiredSshLeaseTabIdsByWorktree,
-  isRecentExpiredSshLease,
+  EMPTY_EXPIRED_LEASE_TAB_IDS_BY_WORKTREE,
   type SshRemotePtyLeaseRecord
 } from './expired-ssh-lease-index'
 
@@ -245,59 +239,31 @@ export abstract class OrcaRuntimeWithReconcileHeadlessMobileSessionBrowserTabs e
    * Leaf is the pane's identity; the frozen tabId is only trustworthy while nothing else can say
    * where the leaf actually lives.
    */
-  private resolveExpiredSshLeaseTabId(lease: SshRemotePtyLeaseRecord): string | undefined {
-    return (
-      (lease.leafId
-        ? this.findCurrentTerminalTabIdForLeaf(lease.targetId, lease.leafId)
-        : undefined) ?? lease.tabId
-    )
-  }
 
   /** Index all recent eligible expired leases by worktree in one sweep so multi-worktree scans avoid O(W × L). */
   protected collectRecentExpiredSshLeaseTabIdsByWorktree(): ReadonlyMap<
     string,
     ReadonlySet<string | undefined>
   > {
-    return indexRecentExpiredSshLeaseTabIdsByWorktree(
-      this.store?.getSshRemotePtyLeases?.(),
-      Date.now(),
-      SSH_PANE_RECOVERY_GRACE_MS,
-      (lease) => this.resolveExpiredSshLeaseTabId(lease)
-    )
+    // SSH remote leases are gone; no expired lease can hold a tab.
+    return EMPTY_EXPIRED_LEASE_TAB_IDS_BY_WORKTREE
   }
 
   /** The tabs a recent eligible expired lease still names for one worktree. */
   protected collectRecentExpiredSshLeaseTabIds(
     worktreeId: string
   ): ReadonlySet<string | undefined> {
-    return collectRecentExpiredSshLeaseTabIdsForWorktree(
-      this.store?.getSshRemotePtyLeases?.(),
-      worktreeId,
-      Date.now(),
-      SSH_PANE_RECOVERY_GRACE_MS,
-      (lease) => this.resolveExpiredSshLeaseTabId(lease)
-    )
+    void worktreeId
+    return EMPTY_EXPIRED_LEASE_TAB_IDS
   }
 
   protected getRecentExpiredSshLease(
-    worktreeId: string,
-    tabId: string,
-    leafId: string | undefined,
-    ptyId?: string
+    _worktreeId: string,
+    _tabId: string,
+    _leafId: string | undefined,
+    _ptyId?: string
   ): SshRemotePtyLeaseRecord | null {
-    const now = Date.now()
-    return (
-      this.store?.getSshRemotePtyLeases?.().find(
-        (lease) =>
-          lease.worktreeId === worktreeId &&
-          isRecentExpiredSshLease(lease, now, SSH_PANE_RECOVERY_GRACE_MS) &&
-          this.resolveExpiredSshLeaseTabId(lease) === tabId &&
-          // Compare normalized ids: leases store relay form while callers supply ssh:<target>@@<pty> app form.
-          (ptyId === undefined ||
-            lease.ptyId === toComparableRelaySshPtyId(lease.targetId, ptyId)) &&
-          (leafId === undefined || lease.leafId === undefined || lease.leafId === leafId)
-      ) ?? null
-    )
+    return null
   }
 
   protected hasRecentExpiredSshLeasePane(

@@ -64,7 +64,6 @@ export function createMarkdownPreviewActions(
             context.connectionId,
             context.target,
             context.operationProvenance,
-            context.expectedSshConnectionGeneration,
             context.expectedSshTargetId,
             context.expectedExecutionHostId,
             context.assertOperationCurrent

@@ -1,6 +1,5 @@
 import {
   captureEditorFileOperationProvenance,
-  getExpectedSshConnectionGeneration,
   OWNER_CHANGED_MESSAGE,
   type EditorFileOperationProvenance
 } from './editor-file-operation-provenance'
@@ -34,10 +33,7 @@ export function getEditorFileOperationContext(
   ...args: Parameters<typeof getEditorFileReadContext>
 ) {
   const context = getEditorFileReadContext(...args)
-  if (
-    !context.expectedExecutionHostId ||
-    (context.expectedSshTargetId && context.expectedSshConnectionGeneration === undefined)
-  ) {
+  if (!context.expectedExecutionHostId) {
     throw new Error(OWNER_CHANGED_MESSAGE)
   }
   return { ...context, expectedExecutionHostId: context.expectedExecutionHostId }
@@ -59,7 +55,6 @@ export function getEditorFileReadContext(
   worktreePath: string | null
   connectionId?: string
   expectedSshTargetId?: string
-  expectedSshConnectionGeneration?: number
   expectedExecutionHostId?: 'local' | `ssh:${string}`
 } {
   const provenance = file.operationProvenance
@@ -107,10 +102,7 @@ function editorFileReadContext(
     ...(route.runtimeEnvironmentId === null && host?.kind === 'ssh'
       ? { connectionId: host.targetId }
       : {}),
-    ...(host?.kind === 'ssh' ? { expectedSshTargetId: host.targetId } : {}),
-    ...(provenance.expectedSshConnectionGeneration === undefined
-      ? {}
-      : { expectedSshConnectionGeneration: provenance.expectedSshConnectionGeneration })
+    ...(host?.kind === 'ssh' ? { expectedSshTargetId: host.targetId } : {})
   }
 }
 
@@ -151,12 +143,7 @@ export function acquireEditorFileOperation(
           editorFileChildAuthority(child)
         ),
         ownershipProjection: 'explicit' as const,
-        ...(child ? { childRepo: { id: child.id, path: child.path } } : {}),
-        expectedSshConnectionGeneration: getExpectedSshConnectionGeneration(
-          state,
-          route,
-          editorFileChildAuthority(child)
-        )
+        ...(child ? { childRepo: { id: child.id, path: child.path } } : {})
       }
     : undefined
   const captured =
@@ -223,10 +210,7 @@ export function acquireEditorFileOperation(
     }
   }
   const mutationContext = () => {
-    if (
-      !context.expectedExecutionHostId ||
-      (context.expectedSshTargetId && context.expectedSshConnectionGeneration === undefined)
-    ) {
+    if (!context.expectedExecutionHostId) {
       throw new Error(OWNER_CHANGED_MESSAGE)
     }
     return { ...context, expectedExecutionHostId: context.expectedExecutionHostId }

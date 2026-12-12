@@ -117,7 +117,6 @@ function withoutForeignTerminalRows(
       session.activeTabIdByWorktree,
       ([, tabId]) => !tabIds.has(tabId ?? '')
     ),
-    remoteSessionIdsByTabId: filtered(session.remoteSessionIdsByTabId, keepTab),
     localOnlyScrollbackByTabId: filtered(session.localOnlyScrollbackByTabId, keepTab),
     sleepingAgentSessionsByPaneKey: filtered(session.sleepingAgentSessionsByPaneKey, keepPane),
     terminalPtyIncarnationsByPaneKey: filtered(session.terminalPtyIncarnationsByPaneKey, keepPane),
@@ -217,7 +216,7 @@ function hiddenHostBoundFiles(
       (session.unifiedTabs?.[ownerKey] ?? []).flatMap((tab) => [tab.id, tab.entityId])
     )
     for (const file of files) {
-      const hostBound = file.externalSshTargetId !== undefined || Boolean(file.runtimeEnvironmentId)
+      const hostBound = Boolean(file.runtimeEnvironmentId)
       const visible =
         shown.has(file.filePath) ||
         shown.has(ownedEditorFileId(file.filePath, ownerKey, file.runtimeEnvironmentId))

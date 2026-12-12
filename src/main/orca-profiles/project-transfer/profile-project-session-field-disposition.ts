@@ -175,27 +175,6 @@ export const WORKSPACE_SESSION_FIELD_DISPOSITION = {
     onTransfer: 'copiedByOwnerKey',
     onWorkspaceRemoval: 'ownerKey'
   },
-  activeConnectionIdsAtShutdown: {
-    onRepoRemoval: 'notRepoScoped',
-    onTransfer: 'notTransferred',
-    onWorkspaceRemoval: 'kept'
-  },
-  // Residue: neither path prunes removed tabs’ remote session IDs.
-  remoteSessionIdsByTabId: {
-    onRepoRemoval: 'notRepoScoped',
-    onTransfer: 'notTransferred',
-    onWorkspaceRemoval: 'ownerTabKey'
-  },
-  desktopRelayOwnerByTabId: {
-    onRepoRemoval: 'notRepoScoped',
-    onTransfer: 'notTransferred',
-    onWorkspaceRemoval: 'ownerTabKey'
-  },
-  desktopRelayAdoptionVersion: {
-    onRepoRemoval: 'notRepoScoped',
-    onTransfer: 'notTransferred',
-    onWorkspaceRemoval: 'kept'
-  },
   lastVisitedAtByWorktreeId: {
     onRepoRemoval: 'prunedByOwnerKey',
     onTransfer: 'copiedByOwnerKey',

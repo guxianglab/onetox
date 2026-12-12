@@ -23,10 +23,7 @@ import { findListedEditorFile } from '../../session-tabs/restoration/headless-ed
 
 export type MarkdownDiskFile = { content: string; byteLength: number }
 
-type MarkdownFileAddress = Pick<
-  PersistedOpenFile,
-  'filePath' | 'relativePath' | 'externalSshTargetId'
->
+type MarkdownFileAddress = Pick<PersistedOpenFile, 'filePath' | 'relativePath'>
 
 export type MarkdownTabDiskHost = Pick<MarkdownFileIo, 'readFile'> & {
   getWorkspaceSessionForWorktree(worktreeId: string): WorkspaceSessionState | null | undefined

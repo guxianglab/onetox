@@ -38,7 +38,6 @@ type CreateUntitledMarkdownOptions = {
   now?: Date
   operationProvenance?: EditorFileOperationProvenance
   expectedSshTargetId?: string
-  expectedSshConnectionGeneration?: number
   expectedExecutionHostId?: 'local' | `ssh:${string}`
   assertOperationCurrent?: () => void
 }
@@ -63,8 +62,7 @@ export async function createUntitledMarkdownFile(
     worktreePath,
     connectionId,
     expectedExecutionHostId: options.expectedExecutionHostId,
-    expectedSshTargetId: options.expectedSshTargetId,
-    expectedSshConnectionGeneration: options.expectedSshConnectionGeneration
+    expectedSshTargetId: options.expectedSshTargetId
   }
   const assertCurrent = (): void => {
     if (options.operationProvenance) {
@@ -151,7 +149,6 @@ export async function createUntitledMarkdownFileWithTemplateSelection(
   connectionId: string | undefined,
   target: RuntimeClientTarget,
   operationProvenance?: EditorFileOperationProvenance,
-  expectedSshConnectionGeneration?: number,
   expectedSshTargetId?: string,
   expectedExecutionHostId?: 'local' | `ssh:${string}`,
   assertOperationCurrent?: () => void
@@ -165,8 +162,7 @@ export async function createUntitledMarkdownFileWithTemplateSelection(
     worktreePath,
     connectionId,
     expectedExecutionHostId,
-    expectedSshTargetId,
-    expectedSshConnectionGeneration
+    expectedSshTargetId
   }
   const templates = await listMarkdownDocumentTemplates(context, worktreePath)
   const selection = await requestMarkdownTemplateSelection(templates)
@@ -179,7 +175,6 @@ export async function createUntitledMarkdownFileWithTemplateSelection(
     template: selection.type === 'template' ? selection.template : undefined,
     operationProvenance,
     expectedSshTargetId,
-    expectedSshConnectionGeneration,
     expectedExecutionHostId,
     assertOperationCurrent
   })

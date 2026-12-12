@@ -4,7 +4,7 @@ import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/ex
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { composeWorktreeId } from '../../../../shared/worktree/id'
-import type { PullRequestChange } from '../../../github/pull-requests/refresh/pull-request-changed-events'
+import type { PullRequestChange } from '../../../source-control/hosted-review/refresh/pull-request-changed-events'
 import { OrcaRuntimeWithGetStatus } from '../../hosts/runtime-status'
 
 export abstract class RuntimeWorkspaceCatalogEvents extends OrcaRuntimeWithGetStatus {

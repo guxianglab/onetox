@@ -98,9 +98,7 @@ export function readPersistedTerminalPtyIds(
   for (const [leafId, ptyId] of bindings) {
     ;(!mountedLeafIds || mountedLeafIds.has(leafId) ? mounted : unmounted).push(ptyId)
   }
-  const tabLevel = [tab.ptyId, session.remoteSessionIdsByTabId?.[tab.id]].filter(
-    (ptyId): ptyId is string => Boolean(ptyId)
-  )
+  const tabLevel = [tab.ptyId].filter((ptyId): ptyId is string => Boolean(ptyId))
   const owned = new Set([...tabLevel, ...mounted])
   // Only a sole rootless binding proves ownership; claiming a stale multi-entry map could evict the real live owner (#13098).
   const provenLeafId = bindings.length === 1 ? bindings[0]![0] : layout?.activeLeafId

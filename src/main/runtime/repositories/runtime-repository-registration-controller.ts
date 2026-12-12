@@ -17,6 +17,7 @@ import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { runtimePathsEqual } from '../workspaces/catalog/runtime-worktree-path-identity'
 import { runtimeRepoIsRegistrationCandidate } from '../workspaces/catalog/runtime-worktree-selection'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
+import type { WslHostWindowsDriveRefusal } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import { getDefaultCreateProjectParent } from './default-create-project-parent'
 
 type RuntimeRepositoryRegistrationDependencies = {

@@ -3,11 +3,6 @@ import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-co
 import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { normalizeMcpAgentId } from '../../../../shared/mcp-servers/mcp-servers'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { ClaudeResumeFolder } from '../../../../shared/agent-launch/startup/claude-resume-folder'
-import type { ClaudeRateLimitAccountsState } from '../../../../shared/agent-accounts/managed-account-types'
-import { normalizeClaudeRuntimeSelection } from '../../../claude-accounts/selection/runtime-selection'
-import { claudeOwningResumeFolder } from './claude-host-account-switch'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/terminal-mcp-launch'
 
@@ -48,28 +43,4 @@ export function mcpTerminalAgent(
   pane: TerminalMcpPaneLaunch
 ): TuiAgent | null {
   return pty.launchAgent ?? (isTuiAgent(pane.agent) ? pane.agent : null)
-}
-
-/** A conversation resumes on the account that holds it, against the selection now. A restart note
- *  about another conversation is stale. */
-export function mcpRestartClaudeResumeFolder(
-  providerSession: AgentProviderSessionMetadata,
-  restartNote: { session: { id: string }; accountId: string | null | undefined } | undefined,
-  folders: ClaudeRateLimitAccountsState,
-  settings: Partial<
-    Pick<
-      GlobalSettings,
-      | 'claudeManagedAccounts'
-      | 'activeClaudeManagedAccountId'
-      | 'activeClaudeManagedAccountIdsByRuntime'
-    >
-  >
-): ClaudeResumeFolder | undefined {
-  return claudeOwningResumeFolder(
-    restartNote?.session.id === providerSession.id ? restartNote : undefined,
-    providerSession.transcriptPath,
-    settings.claudeManagedAccounts ?? [],
-    { ...folders, activeAccountId: normalizeClaudeRuntimeSelection(settings).host },
-    process.platform
-  )
 }

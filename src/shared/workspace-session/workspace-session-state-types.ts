@@ -30,8 +30,6 @@ export type PersistedOpenFile = {
   isPreview?: boolean
   runtimeEnvironmentId?: string | null
   mirroredFromRuntimeSession?: true
-  /** SSH target that owns an absolute path outside the worktree. */
-  externalSshTargetId?: string
   /** Unsaved editor buffer captured for hot exit; presence restores the tab dirty. */
   dirtyDraftContent?: string
   /** Base disk signature for re-detecting changed-on-disk conflicts after draft restore. */
@@ -98,16 +96,6 @@ export type WorkspaceSessionState = {
   tabGroupLayouts?: Record<string, TabGroupLayoutNode>
   /** Per-worktree focused group at shutdown. */
   activeGroupIdByWorktree?: Record<string, string>
-  /** SSH target IDs that were connected at shutdown. Used on startup to
-   *  auto-reconnect before attempting remote PTY reattach. */
-  activeConnectionIdsAtShutdown?: string[]
-  /** Relay PTY session IDs captured at shutdown for startup pty.attach. */
-  remoteSessionIdsByTabId?: Record<string, string>
-  /** Main-owned, per tab: the relay id the desktop window last wrote. It owns the key while the stored
-   *  id matches, so its saves change only those keys. */
-  desktopRelayOwnerByTabId?: Record<string, string>
-  /** Main-owned: relay ids saved before ownership was recorded were sorted once, at this version. */
-  desktopRelayAdoptionVersion?: number
   /** Cmd+J focus recency, distinct from background activity and navigation history (docs/cmd-j-empty-query-ordering.md). Accept missing/partial legacy maps; seed the active workspace on restore. Keys may be <hostId>|<worktreeId> or legacy bare IDs. */
   lastVisitedAtByWorktreeId?: Record<string, number>
   /** Persist default-tab admission so reopening a workspace after closing all tabs does not recreate its template. */

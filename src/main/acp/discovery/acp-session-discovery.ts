@@ -5,7 +5,6 @@ import type { StructuredAgentSessionLogger } from '../../native-chat/agent-sessi
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { acpSessionAuthOptions } from '../protocol/acp-session-setup'
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
 
 export type AcpDiscoveryConnection = Pick<
@@ -91,7 +90,6 @@ export async function readAcpSessionCommands(input: {
   auth?: {
     spec: AcpLaunchSpec
     env: Readonly<Record<string, string>>
-    antigravityChatAuth?: AntigravityChatAuthConfig
   }
   logger?: StructuredAgentSessionLogger
 }): Promise<AtRestCommandScan> {
@@ -136,12 +134,7 @@ export async function readAcpSessionCommands(input: {
       cwd: input.cwd,
       mcpServers: [],
       ...(input.auth
-        ? acpSessionAuthOptions(
-            input.auth.spec,
-            initialized,
-            input.auth.env,
-            input.auth.antigravityChatAuth
-          )
+        ? acpSessionAuthOptions(input.auth.spec, initialized, input.auth.env)
         : {})
     })
     // A session that answers after a cancel is still the caller's to dispose of.

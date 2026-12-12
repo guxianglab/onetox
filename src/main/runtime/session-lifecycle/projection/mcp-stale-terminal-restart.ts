@@ -1,5 +1,5 @@
 import { access } from 'node:fs/promises'
-import { OrcaRuntimeWithAntigravityRunningPaneAccountMove } from './antigravity-running-pane-account-move'
+import { OrcaRuntimeWithRestartAgentPaneInPlace } from './restart-agent-pane-in-place'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import {
   isResumableTuiAgent,
@@ -27,7 +27,7 @@ const RESTARTS_AT_ONCE = 3
 
 /** This host's own agent terminals still on an older MCP server list than the host's now, and
  *  restarting them in place, their conversation resumed. Chats pick a change up on their next turn. */
-export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithAntigravityRunningPaneAccountMove {
+export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithRestartAgentPaneInPlace {
   private async staleMcpTerminals(): Promise<StaleTerminal[]> {
     const live: { pty: RuntimePtyWorktreeRecord; pane: TerminalMcpPaneLaunch }[] = []
     const exited: string[] = []
@@ -173,31 +173,17 @@ export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithAn
       return 'unchecked'
     }
     const running = await readAgentPaneForeground(this.ptyController, pty.ptyId, agent)
-    // An Agent Teams lead's restart would orphan its teammates: counted, never restarted.
-    return running === 'team' ? 'unchecked' : running
+    return running
   }
 
   private async isTranscriptAccessible(
-    pty: RuntimePtyWorktreeRecord,
-    pane: TerminalMcpPaneLaunch,
+    _pty: RuntimePtyWorktreeRecord,
+    _pane: TerminalMcpPaneLaunch,
     transcriptPath: string
   ): Promise<boolean> {
-    const wslDistro =
-      (this.wslDistroByPtyId.get(pty.ptyId) ?? pty.wslDistro ?? pane.wslDistro)?.trim() || null
-    const isWsl = Boolean(pty.isWsl || pane.wsl || wslDistro)
-    if (!isWsl) {
-      return access(transcriptPath).then(
-        () => true,
-        () => false
-      )
-    }
-    if (!wslDistro) {
-      return false
-    }
-    const { toHostReadableTranscriptPath } =
-      await import('../../../native-chat/transcript-discovery/host-readable-transcript-path')
-    return (
-      (await toHostReadableTranscriptPath(transcriptPath, { wslDistro }).catch(() => null)) !== null
+    return access(transcriptPath).then(
+      () => true,
+      () => false
     )
   }
 
