@@ -36,8 +36,6 @@ export type ComposerSourceModel = {
   handleSmartGitLabItemSelect: (item: GitLabWorkItem) => void
   handleSparseSelectPreset: (preset: SparsePreset | null) => void
   insertComposerFolderPaths: (folderPaths: string[]) => void
-  onConnectSelectedProjectGroup: () => Promise<void>
-  onConnectSelectedRepo: () => Promise<void>
   prefetchSshConnectedGeneration: number
   selectAddedProjectGroup: (groupId: string) => boolean
   selectAddedProjectRepo: (nextRepoId: string) => void

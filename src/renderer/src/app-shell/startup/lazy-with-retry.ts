@@ -114,26 +114,6 @@ function waitForInFlightReload(
   return Promise.race([pendingReload, expired]).finally(() => clearTimeout(timer))
 }
 
-type ReloadBreadcrumbName = 'lazy_chunk_reload' | 'lazy_chunk_reload_vetoed'
-
-function recordReloadBreadcrumb(
-  name: ReloadBreadcrumbName,
-  reloadKey: string,
-  message: string,
-  outcome?: string
-): void {
-  // Inline best-effort breadcrumbs to keep low-level recovery free of renderer/webview imports for SSR and unit tests.
-  try {
-    const api = (window as Window & { api?: Window['api'] }).api
-    api?.crashReports.recordBreadcrumb({
-      name,
-      data: { reloadKey, message, ...(outcome === undefined ? {} : { outcome }) }
-    })
-  } catch {
-    // Crash evidence is best-effort and must never mask the original failure.
-  }
-}
-
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Recovery is spent, so name the failure in the one way the boundary can contain. */
@@ -189,7 +169,6 @@ export async function loadLazyWithRetry<T extends AnyComponent>(
   }
 
   const reloadKey = options.reloadKey ?? 'unknown'
-  const failureMessage = lastError instanceof Error ? lastError.message : String(lastError)
   const reloadGuardState = readChunkReloadGuardState()
 
   if (options.canRecover?.() === false) {
@@ -211,7 +190,6 @@ export async function loadLazyWithRetry<T extends AnyComponent>(
     inFlightReload = new Promise((resolve) => {
       settleInFlightReload = resolve
     })
-    recordReloadBreadcrumb('lazy_chunk_reload', reloadKey, failureMessage)
     let outcome: LazyChunkRecoveryAttemptOutcome = 'request-failed'
     try {
       // A landed reload tears down this document before the promise settles.
@@ -219,7 +197,6 @@ export async function loadLazyWithRetry<T extends AnyComponent>(
     } finally {
       inFlightReload = null
       clearChunkReloadGuard()
-      recordReloadBreadcrumb('lazy_chunk_reload_vetoed', reloadKey, failureMessage, outcome)
       // Released only now, so a waiting failure sees the cleared guard and refunded budget.
       settleInFlightReload(outcome)
     }
@@ -240,18 +217,9 @@ export async function loadLazyWithRetry<T extends AnyComponent>(
       if (settled === 'recovery-withdrawn' && options.canRecover?.() !== false) {
         return loadLazyWithRetry(factory, options)
       }
-      if (settled === 'wait-expired') {
-        recordReloadBreadcrumb('lazy_chunk_reload_vetoed', reloadKey, failureMessage, settled)
-      }
     } else if (isKnownDynamicImportFailure(lastError)) {
-      // Record the veto before the ring can evict it; the failure is then contained.
+      // The guard can only be cleared by the in-flight request; a withdrawn one leaves this failure its own try.
       clearChunkReloadGuard()
-      recordReloadBreadcrumb(
-        'lazy_chunk_reload_vetoed',
-        reloadKey,
-        failureMessage,
-        'guard-not-landed'
-      )
     }
     throw containedChunkFailure(lastError, reloadKey)
   }
