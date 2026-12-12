@@ -207,7 +207,7 @@ export class StructuredAgentSessionUsageLimitContinue {
     usageLimitCutContinuable(this.deps.host, id, cut) &&
     isSignedOutContinueAllowed(this.deps.host, id, cut)
 
-  private updateCancel(
+  private updateCancel = (
     input: { sessionId: string; turnItemId: string; resetsAt: number },
     write: (id: string, cut: { turnItemId: string; resetsAt: number }) => Promise<unknown>
   ): Promise<void> =>

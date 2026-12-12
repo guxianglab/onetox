@@ -1,7 +1,5 @@
-import type { AgentLaunchProfileSettings } from '../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { buildWindowsDispatchBriefPointer } from '../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { RpcContext } from '../../../rpc/core'
 import { orcaSessionIdOrHandle } from '../../addressing/orchestration-party'
 import { parseDispatchBriefContext } from '../../db/dispatch-context/dispatch-brief'
@@ -36,8 +34,7 @@ export function resolveBriefPointerCliCommand(
 export function buildWindowsDispatchBriefPointerForTarget(
   dispatchId: string,
   cliTarget: OrchestrationCliTarget | undefined,
-  devMode: boolean | undefined,
-  runtime?: { requireStore?: () => { getSettings(): AgentLaunchProfileSettings } } | undefined
+  devMode: boolean | undefined
 ): string {
   const cli = resolveBriefPointerCliCommand(cliTarget ?? { cliCommand: 'orca' }, devMode)
   return buildWindowsDispatchBriefPointerWithHint(dispatchId, cli)
@@ -94,7 +91,8 @@ export function buildStoredDispatchBriefPreamble(args: {
     null,
     fallbackAgent
   )
-  const cliTarget = resolvedCliTarget  const preamble = buildDispatchPreamble({
+  const cliTarget = resolvedCliTarget
+  const preamble = buildDispatchPreamble({
     canDispatchSubWorkers: dispatch.depth < runtime.getNestedWorkerMaxDepth(),
     taskId: task.id,
     dispatchId: dispatch.id,
