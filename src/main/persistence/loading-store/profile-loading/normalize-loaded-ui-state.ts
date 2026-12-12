@@ -176,7 +176,10 @@ export function normalizeLoadedUiState(
   // Only upgraded profiles on the new default need the usage-display notice.
   const percentageNoticeDismissed = resolveUsagePercentageDisplayChangeNoticeDismissed({
     rawDismissed: parsed.ui?.usagePercentageDisplayChangeNoticeDismissed,
-    rawUsagePercentageDisplay: parsed.ui?.usagePercentageDisplay,
+    rawUsagePercentageDisplay:
+      parsed.ui && 'usagePercentageDisplay' in parsed.ui
+        ? parsed.ui.usagePercentageDisplay
+        : undefined,
     isExistingProfile: isExistingPersistedProfile({
       repoCount: parsed.repos?.length ?? 0,
       onboardingClosedAt: normalizedOnboarding.closedAt,
