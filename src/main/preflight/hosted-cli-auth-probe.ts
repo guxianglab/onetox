@@ -1,9 +1,4 @@
-import type { WslPreflightTarget } from '../ipc/preflight/preflight-wsl-agent-detection'
-import {
-  execCommandInWslOrThrow,
-  execLocalPreflightCommandOrThrow
-} from '../ipc/preflight/preflight-command-exec'
-import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
+import { execLocalPreflightCommandOrThrow } from '../ipc/preflight/preflight-command-exec'
 import {
   getGhRateLimitBlockedUntilMs,
   ghRateLimitScopeKey,
@@ -15,7 +10,6 @@ import { extractExecError } from '../git/command-runner/process-capture/exec-err
 import { DEFAULT_GITLAB_HOSTS } from '../gitlab/projects/project-ref-parser'
 
 export type HostedCliAuthProbeTarget = {
-  wslTarget?: WslPreflightTarget | null
   binary?: string | null
 }
 
@@ -51,34 +45,26 @@ async function hasStoredToken(
   }
 }
 
-// Local auth must use the verified binary, bypassing dead PATH shims; WSL resolves inside its guest (#22975).
+// Local auth must use the verified binary, bypassing dead PATH shims (#22975).
+
+// gh 2.17+; only an expiring token makes it call out, as auth status does.
 export async function isGhAuthenticated(
   probe: HostedCliAuthProbeTarget,
   previousAuthenticated?: boolean
 ): Promise<boolean> {
   const ghHost = process.env.GH_HOST?.trim() || 'github.com'
-  const wslDistro = probe.wslTarget?.distro
-  const scope = probe.wslTarget
-    ? wslDistro
-      ? ghRateLimitScopeKey(`wsl:${wslDistro.toLowerCase()}`, ghHost)
-      : null
-    : ghRateLimitScopeKey('native', ghHost)
-  if (scope && getGhRateLimitBlockedUntilMs('core', Date.now(), scope) !== null) {
+  const scope = ghRateLimitScopeKey('native', ghHost)
+  if (getGhRateLimitBlockedUntilMs('core', Date.now(), scope) !== null) {
     return previousAuthenticated ?? true
   }
   try {
-    await (probe.wslTarget
-      ? execCommandInWslOrThrow(probe.wslTarget, `${quotePosixShell('gh')} auth status`)
-      : execLocalPreflightCommandOrThrow(probe.binary ?? 'gh', ['auth', 'status'], {
-          configuredProxy: true,
-          terminationBarrier: true
-        }))
+    await execLocalPreflightCommandOrThrow(probe.binary ?? 'gh', ['auth', 'status'], {
+      configuredProxy: true,
+      terminationBarrier: true
+    })
     return true
   } catch (error) {
     if (isTimeout(error)) {
-      if (probe.wslTarget) {
-        return false
-      }
       // gh 2.17+; only an expiring token makes it call out, as auth status does.
       const stored = await hasStoredToken(probe.binary ?? 'gh', ['auth', 'token'])
       return stored ?? previousAuthenticated ?? false
@@ -87,7 +73,7 @@ export async function isGhAuthenticated(
     const stdout = (error as { stdout?: string }).stdout ?? ''
     const stderr = (error as { stderr?: string }).stderr ?? ''
     const output = `${stdout}\n${stderr}`
-    if (scope && isGhPrimaryRateLimitStderr(output)) {
+    if (isGhPrimaryRateLimitStderr(output)) {
       notifyGhPrimaryRateLimit('core', scope)
       return previousAuthenticated ?? true
     }
@@ -130,18 +116,13 @@ async function hasGlabStoredToken(binary: string): Promise<boolean> {
 // glab versions split auth status across stdout/stderr; inspect both.
 export async function isGlabAuthenticated(probe: HostedCliAuthProbeTarget): Promise<boolean> {
   try {
-    await (probe.wslTarget
-      ? execCommandInWslOrThrow(probe.wslTarget, `${quotePosixShell('glab')} auth status`)
-      : execLocalPreflightCommandOrThrow(probe.binary ?? 'glab', ['auth', 'status'], {
-          configuredProxy: true,
-          terminationBarrier: true
-        }))
+    await execLocalPreflightCommandOrThrow(probe.binary ?? 'glab', ['auth', 'status'], {
+      configuredProxy: true,
+      terminationBarrier: true
+    })
     return true
   } catch (error) {
     if (isTimeout(error)) {
-      if (probe.wslTarget) {
-        return false
-      }
       // glab gets no previous answer; undecided reads as signed out.
       return hasGlabStoredToken(probe.binary ?? 'glab')
     }

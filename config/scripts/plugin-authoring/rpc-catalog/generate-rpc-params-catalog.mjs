@@ -96,8 +96,14 @@ function loadRegistryAndSchemas(modules) {
       outfile,
       logLevel: 'error',
       packages: 'external',
+      // Why: main-process sources gate test/e2e-only verification on import.meta.env.MODE (vite
+      // defines it in the app build); this standalone cjs bundle has no vite pipeline, so define it.
       // Why: the catalog types every method a build can register, every dark switch's included.
-      define: { ORCA_SIDEBAR_INPUTS: '"main"', ORCA_LAYOUT_OWNER: '"main"' }
+      define: {
+        ORCA_SIDEBAR_INPUTS: '"main"',
+        ORCA_LAYOUT_OWNER: '"main"',
+        'import.meta.env.MODE': '"unknown"'
+      }
     })
     // A layout-owner build's startup setting: the switch module reads it when the bundle loads.
     process.env.ORCA_LAYOUT_OWNER_RESOLVED = 'main'
