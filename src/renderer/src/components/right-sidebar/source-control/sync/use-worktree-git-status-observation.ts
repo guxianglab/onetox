@@ -17,7 +17,7 @@ import {
   windowPollSlowdown
 } from '@/lib/window-activity/window-visibility-interval'
 import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/workspace-switch-user-act'
-import { useRefreshOnHostContact, useWslStatusRecovery } from './use-refresh-on-host-contact'
+import { useRefreshOnHostContact } from './use-refresh-on-host-contact'
 import { useGitStatusWindowPresence } from './use-git-status-window-presence'
 import {
   hasInteractiveActiveGitStatusConsumer,
@@ -107,17 +107,8 @@ export function useWorktreeGitStatusObservation(
   const activeRepo = owner?.repo ?? selectedRepo
   const activeRepoSupportsGit = activeRepo ? isGitRepoKind(activeRepo) : false
   const activeConnectionId = activeRepo?.connectionId ?? null
-  const isActiveConnectionReady = useAppStore(
-    (s) =>
-      !activeConnectionId || s.sshConnectionStates.get(activeConnectionId)?.status === 'connected'
-  )
   const canFetchActiveWorktreeGitStatus =
-    enabled &&
-    !!activeWorktreeId &&
-    !!worktreePath &&
-    activeRepoSupportsGit &&
-    pollingAllowed &&
-    isActiveConnectionReady
+    enabled && !!activeWorktreeId && !!worktreePath && activeRepoSupportsGit && pollingAllowed
   // Pause only evidence-free polling: gating signal refreshes too would prevent a fresh result from clearing huge status.
   const shouldPollActiveWorktreeGitStatus =
     canFetchActiveWorktreeGitStatus && !!activeWorktreeId && !huge
@@ -254,7 +245,6 @@ export function useWorktreeGitStatusObservation(
   )
 
   useRefreshOnHostContact(activeExecutionHostId, statusSchedulerRef, canApplyScheduledStatusRef)
-  useWslStatusRecovery(activeWorktreeId, statusSchedulerRef, canApplyScheduledStatusRef)
   const ownerTarget = useWorktreeGitOwnerTarget(activeWorktreeId, activeExecutionHostId)
   useGitStatusTurnCompletion(
     ownerTarget,
@@ -301,7 +291,8 @@ export function useWorktreeGitStatusObservation(
     runtimeEnvironmentId: fileWatchRuntimeEnvironmentId,
     fetchStatus: fetchStatusOnChangeSignal,
     gitStatusHugeByWorktree: activeWorktreeId ? { [activeWorktreeId]: huge } : {},
-    isConnectionReady: () => isActiveConnectionReady,
+    // SSH connection states are gone, so no remote gates a file-watch refresh.
+    isConnectionReady: () => true,
     openFiles,
     ownerScoped: owner !== null,
     rightSidebarExplorerView,

@@ -61,8 +61,6 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'prBaseResults'
     | 'prBaseSearchError'
     | 'prBaseSearchPending'
-    | 'prImageUploadPending'
-    | 'onPrImageUploadPending'
     | 'prBody'
     | 'prDraft'
     | 'prGenerateDisabled'

@@ -1,9 +1,4 @@
 import { hostedReviewBaseNeedsExactRefSupport } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
-import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
-import {
-  getWorkspaceJiraIssueKey,
-  prefixJiraReviewTitle
-} from '../../../../../../shared/jira/jira-review-title'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { DEFAULT_SOURCE_CONTROL_AI_PR_CREATION_DEFAULTS } from '../../../../../../shared/source-control/ai/settings/source-control-ai-settings'
 import { resolveSourceControlAiForOperation } from '../../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
@@ -30,7 +25,6 @@ export function useCreatePullRequestDialogFields({
   worktreeId,
   worktreePath,
   branch,
-  workspace,
   eligibility,
   currentBaseRef,
   repo,
@@ -44,7 +38,6 @@ export function useCreatePullRequestDialogFields({
   generation
 }: UseCreatePullRequestDialogFieldsOptions) {
   // Key effects by host identity so fresh target objects cannot loop them.
-  const images = useGitHubImagePending()
   const hasTarget = targetInput !== null
   const targetEnvironmentId = targetInput?.kind === 'environment' ? targetInput.environmentId : null
   const target = useMemo(
@@ -87,11 +80,7 @@ export function useCreatePullRequestDialogFields({
   const hasExternalGeneration = Boolean(generation)
   const currentEligibilityKey =
     open && eligibility ? `${repoId}:${worktreeId ?? worktreePath}:${branch}` : null
-  const jiraIssueKey =
-    eligibility?.provider === 'github' || eligibility?.provider === 'gitlab'
-      ? getWorkspaceJiraIssueKey(workspace)
-      : null
-  const seedText = resolveCreateReviewSeedText({ branch, eligibility, jiraIssueKey })
+  const seedText = resolveCreateReviewSeedText({ branch, eligibility })
   const resolvedDefaultBaseRef = resolveCreateReviewDefaultBaseRef({
     currentBaseRef,
     eligibilityDefaultBaseRef: eligibility?.defaultBaseRef
@@ -151,11 +140,8 @@ export function useCreatePullRequestDialogFields({
         setBaseQuery('')
         setBaseResults([])
       }
-      if (
-        currentRevisions.title === seedRevisions.title &&
-        (!jiraIssueKey || currentRevisions.title === 0)
-      ) {
-        nextFields.title = prefixJiraReviewTitle(fields.title, jiraIssueKey)
+      if (currentRevisions.title === seedRevisions.title) {
+        nextFields.title = fields.title
         setTitle(nextFields.title)
       }
       if (currentRevisions.body === seedRevisions.body) {
@@ -168,7 +154,7 @@ export function useCreatePullRequestDialogFields({
       }
       return nextFields
     },
-    [base, body, draft, jiraIssueKey, title]
+    [base, body, draft, title]
   )
 
   useCreatePullRequestFieldSeeding({
@@ -178,7 +164,6 @@ export function useCreatePullRequestDialogFields({
     worktreePath,
     branch,
     eligibility,
-    jiraIssueKey,
     hasExternalGeneration,
     retainDraftWhenClosed,
     currentEligibilityKey,
@@ -255,9 +240,6 @@ export function useCreatePullRequestDialogFields({
   })
 
   return {
-    imageUploadPending: images.pending,
-    imageUploadPendingRef: images.pendingRef,
-    onImageUploadPending: images.onPending,
     aiGenerationEnabled: sourceControlAiActionsVisible && resolvedPullRequestAi?.ok === true,
     initializedFromEligibility:
       currentEligibilityKey !== null && initializedEligibilityKey === currentEligibilityKey,

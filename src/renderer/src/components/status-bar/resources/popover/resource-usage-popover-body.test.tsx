@@ -71,7 +71,6 @@ function renderBody(options: {
         toggleWorktree: vi.fn(),
         navigateToWorktree: vi.fn(),
         navigateToTab: vi.fn(),
-        openChat: vi.fn(),
         sharedAgentUsage: null,
         deleteWorktree: vi.fn(),
         handleKillSession: vi.fn(),

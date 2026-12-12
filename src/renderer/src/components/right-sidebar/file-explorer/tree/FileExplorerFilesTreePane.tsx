@@ -7,16 +7,13 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { RightSidebarExplorerView } from '../../../../../../shared/ui-chrome/ui-chrome-types'
-import { FileExplorerStartingWslDistro, FileExplorerTreeStatus } from './FileExplorerTreeStatus'
-import { fileExplorerStartingWslDistro } from './file-explorer-wake-reads'
+import { FileExplorerTreeStatus } from './FileExplorerTreeStatus'
 import { FileExplorerVirtualRows } from '../panel/FileExplorerVirtualRows'
 import { canShowAddAsProjectAction } from '../navigation/file-explorer-add-project-action'
 import type { FileExplorerRowProjection } from './file-explorer-row-projection'
 import type { useFileExplorerSelection } from '../selection/useFileExplorerSelection'
 import type { useFileExplorerTree } from './useFileExplorerTree'
 import type { useFileExplorerTreePaneState } from './use-file-explorer-tree-pane-state'
-import type { WslHostUnavailableReason } from '../../../../runtime/hosts/wsl/wsl-host-availability'
-import type { WslHostReadOutage } from '../../../wsl-host-stopped/use-stopped-wsl-host'
 
 type FileExplorerFilesTreePaneProps = {
   activeRepo: Repo | null
@@ -34,8 +31,6 @@ type FileExplorerFilesTreePaneProps = {
   visibleRowCount: number
   handleExplorerBackgroundContextMenuCapture: (event: React.MouseEvent<HTMLDivElement>) => void
   handleExplorerBackgroundDoubleClick: (event: React.MouseEvent<HTMLDivElement>) => void
-  wslHostUnavailable?: WslHostUnavailableReason | null
-  stoppedWslHost?: WslHostReadOutage | null
 }
 
 export function FileExplorerFilesTreePane({
@@ -52,9 +47,7 @@ export function FileExplorerFilesTreePane({
   rowExpandedPaths,
   visibleRowCount,
   handleExplorerBackgroundContextMenuCapture,
-  handleExplorerBackgroundDoubleClick,
-  wslHostUnavailable = null,
-  stoppedWslHost = null
+  handleExplorerBackgroundDoubleClick
 }: FileExplorerFilesTreePaneProps): React.JSX.Element {
   const t = useTranslate()
   const { loadingDirPaths, rootError } = tree
@@ -111,11 +104,6 @@ export function FileExplorerFilesTreePane({
   const treeError = displayRootPath ? (rootCache?.error ?? null) : rootError
   const hasError = isEmptyState && !isLoading && treeError !== null
   const showTree = !isEmptyState
-  // Retry cannot succeed while WSL hosts are off; offer the switch instead.
-  const wslHostsTurnedOff = hasError && wslHostUnavailable === 'turned-off'
-  const wslHostStopped = hasError && stoppedWslHost !== null
-  // Read at render: the wake read's start and end both change loadingDirPaths, re-rendering this.
-  const startingWslDistro = fileExplorerStartingWslDistro(worktreePath)
 
   return (
     <ScrollArea
@@ -148,24 +136,17 @@ export function FileExplorerFilesTreePane({
         onDoubleClick: handleExplorerBackgroundDoubleClick
       }}
     >
-      {treeError !== null &&
-        !isLoading &&
-        displayRootPath &&
-        !wslHostsTurnedOff &&
-        !wslHostStopped && (
-          <div className="px-2 py-1 text-xs text-muted-foreground" role="status">
-            {showTree && <p>{treeError}</p>}
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => void tree.refreshDir(displayRootPath, { wakeWslDistro: true })}
-            >
-              {t('fileExplorer.root.retry', 'Retry')}
-            </Button>
-          </div>
-        )}
-      {showTree && startingWslDistro && (
-        <FileExplorerStartingWslDistro key={startingWslDistro} distro={startingWslDistro} strip />
+      {treeError !== null && !isLoading && displayRootPath && (
+        <div className="px-2 py-1 text-xs text-muted-foreground" role="status">
+          {showTree && <p>{treeError}</p>}
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => void tree.refreshDir(displayRootPath, { wakeWslDistro: true })}
+          >
+            {t('fileExplorer.root.retry', 'Retry')}
+          </Button>
+        </div>
       )}
       {!showTree && (
         <FileExplorerTreeStatus
@@ -173,14 +154,6 @@ export function FileExplorerFilesTreePane({
           error={hasError ? treeError : null}
           isEmpty={isEmptyState && !isLoading && !hasError}
           scopedToFolder={!!displayRootPath && displayRootPath !== worktreePath}
-          wslHostsTurnedOff={wslHostsTurnedOff}
-          stoppedWslHost={stoppedWslHost}
-          startingWslDistro={startingWslDistro}
-          onWslHostStarted={() => {
-            if (displayRootPath) {
-              void tree.refreshDir(displayRootPath)
-            }
-          }}
         />
       )}
       {showTree && (

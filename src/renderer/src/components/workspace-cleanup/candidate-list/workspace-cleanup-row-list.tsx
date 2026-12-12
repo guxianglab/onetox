@@ -41,7 +41,6 @@ export type WorkspaceCleanupRowListState = {
   onIgnore: (candidate: WorkspaceCleanupCandidate) => void
   onRestore: (candidate: WorkspaceCleanupCandidate) => void
   onRemove: (candidate: WorkspaceCleanupCandidate) => void
-  onForgetLocally: (candidate: WorkspaceCleanupCandidate) => void
   onDeleteAnyway: (candidate: WorkspaceCleanupCandidate) => void
 }
 
@@ -111,7 +110,6 @@ export function WorkspaceCleanupRowList(props: WorkspaceCleanupRowListState): Re
             onIgnore={props.onIgnore}
             onRestore={props.onRestore}
             onRemove={props.onRemove}
-            onForgetLocally={props.onForgetLocally}
             onDeleteAnyway={props.onDeleteAnyway}
           />
         )}

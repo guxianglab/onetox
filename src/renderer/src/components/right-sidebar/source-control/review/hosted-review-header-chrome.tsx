@@ -1,7 +1,7 @@
 import type React from 'react'
+import { GitMerge, GitPullRequestArrow } from 'lucide-react'
 import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { ReviewIcon } from '@/components/github/review-status-icon'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -57,6 +57,7 @@ export function HostedReviewHeaderLink({
   const t = useTranslate()
   const label = hostedReviewLabel(review)
   const accessibleLabel = formatHostedReviewHeaderLabel(review, t)
+  const ReviewIcon = review.provider === 'gitlab' ? GitMerge : GitPullRequestArrow
   const content = (
     <>
       <ReviewIcon review={review} className="size-3 shrink-0" aria-hidden="true" />

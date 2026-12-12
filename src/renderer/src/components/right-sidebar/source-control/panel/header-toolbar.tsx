@@ -6,11 +6,7 @@ import type { SourceControlViewMode } from '../../../../../../shared/ui-chrome/u
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { PrimaryAction } from '../review/source-control-primary-action-types'
 import type { WorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
-import {
-  HostedReviewToolbarLink,
-  CreatePrHeaderButton,
-  SuppressedGitHubPRToolbar
-} from './header-review-actions'
+import { HostedReviewToolbarLink, CreatePrHeaderButton } from './header-review-actions'
 import { SourceControlBranchContextRow } from './branch-context-row'
 import {
   SourceControlHeaderOverflowMenu,
@@ -31,8 +27,6 @@ type SourceControlHeaderToolbarProps = SourceControlFileFilterProps & {
   hostedReview: HostedReviewInfo | null
   onCreatePrHeaderClick: () => void
   onOpenHostedReviewInChecks: () => void
-  suppressedGitHubPRNumber: number | null
-  onRelinkSuppressedGitHubPR: () => void
   panelActions: SourceControlPanelActions
   onRefreshBranchCompare: () => void
   branchSummary: GitBranchCompareSummary | null
@@ -56,8 +50,6 @@ export function SourceControlHeaderToolbar({
   hostedReview,
   onCreatePrHeaderClick,
   onOpenHostedReviewInChecks,
-  suppressedGitHubPRNumber,
-  onRelinkSuppressedGitHubPR,
   panelActions,
   onRefreshBranchCompare,
   branchSummary,
@@ -78,11 +70,6 @@ export function SourceControlHeaderToolbar({
     <HostedReviewToolbarLink
       review={hostedReview}
       onOpenHostedReviewInChecks={onOpenHostedReviewInChecks}
-    />
-  ) : suppressedGitHubPRNumber !== null ? (
-    <SuppressedGitHubPRToolbar
-      number={suppressedGitHubPRNumber}
-      onRelink={onRelinkSuppressedGitHubPR}
     />
   ) : visibleCreatePrHeaderAction ? (
     <CreatePrHeaderButton action={visibleCreatePrHeaderAction} onClick={onCreatePrHeaderClick} />

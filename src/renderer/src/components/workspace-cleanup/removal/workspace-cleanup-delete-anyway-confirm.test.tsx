@@ -132,7 +132,6 @@ describe('Delete anyway confirmation', () => {
           onIgnore={noop}
           onRestore={noop}
           onRemove={noop}
-          onForgetLocally={noop}
           onDeleteAnyway={onDeleteAnyway}
           onToggleExpanded={noop}
           onToggleSelected={noop}
