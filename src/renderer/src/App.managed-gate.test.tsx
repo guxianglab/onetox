@@ -110,12 +110,6 @@ vi.mock('./app-shell/startup/use-app-startup-hydration', () => ({
 vi.mock('./components/native-chat/drafts/native-chat-draft-startup', () => ({
   startNativeChatDraftLoad: () => {}
 }))
-vi.mock('./lib/workspace/persistence/wsl-move-renderer-store-rewrites', () => ({
-  runWslMoveRendererStoreRewrites: () => Promise.resolve()
-}))
-vi.mock('./lib/workspace/persistence/wsl-drive-unc-renderer-store-rewrites', () => ({
-  runWslDriveUncRendererStoreRewrites: () => Promise.resolve()
-}))
 vi.mock('./app-shell/appearance/use-document-appearance', () => ({
   useDocumentAppearance: () => {}
 }))

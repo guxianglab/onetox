@@ -6,9 +6,7 @@ import {
   ExternalLink,
   MoreHorizontal,
   LoaderCircle,
-  Pencil,
-  Sparkles,
-  Trash
+  Sparkles
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -18,13 +16,11 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store/index'
-import { isReviewThreadResolutionInFlight } from '@/store/github/review-threads/review-thread-resolution-in-flight'
 import { basename } from '@/lib/path'
 import { isBotPRComment } from '../../../../../../shared/source-control/review-comments/pr-comment-audience'
 import { setPRBotAuthorOverride } from '@/lib/source-control/review/pr-bot-author-overrides'
 import { normalizePRCommentAuthorLogin } from '../../../../../../shared/source-control/review-comments/pr-bot-author-overrides'
-import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
+import type { PRComment } from '../../../../../../shared/source-control/hosted-review/comment-types'
 import type { PRCommentGroupActionState } from '@/lib/source-control/review/comments/pr-comment-action-state'
 import type { PRCommentPresentationClasses } from './pr-comment-presentation'
 import { useTranslate } from '@/i18n/use-translate'
@@ -104,8 +100,6 @@ export function ResolveButton({
 }): React.JSX.Element {
   const t = useTranslate()
   const [loading, setLoading] = useState(false)
-  // Why: the optimistic move remounts this button in the other section, losing local loading state.
-  const inFlight = useAppStore((s) => isReviewThreadResolutionInFlight(s, threadId))
   const loadingResetTimerRef = useRef<number | null>(null)
 
   const clearLoadingResetTimer = useCallback((): void => {
@@ -136,7 +130,7 @@ export function ResolveButton({
 
   return (
     <span ref={setResolveButtonRootRef} className="contents">
-      {loading || inFlight ? (
+      {loading ? (
         <LoaderCircle className="size-3 animate-spin text-muted-foreground shrink-0" />
       ) : (
         <button
@@ -205,14 +199,10 @@ export function CommentLocationLabel({
 export function CommentMoreMenu({
   comment,
   botAuthorOverrides,
-  onStartEdit,
-  onDelete,
   onQueueForAgent
 }: {
   comment: PRComment
   botAuthorOverrides: ReadonlySet<string>
-  onStartEdit?: () => void
-  onDelete?: () => void | Promise<void>
   onQueueForAgent?: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -221,10 +211,8 @@ export function CommentMoreMenu({
   // Offer the bot override only for authors heuristics miss or users already overrode.
   const hasMarkAsBot = authorLogin.length > 0 && (isOverriddenBot || !isBotPRComment(comment))
   const hasGoToComment = Boolean(comment.url)
-  const hasEdit = Boolean(onStartEdit)
-  const hasDelete = Boolean(onDelete)
   const hasQueue = Boolean(onQueueForAgent)
-  if (!hasGoToComment && !hasEdit && !hasDelete && !hasQueue && !hasMarkAsBot) {
+  if (!hasGoToComment && !hasQueue && !hasMarkAsBot) {
     return null
   }
 
@@ -251,34 +239,16 @@ export function CommentMoreMenu({
             {t('auto.components.right.sidebar.checks.panel.content.f8a2c91d04', 'Queue for agent')}
           </DropdownMenuItem>
         ) : null}
-        {hasQueue && (hasGoToComment || hasEdit || hasDelete) ? <DropdownMenuSeparator /> : null}
+        {hasQueue && hasGoToComment ? <DropdownMenuSeparator /> : null}
         {hasGoToComment && (
           <DropdownMenuItem onSelect={() => openAppHttpLink(comment.url)}>
             <ExternalLink />
             {t('auto.components.right.sidebar.checks.panel.content.d3923d18fe', 'Go to comment')}
           </DropdownMenuItem>
         )}
-        {hasGoToComment && (hasEdit || hasDelete) ? <DropdownMenuSeparator /> : null}
-        {hasEdit ? (
-          <DropdownMenuItem
-            onSelect={(event) => {
-              event.preventDefault()
-              onStartEdit?.()
-            }}
-          >
-            <Pencil />
-            {t('auto.components.right.sidebar.checks.panel.content.03ca88f623', 'Edit')}
-          </DropdownMenuItem>
-        ) : null}
-        {hasDelete ? (
-          <DropdownMenuItem variant="destructive" onSelect={() => void onDelete?.()}>
-            <Trash />
-            {t('auto.components.right.sidebar.checks.panel.content.6cc6eace26', 'Delete')}
-          </DropdownMenuItem>
-        ) : null}
         {hasMarkAsBot ? (
           <>
-            {(hasQueue || hasGoToComment || hasEdit || hasDelete) && <DropdownMenuSeparator />}
+            {(hasQueue || hasGoToComment) && <DropdownMenuSeparator />}
             <DropdownMenuItem
               onSelect={() => setPRBotAuthorOverride(comment.author, !isOverriddenBot)}
             >

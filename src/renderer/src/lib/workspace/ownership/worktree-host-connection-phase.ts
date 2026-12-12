@@ -5,12 +5,6 @@ import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views
 import '@/lib/workspace/ownership/connection-context'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
-import '@/store/slices/ssh/runtime-environment-ssh'
-import {
-  selectRuntimeAwareSshConnectionGeneration,
-  selectRuntimeAwareSshStatus
-} from '@/store/slices/ssh/runtime-environment-ssh-selectors'
-import { isConnectingSshStatus } from '@/ssh/ssh-connection-recoverability'
 import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import { isRuntimeOwnedSshTargetId } from '../../../../../shared/execution-host/execution-host'
 import { getOrcadSshDeployment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
@@ -18,10 +12,10 @@ import { isConnectedRuntimeHostState } from '../../../../../shared/remote-runtim
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 
 /**
- * `local`: no SSH target this client dials for the worktree — a local workspace, a
+ * `local`: no remote target this client reaches for the worktree — a local workspace, a
  * runtime-owned target, or an owner that has not resolved yet.
- * `unverifiable`: the owning remote runtime is unreachable or has not published its SSH
- * state, so this client cannot see the target — not evidence that it is down.
+ * `unverifiable`: the owning runtime is unreachable or has not published its state, so this
+ * client cannot see the target — not evidence that it is down.
  */
 export type WorktreeHostConnectionPhase =
   | 'local'
@@ -33,7 +27,7 @@ export type WorktreeHostConnectionPhase =
 export type WorktreeHostConnection = {
   phase: WorktreeHostConnectionPhase
   targetId: string | null
-  /** The remote runtime whose mirrored SSH state owns the target; null for this client's own. */
+  /** The remote runtime whose state owns the target; null for this client's own. */
   environmentId: string | null
   /**
    * The status as published, before `phase` reads an undialed startup target as connecting.
@@ -53,36 +47,10 @@ const LOCAL_HOST_CONNECTION: WorktreeHostConnection = {
   connectedEpoch: null
 }
 
-function derivePhase(
-  state: AppState,
-  targetId: string,
-  environmentId: string | null,
-  publishedStatus: SshConnectionStatus | null
-): WorktreeHostConnectionPhase {
-  if (publishedStatus === null) {
-    return 'unverifiable'
-  }
-  if (publishedStatus === 'connected') {
-    return 'connected'
-  }
-  if (isConnectingSshStatus(publishedStatus)) {
-    return 'connecting'
-  }
-  // Missing startup SSH state means not dialed yet until restoration finishes or degrades.
-  if (
-    environmentId === null &&
-    !state.terminalStartupRestorationReady &&
-    !state.sshConnectionStates.has(targetId)
-  ) {
-    return 'connecting'
-  }
-  return 'unavailable'
-}
-
 /** The shared signal for a caller that already resolved the worktree's connection id. */
 export function resolveWorktreeHostConnection(
   state: AppState,
-  statuses: RuntimeStatuses,
+  _statuses: RuntimeStatuses,
   worktreeId: string | null,
   targetId: string | null | undefined,
   environmentIdOverride?: string | null
@@ -90,30 +58,22 @@ export function resolveWorktreeHostConnection(
   if (!targetId || isRuntimeOwnedSshTargetId(targetId)) {
     return LOCAL_HOST_CONNECTION
   }
-  const environmentId =
-    environmentIdOverride === undefined
-      ? // This phase reads only SSH state; its twin reads the direct connection.
-        runtimeEnvironmentIdUnlessTwin(state, worktreeId)
-      : environmentIdOverride
-  const publishedStatus = selectRuntimeAwareSshStatus(state, statuses, environmentId, targetId)
-  const generation = selectRuntimeAwareSshConnectionGeneration(
-    state,
-    statuses,
-    environmentId,
-    targetId
-  )
+  // Directly dialed remote targets no longer exist; a leftover id stays unverifiable, not down.
   return {
-    phase: derivePhase(state, targetId, environmentId, publishedStatus),
+    phase: 'unverifiable',
     targetId,
-    environmentId,
-    publishedStatus,
-    connectedEpoch: publishedStatus === 'connected' ? `${targetId}:${generation ?? ''}` : null
+    environmentId:
+      environmentIdOverride === undefined
+        ? runtimeEnvironmentIdUnlessTwin(state, worktreeId)
+        : environmentIdOverride,
+    publishedStatus: null,
+    connectedEpoch: null
   }
 }
 
 /**
- * The one reading of a worktree's SSH host that every pane shares, derived from the
- * published SSH state. Panes must not re-derive status or reconnect identity themselves.
+ * The one reading of a worktree's host connection that every pane shares, derived from the
+ * published owner state. Panes must not re-derive status or reconnect identity themselves.
  */
 export function selectWorktreeHostConnectionPhase(
   state: AppState,
@@ -132,7 +92,7 @@ export function selectWorktreeHostConnectionPhase(
 }
 
 /**
- * The SSH connection this client's browser route dials. A recipe VM's target publishes no SSH
+ * The connection this client's browser route rides. A recipe VM's target publishes no dial
  * state, but its server's tunnel runs over that same connection, so the server's state stands in.
  */
 export function resolveBrowserRouteHostConnection(

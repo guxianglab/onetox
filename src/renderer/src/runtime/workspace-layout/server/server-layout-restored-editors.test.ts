@@ -31,10 +31,7 @@ function openedOverSsh(id: string, targetId: string): OpenFile {
     generation: {
       route: { executionHostId: `ssh:${targetId}`, runtimeEnvironmentId: null },
       runtimeConnectionGeneration: null,
-      runtimePairingRevision: undefined,
-      runtimeSshGeneration: null,
-      nestedSshGeneration: null,
-      directSshGeneration: 1
+      runtimePairingRevision: undefined
     },
     ownershipProjection: 'explicit'
   }

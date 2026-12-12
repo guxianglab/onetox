@@ -177,9 +177,6 @@ export function createRepoRemovalActions(
         }
 
         get().clearOrcaHookTrustForRepo(projectId)
-        const { clearRepoSlugCacheEntry } =
-          await import('../../lib/workspace/catalog/repo-slug-index')
-        clearRepoSlugCacheEntry(projectId)
 
         const worktreeIds = [
           ...new Set([

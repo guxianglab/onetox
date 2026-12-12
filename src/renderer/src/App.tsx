@@ -12,7 +12,6 @@ import { SkillFreshnessNudge } from './components/skills/freshness/SkillFreshnes
 import PinnedTabCloseDialog from './components/terminal-pane/layout/close/PinnedTabCloseDialog'
 import RunningTerminalCloseDialog from './components/terminal-pane/layout/close/RunningTerminalCloseDialog'
 import WorktreeBaseFallbackDialog from './components/sidebar/workspace-creation/base-ref-update/WorktreeBaseFallbackDialog'
-import AccountSwitchDialog from './components/provider-accounts/account-switch/AccountSwitchDialog'
 import { UnreadDockBadgeSync } from './attention/unread/UnreadDockBadgeSync'
 import { isWebClientLocation } from './app-shell/platform/web-client-location'
 import { AppBackgroundServices } from './app-shell/AppBackgroundServices'
@@ -32,8 +31,6 @@ import { useAppSessionPersistence } from './app-shell/storage/use-app-session-pe
 import { useAppShellServices } from './app-shell/use-app-shell-services'
 import { useAppStartupHydration } from './app-shell/startup/use-app-startup-hydration'
 import { startNativeChatDraftLoad } from './components/native-chat/drafts/native-chat-draft-startup'
-import { runWslMoveRendererStoreRewrites } from './lib/workspace/persistence/wsl-move-renderer-store-rewrites'
-import { runWslDriveUncRendererStoreRewrites } from './lib/workspace/persistence/wsl-drive-unc-renderer-store-rewrites'
 import { useDocumentAppearance } from './app-shell/appearance/use-document-appearance'
 import {
   useFloatingWorkspacePanel,
@@ -90,10 +87,6 @@ function App(): React.JSX.Element {
   useAppShellServices()
   // Load drafts before the startup chain so no failed step can skip them.
   useEffect(startNativeChatDraftLoad, [])
-  // Committed WSL moves only: the list is empty otherwise, and always with the internal gate closed.
-  useEffect(() => void runWslMoveRendererStoreRewrites(), [])
-  // A Windows-drive conversion's own stores, after the restart that converted the project.
-  useEffect(() => void runWslDriveUncRendererStoreRewrites(), [])
   useAppStartupHydration(onboardingGate.applyStartupOnboardingState)
   useAppSessionPersistence()
   useRuntimeGraphSync()
@@ -165,8 +158,6 @@ function App(): React.JSX.Element {
           <SkillFreshnessNudge />
           {/* One account-link confirm at a time, over whatever screen the owner is on. */}
           <WorktreeBaseFallbackDialog />
-          <AccountSwitchDialog agent="claude" />
-          <AccountSwitchDialog agent="antigravity" />
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
           {/* Mount last: key owners run in registration order, and the global handler must follow them. */}

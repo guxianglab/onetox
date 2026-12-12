@@ -34,7 +34,6 @@ export function captureEditorFileOperationForOwner(
     generation: {
       ...previous,
       runtimeConnectionGeneration: current.runtimeConnectionGeneration,
-      runtimeSshGeneration: current.runtimeSshGeneration,
       runtimePairingRevision:
         environmentId && previous.runtimePairingRevision !== undefined
           ? resolveContinuedRuntimeEnvironmentRevision(

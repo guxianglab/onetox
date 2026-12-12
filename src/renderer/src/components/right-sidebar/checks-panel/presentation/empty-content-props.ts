@@ -14,8 +14,6 @@ export type ChecksPanelEmptyContentModel = Pick<
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'linkedReviewNumber'
-  | 'prNumber'
-  | 'prRefreshState'
   | 'suppressedGitHubPR'
 > &
   Pick<
@@ -30,7 +28,6 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'detachedHeadDisplay'
     | 'emptyRefreshing'
     | 'gitStatusProbeErrorContextKey'
-    | 'hardRefreshError'
     | 'isCreatingPr'
     | 'isPublishingBranch'
     | 'isRemoteOperationActive'
@@ -40,7 +37,6 @@ export type ChecksPanelEmptyContentModel = Pick<
   > &
   Pick<
     ChecksPanelReviewState,
-    | 'checksPanelHasHardRefreshError'
     | 'checksPanelReviewLookup'
     | 'checksPanelReviewLookupResult'
     | 'confirmedReadiness'
@@ -50,7 +46,6 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'hostedReviewCreateCopy'
     | 'hostedReviewCreateProvider'
     | 'hostedReviewCreation'
-    | 'isGitHubReviewContext'
     | 'publishActionHasUncommittedChanges'
     | 'publishActionRemoteStatus'
     | 'sourceControlAiActionsVisible'

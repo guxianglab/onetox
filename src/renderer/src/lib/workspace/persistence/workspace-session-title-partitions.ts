@@ -12,8 +12,7 @@ const SEAM_TERMINAL_TITLE_PARTITION_FIELDS = [
   TERMINAL_TITLE_SCOPE,
   'terminalLayoutsByTabId',
   'localOnlyScrollbackByTabId',
-  'activeWorktreeIdsOnShutdown',
-  'remoteSessionIdsByTabId'
+  'activeWorktreeIdsOnShutdown'
 ] as const
 const SEAM_UNIFIED_TITLE_PARTITION_FIELDS = [
   'unifiedTabs',

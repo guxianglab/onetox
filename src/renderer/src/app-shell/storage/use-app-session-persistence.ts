@@ -9,12 +9,6 @@ import {
   shouldPersistWorkspaceSession
 } from '../../lib/workspace/persistence/workspace-session'
 import { buildWorkspaceSessionHostSnapshots } from '../../lib/workspace/persistence/workspace-session-host-persistence'
-import {
-  desktopRelaysSupported,
-  forgetAcknowledgedDesktopRelays,
-  probeDesktopRelays
-} from '../../lib/workspace/persistence/desktop-relay-writes'
-import type { DesktopRelayWrite } from '../../../../shared/workspace-session/desktop-relay-write'
 import { windowAcknowledgedSessionEntries } from '../../lib/workspace/persistence/workspace-session-acknowledged-entries'
 import {
   createShutdownCheckpointBeforeUnloadHandler,
@@ -46,8 +40,6 @@ export function useAppSessionPersistence(): void {
     if (ORCA_LAYOUT_OWNER_IS_MAIN) {
       forgetWindowLayoutCopies()
     }
-    forgetAcknowledgedDesktopRelays()
-    probeDesktopRelays(window.api.session)
     return subscribeWorkspaceSessionHostWrites({
       store: useAppStore,
       api: window.api.session,
@@ -59,7 +51,6 @@ export function useAppSessionPersistence(): void {
   // Capture renderer-owned state into one synchronous shutdown checkpoint.
   useEffect(() => {
     // Quit can trigger synthetic and native beforeunload. Preserve the first capture before PTY exits unmount panes and empty their buffers.
-    let stagedRelays: DesktopRelayWrite['hosts'] | undefined
     const shutdownCheckpointPersist = createShutdownCheckpointPersist({
       shouldCaptureSession: () => shouldPersistWorkspaceSession(useAppStore.getState()),
       captureTerminalBuffers: () => {
@@ -78,23 +69,15 @@ export function useAppSessionPersistence(): void {
       // Reread after capture setters populate scrollback; the earlier gating snapshot lacks it.
       buildSessionSnapshots: () => {
         const freshState = useAppStore.getState()
-        const { snapshots, desktopRelays } = buildWorkspaceSessionHostSnapshots(
+        return buildWorkspaceSessionHostSnapshots(
           buildWorkspaceSessionPayload(freshState),
-          freshState,
-          // Unsettled at unload: relay ids stay in the snapshots, as for an older main.
-          desktopRelaysSupported(window.api.session) === true
-        )
-        stagedRelays = desktopRelays?.hosts
-        return snapshots
+          freshState
+        ).snapshots
       },
       buildUiPatch: () => buildActiveViewUnloadPatch(useAppStore.getState()),
       hasDirtyOpenFiles: () => useAppStore.getState().openFiles.some((file) => file.isDirty),
       isDegradableShutdownInProgress: () => isWindowCloseCheckpointInProgress(),
-      // Relay ids left the snapshots; a stage without them (durable fallback) leaves main's as they are.
-      stageBeforeUnloadSync: (args) =>
-        window.api.app.stageBeforeUnloadSync(
-          args.sessions.length > 0 && stagedRelays ? { ...args, desktopRelays: stagedRelays } : args
-        )
+      stageBeforeUnloadSync: (args) => window.api.app.stageBeforeUnloadSync(args)
     })
     const shutdownCheckpoint = createShutdownCheckpointGuard(
       shutdownCheckpointPersist.run,

@@ -3,12 +3,13 @@ import { normalizeWorkspaceSessionKeyToWorkspaceId as normalizeWorkspaceSessionK
 import { isTeammateViewHostId } from '../../../../../shared/workspace/identity/teammate-view-owner-name'
 import { contestedPartitionHosts } from '../../../../../shared/workspace-session/workspace-session-contested-primary-host'
 import { isWorkspaceSessionRecord } from '../../../../../shared/workspace-session/workspace-session-host-records'
+import { sendHostEntries, settleSessionWrites } from './workspace-session-host-entries-write'
 import type {
   AcknowledgedWorkspaceSessionEntries,
   WorkspaceSessionEntriesDiff,
-  WorkspaceSessionFieldEntries
+  WorkspaceSessionFieldEntries,
+  SessionWriteOutcome
 } from './workspace-session-acknowledged-entries'
-import { sendHostEntries } from './workspace-session-host-entries-write'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   buildHostSessionRouting,
@@ -17,7 +18,6 @@ import {
   type SessionApi
 } from './workspace-session-host-persistence'
 import type { SessionRelevantField } from './workspace-session'
-import { settleSessionWrites, type SessionWriteOutcome } from './desktop-relay-write-plan'
 import { routingTeammateViews } from './workspace-session-view-routing'
 
 function isContestedWorkspace(
@@ -87,11 +87,9 @@ export function patchWorkspaceSessionEntriesByHost(
   }
   let skipped = false
   const writes = diffs.map(([hostId, diff]) =>
-    sendHostEntries(patchEntries, diff, hostId, acknowledged, undefined, undefined, () => {
+    sendHostEntries(patchEntries, diff, hostId, acknowledged, undefined, () => {
       skipped ||= Object.keys(diff.patch.entries).length > 0
     })
   )
-  return settleSessionWrites(writes, null).then(() =>
-    skipped ? { pendingFields: fields } : undefined
-  )
+  return settleSessionWrites(writes).then(() => (skipped ? { pendingFields: fields } : undefined))
 }

@@ -22,13 +22,6 @@ export function createPreflightApi(): NonNullable<Partial<PreloadApi>['preflight
     git: { installed: false },
     gh: { installed: false, authenticated: false },
     glab: { installed: false, authenticated: false },
-    azureDevOps: {
-      configured: false,
-      authenticated: false,
-      account: null,
-      baseUrl: null,
-      tokenConfigured: false
-    },
     gitea: {
       configured: false,
       authenticated: false,
