@@ -7,7 +7,7 @@ export function makeTestBot(overrides: Partial<Bot> = {}): Bot {
     hostId: 'local',
     folder: 'reviewer',
     folderWorkspaceId: 'w1',
-    agent: 'codex',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     permissionMode: 'ask',

@@ -28,7 +28,7 @@ function remoteAsk(state: BotGroupRemoteAsk['state']): BotGroupRemoteAsk {
     joinedAfter: 0,
     name: 'Scout',
     avatar: null,
-    agent: 'claude',
+    agent: 'opencode',
     requestId: 'request',
     state,
     error: "Couldn't reach Studio. It is asleep. Post again to retry.",

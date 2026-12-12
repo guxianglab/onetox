@@ -100,10 +100,6 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
   'cdp-screenshot-stitch-worker-entry': 256 * 1024
 }
 
-const WATCHDOG_WORKER_CLOSURE_BUDGETS: Readonly<
-  Record<(typeof WATCHDOG_WORKER_ENTRY_NAMES)[number], number>
-> = {}
-
 const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   Record<
     | (typeof SESSION_SCANNER_WORKER_ENTRY_NAMES)[number]
@@ -269,7 +265,6 @@ export function createMainChunkBudgetGuardPlugin(): Plugin {
       if (options.minify !== 'dce-only') {
         for (const [workerName, budgetBytes] of [
           ...Object.entries(LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS),
-          ...Object.entries(WATCHDOG_WORKER_CLOSURE_BUDGETS),
           ...Object.entries(SESSION_SCANNER_CLOSURE_BUDGETS),
           ...Object.entries(ZOD_ISOLATED_CLOSURE_BUDGETS),
           ...Object.entries(PACKED_WORKER_CLOSURE_BUDGETS)

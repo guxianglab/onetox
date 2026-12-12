@@ -274,7 +274,6 @@ export function buildDefaultSettings(args: {
     agentPermissionDefault: 'full-access',
     agentPermissionOverrides: {},
     agentStatusHooksEnabled: true,
-    claudeSubagentNavigationEnabled: true,
     agentWorkspaceTrustEnabled: true,
     agentWorkspaceTrustExistingReposMigrated: true,
     codexTerminalServerIsolation: true,
