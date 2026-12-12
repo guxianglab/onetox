@@ -65,7 +65,7 @@ export function sshConfigHostAlias(remoteUrl: string): string | null {
   if (!identity || identity.host === 'github.com') {
     return null
   }
-  return rawSshTransportHost(remoteUrl) ?? identity.host
+  return rawSshTransportHost(remoteUrl) ?? identity.host ?? null
 }
 
 export function parseRemoteIdentity(remoteUrl: string): GitHubRepositoryIdentity | null {

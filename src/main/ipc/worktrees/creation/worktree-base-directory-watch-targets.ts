@@ -16,8 +16,7 @@ import { mapWithConcurrency } from '../../../../shared/concurrency/map-with-conc
 import { getWorktreeMirrorDistro } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
   computeWorkspaceRoot,
-  getWorktreePathSettings,
-  workspaceRootMirrorsIntoWsl
+  getWorktreePathSettings
 } from '../paths/worktree-logic'
 import { shouldEmitBoundedWarning } from '../bounded-warning-dedupe'
 import { resolveWorktreeCommonGitDirectory } from './worktree-common-git-directory'
@@ -28,7 +27,6 @@ import type {
 } from './worktree-base-directory-event-filter'
 
 const missingRootWarnings = new Set<string>()
-const skippedWslWarnings = new Set<string>()
 
 export const WORKTREE_BASE_TARGET_RESOLUTION_CONCURRENCY = 8
 
@@ -64,12 +62,6 @@ async function addTarget(
     path: watchedPath,
     repos: new Map([[config.repoId, config]])
   })
-}
-
-function warnSkippedWslRoot(repoId: string, workspaceRoot: string): void {
-  if (shouldEmitBoundedWarning(skippedWslWarnings, `${repoId}:${workspaceRoot}`)) {
-    console.warn(`[worktree-base-watcher] skipping WSL worktree root watcher for ${workspaceRoot}`)
-  }
 }
 
 async function maybeAddBaseTarget(
@@ -159,5 +151,4 @@ export async function buildWorktreeBaseDirectoryWatchTargets(
 
 export function clearWorktreeBaseDirectoryWatchTargetWarnings(): void {
   missingRootWarnings.clear()
-  skippedWslWarnings.clear()
 }

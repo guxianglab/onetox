@@ -6,8 +6,6 @@ export type PausedAccounts = Partial<Record<AutomaticAccountSwitchProvider, stri
 
 export const PausedAccountsSchema = lazyZodSchema(() =>
   z.object({
-    claude: z.array(z.string()).optional(),
-    codex: z.array(z.string()).optional(),
     antigravity: z.array(z.string()).optional()
   } satisfies Record<AutomaticAccountSwitchProvider, z.ZodType>)
 )
@@ -22,29 +20,16 @@ export function readPausedAccountIds(
   )
 }
 
-export function normalizePausedAccounts(
-  raw: unknown,
-  rosters?: {
-    claude?: readonly { id: string }[]
-    codex?: readonly { id: string }[]
-  }
-): PausedAccounts {
+export function normalizePausedAccounts(raw: unknown): PausedAccounts {
   if (!raw || typeof raw !== 'object') {
     return {}
   }
   const result: PausedAccounts = {}
   for (const [key, value] of Object.entries(raw)) {
-    if ((key === 'claude' || key === 'codex' || key === 'antigravity') && Array.isArray(value)) {
-      const allowed =
-        key !== 'antigravity' && rosters?.[key]
-          ? new Set(rosters[key].map((account) => account.id))
-          : null
+    if (key === 'antigravity' && Array.isArray(value)) {
       const ids = [
         ...new Set(
-          value.filter(
-            (v): v is string =>
-              typeof v === 'string' && v.length > 0 && (!allowed || allowed.has(v))
-          )
+          value.filter((v): v is string => typeof v === 'string' && v.length > 0)
         )
       ]
       if (ids.length > 0) {

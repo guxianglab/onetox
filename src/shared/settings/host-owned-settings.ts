@@ -39,7 +39,7 @@ export type AutomaticAccountSwitchSettings = {
     Record<AutomaticAccountSwitchProvider, { through?: unknown }>
   >
 }
-export const AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS = ['claude', 'codex', 'antigravity'] as const
+export const AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS = ['antigravity'] as const
 export const DEFAULT_ACCOUNT_COOLDOWN_MS = 5 * 60 * 60 * 1000
 const MAX_HANDLED_SWITCH_CUTS = 64
 

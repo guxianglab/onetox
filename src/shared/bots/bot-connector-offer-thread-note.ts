@@ -8,18 +8,12 @@ import { CONNECTOR_OFFER_NAMES, addAccessWhat, type ConnectorOffer } from './bot
 
 type ThreadLink = Pick<ExternalConversationLink, 'source' | 'bot' | 'place'>
 
-/** The card does beyond the offer itself; nothing extra remains for removed connectors. */
-export type ConnectorOfferCardKind = Record<string, never>
-
 /**
  * The line the bot ends a Slack answer with. Orca Cloud puts its "Open this thread in Orca" link under
  * a Slack answer that asks, in English and on one line, to open, answer or check something in Orca,
  * so this line always starts "Open Orca to" (pinned against the cloud's pattern in the tests).
  */
-export function connectorOfferOpenLine(
-  offer: ConnectorOffer,
-  _kind: ConnectorOfferCardKind = {}
-): string {
+export function connectorOfferOpenLine(offer: ConnectorOffer): string {
   if (offer.signIn || offer.source === 'webhook') {
     return 'Open Orca to sign in to Orca Cloud.'
   }
@@ -38,15 +32,14 @@ export function connectorOfferOpenLine(
 export function connectorOfferThreadNote(
   botId: string,
   link: ThreadLink | null | undefined,
-  offer: ConnectorOffer,
-  kind: ConnectorOfferCardKind = {}
+  offer: ConnectorOffer
 ): string | null {
   if (!link || link.bot?.botId !== botId) {
     return null
   }
   const shown = `The card shows only in Orca, not in ${conversationPlaceText(link)}, so don't say it is there. Your final message goes there.`
   if (link.source === 'slack') {
-    return `${shown} End it with this line, word for word and in English even if the rest is in another language, and put no table in that message: "${connectorOfferOpenLine(offer, kind)}" Orca then adds a link to this chat under it, so don't write one yourself.`
+    return `${shown} End it with this line, word for word and in English even if the rest is in another language, and put no table in that message: "${connectorOfferOpenLine(offer)}" Orca then adds a link to this chat under it, so don't write one yourself.`
   }
   const linear =
     link.source === 'linear'

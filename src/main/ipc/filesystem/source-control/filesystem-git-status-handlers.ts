@@ -35,7 +35,6 @@ import { applyGitStatusUpstreamRefWatchRequest } from '../../worktrees/git/git-s
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
 import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { broadcastWhenRefusedWslDistroRuns } from '../../preflight/preflight-wsl-refusal-retry'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
 export async function registerFilesystemGitStatusHandlers(

@@ -23,12 +23,6 @@ import { isRemovedFolderWorkspaceInstance } from '../../../workspaces/catalog/fo
 import { resolveWorktreeMetaOwner } from '../../../persistence/host-qualified-worktree-meta'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'
-import {
-  isWslMoveSourceHost,
-  isWslMoveWorkspaceBlocked,
-  shouldDropWslMoveProjectUpdate,
-  wslMoveProjectRefForWorkspace
-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { OWNER_RPC_CALLER_SCOPE } from '../../../runtime/rpc/callers/rpc-caller-scope'
 
 export function registerWorktreeMetadataHandlers(
@@ -52,16 +46,6 @@ export function registerWorktreeMetadataHandlers(
           : parseExecutionHostId(args.executionHostId)?.id
       if (args.executionHostId !== undefined && !executionHostId) {
         throw new Error('Invalid execution host identity.')
-      }
-      if (
-        isWslMoveSourceHost(executionHostId) &&
-        shouldDropWslMoveProjectUpdate(
-          store,
-          wslMoveProjectRefForWorkspace(args.worktreeId),
-          args.updates
-        )
-      ) {
-        return null
       }
       const validatedUpdates = normalizeLinkedWorkItemFields(args.updates)
       const updates =
