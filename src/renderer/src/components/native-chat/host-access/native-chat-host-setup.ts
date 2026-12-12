@@ -28,7 +28,6 @@ import {
 import type { AgentCliUpdateView } from '@/components/agent-cli-update/use-agent-cli-update'
 import { useNativeChatCliUpdate } from './native-chat-cli-update'
 import { openAgentSettingsAction } from '@/components/settings/navigation/open-agent-settings'
-import { useNativeChatAgySignIn } from './native-chat-agy-sign-in'
 import { useNativeChatUnresolvedFailureRows } from './use-native-chat-unresolved-failure-rows'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { didLatestAutomaticSwitchMoveTo } from '../../../../../shared/agent-session/journal/automatic-switch-note'
@@ -197,14 +196,6 @@ function useNativeChatSignIn(
       }) ?? (platform === 'win32' ? null : 'posix')
     )
   })
-  // agy signs in from Orca, so its terminal command (`system`) never runs from here.
-  const antigravity = useNativeChatAgySignIn(
-    input.agent,
-    input.account,
-    input.target,
-    input.failure,
-    signInFailureRows
-  )
   // Why local only: a remote host's Command setting lives in that host's settings.
   const commandOverride = useAppStore((s) =>
     input.target.kind === 'local' && isTuiAgent(input.agent)
@@ -222,7 +213,7 @@ function useNativeChatSignIn(
   const displayCommand = agentSessionSignInDisplayCommand(input.agent, signInOptions)
   const viaTerminal = useNativeChatTerminalSignIn(input, terminal, command, displayCommand)
   // A managed account owns sign-in: a terminal login after it succeeds would sign in another account.
-  return accountId ? managed : (antigravity ?? viaTerminal)
+  return accountId ? managed : viaTerminal
 }
 
 function useNativeChatInstall(
@@ -302,9 +293,7 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
   // One terminal for both, so a double press across them can't open two.
   const terminal = useNativeChatHostCommandTerminal(input)
   const signIn = useNativeChatSignIn(input, terminal, accountId)
-  // Antigravity vault labels only apply when agy's Google login serves this chat (`signIn !== null`).
-  const signInAccountLabel =
-    input.agent === 'antigravity' && signIn === null ? undefined : rawSignInAccountLabel
+  const signInAccountLabel = rawSignInAccountLabel
   const install = useNativeChatInstall(input, terminal)
   const update = useNativeChatCliUpdate(input.target, input.agent, input.onRechecked)
   const unresolvedFailureRows = useNativeChatUnresolvedFailureRows(input.journalItems)

@@ -1,6 +1,5 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { openAntigravitySignInSettings } from '@/components/provider-accounts/open-antigravity-sign-in-settings'
 import { agentSessionSetupFor } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import type { AgentSessionAccountKind } from '../../../../../shared/agent-session/failures/agent-session-availability'
 import type { AgentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
@@ -82,23 +81,6 @@ export function nativeChatSignInNoticeView(
     return null
   }
   const entry = agentSessionSetupFor(input.agent)
-  // Antigravity signs agy in from here where agy's login serves the chat (setup offers it), else
-  // Settings has the saved method: a key, gcloud or Enterprise's project.
-  if (entry?.agent === 'antigravity' && !input.setup?.signIn) {
-    const host = input.setup?.host
-    return {
-      signedIn: false,
-      button: {
-        label: t('accounts.antigravity.signInEllipsis', 'Sign in…'),
-        description: t(
-          'components.native-chat.signInNotice.opensAntigravitySettings',
-          'Opens Settings → Accounts → Antigravity'
-        ),
-        busy: false,
-        onClick: () => openAntigravitySignInSettings(host)
-      }
-    }
-  }
   const signIn = input.setup?.signIn
   if (!signIn) {
     return null
@@ -137,12 +119,6 @@ function signInDescription(
   signIn: NativeChatSignIn,
   t: Translate
 ): string {
-  if (entry?.agent === 'antigravity') {
-    return t(
-      'components.native-chat.signInNotice.signsInAgy',
-      'Signs agy in with Google in your browser'
-    )
-  }
   if (!signIn.loginCommand && entry?.agent === 'codex') {
     return t(
       'components.native-chat.signInNotice.signsInCodexAccount',
