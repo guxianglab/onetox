@@ -26,7 +26,7 @@ function openBotLink(outcome: BotDeepLinkOutcome): void {
       { workspaceId, sessionId },
       {
         present: (result) => {
-          if (result.kind === 'failed') {
+          if (result !== 'activated') {
             toast.info(
               translate('bots.deepLink.missing', "That conversation isn't open on this computer.")
             )

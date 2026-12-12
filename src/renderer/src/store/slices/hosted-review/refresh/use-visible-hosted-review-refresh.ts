@@ -16,7 +16,7 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
     const selectReferences = createWorkspaceReferenceRefreshTargetsSelector({
       selectedOnly: isWebClientLocation()
     })
-    let referenceTargets: ReturnType<typeof selectReferences> = []
+    let referenceTargets: readonly ReturnType<typeof selectReferences>[number][] = []
     let referenceInputs = referenceTargets
     const { update: applyTargets, dispose: stopFollowingCadence } = followOwningHostCadence(
       () => [...referenceTargets],

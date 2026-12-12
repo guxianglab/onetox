@@ -175,8 +175,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     normalizedSparseDirectories,
     effectivePresetId,
     sparseError,
-    parsedLinkedIssueNumber,
-    effectiveLinkedPR,
     currentYamlHooks,
     setupConfig,
     setupSupport,

@@ -4,7 +4,6 @@ import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/e
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { noteLiveRepoCatalogApplied } from '../../repos/saved-host-catalog-rows'
-import { replacedDistroGhostState } from '../../repos/replaced-distro-ghost.test-fixture'
 import { createTestStore } from '../../testing/app-store-test-fixture'
 import { makeTab } from '../testing/terminal-tab.test-fixture'
 import { buildRuntimeSessionPlaceholders } from './workspace-terminal-placeholders'
@@ -59,7 +58,7 @@ describe('session hydration once a WSL host’s project list is known', () => {
     terminalLayoutsByTabId: {}
   }
 
-  async function hydrateAfterSeed(savedRepos: Repo[], live = false, ghost = false) {
+  async function hydrateAfterSeed(savedRepos: Repo[], live = false) {
     vi.stubGlobal('api', {
       ...window.api,
       repos: {
@@ -68,7 +67,7 @@ describe('session hydration once a WSL host’s project list is known', () => {
       }
     })
     const store = createTestStore()
-    store.setState({ repos: [], worktreesByRepo: {}, ...(ghost ? replacedDistroGhostState() : {}) })
+    store.setState({ repos: [], worktreesByRepo: {} })
     await store.getState().seedReposFromHostCatalogSnapshots()
     if (live) {
       noteLiveRepoCatalogApplied(store.getState, HOST)
@@ -106,14 +105,5 @@ describe('session hydration once a WSL host’s project list is known', () => {
   // Any other absence may be an unready or filtered list, so it only hides the workspace.
   it('keeps them when the live list lacks a project the move journal does not name', async () => {
     expectWorkspaceKept(await hydrateAfterSeed([hostRepo('other')], true))
-  })
-
-  // Tabs stay and age out, as for any dropped project.
-  it('drops only the replaced distro’s row and binding when a live list already lacks it', async () => {
-    const state = await hydrateAfterSeed([hostRepo('other')], true, true)
-    expect(state.repos.map((repo) => repo.id)).toEqual(['other'])
-    expect(state.worktreesByRepo['repo-p1'] ?? []).toEqual([])
-    expect(state.tabsByWorktree[KEY]?.map((tab) => tab.id)).toEqual(['tab-1'])
-    expect(state.restoredRuntimeHostIdByWorkspaceSessionKey).toEqual({})
   })
 })

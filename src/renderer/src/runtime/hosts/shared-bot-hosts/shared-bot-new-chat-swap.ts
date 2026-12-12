@@ -26,7 +26,7 @@ export async function swapSharedBotNewChat(
   )
   const opened =
     (await openExistingStructuredSession({ workspaceId, sessionId }, { present: () => {} })) ===
-    'opened'
+    'activated'
   if (opened) {
     useAppStore.getState().closeUnifiedTab(tab.id)
   }

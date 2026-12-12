@@ -32,7 +32,6 @@ export function useComposerSourceState(
       target.workspaceIdentityState.setBranchNameOverridePreservesNameEdits,
     setCreateError: target.asyncComposerState.setCreateError,
     setForkPushWarning: target.workspaceIdentityState.setForkPushWarning,
-    setLinkDebouncedQuery: target.asyncComposerState.setLinkDebouncedQuery,
     setLinkPopoverOpen: target.asyncComposerState.setLinkPopoverOpen,
     setLinkQuery: target.asyncComposerState.setLinkQuery,
     setLinkedGitLabIssue: target.workspaceIdentityState.setLinkedGitLabIssue,

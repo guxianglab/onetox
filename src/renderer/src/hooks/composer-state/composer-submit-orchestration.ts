@@ -11,7 +11,7 @@ import { useQuickSubmitAction } from './submission/quick-submit-action'
 
 export function useComposerSubmitOrchestration(
   target: ComposerTargetState,
-  external: ComposerExternalSyncState,
+  _external: ComposerExternalSyncState,
   source: ComposerSourceState
 ): ComposerSubmitState {
   const folderSubmitOrchestration = useFolderSubmitOrchestration({
@@ -33,8 +33,6 @@ export function useComposerSubmitOrchestration(
     note: target.sourceContextState.note,
     onCreated: target.composerTargetStore.onCreated,
     persistDraft: target.composerTargetStore.persistDraft,
-    resolvePendingSmartGitHubSubmit:
-      external.githubSubmitResolution.resolvePendingSmartGitHubSubmit,
     selectedProjectGroup: target.initialTargetState.selectedProjectGroup,
     setCreateError: target.asyncComposerState.setCreateError,
     setCreating: target.asyncComposerState.setCreating,
@@ -57,14 +55,12 @@ export function useComposerSubmitOrchestration(
     branchNameOverride: target.workspaceIdentityState.branchNameOverride,
     compareBaseRef: target.workspaceIdentityState.compareBaseRef,
     disabledTuiAgents: target.workspaceIdentityState.disabledTuiAgents,
-    effectiveLinkedPR: target.derivedComposerState.effectiveLinkedPR,
     decisions: target.composerTargetStore.decisions,
     fallbackCreatureName: target.derivedComposerState.fallbackCreatureName,
     lastAutoNameRef: target.asyncComposerState.lastAutoNameRef,
     linkedGitLabMR: target.workspaceIdentityState.linkedGitLabMR,
     linkedWorkItem: target.sourceContextState.linkedWorkItem,
     name: target.sourceContextState.name,
-    parsedLinkedIssueNumber: target.derivedComposerState.parsedLinkedIssueNumber,
     pushTarget: target.workspaceIdentityState.pushTarget
   })
   const quickSubmitPreparation = useQuickSubmitPreparation({
@@ -125,7 +121,6 @@ export function useComposerSubmitOrchestration(
     telemetrySource: target.composerTargetStore.telemetrySource
   })
   const quickSubmitAction = useQuickSubmitAction({
-    effectiveLinkedPR: target.derivedComposerState.effectiveLinkedPR,
     executeQuickCreation: quickCreationExecution.executeQuickCreation,
     fallbackCreatureName: target.derivedComposerState.fallbackCreatureName,
     isProjectGroupTarget: target.runtimeTargetSelection.isProjectGroupTarget,
@@ -134,11 +129,8 @@ export function useComposerSubmitOrchestration(
     linkedWorkItem: target.sourceContextState.linkedWorkItem,
     name: target.sourceContextState.name,
     onCreated: target.composerTargetStore.onCreated,
-    parsedLinkedIssueNumber: target.derivedComposerState.parsedLinkedIssueNumber,
     repoId: target.initialTargetState.repoId,
     requiresExplicitSetupChoice: target.derivedComposerState.requiresExplicitSetupChoice,
-    resolvePendingSmartGitHubSubmit:
-      external.githubSubmitResolution.resolvePendingSmartGitHubSubmit,
     selectedRepo: target.runtimeTargetSelection.selectedRepo,
     selectedRepoRequiresConnection: target.runtimeTargetSelection.selectedRepoRequiresConnection,
     selectedTargetNeedsVisibleHost: target.runtimeTargetSelection.selectedTargetNeedsVisibleHost,

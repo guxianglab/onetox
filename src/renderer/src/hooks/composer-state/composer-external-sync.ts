@@ -35,8 +35,7 @@ export function useComposerExternalSync(target: ComposerTargetState): ComposerEx
     setSetupDecision: target.asyncComposerState.setSetupDecision,
     setupConfig: target.derivedComposerState.setupConfig,
     setupPolicy: target.derivedComposerState.setupPolicy,
-    shouldWaitForSetupCheck: target.derivedComposerState.shouldWaitForSetupCheck,
-    sshConnectedGeneration: 0
+    shouldWaitForSetupCheck: target.derivedComposerState.shouldWaitForSetupCheck
   })
   return {
     linkedItemLookupEffects

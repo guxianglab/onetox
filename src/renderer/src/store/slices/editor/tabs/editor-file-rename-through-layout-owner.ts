@@ -82,8 +82,8 @@ export function renameEditorFilesThroughLayoutOwner(
   if (!planned.ok) {
     return planned
   }
-  const before = new Map(state.openFiles.map((file) => [file.id, file]))
-  const after = new Map((planned.patch.openFiles ?? []).map((file) => [file.id, file]))
+  const before = new Map(state.openFiles.map((file) => [file.id, file] as const))
+  const after = new Map((planned.patch.openFiles ?? []).map((file) => [file.id, file] as const))
   const rekeyHere = (own: readonly OpenFilePathRekey[]) => (s: AppState) => {
     const next = rekeyOpenFilesPatch(s, own, moveOperationId)
     if (!next.ok) {

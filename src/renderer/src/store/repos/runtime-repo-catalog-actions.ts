@@ -26,11 +26,6 @@ import { getRuntimeTargetHostId } from '../../runtime/rpc/targets/runtime-client
 import { mergeFetchedHostProjectCatalog } from '../../../../shared/project/catalog/project-compatibility-host-merge'
 import { scheduleSafeAutoForkSync } from './safe-auto-fork-sync'
 import { noteLiveRepoCatalogApplied } from './saved-host-catalog-rows'
-import { dropReplacedDistroSessionBindings } from './live-catalog-stale-bindings'
-import {
-  withWslMovedRepoIds,
-  withWslMovedSetupScriptDismissals
-} from './wsl-moved-repo-ui-retention'
 
 export function createRuntimeRepoCatalogActions(
   set: Parameters<StateCreator<AppState>>[0],
@@ -130,22 +125,14 @@ export function createRuntimeRepoCatalogActions(
             ...mergedProjectCompatibility,
             activeRepoId:
               s.activeRepoId && validRepoIds.has(s.activeRepoId) ? s.activeRepoId : null,
-            filterRepoIds: retainValidFilterRepoIds(
-              s.filterRepoIds,
-              withWslMovedRepoIds(validRepoIds, s.wslMovedProjects)
-            ),
-            setupScriptPromptDismissedRepoIds: withWslMovedSetupScriptDismissals(
+            filterRepoIds: retainValidFilterRepoIds(s.filterRepoIds, validRepoIds),
+            setupScriptPromptDismissedRepoIds: filterSetupScriptPromptDismissalsToValidRepos(
               s.setupScriptPromptDismissedRepoIds,
-              filterSetupScriptPromptDismissalsToValidRepos(
-                s.setupScriptPromptDismissedRepoIds,
-                validRepoHostIdentities
-              ),
-              s.wslMovedProjects
+              validRepoHostIdentities
             )
           }
         })
         noteLiveRepoCatalogApplied(get, targetHostId)
-        dropReplacedDistroSessionBindings(set, get, targetHostId, catalog.repos)
         scheduleSafeAutoForkSync(finalizedHostRepos)
         return finalizedHostRepos
       } catch (err) {

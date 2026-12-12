@@ -250,7 +250,8 @@ export function buildAgentStatusLiveEntry(
     existing,
     launchConfigSource,
     retainsResumableRecoveryIdentity,
-    commandCodeNewTurn,
+    // Command-code turn boundaries are gone with that agent; facts take the default path.
+    commandCodeNewTurn: false,
     updatedAt
   })
   return {
@@ -265,6 +266,6 @@ export function buildAgentStatusLiveEntry(
     registryEntry,
     registryMatched,
     retainsResumableRecoveryIdentity,
-    commandCodeNewTurn
+    commandCodeNewTurn: false
   }
 }

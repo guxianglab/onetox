@@ -36,7 +36,6 @@ export function createGitRemoteSync(
         if (shouldForcePushWithLeaseForUpstream(upstreamStatusBeforePull)) {
           try {
             await pushRuntimeGit(context, { pushTarget, forceWithLease: true })
-            pushed = true
           } catch (error) {
             toast.error(
               resolveRemoteOperationErrorMessage(error, {
@@ -54,7 +53,6 @@ export function createGitRemoteSync(
           if (upstreamStatus.ahead > 0) {
             try {
               await pushRuntimeGit(context, { pushTarget })
-              pushed = true
             } catch (error) {
               // Why: frame as Sync, not the inner push — the user clicked Sync and didn't directly invoke this push.
               toast.error(

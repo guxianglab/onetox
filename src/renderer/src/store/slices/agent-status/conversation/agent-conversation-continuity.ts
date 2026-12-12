@@ -28,7 +28,7 @@ export function normalizedConversationPrompt(prompt: string | undefined): string
 export function classifyConversationContinuity(
   previous: AgentConversationContinuity | undefined,
   source: AgentConversationSource,
-  agentType: AgentStatusEntry['agentType'],
+  _agentType: AgentStatusEntry['agentType'],
   confirmedProvider: boolean
 ): {
   successor: boolean

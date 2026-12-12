@@ -37,7 +37,6 @@ import { createPinnedTabCloseConfirmSlice } from './slices/tabs/pinned-tab-close
 import { createRecentlyClosedTerminalTabsSlice } from './terminals/tabs/recently-closed-terminal-tabs'
 import { createRecentlyClosedTabsSlice } from './slices/tabs/recently-closed-tabs'
 import { createOrcaProfilesSlice } from './slices/orca-profiles/create-orca-profiles-slice'
-import { createNewIssueDraftSlice } from './slices/task-creation/new-issue-draft'
 import { createFeedbackDraftSlice } from './slices/feedback/feedback-draft'
 import { createTaskCreationDraftsSlice } from './slices/task-creation/task-creation-drafts'
 import { createAgentCliUpdatesSlice } from './slices/runtime-host-updates/agent-cli-updates'
@@ -126,7 +125,6 @@ export const useAppStore = create<AppState>()(
               ...createRecentlyClosedTerminalTabsSlice(...a),
               ...createRecentlyClosedTabsSlice(...a),
               ...createOrcaProfilesSlice(...a),
-              ...createNewIssueDraftSlice(...a),
               ...createFeedbackDraftSlice(...a),
               ...createTaskCreationDraftsSlice(...a),
               ...createAgentCliUpdatesSlice(...a),

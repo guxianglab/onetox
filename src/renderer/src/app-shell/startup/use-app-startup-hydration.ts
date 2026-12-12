@@ -32,8 +32,6 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { listRuntimeSessionHostsForStartup } from './startup-runtime-session-hosts'
 import { mapWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
-import { collectWslMovedWorkspaceKeysFromSession } from '../../store/repos/wsl-moved-projects'
-import { wslMovedSessionReadApi } from '../../store/repos/wsl-moved-local-session-rows'
 import { ensureLocalRuntimeCapabilities } from '../../runtime/hosts/capabilities/local-runtime-capabilities'
 import {
   finishStartupWorktreeHydration,
@@ -98,9 +96,6 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
           listRuntimeSessionHostsForStartup
         )
         runtimeHostsPromise.catch(() => {})
-        // Before the session read: a moved project's local rows must leave before the host's merge in.
-        // Started before the repo list too; this startup load does not prune, so it need not wait.
-        const wslMovedProjectsPromise = useAppStore.getState().fetchWslMovedProjects()
         // Desktop-only read; must land before the first live host catalog so that answer can drop deleted projects.
         const hostCatalogSeedPromise = timeRendererStartupStep('seed-host-repo-catalogs', () =>
           useAppStore.getState().seedReposFromHostCatalogSnapshots()
@@ -121,21 +116,17 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
             actions.fetchFolderWorkspacesForAllHosts({ remoteHosts: 'skip' })
           )
         })()
-        const sessionReadPromise = Promise.all([
-          runtimeHostsPromise,
-          wslMovedProjectsPromise,
-          hostCatalogSeedPromise
-        ]).then(([startupRuntimeHosts]) =>
-          // Restore cached runtime-host partitions without network waits; skip unreadable ones.
-          timeRendererStartupStep('session-get', () =>
-            fetchWorkspaceSessionWithRuntimeHostOwners(
-              // A moved workspace's retained rows share tab ids with its host's live ones.
-              wslMovedSessionReadApi(useAppStore.getState().wslMovedProjects),
-              useAppStore.getState().repos,
-              startupRuntimeHosts.hostIds,
-              startupRuntimeHosts.sshHostIdByRuntimeHostId
+        const sessionReadPromise = Promise.all([runtimeHostsPromise, hostCatalogSeedPromise]).then(
+          ([startupRuntimeHosts]) =>
+            // Restore cached runtime-host partitions without network waits; skip unreadable ones.
+            timeRendererStartupStep('session-get', () =>
+              fetchWorkspaceSessionWithRuntimeHostOwners(
+                window.api.session,
+                useAppStore.getState().repos,
+                startupRuntimeHosts.hostIds,
+                startupRuntimeHosts.sshHostIdByRuntimeHostId
+              )
             )
-          )
         )
         const hydrationSessionChain = sessionReadPromise.then(async (sessionRead) => {
           const hydrationRepoIds = collectWorktreeHydrationRepoIdsFromSession(
@@ -179,14 +170,7 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
         )
         if (!cancelled) {
           const sessionHydrationOptions = {
-            additionalValidWorkspaceKeys: collectFolderWorkspaceKeysFromSession(
-              sessionRead.session
-            ),
-            wslMovedChatWorkspaceKeys: collectWslMovedWorkspaceKeysFromSession(
-              sessionRead.session,
-              useAppStore.getState().wslMovedProjects,
-              sessionRead.runtimeHostIdByWorkspaceSessionKey
-            )
+            additionalValidWorkspaceKeys: collectFolderWorkspaceKeysFromSession(sessionRead.session)
           }
           timeRendererStartupSyncStep('hydrate-session-stores', () => {
             // The read's host-ownership fields are named as the hydration options it feeds.

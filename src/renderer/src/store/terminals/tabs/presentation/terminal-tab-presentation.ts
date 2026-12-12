@@ -30,7 +30,6 @@ export function createTerminalTabPresentationActions(
   TerminalSlice,
   | 'updateTabTitle'
   | 'updateTabTitles'
-  | 'setAiVaultTabTitle'
   | 'setGeneratedTabTitleFromAgentPrompt'
   | 'setGeneratedTabTitlesFromAgentPrompts'
   | 'clearTabLaunchAgent'

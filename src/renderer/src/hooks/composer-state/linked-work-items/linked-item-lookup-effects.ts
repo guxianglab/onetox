@@ -15,7 +15,6 @@ type LinkedItemLookupEffectsInput = Pick<
   | 'setupConfig'
   | 'setupPolicy'
   | 'shouldWaitForSetupCheck'
-  | 'sshConnectedGeneration'
 >
 
 import { canUseRepoBackedComposerSources } from '@/lib/workspace/creation/new-workspace-ssh-gate'
@@ -35,8 +34,7 @@ export function useLinkedItemLookupEffects(input: LinkedItemLookupEffectsInput) 
     setSetupDecision,
     setupConfig,
     setupPolicy,
-    shouldWaitForSetupCheck,
-    sshConnectedGeneration
+    shouldWaitForSetupCheck
   } = input
 
   const canPrefetchSelectedRepoWorkItems = canUseRepoBackedComposerSources({
@@ -44,8 +42,8 @@ export function useLinkedItemLookupEffects(input: LinkedItemLookupEffectsInput) 
     status: selectedRepoSshStatus
   })
 
-  const prefetchSshConnectedGeneration =
-    selectedRepoConnectionId && selectedRepoSshStatus === 'connected' ? sshConnectedGeneration : 0
+  // Direct SSH hosts are gone; no reconnect can gate prefetching, so this stays neutral.
+  const prefetchSshConnectedGeneration = 0
 
   useEffect(() => {
     if (!repoId || !selectedRepoIsGit || !canPrefetchSelectedRepoWorkItems) {
@@ -55,7 +53,6 @@ export function useLinkedItemLookupEffects(input: LinkedItemLookupEffectsInput) 
   }, [
     baseBranch,
     canPrefetchSelectedRepoWorkItems,
-    prefetchSshConnectedGeneration,
     prefetchWorktreeCreateBase,
     repoId,
     selectedRepoIsGit

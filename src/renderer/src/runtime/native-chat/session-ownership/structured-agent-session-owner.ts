@@ -11,6 +11,7 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
+import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { isTwinWorkspace, namedHostForOwnerRef } from '@/lib/workspace/ownership/resolve-owner'
 import { recordedWorkspaceOwner } from '@/lib/workspace/ownership/recorded-workspace-owner'
@@ -37,7 +38,7 @@ export function structuredAgentSessionTargetForHost(
  * serves; neither falls back to this machine.
  */
 export function resolveStructuredAgentSessionOwner(
-  state: WorktreeRuntimeOwnerState,
+  state: WorktreeOperationRouteState,
   worktreeId: string
 ): ExecutionHostId | null {
   // Owner resolution detects folder twins and active twins lacking host choice; default-local fallback would misroute them.
@@ -56,7 +57,7 @@ export function resolveStructuredAgentSessionOwner(
  * from before that stamp existed resolves from its workspace; null when neither names a runtime.
  */
 export function structuredAgentSessionTargetForTab(
-  state: WorktreeRuntimeOwnerState,
+  state: WorktreeOperationRouteState,
   tab: Pick<Tab, 'worktreeId' | 'executionHostId'>
 ): RuntimeClientTarget | null {
   return structuredAgentSessionTargetForHost(structuredAgentSessionOwnerForTab(state, tab))
@@ -64,7 +65,7 @@ export function structuredAgentSessionTargetForTab(
 
 /** The host recorded for an existing chat, as a string a store selector can compare. */
 export function structuredAgentSessionOwnerForTab(
-  state: WorktreeRuntimeOwnerState,
+  state: WorktreeOperationRouteState,
   tab: Pick<Tab, 'worktreeId' | 'executionHostId'>
 ): ExecutionHostId | null {
   return tab.executionHostId ?? resolveStructuredAgentSessionOwner(state, tab.worktreeId)
@@ -72,7 +73,7 @@ export function structuredAgentSessionOwnerForTab(
 
 /** Automatic transfer cannot treat a selected twin or the routing default as ownership evidence. */
 export function legacyStructuredChatRenameOwner(
-  state: WorktreeRuntimeOwnerState,
+  state: WorktreeOperationRouteState,
   tab: Pick<Tab, 'worktreeId' | 'executionHostId'>
 ): ExecutionHostId | null {
   if (tab.executionHostId) {

@@ -30,7 +30,7 @@ function purgedPublisherMatcher(
   repoId: string,
   purgedHosts: ReadonlySet<ExecutionHostId>
 ) {
-  const positions = new Map([...purgedHosts].map((hostId, index) => [hostId, index]))
+  const positions = new Map([...purgedHosts].map((hostId, index) => [hostId, index] as const))
   const runtimeHostsByEnvironment = new Map<string, ExecutionHostId>()
   for (const hostId of purgedHosts) {
     const parsed = parseExecutionHostId(hostId)
@@ -120,10 +120,10 @@ function resolvePurgedPublishers(
   purgedHosts: ReadonlySet<ExecutionHostId>
 ): { survivors: ExecutionHostId[]; attributedHostIds: Map<ExecutionHostId, ExecutionHostId> } {
   const scope = parseWorkspaceKey(workspaceId)
-  const attributedHostIds = new Map([...purgedHosts].map((hostId) => [hostId, hostId]))
+  const attributedHostIds = new Map([...purgedHosts].map((hostId) => [hostId, hostId] as const))
   if (scope?.type === 'folder') {
     const groups = s.projectGroups ?? []
-    const hosts = (selectFolderWorkspaces(s) ?? [])
+    const hosts: ExecutionHostId[] = (selectFolderWorkspaces(s) ?? [])
       .filter((folder) => folder.id === scope.folderWorkspaceId)
       .flatMap((folder) => {
         const groupHosts = groups

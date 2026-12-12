@@ -74,20 +74,11 @@ export function useComposerTargetState(
     initialPrompt: composerTargetStore.initialPrompt,
     initialNote: composerTargetStore.initialNote,
     initialTaskSourceContext: composerTargetStore.initialTaskSourceContext,
-    isProjectGroupTarget: runtimeTargetSelection.isProjectGroupTarget,
     newWorkspaceDraft: composerTargetStore.newWorkspaceDraft,
     persistDraft: composerTargetStore.persistDraft,
     onRepoIdOverrideChange: composerTargetStore.onRepoIdOverrideChange,
-    projects: composerTargetStore.projects,
-    repoId: initialTargetState.repoId,
-    selectedProjectGroup: initialTargetState.selectedProjectGroup,
-    selectedProjectHostSetupId: runtimeTargetSelection.selectedProjectHostSetupId,
-    selectedProjectId: runtimeTargetSelection.selectedProjectId,
-    selectedRepo: runtimeTargetSelection.selectedRepo,
-    selectedRepoIsGit: runtimeTargetSelection.selectedRepoIsGit,
     setInternalRepoId: initialTargetState.setInternalRepoId,
-    setPendingInitialWorkspaceTarget: initialTargetState.setPendingInitialWorkspaceTarget,
-    selectedWorkspaceTarget: runtimeTargetSelection.selectedWorkspaceTarget
+    setPendingInitialWorkspaceTarget: initialTargetState.setPendingInitialWorkspaceTarget
   })
   const workspaceIdentityState = useWorkspaceIdentityState({
     agentLaunchWorkspace: resolveComposerAgentRows({

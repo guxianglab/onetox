@@ -24,10 +24,9 @@ import {
 } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
 import { findIndexedRepoOwner } from '@/lib/workspace/ownership/repo-owner-index'
 import '@/lib/workspace/ownership/workspace-catalog-owner-index'
-import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 
-type SubjectOwnerState = WorktreeRuntimeOwnerState &
-  Partial<
+type SubjectOwnerState = WorktreeOperationRouteState & { repos?: AppState['repos'] } & Partial<
     Pick<
       AppState,
       'tabsByWorktree' | 'unifiedTabsByWorktree' | 'ptyIdsByTabId' | 'terminalLayoutsByTabId'
@@ -35,7 +34,7 @@ type SubjectOwnerState = WorktreeRuntimeOwnerState &
   >
 
 export function resolveNotificationTabOwner(
-  state: WorktreeRuntimeOwnerState,
+  state: SubjectOwnerState,
   tab: Pick<Tab, 'worktreeId' | 'executionHostId'>
 ): NotificationWorkspaceOwner | null {
   const hostId = parseExecutionHostId(tab.executionHostId)?.id
