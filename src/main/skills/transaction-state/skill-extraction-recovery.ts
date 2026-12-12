@@ -53,6 +53,7 @@ function isJournal(value: unknown, ownerToken: string): value is SkillExtraction
     normalized(dirname(journal.extractionPath)) === normalized(journal.destinationRoot) &&
     basename(journal.extractionPath) === `.orca-skill-extract-${ownerToken}` &&
     journal.wslDistro === undefined
+  )
 }
 
 function filesystemFor(_journal: SkillExtractionJournalV1): SkillInstallFilesystem {
@@ -61,7 +62,7 @@ function filesystemFor(_journal: SkillExtractionJournalV1): SkillInstallFilesyst
 
 export async function beginSkillExtractionRecovery(
   stateDirectory: string,
-  destinationRoot: string,
+  destinationRoot: string
 ): Promise<SkillExtractionJournalV1> {
   const ownerToken = randomUUID()
   const journal: SkillExtractionJournalV1 = {
@@ -69,7 +70,7 @@ export async function beginSkillExtractionRecovery(
     operation: 'extract',
     ownerToken,
     destinationRoot,
-    extractionPath: join(destinationRoot, `.orca-skill-extract-${ownerToken}`),
+    extractionPath: join(destinationRoot, `.orca-skill-extract-${ownerToken}`)
   }
   await writeSkillStateFile(journalPath(stateDirectory, ownerToken), journal)
   return journal
