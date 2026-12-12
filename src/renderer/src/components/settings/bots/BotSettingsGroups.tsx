@@ -7,6 +7,7 @@ import { useHostBots } from '@/lib/bot-catalog'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
 import { useAppStore } from '@/store'
+import type { BotSettingsComputer } from './bot-settings-computers'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId

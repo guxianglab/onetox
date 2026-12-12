@@ -55,8 +55,6 @@ const WORKING_TOOL: BotOwnTool = {
 it('includes a key-missing tool in Needs you before any problems check runs', () => {
   const entries = botConnectorEntries(
     {
-      slack: null,
-      slackApps: undefined,
       linear: null,
       linearWorkspaces: undefined,
       members: [],

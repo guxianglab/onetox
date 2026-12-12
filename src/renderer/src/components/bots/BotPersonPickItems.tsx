@@ -4,6 +4,7 @@ import { Check, Users } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import type { Bot } from '../../../../shared/bot-types'
 import {
   botPeoplePicker,
   sameBotPersonPick,

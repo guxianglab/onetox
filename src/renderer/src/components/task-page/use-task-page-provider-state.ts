@@ -69,7 +69,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const gitlabEmptyState = useMemo(
     () =>
       getRepoBackedTaskEmptyState({
-        provider: 'gitlab',
         selectedRepoCount: selectedRepos.length,
         gitlabView
       }),

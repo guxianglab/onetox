@@ -139,6 +139,12 @@ function formatShortList(labels: readonly string[]): string {
   return `${labels[0]} +${labels.length - 1}`
 }
 
+export type TaskSourceAvailabilityNotice = {
+  label: string
+  title: string
+  blocking: boolean
+}
+
 export function getTaskSourceAvailabilityNotice(
   args: {
     providerLabel: string

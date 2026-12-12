@@ -159,7 +159,11 @@ export function BotConnectorsSection({ bot }: { bot: Bot }): React.JSX.Element {
     </section>
   ) : (
     <section className="flex flex-col gap-0.5" onKeyDown={onKeyDown}>
-      <BotConnectorList title={t('settings.bots.connectors', 'Connectors')} page={page}>
+      <BotConnectorList
+        title={t('settings.bots.connectors', 'Connectors')}
+        onAdd={null}
+        page={page}
+      >
         <BotConnectorPageShown.Provider value={page}>{rows}</BotConnectorPageShown.Provider>
       </BotConnectorList>
     </section>

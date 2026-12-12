@@ -2,6 +2,7 @@
 // only place a share is answered on this computer.
 import { Eye, Laptop, MessageSquare, Moon, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import type { SVGProps } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -23,7 +24,10 @@ import { BotAvatar } from '../BotAvatar'
 import { ownerShortName } from '../../../../../shared/bots/shared-bot-owner-name'
 import { useSharedBotRequestAnswer } from './use-shared-bot-request-answer'
 
-const SERVICES: Record<AgentCardService, { name: string; Icon: typeof GitHubIcon }> = {
+const SERVICES: Record<
+  AgentCardService,
+  { name: string; Icon: (props: SVGProps<SVGSVGElement>) => React.JSX.Element | null }
+> = {
   github: { name: 'GitHub', Icon: GitHubIcon },
   slack: { name: 'Slack', Icon: MessageSquare },
   linear: { name: 'Linear', Icon: LinearIcon },
