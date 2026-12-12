@@ -25,7 +25,6 @@ function renderEditor(repoIcon: RepoIcon | null): void {
     <TooltipProvider>
       <ProjectAppearanceEditor
         repo={{ ...repo, repoIcon }}
-        remote={null}
         autoColor="#737373"
         appearanceEpoch={0}
         intendedIcon={() => repoIcon}

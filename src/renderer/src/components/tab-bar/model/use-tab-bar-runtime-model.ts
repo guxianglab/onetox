@@ -194,12 +194,23 @@ export function useTabBarRuntimeModel({
   const activeWorktreeId = useAppStore((s) =>
     needsLocalProjectRuntime ? s.activeWorktreeId : null
   )
+  const activeWorkspaceExecutionHostId = useAppStore((s) =>
+    needsLocalProjectRuntime ? s.activeWorkspaceExecutionHostId : null
+  )
   const localProjectRuntime = useMemo(() => {
     if (!needsLocalProjectRuntime) {
       return undefined
     }
     return getLocalProjectExecutionRuntimeContext(
-      { activeRepoId, activeWorktreeId, projects, repos, settings, worktreesByRepo },
+      {
+        activeRepoId,
+        activeWorktreeId,
+        activeWorkspaceExecutionHostId,
+        projects,
+        repos,
+        settings,
+        worktreesByRepo
+      },
       worktreeId,
       'win32',
       {
@@ -214,6 +225,7 @@ export function useTabBarRuntimeModel({
   }, [
     activeRepoId,
     activeWorktreeId,
+    activeWorkspaceExecutionHostId,
     needsLocalProjectRuntime,
     projects,
     repos,

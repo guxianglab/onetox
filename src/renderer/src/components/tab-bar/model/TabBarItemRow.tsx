@@ -98,7 +98,7 @@ function TabBarItemRow({
   canDuplicate,
   canCloseSplitPane,
   gitStatus
-}: TabBarItemRowProps): React.JSX.Element {
+}: TabBarItemRowProps): React.JSX.Element | null {
   const t = useTranslate()
   // Why: the tabs' labels come from `translate()`, which a skipped render would leave in the old language.
   useTranslation()
@@ -357,6 +357,10 @@ function TabBarItemRow({
         }
       />
     )
+  }
+  if (effectiveItem.type !== 'editor') {
+    // Legacy simulator records render nothing; the feature is gone.
+    return null
   }
   const fileTabProps = {
     ...shared,

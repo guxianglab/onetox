@@ -256,9 +256,6 @@ function getOpenTabIcon(option: Extract<ActiveOption, { kind: 'tab' }>['option']
   if (contentType === 'browser') {
     return <BrowserFavicon faviconUrl={option.faviconUrl} className="size-3.5" />
   }
-  if (contentType === 'simulator') {
-    return <Smartphone className="size-3.5 shrink-0" aria-hidden="true" />
-  }
   if (contentType === 'editor') {
     return <FileText className="size-3.5 shrink-0" aria-hidden="true" />
   }

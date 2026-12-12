@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { translate } from '@/i18n/i18n'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useCalmStatusReveal } from '@/runtime/hosts/connections/use-calm-status-reveal'
 import type { VisiblePtyRecoveryState } from './terminal-remote-runtime-recovery-ui-state'
 import { RemoteRuntimeRecoveryCard } from './RemoteRuntimeRecoveryCard'

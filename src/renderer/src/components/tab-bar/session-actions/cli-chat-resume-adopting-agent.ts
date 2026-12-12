@@ -14,7 +14,14 @@ export async function adoptingAgentOnHost(
   worktreeId: string,
   executionHostId?: ExecutionHostId
 ): Promise<TuiAgent> {
-  const [first, ...rest] = CLI_CONVERSATION_ADOPTING_AGENTS[rowAgent]
+  // The adoption map still names deleted agents for rows that can no longer exist; adopt only retained chats.
+  const candidates = CLI_CONVERSATION_ADOPTING_AGENTS[rowAgent].filter(
+    (agent): agent is TuiAgent => agent === 'dsh' || agent === 'opencode' || agent === 'opencode2'
+  )
+  const [first, ...rest] = candidates
+  if (first === undefined) {
+    throw new Error(`No retained chat agent can adopt ${rowAgent} conversations.`)
+  }
   const owner = structuredLaunchOwner(
     { route: 'structured-native-chat', ...(executionHostId ? { executionHostId } : {}) },
     worktreeId

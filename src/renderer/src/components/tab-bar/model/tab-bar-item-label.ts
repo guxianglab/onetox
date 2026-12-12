@@ -37,7 +37,11 @@ export function tabItemLabel(
   if (item.type === 'room') {
     return item.data.customLabel ?? item.data.label
   }
-  return getEditorDisplayLabel(item.data, undefined, t)
+  if (item.type === 'editor') {
+    return getEditorDisplayLabel(item.data, undefined, t)
+  }
+  // Legacy simulator records no longer have a feature; they render no label.
+  return ''
 }
 
 /** `conversationName` is the chat's reactive host name; null when unnamed or not a chat tab. */
