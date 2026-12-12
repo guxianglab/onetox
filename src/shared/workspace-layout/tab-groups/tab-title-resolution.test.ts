@@ -128,7 +128,7 @@ describe('tab-title-resolution', () => {
           aiVaultTitle: {
             title: 'Session Name',
             kind: 'named',
-            agent: 'claude',
+            agent: 'opencode',
             sessionId: 'sess-1'
           },
           generatedTitle: 'Generated Name',
@@ -171,7 +171,7 @@ describe('tab-title-resolution', () => {
           aiVaultTitle: {
             title: 'Fix git fetch lock',
             kind: 'named',
-            agent: 'claude',
+            agent: 'opencode',
             sessionId: 'sess-2'
           },
           quickCommandLabel: 'Dev Server',
@@ -248,7 +248,7 @@ describe('tab-title-resolution', () => {
         {
           title: 'Terminal 1',
           defaultTitle: 'Terminal 1',
-          launchAgent: 'claude',
+          launchAgent: 'opencode',
           worktreeId: ORCA_WORKTREE
         },
         true

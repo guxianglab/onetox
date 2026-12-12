@@ -7,7 +7,6 @@ import {
   isForegroundProcessEvidence
 } from '../../../shared/terminal/pty/foreground/foreground-process-evidence'
 import type { PtyProcessInfo } from './process-info'
-import { readWslGuestRoot } from '../../../shared/shell/wsl/wsl-guest-root-marker'
 
 export const MAX_AGGREGATED_PTY_PROCESS_LIST_ENTRIES = 4096
 export const MAX_AGGREGATED_PTY_PROCESS_LIST_BYTES = 32 * 1024 * 1024
@@ -59,9 +58,6 @@ export class PtyProcessListAdmission {
     const worktreeIdBytes = retainedOptionalStringBytes(value.worktreeId)
     const terminalHandleBytes = retainedOptionalStringBytes(value.terminalHandle)
     const paneKeyBytes = retainedOptionalStringBytes(value.paneKey)
-    const wslDistroBytes =
-      value.wslDistro === null ? 0 : retainedOptionalStringBytes(value.wslDistro)
-    const wslGuestRoot = readWslGuestRoot(value.wslGuestRoot)
     const evidenceBytes =
       value.foregroundProcessEvidence === undefined
         ? 0
@@ -78,9 +74,7 @@ export class PtyProcessListAdmission {
       worktreeIdBytes === null ||
       terminalHandleBytes === null ||
       paneKeyBytes === null ||
-      wslDistroBytes === null ||
       evidenceBytes === null ||
-      (value.wslGuestRoot !== undefined && !wslGuestRoot) ||
       (value.rootProcessId !== undefined &&
         (!Number.isSafeInteger(value.rootProcessId) || value.rootProcessId <= 0)) ||
       (value.incarnationId !== undefined && !isPtyIncarnationId(value.incarnationId)) ||
@@ -116,9 +110,7 @@ export class PtyProcessListAdmission {
       worktreeIdBytes +
       terminalHandleBytes +
       paneKeyBytes +
-      wslDistroBytes +
       evidenceBytes +
-      (wslGuestRoot?.startTime.length ?? 0) +
       ownerBytes
     if (
       nextEntries > MAX_AGGREGATED_PTY_PROCESS_LIST_ENTRIES ||
@@ -147,8 +139,6 @@ export class PtyProcessListAdmission {
       ...(value.worktreeId !== undefined ? { worktreeId: value.worktreeId } : {}),
       ...(value.terminalHandle !== undefined ? { terminalHandle: value.terminalHandle } : {}),
       ...(value.paneKey !== undefined ? { paneKey: value.paneKey } : {}),
-      ...(value.wslDistro !== undefined ? { wslDistro: value.wslDistro } : {}),
-      ...(wslGuestRoot ? { wslGuestRoot } : {}),
       ...(value.exiting === true ? { exiting: true as const } : {}),
       ...(value.foregroundProcessEvidence !== undefined
         ? {

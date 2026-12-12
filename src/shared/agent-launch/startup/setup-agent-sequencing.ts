@@ -1,7 +1,5 @@
 import { quotePosixShellUnlessPlainNoAt } from '../../shell/launch/shell-argument-quoting'
 import { encodePowerShellCommand } from '../../shell/launch/powershell-command-encoding'
-import { getPosixCodexShellLaunchPreflight } from '../../shell/launch/agents/codex-shell-function'
-import { getPosixClaudeShellFunction } from '../../shell/launch/agents/claude-shell-function'
 import { getPowerShellAgentWrappers } from '../../shell/launch/agents/powershell-agent-wrappers'
 import {
   nativeWindowsPathToPosixShellPath,
@@ -151,9 +149,8 @@ function buildPosixStartupScript(
     `IFS=: read -r seen status < ${marker} || true;`,
     `if [ "$seen" = ${nonceValue} ]; then`,
     `rm -f ${marker} ${tmp} 2>/dev/null;`,
-    // Announce success so “Waiting for setup...” does not linger. Install launch functions only after setup
-    // may have supplied codex; a fresh bash does not read Orca’s wrapper.
-    `if [ "$status" = "0" ]; then echo ${quotePosixShellUnlessPlainNoAt(SETUP_COMPLETE_MESSAGE)} >&2;\n${getPosixCodexShellLaunchPreflight() + getPosixClaudeShellFunction()}if [ -n "\${${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}:-}" ]; then eval "\$${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}"; exit "$?"; else ${startupSuccessCommand}; fi; fi;`,
+    // Announce success so “Waiting for setup...” does not linger before the agent starts.
+    `if [ "$status" = "0" ]; then echo ${quotePosixShellUnlessPlainNoAt(SETUP_COMPLETE_MESSAGE)} >&2;\nif [ -n "\${${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}:-}" ]; then eval "\$${SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV}"; exit "$?"; else ${startupSuccessCommand}; fi; fi;`,
     `echo "${SETUP_FAILED_MESSAGE_PREFIX}\${status:-1}); skipping agent startup. See the Setup terminal for details." >&2;`,
     'exit "${status:-1}";',
     'fi;',

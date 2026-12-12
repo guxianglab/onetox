@@ -18,19 +18,15 @@ import {
 } from '../../filesystem/local-file-io/filesystem-create-path'
 import { assertWindowsUsableEntryName } from '../../filesystem/windows-entry-name'
 import { classifyFilesystemDirectoryEntries } from '../../filesystem/local-file-io/filesystem-symlink-directory-entries'
-import { getLocalGitOptionsForRegisteredWorktree } from '../../ipc/worktrees/local-worktree-runtime-options'
 import { listMarkdownDocuments } from '../../ipc/filesystem/search/markdown-documents'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { runBundledRipgrepTextSearch } from '../../ripgrep/bundled-ripgrep-text-search'
-import { assertBundledRipgrepRootDistroRunning } from '../../ripgrep/bundled-ripgrep-wsl-distro-gate'
-import { resolveBundledRipgrepWslRouting } from '../../ripgrep/bundled-ripgrep-wsl-routing'
 import type { IFilesystemProvider } from './provider-contract'
 import type {
   FileWriteDiskPrecondition,
   FileWriteResult
 } from '../../../shared/file-write/file-write-disk-precondition'
 import { writeLocalTextFileWithDiskPrecondition } from '../../filesystem/local-file-io/local-disk-write-precondition'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 
 export type LocalFilesystemProviderOptions = {
   /** Read lazily so a call that fails earlier never touches the store. */
@@ -72,14 +68,11 @@ export function createLocalFilesystemProvider(
   options: LocalFilesystemProviderOptions
 ): LocalFilesystemProvider {
   const { resolveAuthorizedPath } = options
-  // Authorized in the caller's spelling; a UNC drive-mount path is opened by its drive path.
   const authorize = async (path: string) =>
-    windowsFsPath(await resolveAuthorizedPath(path, options.requireStore()))
+    resolveAuthorizedPath(path, options.requireStore())
   // Rename/delete act on the link itself; a copy destination is a new entry, never followed.
   const authorizeLink = async (path: string) =>
-    windowsFsPath(
-      await resolveAuthorizedPath(path, options.requireStore(), { preserveSymlink: true })
-    )
+    resolveAuthorizedPath(path, options.requireStore(), { preserveSymlink: true })
   const writeBase64 = async (filePath: string, contentBase64: string, append: boolean) => {
     const content = Buffer.from(contentBase64, 'base64')
     const authorizedPath = await authorize(filePath)
@@ -170,34 +163,22 @@ export function createLocalFilesystemProvider(
     search: async (searchOptions, { signal } = {}) => {
       throwIfSignalAborted(signal)
       const store = options.requireStore()
-      await assertBundledRipgrepRootDistroRunning(searchOptions.rootPath, store)
       const rootPath = await waitForPromiseWithSignal(
         resolveAuthorizedPath(searchOptions.rootPath, store),
         signal
       )
       throwIfSignalAborted(signal)
-      const { wslDistro, wslDistroForOutput } = resolveBundledRipgrepWslRouting(
-        rootPath,
-        getLocalGitOptionsForRegisteredWorktree(store, searchOptions.rootPath, rootPath).wslDistro
-      )
       return runBundledRipgrepTextSearch({
         options: searchOptions,
         rootPath,
         resultRootPath: rootPath,
-        wslDistro,
-        wslDistroForOutput,
         signal,
         // Request abort owns cancellation; only renderer IPC needs a by-id registry.
         onSpawn: () => () => undefined
       })
     },
     listMarkdownDocuments: async (rootPath) => {
-      const store = options.requireStore()
-      await assertBundledRipgrepRootDistroRunning(rootPath, store)
-      return listMarkdownDocuments(
-        rootPath,
-        getLocalGitOptionsForRegisteredWorktree(store, rootPath, rootPath)
-      )
+      return listMarkdownDocuments(rootPath)
     }
   }
 }

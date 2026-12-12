@@ -3,7 +3,6 @@ import type { AgentHookSource } from '../../../shared/agent-hook-listener/transp
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import { normalizeHookEventName } from '../../../shared/agent-hook-listener/provider-event-names'
 import { parseAgentHookJson } from '../../../shared/agent-hook-listener/request-body'
-import { readAntigravityToolCall } from '../../../shared/agent-hook-listener/providers/antigravity/antigravity-tool-fields'
 import type { agentToolAfterHookPayloadSchema } from '../../../shared/plugins/events/plugin-hook-payloads'
 
 const BEFORE_EVENTS = new Set([
@@ -71,26 +70,7 @@ function readToolFields(
   _eventName: string,
   hook: Record<string, unknown>
 ): ToolFields {
-  if (source === 'antigravity') {
-    const call = readAntigravityToolCall(hook)
-    return {
-      tool: call.toolName ?? firstString(hook, ['tool_name', 'toolName', 'tool']),
-      input:
-        call.toolInputSource !== undefined
-          ? call.toolInputSource
-          : firstValue(hook, ['tool_input', 'toolInput', 'input', 'args']),
-      output: firstValue(hook, [
-        'tool_response',
-        'toolResponse',
-        'tool_result',
-        'toolResult',
-        'tool_output',
-        'output',
-        'result',
-        'error'
-      ])
-    }
-  }
+  void source
   return {
     tool: firstString(hook, ['tool_name', 'toolName', 'tool']),
     input: firstValue(hook, ['tool_input', 'toolInput', 'input', 'args']),
@@ -121,19 +101,14 @@ export function readAgentToolCall(
       ? 'after'
       : null
   const { tool, input, output } = readToolFields(source, eventName, hook)
-  const antigravityToolCall = source === 'antigravity' ? record(hook.toolCall) : null
-  const rawCallId =
-    firstString(hook, [
-      'tool_use_id',
-      'toolUseId',
-      'tool_call_id',
-      'toolCallId',
-      'call_id',
-      'callId'
-    ]) ??
-    (antigravityToolCall
-      ? firstString(antigravityToolCall, ['callId', 'call_id', 'toolCallId', 'tool_call_id', 'id'])
-      : undefined)
+  const rawCallId = firstString(hook, [
+    'tool_use_id',
+    'toolUseId',
+    'tool_call_id',
+    'toolCallId',
+    'call_id',
+    'callId'
+  ])
   const callId =
     rawCallId && rawCallId.length > 256
       ? Buffer.from(rawCallId.slice(0, 256), 'utf8').toString('utf8')

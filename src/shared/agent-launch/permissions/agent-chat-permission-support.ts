@@ -7,28 +7,12 @@ export type AgentChatPermissionModeSupport = {
   modes: readonly AgentChatPermissionMode[]
 }
 
-const CLAUDE_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
-  modes: ['ask', 'accept-edits', 'auto', 'full-access']
-}
-
-const CODEX_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
-  modes: ['ask', 'auto', 'full-access']
-}
-
-// ACP chats: Orca answers the agent's permission requests yes under Full access, else the person does.
 const ACP_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
   modes: ['ask', 'full-access']
 }
 
 /** Every agent that has a native chat. */
-export const NATIVE_CHAT_AGENTS = [
-  'claude',
-  'codex',
-  'opencode',
-  'opencode2',
-  'antigravity',
-  'dsh'
-] as const
+export const NATIVE_CHAT_AGENTS = ['opencode', 'opencode2', 'dsh'] as const
 
 export type NativeChatAgent = (typeof NATIVE_CHAT_AGENTS)[number]
 
@@ -36,12 +20,8 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
   NativeChatAgent,
   AgentChatPermissionModeSupport | null
 > = {
-  claude: CLAUDE_CHAT_PERMISSION_MODES,
-  codex: CODEX_CHAT_PERMISSION_MODES,
   opencode: ACP_CHAT_PERMISSION_MODES,
   opencode2: ACP_CHAT_PERMISSION_MODES,
-  // AGY offers native Accept edits and Auto modes; full access is a launch flag.
-  antigravity: CLAUDE_CHAT_PERMISSION_MODES,
   dsh: ACP_CHAT_PERMISSION_MODES
 }
 

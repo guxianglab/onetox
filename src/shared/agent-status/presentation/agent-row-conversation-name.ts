@@ -7,7 +7,7 @@ import { isJcodeIdentityTerminalTitle } from '../title/providers/jcode-terminal-
 import { SYNTHETIC_AGENT_TITLE_PROFILES } from '../title/synthetic-agent-title'
 import type { TerminalTab } from '../../workspace-layout/terminal-tab-types'
 import { resolveTabNameSource } from '../../workspace-layout/tab-groups/tab-title-resolution'
-import { aiVaultTitleOfSession } from '../workspace-layout/session-provider-title'
+import { aiVaultTitleOfSession } from '../../workspace-layout/session-provider-title'
 
 export type ConversationNameTab = Pick<
   TerminalTab,

@@ -2,19 +2,18 @@ import type { Store } from '../persistence/loading-store/store'
 import { filePreviewForPath, isDocumentPreview } from '../../shared/file-preview/file-preview-kind'
 import { resolveLocalFileRequestPath } from '../ipc/filesystem/access/local-file-access-resolution'
 import { openLocalRegularFile } from '../filesystem/local-file-io/local-regular-file-read'
-import { guardWslUncPathAccess } from '../wsl/filesystem/wsl-unc-access-gate'
 import type { LocalPreviewTarget, PreviewGrant } from './preview-grant-registry'
 
 /**
- * Opens a local grant's file for a lazy read. It never wakes a stopped WSL distro, and a document
- * grant ends once its link points at another kind of file.
+ * Opens a local grant's file for a lazy read. A document grant ends once its link points at another
+ * kind of file.
  */
 export function openLocalPreviewGrantFile(
   grant: Pick<PreviewGrant, 'preview' | 'mimeType'>,
   target: LocalPreviewTarget,
   store: Store
 ): ReturnType<typeof openLocalRegularFile> {
-  return guardWslUncPathAccess(target.filePath, async () => {
+  return (async () => {
     const filePath = await resolveLocalFileRequestPath(target.filePath, target.access, store)
     if (
       isDocumentPreview(grant.preview) &&
@@ -23,5 +22,5 @@ export function openLocalPreviewGrantFile(
       throw new Error('Preview is no longer available')
     }
     return openLocalRegularFile(filePath)
-  })
+  })()
 }

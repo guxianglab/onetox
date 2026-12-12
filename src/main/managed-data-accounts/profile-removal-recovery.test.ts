@@ -35,7 +35,7 @@ afterEach(() => {
 })
 
 function interruptedRemoval(
-  provider: ManagedDataAccountProvider = 'devin',
+  provider: ManagedDataAccountProvider = 'opencode',
   id: string = randomUUID()
 ) {
   const providerRoot = join(storage, provider)
@@ -59,7 +59,7 @@ function interruptedRemoval(
 }
 
 async function finishStartup(service: ManagedDataAccountService) {
-  await service.select('devin', null)
+  await service.select('opencode', null)
 }
 
 describe('interrupted managed account removal recovery', () => {
@@ -73,14 +73,14 @@ describe('interrupted managed account removal recovery', () => {
     writeFileSync(join(unmarked, 'private-data'), 'unregistered-is-not-removal-evidence')
     const marker = readFileSync(fixture.rollbackPath)
     const restarted = new ManagedDataAccountService(storage)
-    await restarted.select('devin', fixture.id)
+    await restarted.select('opencode', fixture.id)
     expect(readFileSync(fixture.credentialsPath, 'utf8')).toBe('private-test-only-credential')
     expect(readFileSync(fixture.rollbackPath)).toEqual(marker)
     expect(existsSync(pendingDirectory)).toBe(true)
     expect(readFileSync(join(unmarked, 'private-data'), 'utf8')).toBe(
       'unregistered-is-not-removal-evidence'
     )
-    expect(restarted.list('devin')).toEqual(fixture.before)
+    expect(restarted.list('opencode')).toEqual(fixture.before)
   })
 
   it.skipIf(process.platform === 'win32')(

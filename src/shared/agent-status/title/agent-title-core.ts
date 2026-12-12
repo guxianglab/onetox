@@ -2,14 +2,12 @@ import {
   GEMINI_WORKING,
   GEMINI_SILENT_WORKING,
   GEMINI_IDLE,
-  GEMINI_PERMISSION,
-  containsBrailleSpinner
+  GEMINI_PERMISSION
 } from './agent-title-glyphs'
 
 import { isDeepSeekBuildTerminalTitle } from './providers/dsb-terminal-title'
 import { isDshTerminalTitle } from './providers/dsh-terminal-title'
 
-import { isQoderTerminalTitle } from './providers/qoder-terminal-title'
 import {
   AGY_AGENT_NAME_RE,
   DROID_AGENT_NAME_RE,
@@ -18,7 +16,6 @@ import {
   titleHasAnyLegacyAgentName
 } from './agent-name-token-match'
 import { stripLeadingAgentTitleDecorationOrEmpty } from './agent-title-decoration'
-import { isLegacyPiCompatibleTitle } from './providers/pi-compatible-synthetic-title'
 import { memoizeTitleClassification } from './terminal-title-classification-memo'
 import { getWrapperTitleSegments } from './terminal-title-wrapper-segments'
 
@@ -80,10 +77,7 @@ function isDecoratedNonGeminiFrameSegment(segment: string): boolean {
 }
 
 function computeIsGeminiTerminalTitle(title: string): boolean {
-  // Why: native Qoder and DSH markers own titles before the shared Gemini glyphs.
-  if (isQoderTerminalTitle(title)) {
-    return false
-  }
+  // Why: native DSH markers own titles before the shared Gemini glyphs.
   if (isDshTerminalTitle(title) || isDeepSeekBuildTerminalTitle(title)) {
     return false
   }
@@ -92,10 +86,6 @@ function computeIsGeminiTerminalTitle(title: string): boolean {
     return true
   }
   if (getWrapperTitleSegments(title).some(isDecoratedNonGeminiFrameSegment)) {
-    return false
-  }
-  // Pi/OMP cwd/session text may contain gemini-project; substrings cannot establish Gemini identity.
-  if (isPiAgentTitle(title)) {
     return false
   }
   // agy model names contain Gemini tokens. Defer token identity when agy is present; real Gemini OSC glyphs remain decisive.
@@ -109,14 +99,6 @@ function computeIsGeminiTerminalTitle(title: string): boolean {
 export const isGeminiTerminalTitle: (title: string) => boolean = memoizeTitleClassification(
   computeIsGeminiTerminalTitle
 )
-
-export function isPiTerminalTitle(title: string): boolean {
-  return isLegacyPiCompatibleTitle(title) && !containsBrailleSpinner(title)
-}
-
-export function isPiAgentTitle(title: string): boolean {
-  return isLegacyPiCompatibleTitle(title)
-}
 
 export function containsLegacyAgentName(title: string): boolean {
   return titleHasAnyLegacyAgentName(title)

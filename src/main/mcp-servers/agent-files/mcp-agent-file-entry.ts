@@ -5,7 +5,16 @@ import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
 import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import type { ManagedTomlMarkers } from '../../agent-hooks/installation/configuration/managed-toml-ownership'
-import { cmdShimArgument } from '../../bots/bot-tools-claude'
+
+const CMD_SPECIAL = /[&|<>^()%]/g
+
+/**
+ * An argument for `cmd /c <shim>`: cmd reads an unquoted one twice (its own line, then the shim's
+ * quoted one as it is, so that is left alone.
+ */
+function cmdShimArgument(arg: string): string {
+  return arg === '' || /[\s"]/.test(arg) ? arg : arg.replace(CMD_SPECIAL, '^^^$&')
+}
 
 export type McpAgentFileEntry = { command: string; args: string[]; env: Record<string, string> }
 

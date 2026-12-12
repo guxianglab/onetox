@@ -6,9 +6,6 @@ export const BOT_HELD_BACK_AGENTS = [] as const
 
 /** Bots run in a native chat; every native-chat agent but the held-back ones. */
 export const BOT_AGENTS = [
-  'claude',
-  'codex',
-  'antigravity',
   'opencode',
   'opencode2',
   'dsh'

@@ -1,4 +1,3 @@
-import { recordSelfInitiatedTreeKill } from '../crash-reporting/process-exits/self-initiated-tree-kill-log'
 import { setTimeout as delay } from 'node:timers/promises'
 import { hasUnambiguousStartTime } from '../pty/process-retirement/pty-descendant-termination'
 import {
@@ -109,11 +108,6 @@ export async function sweepOrphanedProviderGroup(
     } catch (error) {
       return isNoProcess(error) ? 'absent' : 'refused'
     }
-    recordSelfInitiatedTreeKill({
-      pid: identity.pgid,
-      site: 'provider-process-orphan',
-      scope: 'posix-process-group'
-    })
     return 'killed'
   }
   return 'refused'

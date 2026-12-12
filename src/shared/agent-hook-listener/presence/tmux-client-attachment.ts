@@ -1,4 +1,3 @@
-import { CLAUDE_AGENT_TEAMS_TMUX_DIR } from '../../agent-launch/startup/claude-agent-teams-tmux-compat'
 import { hasControllingTty } from '../../terminal/pty/native-process/posix-controlling-terminal'
 import type { ProcessTableRow } from '../../process-observation/tables/process-table-snapshot'
 
@@ -26,13 +25,10 @@ export function readTmuxHookPane(value: unknown): TmuxHookPane | null {
   return { socket, pane }
 }
 
-/** The `<pane> <socket>` hint a Claude hook sends from TMUX_PANE and TMUX. Orca's agent-teams
- *  launch sets a synthetic TMUX for its own Claudes, which run in no tmux server. */
+/** The `<pane> <socket>` hint a hook sends from TMUX_PANE and TMUX. */
 export function readTmuxHookPaneHint(value: unknown): TmuxHookPane | null {
   const match = typeof value === 'string' ? /^(%\d{1,12}) (\/.+)$/.exec(value) : null
-  return match && !match[2].startsWith(CLAUDE_AGENT_TEAMS_TMUX_DIR)
-    ? readTmuxHookPane({ socket: match[2], pane: match[1] })
-    : null
+  return match ? readTmuxHookPane({ socket: match[2], pane: match[1] }) : null
 }
 
 export function parseTmuxAttachedClients(output: string): TmuxAttachedClient[] | null {

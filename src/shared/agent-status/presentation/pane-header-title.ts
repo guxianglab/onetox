@@ -1,6 +1,6 @@
 import type { AgentStatusEntry, AgentType } from '../contracts/agent-status-types'
-import type { AiVaultSessionTitle } from '../workspace-layout/session-provider-title'
-import { aiVaultTitleOfSession } from '../workspace-layout/session-provider-title'
+import type { AiVaultSessionTitle } from '../../workspace-layout/session-provider-title'
+import { aiVaultTitleOfSession } from '../../workspace-layout/session-provider-title'
 import { getRuntimePathBasename } from '../../file-access/cross-platform-path'
 import { clipAtWord, sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import {

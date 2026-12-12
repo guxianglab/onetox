@@ -9,7 +9,6 @@ import {
   type DescendantTreeVerdict
 } from '../pty/process-retirement/pty-descendant-exit-verification'
 import { terminateWindowsProcessTree } from '../pty/process-retirement/windows-process-tree-kill'
-import { recordSelfInitiatedTreeKill } from '../crash-reporting/process-exits/self-initiated-tree-kill-log'
 import { hasErrorCode } from '../daemon/endpoint/identity/daemon-process-inspection'
 
 /** What the teardown observed of the descendants; null when it signalled but observed nothing. */
@@ -51,12 +50,6 @@ function terminateDedicatedPosixGroup(
     // ESRCH says only that the group is empty; a descendant that left it, or a root that never led it, may live.
     return hasErrorCode(error, 'ESRCH') ? null : 'unverifiable'
   }
-  // Keep breadcrumb failures outside the signal-error catch so they cannot be mistaken for ESRCH.
-  recordSelfInitiatedTreeKill({
-    pid: rootPid,
-    site: deps.site,
-    scope: 'posix-process-group'
-  })
   // A delivered signal is not an observed exit.
   return { tree: null, killDelivered: true }
 }
@@ -154,11 +147,6 @@ async function terminatePosixTree(
     if (snapshot.rootPgid === rootPid) {
       try {
         signalGroup(rootPid, 'SIGKILL')
-        recordSelfInitiatedTreeKill({
-          pid: rootPid,
-          site: deps.site,
-          scope: 'posix-process-group'
-        })
       } catch {
         // The held root is still addressed through its exact child handle below.
       }

@@ -56,7 +56,6 @@ export function applyEnterpriseDefaultSettings(
     visibleTaskProviders: [...ENTERPRISE_ALLOWED_TASK_PROVIDERS],
     giteaApiBaseUrl: defaults.gitea.apiBaseUrl ?? base.giteaApiBaseUrl,
     agentDefaultEnv: mergeAgentDefaultEnv(defaultEnv, base.agentDefaultEnv),
-    automaticUpdates: false,
     checkAgentCliUpdates: false,
     showMobileButton: false,
     experimentalMobile: false,
@@ -114,7 +113,6 @@ export function enforceEnterpriseSettingsPolicy(
         ? settings.giteaApiBaseUrl
         : (defaults.gitea.apiBaseUrl ?? settings.giteaApiBaseUrl),
     agentDefaultEnv: mergeAgentDefaultEnv(defaultEnv, settings.agentDefaultEnv),
-    automaticUpdates: false,
     checkAgentCliUpdates: false,
     showMobileButton: false,
     experimentalMobile: false,

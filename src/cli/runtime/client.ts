@@ -249,9 +249,6 @@ export class RuntimeClient {
             }),
             runtimeId: response.result.runtimeId,
             ...(response.result.appVersion ? { appVersion: response.result.appVersion } : {}),
-            ...(response.result.remoteUpdateSupport
-              ? { remoteUpdateSupport: response.result.remoteUpdateSupport }
-              : {}),
             ...(response.result.capabilities ? { capabilities: response.result.capabilities } : {}),
             ...(response.result.degradations ? { degradations: response.result.degradations } : {})
           },

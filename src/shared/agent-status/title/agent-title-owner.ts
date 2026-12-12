@@ -1,4 +1,3 @@
-import { rebrandPiStateTitle } from './providers/pi-state-title-marker'
 import { detectAgentStatusFromTitle } from './agent-title-status'
 import { getAgentLabel } from './agent-title-identity'
 import { STRONG_IDLE_KEYWORDS_RE } from './agent-title-core'
@@ -8,10 +7,6 @@ import {
   SYNTHETIC_AGENT_TITLE_PROFILES,
   type SyntheticAgentTitleProfile
 } from './synthetic-agent-title'
-import {
-  isLegacyPiCompatibleTitle,
-  rebrandPiCompatibleTitle
-} from './providers/pi-compatible-synthetic-title'
 import { getWrapperTitleSegments } from './terminal-title-wrapper-segments'
 
 type TitleProfileMatch = {
@@ -44,11 +39,7 @@ function getProfileForTitle(title: string): TitleProfileMatch | null {
   const candidates = getWrapperTitleSegments(title)
   let fallback: TitleProfileMatch | null = null
   for (const candidate of candidates) {
-    const labelProfile = getProfileForTitleLabel(getAgentLabel(candidate))
-    const legacyProfile = isLegacyPiCompatibleTitle(candidate)
-      ? getProfileForTitleLabel('Pi')
-      : null
-    const candidateProfile = labelProfile ?? legacyProfile
+    const candidateProfile = getProfileForTitleLabel(getAgentLabel(candidate))
     if (!candidateProfile) {
       continue
     }
@@ -67,14 +58,7 @@ export function hasCompatibleAgentTitleIdentity(title: string): boolean {
 }
 
 function getSourceTitleStatus(title: string): 'working' | 'permission' | 'idle' | null {
-  const detectedStatus = detectAgentStatusFromTitle(title)
-  if (detectedStatus) {
-    return detectedStatus
-  }
-  if (isLegacyPiCompatibleTitle(title)) {
-    return 'idle'
-  }
-  return null
+  return detectAgentStatusFromTitle(title)
 }
 
 function hasPermissionSuffix(title: string, sourceProfile: SyntheticAgentTitleProfile): boolean {
@@ -131,17 +115,6 @@ export function normalizeCompatibleAgentTitleForOwner(
     source.profile.titleIdentityGroup !== ownerProfile.titleIdentityGroup
   ) {
     return title
-  }
-  const stateTitle = rebrandPiStateTitle(title, ownerProfile.workingLabel)
-  if (stateTitle !== null) {
-    return stateTitle
-  }
-  // Replace only the leading brand with launch ownership; retain the agent's session/cwd instead of collapsing its semantic title (#16093).
-  // Replace within the matched segment so multiplexer prefixes retain their brand; a prefix parsing as a π title remains an ambiguous match.
-  const ownedSegment = rebrandPiCompatibleTitle(source.sourceTitle, ownerProfile.workingLabel)
-  if (ownedSegment !== null) {
-    const segmentAt = title.lastIndexOf(source.sourceTitle)
-    return segmentAt === -1 ? ownedSegment : title.slice(0, segmentAt) + ownedSegment
   }
   const sourceStatus = getSourceTitleStatus(source.sourceTitle)
   if (sourceStatus === 'working') {
@@ -202,11 +175,8 @@ export function shareCompatibleTitleIdentityGroup(
   return Boolean(leftGroup && leftGroup === rightGroup)
 }
 
-/** Whether two reported kinds can name one running agent: equal, one title identity group (a
- *  Pi-launched terminal whose hook reports OMP), or Claude Code's teams wrapper and Claude itself.
+/** Whether two reported kinds can name one running agent: equal, or one title identity group.
  *  Only a false answer for two known kinds is evidence; display keeps each kind's own branding. */
 export function sameAgentIdentity(left: AgentType, right: AgentType): boolean {
-  const unwrapped = (kind: AgentType): AgentType =>
-    kind === 'claude-agent-teams' ? 'claude' : kind
-  return shareCompatibleTitleIdentityGroup(unwrapped(left), unwrapped(right))
+  return shareCompatibleTitleIdentityGroup(left, right)
 }

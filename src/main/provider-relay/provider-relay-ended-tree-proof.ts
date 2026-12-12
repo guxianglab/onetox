@@ -10,11 +10,9 @@ import {
   monotonicNow
 } from '../../shared/concurrency/deadline-settle-notifier'
 import { loadLibprocAddon } from '../../shared/process-observation/darwin/libproc-addon'
-import { ORCAD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { inspectProcessSignal } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { readProcessStartTimeMs } from '../runtime/agent-session/ownership/agent-session-process-identity-probe'
 import { verifyWindowsProcessTreeGone } from '../windows/windows-process-tree-identity'
-import { isWslGuestProcessAsync } from '../wsl/filesystem/wsl-guest-windows-drive-path'
 
 type ListingClient = Pick<
   DaemonClient,
@@ -109,9 +107,6 @@ async function samePidNamespace({ client, instance }: ListingSource, waitMs: num
 async function verifyPidNamespace(daemon: DaemonEndpointIdentity, platform: 'linux' | 'darwin') {
   try {
     if (platform === 'linux') {
-      if (process.env[ORCAD_WSL_HOST_ENV] === '1' || (await isWslGuestProcessAsync())) {
-        return false
-      }
       const [self, ownNamespace, daemonNamespace, startedAtMs] = await Promise.all([
         readlink('/proc/self'),
         readlink('/proc/self/ns/pid'),

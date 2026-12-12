@@ -123,12 +123,9 @@ describe('enterprise branding and agent allowlist', () => {
 describe('enterprise settings defaults and enforcement', () => {
   it('passes settings through unchanged in upstream mode', () => {
     const base = createGlobalSettingsFixture({
-      defaultTuiAgent: 'claude',
-      defaultTaskSource: 'github',
-      visibleTaskProviders: ['github', 'linear'],
-      automaticUpdateMode: 'auto',
-      automaticUpdates: true,
-      checkAgentCliUpdates: true
+      defaultTuiAgent: 'opencode',
+      defaultTaskSource: 'gitlab',
+      visibleTaskProviders: ['gitlab']
     })
     expect(applyEnterpriseDefaultSettings(base, 'upstream')).toBe(base)
     expect(enforceEnterpriseSettingsPolicy(base, 'upstream')).toBe(base)
@@ -141,12 +138,9 @@ describe('enterprise settings defaults and enforcement', () => {
       ONETOX_GITEA_API_BASE_URL: 'https://gitea.internal.local'
     }
     const base = createGlobalSettingsFixture({
-      defaultTuiAgent: 'claude',
-      defaultTaskSource: 'github',
-      visibleTaskProviders: ['github', 'jira', 'gitlab'],
-      automaticUpdateMode: 'auto',
-      automaticUpdates: true,
-      checkAgentCliUpdates: true,
+      defaultTuiAgent: 'opencode',
+      defaultTaskSource: 'gitlab',
+      visibleTaskProviders: ['gitlab'],
       showMobileButton: true,
       experimentalMobile: true,
       artifactSharingEnabled: true,
@@ -166,9 +160,6 @@ describe('enterprise settings defaults and enforcement', () => {
     expect(defaulted.defaultTaskSource).toBe('gitlab')
     expect(defaulted.visibleTaskProviders).toEqual([...ENTERPRISE_ALLOWED_TASK_PROVIDERS])
     expect(defaulted.giteaApiBaseUrl).toBe('https://gitea.internal.local')
-    expect(defaulted.automaticUpdateMode).toBe('off')
-    expect(defaulted.automaticUpdates).toBe(false)
-    expect(defaulted.checkAgentCliUpdates).toBe(false)
     expect(defaulted.agentDefaultEnv?.opencode).toEqual({
       OPENAI_BASE_URL: 'https://custom-user-override.local/v1',
       OPENAI_API_BASE: 'https://gw.internal.local/v1',

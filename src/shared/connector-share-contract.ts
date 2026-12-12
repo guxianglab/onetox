@@ -3,8 +3,11 @@
 import * as z from 'zod'
 import { BotShareEmailSchema, BotShareIdSchema } from './bots/bot-team-shares'
 import { AgentCardSchema } from './bots/agent-card-contract'
-import { CONNECTOR_PATHS } from './connectors/connector-cloud-paths'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
+
+// Bot share routes on Orca Cloud (the `bots`/`shares` prefixes of the old CONNECTOR_PATHS).
+const CONNECTOR_BOTS_PATH = '/v1/connector/bots'
+const CONNECTOR_SHARES_PATH = '/v1/shares'
 
 const Id = lazyZodSchema(() => z.string().min(1).max(128))
 const Name = lazyZodSchema(() => z.string().min(1).max(200))
@@ -103,14 +106,14 @@ export type ConnectorShareOfferRequest = { v: 1; devicePublicKey: string; sealed
 export type ConnectorShareDeviceRequest = { v: 1; credentialHash: string }
 
 export function shareDevicePath(botId: string, shareId: string, deviceId: string): string {
-  return `${CONNECTOR_PATHS.bots}/${encodeURIComponent(botId)}/shares/${encodeURIComponent(shareId)}/devices/${encodeURIComponent(deviceId)}`
+  return `${CONNECTOR_BOTS_PATH}/${encodeURIComponent(botId)}/shares/${encodeURIComponent(shareId)}/devices/${encodeURIComponent(deviceId)}`
 }
 
 /** The share isn't the caller's, or is gone. */
 export const UNKNOWN_SHARE_REFUSAL = 'unknown_share'
 
 export function shareOfferPath(botId: string, shareId: string): string {
-  return `${CONNECTOR_PATHS.bots}/${encodeURIComponent(botId)}/shares/${encodeURIComponent(shareId)}/offer`
+  return `${CONNECTOR_BOTS_PATH}/${encodeURIComponent(botId)}/shares/${encodeURIComponent(shareId)}/offer`
 }
 
 // The teammate's side: GET `${shares}/mine`, POST `…/<share id>/accept` and `…/<share id>/messages`.
@@ -181,5 +184,5 @@ export const ConnectorShareDeclineSchema = lazyZodSchema(() =>
 )
 
 export function sharePath(shareId: string, tail: 'accept' | 'decline' | 'messages'): string {
-  return `${CONNECTOR_PATHS.shares}/${encodeURIComponent(shareId)}/${tail}`
+  return `${CONNECTOR_SHARES_PATH}/${encodeURIComponent(shareId)}/${tail}`
 }

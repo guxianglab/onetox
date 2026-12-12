@@ -5,7 +5,8 @@ import {
 import { foldLatinAccents } from '../../text/latin-accent-folding'
 import { escapeRegex } from '../../text/regex-escaping'
 import type { JiraIssueKeyCasing } from '../../ui-chrome/ui-chrome-types'
-import { JIRA_ISSUE_KEY_PATTERN } from '../../jira/jira-issue-url'
+
+const JIRA_ISSUE_KEY_PATTERN = /^[A-Za-z][A-Za-z0-9_]*-\d+$/
 
 function normalizeApostrophes(input: string): string {
   return input.replace(/[\u2018\u2019]/g, "'")

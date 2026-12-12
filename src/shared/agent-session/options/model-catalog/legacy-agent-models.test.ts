@@ -210,8 +210,8 @@ describe('modelPickerSections', () => {
 
     // 3. Launch picker / in-chat switcher search & tab-bar omnibox search
     const entry: AgentPickerEntry = {
-      agent: 'codex',
-      label: 'Codex',
+      agent: 'opencode',
+      label: 'OpenCode',
       rows: [],
       surfaces: ['chat'],
       defaultSurface: 'chat',
@@ -232,8 +232,8 @@ describe('modelPickerSections', () => {
 
   it('orders legacy models inside each named agent list without pulling them behind other agents', () => {
     const codex: AgentPickerEntry = {
-      agent: 'codex',
-      label: 'Codex',
+      agent: 'opencode',
+      label: 'OpenCode',
       rows: [],
       surfaces: ['chat'],
       defaultSurface: 'chat',
@@ -250,22 +250,22 @@ describe('modelPickerSections', () => {
       },
       catalogRead: 'settled'
     }
-    const cursor: AgentPickerEntry = {
-      ...codex,
-      agent: 'cursor',
-      label: 'Cursor',
+    const dsh: AgentPickerEntry = {
+      ...opencode,
+      agent: 'dsh',
+      label: 'Dsh',
       catalog: {
         origin: 'probe',
         fetchedAt: 1,
         models: [{ id: 'gpt-5.3-codex', label: 'GPT-5.3 Codex', isDefault: false, efforts: [] }]
       }
     }
-    const results = searchAgentPickerModels([codex, cursor], 'codex')
+    const results = searchAgentPickerModels([opencode, dsh], 'codex')
     expect(results.map((setup) => `${setup.entry.agent}:${setup.model.id}`)).toEqual([
-      'codex:gpt-6.2-sol',
-      'codex:gpt-6-luna',
-      'codex:gpt-6-sol',
-      'cursor:gpt-5.3-codex'
+      'opencode:gpt-6.2-sol',
+      'opencode:gpt-6-luna',
+      'opencode:gpt-6-sol',
+      'dsh:gpt-5.3-codex'
     ])
   })
 })

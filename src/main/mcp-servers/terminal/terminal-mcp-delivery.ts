@@ -1,6 +1,5 @@
 // What the terminal adapters share: the launch they shape servers for, how a CLI's config names the
 // relay token, the per-launch config file, and the checks a CLI must pass before its route is used.
-import { homedir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import {
@@ -13,23 +12,35 @@ import {
   quoteStartupArg,
   type AgentStartupShell
 } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { withClaudeResumeFolderEnv } from '../../../shared/agent-launch/startup/claude-resume-folder'
 import { overlayEnvironmentVariables } from '../../../shared/shell/launch/environment-overlay'
-import { cmdShimmedCommand } from '../../bots/bot-tools-claude'
-import {
-  CLAUDE_CACHED_FLAG_CHECK_BUDGET_MS,
-  CLAUDE_MCP_CONFIG_FLAG,
-  claudeCliFlagSupport
-} from '../../claude/cli-capabilities/claude-cli-flag-support'
-import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
 import { RELAY_AUTHORIZATION } from './codex-terminal-mcp-args'
 import {
   terminalMcpCliSupports,
-  terminalMcpCliSupportsInWsl,
   type TerminalMcpCliRequirement
 } from './terminal-mcp-cli-support'
-import { writeTerminalMcpLaunchFile, wslGuestDrivePath } from './terminal-mcp-launch-files'
-import { resolveWslDistroName } from './terminal-mcp-wsl-servers'
+import { writeTerminalMcpLaunchFile } from './terminal-mcp-launch-files'
+
+const WINDOWS_CMD_SHIMS = new Set(['npx', 'npm', 'pnpm', 'pnpx', 'yarn'])
+const CMD_SPECIAL = /[&|<>^()%]/g
+
+/**
+ * An argument for `cmd /c <shim>`: cmd reads an unquoted one twice (its own line, then the shim's
+ * quoted one as it is, so that is left alone.
+ */
+function cmdShimArgument(arg: string): string {
+  return arg === '' || /[\s"]/.test(arg) ? arg : arg.replace(CMD_SPECIAL, '^^^$&')
+}
+
+/** A command server's program and args as a CLI that starts it with Node's spawn can run it. */
+function cmdShimmedCommand(
+  server: { command: string; args: readonly string[] },
+  platform: NodeJS.Platform
+): { command: string; args: string[] } {
+  const shim = platform === 'win32' && WINDOWS_CMD_SHIMS.has(server.command.toLowerCase())
+  return shim
+    ? { command: 'cmd', args: ['/c', server.command, ...server.args.map(cmdShimArgument)] }
+    : { command: server.command, args: [...server.args] }
+}
 
 /** One terminal launch, with the servers it gets already shaped for a terminal. */
 export type TerminalMcpLaunch = {
@@ -44,12 +55,6 @@ export type TerminalMcpLaunch = {
   /** What the spawn drops from the env its provider adds (this process's own). */
   envToDelete?: readonly string[]
   cwd: string | undefined
-  /** Set when the agent runs in a WSL distro (null: the default one). */
-  wsl?: {
-    distro: string | null
-    /** Its servers that run the guest's `orca`, which reaches Windows over interop. */
-    interop?: ReadonlySet<string>
-  }
 }
 
 /** How one agent's CLI takes servers for one run. */
@@ -61,8 +66,6 @@ export type TerminalMcpAdapter = {
   /** Set when `executables` name a launcher whose subcommand runs the CLI: its args go after the
    *  subcommand, and the CLI it runs is the one checked. */
   launcher?: { subcommand: string; runs: string }
-  /** It delivers to a WSL distro too (with the servers WSL gets). */
-  wsl: boolean
   deliver(launch: TerminalMcpLaunch, executable: string): Promise<TerminalMcpDelivery>
 }
 
@@ -92,8 +95,7 @@ export const skip = (reason: string, agentWide = false): TerminalMcpDelivery => 
   agentWide
 })
 
-export const platformOf = (launch: TerminalMcpLaunch): NodeJS.Platform =>
-  launch.wsl ? 'linux' : process.platform
+export const platformOf = (): NodeJS.Platform => process.platform
 
 /** The server with the relay token written in, for a CLI that reads its config verbatim. */
 export function withLiteralToken(server: BotToolServer, token: string | null): BotToolServer {
@@ -131,7 +133,7 @@ export function shimmed(server: BotToolServer, platform: NodeJS.Platform): BotTo
   return 'url' in server ? server : { ...server, ...cmdShimmedCommand(server, platform) }
 }
 
-/** A launch file's path as the agent opens it: its guest path in WSL. */
+/** A launch file's path as the agent opens it. */
 export async function launchFilePath(
   launch: TerminalMcpLaunch,
   agent: string,
@@ -147,15 +149,10 @@ export async function launchTextFilePath(
   extension: string,
   contents: string
 ): Promise<string | null> {
-  const path = await writeTerminalMcpLaunchFile(agent, contents, extension)
-  if (!launch.wsl) {
-    return path
-  }
-  const distro = await resolveWslDistroName(launch.wsl.distro)
-  return wslGuestDrivePath(distro, path)
+  return writeTerminalMcpLaunchFile(agent, contents, extension)
 }
 
-/** Basename of a launch file path (host or WSL guest) for tracking live references. */
+/** Basename of a launch file path for tracking live references. */
 export function launchFileBasename(path: string | null): string | undefined {
   return path?.split(/[\\/]/).pop() || undefined
 }
@@ -180,10 +177,9 @@ export function withArgs(
 
 export const NOT_PLAIN = 'its launch command isn’t a plain call of the CLI'
 
-/** The env the CLI will run with: process env overlaid by launch env, with `envToDelete` removed,
- *  then the resume folder its command gives `claude`. */
+/** The env the CLI will run with: process env overlaid by launch env, with `envToDelete` removed. */
 export function effectiveLaunchEnv(
-  launch: Pick<TerminalMcpLaunch, 'env' | 'envToDelete' | 'command' | 'shell'>
+  launch: Pick<TerminalMcpLaunch, 'env' | 'envToDelete'>
 ): Record<string, string> {
   const base: Record<string, string> = {}
   for (const [key, value] of Object.entries(process.env)) {
@@ -206,7 +202,7 @@ export function effectiveLaunchEnv(
       }
     }
   }
-  return withClaudeResumeFolderEnv(merged, launch.command, launch.shell)
+  return merged
 }
 
 /** A skip unless the CLI meets `requirement`; agent-wide only when it's proven too old. */
@@ -216,40 +212,17 @@ export async function cliRefusal(
   requirement: TerminalMcpCliRequirement,
   tooOld: string
 ): Promise<TerminalMcpDelivery | null> {
-  // A WSL distro's CLI is asked in the distro, as its login PATH finds it.
-  const fact = launch.wsl
-    ? await terminalMcpCliSupportsInWsl(executable, requirement, launch.wsl.distro, launch.cwd)
-    : await terminalMcpCliSupports(executable, requirement, effectiveLaunchEnv(launch), launch.cwd)
+  const fact = await terminalMcpCliSupports(
+    executable,
+    requirement,
+    effectiveLaunchEnv(launch),
+    launch.cwd
+  )
   return fact === 'supported'
     ? null
     : fact === 'unsupported'
       ? skip(tooOld, true)
       : skip('its CLI’s options couldn’t be checked in time')
-}
-
-/** Whether Claude's organization settings, as a chat or a terminal last learned them, refuse it. */
-export async function claudeRefusesMcpConfig(
-  launch: TerminalMcpLaunch,
-  executable: string
-): Promise<boolean> {
-  if (launch.wsl) {
-    return false
-  }
-  const env = effectiveLaunchEnv(launch)
-  const command = await resolveCommandOnLocalPath(executable, {
-    env,
-    ...(launch.cwd ? { cwd: launch.cwd } : {})
-  }).catch(() => null)
-  if (!command) {
-    return false
-  }
-  const fact = await claudeCliFlagSupport.check(
-    CLAUDE_MCP_CONFIG_FLAG,
-    { command, cwd: launch.cwd ?? homedir(), env },
-    CLAUDE_CACHED_FLAG_CHECK_BUDGET_MS,
-    false
-  )
-  return fact === 'unsupported'
 }
 
 /** Resolves the effective cwd after any setup `cd` prefixes; `{ ok: false }` when unresolvable. */

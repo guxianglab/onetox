@@ -1,4 +1,4 @@
-export const ORDERED_ACCOUNT_PROVIDERS = ['claude', 'codex'] as const
+export const ORDERED_ACCOUNT_PROVIDERS = [] as const
 export type OrderedAccountProvider = (typeof ORDERED_ACCOUNT_PROVIDERS)[number]
 export type ProviderAccountOrder = Partial<Record<OrderedAccountProvider, string[]>>
 

@@ -4,7 +4,7 @@ import { localAgentHostPlatform } from './agent-launch-runtime'
 
 function resumeIn(spawnShell: string, cwd: string) {
   return buildAgentResumeStartupPlan({
-    agent: 'claude',
+    agent: 'opencode',
     providerSession: { key: 'session_id', id: 's-1', cwd },
     cmdOverrides: {},
     platform: 'win32',

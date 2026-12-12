@@ -2,7 +2,6 @@ import { realpath } from 'node:fs/promises'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import { PrioritySemaphore } from '../../shared/concurrency/priority-semaphore'
 import { mapWithConcurrency } from '../../shared/concurrency/map-with-concurrency'
-import { blockedWslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
 import type {
   WorkspacePortOwner,
   WorkspacePortProbe
@@ -36,7 +35,9 @@ function observeRealpath(
         release()
         return undefined
       }
-      return realpathUnlessWslStopped(root, normalizeComparablePath).finally(release)
+      return realpath(root)
+        .then(normalizeComparablePath)
+        .finally(release)
     })
     .catch((error: unknown) =>
       error instanceof Error &&
@@ -55,20 +56,6 @@ function observeRealpath(
   )
   pendingRealpaths.set(root, operation)
   return operation
-}
-
-/**
- * A WSL root's realpath is a 9P touch that starts a stopped distro (E9). The port scan is background,
- * so it never wakes one: a stopped root's alias stays unknown, as a timed-out lookup's does.
- */
-async function realpathUnlessWslStopped(
-  root: string,
-  normalizeComparablePath: (input: string) => string
-): Promise<string | undefined> {
-  if (await blockedWslDistroForPath(root)) {
-    return undefined
-  }
-  return normalizeComparablePath(await realpath(root))
 }
 
 export async function resolveWorkspacePortProbesWithRealpath(

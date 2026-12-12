@@ -9,10 +9,6 @@ import {
   parseCliVersion
 } from '../../../shared/app-lifecycle/identity/app-version'
 import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
-import { runWslProcess } from '../../wsl/execution/wsl-runner'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { wslGuestDrivePath } from './terminal-mcp-launch-files'
-import { resolveWslDistroName } from './terminal-mcp-wsl-servers'
 
 /** What a launch waits for a first probe; later launches of the same binary read the cache. */
 const PROBE_BUDGET_MS = 6_000
@@ -153,42 +149,4 @@ function cached(
     }
   })
   return within(fact, PROBE_BUDGET_MS, 'unknown')
-}
-
-const WSL_FACT_TTL_MS = 10 * 60_000
-
-/** Whether `executable`, as `distro`'s login PATH finds it from the terminal's folder, meets
- *  `requirement`. A run without the login PATH proves nothing: the distro's fallback PATH may hold
- *  another install. */
-export async function terminalMcpCliSupportsInWsl(
-  executable: string,
-  requirement: TerminalMcpCliRequirement,
-  distro: string | null,
-  hostCwd: string | undefined
-): Promise<TerminalMcpCliFact> {
-  const wslPath = hostCwd ? parseWslUncPath(hostCwd) : null
-  const guestDistro = wslPath?.distro ?? (await resolveWslDistroName(distro))
-  // A Windows folder goes through the distro's own drive mount, as the launch files do.
-  const cwd = hostCwd
-    ? (wslPath?.linuxPath ?? wslGuestDrivePath(guestDistro, hostCwd) ?? hostCwd)
-    : undefined
-  const guestCwd = cwd?.startsWith('/') ? cwd : undefined
-  // By folder too: a project's own install or a version manager's shim answers for that folder.
-  const key = `wsl\n${guestDistro ?? ''}\n${guestCwd ?? ''}\n${executable}\n${JSON.stringify(requirement)}`
-  return cached(
-    key,
-    async () => {
-      const result = await runWslProcess({
-        ...(guestDistro ? { distro: guestDistro } : {}),
-        ...(guestCwd ? { cwd: guestCwd } : {}),
-        program: executable,
-        args: ['help' in requirement ? '--help' : '--version'],
-        loginPath: 'preferred',
-        timeoutMs: PROBE_TIMEOUT_MS,
-        maxOutputBytes: 256 * 1024
-      }).catch(() => null)
-      return factOf(result?.environmentResolved ? result : null, requirement)
-    },
-    WSL_FACT_TTL_MS
-  )
 }

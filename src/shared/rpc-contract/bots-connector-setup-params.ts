@@ -3,7 +3,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { GITHUB_ID_PATTERN, GITHUB_LOGIN_PATTERN } from '../connector-bot-github-contract'
 import { LarkRegionSchema } from '../connector-bot-lark-contract'
-import { CONNECTOR_CONNECT_SOURCES } from '../connectors/connector-cloud-contract'
+import { CONNECTOR_CONNECT_SOURCES } from '../connectors/connector-return-link-url'
 import { CONNECTOR_LINK_SOURCES } from '../connectors/connector-links-contract'
 
 const Id = lazyZodSchema(() => z.string().min(1).max(256))

@@ -1,5 +1,4 @@
 import type { AgentProcessPresence } from '../../../shared/agent-status/process/agent-process-presence'
-import { isSystemSessionEnding } from '../../crash-reporting/process-exits/expected-teardown-state'
 import { isHostShuttingDown } from '../../startup/quit/host-shutdown-state'
 import { recordAgentExit } from './agent-exit-evidence'
 import type { PaneAgentIdentity } from './pane-agent-identity'
@@ -22,7 +21,7 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
   }
 
   clearSystemSessionQueryEnding(): void {
-    if (!isHostShuttingDown() && !isSystemSessionEnding()) {
+    if (!isHostShuttingDown()) {
       this.systemSessionQueryEndedAt = 0
     }
   }
@@ -30,7 +29,6 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
   private isEnding(now = Date.now()): boolean {
     return (
       isHostShuttingDown() ||
-      isSystemSessionEnding() ||
       (this.systemSessionQueryEndedAt > 0 &&
         now >= this.systemSessionQueryEndedAt &&
         now - this.systemSessionQueryEndedAt < SYSTEM_SESSION_QUERY_END_WINDOW_MS)

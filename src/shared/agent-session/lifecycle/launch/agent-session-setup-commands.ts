@@ -13,20 +13,6 @@ import {
 /** How a chat host installs and signs in each agent. `installCommand` is a POSIX shell line; `windowsInstallScript` is the official PowerShell installer. */
 export const AGENT_SESSION_SETUP_COMMANDS = [
   {
-    agent: 'claude',
-    loginCommand: ['claude', 'auth', 'login'],
-    installCommand: 'curl -fsSL https://claude.ai/install.sh | bash',
-    windowsInstallScript: 'https://claude.ai/install.ps1'
-  },
-  // Why device auth from another device: these browser logins redirect to the host's localhost.
-  {
-    agent: 'codex',
-    loginCommand: ['codex', 'login'],
-    remoteLoginCommand: ['codex', 'login', '--device-auth'],
-    installCommand: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh',
-    windowsInstallScript: 'https://chatgpt.com/codex/install.ps1'
-  },
-  {
     agent: 'opencode',
     loginCommand: ['opencode', 'auth', 'login'],
     installCommand: 'curl -fsSL https://opencode.ai/install | bash'
@@ -37,15 +23,6 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     agent: 'dsh',
     loginCommand: ['dsh', 'web'],
     installCommand: 'npm install -g @deepseek-ai/dsh'
-  },
-  // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
-  {
-    agent: 'antigravity',
-    loginCommand: [],
-    systemLoginCommand: ['agy'],
-    loginEnv: { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },
-    installCommand: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
-    windowsInstallScript: 'https://antigravity.google/cli/install.ps1'
   }
 ] as const
 

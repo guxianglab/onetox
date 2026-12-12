@@ -1,4 +1,4 @@
-import type { ConnectorFailure } from '../../connectors/connector-cloud-contract'
+import type { ConnectorFailure } from '../../connectors/connector-failure-contract'
 import type { ConnectorWorkLink } from '../../connector-work-link-contract'
 
 /** How an admitted connector request ended, as the machine that ran it says (design item 125). */

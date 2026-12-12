@@ -16,10 +16,7 @@ vi.mock('../choices/agent-choice-layers', async (actual) => {
 })
 
 it('bounds a named agent search however wide its catalog', () => {
-  const entry = (
-    models: number,
-    agent: 'codex' | 'opencode' | 'claude' = 'codex'
-  ): AgentPickerEntry => ({
+  const entry = (models: number, agent: TuiAgent = 'opencode'): AgentPickerEntry => ({
     agent,
     label: `Wide ${agent}`,
     rows: [],
@@ -39,8 +36,8 @@ it('bounds a named agent search however wide its catalog', () => {
     },
     catalogRead: 'settled'
   })
-  expect(searchAgentPickerModels([entry(200)], 'codex')).toHaveLength(AGENT_PICKER_SEARCH_LIMIT)
-  expect(searchAgentPickerModels([entry(2000)], 'codex')).toHaveLength(AGENT_PICKER_SEARCH_LIMIT)
+  expect(searchAgentPickerModels([entry(200)], 'opencode')).toHaveLength(AGENT_PICKER_SEARCH_LIMIT)
+  expect(searchAgentPickerModels([entry(2000)], 'opencode')).toHaveLength(AGENT_PICKER_SEARCH_LIMIT)
   // A wide catalog builds only the rows it shows.
   vi.mocked(resolveAgentChoiceLayers).mockClear()
   expect(searchAgentPickerModels([entry(2000)], 'model')).toHaveLength(24)
@@ -48,23 +45,23 @@ it('bounds a named agent search however wide its catalog', () => {
     AGENT_PICKER_SEARCH_LIMIT
   )
   // Two named agents share the rows, so the narrow one isn't crowded out.
-  const both = searchAgentPickerModels([entry(2000), entry(5, 'opencode')], 'wide')
+  const both = searchAgentPickerModels([entry(2000, 'opencode2'), entry(5, 'opencode')], 'wide')
   expect(both.filter((row) => row.entry.agent === 'opencode')).toHaveLength(5)
   // Every named agent gets a row before any gets a second.
   const three = searchAgentPickerModels(
-    [entry(10), entry(10, 'opencode'), entry(10, 'claude')],
+    [entry(10), entry(10, 'opencode2'), entry(10, 'dsh')],
     'wide',
     4
   )
   expect(new Set(three.map((row) => row.entry.agent)).size).toBe(3)
   // An agent the query matches only by model keeps its row beside a wide named one.
   const byModel: AgentPickerEntry = {
-    ...entry(0, 'claude'),
-    label: 'Claude',
+    ...entry(0, 'dsh'),
+    label: 'Dsh',
     catalog: {
       origin: 'probe',
       fetchedAt: 1,
-      models: [{ id: 'claude/wide-special', label: 'Wide special', isDefault: false, efforts: [] }]
+      models: [{ id: 'dsh/wide-special', label: 'Wide special', isDefault: false, efforts: [] }]
     }
   }
   // A named agent's own matches don't hold slots its list fills anyway.
@@ -110,26 +107,26 @@ it('bounds a named agent search however wide its catalog', () => {
     }
   })
   // An exact model match past the list shows even when the query also names the agent by prefix.
-  const codex = withCodeSpecial({ ...entry(0), label: 'Codex' })
+  const wide = withCodeSpecial({ ...entry(0), label: 'OpenCode' })
   expect(
-    searchAgentPickerModels([codex], 'code').some((row) => row.model.id === 'code-special')
+    searchAgentPickerModels([wide], 'code').some((row) => row.model.id === 'code-special')
   ).toBe(true)
   // A model matching only the agent's own name isn't promoted past the list.
-  const named = withModels({ ...entry(0), label: 'Codex' }, [
+  const named = withModels({ ...entry(0), label: 'OpenCode' }, [
     ...Array.from({ length: 60 }, (_, i) => `llama-${i}`),
-    'codex-special'
+    'opencode-special'
   ])
   expect(
-    searchAgentPickerModels([named], 'codex').some((row) => row.model.id === 'codex-special')
+    searchAgentPickerModels([named], 'opencode').some((row) => row.model.id === 'opencode-special')
   ).toBe(false)
   // One named agent's tied matches don't push out another named agent's match.
   const tied = searchAgentPickerModels(
     [
       withModels(
-        { ...entry(0), label: 'Codex' },
-        Array.from({ length: 60 }, (_, i) => `code-codex-${i}`)
+        { ...entry(0), label: 'OpenCode' },
+        Array.from({ length: 60 }, (_, i) => `code-opencode-${i}`)
       ),
-      withModels({ ...coders, label: 'OpenCode' }, [
+      withModels({ ...coders, label: 'OpenCode2' }, [
         ...Array.from({ length: 60 }, (_, i) => `llama-${i}`),
         'code-special'
       ])
@@ -141,7 +138,7 @@ it('bounds a named agent search however wide its catalog', () => {
   const shares = searchAgentPickerModels(
     [
       withModels({ ...coders, label: 'OpenCode' }, [...forty, 'code-special']),
-      withModels({ ...entry(0), label: 'Codex' }, [...forty, 'model-x'])
+      withModels({ ...entry(0, 'opencode2'), label: 'OpenCode2' }, [...forty, 'model-x'])
     ],
     'code'
   )
@@ -152,11 +149,11 @@ it('bounds a named agent search however wide its catalog', () => {
         { ...coders, label: 'OpenCode' },
         Array.from({ length: 60 }, (_, i) => `coder-${i}`)
       ),
-      withModels({ ...entry(0, 'claude'), label: 'Claude' }, ['code-special'])
+      withModels({ ...entry(0, 'dsh'), label: 'Dsh' }, ['code-special'])
     ],
     'code'
   )
-  expect(beside.some((row) => row.entry.agent === 'claude')).toBe(true)
+  expect(beside.some((row) => row.entry.agent === 'dsh')).toBe(true)
   expect(
     searchAgentPickerModels([entry(2000), byModel], 'wide').some(
       (row) => row.model.label === 'Wide special'
@@ -193,8 +190,8 @@ it("ranks other agents' matches by strength, so an exact word makes the cut", ()
     [
       catalog('opencode', 'OpenCode', [...ids(60, (i) => `llama-${i}`), 'code-special']),
       catalog(
-        'claude',
-        'Claude',
+        'dsh',
+        'Dsh',
         ids(24, (i) => `coder-${i}`)
       )
     ],
@@ -204,85 +201,38 @@ it("ranks other agents' matches by strength, so an exact word makes the cut", ()
   expect(rows.some((row) => row.model.id === 'code-special')).toBe(true)
 })
 
-it("shares tied matches so wide catalogs don't hide another agent's models", () => {
-  const rows = searchAgentPickerModels(
-    [
-      catalog(
-        'grok',
-        'Grok',
-        ids(60, (i) => `gemini-${i}`),
-        ready('grok')
-      ),
-      catalog(
-        'opencode',
-        'OpenCode',
-        ids(60, (i) => `google/gemini-${i}`),
-        ready('opencode')
-      ),
-      catalog(
-        'antigravity',
-        'Antigravity',
-        ids(3, (i) => `gemini-3-${i}`),
-        ready('antigravity')
-      ),
-      catalog(
-        'cursor',
-        'Cursor',
-        ids(3, (i) => `gemini-c${i}`),
-        ready('cursor')
-      ),
-      catalog(
-        'copilot',
-        'Copilot',
-        ids(9, (i) => `gemini-2-${i}`),
-        [{ kind: 'chat', agent: 'copilot', setup: true }]
-      )
-    ],
-    'gemini'
-  )
-  // Ready agents share the rows before one the host would set up, each agent's rows together.
-  expect(rows.map((row) => row.entry.agent)).toEqual([
-    ...Array(9).fill('grok'),
-    ...Array(9).fill('opencode'),
-    ...Array(3).fill('antigravity'),
-    ...Array(3).fill('cursor')
-  ])
-  expect(rows[0].model.id).toBe('gemini-0')
-})
-
 it("keeps the default agent's tied setups first in the launch menu", () => {
-  // Entries arrive default agent first, so Claude leads the ties.
+  // Entries arrive default agent first, so OpenCode leads the ties.
   const entries = [
-    catalog(
-      'claude',
-      'Claude',
-      ['claude-opus-4-1', 'claude-opus-4-5', 'claude-opus-5-5', 'claude-sonnet-5'],
-      ready('claude')
-    ),
     catalog(
       'opencode',
       'OpenCode',
-      [
-        'anthropic/claude-opus-4-1',
-        'anthropic/claude-opus-4-5',
-        'anthropic/claude-opus-5-5',
-        'openrouter/anthropic/claude-opus-5-5'
-      ],
+      ['opus-4-1', 'opus-4-5', 'opus-5-5', 'sonnet-5'],
       ready('opencode')
     ),
-    catalog('copilot', 'Copilot', ['claude-opus-4.1', 'claude-opus-4.5'], ready('copilot')),
-    catalog('cursor', 'Cursor', ['claude-opus-4.8', 'claude-opus-4.8-thinking'], ready('cursor'))
+    catalog(
+      'opencode2',
+      'OpenCode2',
+      [
+        'anthropic/opus-4-1',
+        'anthropic/opus-4-5',
+        'anthropic/opus-5-5',
+        'openrouter/anthropic/opus-5-5'
+      ],
+      ready('opencode2')
+    ),
+    catalog('dsh', 'Dsh', ['opus-4.1', 'opus-4.5'], ready('dsh'))
   ]
   expect(
     searchAgentPickerSetups(entries, 'opus').map(({ entry, model }) => `${entry.agent} ${model.id}`)
   ).toEqual([
-    'claude claude-opus-4-1',
-    'claude claude-opus-4-5',
-    'claude claude-opus-5-5',
-    'opencode anthropic/claude-opus-4-1',
-    'opencode anthropic/claude-opus-4-5',
-    'opencode anthropic/claude-opus-5-5',
-    'opencode openrouter/anthropic/claude-opus-5-5',
-    'copilot claude-opus-4.1'
+    'opencode opus-4-1',
+    'opencode opus-4-5',
+    'opencode opus-5-5',
+    'opencode2 anthropic/opus-4-1',
+    'opencode2 anthropic/opus-4-5',
+    'opencode2 anthropic/opus-5-5',
+    'opencode2 openrouter/anthropic/opus-5-5',
+    'dsh opus-4.1'
   ])
 })

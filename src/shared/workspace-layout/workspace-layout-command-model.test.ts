@@ -357,7 +357,7 @@ function runSeed(seed: number): string[] {
         paneKey,
         tabId: pane.tabId,
         worktreeId: pane.key,
-        agent: 'codex' as const,
+        agent: 'opencode' as const,
         providerSession: { key: 'session_id' as const, id: `s-${pane.leafId}` },
         prompt: 'p',
         state: 'done' as const,

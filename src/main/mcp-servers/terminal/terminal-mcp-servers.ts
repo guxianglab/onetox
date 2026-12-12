@@ -1,24 +1,27 @@
 // The servers a terminal pane of an agent gets from the host list, shaped for its CLI before relay
-// addresses are filled in: saved env behind `orca mcp exec` on this host, and in WSL everything that
-// needs Orca behind the guest's `orca`.
+// addresses are filled in: saved env behind `orca mcp exec` on this host.
 import { access } from 'node:fs/promises'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
-import { cmdShimArgument } from '../../bots/bot-tools-claude'
 import {
   mcpServerEntriesForLaunch,
   type McpHostListRead,
   type McpLaunchEntry
 } from '../mcp-host-list-launch'
 import { mcpHostListFolder } from '../mcp-host-list-folder'
-import {
-  settleWslMountRoot,
-  wslConnectServer,
-  wslGuestOrcaLauncher,
-  wslSavedEnvServer
-} from './terminal-mcp-wsl-servers'
+
+const WINDOWS_CMD_SHIMS = new Set(['npx', 'npm', 'pnpm', 'pnpx', 'yarn'])
+const CMD_SPECIAL = /[&|<>^()%]/g
+
+/**
+ * An argument for `cmd /c <shim>`: cmd reads an unquoted one twice (its own line, then the shim's
+ * quoted one as it is, so that is left alone.
+ */
+function cmdShimArgument(arg: string): string {
+  return arg === '' || /[\s"]/.test(arg) ? arg : arg.replace(CMD_SPECIAL, '^^^$&')
+}
 
 /** The `orca` launcher this host's terminals run, and the user data it names its Orca by; null when
  *  this host has none to run (a dev serve never installs one). */
@@ -72,17 +75,13 @@ function throughOrcaExec(
   }
 }
 
-export type WslLaunch = { distro: string | null } | null
-
 /**
  * The servers a pane of `agent` gets, shaped for a terminal. A command server Orca runs once for
- * every session stays as it is here: SessionMcpTools points the agent at it through the relay. In
- * WSL, every server that needs Orca goes through the guest's `orca` (terminal-mcp-wsl-servers.ts).
+ * every session stays as it is here: SessionMcpTools points the agent at it through the relay.
  */
 export async function terminalServers(
   agent: string,
   workspaceId: string | null,
-  wsl: WslLaunch,
   deps: { hostFolder?: string; hostListRead?: McpHostListRead }
 ): Promise<{
   folder: string
@@ -101,35 +100,18 @@ export async function terminalServers(
   const shared = (server: BotToolServer): boolean => sharedProcesses.has(server.name)
   const savedEnv = (server: BotToolServer): boolean =>
     !('url' in server) && !shared(server) && Object.keys(server.env ?? {}).length > 0
-  const relayed = (server: BotToolServer): boolean =>
-    'url' in server ? server.credential !== undefined : shared(server)
-  const needsOrca = entries.some(({ server }) => savedEnv(server) || (wsl && relayed(server)))
-  const cli = wsl || !needsOrca ? null : await orcaCliLauncher()
-  let resolvedWslDistro = wsl?.distro ?? null
-  if (wsl && entries.length > 0) {
-    // Guest paths (the launcher's here, the launch files' later) follow where this distro mounts
-    // Windows drives, which it reports once per start.
-    resolvedWslDistro = await settleWslMountRoot(wsl.distro)
-  }
-  const guest = wsl && needsOrca ? wslGuestOrcaLauncher(resolvedWslDistro) : null
-  const wslLaunch = { agent, workspaceId, launcher: guest }
+  const needsOrca = entries.some(({ server }) => savedEnv(server))
+  const cli = needsOrca ? await orcaCliLauncher() : null
   const bridged: BotToolServer[] = []
   const servers = entries.flatMap((entry) => {
     const { server } = entry
-    const shaped = !wsl
-      ? shared(server)
-        ? server
-        : throughOrcaExec(entry, { agent, workspaceId }, cli)
-      : relayed(server)
-        ? wslConnectServer(entry, wslLaunch)
-        : savedEnv(server)
-          ? wslSavedEnvServer(entry, wslLaunch)
-          : server
+    const shaped = shared(server)
+      ? server
+      : throughOrcaExec(entry, { agent, workspaceId }, cli)
     if (shaped && shaped !== server) {
       bridged.push(server)
     }
     return shaped ? [shaped] : []
   })
-  // In WSL a shared server is already an `orca mcp connect` entry, not a relay address.
-  return { folder, servers, sharedProcesses: wsl ? new Map() : sharedProcesses, bridged }
+  return { folder, servers, sharedProcesses, bridged }
 }

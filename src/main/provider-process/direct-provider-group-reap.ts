@@ -1,5 +1,4 @@
 import { constants } from 'node:os'
-import { recordSelfInitiatedTreeKill } from '../crash-reporting/process-exits/self-initiated-tree-kill-log'
 import {
   type publishProviderOwnership,
   waitForProviderGroupReap,
@@ -127,13 +126,6 @@ export function signalDirectProviderGroup(
   } catch {
     // The leader's session is fixed before its pid is known, so a missing group means a missing leader.
     return false
-  }
-  if (signal === 'SIGKILL') {
-    recordSelfInitiatedTreeKill({
-      pid,
-      site: 'provider-process-lifecycle',
-      scope: 'posix-process-group'
-    })
   }
   return true
 }

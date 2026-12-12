@@ -6,7 +6,6 @@ import {
   differentCheckoutAtPathError
 } from '../../shared/worktree/removal/removal'
 import { getErrorCode } from '../git/worktrees/worktree-operation-options'
-import { parseWslPath } from '../wsl/filesystem/unc-path-access'
 import {
   findBlockingDirectoryProcesses,
   formatBlockingDirectoryProcesses
@@ -128,12 +127,10 @@ function buildNonEmptyLeftoverError(
 export async function enrichGitRemovalBusyError(
   targetPath: string,
   error: unknown,
-  options: { signal?: AbortSignal; wslDistro?: string } = {}
+  options: { signal?: AbortSignal } = {}
 ): Promise<unknown> {
   if (
     options.signal?.aborted ||
-    options.wslDistro ||
-    parseWslPath(targetPath) ||
     error instanceof CheckoutIdentityRefusal ||
     !(error instanceof Error)
   ) {

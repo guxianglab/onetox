@@ -4,14 +4,6 @@ import {
   type SkillInstallProviderId
 } from '../../../shared/skills/installation/skill-install-providers'
 import { detectInstalledAgentsWithShellPathHydration } from '../../preflight/installed-agent-detection'
-import {
-  readUserClaudeConfigDir,
-  resolveClaudeDefaultHome
-} from '../../claude-accounts/profiles/claude-profile-paths'
-import {
-  resolveEnvironmentSkillProviderRoots,
-  withClaudeSkillProviderRoot
-} from '../providers/skill-provider-runtime-roots'
 import type { BundledSkillServiceInput } from './bundled-skill-installation'
 import type { BundledSkillTargetRequest } from './bundled-skill-targets'
 
@@ -21,7 +13,7 @@ export type BundledSkillSelection = {
   installedOnly?: boolean
 }
 
-/** App and CLI share host/agent/provider-root resolution so previews cannot disagree. */
+/** App and CLI share host/agent resolution so previews cannot disagree. */
 export async function localBundledSkillInput(options: {
   userDataPath: string
   destination: BundledSkillTargetRequest['destination']
@@ -29,8 +21,6 @@ export async function localBundledSkillInput(options: {
   agents?: readonly SkillInstallProviderId[]
   /** Added to the detected agents, e.g. a default agent the PATH probe misses. */
   includeAgent?: SkillInstallProviderId
-  /** Use the app account router when supplied; otherwise ignore CLAUDE_CONFIG_DIR injected by Orca managed-account terminals. */
-  claudeConfigDirectory?: string | null
   selection: BundledSkillSelection
 }): Promise<BundledSkillServiceInput> {
   const { destination, selection } = options
@@ -43,17 +33,6 @@ export async function localBundledSkillInput(options: {
   return {
     destination,
     agents,
-    providerRootOverrides:
-      destination.scope === 'global'
-        ? withClaudeSkillProviderRoot(
-            resolveEnvironmentSkillProviderRoots(process.env, destination.homeDirectory),
-            options.claudeConfigDirectory ??
-              resolveClaudeDefaultHome(
-                destination.homeDirectory,
-                readUserClaudeConfigDir(process.env)
-              )
-          )
-        : {},
     stateDirectory: join(options.userDataPath, 'skill-installs'),
     ...(selection.names ? { names: selection.names } : {}),
     ...(selection.force ? { force: selection.force } : {}),

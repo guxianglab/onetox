@@ -20,12 +20,12 @@ function run(workspaceId: string): AutomationRun {
 function reuse(savedWorkspaceId: string, worktreeId: string): string | null {
   return findReusableAutomationRun({
     automationId: 'automation',
-    agentId: 'claude',
+    agentId: 'opencode',
     worktreeId,
     target: { hostId: 'local', repoId: 'repo', path: 'C:/app' },
     currentRunId: 'current',
     runs: [run(savedWorkspaceId)],
-    agentStatusForPane: () => ({ state: 'done', agentType: 'claude' }),
+    agentStatusForPane: () => ({ state: 'done', agentType: 'opencode' }),
     liveSession: () => 'session'
   })
 }
