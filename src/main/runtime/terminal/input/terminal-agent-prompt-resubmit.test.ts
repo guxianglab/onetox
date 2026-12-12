@@ -40,7 +40,7 @@ class ResubmitTestRuntime extends OrcaRuntimeService {
     }
   }
 
-  setupAgentPty(agent: 'codex' | 'antigravity'): void {
+  setupAgentPty(agent: 'opencode2' | 'dsh'): void {
     this.registerPty(PTY_ID, 'repo_1::C:\\Users\\alice\\repo', null, {
       tabId: 'tab_1',
       leafId: '11111111-1111-4111-8111-111111111111',
@@ -103,7 +103,7 @@ describe('resubmitHeldAgentPrompt single-miss resilience and renderGate ordering
       kill: vi.fn(),
       getForegroundProcess: async () => null
     })
-    runtime.setupAgentPty('codex')
+    runtime.setupAgentPty('opencode2')
 
     // Sequence of readHeldPromptDraft reads:
     // Retry 1: holds (main check) -> holds (post-beforeWrite recheck) => writes Enter #1 (gatedResubmits = 1)
@@ -150,7 +150,7 @@ describe('resubmitHeldAgentPrompt single-miss resilience and renderGate ordering
       kill: vi.fn(),
       getForegroundProcess: async () => null
     })
-    runtime.setupAgentPty('antigravity')
+    runtime.setupAgentPty('dsh')
 
     const largeDesktopPrompt = 'A'.repeat(4_500)
     const rawPaste = buildAgentPromptPasteBytes(largeDesktopPrompt)

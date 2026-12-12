@@ -41,7 +41,7 @@ const makePty = (ptyId = PTY_ID): RuntimePtyWorktreeRecord =>
 const makeRow = (overrides: Partial<AgentStatusIpcPayload> = {}) =>
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal hook status payload fixture for unit tests
   ({
-    agentType: 'claude',
+    agentType: 'opencode',
     state: 'done',
     paneKey: PANE_KEY,
     connectionId: null,
@@ -130,7 +130,7 @@ function makeClaudeHarness(options?: {
   const pty = makePty()
   const row = options && 'row' in options ? options.row : makeRow()
   const pane: AutomaticSwitchTerminalPane = {
-    agent: 'claude',
+    agent: 'opencode',
     pty,
     paneKey: PANE_KEY,
     session: { key: 'session_id', id: 'sess-1', transcriptPath: '/tmp/a/projects/x/sess-1.jsonl' },
@@ -208,15 +208,15 @@ function makeClaudeHarness(options?: {
     }
     const from = hostAccount
     hostAccount = 'acc-b'
-    void paneMover.moveAfterSwitch('claude', terminalAdapter, from)
+    void paneMover.moveAfterSwitch('opencode', terminalAdapter, from)
     return { ...req.cuts[0], movedTo: 'Account B' }
   })
   const adapters = new Map<AutomaticSwitchProvider, AutomaticSwitchAdapter>([
     [
-      'claude',
+      'opencode',
       {
-        provider: 'claude',
-        label: 'Claude',
+        provider: 'opencode',
+        label: 'OpenCode',
         after: () => options?.after ?? 0,
         idle: () => true,
         stateKey: () => 'k',
@@ -291,7 +291,7 @@ describe('TerminalUsageLimit', () => {
           creator: { kind: 'system' },
           maxDepth: 10,
           taskId: task.id,
-          startOptions: { topology: 'current', agent: 'claude' }
+          startOptions: { topology: 'current', agent: 'opencode' }
         })
         db.prepareStartingWorkerAuthority({
           dispatchId: dispatch.id,
@@ -487,7 +487,7 @@ describe('TerminalUsageLimit', () => {
   it('moves a busy Antigravity pane at turn end and skips fleet inventory for unmovable team panes', async () => {
     const pty = makePty('pty-agy')
     const agyRow = makeRow({
-      agentType: 'antigravity',
+      agentType: 'dsh',
       mainAgent: { state: 'done', stateStartedAt: NOW - 1000 }
     })
     const realAgy = createAntigravityAutomaticTerminalAdapter(
@@ -513,10 +513,10 @@ describe('TerminalUsageLimit', () => {
     })
     const adapters = new Map<AutomaticSwitchProvider, AutomaticSwitchAdapter>([
       [
-        'antigravity',
+        'dsh',
         {
-          provider: 'antigravity',
-          label: 'Antigravity',
+          provider: 'dsh',
+          label: 'Dsh',
           after: () => 0,
           idle: () => true,
           stateKey: () => 'k',
@@ -545,16 +545,16 @@ describe('TerminalUsageLimit', () => {
 
     const panesSpy = vi.fn(async () => [])
     const moved = await paneMover.movePane(
-      'claude',
+      'opencode',
       {
-        agents: ['claude'],
+        agents: ['opencode'],
         resumes: true,
         panes: panesSpy,
         paneAccount: () => 'acc-a',
         hostAccount: () => 'acc-b'
       },
       {
-        agent: 'claude',
+        agent: 'opencode',
         pty: makePty('pty-team'),
         paneKey: PANE_KEY,
         session: { key: 'session_id', id: 's-team' },
@@ -568,7 +568,7 @@ describe('TerminalUsageLimit', () => {
   it('single-flights concurrent limits on two panes and gives both the continue prompt', async () => {
     let host: string | null = 'acc-a'
     const panes: AutomaticSwitchTerminalPane[] = [1, 2].map((n) => ({
-      agent: 'claude',
+      agent: 'opencode',
       pty: makePty(`pty-${n}`),
       paneKey: `t:${n}`,
       session: { key: 'session_id', id: `s${n}` }
@@ -594,7 +594,7 @@ describe('TerminalUsageLimit', () => {
       }
     })
     const terminal: NonNullable<AutomaticSwitchAdapter['terminal']> = {
-      agents: ['claude'],
+      agents: ['opencode'],
       resumes: true,
       limit: () => ({ resetsAt: NOW + 3600_000 }),
       panes: async () => panes,
@@ -609,15 +609,15 @@ describe('TerminalUsageLimit', () => {
     const switchSpy = vi.fn(async (req: { cuts: readonly AutomaticAccountSwitchCut[] }) => {
       await Promise.resolve()
       host = 'acc-b'
-      void paneMover.moveAfterSwitch('claude', terminal, 'acc-a')
+      void paneMover.moveAfterSwitch('opencode', terminal, 'acc-a')
       return { ...req.cuts[0], movedTo: 'Account B' }
     })
     const adapters = new Map<AutomaticSwitchProvider, AutomaticSwitchAdapter>([
       [
-        'claude',
+        'opencode',
         {
-          provider: 'claude',
-          label: 'Claude',
+          provider: 'opencode',
+          label: 'OpenCode',
           after: () => 0,
           idle: () => true,
           stateKey: () => 'k',
@@ -663,7 +663,7 @@ describe('TerminalUsageLimit', () => {
     let accountsWarm = false
     const codexRow = (failure?: { error: string; message?: string; resetsAt?: number }) =>
       makeRow({
-        agentType: 'codex',
+        agentType: 'opencode2',
         providerSession: {
           key: 'session_id',
           id: '019b-codex-thread',
@@ -747,15 +747,15 @@ describe('TerminalUsageLimit', () => {
     }
     const switchSpy = vi.fn(async (req: { cuts: readonly AutomaticAccountSwitchCut[] }) => {
       hostAccount = 'codex-b'
-      void paneMover.moveAfterSwitch('codex', terminal, 'codex-a')
+      void paneMover.moveAfterSwitch('opencode2', terminal, 'codex-a')
       return { ...req.cuts[0], movedTo: 'Codex B' }
     })
     const adapters = new Map<AutomaticSwitchProvider, AutomaticSwitchAdapter>([
       [
-        'codex',
+        'opencode2',
         {
-          provider: 'codex',
-          label: 'Codex',
+          provider: 'opencode2',
+          label: 'OpenCode2',
           after: () => 0,
           idle: () => true,
           stateKey: () => 'k',
@@ -821,10 +821,10 @@ describe('TerminalUsageLimit', () => {
         return true
       }
     }
-    moveResults.push(await mover2.movePane('codex', terminalToggle, paneForMove))
+    moveResults.push(await mover2.movePane('opencode2', terminalToggle, paneForMove))
     shareHistory = true
     keptFallback = true
-    moveResults.push(await mover2.movePane('codex', terminal, paneForMove))
+    moveResults.push(await mover2.movePane('opencode2', terminal, paneForMove))
     expect(moveResults).toEqual([false, false])
   })
 })

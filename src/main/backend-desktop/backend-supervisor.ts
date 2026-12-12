@@ -23,7 +23,6 @@ import {
   createConnectionStateTracker,
   type BackendSupervisorOptions
 } from './backend-supervisor-state'
-import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
 
 export { captureBackendBootstrap } from './backend-bootstrap'
 export type { BackendSupervisorOptions } from './backend-supervisor-state'
@@ -61,7 +60,8 @@ export class BackendSupervisor {
   }
 
   constructor(
-    private readonly store: UsageWorktreeSource | null,
+    /** Legacy callers still pass the removed usage store first; ignored. */
+    _store?: unknown,
     private readonly options?: BackendSupervisorOptions
   ) {
     if (!capturedBootstrap) {
@@ -252,7 +252,6 @@ export class BackendSupervisor {
     }
     const spawned = spawnBackendChild({
       role: this.role,
-      store: this.store,
       options: this.options,
       stallTimeoutMs: this.options?.stallTimeoutMs ?? BACKEND_RPC_STALL_TIMEOUT_MS,
       startupTimeoutMs: this.options?.startupProgressTimeoutMs ?? ORCAD_SHUTDOWN_DEADLINE_MS * 2,

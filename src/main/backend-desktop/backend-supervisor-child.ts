@@ -1,7 +1,6 @@
 import { spawnProcess } from '@orca/process-host'
 import { dirname } from 'node:path'
 import { MessageChannelMain, utilityProcess, type UtilityProcess } from 'electron'
-import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import { resolveDesktopBunAotRuntimePath } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
@@ -38,7 +37,6 @@ import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-wo
 
 export function spawnBackendChild(args: {
   role: BackendSupervisorRole
-  store: UsageWorktreeSource | null
   options?: BackendSupervisorOptions
   stallTimeoutMs: number
   startupTimeoutMs: number
@@ -122,7 +120,7 @@ export function spawnBackendChild(args: {
   const control = new BackendPortRpc(
     backendMessagePort(port1),
     'desktop',
-    createBackendDesktopCapabilities(args.store, undefined, args.options?.onRuntimeControl),
+    createBackendDesktopCapabilities(undefined, args.options?.onRuntimeControl),
     undefined,
     undefined,
     {
@@ -150,12 +148,6 @@ export function spawnBackendChild(args: {
     }
     exitHandled = true
     clearAll()
-    recordDurableCrashBreadcrumb('backend_process_exited', {
-      pid: childPid ?? null,
-      incarnation: incarnation ?? null,
-      exitCode: code,
-      expected: disposed || args.isIdleRetired(child) || !args.isDesiredRunning()
-    })
     failed(new Error(msg.disconnected))
     args.onExited(child)
     settleExit()

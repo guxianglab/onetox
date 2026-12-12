@@ -32,7 +32,7 @@ function makeLink(botKind: 'bot' | 'bot-chat' = 'bot'): ExternalConversationLink
     externalId: 'T1:C1:1700000000.000001',
     paneKey: PANE_KEY,
     sessionId: SESSION,
-    agent: 'claude',
+    agent: 'opencode',
     title: '#ops thread',
     createdAt: 1,
     bot: { botId: 'bot_ops', kind: botKind }

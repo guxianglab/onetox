@@ -9,7 +9,14 @@ import {
 import type { AgentSessionProviderHandleLink } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import { structuredAgentRuntimeMetadata } from '../../runtime/agent-session/installation/structured-agent-runtime-metadata'
-import { sessionIdFromFileName } from '../../ai-vault/parsing/session-scanner-accumulator'
+import { basename, extname } from 'node:path'
+
+/** A session-file transcript names its conversation by a trailing UUID, else its file stem. */
+function sessionIdFromFileName(filePath: string): string {
+  const fileName = basename(filePath, extname(filePath))
+  const match = fileName.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
+  return match?.[0] ?? fileName
+}
 
 /** One conversation wherever it is named: the agents sharing its ids, its id (null: a targetless
  *  resume that may pick any of the family's), and its account home (null: the namer can't tell). */

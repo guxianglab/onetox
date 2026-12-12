@@ -47,7 +47,7 @@ function createAgentTerminal(scope: TerminalWorkspaceLaunchScope, settings: Glob
   const store = { getSettings: () => settings } as unknown as RuntimeStore
   return resolveAgentTerminalCreateOptions(
     scope,
-    { startupAgent: 'claude' },
+    { startupAgent: 'opencode' },
     { store, hostIdentity: 'local', toSessionOptions: () => undefined }
   )
 }

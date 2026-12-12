@@ -65,7 +65,7 @@ function structuredStart() {
       setup,
       effects
     },
-    readiness: { agent: 'claude', reusesTerminal: false },
+    readiness: { agent: 'opencode', reusesTerminal: false },
     timeoutMs: BUDGET_MS,
     readinessDeadline: Date.now() + BUDGET_MS,
     launchedAt: Date.now(),

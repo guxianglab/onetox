@@ -168,7 +168,7 @@ export async function activateBackendRuntime(
   featureReadiness.open('accounts')
 
   const { startAgentStateRulesLiveUpdates } =
-    await import('../../runtime/agent-state-rules/agent-state-rules-live-update')
+    await import('../runtime/agent-state-rules/agent-state-rules-live-update')
   startAgentStateRulesLiveUpdates(profileStore, (rules) =>
     console.info(`[orcad] agent state rules ${rules.version} (${rules.source})`)
   )

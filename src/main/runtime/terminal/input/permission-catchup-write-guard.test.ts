@@ -69,7 +69,7 @@ async function createSeededRuntime(opts?: {
   const internals = runtime as unknown as RuntimeInternals
   internals.registerPty('pty-agy', 'wt-agy')
   const pty = internals.ptysById.get('pty-agy')!
-  pty.launchAgent = opts?.launchAgent ?? 'antigravity'
+  pty.launchAgent = opts?.launchAgent ?? 'dsh'
   pty.incarnationId = 'inc-1'
   internals.issuePtyHandle(pty)
   const [handle] = internals.handles.keys()

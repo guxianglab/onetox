@@ -193,7 +193,7 @@ describe('releasing a bot chat worker sleeps the workspace made for it', () => {
     const structured: StructuredWorkerIdentity = {
       handle: resource.terminal_handle,
       sessionId: 'worker-chat',
-      agent: 'claude',
+      agent: 'opencode',
       paneKey: resource.pane_key ?? '',
       processIncarnation: resource.process_incarnation ?? '',
       worktreeId: resource.worktree_id ?? '',

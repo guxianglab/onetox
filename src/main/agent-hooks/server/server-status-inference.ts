@@ -1,4 +1,3 @@
-import { AgentHookServerQuestionAnswered } from './server-question-answered'
 import {
   isAgentInterruptInputIntent,
   isNavigationEscapeIntent,
@@ -8,10 +7,17 @@ import {
 } from '../../../shared/agent-status/lifecycle/agent-interrupt-intent'
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../../shared/agent-status/contracts/agent-status-freshness'
 import type { AgentType } from '../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentQuestionAnsweredInferenceRequest } from '../../../shared/agent-status/lifecycle/agent-question-answered-intent'
 import type { EnrichedAgentHookEventPayload } from './server-types'
 import { equivalentInterruptAgentType, isValidPaneKey } from './server-status-identity'
+import { AgentHookServerRowOwnership } from './server-row-ownership'
 
-export abstract class AgentHookServerStatusInference extends AgentHookServerQuestionAnswered {
+export abstract class AgentHookServerStatusInference extends AgentHookServerRowOwnership {
+  /** Claude/Codex question inference is gone with the agents; the IPC contract stays and always answers no. */
+  inferQuestionAnswered(_request: AgentQuestionAnsweredInferenceRequest): boolean {
+    return false
+  }
+
   inferInterrupt(request: AgentInterruptInferenceRequest): boolean {
     return this.applyInterruptInference(request)
   }

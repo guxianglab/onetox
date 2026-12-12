@@ -5,11 +5,6 @@ import type { JournalLegacyCustody, JournalUploadCustody } from './database/jour
 import { journalForkAttachmentHeld } from './journal-fork-stage-state'
 import { agentSessionAttachmentStoreRoot } from '../agent-session-attachments/agent-session-attachment-references'
 import type Database from '../../sqlite/sync-database'
-import {
-  applyPRWatchStorage,
-  type PRWatchEffect,
-  type PRWatchEffectValues
-} from '../../github/pr-watch/pr-watch-storage'
 import type {
   RewindCheckpointEffect,
   RewindCheckpointEffectValues
@@ -46,7 +41,6 @@ export type JournalWriterCoordinate = {
 }
 
 export type JournalWriterEffect =
-  | { kind: 'pr-watch'; operation: PRWatchEffect }
   | { kind: 'rewind-checkpoints'; operation: RewindCheckpointEffect }
   | {
       kind: 'store'
@@ -85,7 +79,6 @@ export type JournalReceiptRowBinding = {
 }
 
 export type JournalWriterEffectResult =
-  | { prWatch: PRWatchEffectValues[PRWatchEffect['kind']] }
   | { rewindCheckpoints: RewindCheckpointEffectValues[RewindCheckpointEffect['kind']] }
   | { referenced: Set<string>; inserted: string[] }
   | { receipt: CommandReceipt; row: JournalRow['kind'] | null }
@@ -111,8 +104,6 @@ export function applyJournalWriterEffect(
   custody?: JournalLegacyCustody
 ): JournalWriterEffectResult {
   switch (effect.kind) {
-    case 'pr-watch':
-      return { prWatch: applyPRWatchStorage(db, effect.operation) }
     case 'rewind-checkpoints':
       return { rewindCheckpoints: applyRewindCheckpointStorage(db, effect.operation) }
     case 'store':

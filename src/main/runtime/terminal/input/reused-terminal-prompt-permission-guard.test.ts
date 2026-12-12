@@ -31,7 +31,7 @@ function makeHookRow(
   overrides: Partial<AgentStatusIpcPayload> & { paneKey: string; state: 'done' | 'blocked' }
 ): AgentStatusIpcPayload {
   return {
-    agentType: 'antigravity',
+    agentType: 'dsh',
     connectionId: null,
     prompt: '',
     receivedAt: FIXED_NOW,
@@ -61,7 +61,7 @@ async function createRuntime(deps: ConstructorParameters<typeof OrcaRuntimeServi
   const internals = runtime as unknown as RuntimeInternals
   internals.registerPty('pty-1', 'wt-1')
   const pty = internals.ptysById.get('pty-1')!
-  pty.launchAgent = 'antigravity'
+  pty.launchAgent = 'dsh'
   pty.incarnationId = 'inc-1'
   internals.issuePtyHandle(pty)
   const [handle] = internals.handles.keys()

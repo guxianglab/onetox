@@ -59,7 +59,7 @@ function createAntigravityRuntime(onWrite?: (runtime: OrcaRuntimeService, data: 
   }
   internals.registerPty('pty-agy', 'wt-agy')
   const pty = internals.ptysById.get('pty-agy')!
-  pty.launchAgent = 'antigravity'
+  pty.launchAgent = 'dsh'
   internals.issuePtyHandle(pty)
   const [handle] = internals.handles.keys()
   return { runtime, handle, writes }

@@ -81,7 +81,7 @@ describe('PaneStarter spent-start invariant and launch status scoping', () => {
   it('keeps launchStatus while the started terminal stays bound and drops it once rebound after restart', () => {
     const notifications: string[] = []
     const launchStatuses = new PaneLaunchStatuses((key) => notifications.push(key))
-    const status = { agent: 'command-code' as const, prompt: 'INITIAL_PROMPT' }
+    const status = { agent: 'opencode' as const, prompt: 'INITIAL_PROMPT' }
 
     launchStatuses.set(paneKey, status, { ptyId: 'pty-1' })
     expect(notifications).toEqual([paneKey])

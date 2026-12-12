@@ -8,8 +8,6 @@ import { applyCommandToSession } from '../persistence/terminal-topology/pane-adm
 import type { PersistedUIState } from '../../shared/orca-profiles/persisted-ui-state-types'
 import type { WorkspaceSessionState } from '../../shared/workspace-session/workspace-session-state-types'
 import type { Store } from '../persistence/loading-store/store'
-import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
-import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { windowViewSaveForMain, type ReconnectFactsFor } from '../persistence/window-save-view'
 import {
   parseWindowViewRecord,
@@ -163,13 +161,14 @@ export function createRendererShutdownCheckpointService(
   return {
     stage(capture) {
       try {
-        // A window a WSL move rewrote under is stale; main reloads it and keeps what is on disk.
-        const sessions = isWslMoveWindowWriteHeld() ? [] : sessionsWithDesktopRelays(store, capture)
+        const sessions = sessionsWithDesktopRelays(store, capture)
         for (const { state: windowState, hostId, view } of sessions) {
           // The same boundary as every window save: no teammates' partition, no view's entries.
-          const state =
-            !isFrozenOrcadSourceSessionPartition(store, hostId) &&
-            windowSessionWrite(hostId, windowState, store.getWorkspaceSession(hostId))
+          const state = windowSessionWrite(
+            hostId,
+            windowState,
+            store.getWorkspaceSession(hostId)
+          )
           if (state) {
             store.stageWorkspaceSessionBeforeUnload(
               ORCA_LAYOUT_OWNER_IS_MAIN
@@ -186,9 +185,7 @@ export function createRendererShutdownCheckpointService(
             )
           }
         }
-        if (!isWslMoveWindowWriteHeld()) {
-          store.updateUI(capture.ui)
-        }
+        store.updateUI(capture.ui)
       } catch (stagingError) {
         console.error('[app] Failed to stage renderer state before unload:', stagingError)
         // Main's console is not persisted in packaged builds; the renderer toast is the only place users see the cause.

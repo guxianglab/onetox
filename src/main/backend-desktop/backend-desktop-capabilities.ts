@@ -7,12 +7,9 @@ import {
 } from 'electron'
 import { pathToFileURL } from 'node:url'
 import { agentTokenUsageDailySchema } from '../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
-import { claudeProfileTranscriptDirs } from '../claude-usage/transcript-file-discovery'
 import { managedOpenCodeAccountDataDirs } from '../opencode/accounts/opencode-managed-account-data-dirs'
-import { readUsageWorktreeCatalog } from '../usage/worktree-attribution/usage-worktree-metadata'
 import { isTelemetryEnabled } from '../telemetry/client'
 import { captureAgentTokenUsageDaily } from '../telemetry/agent-token-usage-capture'
-import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
 import { desktopRendererHtmlPath } from '../window/desktop-bundle-paths'
 import { isRendererDocumentNavigation } from '../window/security/renderer-document-navigation'
 import {
@@ -24,9 +21,7 @@ import {
   BACKEND_RUNTIME_CORE_IPC_HOST_METHOD,
   BACKEND_RUNTIME_STREAM_EVENT_METHOD
 } from '../../shared/backend/backend-runtime-contract'
-import { DESKTOP_JIRA_HTTP_FETCH_METHOD } from '../../shared/backend/desktop-http-contract'
 import { createDesktopSecretsHost, type DesktopSecretsHost } from '../host/desktop-secrets-host'
-import { relayDesktopHttpFetch } from '../host/desktop-http-relay'
 import type {
   BackendConnectionPurpose,
   BackendDocumentRole,
@@ -68,7 +63,6 @@ export function listBackendWindows(trustedOnly: boolean): WebContents[] {
 }
 
 export function createBackendDesktopCapabilities(
-  store: UsageWorktreeSource | null,
   secretsHost: DesktopSecretsHost = createDesktopSecretsHost(),
   onRuntimeControl?: (method: string, params: unknown) => Promise<unknown>
 ): (method: string, params: unknown, signal: AbortSignal) => Promise<unknown> {
@@ -80,15 +74,6 @@ export function createBackendDesktopCapabilities(
     ) {
       return onRuntimeControl(method, params)
     }
-    if (method === 'usage.catalog') {
-      if (!store) {
-        throw new Error('Usage catalog is owned by the backend runtime.')
-      }
-      return readUsageWorktreeCatalog(store)
-    }
-    if (method === 'usage.claudeProfileDirs') {
-      return claudeProfileTranscriptDirs()
-    }
     if (method === 'usage.openCodeAccountDataDirs') {
       return managedOpenCodeAccountDataDirs()
     }
@@ -97,9 +82,6 @@ export function createBackendDesktopCapabilities(
     }
     if (method === 'usage.telemetry.captureDaily') {
       return captureAgentTokenUsageDaily(agentTokenUsageDailySchema.parse(params))
-    }
-    if (method === DESKTOP_JIRA_HTTP_FETCH_METHOD) {
-      return relayDesktopHttpFetch(params, signal)
     }
     if (method === DESKTOP_SECRETS_STATUS_METHOD) {
       return secretsHost.status()

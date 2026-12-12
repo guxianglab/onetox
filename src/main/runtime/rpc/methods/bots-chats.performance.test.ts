@@ -125,7 +125,7 @@ describe('bots.chats at fleet scale', () => {
           name: `Bot ${i}`,
           folderWorkspaceId: bot.folderWorkspaceId,
           chatSessionId: bot.chatSessionId,
-          agent: 'codex'
+          agent: 'opencode2'
         })
       )
       const runtime = new OrcaRuntimeService(null)

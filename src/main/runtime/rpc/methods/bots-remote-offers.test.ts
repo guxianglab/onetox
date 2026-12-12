@@ -58,7 +58,7 @@ const SOURCE_ID = 'a3726ef1-0613-47a4-831c-ce0764261a9e'
 const DESTINATION_ID = 'bc7a8696-8465-4f75-b359-2ae9906c08d1'
 const sourceBot = makeTestBot()
 const offer = { botId: sourceBot.id, offerId: 'offer-1' }
-const create = { name: 'Release reader', agent: 'codex' } as const
+const create = { name: 'Release reader', agent: 'opencode2' } as const
 const template = { ...create, fromTemplate: { id: 'ci-failures', skills: ['ci-failure-triage'] } }
 
 let root: string
@@ -191,7 +191,7 @@ describe('paired bot offer acceptance', () => {
     sendToChat.mockImplementationOnce(async (id) => {
       await destination.bots.setHome(id, 'owner', {
         sessionId: 'first-run-home',
-        agent: 'claude'
+        agent: 'opencode'
       })
       const saved = readPersistedState(join(dirname(destination.home), 'orca-data.json'))
       persistedHome.resolve(saved.bots?.find((bot) => bot.id === id)?.chatSessionId)

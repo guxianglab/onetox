@@ -1,4 +1,3 @@
-import { ensurePRWatchTables } from '../../../github/pr-watch/pr-watch-tables'
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from '../../../sqlite/sync-database'
@@ -156,7 +155,6 @@ export function openJournalDomainDatabase(
     migrateJournalDomainSchema(db)
     // Before any chat opens or reader starts, so recovery settles the whole saved text.
     tryFoldJournalTextTails(db)
-    ensurePRWatchTables(db)
     hardenSqliteDatabaseFiles(filename)
     transferred = true
     return { db, readOnly: false }

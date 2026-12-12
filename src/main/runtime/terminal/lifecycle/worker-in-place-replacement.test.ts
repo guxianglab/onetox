@@ -38,7 +38,7 @@ function seedReadyWorker(
     creator: { kind: 'system' },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId: task.id,
-    startOptions: { topology: 'current', agent: 'claude' }
+    startOptions: { topology: 'current', agent: 'opencode' }
   })
   db.prepareStartingWorkerAuthority({
     dispatchId: dispatch.id,
@@ -59,7 +59,7 @@ function seedReadyWorker(
     )
     .run(
       JSON.stringify({
-        agent: 'claude',
+        agent: 'opencode',
         providerSession: { key: 'session_id', id: SESSION_ID },
         connectionId: null
       }),
@@ -83,7 +83,7 @@ async function replacePaneWithNewProcess(
     incarnationId: nextIncarnationId,
     agentLaunchAuthority: {
       launchToken: `launch-${nextPtyId}`,
-      launchAgent: 'claude'
+      launchAgent: 'opencode'
     }
   })
   await runtime.syncWindowGraph(1, {
@@ -91,7 +91,7 @@ async function replacePaneWithNewProcess(
       {
         tabId: TAB_ID,
         worktreeId: WORKTREE_ID,
-        title: 'Claude',
+        title: 'OpenCode',
         activeLeafId: LEAF_ID,
         layout: null
       }
@@ -124,7 +124,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
   it('keeps a retained worker bound across two flagged replacements and increments consumer generation', async () => {
     const db = new OrchestrationDb(':memory:')
     try {
-      const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
+      const { runtime } = await createRuntime(db, { launchAgent: 'opencode' })
       const dispatchId = seedReadyWorker(db, { retained: true })
       const initialGeneration = db.getDispatchContextById(dispatchId)!.consumer_generation
 
@@ -189,7 +189,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
   it('fails an unflagged replaced exit immediately as today', async () => {
     const db = new OrchestrationDb(':memory:')
     try {
-      const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
+      const { runtime } = await createRuntime(db, { launchAgent: 'opencode' })
       const dispatchId = seedReadyWorker(db)
       const settle = runtime.intentionalPtyStops.mark(PTY_ID, 'replaced', 'mailbox-incarnation')
       await runtime.onPtyExit(PTY_ID, 0, 'mailbox-incarnation', { hostExitConfirmed: true })
@@ -203,7 +203,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
   it('does not rebind a Dispatch that settled while held for replacement', async () => {
     const db = new OrchestrationDb(':memory:')
     try {
-      const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
+      const { runtime } = await createRuntime(db, { launchAgent: 'opencode' })
       const dispatchId = seedReadyWorker(db, { retained: true })
       const settle = runtime.intentionalPtyStops.mark(
         PTY_ID,
@@ -229,7 +229,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
   it('replays a deferred agent exit when an in-flight replaced-resume stop fails', async () => {
     const db = new OrchestrationDb(':memory:')
     try {
-      const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
+      const { runtime } = await createRuntime(db, { launchAgent: 'opencode' })
       const dispatchId = seedReadyWorker(db, { retained: true })
       const settle = runtime.intentionalPtyStops.mark(
         PTY_ID,
@@ -250,7 +250,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
     vi.useFakeTimers()
     const db = new OrchestrationDb(':memory:')
     try {
-      const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
+      const { runtime } = await createRuntime(db, { launchAgent: 'opencode' })
       const dispatchId = seedReadyWorker(db)
       const settle = runtime.intentionalPtyStops.mark(
         PTY_ID,

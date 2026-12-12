@@ -30,7 +30,7 @@ describe('startupDialogPrompt', () => {
   it('reads the Codex 0.172 folder-trust screen as an aimed trust card', async () => {
     const emulator = await codexTrustScreen('enter continue · esc back')
     try {
-      const card = startupDialogPrompt(emulator, 'codex')
+      const card = startupDialogPrompt(emulator, 'opencode2')
       expect(card).toEqual({
         prompt: JSON.stringify({ folderTrust: { trustSend: '\r', escBack: true } }),
         aimed: true
@@ -45,7 +45,7 @@ describe('startupDialogPrompt', () => {
   it('keeps the older `esc quit` trust card unchanged, labelled Exit', async () => {
     const emulator = await codexTrustScreen('enter continue · esc quit')
     try {
-      const card = startupDialogPrompt(emulator, 'codex')
+      const card = startupDialogPrompt(emulator, 'opencode2')
       expect(card).toEqual({
         prompt: JSON.stringify({ folderTrust: { trustSend: '\r' } }),
         aimed: true
@@ -60,7 +60,7 @@ describe('startupDialogPrompt', () => {
   it('does not read an `enter confirm · esc back` picker as a startup dialog', async () => {
     const emulator = await codexTrustScreen('enter confirm · esc back')
     try {
-      expect(startupDialogPrompt(emulator, 'codex')).toBeNull()
+      expect(startupDialogPrompt(emulator, 'opencode2')).toBeNull()
     } finally {
       emulator.dispose()
     }
