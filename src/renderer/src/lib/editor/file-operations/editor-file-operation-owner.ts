@@ -1,6 +1,5 @@
 import {
   captureEditorFileOperationProvenance,
-  getExpectedSshConnectionGeneration,
   OWNER_CHANGED_MESSAGE,
   type EditorFileOperationProvenance
 } from './editor-file-operation-provenance'
@@ -151,12 +150,7 @@ export function acquireEditorFileOperation(
           editorFileChildAuthority(child)
         ),
         ownershipProjection: 'explicit' as const,
-        ...(child ? { childRepo: { id: child.id, path: child.path } } : {}),
-        expectedSshConnectionGeneration: getExpectedSshConnectionGeneration(
-          state,
-          route,
-          editorFileChildAuthority(child)
-        )
+        ...(child ? { childRepo: { id: child.id, path: child.path } } : {})
       }
     : undefined
   const captured =

@@ -27,7 +27,6 @@ import {
   probeTerminalLiveness,
   shouldPreserveCleanupInspection
 } from './workspace-cleanup-local-evidence'
-import { canForgetWorkspaceCleanupCandidateLocally } from '@/components/workspace-cleanup/removal/workspace-cleanup-forget-eligibility'
 import { getWorktreeVisitKey } from '@/lib/workspace/activation/worktree-visit-recency'
 
 const NOW = 1_700_000_000_000
@@ -274,37 +273,5 @@ describe('remote-host workspace cleanup invariants', () => {
       ])
     )
     expect(enriched.localContext).toMatchObject({ terminalTabCount: 1, browserTabCount: 1 })
-  })
-
-  it('allows forget-local only for direct desktop SSH rows, rejecting runtime:, hub-proxied, ephemeral, and web rows', () => {
-    const store = createTestStore()
-    const directSsh = makeCandidate(SSH, { blockers: ['ssh-disconnected'] })
-    const offlineRuntime = makeCandidate(REMOTE, { blockers: ['ssh-disconnected'] })
-    const ephemeralSsh = makeCandidate('ssh:runtime-ssh-ephemeral-1', {
-      blockers: ['ssh-disconnected']
-    })
-
-    expect(canForgetWorkspaceCleanupCandidateLocally(directSsh, store.getState())).toBe(true)
-    expect(canForgetWorkspaceCleanupCandidateLocally(offlineRuntime, store.getState())).toBe(false)
-    expect(canForgetWorkspaceCleanupCandidateLocally(ephemeralSsh, store.getState())).toBe(false)
-
-    // Hub-proxied SSH row routes through a paired server, so local forget must be disabled.
-    seedStore(store, {
-      worktreesByRepo: {
-        repo1: [
-          makeWorktree({
-            id: WT,
-            repoId: 'repo1',
-            path: '/shared/workspace',
-            hostId: SSH,
-            runtimeOwnerEnvironmentId: 'env-1'
-          })
-        ]
-      }
-    } satisfies Partial<AppState>)
-    expect(canForgetWorkspaceCleanupCandidateLocally(directSsh, store.getState())).toBe(false)
-
-    setWebClient(true)
-    expect(canForgetWorkspaceCleanupCandidateLocally(directSsh)).toBe(false)
   })
 })

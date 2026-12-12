@@ -1,5 +1,4 @@
 import type { WindowViewRecord } from '../../../shared/workspace-layout/persistence/window-view-record'
-import type { IssueInfo, PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
 import type {
   WorkspaceSessionPatch,
   WorkspaceSessionState
@@ -57,17 +56,5 @@ export type WorkspaceSessionApi = {
     }) => Promise<void>
     flush: () => Promise<void>
     readTerminalScrollback: (args: { ref: string }) => Promise<string | null>
-  }
-  cache: {
-    getGitHub: () => Promise<{
-      pr: Record<string, { data: PRInfo | null; fetchedAt: number }>
-      issue: Record<string, { data: IssueInfo | null; fetchedAt: number }>
-    }>
-    setGitHub: (args: {
-      cache: {
-        pr: Record<string, { data: PRInfo | null; fetchedAt: number }>
-        issue: Record<string, { data: IssueInfo | null; fetchedAt: number }>
-      }
-    }) => Promise<void>
   }
 }

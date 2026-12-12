@@ -10,7 +10,6 @@ import { getFolderFileConnectionOwnerFromState } from '../../workspace/ownership
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import {
   assertEditorFileOperationCurrent,
-  getExpectedSshConnectionGeneration,
   OWNER_CHANGED_MESSAGE,
   type EditorFileOperationProvenance
 } from './editor-file-operation-provenance'
@@ -104,11 +103,5 @@ export function assertEditorFileOwnerCurrent(
     () => editorFileChildRoute(child),
     () => editorFileChildAuthority(child)
   )
-  if (
-    getExpectedSshConnectionGeneration(state, route, provenance.generation.authority) !==
-    provenance.expectedSshConnectionGeneration
-  ) {
-    throw new Error(OWNER_CHANGED_MESSAGE)
-  }
   return route
 }

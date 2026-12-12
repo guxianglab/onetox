@@ -69,8 +69,6 @@ export type ComposerCardActionProps = {
   onSmartGitLabItemSelect: ComposerModel['handleSmartGitLabItemSelect']
   onSmartBranchSelect: ComposerModel['handleSmartBranchSelect']
   onSmartNameModeChange?: ComposerModel['setSmartNameMode']
-  onOpenJiraSettings: ComposerModel['handleOpenJiraSettings']
-  smartNameJiraSourceContext?: ComposerModel['smartNameJiraSourceContext']
   onBaseBranchMrSelect?: ComposerModel['handleBaseBranchMrSelect']
   onClearSmartNameSelection: ComposerModel['handleClearSmartNameSelection']
   reuseEligibleBranch?: ComposerModel['reuseEligibleBranch']

@@ -201,7 +201,7 @@ function created(params = createParams()) {
 }
 const target = { kind: 'local' } as const
 const start = () =>
-  startStructuredAgentLaunch('workspace-1', 'codex', {
+  startStructuredAgentLaunch('workspace-1', 'opencode', {
     requestId: createNonSecureContextUuid(),
     executionHostId: 'local',
     prompt: 'opening text'
@@ -233,7 +233,7 @@ function startLegacyActionLaunch(
     const clientMessageId = send.envelope.clientOperationId
     return { ok: true, value: { clientMessageId, submission: submission(clientMessageId) } }
   })
-  const launch = startStructuredAgentLaunch('workspace-1', 'codex', {
+  const launch = startStructuredAgentLaunch('workspace-1', 'opencode', {
     requestId: createNonSecureContextUuid(),
     executionHostId: 'local',
     prompt: 'opening text',
@@ -262,7 +262,7 @@ export function legacyAction(
   explicit: Record<string, string> | undefined,
   write: (key: string, value: string) => Promise<unknown>,
   executionHostId: ExecutionHostId = 'local',
-  agent: 'claude' | 'codex' = 'codex'
+  agent: 'opencode' | 'opencode2' | 'dsh' = 'opencode'
 ) {
   const create = deferred<unknown>()
   mocks.supports.mockResolvedValue(false)

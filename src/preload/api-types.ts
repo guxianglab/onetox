@@ -1,10 +1,4 @@
-import type {
-  AntigravityAccountsApi,
-  ClaudeAccountsApi,
-  CodexAccountsApi,
-  CodexConfigSyncApi,
-  DeepSeekCredentialsApi
-} from './api/agent-accounts/agent-account-api'
+import type { DeepSeekCredentialsApi } from './api/agent-accounts/agent-account-api'
 import type { HooksApi } from './api/agent-hooks/agent-hook-api'
 import type { SkillsApi } from './api/skills/agent-skill-api'
 import type { AgentAwakeApi, AgentStatusApi } from './api/agent-status/agent-status-api'
@@ -13,7 +7,7 @@ import type { AutomationsApi } from './api/automations/automation-api'
 import type { BrowserApi } from './api/browser/browser-api'
 import type { CliApi } from './api/cli-install/cli-install-api'
 import type { OrcaUninstallApi } from './api/orca-uninstall/orca-uninstall-api'
-import type { CrashReportsApi, FeedbackApi } from './api/diagnostics/crash-report-api'
+import type { FeedbackApi } from './api/diagnostics/crash-report-api'
 import type { DashboardApi, TerminalPreviewApi } from './api/window-ui/dashboard-api'
 import type { DocPreviewApi } from './api/document-preview/doc-preview-api'
 import type { EphemeralVmApi } from './api/cloud-workspaces/ephemeral-vm-api'
@@ -83,7 +77,6 @@ export type PreloadApi = {
   linkPreview: LinkPreviewApi
   pty: PtyApi
   feedback: FeedbackApi
-  crashReports: CrashReportsApi
   export: ExportApi
   hostedReview: HostedReviewApi
   gl: GitLabApi
@@ -97,13 +90,8 @@ export type PreloadApi = {
   agentAwake: AgentAwakeApi
   localhostWorktreeLabels: LocalhostWorktreeLabelsApi
   keybindings: KeybindingsApi
-  codexAccounts: CodexAccountsApi
-  claudeAccounts: ClaudeAccountsApi
-  /** Absent from the web client, whose host's own window moves the host's terminals. */
-  antigravityAccounts?: AntigravityAccountsApi
   cli: CliApi
   orcaUninstall: OrcaUninstallApi
-  codexConfigSync: CodexConfigSyncApi
   preflight: PreflightApi
   notifications: NotificationsApi
   onboarding: OnboardingApi

@@ -1,25 +1,10 @@
-import {
-  activateAiVaultStructuredSession,
-  structuredSessionOpenFeedback
-} from './agent-session/open/activate-ai-vault-structured-session'
 import { openOrchestrationDispatch } from './agent-session/open/open-agent-message-sender'
 import {
   showLookupFailure,
   type LookupFailure
 } from './agent-session/open/open-located-agent-message-sender'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { showAgentPaneUnavailable } from '@/components/terminal-pane/agent-status/stale-agent-row'
-import { openAiVaultSessionLogInOrca } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-log-open'
-import { canOpenAiVaultSessionLogInOrca } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-path-actions'
-import {
-  isAiVaultAgent,
-  type AiVaultSession
-} from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import {
-  ORCHESTRATION_WORKER_TRANSCRIPT_METHOD,
-  type OrchestrationWorkerTranscriptResult
-} from '../../../shared/orchestration/workers/orchestration-worker-transcript'
 import { revealTerminalPane } from './workspace/activation/reveal-terminal-pane'
 import {
   activateAndRevealWorkspaceWithOutcome,
@@ -77,64 +62,14 @@ function revealWorkspaceOfGoneTerminal(worker: OpenableWorker, target: RuntimeCl
   }
 }
 
-/** Opens the worker's chat tab, else the worker through its Dispatch, so a terminal Orca closed reopens;
- *  a terminal that is gone for good (its workspace removed, say) shows the conversation's log instead,
- *  and with no log to show, the worker's workspace. */
+/** Opens the worker through its Dispatch, so a terminal Orca closed reopens; a terminal that is gone
+ *  for good (its workspace removed, say) shows the worker's workspace. */
 export function openOrchestrationWorker(worker: OpenableWorker, target: RuntimeClientTarget): void {
-  if (worker.chatSessionId && worker.worktreeId) {
-    void activateAiVaultStructuredSession(
-      { structuredSession: { workspaceId: worker.worktreeId, sessionId: worker.chatSessionId } },
-      undefined,
-      target
-    )
-    return
-  }
   // The host finds the terminal gone at lookup (no pane for its handle), or focus finds it gone.
-  const terminalGone = (): void =>
-    void openWorkerTranscript(worker.dispatchId, target, () =>
-      revealWorkspaceOfGoneTerminal(worker, target)
-    )
   void openOrchestrationDispatch(`dispatch:${worker.dispatchId}`, worker.title, target, {
-    open: { ...structuredSessionOpenFeedback, terminalGone },
     terminal: {
-      gone: terminalGone,
+      gone: () => revealWorkspaceOfGoneTerminal(worker, target),
       lookupFailure: (failure: LookupFailure) => showLookupFailure(failure, worker.title)
     }
   })
-}
-
-/** The worker's conversation log, read only; `noLog` when there is none to show (the dead-pane notice by default). */
-export async function openWorkerTranscript(
-  dispatchId: string,
-  target: RuntimeClientTarget,
-  noLog: () => void = showAgentPaneUnavailable
-): Promise<void> {
-  // The host answers with its own paths, which only this computer's host shares with us.
-  if (target.kind === 'local') {
-    let result: OrchestrationWorkerTranscriptResult | null = null
-    try {
-      result = await callRuntimeRpc<OrchestrationWorkerTranscriptResult>(
-        target,
-        ORCHESTRATION_WORKER_TRANSCRIPT_METHOD,
-        { dispatch: dispatchId }
-      )
-    } catch {
-      // An older host has no transcript method; it falls through to noLog.
-    }
-    const transcript = result?.transcript
-    const log: Pick<AiVaultSession, 'agent' | 'filePath' | 'executionHostId'> | null =
-      transcript && isAiVaultAgent(transcript.agent)
-        ? {
-            agent: transcript.agent,
-            filePath: transcript.path,
-            executionHostId: LOCAL_EXECUTION_HOST_ID
-          }
-        : null
-    if (log && canOpenAiVaultSessionLogInOrca(log)) {
-      if (await openAiVaultSessionLogInOrca(log, { notifyMissingWorkspace: false })) {
-        return
-      }
-    }
-  }
-  noLog()
 }

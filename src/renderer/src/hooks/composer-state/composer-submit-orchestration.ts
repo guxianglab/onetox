@@ -58,7 +58,6 @@ export function useComposerSubmitOrchestration(
     decisions: target.composerTargetStore.decisions,
     fallbackCreatureName: target.derivedComposerState.fallbackCreatureName,
     lastAutoNameRef: target.asyncComposerState.lastAutoNameRef,
-    linkedGitLabMR: target.workspaceIdentityState.linkedGitLabMR,
     linkedWorkItem: target.sourceContextState.linkedWorkItem,
     name: target.sourceContextState.name,
     pushTarget: target.workspaceIdentityState.pushTarget

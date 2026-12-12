@@ -244,7 +244,6 @@ export function useComposerSourceState(
     selectedProjectGroup: target.initialTargetState.selectedProjectGroup,
     setActiveRuntimeEnvironmentPreference:
       target.composerTargetStore.setActiveRuntimeEnvironmentPreference,
-    smartNameJiraSourceContext: target.sourceContextState.smartNameJiraSourceContext,
     sourceIntentBlocksCreate: target.workspaceIdentityState.sourceIntentBlocksCreate
   })
   return {

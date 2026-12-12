@@ -23,7 +23,6 @@ import { workspacePortsApi } from './api/workspaces/workspace-ports-bridge'
 import { linkPreviewApi } from './api/link-preview/link-preview-bridge'
 import { ptyApi } from './api/terminal/pty-bridge'
 import { feedbackApi } from './api/diagnostics/feedback-bridge'
-import { crashReportsApi } from './api/diagnostics/crash-reports-bridge'
 import { exportApi } from './api/document-preview/export-bridge'
 import { hostedReviewApi } from './api/hosted-review/hosted-review-bridge'
 import { glApi } from './api/gitlab/gitlab'
@@ -32,12 +31,8 @@ import { settingsApi } from './api/preferences/settings-bridge'
 import { agentAwakeApi } from './api/agent-status/agent-awake-bridge'
 import { localhostWorktreeLabelsApi } from './api/workspaces/localhost-worktree-labels-bridge'
 import { keybindingsApi } from './api/preferences/keybindings-bridge'
-import { codexAccountsApi } from './api/agent-accounts/codex-accounts-bridge'
-import { claudeAccountsApi } from './api/agent-accounts/claude-accounts-bridge'
-import { antigravityAccountsApi } from './api/agent-accounts/antigravity-accounts-bridge'
 import { cliApi } from './api/cli-install/cli-bridge'
 import { orcaUninstallApi } from './api/orca-uninstall/orca-uninstall-bridge'
-import { codexConfigSyncApi } from './api/agent-accounts/codex-config-sync-bridge'
 import { preflightApi } from './api/preflight/preflight-bridge'
 import { backgroundWorkerApi } from './api/diagnostics/background-worker-bridge'
 import { notificationsApi } from './api/notifications/notifications-bridge'
@@ -105,7 +100,6 @@ const api = {
   linkPreview: linkPreviewApi,
   pty: ptyApi,
   feedback: feedbackApi,
-  crashReports: crashReportsApi,
   export: exportApi,
   hostedReview: hostedReviewApi,
   gl: glApi,
@@ -119,12 +113,8 @@ const api = {
   agentAwake: agentAwakeApi,
   localhostWorktreeLabels: localhostWorktreeLabelsApi,
   keybindings: keybindingsApi,
-  codexAccounts: codexAccountsApi,
-  claudeAccounts: claudeAccountsApi,
-  antigravityAccounts: antigravityAccountsApi,
   cli: cliApi,
   orcaUninstall: orcaUninstallApi,
-  codexConfigSync: codexConfigSyncApi,
   preflight: preflightApi,
   backgroundWorker: backgroundWorkerApi,
   notifications: notificationsApi,

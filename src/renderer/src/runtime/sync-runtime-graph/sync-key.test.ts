@@ -110,18 +110,6 @@ describe('runtime mobile session sync key on main-derived terminal titles', () =
     nextKey = getRuntimeMobileSessionSyncKey(nextState, prevState, prevKey, false)
     expect(runtimeMobileSessionSyncKeysEqual(nextKey, prevKey)).toBe(false)
 
-    // Renderer-owned AI Vault title MUST move the sync key.
-    prevState = nextState
-    prevKey = nextKey
-    store.getState().setAiVaultTabTitle('tab-1', {
-      title: 'Fix login race',
-      sessionId: 'sess-1',
-      agent: 'claude'
-    })
-    nextState = store.getState()
-    nextKey = getRuntimeMobileSessionSyncKey(nextState, prevState, prevKey, false)
-    expect(runtimeMobileSessionSyncKeysEqual(nextKey, prevKey)).toBe(false)
-
     // Unified tab non-title metadata (pin/color) MUST move the sync key.
     prevState = nextState
     prevKey = nextKey

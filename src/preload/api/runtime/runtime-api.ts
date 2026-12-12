@@ -1,11 +1,9 @@
-import type { RelayedWslHostMachine } from '../../../shared/remote-runtime/relay/relayed-wsl-host-view'
 import type {
   RendererStatusPublication,
   RendererStatusAck
 } from '../../../shared/agent-status/renderer-status-publication'
 import type { ManagedOrcadPreloadApi } from './managed-orcad-api'
 import type { RuntimePortForwardsPreloadApi } from './runtime-port-forwards-api'
-import type { WslHostsPreloadApi } from '../wsl/wsl-hosts-api'
 import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import type {
   RuntimeRendererSyncWindowGraph,
@@ -28,7 +26,6 @@ import type {
   BrowserClientHostViewerChangedEvent
 } from '../../../shared/browser/client-hosting/browser-client-host-placement'
 import type { RemoteRuntimeSharedConnectionDiagnostics } from '../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
-import type { WslOrcadAccountNotAppliedEvent } from '../../../shared/remote-runtime/wsl-hosts/wsl-orcad-account-notice'
 
 export type RuntimeEnvironmentSubscriptionHandle = {
   unsubscribe: () => void
@@ -110,8 +107,6 @@ export type RuntimeApi = {
     // Absent in the web client, whose catalog lives in the browser rather than a CLI-editable file.
     onCatalogChanged?: (callback: () => void) => () => void
     list: () => Promise<PublicKnownRuntimeEnvironment[]>
-    /** Paired machines' own WSL hosts this client reaches through them; absent where none are. */
-    listRelayedWslHosts?: () => Promise<RelayedWslHostMachine[]>
     addFromPairingCode: (args: {
       name: string
       pairingCode: string
@@ -152,9 +147,6 @@ export type RuntimeApi = {
       }) => void
     ) => () => void
     // Absent in the web client, which has no desktop account shim.
-    onWslAccountNotApplied?: (
-      callback: (event: WslOrcadAccountNotAppliedEvent) => void
-    ) => () => void
     prepareBrowserClientHostPlacement: (
       args: BrowserClientHostPlacementPreparationRequest
     ) => Promise<BrowserPageCreationPlacement>
@@ -205,16 +197,6 @@ export type RuntimeApi = {
     managedOrcad?: ManagedOrcadPreloadApi
     // Only desktop clients listen on their own loopback for a server's ports.
     portForwards?: RuntimePortForwardsPreloadApi
-    // Only Windows desktops (or e2e fakes) host WSL distros.
-    wslHosts?: WslHostsPreloadApi
-  }
-  wsl: {
-    isAvailable: () => Promise<boolean>
-    listDistros: () => Promise<string[]>
-    /** wsl.exe refused this distro; true when the registry confirms it gone and main forgot it. */
-    confirmUnregisteredDistro: (distro: string) => Promise<boolean>
-    /** The `\\wsl.localhost\<distro>` spelling of a path on a drive mapped to a distro share; else null. */
-    resolveMappedDrivePath: (path: string) => Promise<string | null>
   }
   pwsh: {
     isAvailable: () => Promise<boolean>

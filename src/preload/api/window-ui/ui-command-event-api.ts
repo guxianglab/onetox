@@ -4,11 +4,6 @@ import type {
   RuntimeEditorTabReveal,
   RuntimeFileOpenPosition
 } from '../../../shared/file-access/runtime-editor-file-open'
-import type { JiraQuickFilterState } from '../../../shared/jira/jira-quick-filters'
-import type {
-  JiraSavedFilterState,
-  JiraSavedFilterMutation
-} from '../../../shared/jira/jira-saved-filters'
 import type { BrowserTabCreateRequest } from '../../../shared/browser/workspaces/browser-tab-create-request'
 import type { MarkdownDocument } from '../../../shared/file-listing/file-document'
 import type { PersistedUIState } from '../../../shared/orca-profiles/persisted-ui-state-types'
@@ -81,10 +76,6 @@ import type {
 export type CloseActiveTabPayload = { sourceId: string }
 
 export type UiCommandEventApi = {
-  getJiraQuickFilters?: () => Promise<JiraQuickFilterState>
-  setJiraQuickFilters?: (state: JiraQuickFilterState) => Promise<JiraQuickFilterState>
-  getJiraSavedFilters?: () => Promise<JiraSavedFilterState>
-  mutateJiraSavedFilters?: (mutation: JiraSavedFilterMutation) => Promise<JiraSavedFilterState>
   get: () => Promise<PersistedUIState>
   set: (args: Partial<PersistedUIState>) => Promise<void>
   /** Unlike web set, rejects transport failures so the diff writer retries unacknowledged patches. */

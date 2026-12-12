@@ -75,7 +75,6 @@ export function stripBrowserLocalRuntimeSettings(
     'nativeChatAutoContinueAfterUsageLimit',
     'agentDefaultSurface',
     'nativeChatProviders',
-    'voice',
     'hostNotifications',
     'newTabMenuLayout',
     'floatingTerminalNewTabMenuLayout',
@@ -156,10 +155,6 @@ export function mergeSettings(
       ...base.notifications,
       ...updates.notifications
     },
-    githubProjects: {
-      ...(base.githubProjects ?? defaults.githubProjects),
-      ...updates.githubProjects
-    } as GlobalSettings['githubProjects'],
     disabledTuiAgents: normalizeDisabledTuiAgents(
       updates.disabledTuiAgents ?? base.disabledTuiAgents
     ),
@@ -174,10 +169,6 @@ export function mergeSettings(
         }
       : {}),
     agentDefaultEnv: normalizeTuiAgentEnvRecord(updates.agentDefaultEnv ?? base.agentDefaultEnv),
-    voice: {
-      ...(base.voice ?? defaults.voice),
-      ...updates.voice
-    } as NonNullable<GlobalSettings['voice']>,
     activeRuntimeEnvironmentId: Object.hasOwn(updates, 'activeRuntimeEnvironmentId')
       ? (updates.activeRuntimeEnvironmentId ?? null)
       : (base.activeRuntimeEnvironmentId ?? null),
