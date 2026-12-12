@@ -82,7 +82,6 @@ export function bindCaptureTransportOutputCallbacks(session: ConnectPanePtySessi
         onData: (data: string, meta?: PtyDataMeta): void => {
           if (isCurrent()) {
             processExitState.detector.observe(data)
-            processExitState.wslDistroNotFound?.observe(data)
             session.dataCallback(data, meta, generation)
           }
         },

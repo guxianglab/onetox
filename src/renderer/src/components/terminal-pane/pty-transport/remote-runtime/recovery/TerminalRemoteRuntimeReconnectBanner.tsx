@@ -1,10 +1,8 @@
 import { useLayoutEffect, useState } from 'react'
 import { translate } from '@/i18n/i18n'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { useCalmStatusReveal } from '@/runtime/hosts/connections/use-calm-status-reveal'
 import type { VisiblePtyRecoveryState } from './terminal-remote-runtime-recovery-ui-state'
-import type { WslHostUnavailableReason } from '../../../../../runtime/hosts/wsl/wsl-host-availability'
-import { WslHostUnavailableBanner } from '../../recovery/wsl/WslHostUnavailableBanner'
 import { RemoteRuntimeRecoveryCard } from './RemoteRuntimeRecoveryCard'
 import {
   fallbackRemoteServerName,
@@ -23,13 +21,11 @@ type BannerProps = {
   onReconnect: () => void
   downSince?: number | null
   tailscaleHost?: string | null
-  /** The pane's WSL host cannot run: nothing is retrying, so say why instead. */
-  wslHostUnavailable?: WslHostUnavailableReason | null
   /** The pane's managed server refuses this desktop and pairing again over SSH failed. */
   pairingRefused?: boolean
   /** Opens Settings on the pane's server when its host now runs another server: Forget, then Connect. */
   onOpenReplacedServerSettings?: (() => void) | null
-  /** Main refused because the SSH host is waiting for the user to sign in; it resumes after. */
+  /** Main refused because the host is waiting for the user to sign in; it resumes after. */
   awaitingSignIn?: boolean
 }
 
@@ -52,15 +48,11 @@ export function TerminalRemoteRuntimeReconnectBanner({
   onReconnect,
   downSince = null,
   tailscaleHost = null,
-  wslHostUnavailable = null,
   pairingRefused = false,
   onOpenReplacedServerSettings = null,
   awaitingSignIn = false
 }: BannerProps): React.JSX.Element {
   const t = useTranslate()
-  if (wslHostUnavailable) {
-    return <WslHostUnavailableBanner reason={wslHostUnavailable} />
-  }
   if (pairingRefused && onOpenReplacedServerSettings) {
     return (
       <RemoteRuntimeRecoveryCard
@@ -193,7 +185,6 @@ export function CalmRemoteRuntimeReconnectBanner({
     active &&
     (recovery.phase === 'disconnected' ||
       Boolean(props.awaitingSignIn) ||
-      Boolean(props.wslHostUnavailable) ||
       Boolean(props.pairingRefused))
   if (active && needsAction !== lastNeededAction) {
     setLastNeededAction(needsAction)

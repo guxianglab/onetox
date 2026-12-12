@@ -24,13 +24,11 @@ export function selectRetryingOutageEnvironmentId(
 }
 
 export function selectRemoteServerOutageCause(
-  state: AppState,
-  environmentId: string
+  _state: AppState,
+  _environmentId: string
 ): Extract<RemoteRuntimeRecoveryCause, 'connection-lost' | 'server-restarting'> {
-  // Why only the updater: a server stop terminates sockets without a close code, so its own restart is the only evidence.
-  return state.remoteServerUpdates.get(environmentId)?.phase === 'restarting'
-    ? 'server-restarting'
-    : 'connection-lost'
+  // The remote auto-updater is gone, so its own restart notice can no longer serve as evidence.
+  return 'connection-lost'
 }
 
 export function selectRuntimeServerName(state: AppState, environmentId: string): string {

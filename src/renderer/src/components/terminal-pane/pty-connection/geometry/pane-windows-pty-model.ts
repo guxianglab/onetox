@@ -8,8 +8,7 @@ import {
 import {
   remotePtyOwnerMachinePlatform,
   resolveRemotePtyOwnerMachine,
-  type PaneOwnerTransport,
-  type PtyOwnerMachineState
+  type PaneOwnerTransport
 } from '../../pty-transport/host-ownership/pty-owner-machine-platform'
 import {
   runtimeStatusSubscriptionsFor,
@@ -26,10 +25,7 @@ export type PaneWindowsPtyModelContext = {
   transport: PaneOwnerTransport
 }
 
-type OwnerMachineStore = {
-  getState: () => PtyOwnerMachineState & ReturnType<RuntimeStatusStore['getState']>
-  subscribe: (listener: () => void) => () => void
-}
+type OwnerMachineStore = RuntimeStatusStore
 
 /**
  * Keeps the pane's xterm on the resize model of the machine that owns its PTY, so growing rows
@@ -65,11 +61,7 @@ export function createPaneWindowsPtyModel(
       return true
     }
     const remoteOwnerPlatform = machine
-      ? remotePtyOwnerMachinePlatform(
-          store.getState(),
-          runtimeStatusSubscriptionsFor(store).readStatuses(),
-          machine
-        )
+      ? remotePtyOwnerMachinePlatform(runtimeStatusSubscriptionsFor(store).readStatuses(), machine)
       : null
     if (machine && remoteOwnerPlatform === null) {
       return false

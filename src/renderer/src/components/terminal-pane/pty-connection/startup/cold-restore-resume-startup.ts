@@ -12,7 +12,6 @@ import { buildAgentResumeStartupPlan } from '../../../../../../shared/agent-laun
 import {
   resolveRuntimeHostReportedPlatform,
   resolveRuntimeHostTerminalWindowsShell,
-  resolveSshHostReportedPlatform,
   resolveAgentResumeLaunchTarget
 } from '@/lib/agent-session/resume/agent-resume-launch-target'
 import {
@@ -99,12 +98,10 @@ export function bindBuildColdRestoreAgentResumeStartup(session: ConnectPanePtySe
       worktreePath: session.worktree?.path,
       terminalWindowsShell: state.settings?.terminalWindowsShell,
       tabShellOverride: session.shellOverride,
-      // Why the transport's runtime: the pane's own connection names the SSH target's owner.
-      remotePlatform: resolveSshHostReportedPlatform(
-        state,
-        session.executionHostId,
-        session.transport.getRuntimeEnvironmentId?.() ?? null,
-        connectionId
+      // The client's SSH state is gone: a remote platform arrives only from the paired server.
+      remotePlatform: resolveRuntimeHostReportedPlatform(
+        readRuntimeStatuses(),
+        session.executionHostId
       ),
       runtimeHostPlatform: resolveRuntimeHostReportedPlatform(
         readRuntimeStatuses(),

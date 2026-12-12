@@ -6,29 +6,8 @@ import { toAgentLaunchPreferences } from '../../../../../../shared/agent-launch/
 import { createUnresolvedOwnerPtyTransport } from '../../pty-transport/host-ownership/unresolved-owner-pty-transport'
 import { recordTerminalTabParkedOnUnresolvedHost } from '@/components/terminal-pane/mounting/parked-terminal-host-hydration'
 import { buildPaneTransportOptions } from '../pane-transport-options'
-import { createUnservedSshRowTransport } from './unserved-ssh-pane-connect'
-import { createLegacyRelayBridgeTransport } from '../../pty-transport/legacy-relay/legacy-relay-bridge-transport'
-import { legacyRelayBridgePtyIdForPane } from '../../pty-transport/legacy-relay/legacy-relay-bridge-panes'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import { installPanePredictiveEcho } from '../predictive-echo/pane-predictive-echo-controller'
-import type { PtyTransport } from '../../pty-transport/pty-transport-types'
-
-/** COMPAT(legacy-relay-bridge, revisit 2027-01-15): a pane an older Orca's relay still runs. */
-function withLegacyRelayBridge(session: ConnectPanePtySession, inner: PtyTransport): PtyTransport {
-  const leafId = session.deps.restoredLeafId ?? session.pane.leafId
-  const ptyId = legacyRelayBridgePtyIdForPane({
-    tabId: session.deps.tabId,
-    leafId,
-    boundPtyId:
-      (leafId ? session.deps.restoredPtyIdByLeafId?.[leafId] : undefined) ??
-      useAppStore
-        .getState()
-        .tabsByWorktree[session.deps.worktreeId]?.find((tab) => tab.id === session.deps.tabId)
-        ?.ptyId
-  })
-  session.legacyRelayBridgePtyId = ptyId
-  return ptyId ? createLegacyRelayBridgeTransport(ptyId, inner) : inner
-}
 
 export function installPaneTransport(session: ConnectPanePtySession): void {
   session.terminalTheme = session.pane.terminal.options.theme
@@ -51,16 +30,8 @@ export function installPaneTransport(session: ConnectPanePtySession): void {
             ? ambiguousWorkspaceOwnerMessage(useAppStore.getState(), session.deps.worktreeId)
             : 'Workspace host is still loading. Retry when the project finishes hydrating.'
         )
-      : session.unservedSshTargetId
-        ? createUnservedSshRowTransport(session, session.unservedSshTargetId)
-        : session.runtimeEnvironmentId
-          ? withLegacyRelayBridge(
-              session,
-              createRemoteRuntimePtyTransport(
-                session.runtimeEnvironmentId,
-                session.transportOptions
-              )
-            )
-          : createIpcPtyTransport(session.transportOptions)
+      : session.runtimeEnvironmentId
+        ? createRemoteRuntimePtyTransport(session.runtimeEnvironmentId, session.transportOptions)
+        : createIpcPtyTransport(session.transportOptions)
   installPanePredictiveEcho(session)
 }

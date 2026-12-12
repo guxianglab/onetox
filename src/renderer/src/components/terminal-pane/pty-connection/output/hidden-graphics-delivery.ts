@@ -96,7 +96,7 @@ export function bindHiddenGraphicsDelivery(session: ConnectPanePtySession): {
     delivery.retain = false
     hiddenGraphicsRetainers.delete(owner)
     session.skippedQueryCarry = null
-    session.syncHiddenRendererPtyDelivery(ptyId === session.legacyRelayBridgePtyId)
+    session.syncHiddenRendererPtyDelivery(false)
     return true
   }
   return {

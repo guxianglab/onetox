@@ -80,11 +80,7 @@ export function bindHiddenOutputRestoreDemand(session: ConnectPanePtySession): v
       return false
     }
     const revoked = session.revokeHiddenGraphicsAfterGap(ptyId)
-    // The legacy relay owns its replay and sends the screen before later data.
-    if (
-      ptyId !== session.legacyRelayBridgePtyId ||
-      !hasHiddenGraphicsOutputGap(session.transport, ptyId)
-    ) {
+    if (!hasHiddenGraphicsOutputGap(session.transport, ptyId)) {
       session.markHiddenOutputRestoreNeeded()
     }
     return revoked

@@ -4,7 +4,6 @@ import {
   bindPanePtyId,
   getFitOverrideForPty
 } from '@/lib/pane-manager/terminal-fit/mobile-fit-overrides'
-import { isPtyLocked } from '@/lib/pane-manager/mobile-driver-state'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
 export function bindPanePtyFit(session: ConnectPanePtySession): void {
@@ -27,11 +26,6 @@ export function bindPanePtyFit(session: ConnectPanePtySession): void {
     const hasFitOverride = getFitOverrideForPty(ptyId) !== null
     if (hasFitOverride) {
       safeFit(session.pane)
-    }
-    // Why: the overlay tick skipped that early event (no pane owned this PTY yet),
-    // so the parked grid would otherwise show no "sized for your phone" banner.
-    if (hasFitOverride || isPtyLocked(ptyId)) {
-      session.deps.refreshMobileOverlays?.()
     }
     session.claimPendingVisibleRemoteViewport()
   }

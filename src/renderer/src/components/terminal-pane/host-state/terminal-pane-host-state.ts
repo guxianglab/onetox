@@ -1,17 +1,11 @@
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { sshConnectFailureText } from '@/ssh/ssh-host-server-status-copy'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import {
   resolveWorktreeHostConnection,
   type WorktreeHostConnection
 } from '@/lib/workspace/ownership/worktree-host-connection-phase'
 import { isNativeChatTranscriptLocalReadable } from '../../../../../shared/native-chat/transcript/messages/native-chat-transcript-readability'
-import {
-  selectRuntimeAwareSshError,
-  selectRuntimeAwareSshTargetLabel,
-  selectRuntimeAwareSshTargetRemoved
-} from '@/store/slices/ssh/runtime-environment-ssh-selectors'
 
 export type TerminalPaneHostState = {
   nativeChatTranscriptIsLocalReadable: boolean
@@ -22,19 +16,6 @@ export type TerminalPaneHostState = {
   sshReconnectTargetId: string | null
   sshReconnectTargetLabel: string
   sshReconnectTargetRemoved: boolean
-}
-
-/** An unserved local host's translated reason; main's error stays the English twin. */
-function reconnectErrorText(
-  state: AppState,
-  environmentId: string | null,
-  targetId: string,
-  error: string | null
-): string | null {
-  if (error === null || environmentId !== null) {
-    return error
-  }
-  return sshConnectFailureText(state.sshConnectionStates.get(targetId), error)
 }
 
 function computeTerminalPaneHostState(
@@ -57,29 +38,15 @@ function computeTerminalPaneHostState(
       sshReconnectTargetRemoved: false
     }
   }
-  const { targetId: sshReconnectTargetId, environmentId: sshReconnectEnvironmentId } = host
+  // Directly dialed SSH hosts are gone; a leftover target id stays unverifiable, not down.
   return {
     nativeChatTranscriptIsLocalReadable: nativeChatTranscriptIsLocalReadableResult,
-    sshReconnectEnvironmentId,
-    sshReconnectError: reconnectErrorText(
-      state,
-      sshReconnectEnvironmentId,
-      sshReconnectTargetId,
-      selectRuntimeAwareSshError(state, statuses, sshReconnectEnvironmentId, sshReconnectTargetId)
-    ),
+    sshReconnectEnvironmentId: host.environmentId,
+    sshReconnectError: null,
     sshReconnectStatus: host.publishedStatus,
-    sshReconnectTargetId,
-    sshReconnectTargetLabel: selectRuntimeAwareSshTargetLabel(
-      state,
-      sshReconnectEnvironmentId,
-      sshReconnectTargetId
-    ),
-    sshReconnectTargetRemoved: selectRuntimeAwareSshTargetRemoved(
-      state,
-      statuses,
-      sshReconnectEnvironmentId,
-      sshReconnectTargetId
-    )
+    sshReconnectTargetId: host.targetId,
+    sshReconnectTargetLabel: host.targetId,
+    sshReconnectTargetRemoved: false
   }
 }
 

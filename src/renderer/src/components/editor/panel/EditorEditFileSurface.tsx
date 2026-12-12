@@ -18,7 +18,6 @@ import type { EditorConflictNavigation } from '../conflict-review/useEditorConfl
 import { EditorFileLoadErrorView } from '../loading/EditorFileLoadErrorView'
 import { RecoverableRenderErrorBoundary } from '../../error-boundaries/RecoverableRenderErrorBoundary'
 import {
-  HOST_STARTED,
   USER_RETRY,
   type FileContent,
   type ReloadContentOptions
@@ -143,9 +142,7 @@ export function EditorEditFileSurface({
       <EditorFileLoadErrorView
         message={fileContent.loadError}
         code={fileContent.loadErrorCode}
-        worktreeId={activeFile.worktreeId}
         onRetry={() => reloadContent(activeFile, USER_RETRY)}
-        onHostStarted={() => reloadContent(activeFile, HOST_STARTED)}
       />
     )
   }

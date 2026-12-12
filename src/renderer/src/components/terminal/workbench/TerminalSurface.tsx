@@ -5,7 +5,6 @@ import { useAnyBrowserGuestNeedsPaint } from '../../browser-pane/host-guest/rete
 import { TerminalTitlebarTabs } from './TerminalTitlebarTabs'
 import { TerminalSplitWorkspaceSurfaces } from './TerminalSplitWorkspaceSurfaces'
 import { TerminalWorkspaceDialogs } from './TerminalWorkspaceDialogs'
-import { WslHostStoppedWorkspaceNotice } from '../../wsl-host-stopped/WslHostStoppedWorkspaceNotice'
 import type { TerminalController } from './use-terminal-controller'
 
 const TerminalLegacyWorkspaceSurface = lazy(() =>
@@ -51,7 +50,6 @@ export function TerminalSurface({
           <TerminalLegacyWorkspaceSurface controller={controller} />
         </Suspense>
       ) : null}
-      <WslHostStoppedWorkspaceNotice worktreeId={renderedActiveWorktreeId} />
       <TerminalWorkspaceDialogs controller={controller} />
     </div>
   )

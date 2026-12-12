@@ -11,7 +11,6 @@ import { ConflictBanner, ConflictPlaceholderView, ConflictReviewPanel } from './
 import { ImageViewer, MonacoEditor } from '../editor-lazy-views'
 import { EditorFileLoadErrorView } from '../loading/EditorFileLoadErrorView'
 import {
-  HOST_STARTED,
   USER_RETRY,
   type FileContent,
   type ReloadContentOptions
@@ -19,7 +18,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import type { EditorConflictNavigation } from './useEditorConflictNavigation'
 
-// Retry is a user act: it may start a stopped WSL distro.
+// Retry is a user act.
 
 export function EditorConflictReviewSurface({
   activeFile,
@@ -143,10 +142,8 @@ export function EditorConflictReviewSurface({
           <EditorFileLoadErrorView
             message={fileContent.loadError}
             code={fileContent.loadErrorCode}
-            worktreeId={contentFile.worktreeId}
             // Borrowed views reload through their owning workspace.
             onRetry={() => reloadContent(recordView ?? contentFile, USER_RETRY)}
-            onHostStarted={() => reloadContent(recordView ?? contentFile, HOST_STARTED)}
           />
         </div>
       )
