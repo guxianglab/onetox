@@ -29,7 +29,7 @@ const xdgConfigHome = (context: AgentMcpConfigContext): string =>
   envDir(context.env, 'XDG_CONFIG_HOME') ?? join(context.homeDir, '.config')
 
 async function userFiles(agent: McpConfigAgent, context: AgentMcpConfigContext): Promise<string[]> {
-  const { homeDir, env } = context
+  const { env } = context
   switch (agent) {
     case 'opencode': {
       const dir = envDir(env, 'OPENCODE_CONFIG_DIR') ?? join(xdgConfigHome(context), 'opencode')
@@ -53,8 +53,7 @@ function projectFiles(agent: McpConfigAgent, projectPath: string): string[] {
   }
 }
 
-const formatOf = (agent: McpConfigAgent): AgentMcpConfigLocation['format'] =>
-  agent === 'codex' || agent === 'grok' ? 'toml' : 'json'
+const formatOf = (_agent: McpConfigAgent): AgentMcpConfigLocation['format'] => 'json'
 
 /** The agent's files in `projectPath`'s repo only. */
 export function agentMcpProjectConfigLocations(

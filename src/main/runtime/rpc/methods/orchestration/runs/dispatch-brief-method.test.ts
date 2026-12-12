@@ -91,7 +91,6 @@ describe('orchestration.brief RPC and CLI command', () => {
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
       cliCommand: 'orca',
       runsOnNativeWindows: true,
-      runsInAntigravity: false
     })
     vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) => {
       if (handle === 'term_worker') {
@@ -131,7 +130,6 @@ describe('orchestration.brief RPC and CLI command', () => {
         devMode: false,
         cliCommand: 'orca',
         runsOnNativeWindows: true,
-        runsInAntigravity: false,
         baseDrift,
         unreadMail: false
       }) + gateContext
