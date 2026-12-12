@@ -3,8 +3,7 @@ import { captureSourceControlActionSelection } from '../../../../../../shared/so
 import {
   checksPanelReviewStableKey,
   clearPendingPRCommentAiAck,
-  setPendingPRCommentAiAck,
-  type PendingPRCommentAiAckGithubResolveTarget
+  setPendingPRCommentAiAck
 } from '../comments/pr-comments-ai-launch-ack'
 import type { ChecksAgentComposerState } from '../panel/panel-state-types'
 import type { ChecksPanelAiAcknowledgementState } from './use-checks-panel-ai-acknowledgement'
@@ -15,7 +14,6 @@ import {
   buildPRCommentsResolutionPrompt,
   isResolvablePRCommentGroup
 } from '../../../../../../shared/source-control/review-comments/pr-comments-resolution-prompt'
-import { parseGitHubIssueOrPRLink } from '../../../../../../shared/source-control/hosted-review/repository-links'
 import type { PRCommentGroup } from '../../../../../../shared/source-control/review-comments/pr-comment-groups'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -27,7 +25,7 @@ import type { ChecksPanelComposerState } from './use-checks-panel-composer-state
 
 type ChecksPanelAiQueueInput = Pick<
   ChecksPanelContextState,
-  'activeConflictReview' | 'activeReview' | 'pr' | 'prNumber'
+  'activeConflictReview' | 'activeReview'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -62,8 +60,6 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
     commentResolutionAckBusyRef,
     commentResolutionLaunchAcceptedRef,
     pendingCommentResolutionRef,
-    pr,
-    prNumber,
     repo,
     resolveCommentsWithAIDisabledReason,
     setAgentComposerState,
@@ -189,50 +185,6 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
       toast.error(err instanceof Error ? err.message : String(err))
       return
     }
-    // Why: pr.prRepo can be missing while comments are still visible; fall back to the PR URL.
-    const githubTargetFromPr =
-      activeReview.provider === 'github' && prNumber && pr?.prRepo
-        ? {
-            repoPath: repo.path,
-            repoId: repo.id,
-            ownerHostId,
-            prNumber,
-            prRepo: pr.prRepo
-          }
-        : undefined
-    const githubTargetFromUrl = ((): PendingPRCommentAiAckGithubResolveTarget | undefined => {
-      if (activeReview.provider !== 'github' || githubTargetFromPr) {
-        return undefined
-      }
-      const link = parseGitHubIssueOrPRLink(activeReview.url || pr?.url || '')
-      if (!link || link.type !== 'pr') {
-        return undefined
-      }
-      return {
-        repoPath: repo.path,
-        repoId: repo.id,
-        ownerHostId,
-        prNumber: link.number,
-        prRepo: {
-          owner: link.slug.owner,
-          repo: link.slug.repo,
-          host: link.slug.host
-        }
-      }
-    })()
-    // Why: resolving needs no prRepo, so a degraded PR entry that only yields a number must
-    // still resolve instead of failing every selected thread.
-    const githubResolveTarget =
-      githubTargetFromPr ??
-      githubTargetFromUrl ??
-      (activeReview.provider === 'github' && prNumber
-        ? {
-            repoPath: repo.path,
-            repoId: repo.id,
-            prNumber,
-            ownerHostId
-          }
-        : undefined)
     // Why: the ack resolves against this MR after delivery, so pin the iid now — the panel
     // may already be showing a different review by then.
     const gitlabTarget =
@@ -249,7 +201,6 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
       reviewContextKey: stateRequestKey,
       provider: activeReview.provider,
       selectedGroups: [...selectedGroups],
-      githubResolveTarget,
       gitlabTarget
     }
     openOrStart({
@@ -261,7 +212,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
       ),
       // Why: promise a resolve only when a pinned target can reach a resolvable selected thread.
       description:
-        (githubResolveTarget || gitlabTarget) && selectedGroups.some(isResolvablePRCommentGroup)
+        gitlabTarget && selectedGroups.some(isResolvablePRCommentGroup)
           ? t(
               'auto.components.right.sidebar.ChecksPanel.5c1e8f0a7d',
               'Review the prompt before starting an agent. After the prompt is delivered, Orca resolves the selected host threads.'

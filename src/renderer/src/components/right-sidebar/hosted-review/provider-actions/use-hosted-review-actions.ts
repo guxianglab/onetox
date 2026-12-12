@@ -62,7 +62,6 @@ export function useHostedReviewActions({
     reviewNumber: review.number,
     gitlabProject: review.gitlabProject,
     repo,
-    isGitLab,
     shortLabel,
     reviewLabel,
     onRefreshReview,

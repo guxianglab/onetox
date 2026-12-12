@@ -17,9 +17,7 @@ export function settleChatOpenFocus(worktreeId: string, agentSessionId: string):
   }
   const tab = selectFrontTab(useAppStore.getState())
   const room = isBotGroupMemberSession(agentSessionId)
-    ? botGroupRoomOfRow(readBotGroups(), {
-        structuredSession: { workspaceId: worktreeId, sessionId: agentSessionId }
-      })
+    ? botGroupRoomOfRow(readBotGroups(), { sessionId: agentSessionId })
     : null
   const opened =
     tab?.contentType === 'agent-session'

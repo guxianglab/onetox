@@ -102,7 +102,7 @@ function botOn(hostId: ExecutionHostId, id: string, links: Partial<Bot> = {}): B
     hostId: 'local',
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'dsh',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

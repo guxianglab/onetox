@@ -92,7 +92,7 @@ function atlas(extra: Partial<Bot> = {}): Bot {
     hostId: 'local',
     folder: 'atlas',
     folderWorkspaceId: 'fw-atlas',
-    agent: 'claude',
+    agent: 'dsh',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -128,7 +128,7 @@ function stubRuntime(hostMcpServers?: boolean): void {
       ...(hostMcpServers === undefined
         ? {}
         : { hostMcpServers, hostMcpWorkspaceKey: 'folder:atlas' }),
-      agent: 'claude',
+      agent: 'dsh',
       own: [
         { name: 'sentry', detail: 'https://mcp.sentry.dev/mcp', remote: true },
         { name: 'design', detail: 'https://mcp.figma.com/mcp', remote: true },
@@ -215,7 +215,7 @@ export const listedForGrok = defineFixture({
   width: 720,
   store: { repos: REPOS },
   setup: () => stubRuntime(),
-  render: () => <Page bot={atlas({ agent: 'grok', skillProjects: ['orca'] })} skills />
+  render: () => <Page bot={atlas({ agent: 'opencode2', skillProjects: ['orca'] })} skills />
 })
 
 export const noneLinked = defineFixture({

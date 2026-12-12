@@ -16,21 +16,17 @@ import type { RepositoryPaneRepoUpdate } from '../repository-pane-repo-update'
 import { getRepositoryIconSectionId } from '../repository-settings-targets'
 import { RepositoryIconPicker } from '../identity/RepositoryIconPicker'
 import { RepoSettingsDraftInput } from '../RepositorySettingsDraftInput'
-import { RepositoryJiraProjectSection } from '../RepositoryJiraProjectSection'
 import { RepositorySidebarVisibilitySection } from '../RepositorySidebarVisibilitySection'
 import { RepositoryWorkspaceCleanupSection } from '../workspace-cleanup/RepositoryWorkspaceCleanupSection'
 import { RepositoryWorktreeDefaultsSection } from '../worktrees/RepositoryWorktreeDefaultsSection'
 import { WorktreeSymlinksSection } from '../worktrees/WorktreeSymlinksSection'
 import { SparsePresetSettingsSection } from '../worktrees/SparsePresetSettingsSection'
 import { RepositoryFormatterSection } from '../RepositoryFormatterSection'
-import { RepositoryWindowsRuntimeSection } from '../runtime/RepositoryWindowsRuntimeSection'
 import { RepositoryAgentTrustSection } from '../RepositoryAgentTrustSection'
 import { RepositoryBrowserProfileSection } from '../RepositoryBrowserProfileSection'
 import { RepositoryMcpSection } from '../mcp/RepositoryMcpSection'
 import { RepositoryForkSyncSection } from '../source-control/RepositoryForkSyncSection'
-import { RepositoryGitHubAccountSection } from '../source-control/RepositoryGitHubAccountSection'
 import { RepositorySourceControlAiSection } from '../source-control/RepositorySourceControlAiSection'
-import type { ProjectRuntimeSessionSummary } from '../runtime/repository-runtime-session-summary'
 import { ProjectMembersSection } from './ProjectMembersSection'
 import { ProjectEnvVarsSection } from './ProjectEnvVarsSection'
 import {
@@ -46,14 +42,7 @@ type ProjectSettingsSubpageViewProps = {
   project: Project | null
   yamlHooks: OrcaHooks | null
   selectedHostId: ExecutionHostId
-  settings: GlobalSettings | null
   repoOwnerSettings: GlobalSettings | null
-  isLocalWindowsProject: boolean
-  wslAvailable: boolean
-  wslDistros: string[]
-  wslCapabilitiesLoading: boolean
-  runtimeSessionSummary: ProjectRuntimeSessionSummary
-  projectRuntimeEntries: SettingsSearchEntry[]
   sidebarVisibilityEntry: SettingsSearchEntry
   hooksSection: React.ReactNode
   updateSelectedRepo: (repoId: string, updates: RepositoryPaneRepoUpdate) => void | Promise<boolean>
@@ -69,8 +58,7 @@ type ProjectSettingsSubpageViewProps = {
 export function ProjectSettingsSubpageView(
   props: ProjectSettingsSubpageViewProps
 ): React.JSX.Element {
-  const { subpage, repo, project, yamlHooks, selectedHostId, updateSelectedRepo, updateProject } =
-    props
+  const { subpage, repo, project, yamlHooks, updateSelectedRepo, updateProject } = props
   const t = useTranslate()
   const [openProviderDialog, setOpenProviderDialog] = useState<SecretProviderDialogKind>(null)
   const isFolder = isFolderRepo(repo)
@@ -107,12 +95,6 @@ export function ProjectSettingsSubpageView(
             >
               <RepositoryIconPicker repo={repo} updateRepo={updateSelectedRepo} />
             </div>
-            <RepositoryJiraProjectSection
-              key={`${selectedHostId}:${repo.id}`}
-              repo={repo}
-              updateRepo={updateSelectedRepo}
-              forceVisible
-            />
           </SettingsGroup>
           <RepositorySidebarVisibilitySection
             repo={repo}
@@ -200,25 +182,6 @@ export function ProjectSettingsSubpageView(
         </>
       )
       break
-    case 'hosts':
-      content = (
-        <RepositoryWindowsRuntimeSection
-          repo={repo}
-          repoDisplayName={repo.displayName}
-          project={project}
-          settings={props.settings}
-          isLocalWindowsProject={props.isLocalWindowsProject}
-          wslAvailable={props.wslAvailable}
-          wslDistros={props.wslDistros}
-          wslCapabilitiesLoading={props.wslCapabilitiesLoading}
-          runtimeSessionSummary={props.runtimeSessionSummary}
-          updateProject={updateProject}
-          forceVisible
-          searchQuery=""
-          searchEntries={props.projectRuntimeEntries}
-        />
-      )
-      break
     case 'agents':
       content = (
         <SettingsGroup title={t('settings.project.hub.agents', 'Agent trust & browser')}>
@@ -237,13 +200,8 @@ export function ProjectSettingsSubpageView(
     case 'source-control':
       content = !isFolder ? (
         <>
-          <SettingsGroup title={t('settings.project.hub.sourceControl', 'Source Control & GitHub')}>
+          <SettingsGroup title={t('settings.project.hub.sourceControl', 'Source Control')}>
             <RepositoryForkSyncSection repo={repo} updateRepo={updateSelectedRepo} forceVisible />
-            <RepositoryGitHubAccountSection
-              repo={repo}
-              updateRepo={updateSelectedRepo}
-              forceVisible
-            />
           </SettingsGroup>
           <RepositorySourceControlAiSection
             repo={repo}

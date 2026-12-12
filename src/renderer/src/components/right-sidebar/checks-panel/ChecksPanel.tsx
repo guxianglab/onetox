@@ -6,13 +6,11 @@ import { useChecksPanelGeneration } from './review-actions/use-checks-panel-gene
 import { useChecksPanelComposerState } from './review-actions/use-checks-panel-composer-state'
 import { useChecksPanelForegroundEffects } from './refresh/use-checks-panel-foreground-effects'
 import { useChecksPanelGitStatusEffects } from './refresh/use-checks-panel-git-status-effects'
-import { useChecksPanelConflictRefresh } from './refresh/use-checks-panel-conflict-refresh'
 import { useChecksPanelPolling } from './refresh/use-checks-panel-polling'
 import { useChecksPanelReviewData } from './review-data/use-checks-panel-review-data'
 import { useChecksPanelManualRefresh } from './refresh/use-checks-panel-manual-refresh'
 import { useChecksPanelEntryRefreshAndTitleActions } from './refresh/use-checks-panel-entry-refresh-and-title-actions'
 import { useChecksPanelCommentResolution } from './comments/use-checks-panel-comment-resolution'
-import { useChecksPanelCommentMutations } from './comments/use-checks-panel-comment-mutations'
 import { useChecksPanelAiQueue } from './review-actions/use-checks-panel-ai-queue'
 import { useChecksPanelAiAcknowledgement } from './review-actions/use-checks-panel-ai-acknowledgement'
 import { useChecksPanelCheckAndReviewActions } from './review-actions/use-checks-panel-check-and-review-actions'
@@ -21,7 +19,6 @@ import { useChecksPanelCreateReview } from './review-actions/use-checks-panel-cr
 import { ChecksPanelEmptyContent } from './presentation/empty-content'
 import { ChecksPanelActiveContent } from './presentation/active-content'
 import { ChecksPanelLoadingAnnouncement } from './presentation/checks-panel-loading-announcement'
-import { getChecksPanelRefreshErrorBannerLine } from '../hosted-review/provider-actions/github-refresh-error-copy'
 import { useTranslate } from '@/i18n/use-translate'
 
 export default function ChecksPanel(): React.JSX.Element {
@@ -33,7 +30,6 @@ export default function ChecksPanel(): React.JSX.Element {
   const composerModel = Object.assign(generationModel, useChecksPanelComposerState(generationModel))
   useChecksPanelForegroundEffects(composerModel)
   useChecksPanelGitStatusEffects(composerModel)
-  useChecksPanelConflictRefresh(composerModel)
   const pollingModel = Object.assign(composerModel, useChecksPanelPolling(composerModel))
   const dataModel = Object.assign(pollingModel, useChecksPanelReviewData(pollingModel))
   const refreshModel = Object.assign(dataModel, useChecksPanelManualRefresh(dataModel))
@@ -42,13 +38,9 @@ export default function ChecksPanel(): React.JSX.Element {
     useChecksPanelEntryRefreshAndTitleActions(refreshModel)
   )
   const resolutionModel = Object.assign(entryModel, useChecksPanelCommentResolution(entryModel))
-  const mutationModel = Object.assign(
-    resolutionModel,
-    useChecksPanelCommentMutations(resolutionModel)
-  )
   const acknowledgementModel = Object.assign(
-    mutationModel,
-    useChecksPanelAiAcknowledgement(mutationModel)
+    resolutionModel,
+    useChecksPanelAiAcknowledgement(resolutionModel)
   )
   const queueModel = Object.assign(
     acknowledgementModel,
@@ -65,12 +57,8 @@ export default function ChecksPanel(): React.JSX.Element {
   const model = Object.assign(branchActionsModel, useChecksPanelCreateReview(branchActionsModel))
 
   const showActive = Boolean(model.activeWorktree && !model.isFolder && model.activeReview)
-  // A classified GitHub failure says more than a manual one, so it wins; one banner either way.
-  const refreshError =
-    (model.activeReview?.provider === 'github' && model.prRefreshState?.status === 'error'
-      ? getChecksPanelRefreshErrorBannerLine(model.prRefreshState.errorType, t)
-      : null) ?? model.manualRefreshError
-  const canReadDetails = Boolean(model.repo && (model.prNumber || model.activeGitLabReview))
+  const refreshError = model.manualRefreshError
+  const canReadDetails = Boolean(model.repo && model.activeGitLabReview)
   const canShowLoading =
     showActive &&
     model.isPanelVisible &&

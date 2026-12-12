@@ -7,7 +7,6 @@ import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { DebouncedSettingsTextInput } from '../../form-controls/DebouncedSettingsTextInput'
 import type { AccountsPaneSectionModel } from '../accounts-pane-types'
-import { OpenCodeGoCredentials } from '../usage/accounts-pane-opencode-credentials'
 
 export function renderOpenCodeAccountsSection(
   model: AccountsPaneSectionModel,
@@ -28,8 +27,6 @@ export function renderOpenCodeAccountsSection(
           'Configure OpenCode Go provider settings.'
         )}
       >
-        <OpenCodeGoCredentials onSaved={() => recordOpenCodeSettingEdit('apiKey')} />
-
         <SearchableSetting
           title={t(
             'auto.components.settings.AccountsPane.4d274a02f0',

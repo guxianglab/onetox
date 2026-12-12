@@ -8,18 +8,8 @@ import {
   useBotConnectorInventory
 } from '@/components/bots/bot-connector-entries'
 import { ACCOUNT_CONNECTORS, useBotConnectorAvailable } from '@/components/bots/bot-connectors'
-import {
-  BotComposioAppRow,
-  BotComposioProblemRow
-} from '@/components/bots/composio/BotComposioAppRow'
 import { useWebhooksConnector } from '@/components/bots/webhooks/use-webhooks-connector'
 import { Button } from '@/components/ui/button'
-import { BotDiscordCard } from '@/components/bots/discord/BotDiscordCard'
-import { BotGitHubCard } from '@/components/bots/github/BotGitHubCard'
-import { BotTelegramCard } from '@/components/bots/telegram/BotTelegramCard'
-import { BotGoogleCard } from '@/components/bots/google/BotGoogleCard'
-import { BotLinearCard } from '@/components/bots/linear/BotLinearCard'
-import { BotSlackCard } from '@/components/bots/slack/BotSlackCard'
 import { BotWebhooksCard } from '@/components/bots/webhooks/BotWebhooksCard'
 import { BotCloudSignInNotice } from '@/components/bots/BotCloudSignInNotice'
 import { BotConnectorsHostNotice } from '@/components/bots/BotConnectorsHostNotice'
@@ -58,31 +48,8 @@ function BotConnectorEntryCard({
 }): React.JSX.Element | null {
   const { title } = entry
   switch (entry.kind) {
-    case 'slack':
-      return <BotSlackCard bot={bot} teamId={entry.teamId} title={title} />
-    case 'linear':
-      return <BotLinearCard bot={bot} linear={entry.linear} title={title} />
-    case 'discord':
-      return <BotDiscordCard bot={bot} server={entry.discord} title={title} />
-    case 'telegram':
-      return <BotTelegramCard bot={bot} link={entry.telegram} title={title} />
-    case 'github':
-      return <BotGitHubCard bot={bot} installation={entry.installation} title={title} />
-    case 'google':
-      return <BotGoogleCard bot={bot} title={title} />
     case 'webhooks':
       return <BotWebhooksCard bot={bot} title={title} />
-    case 'composio':
-      return (
-        <BotComposioAppRow
-          bot={bot}
-          connection={entry.connection}
-          problem={entry.problem}
-          title={title}
-        />
-      )
-    case 'composio-problem':
-      return <BotComposioProblemRow bot={bot} problem={entry.problem} title={title} />
     case 'app':
       return <BotToolAppRow bot={bot} entry={entry} title={title} />
   }
@@ -183,8 +150,9 @@ export function BotConnectorsSection({
   const t = useTranslate()
   const webhooks = useWebhooksConnector(bot)
   const inventory = useBotConnectorInventory(bot, 'apps')
+  // Only locally-hosted connectors remain: webhook links and tool apps.
   const entries = inventory.entries.filter(
-    (entry) => entry.kind !== 'webhooks' || webhooks === 'added'
+    (entry) => entry.kind === 'app' || (entry.kind === 'webhooks' && webhooks === 'added')
   )
   const page = useBotConnectorPage(
     bot,

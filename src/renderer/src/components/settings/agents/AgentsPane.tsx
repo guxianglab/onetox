@@ -1,15 +1,9 @@
 import { useAppStore } from '@/store/index'
-import {
-  getClaudeSubagentNavigationTitle,
-  getClaudeSubagentNavigationDescription
-} from './behavior/claude-subagent-navigation-copy'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { translateLocalExecutionHostLabel } from '../../../runtime/hosts/display/execution-host-label'
 import { AgentAwakeSetting } from './behavior/AgentAwakeSetting'
 import { AgentCacheTimerSection } from './behavior/AgentCacheTimerSection'
 import { AgentRuntimeSetting } from './runtime/AgentRuntimeSetting'
-import { CodexTerminalServerIsolationSetting } from './runtime/CodexTerminalServerIsolationSetting'
-import { CodexHistorySharingSetting } from './behavior/CodexHistorySharingSetting'
 import { DeleteAgentHistoryWithWorkspaceSetting } from './behavior/DeleteAgentHistoryWithWorkspaceSetting'
 import {
   getAgentGeneratedTabTitlesDescription,
@@ -19,10 +13,6 @@ import {
   getAgentStatusHooksDescription,
   getAgentStatusHooksTitle
 } from './behavior/agent-status-hooks-copy'
-import {
-  getAgentCliUpdateCheckDescription,
-  getAgentCliUpdateCheckTitle
-} from './behavior/agent-cli-update-check-copy'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { AgentLaunchSettingsSection } from './launch/AgentLaunchSettingsSection'
@@ -34,10 +24,6 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
-import {
-  isAgentAllowedByEnterprisePolicy,
-  isEnterpriseFeatureEnabled
-} from '../../../../../shared/enterprise'
 
 type AgentSettingProps = {
   settings: GlobalSettings
@@ -65,7 +51,6 @@ export function AgentsPane({
   wslDistros,
   wslCapabilitiesLoading
 }: AgentsPaneProps): React.JSX.Element {
-  const t = useTranslate()
   return (
     <div className="space-y-8">
       <AgentLaunchSettingsSection
@@ -74,19 +59,9 @@ export function AgentsPane({
         hostScope={hostScope}
         renderPermissions={renderAgentPermissions}
       />
-      {isAgentAllowedByEnterprisePolicy('codex') ||
-      (showDeleteAgentHistory && !isPairedWebClientWindow()) ? (
+      {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
         <SettingsGroup>
-          {isAgentAllowedByEnterprisePolicy('codex') ? (
-            <CodexHistorySharingSetting
-              settings={settings}
-              updateSettings={updateSettings}
-              hostScope={hostScope}
-            />
-          ) : null}
-          {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
-            <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
-          ) : null}
+          <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
         </SettingsGroup>
       ) : null}
       <SettingsGroup title={translateLocalExecutionHostLabel()}>
@@ -104,32 +79,8 @@ export function AgentsPane({
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
         <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
-        {isEnterpriseFeatureEnabled('autoUpdater') ? (
-          <AgentCliUpdateCheckSetting settings={settings} updateSettings={updateSettings} />
-        ) : null}
-        {isAgentAllowedByEnterprisePolicy('claude') ? (
-          <SettingsSwitchRow
-            label={getClaudeSubagentNavigationTitle(t)}
-            description={getClaudeSubagentNavigationDescription(t)}
-            checked={settings.claudeSubagentNavigationEnabled !== false}
-            onChange={() =>
-              updateSettings({
-                claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled === false
-              })
-            }
-            ariaLabel={getClaudeSubagentNavigationTitle(t)}
-          />
-        ) : null}
         {!isPairedWebClientWindow() ? (
-          <>
-            <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
-            {isAgentAllowedByEnterprisePolicy('codex') ? (
-              <CodexTerminalServerIsolationSetting
-                settings={settings}
-                updateSettings={updateSettings}
-              />
-            ) : null}
-          </>
+          <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
         <AgentGeneratedTabTitlesSetting settings={settings} updateSettings={updateSettings} />
         {!isPairedWebClientWindow() ? (
@@ -155,26 +106,6 @@ function AgentStatusHooksSetting({ settings, updateSettings }: AgentSettingProps
       checked={enabled}
       onChange={() => updateSettings({ agentStatusHooksEnabled: !enabled })}
       ariaLabel={getAgentStatusHooksTitle(t)}
-    />
-  )
-}
-
-function AgentCliUpdateCheckSetting({ settings, updateSettings }: AgentSettingProps) {
-  const t = useTranslate()
-  const enabled = settings.checkAgentCliUpdates !== false
-  return (
-    <SettingsSwitchRow
-      label={getAgentCliUpdateCheckTitle(t)}
-      description={getAgentCliUpdateCheckDescription(t)}
-      checked={enabled}
-      onChange={() => {
-        const next = !enabled
-        if (!next) {
-          useAppStore.getState().clearAgentCliUpdates()
-        }
-        void updateSettings({ checkAgentCliUpdates: next })
-      }}
-      ariaLabel={getAgentCliUpdateCheckTitle(t)}
     />
   )
 }

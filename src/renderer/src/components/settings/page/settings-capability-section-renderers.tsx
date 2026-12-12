@@ -1,20 +1,15 @@
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { AccountsPane } from '../accounts/AccountsPane'
-import { getProviderAccountsOwnerKey } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import { AgentsPane } from '../agents/AgentsPane'
 import { AgentDefaultSurfaceSection } from '../agents/surfaces/AgentDefaultSurfaceSection'
 import { ComputerUsePane } from '../computer-use/ComputerUsePane'
-import { LinearAgentSkillPane } from '../skills/linear/LinearAgentSkillPane'
 import { OrchestrationPane } from '../orchestration/OrchestrationPane'
-import { VoicePane } from '../voice/VoicePane'
 import { SettingsSection } from '../section-layout/SettingsSection'
 import { McpServersSettings } from '../mcp-servers/McpServersSettings'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
-import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
-import { wslHostDistroForTarget } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
+import type { SettingsRenderContext } from './settings-render-context'
 
 export function renderAgentsSettingsSection(
   context: SettingsRenderContext,
@@ -93,10 +88,6 @@ export function renderAccountsSettingsSection(
   t: Translate = translate
 ): React.JSX.Element {
   const { model, navigation, terminal, view } = context
-  const wslHostDistro = wslHostDistroForTarget(
-    model.settingsHostScope.target,
-    model.runtimeEnvironments
-  )
   return (
     <SettingsSection
       id="accounts"
@@ -109,25 +100,9 @@ export function renderAccountsSettingsSection(
     >
       {!view.isSectionMounted('accounts') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
-      ) : wslHostDistro ? (
-        // A WSL host's orcad has no account services; this desktop owns its distro's accounts.
-        <AccountsPane
-          key={wslHostDistro ?? getProviderAccountsOwnerKey(model.settingsHostScope.target)}
-          nativeAccounts={model.nativeAccounts}
-          onAccountLocationChange={model.releaseNativeAccounts}
-          settings={model.settings}
-          updateSettings={model.updateSettings}
-          updateSettingsOrThrow={model.updateSettingsOrThrow}
-          hostScope={LOCAL_SETTINGS_HOST_SCOPE}
-          wslHostDistro={wslHostDistro}
-          wslSupportedPlatform={terminal.localWslSupportedPlatform}
-          wslAvailable={terminal.localWindowsRuntimeCapabilities.wslAvailable}
-          wslDistros={terminal.localWindowsRuntimeCapabilities.wslDistros}
-          wslCapabilitiesLoading={terminal.localWindowsRuntimeCapabilities.isLoading}
-        />
       ) : (
         <AccountsPane
-          key={wslHostDistro ?? getProviderAccountsOwnerKey(model.settingsHostScope.target)}
+          key={runtimeTargetEnvironmentId(model.settingsHostScope.target) ?? 'local'}
           nativeAccounts={model.nativeAccounts}
           onAccountLocationChange={model.releaseNativeAccounts}
           settings={model.settings}
@@ -171,68 +146,22 @@ export function renderOrchestrationSettingsSection(
   )
 }
 
-export function renderLinearSettingsSection(
-  context: SettingsRenderContext,
-  t: Translate = translate
-): React.JSX.Element | null {
-  const { model, navigation, view } = context
-  return model.linearConnected ? (
-    <SettingsSection
-      id="linear"
-      title={t('auto.components.settings.Settings.linearTitle', 'Linear')}
-      description={t(
-        'auto.components.settings.Settings.linearDescription',
-        'How Linear works in Orca, setup checklist, agent skill, and example prompts.'
-      )}
-      searchEntries={navigation.getSectionSearchEntries('linear')}
-    >
-      {view.isSectionMounted('linear') ? <LinearAgentSkillPane /> : null}
-    </SettingsSection>
-  ) : null
-}
-
 export function renderDesktopCapabilitySettingsSections(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
-  const serverName = getSettingsHostServerName(model, t)
   return model.showDesktopOnlySettings ? (
-    <>
-      <SettingsSection
-        id="computer-use"
-        title={t('auto.components.settings.Settings.3f3e11cb5d', 'Computer use')}
-        description={t(
-          'auto.components.settings.Settings.7118953f14',
-          'Enable agents to control any app on your computer.'
-        )}
-        searchEntries={navigation.getSectionSearchEntries('computer-use')}
-      >
-        {view.isSectionMounted('computer-use') ? <ComputerUsePane /> : null}
-      </SettingsSection>
-
-      <SettingsSection
-        id="voice"
-        title={t('auto.components.settings.Settings.5063bb47a5', 'Voice')}
-        description={
-          serverName === null
-            ? t('components.settings.voice.pageDescription', 'Talk instead of typing in any pane.')
-            : t(
-                'components.settings.voice.localOnlyNotice',
-                'Talk instead of typing in any pane. These settings apply to this computer only; {{host}} keeps its own.',
-                { host: serverName }
-              )
-        }
-        searchEntries={navigation.getSectionSearchEntries('voice')}
-      >
-        {view.isSectionMounted('voice') ? (
-          <VoicePane
-            settings={model.settings}
-            updateSettings={model.updateSettings}
-            writeSourceControlAiSettings={context.interactions.writeSourceControlAiSettingsOrThrow}
-          />
-        ) : null}
-      </SettingsSection>
-    </>
+    <SettingsSection
+      id="computer-use"
+      title={t('auto.components.settings.Settings.3f3e11cb5d', 'Computer use')}
+      description={t(
+        'auto.components.settings.Settings.7118953f14',
+        'Enable agents to control any app on your computer.'
+      )}
+      searchEntries={navigation.getSectionSearchEntries('computer-use')}
+    >
+      {view.isSectionMounted('computer-use') ? <ComputerUsePane /> : null}
+    </SettingsSection>
   ) : null
 }

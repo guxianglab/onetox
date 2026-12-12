@@ -43,7 +43,6 @@ type ChecksPanelGitStatusEffectsInput = Pick<
   | 'setGitStatusRefreshNonce'
   | 'setGitStatusSnapshot'
   | 'setHostedReviewCreationSnapshot'
-  | 'sshConnectionStatus'
   | 'updateWorktreeGitIdentity'
 > &
   Pick<
@@ -111,7 +110,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     setGitStatusRefreshNonce,
     setGitStatusSnapshot,
     setHostedReviewCreationSnapshot,
-    sshConnectionStatus,
     updateWorktreeGitIdentity
   } = model
   const gitStatusRequestRef = useRef<(() => Promise<void>) | null>(null)
@@ -123,7 +121,7 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     isPanelVisible &&
     activeWorktreeId &&
     activeWorktreePath &&
-    (runtimeEnvironmentId || !repoConnectionId || sshConnectionStatus === 'connected')
+    (runtimeEnvironmentId || !repoConnectionId)
   )
 
   // Why primitives: the poller replaces the entries array on every line-count change, which the panel never reads.
@@ -307,7 +305,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     repoConnectionId,
     remoteStatusInvalidation,
     runtimeEnvironmentId,
-    sshConnectionStatus,
     updateWorktreeGitIdentity,
     setGitStatusProbeErrorContextKey,
     setGitStatusSnapshot,

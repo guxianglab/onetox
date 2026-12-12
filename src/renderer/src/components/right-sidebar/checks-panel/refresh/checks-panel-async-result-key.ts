@@ -1,4 +1,4 @@
-import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../../shared/github/repositories/repository-identity'
+import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../../shared/source-control/hosted-review/repository-identity'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
 
 // Same shape the cache identity used before the module folded into hosted-review.

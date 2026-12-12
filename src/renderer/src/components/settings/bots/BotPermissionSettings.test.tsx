@@ -48,7 +48,7 @@ function makeBot(overrides: Partial<Omit<Bot, 'hostId'>> & { hostId?: ExecutionH
   return {
     id: 'bot-1',
     name: 'Scout',
-    agent: 'claude',
+    agent: 'dsh',
     hostId: 'local',
     permissionMode: undefined,
     ...overrides
@@ -98,14 +98,14 @@ afterEach(() => {
 describe('resolveNewChatPermissionForSettings', () => {
   it('resolves typed defaults, per-agent overrides, own, legacy settings, fallbacks, and no-approval agents', () => {
     expect(
-      resolveNewChatPermissionForSettings('claude', {
+      resolveNewChatPermissionForSettings('dsh', {
         agentPermissionDefault: 'auto',
         agentPermissionOverrides: {}
       })
     ).toEqual({ choice: 'auto', fellBackFrom: null })
 
     expect(
-      resolveNewChatPermissionForSettings('claude', {
+      resolveNewChatPermissionForSettings('dsh', {
         agentPermissionDefault: 'ask',
         agentPermissionOverrides: { claude: 'own' }
       })
@@ -113,7 +113,7 @@ describe('resolveNewChatPermissionForSettings', () => {
 
     // Codex lacks accept-edits -> falls back to ask with fellBackFrom recorded.
     expect(
-      resolveNewChatPermissionForSettings('codex', {
+      resolveNewChatPermissionForSettings('opencode2', {
         agentPermissionDefault: 'accept-edits',
         agentPermissionOverrides: {}
       })
@@ -129,7 +129,7 @@ describe('resolveNewChatPermissionForSettings', () => {
 
     // Legacy nativeChatPermissionMode when agentPermissionDefault is absent.
     expect(
-      resolveNewChatPermissionForSettings('codex', {
+      resolveNewChatPermissionForSettings('opencode2', {
         nativeChatPermissionMode: 'accept-edits'
       })
     ).toEqual({ choice: 'ask', fellBackFrom: 'accept-edits' })
@@ -146,7 +146,7 @@ describe('resolveNewChatPermissionForSettings', () => {
 
 describe('BotPermissionSettings', () => {
   it('follows the local default with a clickable Default badge, tooltip text, and Default row marker', () => {
-    const bot = makeBot({ agent: 'claude', hostId: 'local' })
+    const bot = makeBot({ agent: 'dsh', hostId: 'local' })
     const update = vi.fn(async () => bot)
     renderWithTooltip(
       <>
@@ -185,7 +185,7 @@ describe('BotPermissionSettings', () => {
   })
 
   it('pins any picked mode (including the tagged default) and resets back to following', () => {
-    const followingBot = makeBot({ agent: 'claude', hostId: 'local' })
+    const followingBot = makeBot({ agent: 'dsh', hostId: 'local' })
     const update = vi.fn(async () => followingBot)
     const { rerender } = renderWithTooltip(
       <BotPermissionSettings bot={followingBot} update={update} />
@@ -194,7 +194,7 @@ describe('BotPermissionSettings', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Approve for me/ }))
     expect(update).toHaveBeenCalledWith({ permissionMode: 'auto' })
 
-    const pinnedBot = makeBot({ agent: 'claude', hostId: 'local', permissionMode: 'full-access' })
+    const pinnedBot = makeBot({ agent: 'dsh', hostId: 'local', permissionMode: 'full-access' })
     rerender(
       <TooltipProvider delayDuration={0}>
         <RowValueProbe bot={pinnedBot} computer="This computer" />
@@ -223,7 +223,7 @@ describe('BotPermissionSettings', () => {
       agentPermission: { default: 'accept-edits', overrides: {} }
     })
 
-    const bot = makeBot({ agent: 'codex', hostId: PAIRED_HOST_ID })
+    const bot = makeBot({ agent: 'opencode2', hostId: PAIRED_HOST_ID })
     const update = vi.fn(async () => bot)
     renderWithTooltip(
       <>
@@ -263,7 +263,7 @@ describe('BotPermissionSettings', () => {
 
   it('shows a tagged Own settings row when host uses Own settings and clicking it resets', () => {
     setLocalPermission('own')
-    const followingBot = makeBot({ agent: 'claude', hostId: 'local' })
+    const followingBot = makeBot({ agent: 'dsh', hostId: 'local' })
     const update = vi.fn(async () => followingBot)
     const { rerender } = renderWithTooltip(
       <>
@@ -278,7 +278,7 @@ describe('BotPermissionSettings', () => {
     expect(screen.getByRole('button', { name: 'Default' })).toBeTruthy()
 
     // While pinned, Own settings remains unchecked as the reset target (never pins 'own').
-    const pinnedBot = makeBot({ agent: 'claude', hostId: 'local', permissionMode: 'ask' })
+    const pinnedBot = makeBot({ agent: 'dsh', hostId: 'local', permissionMode: 'ask' })
     rerender(
       <TooltipProvider delayDuration={0}>
         <BotPermissionSettings bot={pinnedBot} update={update} />
@@ -293,7 +293,7 @@ describe('BotPermissionSettings', () => {
   it('shows nothing tagged or checked when a paired host is offline, and "<host> offline" in the row', () => {
     hostOffline.current = true
     hostLabel.current = 'studio-mini'
-    const followingBot = makeBot({ agent: 'claude', hostId: PAIRED_HOST_ID })
+    const followingBot = makeBot({ agent: 'dsh', hostId: PAIRED_HOST_ID })
     const update = vi.fn(async () => followingBot)
     const { rerender } = renderWithTooltip(
       <SettingsControlsOffContext.Provider value={true}>
@@ -313,7 +313,7 @@ describe('BotPermissionSettings', () => {
     }
 
     const pinnedBot = makeBot({
-      agent: 'claude',
+      agent: 'dsh',
       hostId: PAIRED_HOST_ID,
       permissionMode: 'full-access'
     })

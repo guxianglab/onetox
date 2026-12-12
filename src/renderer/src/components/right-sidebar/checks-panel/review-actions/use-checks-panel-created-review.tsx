@@ -5,7 +5,6 @@ import type { HostedReviewProvider } from '../../../../../../shared/source-contr
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelPollingState } from '../refresh/use-checks-panel-polling'
-import type { ChecksPanelCheckAndReviewActionsState } from './use-checks-panel-check-and-review-actions'
 import { createdReviewIsForeground } from '../../hosted-review/creation/created-review-foreground'
 
 export type ChecksPanelCreatedReviewInput = Pick<
@@ -19,32 +18,18 @@ export type ChecksPanelCreatedReviewInput = Pick<
   | 'setRightSidebarTab'
   | 'updateWorktreeMeta'
 > &
-  Pick<
-    ChecksPanelContextState,
-    | 'fallbackGitHubPRNumber'
-    | 'linkedAzureDevOpsPR'
-    | 'linkedBitbucketPR'
-    | 'linkedGiteaPR'
-    | 'linkedGitLabMR'
-    | 'linkedPR'
-  > &
-  Pick<ChecksPanelPollingState, 'fetchGitLabDetails'> &
-  Pick<ChecksPanelCheckAndReviewActionsState, 'refreshLinkedGitHubPullRequest'>
+  Pick<ChecksPanelContextState, 'linkedGiteaPR' | 'linkedGitLabMR'> &
+  Pick<ChecksPanelPollingState, 'fetchGitLabDetails'>
 
 export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput) {
   const {
     activeWorktree,
     activeWorktreeId,
     branch,
-    fallbackGitHubPRNumber,
     fetchGitLabDetails,
     fetchHostedReviewForBranch,
-    linkedAzureDevOpsPR,
-    linkedBitbucketPR,
     linkedGiteaPR,
     linkedGitLabMR,
-    linkedPR,
-    refreshLinkedGitHubPullRequest,
     repo,
     setRightSidebarOpen,
     setRightSidebarTab,
@@ -74,12 +59,11 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
         if (activeWorktreeId && result.provider !== 'unsupported') {
           await updateWorktreeMeta(activeWorktreeId, createdLink.worktree)
         }
+        if (!panelShowsReview) {
+          return
+        }
         const linkedReviewNumbers = {
-          linkedGitHubPR: linkedPR,
-          fallbackGitHubPR: fallbackGitHubPRNumber,
           linkedGitLabMR,
-          linkedBitbucketPR,
-          linkedAzureDevOpsPR,
           linkedGiteaPR,
           ...createdLink.lookup
         }
@@ -91,9 +75,6 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
             currentHeadOid,
             ...linkedReviewNumbers
           })
-          if (!panelShowsReview) {
-            return
-          }
           const refreshedGitLabReview =
             refreshedReview?.provider === 'gitlab' ? refreshedReview : null
           await fetchGitLabDetails({
@@ -104,17 +85,13 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
           })
           return
         }
-        if (result.provider !== 'github') {
-          await refreshHostedReviewCard(fetchHostedReviewForBranch, {
-            repoPath: repo.path,
-            repoId: repo.id,
-            branch,
-            currentHeadOid,
-            ...linkedReviewNumbers
-          })
-          return
-        }
-        await refreshLinkedGitHubPullRequest(result.number)
+        await refreshHostedReviewCard(fetchHostedReviewForBranch, {
+          repoPath: repo.path,
+          repoId: repo.id,
+          branch,
+          currentHeadOid,
+          ...linkedReviewNumbers
+        })
       } catch {
         // The success toast keeps the hosted URL available; Checks can be refreshed manually.
       }
@@ -123,15 +100,10 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
       currentHeadOid,
       activeWorktreeId,
       branch,
-      fallbackGitHubPRNumber,
       fetchGitLabDetails,
       fetchHostedReviewForBranch,
-      linkedAzureDevOpsPR,
-      linkedBitbucketPR,
       linkedGiteaPR,
       linkedGitLabMR,
-      linkedPR,
-      refreshLinkedGitHubPullRequest,
       repo,
       setRightSidebarOpen,
       setRightSidebarTab,

@@ -13,10 +13,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { GitHubPRMergeMethod } from '../../../../../../shared/source-control/hosted-review/pull-request-types'
 import {
   resolveGitHubPRMergeMethods,
-  GITHUB_PR_MERGE_METHOD_I18N_KEYS,
-  type GitHubPRMergeMethod
+  GITHUB_PR_MERGE_METHOD_I18N_KEYS
 } from '../../../../../../shared/source-control/hosted-review/merge/pull-request-merge-methods'
 import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
 import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
@@ -58,7 +58,7 @@ export default function HostedReviewActions({
     (s) => getDeleteStateForWorktreeHost(worktree, s.deleteStateByWorktreeId)?.isDeleting ?? false
   )
   const isGitLab = review.provider === 'gitlab'
-  const { shortLabel, reviewLabel } = localizedHostedReviewCopy(isGitLab ? 'gitlab' : 'github', t)
+  const { shortLabel, reviewLabel } = localizedHostedReviewCopy('gitlab', t)
   const mergeMethods = useMemo(() => resolveGitHubPRMergeMethods(null), [])
   const mergeMethodLabel = useCallback(
     (method: GitHubPRMergeMethod) =>
@@ -105,7 +105,7 @@ export default function HostedReviewActions({
     runWorktreeDelete(worktree.id, worktree.hostId ? { expectedHostId: worktree.hostId } : {})
   }, [worktree.hostId, worktree.id])
 
-  if (review.state === 'draft' && (review.provider === 'github' || review.provider === 'gitlab')) {
+  if (review.state === 'draft' && isGitLab) {
     return (
       <DraftReviewActions
         shortLabel={shortLabel}

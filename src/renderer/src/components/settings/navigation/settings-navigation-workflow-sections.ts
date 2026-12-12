@@ -5,7 +5,6 @@ import { getCommitMessageAiPaneSearchEntries } from '@/components/settings/sourc
 import { getFloatingWorkspaceSearchEntries } from '@/components/settings/floating-workspaces/floating-workspace-search'
 import { getGitProviderApiBudgetSearchEntries } from '@/components/settings/source-control/git-provider-api-budget-search'
 import { getGitPaneSearchEntries } from '@/components/settings/source-control/git-search'
-import { getMobileEmulatorSearchEntries } from '@/components/settings/mobile/emulator/mobile-emulator-search'
 import { getQuickCommandsPaneSearchEntries } from '@/components/settings/quick-commands/quick-commands-search'
 import { getShareSkillsSettingsSearchEntries } from '@/components/settings/skills/sharing/share-skills-settings-search'
 import { getTasksPaneSearchEntries } from '@/components/settings/tasks/tasks-search'
@@ -16,15 +15,13 @@ import {
   BookOpen,
   CalendarClock,
   Files,
-  History,
   GitBranch,
   Globe,
   Link,
   ListChecks,
   PanelsTopLeft,
   Play,
-  SquareTerminal,
-  TabletSmartphone
+  SquareTerminal
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
@@ -94,25 +91,6 @@ export function buildWorkflowSettingsSections(
         ]
       : []),
     {
-      id: 'session-history',
-      title: t('sessionHistory.settings.title', 'Agent Session Search'),
-      description: t(
-        'sessionHistory.settings.description',
-        'Search everything your agents have said and done, on this computer and on any paired Orca server.'
-      ),
-      icon: History,
-      searchEntries: [
-        {
-          title: t('sessionHistory.settings.indexComputers', 'Search inside sessions'),
-          description: t(
-            'sessionHistory.settings.searchDescription',
-            'Turn on session search for this computer and paired servers, or clear search data.'
-          )
-        }
-      ],
-      group: 'workflows'
-    },
-    {
       id: 'git',
       title: t('auto.hooks.useSettingsNavigationMetadata.09607cb0fe', 'Git & Source Control'),
       description: t(
@@ -172,21 +150,6 @@ export function buildWorkflowSettingsSections(
             ),
             icon: Globe,
             searchEntries: getBrowserPaneCombinedSearchEntries(),
-            group: 'workflows'
-          }
-        ]
-      : []),
-    ...(showDesktopOnlySettings
-      ? [
-          {
-            id: 'mobile-emulator',
-            title: t('auto.hooks.useSettingsNavigationMetadata.1e761cff2b', 'Mobile Emulator'),
-            description: t(
-              'auto.hooks.useSettingsNavigationMetadata.3d65d3f1b9',
-              'Configure mobile emulator support for Orca and coding agents.'
-            ),
-            icon: TabletSmartphone,
-            searchEntries: getMobileEmulatorSearchEntries(),
             group: 'workflows'
           }
         ]
