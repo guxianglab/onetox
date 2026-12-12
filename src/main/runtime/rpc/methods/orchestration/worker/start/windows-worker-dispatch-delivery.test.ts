@@ -399,7 +399,6 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       devMode: false,
       cliCommand: 'orca',
       runsOnNativeWindows: false,
-      runsInAntigravity: false,
       unreadMail: false
     })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({

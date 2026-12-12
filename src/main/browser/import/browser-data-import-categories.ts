@@ -7,7 +7,6 @@ import type { EncryptionKeyResult } from '../cookies/sources/chromium-encryption
 import { browserSessionRegistry } from '../sessions/profiles/browser-session-registry'
 import { retainLocalGoogleCookieClearTarget } from '../cookies/browser-google-cookie-clear-target'
 import {
-  CHROMIUM_BROWSERS,
   type DetectedBrowser
 } from '../cookies/sources/browser-cookie-source-profiles'
 

@@ -1,6 +1,5 @@
 import { ProviderSession } from '../../../../shared/rpc-contract/terminal/agent-session-params'
 import type { PluginHostMethodContext } from './plugin-host-method-bind'
-import type { PluginHistorySession } from './plugin-agent-history'
 
 /** A transcript the resume launch accepts, else none. */
 export function resumableTranscript(path: string | undefined): string | undefined {

@@ -171,7 +171,6 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
       this.emitEnrichedStatus(enriched)
       return enriched
     }
-    const stateReconciledPayload = terminalOwnedPayload
     if (previous && terminalOwnedPayload === previous) {
       return previous
     }

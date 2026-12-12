@@ -356,35 +356,4 @@ describe('orchestration.brief RPC and CLI command', () => {
     expect(assigneeRead.fetchedAt).toEqual(expect.any(String))
   })
 
-  it('preserves Antigravity sandbox guidance on existing Windows terminals when cached PTY agent fields are empty', async () => {
-    const { db, runtime, run } = setupFixture()
-    const existingTask = db.createTask({
-      runId: run.id,
-      spec: 'Existing Antigravity terminal task'
-    })
-    const existingDispatch = db.createDispatchContext({
-      taskId: existingTask.id,
-      assigneeHandle: 'term_existing_agy',
-      assigneePaneKey: 'tab_a:leaf_a',
-      creator: { kind: 'terminal', handle: 'term_coord', paneKey: COORDINATOR_PANE_KEY },
-      maxDepth: 4
-    })
-    db.recordDispatchBriefContext(existingDispatch.id, { runsInAntigravity: true })
-    vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
-      runsOnNativeWindows: true
-    })
-
-    const result = await callBrief(
-      { dispatch: existingDispatch.id },
-      {
-        runtime,
-        orchestrationCompatibilityEvidence: {
-          terminalHandle: 'term_existing_agy',
-          paneKey: 'tab_a:leaf_a'
-        }
-      }
-    )
-    expect(result.preamble).toContain('BypassSandbox: true')
-  })
 })

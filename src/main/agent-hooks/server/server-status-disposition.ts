@@ -23,7 +23,6 @@ import type {
   RetiredPaneAlias,
   RetiredPaneFence
 } from './server-types'
-import type { AgentQuestionAnsweredInferenceRequest } from '../../../shared/agent-status/lifecycle/agent-question-answered-intent'
 import { AgentHookServerStatusInference } from './server-status-inference'
 
 export abstract class AgentHookServerStatusDisposition extends AgentHookServerStatusInference {

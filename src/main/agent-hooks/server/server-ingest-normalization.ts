@@ -21,7 +21,7 @@ import {
   bindOpenCodeTuiSession,
   isOpenCodeSharedServerPost
 } from '../../../shared/agent-hook-listener/opencode-session-registry'
-import type { EnrichedAgentHookEventPayload, NormalizedLocalHook } from './server-types'
+import type { NormalizedLocalHook } from './server-types'
 import { AgentHookServerHookRowFiling } from './server-hook-row-filing'
 
 export abstract class AgentHookServerIngestNormalization extends AgentHookServerHookRowFiling {

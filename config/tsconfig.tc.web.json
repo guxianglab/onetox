@@ -24,8 +24,6 @@
     "../src/preload/renderer/layout-owner-bridge.ts",
     "../src/preload/api/gitlab/gitlab.ts",
     "../src/preload/renderer/renderer-runtime.ts",
-    "../src/preload/renderer/diagnostics/renderer-heap-statistics-reader.ts",
-    "../src/preload/renderer/diagnostics/renderer-process-memory-reader.ts",
     "../src/preload/renderer/restart/renderer-restart-wiring.ts",
     "../src/preload/runtime/runtime-environment-subscriptions.ts",
     "../src/preload/usage/usage-provider-api.ts",

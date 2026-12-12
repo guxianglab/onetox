@@ -72,7 +72,6 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
       vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
         cliCommand: 'orca',
         runsOnNativeWindows: true,
-        runsInAntigravity: false,
         agent: 'opencode2'
       })
 

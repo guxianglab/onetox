@@ -13,7 +13,7 @@ export function syncRenameGuards(
   deps: FirstWorkBranchRenameDeps,
   attempt: FirstWorkAttempt
 ): FirstWorkRenameVerdict | null {
-  const { stop, defer } = verdictBuilders(worktreeId, deps)
+  const { stop } = verdictBuilders(worktreeId, deps)
   attempt.assertIncarnation()
   if (!deps.getSettings().autoRenameBranchFromWork) {
     return {
