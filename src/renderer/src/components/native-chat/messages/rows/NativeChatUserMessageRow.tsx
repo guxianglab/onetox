@@ -25,7 +25,6 @@ import { NativeChatBotFindUnfoldedContext } from '../../viewport/find/native-cha
 import { NativeChatAgentMessageCard } from './NativeChatAgentMessageCard'
 import { NativeChatAgentMessageSenders } from '../agent-senders/NativeChatAgentMessageSenders'
 import { NativeChatTypedByTag, useOtherPersonTypist } from '../../NativeChatTypedByTag'
-import { nativeChatHostDetailText } from '../notices/native-chat-host-detail-text'
 import { NativeChatDetailsDisclosure } from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import type { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
@@ -231,9 +230,7 @@ export function NativeChatUserMessageRow({
           sending={sending}
           replyable={replyable}
           {...(rewind ? { rewind: { itemId: message.id, surface: rewind } } : {})}
-          endsRow={
-            deliveryNotice?.text === undefined && !deliveryNotice?.detail
-          }
+          endsRow={deliveryNotice?.text === undefined && !deliveryNotice?.detail}
         />
       ) : null}
       {deliveryNotice?.text !== undefined && deliveryNotice.signIn ? (
@@ -253,7 +250,7 @@ export function NativeChatUserMessageRow({
           <NativeChatDetailsDisclosure
             summary={t('components.native-chat.notices.details', 'Details')}
           >
-            {nativeChatHostDetailText(deliveryNotice.detail, t)}
+            {deliveryNotice.detail}
           </NativeChatDetailsDisclosure>
         </div>
       ) : null}

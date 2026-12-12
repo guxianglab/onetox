@@ -31,18 +31,6 @@ const multiHostStore = {
     experimentalWslHosts: true
   },
   hostLabelOverrides: new Map([['local', 'Local Mac']] as const),
-  sshTargetLabels: new Map([['devbox', 'dev-server']]),
-  sshConnectionStates: new Map([
-    [
-      'devbox',
-      {
-        targetId: 'devbox',
-        status: 'disconnected' as const,
-        error: null,
-        reconnectAttempt: 0
-      }
-    ]
-  ]),
   runtimeEnvironments: [ubuntuRuntime],
   runtimeStatusByEnvironmentId: new Map([
     [

@@ -11,17 +11,11 @@ import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
 import { WorktreeDeveloperMenu } from '../open/WorktreeDeveloperMenu'
 import { WorkspaceSleepMenuItems } from '../sleep/WorkspaceSleepMenuItems'
-import { WorkspaceVmLifecycleMenuItems } from '../sleep/WorkspaceVmLifecycleMenuItems'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorktreeContextMenuModel } from './use-worktree-context-menu-model'
 import { WorktreeStatusMenuItems } from '../../workspace-status/presentation/WorktreeStatusMenuItems'
-import { WorktreeWslHostStartMenuItem } from '../../workspace-card/host/WorktreeWslHostStartMenuItem'
 import { WorktreeContextMenuOverlays } from './WorktreeContextMenuOverlays'
 import { WorktreeNotificationMuteMenuItem } from './WorktreeNotificationMuteMenuItem'
-import {
-  WslMoveFolderWorkspaceMenuItem,
-  WslMoveProjectMenuItem
-} from '@/components/wsl-move/WslMoveProjectMenuItem'
 import { WorktreeContextMenuDeleteItems } from './WorktreeContextMenuDeleteItems'
 import {
   WorktreeCopySubMenu,
@@ -51,7 +45,6 @@ export function WorktreeContextMenuPopup({
     deletingContext,
     deletingSubtree,
     developerMenuRevealed,
-    folderWorkspaceId,
     handleAssignWorkspaceStatus,
     handleCloseAutoFocus,
     handleCloseTerminals,
@@ -59,7 +52,6 @@ export function WorktreeContextMenuPopup({
     handleRemoveParentLink,
     handleRename,
     handleSleepSubtree,
-    handleSleepSubtreeWithVm,
     handleTogglePin,
     handleToggleRead,
     showsUnread,
@@ -134,27 +126,7 @@ export function WorktreeContextMenuPopup({
               {t('auto.components.sidebar.WorktreeContextMenu.workspaceSection', 'Workspace')}
             </DropdownMenuLabel>
           )}
-          {!isMultiContext && <WorktreeWslHostStartMenuItem worktreeId={worktree.id} />}
-          {isMultiContext ? (
-            sleepItems
-          ) : (
-            <WorkspaceVmLifecycleMenuItems
-              worktreeId={worktree.id}
-              hasSleepableActivity={sleepableWorktrees.length > 0}
-              disabled={
-                deletingContext ||
-                (deletingSubtree &&
-                  subtreeSleepableWorktrees.some((target) => target.id !== worktree.id))
-              }
-              onSleep={handleCloseTerminals}
-              hasActiveDescendants={subtreeSleepableWorktrees.some(
-                (target) => target.id !== worktree.id
-              )}
-              onSleepSubtree={handleSleepSubtreeWithVm}
-              sleepItems={sleepItems}
-              replacesSleep={lineageDescendantCount === 0}
-            />
-          )}
+          {sleepItems}
           {!isMultiContext && (
             <DropdownMenuItem onSelect={handleToggleRead} disabled={isDeleting}>
               {showsUnread ? <BellOff className="size-3.5" /> : <Bell className="size-3.5" />}
@@ -207,12 +179,6 @@ export function WorktreeContextMenuPopup({
               <WorktreeCopySubMenu model={model} />
               <WorktreeLineageSubMenu model={model} />
               <WorktreeProjectGroupSubMenu model={model} />
-              {folderWorkspaceId ? (
-                <WslMoveFolderWorkspaceMenuItem folderWorkspaceId={folderWorkspaceId} />
-              ) : repo ? (
-                // Why: the repo header's menu shows only when grouped by project (#53572).
-                <WslMoveProjectMenuItem repo={repo} />
-              ) : null}
             </>
           )}
           {isMultiContext && hasAnyContextLineage ? (

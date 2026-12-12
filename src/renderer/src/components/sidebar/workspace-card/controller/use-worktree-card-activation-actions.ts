@@ -92,7 +92,6 @@ export function useWorktreeCardActivationActions({
       worktree.id,
       worktree.hostId,
       repo,
-      isActive,
       isDeleting,
       activationRowKey,
       onActivate,

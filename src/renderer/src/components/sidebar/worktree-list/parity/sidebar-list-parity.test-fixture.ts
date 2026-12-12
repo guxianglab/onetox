@@ -1,7 +1,6 @@
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { AppState } from '@/store/types'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import {
   getLocalExecutionHostLabel,
   getRepoExecutionHostId,
@@ -12,16 +11,12 @@ import { getHostDisplayLabelOverrides } from '../../../../../../shared/execution
 import { getPinnedWorktreeDisplayPolicy } from '../../../../../../shared/sidebar-list/row-types'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import { buildWorkspaceRows } from '../../../../../../shared/sidebar-list/feed-facts/workspace-rows'
-import {
-  buildPairedServerReviewFacts,
-  buildWorkspaceReviewFacts
-} from '../../../../../../shared/sidebar-list/feed-facts/workspace-review-facts'
+import { buildWorkspaceReviewFacts } from '../../../../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import type {
   SidebarFeedCatalog,
   SidebarFeedView
 } from '../../../../../../shared/sidebar-list/feed/sidebar-feed-rows'
 import type { SmartStampFields } from '../../../../../../shared/sidebar-list/sorting/sort-stamps'
-import { buildPairedServerActivityFacts } from '../../../../../../shared/sidebar-list/feed-facts/paired-server-activity-facts'
 import { keyWorkspaceActivityByRow } from '../../../../../../shared/sidebar-list/feed-facts/workspace-activity-facts'
 import { GOLDEN_NOW, folder, lineage } from './sidebar-list-golden-factories.test-fixture'
 import {
@@ -35,10 +30,6 @@ import {
   toLocallyOwnedRows
 } from '@/components/sidebar/worktree-list/parity/sidebar-workspace-activity.test-fixture'
 import { readWindowDesktopSidebarFacts } from '@/components/sidebar/worktree-list/parity/sidebar-desktop-facts.test-fixture'
-import {
-  readWindowPairedServerHosts,
-  readWindowPairedServerRows
-} from '@/components/sidebar/worktree-list/parity/sidebar-paired-server-rows.test-fixture'
 import type { SidebarInputsFeedDomain } from '../../../../../../main/runtime/sidebar-inputs/feed/sidebar-inputs-feed'
 import type { SidebarFeedDomains } from '../../../../../../shared/sidebar-list/feed/sidebar-feed-domains'
 import { buildSidebarFeedCatalog } from '../../../../../../shared/sidebar-list/catalog/sidebar-feed-catalog'
@@ -111,14 +102,11 @@ export function parityWorldOverrides(base: Partial<AppState>): Partial<AppState>
       folder('fw-server', 'pg-server-folders', { executionHostId: SERVER_HOST_ID, sortOrder: 3 })
     ],
     runtimeEnvironments: [buildServer],
-    sshConnectionStates: new Map([
-      ['gpu-vm', { targetId: 'gpu-vm', status: 'connected', error: null, reconnectAttempt: 0 }]
-    ]),
     // A creation main runs: one on a paired server is that server's own (see exclusions).
     pendingWorktreeCreations: pending
       ? { [pending.creationId]: { ...pending, request: { ...pending.request, repoId: 'orca' } } }
       : {},
-    workspaceHostOrder: ['ssh:gpu-vm', SERVER_HOST_ID, 'local'],
+    workspaceHostOrder: [SERVER_HOST_ID, 'local'],
     // Desktop-only cards (imported, new external) are no feed input, so neither side gets them.
     detectedWorktreesByRepo: {}
   }
@@ -177,21 +165,14 @@ export function parityServerBrowserTabState(): Partial<AppState> {
   }
 }
 
-/** Project this store into main’s feed domains using the window projections checked against its producers. */
+/** Project this store into main's feed domains using the window projections checked against its producers. */
 export function feedDomainsFromWindowState(
   state: AppState,
-  serverHostIds: ReadonlySet<string> = new Set([SERVER_HOST_ID])
+  // Paired-server hosts are gone; the name stays so parity callers keep their argument shape.
+  _serverHostIds: ReadonlySet<string> = new Set([SERVER_HOST_ID])
 ): SidebarInputsFeedDomain[] {
   const worktrees = getIndexedAllWorktrees(selectWorktreesByRepo(state))
-  const servers = readWindowPairedServerHosts(state, serverHostIds)
   const windowActivity = readWindowWorkspaceActivityFacts(state, GOLDEN_NOW)
-  const serverRows = readWindowPairedServerRows(state, new Set(servers.keys()))
-  const reportedRows = [...serverRows.values()].map((row) => {
-    const facts = windowActivity.get(row.worktreeId)
-    return { ...row, activity: { terminal: facts?.terminal ?? null, agent: facts?.agent ?? null } }
-  })
-  const rowsOf = <Row extends { key: string }>(rows: readonly Row[], hostId: string): Row[] =>
-    rows.filter((row) => row.key.startsWith(`${hostId}|`))
   const domain = (
     name: string,
     read: SidebarInputsFeedDomain['read']
@@ -211,31 +192,14 @@ export function feedDomainsFromWindowState(
   return [
     domain('workspaces', () => workspaceRows),
     domain('activity', () => ({
-      ...buildPairedServerActivityFacts(
-        [...servers.keys()].map((hostId) => ({
-          hostId,
-          freshness: 'live' as const,
-          rows: rowsOf(reportedRows, hostId)
-        })),
-        () => ({
-          browserTabsByWorktree: state.browserTabsByWorktree,
-          unifiedTabs: state.unifiedTabsByWorktree
-        })
-      ),
       ...keyWorkspaceActivityByRow(
         Object.fromEntries(toLocallyOwnedRows(state, windowActivity)),
         workspaceRows
       )
     })),
     domain('review', () => ({
-      ...buildPairedServerReviewFacts(
-        [...servers.keys()].map((hostId) => ({
-          hostId,
-          rows: rowsOf([...serverRows.values()], hostId)
-        })),
-        state.prCache
-      ),
-      ...buildWorkspaceReviewFacts(worktrees, state.repos, state.prCache)
+      // Paired-server hosts are gone; the review facts read only the window's own review cache.
+      ...buildWorkspaceReviewFacts(worktrees, state.repos, null)
     })),
     domain('creations', () =>
       Object.fromEntries(
@@ -246,12 +210,6 @@ export function feedDomainsFromWindowState(
       )
     ),
     domain('temporal', () => ({ sessionId: 'session-1', retention: null })),
-    domain('pairedServerHosts', () =>
-      Object.fromEntries(
-        [...servers].map(([hostId, host]) => [hostId, { freshness: 'live', host }])
-      )
-    ),
-    domain('pairedServerRows', () => Object.fromEntries(serverRows)),
     domain('desktop', () => readWindowDesktopSidebarFacts(state)),
     projectCatalogDomain(state)
   ]

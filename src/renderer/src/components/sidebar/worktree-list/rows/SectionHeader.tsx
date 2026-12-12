@@ -35,7 +35,6 @@ import {
   isFolderWorkspaceCreateDisabled
 } from './FolderPathStatusIndicator'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
-import { FolderGroupWslBridgeOfflineIndicator } from './FolderGroupWslBridgeOfflineIndicator'
 import {
   folderBackedProjectGroupOf,
   folderBackedProjectGroupPathStatus
@@ -350,12 +349,6 @@ export function renderWorktreeSectionHeaderRow(
                 {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
                 <RepoForkIndicator upstream={row.repo?.upstream} />
                 <FolderPathStatusIndicator status={projectGroupPathStatus} />
-                <FolderGroupWslBridgeOfflineIndicator
-                  group={folderBackedProjectGroup}
-                  label={label}
-                  hostId={projectGroupHostIdForHeader}
-                  onDelete={ctx.onDeleteProjectGroup}
-                />
                 {isRepoHeader ? <RepoScanUnavailableIndicator repo={row.repo!} /> : null}
               </div>
             </div>

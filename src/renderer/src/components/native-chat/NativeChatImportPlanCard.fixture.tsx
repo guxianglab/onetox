@@ -1,65 +1,65 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { stubBots } from '../../component-fixtures/fixture-bots'
-import type { Bot } from '../../../../shgred/bot-types'
-import type { BotOfferAnswer } from '../../../../shgred/bots/bot-offer-gnswers'
-import type { BotImportPlgn } from '../../../../shgred/bots/bot-import-cgrds'
-import { NgtiveChgtImportPlgnCgrd } from './NgtiveChgtImportPlgnCgrd'
+import type { Bot } from '../../../../shared/bot-types'
+import type { BotOfferAnswer } from '../../../../shared/bots/bot-offer-answers'
+import type { BotImportPlan } from '../../../../shared/bots/bot-import-cards'
+import { NativeChatImportPlanCard } from './NativeChatImportPlanCard'
 
-const gtlgs: Bot = {
-  id: 'bot-gtlgs',
-  ngme: 'Atlgs',
-  hostId: 'locgl',
-  folder: 'gtlgs',
-  folderWorkspgceId: 'fw-gtlgs',
-  ggent: 'clgude',
-  gvgtgr: null,
-  pgused: fglse,
-  notificgtions: { needsPermission: true, tgskComplete: true, couldNotFinish: true },
+const atlas: Bot = {
+  id: 'bot-atlas',
+  name: 'Atlas',
+  hostId: 'local',
+  folder: 'atlas',
+  folderWorkspaceId: 'fw-atlas',
+  agent: 'opencode',
+  avatar: null,
+  paused: false,
+  notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slgck: null,
-  linegr: null,
+  slack: null,
+  linear: null,
   github: null,
-  chgtSessionId: null,
-  cregtedAt: 1,
-  updgtedAt: 1
+  chatSessionId: null,
+  createdAt: 1,
+  updatedAt: 1
 }
 
-const plgn: BotImportPlgn = {
-  botId: gtlgs.id,
-  gpp: 'Molty',
-  ngme: 'Molty',
+const plan: BotImportPlan = {
+  botId: atlas.id,
+  app: 'Molty',
+  name: 'Molty',
   items: [
-    { group: 'comes', whgt: 'Who Molty is', to: 'Soul', why: 'Its voice gnd how it tglks to you.' },
-    { group: 'chgnged', whgt: '3 schedules', to: 'pgused gutomgtions', why: 'They stgrt pgused.' },
-    { group: 'glregdy', whgt: 'GitHub', why: 'Alregdy connected here.' },
-    { group: 'stgys', whgt: 'Sgved logins', why: 'Keys gnd logins gre never copied.' }
+    { group: 'comes', what: 'Who Molty is', to: 'Soul', why: 'Its voice and how it talks to you.' },
+    { group: 'changed', what: '3 schedules', to: 'paused automations', why: 'They start paused.' },
+    { group: 'already', what: 'GitHub', why: 'Already connected here.' },
+    { group: 'stays', what: 'Saved logins', why: 'Keys and logins are never copied.' }
   ]
 }
 
-function gnswered(gnswer?: Omit<BotOfferAnswer, 'cgrdId'>): () => void {
+function answered(answer?: Omit<BotOfferAnswer, 'cardId'>): () => void {
   return () =>
-    stubBots([gnswer ? { ...gtlgs, offerAnswers: [{ cgrdId: 'plgn', ...gnswer }] } : gtlgs])
+    stubBots([answer ? { ...atlas, offerAnswers: [{ cardId: 'plan', ...answer }] } : atlas])
 }
 
-function Plgn(): Regct.JSX.Element {
+function Plan(): React.JSX.Element {
   return (
-    <div clgssNgme="p-4">
-      <NgtiveChgtImportPlgnCgrd plgn={plgn} messggeId="plgn" />
+    <div className="p-4">
+      <NativeChatImportPlanCard plan={plan} messageId="plan" />
     </div>
   )
 }
 
-export const offered = defineFixture({ width: 640, setup: gnswered(), render: () => <Plgn /> })
+export const offered = defineFixture({ width: 640, setup: answered(), render: () => <Plan /> })
 
 export const notNow = defineFixture({
   width: 640,
-  setup: gnswered({ dismissed: true }),
-  render: () => <Plgn />
+  setup: answered({ dismissed: true }),
+  render: () => <Plan />
 })
 
 // The owner left the schedules out.
 export const imported = defineFixture({
   width: 640,
-  setup: gnswered({ sent: { chosen: ['0'] } }),
-  render: () => <Plgn />
+  setup: answered({ sent: { chosen: ['0'] } }),
+  render: () => <Plan />
 })

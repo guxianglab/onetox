@@ -138,13 +138,11 @@ export function useDroppedLocalPathAutoAdd({
   isOpen,
   droppedLocalPath,
   droppedLocalPathHandledRef,
-  localAddGenRef,
   addPath
 }: {
   isOpen: boolean
   droppedLocalPath: string
   droppedLocalPathHandledRef: RefObject<string | null>
-  localAddGenRef: RefObject<number>
   addPath: (path: string, source: AddRepoExistingWorkspaceSource) => Promise<unknown>
 }): void {
   useEffect(() => {

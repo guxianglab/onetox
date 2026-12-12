@@ -12,7 +12,6 @@ import { FilledBellIcon } from '../identity/worktree-card-glyphs'
 import StatusIndicator from './StatusIndicator'
 import { useWorktreeActivityStatus } from '../activity/use-worktree-activity-status'
 import { laneStatusWithLineage } from './worktree-card-lineage-lane-status'
-import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store/index'
 import { selectIsSleepingWorktree } from '../../workspace-actions/sleep/use-worktree-sleep-state'
 import type { WorktreeCardPrDisplay } from '../review/worktree-card-pr-display'
@@ -118,15 +117,7 @@ export function WorktreeCardStatusSlot({
   const liveStatus = laneStatusWithLineage(useWorktreeActivityStatus(worktreeId), lineageStatus)
   const status = statusOverride ?? liveStatus
   // One subscription per card: rows mount by the hundreds, and every listener runs on each store write.
-  const { isSleeping, vmRuntime, vmWaking } = useAppStore(
-    useShallow((state) => ({
-      isSleeping: selectIsSleepingWorktree(state, worktreeId),
-      vmRuntime: selectEphemeralVmWorkspaceRuntime(state, worktreeId),
-      vmWaking: selectEphemeralVmWorkspaceWaking(state, worktreeId)
-    }))
-  )
-  const vmState = vmRuntime ? getEphemeralVmHostState(vmRuntime.status, vmWaking) : null
-  const vmFailure = vmRuntime?.failure ?? null
+  const isSleeping = useAppStore((state) => selectIsSleepingWorktree(state, worktreeId))
   const statusLabel = getWorktreeStatusLabel(status) || status
   // Sleeping remains distinct from quiet done/branch/review states; attention keeps its own glyph.
   const canShowSleepingStatus =
@@ -231,24 +222,6 @@ export function WorktreeCardStatusSlot({
     return null
   }
 
-  // A VM that is not running cannot have live activity; its lifecycle is the row's status.
-  // The classic card's unread toggle keeps its button and shows the VM state inside it.
-  if (vmState && showStatus && !unreadActionEnabled) {
-    return overlayNewCardUnreadStatus(
-      <>
-        <WorktreeCardVmStateBadge
-          state={vmState}
-          failure={vmFailure}
-          // The classic card's status lane is 16px; match it so titles stay aligned.
-          className={cn(!newCardStyle && 'size-4 p-0', className)}
-        />
-        {hasHeldBrowserPrompt ? <span className="sr-only">{pendingPromptLabel}</span> : null}
-      </>,
-      showPassiveAlert,
-      passiveAlertSizeClassName
-    )
-  }
-
   if (!unreadActionEnabled) {
     return overlayNewCardUnreadStatus(passiveStatus, showPassiveAlert, passiveAlertSizeClassName)
   }
@@ -256,11 +229,11 @@ export function WorktreeCardStatusSlot({
   const actionLabel = isUnread
     ? t('auto.components.sidebar.WorktreeCardStatusSlot.markAsRead', 'Mark as read')
     : t('auto.components.sidebar.WorktreeCardStatusSlot.markAsUnread', 'Mark as unread')
-  const statusTooltipLabel = vmState ? getVmStateLabel(vmState, t) : passiveStatusLabel
+  const statusTooltipLabel = passiveStatusLabel
   // A running or blocked turn is newer than the prior turn's unread, so it keeps its glyph and the bell becomes a dot.
   // Monitoring keeps the bell: that turn has ended and its result is waiting for the user.
   const showsUnreadBell =
-    isUnread && !(showStatus && !vmState && (status === 'working' || status === 'permission'))
+    isUnread && !(showStatus && (status === 'working' || status === 'permission'))
   const tooltip = [
     showStatus && !showsUnreadBell ? statusTooltipLabel : null,
     hasHeldBrowserPrompt ? pendingPromptLabel : null,
@@ -269,7 +242,7 @@ export function WorktreeCardStatusSlot({
     .filter(Boolean)
     .join(' · ')
   const classicStatusAnnouncement = [
-    showStatus ? (vmState ? statusTooltipLabel : statusLabel) : null,
+    showStatus ? statusLabel : null,
     hasHeldBrowserPrompt ? pendingPromptLabel : null
   ]
     .filter(Boolean)
@@ -336,18 +309,12 @@ export function WorktreeCardStatusSlot({
               </>
             ) : showStatus ? (
               <>
-                {vmState ? (
-                  <span className="inline-flex transition-opacity group-hover/unread:opacity-0 group-focus-within/unread:opacity-0">
-                    <VmStateIcon state={vmState} />
-                  </span>
-                ) : (
-                  <StatusIndicator
-                    status={status}
-                    aria-hidden="true"
-                    showTooltip={false}
-                    className="transition-opacity group-hover/unread:opacity-0 group-focus-within/unread:opacity-0"
-                  />
-                )}
+                <StatusIndicator
+                  status={status}
+                  aria-hidden="true"
+                  showTooltip={false}
+                  className="transition-opacity group-hover/unread:opacity-0 group-focus-within/unread:opacity-0"
+                />
                 {isUnread ? (
                   <>
                     <FilledBellIcon className="absolute size-[13px] text-unread-bell opacity-0 drop-shadow-sm transition-opacity group-hover/unread:opacity-100 group-focus-within/unread:opacity-100" />

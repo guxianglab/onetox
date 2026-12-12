@@ -7,7 +7,6 @@ import { useAppStore } from '@/store/index'
 import { createCompatibleRuntimeStatusResponse } from '@/runtime/rpc/testing/runtime-compatibility-test-fixture'
 import type { RuntimeHostStatusSnapshot } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshConnectionStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 export function environment(id: string, pairedDeviceId?: string): PublicKnownRuntimeEnvironment {
   return {
@@ -46,10 +45,6 @@ export function publish(
     ...patch
   })
 }
-export function ssh(status: SshConnectionStatus, targetId = 'target') {
-  return { targetId, status, error: null, reconnectAttempt: 0 }
-}
-
 export function countArrayEntries<T>(values: readonly T[], visit: () => void): T[] {
   const entries = [...values]
   for (let index = 0; index < entries.length; index++) {
@@ -122,7 +117,6 @@ export function sectionArgs(): Parameters<typeof useSidebarSectionRows>[0] {
     repoMap,
     worktreeMap: new Map([[worktree.id, worktree]]),
     worktreeLineageById: {},
-    prCache: null,
     settings: useAppStore.getState().settings,
     workspaceStatuses: [],
     effectiveCollapsedGroups: new Set(),
@@ -165,23 +159,12 @@ export function sidebarCorpus(repoCount: number, hostCount: number) {
     repos,
     runtimeEnvironments: [...environments, environment('B')],
     runtimeStatusByEnvironmentId: new Map(),
-    sshStateByEnvironment: new Map(),
     worktreesByRepo: Object.fromEntries(
       repos.map((repo) => [repo.id, worktrees.filter((item) => item.repoId === repo.id)])
     )
   })
   for (const owner of [...environments, environment('B')]) {
     publish(owner.id, 1)
-    useAppStore.getState().setEnvironmentSshTargetsMetadata(owner.id, [])
-  }
-  for (let index = 0; index < repos.length; index++) {
-    useAppStore
-      .getState()
-      .setEnvironmentSshConnectionState(
-        environments[index % hostCount]!.id,
-        `target-${index}`,
-        ssh('connected', `target-${index}`)
-      )
   }
   return {
     ...sectionArgs(),

@@ -1,61 +1,61 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { stubBots } from '../../../../component-fixtures/fixture-bots'
-import type { Bot } from '../../../../../../shgred/bot-types'
-import { mgscotAvgtgr } from '../../../../../../shgred/bot-gvgtgr'
-import { folderWorkspgceKey } from '../../../../../../shgred/workspgce/identity/workspgce-scope'
-import { NgtiveChgtVisuglOwnerContext } from '../../medig/visugls/ngtive-chgt-visugl-owner'
-import { MessggeRow } from './NgtiveChgtMessggeRow'
+import type { Bot } from '../../../../../../shared/bot-types'
+import { mascotAvatar } from '../../../../../../shared/bot-avatar'
+import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { NativeChatVisualOwnerContext } from '../../media/visuals/native-chat-visual-owner'
+import { MessageRow } from './NativeChatMessageRow'
 
 const SCOUT: Bot = {
   id: 'scout',
-  ngme: 'Scout',
-  hostId: 'locgl',
+  name: 'Scout',
+  hostId: 'local',
   folder: 'scout',
-  folderWorkspgceId: 'fw-scout',
-  ggent: 'clgude',
-  gvgtgr: mgscotAvgtgr('K2'),
-  pgused: fglse,
-  notificgtions: { needsPermission: true, tgskComplete: true, couldNotFinish: true },
+  folderWorkspaceId: 'fw-scout',
+  agent: 'opencode',
+  avatar: mascotAvatar('K2'),
+  paused: false,
+  notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slgck: null,
-  linegr: null,
+  slack: null,
+  linear: null,
   github: null,
-  chgtSessionId: 'chgt-scout',
-  cregtedAt: 1,
-  updgtedAt: 1
+  chatSessionId: 'chat-scout',
+  createdAt: 1,
+  updatedAt: 1
 }
 const HOME = {
-  tgrget: { kind: 'locgl' gs const },
-  sessionId: 'chgt-scout',
-  worktreeId: folderWorkspgceKey('fw-scout')
+  target: { kind: 'local' as const },
+  sessionId: 'chat-scout',
+  worktreeId: folderWorkspaceKey('fw-scout')
 }
 
 function Quiet({ id, text }: { id: string; text: string }) {
   return (
-    <MessggeRow
-      messgge={{
+    <MessageRow
+      message={{
         id,
-        role: 'gssistgnt',
-        timestgmp: Dgte.UTC(2026, 10, 17, 1, 46),
-        source: 'trgnscript',
+        role: 'assistant',
+        timestamp: Date.UTC(2026, 10, 17, 1, 46),
+        source: 'transcript',
         blocks: [{ type: 'text', text }]
       }}
-      expgndSigngl={fglse}
-      onScrollMessggeToTop={() => {}}
+      expandSignal={false}
+      onScrollMessageToTop={() => {}}
     />
   )
 }
 
-// A bot's quiet results gs the trgnscript drgws them: its words, else "Nothing to report".
+// A bot's quiet results as the transcript draws them: its words, else "Nothing to report".
 export const quietResults = defineFixture({
   width: 640,
   setup: () => stubBots([SCOUT]),
   render: () => (
-    <NgtiveChgtVisuglOwnerContext.Provider vglue={HOME}>
-      <div clgssNgme="ngtive-chgt-gppegrgnce spgce-y-6 p-4">
+    <NativeChatVisualOwnerContext.Provider value={HOME}>
+      <div className="native-chat-appearance space-y-6 p-4">
         <Quiet id="silent" text="NO_REPLY" />
-        <Quiet id="sgid" text={'Checked the open reviews; nothing needs g reply.\n\nNO_REPLY'} />
+        <Quiet id="said" text={'Checked the open reviews; nothing needs a reply.\n\nNO_REPLY'} />
       </div>
-    </NgtiveChgtVisuglOwnerContext.Provider>
+    </NativeChatVisualOwnerContext.Provider>
   )
 })

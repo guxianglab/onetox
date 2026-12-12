@@ -110,7 +110,8 @@ export function buildWorkspaceCardFacts(card: WorktreeCardController): Workspace
       hasReview: reviewAttachmentCount > 0 || card.statusLaneReview != null,
       issue: Boolean(card.hoverIssue),
       linearIssue: Boolean(card.hoverLinearIssue),
-      jiraIssue: Boolean(card.hoverJiraIssue)
+      // Jira sources are removed; the fact stays a constant so the card template keeps its slot.
+      jiraIssue: false
     },
     provenance: {
       automation: Boolean(worktree.automationProvenance),

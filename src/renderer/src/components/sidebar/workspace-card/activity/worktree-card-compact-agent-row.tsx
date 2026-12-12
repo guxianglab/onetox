@@ -11,8 +11,6 @@ import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/da
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { cn } from '@/lib/class-names'
-import { viewClaudeAgentFromRow } from '@/lib/agent-session/navigation/claude-agent-row-view'
-import { useClaudeAgentRowView } from '@/components/dashboard/rows/use-claude-agent-row-view'
 import { useAgentSendTargetRow } from '@/components/dashboard/rows/use-agent-send-target-row'
 import './worktree-card-agent-summary'
 import { agentRowDisplayDotState as getAgentDotState } from '../../../../../../shared/agent-row-dot-state'
@@ -140,8 +138,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
 }: CompactAgentRowProps) {
   const intlLocale = useIntlLocale()
   const t = useTranslate()
-  const view = useClaudeAgentRowView(agent)
-  const highlighted = view ? view.current && view.focused : isFocusedPane
+  const highlighted = isFocusedPane
   const hasChildDisclosure =
     typeof childAgentCount === 'number' &&
     childAgentCount > 0 &&
@@ -185,7 +182,6 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       e.stopPropagation()
       // Child agents activate their spawning parent pane because they have no pane of their own.
       onActivate(agent.tab.id, agent.activationPaneKey ?? agent.paneKey)
-      void viewClaudeAgentFromRow(agent)
     },
     [agent, onActivate]
   )
@@ -339,8 +335,6 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       onDragStart={(e) => e.stopPropagation()}
       data-workspace-agent-row=""
       data-focused-agent-pane={highlighted ? 'true' : undefined}
-      data-current={view?.current ? 'true' : undefined}
-      aria-current={view?.current ? 'true' : undefined}
       aria-description={parentConversationDescription}
       data-agent-send-target={sendTargetStatus}
       role={agent.lineage ? 'treeitem' : undefined}

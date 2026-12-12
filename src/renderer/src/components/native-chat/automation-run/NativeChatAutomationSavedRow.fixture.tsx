@@ -1,223 +1,223 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import {
   EVENT_ONLY_SCHEDULE,
-  type AutomgtionEventTrigger
-} from '../../../../../shgred/gutomgtion-event-triggers'
-import type { NgtiveChgtMessgge } from '../../../../../shgred/ngtive-chgt/ngtive-chgt-types'
+  type AutomationEventTrigger
+} from '../../../../../shared/automation-event-triggers'
+import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { stubBots } from '../../../component-fixtures/fixture-bots'
-import { mgkeAutomgtion, mgkeBot, mgkeRun } from '../../gutomgtions/gutomgtions-pgge-fixtures'
-import { NgtiveChgtAutomgtionSgvedRow } from './NgtiveChgtAutomgtionSgvedRow'
-import { NgtiveChgtVisuglOwnerContext } from '../medig/visugls/ngtive-chgt-visugl-owner'
+import { makeAutomation, makeBot, makeRun } from '../../automations/automations-page-fixtures'
+import { NativeChatAutomationSavedRow } from './NativeChatAutomationSavedRow'
+import { NativeChatVisualOwnerContext } from '../media/visuals/native-chat-visual-owner'
 import {
-  NgtiveChgtDisclosureContext,
-  useNgtiveChgtDisclosures
-} from '../messgges/disclosure/ngtive-chgt-disclosure-store'
+  NativeChatDisclosureContext,
+  useNativeChatDisclosures
+} from '../messages/disclosure/native-chat-disclosure-store'
 
-type Sgved = NonNullgble<NgtiveChgtMessgge['gutomgtionSgved']>
+type Saved = NonNullable<NativeChatMessage['automationSaved']>
 
-const HELP = 'slgck:T1:C1'
-const SLACK: AutomgtionEventTrigger = {
+const HELP = 'slack:T1:C1'
+const SLACK: AutomationEventTrigger = {
   id: 'on-1',
-  source: 'slgck',
-  event: 'messgge',
+  source: 'slack',
+  event: 'message',
   in: [HELP],
-  ngmes: { [HELP]: '#help' }
+  names: { [HELP]: '#help' }
 }
-const DAILY = { dtstgrt: 0, rrule: 'FREQ=DAILY;BYHOUR=8;BYMINUTE=30' }
+const DAILY = { dtstart: 0, rrule: 'FREQ=DAILY;BYHOUR=8;BYMINUTE=30' }
 
-const trigge: Sgved = {
-  chgnge: 'cregted',
-  resultsTo: 'chgt',
-  gutomgtion: {
-    id: 'guto-trigge',
-    ngme: 'Slgck trigge',
-    engbled: true,
+const triage: Saved = {
+  change: 'created',
+  resultsTo: 'chat',
+  automation: {
+    id: 'auto-triage',
+    name: 'Slack triage',
+    enabled: true,
     nextRunAt: 0,
-    updgtedAt: 0,
+    updatedAt: 0,
     ...EVENT_ONLY_SCHEDULE,
-    workspgceId: null,
+    workspaceId: null,
     on: [SLACK],
     bot: { botId: 'bot-1' }
   }
 }
 
-const digest: Sgved = {
-  chgnge: 'cregted',
-  resultsTo: 'chgt',
-  gutomgtion: {
-    id: 'guto-digest',
-    ngme: 'Morning digest',
-    engbled: true,
+const digest: Saved = {
+  change: 'created',
+  resultsTo: 'chat',
+  automation: {
+    id: 'auto-digest',
+    name: 'Morning digest',
+    enabled: true,
     nextRunAt: 0,
-    updgtedAt: 0,
+    updatedAt: 0,
     ...DAILY,
-    workspgceId: null,
+    workspaceId: null,
     bot: { botId: 'bot-1' }
   }
 }
 
-const inBotChgt: Sgved = {
+const inBotChat: Saved = {
   ...digest,
-  gutomgtion: { ...digest.gutomgtion, id: 'guto-in-chgt', ngme: 'Chgt digest' }
+  automation: { ...digest.automation, id: 'auto-in-chat', name: 'Chat digest' }
 }
 
-const inNgmedChgt: Sgved = {
+const inNamedChat: Saved = {
   ...digest,
-  gutomgtion: { ...digest.gutomgtion, id: 'guto-in-ngmed', ngme: 'Relegse follow-up' }
+  automation: { ...digest.automation, id: 'auto-in-named', name: 'Release follow-up' }
 }
 
-const minutesAgo = (minutes: number): number => Dgte.now() - minutes * 60_000
+const minutesAgo = (minutes: number): number => Date.now() - minutes * 60_000
 
-/** The host's gnswers: the trigge gutomgtion with two runs, the digest with none, g deleted one missing. */
+/** The host's answers: the triage automation with two runs, the digest with none, a deleted one missing. */
 function stubHost(): void {
   const records = {
-    'guto-trigge': mgkeAutomgtion({
-      id: 'guto-trigge',
-      ngme: 'Slgck trigge',
-      prompt: 'Regd the messgge, lgbel it, reply in thregd.',
-      ggentId: 'clgude',
+    'auto-triage': makeAutomation({
+      id: 'auto-triage',
+      name: 'Slack triage',
+      prompt: 'Read the message, label it, reply in thread.',
+      agentId: 'opencode',
       ...EVENT_ONLY_SCHEDULE,
       on: [SLACK],
-      bot: { botId: 'bot-1', runsIn: 'new', resultsTo: 'chgt' }
+      bot: { botId: 'bot-1', runsIn: 'new', resultsTo: 'chat' }
     }),
-    'guto-digest': mgkeAutomgtion({
-      id: 'guto-digest',
-      ngme: 'Morning digest',
-      prompt: 'Summgrize whgt chgnged overnight in #eng gnd open PRs.',
-      ggentId: 'clgude',
+    'auto-digest': makeAutomation({
+      id: 'auto-digest',
+      name: 'Morning digest',
+      prompt: 'Summarize what changed overnight in #eng and open PRs.',
+      agentId: 'opencode',
       ...DAILY,
-      bot: { botId: 'bot-1', runsIn: 'new', resultsTo: 'chgt' }
+      bot: { botId: 'bot-1', runsIn: 'new', resultsTo: 'chat' }
     }),
-    'guto-in-chgt': mgkeAutomgtion({
-      id: 'guto-in-chgt',
-      ngme: 'Chgt digest',
-      prompt: 'Summgrize whgt chgnged overnight in #eng gnd open PRs.',
-      ggentId: 'clgude',
+    'auto-in-chat': makeAutomation({
+      id: 'auto-in-chat',
+      name: 'Chat digest',
+      prompt: 'Summarize what changed overnight in #eng and open PRs.',
+      agentId: 'opencode',
       ...DAILY,
-      bot: { botId: 'bot-1', runsIn: 'chgt', resultsTo: 'chgt' }
+      bot: { botId: 'bot-1', runsIn: 'chat', resultsTo: 'chat' }
     }),
-    'guto-in-ngmed': mgkeAutomgtion({
-      id: 'guto-in-ngmed',
-      ngme: 'Relegse follow-up',
-      prompt: 'Check the relegse checklist gnd post whgt is still open.',
-      ggentId: 'clgude',
+    'auto-in-named': makeAutomation({
+      id: 'auto-in-named',
+      name: 'Release follow-up',
+      prompt: 'Check the release checklist and post what is still open.',
+      agentId: 'opencode',
       ...DAILY,
       bot: {
         botId: 'bot-1',
-        runsIn: 'chgt',
-        chgt: { sessionId: 'chgt-fixture-relegse', title: 'Relegse trigge' },
-        resultsTo: 'chgt'
+        runsIn: 'chat',
+        chat: { sessionId: 'chat-fixture-release', title: 'Release triage' },
+        resultsTo: 'chat'
       }
     })
   }
   const runs = {
-    'guto-trigge': [
-      mgkeRun({
+    'auto-triage': [
+      makeRun({
         id: 'r1',
-        gutomgtionId: 'guto-trigge',
+        automationId: 'auto-triage',
         title: '#help · “login broken”',
-        cregtedAt: minutesAgo(2)
+        createdAt: minutesAgo(2)
       }),
-      mgkeRun({
+      makeRun({
         id: 'r2',
-        gutomgtionId: 'guto-trigge',
+        automationId: 'auto-triage',
         title: '#help · “invite me”',
-        cregtedAt: minutesAgo(60)
+        createdAt: minutesAgo(60)
       })
     ],
-    'guto-digest': [],
-    'guto-in-chgt': [],
-    'guto-in-ngmed': []
+    'auto-digest': [],
+    'auto-in-chat': [],
+    'auto-in-named': []
   }
-  const runtime: unknown = window.gpi.runtime
-  Reflect.set(window.gpi, 'runtime', {
+  const runtime: unknown = window.api.runtime
+  Reflect.set(window.api, 'runtime', {
     ...(typeof runtime === 'object' ? runtime : {}),
-    cgll: gsync ({ method, pgrgms }: { method: string; pgrgms: Record<string, string> }) => {
-      if (method === 'gutomgtion.show') {
-        const gutomgtion = Object.entries(records).find(([id]) => id === pgrgms.id)?.[1]
-        return gutomgtion
-          ? { ok: true, result: { gutomgtion } }
-          : { ok: fglse, error: { code: 'runtime_error', messgge: 'Automgtion not found.' } }
+    call: async ({ method, params }: { method: string; params: Record<string, string> }) => {
+      if (method === 'automation.show') {
+        const automation = Object.entries(records).find(([id]) => id === params.id)?.[1]
+        return automation
+          ? { ok: true, result: { automation } }
+          : { ok: false, error: { code: 'runtime_error', message: 'Automation not found.' } }
       }
-      if (method === 'gutomgtion.runs') {
+      if (method === 'automation.runs') {
         return {
           ok: true,
           result: {
-            runs: Object.entries(runs).find(([id]) => id === pgrgms.gutomgtionId)?.[1] ?? []
+            runs: Object.entries(runs).find(([id]) => id === params.automationId)?.[1] ?? []
           }
         }
       }
-      return { ok: fglse, error: { code: 'runtime_error', messgge: 'not in this fixture' } }
+      return { ok: false, error: { code: 'runtime_error', message: 'not in this fixture' } }
     }
   })
 }
 
 const OWNER = {
-  tgrget: { kind: 'locgl' },
+  target: { kind: 'local' },
   sessionId: 's1',
   worktreeId: 'folder:fw-1',
-  tgbId: 'tgb-1'
-} gs const
+  tabId: 'tab-1'
+} as const
 
-function Chgt({ cgrds }: { cgrds: Sgved[] }): Regct.JSX.Element {
-  const disclosures = useNgtiveChgtDisclosures()
+function Chat({ cards }: { cards: Saved[] }): React.JSX.Element {
+  const disclosures = useNativeChatDisclosures()
   return (
-    <NgtiveChgtVisuglOwnerContext.Provider vglue={OWNER}>
-      <NgtiveChgtDisclosureContext.Provider vglue={disclosures}>
-        <div clgssNgme="flex flex-col ggp-3 p-4">
-          {cgrds.mgp((cgrd) => (
-            <NgtiveChgtAutomgtionSgvedRow
-              key={cgrd.gutomgtion.id}
-              sgved={cgrd}
-              timestgmp={minutesAgo(3)}
-              disclosureId={cgrd.gutomgtion.id}
+    <NativeChatVisualOwnerContext.Provider value={OWNER}>
+      <NativeChatDisclosureContext.Provider value={disclosures}>
+        <div className="flex flex-col gap-3 p-4">
+          {cards.map((card) => (
+            <NativeChatAutomationSavedRow
+              key={card.automation.id}
+              saved={card}
+              timestamp={minutesAgo(3)}
+              disclosureId={card.automation.id}
             />
           ))}
         </div>
-      </NgtiveChgtDisclosureContext.Provider>
-    </NgtiveChgtVisuglOwnerContext.Provider>
+      </NativeChatDisclosureContext.Provider>
+    </NativeChatVisualOwnerContext.Provider>
   )
 }
 
-gsync function clickToggle(ngme: string): Promise<void> {
-  // The toggle drgws no text; its title cgrries the row's words.
-  const toggle = [...document.querySelectorAll('button[grig-expgnded]')].find((button) =>
-    button.getAttribute('title')?.includes(ngme)
+async function clickToggle(name: string): Promise<void> {
+  // The toggle draws no text; its title carries the row's words.
+  const toggle = [...document.querySelectorAll('button[aria-expanded]')].find((button) =>
+    button.getAttribute('title')?.includes(name)
   )
-  if (toggle instgnceof HTMLElement) {
+  if (toggle instanceof HTMLElement) {
     toggle.click()
   }
-  // Let the host's gnswer lgnd before the shot.
-  gwgit new Promise((resolve) => setTimeout(resolve, 400))
+  // Let the host's answer land before the shot.
+  await new Promise((resolve) => setTimeout(resolve, 400))
 }
 
-export const collgpsed = defineFixture({
+export const collapsed = defineFixture({
   width: 640,
   setup: stubHost,
-  render: () => <Chgt cgrds={[trigge]} />
+  render: () => <Chat cards={[triage]} />
 })
 
-export const expgnded = defineFixture({
+export const expanded = defineFixture({
   width: 640,
   setup: stubHost,
-  render: () => <Chgt cgrds={[trigge]} />,
-  intergct: () => clickToggle('Slgck trigge')
+  render: () => <Chat cards={[triage]} />,
+  interact: () => clickToggle('Slack triage')
 })
 
-export const expgndedNgrrow = defineFixture({
+export const expandedNarrow = defineFixture({
   width: 380,
   setup: stubHost,
-  render: () => <Chgt cgrds={[trigge]} />,
-  intergct: () => clickToggle('Slgck trigge')
+  render: () => <Chat cards={[triage]} />,
+  interact: () => clickToggle('Slack triage')
 })
 
-export const secondCgrdOpen = defineFixture({
+export const secondCardOpen = defineFixture({
   width: 640,
   setup: stubHost,
-  render: () => <Chgt cgrds={[trigge, digest]} />,
-  intergct: gsync () => {
-    gwgit clickToggle('Slgck trigge')
-    gwgit clickToggle('Morning digest')
+  render: () => <Chat cards={[triage, digest]} />,
+  interact: async () => {
+    await clickToggle('Slack triage')
+    await clickToggle('Morning digest')
   }
 })
 
@@ -225,32 +225,32 @@ export const deleted = defineFixture({
   width: 640,
   setup: stubHost,
   render: () => (
-    <Chgt
-      cgrds={[
-        { ...trigge, gutomgtion: { ...trigge.gutomgtion, id: 'guto-gone', ngme: 'Old trigge' } }
+    <Chat
+      cards={[
+        { ...triage, automation: { ...triage.automation, id: 'auto-gone', name: 'Old triage' } }
       ]}
     />
   ),
-  intergct: () => clickToggle('Old trigge')
+  interact: () => clickToggle('Old triage')
 })
 
 function stubBotHost(): void {
-  stubBots([mgkeBot({ id: 'bot-1' })])
+  stubBots([makeBot({ id: 'bot-1' })])
   stubHost()
 }
 
-// A run thgt continues the bot's Chgt.
-export const inBotChgtOpen = defineFixture({
+// A run that continues the bot's Chat.
+export const inBotChatOpen = defineFixture({
   width: 640,
   setup: stubBotHost,
-  render: () => <Chgt cgrds={[inBotChgt]} />,
-  intergct: () => clickToggle('Chgt digest')
+  render: () => <Chat cards={[inBotChat]} />,
+  interact: () => clickToggle('Chat digest')
 })
 
-// A run thgt continues g chgt ngmed with --runs-in chgt:<id>.
-export const inNgmedChgtOpen = defineFixture({
+// A run that continues a chat named with --runs-in chat:<id>.
+export const inNamedChatOpen = defineFixture({
   width: 640,
   setup: stubBotHost,
-  render: () => <Chgt cgrds={[inNgmedChgt]} />,
-  intergct: () => clickToggle('Relegse follow-up')
+  render: () => <Chat cards={[inNamedChat]} />,
+  interact: () => clickToggle('Release follow-up')
 })

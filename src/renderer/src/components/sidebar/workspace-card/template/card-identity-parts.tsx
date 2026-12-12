@@ -33,7 +33,7 @@ import { WorktreeTitleInlineRename } from '../identity/WorktreeTitleInlineRename
 import { useWorktreeCardRolledUpUnread } from '../surface/worktree-card-title-status'
 import { WorktreeCardTitleStatus } from '../surface/worktree-card-title-status-row'
 import { ReviewIcon } from '../review/review-status-icon'
-import { getReviewStatusLabel, STALE_REVIEW_SHIMMER } from '../review/worktree-review-presentation'
+import { getReviewStatusLabel } from '../review/worktree-review-presentation'
 import { WorktreeReferenceStack } from '../review/WorktreeReferenceStack'
 import { getWorktreeCardTitleReview } from '../review/worktree-card-title-review'
 import { isStoredLinkForReview } from '../review/workspace-hover-attachments'
@@ -42,9 +42,6 @@ import { WorktreeCardReferenceDetailsHover } from '../details/worktree-card-deta
 import { getReadonlyWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
 import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
-import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
-import { handleShimmerAnimationStart } from '@/components/ui/shared-animation-clock'
 import { cardElement } from './card-template-compiler'
 
 type Card = WorktreeCardController

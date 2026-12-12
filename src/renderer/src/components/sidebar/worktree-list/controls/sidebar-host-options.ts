@@ -81,7 +81,8 @@ export function buildSidebarHostOptions(
     // Apply display-label overrides consistently across sidebar host controls.
     hostLabelOverrides?: ReadonlyMap<ExecutionHostId, string>
   },
-  t?: Translate
+  // Unused since the WSL/SSH row-detail copy went; kept so callers can keep passing the translator.
+  _t?: Translate
 ): SidebarHostOption[] {
   const configuredSshTargetIds = new Set(args.sshTargetLabels?.keys() ?? [])
   const projectSshTargetIds = new Set<string>()

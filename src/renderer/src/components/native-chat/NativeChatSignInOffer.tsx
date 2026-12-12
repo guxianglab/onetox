@@ -1,6 +1,5 @@
 // The Sign in card a bot asks for with `orca bot connectors --offer <source> --sign-in` (and a webhook
-// offer): this computer's own sign-in, or a paired server's, and Continue once the bot's events can
-// reach it.
+// offer): this computer's own sign-in, and Continue once the bot's events can reach it.
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store'
@@ -149,7 +148,5 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
 }
 
 export function notReaching(name: string, t: Translate): string {
-  return t('bots.host.notice.notReaching', 'Slack, Linear and GitHub aren’t reaching {{name}}.', {
-    name
-  })
+  return t('bots.host.notice.notReaching', 'Orca Cloud isn’t reaching {{name}}.', { name })
 }

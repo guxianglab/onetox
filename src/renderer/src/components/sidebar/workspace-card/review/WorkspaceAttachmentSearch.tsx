@@ -39,14 +39,12 @@ export function WorkspaceAttachmentSearch({
   onQueryChange,
   kind,
   onKindChange,
-  onRetry,
   ...props
 }: Omit<WorkspaceAttachmentComposerProps, 'onQueryChange'> & {
   query: string
   onQueryChange: (value: string) => void
   kind: AttachmentInputKind
   onKindChange: (kind: AttachmentInputKind) => void
-  onRetry: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [selection, setSelection] = useState('')
@@ -294,13 +292,7 @@ export function WorkspaceAttachmentSearch({
       ) : null}
       {query.trim() ? (
         <div className="mt-2 flex shrink-0 items-center justify-between gap-3">
-          <WorkspaceAttachmentSourceStatus
-            controller={controller}
-            taskUrlProvider={taskUrlProvider}
-            resolved={Boolean(resolvedDirectRow)}
-            error={props.error ?? scopeError}
-            onRetry={onRetry}
-          />
+          <WorkspaceAttachmentSourceStatus error={props.error ?? scopeError} />
           {/^[#!]?\d+$|^[a-z][a-z0-9]*-\d+$/i.test(query.trim()) ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>

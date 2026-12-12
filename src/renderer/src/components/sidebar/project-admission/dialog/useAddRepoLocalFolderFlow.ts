@@ -264,7 +264,6 @@ export function useAddRepoLocalFolderFlow({
     isOpen,
     droppedLocalPath,
     droppedLocalPathHandledRef,
-    localAddGenRef,
     addPath: handleAddLocalPath
   })
 
