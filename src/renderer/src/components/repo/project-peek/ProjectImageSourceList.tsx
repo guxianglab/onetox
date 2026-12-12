@@ -7,13 +7,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import {
-  githubAvatarIcon,
-  type RepoIcon
-} from '../../../../../shared/repository/appearance/repo-icon'
+import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { useRepositoryIconImagePicks } from '../../settings/repository/identity/use-repository-icon-image-picks'
 import { RepoIconGlyph } from '../repo-icon'
-import type { ProjectRemoteDisplay } from './project-remote-display'
 
 type FetchStatus = 'idle' | 'fetching' | 'invalid' | 'notFound'
 
@@ -108,18 +104,12 @@ function SourceRow({
   )
 }
 
-/** Image icon sources as one list: GitHub avatar, website icon, uploaded PNG. */
+/** Image icon sources as one list: website icon, uploaded PNG. */
 export function ProjectImageSourceList({
   repo,
-  remote,
-  loadingGitHub,
-  onUseGitHubAvatar,
   onSetIcon
 }: {
   repo: Repo
-  remote: ProjectRemoteDisplay | null
-  loadingGitHub: boolean
-  onUseGitHubAvatar: () => void
   onSetIcon: (repoIcon: RepoIcon | null) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -142,11 +132,6 @@ export function ProjectImageSourceList({
     fetchIdRef.current += 1
     setStatus('idle')
   }
-
-  const githubPreview =
-    remote?.owner && remote.name
-      ? githubAvatarIcon({ owner: remote.owner, repo: remote.name, host: remote.host ?? undefined })
-      : null
 
   const fetchIcon = async (): Promise<void> => {
     setSizeError(false)
@@ -175,23 +160,6 @@ export function ProjectImageSourceList({
 
   return (
     <div className="flex flex-col gap-px">
-      {githubPreview && remote?.owner ? (
-        <SourceRow
-          thumb={<SourceThumb repoIcon={githubPreview} />}
-          label={t('auto.components.repo.ProjectPeek.githubAvatar', 'GitHub avatar')}
-          detail={`@${remote.owner}`}
-          active={source === 'github'}
-          busy={loadingGitHub}
-          disabled={loadingGitHub}
-          onClick={() => {
-            setSizeError(false)
-            cancelFetch()
-            if (source !== 'github') {
-              onUseGitHubAvatar()
-            }
-          }}
-        />
-      ) : null}
       <SourceRow
         thumb={
           source === 'favicon' && repoIcon ? (

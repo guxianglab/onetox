@@ -1,7 +1,4 @@
-import {
-  AzureDevOpsIntegrationCard,
-  GiteaIntegrationCard
-} from '../../integrations/source-control/token-source-control-integration-cards'
+import { GiteaIntegrationCard } from '../../integrations/source-control/token-source-control-integration-cards'
 import {
   GitHubIntegrationCard,
   GitLabIntegrationCard
@@ -40,7 +37,6 @@ export function IntegrationsPane({
   useIntegrationProviderStatusRefresh(hostScope)
   const showGithub = isEnterpriseFeatureEnabled('githubIntegration')
   const showGitlab = isEnterpriseFeatureEnabled('gitlabIntegration')
-  const showAzureDevOps = isEnterpriseFeatureEnabled('azureDevOpsIntegration')
   const showGitea = isEnterpriseFeatureEnabled('giteaIntegration')
 
   return (
@@ -61,11 +57,6 @@ export function IntegrationsPane({
           {showGitlab ? (
             <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitlab}>
               <GitLabIntegrationCard />
-            </ProviderRow>
-          ) : null}
-          {showAzureDevOps ? (
-            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-              <AzureDevOpsIntegrationCard />
             </ProviderRow>
           ) : null}
           {showGitea ? (

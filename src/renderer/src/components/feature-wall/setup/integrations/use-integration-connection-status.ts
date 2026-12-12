@@ -60,17 +60,6 @@ type ProviderStatusFacts = {
   preflightStatusError: string | null
   preflightStatusLoading: boolean
   expectedPreflightContextKey: string
-  /**
-   * Carried by callers from before the Linear/Jira trackers and their runtime-context keys were
-   * removed; no longer read, kept optional so existing call sites keep typechecking.
-   */
-  providerRuntimeContextKey?: string
-  linearStatus?: { connected?: boolean }
-  linearStatusChecked?: boolean
-  linearStatusContextKey?: string | null
-  jiraStatus?: { connected?: boolean }
-  jiraStatusChecked?: boolean
-  jiraStatusContextKey?: string | null
 }
 
 export type IntegrationConnectionStatus = {

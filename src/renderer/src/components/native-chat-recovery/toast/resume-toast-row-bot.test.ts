@@ -9,7 +9,7 @@ const COPY_EDITOR: Bot = {
   hostId: 'local',
   folder: 'ux',
   folderWorkspaceId: 'home-1',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: {

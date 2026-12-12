@@ -20,15 +20,6 @@ async function revealWorkspaceSpaceChangeLazy(
   await revealWorkspaceSpaceChange(worktreeId, executionHostId, change)
 }
 
-async function refreshLinkedIssueForWorktreeLazy(
-  worktreeId: string,
-  executionHostId: ExecutionHostId | undefined
-): Promise<void> {
-  const { refreshLinkedIssueForWorktree } =
-    await import('../status-bar/workspace-storage/decisions/workspace-space-issue-freshness')
-  refreshLinkedIssueForWorktree(worktreeId, executionHostId)
-}
-
 export function SpaceWindowStatePublisher(): null {
   useEffect(() => {
     const api = window.api.workspaceSpace
@@ -92,9 +83,6 @@ export function SpaceWindowStatePublisher(): null {
     const offRefresh = api.onWorktreeRefreshRequested?.(() => {
       void useAppStore.getState().fetchAllWorktrees()
     })
-    const offIssueRefresh = api.onIssueRefreshRequested?.((worktreeId, executionHostId) => {
-      void refreshLinkedIssueForWorktreeLazy(worktreeId, executionHostId)
-    })
     const offAnalysis = api.onWindowAnalysis?.((analysis) => {
       if (typeof analysis.scannedAt === 'number') {
         useAppStore.setState({ workspaceSpaceAnalysis: analysis })
@@ -109,7 +97,6 @@ export function SpaceWindowStatePublisher(): null {
       offClose?.()
       offReveal?.()
       offRefresh?.()
-      offIssueRefresh?.()
       offAnalysis?.()
     }
   }, [])

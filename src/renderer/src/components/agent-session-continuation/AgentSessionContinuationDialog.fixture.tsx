@@ -34,7 +34,7 @@ const worktree: Worktree = {
 
 const request: AgentSessionContinuationRequest = {
   source: {
-    sourceAgent: 'claude',
+    sourceAgent: 'opencode',
     capturedText: 'Fixed the login redirect; tests pass except the SSO case.',
     sourceTitle: 'Fix login redirect',
     lastPrompt: 'Make the login redirect keep the return URL.',
