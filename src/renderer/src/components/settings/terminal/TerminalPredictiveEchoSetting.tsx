@@ -2,19 +2,15 @@ import React, { useMemo, useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import {
-  isOwnedSshTargetId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import { getManagedOrcadSshTargetId } from '../../../../../shared/execution-host/managed-orcad-execution-host'
 import {
   clearHostSettingOverride,
   getHostDisplayLabelOverrides,
   getHostSettingOverride,
   setHostSettingOverride
 } from '../../../../../shared/execution-host/host-setting-overrides'
-import { isWslHostRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type {
   PredictiveEchoMode,
@@ -52,7 +48,6 @@ export function TerminalPredictiveEchoSetting({
   updateSettings
 }: TerminalPredictiveEchoSettingProps): React.JSX.Element {
   const t = useTranslate()
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const storeUpdateSettings = useAppStore((s) => s.updateSettings)
   const storeUpdateSettingsOrThrow = useAppStore((s) => s.updateSettingsOrThrow)
@@ -65,63 +60,18 @@ export function TerminalPredictiveEchoSetting({
   const hostOverrides = settings.hostSettingOverrides
   const choices = useMemo<RemoteHostChoice[]>(() => {
     const labelOverrides = getHostDisplayLabelOverrides({ hostSettingOverrides: hostOverrides })
-    const next: RemoteHostChoice[] = [
-      { id: CLIENT_DEFAULT_SCOPE, label: defaultScopeLabel, aliasHostIds: [] }
-    ]
-    const managedBySshTarget = new Map<string, { id: string; name: string }>()
-    for (const env of runtimeEnvironments) {
-      if (isWslHostRuntimeEnvironment(env)) {
-        continue
-      }
-      const managedSshTargetId = getManagedOrcadSshTargetId(env)
-      if (managedSshTargetId) {
-        managedBySshTarget.set(managedSshTargetId, { id: env.id, name: env.name })
-      }
-    }
-    const emittedRuntimeIds = new Set<string>()
-    for (const [targetId, fallbackLabel] of sshTargetLabels) {
-      if (isOwnedSshTargetId(targetId)) {
-        continue
-      }
-      const sshHostId = toSshExecutionHostId(targetId)
-      const managed = managedBySshTarget.get(targetId)
-      if (managed) {
-        emittedRuntimeIds.add(managed.id)
-        const runtimeHostId = toRuntimeExecutionHostId(managed.id)
-        next.push({
+    return [
+      { id: CLIENT_DEFAULT_SCOPE, label: defaultScopeLabel, aliasHostIds: [] },
+      ...runtimeEnvironments.map((env) => {
+        const runtimeHostId = toRuntimeExecutionHostId(env.id)
+        return {
           id: runtimeHostId,
-          aliasHostIds: [sshHostId],
-          label:
-            labelOverrides.get(runtimeHostId) ??
-            labelOverrides.get(sshHostId) ??
-            (fallbackLabel || managed.name || targetId)
-        })
-      } else {
-        next.push({
-          id: sshHostId,
-          aliasHostIds: [],
-          label: labelOverrides.get(sshHostId) ?? (fallbackLabel || targetId)
-        })
-      }
-    }
-    for (const env of runtimeEnvironments) {
-      if (isWslHostRuntimeEnvironment(env) || emittedRuntimeIds.has(env.id)) {
-        continue
-      }
-      const runtimeHostId = toRuntimeExecutionHostId(env.id)
-      const managedSshTargetId = getManagedOrcadSshTargetId(env)
-      const aliasSshHostId = managedSshTargetId ? toSshExecutionHostId(managedSshTargetId) : null
-      next.push({
-        id: runtimeHostId,
-        aliasHostIds: aliasSshHostId ? [aliasSshHostId] : [],
-        label:
-          labelOverrides.get(runtimeHostId) ??
-          (aliasSshHostId ? labelOverrides.get(aliasSshHostId) : undefined) ??
-          (env.name || env.id)
+          aliasHostIds: [] as readonly ExecutionHostId[],
+          label: labelOverrides.get(runtimeHostId) ?? (env.name || env.id)
+        }
       })
-    }
-    return next
-  }, [defaultScopeLabel, hostOverrides, runtimeEnvironments, sshTargetLabels])
+    ]
+  }, [defaultScopeLabel, hostOverrides, runtimeEnvironments])
 
   const activeChoice = choices.find((candidate) => candidate.id === scope) ?? choices[0]
   const activeScope = activeChoice.id

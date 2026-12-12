@@ -23,13 +23,16 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 
+/** The connectors this list shows: the shared entry type keeps deleted integrations' variants. */
+type RetainedConnectorEntry = Extract<BotConnectorEntry, { kind: 'webhooks' | 'app' }>
+
 /** One connector's row in the list, which opens its own page in the list's place. */
 function BotConnectorEntryRow({
   bot,
   entry
 }: {
   bot: Bot
-  entry: BotConnectorEntry
+  entry: RetainedConnectorEntry
 }): React.JSX.Element {
   const rowKey = botConnectorRowKey(bot, entry.key)
   return (
@@ -44,7 +47,7 @@ function BotConnectorEntryCard({
   entry
 }: {
   bot: Bot
-  entry: BotConnectorEntry
+  entry: RetainedConnectorEntry
 }): React.JSX.Element | null {
   const { title } = entry
   switch (entry.kind) {
@@ -152,7 +155,8 @@ export function BotConnectorsSection({
   const inventory = useBotConnectorInventory(bot, 'apps')
   // Only locally-hosted connectors remain: webhook links and tool apps.
   const entries = inventory.entries.filter(
-    (entry) => entry.kind === 'app' || (entry.kind === 'webhooks' && webhooks === 'added')
+    (entry): entry is RetainedConnectorEntry =>
+      entry.kind === 'app' || (entry.kind === 'webhooks' && webhooks === 'added')
   )
   const page = useBotConnectorPage(
     bot,

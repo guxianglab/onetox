@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react'
-import { Github, Image, Link2 } from 'lucide-react'
+import { Image, Link2 } from 'lucide-react'
 import type { RepoIcon } from '../../../../../../shared/repository/appearance/repo-icon'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
@@ -24,9 +24,7 @@ type RepositoryIconTabsProps = {
   lettersPanel: React.ReactNode
   selectedLucideName: string | null
   selectedEmoji: string
-  loadingGitHub: boolean
   onSetIcon: (repoIcon: RepoIcon | null) => void
-  onUseGitHubAvatar: () => void
 }
 
 export function RepositoryIconTabs({
@@ -34,9 +32,7 @@ export function RepositoryIconTabs({
   lettersPanel,
   selectedLucideName,
   selectedEmoji,
-  loadingGitHub,
-  onSetIcon,
-  onUseGitHubAvatar
+  onSetIcon
 }: RepositoryIconTabsProps): React.JSX.Element {
   const t = useTranslate()
   const [website, setWebsite] = useState('')
@@ -67,22 +63,6 @@ export function RepositoryIconTabs({
       <TabsContent value="letters">{lettersPanel}</TabsContent>
 
       <TabsContent value="avatar" className="space-y-3">
-        <Button
-          type="button"
-          variant="default"
-          className="w-full gap-2"
-          disabled={loadingGitHub}
-          onClick={() => void onUseGitHubAvatar()}
-        >
-          <Github className="size-3.5" />
-          {t('auto.components.settings.RepositoryIconPicker.cc76342291', 'Use GitHub avatar')}
-        </Button>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'auto.components.settings.RepositoryIconPicker.7da623abcc',
-            "Used by default — GitHub always provides one, even when the owner hasn't set a custom image."
-          )}
-        </p>
         <Button
           type="button"
           variant="outline"

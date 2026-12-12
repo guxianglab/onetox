@@ -9,7 +9,7 @@ function Row(): React.JSX.Element {
     commandInputTemplate: 'Fix the failing checks on this branch.'
   })
   const [preferences, setPreferences] = useState<SourceControlActionLaunchPreferences | undefined>({
-    agentId: 'claude',
+    agentId: 'opencode',
     model: 'sonnet',
     options: { effort: 'high' },
     permissionMode: 'full-access'
@@ -18,7 +18,7 @@ function Row(): React.JSX.Element {
     <div className="bg-background p-4">
       <SourceControlActionRecipeRow
         actionId="fixChecks"
-        selectedAgent="claude"
+        selectedAgent="opencode"
         draftValue={draft}
         baseValue={draft}
         isSavingTemplate={false}
@@ -46,7 +46,7 @@ function Row(): React.JSX.Element {
 /** A recipe that starts an agent: Permissions and Arguments under its agent picker. */
 export const launchRecipeFields = defineFixture({
   width: 720,
-  store: { localDetectedAgentIdsByContext: { host: ['claude', 'codex'] } },
+  store: { localDetectedAgentIdsByContext: { host: ['opencode', 'opencode2'] } },
   render: () => <Row />,
   interact: () => new Promise((resolve) => setTimeout(resolve, 300))
 })

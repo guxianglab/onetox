@@ -17,10 +17,6 @@ import {
   getBrowserClientHostedRemoteTitle
 } from './routing/browser-client-hosted-remote-copy'
 import {
-  getBrowserSshWorkspaceRoutingDescription,
-  getBrowserSshWorkspaceRoutingTitle
-} from './routing/browser-ssh-workspace-routing-copy'
-import {
   getTerminalLinkActionSearchKeywords,
   type BrowserShortcutPlatform
 } from './routing/browser-terminal-link-action-search'
@@ -224,33 +220,6 @@ export function getBrowserPaneSearchEntries(
         ...translateSearchKeyword(
           'auto.components.settings.browser.search.clientHostedRemote.placement',
           'placement'
-        )
-      ]
-    },
-    {
-      title: getBrowserSshWorkspaceRoutingTitle(t),
-      description: getBrowserSshWorkspaceRoutingDescription(t),
-      keywords: [
-        ...translateSearchKeyword('auto.components.settings.browser.search.2d2d995c58', 'browser'),
-        ...translateSearchKeyword(
-          'auto.components.settings.browser.search.sshWorkspaceRouting.ssh',
-          'ssh'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.browser.search.sshWorkspaceRouting.proxy',
-          'proxy'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.browser.search.sshWorkspaceRouting.tunnel',
-          'tunnel'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.browser.search.sshWorkspaceRouting.routing',
-          'routing'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.browser.search.sshWorkspaceRouting.network',
-          'network'
         )
       ]
     },

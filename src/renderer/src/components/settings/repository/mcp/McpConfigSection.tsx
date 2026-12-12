@@ -14,7 +14,6 @@ type McpConfigSectionProps = {
 export function McpConfigSection({ repo }: McpConfigSectionProps): React.JSX.Element {
   const {
     t,
-    connectionId,
     configs,
     loading,
     loadConfigs,
@@ -30,22 +29,10 @@ export function McpConfigSection({ repo }: McpConfigSectionProps): React.JSX.Ele
   return (
     <SettingsGroup
       title={t('auto.components.settings.McpConfigSection.283bebb198', 'MCP configs')}
-      description={
-        <>
-          {t(
-            'auto.components.settings.McpConfigSection.96f5609b04',
-            'Inspect MCP server definitions that agents can use while working in this project.'
-          )}
-          {connectionId ? (
-            <span className="block">
-              {t(
-                'auto.components.settings.McpConfigSection.6bac9ddfc6',
-                'SSH repos are read through the remote filesystem. Starter creation is limited to the workspace root config.'
-              )}
-            </span>
-          ) : null}
-        </>
-      }
+      description={t(
+        'auto.components.settings.McpConfigSection.96f5609b04',
+        'Inspect MCP server definitions that agents can use while working in this project.'
+      )}
       action={
         <div className="flex items-center gap-2">
           <Button

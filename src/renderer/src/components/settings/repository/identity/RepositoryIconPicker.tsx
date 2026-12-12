@@ -103,9 +103,7 @@ export function RepositoryIconPicker({
         lettersPanel={<LettersPanel repo={repo} color={appearance.color} onSetIcon={setIcon} />}
         selectedLucideName={selectedLucideName}
         selectedEmoji={selectedEmoji}
-        loadingGitHub={actions.loadingGitHub}
         onSetIcon={setIcon}
-        onUseGitHubAvatar={() => void actions.applyGitHubAvatar()}
       />
     </div>
   )

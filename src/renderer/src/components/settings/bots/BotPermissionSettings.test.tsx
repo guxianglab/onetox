@@ -97,21 +97,22 @@ afterEach(() => {
 
 describe('resolveNewChatPermissionForSettings', () => {
   it('resolves typed defaults, per-agent overrides, own, legacy settings, fallbacks, and no-approval agents', () => {
+    // Retained agents' chats are ACP: they offer ask and full access, so 'auto' falls back.
     expect(
       resolveNewChatPermissionForSettings('dsh', {
         agentPermissionDefault: 'auto',
         agentPermissionOverrides: {}
       })
-    ).toEqual({ choice: 'auto', fellBackFrom: null })
+    ).toEqual({ choice: 'ask', fellBackFrom: 'auto' })
 
     expect(
       resolveNewChatPermissionForSettings('dsh', {
         agentPermissionDefault: 'ask',
-        agentPermissionOverrides: { claude: 'own' }
+        agentPermissionOverrides: { dsh: 'own' }
       })
     ).toEqual({ choice: 'own', fellBackFrom: null })
 
-    // Codex lacks accept-edits -> falls back to ask with fellBackFrom recorded.
+    // opencode2 lacks accept-edits -> falls back to ask with fellBackFrom recorded.
     expect(
       resolveNewChatPermissionForSettings('opencode2', {
         agentPermissionDefault: 'accept-edits',
@@ -119,9 +120,9 @@ describe('resolveNewChatPermissionForSettings', () => {
       })
     ).toEqual({ choice: 'ask', fellBackFrom: 'accept-edits' })
 
-    // ACP agents (gemini) lack auto -> falls back to ask with fellBackFrom recorded.
+    // ACP agents (opencode) lack auto -> falls back to ask with fellBackFrom recorded.
     expect(
-      resolveNewChatPermissionForSettings('gemini', {
+      resolveNewChatPermissionForSettings('opencode', {
         agentPermissionDefault: 'auto',
         agentPermissionOverrides: {}
       })
@@ -134,9 +135,9 @@ describe('resolveNewChatPermissionForSettings', () => {
       })
     ).toEqual({ choice: 'ask', fellBackFrom: 'accept-edits' })
 
-    // Agents that ask no approvals return null.
+    // Agents without a native chat return null.
     expect(
-      resolveNewChatPermissionForSettings('pi', {
+      resolveNewChatPermissionForSettings('unknown-agent', {
         agentPermissionDefault: 'ask',
         agentPermissionOverrides: {}
       })

@@ -46,7 +46,6 @@ export function selectSettingsCheckoutHostLabel(
 ): string {
   const hostId = getSettingsCheckoutHostId(setup)
   const label = selectExecutionHostDisplayLabel(state, hostId, {
-    sshEnvironmentId: setup.runtimeOwnerEnvironmentId,
     t
   })
   return parseExecutionHostId(hostId)?.kind === 'ssh' && hostId !== setup.hostId
