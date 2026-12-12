@@ -195,11 +195,6 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
         listClaudePanes: () => this.listClaudePanes(),
         snapshotAgyHostPtys: () => this.snapshotAgyHostPtys(),
         claudePaneOf: (pty) => this.claudePaneOf(pty),
-        readLiveTerminalScreenLines: (ptyId) =>
-          this.readHeadlessVisibleTerminalState(ptyId).then(
-            (state) => state?.lines ?? null,
-            () => null
-          ),
         sleepingAgentSessionForPane: (worktreeId, paneKey) =>
           this.getWorkspaceSessionForWorktree(worktreeId)?.sleepingAgentSessionsByPaneKey?.[
             paneKey
@@ -277,7 +272,6 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
   abstract prepareStructuredAgentLaunchAccountHome(
     ...args: Parameters<CreateSupport['prepareStructuredAgentLaunchAccountHome']>
   ): ReturnType<CreateSupport['prepareStructuredAgentLaunchAccountHome']>
-  abstract codexSystemDefaultHomeSelected(): boolean
   protected abstract assertStructuredChatAcquireAdmissible(
     record: AgentSessionRecord
   ): Promise<void>

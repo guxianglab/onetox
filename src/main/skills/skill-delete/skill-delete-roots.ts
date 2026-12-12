@@ -1,14 +1,7 @@
 import { homedir } from 'node:os'
-import { posix as pathPosix } from 'node:path'
 import type { Repo } from '../../../shared/repository/repo-types'
-import {
-  POSIX_SKILL_PATH_SEMANTICS,
-  nativeSkillPathSemantics,
-  type SkillPathSemantics
-} from '../../../shared/skills/paths/skill-path-containment'
-import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
+import { nativeSkillPathSemantics, type SkillPathSemantics } from '../../../shared/skills/paths/skill-path-containment'
 import { discoverClaudePluginSkillSources } from '../discovery/claude-plugin-skill-sources'
-import { discoverClaudePluginSkillSourcesInWsl } from '../discovery/claude-plugin-skill-sources-wsl'
 import {
   buildSkillDiscoverySources,
   type SkillScanRoot
@@ -30,27 +23,6 @@ export async function buildSkillDeleteRootSet(input: {
   providerRootOverrides?: SkillProviderRootOverrides
   homeDir?: string
 }): Promise<SkillDeleteRootSet> {
-  if (input.target.kind === 'wsl') {
-    const { distro, homeDir } = input.target
-    const cwd = input.target.cwd ?? homeDir
-    return {
-      roots: [
-        ...buildSkillDiscoverySources({
-          homeDir,
-          cwd,
-          repos: [],
-          pathApi: pathPosix,
-          providerRootOverrides: input.providerRootOverrides
-        }),
-        // Plugin metadata only enriches roots; read failure must not mark every skill unowned.
-        ...(await discoverClaudePluginSkillSourcesInWsl({ distro, homeDir, cwd }).catch(() => []))
-      ],
-      // A WSL runtime is POSIX and case-sensitive even though the process is win32.
-      semantics: POSIX_SKILL_PATH_SEMANTICS,
-      toFilesystemPath: (path) => toWindowsWslPath(path, distro)
-    }
-  }
-
   const home = input.homeDir ?? homedir()
   const cwd = input.target.cwd
   return {

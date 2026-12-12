@@ -23,7 +23,6 @@ import { managedGenerationBinary } from './execution/managed-generation-binary'
 import { runCancelableLocalGeneration } from './execution/source-control-generation-lanes'
 import { runOpenCodeTextTask } from '../opencode/text-tasks/opencode-text-task'
 import { cleanAgentAnswer, emptyResultFailure } from './failures/source-control-agent-failure'
-import { runRemoteSourceControlPlan } from './execution/source-control-remote-generation'
 import type {
   CommitMessageGenerationTarget,
   InternalTextGenerationResult,
@@ -102,13 +101,7 @@ export async function runGenerationRequest(input: {
   const launch = (
     plan: CommitMessagePlan<GenerationArgument>
   ): Promise<InternalTextGenerationResult> =>
-    input.target.kind === 'remote'
-      ? runRemoteSourceControlPlan({
-          plan: plainPlan(plan),
-          target: input.target,
-          operation: input.operation
-        })
-      : plan.openCodeTask
+    plan.openCodeTask
         ? runOpenCodeTextTask({
             plan: plainPlan(plan),
             target: input.target,

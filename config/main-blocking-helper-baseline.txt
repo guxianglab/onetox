@@ -1343,7 +1343,6 @@
 3 src/main/text-generation/execution/source-control-agent-launch.ts
 1 src/main/text-generation/execution/source-control-local-generation.ts
 2 src/main/text-generation/execution/source-control-local-process.ts
-1 src/main/text-generation/execution/source-control-remote-generation.ts
 4 src/main/text-generation/execution/source-control-supervised-agent-spawn.ts
 1 src/main/text-generation/failures/kimi-generation-failure.ts
 4 src/main/text-generation/failures/source-control-agent-failure.ts

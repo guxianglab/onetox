@@ -38,15 +38,6 @@ export type GeneratePullRequestFieldsResult<TFields> =
       branchChangedByPreparation?: boolean
     } & TextGenerationFailureFields)
 
-export type RemoteCommitMessageExecResult = {
-  stdout: string
-  stderr: string
-  exitCode: number | null
-  timedOut: boolean
-  canceled?: boolean
-  spawnError?: string
-}
-
 export type TextGenerationOperation =
   | 'commit-message'
   | 'pull-request-fields'
@@ -58,17 +49,6 @@ export type TextGenerationOperation =
 
 export type CommitMessageGenerationTarget =
   | { kind: 'local'; cwd: string; env?: NodeJS.ProcessEnv; wslDistro?: string; laneId?: string }
-  | {
-      kind: 'remote'
-      cwd: string
-      execute: (
-        plan: CommitMessagePlan,
-        cwd: string,
-        timeoutMs: number,
-        operation: TextGenerationOperation
-      ) => Promise<RemoteCommitMessageExecResult>
-      missingBinaryLocation: string
-    }
 
 export type InternalTextGenerationResult =
   | { success: true; rawOutput: string; agentLabel?: string }
@@ -112,8 +92,6 @@ export type SpawnedSourceControlAgentProcess = Pick<
   }
 
 export type LocalGenerationTarget = Extract<CommitMessageGenerationTarget, { kind: 'local' }>
-export type RemoteGenerationTarget = Extract<CommitMessageGenerationTarget, { kind: 'remote' }>
-
 export type SourceControlAgentSpawnInput = {
   binary: string
   args: string[]
