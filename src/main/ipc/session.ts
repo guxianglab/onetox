@@ -103,14 +103,13 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
       if (!stored || !own) {
         return { status: 'skipped' }
       }
-      const save = own
       const next = ORCA_LAYOUT_OWNER_IS_MAIN
         ? sessionForMain(
-            save,
+            own,
             hostId,
             withoutTeammateWindowView(parseWindowViewRecord(options?.view))
           )
-        : windowSaveKeepingMainSleepRecords(stored, save, 'set')
+        : windowSaveKeepingMainSleepRecords(stored, own, 'set')
       store.setWorkspaceSession(next, hostId)
       return { status: 'applied' }
     }
