@@ -36,14 +36,8 @@ import {
   usageLimitAutoContinueSwitchDeps
 } from './usage-limit-account-usage'
 import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
-import { continuesAfterUsageLimit } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
-import { hostSleepKey } from '../../terminal/stop/worktree-terminal-sleep-key'
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
-import type { AutomaticSwitchProvider } from '../../../providers/accounts/automatic-switch-adapter'
-import {
-  AutomaticPaneMover,
-  type AutomaticPaneMoveDeps
-} from '../../session-lifecycle/projection/automatic-pane-move'
+import { hostSleepKey } from '../../terminal/stop/worktree-terminal-sleep-key'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
 type CreateSupport = OrcaRuntimeWithGetStructuredAgentSessionCreateSupport
@@ -112,7 +106,6 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
   }
 
   protected override retirePtyAgentLaunchAuthority(ptyId: string, confirmedExit?: boolean): void {
-    this.cachedAutomaticSwitch?.paneMover.notePtyExited(ptyId)
     super.retirePtyAgentLaunchAuthority(ptyId, confirmedExit)
   }
 
@@ -126,35 +119,12 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
       claudeLaunchEnv: (value) => this.structuredAgentLaunchEnv('claude', value)
     })
     const accountSources = sources
-    const stateKey = (provider: AutomaticAccountSwitchProvider, now: number, extra = '') => {
-      const activeCooldowns = Object.entries(settings().accountCooldowns?.[provider] ?? {})
-        .filter(([, until]) => Number.isFinite(until) && until > now)
-        .map(([key]) => key)
-        .sort()
-        .join(',')
-      return `${accountSources.accountWitness(provider)}:${activeCooldowns}${extra}`
-    }
-    const paneMove: AutomaticPaneMoveDeps = {
-      isSwitchingEnabled: () => settings().automaticAccountSwitching === true,
-      continuesAfterUsageLimit: () => continuesAfterUsageLimit(settings()),
-      beforeIdleMove: (paneKey) => this.terminalWorkerTurnStops.reportRestingPane(paneKey, true),
-      phaseOf: (paneKey) => this.agentTransitions.phaseOf(paneKey),
-      restartRefusalBeforeStop: (pty) => this.restartRefusalBeforeStop(pty),
-      restartAgentPaneInPlace: (...args) => this.restartAgentPaneInPlace(...args)
-    }
-    const paneMover = new AutomaticPaneMover(paneMove)
-    this.requireStore().onSettingsChanged?.((updates) => {
-      if ('automaticAccountSwitching' in updates && updates.automaticAccountSwitching !== true) {
-        paneMover.clearHolderSnapshots()
-      }
-    })
-    // The Claude/Codex/Antigravity account switchers are gone; the runtime keeps the pane mover
-    // and cooldown reads, and no adapter can ever match.
+    // The Claude/Codex/Antigravity account switchers are gone; no adapter can ever match.
     return {
       adapters: new Map(),
-      paneMover,
       accountSources,
-      readCooldowns: (provider: AutomaticSwitchProvider) => settings().accountCooldowns?.[provider]
+      readCooldowns: (provider: AutomaticAccountSwitchProvider) =>
+        settings().accountCooldowns?.[provider]
     }
   }
 

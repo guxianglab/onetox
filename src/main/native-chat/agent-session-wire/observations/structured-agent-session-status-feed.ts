@@ -20,7 +20,6 @@ import {
   releasedStructuredStatusSummary,
   retainedStructuredStatusSummaries,
   structuredAgentSessionStatusSummary,
-  heldStatusSummaries,
   withoutUsageLimitSwitch
 } from './structured-agent-session-status-summary'
 import { structuredStatusChildWorkFields } from './structured-agent-session-status-child-work'
@@ -190,17 +189,7 @@ export class StructuredAgentSessionStatusFeed {
   ): void {
     const record = this.deps.getConversation(sessionId)
     this.retireSettledChildrenOnNewTurn(sessionId, session, projection.acceptedSendKey)
-    const switchHold = this.deps.switchHoldsEnd?.(sessionId, projection.usageLimitCut) ?? false
-    const pendingSwitch = switchHold !== false && switchHold !== 'moved'
-    const usageLimitContinue = pendingSwitch
-      ? undefined
-      : this.deps.readUsageLimitContinue?.(sessionId, projection.usageLimitCut)
-    const switchHeld =
-      pendingSwitch ||
-      (switchHold === 'moved' &&
-        usageLimitContinue?.state === 'scheduled' &&
-        usageLimitContinue.limitedAccount === undefined &&
-        (usageLimitContinue.continueAt ?? usageLimitContinue.resetsAt) <= this.deps.now())
+    const usageLimitContinue = this.deps.readUsageLimitContinue?.(sessionId, projection.usageLimitCut)
     const rawSummary = structuredAgentSessionStatusSummary({
       sessionId,
       session,
@@ -209,43 +198,41 @@ export class StructuredAgentSessionStatusFeed {
       record,
       state: projection.state,
       stopping: projection.stopping,
-      usageLimitContinue: switchHeld ? undefined : usageLimitContinue,
+      usageLimitContinue,
       runningPermissionMode: this.deps.runningPermissionMode?.(sessionId),
       childWork: this.childWorkFields(sessionId, session.params.provider),
       namingFailure: this.deps.namingFailure?.(sessionId),
       now: this.deps.now
     })
-    const cut = projection.usageLimitCut
-    const { held, summary } = heldStatusSummaries(rawSummary, switchHeld, switchHold, cut)
-    notifyStructuredStatusPublication(this.deps, held)
+    notifyStructuredStatusPublication(this.deps, rawSummary)
     const publication = this.published.get(sessionId)
     const previous = publication?.summary
-    const summaryChanged = !previous || !structuredStatusSummariesEqual(previous, summary)
+    const summaryChanged = !previous || !structuredStatusSummariesEqual(previous, rawSummary)
     const inputChanged = publication?.firstInputSubmissionKey !== projection.firstInputSubmissionKey
-    const reportOnly = !inputChanged && permissionReportOnly(previous, summary)
+    const reportOnly = !inputChanged && permissionReportOnly(previous, rawSummary)
     if (!summaryChanged && !inputChanged) {
       if (publication) {
         // Keep the journal clock current for explicit reads without broadcasting duplicate statuses.
-        publication.summary = summary
+        publication.summary = rawSummary
         publication.work = projection.work ?? publication.work
       }
       if (!this.ownership.matchesLocation(sessionId, session.params.location)) {
-        this.sink(held, this.deps.rowRetired?.(sessionId) ? undefined : session.params.location)
+        this.sink(rawSummary, this.deps.rowRetired?.(sessionId) ? undefined : session.params.location)
       }
       return
     }
     this.published.set(sessionId, {
-      summary,
+      summary: rawSummary,
       firstInputSubmissionKey: projection.firstInputSubmissionKey,
       ...(projection.work ? { work: projection.work } : {})
     })
     if (summaryChanged) {
       if (!reportOnly || !this.ownership.matchesLocation(sessionId, session.params.location)) {
-        this.sink(held, this.deps.rowRetired?.(sessionId) ? undefined : session.params.location)
+        this.sink(rawSummary, this.deps.rowRetired?.(sessionId) ? undefined : session.params.location)
       }
-      this.broadcast({ type: 'status', session: summary })
+      this.broadcast({ type: 'status', session: rawSummary })
     }
-    notifyStructuredStatusObservers(this.deps, held, withoutUsageLimitSwitch(previous), {
+    notifyStructuredStatusObservers(this.deps, rawSummary, withoutUsageLimitSwitch(previous), {
       reportOnly,
       replay: options?.replay === true,
       firstInputSubmissionKey: projection.firstInputSubmissionKey
