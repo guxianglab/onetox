@@ -1,5 +1,4 @@
 import type { WebContents } from 'electron'
-import { isWslPath } from '../../../wsl/filesystem/unc-path-access'
 import type { FsWatchPausedPayload } from '../../../../shared/file-watch/filesystem-change-event'
 import { watcherLifecycleState } from './filesystem-watcher-lifecycle-state'
 

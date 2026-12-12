@@ -1,7 +1,7 @@
 import type SyncDatabase from '../../../sqlite/sync-database'
-import { columnExists, tableExists } from '../../../opencode-usage/schema-helpers'
-import { parseJsonObject } from '../../../ai-vault/parsing/session-json-object'
-import { asRecord } from '../../../ai-vault/parsing/session-record-fields'
+import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-helpers'
+import { parseJsonObject } from '../../transcript-decoding/session-json-object'
+import { asRecord } from '../../transcript-decoding/session-record-fields'
 
 // OpenCode 2.4 saves each assistant part as a session_part row and leaves the message's
 // `content` empty; 2.3.x rows keep their parts inline and are returned untouched.

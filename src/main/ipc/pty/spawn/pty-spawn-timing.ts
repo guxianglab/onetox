@@ -1,4 +1,3 @@
-import { startSpan } from '../../../observability/tracer'
 
 // Opt-in phase timing attributes spawn latency without tracing; mark actual spans to avoid blaming env assembly for auth/hook prep.
 

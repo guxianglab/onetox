@@ -1,6 +1,5 @@
 import { ipcMain, shell } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { systemBrowserUrlForForward } from '../../ports/forwarded-url-system-browser'
 import {
   isForwardedUrlOpenRequest,
   type ForwardedUrlOpenResult

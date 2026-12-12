@@ -8,7 +8,6 @@ import {
 } from './runtime-environment-removal-hooks'
 import { clearRuntimeEnvironmentCapabilityEvidence } from '../connections/runtime-environment-capability-evidence'
 import { clearRuntimeEnvironmentManualDisconnect } from '../connectivity/runtime-environment-manual-disconnect'
-import { forgetPairedPortForwards } from '../../../ports/paired-forwards/paired-port-forwards'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId

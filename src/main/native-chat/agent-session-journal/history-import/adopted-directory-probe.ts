@@ -4,7 +4,7 @@ import { nodeModeEnv } from '../../../../shared/runtime/install-sibling-require'
 import {
   pickAllowedEnv,
   RUNTIME_ENV_ALLOWLIST
-} from '../../../ai-vault/scan-service/session-scanner-service-env'
+} from '../../transcript-filesystem/process/child-process-env'
 
 export const ADOPTED_DIRECTORY_PROBE_TIMEOUT_MS = 5_000
 export const ADOPTED_DIRECTORY_PROBE_MAX_OUTPUT_BYTES = 4_096

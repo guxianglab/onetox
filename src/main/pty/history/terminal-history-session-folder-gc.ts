@@ -1,7 +1,6 @@
 // Daemon session folders record no owner in meta.json; their name is the session id, which embeds the worktree id.
 
 import { lstat, stat } from 'node:fs/promises'
-import { isWslBackedPath } from '../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { dirname, resolve } from 'node:path'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { parsePtySessionId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'

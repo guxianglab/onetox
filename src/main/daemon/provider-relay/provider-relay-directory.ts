@@ -2,7 +2,7 @@ import { lstat, mkdir, readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { supportsPosixFileModes } from '../endpoint/publication/daemon-private-file-modes'
 import type { spawnManagedProviderProcess } from '../../provider-process/managed-provider-process'
-import type { createClaudeChildTreeReaper } from '../../claude/child-process/claude-agent-sdk-exit-proof'
+import type { createClaudeChildTreeReaper } from './provider-child-tree-reaper'
 
 const RELAY_SPOOL_NAME = /^r-(\d+)-[0-9a-f-]{36}\.ndjson(?:\.line|\.compact)?$/
 
@@ -38,7 +38,7 @@ export async function prepareProviderRelayDirectory(
   ] = await Promise.all([
     import('../../provider-process/managed-provider-process'),
     import('../../provider-process/provider-ownership-journal'),
-    import('../../claude/child-process/claude-agent-sdk-exit-proof')
+    import('./provider-child-tree-reaper')
   ])
   installProviderOwnershipDirectory(journal)
   await removeDeadOwnersSpools(directory)
