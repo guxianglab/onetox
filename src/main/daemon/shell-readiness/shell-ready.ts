@@ -7,7 +7,6 @@ import {
   isPowerShellExecutableName
 } from '../../pty/shell-startup/powershell-osc133-bootstrap'
 import { getFishCodexShellLaunchPreflight } from '../../../shared/shell/launch/agents/codex-shell-function'
-import { getFishClaudeShellFunction } from '../../../shared/shell/launch/agents/claude-shell-function'
 import { getFishXdgDataDirsLaunchEnv } from '../../pty/shell-startup/fish-xdg-data-dirs-handoff'
 import { getFishShellReadyInitCommand } from '../../pty/shell-startup/shell-templates'
 import {
@@ -27,7 +26,6 @@ import {
 } from '../../pty/shell-startup/zsh-wrapper-dir-ownership'
 import { SHELL_READY_MARKER } from './daemon-shell-ready-marker'
 import { isWslShellName } from '../../../shared/shell/launch/local-windows-terminal-runtime'
-import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 
 const ORCA_USER_DATA_PATH_ENV = 'ORCA_USER_DATA_PATH'
 
@@ -139,7 +137,6 @@ export function addWslShellReadyFeatureEnv(
     return
   }
   env[SHELL_STARTUP_FEATURE_ENV] = encodeShellStartupFeatures(['ready'])
-  addWslEnvKeys(env, [`${SHELL_STARTUP_FEATURE_ENV}/u`])
 }
 
 export type ShellLaunchConfig = {
@@ -222,7 +219,7 @@ export function getShellLaunchConfig(
       args: [
         '-l',
         '-C',
-        `${getFishShellReadyInitCommand(SHELL_READY_MARKER, features.includes('ready'))}\n${getFishCodexShellLaunchPreflight() + getFishClaudeShellFunction()}`
+        `${getFishShellReadyInitCommand(SHELL_READY_MARKER, features.includes('ready'))}\n${getFishCodexShellLaunchPreflight()}`
       ],
       env: {},
       supportsReadyMarker: features.includes('ready')

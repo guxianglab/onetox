@@ -2,7 +2,6 @@ import { BASH_CWD_REPORT_BLOCK } from '../../pty/shell-startup/shell-cwd-report'
 import { ORCA_CLI_POSIX_PATH_RESTORE } from '../../../shared/shell/launch/orca-cli-shell-path'
 import { MANAGED_DATA_ACCOUNT_POSIX_RESTORE } from '../../../shared/shell/launch/agents/managed-data-account-shell'
 import { getPosixCodexShellLaunchPreflight } from '../../../shared/shell/launch/agents/codex-shell-function'
-import { getPosixClaudeShellFunction } from '../../../shared/shell/launch/agents/claude-shell-function'
 import { BASH_PROMPT_COMMAND_COMPOSITION_BLOCK } from '../../pty/shell-startup/bash-prompt-command-composition'
 import {
   BASH_FEATURE_CHANNEL_BLOCK,
@@ -51,7 +50,7 @@ ${MANAGED_DATA_ACCOUNT_POSIX_RESTORE}
 [[ -n "\${ORCA_MIMOCODE_CONFIG_DIR:-}" ]] && export MIMOCODE_CONFIG_DIR="\${ORCA_MIMOCODE_CONFIG_DIR}"
 # Preserve the managed CODEX_HOME after user profiles.
 [[ -n "\${ORCA_CODEX_HOME:-}" ]] && export CODEX_HOME="\${ORCA_CODEX_HOME}"
-${getPosixCodexShellLaunchPreflight() + getPosixClaudeShellFunction()}
+${getPosixCodexShellLaunchPreflight()}
 if [[ -n "$__orca_want_markers" || -n "$__orca_ready_marker" ]]; then
 ${BASH_CWD_REPORT_BLOCK}
 # OSC 133 C/D clears stale agent status when a CLI exits without a stop hook.

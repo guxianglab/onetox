@@ -20,7 +20,9 @@ import {
   type SendSettlementJournal
 } from '../delivery/structured-agent-session-send-settlement'
 import { createStructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
-import { claudeAndCodexDeclared } from '../providers/testing/structured-agent-session-adapter-router.test-fixture'
+import { ACP_LAUNCH_SPECS } from '../../../acp/launch/acp-launch-registry'
+import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
+import { structuredAgentsDeclaringNothing } from '../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
 import { settledVerdict } from './structured-agent-session-continuation-verdict'
 import {
@@ -359,7 +361,9 @@ async function createRestartHarness(input: {
       adapter,
       recoveryCapsule: capsule,
       logger: createStructuredAgentSessionLogger(),
-      agents: claudeAndCodexDeclared(),
+      agents: structuredAgentsDeclaringNothing(
+        ACP_LAUNCH_SPECS.map((spec) => acpStructuredAgentDefinition(spec))
+      ),
       journalDatabase
     },
     sessionsMap,

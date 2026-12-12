@@ -84,7 +84,6 @@ export async function acquireOwner(
     const acquired = await input.adapter
       .acquire({
         ...attempt,
-        ...(input.recordPhase ? { recordPhase: input.recordPhase } : {}),
         onSpawned: async (process) => {
           progress?.spawned()
           record = await input.store.commitProcessIdentity({

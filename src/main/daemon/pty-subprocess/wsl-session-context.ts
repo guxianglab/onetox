@@ -1,13 +1,21 @@
 import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
 import { isWslShellName } from '../../../shared/shell/launch/local-windows-terminal-runtime'
-import { getDefaultWslDistro } from '../../wsl/discovery/distro-catalog'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
-import { parsePtySessionId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
+import { parsePtySessionId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 
 export type WslSessionContext = {
   distro: string
   treatPosixCwdAsWsl: true
+}
+
+/** Windows-only: a guest path is only a WSL UNC on win32. */
+function parseWslPath(
+  windowsPath: string
+): ReturnType<typeof parseWslUncPath> {
+  if (process.platform !== 'win32') {
+    return null
+  }
+  return parseWslUncPath(windowsPath)
 }
 
 export function getWslContextFromSessionId(sessionId: string): WslSessionContext | undefined {
@@ -42,8 +50,7 @@ export function resolveWslSessionContext(args: {
   return (
     (args.sessionId ? getWslContextFromSessionId(args.sessionId) : undefined) ??
     (isWslShellName(args.shellOverride)
-      ? (getWslContextFromPreferredDistro(args.terminalWindowsWslDistro) ??
-        getWslContextFromPreferredDistro(getDefaultWslDistro()))
+      ? getWslContextFromPreferredDistro(args.terminalWindowsWslDistro)
       : undefined)
   )
 }

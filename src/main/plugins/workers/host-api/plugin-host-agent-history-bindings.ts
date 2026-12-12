@@ -9,10 +9,6 @@ import { pluginAgentSessionIdSchema } from '../../../../shared/plugins/workers/p
 import { pluginWorkspaceId } from '../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import {
-  aiVaultHistoryAgents,
-  isAiVaultAgent
-} from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import {
   bind,
   type BoundPluginHostMethod,
   type PluginHostMethodContext
@@ -79,10 +75,7 @@ function runningSessions(rows: readonly PluginAgentStatusRow[]): Set<string> {
 
 /** One OpenCode store holds both versions' sessions, which panes and history may label apart. */
 function isRunning(session: PluginHistorySession, running: ReadonlySet<string>): boolean {
-  const agents = isAiVaultAgent(session.agent)
-    ? aiVaultHistoryAgents(session.agent)
-    : [session.agent]
-  return agents.some((agent) => running.has(`${agent}\0${session.sessionId}`))
+  return running.has(`${session.agent}\0${session.sessionId}`)
 }
 
 function publicSession(

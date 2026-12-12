@@ -1,10 +1,8 @@
 import { mergeCommandEnvironment } from '../../../shared/shell/launch/command-environment'
 import { textGenerationFailure } from '../../../shared/text-generation/text-generation-failure-copy'
 import { cleanAgentAnswer } from '../../text-generation/failures/source-control-agent-failure'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import type { CommitMessagePlan } from '../../../shared/source-control/ai/generation/commit-message-plan'
 import { OpenCodeTextTaskError, runOwnedOpenCodeTextTask } from './opencode-owned-text-task'
-import { runOpenCodeWslTextTask } from './wsl/opencode-wsl-text-task'
 import { killSourceControlAgentProcess } from '../../text-generation/execution/source-control-agent-termination'
 import {
   clearLocalGenerationCancelToken,
@@ -49,10 +47,6 @@ export async function runOpenCodeTextTask(input: {
       cancel()
       canceled.signal.throwIfAborted()
     }
-    const distro =
-      process.platform === 'win32'
-        ? wslDistroForCommand(input.target.cwd, input.target.wslDistro)
-        : null
     const common = {
       binary: input.plan.binary,
       prefixArgs: task.prefixArgs,
@@ -63,27 +57,15 @@ export async function runOpenCodeTextTask(input: {
       operation: input.operation,
       signal
     }
-    const rawOutput = distro
-      ? await runOpenCodeWslTextTask(
-          {
-            ...common,
-            distro,
-            env: input.target.env,
-            commandEnv: input.plan.env,
-            timeoutMs: totalTimeoutMs,
-            shouldExecute: input.shouldExecute
-          },
-          { spawnAgent: input.spawnAgent }
-        )
-      : await runOwnedOpenCodeTextTask({
-          ...common,
-          env:
-            mergeCommandEnvironment(input.target.env, input.plan.env, process.platform) ??
-            processEnvWithoutAgentSession(),
-          spawn: input.spawnAgent,
-          stop: killSourceControlAgentProcess,
-          shouldExecute: input.shouldExecute
-        })
+    const rawOutput = await runOwnedOpenCodeTextTask({
+      ...common,
+      env:
+        mergeCommandEnvironment(input.target.env, input.plan.env, process.platform) ??
+        processEnvWithoutAgentSession(),
+      spawn: input.spawnAgent,
+      stop: killSourceControlAgentProcess,
+      shouldExecute: input.shouldExecute
+    })
     const cleaned = cleanAgentAnswer(rawOutput, input.operation)
     if (!cleaned) {
       throw new OpenCodeTextTaskError('session')

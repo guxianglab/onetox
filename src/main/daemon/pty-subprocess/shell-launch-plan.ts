@@ -3,11 +3,6 @@ import {
   isWindowsGitBashShellPath,
   resolveWindowsGitBashShellPath
 } from '../../pty/shell-startup/git-bash'
-import {
-  isHostCodexHomeForWsl,
-  isWslCodexHomeForHost
-} from '../../pty/shell-startup/codex-home-wsl-env'
-import { addOrcaWslInteropEnv } from '../../pty/shell-startup/wsl-orca-env'
 import { seedStartupPromptSuppressionEnv } from '../../pty/shell-startup/shell-startup-prompt-suppression-env'
 import {
   resolveSafePtyDefaultCwd,
@@ -24,22 +19,12 @@ import {
 } from '../../providers/shell-launch/windows/shell-args'
 import { resolveUnixShellPath } from '../../providers/local-pty/local-pty-executable-spawn'
 import { selectShellStartupFeatures } from '../../pty/shell-startup/shell-startup-features'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
-import { addTerminalHandleToWslEnv, addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 import {
   recognizeAgentProcessFromCommandLine,
   type RecognizedAgentProcess
 } from '../../../shared/agent-status/process/agent-process-recognition'
-import {
-  CLAUDE_INJECTED_CONFIG_DIR_ENV,
-  CLAUDE_PROFILE_POINTER_ENV
-} from '../../../shared/agent-accounts/claude/claude-profile-routing'
 import { isWindowsGitBashShell } from '../../../shared/shell/launch/windows-terminal-shell'
-import {
-  addWslShellReadyFeatureEnv,
-  getShellLaunchConfig,
-  resolvePtyShellPath
-} from '../shell-readiness/shell-ready'
+import { getShellLaunchConfig, resolvePtyShellPath } from '../shell-readiness/shell-ready'
 import { resolveWslSessionContext } from './wsl-session-context'
 import { finalizeDaemonPtyEnvironment, rescrubDaemonPtyEnvironment } from './spawn-environment'
 import type { PtySubprocessOptions } from './pty-subprocess'
@@ -125,57 +110,6 @@ export function createPtyShellLaunchPlan(
     if (isWindowsGitBashShellPath(shellPath)) {
       env.CHERE_INVOKING ??= '1'
     }
-    const codexHomeWslInfo = env.CODEX_HOME ? parseWslPath(env.CODEX_HOME) : null
-    if (pathWin32.basename(shellPath).toLowerCase() === 'wsl.exe') {
-      if (codexHomeWslInfo) {
-        const launchWslDistro = resolvedWslContext?.distro
-        if (launchWslDistro && launchWslDistro !== codexHomeWslInfo.distro) {
-          delete env.CODEX_HOME
-          delete env.ORCA_CODEX_HOME
-        } else {
-          env.CODEX_HOME = codexHomeWslInfo.linuxPath
-          env.ORCA_CODEX_HOME = codexHomeWslInfo.linuxPath
-          addWslEnvKeys(env, ['CODEX_HOME', 'ORCA_CODEX_HOME'])
-          if (!launchWslDistro) {
-            const resolved = resolveWindowsShellLaunchArgs(
-              shellPath,
-              requestedCwd,
-              resolveSafePtyDefaultCwd(),
-              { distro: codexHomeWslInfo.distro },
-              opts.command,
-              env.ORCA_CODEX_LAUNCH_PREFLIGHT
-            )
-            shellArgs = resolved.shellArgs
-            spawnCwd = resolved.effectiveCwd
-            validationCwd = resolved.validationCwd
-            startupCommandDeliveredInShellArgs =
-              resolved.startupCommandDeliveredInShellArgs === true
-          }
-        }
-      } else if (isHostCodexHomeForWsl(env.CODEX_HOME)) {
-        delete env.CODEX_HOME
-        delete env.ORCA_CODEX_HOME
-      } else if (env.CODEX_HOME) {
-        addWslEnvKeys(env, ['CODEX_HOME', 'ORCA_CODEX_HOME'])
-      }
-      if (env.CLAUDE_CONFIG_DIR) {
-        addWslEnvKeys(env, ['CLAUDE_CONFIG_DIR'])
-      }
-      if (env[CLAUDE_PROFILE_POINTER_ENV]) {
-        addWslEnvKeys(env, [CLAUDE_PROFILE_POINTER_ENV, CLAUDE_INJECTED_CONFIG_DIR_ENV])
-      }
-      if (opts.env?.KITTY_WINDOW_ID !== undefined && env.KITTY_WINDOW_ID !== undefined) {
-        addWslEnvKeys(env, ['KITTY_WINDOW_ID/u'])
-      }
-    } else if (codexHomeWslInfo || isWslCodexHomeForHost(env.CODEX_HOME)) {
-      delete env.CODEX_HOME
-      delete env.ORCA_CODEX_HOME
-    }
-    if (pathWin32.basename(shellPath).toLowerCase() === 'wsl.exe') {
-      addOrcaWslInteropEnv(env)
-      addWslShellReadyFeatureEnv(env, Boolean(opts.command))
-    }
-    addTerminalHandleToWslEnv(env)
   } else {
     rescrubDaemonPtyEnvironment(env, opts)
     const preferredShellPath = shellPath

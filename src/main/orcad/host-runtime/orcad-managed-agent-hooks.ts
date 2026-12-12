@@ -1,5 +1,3 @@
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { adoptLoginShellAgentHomes } from '../../agent-hooks/installation/agent-home-login-shell'
 import { hydrateAgentCliShellPath } from '../../agent-hooks/installation/local-agent-cli-presence'
 import {
   isAgentStatusHooksEnabled

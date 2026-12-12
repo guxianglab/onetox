@@ -1,6 +1,5 @@
 import type { StructuredAgentResolutionOperation } from '../agent-launch/structured-agent-command-resolution'
 import type { AgentModelCatalogListingAdmission } from './agent-model-catalog-admission'
-import { startSpan } from '../../observability/tracer'
 import {
   agentModelCatalogProbeUnavailability,
   AgentModelCatalogListingStoppedError
@@ -176,7 +175,6 @@ export function refreshAgentModelCatalogListing(input: {
   if (signal?.aborted || !flight.current()) {
     retire()
   }
-  const span = startSpan('agentModelCatalog.discovery', { attributes: { agent, lister: 'probe' } })
   void Promise.resolve().then(async () => {
     let release: (() => void) | undefined
     let entry: AgentModelCatalogEntry | null = null
@@ -231,11 +229,9 @@ export function refreshAgentModelCatalogListing(input: {
     try {
       release = await admission?.acquire(0, stopped.signal)
       if (!current()) {
-        span.end()
         return
       }
       admitted = true
-      span.setAttribute('queuedMs', Date.now() - queuedAt)
       held = true
       setDeadline(undefined)
       const owner: StructuredAgentResolutionOperation = {
@@ -253,7 +249,6 @@ export function refreshAgentModelCatalogListing(input: {
           return
         }
         deferred = undefined
-        span.setAttribute('models', success.models.length)
         publish(success, success.accountKnown ?? (lastSuccess ? lastAccountKnown : true), true)
         const attempted = new Set(success.attemptedModels ?? targets ?? [])
         for (const target of attempted) {
@@ -272,9 +267,7 @@ export function refreshAgentModelCatalogListing(input: {
       if (current()) {
         flight.finish(entry)
       }
-      span.end()
     } catch (error) {
-      span.fail(error instanceof Error ? error : String(error))
       if (
         current() &&
         !stopped.signal.aborted &&

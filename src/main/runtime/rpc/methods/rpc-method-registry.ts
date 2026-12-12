@@ -8,7 +8,6 @@ import { REPO_METHODS } from './projects/repo'
 import { WORKTREE_METHODS } from './workspaces/worktree'
 import { SESSION_TAB_METHODS } from './session-tabs/session-tabs'
 import { BOT_RPC_METHODS } from './bot-rpc-methods'
-import { CONNECTOR_METHODS } from './connectors/connector'
 import { GITLAB_METHODS } from './source-control/gitlab/gitlab'
 import { HOSTED_REVIEW_METHODS } from './source-control/reviews/hosted-review'
 import { COMPUTER_METHODS } from './computer/computer'
@@ -31,8 +30,6 @@ import { WORKSPACE_PORT_METHODS } from './workspace-ports/workspace-ports'
 import { NETWORK_PORT_FORWARD_METHODS } from './workspace-ports/network-port-forward'
 import { RECIPE_VM_WAKE_METHODS } from './host-management/recipe-vm-wake'
 import { ENVIRONMENT_DOCTOR_METHODS } from './host-management/environment-doctor'
-import { PAIRING_METHODS } from './pairing/pairing'
-import { MOBILE_RELAY_HOSTS_METHODS } from './pairing/mobile-relay-hosts'
 import { ORCHESTRATION_METHODS } from './orchestration/orchestration'
 import { PAIRED_SERVER_ASKS_METHODS } from './paired-server-asks/paired-server-asks-methods'
 import { REFERENCE_METHODS } from './reference/reference'
@@ -82,7 +79,6 @@ const CORE_RPC_METHODS = [
   ...WORKTREE_METHODS,
   ...ARTIFACT_METHODS,
   ...AUTOMATION_METHODS,
-  ...CONNECTOR_METHODS,
   ...MANAGED_RUNTIME_INSTALL_METHODS,
   ...AGENT_CLI_UPDATE_METHODS,
   ...PAIRED_SERVER_ASKS_METHODS,
@@ -128,8 +124,6 @@ const SERVICE_RPC_METHODS = [
   ...NETWORK_PORT_FORWARD_METHODS,
   ...RECIPE_VM_WAKE_METHODS,
   ...ENVIRONMENT_DOCTOR_METHODS,
-  ...PAIRING_METHODS,
-  ...MOBILE_RELAY_HOSTS_METHODS,
   ...ORCHESTRATION_METHODS,
   ...BROWSER_CORE_METHODS,
   ...BROWSER_IDENTITY_METHODS,

@@ -1,5 +1,4 @@
 /** Transport stamps proven scope; unstamped calls are local desktop/owner CLI. Non-owner methods require an explicitly granted permission. */
-import { MOBILE_RPC_METHOD_ALLOWLIST } from '../server/runtime-rpc-mobile-method-allowlist'
 import { teammateMethodClass } from '../../../bots/team-share/teammate-rules'
 import type { RpcMethodPermission, RuntimeDeviceGrant } from './rpc-method-permission'
 import type { RpcMethodShare } from '../../../../shared/bots/bot-share-rpc-methods'
@@ -60,12 +59,8 @@ export function denyRpcMethodForCaller(
   share: RpcMethodShare | undefined
 ): string | null {
   if (scope.kind === 'mobile') {
-    if (!MOBILE_RPC_METHOD_ALLOWLIST.has(methodName)) {
-      return `Method '${methodName}' is not available to mobile clients`
-    }
-    return scope.delegated && permission === 'pairing-admin'
-      ? `Method '${methodName}' is not available to a phone connected through a paired desktop`
-      : null
+    // The mobile client stack is gone: no method is available to a (theoretical) mobile scope.
+    return `Method '${methodName}' is not available to mobile clients`
   }
   if (scope.kind === 'bot-share') {
     // The workspace tier admits by its one table; a chats-only teammate by each method's share rule.

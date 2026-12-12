@@ -1,4 +1,3 @@
-import { addWslEnvKeys } from '../../shared/shell/wsl/wsl-env'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { randomUUID, createHash } from 'node:crypto'
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
@@ -85,7 +84,6 @@ export async function prepareOpenCodePtyLaunch(options: {
   options.envToDelete.splice(options.envToDelete.indexOf('ORCA_OPENCODE_PLUGIN_API'), 1)
   if (
     capabilities.promptMode === 'prefill' &&
-    !options.wsl &&
     launchEnv.ORCA_AGENT_LAUNCH_TOKEN &&
     requestedPrompt &&
     body &&
@@ -154,9 +152,6 @@ export async function prepareOpenCodePtyLaunch(options: {
     if (standalone !== command && needsOpenCodePrivateServer(probeEnv)) {
       command = standalone
     }
-  }
-  if (options.wsl) {
-    addWslEnvKeys(launchEnv, ['ORCA_OPENCODE_PLUGIN_API'])
   }
   return { env: launchEnv, command }
 }

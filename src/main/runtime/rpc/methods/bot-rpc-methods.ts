@@ -8,7 +8,6 @@ import { BOT_LOOK_AROUND_METHODS } from './bots-look-around'
 import { BOT_TIDY_UP_METHODS } from './bots-tidy-up'
 import { BOT_WORK_METHODS } from './bots-work'
 import { BOT_ITEMS_METHODS } from './bots-items'
-import { BOT_CONNECTOR_OFFER_METHOD } from './bots-connector-offer'
 import { BOT_REQUEST_OUTCOME_METHOD } from './bots-request-outcome'
 import { WORKTREE_RELEASE_BOT_HOME_METHOD } from './bots-home-release'
 import { BOT_CREATE_OFFER_METHOD } from './bots-create-offer'
@@ -20,8 +19,6 @@ import { BOT_SHARE_METHODS } from './bots-share'
 import { BOT_TEAM_SHARES_METHODS } from './bots-team-shares'
 import { BOT_SHARE_PHONE_METHODS } from './bots-share-phone'
 import { BOT_SHARE_RECEIVE_METHODS } from './bots-share-receive'
-import { BOT_LINKS_METHODS } from './bots-links'
-import { BOT_CONNECTORS_METHOD } from './bots-connectors'
 import { BOT_TOOLS_METHODS } from './bots-tools'
 import { BOT_TOOLS_HOST_MCP_METHODS } from './bots-tools-host-mcp'
 import { BOT_TOOLS_OWNED_SIGN_IN_METHODS } from './bots-tools-owned-sign-in'
@@ -41,7 +38,6 @@ export const BOT_RPC_METHODS = [
   ...BOT_TIDY_UP_METHODS,
   ...BOT_WORK_METHODS,
   ...BOT_ITEMS_METHODS,
-  BOT_CONNECTOR_OFFER_METHOD,
   BOT_REQUEST_OUTCOME_METHOD,
   WORKTREE_RELEASE_BOT_HOME_METHOD,
   BOT_CREATE_OFFER_METHOD,
@@ -53,8 +49,6 @@ export const BOT_RPC_METHODS = [
   ...BOT_TEAM_SHARES_METHODS,
   ...BOT_SHARE_PHONE_METHODS,
   ...BOT_SHARE_RECEIVE_METHODS,
-  ...BOT_LINKS_METHODS,
-  BOT_CONNECTORS_METHOD,
   ...BOT_TOOLS_METHODS,
   ...BOT_TOOLS_HOST_MCP_METHODS,
   ...BOT_TOOLS_OWNED_SIGN_IN_METHODS,

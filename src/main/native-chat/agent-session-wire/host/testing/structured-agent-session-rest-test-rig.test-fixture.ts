@@ -21,7 +21,9 @@ import type {
   StructuredAgentSessionAdapter
 } from '../../providers/structured-agent-session-adapter'
 import { StructuredAgentSessionHost } from '../structured-agent-session-host'
-import { claudeAndCodexAgents } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
+import { ACP_LAUNCH_SPECS } from '../../../../../../acp/launch/acp-launch-registry'
+import { acpStructuredAgentDefinition } from '../../../../../../acp/session/acp-structured-agent-definitions'
+import { structuredAgentsDeclaringNothing } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import { structuredAgentSessionHeldStarts } from '../../startup/testing/structured-agent-session-held-start.test-fixture'
 import type { StructuredAgentSessionHostDeps } from '../structured-agent-session-host-types'
 import {
@@ -177,7 +179,9 @@ export async function createRestTestRig(
   const starts = structuredAgentSessionHeldStarts(() => rig.host)
   const hostFor = (overrides: Partial<StructuredAgentSessionHostDeps>) =>
     new StructuredAgentSessionHost({
-      agents: claudeAndCodexAgents(),
+      agents: structuredAgentsDeclaringNothing(
+        ACP_LAUNCH_SPECS.map((spec) => acpStructuredAgentDefinition(spec))
+      ),
       logger: createStructuredAgentSessionLogger(),
       store,
       adapter: starts.wrap({

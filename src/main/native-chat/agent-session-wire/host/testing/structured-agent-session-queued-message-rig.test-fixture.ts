@@ -36,7 +36,9 @@ import {
   type RigSendOptions,
   type QueuedRigProviderOptions
 } from './structured-agent-session-queued-message-rig-provider.test-fixture'
-import { claudeAndCodexDeclared } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
+import { ACP_LAUNCH_SPECS } from '../../../../../../acp/launch/acp-launch-registry'
+import { acpStructuredAgentDefinition } from '../../../../../../acp/session/acp-structured-agent-definitions'
+import { structuredAgentsDeclaringNothing } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 
 export const QUEUED_RIG_CALLER = { callerKey: 'client-1' }
 export type QueuedMessageTestRig = Awaited<ReturnType<typeof createQueuedMessageTestRig>>
@@ -72,7 +74,9 @@ export async function createQueuedMessageTestRig(
   const journalDatabase = await openTestAgentSessionDatabase(root)
   const makeHost = () =>
     new StructuredAgentSessionHost({
-      agents: claudeAndCodexDeclared(),
+      agents: structuredAgentsDeclaringNothing(
+        ACP_LAUNCH_SPECS.map((spec) => acpStructuredAgentDefinition(spec))
+      ),
       logger: createStructuredAgentSessionLogger(),
       store,
       adapter,

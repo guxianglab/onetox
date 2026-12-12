@@ -2,8 +2,6 @@ import type {
   HistoryRecoveryContext,
   PendingDaemonSpawnOperation
 } from './daemon-pty-runtime-state'
-import { reportDaemonPtyCwdVerdict } from '../../observability/daemon-adoption-telemetry-event'
-import { observeDaemonRustPtyHostLaunch } from '../../observability/daemon-rust-pty-host-telemetry-event'
 import {
   STABLE_PANE_ATTACH_ONLY_DAEMON_PROTOCOL_VERSION,
   AGENT_SESSION_CLAIM_DAEMON_PROTOCOL_VERSION
@@ -17,7 +15,6 @@ import { resolveDaemonPtyStartupBarrier } from './daemon-pty-startup-barrier-req
 import { resolveHistorySeedSegments } from '../../history/seed-transfer/terminal-history-seed-segments'
 
 import type { DaemonCreateOrAttachResult as CreateOrAttachResult } from '../../protocol/daemon-create-or-attach-result'
-import { normalizeWslColdRestoreCwd } from '../wsl/wsl-cold-restore-cwd'
 import { resolveWslSessionContext } from '../../pty-subprocess/wsl-session-context'
 import { resolveSafePtyDefaultCwd } from '../../../providers/working-directory/default-cwd'
 import { probeRecoveredStartupCwdDirectory } from '../../../ipc/pty/host-env/startup-cwd-directory-exists'
@@ -29,8 +26,6 @@ import {
   injectWslFishHistoryEnv,
   logHistoryInjection
 } from '../../../pty/history/terminal-history'
-import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
-import { holdPassiveRestoreOfStoppedWslDistro } from '../wsl/daemon-wsl-passive-restore-hold'
 
 export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
   // Checked again in doSpawn: retirement can close admission while spawn awaits.
@@ -115,7 +110,6 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
       : injectHistoryEnv(...historyArgs)
     if (wslContext) {
       injectWslFishHistoryEnv(env, opts.worktreeId, wslContext.distro)
-      addWslEnvKeys(env, ['HISTFILE', 'fish_history'])
     }
     logHistoryInjection(opts.worktreeId, result)
     return { ...opts, env }
@@ -186,16 +180,10 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
         return null
       }
       const requestedCwd = opts.cwd ?? resolveSafePtyDefaultCwd()
-      const recoveredCwd = normalizeWslColdRestoreCwd({
-        recoveredCwd: restoreInfo.cwd,
-        requestedCwd,
-        wslDistro: recoveryWslDistro
-      })
+      const recoveredCwd = restoreInfo.cwd
       // Keep an unverified recovered cwd; fall back when the folder probe proves it missing.
       return {
         ...restoreInfo,
-        // Why one probe for WSL too: a stat over \\wsl.localhost waits for a stopped distro and
-        // fails for reasons other than absence, which woke panes blank and at the root.
         cwd:
           recoveredCwd && (await probeRecoveredStartupCwdDirectory(recoveredCwd)) !== false
             ? recoveredCwd
@@ -206,7 +194,6 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
     if (this.killedSessionTombstones.has(sessionId)) {
       throw new TerminalKilledError(sessionId)
     }
-    await holdPassiveRestoreOfStoppedWslDistro(opts, wslDistro)
 
     if (opts.isNewSession) {
       await this.replaceUnhealthyMacResolverDaemonBeforeNewPty()
@@ -263,16 +250,6 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
     }
     activeSpawnContext = context
     const result = await this.createOrAttachSpawn(context, context.historySeedSegments)
-    observeDaemonRustPtyHostLaunch(this.client.getDaemonIdentity(), result.rustPtyHostLaunch)
-    if (result.isNew && !attachOnly) {
-      // Not awaited: the app-side read behind it can sit on an unanswered macOS folder prompt.
-      void reportDaemonPtyCwdVerdict({
-        cwd: context.effectiveCwd,
-        cwdReadableByDaemon: result.cwdReadableByDaemon,
-        pidPath: this.pidPath,
-        daemonIdentity: this.client.getDaemonIdentity()
-      })
-    }
     return this.finishSpawn(context, result)
   }
 

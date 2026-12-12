@@ -3,15 +3,6 @@ import { StaleBundleRecheck } from './stale-bundle-recheck'
 import { DaemonClient } from '../../transport/client/daemon-client'
 import { DaemonPtyInputClosedIncarnations } from './daemon-pty-input-closed-incarnations'
 import { DaemonPtyInventoryObservation } from './daemon-pty-inventory-observation'
-import { createDaemonAuditEligibilityTracker } from '../../observability/daemon-audit-eligibility-event'
-import type {
-  DaemonAuditContext,
-  DaemonAuditObservation
-} from '../../observability/daemon-audit-classifier'
-import type {
-  DaemonAuditTrigger,
-  DaemonEvidenceSource
-} from '../../../../shared/terminal/daemon/daemon-audit-eligibility'
 import { CheckpointSessionQueue } from '../checkpointing/daemon-checkpoint-session-queue'
 import {
   SNAPSHOT_SERIALIZER_FIDELITY_DAEMON_PROTOCOL_VERSION,
@@ -26,7 +17,6 @@ import type { DaemonEndpointIdentity } from '../../protocol/daemon-hello-protoco
 
 import type { ExactDaemonIncarnation } from '../../endpoint/identity/daemon-incarnation-evidence-types'
 import { readDaemonPidRecord } from '../../endpoint/identity/daemon-endpoint-incarnation'
-import { removeDaemonListener } from '../../observability/daemon-listener-registry'
 import type { ParsedDaemonPid } from '../../endpoint/identity/daemon-pid-file-parse'
 
 import type { TakePendingOutputResult } from '../../protocol/daemon-rpc-contract'
@@ -43,10 +33,15 @@ import type {
   DaemonPtyRouterDataEvent,
   DaemonPtyRouterExitEvent
 } from '../../protocol/daemon-pty-router-events'
-import type { ReadRunningWslDistros } from '../wsl/daemon-wsl-bridge-exit'
-import { WslBridgeBootIdentity } from '../wsl/daemon-wsl-bridge-boot-identity'
 
 import type { DaemonPtyAdapterOptions } from './daemon-pty-adapter-options'
+
+function removeListener<T>(listeners: T[], listener: T): void {
+  const index = listeners.indexOf(listener)
+  if (index !== -1) {
+    listeners.splice(index, 1)
+  }
+}
 
 export type PendingDaemonSpawnOperation = {
   exitsBySessionId: Map<string, Omit<DaemonPtyRouterExitEvent, 'id'>[]>
@@ -77,20 +72,14 @@ export type DaemonIdleRetirementResult =
   | { state: 'unverifiable' }
 
 export abstract class DaemonPtyRuntimeState {
-  protected readonly readRunningWslDistros: ReadRunningWslDistros | undefined
-  protected readonly wslBridgeBootIdentity: WslBridgeBootIdentity
   readonly protocolVersion: number
   protected socketPath: string
   protected tokenPath: string
   protected pidPath: string | null
   protected pidRecord: ParsedDaemonPid | null
   protected client: DaemonClient
-  protected auditContext: DaemonAuditContext
   protected lastAuthenticatedIdentity: DaemonEndpointIdentity | null = null
   protected exactDaemonIncarnation: ExactDaemonIncarnation | null = null
-  protected lastAuditObservation: DaemonAuditObservation | null = null
-  protected readonly trackAuditEligibility = createDaemonAuditEligibilityTracker()
-  protected auditObservationListeners: ((observation: DaemonAuditObservation) => void)[] = []
   protected identityChangeListeners: ((event: DaemonIdentityChangeEvent) => void)[] = []
   protected historyManager: HistoryManager | null
   protected historyReader: HistoryReader | null
@@ -119,8 +108,6 @@ export abstract class DaemonPtyRuntimeState {
   protected wslPaneKeysBySessionId = new Map<string, string>()
   /** A WSL bridge shell's folder read before a final checkpoint (Sleep or quit); that checkpoint keeps it. */
   protected probedShellCwds = new Map<string, string>()
-  /** Quit's whole wait for bridge shell folders; a slow distro must not hold up quitting. */
-  protected quitWslCwdBudgetMs = 1_000
   protected killedSessionTombstones = new Map<string, number>()
   protected sleepRestoreSessionIds = new Set<string>()
   protected coldRestoreCache = new ColdRestorePayloadCache(undefined, (sessionId) => {
@@ -167,12 +154,6 @@ export abstract class DaemonPtyRuntimeState {
   protected static FULL_CHECKPOINT_COOLDOWN_MS = 45_000
   protected lastFullCheckpointAt = new Map<string, number>()
 
-  protected abstract observeAuditFailure(
-    trigger: Exclude<DaemonAuditTrigger, 'inventory_answered'>,
-    exactIncarnation?: ExactDaemonIncarnation | null,
-    additionalEvidenceSources?: readonly DaemonEvidenceSource[],
-    endpointGoneProof?: 'windows_named_pipe_missing'
-  ): void
   protected abstract clearSessionAwaitingDaemonRecovery(sessionId: string): void
   protected abstract stopCheckpointTimerIfIdle(): void
 
@@ -211,7 +192,6 @@ export abstract class DaemonPtyRuntimeState {
     }
     this.initialCwds.delete(sessionId)
     this.wslDistrosBySessionId.delete(sessionId)
-    this.wslBridgeBootIdentity.forget(sessionId)
     this.wslPaneKeysBySessionId.delete(sessionId)
     this.sessionIncarnations.delete(sessionId)
   }
@@ -222,14 +202,6 @@ export abstract class DaemonPtyRuntimeState {
     this.tokenPath = opts.tokenPath
     this.pidPath = opts.pidPath ?? null
     this.pidRecord = readDaemonPidRecord(this.pidPath)
-    this.auditContext = {
-      protocolGeneration: this.protocolVersion,
-      provider: 'local-daemon',
-      endpoint: opts.socketPath,
-      tokenPath: opts.tokenPath,
-      endpointKind: process.platform === 'win32' ? 'windows-named-pipe' : 'unix-socket',
-      profileScope: opts.profileScope ?? ''
-    }
     this.client = new DaemonClient({
       socketPath: opts.socketPath,
       tokenPath: opts.tokenPath,
@@ -241,8 +213,6 @@ export abstract class DaemonPtyRuntimeState {
       : null
     this.historyReader = opts.historyPath ? new HistoryReader(opts.historyPath) : null
     this.respawnFn = opts.respawn ?? null
-    this.readRunningWslDistros = opts.readRunningWslDistros
-    this.wslBridgeBootIdentity = opts.wslBridgeBootIdentity ?? new WslBridgeBootIdentity()
     this.runtimeDir = opts.runtimeDir ?? opts.profileScope ?? null
     this.packagedAppVersion = opts.packagedAppVersion ?? null
     this.supportsCheckpoints = this.protocolVersion >= 4
@@ -264,7 +234,6 @@ export abstract class DaemonPtyRuntimeState {
         this.producerResumesOwedOnReconnect.add(id)
       }
       this.pausedProducerSessionIds.clear()
-      this.observeAuditFailure('transport_closed')
     })
   }
 
@@ -292,20 +261,9 @@ export abstract class DaemonPtyRuntimeState {
     return this.lastAuthenticatedIdentity ? { ...this.lastAuthenticatedIdentity } : null
   }
 
-  getLastAuditObservation(): DaemonAuditObservation | null {
-    return this.lastAuditObservation
-  }
-
   onDaemonIdentityChanged(listener: (event: DaemonIdentityChangeEvent) => void): () => void {
     this.identityChangeListeners.push(listener)
-    return () => removeDaemonListener(this.identityChangeListeners, listener)
-  }
-
-  onAuditEligibilityObservation(
-    listener: (observation: DaemonAuditObservation) => void
-  ): () => void {
-    this.auditObservationListeners.push(listener)
-    return () => removeDaemonListener(this.auditObservationListeners, listener)
+    return () => removeListener(this.identityChangeListeners, listener)
   }
 
   supportsAgentSessionClaims(): boolean {

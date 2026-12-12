@@ -1,14 +1,11 @@
 import { createReadStream } from 'node:fs'
-import { join } from 'node:path'
 import {
   agentSessionRefusalError,
   isAgentSessionRefusalError
 } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
-import { readNodeFileWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { readOpenCodeTranscriptSignalViaWorker } from '../../opencode-reader/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
-import { admitTranscriptPath } from '../../transcript-discovery/transcript-path-admission'
 import { adoptedSourceFolder } from './adopted-source-folder'
 import { resolveNativeChatTranscriptAgent } from '../../../../shared/native-chat/native-chat-agent-support'
 import { decodeTranscriptStream } from '../../transcript-streaming/transcript-stream-lines'

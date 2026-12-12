@@ -20,11 +20,7 @@ import type {
 } from '../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
 import type { RuntimeCapability } from '../../../shared/remote-runtime/protocol/protocol-version'
 import type { PairedServerCatalog } from '../../../shared/sidebar-list/catalog/sidebar-project-catalog'
-import type {
-  MobileRelayHostsListResult,
-  MobileRelayHostWorktreesResult,
-  RelayHostWorktreesOptions
-} from '../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
+import type { OrchestrationCompatibilityEvidence } from '../../../shared/orchestration/orchestration-compatibility-evidence'
 import type {
   DelegatedPhone,
   DelegatedMobileDeviceSyncResult
@@ -215,20 +211,6 @@ export type RpcContext = {
   pairingDirectEndpoints?: () => Promise<string[]>
   pairingAdmin?: PairingAdminRpcContext
   deviceSelf?: DeviceSelfRpcContext
-  // Available only on a desktop relay for its configured servers.
-  mobileRelayHosts?: {
-    list(
-      reader?: RelayPhoneReader
-    ): MobileRelayHostsListResult | Promise<MobileRelayHostsListResult>
-    worktrees(
-      hostId: string,
-      reader?: RelayPhoneReader,
-      options?: RelayHostWorktreesOptions
-    ): Promise<MobileRelayHostWorktreesResult>
-    projectCatalogs(onCatalogsChanged?: () => void): Promise<PairedServerCatalog[]>
-    pauseProjectCatalogs?(): void
-    releaseRowHolds?(connectionId: string): void
-  }
   // Authenticated runtime devices see which other desktops share this server.
   peerDesktops?: {
     list(callerClientInstanceId?: string): OrcadPeerDesktopsResult

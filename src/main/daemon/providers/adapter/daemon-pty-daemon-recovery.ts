@@ -58,14 +58,6 @@ export abstract class DaemonPtyDaemonRecovery extends DaemonPtyCheckpointPersist
     try {
       return await fn()
     } catch (err) {
-      const missingRetiredEndpointToken = this.isRetiredEndpointTokenMissing()
-      if (missingRetiredEndpointToken) {
-        this.observeAuditFailure(
-          'token_missing_after_authenticated_disconnect',
-          this.exactDaemonIncarnation,
-          ['token_file']
-        )
-      }
       if (this.respawnAdoptionClosed || !this.respawnFn || !isDaemonGoneError(err)) {
         throw err
       }

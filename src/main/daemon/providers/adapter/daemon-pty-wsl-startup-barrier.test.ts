@@ -2,10 +2,6 @@
 // and leaves native Windows shells writing at once (#62268).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-vi.mock('../wsl/daemon-wsl-passive-restore-hold', () => ({
-  holdPassiveRestoreOfStoppedWslDistro: async () => {}
-}))
-
 import { DaemonPtyAdapter } from './daemon-pty-adapter'
 
 function capturingAdapter(): { adapter: DaemonPtyAdapter; creates: Record<string, unknown>[] } {
