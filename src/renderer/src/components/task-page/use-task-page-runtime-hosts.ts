@@ -1,9 +1,6 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { translateHostDisplayLabel } from '@/runtime/hosts/display/execution-host-label'
 import type { TaskPageRepoSelectionModel } from './use-task-page-repo-selection'
-import { resolveGitHubLandingPreset } from '../../../../shared/work-items/task-github-search'
-import { useAppStore } from '@/store'
-import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import {
   type TaskProvider,
@@ -24,21 +21,12 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
     settings,
     pageData,
     repos,
-    sshConnectionStates,
-    sshTargetLabels,
     runtimeEnvironments,
     runtimeStatusByEnvironmentId,
     selectedRepos,
     defaultTaskSource,
     visibleTaskProviders
   } = model
-  // Seed preset/query synchronously to avoid a throwaway initial empty-query request.
-  const savedGithubPreset = useAppStore((s) => s.taskResumeState?.githubItemsPreset)
-  const defaultTaskViewPreset = resolveGitHubLandingPreset(
-    savedGithubPreset,
-    settings?.defaultTaskViewPreset
-  )
-  const initialTaskQuery = getTaskPresetQuery(defaultTaskViewPreset)
   const preferredTaskSource = pageData.taskSource ?? defaultTaskSource
   const [taskSource, setTaskSource] = useState<TaskProvider>(
     resolveVisibleTaskProvider(preferredTaskSource, visibleTaskProviders)
@@ -56,7 +44,7 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
   }, [])
   const taskSourceRepoContexts = useMemo(
     () =>
-      taskSource === 'github' || taskSource === 'gitlab'
+      taskSource === 'gitlab'
         ? selectedRepos
             .map((repo) => getTaskPageRepoSourceContext(repo, taskSource))
             .filter((context): context is TaskSourceContext => context !== null)
@@ -69,21 +57,12 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
         buildExecutionHostRegistry({
           repos,
           settings,
-          sshTargetLabels,
-          sshConnectionStates,
           runtimeEnvironments,
           runtimeStatusByEnvironmentId,
           hostLabelOverrides: getHostDisplayLabelOverrides(settings)
         }).map((host) => [host.id, host])
       ),
-    [
-      repos,
-      settings,
-      sshConnectionStates,
-      sshTargetLabels,
-      runtimeEnvironments,
-      runtimeStatusByEnvironmentId
-    ]
+    [repos, settings, runtimeEnvironments, runtimeStatusByEnvironmentId]
   )
   const hostLabelById = useMemo(
     () =>
@@ -93,7 +72,7 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
     [hostRegistryById, t]
   )
   const runtimeTaskSourceHostIds = useMemo(() => {
-    if (taskSource !== 'github' && taskSource !== 'gitlab') {
+    if (taskSource !== 'gitlab') {
       return []
     }
     const hostIds = new Set<TaskSourceContext['hostId']>()
@@ -161,8 +140,6 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
   }, [checkRuntimePreflight, runtimeTaskSourceHostIds])
   return {
     ...model,
-    defaultTaskViewPreset,
-    initialTaskQuery,
     preferredTaskSource,
     taskSource,
     setTaskSource,

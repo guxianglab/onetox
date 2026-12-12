@@ -64,7 +64,7 @@ function bot(id: string, overrides: Partial<Bot> = {}): Bot {
     hostId: LOCAL_EXECUTION_HOST_ID,
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

@@ -4,7 +4,6 @@ import {
 } from '../../../../../../shared/terminal/stream/terminal-stream-protocol'
 import type { TerminalOutputCadence } from '../../../../../../shared/terminal/stream/terminal-multiplex-flow-control'
 import { e2eDisableRemoteTerminalStallRecovery } from '@/app-shell/startup/e2e-config'
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { RemoteRuntimeTerminalBinaryController } from '../frames/remote-runtime-terminal-binary-controller'
 import { CONTROL_STREAM_ID } from '../frames/remote-terminal-multiplex-event'
 import { disposeRemoteTerminalStreamState } from '../remote-terminal-stream-disposal'
@@ -73,18 +72,6 @@ export class RemoteRuntimeTerminalMultiplexer extends RemoteRuntimeTerminalBinar
           state.watchdog.completeCommandResponseProbe()
           return
         }
-        recordRendererCrashBreadcrumb('remote_terminal_stream_stall_recovery', {
-          environmentId: this.environmentId,
-          expectedSeq: state.expectedSeq ?? null,
-          inactiveForMs: stall.inactiveForMs,
-          outstandingDeliveryBytes: stall.outstandingDeliveryBytes,
-          pendingAckBytes: state.pendingAckBytes,
-          reason: stall.reason,
-          resyncAttempts: state.resyncAttempts,
-          snapshotPending: state.pendingSnapshotRequest !== null,
-          streamId: state.streamId,
-          terminal: state.terminal
-        })
         if (stall.reason === 'command-response-timeout') {
           this.probeCommandResponse(state)
         } else {

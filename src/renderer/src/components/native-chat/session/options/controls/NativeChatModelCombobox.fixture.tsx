@@ -5,37 +5,37 @@ import type {
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 
-const claudeChoices: SessionOptionSelectChoice[] = [
-  { value: 'claude-opus-5', label: 'Opus 5' },
-  { value: 'claude-sonnet-5', label: 'Sonnet 5' },
-  { value: 'claude-opus-4-8', label: 'Opus 4.8', legacy: true }
+const opencodeChoices: SessionOptionSelectChoice[] = [
+  { value: 'opencode-opus-5', label: 'Opus 5' },
+  { value: 'opencode-sonnet-5', label: 'Sonnet 5' },
+  { value: 'opencode-opus-4-8', label: 'Opus 4.8', legacy: true }
 ]
-const codexChoices: SessionOptionSelectChoice[] = [
-  { value: 'gpt-6.1-sol', label: 'GPT-6.1-Sol' },
-  { value: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
-  { value: 'gpt-6-sol', label: 'GPT-6-Sol', legacy: true }
+const opencode2Choices: SessionOptionSelectChoice[] = [
+  { value: 'opencode2-6.1-sol', label: 'GPT-6.1-Sol' },
+  { value: 'opencode2-6.1-terra', label: 'GPT-6.1 Terra' },
+  { value: 'opencode2-6-sol', label: 'GPT-6-Sol', legacy: true }
 ]
 
 const noop = () => {}
-const claudeUpdate = (
+const opencodeUpdate = (
   phase: SessionOptionsCliUpdate['phase'],
   runnable = true
 ): SessionOptionsCliUpdate => ({
-  agent: 'claude',
-  models: [{ id: 'claude-opus-5-5', name: 'Opus 5.5', minVersion: '2.1.280' }],
+  agent: 'opencode',
+  models: [{ id: 'opencode-opus-5-5', name: 'Opus 5.5', minVersion: '2.1.280' }],
   runnable,
   phase,
   start: noop,
   openFailure: noop
 })
-const codexUpdate = (
+const opencode2Update = (
   phase: SessionOptionsCliUpdate['phase'],
   runnable = true
 ): SessionOptionsCliUpdate => ({
-  agent: 'codex',
+  agent: 'opencode2',
   models: [
-    { id: 'gpt-6.2-sol', name: 'GPT-6.2-Sol', minVersion: '0.169.1' },
-    { id: 'gpt-6.2-astra', name: 'GPT-6.2-Astra', minVersion: '0.169.1' }
+    { id: 'opencode2-6.2-sol', name: 'GPT-6.2-Sol', minVersion: '0.169.1' },
+    { id: 'opencode2-6.2-astra', name: 'GPT-6.2-Astra', minVersion: '0.169.1' }
   ],
   runnable,
   phase,
@@ -73,12 +73,12 @@ async function hoverModelName(frame: HTMLElement): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 900))
 }
 
-export const claudeTooOld = picker(claudeChoices, claudeUpdate('idle'))
-export const claudeUpdating = picker(claudeChoices, claudeUpdate('running'))
-export const claudeUpdateFailed = picker(claudeChoices, claudeUpdate('failed'))
-export const claudeTooOldTooltip = picker(claudeChoices, claudeUpdate('idle'), hoverModelName)
-export const codexTooOld = picker(codexChoices, codexUpdate('idle'))
-export const codexUpdating = picker(codexChoices, codexUpdate('running'))
-export const codexUpdateFailed = picker(codexChoices, codexUpdate('failed'))
-export const codexManualUpdate = picker(codexChoices, codexUpdate('idle', false))
-export const codexTooOldTooltip = picker(codexChoices, codexUpdate('idle'), hoverModelName)
+export const opencodeTooOld = picker(opencodeChoices, opencodeUpdate('idle'))
+export const opencodeUpdating = picker(opencodeChoices, opencodeUpdate('running'))
+export const opencodeUpdateFailed = picker(opencodeChoices, opencodeUpdate('failed'))
+export const opencodeTooOldTooltip = picker(opencodeChoices, opencodeUpdate('idle'), hoverModelName)
+export const opencode2TooOld = picker(opencode2Choices, opencode2Update('idle'))
+export const opencode2Updating = picker(opencode2Choices, opencode2Update('running'))
+export const opencode2UpdateFailed = picker(opencode2Choices, opencode2Update('failed'))
+export const opencode2ManualUpdate = picker(opencode2Choices, opencode2Update('idle', false))
+export const opencode2TooOldTooltip = picker(opencode2Choices, opencode2Update('idle'), hoverModelName)

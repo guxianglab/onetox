@@ -11,7 +11,6 @@ import {
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { PRInfo } from '../../../../../shared/github/pull-requests/pull-request-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -166,7 +165,7 @@ export function shouldRefetchGitHubScopedResultForNoHint(
 }
 
 export function isStaleMergedGitHubReviewForHead(
-  cached: { data: HostedReviewInfo | PRInfo | null } | undefined,
+  cached: { data: HostedReviewInfo | null } | undefined,
   currentHeadOid: string | null | undefined
 ): boolean {
   // Branch cache may outlive merged work: reuse/preserve merged GitHub reviews only at their head or confirmed-contained commits.

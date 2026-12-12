@@ -7,9 +7,6 @@ import { loadLocalImageAbsolutePath, loadLocalImageSrc } from './useLocalImageSr
 import { chatImageAccess } from '@/lib/files/access/local-file-access'
 
 vi.mock('./local-image-src-reader', () => ({ readLocalImagePreview: vi.fn() }))
-vi.mock('@/diagnostics/crash-reporting/crash-breadcrumb-recorder', () => ({
-  recordRendererCrashBreadcrumb: vi.fn()
-}))
 
 afterEach(() => {
   resetLocalImageCacheState()

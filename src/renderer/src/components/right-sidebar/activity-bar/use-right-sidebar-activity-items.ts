@@ -12,11 +12,6 @@ import {
 } from '../plugin-panels/plugin-panel-activity-items'
 import { getDefaultRightSidebarActivityItems } from './right-sidebar-default-activity-items'
 import {
-  getPortsPanelOwnerKey,
-  portsPanelHostForOwnerKey,
-  portsPanelReachesRemoteHost
-} from '../ports/ports-panel-host'
-import {
   collectInstalledPluginTabKeys,
   usePluginPanels,
   usePluginPanelsStore,
@@ -87,12 +82,6 @@ export function useRightSidebarActivityItems({
   // The same read as Activity's count, so connector reads aren't repeated for the tab.
   const connectorsNeedingOwner = needs.filter((need) => need.kind === 'connector').length
   const hasChatWorkers = useFocusedChatWorkers(rightSidebarOpen && !isBot).workers.length > 0
-  // Why the owner: a managed server's workspace names its server, not an SSH connection.
-  const hasRemoteHost = useAppStore((s) =>
-    portsPanelReachesRemoteHost(
-      portsPanelHostForOwnerKey(getPortsPanelOwnerKey(s, activeWorktreeId))
-    )
-  )
   const pluginSystemEnabled = useAppStore((s) => s.settings?.pluginSystemEnabled === true)
   const pluginPanels = usePluginPanels()
   const visiblePluginPanels = useMemo(
@@ -163,23 +152,13 @@ export function useRightSidebarActivityItems({
         getVisibleRightSidebarActivityItems(activityItems, {
           isFolder,
           isFolderWorkspace,
-          hasRemoteHost,
           isBot,
           isGroupHome,
           hasChatWorkers
         }),
         (item) => activityItemStatus(item, checksStatus)
       ),
-    [
-      activityItems,
-      isFolder,
-      isFolderWorkspace,
-      hasRemoteHost,
-      isBot,
-      isGroupHome,
-      hasChatWorkers,
-      checksStatus
-    ]
+    [activityItems, isFolder, isFolderWorkspace, isBot, isGroupHome, hasChatWorkers, checksStatus]
   )
 
   const activeFolderWorkspaceKey = isFolderWorkspace ? physicalActiveWorktreeId : null

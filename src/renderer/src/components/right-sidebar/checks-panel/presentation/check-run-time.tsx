@@ -6,8 +6,7 @@ import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { formatUiNarrowDuration, formatUiNarrowRelativeTime } from '@/i18n/relative-time-format'
-import { formatCheckTimestamp } from '@/components/github/pr-check-presentation'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
 
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
@@ -29,6 +28,17 @@ function parseTime(value: string | undefined): number | null {
   }
   const ms = Date.parse(value)
   return Number.isFinite(ms) ? ms : null
+}
+
+function formatCheckTimestamp(value: string | undefined, intlLocale?: string): string | null {
+  const ms = parseTime(value)
+  if (ms === null) {
+    return null
+  }
+  return new Intl.DateTimeFormat(intlLocale || undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(ms)
 }
 
 function formatAge(ageMs: number, t: Translate = translate, intlLocale?: string): string {

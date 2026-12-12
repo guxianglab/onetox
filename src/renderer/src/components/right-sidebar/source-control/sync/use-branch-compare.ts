@@ -1,16 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { requireGitOwnerTarget } from './worktree-git-owner-target'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import {
-  installWindowVisibilityInterval,
-  isWindowVisible
-} from '@/lib/window-activity/window-visibility-interval'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { sourceControlConnectionId, useSourceControlScope } from '../panel/worktree-scope'
-import {
-  getRuntimeGitBranchCompareNotingWslRefusal,
-  wslBranchCompareRefusals
-} from './wsl-status-refusals'
-import { useWslRefusalRecovery } from './use-refresh-on-host-contact'
+import { getRuntimeGitBranchCompareNotingWslRefusal } from './wsl-status-refusals'
 import { useAppStore } from '@/store/index'
 import { createLoadingBranchCompareSummary } from '@/store/slices/editor/git/branch-compare-state'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
@@ -225,13 +218,6 @@ export function useSourceControlBranchCompare({
     recoverBranchCompareRef.current = recoverBranchCompare
     startBranchCompareRef.current = startBranchCompare
   }, [recoverBranchCompare, refreshBranchCompare, startBranchCompare])
-
-  // A stopped WSL distro refused this compare; once that distro runs, replace its error (STA-25107).
-  useWslRefusalRecovery(wslBranchCompareRefusals, activeWorktreeId, () => {
-    if (isBranchVisible && compareBaseRef && !isFolder && isWindowVisible()) {
-      void refreshBranchCompareRef.current()
-    }
-  })
 
   useBranchCompareRefreshTriggers({
     activeWorktreeId,

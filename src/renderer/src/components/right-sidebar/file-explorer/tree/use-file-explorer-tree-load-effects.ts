@@ -9,13 +9,9 @@ import { decideExpandedDirLoad } from '../watching/file-explorer-stale-dir-cache
 import { clearFileExplorerUndoHistory } from '../mutations/fileExplorerUndoRedo'
 import type { DirCache } from './file-explorer-types'
 import { splitPathSegments } from '../../../../../../shared/file-access/cross-platform-path'
+import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections/runtime-host-contact-regained'
 import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections/runtime-host-contact-regained'
-import { subscribeWslDistroRunning } from '@/runtime/hosts/wsl/wsl-distro-running-signal'
-import { isFileExplorerRootFreshOrWaking } from './file-explorer-wake-reads'
-import { wslNotRunningRefusalDistro } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
-import { parseWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 
 type UseFileExplorerTreeLoadEffectsParams = {
   /** The store worktree id, keying the user's own switches to this workspace. */
@@ -66,7 +62,6 @@ export function useFileExplorerTreeLoadEffects({
     }
   }, [visibleFilesWorktreePath])
   const followSymlinks = useAppStore((s) => s.settings?.followSymlinkedDirectories ?? false)
-  const sshConnectedGeneration = useAppStore((s) => s.sshConnectedGeneration)
 
   const lastWorkspaceOwnerKeyRef = useRef<string | null>(null)
   const lastOwnerKeyRef = useRef<string | null>(null)
@@ -109,43 +104,21 @@ export function useFileExplorerTreeLoadEffects({
       clearNameFilter()
     }
     resetSelection()
-    // Only the user's own switch here may start its stopped WSL distro (E9), once per switch.
+    // Only the user's own switch here counts as a user act (E9), once per switch.
     const wake = workspaceKey !== null && takeRecentWorkspaceSwitchWake(workspaceKey, 'explorer')
     resetAndLoad(wake ? { wakeWslDistro: true } : undefined)
     clearFileExplorerUndoHistory()
   }, [visibleFilesWorktreePath, workspaceKey, followSymlinks, resetSelection]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Retry prior errors after SSH providers register; explorer startup may precede connection readiness.
-  const sshGenRef = useRef(sshConnectedGeneration)
-  useEffect(() => {
-    if (sshConnectedGeneration > sshGenRef.current) {
-      sshGenRef.current = sshConnectedGeneration
-      if (visibleFilesWorktreePath && rootError) {
-        resetAndLoad()
-      }
-    }
-  }, [sshConnectedGeneration, visibleFilesWorktreePath]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // The same for a runtime host (WSL or SSH server): a relaunch can load before it answers.
+  // The same for a runtime host: a relaunch can load before it answers.
   const runtimeEnvironmentId = useAppStore((s) =>
     runtimeEnvironmentIdOrLocalUnlessTwin(s, workspaceKey)
   )
   const retryAfterContactRef = useRef(() => {})
-  const retryOnDistroRunningRef = useRef<(distro: string) => void>(() => {})
   // Kept current from an effect, not render; the subscription below outlives renders.
   useEffect(() => {
     retryAfterContactRef.current = () => {
       if (visibleFilesWorktreePath && rootError) {
-        resetAndLoad()
-      }
-    }
-    retryOnDistroRunningRef.current = (distro) => {
-      if (
-        visibleFilesWorktreePath &&
-        rootError &&
-        explorerWaitsOnDistro(visibleFilesWorktreePath, rootError, distro) &&
-        !isFileExplorerRootFreshOrWaking(visibleFilesWorktreePath)
-      ) {
         resetAndLoad()
       }
     }
@@ -158,12 +131,6 @@ export function useFileExplorerTreeLoadEffects({
       retryAfterContactRef.current()
     )
   }, [runtimeEnvironmentId])
-  // A WSL distro that refused a read as stopped now runs, however it started: relist a failed root,
-  // unless a user act's read of it is in flight or it just listed (Retry's result stands).
-  useEffect(
-    () => subscribeWslDistroRunning((distro) => retryOnDistroRunningRef.current(distro)),
-    []
-  )
 
   useEffect(() => {
     if (
@@ -246,12 +213,4 @@ export function useFileExplorerTreeLoadEffects({
     isDirStale,
     refreshTree
   ])
-}
-
-/** Only the distro that refused this root, or that it lives on, may reset its error (STA-25107). */
-function explorerWaitsOnDistro(root: string, rootError: string, distro: string): boolean {
-  return (
-    wslNotRunningRefusalDistro(rootError) === distro ||
-    parseWslUncPath(root)?.distro.toLowerCase() === distro
-  )
 }

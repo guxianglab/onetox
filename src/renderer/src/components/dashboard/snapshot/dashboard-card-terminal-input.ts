@@ -27,8 +27,6 @@ export type DashboardCardTerminalInputState = Pick<
   | 'folderWorkspaces'
   | 'projectGroups'
   | 'settings'
-  | 'sshConnectionStates'
-  | 'sshStateByEnvironment'
   | 'restoredRuntimeHostIdByWorkspaceSessionKey'
   | 'runtimeEnvironments'
   | 'runtimeEnvironmentCatalogHydrated'
@@ -52,8 +50,6 @@ function withHydratedSlices(
     folderWorkspaces: state.folderWorkspaces ?? [],
     projectGroups: state.projectGroups ?? [],
     settings: state.settings ?? null,
-    sshConnectionStates: state.sshConnectionStates ?? new Map(),
-    sshStateByEnvironment: state.sshStateByEnvironment ?? new Map(),
     runtimeStatusByEnvironmentId: state.runtimeStatusByEnvironmentId ?? new Map(),
     restoredRuntimeHostIdByWorkspaceSessionKey:
       state.restoredRuntimeHostIdByWorkspaceSessionKey ?? EMPTY_RECORD,

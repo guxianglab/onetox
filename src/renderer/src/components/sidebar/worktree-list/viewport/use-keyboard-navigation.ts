@@ -29,7 +29,6 @@ export function useWorktreeViewportKeyboardNavigation(args: {
     resolveDeleteIntent: () =>
       resolveSidebarWorkspaceDeleteIntent({
         selectedWorktrees: props.selectedWorktrees,
-        focusedWorktree: props.focusedWorktree ?? null,
         repoMap: props.repoMap
       })
   })

@@ -5,7 +5,6 @@ import type {
 import { pruneLocalTerminalScrollbackBuffers } from '../../../../../shared/workspace-session/workspace-session-terminal-buffers'
 import { normalizeBrowserHistoryEntries } from '../../../../../shared/workspace-session/workspace-session-browser-history'
 import { normalizeWorkspaceDocHistoryEntries } from '../../../../../shared/workspace-session/workspace-doc-history'
-import { buildActiveConnectionIdsAtShutdown } from './workspace-session-reconnect-targets'
 import { buildEditorSessionData, buildTerminalSessionData } from './workspace-session'
 import { buildSanitizedTabsByWorktree } from './workspace-session-sanitized-tabs'
 import type { WorkspaceSessionSnapshot } from './workspace-session'
@@ -110,25 +109,11 @@ export function buildWorkspaceSessionPatch(
     hasAnyChangedField(changed, [
       'tabsByWorktree',
       'ptyIdsByTabId',
-      'lastKnownRelayPtyIdByTabId',
-      'pendingReconnectPtyIdByTabId',
-      'deferredSshSessionIdsByTabId',
       'repos',
       'worktreesByRepo'
     ] as const)
   ) {
-    const terminalSessionData = buildTerminalSessionData(snapshot)
-    Object.assign(patch, terminalSessionData)
-    // Persist recomputed reconnect targets with remote-session IDs so crash between patches cannot leave closed targets or omit surviving sessions.
-    patch.activeConnectionIdsAtShutdown = buildActiveConnectionIdsAtShutdown(
-      snapshot,
-      terminalSessionData.remoteSessionIdsByTabId ?? null
-    )
-  } else if (changed.has('sshConnectionStates')) {
-    patch.activeConnectionIdsAtShutdown = buildActiveConnectionIdsAtShutdown(
-      snapshot,
-      buildTerminalSessionData(snapshot).remoteSessionIdsByTabId ?? null
-    )
+    Object.assign(patch, buildTerminalSessionData(snapshot))
   }
   if (
     hasAnyChangedField(changed, [

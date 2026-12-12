@@ -11,7 +11,7 @@ const atlas: Bot = {
   hostId: 'local',
   folder: 'atlas',
   folderWorkspaceId: 'fw-atlas',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

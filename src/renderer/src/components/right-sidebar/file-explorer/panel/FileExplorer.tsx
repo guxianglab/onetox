@@ -39,8 +39,6 @@ import type { OpenExplorerSearchOptions } from '../selection/file-explorer-searc
 import { useFileExplorerVisibleRowProjection } from '../tree/useFileExplorerVisibleRowProjection'
 import { useFileExplorerBackgroundMenu } from './use-file-explorer-background-menu'
 import { useFileExplorerTreePaneState } from '../tree/use-file-explorer-tree-pane-state'
-import { useWslHostUnavailableReason } from '../../../../runtime/hosts/wsl/wsl-host-availability'
-import { useWslHostReadOutage } from '../../../wsl-host-stopped/use-stopped-wsl-host'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 
@@ -56,8 +54,6 @@ function FileExplorerFiles(): React.JSX.Element {
   const runtimeEnvironmentId = useAppStore((s) =>
     runtimeEnvironmentIdOrLocalUnlessTwin(s, activeWorktreeId)
   )
-  const wslHostUnavailable = useWslHostUnavailableReason(activeWorktreeId)
-  const stoppedWslHost = useWslHostReadOutage(activeWorktreeId)
   const activeWorktree = useActiveWorktree()
   const activeRepo = useRepoById(activeWorktree?.repoId ?? null)
   // Why: a folder workspace has no repo row, so only the catalog owner names its SSH host.
@@ -205,7 +201,7 @@ function FileExplorerFiles(): React.JSX.Element {
   const selectedNode = selection.selectedPath
     ? rowProjection.getRowByPath(selection.selectedPath)
     : null
-  // Keep effects above the null-path return so transient missing ownership cannot reset cache guards or SSH generations.
+  // Keep effects above the null-path return so transient missing ownership cannot reset cache guards.
   const paneState = useFileExplorerTreePaneState({
     onRevealOutsideRoot: rootNavigation.revealOutsideRoot,
     activeWorktreeId,
@@ -369,8 +365,6 @@ function FileExplorerFiles(): React.JSX.Element {
                 handleExplorerBackgroundContextMenuCapture
               }
               handleExplorerBackgroundDoubleClick={handleExplorerBackgroundDoubleClick}
-              wslHostUnavailable={wslHostUnavailable}
-              stoppedWslHost={stoppedWslHost}
             />
           }
         />

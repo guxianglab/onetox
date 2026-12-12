@@ -29,7 +29,7 @@ const ivy: Bot = {
   hostId: LOCAL_EXECUTION_HOST_ID,
   folder: 'ivy',
   folderWorkspaceId: 'fw-ivy',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

@@ -5,10 +5,6 @@ import { isPositiveHostedReviewNumber } from '../../../../../../shared/source-co
 type ReviewLookupNumberLike = number | null | undefined
 
 export type ChecksPanelReviewLookupInput = {
-  /** Exact-context review details; a usable identity is required to render. */
-  pr: { number?: ReviewLookupNumberLike; url?: string | null } | null | undefined
-  /** True means PR; false means accepted absence; null means no accepted cache entry. */
-  prCachedHasPR: boolean | null
   /** Positive hosted-review cache for the exact context, when present. */
   hostedReview:
     | { provider?: string | null; number?: ReviewLookupNumberLike; url?: string | null }
@@ -50,23 +46,9 @@ export function normalizeTrustedReviewUrl(url: string | null | undefined): strin
   return trimmed
 }
 
-/** Require a positive number to render review details; summary-only evidence remains positive_unresolved. */
-export function isRenderableChecksPanelReviewDetails(
-  pr: { number?: ReviewLookupNumberLike } | null | undefined
-): boolean {
-  return pr != null && isPositiveHostedReviewNumber(pr.number)
-}
-
 export function resolveChecksPanelReviewLookup(
   input: ChecksPanelReviewLookupInput
 ): ChecksPanelReviewLookupResult {
-  if (isRenderableChecksPanelReviewDetails(input.pr)) {
-    return {
-      state: 'found',
-      openReviewUrl: normalizeTrustedReviewUrl(input.pr?.url)
-    }
-  }
-
   // Positive evidence overrides cached absence until a newer accepted result resolves the conflict.
   const openReviewUrl =
     normalizeTrustedReviewUrl(input.hostedReview?.url) ??
@@ -81,7 +63,7 @@ export function resolveChecksPanelReviewLookup(
     return { state: 'positive_unresolved', openReviewUrl }
   }
 
-  if (input.prCachedHasPR === false || input.eligibilityReviewLookupOutcome === 'not_found') {
+  if (input.eligibilityReviewLookupOutcome === 'not_found') {
     return { state: 'not_found', openReviewUrl: null }
   }
 

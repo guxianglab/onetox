@@ -44,7 +44,6 @@ type SectionProps = {
 
 const WorktreeSection = memo(
   function WorktreeSection({ owner, scrollRoot, refreshers }: SectionProps) {
-    const t = useTranslate()
     useUiLanguageRevision()
     const id = owner.worktreeId
     const entries = useAppStore((state) => state.gitStatusByWorktree[id] ?? EMPTY_ENTRIES)
@@ -52,11 +51,6 @@ const WorktreeSection = memo(
     const remote = useAppStore((state) => state.remoteStatusesByWorktree[id])
     const error = useAppStore((state) => state.gitStatusReadErrorByWorktree[id])
     const huge = useAppStore((state) => state.gitStatusHugeByWorktree[id])
-    const connected = useAppStore(
-      (state) =>
-        !owner.repo.connectionId ||
-        state.sshConnectionStates.get(owner.repo.connectionId)?.status === 'connected'
-    )
     const [expanded, setExpanded] = useState<boolean | undefined>()
     const isExpanded = expanded ?? (statusKnown ? entries.length > 0 : true)
     // Decide once at the first result; later agent edits update badges without undoing a user's collapse.
@@ -71,8 +65,7 @@ const WorktreeSection = memo(
       }
     }, [refreshNow, refreshers])
     const [sectionRef, onScreen] = useSectionOnScreen(scrollRoot)
-    const bodyShown =
-      isExpanded && connected && (statusKnown || error !== undefined || isFolderRepo(owner.repo))
+    const bodyShown = isExpanded && (statusKnown || error !== undefined || isFolderRepo(owner.repo))
     // Open overlays keep their section live until they close, including while off screen.
     const [openOverlays, setOpenOverlays] = useState(() => new Set<HTMLElement>())
     const onOverlayActivity = useCallback((overlay: HTMLElement, open: boolean) => {
@@ -101,7 +94,7 @@ const WorktreeSection = memo(
     // Only local or served-runtime roots have the existing watch transport; huge repos keep their pause.
     useSourceControlWatchConsumer(
       attachedWorktreeOwnerKey(owner),
-      connected && !huge && !isFolderRepo(owner.repo) && watchRuntimeEnvironmentId !== undefined
+      !huge && !isFolderRepo(owner.repo) && watchRuntimeEnvironmentId !== undefined
         ? {
             worktreeId: id,
             worktreePath: owner.worktree.path,
@@ -148,14 +141,7 @@ const WorktreeSection = memo(
           actionsSlotRef={setActionsSlot}
         />
         {isExpanded &&
-          (!connected ? (
-            <div className="px-4 pb-2 text-xs text-muted-foreground">
-              {t(
-                'auto.components.rightSidebar.FolderWorkspaceSourceControl.reconnect',
-                'Reconnect to see this worktree’s changes.'
-              )}
-            </div>
-          ) : !bodyShown ? (
+          (!bodyShown ? (
             <div className="h-24 space-y-2 p-3" aria-busy="true">
               <div className="h-2 w-3/4 rounded bg-muted" />
               <div className="h-2 w-1/2 rounded bg-muted" />

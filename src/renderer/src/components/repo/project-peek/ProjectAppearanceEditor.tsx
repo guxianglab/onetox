@@ -6,11 +6,7 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { explicitRepoMarkColor } from '../../../../../shared/repository/appearance/repo-mark-appearance'
 import { RepositoryIconColorSection } from '../../settings/repository/identity/RepositoryIconColorSection'
-import {
-  useRepositoryIconActions,
-  type RepoAppearanceUpdate
-} from '../../settings/repository/identity/use-repository-icon-actions'
-import type { ProjectRemoteDisplay } from './project-remote-display'
+import type { RepoAppearanceUpdate } from '../../settings/repository/identity/use-repository-icon-actions'
 import { GlyphPanel, LettersPanel, useSuggestedMonogram } from './ProjectIconStylePanels'
 import { ProjectImageSourceList } from './ProjectImageSourceList'
 
@@ -35,14 +31,12 @@ function iconStyleOf(repoIcon: Repo['repoIcon']): IconStyle {
 
 export function ProjectAppearanceEditor({
   repo,
-  remote,
   autoColor,
   appearanceEpoch,
   intendedIcon,
   updateRepo
 }: {
   repo: Repo
-  remote: ProjectRemoteDisplay | null
   autoColor: string
   /** Changes on Reset and Undo, which supersede any preview or fetch still pending. */
   appearanceEpoch: number
@@ -66,7 +60,6 @@ export function ProjectAppearanceEditor({
     }
     return updateRepo(repoId, updates)
   }
-  const actions = useRepositoryIconActions(repo, writeAppearance)
   const [style, setStyle] = React.useState<IconStyle>(() => iconStyleOf(repo.repoIcon))
   const suggestedLetters = useSuggestedMonogram(repo)
   const setIcon = (repoIcon: RepoIcon | null): void => {
@@ -137,9 +130,6 @@ export function ProjectAppearanceEditor({
             // A fresh list on Reset or Undo drops any fetch still loading and its error.
             key={`${repo.id}:${appearanceEpoch}`}
             repo={repo}
-            remote={remote}
-            loadingGitHub={actions.loadingGitHub}
-            onUseGitHubAvatar={() => void actions.applyGitHubAvatar()}
             onSetIcon={setIcon}
           />
         </TabsContent>

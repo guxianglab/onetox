@@ -96,7 +96,6 @@ function WebRootBoundary(): React.JSX.Element {
   return (
     <RecoverableRenderErrorBoundary
       boundaryId="web.root"
-      surface="web-root"
       title={t('app.recoverableError.webTitle', 'Orca web hit a renderer error.')}
       description={t(
         'app.recoverableError.webDescription',

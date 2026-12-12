@@ -1,6 +1,6 @@
 // The open item in the list's place: the back row over the item, and its place in the list with ↑ ↓ to the
 // previous and next item in the comment box's tool row. Esc, and Back's chord (Cmd+[ / Alt+Left), go back
-// from anywhere in it; ⌥⌘↑ / ⌥⌘↓ step, even while typing. Typing or dictating anywhere in it goes to the
+// from anywhere in it; ⌥⌘↑ / ⌥⌘↓ step, even while typing. Typing anywhere in it goes to the
 // comment box. A step keeps focus on the arrow or the comment box it came from; offline only the item is off.
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -13,7 +13,6 @@ import type { BotItem } from '../../../../../shared/bots/bot-items'
 import { BotItemView } from './BotItemView'
 import type { BotItemCommentBoxHandle } from './use-bot-item-comment-box-handle'
 import { canBotItemPaneTakeFocus, handleBotItemPaneKeyDown } from './bot-item-comment-typing'
-import { registerDictationInputOwner } from '../../dictation/dictation-insertion-target'
 import { BotItemsReadFailed } from './BotItemsReadFailed'
 import { BotAvatar } from '../BotAvatar'
 import type { BotItemWalkState } from './use-bot-item-walk'
@@ -146,12 +145,6 @@ export function BotItemPaneFrame({
   // Open: focus here, so Esc works while the item reads; the item takes it once it shows.
   useEffect(() => {
     root.current?.focus({ preventScroll: true })
-  }, [])
-  useEffect(() => {
-    const pane = root.current
-    return pane
-      ? registerDictationInputOwner(pane, { focusInput: () => comment.current?.focus() })
-      : undefined
   }, [])
   const nav = walk.place ? (
     <BotItemStepper

@@ -46,7 +46,6 @@ type ProjectTargetActionsInput = Pick<
 >
 
 import { useCallback } from 'react'
-import { shouldPreserveWorkspaceSourceOnRepoChange } from '../../../../../shared/new-workspace/workspace-source'
 import {
   getProjectGroupIdFromNewWorkspaceOptionId,
   getProjectRowHostSetups,
@@ -115,7 +114,7 @@ export function useProjectTargetActions(input: ProjectTargetActionsInput) {
       setLinkedPR(null)
       setLinkedGitLabIssue(null)
       setLinkedGitLabMR(null)
-      if (linkedWorkItem && !shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
+      if (linkedWorkItem) {
         setLinkedWorkItem(null)
         setLinkedTaskSourceContext(null)
       }

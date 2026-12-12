@@ -13,7 +13,6 @@ import { chatImageAccess } from '@/lib/files/access/local-file-access'
 import { basename } from '@/lib/path'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkAction } from '@/components/link-actions/link-action-request'
-import { jiraImageReference } from '../../../../../../shared/jira/jira-attachment-image'
 import { filesystemPathToFileUri } from '../../../../../../shared/file-links/file-uri-path'
 import {
   createNativeChatFileHref,
@@ -111,13 +110,12 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
   const originalImageHref =
     route.kind === 'file' ? createNativeChatFileHref(route.pathText, 'literal') : src
   const external = Boolean(src && /^(?:https?|data|blob):/i.test(src))
-  const attachment = src ? jiraImageReference(src) !== null : false
   const visible = owner?.isVisible ?? true
   if (!visible && near) {
     setNear(false)
   }
   const leaseActive = visible && (near || open)
-  if (!leaseActive && !external && !attachment && failedSrc !== undefined) {
+  if (!leaseActive && !external && failedSrc !== undefined) {
     setFailedSrc(undefined)
   }
   const media = useNativeChatMediaHref({
@@ -138,8 +136,7 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
         }
       : runtimeContext
   const target = resolveNativeChatFileLink(imageHref, fileLinkContext)
-  const localSrc =
-    !external && !attachment && target ? filesystemPathToFileUri(target.absolutePath) : undefined
+  const localSrc = !external && target ? filesystemPathToFileUri(target.absolutePath) : undefined
   const loadedSrc = useLocalImageSrc(
     leaseActive ? localSrc : undefined,
     target?.absolutePath ?? '',
@@ -166,7 +163,7 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
       setNear(nextNear)
     })
   }, [visible])
-  const imageSrc = external || attachment ? src : leaseActive ? loadedSrc : undefined
+  const imageSrc = external ? src : leaseActive ? loadedSrc : undefined
   const displaySrc = imageSrc === failedSrc ? undefined : imageSrc
   const onFileLinkClick = useNativeChatFileLinkClick(fileLinkContext)
   // The image's own name, when it has one; a failure in the image set names it.
@@ -179,7 +176,7 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
   const canOfferActions = Boolean(fileLinkContext && (target || /^https?:/i.test(src ?? '')))
   const galleryMessageId = useContext(NativeChatGalleryMessageContext)
   const gallerySource: NativeChatGalleryImageSource | null =
-    (external || attachment) && src
+    external && src
       ? { kind: 'url', url: src }
       : localSrc && target
         ? {

@@ -23,8 +23,6 @@ function createFolderPathStatusDependenciesSelector(requests: ReadonlyMap<string
   let repos: AppState['repos'] | undefined
   let groups: AppState['projectGroups'] | undefined
   let folders: AppState['folderWorkspaces'] | undefined
-  let ssh: AppState['sshConnectionStates'] | undefined
-  let connectionIds: string[] = []
   let membership = ''
   let result = EMPTY_DEPENDENCIES
   return (state: AppState) => {
@@ -32,42 +30,20 @@ function createFolderPathStatusDependenciesSelector(requests: ReadonlyMap<string
       return EMPTY_DEPENDENCIES
     }
     const nextFolders = selectFolderWorkspaces(state)
-    if (
-      repos === state.repos &&
-      groups === state.projectGroups &&
-      folders === nextFolders &&
-      ssh === state.sshConnectionStates
-    ) {
+    if (repos === state.repos && groups === state.projectGroups && folders === nextFolders) {
       return result
     }
-    if (repos !== state.repos || groups !== state.projectGroups || folders !== nextFolders) {
-      const dependencies = [...requests.values()].map(({ request, options }) =>
-        getFolderWorkspaceStatusRequestDependencies(state, request, options)
-      )
-      membership = JSON.stringify(
-        dependencies.map((value) => value && [value.scope, value.repoFingerprint])
-      )
-      connectionIds = [
-        ...new Set(dependencies.flatMap((value) => (value ? [...value.relevantConnectionIds] : [])))
-      ].sort()
-    }
+    const dependencies = [...requests.values()].map(({ request, options }) =>
+      getFolderWorkspaceStatusRequestDependencies(state, request, options)
+    )
+    membership = JSON.stringify(
+      dependencies.map((value) => value && [value.scope, value.repoFingerprint])
+    )
     repos = state.repos
     groups = state.projectGroups
     folders = nextFolders
-    ssh = state.sshConnectionStates
-    let next: string[] | undefined
-    if (result[0] !== membership || result.length !== connectionIds.length + 1) {
-      next = [membership]
-    }
-    for (let index = 0; index < connectionIds.length; index++) {
-      const status = state.sshConnectionStates.get(connectionIds[index]!)?.status ?? 'missing'
-      if (next || result[index + 1] !== status) {
-        next ??= [...result]
-        next[index + 1] = status
-      }
-    }
-    if (next) {
-      result = next
+    if (result[0] !== membership) {
+      result = [membership]
     }
     return result
   }

@@ -1,18 +1,12 @@
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useChecksDetailTimer } from './use-checks-detail-timer'
-import {
-  ChecksDetailPollingPolicy,
-  nextChecksPollBackoffMs
-} from '../../../../../../shared/github/checks/checks-detail-polling-policy'
+import { ChecksDetailPollingPolicy, nextChecksPollBackoffMs } from './checks-detail-polling-policy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   gitLabPipelineJobsToPRChecks,
   gitLabPipelineToPRCheck
 } from '../../../../../../shared/source-control/checks/gitlab/gitlab-pipeline-checks'
-import {
-  checksPanelAsyncResultKey,
-  checksPanelHostedReviewAsyncResultKey
-} from './checks-panel-async-result-key'
+import { checksPanelHostedReviewAsyncResultKey } from './checks-panel-async-result-key'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelComposerState } from '../review-actions/use-checks-panel-composer-state'
@@ -29,14 +23,13 @@ import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-ty
 
 export type ChecksPanelPollingInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+  'activeGitLabReview' | 'hostedReviewCacheKey'
 > &
   Pick<
     ChecksPanelControllerState,
     | 'asyncResultKeyRef'
     | 'activeWorktree'
     | 'branch'
-    | 'fetchPRChecks'
     | 'isPanelVisible'
     | 'pollIntervalRef'
     | 'prevChecksRef'
@@ -58,7 +51,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
   useEffect(() => {
     modelRef.current = model
   })
-  const { activeGitLabReview, pr, prNumber, prCacheKey, branch, repo, hostedReviewCacheKey } = model
+  const { activeGitLabReview, branch, repo, hostedReviewCacheKey } = model
   const requestIdentity = JSON.stringify([
     repo?.id,
     repo?.path,
@@ -66,123 +59,13 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     repo?.connectionId,
     model.activeWorktree?.hostId,
     branch,
-    activeGitLabReview ? 'gitlab' : 'github',
-    activeGitLabReview?.number ?? prNumber,
-    activeGitLabReview?.headSha ?? pr?.headSha,
+    activeGitLabReview?.number,
+    activeGitLabReview?.headSha,
     activeGitLabReview?.gitlabProject?.host,
     activeGitLabReview?.gitlabProject?.path,
-    pr?.prRepo?.owner,
-    pr?.prRepo?.repo,
-    pr?.prRepo?.host,
-    activeGitLabReview ? hostedReviewCacheKey : prCacheKey
+    hostedReviewCacheKey
   ])
   const gitLabDetailsLoadingGenerationRef = useRef(0)
-  const fetchChecks = useCallback(
-    async ({
-      force = false,
-      prNumberOverride,
-      wakeWslDistro = false,
-      background = false
-    }: {
-      force?: boolean
-      prNumberOverride?: number | null
-      /** Opening the panel or tab: a user act that may start a stopped WSL distro. */
-      wakeWslDistro?: boolean
-      /** The panel's own timer: a paired host may answer from its last read at its cadence. */
-      background?: boolean
-    } = {}) => {
-      const {
-        repo,
-        prNumber,
-        branch,
-        pr,
-        prCacheKey,
-        fetchPRChecks,
-        isCurrentAsyncResult,
-        setChecksLoading,
-        setChecks,
-        setChecksError,
-        pollIntervalRef,
-        prevChecksRef
-      } = modelRef.current
-      const targetPRNumber = prNumberOverride ?? prNumber
-      if (!repo || !targetPRNumber) {
-        return
-      }
-      setChecksLoading(true)
-      await runWithFinally(
-        async () => {
-          try {
-            const requestKey = checksPanelAsyncResultKey(
-              prCacheKey,
-              branch,
-              targetPRNumber,
-              pr?.prRepo,
-              pr?.headSha
-            )
-            const result = await fetchPRChecks(
-              repo.path,
-              targetPRNumber,
-              branch,
-              pr?.headSha,
-              pr?.prRepo,
-              {
-                force,
-                throwOnError: true,
-                repoId: repo.id,
-                repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
-                ...(wakeWslDistro ? { wakeWslDistro: true } : {}),
-                ...(background ? { background: true } : {})
-              }
-            )
-            if (!isCurrentAsyncResult(requestKey)) {
-              return
-            }
-            setChecks(result)
-
-            // Unchanged details back off; a changed result restores the selected cadence.
-            const signature = policyRef.current.accept(result)
-            pollIntervalRef.current = nextChecksPollBackoffMs(
-              pollIntervalRef.current,
-              signature === prevChecksRef.current ? 'unchanged' : 'changed'
-            )
-            prevChecksRef.current = signature
-          } catch (err) {
-            if (
-              !isCurrentAsyncResult(
-                checksPanelAsyncResultKey(
-                  prCacheKey,
-                  branch,
-                  targetPRNumber,
-                  pr?.prRepo,
-                  pr?.headSha
-                )
-              )
-            ) {
-              return
-            }
-            // A stopped WSL distro is refused, not failed: the shown checks stay, Refresh starts it.
-            if (!isWslDistroNotRunningRefusal(err)) {
-              console.warn('Failed to fetch PR checks:', err)
-            }
-            setChecksError(checksPanelLoadErrorMessage(err, getRepoExecutionHostId(repo)))
-            policyRef.current.fail()
-            pollIntervalRef.current = nextChecksPollBackoffMs(pollIntervalRef.current, 'failed')
-          }
-        },
-        () => {
-          if (
-            isCurrentAsyncResult(
-              checksPanelAsyncResultKey(prCacheKey, branch, targetPRNumber, pr?.prRepo, pr?.headSha)
-            )
-          ) {
-            setChecksLoading(false)
-          }
-        }
-      )
-    },
-    []
-  )
 
   const fetchGitLabDetails = useCallback(
     async ({
@@ -322,11 +205,10 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     modelRef,
     policyRef,
     requestIdentity,
-    fetchChecks,
     fetchGitLabDetails
   })
 
-  return { fetchChecks, fetchGitLabDetails }
+  return { fetchGitLabDetails }
 }
 
 export type ChecksPanelPollingState = ReturnType<typeof useChecksPanelPolling>

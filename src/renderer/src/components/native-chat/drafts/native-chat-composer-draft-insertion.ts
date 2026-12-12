@@ -6,7 +6,6 @@ import {
 import { notifyDraftAppend } from './native-chat-composer-draft-memory'
 import { appendPromptDocumentText } from '../composer/editor/native-chat-prompt-document-text'
 import { toLfPastedText } from '@/lib/clipboard/clipboard-line-endings'
-import { dictationSeparators } from '../../../../../shared/speech/dictation/dictation-transcript-spacing'
 import type {
   NativeChatComposerDraft,
   NativeChatComposerDraftOwner
@@ -20,23 +19,18 @@ export function insertNativeChatComposerDraftText(
     paste?: boolean
     owner?: NativeChatComposerDraftOwner
     draftOnly?: boolean
-    dictated?: boolean
   }
 ): void {
   const mounted = options?.draftOnly ? null : nativeChatComposerScopeDestination(scope)
   const insertMounted = options?.paste
     ? (mounted?.insertPastedText ?? mounted?.insertTypedText)
     : mounted?.insertTypedText
-  if (!mounted?.isComposing?.() && insertMounted?.(text, { dictated: options?.dictated })) {
+  if (!mounted?.isComposing?.() && insertMounted?.(text)) {
     return
   }
   const inserted = options?.paste ? toLfPastedText(text) : text
-  const separator = (draftText: string): string => {
-    if (options?.dictated) {
-      return dictationSeparators(draftText, inserted, '').leading
-    }
-    return draftText && !/\s$/.test(draftText) && !/^\s/.test(inserted) ? ' ' : ''
-  }
+  const separator = (draftText: string): string =>
+    draftText && !/\s$/.test(draftText) && !/^\s/.test(inserted) ? ' ' : ''
   const insert = <T extends NativeChatComposerDraft>(draft: T): T => {
     const next = `${draft.text}${separator(draft.text)}${inserted}`
     return {

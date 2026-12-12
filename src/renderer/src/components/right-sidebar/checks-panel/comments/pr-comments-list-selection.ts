@@ -5,7 +5,7 @@ import {
   type PRCommentGroup
 } from '../../../../../../shared/source-control/review-comments/pr-comment-groups'
 import { isPRCommentGroupQueueableForAI } from '@/lib/source-control/review/comments/pr-comment-action-state'
-import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
+import type { PRComment } from '../../../../../../shared/source-control/hosted-review/comment-types'
 
 export type PRCommentsListSelection = {
   isSelectingForAI: boolean

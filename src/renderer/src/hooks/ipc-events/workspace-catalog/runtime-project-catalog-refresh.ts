@@ -1,5 +1,4 @@
 import { refreshBotHost } from '@/lib/bot-host-refresh'
-import { refreshRuntimeEnvironmentSshTargetMetadata } from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { useAppStore } from '../../../store'
 import { refreshRemoteAgentOrchestration } from '@/runtime/agent-orchestration/remote-agent-orchestration'
@@ -14,8 +13,6 @@ import {
 export function createRuntimeProjectCatalogRefreshScheduler(): RuntimeProjectRefreshScheduler {
   return createRuntimeProjectRefreshScheduler({
     refresh: async (environmentId) => {
-      // Why: project events can reveal target CRUD, but known target states already arrive by push.
-      void refreshRuntimeEnvironmentSshTargetMetadata(environmentId).catch(() => {})
       // Why: hosts without workspaceViewChanged still refresh their columns here.
       void useAppStore.getState().fetchHostWorkspaceStatuses(environmentId)
       // A bot's link to its home changes with this event, as for this app's own catalog; unlisted hosts skip it.

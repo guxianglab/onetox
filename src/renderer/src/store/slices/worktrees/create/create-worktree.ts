@@ -1,4 +1,3 @@
-import { showWorktreeCreateWarningToast } from './worktree-create-warning-toast'
 import { reviewSetupTrustMismatch } from './created-worktree-setup-trust'
 import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
 import { repoHostId } from '../listing/worktree-host-ownership'
@@ -203,7 +202,6 @@ export function createCreateWorktree(
             holdCreatedSidebarWorkspace({ worktree: created })
           }
           const { result } = outcome
-          showWorktreeCreateWarningToast(result.warning)
           reviewSetupTrustMismatch(
             get,
             repoId,

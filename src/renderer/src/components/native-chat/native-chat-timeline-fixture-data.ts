@@ -12,7 +12,7 @@ export function fixtureTeammate(id: string, name: string): Bot {
     hostId: 'local',
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

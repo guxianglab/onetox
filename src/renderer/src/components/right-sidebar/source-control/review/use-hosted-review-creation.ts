@@ -44,7 +44,6 @@ export function useSourceControlHostedReviewCreation({
   operationStore,
   prAiGenerationEnabled,
   prBase,
-  prImageUploadPendingRef,
   prBody,
   prDraft,
   prFieldRevisions,
@@ -76,14 +75,12 @@ export function useSourceControlHostedReviewCreation({
   hostedReviewCreateProvider: SourceControlHostedReviewState['hostedReviewCreateProvider']
   hostedReviewCreation: SourceControlHostedReviewState['hostedReviewCreation']
   operationStore: SourceControlWorktreeOperationState['operationStore']
-  prImageUploadPendingRef?: React.RefObject<boolean>
   prGenerating: boolean
   worktreePath: string | null
 }) {
   const createPullRequest = useCallback(
     async (stacked = false, generated?: PullRequestGenerationFields): Promise<void> => {
       if (
-        prImageUploadPendingRef?.current ||
         !activeRepo ||
         !activeWorktreeId ||
         !worktreePath ||
@@ -258,7 +255,6 @@ export function useSourceControlHostedReviewCreation({
       hostedReviewCreateCopy.titleLabel,
       hostedReviewCreateProvider,
       prBase,
-      prImageUploadPendingRef,
       prBody,
       prDraft,
       prGenerating,

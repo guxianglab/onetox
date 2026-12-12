@@ -6,7 +6,7 @@ import {
 import type { WorkspaceSleepNotice } from '../../../../../../shared/workspace/lifecycle/workspace-sleep'
 import { useAppStore } from '@/store'
 import { buildWorkspaceSessionPayload } from '@/lib/workspace/persistence/workspace-session'
-import { persistWorkspaceSessionByHost } from '@/lib/workspace/persistence/workspace-session-host-persistence'
+import { buildWorkspaceSessionHostSnapshots } from '@/lib/workspace/persistence/workspace-session-host-persistence'
 import { workspaceSleepTarget } from './workspace-sleep-target'
 import { followWorkspaceSleep } from './workspace-sleep-follower'
 
@@ -92,11 +92,22 @@ export function createProjectMovePauseFollower(
           throw pause.error ?? new Error('project_move_pause_released')
         }
         const state = useAppStore.getState()
-        await persistWorkspaceSessionByHost(
-          window.api.session,
+        // Why inline: the shared persister's API type predates set()'s relay-result union; the
+        // writes themselves are the same whole-partition snapshots plus a flush.
+        const { snapshots } = buildWorkspaceSessionHostSnapshots(
           buildWorkspaceSessionPayload(state),
           state
         )
+        await Promise.all(
+          snapshots.map((snapshot) =>
+            window.api.session.set(
+              snapshot.state,
+              snapshot.hostId,
+              snapshot.view ? { view: snapshot.view } : undefined
+            )
+          )
+        )
+        await window.api.session.flush()
         if (pause.error || pauses.get(request.requestId) !== pause) {
           throw pause.error ?? new Error('project_move_pause_released')
         }

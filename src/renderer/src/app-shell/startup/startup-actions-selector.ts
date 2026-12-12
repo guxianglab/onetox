@@ -13,7 +13,6 @@ export type StartupActions = Pick<
   | 'fetchSettings'
   | 'awaitOwnerWorktreeVisibilityDefaultsHydration'
   | 'fetchKeybindings'
-  | 'initGitHubCache'
   | 'hydrateWorkspaceSession'
   | 'hydrateTabsSession'
   | 'hydrateEditorSession'
@@ -21,9 +20,6 @@ export type StartupActions = Pick<
   | 'fetchBrowserSessionProfiles'
   | 'reconnectPersistedTerminals'
   | 'setTerminalStartupRestorationReady'
-  | 'setDeferredSshReconnectTargets'
-  | 'removeDeferredSshReconnectTarget'
-  | 'setSshConnectionState'
   | 'hydratePersistedUI'
   | 'setHydrationSucceeded'
   | 'pruneLastVisitedTimestamps'
@@ -50,7 +46,6 @@ export function selectStartupActions(state: StartupActions): StartupActions {
     cachedStartupActions.awaitOwnerWorktreeVisibilityDefaultsHydration ===
       state.awaitOwnerWorktreeVisibilityDefaultsHydration &&
     cachedStartupActions.fetchKeybindings === state.fetchKeybindings &&
-    cachedStartupActions.initGitHubCache === state.initGitHubCache &&
     cachedStartupActions.hydrateWorkspaceSession === state.hydrateWorkspaceSession &&
     cachedStartupActions.hydrateTabsSession === state.hydrateTabsSession &&
     cachedStartupActions.hydrateEditorSession === state.hydrateEditorSession &&
@@ -59,10 +54,6 @@ export function selectStartupActions(state: StartupActions): StartupActions {
     cachedStartupActions.reconnectPersistedTerminals === state.reconnectPersistedTerminals &&
     cachedStartupActions.setTerminalStartupRestorationReady ===
       state.setTerminalStartupRestorationReady &&
-    cachedStartupActions.setDeferredSshReconnectTargets === state.setDeferredSshReconnectTargets &&
-    cachedStartupActions.removeDeferredSshReconnectTarget ===
-      state.removeDeferredSshReconnectTarget &&
-    cachedStartupActions.setSshConnectionState === state.setSshConnectionState &&
     cachedStartupActions.hydratePersistedUI === state.hydratePersistedUI &&
     cachedStartupActions.setHydrationSucceeded === state.setHydrationSucceeded &&
     cachedStartupActions.pruneLastVisitedTimestamps === state.pruneLastVisitedTimestamps &&
@@ -85,7 +76,6 @@ export function selectStartupActions(state: StartupActions): StartupActions {
     awaitOwnerWorktreeVisibilityDefaultsHydration:
       state.awaitOwnerWorktreeVisibilityDefaultsHydration,
     fetchKeybindings: state.fetchKeybindings,
-    initGitHubCache: state.initGitHubCache,
     hydrateWorkspaceSession: state.hydrateWorkspaceSession,
     hydrateTabsSession: state.hydrateTabsSession,
     hydrateEditorSession: state.hydrateEditorSession,
@@ -93,9 +83,6 @@ export function selectStartupActions(state: StartupActions): StartupActions {
     fetchBrowserSessionProfiles: state.fetchBrowserSessionProfiles,
     reconnectPersistedTerminals: state.reconnectPersistedTerminals,
     setTerminalStartupRestorationReady: state.setTerminalStartupRestorationReady,
-    setDeferredSshReconnectTargets: state.setDeferredSshReconnectTargets,
-    removeDeferredSshReconnectTarget: state.removeDeferredSshReconnectTarget,
-    setSshConnectionState: state.setSshConnectionState,
     hydratePersistedUI: state.hydratePersistedUI,
     setHydrationSucceeded: state.setHydrationSucceeded,
     pruneLastVisitedTimestamps: state.pruneLastVisitedTimestamps,

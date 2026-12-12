@@ -5,10 +5,6 @@ import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { useManageProjectsSettingsAction } from '@/components/new-workspace/type-ahead/manage-settings-navigation'
 import { useBotDialogLeaveGuards } from './use-bot-dialog-leave-guards'
-import {
-  AddRemoteHostDialog,
-  type AddRemoteHostMode
-} from '@/components/sidebar/host-admission/ssh/AddRemoteHostDialog'
 import { useAppStore } from '@/store'
 import {
   Dialog,
@@ -30,7 +26,7 @@ import { BotImportNudge } from './BotImportNudge'
 import { openCreatedBot } from './bot-create-open'
 import { NewBotPictureButton } from './NewBotPictureButton'
 import { useNewBotHostLooks, useNewBotPicture } from './use-new-bot-picture'
-import { followedByPicture, useNewBotDialogPicture } from './use-new-bot-generate-face'
+import { useBotAvatarIntakeState } from './use-bot-avatar-intake'
 import { useNewBotAgentMenu } from './use-bot-agent-choices'
 import { useBotOfferHostChoice } from './use-bot-offer-host-choice'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -100,7 +96,6 @@ export function NewBotDialog({
   const [typedName, setName] = useState<string | null>(
     fromShare ? null : (proposal?.name ?? initialName ?? '')
   )
-  const [addHostMode, setAddHostMode] = useState<AddRemoteHostMode | null>(null)
   const [draft, setDraft] = useState(() => draftOf(proposal, initialPurpose))
   const shown = shownDraft(proposal, draft, t)
   const keepDraft = (next: typeof draft): void => setDraft(canonicalDraft(proposal, next, t))
@@ -124,7 +119,12 @@ export function NewBotDialog({
     fromShare && sharedPicturePng(fromShare.review),
     fromShare && sharedLook(fromShare.review)
   )
-  const { intake, face } = useNewBotDialogPicture(picture, creating)
+  // Kept by the dialog, not its picture button, so a decode outlives the popover.
+  const intake = useBotAvatarIntakeState({
+    onPicture: picture.placeUpload,
+    undoable: false,
+    disabled: creating
+  })
   const shownIdentity = shownTemplateIdentity(proposal, t)
   const purposeTooLong = identityTooLong(proposal, draft, t)
   const nameInvalid = submitted && !trimmedName
@@ -163,13 +163,11 @@ export function NewBotDialog({
   const close = (made?: Bot): void => {
     setSubmitted(false)
     setName(fromShare ? null : (proposal?.name ?? ''))
-    setAddHostMode(null)
     projectField.reset()
     setDraft(draftOf(proposal, initialPurpose))
     agentSetup.reset()
     picture.reset()
     intake.dismiss()
-    face.reset()
     hostChoice.reset()
     onOpenChange(false, made)
   }
@@ -192,7 +190,7 @@ export function NewBotDialog({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault()
-    if (createInFlight.current || hostChoice.busy) {
+    if (createInFlight.current) {
       return
     }
     if (!trimmedName || purposeTooLong || blocked || !menu.choices.length || intake.reading) {
@@ -202,43 +200,38 @@ export function NewBotDialog({
     }
     createInFlight.current = true
     setCreating(true)
-    const follow = followedByPicture(face, { hostId, name: trimmedName })
     const made = fromShare ? null : editedProposal(proposal, draft, trimmedName, t)
     let bot: Bot | null
     try {
       if (fromShare) {
         const { setup, intent } = agentSetup
-        bot = await follow(
-          createNewBotFromShare(
-            fromShare,
-            hostId,
-            { name: trimmedName, setup, intent, projectId: projectField.projectId },
-            picture
-          )
+        bot = await createNewBotFromShare(
+          fromShare,
+          hostId,
+          { name: trimmedName, setup, intent, projectId: projectField.projectId },
+          picture
         )
       } else {
-        bot = await follow(
-          create(hostId, {
-            ...(made
-              ? proposalCreateParams(
-                  offer.here ? made : { ...made, worktrees: undefined },
-                  agentSetup.setup.agent,
-                  {
-                    templatePackages,
-                    skills: [...kept],
-                    templateNameShown: template ? botTemplateWord(template, 'name', t) : undefined
-                  }
-                )
-              : { name: trimmedName }),
-            ...agentSetup.setup,
-            launch: agentSetup.setup.launch,
-            avatar: picture.avatar,
-            avatarColor: picture.avatarColor,
-            avatarOutfit: picture.avatarOutfit,
-            ...(projectField.projectId ? { projectId: projectField.projectId } : {}),
-            ...(takingOver ? { takingOver } : {})
-          }).then((created) => created && picture.saveUpload(created))
-        )
+        bot = await create(hostId, {
+          ...(made
+            ? proposalCreateParams(
+                offer.here ? made : { ...made, worktrees: undefined },
+                agentSetup.setup.agent,
+                {
+                  templatePackages,
+                  skills: [...kept],
+                  templateNameShown: template ? botTemplateWord(template, 'name', t) : undefined
+                }
+              )
+            : { name: trimmedName }),
+          ...agentSetup.setup,
+          launch: agentSetup.setup.launch,
+          avatar: picture.avatar,
+          avatarColor: picture.avatarColor,
+          avatarOutfit: picture.avatarOutfit,
+          ...(projectField.projectId ? { projectId: projectField.projectId } : {}),
+          ...(takingOver ? { takingOver } : {})
+        }).then((created) => created && picture.saveUpload(created))
       }
     } catch (error) {
       createInFlight.current = false
@@ -265,7 +258,7 @@ export function NewBotDialog({
   }
 
   const shownOrigin = useShareOrigin(fromShare) ?? origin
-  const pictureButton = { picture, intake, submitted, generate: face, disabled: creating }
+  const pictureButton = { picture, intake, submitted, disabled: creating }
   const showTemplateLink = !proposal && !fromShare && !fromTemplates && !name && !draft.purpose
   const band = picture.shownUpload
     ? pictureTintFor(picture.shownUpload)
@@ -317,7 +310,7 @@ export function NewBotDialog({
               <BotImportNudge open={open} onImport={() => leaveDialog(onImport)} />
             ) : null}
             <div className="space-y-3 pt-1">
-              <NewBotPictureButton {...pictureButton} onLeaveForSettings={leaveDialog}>
+              <NewBotPictureButton {...pictureButton}>
                 <ImeInput
                   ref={nameRef}
                   className={cn(
@@ -358,7 +351,6 @@ export function NewBotDialog({
               onSetupChange={agentSetup.setSetup}
               keptPermission={agentSetup.intent}
               chatDefault={agentSetup.chatDefault}
-              onAddHost={hosts || offerAcceptance ? undefined : setAddHostMode}
               onManageHosts={handleManageHosts}
               disabled={creating}
               showSubmitFeedback={submitted}
@@ -401,13 +393,9 @@ export function NewBotDialog({
             shareSource={fromShare}
             onShareBack={fromShare ? () => confirmIfIdle(fromShare.onBack) : undefined}
             creating={creating}
-            hostBusy={hostChoice.busy}
           />
         </form>
       </DialogContent>
-      {addHostMode ? (
-        <AddRemoteHostDialog mode={addHostMode} onOpenChange={setAddHostMode} />
-      ) : null}
       <BotHostedAddProjectDialog field={projectField} />
     </Dialog>
   )

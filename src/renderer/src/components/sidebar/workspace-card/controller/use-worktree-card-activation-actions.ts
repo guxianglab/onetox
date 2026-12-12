@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import '@/diagnostics/crash-reporting/crash-diagnostics'
-import { recordRendererCrashBreadcrumb } from '../../../../diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { activateWorktreeFromSidebar } from '@/lib/workspace/activation/sidebar-worktree-activation'
 import { isEventTargetInsideCurrentTarget } from './worktree-card-dom-events'
 import {
@@ -28,7 +26,6 @@ export function useWorktreeCardActivationActions({
   onWorktreeCardClick,
   onImmediateActivate,
   isDeleting,
-  isSshDisconnected,
   updateWorktreeMeta,
   setWorkspaceUnreadByUser,
   openModal
@@ -44,10 +41,7 @@ export function useWorktreeCardActivationActions({
   | 'onWorktreeCardClick'
   | 'onImmediateActivate'
 > &
-  Pick<
-    Foundation,
-    'isSshDisconnected' | 'updateWorktreeMeta' | 'setWorkspaceUnreadByUser' | 'openModal'
-  > &
+  Pick<Foundation, 'updateWorktreeMeta' | 'setWorkspaceUnreadByUser' | 'openModal'> &
   Pick<LinkedDetails, 'isDeleting'>) {
   const worktreeRef = useRef(worktree)
   useLayoutEffect(() => {
@@ -86,12 +80,6 @@ export function useWorktreeCardActivationActions({
       }
       onWorktreeCardClick?.()
       // Use shared activation so sidebar navigation participates in back/forward history.
-      recordRendererCrashBreadcrumb('sidebar_worktree_activate', {
-        worktreeId: worktree.id,
-        repoId: worktree.repoId,
-        wasActive: isActive,
-        sshDisconnected: isSshDisconnected
-      })
       onImmediateActivate?.(worktree.id, activationRowKey)
       void activateWorktreeFromSidebar(
         worktree.id,
@@ -102,13 +90,10 @@ export function useWorktreeCardActivationActions({
     [
       affiliateListMode,
       worktree.id,
-      worktree.repoId,
       worktree.hostId,
       repo,
-      isActive,
       isDeleting,
       activationRowKey,
-      isSshDisconnected,
       onActivate,
       onWorktreeCardClick,
       onImmediateActivate,
@@ -118,13 +103,13 @@ export function useWorktreeCardActivationActions({
 
   const handlePointerEnter = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      // Touch and pen have no hover intent; a disconnected SSH host cannot reattach a PTY.
-      if (event.pointerType !== 'mouse' || isActive || isDeleting || isSshDisconnected) {
+      // Touch and pen have no hover intent.
+      if (event.pointerType !== 'mouse' || isActive || isDeleting) {
         return
       }
       noteWorktreeRowHoverStart(worktree.id)
     },
-    [isActive, isDeleting, isSshDisconnected, worktree.id]
+    [isActive, isDeleting, worktree.id]
   )
 
   const handlePointerDown = useCallback(
@@ -139,14 +124,13 @@ export function useWorktreeCardActivationActions({
         event.shiftKey ||
         event.altKey ||
         isActive ||
-        isDeleting ||
-        isSshDisconnected
+        isDeleting
       ) {
         return
       }
       noteWorktreeRowPress(worktree.id)
     },
-    [isActive, isDeleting, isSshDisconnected, worktree.id]
+    [isActive, isDeleting, worktree.id]
   )
 
   const handlePointerLeave = useCallback(() => {

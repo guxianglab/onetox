@@ -18,7 +18,7 @@ const ranger: Bot = {
   hostId: 'local',
   folder: 'ranger',
   folderWorkspaceId: 'fw-ranger',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

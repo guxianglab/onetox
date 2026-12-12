@@ -9,7 +9,6 @@ import {
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { AddRemoteHostMode } from '../../host-admission/ssh/AddRemoteHostDialog'
 import type {
   AddProjectMenuAction,
   AddRepoDialogEntryRequest
@@ -49,7 +48,6 @@ export function AddProjectMenuOpenContent({
   defaultHostId,
   onOpenEntryRequest,
   onBeforeLaunchAction,
-  onOpenRemoteHostDialog,
   onNavigateBack,
   onCloseAutoFocus,
   onCloseMenu,
@@ -63,7 +61,6 @@ export function AddProjectMenuOpenContent({
   defaultHostId: ExecutionHostId | null
   onOpenEntryRequest: (request: AddRepoDialogEntryRequest) => void
   onBeforeLaunchAction?: () => void
-  onOpenRemoteHostDialog: (mode: AddRemoteHostMode) => void
   onNavigateBack?: () => void
   onCloseAutoFocus?: (event: Event) => void
   onCloseMenu: () => void
@@ -148,10 +145,6 @@ export function AddProjectMenuOpenContent({
           hostSelection={hostSelection}
           subOpen={hostSubOpen}
           onSubOpenChange={setHostSubOpen}
-          onOpenRemoteHostDialog={(mode) => {
-            onBeforeLaunchAction?.()
-            onOpenRemoteHostDialog(mode)
-          }}
           onHostPicked={() => {
             requestAnimationFrame(() => browseItemRef.current?.focus())
           }}

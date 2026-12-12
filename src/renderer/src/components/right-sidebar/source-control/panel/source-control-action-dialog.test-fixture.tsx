@@ -75,7 +75,7 @@ export function mountSourceDialog(
 ): MountedSourceDialog {
   const settings = {
     ...getDefaultSettings('/tmp/fc1-action'),
-    defaultTuiAgent: 'claude' as const,
+    defaultTuiAgent: 'opencode' as const,
     nativeChatProviders: EVERY_AGENT_CHAT,
     agentPermissionDefault: 'own' as const
   }
@@ -84,8 +84,8 @@ export function mountSourceDialog(
   useAppStore.setState({
     settings,
     repos: [repo],
-    detectedAgentIds: ['claude', 'codex'],
-    localDetectedAgentIdsByContext: { host: ['claude', 'codex'] }
+    detectedAgentIds: ['opencode', 'dsh'],
+    localDetectedAgentIdsByContext: { host: ['opencode', 'dsh'] }
   })
   setLocalRuntimeCapabilitiesForTests([CHAT, CLIENT, SURFACE])
   const persist = vi.fn<SaveAction>(
@@ -184,11 +184,11 @@ export function mountTextGenerationDialog(customAgentCommand = ''): {
   settings.sourceControlAi = {
     ...settings.sourceControlAi!,
     enabled: true,
-    agentId: 'codex',
-    selectedModelByAgent: { codex: 'gpt-5.4-mini' },
+    agentId: 'opencode',
+    selectedModelByAgent: { opencode: 'gpt-5.4-mini' },
     selectedThinkingByModel: { 'gpt-5.4-mini': 'xhigh' },
     customAgentCommand,
-    actions: { commitMessage: { agentId: 'codex', commandInputTemplate: '{basePrompt}' } }
+    actions: { commitMessage: { agentId: 'opencode', commandInputTemplate: '{basePrompt}' } }
   }
   const repo = { ...TEST_REPO, sourceControlAi: undefined }
   useAppStore.setState({ settings, repos: [repo] })
@@ -219,16 +219,16 @@ export function renderDialog(
   capable = true,
   initialRecipe?: SourceControlActionRecipe
 ): RenderedSourceDialog {
-  const settings = { ...getDefaultSettings('/tmp/pr-3'), defaultTuiAgent: 'claude' as const }
+  const settings = { ...getDefaultSettings('/tmp/pr-3'), defaultTuiAgent: 'opencode' as const }
   const launchPreferences = normalizeSourceControlActionRecipe(
-    { launchPreferences: { agentId: 'codex', model: 'chosen' } },
+    { launchPreferences: { agentId: 'opencode', model: 'chosen' } },
     true
   )!.launchPreferences!
   settings.sourceControlAi!.actions = { resolveConflicts: { agentId: null, launchPreferences } }
   useAppStore.setState({
     settings: { ...settings, nativeChatProviders: chat ? EVERY_AGENT_CHAT : {} },
-    detectedAgentIds: ['claude', 'codex'],
-    localDetectedAgentIdsByContext: { host: ['claude', 'codex'] }
+    detectedAgentIds: ['opencode', 'dsh'],
+    localDetectedAgentIdsByContext: { host: ['opencode', 'dsh'] }
   })
   setLocalRuntimeCapabilitiesForTests([CHAT, CLIENT, ...(capable ? [SURFACE] : [])])
   const onStart = vi.fn().mockResolvedValue(true)

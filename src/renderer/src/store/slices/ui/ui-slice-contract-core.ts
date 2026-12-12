@@ -4,10 +4,7 @@ import type {
 } from '@/attention/agent-subject-read-actions'
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
-import type { JiraIssue } from '../../../../../shared/jira/jira-types'
-import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
@@ -82,15 +79,8 @@ export type TaskPageData = {
   preselectedRepoId?: string
   prefilledName?: string
   taskSource?: TaskProvider
-  openGitHubWorkItem?: GitHubWorkItem
-  openGitHubSourceContext?: TaskSourceContext | null
-  openGitHubInitialTab?: 'conversation' | 'checks' | 'files'
   openGitLabWorkItem?: GitLabWorkItem
   openGitLabSourceContext?: TaskSourceContext | null
-  openLinearIssue?: LinearIssue
-  openLinearSourceContext?: TaskSourceContext | null
-  openJiraIssue?: JiraIssue
-  openJiraSourceContext?: TaskSourceContext | null
 }
 
 export type NewWorkspaceDraft = {
@@ -198,8 +188,6 @@ export type UISliceCore = {
   setTaskResumeState: (updates: Partial<TaskResumeState>) => void
   taskListPosition: { contextKey: string; page: number; scrollTop: number } | null
   setTaskListPosition: (position: UISliceCore['taskListPosition']) => void
-  githubTaskDrawerWorkItem: GitHubWorkItem | null
-  setGithubTaskDrawerWorkItem: (item: GitHubWorkItem | null) => void
   newWorkspaceDraft: NewWorkspaceDraft | null
   openTaskPage: (
     data?: UISliceCore['taskPageData'],

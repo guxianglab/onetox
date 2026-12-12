@@ -36,7 +36,7 @@ const BOT: Bot = {
   hostId: 'local',
   folder: 'bot-builder',
   folderWorkspaceId: 'w1',
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   permissionMode: 'ask',

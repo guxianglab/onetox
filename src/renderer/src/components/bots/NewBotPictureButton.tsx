@@ -1,10 +1,8 @@
 // New bot's picture: one tile with a pencil, the name beside it; a click opens the picker in a popover. An image pasted
 // or dropped anywhere in the dialog is taken too, into the dialog's one intake, which the popover's
-// picker shares: a decode outlives the popover, and the newest picture wins across both. The dialog's
-// Generate face is shared the same way: a run goes on with the popover closed, a spinner in the badge.
+// picker shares: a decode outlives the popover, and the newest picture wins across both.
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { CircleAlert, Pencil } from 'lucide-react'
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -13,7 +11,6 @@ import { BotPictureVeil, useIntakeErrorMessage } from './BotPictureIntakeLine'
 import { BOT_PICTURE_DROP_OUTLINE, BotPicturePicker } from './BotPicturePicker'
 import { useBotAvatarIntakeHost, type BotAvatarIntake } from './use-bot-avatar-intake'
 import type { NewBotPicture } from './use-new-bot-picture'
-import type { GenerateFace } from './AvatarGenerateFace'
 
 /** The unified form dialog's padding (`p-5`). */
 const DIALOG_PADDING_PX = 20
@@ -22,27 +19,21 @@ export function NewBotPictureButton({
   picture,
   intake,
   submitted,
-  generate,
   disabled = false,
   pencil = 'always',
   readOnly,
-  onLeaveForSettings,
   children
 }: {
   picture: NewBotPicture
   /** The dialog's intake, which places a picture with `picture.placeUpload`. */
   intake: BotAvatarIntake
   submitted: boolean
-  /** The dialog's Generate face, which places a picture with `picture.onUpload`. */
-  generate?: GenerateFace
   /** While Create runs: the picture it took stays as it is. */
   disabled?: boolean
   /** `hover`: the pencil shows on hover, focus or while open, for a dialog where the picture is secondary. */
   pencil?: 'always' | 'hover'
   /** Shown in place of the button, e.g. the bot an update goes to, whose picture this dialog can't change. */
   readOnly?: React.ReactNode
-  /** Closes the host dialog (with unsaved-draft guard) before navigating to Settings › Accounts. */
-  onLeaveForSettings?: (afterClose: () => void) => void
   /** The name field, on the picture's row and centred on it. */
   children: React.ReactNode
 }): React.JSX.Element {
@@ -58,7 +49,6 @@ export function NewBotPictureButton({
   if (disabled && open) {
     setOpen(false)
   }
-  const running = generate?.run.kind === 'running'
   // The popover stays inside the dialog's padding sideways, so a narrow dialog narrows it rather than its
   // edge; downward it may pass the dialog, so an open outfit grid shows whole.
   const [dialogWidth, setDialogWidth] = useState<number | null>(null)
@@ -110,15 +100,11 @@ export function NewBotPictureButton({
                 aria-hidden
                 className={cn(
                   'absolute -right-1.5 -bottom-1.5 flex size-[22px] items-center justify-center rounded-full border border-border bg-popover text-muted-foreground shadow-[0_0_0_2px_var(--dialog-surface)] transition-colors group-hover/picture:text-foreground group-aria-expanded/picture:text-foreground',
-                  // The spinner reads at full contrast, as the pencil does on hover.
-                  running && 'text-foreground',
                   pencil === 'hover' &&
-                    !running &&
                     'opacity-0 transition-[color,opacity] group-hover/picture:opacity-100 group-focus-visible/picture:opacity-100 group-aria-expanded/picture:opacity-100'
                 )}
               >
-                {/* A picture still being made, picker open or closed; it lands on its own. */}
-                {running ? <LoadingSpinner className="size-3" /> : <Pencil className="size-3" />}
+                <Pencil className="size-3" />
               </span>
             </button>
           </PopoverTrigger>
@@ -147,17 +133,7 @@ export function NewBotPictureButton({
                 onColorChange={picture.onColorChange}
                 outfit={picture.outfit}
                 onOutfitChange={picture.onOutfitChange}
-                descriptionDraft={picture.descriptionDraft}
                 intake={intake}
-                generate={generate}
-                onOpenSignIn={(openSettings) => {
-                  setOpen(false)
-                  if (onLeaveForSettings) {
-                    onLeaveForSettings(openSettings)
-                  } else {
-                    openSettings()
-                  }
-                }}
               />
             </div>
           </PopoverContent>

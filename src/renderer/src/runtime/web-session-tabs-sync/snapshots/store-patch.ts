@@ -34,7 +34,6 @@ import {
   type HostSessionMirrorPatchVerdict,
   type HostSessionMirrorSettle
 } from '../hydration/mirror-settle'
-import { recordAgentFinishDropped } from '@/attention/agent-finish-drop-breadcrumb'
 
 /** Commit a reconciliation patch and return a receipt for its host evidence. */
 export function applyWebSessionTabsStorePatch(
@@ -112,10 +111,6 @@ export function applyWebSessionTabsStorePatch(
             continue
           }
           if (notificationStatus.state === 'done' && notificationStatus.restoredUnconfirmed) {
-            recordAgentFinishDropped('restored-unconfirmed', {
-              workspaceId: notificationStatus.worktreeId ?? snapshot.worktree,
-              paneKey: notificationStatus.paneKey
-            })
             continue
           }
           const currentClientStateStartedAt = clientOwnedNotification
@@ -179,12 +174,6 @@ export function applyWebSessionTabsStorePatch(
                 state.agentStatusByPaneKey.get(notificationStatus.paneKey)
               ))
           if (!notifyCompletion && notificationStatus.state !== 'working') {
-            if (notificationStatus.state === 'done') {
-              recordAgentFinishDropped('host-replay-skipped', {
-                workspaceId: notificationStatus.worktreeId ?? snapshot.worktree,
-                paneKey: notificationStatus.paneKey
-              })
-            }
             continue
           }
           acceptedNotificationStatuses.push({

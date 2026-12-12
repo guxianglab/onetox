@@ -45,7 +45,6 @@ import {
   automationRuntimePairingRevision,
   groupReposByAutomationAuthority
 } from './automation-authority-identity'
-import { useAutomationDesktopSshRegistrations } from './use-automation-desktop-ssh-registrations'
 import { useAutomationHostCatalogSourceState } from './use-automation-host-catalog-source-state'
 
 /** Keep query and display catalogs separate: apply mirrored membership to the controller, then fold query health into display without cancelling work on every cache commit. */
@@ -85,7 +84,6 @@ export function useAutomationHostCatalog(
   const setAutomationHostFilter = useAppStore((s) => s.setAutomationHostFilter)
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
-  const desktopSshGenerations = useAutomationDesktopSshRegistrations()
 
   const desktopLabel = useMemo(
     () =>
@@ -132,7 +130,6 @@ export function useAutomationHostCatalog(
     [controller]
   )
   const sourceState = useAutomationHostCatalogSourceState({
-    desktopSshGenerations,
     runtimeEnvironments
   })
   const hostFilter = useMemo(
@@ -230,9 +227,6 @@ export function useAutomationHostCatalog(
     (): AutomationHostRecoveryDeps => ({
       retry: (entry) => {
         void controller.scheduler.retry(automationHostFetchTarget(entry, pairingRevision))
-      },
-      connectSshTarget: (targetId) => {
-        void window.api.ssh.connect({ targetId })
       },
       connectRuntimeEnvironment: (environmentId) => {
         void window.api.runtimeEnvironments.connect({ selector: environmentId })

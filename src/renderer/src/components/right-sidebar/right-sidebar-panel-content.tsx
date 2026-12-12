@@ -12,7 +12,6 @@ const FolderWorkspaceSourceControl = lazy(
 const SourceControl = lazy(() => import('./source-control/panel/SourceControl'))
 const ChecksPanel = lazy(() => import('./checks-panel/ChecksPanel'))
 const PortsPanel = lazy(() => import('./ports/PortsPanel'))
-const AiVaultSidebarPanel = lazy(() => import('./ai-vault/panel/AiVaultSidebarPanel'))
 const FolderWorkspaceWorktreesPanel = lazy(
   () => import('./folder-workspaces/FolderWorkspaceWorktreesPanel')
 )
@@ -33,9 +32,7 @@ type RightSidebarPanelContentProps = {
 
 export function RightSidebarPanelContent({
   effectiveTab,
-  rightSidebarOpen,
-  focusVaultSearch,
-  onVaultSearchFocusHandled
+  rightSidebarOpen
 }: RightSidebarPanelContentProps): React.JSX.Element {
   const isFolderWorkspace = useAppStore((state) =>
     state.activeWorkspaceKey
@@ -57,15 +54,9 @@ export function RightSidebarPanelContent({
             <SourceControl />
           ))}
         {effectiveTab === 'checks' && <ChecksPanel />}
-        {/* SSH forwarding needs raw ports.detect data absent from the workspace-scoped status popover. */}
+        {/* Local port scanning and forwarding live in this panel; remote hosts are gone. */}
         {effectiveTab === 'ports' && (
           <PortsPanel isVisible={rightSidebarOpen && effectiveTab === 'ports'} />
-        )}
-        {effectiveTab === 'vault' && (
-          <AiVaultSidebarPanel
-            focusSearch={focusVaultSearch}
-            onFocusSearchHandled={onVaultSearchFocusHandled}
-          />
         )}
         {effectiveTab === 'workspaces' && <FolderWorkspaceWorktreesPanel />}
         {effectiveTab === 'pr-checks' && (

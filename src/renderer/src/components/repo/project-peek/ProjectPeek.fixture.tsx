@@ -403,18 +403,10 @@ export const slowHost = defineFixture({
   interact: openImageTab
 })
 
-/** A slow host with an uploaded image, where the GitHub avatar resolves without a runtime. */
+/** A slow host with an uploaded image, where each edit lands late enough to press Reset or Undo. */
 export const slowHostUpload = defineFixture({
   width: 380,
   store: SLOW_HOST_STORE,
-  setup: () => {
-    // Slow enough to press Reset or Undo before it resolves.
-    window.api.gh.repoSlug = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      return { owner: 'stablyai', repo: 'orca' }
-    }
-    window.api.gh.repoUpstream = async () => null
-  },
   render: () => <Peek repo={uploadRepo} />,
   interact: openImageTab
 })

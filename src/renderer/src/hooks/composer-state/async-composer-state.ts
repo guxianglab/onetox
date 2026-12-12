@@ -7,7 +7,6 @@ type ComposerAsyncStateInput = Pick<
   | 'decisions'
   | 'draftLinkedWorkItemSeed'
   | 'enableIssueAutomation'
-  | 'initialGitHubWorkItem'
   | 'initialLinkedWorkItemSeed'
   | 'initialName'
   | 'initialRepoId'
@@ -29,15 +28,9 @@ import type {
 } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { IssueCommandReadResult } from '@/runtime/repo-hooks/runtime-hooks-client'
 import type { WorkspaceCreateErrorDisplay } from '@/lib/workspace/creation/workspace-create-error-format'
-import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import { CONTEXTUAL_TOUR_ENABLE_AUTO_WORKSPACE_NAME_EVENT } from '@/components/contextual-tours/contextual-tour-composer-events'
-import type { GitHubRepositoryIdentity } from '../../../../shared/github/repositories/repository-identity'
 import { getRepoSetupAgentStartupPolicy } from '../../../../shared/workspace-setup/repo-hook-settings-defaults'
-import { getJiraIssueKeyCasingSeedOptions } from '@/lib/work-items/jira/jira-issue-key-casing'
-import type {
-  SmartGitHubPrStartPointSelection,
-  SmartSourceSelection
-} from './linked-work-items/source-selection-decisions'
+import type { SmartSourceSelection } from './linked-work-items/source-selection-decisions'
 
 export function useComposerAsyncState(input: ComposerAsyncStateInput) {
   const {
@@ -46,10 +39,8 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
     decisions,
     draftLinkedWorkItemSeed,
     enableIssueAutomation,
-    initialGitHubWorkItem,
     initialLinkedWorkItemSeed,
     initialName,
-    initialRepoId,
     name,
     newWorkspaceDraft,
     note,
@@ -60,7 +51,7 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
     selectedRepoIsGit,
     setName
   } = input
-  const { getInitialAutoManagedWorkspaceName, getInitialGitHubPrStartPointSelection } = decisions
+  const { getInitialAutoManagedWorkspaceName } = decisions
 
   const [yamlHooks, setYamlHooks] = useState<OrcaHooks | null>(null)
 
@@ -133,21 +124,12 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
 
   const [linkDebouncedQuery, setLinkDebouncedQuery] = useState('')
 
-  const [linkItems, setLinkItems] = useState<GitHubWorkItem[]>([])
-
-  const [linkItemsLoading, setLinkItemsLoading] = useState(false)
-
-  const [linkDirectItem, setLinkDirectItem] = useState<GitHubWorkItem | null>(null)
-
-  const [linkDirectLoading, setLinkDirectLoading] = useState(false)
-
   const lastAutoNameRef = useRef<string>(undefined!)
   lastAutoNameRef.current ??= getInitialAutoManagedWorkspaceName({
     draftName: persistDraft ? newWorkspaceDraft?.name : null,
     draftLinkedWorkItem: persistDraft ? draftLinkedWorkItemSeed : null,
     initialName,
-    initialLinkedWorkItem: initialLinkedWorkItemSeed,
-    ...getJiraIssueKeyCasingSeedOptions()
+    initialLinkedWorkItem: initialLinkedWorkItemSeed
   })
 
   const nameRef = useRef<string>(name)
@@ -165,18 +147,7 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
     noteRef.current = note
   }, [name, note])
 
-  // Retain PR checkout intent while async refs resolve; lazy state accepts null without repeatedly seeding during render.
-  const [initialSmartGitHubPrStartPointSelection] =
-    useState<SmartGitHubPrStartPointSelection | null>(() =>
-      getInitialGitHubPrStartPointSelection({
-        item: initialGitHubWorkItem,
-        linkedWorkItem: initialLinkedWorkItemSeed,
-        repoId: selectedRepo?.id ?? initialRepoId
-      })
-    )
-  const smartSourceSelectionRef = useRef<SmartSourceSelection | null>(
-    initialSmartGitHubPrStartPointSelection
-  )
+  const smartSourceSelectionRef = useRef<SmartSourceSelection | null>(null)
 
   useEffect(() => {
     const clearAutoManagedName = (): void => {
@@ -210,9 +181,6 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
   const connectionIdRef = useRef(connectionId)
 
   const selectedRepoConnectionIdRef = useRef(selectedRepoConnectionId)
-
-  // Why: compare the full host-aware identity before linking a pasted PR URL to this repo.
-  const [selectedRepoSlug, setSelectedRepoSlug] = useState<GitHubRepositoryIdentity | null>(null)
 
   const selectedRepoPath = selectedRepo?.path
 
@@ -264,14 +232,6 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
     setLinkQuery,
     linkDebouncedQuery,
     setLinkDebouncedQuery,
-    linkItems,
-    setLinkItems,
-    linkItemsLoading,
-    setLinkItemsLoading,
-    linkDirectItem,
-    setLinkDirectItem,
-    linkDirectLoading,
-    setLinkDirectLoading,
     lastAutoNameRef,
     nameRef,
     branchAutoNameRef,
@@ -285,8 +245,6 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
     agentPromptRef,
     connectionIdRef,
     selectedRepoConnectionIdRef,
-    selectedRepoSlug,
-    setSelectedRepoSlug,
     selectedRepoPath,
     selectedRepoPathRef
   }

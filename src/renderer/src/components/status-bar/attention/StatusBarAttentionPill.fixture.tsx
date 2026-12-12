@@ -2,13 +2,10 @@ import { useState } from 'react'
 import type React from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AppState } from '@/store/types'
 import type { AgentCliUpdateGroup } from '../updates/AgentCliUpdateList'
 import { EMPTY_RESUME_HOST, type ResumeHostSummary } from './attention-summary'
 import {
   agentCliUpdatesFact,
-  appUpdateNotice,
-  serverUpdatesNotice,
   skillUpdateNotice,
   type AttentionUpdateNotice
 } from './attention-update-notices'
@@ -33,7 +30,12 @@ const host = (
 const ids = (prefix: string, count: number) =>
   Array.from({ length: count }, (_, i) => `${prefix}${i}`)
 
-const update = (agent: 'claude' | 'codex', installed: string, latest: string, hostKey = '') => ({
+const update = (
+  agent: 'opencode' | 'opencode2' | 'dsh',
+  installed: string,
+  latest: string,
+  hostKey = ''
+) => ({
   hostKey,
   agent,
   update: {
@@ -46,27 +48,27 @@ const update = (agent: 'claude' | 'codex', installed: string, latest: string, ho
   run: null
 })
 const CLI_GROUPS: AgentCliUpdateGroup[] = [
-  { hostKey: '', label: null, rows: [update('claude', '2.1.250', '2.1.327')] }
+  { hostKey: '', label: null, rows: [update('opencode', '2.1.250', '2.1.327')] }
 ]
 const TWO_CLI_GROUPS: AgentCliUpdateGroup[] = [
   {
     hostKey: '',
     label: null,
-    rows: [update('claude', '2.1.250', '2.1.327'), update('codex', '0.140.0', '0.170.0')]
+    rows: [update('opencode', '2.1.250', '2.1.327'), update('dsh', '0.140.0', '0.170.0')]
   }
 ]
 const FAILED_RUN = {
   phase: 'failed' as const,
   output:
     'npm ERR! code EACCES\nnpm ERR! permission denied while writing the example package folder',
-  command: 'claude update',
+  command: 'opencode update',
   finishedAt: 1
 }
 const FAILED_CLI_GROUPS: AgentCliUpdateGroup[] = [
   {
     hostKey: '',
     label: null,
-    rows: [{ ...update('claude', '2.1.250', '2.1.327'), run: FAILED_RUN }]
+    rows: [{ ...update('opencode', '2.1.250', '2.1.327'), run: FAILED_RUN }]
   }
 ]
 // Two computers: a failed run with verbose output, a CLI that can only be updated by hand, and the
@@ -76,28 +78,24 @@ const MULTI_HOST_CLI_GROUPS: AgentCliUpdateGroup[] = [
     hostKey: '',
     // The real hook names this computer once another host is listed.
     label: 'This computer',
-    rows: [{ ...update('claude', '2.1.250', '2.1.327'), run: FAILED_RUN }]
+    rows: [{ ...update('opencode', '2.1.250', '2.1.327'), run: FAILED_RUN }]
   },
   {
     hostKey: 'env-build',
     label: 'build-box-upstairs-office-render-node-2-with-a-very-long-unbroken-name',
     rows: [
       {
-        ...update('codex', '0.140.0', '0.170.0', 'env-build'),
+        ...update('dsh', '0.140.0', '0.170.0', 'env-build'),
         update: {
-          ...update('codex', '0.140.0', '0.170.0').update,
+          ...update('dsh', '0.140.0', '0.170.0').update,
           runnable: false
         }
       },
       // The same CLI as on this computer, so each Update must name its computer.
-      update('claude', '2.1.250', '2.1.327', 'env-build')
+      update('opencode', '2.1.250', '2.1.327', 'env-build')
     ]
   }
 ]
-const READY: AppState['updateStatus'] = {
-  state: 'downloaded',
-  version: '1.5.0'
-}
 
 type Scenario = {
   hosts: AttentionHostRow[]
@@ -150,12 +148,6 @@ function Bar({ hosts, updates, toggles }: Scenario): React.JSX.Element {
   const notices: AttentionUpdateNotice[] =
     updates === 'all'
       ? [
-          appUpdateNotice(READY, t),
-          serverUpdatesNotice(
-            [{ phase: 'updated' }, { phase: 'downloading' }, { phase: 'queued' }],
-            true,
-            t
-          ),
           skillUpdateNotice(
             {
               state: 'error',

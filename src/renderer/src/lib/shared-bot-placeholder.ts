@@ -20,7 +20,7 @@ export function sharedBotPlaceholder(view: SharedBotHostView): Bot | undefined {
     hostId: LOCAL_EXECUTION_HOST_ID,
     folder: 'shared',
     folderWorkspaceId: `${HOME_PREFIX}${view.shareId}`,
-    agent: 'claude',
+    agent: 'opencode',
     ...agentCardAvatar(view.agentCard),
     paused: false,
     notifications: { needsPermission: false, taskComplete: false, couldNotFinish: false },

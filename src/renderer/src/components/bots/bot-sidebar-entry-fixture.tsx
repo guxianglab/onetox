@@ -30,7 +30,7 @@ const BOT: Bot = {
   hostId: 'local',
   folder: 'builder',
   folderWorkspaceId: 'fw-builder',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: mascotAvatar('F1'),
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

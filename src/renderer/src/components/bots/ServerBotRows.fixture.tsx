@@ -35,7 +35,7 @@ function bot(
   name: string,
   mascot: BotMascotId,
   hostId: ExecutionHostId,
-  agent: Bot['agent'] = 'claude'
+  agent: Bot['agent'] = 'opencode'
 ): Bot {
   HOST_OF.set(id, hostId)
   // A host stores its own bots as `local`; the listing stamps the host that read them.
@@ -59,11 +59,11 @@ function bot(
   }
 }
 
-const release = bot('release', 'Release manager', 'H1', 'local', 'codex')
+const release = bot('release', 'Release manager', 'H1', 'local', 'opencode2')
 const triage = bot('triage', 'Issue triage bot', 'K2', M4)
 const disk = bot('disk', 'Disk Space', 'D1', 'local')
 const builder = bot('builder', 'Builder bot 1', 'F1', LINUX)
-const docs = bot('docs', 'Docs bot', 'M1', M4, 'codex')
+const docs = bot('docs', 'Docs bot', 'M1', M4, 'opencode2')
 // No chat yet: its row says what it is for, from SOUL.md as Work Mac reads it.
 const planner = bot('planner', 'Planning bot', 'B1', M4)
 const BOTS = [release, triage, disk, builder, docs, planner]
@@ -171,14 +171,14 @@ const WORKERS: Record<string, Line[]> = {
       id: 'notes',
       title: 'Draft release notes',
       repo: REPOS.orcaM4,
-      agent: 'codex',
+      agent: 'opencode2',
       state: 'done'
     },
     {
       id: 'bump',
       title: 'Bump version to 1.4.231',
       repo: REPOS.orcaHere,
-      agent: 'codex',
+      agent: 'opencode2',
       state: 'done'
     }
   ],
@@ -187,31 +187,37 @@ const WORKERS: Record<string, Line[]> = {
       id: 'flaky',
       title: 'Fix flaky sidebar test',
       repo: REPOS.orcaM4,
-      agent: 'claude',
+      agent: 'opencode',
       state: 'working'
     },
     {
       id: 'login',
       title: 'Repro login redirect loop',
       repo: REPOS.webLinux,
-      agent: 'claude',
+      agent: 'opencode',
       state: 'working'
     },
-    { id: 'label', title: 'Label new issues', repo: REPOS.orcaHere, agent: 'claude', state: 'done' }
+    {
+      id: 'label',
+      title: 'Label new issues',
+      repo: REPOS.orcaHere,
+      agent: 'opencode',
+      state: 'done'
+    }
   ],
   builder: [
     {
       id: 'site',
       title: 'Build docs site',
       repo: REPOS.docsLinux,
-      agent: 'claude',
+      agent: 'opencode',
       state: 'working'
     },
     {
       id: 'links',
       title: 'Check broken links',
       repo: REPOS.docsLinux,
-      agent: 'claude',
+      agent: 'opencode',
       state: 'working'
     }
   ]

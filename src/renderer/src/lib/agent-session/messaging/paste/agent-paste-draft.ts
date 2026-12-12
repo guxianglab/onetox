@@ -72,11 +72,10 @@ export async function pasteDraftWhenAgentReady(args: {
 
   const { ptyId } = readiness
   if (!readiness.ready) {
-    // Early readiness bytes may precede this observer; process/title ownership allows best-effort fallback, but Codex may still own a startup dialog or discard provisional input.
-    const fallbackReady =
-      agent && agent !== 'codex'
-        ? await waitForAgentReady(tabId, agent, { timeoutMs: 1000 })
-        : { ready: false }
+    // Early readiness bytes may precede this observer; process/title ownership allows best-effort fallback, but the agent may still own a startup dialog or discard provisional input.
+    const fallbackReady = agent
+      ? await waitForAgentReady(tabId, agent, { timeoutMs: 1000 })
+      : { ready: false }
     if (!fallbackReady.ready) {
       onTimeout?.()
       return false
@@ -126,8 +125,7 @@ export async function pasteDraftToAgentPtyWhenReady(args: {
   const budget = resolveDraftPasteReadyTimeoutMs(agent, timeoutMs)
   const ready = await waitForAgentDraftInputReady(ptyId, budget, readySignal)
   if (!ready) {
-    const fallbackReady =
-      agent && agent !== 'codex' ? await waitForAgentOnPty(ptyId, agent, 1000) : false
+    const fallbackReady = agent ? await waitForAgentOnPty(ptyId, agent, 1000) : false
     if (!fallbackReady) {
       onTimeout?.()
       return false

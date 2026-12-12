@@ -14,7 +14,6 @@ import { EditorFileLoadErrorView } from './loading/EditorFileLoadErrorView'
 import { MarkdownPreviewSizeGate } from './markdown-preview/render-tree/MarkdownPreviewSizeGate'
 import { markdownPreviewContent } from './markdown-preview/markdown-preview-content'
 import {
-  HOST_STARTED,
   USER_RETRY,
   type FileContent,
   type ReloadContentOptions
@@ -25,7 +24,7 @@ import { useEditorConflictNavigation } from './conflict-review/useEditorConflict
 import { useMarkdownDocuments } from './markdown/documents/useMarkdownDocuments'
 import type { MarkdownRenderState } from './markdown/render-mode/markdown-render-mode'
 
-// Retry is a user act: it may start a stopped WSL distro.
+// Retry is a user act.
 
 const noopCloseMarkdownTableOfContents = (): void => {}
 
@@ -224,9 +223,7 @@ export function EditorContent({
         <EditorFileLoadErrorView
           message={fileContent.loadError}
           code={fileContent.loadErrorCode}
-          worktreeId={activeFile.worktreeId}
           onRetry={() => reloadContent(activeFile, USER_RETRY)}
-          onHostStarted={() => reloadContent(activeFile, HOST_STARTED)}
         />
       )
     }

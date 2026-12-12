@@ -23,8 +23,6 @@ import type { WorkspaceAttachment, Worktree } from '../../../../../../shared/wor
 import { findKnownWorktreeById } from '../listing/detected-worktree-meta'
 import { findRepoForHost } from '../../../repos/repo-host-identity'
 import { readHostedReviewForRepo } from '@/lib/source-control/review/hosted-review-repo-read'
-import { lookupGitHubWorkItemByOwnerRepoForSource } from '@/lib/work-items/github/github-work-item-source-lookup'
-import { buildTaskSourceContextFromRepo } from '../../../../../../shared/work-items/task-source-context'
 import { PrioritySemaphore } from '../../../../../../shared/concurrency/priority-semaphore'
 
 function terminalReviewSourceKey(repo: Repo | null | undefined): string {
@@ -35,7 +33,6 @@ function terminalReviewSourceKey(repo: Repo | null | undefined): string {
     host?.id,
     repo?.connectionId,
     repo?.gitRemoteIdentity?.canonicalKey,
-    repo?.ghAccount,
     getProviderRuntimeContextKey(null),
     host?.kind === 'runtime' ? getRuntimeEnvironmentRevision(host.environmentId) : null
   ])
@@ -77,8 +74,6 @@ export function createObserveTerminalGitHubPullRequestLink(
     const branch = branchName(originalBranch)
     const head = worktree.head
     const identityKey = worktree.identity?.key
-    const pushBranch = worktree.pushTarget?.branchName
-    let confirmedPushBranch: string | undefined
     const origin = context
       ? getWorkspaceAttachmentObservedOrigin(state, worktreeId, context, hostId)
       : undefined
@@ -137,7 +132,6 @@ export function createObserveTerminalGitHubPullRequestLink(
           })
         ) === sourceKey &&
         current.branch === originalBranch &&
-        (!confirmedPushBranch || current.pushTarget?.branchName === confirmedPushBranch) &&
         !isGitHubPRSuppressed(current, link.number)
       )
     const observationIsCurrent = (): boolean =>
@@ -190,43 +184,6 @@ export function createObserveTerminalGitHubPullRequestLink(
     }
     pending.add(requestKey)
     const confirm = async (): Promise<boolean> => {
-      if (!wasLinked) {
-        const exact = await lookupGitHubWorkItemByOwnerRepoForSource({
-          repoPath: repo.path,
-          repoId: repo.id,
-          sourceContext: buildTaskSourceContextFromRepo({
-            provider: 'github',
-            projectId: repo.id,
-            repo
-          }),
-          owner: link.slug.owner,
-          repo: link.slug.repo,
-          host: new URL(link.url).hostname,
-          number: link.number,
-          type: 'pr'
-        }).catch(() => null)
-        if (!observationIsCurrent()) {
-          return false
-        }
-        if (exact) {
-          const headBranch = exact.branchName?.trim()
-          const headMatches = headBranch === branch || headBranch === pushBranch
-          if (
-            exact.type !== 'pr' ||
-            exact.number !== link.number ||
-            exact.url !== link.url ||
-            (headBranch && !headMatches) ||
-            (exact.headSha && exact.headSha !== head)
-          ) {
-            return false
-          }
-          if (headBranch && exact.headSha && head) {
-            confirmedPushBranch = headBranch === branch ? undefined : headBranch
-            return true
-          }
-        }
-      }
-      // Older hosts may omit exact head evidence; retain their branch-confirmation path.
       const pr = await readHostedReviewForRepo(repo, {
         branch,
         force: true,

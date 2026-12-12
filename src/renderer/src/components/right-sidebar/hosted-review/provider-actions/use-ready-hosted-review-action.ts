@@ -1,19 +1,15 @@
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
-import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { translate } from '@/i18n/i18n'
-import { markGitHubHostedReviewReadyForReview } from './hosted-review-github-actions'
 import { markGitLabHostedReviewReadyForReview } from './hosted-review-gitlab-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 export function useReadyHostedReviewAction({
   reviewNumber,
   gitlabProject,
-  githubPR,
   repo,
-  isGitLab,
   shortLabel,
   reviewLabel,
   onRefreshReview,
@@ -21,9 +17,7 @@ export function useReadyHostedReviewAction({
 }: {
   reviewNumber: number
   gitlabProject?: GitLabProjectRef
-  githubPR?: PRInfo | null
   repo: Repo
-  isGitLab: boolean
   shortLabel: string
   reviewLabel: string
   onRefreshReview: () => Promise<void>
@@ -40,17 +34,11 @@ export function useReadyHostedReviewAction({
     setReadying(true)
     setActionError(null)
     try {
-      const result = isGitLab
-        ? await markGitLabHostedReviewReadyForReview({
-            repo,
-            mrNumber: reviewNumber,
-            projectRef: gitlabProject
-          })
-        : await markGitHubHostedReviewReadyForReview({
-            repo,
-            prNumber: reviewNumber,
-            prRepo: githubPR?.prRepo ?? null
-          })
+      const result = await markGitLabHostedReviewReadyForReview({
+        repo,
+        mrNumber: reviewNumber,
+        projectRef: gitlabProject
+      })
       if (!result.ok) {
         const message = codeHostErrorText(result)
         setActionError(message)
@@ -80,9 +68,7 @@ export function useReadyHostedReviewAction({
       await onRefreshReview().catch(() => {})
     }
   }, [
-    githubPR?.prRepo,
     gitlabProject,
-    isGitLab,
     onRefreshReview,
     readying,
     repo,

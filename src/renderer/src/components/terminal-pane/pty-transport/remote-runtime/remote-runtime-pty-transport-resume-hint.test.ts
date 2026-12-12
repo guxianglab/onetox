@@ -27,7 +27,7 @@ const { runtimeCall, subscriptionSendBinary, emitSnapshot, resetRemoteRuntimeTra
   })
 
 const HINT: PaneResumeHint = {
-  agent: 'claude',
+  agent: 'opencode',
   providerSession: { key: 'session_id', id: 'saved-conversation' }
 }
 

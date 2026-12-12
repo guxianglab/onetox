@@ -5,10 +5,9 @@ import { getHostDisplayLabelOverrides } from '../../../shared/execution-host/hos
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 
-export type NotificationSourceCatalog = Pick<
-  AppState,
-  'sshTargetLabels' | 'sshConnectionStates' | 'settings' | 'runtimeEnvironments'
-> & { runtimeStatusByEnvironmentId: RuntimeStatuses }
+export type NotificationSourceCatalog = Pick<AppState, 'settings' | 'runtimeEnvironments'> & {
+  runtimeStatusByEnvironmentId: RuntimeStatuses
+}
 
 export function buildNotificationSourceOptions(
   state: NotificationSourceCatalog
@@ -19,8 +18,6 @@ export function buildNotificationSourceOptions(
     repos: [],
     settings: null,
     hostSource: 'configured-only',
-    sshTargetLabels: state.sshTargetLabels,
-    sshConnectionStates: state.sshConnectionStates,
     runtimeEnvironments,
     runtimeStatusByEnvironmentId: new Map(
       [...state.runtimeStatusByEnvironmentId].filter(([id]) => configuredEnvironments.has(id))

@@ -11,7 +11,6 @@ import { importExternalPathsToRuntime } from '@/runtime/files/imports/runtime-fi
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { translate } from '@/i18n/i18n'
 import { describeSharedDropFailureReason } from '@/lib/files/drop/drop-skip-reason-copy'
-import { captureWorktreeSshMutationExpectation } from '@/runtime/hosts/ssh/ssh-mutation-expectation'
 import { statUserOpenedPath } from '@/lib/files/access/user-opened-local-path'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { DROP_STAGING_RELATIVE_DIR } from '../../../../../shared/file-import/drop-staging-ignore'
@@ -77,10 +76,7 @@ function captureEditorFileDropContext(
     }
     const connectionId = getConnectionId(worktreeId) ?? undefined
     return {
-      fileContext: {
-        ...getEditorFileDropOperationContext(store, worktreeId, worktreePath, connectionId),
-        ...captureWorktreeSshMutationExpectation(store, worktreeId)
-      },
+      fileContext: getEditorFileDropOperationContext(store, worktreeId, worktreePath, connectionId),
       worktreePath
     }
   } catch {
@@ -95,9 +91,7 @@ function sameEditorFileDropOwner(a: EditorFileDropContext, b: EditorFileDropCont
     a.worktreePath === b.worktreePath &&
     left.connectionId === right.connectionId &&
     runtimeTargetEnvironmentId(left.target) === runtimeTargetEnvironmentId(right.target) &&
-    left.expectedExecutionHostId === right.expectedExecutionHostId &&
-    left.expectedSshTargetId === right.expectedSshTargetId &&
-    left.expectedSshConnectionGeneration === right.expectedSshConnectionGeneration
+    left.expectedExecutionHostId === right.expectedExecutionHostId
   )
 }
 

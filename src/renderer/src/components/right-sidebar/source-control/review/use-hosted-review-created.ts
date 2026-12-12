@@ -23,7 +23,6 @@ export function useSourceControlHostedReviewCreated({
   branchName,
   fallbackGitHubPRNumber,
   fetchHostedReviewForBranch,
-  fetchPRForBranch,
   linkedAzureDevOpsPR,
   linkedBitbucketPR,
   linkedGitHubPR,
@@ -39,7 +38,6 @@ export function useSourceControlHostedReviewCreated({
   branchName: string
   fallbackGitHubPRNumber: SourceControlLinkedReviews['fallbackGitHubPRNumber']
   fetchHostedReviewForBranch: SourceControlStoreActions['fetchHostedReviewForBranch']
-  fetchPRForBranch: SourceControlStoreActions['fetchPRForBranch']
   linkedAzureDevOpsPR: SourceControlLinkedReviews['linkedAzureDevOpsPR']
   linkedBitbucketPR: SourceControlLinkedReviews['linkedBitbucketPR']
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
@@ -83,36 +81,11 @@ export function useSourceControlHostedReviewCreated({
           linkedGiteaPR,
           ...createdLink.lookup
         }
-        if (result.provider === 'gitlab') {
-          await fetchHostedReviewForBranch(repoPath, branch, {
-            force: true,
-            repoId,
-            ...linkedReviewNumbers
-          })
-          return
-        }
-        if (result.provider !== 'github') {
-          await fetchHostedReviewForBranch(repoPath, branch, {
-            force: true,
-            repoId,
-            ...linkedReviewNumbers
-          })
-          return
-        }
-        await Promise.all([
-          fetchHostedReviewForBranch(repoPath, branch, {
-            force: true,
-            repoId,
-            ...linkedReviewNumbers
-          }),
-          fetchPRForBranch(repoPath, branch, {
-            force: true,
-            repoId,
-            worktreeId: worktreeId ?? undefined,
-            linkedPRNumber: result.number,
-            reason: 'post-push'
-          })
-        ])
+        await fetchHostedReviewForBranch(repoPath, branch, {
+          force: true,
+          repoId,
+          ...linkedReviewNumbers
+        })
       } catch {
         toast.warning(
           translate(
@@ -140,7 +113,6 @@ export function useSourceControlHostedReviewCreated({
       branchName,
       fallbackGitHubPRNumber,
       fetchHostedReviewForBranch,
-      fetchPRForBranch,
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,

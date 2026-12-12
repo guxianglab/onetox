@@ -63,10 +63,8 @@ export function useWorktreeJumpPaletteWorktrees({
   hostOptions,
   hostFilterActive,
   defaultHostId,
-  prCache,
   hostedReviewCache,
   settings,
-  issueCache,
   workspacePortScan
 }: WorktreeJumpPaletteWorktreesInput) {
   const hasQuery = paletteSearchQuery.length > 0
@@ -228,11 +226,10 @@ export function useWorktreeJumpPaletteWorktrees({
       buildWorktreeChecksReviewIndex({
         worktrees: workspaces,
         repoByHostIdentity,
-        prCache,
         hostedReviewCache,
         settings
       }),
-    [workspaces, hostedReviewCache, prCache, repoByHostIdentity, settings]
+    [workspaces, hostedReviewCache, repoByHostIdentity, settings]
   )
   const worktreeDocuments = useMemo(
     () =>
@@ -242,8 +239,6 @@ export function useWorktreeJumpPaletteWorktrees({
         repoByHostIdentity,
         hostOptions,
         hostFilterActive,
-        prCache,
-        issueCache,
         workspacePortScan,
         checksReviewByWorktree
       }),
@@ -252,8 +247,6 @@ export function useWorktreeJumpPaletteWorktrees({
       checksReviewByWorktree,
       hostFilterActive,
       hostOptions,
-      issueCache,
-      prCache,
       repoByHostIdentity,
       repoMap,
       workspacePortScan

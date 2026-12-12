@@ -1,4 +1,3 @@
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import {
   recordTerminalOutputQueueDebugPressure,
   terminalOutputSchedulerDebugEnabled,
@@ -12,7 +11,6 @@ import {
 import {
   ALWAYS_REFRESH_FOREGROUND_SYNCHRONOUSLY,
   BACKGROUND_BACKLOG_WARNING,
-  FOREGROUND_BACKLOG_WARNING,
   LARGE_BACKLOG_CHARS,
   MAX_BACKGROUND_QUEUE_CHUNKS,
   fireQueuedAckCredits,
@@ -43,14 +41,6 @@ export function replaceBacklogWithWarning(
   warning: string = BACKGROUND_BACKLOG_WARNING
 ): void {
   const shouldNotify = !entry.backgroundBacklogDropped
-  if (shouldNotify) {
-    // Why: field visibility for cap tuning — drop frequency and size decide whether the cap is too small (issue #2836 / #7017).
-    recordRendererCrashBreadcrumb('terminal_output_backlog_dropped', {
-      foreground: warning === FOREGROUND_BACKLOG_WARNING,
-      droppedChars: entry.queuedChars,
-      capChars: getTerminalOutputMaxQueueChars()
-    })
-  }
   let beforeWrite: TerminalOutputBeforeWrite | undefined
   for (let index = entry.chunks.length - 1; index >= entry.chunkIndex; index--) {
     if (entry.chunks[index]?.beforeWrite) {

@@ -1,5 +1,3 @@
-import { useCallback } from 'react'
-import { openGitHubPRLinkModal } from '../../hosted-review/provider-actions/github-pr-link-modal'
 import { useGitHistoryCommitActions } from '../sync/use-git-history-commit-actions'
 import { useSourceControlCommitFlows } from '../commit/use-commit-flows'
 import { useSourceControlDiscardConfirmation } from '../commit/use-discard-confirmation'
@@ -60,7 +58,6 @@ export function useSourceControlPanelModel() {
     isHostedReviewCreationLoading,
     isHostedReviewStateLoading,
     isRemoteOperationActive,
-    openModal,
     openCommittedDiff,
     refreshActiveGitStatusAfterMutation,
     remoteStatus,
@@ -141,17 +138,6 @@ export function useSourceControlPanelModel() {
     rebaseMenu: rebaseModel,
     suppressPullAfterRebase
   })
-  const handleRelinkSuppressedGitHubPR = useCallback(() => {
-    if (!activeWorktree || !activeWorktreeId || suppressedGitHubPRState?.status !== 'matched') {
-      return
-    }
-    openGitHubPRLinkModal({
-      openModal,
-      worktree: activeWorktree,
-      worktreeId: activeWorktreeId,
-      currentPR: suppressedGitHubPRState.number
-    })
-  }, [activeWorktree, activeWorktreeId, openModal, suppressedGitHubPRState])
   const actionDispatch = useSourceControlActionDispatch({
     createPrHeaderAction: actionModel.createPrHeaderAction,
     handleAbortMerge,
@@ -241,8 +227,7 @@ export function useSourceControlPanelModel() {
     ...noteOpening,
     ...entryMutations,
     ...discardConfirmation,
-    retryCommitScopeFiles,
-    handleRelinkSuppressedGitHubPR
+    retryCommitScopeFiles
   }
 }
 

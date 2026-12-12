@@ -211,12 +211,7 @@ function createComposerMachineSelector(terminalBacked: boolean) {
           : undefined
     }
     const override = host ? getHostSettingOverride(state.settings, host, 'displayLabel') : undefined
-    const label =
-      host && parsed?.kind === 'ssh'
-        ? selectExecutionHostDisplayLabel(state, host, {
-            sshEnvironmentId: row?.runtimeOwnerEnvironmentId
-          })
-        : undefined
+    const label = host ? selectExecutionHostDisplayLabel(state, host) : undefined
     const localRuntime = host === 'local' && terminalBacked
     const nextMachine = [
       context,

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronRight, Laptop, Server, Terminal } from 'lucide-react'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GitHubRepositoryIdentity } from '../../../../../shared/github/repositories/repository-identity'
+import type { GitHubRepositoryIdentity } from '../../../../../shared/source-control/hosted-review/repository-identity'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
 import { cn } from '@/lib/class-names'
@@ -46,7 +46,6 @@ export function selectSettingsCheckoutHostLabel(
 ): string {
   const hostId = getSettingsCheckoutHostId(setup)
   const label = selectExecutionHostDisplayLabel(state, hostId, {
-    sshEnvironmentId: setup.runtimeOwnerEnvironmentId,
     t
   })
   return parseExecutionHostId(hostId)?.kind === 'ssh' && hostId !== setup.hostId

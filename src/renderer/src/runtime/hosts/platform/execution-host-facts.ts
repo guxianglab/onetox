@@ -24,15 +24,17 @@ import type { AgentStartupShell } from '../../../../../shared/agent-launch/start
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { ExecutionHostPlatformFact } from './execution-host-platform-fact'
-import { runtimeContactPending, runtimeHostPlatformFact } from './runtime-host-platform-fact'
+import { runtimeHostPlatformFact } from './runtime-host-platform-fact'
 
-type HostFactsState = Pick<AppState, 'sshConnectionStates' | 'sshStateByEnvironment'>
+// SSH connection facts are gone; the state arg stays only so callers keep their shapes.
+type HostFactsState = Record<never, never>
 
 type WorktreeHostFactsState = HostFactsState &
   Pick<
     AppState,
     | 'activeRepoId'
     | 'activeWorktreeId'
+    | 'activeWorkspaceExecutionHostId'
     | 'detectedWorktreesByRepo'
     | 'folderWorkspaces'
     | 'projectGroups'
@@ -43,11 +45,6 @@ type WorktreeHostFactsState = HostFactsState &
   >
 
 // Why: resolved at call time so the reason follows the active UI language.
-const sshPlatformWithheld = (): string =>
-  translate(
-    'auto.lib.executionHostFacts.sshPlatformWithheld',
-    'The SSH host has not reported its operating system yet. Connect to it and try again.'
-  )
 const hostUnresolvedWithheld = (): string =>
   translate(
     'auto.lib.executionHostFacts.hostUnresolvedWithheld',
@@ -77,7 +74,7 @@ export type ExecutionHostTarget = {
 }
 
 export function resolveHostPlatform(
-  state: HostFactsState,
+  _state: HostFactsState,
   statuses: RuntimeStatuses,
   args: ExecutionHostTarget & {
     workspacePath: string | null | undefined
@@ -88,7 +85,7 @@ export function resolveHostPlatform(
     const platform = resolveLocalPlatform(args.projectRuntime(), args.workspacePath)
     return { kind: 'known', platform, hostKind: 'local' }
   }
-  return resolveRemoteHostPlatform(state, statuses, args, args.workspacePath)
+  return resolveRemoteHostPlatform(statuses, args, args.workspacePath)
 }
 
 /**
@@ -96,48 +93,25 @@ export function resolveHostPlatform(
  * still connecting or setting up. A local host always knows its OS, so it reads nothing.
  */
 export function executionHostTerminalPending(
-  state: HostFactsState,
+  _state: HostFactsState,
   statuses: RuntimeStatuses,
   target: ExecutionHostTarget
 ): boolean {
   if (!target.host || target.host.kind === 'local') {
     return false
   }
-  const fact = resolveRemoteHostPlatform(state, statuses, target, undefined)
+  const fact = resolveRemoteHostPlatform(statuses, target, undefined)
   return fact.kind === 'withheld' && fact.pending === true
 }
 
 /** A remote host's OS, from that host's own connection and contact facts only. */
 function resolveRemoteHostPlatform(
-  state: HostFactsState,
   statuses: RuntimeStatuses,
   args: ExecutionHostTarget,
   workspacePath: string | null | undefined
 ): ExecutionHostPlatformFact {
   const { host } = args
-  if (!host) {
-    return { kind: 'withheld', reason: hostUnresolvedWithheld(), recovery: 'refreshProjects' }
-  }
-  const sshTargetId = host.kind === 'ssh' ? host.targetId : args.nestedSshTargetId
-  if (sshTargetId) {
-    const ownerEnvironmentId =
-      host.kind === 'runtime' ? host.environmentId : args.sshOwnerEnvironmentId
-    const sshState = ownerEnvironmentId
-      ? state.sshStateByEnvironment.get(ownerEnvironmentId)?.connectionStates.get(sshTargetId)
-      : state.sshConnectionStates.get(sshTargetId)
-    return sshState?.remotePlatform
-      ? { kind: 'known', platform: sshState.remotePlatform, hostKind: 'ssh' }
-      : {
-          kind: 'withheld',
-          reason: sshPlatformWithheld(),
-          recovery: sshState?.status === 'connected' ? 'sshUnavailable' : 'connectSsh',
-          pending:
-            ['connecting', 'reconnecting', 'deploying-relay'].includes(sshState?.status ?? '') ||
-            sshState?.managedServer?.kind === 'setting-up' ||
-            runtimeContactPending(statuses, ownerEnvironmentId)
-        }
-  }
-  if (host.kind !== 'runtime') {
+  if (host?.kind !== 'runtime') {
     return { kind: 'withheld', reason: hostUnresolvedWithheld(), recovery: 'refreshProjects' }
   }
   return runtimeHostPlatformFact(statuses, host.environmentId, workspacePath)
@@ -145,13 +119,13 @@ function resolveRemoteHostPlatform(
 
 /** Read the repo owner’s execution platform; workspacePath refines it for host-local namespaces such as WSL, defaulting to repo path. */
 export function resolveRepoExecutionHostPlatform(
-  state: HostFactsState,
+  _state: HostFactsState,
   statuses: RuntimeStatuses,
   repo: { connectionId?: string | null; executionHostId?: string | null; path: string },
   projectRuntime: () => ProjectExecutionRuntimeResolution | undefined,
   workspacePath: string | null | undefined = repo.path
 ): ExecutionHostPlatformFact {
-  return resolveHostPlatform(state, statuses, {
+  return resolveHostPlatform(_state, statuses, {
     ...resolveRepoExecutionHostTarget(repo),
     workspacePath,
     projectRuntime

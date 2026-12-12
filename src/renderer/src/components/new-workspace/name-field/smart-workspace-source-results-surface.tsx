@@ -1,18 +1,13 @@
 import React from 'react'
 import { PopoverContent } from '@/components/ui/popover'
-import { translate } from '@/i18n/i18n'
-import type { Translate } from '@/i18n/use-translate'
-import { JiraProjectPicker } from '../../task-page/jira/project-selection/jira-project-picker'
-import { LinearWorkspacePicker } from '../../task-page/source-selection/linear-workspace-picker'
 import { SmartWorkspaceSourceResultList } from '../source-search/SmartWorkspaceSourceResultList'
 import type { SmartWorkspaceNameFieldController } from './use-smart-workspace-name-field-controller'
 
 export function renderSmartWorkspaceSourceResults(
-  controller: SmartWorkspaceNameFieldController,
-  t: Translate = translate
+  controller: SmartWorkspaceNameFieldController
 ): React.JSX.Element {
-  const { disabled, localInputRef, mode, tabsListRef } = controller
-  const hasFilterHeader = mode === 'gitlab' || mode === 'linear' || mode === 'jira'
+  const { localInputRef, mode, tabsListRef } = controller
+  const hasFilterHeader = mode === 'gitlab'
   const maxHeight = hasFilterHeader
     ? 'min(var(--radix-popover-content-available-height,8rem),8rem)'
     : 'min(var(--radix-popover-content-available-height,7rem),7rem)'
@@ -42,37 +37,6 @@ export function renderSmartWorkspaceSourceResults(
         }
       }}
     >
-      {mode === 'jira' ? (
-        <div
-          className="flex min-w-0 shrink-0 items-center border-b border-border/40 px-2 py-1.5"
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          <JiraProjectPicker
-            projects={controller.jiraProjectInventory.projects}
-            value={controller.jiraProject}
-            onChange={controller.setJiraProject}
-            label={t('components.jiraProjectPicker.label', 'Jira project')}
-            emptyLabel={t('components.jiraProjectPicker.all', 'All Jira projects')}
-            disabled={disabled || controller.jiraProjectInventory.loading}
-            size="xs"
-            returnFocusRef={localInputRef}
-          />
-        </div>
-      ) : mode === 'linear' ? (
-        <div
-          className="flex min-w-0 shrink-0 items-center border-b border-border/40 px-2 py-1.5"
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          <LinearWorkspacePicker
-            workspaces={controller.linearStatus.workspaces ?? []}
-            value={controller.linearWorkspaceIdOverride}
-            onChange={controller.setLinearWorkspaceId}
-            disabled={disabled || !controller.linearStatusChecked}
-            size="xs"
-            returnFocusRef={localInputRef}
-          />
-        </div>
-      ) : null}
       <SmartWorkspaceSourceResultList model={controller} onSelect={controller.handleSelect} />
     </PopoverContent>
   )

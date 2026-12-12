@@ -16,7 +16,6 @@ import SidebarNav from './chrome/SidebarNav'
 import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
 import SetupScriptPromptCard from './setup-script-prompts/SetupScriptPromptCard'
 import WorktreeList from './worktree-list/listing/WorktreeList'
-import WslMovedProjectsSection from '../wsl-move/WslMovedProjectsSection'
 import HiddenProjectsSection from './hidden-projects/HiddenProjectsSection'
 import SidebarToolbar from './chrome/SidebarToolbar'
 import WorkspaceKanbanDrawer from './workspace-board/surface/WorkspaceKanbanDrawer'
@@ -31,9 +30,6 @@ import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-si
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { SidebarActivityBody } from './sidebar-activity-body'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
-import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
-import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
-import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragOverlay } from './SidebarSectionDragOverlay'
@@ -247,8 +243,6 @@ function Sidebar({
         collapsible={botsShown}
         projectsCollapseTarget={setProjectsCollapseTarget}
       />
-      <SeveredTerminalDaemonBanner />
-      <StalledTerminalDaemonBanner />
       <React.Suspense
         fallback={sidebarBody === 'agents' ? <div className="min-h-0 flex-1" /> : null}
       >
@@ -275,7 +269,6 @@ function Sidebar({
           {projectsCollapsed ? null : (
             <>
               <LocalGitToolchainScanBanner />
-              <WslSidebarAskSlot />
               <StartupWorktreeRefreshStatus />
               <WorktreeCardsIntroNotice />
             </>
@@ -297,7 +290,6 @@ function Sidebar({
               projectsCollapseTarget={projectsCollapseTarget}
             />
           </SidebarProjectsListSlot>
-          {projectsCollapsed ? null : <WslMovedProjectsSection />}
           {projectsCollapsed ? null : <HiddenProjectsSection />}
         </>
       )}

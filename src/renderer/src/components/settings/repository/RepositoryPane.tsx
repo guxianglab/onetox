@@ -14,7 +14,6 @@ import { getRepoKindLabel, isFolderRepo } from '../../../../../shared/repository
 import { useFolderSetupSupport } from '@/lib/workspace/creation/setup/folder-setup-support'
 // oxfmt-ignore
 import { getRepoExecutionHostId, type ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { useShallow } from 'zustand/react/shallow'
 import { RepositoryHooksSection } from './hooks/RepositoryHooksSection'
 import { RepositoryMcpSection } from './mcp/RepositoryMcpSection'
 import { WorktreeSymlinksSection } from './worktrees/WorktreeSymlinksSection'
@@ -35,14 +34,12 @@ import { ProjectSettingsSubpageView } from './project/ProjectSettingsSubpageView
 import { RepositoryIdentitySearchRows } from './RepositoryIdentitySearchRows'
 import { useCopiedOrcaYamlTemplate } from './use-copied-orca-yaml-template'
 import { RepositoryWorkspaceCleanupSection } from './workspace-cleanup/RepositoryWorkspaceCleanupSection'
-import { getProjectRuntimeSessionSummary } from './runtime/repository-runtime-session-summary'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
 import {
   RepositoryFormatterSection,
   getRepositoryFormatterSearchEntry
 } from './RepositoryFormatterSection'
 
-const EMPTY_WSL_DISTROS: string[] = []
 const EMPTY_REMOVAL_SETUPS: ProjectHostSetup[] = []
 
 type RepositoryPaneProps = {
@@ -61,9 +58,6 @@ type RepositoryPaneProps = {
   /** Every checkout the remove action takes out of Orca. */
   removalSetups?: readonly ProjectHostSetup[]
   isLocalWindowsProject?: boolean
-  wslAvailable?: boolean
-  wslDistros?: string[]
-  wslCapabilitiesLoading?: boolean
   updateProject?: (
     projectId: string,
     updates: ProjectUpdateArgs['updates']
@@ -85,9 +79,6 @@ export function RepositoryPane({
   project = null,
   removalSetups = EMPTY_REMOVAL_SETUPS,
   isLocalWindowsProject = false,
-  wslAvailable = false,
-  wslDistros = EMPTY_WSL_DISTROS,
-  wslCapabilitiesLoading = false,
   updateProject,
   writeSourceControlAiSettings,
   subPage,
@@ -119,9 +110,6 @@ export function RepositoryPane({
       }
     : null
   const fetchWorktrees = useAppStore((state) => state.fetchWorktrees)
-  const runtimeSessionSummary = useAppStore(
-    useShallow((state) => getProjectRuntimeSessionSummary(state, repo.id))
-  )
   const {
     copiedTemplate,
     setRootRef: setRepositoryPaneRootRef,
@@ -169,7 +157,6 @@ export function RepositoryPane({
     mcp: mcpEntries,
     sharedPaths: symlinkEntries,
     sourceControlAi: sourceControlAiEntries,
-    projectRuntime: projectRuntimeEntries,
     removeProject: removeProjectEntry,
     sidebarVisibility: sidebarVisibilityEntry
   } = getRepositoryPaneSearchMetadata(repo, { isLocalWindowsProject }, t)
@@ -221,18 +208,8 @@ export function RepositoryPane({
       >
         <RepositoryIdentitySearchRows
           repo={repo}
-          project={project}
-          selectedHostId={selectedHostId}
-          searchQuery={searchQuery}
           forceVisible={forceFullPaneForRepoMatch}
-          settings={settings}
           repoOwnerSettings={repoOwnerSettings}
-          isLocalWindowsProject={isLocalWindowsProject}
-          wslAvailable={wslAvailable}
-          wslDistros={wslDistros}
-          wslCapabilitiesLoading={wslCapabilitiesLoading}
-          runtimeSessionSummary={runtimeSessionSummary}
-          projectRuntimeEntries={projectRuntimeEntries}
           updateSelectedRepo={updateSelectedRepo}
           updateProject={updateProject}
           refreshRepoWorktrees={refreshRepoWorktrees}
@@ -327,7 +304,6 @@ export function RepositoryPane({
             project={project}
             yamlHooks={yamlHooks}
             hooksSupported={hooksSupported}
-            isLocalWindowsProject={isLocalWindowsProject}
             onOpenSubpage={setActiveSubpage}
             removeSection={removeSection}
           />
@@ -342,14 +318,7 @@ export function RepositoryPane({
           project={project}
           yamlHooks={yamlHooks}
           selectedHostId={selectedHostId}
-          settings={settings}
           repoOwnerSettings={repoOwnerSettings}
-          isLocalWindowsProject={isLocalWindowsProject}
-          wslAvailable={wslAvailable}
-          wslDistros={wslDistros}
-          wslCapabilitiesLoading={wslCapabilitiesLoading}
-          runtimeSessionSummary={runtimeSessionSummary}
-          projectRuntimeEntries={projectRuntimeEntries}
           sidebarVisibilityEntry={sidebarVisibilityEntry}
           hooksSection={hooksSection}
           updateSelectedRepo={updateSelectedRepo}

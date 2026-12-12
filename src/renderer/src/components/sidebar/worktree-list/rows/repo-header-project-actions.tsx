@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import React, { useState } from 'react'
-import { useRepoSshGate } from '@/lib/workspace/catalog/use-repo-ssh-gate'
 import { Ellipsis, Plus } from 'lucide-react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -119,7 +118,8 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
   const t = useTranslate()
   // Memoized: subscribe so a language change still repaints its labels.
   useTranslation()
-  const sshGate = useRepoSshGate(repo)
+  // SSH remote hosts are gone: no repo carries a connection, so the gate never blocks.
+  const sshGate = { connectionId: repo.connectionId ?? null, status: null }
   const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
   const fallbackLabel = t(
     'auto.components.sidebar.WorktreeList.bb85cd86ba',

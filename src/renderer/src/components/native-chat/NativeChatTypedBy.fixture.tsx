@@ -1,32 +1,12 @@
 import { useRef, type ReactNode } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import type { ExternalConversationLink } from '../../../../shared/connectors/external-conversation-link'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import type { QueuedMessageCard } from '../../../../shared/agent-session/view/structured-agent-session-queued-cards'
-import {
-  NativeChatSlackMirrorContext,
-  type NativeChatSlackMirror
-} from './slack-mirror/native-chat-slack-mirror'
 import { NativeChatUserMessageRow } from './messages/rows/NativeChatUserMessageRow'
 import { NativeChatQueuedMessageCard } from './queue/NativeChatQueuedMessageCard'
 
 // The fixture window has no Orca sign-in, so the host's comparison (`own: false`) decides.
 const SAM = { name: 'Sam Lee', accountId: 'sam', own: false, computer: "Sam's MacBook Pro" }
-const MIRRORED = 'm-mirrored'
-
-const link: ExternalConversationLink = {
-  source: 'slack',
-  externalId: 'T1:C9:1792.9:U5',
-  sessionId: 's',
-  agent: 'claude',
-  paneKey: 'chat:s',
-  bot: { kind: 'bot', botId: 'release' },
-  place: '#release',
-  opener: { role: 'member', name: 'Sam Lee' },
-  mirror: true,
-  createdAt: 1,
-  mirrorPosts: { [MIRRORED]: { state: 'posted', at: 1 } }
-}
 
 const message = (
   id: string,
@@ -55,9 +35,6 @@ const ROWS: NativeChatMessage[] = [
       own: false,
       computer: "Alexandra's MacBook Pro (work, 16-inch)"
     }
-  }),
-  message(MIRRORED, 'Yes, Thursday. Posting the changelog here once it is reviewed.', {
-    typist: SAM
   })
 ]
 
@@ -88,24 +65,11 @@ function Row({ value }: { value: NativeChatMessage }) {
   )
 }
 
-const MIRROR: NativeChatSlackMirror = {
-  bot: () => null,
-  botName: 'Release bot',
-  sessionId: 's',
-  link,
-  anyPosted: true,
-  setOn: async () => true,
-  post: async () => true,
-  status: async () => ({ channelName: '#release', customize: true })
-}
-
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <NativeChatSlackMirrorContext.Provider value={MIRROR}>
-      <div className="native-chat-appearance @container flex flex-col gap-4 bg-background p-6">
-        {children}
-      </div>
-    </NativeChatSlackMirrorContext.Provider>
+    <div className="native-chat-appearance @container flex flex-col gap-4 bg-background p-6">
+      {children}
+    </div>
   )
 }
 

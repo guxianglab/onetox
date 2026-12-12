@@ -96,9 +96,9 @@ const hosts: ProjectHostSetupOption[] = [
     id: 'remote',
     projectId: 'orca',
     repoId: 'orca-remote',
-    hostId: 'ssh:devbox',
+    hostId: 'runtime:devbox',
     label: 'Dev server',
-    detail: 'SSH',
+    detail: 'Server',
     path: '/home/alice/projects/orca'
   },
   {
@@ -135,7 +135,6 @@ function ProjectAndHostPreview({
         projectDescriptionId="fixture-project-description"
         onAddProject={() => {}}
         onAddProjectEntryRequest={() => {}}
-        handleOpenRemoteHostDialog={() => {}}
         focusNameInput={() => {}}
         shouldShowRunTargetPicker={!folderOnly}
         projectHostSetupOptions={hosts}
@@ -149,12 +148,9 @@ function ProjectAndHostPreview({
           }
         }}
         ephemeralVmRecipes={[]}
-        handleAddSshHost={() => {}}
-        handleAddRemoteServer={() => {}}
         handleConnectRunTargetHost={async () => {}}
         handleSetLocation={() => {}}
         onConnectSelectedRepo={async () => {}}
-        sshStatusLabel="Connected"
         connectButtonLabel="Connect"
         selectedProjectName="orca"
       />

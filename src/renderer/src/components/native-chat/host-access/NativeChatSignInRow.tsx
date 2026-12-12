@@ -117,7 +117,7 @@ export function NativeChatTranscriptSignInNotice({
       {view ? (
         <NativeChatSignInRow
           view={view}
-          sentence={nativeChatNotSignedInSentence(agent, t, setup)}
+          sentence={nativeChatNotSignedInSentence(agent, t)}
           surface="transcript"
         />
       ) : (

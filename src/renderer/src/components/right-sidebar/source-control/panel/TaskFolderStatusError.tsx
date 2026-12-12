@@ -3,8 +3,6 @@ import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import type { TaskFolderSourceControlRoute } from '@/runtime/source-control/git/runtime-task-folder-client'
-import { useWslHostReadOutage } from '../../../wsl-host-stopped/use-stopped-wsl-host'
-import { WslHostStoppedNotice } from '../../../wsl-host-stopped/WslHostStoppedNotice'
 import type { TaskFolderStatusFailure } from './use-task-folder-status'
 
 /** A failed read of the Task Folder's repositories: the host needs an update, or the host's reason. */
@@ -30,8 +28,6 @@ export function TaskFolderStatusError({
     "Update Orca on {{host}} (and on the computer it's reached through) to see all of this Task Folder's repositories here",
     { host: hostLabel ?? t('gitGraph.thisHost', 'this host') }
   )
-  // A stopped distro's read error is not the workspace's; show the notice single-repo shows.
-  const outage = useWslHostReadOutage(route.worktreeId)
   if (inline) {
     return (
       <p className="px-3 pt-2 text-xs break-words text-muted-foreground">
@@ -43,16 +39,6 @@ export function TaskFolderStatusError({
               { reason: failure.reason }
             )}
       </p>
-    )
-  }
-  if (outage) {
-    return (
-      <WslHostStoppedNotice
-        environmentId={outage.environmentId}
-        distro={outage.distro}
-        connecting={outage.connecting}
-        className="py-6 text-xs"
-      />
     )
   }
   return (

@@ -64,7 +64,6 @@ export function goldenNameOrderState(): Partial<AppState> {
       folder('fw-angstrom-accent', 'pg-eclair', { name: 'Ångström' }),
       folder('fw-eclair', 'pg-angstrom', { name: 'eclair' })
     ],
-    prCache: {},
     detectedWorktreesByRepo: {},
     pendingWorktreeCreations: {}
   }

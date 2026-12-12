@@ -43,7 +43,6 @@ type ChecksPanelGitStatusEffectsInput = Pick<
   | 'setGitStatusRefreshNonce'
   | 'setGitStatusSnapshot'
   | 'setHostedReviewCreationSnapshot'
-  | 'sshConnectionStatus'
   | 'updateWorktreeGitIdentity'
 > &
   Pick<
@@ -62,7 +61,6 @@ type ChecksPanelGitStatusEffectsInput = Pick<
     | 'linkedGiteaPR'
     | 'linkedGitLabMR'
     | 'linkedPR'
-    | 'fallbackGitHubPRNumber'
   >
 
 const GIT_STATUS_FAILURE_RETRY_MS = 3000
@@ -99,7 +97,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     linkedGiteaPR,
     linkedGitLabMR,
     linkedPR,
-    fallbackGitHubPRNumber,
     localExecutionScope,
     ownerTarget,
     panelContextKey,
@@ -113,7 +110,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     setGitStatusRefreshNonce,
     setGitStatusSnapshot,
     setHostedReviewCreationSnapshot,
-    sshConnectionStatus,
     updateWorktreeGitIdentity
   } = model
   const gitStatusRequestRef = useRef<(() => Promise<void>) | null>(null)
@@ -125,7 +121,7 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     isPanelVisible &&
     activeWorktreeId &&
     activeWorktreePath &&
-    (runtimeEnvironmentId || !repoConnectionId || sshConnectionStatus === 'connected')
+    (runtimeEnvironmentId || !repoConnectionId)
   )
 
   // Why primitives: the poller replaces the entries array on every line-count change, which the panel never reads.
@@ -309,7 +305,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     repoConnectionId,
     remoteStatusInvalidation,
     runtimeEnvironmentId,
-    sshConnectionStatus,
     updateWorktreeGitIdentity,
     setGitStatusProbeErrorContextKey,
     setGitStatusSnapshot,
@@ -354,7 +349,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
       ahead: remoteStatus?.ahead,
       behind: remoteStatus?.behind,
       linkedGitHubPR: linkedPR,
-      fallbackGitHubPR: fallbackGitHubPRNumber,
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
@@ -398,7 +392,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     isFolder,
     isPanelVisible,
     linkedPR,
-    fallbackGitHubPRNumber,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,

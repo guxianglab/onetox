@@ -15,14 +15,7 @@ import type { Bot } from '../../../../shared/bot-types'
 import { botErrorMessage } from './bot-presentation'
 import { useBotMascotLook, type BotOutfitArt } from './bot-mascot-look'
 import { wornBotOutfit, type BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
-import {
-  generatedPictureDescription,
-  keepSavedPictureDescription
-} from './generated-avatar-descriptions'
 import { pictureMascotIndex, type BotPictureCustom, type BotPictureValue } from './BotPicturePicker'
-import { noteBotPictureChoice } from './bot-picture-ops'
-import { newAvatarDraftKey } from './use-avatar-generation'
-import type { GenerateFaceDraft } from './AvatarGenerateFace'
 
 // Opens on a random mascot, or the one a proposal chose, so no bot is created without a picture.
 function firstMascot(chosen: string | undefined): BotPictureValue {
@@ -40,7 +33,6 @@ export type NewBotPicture = {
   /** For BotPicturePicker. */
   value: BotPictureValue
   custom: BotPictureCustom | null
-  descriptionDraft: GenerateFaceDraft
   onChange: (value: BotPictureValue) => void
   onUpload: (png: string, after: number) => void
   /** A picture taken by paste, drop or upload: it replaces the custom one in place, or lands beside the
@@ -67,15 +59,12 @@ export type NewBotPicture = {
   avatarOutfit: string | undefined
   /** The upload shown, as base64 PNG; null when a mascot is. */
   shownUpload: string | null
-  /** Whether the owner changed anything — a pick, upload, color, outfit or typed description — so
-   *  leaving must confirm the discard. */
+  /** Whether the owner changed anything — a pick, upload, color or outfit — so leaving must confirm
+   *  the discard. */
   dirty: boolean
   /** Saves an upload to the bot just made; the bot as it is afterwards. */
   saveUpload: (bot: Bot) => Promise<Bot>
   reset: () => void
-  /** Names the mascot, color and outfit choices in the picture ledger, so a picture still being generated
-   *  doesn't land on top of a newer one. */
-  choiceKey: string
 }
 
 /** `initialUpload` (base64 PNG) opens on that picture, placed first, as a shared bot's own; `look` opens
@@ -95,13 +84,11 @@ export function useNewBotPicture(
   look?: { color?: string; outfit?: string }
 ): NewBotPicture {
   const t = useTranslate()
-  const [choiceKey] = useState(newAvatarDraftKey)
   const [dirty, setDirty] = useState(false)
   const [value, setValue] = useState<BotPictureValue>(() =>
     initialUpload ? { kind: 'custom' } : firstMascot(mascot)
   )
   const [picked, setColor] = useState<string | null>(look?.color ?? null)
-  const [description, setDescription] = useState('')
   const color = host.colors ? picked : null
   const [pickedOutfit, setOutfit] = useState<string | null>(look?.outfit ?? null)
   const outfit = host.outfits ? wornBotOutfit(pickedOutfit) : null
@@ -112,8 +99,7 @@ export function useNewBotPicture(
     src: `data:image/png;base64,${upload.png}`,
     fallback: '',
     after: upload.after,
-    description:
-      generatedPictureDescription(upload.png) ?? t('bots.new.pictureUpload', 'Your image')
+    description: t('bots.new.pictureUpload', 'Your image')
   }
   const showingUpload = value.kind === 'custom' && upload !== null
   const mascotId =
@@ -122,15 +108,7 @@ export function useNewBotPicture(
   return {
     value,
     custom,
-    descriptionDraft: {
-      value: description,
-      onChange: (next) => {
-        setDirty(true)
-        setDescription(next)
-      }
-    },
     onChange: (next) => {
-      noteBotPictureChoice(choiceKey)
       setDirty(true)
       setValue(next)
     },
@@ -150,7 +128,6 @@ export function useNewBotPicture(
     color,
     onColorChange: host.colors
       ? (next) => {
-          noteBotPictureChoice(choiceKey)
           setDirty(true)
           setColor(next)
         }
@@ -158,7 +135,6 @@ export function useNewBotPicture(
     outfit,
     onOutfitChange: host.outfits
       ? (next) => {
-          noteBotPictureChoice(choiceKey)
           setDirty(true)
           setOutfit(next)
         }
@@ -174,10 +150,7 @@ export function useNewBotPicture(
       showingUpload
         ? // Settings can try again if the upload is refused.
           uploadBotAvatar(bot, upload.png).then(
-            (saved) => {
-              keepSavedPictureDescription(saved, upload.png)
-              return saved
-            },
+            (saved) => saved,
             (error: unknown) => {
               toast.error(botErrorMessage(error))
               return bot
@@ -186,12 +159,10 @@ export function useNewBotPicture(
         : bot,
     reset: () => {
       setDirty(false)
-      setDescription('')
       setColor(look?.color ?? null)
       setOutfit(look?.outfit ?? null)
       setValue(initialUpload ? { kind: 'custom' } : firstMascot(mascot))
       setUpload(initialUpload ? { png: initialUpload, after: -1 } : null)
-    },
-    choiceKey
+    }
   }
 }

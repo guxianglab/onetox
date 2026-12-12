@@ -238,7 +238,6 @@ export const optionOneDialog = defineFixture({
               onIgnore={noop}
               onRestore={noop}
               onRemove={noop}
-              onForgetLocally={noop}
               onDeleteAnyway={noop}
               onToggleExpanded={noop}
               onToggleSelected={noop}

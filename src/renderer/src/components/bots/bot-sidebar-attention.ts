@@ -57,7 +57,6 @@ function see(state: AppState): Seen {
     byTab: [state.ptyIdsByTabId, state.terminalLayoutsByTabId, state.runtimePaneTitlesByTabId],
     unkeyed: [
       state.structuredChatSleptAtByPaneKey,
-      state.wslHostStatuses,
       state.repos,
       selectFolderWorkspaces(state),
       state.projectGroups

@@ -29,13 +29,9 @@ import telegramLogo from '@/assets/connector-brands/telegram.svg'
 import todoistLogo from '@/assets/connector-brands/todoist.svg'
 import vercelLogo from '@/assets/connector-brands/vercel.svg'
 import zapierLogo from '@/assets/connector-brands/zapier.svg'
-import { DiscordIcon } from '../../icons/DiscordIcon'
 import { GitHubIcon } from '../../icons/GitHubIcon'
-import { GoogleIcon } from '../../icons/GoogleIcon'
 import { LarkIcon } from '../../icons/LarkIcon'
-import { SlackIcon } from '../../icons/SlackIcon'
 import { LinearIcon } from '../../icons/LinearIcon'
-import { TelegramIcon } from '../../icons/TelegramIcon'
 import { BARE_LOGO_BOX, BotAppLogo, BotLogoBare } from './BotAppRow'
 import { cn } from '@/lib/class-names'
 import { LOGO_TILES } from './brand-logo-tiles'
@@ -53,11 +49,10 @@ type BotAppBrand = {
 
 /** By connector id or BOT_MCP_APPS id; a new MCP app adds its logo here, and its tile to LOGO_TILES.brand. */
 const BRANDS: Readonly<Record<string, BotAppBrand>> = {
-  slack: { logo: slackLogo, Icon: SlackIcon },
-  discord: { Icon: DiscordIcon },
-  telegram: { logo: telegramLogo, Icon: TelegramIcon },
+  slack: { logo: slackLogo },
+  telegram: { logo: telegramLogo },
   lark: { logo: larkLogo, Icon: LarkIcon },
-  google: { logo: googleLogo, Icon: GoogleIcon },
+  google: { logo: googleLogo },
   linear: { Icon: LinearIcon },
   github: { Icon: GitHubIcon },
   vercel: { logo: vercelLogo, whiteMark: true },

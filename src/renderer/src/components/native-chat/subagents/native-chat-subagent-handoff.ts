@@ -1,7 +1,6 @@
-// What the main agent asked a subagent to do and, for Claude, the reply its spawn call returned.
+// What the main agent asked a subagent to do and, where the spawn call returns it, the reply.
 
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { codexCollabRowAgentIds } from '../../../../../shared/agent-hook-listener/providers/codex/codex-collab-agent-tools'
 import {
   isSubagentBlock,
   isToolCallBlock,
@@ -124,9 +123,6 @@ export function nativeChatSubagentHandoff({
             reply: result?.isError ? null : text,
             error: result?.isError ? text : null
           }
-        }
-        if (block.name === 'spawn_agent' && codexCollabRowAgentIds(block.input).includes(agentId)) {
-          return { prompt: promptOf(block.input), reply: null, error: null }
         }
       }
     }

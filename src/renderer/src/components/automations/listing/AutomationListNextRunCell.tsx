@@ -6,12 +6,11 @@ import { cn } from '@/lib/class-names'
 // Why: a direct grid item so truncate clips; pr-1 widens the 12px column gap to 16px before Last run.
 const CELL_CLASS = 'min-w-0 truncate pr-1'
 
-/** Next run, or why there isn't one: paused, moved, needs migration, or setup awaiting review. */
+/** Next run, or why there isn't one: paused, needs migration, or setup awaiting review. */
 export function AutomationListNextRunCell({
   enabled,
   nextRunLabel,
   nextRunTitle,
-  movedToDistro = null,
   needsMigration = false,
   setupSkipped = false
 }: {
@@ -19,24 +18,12 @@ export function AutomationListNextRunCell({
   nextRunLabel: string
   /** The full date behind the compact label. */
   nextRunTitle?: string
-  /** A moved project's local copy: the host runs it, never this computer. */
-  movedToDistro?: string | null
   /** A copy its host's Orca server now serves: it runs only once migrated. */
   needsMigration?: boolean
   /** The last run skipped setup whose commands changed and still need approval. */
   setupSkipped?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  if (movedToDistro) {
-    const label = t('sidebar.wslMoved.automationRunsOnHost', 'Runs on the {{distro}} host', {
-      distro: movedToDistro
-    })
-    return (
-      <span className={cn(CELL_CLASS, 'text-muted-foreground')} title={label}>
-        {label}
-      </span>
-    )
-  }
   if (!enabled) {
     return (
       <span className={cn(CELL_CLASS, 'inline-flex items-center gap-1.5 text-muted-foreground')}>

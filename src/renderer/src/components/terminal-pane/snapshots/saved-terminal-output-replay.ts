@@ -7,7 +7,6 @@ import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { replayIntoTerminal, type ReplayingPanesRef } from './replay-guard'
 import type { RestoredViewportBlankingPanesRef } from '../viewport/terminal-restored-viewport'
 import { isXtermInstanceDisposed } from '@/lib/pane-manager/terminal-output/xterm-instance-disposed'
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 
 /** Restore saved output; leave captured alt-screen mode unless its TUI is still live on the host. */
 export function restoreScrollbackBuffers(
@@ -34,9 +33,6 @@ export function restoreScrollbackBuffers(
       continue
     }
     if (isXtermInstanceDisposed(pane.terminal)) {
-      recordRendererCrashBreadcrumb('terminal_restore_write_target_disposed', {
-        paneId: pane.id
-      })
       continue
     }
     markTerminalShowsReplayedHistory(pane.terminal)
@@ -75,12 +71,8 @@ export function restoreScrollbackBuffers(
         // Connection resolution follows replay; only fresh-shell paths move these rows into scrollback.
         restoredViewportBlankingPanesRef?.current.add(pane.id)
       }
-    } catch (error: unknown) {
-      recordRendererCrashBreadcrumb('terminal_restore_write_failed', {
-        paneId: pane.id,
-        errorName: error instanceof Error ? error.name : typeof error,
-        errorMessage: error instanceof Error ? error.message : String(error)
-      })
+    } catch {
+      // A failed replay write must not abort the remaining panes' restore.
     }
   }
 }

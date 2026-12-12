@@ -14,7 +14,6 @@ import {
 } from '../uploads/native-chat-attachment-owner'
 import { nativeChatWorktreeNotReadyNotice } from './native-chat-attachment-notices'
 import { chatWorkspaceByTabId as findTerminalTabWorktreeId } from '../../../../lib/agent-session/tab-identity/structured-chat-tab-index'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   nativeChatAttachmentOwnerUnchanged,
   nativeChatWorkspaceAttachmentMismatchNotice
@@ -156,9 +155,8 @@ export function useNativeChatWorkspaceFileDrop({
         )
       }
 
-      const targetHost = parseExecutionHostId(targetExecutionHostId)
       const attach = attachTo ?? attachResolvedPaths
-      attach(dragPaths.paths, targetHost?.kind === 'ssh' ? targetHost.targetId : undefined, {
+      attach(dragPaths.paths, undefined, {
         targetOwnerIsCurrent
       })
     },

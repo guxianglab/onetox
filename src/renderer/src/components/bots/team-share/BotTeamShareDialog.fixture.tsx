@@ -17,7 +17,7 @@ const BOT: Bot = {
   hostId: 'local',
   folder: 'ivy',
   folderWorkspaceId: 'fw-ivy',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: mascotAvatar('G1'),
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

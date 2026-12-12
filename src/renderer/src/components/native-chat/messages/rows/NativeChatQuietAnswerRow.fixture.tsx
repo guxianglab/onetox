@@ -12,7 +12,7 @@ const SCOUT: Bot = {
   hostId: 'local',
   folder: 'scout',
   folderWorkspaceId: 'fw-scout',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: mascotAvatar('K2'),
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

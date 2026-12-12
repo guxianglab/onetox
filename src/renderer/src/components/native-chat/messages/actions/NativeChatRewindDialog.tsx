@@ -14,7 +14,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { AgentSessionRewindCheckpointAvailability } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRewindConfirmAnswer } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
-import { useNativeChatSlackMirrorContext } from '../../slack-mirror/native-chat-slack-mirror'
 import { sayNativeChatRewindCheckpointUnavailable } from './native-chat-rewind-copy'
 
 type PendingRewindPrompt = {
@@ -111,7 +110,6 @@ function NativeChatRewindDialog({
 }): React.JSX.Element {
   const t = useTranslate()
   const checkboxId = useId()
-  const slackPosted = useNativeChatSlackMirrorContext()?.anyPosted === true
   const [availability, setAvailability] = useState<CheckpointCheckState>('checking')
   const [restoreFiles, setRestoreFiles] = useState(true)
 
@@ -190,14 +188,6 @@ function NativeChatRewindDialog({
             </span>
           </span>
         </label>
-        {slackPosted ? (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {t(
-              'components.native-chat.slackMirror.rewindStays',
-              'Messages already in Slack stay there.'
-            )}
-          </p>
-        ) : null}
         <DialogFooter>
           <DialogCancel onClick={() => controller.settle(prompt.id, { confirmed: false })}>
             {t('components.native-chat.rewind.cancel', 'Cancel')}

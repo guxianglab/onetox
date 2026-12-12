@@ -1,25 +1,14 @@
 import { useCallback } from 'react'
 import type React from 'react'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
-import { lookupGitHubWorkItemByOwnerRepoForSource } from '@/lib/work-items/github/github-work-item-source-lookup'
 import {
   applyWorkspaceEmojiSuggestion,
   type WorkspaceEmojiReplacement,
   type getActiveWorkspaceEmojiShortcode
 } from '@/lib/workspace/display/workspace-emoji-shortcodes'
 import type { StandardEmojiShortcodeEntry } from '../../../../../shared/text/emoji-shortcode-catalog'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import { buildTaskSourceContextFromRepo } from '../../../../../shared/work-items/task-source-context'
-import type {
-  RepoOption,
-  RowEntry,
-  SmartWorkspaceNameFieldProps
-} from './smart-workspace-name-field-model'
-import { getRepoSlugCached, sameSlug } from '../source-search/smart-workspace-repo-slug'
+import type { RowEntry, SmartWorkspaceNameFieldProps } from './smart-workspace-name-field-model'
 import type { useWorkItemSourceSearch } from '../source-search/use-work-item-source-search'
 import type { useSmartWorkspaceFieldFocusControls } from './use-smart-workspace-field-focus-controls'
-import { useAppStore } from '@/store/index'
 import type { useWorkItemSourcePresentation } from '../source-search/use-work-item-source-presentation'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
@@ -47,12 +36,8 @@ export function useSmartWorkspaceNameFieldActions(
   presentation: Presentation
 ) {
   const {
-    resolveRow,
     onBranchSelect,
-    onGitHubItemSelect,
     onGitLabItemSelect,
-    onJiraIssueSelect,
-    onLinearIssueSelect,
     onValueChange,
     setOpen,
     selectedSource,
@@ -60,63 +45,23 @@ export function useSmartWorkspaceNameFieldActions(
     cancelLocalInputFocusFrame,
     localInputFocusFrameRef,
     localInputRef,
-    value,
-    crossRepoPrompt,
-    handledCrossRepoUrlRef,
-    debouncedQuery,
-    setGithubLoading,
-    onRepoChange,
-    setCrossRepoPrompt,
-    selectedRepo,
-    allowCrossRepoProjectAdd,
-    repoSlugCacheRef
+    value
   } = foundation
-  const addRepo = useAppStore((s) => s.addRepo)
-  const { selectJiraAccount, activeEmojiShortcode } = presentation
+  const { activeEmojiShortcode } = presentation
 
   const handleSelect = useCallback(
     (row: RowEntry) => {
-      if (row.kind === 'jira-account') {
-        selectJiraAccount(row.site.id)
-        return
-      }
       // Why: held rows remain selectable while the live query leads debounce.
       if (row.kind === 'use-name' || row.kind === 'create-branch') {
         onValueChange(row.name)
-      } else if (row.kind === 'github') {
-        onGitHubItemSelect(row.item)
       } else if (row.kind === 'gitlab') {
         onGitLabItemSelect?.(row.item)
-      } else if (row.kind === 'branch') {
-        onBranchSelect(row.refName, row.localBranchName)
-      } else if (row.kind === 'jira') {
-        const sourceContext = resolveRow(row)?.taskSourceContext
-        if (!sourceContext) {
-          toast.error(
-            translate(
-              'auto.components.new.workspace.SmartWorkspaceNameField.jiraSelectBindFailed',
-              'Couldn’t link this Jira issue. Pick the matching site or reconnect Jira, then try again.'
-            )
-          )
-          return
-        }
-        onJiraIssueSelect?.(row.issue, sourceContext)
       } else {
-        onLinearIssueSelect(row.issue)
+        onBranchSelect(row.refName, row.localBranchName)
       }
       setOpen(false)
     },
-    [
-      resolveRow,
-      onBranchSelect,
-      onGitHubItemSelect,
-      onGitLabItemSelect,
-      onJiraIssueSelect,
-      onLinearIssueSelect,
-      onValueChange,
-      setOpen,
-      selectJiraAccount
-    ]
+    [onBranchSelect, onGitLabItemSelect, onValueChange, setOpen]
   )
   const openSelectedSource = useCallback((): void => {
     if (selectedSource?.url) {
@@ -147,89 +92,11 @@ export function useSmartWorkspaceNameFieldActions(
     },
     [activeEmojiShortcode, applyEmojiReplacement, value]
   )
-  const acceptGitHubLink = useCallback(
-    async (targetRepo: RepoOption): Promise<void> => {
-      if (!crossRepoPrompt) {
-        return
-      }
-      handledCrossRepoUrlRef.current = debouncedQuery.trim()
-      setGithubLoading(true)
-      try {
-        const sourceContext = buildTaskSourceContextFromRepo({
-          provider: 'github',
-          projectId: targetRepo.id,
-          repo: targetRepo
-        })
-        const item = await lookupGitHubWorkItemByOwnerRepoForSource({
-          repoPath: targetRepo.path,
-          repoId: targetRepo.id,
-          sourceContext,
-          owner: crossRepoPrompt.link.slug.owner,
-          repo: crossRepoPrompt.link.slug.repo,
-          ...(crossRepoPrompt.link.slug.host ? { host: crossRepoPrompt.link.slug.host } : {}),
-          number: crossRepoPrompt.link.number,
-          type: crossRepoPrompt.link.type
-        })
-        if (!item) {
-          return
-        }
-        onRepoChange(targetRepo.id)
-        onGitHubItemSelect({ ...item, repoId: targetRepo.id } as GitHubWorkItem)
-        setOpen(false)
-        setCrossRepoPrompt(null)
-      } finally {
-        setGithubLoading(false)
-      }
-    },
-    [
-      crossRepoPrompt,
-      debouncedQuery,
-      handledCrossRepoUrlRef,
-      onGitHubItemSelect,
-      onRepoChange,
-      setCrossRepoPrompt,
-      setGithubLoading,
-      setOpen
-    ]
-  )
-  const handleUseCurrentRepo = useCallback(async (): Promise<void> => {
-    if (!selectedRepo) {
-      return
-    }
-    setCrossRepoPrompt(null)
-    await acceptGitHubLink(selectedRepo)
-  }, [acceptGitHubLink, selectedRepo, setCrossRepoPrompt])
-  const handleAddMatchingRepo = useCallback(async (): Promise<void> => {
-    if (!crossRepoPrompt || !allowCrossRepoProjectAdd) {
-      return
-    }
-    const added = await addRepo()
-    if (!added) {
-      return
-    }
-    const sourceContext = buildTaskSourceContextFromRepo({
-      provider: 'github',
-      projectId: added.id,
-      repo: added
-    })
-    const slug = await getRepoSlugCached(added, sourceContext, repoSlugCacheRef.current)
-    if (slug && sameSlug(slug, crossRepoPrompt.link.slug)) {
-      await acceptGitHubLink(added)
-    }
-  }, [acceptGitHubLink, addRepo, allowCrossRepoProjectAdd, crossRepoPrompt, repoSlugCacheRef])
-  const dismissCrossRepoPrompt = useCallback((): void => {
-    handledCrossRepoUrlRef.current = debouncedQuery.trim()
-    setCrossRepoPrompt(null)
-  }, [debouncedQuery, handledCrossRepoUrlRef, setCrossRepoPrompt])
 
   return {
     handleSelect,
     openSelectedSource,
     applyEmojiReplacement,
-    handleEmojiSelect,
-    acceptGitHubLink,
-    handleUseCurrentRepo,
-    handleAddMatchingRepo,
-    dismissCrossRepoPrompt
+    handleEmojiSelect
   }
 }

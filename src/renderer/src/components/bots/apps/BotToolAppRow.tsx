@@ -21,17 +21,17 @@ import { BotAppBrandLogo } from './BotAppBrandLogo'
 import { BotAppLogo } from './BotAppRow'
 import type { BotToolApp } from './bot-tool-apps'
 import { botAppLogoSource } from './bot-app-logo-source'
-import { botMcpAppLine } from '../../../../../shared/bots/bot-app-lines'
+import { directAppLine } from './bot-app-catalog'
 import { botToolAppSignsIn } from '../../../../../shared/bots/bot-connector-entries'
 import { botToolProblemOwnWords, botToolProblemText } from '../../../../../shared/bot-tools'
 
-/** A tool's or app's tile: its brand or Composio logo when one is known, else the generic tool icon. */
+/** A tool's or app's tile: its brand logo when one is known, else the generic tool icon. */
 export function BotToolLogo({
   name,
   detail,
   size = 'md'
 }: {
-  /** The tool's name on the bot, or an app's name or slug. */
+  /** The tool's name on the bot, or an app's name. */
   name: string
   /** The tool's server URL, whose host can name the app. */
   detail?: string
@@ -39,11 +39,8 @@ export function BotToolLogo({
   size?: 'sm' | 'md' | 'lg'
 }): React.JSX.Element {
   const source = botAppLogoSource(name, detail)
-  if (source?.kind === 'brand') {
+  if (source) {
     return <BotAppBrandLogo app={{ id: source.id }} size={size} />
-  }
-  if (source?.kind === 'composio') {
-    return <BotAppLogo slug={source.slug} size={size} />
   }
   return (
     <BotAppLogo
@@ -71,7 +68,7 @@ export function BotToolAppRow({
   const { tool, app, problem } = entry
   const [busy, setBusy] = useState(false)
   const name = app?.name ?? botToolTitle(tool.name)
-  const line = app ? botMcpAppLine(app, t) : botToolSubtitle(tool)
+  const line = app ? directAppLine(app) : botToolSubtitle(tool)
   const run = (action: () => Promise<unknown>): void => {
     setBusy(true)
     void action()
@@ -175,7 +172,7 @@ export function BotToolAppRow({
     >
       <BotConnectorDetails
         rows={[
-          ...(app ? [{ label: t('bots.toolApp.uses', 'Uses'), value: botMcpAppLine(app, t) }] : []),
+          ...(app ? [{ label: t('bots.toolApp.uses', 'Uses'), value: directAppLine(app) }] : []),
           {
             label: t('bots.toolApp.address', 'Address'),
             value: <span className="font-mono break-all">{tool.detail}</span>

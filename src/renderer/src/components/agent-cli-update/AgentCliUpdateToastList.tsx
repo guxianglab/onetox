@@ -143,7 +143,7 @@ function Row({ item }: { item: AgentCliUpdateToastItem }): React.JSX.Element {
   return (
     <div className="flex h-8 items-center gap-2.5 px-2">
       <span className="min-w-0 flex-1 truncate text-[13px]">
-        {agentCliProductName(item.agent, t, 'short')}
+        {agentCliProductName(item.agent, t)}
       </span>
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
         {t('agentCliUpdate.versions', '{{installed}} → {{latest}}', {

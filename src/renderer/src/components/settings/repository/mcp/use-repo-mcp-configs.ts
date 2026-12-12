@@ -6,7 +6,6 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   getWorktreeExecutionHostId,
   parseExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
@@ -17,8 +16,6 @@ import {
   MCP_STARTER_CONFIG
 } from '../../../../../../shared/mcp/configuration/mcp-config'
 import { useAppStore } from '../../../../store/index'
-import { useAppStoreWithHostStatuses } from '../../../../store/slices/runtime-status/views/use-runtime-status-view'
-import { selectRuntimeAwareSshStatus } from '../../../../store/slices/ssh/runtime-environment-ssh-selectors'
 import {
   worktreeHostMatchOptions,
   worktreeMatchesHost
@@ -30,7 +27,6 @@ import { loadMcpConfigInspections } from '../../../../runtime/mcp/configuration/
 import type { LoadedMcpConfigInspection } from '../../../../runtime/mcp/configuration/mcp-config-inspection'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import { captureDirectSshMutationExpectation } from '@/runtime/hosts/ssh/ssh-mutation-expectation'
 import { writeRuntimeFile } from '@/runtime/files/mutations/runtime-file-mutation-client'
 import {
   assertFileWriteApplied,
@@ -59,18 +55,12 @@ export function useRepoMcpConfigs(repo: Repo) {
   const repoHostId = getRepoExecutionHostId(repo)
   const repoHost = parseExecutionHostId(repoHostId)
   const runtimeEnvironmentId = repoHost?.kind === 'runtime' ? repoHost.environmentId : null
-  const connectionId = getRepoSshConnectionId(repo) ?? undefined
   const worktreesForRepo = useMemo(() => {
     const options = worktreeHostMatchOptions({ repos }, repo.id, repoHostId)
     return allWorktreesForRepo.filter((worktree) =>
       worktreeMatchesHost(worktree, repoHostId, options)
     )
   }, [allWorktreesForRepo, repo.id, repoHostId, repos])
-  const sshConnectionStatus = useAppStoreWithHostStatuses((state, statuses) =>
-    connectionId
-      ? selectRuntimeAwareSshStatus(state, statuses, runtimeEnvironmentId, connectionId)
-      : null
-  )
   const [configs, setConfigs] = useState<LoadedMcpConfigInspection[]>([])
   const [loading, setLoading] = useState(true)
   const [createConfirm, setCreateConfirm] = useState(false)
@@ -106,10 +96,9 @@ export function useRepoMcpConfigs(repo: Repo) {
     (): RuntimeFileOperationArgs => ({
       target: runtimeTargetForOwnerEnvironment(runtimeEnvironmentId),
       worktreeId: targetWorktreeId,
-      worktreePath: targetRootPath,
-      connectionId
+      worktreePath: targetRootPath
     }),
-    [connectionId, runtimeEnvironmentId, targetRootPath, targetWorktreeId]
+    [runtimeEnvironmentId, targetRootPath, targetWorktreeId]
   )
   const detectedCount = useMemo(() => configs.filter((config) => config.exists).length, [configs])
   const inspectionUnavailable = inspectionUnavailableMessage !== null
@@ -157,15 +146,7 @@ export function useRepoMcpConfigs(repo: Repo) {
     // `.finally`, not try/finally: React Compiler can't compile a finally clause.
     await (async (): Promise<void> => {
       try {
-        if (connectionId && sshConnectionStatus !== 'connected') {
-          return failUnavailable(
-            translate(
-              'settings.mcp.connectSshToInspect',
-              'Connect this SSH repo to inspect or add MCP configs.'
-            )
-          )
-        }
-        const isDesktopPath = !connectionId && !runtimeEnvironmentId
+        const isDesktopPath = !runtimeEnvironmentId
         if (isDesktopPath && !canInspectLocalMcpConfigRoot(targetRootPath, isWindows)) {
           return failUnavailable(
             translate(
@@ -199,16 +180,7 @@ export function useRepoMcpConfigs(repo: Repo) {
         setLoading(false)
       }
     })
-  }, [
-    connectionId,
-    fileContext,
-    isWindows,
-    missingInspections,
-    mountedRef,
-    runtimeEnvironmentId,
-    sshConnectionStatus,
-    targetRootPath
-  ])
+  }, [fileContext, isWindows, missingInspections, mountedRef, runtimeEnvironmentId, targetRootPath])
 
   const clearCreateConfirmResetTimer = useCallback((): void => {
     if (createConfirmResetTimerRef.current !== null) {
@@ -258,17 +230,10 @@ export function useRepoMcpConfigs(repo: Repo) {
 
     const target = joinPath(targetRootPath, '.mcp.json')
     try {
-      const sshExpectation = connectionId
-        ? captureDirectSshMutationExpectation(
-            useAppStore.getState(),
-            connectionId,
-            runtimeEnvironmentId
-          )
-        : {}
       // Create only root workspace config; avoid agent-specific layouts and refuse to overwrite files created since the listing.
       assertFileWriteApplied(
         await writeRuntimeFile(
-          { ...fileContext, ...sshExpectation },
+          fileContext,
           target,
           MCP_STARTER_CONFIG,
           undefined,
@@ -299,7 +264,6 @@ export function useRepoMcpConfigs(repo: Repo) {
 
   return {
     t,
-    connectionId,
     configs,
     loading,
     loadConfigs,

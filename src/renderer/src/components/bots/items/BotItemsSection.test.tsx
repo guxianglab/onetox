@@ -14,7 +14,7 @@ const BOT: Bot = {
   hostId: 'local',
   folder: 'reviewer',
   folderWorkspaceId: 'w1',
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   permissionMode: 'ask',
@@ -32,7 +32,6 @@ vi.mock('./use-bot-items', () => ({
   useBotChatItems: () => ({ read: null, failed: false, retry: vi.fn(), readMore: vi.fn() }),
   readMoreBotItems: vi.fn()
 }))
-vi.mock('../AddConnectorDialog', () => ({ manageConnectors: vi.fn() }))
 vi.mock('../bot-automation-open', () => ({ openBotAutomation: vi.fn() }))
 
 import { BOT_ITEM_NO_FILTER } from '../../../../../shared/bots/bot-item-groups'

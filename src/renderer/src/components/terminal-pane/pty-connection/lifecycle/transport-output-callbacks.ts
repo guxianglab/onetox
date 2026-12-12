@@ -6,7 +6,6 @@ import type { ColdRestoreAgentResumeStartup } from '../startup/fresh-spawn-types
 import type { TerminalAttachmentLaunchResult } from '../../../../../../shared/terminal/pty/lifecycle/terminal-attachment-launch-result'
 import { isPaneOwnerRefusal } from '../host-ownership/pane-owner-recovery'
 import type { SpawnDeferralReason } from '../../../../../../shared/terminal/pty/admission/spawn-admission-contract'
-import { createTerminalStartupTiming } from '../../diagnostics/startup/terminal-startup-timing'
 import type {
   PtyReplayDataMeta,
   PtyTransportRecoveryState
@@ -36,15 +35,6 @@ export function bindCaptureTransportOutputCallbacks(session: ConnectPanePtySessi
       generation === session.transportStreamGeneration &&
       // Queued stale callbacks cannot mutate a successor reusing the numeric pane slot.
       session.deps.paneTransportsRef.current.get(session.pane.id) === session.transport
-    session.startupTiming?.finish('replaced')
-    session.startupTiming = createTerminalStartupTiming({
-      paneKey: session.cacheKey,
-      generation,
-      getPtyId: () => session.transport.getPtyId(),
-      isCurrent,
-      isForeground: () => session.deps.isVisibleRef.current,
-      onRender: (callback) => session.pane.terminal.onRender(callback)
-    })
     return {
       generation,
       launchContext,
@@ -72,7 +62,6 @@ export function bindCaptureTransportOutputCallbacks(session: ConnectPanePtySessi
               session.deps.onPtyErrorClearedRef?.current?.(session.pane.id, message)
             }
             ownerErrors.clear()
-            session.startupTiming?.mark('connected')
             session.reportRemoteRendererSerializerReady()
             // Re-derive the pause bit after a rebind; visibility can change while no PTY is bound.
             session.syncHiddenRendererPtyDelivery()
@@ -92,11 +81,7 @@ export function bindCaptureTransportOutputCallbacks(session: ConnectPanePtySessi
         },
         onData: (data: string, meta?: PtyDataMeta): void => {
           if (isCurrent()) {
-            if (data.length > 0) {
-              session.startupTiming?.mark('liveData')
-            }
             processExitState.detector.observe(data)
-            processExitState.wslDistroNotFound?.observe(data)
             session.dataCallback(data, meta, generation)
           }
         },
@@ -113,7 +98,6 @@ export function bindCaptureTransportOutputCallbacks(session: ConnectPanePtySessi
                 ownerErrors.add(line)
               }
             }
-            session.startupTiming?.finish('error')
             onError(message)
           }
         },

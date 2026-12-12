@@ -4,10 +4,7 @@ import { subscribeThroughCall } from '@/component-fixtures/fixture-runtime-subsc
 import React from 'react'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
-import { refreshBotGitHub } from '@/lib/bot-github-state'
-import { refreshBotLinear } from '@/lib/bot-linear-state'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
-import { resetComposioClientForTest } from './composio/composio-client'
 import { resetBotToolSignInsForTest } from './bot-tools-client'
 import { retryBotToolCheck } from './bot-tools-revision'
 import type { Bot } from '../../../../shared/bot-types'
@@ -25,7 +22,7 @@ export const base: Bot = {
   hostId: 'local',
   folder: 'cos',
   folderWorkspaceId: 'fw-cos',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: mascotAvatar('K2'),
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -70,8 +67,8 @@ export const twoOfEach: Bot = {
   ]
 }
 
-// Signed in to Vercel on Claude Code, then switched to Codex, whose CLI holds no sign-in for it.
-export const switchedToCodex: Bot = { ...base, id: 'bot-codex', agent: 'codex' }
+// Signed in to Vercel on one agent, then switched to another whose CLI holds no sign-in for it.
+export const switchedToCodex: Bot = { ...base, id: 'bot-codex', agent: 'opencode2' }
 
 const notAnswered = async (): Promise<{ ok: false; error: string }> => ({
   ok: false,
@@ -119,8 +116,6 @@ export function stub(options: StubOptions): void {
   const bots = options.bots ?? [base, empty, slackOnly, switchedToCodex, twoOfEach]
   publishBots(bots)
   retryBotToolCheck()
-  // The page stays warm between fixtures; each starts from no Composio read.
-  resetComposioClientForTest()
   resetBotToolSignInsForTest()
   if (options.host) {
     Reflect.set(window, '__ORCA_WEB_CLIENT__', true)
@@ -261,7 +256,7 @@ export function stub(options: StubOptions): void {
     'webhooks.list': () => ({ hooks: options.webhooks?.hooks ?? [] }),
     'webhooks.calls': () => ({ calls: options.webhooks?.calls ?? [] }),
     'bots.tools.list': () => ({
-      agent: 'claude',
+      agent: 'opencode',
       own: options.owned
         ? options.owned
         : options.tools
@@ -276,7 +271,7 @@ export function stub(options: StubOptions): void {
     'bots.tools.context': () => ({
       folder: '/Users/sam/bots/cos',
       platform: 'darwin',
-      agent: 'claude'
+      agent: 'opencode'
     }),
     'bots.tools.add': () => {
       if (options.addRefused) {
@@ -402,9 +397,6 @@ export function stub(options: StubOptions): void {
   })
   // The page stays warm between fixtures, so account-wide state is read again for each.
   withBotConnectorRuntime(window.api)
-
-  void refreshBotLinear('local')
-  void refreshBotGitHub('local')
 }
 
 export async function clickWhenShown(match: (button: HTMLElement) => boolean): Promise<void> {

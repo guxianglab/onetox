@@ -154,7 +154,6 @@ export function createPanePtyBinding(session: ConnectPanePtySession): PanePtyBin
       session.discardAgentPreReadyDraft?.()
       session.cleanupKittyFileReader()
       session.disposeSpawnDeferral()
-      session.startupTiming?.finish('disposed')
       const unsentReplacedPtyId: string | null = session.claimPendingReplacedPtyId()
       if (unsentReplacedPtyId) {
         // Why: no spawn will carry this stop now; a plain kill would let main retire the restarting pane's tab.

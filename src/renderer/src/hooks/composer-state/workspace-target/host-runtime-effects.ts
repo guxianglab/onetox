@@ -9,23 +9,18 @@ type HostRuntimeEffectsInput = Pick<
   | 'ensureRemoteDetectedAgents'
   | 'ensureRuntimeDetectedAgents'
   | 'fallbackDefaultAgent'
-  | 'folderTargetConnectionId'
   | 'isRemote'
   | 'loadHookCheckForRepo'
   | 'newWorkspaceDraft'
   | 'repoId'
-  | 'repoIdRef'
   | 'runtimeEnvironmentId'
-  | 'selectedRepoConnectionIdRef'
-  | 'selectedRepoExecutionHostId'
   | 'selectedRepoHookContextKey'
-  | 'selectedRepoSshStatus'
   | 'setTuiAgent'
   | 'settings'
   | 'tuiAgent'
 >
 
-import { useEffect, useCallback } from 'react'
+import { useEffect } from 'react'
 import {
   readWorkspaceSetupInspection,
   getComposerSetupInspectionCommit
@@ -35,19 +30,8 @@ import {
   isTuiAgentEnabled
 } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import { useAppStore } from '@/store/index'
-import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { isConnectingSshStatus } from '@/ssh/ssh-connection-recoverability'
-import {
-  connectRepoSshConnection,
-  getRepoSshConnection,
-  selectRepoSshGateInput
-} from '@/lib/workspace/catalog/repo-ssh-connection'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
-export function useHostRuntimeEffects(input: HostRuntimeEffectsInput) {
+export function useHostRuntimeEffects(input: HostRuntimeEffectsInput): void {
   const {
     commitHookCheckIfCurrent,
     connectionId,
@@ -56,17 +40,12 @@ export function useHostRuntimeEffects(input: HostRuntimeEffectsInput) {
     ensureRemoteDetectedAgents,
     ensureRuntimeDetectedAgents,
     fallbackDefaultAgent,
-    folderTargetConnectionId,
     isRemote,
     loadHookCheckForRepo,
     newWorkspaceDraft,
     repoId,
-    repoIdRef,
     runtimeEnvironmentId,
-    selectedRepoConnectionIdRef,
-    selectedRepoExecutionHostId,
     selectedRepoHookContextKey,
-    selectedRepoSshStatus,
     setTuiAgent,
     settings,
     tuiAgent
@@ -74,9 +53,6 @@ export function useHostRuntimeEffects(input: HostRuntimeEffectsInput) {
 
   // Detect agents on the selected repo’s host when it changes; local inventory is store-deduplicated.
   useEffect(() => {
-    if (isRemote && selectedRepoSshStatus !== 'connected') {
-      return
-    }
     let cancelled = false
     const detect = isRemote
       ? ensureRemoteDetectedAgents(connectionId!)
@@ -103,14 +79,7 @@ export function useHostRuntimeEffects(input: HostRuntimeEffectsInput) {
     }
     // Why: deps narrowed to host identity (connectionId/runtimeEnvironmentId); detection is a best-effort PATH snapshot, so draft/settings are excluded.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    connectionId,
-    runtimeEnvironmentId,
-    isRemote,
-    selectedRepoSshStatus,
-    disabledTuiAgents,
-    setTuiAgent
-  ])
+  }, [connectionId, runtimeEnvironmentId, isRemote, disabledTuiAgents, setTuiAgent])
 
   useEffect(() => {
     // Folder projects have setup scripts too; hosts without folder setup report none for them.
@@ -141,69 +110,4 @@ export function useHostRuntimeEffects(input: HostRuntimeEffectsInput) {
     selectedRepoHookContextKey,
     runtimeEnvironmentId
   ])
-
-  const onConnectSelectedRepo = useCallback(async (): Promise<void> => {
-    const targetId = selectedRepoConnectionIdRef.current
-    if (!targetId) {
-      return
-    }
-    const liveState = useAppStore.getState()
-    const liveRepo = liveState.repos.find(
-      (repo) =>
-        repo.id === repoIdRef.current &&
-        getRepoExecutionHostId(repo) === selectedRepoExecutionHostId &&
-        getRepoSshConnection(repo)?.targetId === targetId
-    )
-    const connection = liveRepo ? getRepoSshConnection(liveRepo) : null
-    if (!liveRepo || connection?.targetId !== targetId) {
-      return
-    }
-    const liveStatus = selectRepoSshGateInput(
-      {
-        sshConnectionStates: liveState.sshConnectionStates,
-        sshStateByEnvironment: liveState.sshStateByEnvironment
-      },
-      readRuntimeStatuses(),
-      liveRepo
-    ).status
-    if (liveStatus === 'connected' || isConnectingSshStatus(liveStatus)) {
-      return
-    }
-
-    try {
-      await connectRepoSshConnection(connection)
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : translate('auto.hooks.useComposerState.ba6cb77082', 'Failed to connect to project.')
-      )
-    }
-  }, [repoIdRef, selectedRepoConnectionIdRef, selectedRepoExecutionHostId])
-
-  const onConnectSelectedProjectGroup = useCallback(async (): Promise<void> => {
-    if (!folderTargetConnectionId) {
-      return
-    }
-    const liveStatus = useAppStore
-      .getState()
-      .sshConnectionStates.get(folderTargetConnectionId)?.status
-    if (liveStatus === 'connected' || isConnectingSshStatus(liveStatus ?? null)) {
-      return
-    }
-    try {
-      await window.api.ssh.connect({ targetId: folderTargetConnectionId })
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : translate('auto.hooks.useComposerState.ba6cb77082', 'Failed to connect to project.')
-      )
-    }
-  }, [folderTargetConnectionId])
-
-  return {
-    onConnectSelectedRepo,
-    onConnectSelectedProjectGroup
-  }
 }

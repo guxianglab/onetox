@@ -1,7 +1,6 @@
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatAfterStopSend } from './submit/native-chat-composer-target'
 import type { NativeChatOptimisticSendOutcome } from '../session/terminal/delivery/native-chat-optimistic-send-outcome'
-import type { NativeChatLocalCommandAnswer } from '../session/options/terminal/use-native-chat-local-command-answer'
 import type { NativeChatLaunchSeed } from '../drafts/native-chat-launch-seed'
 import type { NativeChatStructuredComposerTransport } from './submit/native-chat-structured-composer-transport'
 import type { NativeChatComposerNotice } from './controls/native-chat-composer-notice'
@@ -88,8 +87,6 @@ export type NativeChatComposerProps = {
   inputOwnedByCard?: boolean
   /** Record non-turn commands; output holds the host’s response when the agent never saw it. */
   onSlashCommand?: (command: string, output?: string) => void
-  /** The host's own answer to a command the agent must not see, or null to send it. */
-  answerCommandLocally?: NativeChatLocalCommandAnswer
   /** Anything sent to the terminal: a message, a command or a session option. */
   onSubmitted?: () => void
   /** Picker-only agent commands continue in the hosted TUI after dispatch. */
@@ -118,7 +115,7 @@ export type NativeChatComposerHandle = {
   /** `caretAtEnd` puts the caret after text already in the box; `glow` flashes the box once. */
   focus: (options?: { caretAtEnd?: boolean; glow?: boolean }) => boolean
   /** Dictated text is spaced from the text around the caret. */
-  insertTypedText: (text: string, options?: { dictated?: boolean }) => boolean
+  insertTypedText: (text: string) => boolean
   insertPastedText?: (text: string) => boolean
   /** Whether the input is there and enabled, so text given to it lands. */
   acceptsText: () => boolean

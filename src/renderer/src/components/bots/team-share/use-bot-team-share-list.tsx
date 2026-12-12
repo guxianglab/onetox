@@ -6,9 +6,8 @@ import { useRef, useState } from 'react'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
+import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
-import { botAccountDisplayName } from '../../../../../shared/bots/bot-home-of'
 import { botErrorMessage } from '../bot-presentation'
 import {
   teamSharePeople,
@@ -70,11 +69,14 @@ export function useBotTeamShareList(
   const [query, setQuery] = useState('')
   const [staged, setStaged] = useState<TeamShareSuggestion[]>([])
   const [sharing, setSharing] = useState(false)
-  const account = useBotHostOrcaAccount(bot.hostId)
+  const own = useAppStore((state) => state.orcaProfileAuthStatus)
   const removal = useRemoveTeammateAccess(bot)
   const owner =
-    account?.state === 'signed-in' && account.email
-      ? { name: botAccountDisplayName(account) ?? account.email, email: account.email }
+    own?.state === 'connected' && own.cloud?.email
+      ? {
+          name: own.cloud.displayName ?? own.cloud.email,
+          email: own.cloud.email
+        }
       : null
   const failed = (error: unknown) => toast.error(botErrorMessage(error))
   const stagedKeys = new Set(staged.map((suggestion) => suggestion.key))

@@ -1,10 +1,9 @@
-import { GitHubImageTextarea } from '@/components/github/GitHubImageTextarea'
-import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import { CornerDownRight, GitPullRequestArrow } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LocalizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
@@ -19,7 +18,6 @@ import {
 import type { HostedReviewStackParent } from '../provider-actions/useHostedReviewStackParent'
 
 type CreateHostedReviewComposerFieldsProps = {
-  imageUpload?: GitHubImageIntake
   copy: LocalizedHostedReviewCopy
   base: string
   setBase: (value: string) => void
@@ -50,7 +48,6 @@ type CreateHostedReviewComposerFieldsProps = {
 }
 
 export function CreateHostedReviewComposerFields({
-  imageUpload,
   copy,
   base,
   setBase,
@@ -109,8 +106,7 @@ export function CreateHostedReviewComposerFields({
         {generating ? <CreateHostedReviewFieldSkeleton variant="title" /> : null}
 
         <div className="relative">
-          <GitHubImageTextarea
-            imageUpload={imageUpload}
+          <Textarea
             aria-label={t(
               'auto.components.right.sidebar.SourceControl.a8873e1d62',
               '{{value0}} description',
@@ -120,7 +116,7 @@ export function CreateHostedReviewComposerFields({
             rows={6}
             value={body}
             disabled={fieldsLocked}
-            onValueChange={setBody}
+            onChange={(event) => setBody(event.target.value)}
             placeholder={t(
               'auto.components.right.sidebar.SourceControl.a0dc20fc93',
               'Description (optional)'
@@ -128,7 +124,7 @@ export function CreateHostedReviewComposerFields({
             className={cn(
               COMPOSER_TEXTAREA_CLASS,
               'min-h-[7rem] resize-y scrollbar-sleek',
-              // Hide the seeded body under the skeleton without touching its value or image tracking.
+              // Hide the seeded body under the skeleton without touching its value.
               generating && 'text-transparent placeholder:text-transparent'
             )}
           />

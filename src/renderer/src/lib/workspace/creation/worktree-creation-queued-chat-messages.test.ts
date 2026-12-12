@@ -59,7 +59,7 @@ describe('messages queued while a worktree is created', () => {
       repoId: 'repo-1',
       name: 'feature',
       setupDecision: 'skip',
-      agent: 'claude',
+      agent: 'opencode',
       agentLaunchRoute: 'structured-native-chat',
       pendingFirstAgentMessageRename: false,
       note: '',

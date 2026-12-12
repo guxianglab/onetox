@@ -1,9 +1,4 @@
 import { resolveSourceControlAiPrCreationDefaults } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import {
-  getWorkspaceJiraIssueKey,
-  prefixJiraReviewTitle
-} from '../../../../../../shared/jira/jira-review-title'
 import { useCallback } from 'react'
 import { useAppStore } from '@/store'
 import { operationGitContext } from '../listing/operation-target'
@@ -47,7 +42,6 @@ export function useSourceControlCreatePrIntentReview({
   hostedReviewCreateCopy,
   operationStore,
   prBase,
-  prImageUploadPendingRef,
   prBody
 }: CreatePrIntentReviewOptions) {
   const createHostedReviewForCreatePrIntent = useCallback(
@@ -55,25 +49,7 @@ export function useSourceControlCreatePrIntentReview({
       token: CreatePrIntentRunToken,
       eligibility: HostedReviewCreationEligibility
     ): Promise<boolean> => {
-      const imagesPending = (): boolean => {
-        if (!prImageUploadPendingRef?.current) {
-          return false
-        }
-        setCreatePrIntentNotice(operationStore, {
-          tone: 'muted',
-          message: translate(
-            'github.waitForImageUploads',
-            'Wait for images to finish uploading, then retry Create PR.'
-          )
-        })
-        return true
-      }
-      if (
-        imagesPending() ||
-        !activeRepo ||
-        !token.branch ||
-        !shouldAttemptCreateHostedReviewForIntent(eligibility)
-      ) {
+      if (!activeRepo || !token.branch || !shouldAttemptCreateHostedReviewForIntent(eligibility)) {
         return false
       }
 
@@ -99,18 +75,9 @@ export function useSourceControlCreatePrIntentReview({
         settings: useAppStore.getState().settings ?? {},
         repo: activeRepo
       })
-      const jiraIssueKey =
-        eligibility.provider === 'github' || eligibility.provider === 'gitlab'
-          ? getWorkspaceJiraIssueKey(
-              useAppStore
-                .getState()
-                .getKnownWorktreeById(token.worktreeId, getRepoExecutionHostId(activeRepo))
-            )
-          : null
       let fields = {
         base,
-        title: resolveCreateReviewSeedText({ branch: token.branch, eligibility, jiraIssueKey })
-          .title,
+        title: resolveCreateReviewSeedText({ branch: token.branch, eligibility }).title,
         body: eligibility.body ?? prBody,
         draft: currentDefaults.draft
       }
@@ -176,13 +143,13 @@ export function useSourceControlCreatePrIntentReview({
         }
       }
 
-      if (imagesPending() || !createPrIntentRunIsCurrent(operationStore, token)) {
+      if (!createPrIntentRunIsCurrent(operationStore, token)) {
         return false
       }
       const createPrIntentIsForeground = (): boolean =>
         createPrIntentRunTokenMatches(token, operationStore.getState().createPrIntentTarget)
 
-      const title = prefixJiraReviewTitle(fields.title, jiraIssueKey).trim()
+      const title = fields.title.trim()
       if (!title) {
         setCreatePrIntentNotice(operationStore, {
           tone: 'destructive',
@@ -286,7 +253,6 @@ export function useSourceControlCreatePrIntentReview({
       hostedReviewCreateCopy.reviewLabel,
       operationStore,
       prBase,
-      prImageUploadPendingRef,
       prBody
     ]
   )

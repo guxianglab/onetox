@@ -19,8 +19,6 @@ const commands = {
     useAppStore.getState().deleteDiffComment(...args),
   deleteDiffCommentsByIds: (...args: Parameters<AppState['deleteDiffCommentsByIds']>) =>
     useAppStore.getState().deleteDiffCommentsByIds(...args),
-  enqueueGitHubPRRefresh: (...args: Parameters<AppState['enqueueGitHubPRRefresh']>) =>
-    useAppStore.getState().enqueueGitHubPRRefresh(...args),
   ensureHostedReviewPushTarget: (...args: Parameters<AppState['ensureHostedReviewPushTarget']>) =>
     useAppStore.getState().ensureHostedReviewPushTarget(...args),
   fastForwardBranch: (...args: Parameters<AppState['fastForwardBranch']>) =>
@@ -97,11 +95,6 @@ export function useSourceControlStoreActions() {
         ...options,
         ...(executionHostId ? { repoOwnerExecutionHostId: executionHostId } : {})
       })
-    const fetchPRForBranch: AppState['fetchPRForBranch'] = (path, branch, options) =>
-      useAppStore.getState().fetchPRForBranch(path, branch, {
-        ...options,
-        ...(executionHostId ? { repoOwnerExecutionHostId: executionHostId } : {})
-      })
     const getHostedReviewCreationEligibility: AppState['getHostedReviewCreationEligibility'] = (
       args
     ) =>
@@ -159,12 +152,10 @@ export function useSourceControlStoreActions() {
       createStackedHostedReview,
       deleteDiffComment: commands.deleteDiffComment,
       deleteDiffCommentsByIds: commands.deleteDiffCommentsByIds,
-      enqueueGitHubPRRefresh: commands.enqueueGitHubPRRefresh,
       ensureHostedReviewPushTarget: commands.ensureHostedReviewPushTarget,
       fastForwardBranch: commands.fastForwardBranch,
       fetchBranch: commands.fetchBranch,
       fetchHostedReviewForBranch,
-      fetchPRForBranch,
       fetchUpstreamStatus: commands.fetchUpstreamStatus,
       getHostedReviewCreationEligibility,
       openAllDiffs,

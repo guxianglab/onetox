@@ -33,7 +33,7 @@ export function mainStartsLocalPane(
   if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
-  if (!mainStartsPane(session) || session.unservedSshTargetId || session.legacyRelayBridgePtyId) {
+  if (!mainStartsPane(session) || session.unservedSshTargetId) {
     return false
   }
   if (paneStartOwner(session.cacheKey) === 'main') {

@@ -44,7 +44,7 @@ export default function RunTargetRowList({
   return (
     <>
       {rows.map((row) => {
-        if (row.kind === 'add-host' || row.kind === 'manage-hosts') {
+        if (row.kind === 'manage-hosts') {
           return null
         }
         const armed = armedKey === row.key

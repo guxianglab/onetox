@@ -5,8 +5,8 @@ import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-ty
 import type {
   PRCheckDetail,
   PRCheckRunDetails
-} from '../../../../../../shared/github/checks/check-types'
-import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/repositories/repository-identity'
+} from '../../../../../../shared/source-control/hosted-review/check-types'
+import type { GitHubRepositoryIdentity } from '../../../../../../shared/source-control/hosted-review/repository-identity'
 import { sortChecksBySeverity } from '../../../../../../shared/source-control/checks/pr-check-severity-order'
 import { summarizeProviderChecks } from '../../../../../../shared/source-control/checks/provider-check-summary'
 import { createCheckRunDetailsRequestId } from '@/components/editor/check-details/actions/check-run-details-tab'

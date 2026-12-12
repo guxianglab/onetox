@@ -4,13 +4,11 @@ import { resolveGeneralSubPage } from '../general/general-sub-pages'
 import { mcpServerSubPageFromNavigation } from '../mcp-servers/mcp-server-sub-page'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useEffect } from 'react'
-import { ORCA_AUTOMATIC_UPDATE_PREPARE_EVENT } from '../../../../../shared/updater/updater-renderer-events'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
 import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
 import { resolveAppearanceAccordionDeepLink } from '../appearance/appearance-usage-percentage-search'
 import { registerWindowCloseGuard } from '../../../app-shell/shutdown/window-close-request-coordinator'
-import { isIntentionalAppRestartInProgress } from '@/app-shell/updates/updater-beforeunload'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
 import { translate } from '@/i18n/i18n'
@@ -44,22 +42,17 @@ export function useSettingsPageEffects(
     fetchKeybindings,
     fetchSettings,
     keybindings,
-    refreshModelStates,
     repoIdToHostSelection,
     repoIdToRepresentative,
     setHighlightedSettingsTarget,
     setMountedSectionIds,
     setQuickCommandAddIntentSignal,
-    setRemoteServerAddIntentSignal,
     consumeSettingsNavigation,
     setSettingsProjectHostSelection,
-    setSshHostAddIntentSignal,
     setPendingNavRequestTick,
-    setVoiceModelStatesLoading,
     settings,
     settingsNavigationTarget,
-    settingsProjectList,
-    showDesktopOnlySettings
+    settingsProjectList
   } = model
   const {
     closeSettingsPageWithPromptGuard,
@@ -91,24 +84,6 @@ export function useSettingsPageEffects(
     fetchSettings()
     fetchKeybindings()
   }, [fetchKeybindings, fetchSettings])
-
-  useEffect(() => {
-    if (!showDesktopOnlySettings) {
-      setVoiceModelStatesLoading(false)
-      return
-    }
-    let canceled = false
-    // An empty pre-scan state does not mean speech models are missing.
-    setVoiceModelStatesLoading(true)
-    void refreshModelStates().finally(() => {
-      if (!canceled) {
-        setVoiceModelStatesLoading(false)
-      }
-    })
-    return () => {
-      canceled = true
-    }
-  }, [refreshModelStates, setVoiceModelStatesLoading, showDesktopOnlySettings])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -155,16 +130,7 @@ export function useSettingsPageEffects(
 
   // Use the discard dialog for close/quit; a bare unload veto offers no way to resolve dirty state.
   useEffect(() => {
-    const protectDraft = (event: Event): void => {
-      if (hasUnsavedSourceControlAiPromptChangesRef.current) {
-        event.preventDefault()
-      }
-    }
-    window.addEventListener(ORCA_AUTOMATIC_UPDATE_PREPARE_EVENT, protectDraft)
     const unregisterCloseGuard = registerWindowCloseGuard(() => {
-      if (isIntentionalAppRestartInProgress()) {
-        return true
-      }
       if (!hasUnsavedSourceControlAiPromptChangesRef.current) {
         return true
       }
@@ -172,7 +138,6 @@ export function useSettingsPageEffects(
     })
     return () => {
       unregisterCloseGuard()
-      window.removeEventListener(ORCA_AUTOMATIC_UPDATE_PREPARE_EVENT, protectDraft)
     }
   }, [hasUnsavedSourceControlAiPromptChangesRef, promptDiscardSourceControlAiPromptChanges])
 
@@ -273,10 +238,6 @@ export function useSettingsPageEffects(
     }
     if (settingsNavigationTarget.intent === 'add-quick-command') {
       setQuickCommandAddIntentSignal((signal) => signal + 1)
-    } else if (settingsNavigationTarget.intent === 'add-ssh-host') {
-      setSshHostAddIntentSignal((signal) => signal + 1)
-    } else if (settingsNavigationTarget.intent === 'add-remote-orca-server') {
-      setRemoteServerAddIntentSignal((signal) => signal + 1)
     }
     setMountedSectionIds((previous) => {
       if (previous.has(paneSectionId)) {
@@ -301,14 +262,12 @@ export function useSettingsPageEffects(
     setMountedSectionIds,
     setPendingNavRequestTick,
     setQuickCommandAddIntentSignal,
-    setRemoteServerAddIntentSignal,
     consumeSettingsNavigation,
     setGeneralSubPage,
     setMcpServerSubPage,
     setProjectSubPage,
     settingsHostScope.target,
     setSettingsProjectHostSelection,
-    setSshHostAddIntentSignal,
     settings,
     settingsProjectList,
     settingsNavigationTarget

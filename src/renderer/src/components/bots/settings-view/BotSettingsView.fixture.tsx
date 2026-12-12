@@ -32,7 +32,7 @@ const builder: Bot = {
   hostId: 'local',
   folder: 'bot-builder',
   folderWorkspaceId: 'fw-builder',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: false, couldNotFinish: true },
@@ -101,7 +101,7 @@ function stub(bot: Bot = builder): void {
       }
     }),
     'bots.tools.list': () => ({
-      agent: 'claude',
+      agent: 'opencode',
       own: [
         { name: 'sentry', detail: 'npx @sentry/mcp-server', remote: false },
         { name: 'playwright', detail: 'npx @playwright/mcp', remote: false }

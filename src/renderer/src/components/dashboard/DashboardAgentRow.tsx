@@ -1,10 +1,5 @@
 import React, { useState, useCallback } from 'react'
 import { cn } from '@/lib/class-names'
-import {
-  opensClaudeParentConversation,
-  viewClaudeAgentFromRow
-} from '@/lib/agent-session/navigation/claude-agent-row-view'
-import { useClaudeAgentRowView } from './rows/use-claude-agent-row-view'
 import { useAgentSendTargetRow } from './rows/use-agent-send-target-row'
 import {
   AgentStateDot,
@@ -139,8 +134,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
 }: Props) {
   const t = useTranslate()
   useUiLanguageRevision()
-  const view = useClaudeAgentRowView(agent)
-  const highlighted = view ? view.current && view.focused : isFocusedPane
+  const highlighted = isFocusedPane
   const hasChildDisclosure =
     typeof childAgentCount === 'number' &&
     childAgentCount > 0 &&
@@ -154,7 +148,6 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
     (e: React.MouseEvent) => {
       e.stopPropagation()
       onActivate(agent.tab.id, agent.activationPaneKey ?? agent.paneKey)
-      void viewClaudeAgentFromRow(agent)
     },
     [onActivate, agent]
   )
@@ -284,13 +277,6 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
       )}
       data-workspace-agent-row=""
       data-focused-agent-pane={highlighted ? 'true' : undefined}
-      data-current={view?.current ? 'true' : undefined}
-      aria-current={view?.current ? 'true' : undefined}
-      aria-description={
-        opensClaudeParentConversation(agent)
-          ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')
-          : undefined
-      }
       data-agent-send-target={sendTargetStatus}
       title={titleParts.length > 0 ? titleParts.join(' • ') : undefined}
       role={participatesInLineage ? 'treeitem' : undefined}

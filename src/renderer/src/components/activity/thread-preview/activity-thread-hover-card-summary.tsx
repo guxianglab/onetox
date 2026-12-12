@@ -37,7 +37,6 @@ export function ActivityThreadHoverCardSummary({
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktree, repo } = thread
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const executionHostId = getWorktreeExecutionHostId(worktree, repo ?? undefined)
   const parsedHost = parseExecutionHostId(executionHostId)
@@ -57,14 +56,8 @@ export function ActivityThreadHoverCardSummary({
         return environment.name
       }
     }
-    if (parsedHost.kind === 'ssh') {
-      const target = sshTargetLabels.get(parsedHost.targetId)
-      if (target) {
-        return target
-      }
-    }
     return getTranslatedExecutionHostLabel(executionHostId)
-  }, [executionHostId, hostLabelOverrides, parsedHost, runtimeEnvironments, sshTargetLabels])
+  }, [executionHostId, hostLabelOverrides, parsedHost, runtimeEnvironments])
   const { taskTitle, needsAttention, workspaceLabel } = activityThreadRowCopy(thread, t)
   const { showWorkspace } = activityThreadRowIdentity(thread, 'none')
 

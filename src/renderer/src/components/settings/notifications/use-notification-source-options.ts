@@ -6,8 +6,6 @@ import { buildNotificationSourceOptions } from '@/attention/notification-sources
 export function useNotificationSourceOptions() {
   const state = useAppStoreWithHostStatuses(
     (s, statuses) => ({
-      sshTargetLabels: s.sshTargetLabels,
-      sshConnectionStates: s.sshConnectionStates,
       settings: s.settings,
       runtimeEnvironments: s.runtimeEnvironments,
       runtimeStatusByEnvironmentId: statuses

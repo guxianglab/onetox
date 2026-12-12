@@ -2,15 +2,12 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import React, { useCallback, useEffect, useRef } from 'react'
-import { ENTRY_REFRESH_GRACE_MS, shouldEntryRefresh } from './checks-entry-refresh'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { toast } from 'sonner'
 
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
-import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
 import type { ChecksPanelPollingState } from './use-checks-panel-polling'
-import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
 import { translate } from '@/i18n/i18n'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
@@ -19,33 +16,22 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   | 'activeGitLabReview'
   | 'activeReview'
   | 'clearTitleInputFocusTimer'
-  | 'fallbackGitHubPRNumber'
   | 'hostedReviewCacheKey'
   | 'isFolder'
   | 'isGitLabReviewContext'
-  | 'linkedAzureDevOpsPR'
-  | 'linkedBitbucketPR'
   | 'linkedGiteaPR'
   | 'linkedGitLabMR'
-  | 'linkedPR'
-  | 'pr'
-  | 'prCacheKey'
-  | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
     | 'activeWorktree'
     | 'activeWorktreeId'
     | 'branch'
-    | 'enqueueGitHubPRRefresh'
     | 'fetchHostedReviewForBranch'
-    | 'fetchPRForBranch'
     | 'isPanelVisible'
     | 'mountedRef'
     | 'panelContextKey'
     | 'panelContextKeyRef'
-    | 'pollIntervalRef'
-    | 'prevChecksRef'
     | 'repo'
     | 'setEditingTitle'
     | 'setTitleDraft'
@@ -54,9 +40,7 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
     | 'titleInputFocusTimerRef'
     | 'titleInputRef'
   > &
-  Pick<ChecksPanelReviewState, 'checksFetchedAt' | 'commentsFetchedAt' | 'prFetchedAt'> &
-  Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails'> &
-  Pick<ChecksPanelReviewDataState, 'fetchComments'>
+  Pick<ChecksPanelPollingState, 'fetchGitLabDetails'>
 
 export function useChecksPanelEntryRefreshAndTitleActions(
   model: ChecksPanelEntryRefreshAndTitleActionsInput
@@ -67,34 +51,17 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     activeWorktree,
     activeWorktreeId,
     branch,
-    checksFetchedAt,
     clearTitleInputFocusTimer,
-    commentsFetchedAt,
-    enqueueGitHubPRRefresh,
-    fallbackGitHubPRNumber,
-    fetchChecks,
-    fetchComments,
     fetchGitLabDetails,
     fetchHostedReviewForBranch,
-    fetchPRForBranch,
     hostedReviewCacheKey,
     isFolder,
-    isGitLabReviewContext,
     isPanelVisible,
-    linkedAzureDevOpsPR,
-    linkedBitbucketPR,
     linkedGiteaPR,
     linkedGitLabMR,
-    linkedPR,
     mountedRef,
     panelContextKey,
     panelContextKeyRef,
-    pollIntervalRef,
-    pr,
-    prCacheKey,
-    prFetchedAt,
-    prNumber,
-    prevChecksRef,
     repo,
     setEditingTitle,
     setTitleDraft,
@@ -103,69 +70,44 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     titleInputFocusTimerRef,
     titleInputRef
   } = model
-  const handleEntryRefresh = useCallback(
-    (options: { refreshChecks: boolean; refreshComments: boolean }) => {
-      if (!repo || !branch || !activeWorktreeId) {
-        return
-      }
-      // Tab entry is automatic: preserve rate-limit guards and force only panes already known stale.
-      if (isGitLabReviewContext) {
-        void fetchHostedReviewForBranch(repo.path, branch, {
-          force: true,
-          repoId: repo.id,
-          repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
-          linkedGitHubPR: linkedPR,
-          fallbackGitHubPR: fallbackGitHubPRNumber,
-          currentHeadOid: activeWorktree?.head ?? null,
-          linkedGitLabMR,
-          linkedBitbucketPR,
-          linkedAzureDevOpsPR,
-          linkedGiteaPR
-        })
-        // Entering the tab is a user act: it may start a stopped WSL distro (E9).
-        if (activeGitLabReview) {
-          void fetchGitLabDetails()
-        }
-        return
-      }
-      enqueueGitHubPRRefresh(activeWorktreeId, 'active', 80)
-      if (options.refreshChecks) {
-        void fetchChecks({ force: true, wakeWslDistro: true })
-      }
-      if (options.refreshComments) {
-        void fetchComments({ force: true })
-      }
-    },
-    [
-      activeGitLabReview,
-      activeWorktree?.head,
-      activeWorktreeId,
-      branch,
-      enqueueGitHubPRRefresh,
-      fallbackGitHubPRNumber,
-      fetchChecks,
-      fetchComments,
-      fetchGitLabDetails,
-      fetchHostedReviewForBranch,
-      isGitLabReviewContext,
-      linkedAzureDevOpsPR,
-      linkedBitbucketPR,
-      linkedGiteaPR,
+  const handleEntryRefresh = useCallback(() => {
+    if (!repo || !branch || !activeWorktreeId) {
+      return
+    }
+    // Tab entry is automatic: force only panes already known stale.
+    void fetchHostedReviewForBranch(repo.path, branch, {
+      force: true,
+      repoId: repo.id,
+      repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
+      currentHeadOid: activeWorktree?.head ?? null,
       linkedGitLabMR,
-      linkedPR,
-      repo
-    ]
-  )
+      linkedGiteaPR
+    })
+    // Entering the tab is a user act: it may start a stopped WSL distro (E9).
+    if (activeGitLabReview) {
+      void fetchGitLabDetails()
+    }
+  }, [
+    activeGitLabReview,
+    activeWorktree?.head,
+    activeWorktreeId,
+    branch,
+    fetchGitLabDetails,
+    fetchHostedReviewForBranch,
+    linkedGiteaPR,
+    linkedGitLabMR,
+    repo
+  ])
 
   // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
   const entryKey =
     isPanelVisible && repo && !isFolder && branch
-      ? `${activeWorktreeId ?? ''}::${activeGitLabReview ? hostedReviewCacheKey : prCacheKey}`
+      ? `${activeWorktreeId ?? ''}::${hostedReviewCacheKey}`
       : ''
   const lastEntryKeyRef = useRef<string>('')
   useEffect(() => {
     if (!entryKey) {
-      // Reset on hide so closing/reopening the same PR still reevaluates freshness.
+      // Reset on hide so closing/reopening the same review still reevaluates freshness.
       lastEntryKeyRef.current = ''
       return
     }
@@ -173,39 +115,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       return
     }
     lastEntryKeyRef.current = entryKey
-
-    const now = Date.now()
-    const stale = shouldEntryRefresh({
-      prFetchedAt,
-      checksFetchedAt,
-      commentsFetchedAt,
-      prNumber,
-      now,
-      graceMs: ENTRY_REFRESH_GRACE_MS
-    })
-    if (!stale) {
-      return
-    }
-    const cutoff = now - ENTRY_REFRESH_GRACE_MS
-    const refreshChecks =
-      prNumber !== null && (checksFetchedAt === undefined || checksFetchedAt < cutoff)
-    const refreshComments =
-      prNumber !== null && (commentsFetchedAt === undefined || commentsFetchedAt < cutoff)
-
-    // Reset the previous PR's backoff so this forced fetch establishes its own baseline.
-    pollIntervalRef.current = 30_000
-    prevChecksRef.current = ''
-    handleEntryRefresh({ refreshChecks, refreshComments })
-  }, [
-    entryKey,
-    prFetchedAt,
-    checksFetchedAt,
-    commentsFetchedAt,
-    prNumber,
-    handleEntryRefresh,
-    pollIntervalRef,
-    prevChecksRef
-  ])
+    handleEntryRefresh()
+  }, [entryKey, handleEntryRefresh])
 
   const refreshHostedReviewAfterMutation = useCallback(async () => {
     if (!repo || !branch) {
@@ -223,11 +134,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         branch,
         currentHeadOid: activeWorktree?.head ?? null,
         userRefresh: true,
-        linkedGitHubPR: linkedPR,
-        fallbackGitHubPR: fallbackGitHubPRNumber,
         linkedGitLabMR,
-        linkedBitbucketPR,
-        linkedAzureDevOpsPR,
         linkedGiteaPR
       }).catch(() => null)
       const refreshedGitLabReview =
@@ -242,46 +149,16 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           isRequestCurrent
         })
       }
-      return
     }
-    const refreshedPR = await fetchPRForBranch(repo.path, branch, {
-      force: true,
-      repoId: repo.id,
-      repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
-      worktreeId: activeWorktreeId ?? undefined,
-      linkedPRNumber: linkedPR,
-      fallbackPRNumber: fallbackGitHubPRNumber,
-      userRefresh: true
-    })
-    await refreshHostedReviewCard(fetchHostedReviewForBranch, {
-      repoPath: repo.path,
-      repoId: repo.id,
-      repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
-      branch,
-      currentHeadOid: activeWorktree?.head ?? null,
-      userRefresh: true,
-      linkedGitHubPR: linkedPR,
-      fallbackGitHubPR: refreshedPR?.number ?? fallbackGitHubPRNumber,
-      linkedGitLabMR,
-      linkedBitbucketPR,
-      linkedAzureDevOpsPR,
-      linkedGiteaPR
-    }).catch(() => null)
   }, [
     activeGitLabReview,
     activeReview?.provider,
     activeWorktree?.head,
-    activeWorktreeId,
     branch,
-    fallbackGitHubPRNumber,
     fetchGitLabDetails,
     fetchHostedReviewForBranch,
-    fetchPRForBranch,
-    linkedAzureDevOpsPR,
-    linkedBitbucketPR,
     linkedGiteaPR,
     linkedGitLabMR,
-    linkedPR,
     panelContextKey,
     panelContextKeyRef,
     repo
@@ -345,18 +222,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           toast.error(codeHostErrorText(result))
         }
       } else {
-        saved =
-          pr !== null &&
-          (await window.api.gh.updatePRTitle({
-            repoPath: repo.path,
-            repoId: repo.id,
-            prNumber: pr.number,
-            title: nextTitle,
-            prRepo: pr.prRepo ?? null
-          }))
-        if (!saved) {
-          toast.error(failedMessage)
-        }
+        saved = false
+        toast.error(failedMessage)
       }
     } catch {
       toast.error(failedMessage)
@@ -375,7 +242,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     activeReview,
     activeWorktree,
     repo,
-    pr,
     titleDraft,
     refreshHostedReviewAfterMutation,
     clearTitleInputFocusTimer,

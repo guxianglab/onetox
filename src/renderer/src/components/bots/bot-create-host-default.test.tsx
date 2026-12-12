@@ -10,9 +10,7 @@ import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-c
 import { useBotCreateHost } from './bot-create-hosts'
 
 const hoisted = vi.hoisted(() => ({
-  windows: false,
-  statuses: new Map<string, unknown>(),
-  wake: vi.fn(() => Promise.resolve())
+  statuses: new Map<string, unknown>()
 }))
 
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({
@@ -24,16 +22,9 @@ vi.mock('@/store/slices/runtime-status/views/use-runtime-status-view', () => ({
 vi.mock('@/runtime/hosts/connections/runtime-host-connection-state', () => ({
   runtimeHostConnectionStateForEntry: (entry: unknown) => (entry ? 'connected' : 'disconnected')
 }))
-vi.mock('@/runtime/hosts/wsl/wsl-host-user-start', () => ({
-  startWslHostAndReloadProjects: hoisted.wake
-}))
-vi.mock('@/lib/files/os-open/windows-path-access', async (original) => ({
-  ...(await original<object>()),
-  isWindowsDesktopClient: () => hoisted.windows
-}))
 
-const WSL = 'wsl-ubuntu-58211'
-const wslHostId = toRuntimeExecutionHostId(WSL)
+const SERVER = 'env-build-server'
+const serverHostId = toRuntimeExecutionHostId(SERVER)
 const connected = {
   status: { hostPlatform: 'linux', capabilities: [BOTS_CREATE_RUNTIME_CAPABILITY] }
 }
@@ -45,22 +36,19 @@ function setDefault(settings: Record<string, unknown>): void {
 
 beforeEach(() => {
   vi.stubGlobal('api', {})
-  hoisted.windows = false
-  hoisted.statuses = new Map([[WSL, connected]])
-  hoisted.wake.mockClear()
+  hoisted.statuses = new Map([[SERVER, connected]])
   useAppStore.setState({
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: botCreateHosts reads only id, name and orcadDeployment here
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: botCreateHosts reads only id and name here
     runtimeEnvironments: [
       {
-        id: WSL,
-        name: 'Ubuntu (WSL)',
+        id: SERVER,
+        name: 'Build server',
         endpoints: [],
-        preferredEndpointId: null,
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' }
+        preferredEndpointId: null
       }
     ] as never
   })
-  setDefault({ activeRuntimeEnvironmentId: WSL })
+  setDefault({ activeRuntimeEnvironmentId: SERVER })
 })
 
 afterEach(() => {
@@ -68,39 +56,20 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('starts a new bot on a connected default host, such as a WSL host', () => {
+it('starts a new bot on a connected default host', () => {
   const { result } = renderHook(() => useBotCreateHost(true))
-  expect(result.current.host.hostId).toBe(wslHostId)
+  expect(result.current.host.hostId).toBe(serverHostId)
   expect(result.current.defaultUnavailable).toBeNull()
 })
 
-it('starts on the Windows runtime default distro while this computer is the default host', () => {
-  hoisted.windows = true
-  setDefault({ localWindowsRuntimeDefault: { kind: 'wsl', distro: 'ubuntu' } })
-  const { result } = renderHook(() => useBotCreateHost(true))
-  expect(result.current.host.hostId).toBe(wslHostId)
-})
-
-it('opens on this computer without waking a sleeping default WSL host, and says why', () => {
+it('opens on this computer when the default host is offline, and says why', () => {
   hoisted.statuses = new Map()
-  useAppStore.setState({
-    wslHostStatuses: {
-      [WSL]: { environmentId: WSL, distro: 'Ubuntu', state: 'idle', detail: null }
-    }
+  const { result } = renderHook(() => useBotCreateHost(true))
+  expect(result.current.host.hostId).toBe(LOCAL_EXECUTION_HOST_ID)
+  expect(result.current.defaultUnavailable).toMatchObject({
+    hostId: serverHostId,
+    blocked: 'offline'
   })
-  const { result } = renderHook(() => useBotCreateHost(true))
-  expect(result.current.host.hostId).toBe(LOCAL_EXECUTION_HOST_ID)
-  expect(result.current.busy).toBe(false)
-  expect(result.current.defaultUnavailable?.hostId).toBe(wslHostId)
-  expect(hoisted.wake).not.toHaveBeenCalled()
-})
-
-it('opens on this computer when the default host is stopped or offline', () => {
-  hoisted.statuses = new Map()
-  const { result } = renderHook(() => useBotCreateHost(true))
-  expect(result.current.host.hostId).toBe(LOCAL_EXECUTION_HOST_ID)
-  expect(result.current.host.blocked).toBeUndefined()
-  expect(result.current.defaultUnavailable).toMatchObject({ hostId: wslHostId, blocked: 'offline' })
 })
 
 it('keeps this computer in a paired web window', () => {
@@ -117,7 +86,7 @@ it('keeps an explicit starting host over the default one', () => {
 it('does not move the dialog when the default host connects while it is open', () => {
   hoisted.statuses = new Map()
   const { result, rerender } = renderHook(() => useBotCreateHost(true))
-  hoisted.statuses = new Map([[WSL, connected]])
+  hoisted.statuses = new Map([[SERVER, connected]])
   rerender()
   expect(result.current.host.hostId).toBe(LOCAL_EXECUTION_HOST_ID)
 })
@@ -129,24 +98,6 @@ it('goes back to the default host after the owner picks another and the dialog r
   expect(result.current.host.hostId).toBe(LOCAL_EXECUTION_HOST_ID)
   expect(result.current.dirty).toBe(true)
   act(() => result.current.reset())
-  expect(result.current.host.hostId).toBe(wslHostId)
+  expect(result.current.host.hostId).toBe(serverHostId)
   expect(result.current.dirty).toBe(false)
-})
-
-it('hands a seeded WSL host that goes idle while open back to this computer, without waking it', () => {
-  const { result, rerender } = renderHook(() => useBotCreateHost(true))
-  expect(result.current.host.hostId).toBe(wslHostId)
-  hoisted.statuses = new Map()
-  act(() =>
-    useAppStore.setState({
-      wslHostStatuses: {
-        [WSL]: { environmentId: WSL, distro: 'Ubuntu', state: 'idle', detail: null }
-      }
-    })
-  )
-  rerender()
-  expect(result.current.host.hostId).toBe(LOCAL_EXECUTION_HOST_ID)
-  expect(result.current.busy).toBe(false)
-  expect(result.current.defaultUnavailable?.hostId).toBe(wslHostId)
-  expect(hoisted.wake).not.toHaveBeenCalled()
 })

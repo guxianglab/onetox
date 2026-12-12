@@ -24,7 +24,6 @@ type ProjectRowsProps = {
   onDelete: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
   navigateToTab: (tabId: string, paneKey: string | null) => void
-  onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }
 
 /** Memoized: an unchanged project skips reconciling its rows when another project or machine updates. */
@@ -38,7 +37,6 @@ const ProjectRows = React.memo(function ProjectRows({
   onDelete,
   onKillSession,
   navigateToTab,
-  onOpenChat,
   level
 }: ProjectRowsProps & { group: UnifiedProjectGroup; level: number }): React.JSX.Element {
   return (
@@ -56,7 +54,6 @@ const ProjectRows = React.memo(function ProjectRows({
           onDelete={onDelete}
           onKillSession={onKillSession}
           navigateToTab={navigateToTab}
-          onOpenChat={onOpenChat}
         />
       ))}
     </>
@@ -74,8 +71,7 @@ export function ResourceTree({
   navigateToWorktree,
   navigateToTab,
   onDelete,
-  onKillSession,
-  onOpenChat
+  onKillSession
 }: {
   repos: UnifiedProjectGroup[]
   sortOption: SortOption
@@ -88,7 +84,6 @@ export function ResourceTree({
   navigateToTab: (tabId: string, paneKey: string | null) => void
   onDelete: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
-  onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const worktreeById = useWorktreeMap()
@@ -120,8 +115,7 @@ export function ResourceTree({
     navigateToWorktree,
     onDelete,
     onKillSession,
-    navigateToTab,
-    onOpenChat
+    navigateToTab
   }
 
   // One project shows no header. Its rows keep the same parents either way, so a paired project
@@ -200,15 +194,13 @@ export function TeammateSection({
   sortOption,
   collapsedWorktrees,
   toggleWorktree,
-  onKillSession,
-  onOpenChat
+  onKillSession
 }: {
   teammates: UnifiedWorktreeRow[]
   sortOption: SortOption
   collapsedWorktrees: Set<string>
   toggleWorktree: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
-  onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const sorted = useMemo(() => sortWorktrees(teammates, sortOption), [teammates, sortOption])
@@ -233,7 +225,6 @@ export function TeammateSection({
           onDelete={IGNORE}
           onKillSession={onKillSession}
           navigateToTab={IGNORE}
-          onOpenChat={onOpenChat}
         />
       ))}
     </div>

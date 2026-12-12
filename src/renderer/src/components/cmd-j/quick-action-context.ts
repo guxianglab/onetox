@@ -10,14 +10,12 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { resolveActiveEditorReloadFileId } from './editor-reload-quick-action'
 import type { AppState } from '@/store/types'
 import type { Worktree } from '../../../../shared/worktree/types'
-import type { SshConnectionStatus } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { NativeChatSplitDirection } from '@/components/native-chat/pane/routing/native-chat-pane-shortcut'
 import type { TabSplitDirection } from '@/store/slices/tabs/tabs-slice-contract'
 
 export type CmdJUnavailableReason =
   | 'loading'
   | 'no-active-workspace'
-  | 'ssh-disconnected'
   | 'no-active-group'
   | 'no-active-chat'
   | 'client-action-unsupported'
@@ -36,7 +34,6 @@ export type CmdJQuickActionContext = {
   activeWorktreeId: string | null
   activeWorktree: Worktree | null
   isLoading: boolean
-  sshStatus: SshConnectionStatus | null
   runtimeMode: 'local-desktop' | 'paired-web'
   managedBrowserCreationEnabled?: boolean
   activeGroupId: string | null
@@ -93,35 +90,14 @@ export function captureCmdJActiveGroupSnapshot(
   }
 }
 
-export function getActiveWorktreeSshStatus(
-  state: Pick<AppState, 'repos' | 'sshConnectionStates' | 'worktreesByRepo'>,
-  activeWorktree: Worktree | null
-): SshConnectionStatus | null {
-  if (!activeWorktree) {
-    return null
-  }
-  const repo = state.repos.find((entry) => entry.id === activeWorktree.repoId)
-  const connectionId = repo?.connectionId ?? null
-  if (!connectionId) {
-    return null
-  }
-  return state.sshConnectionStates.get(connectionId)?.status ?? 'disconnected'
-}
-
 export function getWorkspaceScopedActionAvailability(
-  ctx: Pick<
-    CmdJQuickActionContext,
-    'activeGroupId' | 'activeWorktreeId' | 'isLoading' | 'sshStatus'
-  >
+  ctx: Pick<CmdJQuickActionContext, 'activeGroupId' | 'activeWorktreeId' | 'isLoading'>
 ): CmdJQuickActionAvailability {
   if (!ctx.activeWorktreeId) {
     return { available: false, reason: 'no-active-workspace' }
   }
   if (ctx.isLoading) {
     return { available: false, reason: 'loading' }
-  }
-  if (ctx.sshStatus != null && ctx.sshStatus !== 'connected') {
-    return { available: false, reason: 'ssh-disconnected' }
   }
   if (!ctx.activeGroupId) {
     return { available: false, reason: 'no-active-group' }
@@ -139,16 +115,13 @@ export function getBrowserWorkspaceActionAvailability(
 }
 
 export function getCurrentWorkspaceActionAvailability(
-  ctx: Pick<CmdJQuickActionContext, 'activeView' | 'activeWorktreeId' | 'isLoading' | 'sshStatus'>
+  ctx: Pick<CmdJQuickActionContext, 'activeView' | 'activeWorktreeId' | 'isLoading'>
 ): CmdJQuickActionAvailability {
   if (ctx.activeView !== 'terminal' || !ctx.activeWorktreeId) {
     return { available: false, reason: 'no-active-workspace' }
   }
   if (ctx.isLoading) {
     return { available: false, reason: 'loading' }
-  }
-  if (ctx.sshStatus != null && ctx.sshStatus !== 'connected') {
-    return { available: false, reason: 'ssh-disconnected' }
   }
   return { available: true }
 }
@@ -193,7 +166,6 @@ export function buildCmdJQuickActionContext(args: {
     activeWorktreeId,
     activeWorktree,
     isLoading,
-    sshStatus: getActiveWorktreeSshStatus(args.state, activeWorktree),
     runtimeMode,
     managedBrowserCreationEnabled,
     activeGroupId,
@@ -232,12 +204,6 @@ export function getUnavailableQuickActionMessage(
       return translate(
         'auto.components.cmdJ.quickActionUnavailable.noActiveWorkspace',
         'Can’t run “{{action}}” — no workspace is active.',
-        options
-      )
-    case 'ssh-disconnected':
-      return translate(
-        'auto.components.cmdJ.quickActionUnavailable.workspaceDisconnected',
-        'Can’t run “{{action}}” — workspace is disconnected.',
         options
       )
     case 'no-active-group':

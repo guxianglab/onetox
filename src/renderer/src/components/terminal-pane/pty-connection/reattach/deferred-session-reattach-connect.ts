@@ -11,8 +11,7 @@ import { toProcessExitStartup } from '../startup/process-exit-startup'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { HeldPaneReopenOutcome } from '../../session-restore/newer-daemon/newer-daemon-hold-state'
 import { holdForNewerDaemon } from '../spawn/newer-daemon-hold-pane'
-import { holdForStoppedWslDistro, wslRestoreStartArgs } from '../spawn/wsl-distro-stopped-hold-pane'
-import { parseWslDistroHold } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
+import { wslRestoreStartArgs } from '../spawn/wsl-distro-stopped-hold-pane'
 import { NEWER_DAEMON_HOLD_ERROR } from '../../../../../../shared/terminal/daemon/newer-daemon-hold'
 import { PANE_NOT_LIVE_ERROR } from '../../../../../../shared/terminal/pty/lifecycle/pane-attach-only-view'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
@@ -94,7 +93,6 @@ function connectDeferredSessionReattach(
   let paneOwnerUnverified = false
   let paneOwnerChanged = false
   let heldByNewerDaemon = false
-  let heldForStoppedDistro: ReturnType<typeof parseWslDistroHold> = null
   // Why: main started this pane's agent; the window's attach never resumes it a second time.
   const attachOnlyView = mainStartsPane(session)
   const resumeStartup = session.buildColdRestoreAgentResumeStartup()
@@ -113,10 +111,6 @@ function connectDeferredSessionReattach(
       // Why local only: a paired host refuses for its own daemon, which this window cannot stop.
       if (!session.runtimeEnvironmentId && message.includes(NEWER_DAEMON_HOLD_ERROR)) {
         heldByNewerDaemon = true
-        return
-      }
-      heldForStoppedDistro ??= session.runtimeEnvironmentId ? null : parseWslDistroHold(message)
-      if (heldForStoppedDistro) {
         return
       }
       if (message.includes(PANE_OWNER_UNVERIFIED_ERROR)) {
@@ -196,14 +190,9 @@ function connectDeferredSessionReattach(
         }
         return NOT_REOPENED
       }
-      if (!result && (heldByNewerDaemon || heldForStoppedDistro)) {
+      if (!result && heldByNewerDaemon) {
         await abandonPendingSerializer()
-        if (isCurrentReattach() && heldForStoppedDistro) {
-          // Start is the user's act: this reconnect may start the distro.
-          holdForStoppedWslDistro(session, deferredReattachSessionId, heldForStoppedDistro, () =>
-            retrySameTarget({ userAct: true })
-          )
-        } else if (isCurrentReattach()) {
+        if (isCurrentReattach()) {
           holdForNewerDaemon(session, deferredReattachSessionId, () => retrySameTarget())
         }
         return NOT_REOPENED

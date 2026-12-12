@@ -18,8 +18,6 @@ import {
   failedSpawnEnvironmentFooter,
   withoutTerminalSpawnIssueRequest
 } from './terminal-spawn-error-display'
-import { isWslDistroHoldText } from '@/runtime/hosts/wsl/wsl-distro-hold-copy'
-import { isWslDistroMissingOnlyText } from '@/runtime/hosts/wsl/wsl-distro-missing-copy'
 import { isSshSignInRequiredTerminalError } from './terminal-ssh-sign-in-error'
 import { runWithFinally } from '@/lib/run-with-finally'
 
@@ -32,9 +30,7 @@ export function TerminalErrorToast({
   onRetry,
   onRestoreTerminalFocus,
   onOpenNewTerminal,
-  onClosePane,
-  onConnectHost,
-  wslBridgeDistro = null
+  onClosePane
 }: {
   error: string
   agentId?: string | null
@@ -48,17 +44,11 @@ export function TerminalErrorToast({
   onOpenNewTerminal?: () => void
   /** Dismissing only hides the toast; the dead pane needs a way out from where the user is looking (#21342). */
   onClosePane?: () => void
-  /** The pane's WSL host waits on the user's Connect (WSL hosts off): an expected state, not a bug. */
-  onConnectHost?: () => Promise<boolean>
-  /** The distro whose `\\wsl.localhost` share holds this pane's workspace, if any. */
-  wslBridgeDistro?: string | null
 }): React.JSX.Element {
   const t = useTranslate()
   // An SSH host state (reconnecting, or waiting for the user to sign in), not a bug to report.
-  const sshState =
+  const hostState =
     isSshSignInRequiredTerminalError(error) || isSshReconnectOwnedTerminalError(error)
-  // A host waiting on the user's Connect is a host state too: no issue link, and Connect fixes it.
-  const hostState = sshState || onConnectHost !== undefined
   // Why: the client's OS and shell describe neither the host nor its shell, and the renderer knows neither.
   const showClientEnvironment = paneOnClient && !hostState
   const paneOwnerUnverified = isPaneOwnerRecoveryError(error)
@@ -70,19 +60,14 @@ export function TerminalErrorToast({
     !showDaemonRestart &&
     !isAgentLaunchOnlyError(error) &&
     !isExplainedTerminalError(error) &&
-    !isFolderWorkspacePathOnlyError(error) &&
-    !isWslDistroHoldText(error) &&
-    !isWslDistroMissingOnlyText(error)
-  const humanizedError = humanizeTerminalError(error, agentId, t, {
-    bridgeDistro: wslBridgeDistro
-  })
+    !isFolderWorkspacePathOnlyError(error)
+  const humanizedError = humanizeTerminalError(error, agentId, t)
   // Why: the toast appends its own linked request, so the host's plain-text one would repeat it.
   const displayError = showIssueLink
     ? withoutTerminalSpawnIssueRequest(humanizedError)
     : humanizedError
   const [retrying, setRetrying] = useState(false)
   const [retryFailed, setRetryFailed] = useState(false)
-  const [connecting, setConnecting] = useState(false)
   const [environmentFooter, setEnvironmentFooter] = useState<{
     error: string
     footer: string
@@ -133,13 +118,7 @@ export function TerminalErrorToast({
     <div
       data-terminal-error-toast
       data-terminal-error-kind={
-        paneOwnerUnverified
-          ? 'owner-unverified'
-          : sshState
-            ? 'ssh'
-            : hostState
-              ? 'host-connect'
-              : 'error'
+        paneOwnerUnverified ? 'owner-unverified' : hostState ? 'ssh' : 'error'
       }
       role="alert"
       className={`scrollbar-sleek pointer-events-auto absolute inset-x-3 bottom-[min(0.75rem,10%)] z-50 flex max-h-[calc(100%-min(1.5rem,20%))] flex-col overflow-y-auto rounded-xl border bg-card text-card-foreground shadow-floating outline-none focus-visible:ring-2 focus-visible:ring-ring ${paneOwnerUnverified || hostState ? 'border-border' : 'border-destructive/50'}`}
@@ -217,22 +196,9 @@ export function TerminalErrorToast({
           </p>
         ) : null}
         {showDaemonRestart ||
-        onConnectHost ||
         (paneOwnerUnverified && (onRetry || onOpenNewTerminal)) ||
         (onClosePane && isRemoteTerminalClosedError(error)) ? (
           <div className="mt-4 flex flex-wrap gap-2">
-            {onConnectHost ? (
-              <Button
-                size="sm"
-                disabled={connecting}
-                onClick={() => {
-                  setConnecting(true)
-                  void onConnectHost().finally(() => setConnecting(false))
-                }}
-              >
-                {t('auto.components.terminal.pane.TerminalErrorToast.connectHost', 'Connect')}
-              </Button>
-            ) : null}
             {showDaemonRestart ? (
               <Button size="sm" onClick={onRestartDaemon}>
                 {t('auto.components.terminal.pane.TerminalErrorToast.e4aa243f8c', 'Restart daemon')}

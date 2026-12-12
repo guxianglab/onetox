@@ -30,9 +30,6 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     newCardStyle: foundation.newCardStyle,
     deleteState: foundation.deleteState,
     branch: review.branch,
-    issueEntry: review.issueEntry,
-    linearIssueEntry: review.linearIssueEntry,
-    linearIssueFallbackEntry: review.linearIssueFallbackEntry,
     prDisplay: review.prDisplay
   })
 
@@ -42,7 +39,6 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
   const {
     issue: showIssue,
     linearIssue: showLinearIssue,
-    jiraIssue: showJiraIssue,
     pr: showPR,
     automation: showAutomation,
     cli: showCli,
@@ -93,23 +89,13 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     repo,
     isFolder: review.isFolder,
     hostedReviewCacheKey: review.hostedReviewCacheKey,
-    cachedBranchFallbackGitHubPRNumber: review.cachedBranchFallbackGitHubPRNumber,
     linkedGitLabMR: review.linkedGitLabMR,
-    linkedBitbucketPR: review.linkedBitbucketPR,
-    linkedAzureDevOpsPR: review.linkedAzureDevOpsPR,
     linkedGiteaPR: review.linkedGiteaPR,
     branch: review.branch,
     fetchHostedReviewForBranch: foundation.fetchHostedReviewForBranch,
     shouldRefreshHostedReview,
     newCardStyle: foundation.newCardStyle,
-    hoverDetailsOpen,
-    showIssue,
-    issueCacheKey: review.issueCacheKey,
-    fetchIssue: foundation.fetchIssue,
-    showLinearIssue,
-    linearSourceContext: review.linearSourceContext,
-    linearWorkspaceId: review.linearWorkspaceId,
-    fetchLinearIssue: foundation.fetchLinearIssue
+    hoverDetailsOpen
   })
 
   const activation = useWorktreeCardActivationActions({
@@ -123,7 +109,6 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     onWorktreeCardClick: props.onWorktreeCardClick,
     onImmediateActivate: props.onImmediateActivate,
     isDeleting: linked.isDeleting,
-    isSshDisconnected: foundation.isSshDisconnected,
     updateWorktreeMeta: foundation.updateWorktreeMeta,
     setWorkspaceUnreadByUser: foundation.setWorkspaceUnreadByUser,
     openModal: foundation.openModal
@@ -160,7 +145,6 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     showStatus,
     showIssue,
     showLinearIssue,
-    showJiraIssue,
     showPR,
     showAutomation,
     // A line under its bot: the bot's avatar and its worker's CLI mark only repeat the section.
@@ -169,13 +153,9 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     showComment,
     showPorts,
     issueDisplay: linked.issueDisplay,
-    linearIssue: linked.linearIssue,
     linearIssueDisplay: linked.linearIssueDisplay,
-    jiraIssueDisplay: linked.jiraIssueDisplay,
     prDisplay: review.prDisplay,
     linkedGitLabMR: review.linkedGitLabMR,
-    linkedBitbucketPR: review.linkedBitbucketPR,
-    linkedAzureDevOpsPR: review.linkedAzureDevOpsPR,
     linkedGiteaPR: review.linkedGiteaPR,
     newCardStyle: foundation.newCardStyle,
     newCardStyleV2: foundation.newCardStyleV2,
@@ -202,7 +182,6 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     showStatus,
     showIssue,
     showLinearIssue,
-    showJiraIssue,
     showPR,
     showAutomation,
     showCli,

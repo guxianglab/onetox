@@ -8,8 +8,6 @@ import {
   sourceControlConnectionId,
   useSourceControlScope
 } from '../panel/worktree-scope'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { getWorkspaceJiraIssueKey } from '../../../../../../shared/jira/jira-review-title'
 import { useCallback } from 'react'
 import { resolveWorktreeGitCopyNow } from '@/lib/workspace/ownership/worktree-git-copy'
 import {
@@ -124,15 +122,6 @@ export function useSourceControlPullRequestGeneration({
         worktreePath,
         connectionId: copy ? copy.connectionId : sourceControlConnectionId(scope, activeWorktreeId),
         ownerHostId: copy?.hostId ?? null,
-        jiraIssueKey:
-          (hostedReviewCreateProvider === 'github' || hostedReviewCreateProvider === 'gitlab') &&
-          activeWorktreeId
-            ? getWorkspaceJiraIssueKey(
-                useAppStore
-                  .getState()
-                  .getKnownWorktreeById(activeWorktreeId, getRepoExecutionHostId(activeRepo))
-              )
-            : null,
         requestId,
         repoId: activeRepo.id,
         branch: branchName,

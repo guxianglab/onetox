@@ -18,7 +18,6 @@ const naturalWidths = new Map([
   ['Docs and projects', 100],
   ['Mail and meetings', 160],
   ['Sales and support', 150],
-  ['Composio', 92],
   ['Custom', 75],
   ['More', 68]
 ])
@@ -74,21 +73,21 @@ const visibleLabels = (): (string | null)[] =>
 it('keeps the same visible categories when a wide label is picked from More', async () => {
   layChips(() => 530)
   render(<Filters categories={['coding', 'docs', 'mail']} />)
-  expect(visibleLabels()).toEqual(['All', 'Coding', 'More', 'Composio', 'Custom'])
+  expect(visibleLabels()).toEqual(['All', 'Coding', 'More', 'Custom'])
 
   const more = screen.getByRole('radio', { name: 'More' })
   fireEvent.keyDown(more, { key: 'ArrowDown' })
   fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Mail and meetings' }))
 
   expect(screen.getByRole('radio', { name: 'Mail and meetings', checked: true })).toBe(more)
-  expect(visibleLabels()).toEqual(['All', 'Coding', 'Mail and meetings', 'Composio', 'Custom'])
+  expect(visibleLabels()).toEqual(['All', 'Coding', 'Mail and meetings', 'Custom'])
 })
 
 it('hands focus to a focused More option’s chip when widening unfolds only that category', async () => {
   let width = 530
   const resize = layChips(() => width)
   render(<Filters categories={['coding', 'docs', 'mail', 'sales']} />)
-  expect(visibleLabels()).toEqual(['All', 'Coding', 'More', 'Composio', 'Custom'])
+  expect(visibleLabels()).toEqual(['All', 'Coding', 'More', 'Custom'])
 
   fireEvent.keyDown(screen.getByRole('radio', { name: 'More' }), { key: 'ArrowDown' })
   const docsOption = await screen.findByRole('menuitemradio', { name: 'Docs and projects' })
@@ -99,14 +98,7 @@ it('hands focus to a focused More option’s chip when widening unfolds only tha
   resize()
 
   // Docs unfolds while Mail and Sales stay in More; focus follows Docs without picking it.
-  expect(visibleLabels()).toEqual([
-    'All',
-    'Coding',
-    'Docs and projects',
-    'More',
-    'Composio',
-    'Custom'
-  ])
+  expect(visibleLabels()).toEqual(['All', 'Coding', 'Docs and projects', 'More', 'Custom'])
   const docsChip = screen.getByRole('radio', { name: 'Docs and projects' })
   expect(document.activeElement).toBe(docsChip)
   expect(docsChip.getAttribute('aria-checked')).toBe('false')
@@ -129,14 +121,7 @@ it('leaves focus on a More option that stays folded when widening', async () => 
   width = 600
   resize()
 
-  expect(visibleLabels()).toEqual([
-    'All',
-    'Coding',
-    'Docs and projects',
-    'More',
-    'Composio',
-    'Custom'
-  ])
+  expect(visibleLabels()).toEqual(['All', 'Coding', 'Docs and projects', 'More', 'Custom'])
   expect(document.activeElement).toBe(mailOption)
   expect(screen.getByRole('menu')).toBeTruthy()
 })

@@ -1,41 +1,24 @@
-import React, { useCallback } from 'react'
+import React from 'react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { ChatAgentMemory } from '../../../../../../shared/diagnostics/process-stats-types'
 import { MetricPair, RESOURCE_ROW_CLS, ResourceRowLead } from './resource-usage-metrics'
-import { isResourceSessionActivationKey } from '../session-actions/resource-session-navigation'
 
 /** A workspace's chat rows; samples share each workspace's chat array, so unrelated updates skip them. */
 export const ChatRows = React.memo(function ChatRows({
   chats,
-  worktreeId,
-  runtimeHostId,
-  unplaced,
-  level,
-  onOpenChat
+  level
 }: {
   chats: readonly ChatAgentMemory[]
   level: number
-  worktreeId: string
-  runtimeHostId?: string
-  /** This window can't reach the workspace, so its chats are read-only. */
-  unplaced?: true
-  onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
-  // Stable, so a chat whose values didn't change skips its render when another chat's do.
-  const openChat = useCallback(
-    (agentSessionId: string): void => onOpenChat(worktreeId, agentSessionId, runtimeHostId),
-    [onOpenChat, worktreeId, runtimeHostId]
-  )
-  const open = unplaced ? undefined : openChat
   return (
     <>
       {chats.map((chat) => (
-        <ChatRow key={chat.agentSessionId} chat={chat} level={level} onOpen={open} />
+        <ChatRow key={chat.agentSessionId} chat={chat} level={level} />
       ))}
     </>
   )
@@ -44,38 +27,19 @@ export const ChatRows = React.memo(function ChatRows({
 /** A chat agent and the processes running under it; it stops from the chat, so the row has no kill action. */
 const ChatRow = React.memo(function ChatRow({
   chat,
-  level,
-  onOpen
+  level
 }: {
   chat: ChatAgentMemory
   level: number
-  /** Absent when this window can't reach the chat's workspace, so the row is read-only. */
-  onOpen?: (agentSessionId: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const agent = isTuiAgent(chat.agent) ? chat.agent : null
   const agentLabel = agent ? getAgentLabel(agent) : chat.agent
-  const open = onOpen ? (): void => onOpen(chat.agentSessionId) : undefined
   const name = chat.name?.trim() || agentLabel
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div
-          className={cn(RESOURCE_ROW_CLS, open && 'cursor-pointer')}
-          onClick={open}
-          role={open ? 'button' : undefined}
-          tabIndex={0}
-          onKeyDown={
-            open
-              ? (e) => {
-                  if (isResourceSessionActivationKey(e.key)) {
-                    e.preventDefault()
-                    open()
-                  }
-                }
-              : undefined
-          }
-        >
+        <div className={RESOURCE_ROW_CLS}>
           <ResourceRowLead level={level} icon={<AgentIcon agent={agent} size={12} />}>
             <span className="min-w-0 flex-1 truncate">{name}</span>
           </ResourceRowLead>

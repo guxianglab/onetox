@@ -10,11 +10,10 @@ import { GitHubIcon } from '../icons/GitHubIcon'
 import { LinearIcon } from '../icons/LinearIcon'
 import { usageLimitStopTip } from './BotUsageLimitMark'
 import type { BotUsageLimitStop } from './use-bot-usage-limit-stops'
-import { SlackIcon } from '../icons/SlackIcon'
 
 const ORIGIN_ICONS = {
   home: House,
-  slack: SlackIcon,
+  slack: MessageSquare,
   linear: LinearIcon,
   github: GitHubIcon,
   automation: CalendarClock,

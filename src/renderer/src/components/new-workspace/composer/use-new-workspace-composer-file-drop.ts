@@ -6,11 +6,7 @@ import {
 } from '@/lib/files/drop/use-os-file-drop-owner'
 import { getNativeFileDropRejectionMessage } from '@/lib/files/drop/native-file-drop-rejection-message'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { useAppStore } from '@/store'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 type Args = {
   projectPath?: string | null
@@ -33,23 +29,9 @@ export function useNewWorkspaceComposerFileDrop(args: Args) {
     sequence,
     canAccept: Boolean(args.projectPath && args.hostId && args.applyDrop),
     captureDestination: () => {
-      const connectionId = args.connectionId
-      const host = parseExecutionHostId(args.hostId)
-      const currentGeneration = (): number | undefined => {
-        if (!connectionId) {
-          return undefined
-        }
-        const state = useAppStore.getState()
-        return host?.kind === 'runtime'
-          ? state.sshStateByEnvironment?.get(host.environmentId)?.connectionStates.get(connectionId)
-              ?.connectionGeneration
-          : state.sshConnectionStates.get(connectionId)?.connectionGeneration
-      }
-      const generation = currentGeneration()
       return {
         applyDrop: args.applyDrop,
-        isCurrent: () =>
-          mounted.current && identityRef.current === identity && generation === currentGeneration()
+        isCurrent: () => mounted.current && identityRef.current === identity
       }
     },
     onDrop: async (prepared, { destination }) => {

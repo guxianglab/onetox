@@ -89,8 +89,7 @@ describe('useMcpHostWorkspacesLoading', () => {
       reposFetchGeneration: 0,
       workspaceSessionReady: false,
       removedRuntimeEnvironmentIds: new Set(),
-      runtimeEnvironments: [],
-      sshStateByEnvironment: new Map()
+      runtimeEnvironments: []
     })
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })

@@ -1,6 +1,6 @@
-// Add apps' filter chips: All, each category with an app, then Composio and Custom. Categories that
-// don't fit fold, from the end, into More; Composio and Custom always show. Add an MCP server uses
-// them too, with its own categories and no Composio.
+// Add apps' filter chips: All, each category with an app, then Composio (when offered) and Custom.
+// Categories that don't fit fold, from the end, into More; Composio and Custom always show. Add an
+// MCP server uses them too, with its own categories and no Composio.
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import {
@@ -69,13 +69,14 @@ export function BotAppsChips<C extends string = BotAppCategory>({
   onView,
   categories,
   categoryName,
-  composio = true
+  composio = false
 }: {
   view: AppsView<C>
   onView: (view: AppsView<C>) => void
   /** Categories with an app, in order. */
   categories: readonly C[]
   categoryName: (category: C) => string
+  /** The catalog behind the Composio chip; nothing to browse without one. */
   composio?: boolean
 }): React.JSX.Element {
   const t = useTranslate()

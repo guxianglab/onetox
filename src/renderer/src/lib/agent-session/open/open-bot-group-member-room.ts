@@ -1,4 +1,3 @@
-import type { AiVaultSession } from '../../../../../shared/ai-vault/contracts/ai-vault-types'
 import type {
   StructuredSessionOpenDeps,
   StructuredSessionOpenResult
@@ -13,7 +12,13 @@ import { readBotGroupsForOpen } from '../../bot-group-list'
 import { readBotGroupsOnHost } from '../../bot-group-catalog-snapshot'
 import { BotGroupRoomUnavailableError, openBotGroupRoom } from '../../bot-group-catalog'
 import { botGroupRoomOfRow } from '../../bot-group-room-history'
-import type { StructuredSessionOpenFeedback } from './activate-ai-vault-structured-session'
+import type { StructuredSessionOpenFeedback } from './open-structured-session'
+
+/** The session fields a group-room lookup reads. */
+type BotGroupMemberSession = {
+  structuredSession?: { sessionId: string } | null
+  agent?: string
+}
 
 export type LocatedBotGroupMember = {
   sessionId: string
@@ -107,7 +112,7 @@ const roomOpensInFlight = new Map<
 
 /** Open a group member's session only as its room, refreshing the host's catalog on a miss. */
 export function openBotGroupMemberRoom(
-  session: Pick<AiVaultSession, 'structuredSession'> & { agent?: string },
+  session: BotGroupMemberSession,
   host: ExecutionHostId,
   options: {
     current: () => boolean
@@ -140,7 +145,7 @@ export function openBotGroupMemberRoom(
 }
 
 async function executeBotGroupMemberRoomOpen(
-  session: Pick<AiVaultSession, 'structuredSession'> & { agent?: string },
+  session: BotGroupMemberSession,
   host: ExecutionHostId,
   options: {
     retry: () => Promise<unknown>
@@ -222,7 +227,7 @@ async function executeBotGroupMemberRoomOpen(
 
 async function openResolvedRoom(
   room: NonNullable<ReturnType<typeof botGroupRoomOfRow>>,
-  session: Pick<AiVaultSession, 'structuredSession'> & { agent?: string },
+  session: BotGroupMemberSession,
   feedback: StructuredSessionOpenFeedback,
   onRetry: () => void,
   isCurrent: () => boolean,

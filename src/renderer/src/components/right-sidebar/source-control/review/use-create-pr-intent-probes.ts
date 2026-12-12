@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
 import { useAppStore } from '@/store/index'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { requireGitOwnerTarget } from '../sync/worktree-git-owner-target'
 import { operationGitContext } from '../listing/operation-target'
 import { getRuntimeGitBranchCompare } from '@/runtime/source-control/git/runtime-git-diff-client'
@@ -84,7 +83,7 @@ export function useSourceControlCreatePrIntentProbes({
       }
       let result: HostedReviewCreationEligibility
       try {
-        // The user's Create PR: it may start the repo's stopped WSL distro (E9).
+        // The user's Create PR counts as a user act (E9).
         result = await getHostedReviewCreationEligibility({
           wakeWslDistro: true,
           repoPath: activeRepo.path,
@@ -104,11 +103,10 @@ export function useSourceControlCreatePrIntentProbes({
           linkedGiteaPR,
           // Read after the run's git refresh so a merged review from before the new commits cannot block.
           currentHeadOid:
-            findWorktreeById(
-              useAppStore.getState(),
-              token.worktreeId,
-              token.pinnedCopy?.hostId ?? undefined
-            )?.head ?? null
+            useAppStore
+              .getState()
+              .getKnownWorktreeById(token.worktreeId, token.pinnedCopy?.hostId ?? undefined)
+              ?.head ?? null
         })
       } catch (error) {
         console.warn('[SourceControl] Create PR intent eligibility failed', error)

@@ -131,8 +131,6 @@ export function ComponentFixtureFrame({
         >
           <RecoverableRenderErrorBoundary
             boundaryId="component-fixture"
-            surface="app-root"
-            reportAsCrash={false}
             fallback={renderFixtureError}
           >
             {children}

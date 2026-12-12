@@ -11,7 +11,6 @@ import { useWorkspaceKanbanCreateWorktree } from './use-workspace-kanban-create-
 import { useWorkspaceKanbanSelection } from '../selection/use-workspace-kanban-selection'
 import { useWorkspaceKanbanShiftWheelScroll } from '../viewport/use-workspace-kanban-shift-wheel-scroll'
 import { useWorkspaceKanbanOutsideDismiss } from './use-workspace-kanban-outside-dismiss'
-import { useWorkspaceBoardTaskStatusSync } from '../projection/use-workspace-board-task-status-sync'
 import { useWorkspaceKanbanStatusActions } from './use-workspace-kanban-status-actions'
 import { useWorkspaceKanbanWorktreeActions } from './use-workspace-kanban-worktree-actions'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -23,10 +22,7 @@ import { useWorkspaceKanbanNativeDrag } from '../drag/use-workspace-kanban-nativ
 import { useWorkspaceKanbanRenderLifecycle } from './use-workspace-kanban-render-lifecycle'
 import { buildWorktreeManualOrderCatalog } from '../../worktree-list/drag/worktree-manual-order-catalog'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
-import {
-  useAllOfferedWorkspaceStatuses,
-  useWorkspaceBoardStatuses
-} from '../../workspace-status/presentation/use-workspace-board-statuses'
+import { useWorkspaceBoardStatuses } from '../../workspace-status/presentation/use-workspace-board-statuses'
 import type { WorkspaceKanbanDrawerProps } from './WorkspaceKanbanDrawer'
 
 export default function WorkspaceKanbanDrawerContent({
@@ -47,7 +43,6 @@ export default function WorkspaceKanbanDrawerContent({
   const updateWorktreesMeta = useAppStore((s) => s.updateWorktreesMeta)
   const localWorkspaceStatuses = useAppStore((s) => s.workspaceStatuses)
   const boardStatuses = useWorkspaceBoardStatuses()
-  const offeredStatuses = useAllOfferedWorkspaceStatuses()
   const setWorkspaceStatuses = useAppStore((s) => s.setWorkspaceStatuses)
   const syncTaskStatusFromWorkspaceBoard = useAppStore((s) => s.syncTaskStatusFromWorkspaceBoard)
   const setSyncTaskStatusFromWorkspaceBoard = useAppStore(
@@ -105,11 +100,6 @@ export default function WorkspaceKanbanDrawerContent({
   })
   const { columnWidth, isResizingColumn, onColumnResizeStart, onColumnResizeKeyDown } =
     useWorkspaceKanbanColumnResize(workspaceBoardColumnWidth, setWorkspaceBoardColumnWidth)
-  const maybeSyncWorkspaceBoardTaskStatuses = useWorkspaceBoardTaskStatusSync({
-    enabled: syncTaskStatusFromWorkspaceBoard,
-    worktreesByKey: worktreeByKey,
-    workspaceStatuses: offeredStatuses
-  })
   const {
     dropPointerDraggedWorktreesInStatus,
     dropWorktreesAtEndOfStatus,
@@ -122,7 +112,6 @@ export default function WorkspaceKanbanDrawerContent({
     boardDragGroups,
     laneFullWorktreeIds,
     laneViews,
-    maybeSyncTaskStatuses: maybeSyncWorkspaceBoardTaskStatuses,
     sortBy,
     updateWorktreeMeta,
     updateWorktreesMeta,

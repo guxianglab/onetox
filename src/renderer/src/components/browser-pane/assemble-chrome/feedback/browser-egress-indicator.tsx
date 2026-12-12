@@ -117,7 +117,6 @@ export function SshEgressIndicator({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const executionHostId = useAppStore((s) => getExecutionHostIdForWorktree(s, worktreeId))
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
   const settings = useAppStore((s) => s.settings)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const host = parseExecutionHostId(executionHostId)
@@ -137,7 +136,6 @@ export function SshEgressIndicator({
       ? runtimeHostLabel(settings, host.environmentId, environment?.name)
       : targetId
         ? (getHostSettingOverride(settings, toSshExecutionHostId(targetId), 'displayLabel') ??
-          sshTargetLabels.get(targetId) ??
           targetId)
         : null
   if (hostLabel === null) {

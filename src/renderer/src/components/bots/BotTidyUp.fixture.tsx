@@ -11,7 +11,7 @@ const releaseManager: Bot = {
   hostId: 'local',
   folder: 'release-manager',
   folderWorkspaceId: 'fw-release',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

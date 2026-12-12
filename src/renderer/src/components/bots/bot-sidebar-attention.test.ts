@@ -73,9 +73,6 @@ it('agrees with a full read after every kind of write', () => {
   watched = ['wt-x', 'wt-4', 'wt-1']
   expect(expectFullRead()).toContain('wt-x')
 
-  useAppStore.setState({ wslHostStatuses: {} })
-  expectFullRead()
-
   // An awake structured chat counts until its host answers that it sleeps.
   const chatTab = makeStructuredChatTab({ id: 'chat', entityId: 'session', worktreeId: 'wt-0' })
   watched = [...watched, 'wt-0']

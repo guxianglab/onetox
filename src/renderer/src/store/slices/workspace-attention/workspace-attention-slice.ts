@@ -250,11 +250,13 @@ export const createWorkspaceAttentionSlice: StateCreator<
       ])
       const state = get()
       // One index per action: a lookup per pane is O(tabs × panes) for a workspace with many tabs.
-      const tabsById = new Map((state.tabsByWorktree[worktreeId] ?? []).map((tab) => [tab.id, tab]))
+      const tabsById = new Map(
+        (state.tabsByWorktree[worktreeId] ?? []).map((tab) => [tab.id, tab] as const)
+      )
       const stampedHosts = new Map(
         (state.unifiedTabsByWorktree[worktreeId] ?? [])
           .filter((tab) => tab.contentType === 'terminal')
-          .map((tab) => [tab.entityId, tab.executionHostId])
+          .map((tab) => [tab.entityId, tab.executionHostId] as const)
       )
       const hostPaneKeys = [...paneKeys].filter((paneKey) => {
         const entry = state.agentStatusByPaneKey.get(paneKey)

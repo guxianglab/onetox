@@ -35,7 +35,6 @@ import {
 import { useStructuredAgentSessionTransport } from './use-structured-agent-session-transport'
 import { useStructuredAgentSessionOptions } from '../options/structured/use-structured-agent-session-options'
 import { useStructuredAgentSessionThreadGoal } from '../goals/use-structured-agent-session-thread-goal'
-import { useStructuredAgentSessionContextUsage } from '../../usage/use-structured-agent-session-context-usage'
 import { useStructuredAgentSessionRailOutline } from '../../viewport/rail/use-structured-agent-session-rail-outline'
 import { useStructuredAgentSessionQueuedMessages } from '../../queue/use-structured-agent-session-queued-messages'
 import { structuredConversationCommandRunner } from './writes/structured-conversation-command-send'
@@ -142,12 +141,6 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     sendSelection: useStructuredAgentSessionSendOptions(args, options.sendSource)
   })
 
-  const usage = useStructuredAgentSessionContextUsage(
-    transportState,
-    options.contextUsage,
-    state.epoch
-  )
-
   const contextFloor = options.contextUsage?.contextFloor ?? options.threadGoal?.contextFloor
   const railOutline = useStructuredAgentSessionRailOutline({
     sessionId,
@@ -231,7 +224,6 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     readCurrent: transportEnabled && readCurrent,
     rewind,
     conversationCommands: options.conversationCommands,
-    accountUsage: options.accountUsage,
     compactInstructions: options.compactInstructions,
     ...structuredConversationCommandRunner({
       agentName,
@@ -321,7 +313,6 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     /** Why the host's catalog probe says no chat can start here; the chat shows it as a notice. */
     unavailable: options.unavailable,
     threadGoal,
-    contextUsage: usage,
     /** Whether this session takes images, by its options report; undefined until it answers. */
     ...options.sessionSupport
   }

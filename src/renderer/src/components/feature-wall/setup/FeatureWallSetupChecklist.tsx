@@ -32,11 +32,6 @@ import { applyAllAgentsPermission } from '../../../../../shared/agent-launch/per
 import { NotificationStep } from '../../onboarding/NotificationStep'
 import { useAppStore } from '@/store/index'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import {
-  getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
-} from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
 import { useTranslate } from '@/i18n/use-translate'
 
 import { getLocalizedFeatureWallSetupChecklistCopy } from './feature-wall-setup-checklist-localized-copy'
@@ -268,24 +263,10 @@ function NotificationAction(): React.JSX.Element {
 
 function TaskSourcesAction(): React.JSX.Element {
   const refreshPreflightStatus = useAppStore((s) => s.refreshPreflightStatus)
-  const checkJiraConnection = useAppStore((s) => s.checkJiraConnection)
-  const checkLinearConnection = useAppStore((s) => s.checkLinearConnection)
-  const settings = useAppStore((s) => s.settings)
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
-    getProviderRuntimeContextKey(settings)
-  )
 
   useEffect(() => {
     void refreshPreflightStatus()
-    void checkJiraConnection()
-    void checkLinearConnection()
-  }, [
-    refreshPreflightStatus,
-    checkJiraConnection,
-    checkLinearConnection,
-    providerRuntimeContextKey
-  ])
+  }, [refreshPreflightStatus])
 
   return (
     <div className="space-y-5">

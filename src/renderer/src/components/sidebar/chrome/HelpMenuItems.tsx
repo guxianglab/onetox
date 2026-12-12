@@ -4,24 +4,17 @@ import {
   ExternalLink,
   Github,
   Keyboard,
-  Loader2,
   MessageSquareText,
-  RefreshCw,
   RotateCw,
   School,
   ScrollText
 } from 'lucide-react'
 import logo from '../../../../../../resources/logo.svg'
-import { DiscordIcon } from '../../icons/DiscordIcon'
 import { useAppStore } from '@/store/index'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { showOnboardingFromRenderer } from '../../onboarding/show-onboarding-event'
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  getUpdateCheckClickOptions,
-  getUpdateCheckHint
-} from '@/app-shell/updates/update-check-click-options'
 import { openHelpLink } from './help-link-open'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 import {
@@ -33,14 +26,7 @@ import {
 const DOCS_URL = 'https://orca.dev/docs'
 const CHANGELOG_URL = 'https://orca.dev/changelog'
 const GITHUB_URL = 'https://github.com/stablyai/orca'
-const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
 const X_URL = 'https://x.com/orca_build'
-const NO_UPDATE_CHECK_MODIFIERS = {
-  altKey: false,
-  ctrlKey: false,
-  metaKey: false,
-  shiftKey: false
-}
 
 function XIcon(): React.JSX.Element {
   return (
@@ -124,11 +110,7 @@ export function HelpMenuItems({
   const t = useTranslate()
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
-  const updateStatus = useAppStore((s) => s.updateStatus)
-  const updateCheckModifiersRef = React.useRef(NO_UPDATE_CHECK_MODIFIERS)
-  const updateCheckHint = getUpdateCheckHint()
   const showUpstreamLinks = isEnterpriseFeatureEnabled('upstreamCloud')
-  const showAutoUpdater = isEnterpriseFeatureEnabled('autoUpdater')
   const restartLabel = isEnterpriseEdition()
     ? `Restart ${getEnterpriseBrandConfig().appName}`
     : t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Orca')
@@ -145,21 +127,6 @@ export function HelpMenuItems({
   const openShortcutsSettings = (): void => {
     openSettingsTarget({ pane: 'shortcuts', repoId: null })
     openSettingsPage()
-  }
-
-  const handleCheckForUpdatesPointerDown = (event: React.PointerEvent): void => {
-    updateCheckModifiersRef.current = {
-      altKey: event.altKey,
-      ctrlKey: event.ctrlKey,
-      metaKey: event.metaKey,
-      shiftKey: event.shiftKey
-    }
-  }
-
-  const handleCheckForUpdates = (): void => {
-    const modifiers = updateCheckModifiersRef.current
-    updateCheckModifiersRef.current = NO_UPDATE_CHECK_MODIFIERS
-    void window.api.updater.check(getUpdateCheckClickOptions(modifiers))
   }
 
   // Dividers that only the standalone Help menu shows.
@@ -207,11 +174,6 @@ export function HelpMenuItems({
             url={GITHUB_URL}
             icon={<Github className="size-3.5" />}
           />
-          <DropdownMenuItem onSelect={() => openHelpLink(DISCORD_URL)}>
-            <DiscordIcon className="size-3.5" />
-            {t('auto.components.sidebar.SidebarSettingsHelpMenu.eb9884e55b', 'Discord')}
-            <ExternalLink className="ml-auto size-3 text-muted-foreground" />
-          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => openHelpLink(X_URL)}>
             <XIcon />
             {t('auto.components.sidebar.SidebarSettingsHelpMenu.c4f8e1b72a', 'X')}
@@ -219,27 +181,7 @@ export function HelpMenuItems({
           </DropdownMenuItem>
         </>
       ) : null}
-      {showAutoUpdater ? (
-        <>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={updateStatus.state === 'checking' || updateStatus.state === 'downloading'}
-            onPointerDown={handleCheckForUpdatesPointerDown}
-            onSelect={handleCheckForUpdates}
-            title={updateCheckHint}
-          >
-            {updateStatus.state === 'checking' ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <RefreshCw className="size-3.5" />
-            )}
-            {t('auto.components.sidebar.SidebarSettingsHelpMenu.29c56f30ee', 'Check for Updates')}
-          </DropdownMenuItem>
-          {innerSeparator}
-        </>
-      ) : (
-        <DropdownMenuSeparator />
-      )}
+      <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
         <RotateCw className="size-3.5" />
         {restartLabel}

@@ -49,14 +49,7 @@ export function AutomationsPageListPanel({
     externalActions,
     presentation
   } = controller
-  const {
-    projectHostSetups,
-    repoMap,
-    worktreeMap,
-    sshConnectionStates,
-    sshStateByEnvironment,
-    runtimeStatusByEnvironmentId
-  } = store
+  const { projectHostSetups, repoMap, worktreeMap, runtimeStatusByEnvironmentId } = store
   const {
     listSearchQuery,
     setListSearchQuery,
@@ -168,8 +161,6 @@ export function AutomationsPageListPanel({
           repoForRow={store.repoForRow}
           worktreeForRow={store.worktreeForRow}
           projectHostSetups={projectHostSetups}
-          sshConnectionStates={sshConnectionStates}
-          sshStateByEnvironment={sshStateByEnvironment}
           runtimeStatusByEnvironmentId={runtimeStatusByEnvironmentId}
           hostTargetFor={destination.automationHostTargetFor}
           hostLabelById={presentation.hostLabelById}

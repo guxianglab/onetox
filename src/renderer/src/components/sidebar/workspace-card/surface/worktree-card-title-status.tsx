@@ -44,16 +44,6 @@ import {
   type SlotTarget
 } from '../slots/worktree-card-slot-targets'
 import { createWorkspaceUnreadSelector } from './worktree-card-workspace-unread-selector'
-import {
-  selectEphemeralVmWorkspaceRuntime,
-  selectEphemeralVmWorkspaceWaking,
-  type EphemeralVmWorkspaceRuntime
-} from '@/store/slices/ephemeral-vm/ephemeral-vm-lifecycle'
-import {
-  getEphemeralVmHostState,
-  type ExecutionHostVmState
-} from '../../../../../../shared/execution-host/execution-host-health'
-import type { EphemeralVmFailure } from '../../../../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
 import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { LineageChildRef } from '../../../../../../shared/sidebar-list/row-types'
 
@@ -63,8 +53,6 @@ const EMPTY_CHILD_REFS: readonly LineageChildRef[] = []
 const EMPTY_UNREAD: readonly boolean[] = []
 const noopUnsubscribe = (): void => {}
 const subscribeToNothing = (): (() => void) => noopUnsubscribe
-const getNull = (): null => null
-const getFalse = (): boolean => false
 const getInactiveStatus = (): WorktreeStatus => 'inactive'
 const getEmptyUnread = (): readonly boolean[] => EMPTY_UNREAD
 // Non-hook helpers so React Compiler does not treat Zustand store methods as bare hook references.
@@ -91,8 +79,6 @@ export type TitleStatus = {
   showStatus: boolean
   offline: boolean
   sleeping: boolean
-  vmState: ExecutionHostVmState | null
-  vmFailure: EphemeralVmFailure | null
   /** What the title speaks for: hidden agents, collapsed child workspaces, the workspace's own unread. */
   exceptions: readonly SlotException[]
   /** Bold title: any unread the card holds, including a visible agent line's. */
@@ -159,31 +145,7 @@ export function WorktreeCardTitleStatusProvider({
   const signals = useSlotAgentSignals(agents)
   const sleepingMail = useHasSleepingMail(worktree.id, v2)
   const pendingBrowserPrompt = useWorktreeHasHeldBrowserPrompt(worktree.id, v2)
-  const offline = card.isRuntimeDisconnected || card.isSshDisconnected
-  // Why: only v2's title shows VM state; v1's status lane already subscribes to it.
-  const getVmRuntimeSnapshot = useCallback(
-    (): EphemeralVmWorkspaceRuntime | null =>
-      selectEphemeralVmWorkspaceRuntime(getAppStoreState(), worktree.id),
-    [worktree.id]
-  )
-  const getVmWakingSnapshot = useCallback(
-    (): boolean => selectEphemeralVmWorkspaceWaking(getAppStoreState(), worktree.id),
-    [worktree.id]
-  )
-  const vmRuntime = useSyncExternalStore(
-    v2 ? subscribeAppStore : subscribeToNothing,
-    v2 ? getVmRuntimeSnapshot : getNull,
-    getNull
-  )
-  const vmWaking = useSyncExternalStore(
-    v2 ? subscribeAppStore : subscribeToNothing,
-    v2 ? getVmWakingSnapshot : getFalse,
-    getFalse
-  )
-  const vmState: ExecutionHostVmState | null = vmRuntime
-    ? getEphemeralVmHostState(vmRuntime.status, vmWaking)
-    : null
-  const vmFailure = vmRuntime?.failure ?? null
+  const offline = card.isRuntimeDisconnected
   const identity = composeWorktreeHostIdentity(worktree.hostId ?? 'local', worktree.id)
   const markedByUser = useAppStore((s) => Boolean(s.workspacesMarkedUnreadByUser[identity]))
   // Classic and PR focused (v1) fold multiple roots; Minimal (v2) folds even a single root behind the mark stack.
@@ -330,8 +292,6 @@ export function WorktreeCardTitleStatusProvider({
       showStatus,
       offline,
       sleeping,
-      vmState,
-      vmFailure,
       exceptions,
       unread,
       pendingBrowserPrompt,
@@ -357,9 +317,7 @@ export function WorktreeCardTitleStatusProvider({
       signals,
       sleeping,
       unread,
-      v2,
-      vmFailure,
-      vmState
+      v2
     ]
   )
   return <TitleStatusContext.Provider value={value}>{children}</TitleStatusContext.Provider>

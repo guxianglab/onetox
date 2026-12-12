@@ -5,9 +5,6 @@ import { useAppStore } from '@/store/index'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { useBotShareReceiveRequest } from '@/components/bots/sharing/bot-share-receive-open'
 import { useHandToBotRequest } from '@/components/bots/hand-to-bot/hand-to-bot-open'
-import { DiscordSetupMount } from '@/components/bots/discord/DiscordSetupMount'
-import { SlackSetupMount } from '@/components/bots/slack/SlackSetupMount'
-import { TelegramSetupMount } from '@/components/bots/telegram/TelegramSetupMount'
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import Sidebar from '../components/sidebar/index'
@@ -43,7 +40,6 @@ const Settings = lazy(() => import('../components/settings/Settings'))
 const SkillsPage = lazy(() => import('../components/skills/SkillsPage'))
 const ArtifactsPage = lazy(() => import('../components/artifacts/ArtifactsPage'))
 const WorkspaceSpacePage = lazy(() => import('../components/workspace-space/WorkspaceSpacePage'))
-const MobilePage = lazy(() => import('../components/mobile/MobilePage'))
 const PluginsPage = lazy(() => import('../components/plugins/PluginsPage'))
 const HandToBotFlow = lazy(() =>
   import('../components/bots/hand-to-bot/HandToBotFlow').then((module) => ({
@@ -54,11 +50,6 @@ const BotTemplatesDialog = lazy(() => import('../components/bots/templates/BotTe
 const BotShareReceiveFlow = lazy(() =>
   import('../components/bots/sharing/BotShareReceiveFlow').then((module) => ({
     default: module.BotShareReceiveFlow
-  }))
-)
-const GitHubInstallMount = lazy(() =>
-  import('../components/bots/github/GitHubInstallMount').then((module) => ({
-    default: module.GitHubInstallMount
   }))
 )
 const Terminal = lazy(() => import('../components/terminal/workbench/Terminal'))
@@ -79,7 +70,6 @@ function WorktreeSidebar({
   return (
     <RecoverableRenderErrorBoundary
       boundaryId="sidebar.worktrees"
-      surface="sidebar"
       resetKey={layout.activeView}
       title={t('auto.App.1468601e7b', 'The workspace list hit an error.')}
       description={
@@ -152,17 +142,10 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       {activeView === 'automations' ? <AutomationsPage /> : null}
       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
-      {activeView === 'mobile' ? <MobilePage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
       <BotShareReceiveMount />
       <BotTemplatesMount />
       <HandToBotMount />
-      <SlackSetupMount />
-      <DiscordSetupMount />
-      <TelegramSetupMount />
-      <Suspense fallback={null}>
-        <GitHubInstallMount />
-      </Suspense>
       {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
         <PendingCreationSurface
           creationId={activePendingCreationId}
@@ -213,7 +196,6 @@ export function AppWorkspaceShell(props: {
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
     <RecoverableRenderErrorBoundary
       boundaryId="app.workspace-shell"
-      surface="workspace-shell"
       resetKey={layout.activeView}
       title={t('auto.App.df1d56bf87', 'The workspace shell hit an error.')}
       description={t(
@@ -308,7 +290,6 @@ export function AppWorkspaceShell(props: {
                       <Suspense fallback={null}>
                         <RecoverableRenderErrorBoundary
                           boundaryId="terminal.workbench"
-                          surface="terminal-workbench"
                           resetKey="terminal"
                           title={t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')}
                           description={t(
@@ -324,7 +305,6 @@ export function AppWorkspaceShell(props: {
                   <Suspense fallback={null}>
                     <RecoverableRenderErrorBoundary
                       boundaryId={`page.${layout.activeView}`}
-                      surface="page"
                       resetKey={layout.activeView}
                       title={t('auto.App.b7a714db1e', 'This page hit an error.')}
                       description={t(
@@ -345,7 +325,6 @@ export function AppWorkspaceShell(props: {
         {layout.showRightSidebarControls ? (
           <RecoverableRenderErrorBoundary
             boundaryId="right-sidebar"
-            surface="right-sidebar"
             resetKey={
               layout.rightSidebarTab === 'explorer'
                 ? `${layout.rightSidebarTab}:${layout.rightSidebarExplorerView}`

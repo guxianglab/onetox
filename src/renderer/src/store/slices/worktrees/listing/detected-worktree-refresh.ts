@@ -1,4 +1,3 @@
-import { getEnvironmentSshStateGeneration } from '../../ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '../../runtime-status/runtime-status-connection-generation'
 import {
   createDetectedWorktreeRefreshLeaseRegistry,
@@ -12,15 +11,13 @@ import {
 import type { DetectedWorktreeListResult } from '../../../../../../shared/worktree/types'
 import type {
   HostQualifiedDetectedWorktreeResult,
-  ProviderRequestId,
-  SshExecutionHostId
+  ProviderRequestId
 } from '../../../../../../shared/worktree/catalog/detected-worktree-provider-contract'
 import type {
   DetectedWorktreeRefreshOptions,
   DetectedWorktreeRefreshOutcome
 } from './worktree-slice-types'
 import { teardownMissingWorktreeTerminalsBestEffort } from '../teardown/missing-worktree-terminal-teardown'
-import { directSshAuthorityIsComplete } from './direct-ssh-authority'
 import {
   detectedWorktreeRefreshKey,
   detectedWorktreeTarget,
@@ -56,30 +53,13 @@ export function acquireDetectedWorktreeRefreshLeaseForRepo(
   options: DetectedWorktreeRefreshOptions
 ): DetectedWorktreeRefreshLease {
   const parsedHost = parseExecutionHostId(options.executionHostId)
-  if (!parsedHost || parsedHost.kind === 'runtime') {
-    throw new Error('Provider leases require a local or direct SSH execution host')
+  if (!parsedHost || parsedHost.kind !== 'local') {
+    throw new Error('Provider leases require a local execution host')
   }
   const publicKey = detectedWorktreeRefreshKey(repoId, options)
-  if (parsedHost.kind === 'local') {
-    return detectedWorktreeRefreshLeaseRegistry.acquire(
-      publicKey,
-      { repoId, executionHostId: LOCAL_EXECUTION_HOST_ID },
-      options.forceFresh
-    )
-  }
-  if (
-    !options.directSshAuthority ||
-    !directSshAuthorityIsComplete(options.directSshAuthority, parsedHost.targetId)
-  ) {
-    throw new Error('Direct SSH provider leases require exact target authority')
-  }
   return detectedWorktreeRefreshLeaseRegistry.acquire(
     publicKey,
-    {
-      repoId,
-      executionHostId: options.executionHostId as SshExecutionHostId,
-      expectedAuthority: { ...options.directSshAuthority }
-    },
+    { repoId, executionHostId: LOCAL_EXECUTION_HOST_ID },
     options.forceFresh
   )
 }
@@ -105,21 +85,11 @@ export function qualifiedProviderResultIsAdmitted(
     return false
   }
   const parsedHost = parseExecutionHostId(options.executionHostId)
-  if (parsedHost?.kind === 'local') {
-    return (
-      result.authority.kind === 'local' &&
-      result.authority.executionHostId === LOCAL_EXECUTION_HOST_ID
-    )
-  }
-  const expected = options.directSshAuthority
+  // Direct SSH hosts are gone; only the local authority admits a provider result.
   return (
-    parsedHost?.kind === 'ssh' &&
-    expected !== undefined &&
-    result.authority.kind === 'direct-ssh' &&
-    result.authority.executionHostId === options.executionHostId &&
-    result.authority.targetId === expected.targetId &&
-    result.authority.providerEpoch === expected.providerEpoch &&
-    result.authority.connectionGeneration === expected.connectionGeneration
+    parsedHost?.kind === 'local' &&
+    result.authority.kind === 'local' &&
+    result.authority.executionHostId === LOCAL_EXECUTION_HOST_ID
   )
 }
 
@@ -151,7 +121,6 @@ async function listDetectedWorktreesForRuntimeRepoOnce(
 ): Promise<DetectedWorktreeRefreshOutcome> {
   // Recompute generation-keyed coalescing key on retry so reconnect cannot join superseded scans.
   const key = detectedWorktreeRefreshKey(repoId, options)
-  const connectionGeneration = getEnvironmentSshStateGeneration(environmentId)
   const runtimeConnectionGeneration = getRuntimeEnvironmentConnectionGeneration(environmentId)
   let refresh = options.forceFresh ? undefined : runtimeDetectedWorktreeRefreshesInFlight.get(key)
   if (!refresh) {
@@ -162,10 +131,7 @@ async function listDetectedWorktreesForRuntimeRepoOnce(
   }
   try {
     const result = await refresh
-    if (
-      getEnvironmentSshStateGeneration(environmentId) !== connectionGeneration ||
-      getRuntimeEnvironmentConnectionGeneration(environmentId) !== runtimeConnectionGeneration
-    ) {
+    if (getRuntimeEnvironmentConnectionGeneration(environmentId) !== runtimeConnectionGeneration) {
       throw new Error(STALE_RUNTIME_GENERATION_ERROR)
     }
     // Each joined caller needs teardown for its own known IDs (#10562); stale catalog publications may neither merge nor stop terminals.
@@ -185,7 +151,7 @@ async function listDetectedWorktreesForRuntimeRepoOnce(
       executionHostId: options.executionHostId,
       runtimeAuthority: {
         environmentId,
-        connectionGeneration,
+        connectionGeneration: 0,
         runtimeConnectionGeneration
       }
     }

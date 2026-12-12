@@ -49,7 +49,7 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'fixture-atlas',
   folderWorkspaceId: 'fixture-atlas',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -106,7 +106,7 @@ function botChatScene(
     executionHostId: hostId,
     groupId: 'fixture-home-group',
     contentType: 'agent-session',
-    agentSessionAgent: 'claude',
+    agentSessionAgent: 'opencode',
     label,
     customLabel: label,
     color: null,
@@ -115,7 +115,7 @@ function botChatScene(
     isPinned: ruled && !side
   }
   const session: NativeChatLiveSession = {
-    agent: 'claude',
+    agent: 'opencode',
     sessionId: tab.entityId,
     status: 'ready',
     readPhase: 'ready',
@@ -202,7 +202,7 @@ function botChatScene(
             tabId={tab.id}
             worktreeId={HOME}
             groupId={tab.groupId}
-            nativeChat={{ sessionId: tab.entityId, agent: 'claude' }}
+            nativeChat={{ sessionId: tab.entityId, agent: 'opencode' }}
             focused
             colorScheme={undefined}
           />

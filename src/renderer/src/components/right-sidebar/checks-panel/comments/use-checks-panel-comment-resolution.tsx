@@ -12,14 +12,11 @@ import {
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
-import { checksPanelAsyncResultKey } from '../refresh/checks-panel-async-result-key'
 import { resolveGitLabMRDiscussionForChecks } from '../review-data/gitlab-review-client'
-import { checksPanelReviewStableKey, clearPendingPRCommentAiAck } from './pr-comments-ai-launch-ack'
-import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
-import { translate } from '@/i18n/i18n'
+import { clearPendingPRCommentAiAck } from './pr-comments-ai-launch-ack'
+import type { PRComment } from '../../../../../../shared/source-control/hosted-review/comment-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import { isReviewThreadResolutionInFlight } from '@/store/github/review-threads/review-thread-resolution-in-flight'
 import { worktreeLaunchWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 import { errorMessage } from '../../../../../../shared/errors/error-message'
@@ -29,24 +26,18 @@ type ChecksPanelCommentResolutionInput = Pick<
   ChecksPanelControllerState,
   | 'activeWorktree'
   | 'activeWorktreeId'
-  | 'asyncResultKeyRef'
-  | 'branch'
   | 'claimedCommentResolutionRef'
   | 'commentResolutionAckBusy'
   | 'commentsLoading'
   | 'detectedAgentIds'
   | 'pendingCommentResolutionRef'
   | 'repo'
-  | 'resolveReviewThread'
   | 'setAgentComposerState'
   | 'setComments'
   | 'settings'
   | 'commentResolutionLaunchAcceptedRef'
 > &
-  Pick<
-    ChecksPanelContextState,
-    'activeGitLabReview' | 'activeReview' | 'pr' | 'prCacheKey' | 'prNumber'
-  > &
+  Pick<ChecksPanelContextState, 'activeGitLabReview' | 'activeReview'> &
   Pick<ChecksPanelReviewState, 'sourceControlAiActionsVisible'>
 
 export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolutionInput) {
@@ -56,18 +47,12 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
     activeReview,
     activeWorktree,
     activeWorktreeId,
-    asyncResultKeyRef,
-    branch,
-    claimedCommentResolutionRef,
     commentResolutionAckBusy,
     commentsLoading,
     detectedAgentIds,
     pendingCommentResolutionRef,
-    pr,
-    prCacheKey,
-    prNumber,
+    claimedCommentResolutionRef,
     repo,
-    resolveReviewThread,
     setAgentComposerState,
     setComments,
     sourceControlAiActionsVisible,
@@ -115,77 +100,17 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
         }
         return true
       }
-      if (!repo || !prNumber) {
-        return false
-      }
-      // Why: skip the local optimistic flip too; the store no-ops overlapping requests.
-      if (isReviewThreadResolutionInFlight(useAppStore.getState(), threadId)) {
-        return true
-      }
-      const requestKey = checksPanelAsyncResultKey(
-        prCacheKey,
-        branch,
-        prNumber,
-        pr?.prRepo,
-        pr?.headSha
-      )
-      let previousThreadComments: PRComment[] = []
-      let ok: boolean
-      try {
-        const repoOwnerExecutionHostId = forgeOwnerHostIdForWorkspace(repo, activeWorktree)
-        setComments((prev) => {
-          previousThreadComments = prev.filter((comment) => comment.threadId === threadId)
-          return markPRCommentThreadResolved(prev, threadId, resolve)
-        })
-        ok = await resolveReviewThread(repo.path, prNumber, threadId, resolve, {
-          repoId: repo.id,
-          repoOwnerExecutionHostId,
-          prRepo: pr?.prRepo
-        })
-      } catch {
-        ok = false
-      }
-      if (!ok) {
-        // Why: a head push mid-request must not strand the optimistic state the cache re-read copied in.
-        if (
-          previousThreadComments.length > 0 &&
-          checksPanelReviewStableKey(asyncResultKeyRef.current) ===
-            checksPanelReviewStableKey(requestKey)
-        ) {
-          rollbackThread(previousThreadComments)
-        }
-        if (notifyOnFailure) {
-          toast.error(
-            translate(
-              'auto.components.right.sidebar.ChecksPanel.5788d1059d',
-              'Could not update review thread. Check the GitHub API budget.'
-            )
-          )
-        }
-      }
-      return ok
+      return false
     },
-    [
-      activeGitLabReview,
-      asyncResultKeyRef,
-      branch,
-      pr?.headSha,
-      pr?.prRepo,
-      prCacheKey,
-      prNumber,
-      repo,
-      resolveReviewThread,
-      activeWorktree,
-      setComments
-    ]
+    [activeGitLabReview, activeWorktree, repo, setComments]
   )
 
-  const canTargetPRComments = Boolean(repo && prNumber && pr?.prRepo)
+  const canTargetPRComments = Boolean(repo && activeGitLabReview)
   const commentsDisabledReason = canTargetPRComments
     ? undefined
     : t(
         'auto.components.right.sidebar.checks.panel.content.commentingRequiresGitHubPrTarget',
-        'Commenting requires a GitHub PR repository target.'
+        'Commenting requires a repository review target.'
       )
   const workspace = worktreeLaunchWorkspace(activeWorktreeId ?? '')
   const observation = useAgentMenuObservation(
@@ -245,11 +170,9 @@ export function useChecksPanelCommentResolution(model: ChecksPanelCommentResolut
           ? 'Open a PR or MR before launching an AI action.'
           : !repo
             ? 'Select a repository before launching an AI action.'
-            : activeReview.provider === 'github' && !prNumber
-              ? 'Open a GitHub PR before resolving comments.'
-              : activeReview.provider === 'gitlab' && !activeGitLabReview
-                ? 'Open a GitLab MR before resolving comments.'
-                : undefined
+            : activeReview.provider === 'gitlab' && !activeGitLabReview
+              ? 'Open a GitLab MR before resolving comments.'
+              : undefined
   return {
     handleResolve,
     canTargetPRComments,

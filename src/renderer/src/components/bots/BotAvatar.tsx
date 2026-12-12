@@ -1,4 +1,3 @@
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../shared/bot-types'
 import { useBotAvatarLook } from './bot-avatar-image'
@@ -8,10 +7,8 @@ import { parseBotAvatar } from '../../../../shared/bot-avatar'
 import { BOT_MASCOT_URLS } from './bot-mascots'
 import type { BotOutfitArt, BotPictureSize } from './bot-mascot-look'
 import type { BotOutfitSprite } from './bot-outfit-art'
-import { useBotPictureGenerating } from './avatar-generation-requests'
 
-/** The bot's picture, else its emoji, else its initial; veiled with a spinner while a new one is being
- *  made for it, from a picker open or closed. */
+/** The bot's picture, else its emoji, else its initial. */
 export function BotAvatar({
   bot,
   size,
@@ -32,7 +29,6 @@ export function BotAvatar({
       fallback={botFallback(bot)}
       className={className}
       style={style}
-      generating={useBotPictureGenerating(bot)}
     />
   )
 }
@@ -64,16 +60,13 @@ export function BotAvatarTile({
   fallback,
   outfit,
   className,
-  style,
-  generating = false
+  style
 }: {
   src: string | null
   fallback: React.ReactNode
   outfit?: BotOutfitArt | null
   className?: string
   style?: React.CSSProperties
-  /** A new picture is being made: a light veil with a spinner, the current face still showing. */
-  generating?: boolean
 }): React.JSX.Element {
   return (
     <span
@@ -91,16 +84,6 @@ export function BotAvatarTile({
         fallback
       )}
       {src && outfit ? <OutfitArt art={outfit} /> : null}
-      {generating ? <BotPictureGeneratingVeil /> : null}
-    </span>
-  )
-}
-
-/** Over a picture being replaced by one still being made. */
-export function BotPictureGeneratingVeil(): React.JSX.Element {
-  return (
-    <span className="absolute inset-0 flex items-center justify-center rounded-[inherit] bg-black/40 text-white">
-      <LoadingSpinner className="size-1/2 max-h-4 max-w-4" />
     </span>
   )
 }

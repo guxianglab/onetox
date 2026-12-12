@@ -11,7 +11,6 @@ import {
   WorktreeCardTitlePills,
   WorktreeCardTitleTime
 } from '../slots/WorktreeCardSlot'
-import { WorktreeCardVmStateBadge } from './WorktreeCardVmStateBadge'
 import { useWorktreeCardTitleStatus } from './worktree-card-title-status'
 
 const OFFLINE_SLOT_SIGNAL = { kind: 'offline' } as const
@@ -61,11 +60,7 @@ export function WorktreeCardTitleStatus(): React.JSX.Element | null {
     status.ownAttention !== null ||
     status.exceptions.some((e) => e.kind === 'needs' || e.kind === 'failed')
   const showLiveWorkInTimeSlot =
-    status.showStatus &&
-    !status.vmState &&
-    !status.offline &&
-    !hasLoudPill &&
-    status.liveWork !== null
+    status.showStatus && !status.offline && !hasLoudPill && status.liveWork !== null
   const pendingPromptLabel = t('browserTab.pendingPrompt', 'Page is waiting for a response')
   const workingLabel = t('sidebar.cardSlot.working', 'Working')
   const monitoringLabel = t('sidebar.cardSlot.monitoring', 'Monitoring')
@@ -84,13 +79,7 @@ export function WorktreeCardTitleStatus(): React.JSX.Element | null {
               <AgentQuestionIcon className="size-3.5 shrink-0" />
             </span>
           ) : null}
-          {status.vmState ? (
-            <WorktreeCardVmStateBadge
-              state={status.vmState}
-              failure={status.vmFailure}
-              className="size-3.5 p-0"
-            />
-          ) : status.offline ? (
+          {status.offline ? (
             <WorktreeCardSlot signal={OFFLINE_SLOT_SIGNAL} now={0} />
           ) : (
             <>
@@ -135,7 +124,7 @@ export function WorktreeCardTitleStatus(): React.JSX.Element | null {
             />
           )}
         </span>
-      ) : !status.offline || (status.showStatus && status.vmState) ? (
+      ) : !status.offline ? (
         <LiveTitleTime exceptions={status.exceptions} at={status.at} />
       ) : null}
     </>

@@ -29,10 +29,7 @@ function searchIn(worktrees: Worktree[], repos: Repo[]): void {
     activeWorktreeId: worktrees[0].id,
     rightSidebarOpen: true,
     rightSidebarTab: 'explorer',
-    rightSidebarExplorerView: 'files',
-    sshConnectionStates: new Map([
-      ['c1', { targetId: 'c1', status: 'connected' as const, error: null, reconnectAttempt: 0 }]
-    ])
+    rightSidebarExplorerView: 'files'
   })
   useAppStore.getState().updateFileSearchState(worktrees[0].id, { active: true })
 }

@@ -8,7 +8,7 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'example',
   folderWorkspaceId: 'fixture',
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   permissionMode: 'ask',

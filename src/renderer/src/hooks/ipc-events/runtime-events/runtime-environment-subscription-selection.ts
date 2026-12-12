@@ -1,15 +1,16 @@
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { isConnectedRuntimeHostState } from '../../../../../shared/remote-runtime/host-status/runtime-host-connection-state'
-import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import type { AppState } from '../../../store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 
 export type RuntimeEnvironmentStoreSyncState = Pick<
   AppState,
-  'runtimeEnvironments' | 'settings' | 'sshStateByEnvironment'
-> & { runtimeStatusByEnvironmentId: RuntimeStatuses }
+  'runtimeEnvironments' | 'settings'
+> & {
+  runtimeStatusByEnvironmentId: RuntimeStatuses
+}
 
 export function pickRuntimeEnvironmentSyncState(
   state: AppState,
@@ -18,7 +19,6 @@ export function pickRuntimeEnvironmentSyncState(
   return {
     runtimeEnvironments: state.runtimeEnvironments,
     settings: state.settings,
-    sshStateByEnvironment: state.sshStateByEnvironment,
     runtimeStatusByEnvironmentId: statuses
   }
 }
@@ -39,7 +39,6 @@ export function runtimeEnvironmentSyncWrites(
     if (
       statuses === previousStatuses &&
       state.runtimeEnvironments === previous.runtimeEnvironments &&
-      state.sshStateByEnvironment === previous.sshStateByEnvironment &&
       state.settings === previous.settings
     ) {
       return
@@ -106,7 +105,6 @@ export function canSkipRuntimeEnvironmentStoreSync(
   return (
     state.runtimeEnvironments === previousState.runtimeEnvironments &&
     state.runtimeStatusByEnvironmentId === previousState.runtimeStatusByEnvironmentId &&
-    state.sshStateByEnvironment === previousState.sshStateByEnvironment &&
     getActiveRuntimeEnvironmentId(state) === getActiveRuntimeEnvironmentId(previousState)
   )
 }
@@ -116,7 +114,7 @@ export function buildRuntimeClientEventEnvironmentKey(environmentIds: string[]):
     .sort()
     .map(
       (environmentId) =>
-        `${environmentId}:${getRuntimeEnvironmentConnectionGeneration(environmentId)}:${getEnvironmentSshStateGeneration(environmentId)}:${getRuntimeEnvironmentRevision(environmentId) ?? 'unknown'}`
+        `${environmentId}:${getRuntimeEnvironmentConnectionGeneration(environmentId)}:${getRuntimeEnvironmentRevision(environmentId) ?? 'unknown'}`
     )
     .join('\u0000')
 }
@@ -127,13 +125,6 @@ function getNewlyConnectedRuntimeEnvironmentIds(
 ): string[] {
   const known = new Set(previous)
   return [...new Set(next)].filter((environmentId) => !known.has(environmentId))
-}
-
-function getNewlyDisconnectedRuntimeEnvironmentIds(
-  previous: readonly string[],
-  next: readonly string[]
-): string[] {
-  return getNewlyConnectedRuntimeEnvironmentIds(next, previous)
 }
 
 function getRuntimeProjectRefreshEnvironmentIds(args: {
@@ -157,7 +148,6 @@ type RuntimeEnvironmentStoreSyncSubscriberDeps = {
   getDesiredEnvironmentIds: (state: RuntimeEnvironmentStoreSyncState) => string[]
   getReachableEnvironmentIds: (state: RuntimeEnvironmentStoreSyncState) => string[]
   requestProjectRefresh: (environmentId: string) => void
-  markEnvironmentSshStateStale: (environmentId: string) => void
   sync: (recoveryEnvironmentIds?: readonly string[]) => void
 }
 
@@ -177,7 +167,6 @@ export function createRuntimeEnvironmentStoreSyncSubscriber(
   let handlingStoreWrite = false
 
   return (state, previousState) => {
-    // The outer pass incorporates synchronous SSH-stale publication; suppress re-entry so that transition syncs once.
     if (handlingStoreWrite || canSkipRuntimeEnvironmentStoreSync(state, previousState)) {
       return
     }
@@ -192,21 +181,13 @@ export function createRuntimeEnvironmentStoreSyncSubscriber(
         previousReachable: reachableEnvironmentIds,
         nextReachable: nextReachableEnvironmentIds
       })
-      const disconnectedEnvironmentIds = getNewlyDisconnectedRuntimeEnvironmentIds(
-        reachableEnvironmentIds,
-        nextReachableEnvironmentIds
-      )
 
       desiredEnvironmentIds = nextDesiredEnvironmentIds
       reachableEnvironmentIds = nextReachableEnvironmentIds
       for (const environmentId of refreshEnvironmentIds) {
         deps.requestProjectRefresh(environmentId)
       }
-      for (const environmentId of disconnectedEnvironmentIds) {
-        deps.markEnvironmentSshStateStale(environmentId)
-      }
 
-      // Capture SSH generation after disconnect invalidation advances it, in the same replacement sync.
       const nextDesiredEnvironmentKey = deps.buildEnvironmentKey(desiredEnvironmentIds)
       const nextReachableEnvironmentKey = deps.buildEnvironmentKey(reachableEnvironmentIds)
       if (
@@ -225,25 +206,17 @@ export function createRuntimeEnvironmentStoreSyncSubscriber(
 }
 
 type RuntimeClientEventReplayInvalidationDeps = {
-  getSshStateReference: () => RuntimeEnvironmentStoreSyncState['sshStateByEnvironment']
   refreshRuntimeStatus: () => void
   requestProjectRefresh: () => void
-  markEnvironmentSshStateStale: () => void
-  hydrateEnvironmentSshState: () => Promise<unknown>
   sync: () => void
 }
 
-/** Replay gaps advance SSH generation; tracked-bucket publication syncs via subscriber, while empty/already-stale buckets need explicit sync. */
+/** Tracked-bucket publication syncs via subscriber; empty/already-stale buckets need explicit sync. */
 export function invalidateRuntimeClientEventReplay(
   deps: RuntimeClientEventReplayInvalidationDeps
 ): void {
   // Re-probe after reconnect or the host can stay visually disconnected while RPCs/terminals work.
   deps.refreshRuntimeStatus()
   deps.requestProjectRefresh()
-  const previousSshStateReference = deps.getSshStateReference()
-  deps.markEnvironmentSshStateStale()
-  if (deps.getSshStateReference() === previousSshStateReference) {
-    deps.sync()
-  }
-  void deps.hydrateEnvironmentSshState().catch(() => {})
+  deps.sync()
 }

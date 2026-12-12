@@ -1,4 +1,3 @@
-import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/class-names'
@@ -19,10 +18,7 @@ import {
   sortPRCommentGroupsByRecency
 } from '@/lib/source-control/review/comments/pr-comment-action-state'
 import { getPRCommentPresentationClasses } from './pr-comment-presentation'
-import type {
-  GitHubReactionContent,
-  PRComment
-} from '../../../../../../shared/github/comments/comment-types'
+import type { PRComment } from '../../../../../../shared/source-control/hosted-review/comment-types'
 import {
   RightPanelCommentComposer,
   type RightPanelCommentSubmitResult
@@ -51,8 +47,6 @@ export function getPRCommentsListDisplayModeLabel(
 }
 
 export type PRCommentsListProps = {
-  imageUploadAddress?: GitHubImageIntake['address']
-  editImageUploadAddress?: GitHubImageIntake['address']
   comments: PRComment[]
   /** Set when the last read failed; replaces the empty-list copy. */
   commentsError?: string | null
@@ -66,32 +60,18 @@ export type PRCommentsListProps = {
   resolveCommentsWithAIDisabledReason?: string
   onAddComment?: (body: string) => Promise<RightPanelCommentSubmitResult>
   onResolveSelectedCommentsWithAI?: (groups: PRCommentGroup[]) => void
-  onReply?: (comment: PRComment, body: string) => Promise<RightPanelCommentSubmitResult>
   onResolve?: (threadId: string, resolve: boolean) => boolean | Promise<boolean>
-  onEditComment?: (comment: PRComment, body: string) => Promise<boolean>
-  onDeleteComment?: (comment: PRComment) => void | Promise<void>
-  onSetReaction?: (
-    comment: PRComment,
-    content: GitHubReactionContent,
-    reacted: boolean
-  ) => Promise<boolean>
   onOpenLocation?: (path: string, line: number) => void
 }
 
 export function useCommentsListState({
-  imageUploadAddress,
-  editImageUploadAddress,
   comments,
   commentsDisabled,
   commentsDisabledReason,
   selectionContextKey,
   selectionClearRequest,
   onAddComment,
-  onReply,
   onResolve,
-  onEditComment,
-  onDeleteComment,
-  onSetReaction,
   onResolveSelectedCommentsWithAI,
   onOpenLocation
 }: PRCommentsListProps) {
@@ -248,28 +228,15 @@ export function useCommentsListState({
       !isSelectingForAI
     return (
       <PRCommentGroupView
-        imageUploadAddress={imageUploadAddress}
-        editImageUploadAddress={editImageUploadAddress}
         key={groupId}
         group={group}
         botAuthorOverrides={botAuthorOverrides}
-        replyingCommentId={replyingCommentId}
         selectionControl={renderSelectionControl(group)}
         actionState={actionState}
         isQueued={isQueued}
         now={now}
-        replyDisabled={commentsDisabled}
-        replyDisabledReason={commentsDisabledReason}
         presentation={presentation}
         onResolve={onResolve}
-        onStartReply={setReplyingCommentId}
-        onCancelReply={(commentId) =>
-          setReplyingCommentId((current) => (current === commentId ? null : current))
-        }
-        onReply={onReply}
-        onEditComment={onEditComment}
-        onDeleteComment={onDeleteComment}
-        onSetReaction={onSetReaction}
         onQueueForAgent={canQueue ? () => addGroupToSelection(groupId) : undefined}
         onOpenLocation={onOpenLocation}
       />
@@ -281,7 +248,6 @@ export function useCommentsListState({
       className={cn(empty ? 'px-3 py-2' : 'border-t border-border px-3 py-2')}
     >
       <RightPanelCommentComposer
-        imageUploadAddress={imageUploadAddress}
         placeholder={
           empty
             ? t(

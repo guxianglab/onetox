@@ -194,7 +194,7 @@ describe.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)('anchored terminal tab creation', () =
       worktreeId: WT,
       tabId: 'agent-tab-1',
       leafId: '33333333-3333-4333-8333-333333333333',
-      launchAgent: 'claude',
+      launchAgent: 'opencode',
       viewMode: 'terminal',
       viewer: 'none',
       placement: { afterTabId: 't1' }

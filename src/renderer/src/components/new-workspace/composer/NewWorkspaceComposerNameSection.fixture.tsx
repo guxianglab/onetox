@@ -30,10 +30,8 @@ function BranchReusePreview({
         onRepoChange={() => {}}
         name={name}
         onNameValueChange={setName}
-        onSmartGitHubItemSelect={() => {}}
         onSmartGitLabItemSelect={() => {}}
         onSmartBranchSelect={() => {}}
-        onSmartLinearIssueSelect={() => {}}
         smartNameSelection={buildWorkspaceSourceSelection({ linkedWorkItem: null, baseBranch })}
         onClearSmartNameSelection={() => {}}
         selectedRepoRequiresConnection={false}

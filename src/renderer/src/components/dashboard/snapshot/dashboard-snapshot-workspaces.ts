@@ -12,7 +12,6 @@ import {
   getWorktreeExecutionHostId,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { folderWorkspaceToWorktree } from '../../../../../shared/folder-workspaces/folder-workspace-worktree'
@@ -38,20 +37,12 @@ export type ActiveDashboardWorkspace = {
 
 /** Metadata-free reads use only repos/worktreesByRepo/folderWorkspaces/projectGroups; widen the bucket-count memo key whenever this ungated set grows. */
 export type DashboardWorkspaceState = Pick<AppState, 'repos' | 'worktreesByRepo'> &
-  Partial<
-    Pick<
-      AppState,
-      'folderWorkspaces' | 'projectGroups' | 'runtimeEnvironments' | 'settings' | 'sshTargetLabels'
-    >
-  >
+  Partial<Pick<AppState, 'folderWorkspaces' | 'projectGroups' | 'runtimeEnvironments' | 'settings'>>
 
 function buildHostLabelLookup(
   state: DashboardWorkspaceState
 ): ReadonlyMap<ExecutionHostId, string> {
   const labels = new Map<ExecutionHostId, string>()
-  for (const [targetId, label] of state.sshTargetLabels ?? []) {
-    labels.set(toSshExecutionHostId(targetId), label)
-  }
   for (const environment of state.runtimeEnvironments ?? []) {
     labels.set(toRuntimeExecutionHostId(environment.id), environment.name)
   }

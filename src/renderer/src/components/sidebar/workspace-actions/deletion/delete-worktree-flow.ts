@@ -9,9 +9,6 @@ import {
   showWorkspaceListChangedToast
 } from '../../worktree-list/listing/stale-workspace-list-toast'
 import { getWorkspaceDeleteLineage } from './workspace-delete-lineage'
-import { resolveSshWorkspaceForget } from './ssh-workspace-forget-resolution'
-import { resolveWorktreeOperationRouteForHost } from '@/lib/workspace/ownership/worktree-operation-route'
-import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
@@ -57,35 +54,6 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
     state.clearWorktreeDeleteState(worktreeId, target.hostId)
   } else {
     state.clearWorktreeDeleteState(worktreeId)
-  }
-
-  // This app's own SSH rows can only be forgotten; paired clients lack desktop SSH metadata, so their RPC must handle deletion instead.
-  const matchingRepos = state.repos.filter((entry) => entry.id === target.repoId)
-  const repo = target.hostId
-    ? findRepoForHost(matchingRepos, target.repoId, { hostId: target.hostId })
-    : matchingRepos.length === 1
-      ? matchingRepos[0]
-      : null
-  const sshResolution = isPairedWebClientWindow()
-    ? { kind: 'not-ssh' as const }
-    : resolveSshWorkspaceForget({
-        route: resolveWorktreeOperationRouteForHost(
-          state,
-          worktreeId,
-          getWorktreeExecutionHostId(target, repo ?? undefined)
-        ),
-        sshTargetLabels: state.sshTargetLabels
-      })
-  if (sshResolution.kind !== 'not-ssh') {
-    // Metadata-only forgetting cannot fail on registered lineage children, so skip their removal warning.
-    state.openModal('forget-ssh-workspace', {
-      worktreeId,
-      // Why (STA-11912): a same-id replacement must not inherit this confirmation.
-      worktreeDeleteIdentities: toWorktreeDeleteIdentities([target]),
-      displayName: target.displayName,
-      resolution: sshResolution
-    })
-    return
   }
 
   const deleteLineage = getWorkspaceDeleteLineage(

@@ -39,15 +39,15 @@ function frame(agent: TuiAgent, patch: Partial<PendingWorktreeCreation> = {}) {
   })
 }
 
-export const antigravityCreatingWorktree = frame('antigravity')
+export const opencodeCreatingWorktree = frame('opencode')
 
 export const deepSeekCheckingOut = frame('dsh', {
   checkoutProgress: { percent: 62, completed: 1_240, total: 2_000 }
 })
 
-export const runtimeHostSettingUp = frame('codex', { indeterminate: true })
+export const runtimeHostSettingUp = frame('opencode2', { indeterminate: true })
 
-export const openingChat = frame('claude', {
+export const openingChat = frame('opencode', {
   chatInputHandedOff: true,
   chatHandedOffAt: Date.now() - 1_000
 })

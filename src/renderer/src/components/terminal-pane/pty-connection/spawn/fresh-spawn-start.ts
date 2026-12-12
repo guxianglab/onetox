@@ -25,7 +25,6 @@ import { releaseDeferredCwdFence } from './deferred-spawn-release'
 import { mainRunsPaneStart } from './main-starts-pane'
 import { isClosedPaneRefusal } from '../../../../../../shared/workspace-layout/closed-pane-spawn-refusal'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
-import * as codexRestart from '@/lib/agent-session/accounts/windows-codex-restart-refusal'
 
 export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
   const startFreshSpawn = (
@@ -76,8 +75,6 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
     const visibleAtSpawn = session.deps.isVisibleRef.current === true
     let ownerRefused = false
     let paneClosed = false
-    let claimedReplacedPtyId: string | null = null
-    let keptReplacedPtyId: string | null = null
     const activeStartup = coldRestoreOverride ?? effectiveStartup
     const outputCallbacks = session.captureTransportOutputCallbacks(
       (message: string) => {
@@ -86,12 +83,6 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
           return
         }
         ownerRefused ||= isPaneOwnerRefusal(message)
-        paneClosed ||= codexRestart.handleWindowsCodexRestartError(
-          message,
-          claimedReplacedPtyId,
-          session,
-          () => (keptReplacedPtyId = claimedReplacedPtyId)
-        )
       },
       toProcessExitStartup(activeStartup),
       activeStartup
@@ -104,13 +95,6 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
         session.clearRegisteredStartupLaunchConfig(activeStartup)
       }
     }
-    const restoreKept = (id: string) =>
-      codexRestart.settleKeptWindowsCodexRestartPty(
-        id,
-        session,
-        outputCallbacks.generation,
-        cleanupUnbound
-      )
     const spawnedRaw = session.transport.connect({
       url: '',
       cols: session.cols,
@@ -137,7 +121,7 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
       resumeSpawnIntent:
         visibleAtSpawn || session.userRestart ? 'user-resume' : 'automatic-restore',
       ...(session.userRestart
-        ? { claimReplacedPtyId: () => (claimedReplacedPtyId = session.claimPendingReplacedPtyId()) }
+        ? { claimReplacedPtyId: () => session.claimPendingReplacedPtyId() }
         : {}),
       shouldContinue: () =>
         !session.disposed &&
@@ -151,9 +135,6 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
       .finally(() => (session.transportConnectInFlightSince = null))
     const trackedPromise: Promise<string | null> = Promise.resolve(spawnedRaw)
       .then(async (spawnedPtyId) => {
-        if (keptReplacedPtyId) {
-          return restoreKept(keptReplacedPtyId)
-        }
         if (outputCallbacks.generation !== session.transportStreamGeneration) {
           session.finishReattachLiveDataDeferral(false, outputCallbacks.generation)
           clearPreSignaledSerializer()
@@ -253,12 +234,6 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
             sampleVisibleForegroundAgent: true
           })
         }
-        void codexRestart.notifyKeptOldAccount(
-          resolvedPtyId,
-          claimedReplacedPtyId,
-          activeStartup,
-          session.transportOptions
-        )
         session.reconcilePtySizeAfterSpawn(resolvedPtyId, session.cols, session.rows)
         const gen = await preSignalPromise
         // Bound PTYs own their serializer even after rejected declaration; generation only settles pending declaration state.
@@ -273,14 +248,8 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
       })
       .catch(async (error: unknown) => {
         const message = error instanceof Error ? error.message : String(error)
-        if (claimedReplacedPtyId && codexRestart.isWindowsCodexRestartKeptRunning(message)) {
-          paneClosed = true
-          return restoreKept(claimedReplacedPtyId)
-        }
         const refused =
-          isPaneOwnerRefusal(message) ||
-          (ORCA_LAYOUT_OWNER_IS_MAIN && isClosedPaneRefusal(message)) ||
-          codexRestart.readWindowsCodexRestartRefusal(message) !== null
+          isPaneOwnerRefusal(message) || (ORCA_LAYOUT_OWNER_IS_MAIN && isClosedPaneRefusal(message))
         if (!ownerRefused && refused) {
           outputCallbacks.callbacks.onError(message)
         }

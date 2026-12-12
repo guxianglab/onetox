@@ -28,7 +28,7 @@ const homeless: Bot = {
   hostId: 'local',
   folder: 'ada',
   folderWorkspaceId: 'fw-ada',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: mascotAvatar('A1'),
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

@@ -190,7 +190,7 @@ describe('evaluateLaunchDraftBeforePaste hook-added Enter guard', () => {
     const pending = pasteDraftToAgentPtyWhenReady({
       ptyId: 'pty-local-1',
       content: 'echo run-me',
-      agent: 'claude',
+      agent: 'opencode',
       submit: false,
       forcePaste: true
     })

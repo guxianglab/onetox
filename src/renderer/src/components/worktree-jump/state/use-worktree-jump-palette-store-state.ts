@@ -121,7 +121,7 @@ export function useWorktreeJumpPaletteStoreState({
   const { ptyIdsByTabId, terminalLayoutsByTabId, tabsByWorktree } = useAppStore(
     useShallow((state) => selectPaletteStatusInputs(state, paletteStatusInputsActive))
   )
-  const { prCache, issueCache, hostedReviewCache } = useAppStore(
+  const { hostedReviewCache } = useAppStore(
     useShallow((state) => selectWorktreePaletteCacheInputs(state, paletteStatusInputsActive))
   )
   const migrationUnsupportedByPtyId = useAppStore((state) => state.migrationUnsupportedByPtyId)
@@ -176,8 +176,6 @@ export function useWorktreeJumpPaletteStoreState({
   const worktreeVisibilityDefaultsByHost = useAppStore(
     (state) => state.worktreeVisibilityDefaultsByHost
   )
-  const sshTargetLabels = useAppStore((state) => state.sshTargetLabels)
-  const sshConnectionStates = useAppStore((state) => state.sshConnectionStates)
   const runtimeEnvironments = useAppStore((state) => state.runtimeEnvironments)
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
   const hideDefaultBranchWorkspace = useAppStore((state) => state.hideDefaultBranchWorkspace)
@@ -231,8 +229,6 @@ export function useWorktreeJumpPaletteStoreState({
     ptyIdsByTabId,
     terminalLayoutsByTabId,
     tabsByWorktree,
-    prCache,
-    issueCache,
     hostedReviewCache,
     migrationUnsupportedByPtyId,
     activeView,
@@ -260,8 +256,6 @@ export function useWorktreeJumpPaletteStoreState({
     paneForegroundAgentByPaneKey,
     settings,
     worktreeVisibilityDefaultsByHost,
-    sshTargetLabels,
-    sshConnectionStates,
     runtimeEnvironments,
     runtimeStatusByEnvironmentId,
     hideDefaultBranchWorkspace,

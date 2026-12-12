@@ -1,13 +1,5 @@
 import React, { useCallback } from 'react'
-import {
-  GitPullRequest,
-  Laptop,
-  Mail,
-  MessageSquare,
-  ShieldAlert,
-  ShieldOff,
-  SquarePen
-} from 'lucide-react'
+import { Laptop, ShieldAlert, ShieldOff } from 'lucide-react'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { DialogDescription } from '@/components/ui/dialog'
 import { translate } from '@/i18n/i18n'
@@ -19,15 +11,14 @@ import { botAccessGrantFacts, type BotAccessGrant } from '../../../../shared/bot
 import { BOT_ACCESS_COPY } from '../../../../shared/bots/bot-access-copy'
 import {
   botAccessConfirm,
-  type BotAccessConfirmRow,
-  type BotAccessConnector
+  type BotAccessConfirmRow
 } from '../../../../shared/bots/bot-access-reach'
 import { useBotAccessSignals } from './BotAccessReach'
 import { useBotAccessPlace } from './use-bot-access-place'
 
-/** The grant, and the bot and connector whose reach the confirm lists. */
+/** The grant, and the bot whose reach the confirm lists. */
 export type BotAccessConfirm = BotAccessGrant & {
-  details: { bot: Bot; connector: BotAccessConnector }
+  details: { bot: Bot }
 }
 
 // Fixed palette values, not theme tokens: the security surface keeps plugin themes from restyling them.
@@ -48,13 +39,10 @@ function useAccessConfirm(grant: BotAccessConfirm): ReturnType<typeof botAccessC
   const asked = grant.details.bot
   // The bot as listed now, so a setting changed while this is open shows; the people stay as asked.
   const listed = useHostBots(asked.hostId).find((bot) => bot.id === asked.id)
-  const { permission, google, googleUnknown } = useBotAccessSignals(listed ?? asked)
+  const { permission } = useBotAccessSignals(listed ?? asked)
   return botAccessConfirm({
-    // No longer listed: its settings can't be read, so it may never ask and Google may reach anything.
-    permission: listed ? permission : { mode: null, fellBackFrom: null },
-    connector: grant.details.connector,
-    // Unknown counts: until the status loads, Google may reach anything.
-    google: !listed || google.length > 0 || googleUnknown
+    // No longer listed: its settings can't be read, so it may never ask.
+    permission: listed ? permission : { mode: null, fellBackFrom: null }
   })
 }
 
@@ -98,40 +86,6 @@ function AccessWho({
 }
 
 // Literal keys, so a language pack can't reword what this security prompt says (protected copy).
-function connectorRow(
-  t: Translate,
-  connector: BotAccessConnector,
-  name: string
-): { text: string; Icon: React.ElementType } {
-  switch (connector) {
-    case 'slack':
-      return {
-        text: t('bots.access.reachSlack', BOT_ACCESS_COPY.reachSlack, { name }),
-        Icon: MessageSquare
-      }
-    case 'discord':
-      return {
-        text: t('bots.access.reachDiscord', BOT_ACCESS_COPY.reachDiscord, { name }),
-        Icon: MessageSquare
-      }
-    case 'telegram':
-      return {
-        text: t('bots.access.reachTelegram', BOT_ACCESS_COPY.reachTelegram, { name }),
-        Icon: MessageSquare
-      }
-    case 'github':
-      return {
-        text: t('bots.access.confirmGitHub', BOT_ACCESS_COPY.confirmGitHub),
-        Icon: GitPullRequest
-      }
-    case 'linear':
-      return {
-        text: t('bots.access.confirmLinear', BOT_ACCESS_COPY.confirmLinear),
-        Icon: SquarePen
-      }
-  }
-}
-
 function rowWords(
   t: Translate,
   grant: BotAccessConfirm,
@@ -166,10 +120,6 @@ function rowWords(
         Icon: ShieldAlert
       }
     }
-    case 'google':
-      return { text: t('bots.access.confirmGoogle', BOT_ACCESS_COPY.confirmGoogle), Icon: Mail }
-    case 'connector':
-      return connectorRow(t, row.connector, grant.botName)
   }
 }
 
@@ -222,8 +172,8 @@ function AccessFacts({ grant }: { grant: BotAccessConfirm }): React.JSX.Element 
 }
 
 /** Adding people lets them drive the bot, and through it this computer, so it is always confirmed first. */
-// Each confirm mounts its own tile and facts, so each reads Google afresh, even one queued right
-// behind another while the dialog stays open.
+// Each confirm mounts its own tile and facts, so each reads the bot's settings afresh, even one
+// queued right behind another while the dialog stays open.
 let confirmsOpened = 0
 function nextConfirmKey(): number {
   confirmsOpened += 1

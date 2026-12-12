@@ -17,16 +17,10 @@ type NewWorkspaceComposerNameSectionProps = Pick<
   | 'onRepoChange'
   | 'name'
   | 'onNameValueChange'
-  | 'onSmartGitHubItemSelect'
   | 'onSmartGitLabItemSelect'
   | 'onSmartBranchSelect'
-  | 'onSmartLinearIssueSelect'
-  | 'onSmartJiraIssueSelect'
-  | 'onOpenJiraSettings'
   | 'smartNameSelection'
   | 'onClearSmartNameSelection'
-  | 'smartNameGitHubSourceContext'
-  | 'smartNameJiraSourceContext'
   | 'selectedRepoRequiresConnection'
   | 'selectedRepoIsGit'
   | 'branchesEnabled'
@@ -59,16 +53,10 @@ export function NewWorkspaceComposerNameSection({
   onRepoChange,
   name,
   onNameValueChange,
-  onSmartGitHubItemSelect,
   onSmartGitLabItemSelect,
   onSmartBranchSelect,
-  onSmartLinearIssueSelect,
-  onSmartJiraIssueSelect,
-  onOpenJiraSettings,
   smartNameSelection,
   onClearSmartNameSelection,
-  smartNameGitHubSourceContext,
-  smartNameJiraSourceContext,
   selectedRepoRequiresConnection,
   selectedRepoIsGit,
   branchesEnabled = true,
@@ -129,16 +117,10 @@ export function NewWorkspaceComposerNameSection({
         onRepoChange={onRepoChange}
         value={name}
         onValueChange={onNameValueChange}
-        onGitHubItemSelect={onSmartGitHubItemSelect}
         onGitLabItemSelect={onSmartGitLabItemSelect}
         onBranchSelect={onSmartBranchSelect}
-        onLinearIssueSelect={onSmartLinearIssueSelect}
-        onJiraIssueSelect={onSmartJiraIssueSelect}
-        onOpenJiraSettings={onOpenJiraSettings}
         selectedSource={smartNameSelection}
         onClearSelectedSource={onClearSmartNameSelection}
-        githubSourceContext={smartNameGitHubSourceContext}
-        jiraSourceContext={smartNameJiraSourceContext}
         disabled={selectedRepoRequiresConnection}
         disabledPlaceholder={t(
           'auto.components.NewWorkspaceComposerCard.connectProjectFirst',

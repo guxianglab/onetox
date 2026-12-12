@@ -1,11 +1,10 @@
 import { prepareRendererForAppRestart } from '../../../../shared/app-lifecycle/shutdown/renderer-restart-preparation'
 import { ORCA_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
-import {
-  ORCA_APP_RESTART_ABORTED_EVENT,
-  ORCA_APP_RESTART_STARTED_EVENT
-} from '../../../../shared/updater/updater-renderer-events'
 
 // Bare reloads are vetoed by dirty tabs; restart preparation backs them up first.
+// Local names: only prepareRendererForAppRestart dispatches them; nothing else subscribes.
+const APP_RESTART_STARTED_EVENT = 'orca:app-restart-started'
+const APP_RESTART_ABORTED_EVENT = 'orca:app-restart-aborted'
 
 export type LazyChunkRecoveryReloadOutcome =
   /** Hot-exit backup or the session checkpoint refused; unsaved work stays put. */
@@ -54,64 +53,18 @@ function waitForRefusedNavigation(win: Window): RefusedNavigationWait {
 const awaitBridgeCheckpoint = (): Promise<void> =>
   window.api?.app?.awaitBeforeUnloadCheckpoint?.() ?? Promise.resolve()
 
-// Paired web answers false and a main without the handler rejects; both keep the reload path.
-async function isInstalledBundleReplaced(): Promise<boolean> {
-  try {
-    return (await window.api?.app?.isInstalledBundleReplaced()) === true
-  } catch {
-    return false
-  }
-}
-
-// A reload would boot the newly installed renderer against this old main process and never mount.
-async function requestRestartForReplacedBundle(
-  win: Window,
-  canRecover?: () => boolean
-): Promise<LazyChunkRecoveryAttemptOutcome> {
-  if (canRecover?.() === false) {
-    return 'recovery-withdrawn'
-  }
-  try {
-    // restart() runs the same backup and checkpoint, and unwinds the restart latch if they fail.
-    await window.api.app.restart()
-  } catch {
-    return 'checkpoint-refused'
-  }
-  // In the main window restart() resolves after preparation, so the grace window covers only the quit.
-  // A space or pop-out window's restart() resolves at the hand-off: the grace window also covers the
-  // main window's preparation, and a veto there, which only the main window hears, settles 'never-landed'.
-  return waitForRefusedNavigation(win).outcome
-}
-
 /**
- * Resolves only if the navigation is refused; a landed reload destroys this document. Once the
- * installed bundle was replaced, recovers through an app restart instead of a reload.
+ * Resolves only if the navigation is refused; a landed reload destroys this document.
  */
-export function requestLazyChunkRecoveryReload(
-  win: Window,
-  awaitCheckpoint?: () => Promise<void>
-): Promise<LazyChunkRecoveryReloadOutcome>
-/**
- * Re-checks canRecover after reload preparation, which can outlast every requester of the chunk.
- * A replaced-bundle restart checks it only before restart(): every later chunk load fails anyway.
- */
-export function requestLazyChunkRecoveryReload(
-  win: Window,
-  awaitCheckpoint: (() => Promise<void>) | undefined,
-  canRecover: (() => boolean) | undefined
-): Promise<LazyChunkRecoveryAttemptOutcome>
 export async function requestLazyChunkRecoveryReload(
   win: Window,
   awaitCheckpoint: () => Promise<void> = awaitBridgeCheckpoint,
-  canRecover?: () => boolean
-): Promise<LazyChunkRecoveryAttemptOutcome> {
-  if (await isInstalledBundleReplaced()) {
-    return requestRestartForReplacedBundle(win, canRecover)
-  }
+  _canRecover?: () => boolean
+): Promise<LazyChunkRecoveryReloadOutcome> {
   try {
     await prepareRendererForAppRestart(win, {
-      startedEventName: ORCA_APP_RESTART_STARTED_EVENT,
-      abortedEventName: ORCA_APP_RESTART_ABORTED_EVENT,
+      startedEventName: APP_RESTART_STARTED_EVENT,
+      abortedEventName: APP_RESTART_ABORTED_EVENT,
       awaitCheckpoint
     })
   } catch {
@@ -121,19 +74,13 @@ export async function requestLazyChunkRecoveryReload(
 
   let cancelRefusalWait = (): void => undefined
   try {
-    if (canRecover?.() === false) {
-      // Nobody still needs the chunk, so leave the window alone; finally unwinds the restart latch.
-      return 'recovery-withdrawn'
-    }
     const refused = waitForRefusedNavigation(win)
     cancelRefusalWait = refused.cancel
     win.location.reload()
-    return await refused.outcome
+    return (await refused.outcome) as LazyChunkRecoveryReloadOutcome
   } catch {
     return 'request-failed'
   } finally {
     cancelRefusalWait()
-    // A surviving document must not retain the restart latch.
-    win.dispatchEvent(new Event(ORCA_APP_RESTART_ABORTED_EVENT))
   }
 }

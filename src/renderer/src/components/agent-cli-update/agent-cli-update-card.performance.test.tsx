@@ -59,10 +59,10 @@ describe('agent CLI update card work', () => {
             index === 0
               ? [
                   {
-                    agent: 'claude',
+                    agent: 'opencode',
                     installedVersion: '1',
                     latestVersion: '2',
-                    command: 'claude update',
+                    command: 'opencode update',
                     runnable: true
                   }
                 ]
@@ -128,10 +128,10 @@ describe('agent CLI update card work', () => {
         {
           updates: [
             {
-              agent: 'claude',
+              agent: 'opencode',
               installedVersion: '1',
               latestVersion: '2',
-              command: 'claude update',
+              command: 'opencode update',
               runnable: true
             }
           ],
@@ -162,7 +162,7 @@ describe('agent CLI update card work', () => {
   })
 
   it.each(SIZES)('reads the seen list once to hold back %i dismissed releases', (count) => {
-    const keys = Array.from({ length: count }, (_, index) => `env\nclaude\n1.0.${index}`)
+    const keys = Array.from({ length: count }, (_, index) => `env\nopencode\n1.0.${index}`)
     const counter = { reads: 0 }
     const memory = { closedAt: 0, seen: countedList(keys, counter) }
     expect(agentCliUpdateCardWait(keys, memory, 1)).toBeNull()

@@ -42,7 +42,6 @@ export type FolderWorkspaceRowContext = {
   worktreeMap: Map<string, Worktree>
   /** selectSidebarChildrenByParentIdentity */
   childrenByParentIdentity: ReadonlyMap<string, readonly Worktree[]>
-  prCache: AppState['prCache'] | null
   hostedReviewCache: AppState['hostedReviewCache'] | null
   getCachedFolderWorkspacePathStatus: (request: {
     scope: 'folder-workspace'
@@ -107,7 +106,6 @@ export function renderFolderWorkspaceOption(args: {
     childrenByParentIdentity: ctx.childrenByParentIdentity,
     repoMap: ctx.repoMap,
     hostedReviewCache: ctx.hostedReviewCache,
-    prCache: ctx.prCache,
     settings: ctx.settings
   })
   const geometry = getFolderWorkspaceRowGeometry({

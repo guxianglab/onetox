@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseWorkspaceAttachmentInput } from './worktree-attachment-editing'
 
 function readReference(url: string): string | null {
-  const item = parseWorkspaceAttachmentInput(url, 'github-pr')
+  const item = parseWorkspaceAttachmentInput(url, 'gitea-pr')
   return item && `${item.provider} ${item.type} ${item.number}`
 }
 

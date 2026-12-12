@@ -7,7 +7,6 @@ import {
   type RefObject
 } from 'react'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
-import { registerDictationInputOwner } from '../../../dictation/dictation-insertion-target'
 import { routeNativeChatRootKeyToInput } from './native-chat-root-key-routing'
 import { shouldFocusNativeChatPaneFromPointerTarget } from './native-chat-typing-redirect'
 import {
@@ -26,7 +25,7 @@ function sheetCoversComposer(root: HTMLElement | null): boolean {
 // Floating panels can reveal a chat beside the workspace’s chat.
 const revealedChatRoots = new Set<HTMLElement>()
 
-/** Route revealed-pane typing/dictation to its input when focus is unowned or within that chat. */
+/** Route revealed-pane typing to its input when focus is unowned or within that chat. */
 export function useNativeChatRootInputRouting(
   args: Omit<NativeChatComposerRevealFocusArgs, 'scheduleFrame'> & {
     questionAnswerInputRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>
@@ -64,15 +63,9 @@ export function useNativeChatRootInputRouting(
     }
     revealedChatRoots.add(root)
     root.ownerDocument.addEventListener('keydown', onKeyDown)
-    const releaseDictation = registerDictationInputOwner(root, {
-      focusInput: () =>
-        void nativeChatComposerDestination(rootRef.current, composerRef.current)?.focus(),
-      ownsOutsideFocus: ownsUnfocusedInput
-    })
     return () => {
       revealedChatRoots.delete(root)
       root.ownerDocument.removeEventListener('keydown', onKeyDown)
-      releaseDictation()
     }
   }, [composerRef, questionAnswerInputRef, revealed, rootRef])
 

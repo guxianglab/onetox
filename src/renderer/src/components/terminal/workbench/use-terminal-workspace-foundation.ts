@@ -6,11 +6,10 @@ import { useAppStore } from '../../../store/index'
 import { useWorktreeMap } from '../../../store/slices/worktrees/listing/use-worktree-catalog'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import type { WorktreeTabBucketProjection } from '@/lib/workspace/tabs/worktree-tab-bucket-projection'
-import { projectWorkspaceSurfaces } from '../workspace-mounting/workspace-surface-projection'
 import {
-  parseWslMovedSurfacesKey,
-  selectWslMovedSurfacesKey
-} from '@/store/repos/wsl-moved-projects'
+  projectWorkspaceSurfaces,
+  type WorkspaceSurface
+} from '../workspace-mounting/workspace-surface-projection'
 import { useReusedArrayIdentity } from '../../sidebar/worktree-list/listing/use-reused-array-identity'
 import { usePairedRuntimeParkingEnvironmentIds } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { createTerminalWorktreeTopologyProjection } from '../../terminal-pane/parking/retention/terminal-hidden-worktree-retention'
@@ -64,7 +63,6 @@ export function useTerminalWorkspaceFoundation() {
       : null
   // Without a resolved host, active workspace cannot affect projection; omit it to avoid rebuilding every surface on switches.
   const activeFolderSurfaceId = activeFolderSurfaceHostId ? renderedActiveWorktreeId : null
-  const wslMovedSurfacesKey = useAppStore(selectWslMovedSurfacesKey)
   const unlistedActivePath = useAppStore(selectUnlistedActiveWorktreePath)
   // Null while a listed workspace is active, so ordinary switches keep the projection.
   const unlistedActiveId = unlistedActivePath ? renderedActiveWorktreeId : null
@@ -75,8 +73,8 @@ export function useTerminalWorkspaceFoundation() {
       activeWorkspaceId: activeFolderSurfaceId,
       activeWorkspaceResolvedHostId: activeFolderSurfaceHostId
     })
-    // WSL-moved chats and a hidden active worktree mount beside the catalog, which lists neither.
-    const unlisted = parseWslMovedSurfacesKey(wslMovedSurfacesKey)
+    // A hidden active worktree mounts beside the catalog, which does not list it.
+    const unlisted: WorkspaceSurface[] = []
     if (
       unlistedActiveId &&
       unlistedActivePath &&
@@ -90,7 +88,6 @@ export function useTerminalWorkspaceFoundation() {
     folderWorkspaces,
     activeFolderSurfaceId,
     activeFolderSurfaceHostId,
-    wslMovedSurfacesKey,
     unlistedActiveId,
     unlistedActivePath
   ])

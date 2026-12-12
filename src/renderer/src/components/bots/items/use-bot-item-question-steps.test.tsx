@@ -78,7 +78,7 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'agent',
   folderWorkspaceId: 'fw-agent',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

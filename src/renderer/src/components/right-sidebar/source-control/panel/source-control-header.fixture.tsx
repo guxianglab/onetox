@@ -33,7 +33,7 @@ type Scenario = {
   ahead?: number
   lines?: { added: number; removed: number } | null
   compare?: 'ready' | 'loading' | 'error'
-  review?: 'create' | 'creating' | 'disabled' | 'unlinked' | HostedReviewFixtureKey | null
+  review?: 'create' | 'creating' | 'disabled' | HostedReviewFixtureKey | null
   filterExpanded?: boolean
   filterQuery?: string
   scope?: SourceControlChangeScope
@@ -189,8 +189,6 @@ function Panel(scenario: Scenario) {
         hostedReview={hostedReviewFor(review)}
         onCreatePrHeaderClick={() => {}}
         onOpenHostedReviewInChecks={() => {}}
-        suppressedGitHubPRNumber={review === 'unlinked' ? 812 : null}
-        onRelinkSuppressedGitHubPR={() => {}}
         panelActions={panelActions}
         onRefreshBranchCompare={() => {}}
         branchSummary={summary}
@@ -333,10 +331,6 @@ export const creatingPr = defineFixture({
 export const createPrDisabled = defineFixture({
   width: panelWidth(264),
   render: () => <Panel review="disabled" />
-})
-export const unlinkedPr = defineFixture({
-  width: panelWidth(264),
-  render: () => <Panel review="unlinked" />
 })
 const filterOpen = variants({ filterExpanded: true, filterQuery: 'settings', behind: 45 })
 export const filterOpenMinimum = filterOpen.minimum

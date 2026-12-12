@@ -4,7 +4,6 @@ import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../../rpc/targets/runtime-client-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { isRuntimeRepoRefSearchQueryWithinLimit } from './runtime-repo-search-bounds'
-import { watchRefusedWslRead } from '../../hosts/wsl/wsl-refused-read-watch'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 /** The repo's own host: a server's runtime, or this app (with `hostId`) for local and SSH repos. */
@@ -38,9 +37,7 @@ export async function getRuntimeRepoBaseRefDefault(
   )
 }
 
-/** How often a refused default is re-asked from a host whose running signal cannot reach us. */
-
-/** Loads the repo's default base ref, re-asking once a stopped WSL distro that refused it runs. */
+/** Loads the repo's default base ref once; nothing re-asks it after a refused read anymore. */
 export function watchRuntimeRepoBaseRefDefault(
   hostId: ExecutionHostId,
   repoId: string,
@@ -49,12 +46,22 @@ export function watchRuntimeRepoBaseRefDefault(
     onError: (error: unknown) => void
   }
 ): () => void {
-  return watchRefusedWslRead({
-    hostId,
-    read: () => getRuntimeRepoBaseRefDefault(hostId, repoId),
-    refusedDistro: (result) => result.refusedWslDistro,
-    ...handlers
-  })
+  let cancelled = false
+  void getRuntimeRepoBaseRefDefault(hostId, repoId).then(
+    (result) => {
+      if (!cancelled) {
+        handlers.onResult(result)
+      }
+    },
+    (error: unknown) => {
+      if (!cancelled) {
+        handlers.onError(error)
+      }
+    }
+  )
+  return () => {
+    cancelled = true
+  }
 }
 
 export async function searchRuntimeRepoBaseRefs(

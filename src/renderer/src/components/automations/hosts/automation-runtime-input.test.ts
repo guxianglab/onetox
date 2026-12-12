@@ -13,7 +13,7 @@ describe('the runtime automation input', () => {
     const create: AutomationCreateInput = {
       name: 'Weekly',
       prompt: 'Report',
-      agentId: 'claude',
+      agentId: 'opencode',
       projectId: 'project',
       workspaceMode: 'new_per_run',
       timezone: 'UTC',

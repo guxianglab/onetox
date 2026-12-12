@@ -13,7 +13,6 @@ import { resolveHostAgentStartupShell } from '../../../../../shared/shell/launch
 import { getHostShellForProjectRuntime } from '../../../../../shared/shell/launch/local-windows-terminal-runtime'
 import { localAgentHostPlatform } from '../../../../../shared/agent-launch/startup/agent-launch-runtime'
 import { readLocalGitBashAvailability } from '@/runtime/hosts/capabilities/local-git-bash-availability'
-import type { AppState } from '@/store/types'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import type { AgentStartupShell } from '../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 
@@ -45,31 +44,6 @@ export type AgentResumeLaunchTargetArgs = {
 
 function isRemoteResumeTarget(args: AgentResumeLaunchTargetArgs): boolean {
   return Boolean(args.connectionId) || parseExecutionHostId(args.executionHostId)?.kind !== 'local'
-}
-
-/** The OS an SSH target reported, else null: a direct `ssh:` host, or one a paired server reaches. */
-export function resolveSshHostReportedPlatform(
-  state: Pick<AppState, 'sshConnectionStates' | 'sshStateByEnvironment'>,
-  executionHostId: string | null,
-  /** Paired server that owns the SSH target, when it is not this client's own connection. */
-  sshOwnerEnvironmentId: string | null,
-  /** A `runtime:` host's nested SSH target, which runs the command instead of the server. */
-  nestedTargetId?: string | null
-): NodeJS.Platform | null {
-  const host = parseExecutionHostId(executionHostId)
-  if (host?.kind === 'runtime' && nestedTargetId) {
-    return (
-      state.sshStateByEnvironment.get(host.environmentId)?.connectionStates.get(nestedTargetId)
-        ?.remotePlatform ?? null
-    )
-  }
-  if (host?.kind !== 'ssh') {
-    return null
-  }
-  const sshState = sshOwnerEnvironmentId
-    ? state.sshStateByEnvironment.get(sshOwnerEnvironmentId)?.connectionStates.get(host.targetId)
-    : state.sshConnectionStates.get(host.targetId)
-  return sshState?.remotePlatform ?? null
 }
 
 function lastRuntimeHostStatus(statuses: RuntimeStatuses, executionHostId: string | null) {

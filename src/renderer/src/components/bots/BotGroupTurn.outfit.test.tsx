@@ -14,7 +14,7 @@ const turn: Turn = {
   botId: 'bot-1',
   botName: 'Triage',
   avatar: null,
-  agent: 'claude',
+  agent: 'opencode',
   sessionId: 'bot-group-member-1',
   frozenItems: []
 }

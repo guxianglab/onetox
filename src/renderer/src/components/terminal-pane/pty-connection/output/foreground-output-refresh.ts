@@ -102,10 +102,7 @@ export function bindForegroundOutputRefresh(session: ConnectPanePtySession): voi
     const shouldHide =
       !session.disposed && !shouldWritePtyOutputForeground(session.deps.isVisibleRef.current)
     const canSnapshot = session.canUseHiddenOutputSnapshot(ptyId)
-    // COMPAT(legacy-relay-bridge): paused panes recover from the relay's screen on reveal.
-    const transportGate =
-      (ptyId !== null && ptyId === session.legacyRelayBridgePtyId) ||
-      (isRemoteRuntimePtyId(ptyId) && canSnapshot)
+    const transportGate = isRemoteRuntimePtyId(ptyId) && canSnapshot
     const mainGate = !transportGate && canSnapshot && session.isHiddenDeliveryGateManagedPty(ptyId)
     const retain = hiddenGraphics.sync(ptyId, shouldHide, transportGate, mainGate)
     syncModelRestoreNeededSubscription(ptyId)

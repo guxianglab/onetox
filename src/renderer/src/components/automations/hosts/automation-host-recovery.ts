@@ -1,4 +1,4 @@
-/** Use descriptor recovery verbs; reconnect the failed runtime or SSH target, and route Update server to version management. */
+/** Use descriptor recovery verbs; reconnect the failed runtime, and route Update server to version management. */
 
 import type { SettingsNavigationTarget } from '@/components/settings/navigation/settings-navigation-types'
 import type { AutomationHostCatalogEntry } from './automation-host-catalog-types'
@@ -7,7 +7,6 @@ import type { AutomationHostRecoveryAction } from './automation-host-status-desc
 export type AutomationHostRecoveryDeps = {
   /** Forces one fresh query for this host, bypassing TTL and retry cooldown. */
   retry: (entry: AutomationHostCatalogEntry) => void
-  connectSshTarget: (targetId: string) => void
   connectRuntimeEnvironment: (environmentId: string) => void
   openSettings: (target: SettingsNavigationTarget) => void
 }
@@ -21,8 +20,7 @@ function versionSettingsTarget(entry: AutomationHostCatalogEntry): SettingsNavig
       sectionId: entry.stableRef.authority.environmentId
     }
   }
-  // Repair unregistered desktop SSH targets by re-adding them rather than updating the server.
-  return { pane: entry.stableRef.selector.kind === 'ssh' ? 'ssh' : 'automations', repoId: null }
+  return { pane: 'automations', repoId: null }
 }
 
 function reconnect(entry: AutomationHostCatalogEntry, deps: AutomationHostRecoveryDeps): void {
@@ -30,10 +28,6 @@ function reconnect(entry: AutomationHostCatalogEntry, deps: AutomationHostRecove
   // Authority first: an unreachable server cannot be asked to dial its own targets.
   if (authority.kind === 'runtime' && entry.authorityHealth === 'unavailable') {
     deps.connectRuntimeEnvironment(authority.environmentId)
-    return
-  }
-  if (entry.stableRef.selector.kind === 'ssh') {
-    deps.connectSshTarget(entry.stableRef.selector.targetId)
     return
   }
   if (authority.kind === 'runtime') {

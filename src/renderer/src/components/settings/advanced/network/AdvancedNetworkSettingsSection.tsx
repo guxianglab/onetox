@@ -17,10 +17,8 @@ import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 import { Textarea } from '../../../ui/textarea'
 import { getAdvancedNetworkSearchEntries } from './advanced-network-search'
-import { NodeDistMirrorSettingField } from './NodeDistMirrorSettingField'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { useSettingsTargetReveal } from '../../section-layout/settings-target-highlight'
-import { NODE_DIST_MIRROR_SETTINGS_TARGET_ID } from '../../navigation/settings-navigation-types'
 import { matchesSettingsSearch, normalizeSettingsSearchQuery } from '../../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -34,11 +32,7 @@ export function shouldOpenNetworkProxyConfig(searchQuery: string): boolean {
 
 /** Reveal configured proxies so saved values cannot remain hidden. */
 export function hasConfiguredNetworkProxy(settings: GlobalSettings): boolean {
-  return Boolean(
-    settings.httpProxyUrl?.trim() ||
-    settings.httpProxyBypassRules?.trim() ||
-    settings.nodeDistMirrorUrl?.trim()
-  )
+  return Boolean(settings.httpProxyUrl?.trim() || settings.httpProxyBypassRules?.trim())
 }
 
 export type HttpProxyUrlDraftState = {
@@ -357,13 +351,6 @@ export function AdvancedNetworkSettingsSection({
                   'Optional. Separate hosts with commas, semicolons, or new lines.'
                 )}
               </p>
-            </div>
-
-            <div id={NODE_DIST_MIRROR_SETTINGS_TARGET_ID}>
-              <NodeDistMirrorSettingField
-                value={settings.nodeDistMirrorUrl}
-                onCommit={(nodeDistMirrorUrl) => updateSettings({ nodeDistMirrorUrl })}
-              />
             </div>
           </div>
         </Collapse>

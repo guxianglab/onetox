@@ -9,7 +9,6 @@ import {
 } from '@/lib/editor/file-operations/editor-file-operation-owner'
 import { editorTabDocumentFolderAccess } from '@/lib/files/access/local-file-access'
 import { requireRuntimeTargetForFileOwner } from '@/lib/files/access/file-owner-runtime-target'
-import { captureDirectSshMutationExpectation } from '@/runtime/hosts/ssh/ssh-mutation-expectation'
 import { translate } from '@/i18n/i18n'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { extractIpcErrorMessage } from './rich-markdown-ipc-error-message'
@@ -84,10 +83,7 @@ export function captureRichMarkdownImageImportDestination({
           connectionId,
           expectedExecutionHostId: connectionId
             ? (`ssh:${encodeURIComponent(connectionId)}` as const)
-            : ('local' as const),
-          ...(connectionId
-            ? captureDirectSshMutationExpectation(state, connectionId, runtimeEnvironmentId)
-            : {})
+            : ('local' as const)
         }
   if (fileContext.target.kind === 'environment' && !worktreePath) {
     toast.error(

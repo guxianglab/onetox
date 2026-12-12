@@ -44,7 +44,6 @@ export function renderResourceUsagePopoverBody(
     toggleWorktree,
     navigateToWorktree,
     navigateToTab,
-    openChat,
     sharedAgentUsage,
     deleteWorktree,
     handleKillSession,
@@ -69,7 +68,6 @@ export function renderResourceUsagePopoverBody(
     toggleWorktree: (worktreeId: string) => void
     navigateToWorktree: (worktreeId: string) => void
     navigateToTab: (tabId: string, paneKey: string | null) => void
-    openChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
     sharedAgentUsage: { cpu: number; memory: number } | null
     deleteWorktree: (worktreeId: string) => void
     handleKillSession: (session: UnifiedSessionRow) => void
@@ -149,7 +147,6 @@ export function renderResourceUsagePopoverBody(
             navigateToTab={navigateToTab}
             onDelete={deleteWorktree}
             onKillSession={handleKillSession}
-            onOpenChat={openChat}
           />
         )}
         {runtimeHostNotices.map((notice) => (
@@ -163,7 +160,6 @@ export function renderResourceUsagePopoverBody(
             collapsedWorktrees={collapsedWorktrees}
             toggleWorktree={toggleWorktree}
             onKillSession={handleKillSession}
-            onOpenChat={openChat}
           />
         )}
         {browserProcesses && <BrowserProcessesRow usage={browserProcesses} />}

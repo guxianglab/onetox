@@ -1,16 +1,9 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { toast } from 'sonner'
 
-import { openGitHubPRLinkModal } from '../../hosted-review/provider-actions/github-pr-link-modal'
 import type { ChecksPanelCheckAndReviewActionsInput } from './check-and-review-action-dependencies'
-import { useUnlinkGitHubPullRequest } from './use-unlink-github-pull-request'
 
-type RefreshLinkedGitHubPullRequest = (linkedPRNumber: number) => Promise<void>
-
-export function useChecksPanelReviewLinkActions(
-  model: ChecksPanelCheckAndReviewActionsInput,
-  refreshLinkedGitHubPullRequest: RefreshLinkedGitHubPullRequest
-) {
+export function useChecksPanelReviewLinkActions(model: ChecksPanelCheckAndReviewActionsInput) {
   const {
     activeReview,
     activeWorktree,
@@ -18,13 +11,11 @@ export function useChecksPanelReviewLinkActions(
     branch,
     fetchHostedReviewForBranch,
     linkedGitLabMR,
-    linkedPR,
     localExecutionScope,
     openModal,
     repo,
     repoConnectionId,
     runtimeEnvironmentId,
-    suppressedGitHubPR,
     updateWorktreeMeta
   } = model
   const reviewLinkScopeKey = JSON.stringify([
@@ -45,23 +36,11 @@ export function useChecksPanelReviewLinkActions(
     reviewLinkScopeKeyRef.current = reviewLinkScopeKey
   }, [reviewLinkScopeKey])
 
-  const unlinkGitHubPullRequest = useUnlinkGitHubPullRequest({
-    activeReview,
-    activeWorktree,
-    activeWorktreeId,
-    linkedPR,
-    updateWorktreeMeta
-  })
-
   const handleUnlinkReview = useCallback(async () => {
     if (!activeWorktreeId || !activeWorktree || !activeReview) {
       return
     }
     reviewLinkActionGenerationRef.current += 1
-    if (activeReview.provider === 'github') {
-      await unlinkGitHubPullRequest()
-      return
-    }
     if (linkedGitLabMR === null) {
       return
     }
@@ -73,55 +52,10 @@ export function useChecksPanelReviewLinkActions(
     if (!result.ok) {
       toast.error(result.error)
     }
-  }, [
-    activeReview,
-    activeWorktree,
-    activeWorktreeId,
-    linkedGitLabMR,
-    unlinkGitHubPullRequest,
-    updateWorktreeMeta
-  ])
-
-  const openLinkPullRequestModal = useCallback(
-    (currentPR: number) => {
-      if (!activeWorktreeId || !activeWorktree) {
-        return
-      }
-      const openedScopeKey = reviewLinkScopeKey
-      openGitHubPRLinkModal({
-        openModal,
-        worktree: activeWorktree,
-        worktreeId: activeWorktreeId,
-        currentPR,
-        suppressHostedReviewRefresh: true,
-        afterLinked: async (linkedPRNumber) => {
-          const actionGeneration = reviewLinkActionGenerationRef.current + 1
-          reviewLinkActionGenerationRef.current = actionGeneration
-          if (
-            reviewLinkScopeKeyRef.current !== openedScopeKey ||
-            reviewLinkActionGenerationRef.current !== actionGeneration
-          ) {
-            return
-          }
-          await refreshLinkedGitHubPullRequest(linkedPRNumber)
-        }
-      })
-    },
-    [
-      activeWorktree,
-      activeWorktreeId,
-      openModal,
-      refreshLinkedGitHubPullRequest,
-      reviewLinkScopeKey
-    ]
-  )
+  }, [activeReview, activeWorktree, activeWorktreeId, linkedGitLabMR, updateWorktreeMeta])
 
   const handleLinkAnotherReview = useCallback(() => {
     if (!activeWorktreeId || !activeWorktree || !activeReview || !repo || !branch) {
-      return
-    }
-    if (activeReview.provider === 'github') {
-      openLinkPullRequestModal(activeWorktree.linkedPR ?? activeReview.number)
       return
     }
     const openedScopeKey = reviewLinkScopeKey
@@ -172,17 +106,9 @@ export function useChecksPanelReviewLinkActions(
     branch,
     fetchHostedReviewForBranch,
     openModal,
-    openLinkPullRequestModal,
     repo,
     reviewLinkScopeKey
   ])
 
-  const handleLinkSuppressedPullRequest = useCallback(() => {
-    if (linkedPR !== null || typeof suppressedGitHubPR !== 'number') {
-      return
-    }
-    openLinkPullRequestModal(suppressedGitHubPR)
-  }, [linkedPR, openLinkPullRequestModal, suppressedGitHubPR])
-
-  return { handleUnlinkReview, handleLinkAnotherReview, handleLinkSuppressedPullRequest }
+  return { handleUnlinkReview, handleLinkAnotherReview }
 }

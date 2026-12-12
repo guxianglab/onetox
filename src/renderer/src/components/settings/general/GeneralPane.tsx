@@ -1,25 +1,17 @@
 import type React from 'react'
-import { useEffect, useRef } from 'react'
 import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useAppStore } from '../../../store/index'
 import { CliSection } from '../cli/install/CliSection'
 import { GeneralEditorSettingsSection } from '../editor/GeneralEditorSettingsSection'
 import { GeneralAutoSaveSetting } from '../editor/GeneralAutoSaveSetting'
-import { GeneralSupportStarAction } from './GeneralSupportSection'
-import { GeneralUpdateSettingsSection } from '../updates/GeneralUpdateSettingsSection'
 import {
   GeneralWorkspaceSettingsSection,
   useNestWorkspacesSetting
 } from './GeneralWorkspaceSettingsSection'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
-import {
-  getGeneralCliSearchEntries,
-  getGeneralNavigationSearchEntries,
-  getGeneralUpdatesCardSearchEntries
-} from './general-search'
-import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
+import { getGeneralCliSearchEntries, getGeneralNavigationSearchEntries } from './general-search'
 import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
 import { RecentTabOrderControl } from '../appearance/RecentTabOrderControl'
@@ -29,10 +21,6 @@ import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsNavigationRow } from '../form-controls/SettingsNavigationRow'
 import { useTranslate } from '@/i18n/use-translate'
 import { DefaultWindowsProjectRuntimeSetting } from './project-runtime/DefaultWindowsProjectRuntimeSetting'
-import {
-  DefaultWorktreeHostSetting,
-  selectHasDefaultWorktreeHostChoice
-} from './DefaultWorktreeHostSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { GeneralConfirmationsSection } from './GeneralConfirmationsSection'
 import { GeneralSearchResults } from './GeneralSearchResults'
@@ -84,22 +72,6 @@ type GeneralPaneProps = {
 
 export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   const query = useAppStore((state) => state.settingsSearchQuery)
-  const refreshRemoteUpdates = useAppStore((state) => state.refreshRemoteServerUpdates)
-  const remoteUpdatesRequested = useRef(false)
-  const showAbout =
-    !props.subPage && matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
-  useEffect(() => {
-    if (
-      isEnterpriseFeatureEnabled('sshAndRemoteHosts') &&
-      showAbout &&
-      !remoteUpdatesRequested.current
-    ) {
-      remoteUpdatesRequested.current = true
-      refreshRemoteUpdates().catch((error: unknown) =>
-        console.warn('[remote-server-updates] passive check failed:', error)
-      )
-    }
-  }, [showAbout, refreshRemoteUpdates])
   return <GeneralPaneView key={props.subPage ?? 'root'} {...props} query={query} />
 }
 
@@ -150,15 +122,9 @@ function GeneralRootSettings({
   const showRuntime =
     isEnterpriseFeatureEnabled('wslHosts') &&
     shouldShowProjectRuntimeSection(wslSupportedPlatform, query, runtimeEntries)
-  const hasDefaultWorktreeHostChoice = useAppStore(selectHasDefaultWorktreeHostChoice)
-  const showDefaultWorktreeHost =
-    isEnterpriseFeatureEnabled('sshAndRemoteHosts') &&
-    hasDefaultWorktreeHostChoice &&
-    matchesSettingsSearch(query, [getDefaultWorktreeHostSearchEntry()])
   const autoSaveEntries = getGeneralEditorSearchDescriptors()
     .filter((descriptor) => descriptor.page === null)
     .map(({ entry }) => entry)
-  const aboutMatches = matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
   const worktreeDefaults = useAppStore(
     (state) => state.worktreeVisibilityDefaultsByHost[getRuntimeTargetHostId(hostScope.target)]
   )
@@ -218,7 +184,7 @@ function GeneralRootSettings({
           </SearchableSetting>
         </SettingsGroup>
       ) : null}
-      {showNavigation || showRuntime || showDefaultWorktreeHost ? (
+      {showNavigation || showRuntime ? (
         <SettingsGroup title={t('settings.general.workspaces.title', 'Workspaces')}>
           {showNavigation ? (
             <>
@@ -256,9 +222,6 @@ function GeneralRootSettings({
                 onClick={() => onSelectSubPage('open-in')}
               />
             </>
-          ) : null}
-          {showDefaultWorktreeHost ? (
-            <DefaultWorktreeHostSetting settings={settings} updateSettings={updateSettings} />
           ) : null}
           {showRuntime ? (
             <DefaultWindowsProjectRuntimeSetting
@@ -302,13 +265,6 @@ function GeneralRootSettings({
           wslSupportedPlatform={wslSupportedPlatform}
           wslAvailable={wslAvailable}
           wslCapabilitiesLoading={wslCapabilitiesLoading}
-        />
-      ) : null}
-      {aboutMatches && isEnterpriseFeatureEnabled('autoUpdater') ? (
-        <GeneralUpdateSettingsSection
-          headerAction={
-            isEnterpriseFeatureEnabled('starNag') ? <GeneralSupportStarAction /> : undefined
-          }
         />
       ) : null}
     </>

@@ -1,7 +1,6 @@
 import { callRuntimeRpc } from '../../../../runtime/rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../../../../runtime/rpc/targets/runtime-client-target'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { getEnvironmentSshStateGeneration } from '../../ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '../../runtime-status/runtime-status-connection-generation'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -87,7 +86,6 @@ export function detectedWorktreeRefreshKey(
   ]
   // Remote foreground refresh must re-probe instead of joining cached-failure background scans; local has no preflight and still coalesces.
   if (target.kind === 'environment') {
-    parts.push(`connection:${getEnvironmentSshStateGeneration(target.environmentId)}`)
     parts.push(`runtime:${getRuntimeEnvironmentConnectionGeneration(target.environmentId)}`)
     parts.push(options.reuseRecentCompatibilityFailure === true ? 'reuse-failure' : 'reprobe')
   }

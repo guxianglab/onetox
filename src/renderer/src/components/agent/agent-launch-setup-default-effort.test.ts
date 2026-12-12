@@ -27,8 +27,8 @@ const EFFORT: SessionOptionDescriptor = {
 
 function entry(structured: AgentDedicatedChoices): AgentPickerEntry {
   return {
-    agent: 'claude',
-    label: 'Claude',
+    agent: 'opencode',
+    label: 'OpenCode',
     rows: [],
     surfaces: ['chat'],
     defaultSurface: 'chat',
@@ -39,7 +39,7 @@ function entry(structured: AgentDedicatedChoices): AgentPickerEntry {
 }
 
 const draft = (choices: AgentDedicatedChoices): AgentPickerDraft => ({
-  agent: 'claude',
+  agent: 'opencode',
   surface: 'chat',
   choices
 })
@@ -84,7 +84,7 @@ it('offers Default in a terminal launch whose picked model drops the Settings ef
         defaultSurface: 'terminal',
         terminal: { model: 'opus', options: { effort: 'xhigh' } }
       },
-      { agent: 'claude', surface: 'terminal', choices },
+      { agent: 'opencode', surface: 'terminal', choices },
       t
     )
     return row.kind.type === 'select' && row.kind.choices[0]?.value === TEXT_ACTION_DEFAULT_MODEL

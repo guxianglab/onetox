@@ -1,8 +1,6 @@
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { UISlice } from '../../../store/slices/ui/ui-slice-contract'
 import type {
@@ -30,7 +28,6 @@ export type ComposerTargetStoreModel = {
   initialNote: string
   initialPrompt: string
   initialLinkedWorkItem: LinkedWorkItemSummary | null
-  initialGitHubWorkItem: GitHubWorkItem | null
   initialTaskSourceContext: TaskSourceContext | null
   initialWorkspaceTarget: WorkspaceCreationTargetHint | null
   initialWorkspaceStatus: WorkspaceStatus | undefined
@@ -55,7 +52,6 @@ export type ComposerTargetStoreModel = {
   openSettingsTarget: ComposerStoreActions['openSettingsTarget']
   setActiveRuntimeEnvironmentPreference: ComposerStoreActions['setActiveRuntimeEnvironmentPreference']
   prefetchWorktreeCreateBase: ComposerStoreActions['prefetchWorktreeCreateBase']
-  prefetchWorkItems: ComposerStoreActions['prefetchWorkItems']
   fetchSparsePresets: ComposerStoreActions['fetchSparsePresets']
   repos: readonly Repo[]
   projects: readonly Project[]
@@ -69,9 +65,6 @@ export type ComposerTargetStoreModel = {
   worktreesByRepo: Record<string, Worktree[]>
   sparsePresetsByRepo: Record<string, SparsePreset[]>
   workspaceStatuses: readonly WorkspaceStatusDefinition[]
-  sshConnectionStates: Map<string, SshConnectionState>
-  sshTargetLabels: Map<string, string>
-  sshConnectedGeneration: number
   runtimeEnvironments: readonly PublicKnownRuntimeEnvironment[]
   runtimeStatusByEnvironmentId: ReadonlyMap<string, RuntimeEnvironmentStatus>
   workspaceHostScope: WorkspaceHostScope

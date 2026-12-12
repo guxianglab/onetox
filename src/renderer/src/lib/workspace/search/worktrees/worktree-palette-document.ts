@@ -2,8 +2,6 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../../../shared/execution-host/execution-host'
-import { issueCacheKey as getIssueCacheKey } from '@/store/github/cache/cache-identity'
-import { getWorktreeGitHubIssueRepository } from '../../../../../../shared/worktree/github-issue-repository'
 import {
   buildPaletteDocument,
   type PaletteDocument
@@ -40,7 +38,6 @@ export const WORKTREE_PALETTE_REPO_FIELD_ID = 'repo'
 export const WORKTREE_PALETTE_HOST_FIELD_ID = 'host'
 
 export type PRCacheEntry = { data?: { number: number; title: string } | null } | undefined
-export type IssueCacheEntry = { data?: { number: number; title: string } | null } | undefined
 
 /**
  * `board` is the Kanban profile: cards may only be filtered by text printed on
@@ -52,7 +49,6 @@ export type WorktreePaletteDocumentSources = {
   repoMap: ReadonlyMap<string, Repo>
   repoMapByHostIdentity?: ReadonlyMap<string, Repo>
   prCache?: Record<string, PRCacheEntry> | null
-  issueCache?: Record<string, IssueCacheEntry> | null
   workspacePortsByWorktreeId?: ReadonlyMap<
     string,
     readonly { port: number; processName?: string }[]
@@ -98,27 +94,6 @@ function resolveReviewSource(
   return null
 }
 
-function resolveIssueTitle(
-  worktree: Worktree,
-  repo: Repo | undefined,
-  sources: WorktreePaletteDocumentSources
-): string {
-  if (worktree.linkedIssue == null || !repo || !sources.issueCache) {
-    return ''
-  }
-  const key = getIssueCacheKey(
-    repo.path,
-    repo.id,
-    worktree.linkedIssue,
-    undefined,
-    repo.connectionId,
-    repo.executionHostId,
-    false,
-    getWorktreeGitHubIssueRepository(worktree)
-  )
-  return sources.issueCache[key]?.data?.title ?? ''
-}
-
 // Each saved link is its own unit: same-number links (another repo, or the legacy issue field) must not
 // shadow each other's saved titles.
 function withEvidenceId(evidence: PaletteComposedEvidence, id: string): PaletteComposedEvidence {
@@ -149,7 +124,7 @@ function buildEvidence(
     buildWorktreeReviewEvidence(resolveReviewSource(worktree, repo, sources)),
     buildWorktreeIssueEvidence({
       number: worktree.linkedIssue,
-      title: resolveIssueTitle(worktree, repo, sources)
+      title: ''
     }),
     ...getWorkspaceAttachments({ linkedItems: worktree.linkedItems }).map((item) => {
       const evidence = buildWorktreeAttachmentEvidence(item)

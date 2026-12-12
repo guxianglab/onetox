@@ -1,35 +1,19 @@
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { relayedWslHostPlatform } from '../../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
-import type { AppState } from '@/store/types'
 import {
   runtimeHostStatusEntry,
   type RuntimeStatuses
 } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { PtyTransport } from '../pty-transport-types'
 
-export type PtyOwnerMachineState = Pick<AppState, 'sshConnectionStates' | 'sshStateByEnvironment'>
-
-/** OS an SSH target reports; a target reached through a paired server is in that server's SSH state. */
-export function sshTargetRemotePlatform(
-  state: PtyOwnerMachineState,
-  targetId: string,
-  runtimeEnvironmentId: string | null
-): NodeJS.Platform | null {
-  const connectionState = runtimeEnvironmentId
-    ? state.sshStateByEnvironment.get(runtimeEnvironmentId)?.connectionStates.get(targetId)
-    : state.sshConnectionStates.get(targetId)
-  return connectionState?.remotePlatform ?? null
-}
-
-/** Last-verified OS of a paired server, kept across outages; a relayed WSL host's id implies Linux. */
+/** Last-verified OS of a paired server, kept across outages. */
 export function runtimeHostPlatform(
   statuses: RuntimeStatuses,
   runtimeEnvironmentId: string
 ): NodeJS.Platform | null {
   return (
     lastVerifiedRuntimeStatus(runtimeHostStatusEntry(statuses, runtimeEnvironmentId))
-      ?.hostPlatform ?? relayedWslHostPlatform(runtimeEnvironmentId)
+      ?.hostPlatform ?? null
   )
 }
 
@@ -37,15 +21,12 @@ export type PaneOwnerTransport = Partial<
   Pick<PtyTransport, 'getRuntimeEnvironmentId' | 'getExecutionHostId' | 'onExecutionHostChange'>
 > | null
 
-export type RemotePtyOwnerMachine =
-  | { kind: 'ssh'; targetId: string; runtimeEnvironmentId: string | null }
-  | { kind: 'runtime'; environmentId: string }
+export type RemotePtyOwnerMachine = { kind: 'runtime'; environmentId: string }
 
 /**
- * The remote machine whose process owns the pane's PTY, or null when none can be named. A paired
- * server's transport names the PTY's own host: a pane mirrored as `runtime:<env>` can be that
- * server's SSH target, whose OS is not the server's. A transport that cannot name its host yet
- * falls back to the pane's own owner.
+ * The remote machine whose process owns the pane's PTY, or null when none can be named: a paired
+ * server's transport names the environment the terminal runs in. A transport that cannot name its
+ * host yet falls back to the pane's own owner.
  */
 export function resolveRemotePtyOwnerMachine(
   owner: { executionHostId: string; runtimeEnvironmentId: string | null },
@@ -53,34 +34,16 @@ export function resolveRemotePtyOwnerMachine(
 ): RemotePtyOwnerMachine | null {
   const transportEnvironmentId = transport?.getRuntimeEnvironmentId?.() ?? null
   if (transportEnvironmentId) {
-    const host =
-      parseExecutionHostId(transport?.getExecutionHostId?.()) ??
-      parseExecutionHostId(owner.executionHostId)
-    return host?.kind === 'ssh'
-      ? { kind: 'ssh', targetId: host.targetId, runtimeEnvironmentId: transportEnvironmentId }
-      : { kind: 'runtime', environmentId: transportEnvironmentId }
+    return { kind: 'runtime', environmentId: transportEnvironmentId }
   }
   const host = parseExecutionHostId(owner.executionHostId)
-  if (host?.kind === 'runtime') {
-    return { kind: 'runtime', environmentId: host.environmentId }
-  }
-  if (host?.kind === 'ssh') {
-    return {
-      kind: 'ssh',
-      targetId: host.targetId,
-      runtimeEnvironmentId: owner.runtimeEnvironmentId
-    }
-  }
-  return null
+  return host?.kind === 'runtime' ? { kind: 'runtime', environmentId: host.environmentId } : null
 }
 
-/** OS of a remote PTY owner, or null until its SSH state or server status reports it. */
+/** OS of a remote PTY owner, or null until its server status reports it. */
 export function remotePtyOwnerMachinePlatform(
-  state: PtyOwnerMachineState,
   statuses: RuntimeStatuses,
   machine: RemotePtyOwnerMachine
 ): NodeJS.Platform | null {
-  return machine.kind === 'ssh'
-    ? sshTargetRemotePlatform(state, machine.targetId, machine.runtimeEnvironmentId)
-    : runtimeHostPlatform(statuses, machine.environmentId)
+  return runtimeHostPlatform(statuses, machine.environmentId)
 }

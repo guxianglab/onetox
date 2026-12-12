@@ -16,10 +16,6 @@ import {
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import type { NativeChatSendLifecycle } from '../../session/terminal/send/use-native-chat-send-lifecycle'
 import type { NativeChatPtySessionOptionsSurface } from '../../../../../../shared/native-chat/input/session-options/native-chat-pty-session-options'
-import {
-  answerNativeChatCommandInComposer,
-  type NativeChatLocalCommandAnswer
-} from '../../session/options/terminal/use-native-chat-local-command-answer'
 
 export function useNativeChatPickerCommandDispatch(args: {
   agent: AgentType
@@ -28,7 +24,6 @@ export function useNativeChatPickerCommandDispatch(args: {
   resolveTarget: () => NativeChatResolvedTarget | null
   onSlashCommand?: (command: string, output?: string) => void
   onCommandSent?: (command: string, delivery: NativeChatSendHandle) => void
-  answerCommandLocally?: NativeChatLocalCommandAnswer
   onSubmitted?: () => void
   sessionOptionsSurface: NativeChatPtySessionOptionsSurface | null
   trackPendingSend: NativeChatSendLifecycle['trackPendingSend']
@@ -46,7 +41,6 @@ export function useNativeChatPickerCommandDispatch(args: {
     resolveTarget,
     onSlashCommand,
     onCommandSent,
-    answerCommandLocally,
     onSubmitted,
     sessionOptionsSurface,
     trackPendingSend,
@@ -62,23 +56,6 @@ export function useNativeChatPickerCommandDispatch(args: {
       const text = `/${command.name}`
       const target = resolveTarget()
       if (!target || disabled || isDispatchingSessionOption) {
-        return
-      }
-      if (
-        answerNativeChatCommandInComposer({
-          draft: text,
-          answerCommandLocally,
-          sessionOptionsSurface,
-          onSlashCommand,
-          onSubmitted,
-          setDraft,
-          setCaret,
-          clearSkillOrigin,
-          setNotice
-        })
-      ) {
-        emitNativeChatPickerItemAccepted({ agent, itemKind: 'command' })
-        setActiveSuggestion(0)
         return
       }
       const delivery =
@@ -105,7 +82,6 @@ export function useNativeChatPickerCommandDispatch(args: {
     },
     [
       agent,
-      answerCommandLocally,
       clearImageAttachments,
       clearSkillOrigin,
       disabled,

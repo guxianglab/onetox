@@ -10,7 +10,6 @@ import {
   selectForceParkEvictableTabIds,
   selectRetentionForceParkedTerminalWorktrees
 } from '../../terminal-pane/parking/retention/terminal-hidden-worktree-retention'
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { selectEvictionExemptTerminalTabIds } from '../../terminal-pane/parking/retention/terminal-eviction-exempt-tabs'
 import { captureParkedTerminalBuffers } from '../../terminal-pane/parking/capture/parked-terminal-buffer-capture'
 import { warnTerminalLifecycleAnomaly } from '../../terminal-pane/layout/reconciliation/terminal-lifecycle-diagnostics'
@@ -195,10 +194,6 @@ export function useTerminalParkingPass(controller: TerminalParkingFoundation): v
           warnTerminalLifecycleAnomaly('retention force-park freed no panes', {
             worktreeId,
             reason: `exemptTabs=${forceParkedTabs.length} ${formatEvictionExemptRouteCounts(exemptRouteCounts)}`
-          })
-          recordRendererCrashBreadcrumb('terminal_force_park_freed_no_panes', {
-            exemptTabs: forceParkedTabs.length,
-            ...exemptRouteCounts
           })
         }
         // Rare force-parks share captures so another desktop can cold-restore them.

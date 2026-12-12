@@ -1,5 +1,4 @@
 import { NativeChatWaitingAgentMailRowsContext } from '../queue/NativeChatWaitingAgentMailActions'
-import { slackPeopleOf } from '../../../../../shared/connectors/slack-mention-tokens'
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   projectionBesideStreamedText,
@@ -7,7 +6,6 @@ import {
 } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
-import { NativeChatSlackPeopleContext } from '../native-chat-markdown-mentions'
 import { focusNativeChatPromptCard } from '../prompts/use-native-chat-prompt-card-focus'
 import { NativeChatToolRunWindowProvider } from '../tools/runs/native-chat-tool-run-window-context'
 import { NativeChatGalleryCoveredFocusContext } from '../media/images/gallery/native-chat-image-gallery-context'
@@ -124,7 +122,6 @@ export function NativeChatSubagentTranscripts({
         : { ...props.session, messages: mainMessages },
     [mainMessages, props.session]
   )
-  const slackPeople = useMemo(() => slackPeopleOf(mainMessages), [mainMessages])
   const mainRef = useRef<HTMLDivElement>(null)
   const sheetView = useCallback(
     () =>
@@ -167,19 +164,16 @@ export function NativeChatSubagentTranscripts({
   return (
     <NativeChatToolRunWindowProvider isVisible={isVisible} find={find}>
       <div ref={mainRef} className="relative flex min-h-0 flex-1 flex-col">
-        {/* Paused under the sheet, as when hidden: its scroll stays where the reader left it. */}
-        <NativeChatSlackPeopleContext value={slackPeople}>
-          {/* A sheet opened over an open image viewer takes the focus the viewer gives up. */}
-          <NativeChatGalleryCoveredFocusContext value={sheetView}>
-            <NativeChatMessageList
-              {...props}
-              session={mainSession}
-              journalItems={mainItems}
-              isVisible={isVisible && shown === null}
-              subagentView={main}
-            />
-          </NativeChatGalleryCoveredFocusContext>
-        </NativeChatSlackPeopleContext>
+        {/* A sheet opened over an open image viewer takes the focus the viewer gives up. */}
+        <NativeChatGalleryCoveredFocusContext value={sheetView}>
+          <NativeChatMessageList
+            {...props}
+            session={mainSession}
+            journalItems={mainItems}
+            isVisible={isVisible && shown === null}
+            subagentView={main}
+          />
+        </NativeChatGalleryCoveredFocusContext>
       </div>
       {shown && openId !== null ? (
         <NativeChatSubagentSheet

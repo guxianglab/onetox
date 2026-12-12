@@ -9,12 +9,10 @@ import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/laun
 import {
   resolveRuntimeHostReportedPlatform,
   resolveRuntimeHostTerminalWindowsShell,
-  resolveSshHostReportedPlatform,
   resolveAgentResumeLaunchTarget
 } from '@/lib/agent-session/resume/agent-resume-launch-target'
 import type { AgentResumeLaunchTarget } from '@/lib/agent-session/resume/agent-resume-launch-target'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { resolveResumeLaunchRecipe } from '../../../../../shared/agent-launch/choices/resume-launch-recipe'
 import { translate } from '@/i18n/i18n'
@@ -35,7 +33,7 @@ function getResumeLaunchTarget(worktreeId: string): AgentResumeLaunchTarget {
   const repo = worktree ? state.repos.find((entry) => entry.id === worktree.repoId) : null
   // The resume tab is created without a shell override, so the global Windows shell wins.
   const executionHostId = getExecutionHostIdForWorktree(state, worktreeId)
-  // Why: a folder or nested-SSH workspace on a server runs on its SSH target, not the server.
+  // Why: a folder or nested-remote workspace runs on its connection target, not the server.
   const connectionId = repo?.connectionId ?? getConnectionIdFromState(state, worktreeId)
   return resolveAgentResumeLaunchTarget({
     projectRuntime: getLocalProjectExecutionRuntimeContext(state, worktreeId),
@@ -43,12 +41,6 @@ function getResumeLaunchTarget(worktreeId: string): AgentResumeLaunchTarget {
     executionHostId,
     worktreePath: worktree?.path,
     terminalWindowsShell: state.settings?.terminalWindowsShell,
-    remotePlatform: resolveSshHostReportedPlatform(
-      state,
-      executionHostId,
-      runtimeEnvironmentIdUnlessTwin(state, worktreeId),
-      connectionId
-    ),
     runtimeHostPlatform: resolveRuntimeHostReportedPlatform(readRuntimeStatuses(), executionHostId),
     runtimeHostTerminalWindowsShell: resolveRuntimeHostTerminalWindowsShell(
       readRuntimeStatuses(),

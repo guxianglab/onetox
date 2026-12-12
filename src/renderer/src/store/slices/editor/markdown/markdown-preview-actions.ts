@@ -252,7 +252,7 @@ export function createMarkdownPreviewActions(
           return { ...file, isPreview: undefined }
         })
         const replacements: [string, Tab[]][] = []
-        for (const [worktreeId, tabs] of Object.entries(s.unifiedTabsByWorktree ?? {})) {
+        for (const [worktreeId, tabs] of Object.entries(s.unifiedTabsByWorktree)) {
           let bucketChanged = false
           const nextTabs = tabs.map((tab) => {
             if (tab.entityId !== fileId || (tabId && tab.id !== tabId) || !tab.isPreview) {
@@ -300,7 +300,7 @@ export function createMarkdownPreviewActions(
     pinFile: (fileId, tabId) => {
       get().makePreviewFilePermanent(fileId, tabId)
       const state = get()
-      for (const tabs of Object.values(state.unifiedTabsByWorktree ?? {})) {
+      for (const tabs of Object.values(state.unifiedTabsByWorktree)) {
         for (const item of tabs) {
           if (item.entityId === fileId && (!tabId || item.id === tabId)) {
             state.pinTab?.(item.id)

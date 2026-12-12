@@ -4,7 +4,7 @@ import type {
   ActivityBarPosition,
   ActiveRightSidebarTab
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
-import type { CheckStatus as CoarseCheckStatus } from '../../../../../shared/github/pull-requests/pull-request-types'
+import type { CheckStatus as CoarseCheckStatus } from '../../../../../shared/source-control/hosted-review/pull-request-types'
 type CheckStatus = CoarseCheckStatus | 'cancelled'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -35,8 +35,6 @@ export type ActivityBarItem = {
   gitOnly?: boolean
   /** When true, shown only for folder workspaces. */
   folderOnly?: boolean
-  /** When true, shown only for workspaces on an SSH host or a paired server. */
-  remoteHostOnly?: boolean
   /** When true, shown on a bot's page, and for a chat whose workers it lists. */
   botOnly?: boolean
   /** When true, shown only on a bot's page. */

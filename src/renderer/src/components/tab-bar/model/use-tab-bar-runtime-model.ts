@@ -26,7 +26,6 @@ import {
   takeWindowsTerminalCapabilityHold
 } from '@/runtime/hosts/capabilities/windows-terminal-capability-holds'
 import type { WindowsTerminalCapabilities } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
-import { shouldShowMobileEmulatorTabIntro } from '../../emulator-pane/tab-intro/mobile-emulator-tab-intro-visibility'
 import { selectTabBarAgentProjections } from './tab-agent-types-by-tab-id'
 import type { TabBarAgentProjections } from './tab-agent-types-by-tab-id'
 import { shouldShowWindowsShellMenu } from '../create-menu/windows-shell-menu-visibility'
@@ -40,7 +39,6 @@ import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/ex
 import type { TabPinOptions } from '@/store/slices/tabs/tabs-slice-contract'
 
 const isWindows = navigator.userAgent.includes('Windows')
-export const isMacOs = navigator.userAgent.includes('Mac')
 type AppStoreState = ReturnType<typeof useAppStore.getState>
 type GitStatusEntries = AppStoreState['gitStatusByWorktree'][string]
 const EMPTY_GIT_STATUS_ENTRIES: GitStatusEntries = []
@@ -68,7 +66,6 @@ export function resolveWindowsPowerShellImplementationSetting(settings: GlobalSe
 export type TabBarRuntimeModel = {
   generatedTabTitlesEnabled: boolean
   mobileEmulatorEnabled: boolean
-  showMobileEmulatorIntroCallout: boolean
   unifiedTabs: readonly Tab[]
   pinTab: (tabId: string, opts?: TabPinOptions) => void
   unpinTab: (tabId: string, opts?: TabPinOptions) => void
@@ -98,14 +95,6 @@ export function useTabBarRuntimeModel({
 }): TabBarRuntimeModel {
   const generatedTabTitlesEnabled = useAppStore((s) => s.settings?.tabAutoGenerateTitle === true)
   const mobileEmulatorEnabled = useAppStore((s) => s.settings?.mobileEmulatorEnabled !== false)
-  const persistedUIReady = useAppStore((s) => s.persistedUIReady)
-  const mobileEmulatorTabIntroDismissed = useAppStore((s) => s.mobileEmulatorTabIntroDismissed)
-  const showMobileEmulatorIntroCallout = shouldShowMobileEmulatorTabIntro({
-    persistedUIReady,
-    mobileEmulatorTabIntroDismissed,
-    mobileEmulatorEnabled,
-    isMacOs
-  })
   const gitStatusEntries = useAppStore((s) => {
     const entries = s.gitStatusByWorktree[worktreeId] ?? EMPTY_GIT_STATUS_ENTRIES
     if (entries.length === 0) {
@@ -134,12 +123,6 @@ export function useTabBarRuntimeModel({
   const worktreeConnectionId = useAppStore(
     (s) => getConnectionIdFromState(s, worktreeId)?.trim() || null
   )
-  const worktreeRemotePlatform = useAppStore((s) => {
-    if (!worktreeConnectionId) {
-      return null
-    }
-    return s.sshConnectionStates.get(worktreeConnectionId)?.remotePlatform ?? null
-  })
   const isWebClient = (globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__ === true
   const windowsTerminalCapabilityOwnerKey = getWindowsTerminalCapabilityOwnerKey(
     activeRuntimeEnvironmentId,
@@ -190,9 +173,7 @@ export function useTabBarRuntimeModel({
     worktreeConnectionId,
     returningStrip
   )
-  const shellMenuHostPlatform = worktreeConnectionId
-    ? (worktreeRemotePlatform ?? windowsTerminalCapabilities.hostPlatform)
-    : windowsTerminalCapabilities.hostPlatform
+  const shellMenuHostPlatform = windowsTerminalCapabilities.hostPlatform
   const showWindowsShellMenu = shouldShowWindowsShellMenu({
     activeRuntimeEnvironmentId,
     hostPlatform: shellMenuHostPlatform,
@@ -213,12 +194,23 @@ export function useTabBarRuntimeModel({
   const activeWorktreeId = useAppStore((s) =>
     needsLocalProjectRuntime ? s.activeWorktreeId : null
   )
+  const activeWorkspaceExecutionHostId = useAppStore((s) =>
+    needsLocalProjectRuntime ? s.activeWorkspaceExecutionHostId : null
+  )
   const localProjectRuntime = useMemo(() => {
     if (!needsLocalProjectRuntime) {
       return undefined
     }
     return getLocalProjectExecutionRuntimeContext(
-      { activeRepoId, activeWorktreeId, projects, repos, settings, worktreesByRepo },
+      {
+        activeRepoId,
+        activeWorktreeId,
+        activeWorkspaceExecutionHostId,
+        projects,
+        repos,
+        settings,
+        worktreesByRepo
+      },
       worktreeId,
       'win32',
       {
@@ -233,6 +225,7 @@ export function useTabBarRuntimeModel({
   }, [
     activeRepoId,
     activeWorktreeId,
+    activeWorkspaceExecutionHostId,
     needsLocalProjectRuntime,
     projects,
     repos,
@@ -275,7 +268,6 @@ export function useTabBarRuntimeModel({
   return {
     generatedTabTitlesEnabled,
     mobileEmulatorEnabled,
-    showMobileEmulatorIntroCallout,
     unifiedTabs,
     pinTab,
     unpinTab,

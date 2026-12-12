@@ -12,8 +12,6 @@ export type ChecksPanelCheckAndReviewActionsInput = Pick<
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'suppressedGitHubPR'
-  | 'pr'
-  | 'prCacheKey'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -23,10 +21,6 @@ export type ChecksPanelCheckAndReviewActionsInput = Pick<
     | 'branch'
     | 'checks'
     | 'fetchHostedReviewForBranch'
-    | 'fetchPRCheckDetails'
-    | 'fetchPRChecks'
-    | 'fetchPRComments'
-    | 'fetchPRForBranch'
     | 'gitLabPipelineCheck'
     | 'gitLabProjectRefRef'
     | 'isFixingChecksWithAI'

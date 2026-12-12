@@ -1,4 +1,4 @@
-import type { TaskPageProviderMetadataModel } from '../use-task-page-provider-metadata'
+import type { TaskPageResumeRestorationModel } from '../use-task-page-resume-restoration'
 import { useEffect, useRef } from 'react'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -39,7 +39,7 @@ function gitLabTaskRepoSelector(repo: Repo): GitLabDialogRepoSelector {
 }
 
 type GitLabLoadingInput = Pick<
-  TaskPageProviderMetadataModel,
+  TaskPageResumeRestorationModel,
   | 'selectedRepos'
   | 'selectedReposKey'
   | 'primaryRepo'
@@ -250,7 +250,7 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     return () => {
       stale = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedReposKey covers every selectedRepos field read above (see its GitHub-scoped-context note); keying off the array ref would re-run on every parent render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedReposKey covers every selectedRepos field read above (it binds each repo's GitLab source context); keying off the array ref would re-run on every parent render.
   }, [
     taskSource,
     gitlabView,
@@ -314,3 +314,6 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
   }
   return model
 }
+export type TaskPageGitLabLoadingModel = ReturnType<
+  typeof useTaskPageGitLabLoading<TaskPageResumeRestorationModel>
+>

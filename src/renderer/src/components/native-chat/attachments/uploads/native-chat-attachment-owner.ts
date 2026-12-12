@@ -12,8 +12,7 @@ import { getConnectionIdFromState } from '../../../../lib/workspace/ownership/co
 import {
   toRuntimeExecutionHostId,
   getConnectionExecutionHostId,
-  parseExecutionHostId,
-  toSshExecutionHostId
+  parseExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { findKnownWorktreeById } from '../../../../store/slices/worktrees/listing/detected-worktree-meta'
@@ -21,7 +20,6 @@ import { getRuntimeEnvironmentRevision } from '../../../../runtime/rpc/environme
 import type { AppState } from '../../../../store/types'
 import { useAppStore } from '../../../../store/index'
 import { isWebClientLocation } from '../../../../app-shell/platform/web-client-location'
-import { captureDirectSshMutationExpectation } from '../../../../runtime/hosts/ssh/ssh-mutation-expectation'
 import {
   resolveAgentStagingWorktreePath,
   type AgentFileStagingTarget
@@ -65,7 +63,6 @@ type NativeChatAttachmentOwnerState = Pick<
   | 'projectGroups'
   | 'repos'
   | 'settings'
-  | 'sshConnectionStates'
   | 'tabsByWorktree'
   | 'unifiedTabsByWorktree'
   | 'worktreesByRepo'
@@ -128,12 +125,10 @@ export function resolveNativeChatAttachmentOwnerForWorktree(
   if (isWebClientLocation()) {
     return { kind: 'remote', ...clipboard }
   }
-  // A nested SSH worktree stages on that SSH host, as its terminal drops do.
-  const executionHostId = connectionId === null ? hostId : toSshExecutionHostId(connectionId)
   return {
     kind: 'remote',
     ...clipboard,
-    staging: { environmentId: host.environmentId, worktreeId, executionHostId }
+    staging: { environmentId: host.environmentId, worktreeId, executionHostId: hostId }
   }
 }
 
@@ -151,20 +146,7 @@ export function resolveNativeChatAgentStagingTarget(
   if (!worktreePath) {
     return null
   }
-  const host = parseExecutionHostId(executionHostId)
-  if (host?.kind !== 'ssh') {
-    return { runtimeEnvironmentId: environmentId, worktreeId, worktreePath }
-  }
-  try {
-    return {
-      runtimeEnvironmentId: environmentId,
-      worktreeId,
-      worktreePath,
-      ...captureDirectSshMutationExpectation(useAppStore.getState(), host.targetId, environmentId)
-    }
-  } catch {
-    return null
-  }
+  return { runtimeEnvironmentId: environmentId, worktreeId, worktreePath }
 }
 
 export type NativeChatStructuredAttachmentSession = {

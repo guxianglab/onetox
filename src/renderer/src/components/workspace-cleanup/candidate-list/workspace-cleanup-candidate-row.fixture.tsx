@@ -112,7 +112,6 @@ function Rows({ scenarios }: { scenarios: Scenario[] }): React.JSX.Element {
             onIgnore={noop}
             onRestore={noop}
             onRemove={noop}
-            onForgetLocally={noop}
             onDeleteAnyway={noop}
             onToggleExpanded={noop}
             onToggleSelected={noop}

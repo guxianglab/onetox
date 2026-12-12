@@ -18,7 +18,7 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'ada',
   folderWorkspaceId: 'fw-ada',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

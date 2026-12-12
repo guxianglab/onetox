@@ -6,12 +6,12 @@ import { hostPlatformDisplayName } from '../../../../shared/execution-host/host-
 import { botCreateHostBlockedHint, type BotCreateHost } from './bot-create-hosts'
 
 /** `reconnecting` is `reconnect` in progress. */
-export type BotCreateHostAction = 'reconnect' | 'reconnecting' | 'update'
+export type BotCreateHostAction = 'reconnect' | 'reconnecting'
 
 export type BotCreateHostRow = {
   host: BotCreateHost
   group: 'ready' | 'unavailable'
-  /** OS and other Orca account, or a setup requirement for an SSH-only host. */
+  /** OS and other Orca account. */
   meta: string | null
   /** Not-available rows: the fix, when there is one. */
   action: BotCreateHostAction | null
@@ -22,9 +22,6 @@ export type BotCreateHostRow = {
 export type BotCreateHostRowsInput = {
   /** Hosts that were ready when the list opened; groups stay put while it is open. Null: now. */
   readyAtOpen: ReadonlySet<ExecutionHostId> | null
-  otherAccountOf: (hostId: ExecutionHostId) => string | null
-  /** The server-update dialog can update this server. */
-  updatable: (environmentId: string) => boolean
   reconnecting: ReadonlySet<string>
 }
 
@@ -32,16 +29,10 @@ function hostAction(
   host: BotCreateHost,
   input: BotCreateHostRowsInput
 ): BotCreateHostAction | null {
-  if (!host.environmentId) {
+  if (!host.environmentId || host.blocked !== 'offline') {
     return null
   }
-  if (host.blocked === 'offline') {
-    return input.reconnecting.has(host.environmentId) ? 'reconnecting' : 'reconnect'
-  }
-  if (host.blocked === 'no-bots' && input.updatable(host.environmentId)) {
-    return 'update'
-  }
-  return null
+  return input.reconnecting.has(host.environmentId) ? 'reconnecting' : 'reconnect'
 }
 
 /** Ready hosts first, then the rest, each in the order given. */
@@ -53,32 +44,18 @@ export function botCreateHostRows(
   const rows = hosts.map((host): BotCreateHostRow => {
     const ready = input.readyAtOpen ? input.readyAtOpen.has(host.hostId) : !host.blocked
     if (host.blocked) {
-      const updatable = Boolean(host.environmentId && input.updatable(host.environmentId))
       return {
         host,
         group: ready ? 'ready' : 'unavailable',
-        meta:
-          host.blocked === 'needs-server'
-            ? t('bots.new.hostNeedsServer', 'Needs Orca server')
-            : null,
+        meta: null,
         action: hostAction(host, input),
-        hint: botCreateHostBlockedHint(host, updatable, t)
+        hint: botCreateHostBlockedHint(host, t)
       }
     }
-    const account = input.otherAccountOf(host.hostId)
     return {
       host,
       group: ready ? 'ready' : 'unavailable',
-      meta: host.waking
-        ? t('bots.new.hostWaking', 'Waking…')
-        : host.sleeping
-          ? t('bots.new.hostSleeping', 'Sleeping · wakes when used')
-          : [
-              hostPlatformDisplayName(host.platform),
-              account ? t('bots.new.hostAs', 'as {{account}}', { account }) : null
-            ]
-              .filter(Boolean)
-              .join(' · ') || null,
+      meta: hostPlatformDisplayName(host.platform) || null,
       action: null,
       hint: null
     }

@@ -17,10 +17,10 @@ vi.mock('@/runtime/rpc/subscriptions/runtime-rpc-subscribe', () => ({
 
 const LOCAL = { kind: 'local' } as const
 const stale: AgentCliUpdate = {
-  agent: 'claude',
+  agent: 'opencode',
   installedVersion: '1.0.0',
   latestVersion: '2.0.0',
-  command: 'claude update',
+  command: 'opencode update',
   runnable: true
 }
 
@@ -120,7 +120,7 @@ describe('forgetAgentCliUpdateHosts', () => {
       ])
     })
     const late = store.getState().checkAgentCliUpdates(agentCliUpdateHostTarget('left'))
-    const run = store.getState().runAgentCliUpdate(agentCliUpdateHostTarget('left'), 'claude')
+    const run = store.getState().runAgentCliUpdate(agentCliUpdateHostTarget('left'), 'opencode')
     await vi.waitFor(() => expect(callRuntimeRpc).toHaveBeenCalledTimes(2))
     store.getState().setRuntimeEnvironments([publicRuntimeEnvironment({ id: 'kept' })])
     answers[0]({ updates: [stale] })
@@ -171,14 +171,14 @@ describe('runAgentCliUpdate', () => {
     callRuntimeRpc.mockReturnValue(new Promise(() => {}))
     const store = createTestStore()
     store.setState({ agentCliUpdates: new Map([['', listed]]) })
-    const run = store.getState().runAgentCliUpdate(LOCAL, 'claude')
+    const run = store.getState().runAgentCliUpdate(LOCAL, 'opencode')
     await vi.advanceTimersByTimeAsync(0)
-    expect(store.getState().agentCliUpdates.get('')?.runs.claude?.phase).toBe('running')
+    expect(store.getState().agentCliUpdates.get('')?.runs.opencode?.phase).toBe('running')
 
     await vi.advanceTimersByTimeAsync(12 * 60_000)
 
     expect(await run).toBe(false)
-    expect(store.getState().agentCliUpdates.get('')?.runs.claude?.phase).toBe('failed')
+    expect(store.getState().agentCliUpdates.get('')?.runs.opencode?.phase).toBe('failed')
   })
 
   it('lets a host answer that comes after the deadline settle the row', async () => {
@@ -192,7 +192,7 @@ describe('runAgentCliUpdate', () => {
     )
     const store = createTestStore()
     store.setState({ agentCliUpdates: new Map([['', listed]]) })
-    const run = store.getState().runAgentCliUpdate(LOCAL, 'claude')
+    const run = store.getState().runAgentCliUpdate(LOCAL, 'opencode')
     await vi.advanceTimersByTimeAsync(12 * 60_000)
     expect(await run).toBe(false)
 
@@ -201,19 +201,19 @@ describe('runAgentCliUpdate', () => {
       expect(store.getState().agentCliUpdates.get('')).toEqual({
         updates: [],
         runs: {},
-        updated: { claude: true }
+        updated: { opencode: true }
       })
     )
   })
 
-  it('runs three updates on a host at once and queues the rest', async () => {
+  it('runs the three CLIs on a host at once', async () => {
     callRuntimeRpc.mockReset()
     const answers: (() => void)[] = []
     callRuntimeRpc.mockImplementation(
       () => new Promise((resolve) => answers.push(() => resolve({ ok: true })))
     )
     const store = createTestStore()
-    const agents = ['claude', 'codex', 'grok', 'opencode'] as const
+    const agents = AGENT_CLI_UPDATE_AGENTS
     store.setState({
       agentCliUpdates: new Map([
         ['', { updates: agents.map((agent) => ({ ...stale, agent })), runs: {} }]
@@ -223,15 +223,10 @@ describe('runAgentCliUpdate', () => {
     await vi.waitFor(() => expect(answers).toHaveLength(3))
     const phases = () =>
       agents.map((agent) => store.getState().agentCliUpdates.get('')?.runs[agent]?.phase)
-    expect(phases()).toEqual(['running', 'running', 'running', 'queued'])
+    expect(phases()).toEqual(['running', 'running', 'running'])
 
-    answers[0]()
-    await runs[0]
-    await vi.waitFor(() => expect(phases()[3]).toBe('running'))
-    answers.slice(1).forEach((answer) => answer())
-    await vi.waitFor(() => expect(answers).toHaveLength(4))
-    answers[3]()
-    expect(await Promise.all(runs)).toEqual([true, true, true, true])
+    answers.forEach((answer) => answer())
+    expect(await Promise.all(runs)).toEqual([true, true, true])
   })
 
   it('drops a failed run once a later check reads the CLI at its latest release', async () => {
@@ -245,11 +240,11 @@ describe('runAgentCliUpdate', () => {
       agentCliUpdates: new Map([['settled', listed]]),
       runtimeStatusByEnvironmentId: new Map([['settled', hostStatus()]])
     })
-    await store.getState().runAgentCliUpdate(target, 'claude')
-    expect(store.getState().agentCliUpdates.get('settled')?.runs.claude?.phase).toBe('failed')
+    await store.getState().runAgentCliUpdate(target, 'opencode')
+    expect(store.getState().agentCliUpdates.get('settled')?.runs.opencode?.phase).toBe('failed')
 
     // The user fixed the CLI in a terminal; the host now reads it at its latest release.
-    callRuntimeRpc.mockResolvedValueOnce({ updates: [], current: ['claude'] })
+    callRuntimeRpc.mockResolvedValueOnce({ updates: [], current: ['opencode'] })
     await store.getState().checkAgentCliUpdates(target)
 
     expect(callRuntimeRpc).toHaveBeenCalledTimes(2)

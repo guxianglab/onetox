@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import type { PortForwardEntry } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { useWorktreeHostConnection } from '@/lib/workspace/ownership/worktree-host-connection-phase'
 import { resolveSshWorkspaceBrowserRouteEligibility } from '@/lib/browser/workspace/ssh-workspace-browser-route-eligibility'
@@ -244,19 +243,6 @@ export function useSshWorkspaceBrowsesThroughHost(worktreeId: string): boolean {
         s.runtimeEnvironments
       )?.eligible === true
   )
-}
-
-const NO_PORT_FORWARDS: readonly PortForwardEntry[] = []
-
-/** The port forwards of the SSH host an SSH-routed page browses through; none for a page on this desktop's network. */
-export function useSshRoutedPagePortForwards(
-  worktreeId: string,
-  sshRouted: boolean
-): readonly PortForwardEntry[] {
-  return useAppStore((s) => {
-    const targetId = sshRouted ? selectSshWorkspaceRouteTargetId(s, worktreeId) : null
-    return (targetId && s.portForwardsByConnection[targetId]) || NO_PORT_FORWARDS
-  })
 }
 
 /** Revoke persisted “Try anyway” on load failure so route hooks probe again and can explain blocked forwarding. */

@@ -92,7 +92,7 @@ it('an unconfirmed terminal send offers no Reply, with or without its notice', (
 })
 
 it('a launch prompt still starting offers no Reply, and its delivered row does', () => {
-  const prompt = { tabId: 'tab-1', agent: 'claude' as const, text: WORDS, createdAt: 1 }
+  const prompt = { tabId: 'tab-1', agent: 'opencode' as const, text: WORDS, createdAt: 1 }
   const launching = launchPromptAsMessage(prompt)!
   expect(launching.pendingSend).toBeUndefined()
   const view = render(row(launching), { wrapper: TooltipProvider })

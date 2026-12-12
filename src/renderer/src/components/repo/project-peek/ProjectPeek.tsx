@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { buildGitHubRepoUrl } from '../../../../../shared/github/repositories/links'
+import { buildGitHubRepoUrl } from '../../../../../shared/source-control/hosted-review/repository-links'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { DEFAULT_REPO_BADGE_COLOR } from '../../../../../shared/repository/appearance/repo-badge-color'
 import type { RepoAppearanceUpdate } from '../../settings/repository/identity/use-repository-icon-actions'
@@ -253,7 +253,6 @@ export function ProjectPeek({
       />
       <ProjectAppearanceEditor
         repo={repo}
-        remote={remote}
         autoColor={autoColor}
         appearanceEpoch={appearanceEpoch}
         intendedIcon={intendedIcon}

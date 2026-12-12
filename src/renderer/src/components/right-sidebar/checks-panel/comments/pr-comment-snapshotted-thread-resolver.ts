@@ -1,28 +1,13 @@
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import type {
-  PendingPRCommentAiAckGithubResolveTarget,
-  PendingPRCommentAiAckGitlabTarget
-} from './pr-comments-ai-launch-ack'
+import type { PendingPRCommentAiAckGitlabTarget } from './pr-comments-ai-launch-ack'
 
 /** Host outcome shape; GitLab reports a message, GitHub only reports success. */
 export type SnapshottedThreadResolveOutcome = { ok: boolean; error?: string }
 
 export type SnapshottedThreadResolverDeps = {
   provider: HostedReviewInfo['provider']
-  githubResolveTarget?: PendingPRCommentAiAckGithubResolveTarget
   gitlabTarget?: PendingPRCommentAiAckGitlabTarget
-  resolveReviewThread: (
-    repoPath: string,
-    prNumber: number,
-    threadId: string,
-    resolve: boolean,
-    options: {
-      repoId: string
-      repoOwnerExecutionHostId?: string
-      prRepo?: PendingPRCommentAiAckGithubResolveTarget['prRepo']
-    }
-  ) => Promise<boolean>
   resolveGitLabDiscussion: (args: {
     repoPath: string
     repoId: string
@@ -61,30 +46,18 @@ async function resolveOnHost(
   threadId: string
 ): Promise<SnapshottedThreadResolveOutcome> {
   try {
-    if (deps.provider === 'gitlab') {
-      if (!deps.gitlabTarget) {
-        return { ok: false }
-      }
-      return await deps.resolveGitLabDiscussion({
-        repoPath: deps.gitlabTarget.repoPath,
-        repoId: deps.gitlabTarget.repoId,
-        iid: deps.gitlabTarget.iid,
-        discussionId: threadId,
-        resolved: true,
-        repoOwnerExecutionHostId: deps.gitlabTarget.ownerHostId,
-        projectRef: deps.gitlabTarget.projectRef
-      })
-    }
-    if (deps.provider !== 'github' || !deps.githubResolveTarget) {
+    if (deps.provider !== 'gitlab' || !deps.gitlabTarget) {
       return { ok: false }
     }
-    const target = deps.githubResolveTarget
-    const ok = await deps.resolveReviewThread(target.repoPath, target.prNumber, threadId, true, {
-      repoId: target.repoId,
-      repoOwnerExecutionHostId: target.ownerHostId,
-      prRepo: target.prRepo
+    return await deps.resolveGitLabDiscussion({
+      repoPath: deps.gitlabTarget.repoPath,
+      repoId: deps.gitlabTarget.repoId,
+      iid: deps.gitlabTarget.iid,
+      discussionId: threadId,
+      resolved: true,
+      repoOwnerExecutionHostId: deps.gitlabTarget.ownerHostId,
+      projectRef: deps.gitlabTarget.projectRef
     })
-    return { ok }
   } catch (err) {
     // A rejected host call must not abort the bulk acknowledgement pool.
     return { ok: false, error: err instanceof Error ? err.message : String(err) }

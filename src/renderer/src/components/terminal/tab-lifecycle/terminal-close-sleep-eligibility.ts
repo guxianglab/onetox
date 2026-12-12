@@ -3,7 +3,6 @@ import { findIndexedWorktreeOwner } from '@/lib/workspace/ownership/worktree-run
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { isUnattributedTwinWorktree } from '@/lib/workspace/ownership/terminal-worktree-route'
-import { selectEphemeralVmWorkspaceRuntime } from '@/store/slices/ephemeral-vm/ephemeral-vm-lifecycle'
 import {
   resolveExplicitWorktreeOperationRouteResult,
   resolveUnstampedRecordHost
@@ -22,7 +21,7 @@ import {
  * Whether sleeping the workspace, instead of closing this tab, keeps every busy agent resumable.
  * Mirrors main's sleep capture (worktree-sleep-resume-records): a hook row naming a resumable
  * agent with a provider session. Only local and SSH workspaces are offered: a paired server keeps
- * its own records and a VM workspace suspends, neither of which this window can vouch for.
+ * its own records, which this window cannot vouch for.
  */
 export function canSleepInsteadOfClosingTab(
   state: AppState,
@@ -50,9 +49,6 @@ export function canSleepInsteadOfClosingTab(
       : resolveUnstampedRecordHost(state, worktree)
   )
   if (host?.kind !== 'local' && host?.kind !== 'ssh') {
-    return false
-  }
-  if (selectEphemeralVmWorkspaceRuntime(state, args.worktreeId)) {
     return false
   }
   const ptyIdsByLeafId = state.terminalLayoutsByTabId?.[args.terminalTabId]?.ptyIdsByLeafId ?? {}

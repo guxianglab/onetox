@@ -3,10 +3,22 @@ import type {
   EnrichedDetectedPort
 } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { WorkspacePort } from '../../../../shared/workspace/ports/workspace-ports'
-import { portForwardKey } from '@/components/right-sidebar/ports/port-forward-remote-host'
 
 const HTTPS_PORTS = new Set([443, 8443])
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '0.0.0.0', '::'])
+
+// Loopback and wildcard binds are all reachable as localhost from the host that scanned the port.
+function portForwardRemoteHost(host: string | undefined): string {
+  if (!host || LOOPBACK_HOSTS.has(host)) {
+    return 'localhost'
+  }
+  return host
+}
+
+/** Matches a detected listener to an existing forward across loopback aliases. */
+function portForwardKey(host: string | undefined, port: number): string {
+  return `${portForwardRemoteHost(host)}:${port}`
+}
 
 // Normalize numeric bind addresses to URLs browsers can reliably open.
 function hostForLocalAction(host: string): string {

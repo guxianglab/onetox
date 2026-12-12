@@ -36,14 +36,10 @@ export function pickSpaceWindowState(state: AppState) {
     gitStatusByWorktree: state.gitStatusByWorktree,
     remoteStatusesByWorktree: state.remoteStatusesByWorktree,
     hostedReviewCache: state.hostedReviewCache,
-    issueCache: state.issueCache,
-    linearIssueCache: state.linearIssueCache,
     activeWorktreeId: state.activeWorktreeId,
     activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId,
     deleteStateByWorktreeId: state.deleteStateByWorktreeId,
-    worktreeLineageById: state.worktreeLineageById,
-    sshConnectionStates: state.sshConnectionStates,
-    sshTargetLabels: state.sshTargetLabels
+    worktreeLineageById: state.worktreeLineageById
   }
 }
 

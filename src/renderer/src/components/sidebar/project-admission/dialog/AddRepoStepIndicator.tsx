@@ -18,11 +18,7 @@ export function AddRepoStepIndicator({
   const t = useTranslate()
   const showBack =
     !hideBack &&
-    (step === 'clone' ||
-      step === 'remote' ||
-      step === 'server-path' ||
-      step === 'create' ||
-      step === 'nested')
+    (step === 'clone' || step === 'server-path' || step === 'create' || step === 'nested')
 
   if (!showBack) {
     return null

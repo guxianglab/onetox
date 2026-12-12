@@ -226,7 +226,6 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
     repoMap: index.repoMap,
     worktreeMap: planned.worktreeMap,
     worktreeLineageById: planned.lineageById,
-    prCache: args.prCache,
     workspaceStatuses: args.workspaceStatuses,
     projectGroups: planned.visibleProjectGroups,
     projectGrouping: args.projectGrouping,

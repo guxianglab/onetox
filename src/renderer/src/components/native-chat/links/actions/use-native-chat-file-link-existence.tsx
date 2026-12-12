@@ -21,51 +21,40 @@ const { useNativeChatFileLinkExistsFrom, useRecheckNativeChatFileLinksWhenSettle
 export { useRecheckNativeChatFileLinksWhenSettled }
 
 type FileLinkHostEpoch = {
-  /** The SSH connection generation while connected; null while it is not. */
-  sshUp: string | null
   /** Changes when the runtime host answers again or is paired again. */
   runtime: string
 }
 
-function useFileLinkHostEpoch(
-  connectionId: string | null | undefined,
-  runtimeEnvironmentId: string | null
-): FileLinkHostEpoch {
-  const sshUp = useAppStore((s) => {
-    const state = connectionId ? s.sshConnectionStates.get(connectionId) : undefined
-    return state?.status === 'connected' ? String(state.connectionGeneration ?? 0) : null
-  })
+function useFileLinkHostEpoch(runtimeEnvironmentId: string | null): FileLinkHostEpoch {
   const runtimeStatus = useRuntimeHostStatusSelector(runtimeEnvironmentId, (status) =>
     status ? `${status.connectionGeneration ?? 0}:${status.hostContactEpoch ?? 0}` : ''
   )
   const pairing = useSyncExternalStore(onRuntimeEnvironmentRevisionsChanged, () =>
     runtimeEnvironmentId ? getRuntimeEnvironmentRevision(runtimeEnvironmentId) : undefined
   )
-  return { sshUp, runtime: `${runtimeStatus}|${pairing ?? ''}` }
+  return { runtime: `${runtimeStatus}|${pairing ?? ''}` }
 }
 
 function useRecheckWhenHostReturns(
   existence: NativeChatFileLinkExistence | null,
-  { sshUp, runtime }: FileLinkHostEpoch
+  { runtime }: FileLinkHostEpoch
 ): void {
   const seen = useRef<{
     existence: NativeChatFileLinkExistence | null
-    sshUp: string | null
     runtime: string
   } | null>(null)
   useEffect(() => {
     const previous = seen.current
-    seen.current = { existence, sshUp, runtime }
+    seen.current = { existence, runtime }
     // Fresh checkers are already checking their messages; only retained watchers need a host-return retry.
     if (!existence || previous?.existence !== existence) {
       return
     }
-    // Only returning/replaced connections can change file answers; disconnects cannot prove deletion.
-    const sshReturned = sshUp !== null && sshUp !== previous.sshUp
-    if (sshReturned || runtime !== previous.runtime) {
+    // Only a returning/replaced host can change file answers; disconnects cannot prove deletion.
+    if (runtime !== previous.runtime) {
       existence.recheck()
     }
-  }, [existence, sshUp, runtime])
+  }, [existence, runtime])
 }
 
 export function useRecheckNativeChatFileLinksWhenTurnEnds(isWorking: boolean): void {
@@ -103,7 +92,7 @@ export function useNativeChatTabFileLinkExistence(
         : null,
     [connectionId, cwd, runtimeEnvironmentId, worktreeId, worktreePath]
   )
-  useRecheckWhenHostReturns(existence, useFileLinkHostEpoch(connectionId, runtimeEnvironmentId))
+  useRecheckWhenHostReturns(existence, useFileLinkHostEpoch(runtimeEnvironmentId))
   return existence
 }
 

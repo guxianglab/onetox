@@ -3,8 +3,6 @@ import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
-import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
-import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
 import { findRepoForHost, repoMatchesHostIdentity } from './repo-host-identity'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
@@ -21,14 +19,6 @@ import { mergeProjectCompatibilityForHostRepoChange } from './repo-catalog-ident
 
 export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
   const sanitized = { ...updates }
-  if ('defaultJiraProject' in sanitized) {
-    const reference = normalizeJiraProjectReference(sanitized.defaultJiraProject)
-    if (reference === undefined) {
-      delete sanitized.defaultJiraProject
-    } else {
-      sanitized.defaultJiraProject = reference
-    }
-  }
   if ('badgeColor' in sanitized) {
     const badgeColor = normalizeRepoBadgeColor(sanitized.badgeColor)
     if (!badgeColor) {
@@ -62,14 +52,6 @@ export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
     sanitizeAgentWorkspaceTrustDecision(sanitized.agentWorkspaceTrust) === undefined
   ) {
     delete sanitized.agentWorkspaceTrust
-  }
-  if ('ghAccount' in sanitized && sanitized.ghAccount != null) {
-    const normalized = normalizeGhAccountBinding(sanitized.ghAccount)
-    if (!normalized) {
-      delete sanitized.ghAccount
-    } else {
-      sanitized.ghAccount = normalized
-    }
   }
   if ('customWorktreeVisibilitySources' in sanitized) {
     const sources = normalizeCustomWorktreeVisibilitySources(
@@ -129,10 +111,6 @@ export function createRepoUpdateActions(
       const ownerTarget = getProjectSetupRuntimeTarget(ownerHostId)
       const updateChainKey = getRepoHostIdentityForParts(projectId, ownerHostId)
       const applyRepoUpdate = async () => {
-        // Why at dispatch: an earlier queued update (an account change) may legitimately replace the owner.
-        const sourceOwner = get().githubSourceCollections?.capture(
-          get().repos.find((r) => repoMatchesHostIdentity(r, projectId, ownerHostId)) ?? ownerRepo
-        )
         try {
           const sanitizedUpdates = sanitizeRepoUpdate(updates)
           const target = ownerTarget
@@ -158,14 +136,6 @@ export function createRepoUpdateActions(
           ) {
             return false
           }
-          // A host from before dictionaries drops the field and still answers with its row.
-          if (
-            sanitizedUpdates.dictationTerms !== undefined &&
-            JSON.stringify(updatedRepo?.dictationTerms ?? []) !==
-              JSON.stringify(sanitizedUpdates.dictationTerms)
-          ) {
-            return false
-          }
           // A host from before hidden projects drops the field, which would otherwise read as hidden.
           if (
             sanitizedUpdates.hiddenAt !== undefined &&
@@ -188,15 +158,8 @@ export function createRepoUpdateActions(
               if (!matchesOwner) {
                 return r
               }
-              if (sourceOwner && !s.githubSourceCollections?.owns(sourceOwner)) {
-                return r
-              }
               if (updatedRepo) {
-                return (
-                  s.githubSourceCollections?.adopt(
-                    adoptFromEndpoint(target, { kind: 'repo', row: updatedRepo })
-                  ) ?? adoptFromEndpoint(target, { kind: 'repo', row: updatedRepo })
-                )
+                return adoptFromEndpoint(target, { kind: 'repo', row: updatedRepo })
               }
               let mergedRepo: Repo = r
               const {
@@ -204,7 +167,6 @@ export function createRepoUpdateActions(
                 sourceControlAi,
                 externalWorktreeDiscoverySuppressedAt,
                 hiddenAt,
-                ghAccount,
                 externalWorktreeVisibility,
                 agentWorktreeVisibility,
                 workspaceCleanupPolicy,
@@ -248,12 +210,6 @@ export function createRepoUpdateActions(
               } else if (hiddenAt !== undefined) {
                 mergedRepo = { ...mergedRepo, hiddenAt }
               }
-              if (ghAccount === null) {
-                const { ghAccount: _ghAccount, ...repoWithoutGhAccount } = mergedRepo
-                mergedRepo = repoWithoutGhAccount
-              } else if (ghAccount !== undefined) {
-                mergedRepo = { ...mergedRepo, ghAccount }
-              }
               if (workspaceCleanupPolicy === null) {
                 const { workspaceCleanupPolicy: _policy, ...repoWithoutCleanupPolicy } = mergedRepo
                 mergedRepo = repoWithoutCleanupPolicy
@@ -267,7 +223,7 @@ export function createRepoUpdateActions(
               } else if (browserProfileId !== undefined) {
                 mergedRepo = { ...mergedRepo, browserProfileId }
               }
-              return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
+              return mergedRepo
             })
             return {
               repos: nextRepos,

@@ -45,14 +45,6 @@ export type WorkspaceReferenceRequest = {
   sourceContext: TaskSourceContext | null
 }
 
-export function getWorkspaceReferenceLinearWorkspaceId(
-  workspaceId?: string | null,
-  source?: TaskSourceContext | null
-): string {
-  const identity = source?.providerIdentity
-  return workspaceId ?? (identity?.provider === 'linear' ? identity.workspaceId : null) ?? 'all'
-}
-
 export function getWorkspaceReferenceRequest(
   item: WorkspaceAttachment,
   workspace: Worktree,
@@ -85,7 +77,6 @@ export function getWorkspaceReferenceRequest(
         : [workspace.hostId, workspace.projectId],
       sourceContext ? getTaskSourceCacheScope(sourceContext) : null,
       sourceContext?.accountLabel ?? null,
-      repo?.ghAccount ?? null,
       runtimeVersion
     ])
   }

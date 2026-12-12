@@ -3,7 +3,6 @@ import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-orca-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -31,23 +30,17 @@ export function BotComputerPage({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const name = useBotComputerName(bot)
-  const serverAccount = useBotHostOrcaAccount(bot.hostId)
-  const serverAccountSettled = useBotHostOrcaAccountSettled(bot.hostId)
   const ownAccount = useAppStore((state) => state.orcaProfileAuthStatus)
   const offline = useBotHostOffline(bot.hostId)
-  // Checking… until the sign-in is read; nothing when it can't be (offline, an older server).
+  // The account the bot runs as: this window's own; a paired server's is its own business.
   const accountLine = (): string | undefined => {
-    if (!(host ? serverAccount : ownAccount)) {
-      return offline || (host && serverAccountSettled)
-        ? undefined
-        : t('bots.settingsView.accountChecking', 'Checking…')
+    if (host) {
+      return undefined
     }
-    const email = host
-      ? serverAccount?.state === 'signed-in'
-        ? serverAccount.email
-        : undefined
-      : ownAccount?.cloud?.email
-    return email ?? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    if (!ownAccount) {
+      return offline ? undefined : t('bots.settingsView.accountChecking', 'Checking…')
+    }
+    return ownAccount.cloud?.email ?? t('settings.bots.group.signedOut', 'Signed out of Orca')
   }
   const copyPath = (): void => {
     if (folderPath) {

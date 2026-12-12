@@ -1,14 +1,8 @@
-import {
-  AzureDevOpsIntegrationCard,
-  GiteaIntegrationCard
-} from '../../integrations/source-control/token-source-control-integration-cards'
-import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
+import { GiteaIntegrationCard } from '../../integrations/source-control/token-source-control-integration-cards'
 import {
   GitHubIntegrationCard,
   GitLabIntegrationCard
 } from '../../integrations/source-control/cli-source-control-integration-cards'
-import { JiraIntegrationCard } from '../../integrations/task-trackers/jira-integration-card'
-import { LinearIntegrationCard } from '../../integrations/task-trackers/linear-integration-card'
 import { IntegrationCardPresentationProvider } from '../../integrations/presentation/integration-card-presentation'
 import { useIntegrationProviderStatusRefresh } from '../../../runtime/hosts/observations/use-integration-provider-status-refresh'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -43,11 +37,7 @@ export function IntegrationsPane({
   useIntegrationProviderStatusRefresh(hostScope)
   const showGithub = isEnterpriseFeatureEnabled('githubIntegration')
   const showGitlab = isEnterpriseFeatureEnabled('gitlabIntegration')
-  const showBitbucket = isEnterpriseFeatureEnabled('bitbucketIntegration')
-  const showAzureDevOps = isEnterpriseFeatureEnabled('azureDevOpsIntegration')
   const showGitea = isEnterpriseFeatureEnabled('giteaIntegration')
-  const showLinear = isEnterpriseFeatureEnabled('linearIntegration')
-  const showJira = isEnterpriseFeatureEnabled('jiraIntegration')
 
   return (
     <IntegrationCardPresentationProvider value="setup-guide">
@@ -69,43 +59,12 @@ export function IntegrationsPane({
               <GitLabIntegrationCard />
             </ProviderRow>
           ) : null}
-          {showBitbucket ? (
-            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
-              <BitbucketIntegrationCard />
-            </ProviderRow>
-          ) : null}
-          {showAzureDevOps ? (
-            <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-              <AzureDevOpsIntegrationCard />
-            </ProviderRow>
-          ) : null}
           {showGitea ? (
             <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
               <GiteaIntegrationCard />
             </ProviderRow>
           ) : null}
         </SettingsGroup>
-
-        {showLinear || showJira ? (
-          <SettingsGroup
-            title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
-            description={t(
-              'auto.components.settings.IntegrationsPane.3ba07f933b',
-              'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
-            )}
-          >
-            {showLinear ? (
-              <ProviderRow>
-                <LinearIntegrationCard hostScope={hostScope} />
-              </ProviderRow>
-            ) : null}
-            {showJira ? (
-              <ProviderRow>
-                <JiraIntegrationCard hostScope={hostScope} />
-              </ProviderRow>
-            ) : null}
-          </SettingsGroup>
-        ) : null}
       </div>
     </IntegrationCardPresentationProvider>
   )

@@ -8,15 +8,12 @@ import { NativeChatUserMessageFold } from './NativeChatUserMessageFold'
 export function NativeChatUserMessageBody({
   messageId,
   markdown,
-  drawnMarkdown,
   structuredAttachments = false,
   runtimeContext,
   onRefolded
 }: {
   messageId: string
   markdown: string
-  /** A Slack message's drawn form; copy and folding keep `markdown`. */
-  drawnMarkdown?: string
   structuredAttachments?: boolean
   runtimeContext?: RuntimeFileOperationArgs | null
   onRefolded?: () => void
@@ -30,7 +27,7 @@ export function NativeChatUserMessageBody({
       className="-mx-3.5 px-3.5"
     >
       <NativeChatTextAttachments
-        content={drawnMarkdown ?? markdown}
+        content={markdown}
         structured={structuredAttachments}
         runtimeContext={runtimeContext}
         renderText={(text) => (
@@ -39,7 +36,6 @@ export function NativeChatUserMessageBody({
             data-native-chat-find-entry={messageId}
             content={text}
             variant="document"
-            slackMentions={drawnMarkdown !== undefined}
             className="text-sm"
             renderCodeBlock={NativeChatCodeBlock}
           />

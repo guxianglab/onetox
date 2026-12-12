@@ -1,5 +1,4 @@
 import type { AppState } from '@/store/types'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { getActivityThreadWorkspaceTitle } from './workspace/activity/activity-thread-display'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
@@ -16,6 +15,6 @@ export function selectOrchestrationWorkerWorkspaceLabel(
       null
     )
   }
-  const worktree = findWorktreeById(state, worktreeId)
+  const worktree = state.getKnownWorktreeById(worktreeId)
   return worktree ? getActivityThreadWorkspaceTitle(worktree) : null
 }

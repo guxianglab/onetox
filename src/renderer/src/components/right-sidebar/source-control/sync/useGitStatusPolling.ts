@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useAppStore } from '@/store'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
@@ -15,11 +14,6 @@ export function useGitStatusPolling(options: { enabled?: boolean } = {}): void {
   const repoMap = useRepoMap()
   const conflictOperationByWorktree = useAppStore((s) => s.gitConflictOperationByWorktree)
   const setConflictOperation = useAppStore((s) => s.setConflictOperation)
-  const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
-  const isConnectionReady = useCallback(
-    (id: string | null | undefined) => !id || sshConnectionStates.get(id)?.status === 'connected',
-    [sshConnectionStates]
-  )
   useStaleConflictOperationPolling({
     enabled,
     activeWorktreeId,
@@ -27,7 +21,8 @@ export function useGitStatusPolling(options: { enabled?: boolean } = {}): void {
     repoMap,
     conflictOperationByWorktree,
     setConflictOperation,
-    isConnectionReady,
+    // SSH connection states are gone, so no remote gates a conflict-operation poll.
+    isConnectionReady: () => true,
     slowTaskBackoff: SLOW_GIT_POLL_BACKOFF
   })
 }

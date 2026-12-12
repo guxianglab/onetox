@@ -15,7 +15,7 @@ const builder: Bot = {
   hostId: 'local',
   folder: 'bot-builder',
   folderWorkspaceId: 'fw-builder',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

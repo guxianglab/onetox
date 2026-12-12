@@ -74,7 +74,7 @@ export function appliedWorktreeCatalogAuthorityPatch(
 
 export function worktreeCatalogConfirmsAbsence(
   state: CatalogAuthorityState &
-    Pick<AppState, 'repos' | 'sshConnectionStates' | 'worktreesByRepo' | 'detectedWorktreesByRepo'>,
+    Pick<AppState, 'repos' | 'worktreesByRepo' | 'detectedWorktreesByRepo'>,
   worktreeId: string,
   hostId: ExecutionHostId
 ): boolean {
@@ -89,7 +89,7 @@ export function worktreeCatalogConfirmsAbsence(
   if (
     !authority ||
     !detected ||
-    !isCurrentDetectedWorktreeRefresh(state, authority) ||
+    !isCurrentDetectedWorktreeRefresh(authority) ||
     !repoHasExactlyOneExecutionHostOwner(state, repoId, hostId, false)
   ) {
     return false

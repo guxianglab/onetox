@@ -48,23 +48,6 @@ it('keeps the unread bell on a classic card whose ended turn is monitoring a bac
   expect(container.querySelector('button [data-worktree-unread-alert]')).toBeNull()
 })
 
-it('keeps the unread bell on a classic card whose VM is not running', () => {
-  useAppStore.setState({
-    ephemeralVmRuntimesByWorkspaceId: {
-      [worktreeId]: {
-        id: 'runtime-wt',
-        workspaceId: worktreeId,
-        status: 'suspended',
-        runtimeEnvironmentId: 'env-wt',
-        canSuspend: true
-      }
-    }
-  })
-  const container = renderUnreadClassicSlot('working')
-  expect(container.querySelector('button > svg.text-unread-bell')).not.toBeNull()
-  expect(container.querySelector('button [data-worktree-unread-alert]')).toBeNull()
-})
-
 it('shows the held browser prompt dot on a read classic card without flipping the unread toggle label', () => {
   const { container } = render(
     <TooltipProvider>

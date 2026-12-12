@@ -169,8 +169,6 @@ export function ExternalAutomationUncheckedHostsLine({
           hostId={dialogHost.removal.hostId}
           label={dialogHost.label}
           target={dialogHost.removal.target}
-          // This line may lag the server catalog; only main's atomic host check is safe here.
-          allowWorkspaceCleanup={false}
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             // ⋯ if it is still there, else this line's Retry, else the list's own fallback.

@@ -26,12 +26,7 @@ export function createAutomationRunActions({
 }: {
   store: Pick<
     AutomationsPageActionContext['store'],
-    | 'projectHostSetups'
-    | 'sshConnectionStates'
-    | 'sshStateByEnvironment'
-    | 'runtimeStatusByEnvironmentId'
-    | 'repoForRow'
-    | 'worktreeForRow'
+    'projectHostSetups' | 'runtimeStatusByEnvironmentId' | 'repoForRow' | 'worktreeForRow'
   >
   local: Pick<
     AutomationsPageActionContext['local'],
@@ -49,14 +44,7 @@ export function createAutomationRunActions({
     'hydratePersistedUIState' | 'refresh'
   >
 }) {
-  const {
-    projectHostSetups,
-    sshConnectionStates,
-    sshStateByEnvironment,
-    runtimeStatusByEnvironmentId,
-    repoForRow,
-    worktreeForRow
-  } = store
+  const { projectHostSetups, runtimeStatusByEnvironmentId, repoForRow, worktreeForRow } = store
   const { rerunRunIdsInFlightRef, setRerunRunIdsInFlight, setRunNowPending } = local
   const {
     automationHostTargetFor,
@@ -77,8 +65,6 @@ export function createAutomationRunActions({
       repo,
       workspace,
       projectHostSetups,
-      sshConnectionStates,
-      sshStateByEnvironment,
       runtimeStatusByEnvironmentId,
       automationHostTarget: rowHostTarget
     })

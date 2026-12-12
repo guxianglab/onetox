@@ -1,10 +1,8 @@
 import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
-import type { PRState } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import type { AppState } from '@/store/types'
 
 /** Fixed clock for every golden capture; Recent sort and create grace read it. */
 export const GOLDEN_NOW = Date.UTC(2026, 9, 1, 12, 0, 0)
@@ -117,20 +115,5 @@ export function lineage(child: Worktree, parent: Worktree): WorktreeLineage {
     origin: 'orchestration',
     capture: { source: 'orchestration-context', confidence: 'explicit' },
     createdAt: 1
-  }
-}
-
-export function prEntry(number: number, state: PRState): AppState['prCache'][string] {
-  return {
-    data: {
-      number,
-      state,
-      title: `PR ${number}`,
-      url: `https://github.com/stablyai/orca/pull/${number}`,
-      checksStatus: 'success',
-      updatedAt: '2026-10-01T00:00:00Z',
-      mergeable: 'MERGEABLE'
-    },
-    fetchedAt: GOLDEN_NOW
   }
 }

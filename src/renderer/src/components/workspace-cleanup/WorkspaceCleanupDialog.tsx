@@ -51,7 +51,6 @@ import { useWorkspaceCleanupGitEvidence } from './candidate-evidence/use-workspa
 import { useWorkspaceCleanupBulkSelection } from './browse/use-workspace-cleanup-bulk-selection'
 import { useWorkspaceCleanupSpaceScan } from './browse/use-workspace-cleanup-space-scan'
 import { useWorkspaceCleanupIgnore } from './browse/use-workspace-cleanup-ignore'
-import { openWorkspaceCleanupForgetLocally } from './removal/workspace-cleanup-forget-locally-button'
 import {
   getLiveDeletableCandidates,
   toggleSetMember
@@ -393,7 +392,6 @@ function WorkspaceCleanupDialogContent({
                   onIgnore={ignoreCandidate}
                   onRestore={restoreCandidate}
                   onRemove={handleRemoveRow}
-                  onForgetLocally={openWorkspaceCleanupForgetLocally}
                   onDeleteAnyway={removal.confirmUnverifiedRemoval}
                 />
               </div>

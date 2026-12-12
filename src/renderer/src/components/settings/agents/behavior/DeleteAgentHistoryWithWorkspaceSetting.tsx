@@ -24,7 +24,6 @@ import {
   getDeleteAgentHistorySearchEntry,
   getDeleteOrcaChatsSearchEntry
 } from './delete-agent-history-search'
-import { useCodexHistoryDiskUsage } from './use-codex-history-disk-usage'
 import { useOrcaChatHistoryDiskUsage } from './use-orca-chat-history-disk-usage'
 import { matchesSettingsSearch } from '../../search/settings-search'
 
@@ -103,67 +102,19 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
 function DeleteCliHistorySwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
   const search = getDeleteAgentHistorySearchEntry()
-  const hostLabel = useSettingsHostLabel(props.hostScope.target)
-  const query = useAppStateValue((state) => state.settingsSearchQuery)
-  // The row stays mounted while search hides it, so the size is read only when it can be seen.
-  const diskUsage = useCodexHistoryDiskUsage(
-    props.hostScope.target,
-    matchesSettingsSearch(query, search)
-  )
-  const historySize = diskUsage && diskUsage.rollouts > 0 ? formatBytes(diskUsage.bytes) : null
   return (
     <HistoryDeletionSwitch
       {...props}
       settingKey="deleteAgentTranscriptsWithWorkspace"
       search={search}
       whenUnsupported={null}
-      detail={
-        historySize && diskUsage ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {/* Focusable so keyboard users reach the explanation too. */}
-              <span
-                tabIndex={0}
-                className="ml-2 inline-flex rounded-full align-middle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <SettingsBadge tone="muted" className="wrap-anywhere">
-                  {diskUsage.complete
-                    ? t(
-                        'components.settings.agents.deleteHistoryWithWorkspace.codexHistoryBadge',
-                        'Codex history: {{size}}',
-                        { size: historySize }
-                      )
-                    : t(
-                        'components.settings.agents.deleteHistoryWithWorkspace.codexHistoryBadgeAtLeast',
-                        'Codex history: {{size}}+',
-                        { size: historySize }
-                      )}
-                </SettingsBadge>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-72">
-              {diskUsage.complete
-                ? t(
-                    'components.settings.agents.deleteHistoryWithWorkspace.codexHistoryTooltip',
-                    'Space Codex uses for its own chat history on {{host}}, including chats from workspaces you still have.',
-                    { host: hostLabel }
-                  )
-                : t(
-                    'components.settings.agents.deleteHistoryWithWorkspace.codexHistoryTooltipAtLeast',
-                    'Codex uses at least this much space for its own chat history on {{host}}, including chats from workspaces you still have.',
-                    { host: hostLabel }
-                  )}
-            </TooltipContent>
-          </Tooltip>
-        ) : null
-      }
       confirmTitle={t(
         'components.settings.agents.deleteHistoryWithWorkspace.cliConfirmTitle',
-        'Delete Claude Code and Codex history from deleted workspaces?'
+        'Delete agent history from deleted workspaces?'
       )}
       confirmDescription={t(
         'components.settings.agents.deleteHistoryWithWorkspace.cliConfirmDescription',
-        "Orca will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+        "Orca will delete agent chat transcripts from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
   )

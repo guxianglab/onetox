@@ -3,7 +3,7 @@ import type { PaneResumeHint } from '../../../../../../../shared/agent-session/l
 import { hostActivationResumeHintParams } from './host-activation-resume-hint'
 
 const HINT: PaneResumeHint = {
-  agent: 'claude',
+  agent: 'opencode',
   providerSession: { key: 'session_id', id: 'saved-conversation' }
 }
 

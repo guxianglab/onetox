@@ -1,4 +1,3 @@
-import type { RetainedUpdateTarget } from './retained-update-target'
 import type { StatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type { BrowserDevToolsDockLayout } from '../../../../../shared/browser/devtools/browser-devtools-dock'
@@ -18,12 +17,9 @@ import type {
   WorkspaceHostScope,
   VisibleWorkspaceHostIds
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
-import type { UsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import type { AutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
 import type { WorkspaceStatusDefinition } from '../../../../../shared/worktree/types'
 import type { WorkspacePortScanResult } from '../../../../../shared/workspace/ports/workspace-ports'
-import type { ReleaseChannel } from '../../../../../shared/updater/release-channel'
-import type { ChangelogData, UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
 import type { PersistedUIWriteBaseline } from './persisted-ui-write-baseline'
 import type { UISliceCore } from './ui-slice-contract-core'
@@ -156,8 +152,6 @@ export type UISlicePreferences = {
   toggleStatusBarItem: (item: StatusBarItem) => void
   statusBarVisible: boolean
   setStatusBarVisible: (v: boolean) => void
-  usagePercentageDisplay: UsagePercentageDisplay
-  setUsagePercentageDisplay: (display: UsagePercentageDisplay) => void
   statusBarUsageMode: StatusBarUsageMode
   setStatusBarUsageMode: (mode: StatusBarUsageMode) => void
   statusBarUsageFormat: StatusBarUsageFormat
@@ -221,30 +215,11 @@ export type UISlicePersistence = {
     ui: PersistedUIState,
     source?: 'startup' | 'startup-fallback' | 'sync'
   ) => void
-  updateStatus: UpdateStatus
-  retainedUpdateTarget: RetainedUpdateTarget | null
-  setUpdateStatus: (status: UpdateStatus) => void
   // Why: cache last-'available' changelog so the card keeps rich content while downloading; cleared on idle/checking to avoid staleness.
-  updateChangelog: ChangelogData | null
-  // Why: UpdateCard is lazy-loaded and may miss the transient checking status; hold manual-check intent until a terminal state consumes it.
-  updateUserInitiatedCycle: boolean
-  dismissedUpdateVersion: string | null
-  dismissUpdate: (versionOverride?: string) => void
-  clearDismissedUpdateVersion: () => void
   /** Version when the sign-out notice was seen or dismissed; null = unseen. */
   dismissedUnexpectedSignoutVersion: string | null
   unexpectedSignoutDismissedVersions: string[]
   dismissUnexpectedSignoutCard: (version: string) => void
-  /** Dev-only channel override; null follows the running build's own channel. */
-  releaseChannelOverride: ReleaseChannel | null
-  setReleaseChannelOverride: (channel: ReleaseChannel | null) => void
-  // Ephemeral disclosure state; setUpdateStatus initializes it when the phase or error actionability changes.
-  updateCardCollapsed: boolean
-  setUpdateCardCollapsed: (collapsed: boolean) => void
-  updateReassuranceSeen: boolean
-  markUpdateReassuranceSeen: () => void
-  seenMacosUpdateRequirement: string | null
-  markMacosUpdateRequirementSeen: (minimumMacosVersion: string) => void
   /** True on the launch where the OSC 52 default-on migration overrode a persisted `false`. */
   osc52ClipboardDefaultOnNoticePending: boolean
   clearOsc52ClipboardDefaultOnNotice: () => void

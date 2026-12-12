@@ -10,11 +10,6 @@ import { resolvePaneAgentOwner } from '../../../../../../shared/agent-status/ide
 import { titleAfterInferredInterrupt } from '../../../../../../shared/workspace-layout/terminal-surfaces/terminal-pane-title-reset'
 
 import { MANUAL_AGENT_COMMAND_MAX_CHARS } from './agent-command-inference-limit'
-import {
-  CURSOR_AGENT_REATTACH_HEADER,
-  terminalOwnsDomFocus,
-  hasCursorAgentReattachPayloadScreenSignal
-} from '../reattach/cursor-agent-reattach-screen'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
@@ -100,7 +95,7 @@ export function installShellCommandInference(session: ConnectPanePtySession): vo
       }
     }
   }
-  /** Launch ownership preserves OMP over Pi-compatible titles/hooks; typed command ownership covers manual launches without metadata. */
+  /** Launch ownership outranks title/hook inference; typed command ownership covers manual launches without metadata. */
   session.getAuthoritativePaneAgent = (): AgentType | undefined => {
     const state = useAppStore.getState()
     const tab = (state.tabsByWorktree[session.deps.worktreeId] ?? []).find(
@@ -116,7 +111,7 @@ export function installShellCommandInference(session: ConnectPanePtySession): vo
       }) ?? undefined
     )
   }
-  // GPU veto needs current pane evidence: tab-shared/never-cleared launch seeds can describe siblings or dead agents. Use fresh active rows or command evidence; Pi/OMP titles retain their own guard (#7428).
+  // GPU veto needs current pane evidence: tab-shared/never-cleared launch seeds can describe siblings or dead agents. Use fresh active rows or command evidence.
   session.getPaneScopedRendererOwner = (): AgentType | undefined => {
     const entry = useAppStore.getState().agentStatusByPaneKey.get(session.cacheKey)
     return (
@@ -193,8 +188,8 @@ export function installShellCommandInference(session: ConnectPanePtySession): vo
         currentTitle === baselineTitle &&
         detectAgentStatusFromTitle(currentTitle ?? '') === 'working'
       ) {
-        // Why: title-only agents such as Pi can miss their own idle title after
-        // Ctrl+C. Clear only an unchanged, acknowledged working title.
+        // Why: title-only agents can miss their own idle title after Ctrl+C.
+        // Clear only an unchanged, acknowledged working title.
         session.clearInferredInterruptWorkingTitle()
       }
     }, AGENT_INTERRUPT_SETTLE_MS)
@@ -218,51 +213,24 @@ export function installShellCommandInference(session: ConnectPanePtySession): vo
     const tabTitle = tab ? readLiveTerminalTabTitle(tab.id, tab.title) : undefined
     return runtimeTitle ?? tabTitle ?? null
   }
-  session.reattachReplayPayloadHasCursorAgentSignal = false
-  // Only the latest replay generation may judge post-parse agent-screen evidence.
-  session.reattachReplayPayloadSignalGeneration = 0
-  session.rememberReattachPayloadAgentSignal = (
-    data: string,
-    opts: { fullScreenReplay: boolean; imageTitle?: string }
-  ): void => {
-    session.reattachReplayPayloadSignalGeneration += 1
-    // Post-parse checks for this replay must judge the same title its reset did.
-    session.reattachReplayImageTitle = opts.imageTitle
-    // Agent names in history are not liveness; require restored Cursor screen shape.
-    const signal = hasCursorAgentReattachPayloadScreenSignal(data)
-    // Incremental frames may add evidence; only authoritative full-screen repaint may clear it.
-    session.reattachReplayPayloadHasCursorAgentSignal = opts.fullScreenReplay
-      ? signal
-      : session.reattachReplayPayloadHasCursorAgentSignal || signal
-  }
-  session.isCursorAgentNativeTitle = (title: string): boolean => {
-    return title.trim().toLowerCase() === CURSOR_AGENT_REATTACH_HEADER.toLowerCase()
-  }
   session.hasLiveAgentReattachStatusOrTitleSignal = (imageTitle?: string): boolean => {
-    // Permanent tab launch metadata cannot prove liveness; require current status/title or restored screen shape.
+    // Permanent tab launch metadata cannot prove liveness; require current status or title evidence.
     if (useAppStore.getState().agentStatusByPaneKey.get(session.cacheKey)) {
       return true
     }
-    // A replayed image's own title outranks the store's, which arrives on a separate channel.
-    const title = imageTitle ?? session.getCurrentTerminalTitle() ?? ''
     // Loose label matching can classify ssh user names; mode preservation and input injection need exact/status titles.
-    return detectAgentStatusFromTitle(title) !== null || session.isCursorAgentNativeTitle(title)
-  }
-  session.hasLiveAgentReattachSignal = (imageTitle?: string): boolean => {
-    return (
-      session.hasLiveAgentReattachStatusOrTitleSignal(imageTitle) ||
-      session.reattachReplayPayloadHasCursorAgentSignal
-    )
+    const title = imageTitle ?? session.getCurrentTerminalTitle() ?? ''
+    return detectAgentStatusFromTitle(title) !== null
   }
   session.shouldPreserveAgentReattachModes = (imageTitle?: string): boolean => {
     // Why: ordinary shells can inherit stale ?25l/?1004h from replay bytes.
     // Preserve those modes only when reattach still looks agent-owned.
-    return session.hasLiveAgentReattachSignal(imageTitle)
+    return session.hasLiveAgentReattachStatusOrTitleSignal(imageTitle)
   }
   session.shouldSendFocusedAgentReattachFocusIn = (imageTitle?: string): boolean => {
-    return (
-      terminalOwnsDomFocus(session.pane.terminal) &&
-      session.shouldPreserveAgentReattachModes(imageTitle)
-    )
+    const terminal = session.pane.terminal
+    const terminalOwnsDomFocus =
+      typeof document !== 'undefined' && document.activeElement === terminal.textarea
+    return terminalOwnsDomFocus && session.shouldPreserveAgentReattachModes(imageTitle)
   }
 }

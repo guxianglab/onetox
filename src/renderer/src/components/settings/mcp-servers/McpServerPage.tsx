@@ -364,7 +364,6 @@ export function McpServerPage({
           target={target}
           server={server}
           agents={agents}
-          agentFiles={list.agentFiles}
           agentProblems={list.agentProblems}
         />
       ) : null}

@@ -11,7 +11,6 @@ import { resolveSourceControlSuppressedGitHubPRState } from './suppressed-github
 export function useSourceControlReviewContext(panelState: SourceControlPanelState) {
   const {
     activeGitStatusHead,
-    activePrFromQueue,
     activeRepo,
     activeRepoConnectionId,
     activeRepoExecutionHostId,
@@ -33,7 +32,6 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
   } = panelState
 
   const hostedReviewState = useSourceControlHostedReviewState({
-    activePrFromQueue,
     activeRepoId,
     activeWorktreeId,
     branchName,
@@ -44,7 +42,6 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     suppressedGitHubPR: activeWorktree?.suppressedGitHubPR ?? null
   })
   const {
-    currentPrFromQueue,
     hasSuppressedGitHubPR,
     hostedReview,
     hostedReviewCreation,
@@ -83,7 +80,6 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     worktreePath
   })
   const linkedReviews = useSourceControlLinkedReviews({
-    activePrFromQueue: hasSuppressedGitHubPR ? null : currentPrFromQueue,
     activeRepo,
     activeWorktree,
     branchName,

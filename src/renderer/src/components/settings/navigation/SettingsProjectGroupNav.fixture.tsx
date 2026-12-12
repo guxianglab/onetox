@@ -188,8 +188,7 @@ const seededStore = {
       preferredEndpointId: 'ep-devbox',
       endpoints: []
     }
-  ],
-  sshTargetLabels: new Map([['devbox', 'devbox']])
+  ]
 }
 
 export const groupedTree = defineFixture({

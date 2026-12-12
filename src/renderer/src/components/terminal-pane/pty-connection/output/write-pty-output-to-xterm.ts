@@ -26,7 +26,7 @@ export function bindWritePtyOutputToXterm(session: ConnectPanePtySession): void 
   session.writePtyOutputToXterm = function (
     data: string,
     foreground: boolean,
-    opts?: { hiddenStartupRendererQuery?: boolean; liveStartupBatch?: boolean }
+    opts?: { hiddenStartupRendererQuery?: boolean }
   ): void {
     const ptyId = session.transport.getPtyId()
     const generation = session.transportStreamGeneration
@@ -102,17 +102,14 @@ export function bindWritePtyOutputToXterm(session: ConnectPanePtySession): void 
     session.synchronizedForegroundFrameTogglesCursor =
       synchronizedForegroundScan?.activeFrameTogglesCursor === true
     session.synchronizedForegroundMarkerTail = synchronizedForegroundScan?.markerTail ?? ''
-    const startupWrite =
-      opts?.liveStartupBatch && data.length > 0 ? session.startupTiming?.firstWrite() : undefined
     const holdForeground = synchronizedForegroundOutput && nextSynchronizedForegroundOutputActive
     const reconcilePredictiveEcho =
       foregroundOutput && !holdForeground && session.predictiveEcho?.needsReconcile() === true
     const baseOnParsed = presentInteractiveSynchronizedFrame
       ? () => {
-          startupWrite?.onParsed()
           forceFullViewportPresent(session.pane.terminal)
         }
-      : startupWrite?.onParsed
+      : undefined
     const onParsed = reconcilePredictiveEcho
       ? () => {
           baseOnParsed?.()
@@ -126,12 +123,7 @@ export function bindWritePtyOutputToXterm(session: ConnectPanePtySession): void 
       session.isLatencySensitiveForegroundOutput(data)
     writeTerminalOutput(session.pane.terminal, data, {
       foreground: foregroundOutput,
-      beforeWrite: startupWrite
-        ? (chunk) => {
-            session.beforeTerminalOutputWrite?.(chunk)
-            startupWrite.beforeWrite()
-          }
-        : session.beforeTerminalOutputWrite,
+      beforeWrite: session.beforeTerminalOutputWrite,
       ...(onParsed ? { onParsed } : {}),
       // Why: every scheduler write claims one child so a split delivery is credited only after all children parse or discard.
       ackCredit: takeCurrentTerminalDeliveryCredit() ?? undefined,

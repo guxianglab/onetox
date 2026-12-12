@@ -7,10 +7,8 @@ import {
   isWebhookTrigger,
   type AutomationEventTrigger
 } from '../../../../../shared/automation-event-triggers'
-import { isGoogleTrigger } from '../../../../../shared/automation-google-triggers'
 import { eventLabel } from '../../bots/bot-automation-when'
 import {
-  googleTriggerPhrases,
   exceptPhrase,
   peoplePhrase,
   placesPhrase,
@@ -41,7 +39,6 @@ export function eventTriggerLine(trigger: AutomationEventTrigger): string {
             })
           ]
         : []),
-    ...(isGoogleTrigger(trigger) ? googleTriggerPhrases(trigger) : []),
     ...(rule?.onOwnerMessage
       ? [translate('automations.botEvents.onOwnerMessage', 'on your messages')]
       : []),

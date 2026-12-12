@@ -4,11 +4,9 @@ import type { NotificationWorkspaceOwner } from '../../../../../../shared/notifi
 import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import { useAppStore } from '@/store/index'
 import { createTerminalGitHubPRLinkDetector } from '../../../../../../shared/terminal/links/terminal-github-pr-link-detector'
-import { createCommandCodeOutputStatusDetector } from '../../../../../../shared/agent-status/output/command-code-output-status'
 import { createOsc133CommandFinishedScanner } from '../../../../../../shared/terminal/output/terminal-osc133-command-finished'
 import {
   createParkedTerminalCommandStatusPolicy,
-  readInFlightCommandCodeTurn,
   resolveParkedPaneOwnerAgent
 } from './parked-terminal-command-status'
 import { subscribeToPtyData } from '../../pty-transport/delivery/pty-data-sidecar-subscriptions'
@@ -86,8 +84,6 @@ function startActiveParkedByteWatcherCycle(
   const commandStatusPolicy = createParkedTerminalCommandStatusPolicy({
     ptyId,
     worktreeId,
-    tabId,
-    paneId,
     paneKey
   })
 
@@ -121,22 +117,6 @@ function startActiveParkedByteWatcherCycle(
           commandStatusPolicy.onCommandFinished(exitCode)
         }
       })
-  // Seed Command Code’s in-flight turn: the banner is gone and the recreated detector otherwise misses return to idle.
-  const commandCodeOutputStatusDetector = factSideEffectAuthority
-    ? null
-    : createCommandCodeOutputStatusDetector({
-        inFlightTurn: readInFlightCommandCodeTurn(paneKey),
-        onWorking: (prompt) => {
-          if (cycleActive) {
-            commandStatusPolicy.onCommandCodeWorking(prompt)
-          }
-        },
-        onDone: (prompt) => {
-          if (cycleActive) {
-            commandStatusPolicy.onCommandCodeDone(prompt)
-          }
-        }
-      })
   const unregisterFactConsumer = factSideEffectAuthority
     ? registerTerminalSideEffectFactConsumer({
         ptyId,
@@ -147,16 +127,6 @@ function startActiveParkedByteWatcherCycle(
           onCommandFinished: (exitCode) => {
             if (cycleActive) {
               commandStatusPolicy.onCommandFinished(exitCode)
-            }
-          },
-          onCommandCodeWorking: (prompt) => {
-            if (cycleActive) {
-              commandStatusPolicy.onCommandCodeWorking(prompt)
-            }
-          },
-          onCommandCodeDone: (prompt) => {
-            if (cycleActive) {
-              commandStatusPolicy.onCommandCodeDone(prompt)
             }
           },
           onPrLink: (link) => {
@@ -190,7 +160,6 @@ function startActiveParkedByteWatcherCycle(
     }
     processor.processData(data, {})
     commandFinishedScanner?.scan(data)
-    commandCodeOutputStatusDetector?.observe(data)
     if (observeTerminalGitHubPRLink) {
       for (const link of observeTerminalGitHubPRLink(data)) {
         useAppStore.getState().observeTerminalGitHubPullRequestLink(worktreeId, link, {

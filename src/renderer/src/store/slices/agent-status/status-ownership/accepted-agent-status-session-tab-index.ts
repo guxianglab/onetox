@@ -1,4 +1,3 @@
-import { isAiVaultTitleAgent } from '../../../../../../shared/ai-vault/contracts/ai-vault-session-title'
 import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { KeyedChangeJournal } from '../../../../../../shared/collections/keyed-change-journal'
 import { structuralValuesEqualIgnoringUndefined as equal } from '../../../../../../shared/collections/structural-value-equality'
@@ -21,7 +20,6 @@ export function collectSessionRevisionChanges(
   changes: readonly AgentStatusChange[],
   moved: ReadonlySet<string>
 ): { titleChanged: boolean; sessionChanged: boolean; changedTabs: Set<string> | null } {
-  let titleChanged = false
   let sessionChanged = false
   let changedTabs: Set<string> | null = null
   // A moved key changes iteration order, which picks between equal-priority panes of one tab.
@@ -33,15 +31,6 @@ export function collectSessionRevisionChanges(
       continue
     }
     sessionChanged = true
-    if (!titleChanged) {
-      const prevTitle =
-        change.previous && isAiVaultTitleAgent(change.previous.agentType) ? prevSession : undefined
-      const nextTitle =
-        change.current && isAiVaultTitleAgent(change.current.agentType) ? nextSession : undefined
-      if (!equal(prevTitle, nextTitle) || (wasMoved && nextTitle !== undefined)) {
-        titleChanged = true
-      }
-    }
     changedTabs ??= new Set()
     const prevTab = prevSession ? sessionTabIdOf(change.previous!) : null
     if (prevTab) {
@@ -52,7 +41,8 @@ export function collectSessionRevisionChanges(
       changedTabs.add(nextTab)
     }
   }
-  return { titleChanged, sessionChanged, changedTabs }
+  // Ai-vault tab titles are gone; a session change never moves a title anymore.
+  return { titleChanged: false, sessionChanged, changedTabs }
 }
 
 /** Lazy per-tab index of live status rows carrying a provider session, kept in Map order. */

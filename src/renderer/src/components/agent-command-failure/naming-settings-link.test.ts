@@ -24,13 +24,13 @@ const pairedTwin = repo({
   executionHostId: 'runtime:env-1',
   sourceControlAi: {
     customAgentCommand: 'twin-namer {prompt}',
-    actionOverrides: { branchName: { agentId: 'codex' } }
+    actionOverrides: { branchName: { agentId: 'opencode2' } }
   }
 })
 
 type NamingSettings = ReturnType<typeof agent>
 
-function agent(agentId: 'claude' | 'codex' | 'custom', customAgentCommand = '') {
+function agent(agentId: 'opencode' | 'opencode2' | 'custom', customAgentCommand = '') {
   return {
     sourceControlAi: {
       ...normalizeSourceControlAiSettings(undefined, undefined),
@@ -104,7 +104,7 @@ function changedParams(withRepo: GenerationRead, withoutRepo: GenerationRead): s
 describe('branchNamingSettingsTarget agrees with branch-name generation', () => {
   const repoModelPick = repo({
     sourceControlAi: {
-      modelOverridesByOperation: { branchName: { selectedModelByAgent: { claude: 'haiku' } } }
+      modelOverridesByOperation: { branchName: { selectedModelByAgent: { opencode: 'haiku' } } }
     }
   })
   const repoCommand = repo({ sourceControlAi: { customAgentCommand: 'repo-namer {prompt}' } })
@@ -127,27 +127,29 @@ describe('branchNamingSettingsTarget agrees with branch-name generation', () => 
       expected: { ...repoBranchTarget, sectionId: 'repo-repo1-source-control-ai-custom-command' }
     },
     {
-      name: 'repo command, claude agent',
-      settings: agent('claude'),
+      name: 'repo command, opencode agent',
+      settings: agent('opencode'),
       repo: repoCommand,
       expected: globalTarget
     },
     {
       name: 'repo model pick, same agent',
-      settings: agent('claude'),
+      settings: agent('opencode'),
       repo: repoModelPick,
       expected: repoBranchTarget
     },
     {
       name: 'repo model pick, other agent',
-      settings: agent('codex'),
+      settings: agent('opencode2'),
       repo: repoModelPick,
       expected: globalTarget
     },
     {
       name: 'repo agent override',
-      settings: agent('claude'),
-      repo: repo({ sourceControlAi: { actionOverrides: { branchName: { agentId: 'codex' } } } }),
+      settings: agent('opencode'),
+      repo: repo({
+        sourceControlAi: { actionOverrides: { branchName: { agentId: 'opencode2' } } }
+      }),
       expected: repoBranchTarget
     },
     {
@@ -168,7 +170,7 @@ describe('branchNamingSettingsTarget agrees with branch-name generation', () => 
       repo: repoCommand,
       expected: globalTarget
     },
-    { name: 'no repo settings', settings: agent('claude'), repo: repo(), expected: globalTarget }
+    { name: 'no repo settings', settings: agent('opencode'), repo: repo(), expected: globalTarget }
   ]
   const orders = [
     { order: 'paired twin first', list: (local: TargetRepo) => [pairedTwin, local] },
@@ -205,7 +207,7 @@ describe('branchNamingSettingsTarget agrees with branch-name generation', () => 
 
   // Both runs fail alike here, so the with/without-repo comparison can't tell the owner apart;
   // instead, editing the linked row must let the run through and editing the other row must not.
-  const blankGlobal = withGlobalTemplate(agent('claude'), '')
+  const blankGlobal = withGlobalTemplate(agent('opencode'), '')
   const blankTemplateCases = [
     {
       name: 'blank repo template over a blank global one',
@@ -234,7 +236,7 @@ describe('branchNamingSettingsTarget agrees with branch-name generation', () => 
       const runs = (settings: NamingSettings, runRepo: TargetRepo): boolean =>
         'params' in generationReads(settings, runRepo)
       const repoEdited = runs(blankGlobal, withRepoTemplate(localRepo, '{basePrompt}'))
-      const globalEdited = runs(withGlobalTemplate(agent('claude'), '{basePrompt}'), localRepo)
+      const globalEdited = runs(withGlobalTemplate(agent('opencode'), '{basePrompt}'), localRepo)
       expect(runs(blankGlobal, localRepo)).toBe(false)
       if (landed.pane === 'repo') {
         expect([repoEdited, globalEdited]).toEqual([true, false])

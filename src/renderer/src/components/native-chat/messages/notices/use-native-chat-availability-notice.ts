@@ -71,8 +71,6 @@ export function useNativeChatAvailabilityNotice(input: {
   setup?: NativeChatHostSetup | null
   unavailable: AgentSessionUnavailable | null | undefined
   agent: AgentType
-  /** The WSL distro the chat's host runs in, to say where the agent is missing. */
-  wslDistro?: string | null
   launchFailure: AgentSessionWriteRefusal | null
   journalItems: readonly AgentJournalRenderItem[] | undefined
   submissions?: readonly NoticeSubmission[]
@@ -129,7 +127,7 @@ export function useNativeChatAvailabilityNotice(input: {
     return {
       key: 'availability',
       kind: 'error',
-      text: nativeChatNotSignedInSentence(agentName, t, input.setup),
+      text: nativeChatNotSignedInSentence(agentName, t),
       signIn
     }
   }
@@ -139,13 +137,7 @@ export function useNativeChatAvailabilityNotice(input: {
     kind: 'error',
     text:
       unavailable.reason === 'cliMissing'
-        ? cliMissingSentence(
-            {
-              agentName,
-              ...(input.wslDistro ? { wslDistro: input.wslDistro } : {})
-            },
-            sayAgentSessionFailureTranslated
-          )
+        ? cliMissingSentence({ agentName }, sayAgentSessionFailureTranslated)
         : unavailable.reason === 'agentCommandNotRunnable'
           ? sayAgentSessionFailureTranslated('agentCommandNotRunnable', { agent: agentName })
           : notSignedInSentence(
