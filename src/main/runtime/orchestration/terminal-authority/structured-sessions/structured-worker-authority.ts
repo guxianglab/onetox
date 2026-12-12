@@ -240,8 +240,14 @@ export function structuredWorkerAgent(identity: StructuredWorkerIdentity): TuiAg
   }
   const running = structuredWorkerSession(identity)
   const provider = running.kind === 'unverifiable' ? undefined : running.record.provider
-  // An unreadable record or a provider this build doesn't know falls back to Claude.
-  return isTuiAgent(provider) ? provider : 'claude'
+  // An unreadable record or a provider this build doesn't know is an integrity failure: the
+  // Claude fallback misattributed workers to an agent this build no longer ships.
+  if (!isTuiAgent(provider)) {
+    throw new Error(
+      `Structured worker ${identity.sessionId} has no readable provider for a retained agent.`
+    )
+  }
+  return provider
 }
 
 export type StructuredWorkerObservation = {
