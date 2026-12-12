@@ -16,7 +16,7 @@ import type { StructuredSessionOpenFeedback } from './open-structured-session'
 
 /** The session fields a group-room lookup reads. */
 type BotGroupMemberSession = {
-  structuredSession?: { sessionId?: string } | null
+  structuredSession?: { sessionId: string } | null
   agent?: string
 }
 
