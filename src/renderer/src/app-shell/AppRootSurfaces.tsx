@@ -247,7 +247,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
             <Suspense fallback={null}>
               <RecoverableRenderErrorBoundary
                 boundaryId="modal.onboarding"
-                surface="modal"
                 className="fixed inset-0 z-40 bg-background"
                 title={t('auto.App.f02d37278a', 'Onboarding hit an error.')}
                 description={t(

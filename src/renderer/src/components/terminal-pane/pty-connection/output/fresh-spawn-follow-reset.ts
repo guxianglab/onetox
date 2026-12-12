@@ -101,11 +101,6 @@ export function bindFreshSpawnFollowReset(session: ConnectPanePtySession): void 
     flushTerminalOutput(session.pane.terminal)
     data = session.idleCursorReset.processOutput(data)
     replayIntoTerminal(session.pane, session.deps.replayingPanesRef, data, {
-      breadcrumbIdentity: {
-        tabId: session.deps.tabId,
-        worktreeId: session.deps.worktreeId,
-        ptyId: session.transport.getPtyId()
-      },
       shouldRefreshViewportSynchronously: session.shouldRefreshForegroundSynchronously,
       shouldReleaseRenderPause: () => session.deps.isVisibleRef.current
     })
@@ -116,11 +111,6 @@ export function bindFreshSpawnFollowReset(session: ConnectPanePtySession): void 
     flushTerminalOutput(session.pane.terminal)
     data = session.idleCursorReset.processOutput(data)
     return replayIntoTerminalAsync(session.pane, session.deps.replayingPanesRef, data, {
-      breadcrumbIdentity: {
-        tabId: session.deps.tabId,
-        worktreeId: session.deps.worktreeId,
-        ptyId: session.transport.getPtyId()
-      },
       shouldRefreshViewportSynchronously: session.shouldRefreshForegroundSynchronously,
       shouldReleaseRenderPause: () => session.deps.isVisibleRef.current
     })

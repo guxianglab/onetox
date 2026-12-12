@@ -74,10 +74,8 @@ const ActivityRailDot = React.memo(function ActivityRailDot({
     <>
       {/* Mounted while the inbox is open too (it stands down then), so closing the inbox re-reads nothing. */}
       {unreadMarkBotKeys ? (
-        // A failed chunk load is a LazyChunkLoadError, which the boundary never reports; a real crash is.
         <RecoverableRenderErrorBoundary
           boundaryId="activity-unread-mark-pruner"
-          surface="sidebar"
           fallback={renderNothing}
         >
           <Suspense fallback={null}>

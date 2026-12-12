@@ -1,5 +1,4 @@
 import { useAppStore } from '@/store/index'
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { locateTerminalTab } from '@/store/terminals/ownership/terminal-tab-location'
 import {
   admitTerminalRecoveryRemount,
@@ -159,13 +158,6 @@ function cancelPendingRecoveryRetry(tabId: string): void {
 }
 
 function handleDeclinedRecovery(request: RecoveryRequest, decline: TerminalRecoveryDecline): false {
-  if (decline.declinedBy === 'window-cap') {
-    // Cap firing means the outcome gate admitted a loop; preserve that diagnostic signal.
-    recordRendererCrashBreadcrumb('terminal_pane_recovery_window_cap', {
-      tabId: request.tabId,
-      reason: request.reason
-    })
-  }
   if (shouldScheduleRecoveryRetry(request, decline)) {
     scheduleRecoveryRetry(request, decline.retryInMs)
   }
@@ -235,20 +227,11 @@ export async function requestTerminalPaneRecovery(request: RecoveryRequest): Pro
       .getState()
       .remountTerminalTabForRecovery(request.tabId, toRemountRequest(request, Date.now()))
   } catch {
-    // Best-effort timer/write-callback recovery must not throw; breadcrumb failures because unconsumed budgets can retry each cooldown.
-    recordRendererCrashBreadcrumb('terminal_pane_recovery_failed', {
-      tabId: request.tabId,
-      reason: request.reason
-    })
+    // Best-effort timer/write-callback recovery must not throw.
     return false
   }
   if (!result.remounted) {
     if (result.declinedBy === 'tab-missing') {
-      // Vanished tabs cannot recover, but retain evidence that a certified-dead pane requested it.
-      recordRendererCrashBreadcrumb('terminal_pane_recovery_remount_unavailable', {
-        tabId: request.tabId,
-        reason: request.reason
-      })
       return false
     }
     return result.declinedBy === 'stale-generation'
@@ -264,14 +247,10 @@ export async function requestTerminalPaneRecovery(request: RecoveryRequest): Pro
       notifyTerminalInputNotSent(request.tabId)
     }
   }
-  // Warn for routine successful daemon-death recovery; error would flood logs, while breadcrumbs carry diagnosis (STA-2373).
+  // Warn for routine successful daemon-death recovery; error would flood logs (STA-2373).
   console.warn(
     `[terminal] recovering pane tab ${request.tabId} — ${request.reason} with a live PTY (${request.ptyId ?? 'unbound'}); remounting to rebuild the renderer`
   )
-  recordRendererCrashBreadcrumb('terminal_pane_recovery_remount', {
-    tabId: request.tabId,
-    reason: request.reason
-  })
   return true
 }
 

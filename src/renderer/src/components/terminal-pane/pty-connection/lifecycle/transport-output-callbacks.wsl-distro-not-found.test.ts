@@ -9,10 +9,6 @@ vi.mock('../startup/terminal-launch-result-policy', () => ({
   applyTerminalLaunchResult: vi.fn(),
   captureTerminalLaunchContext: vi.fn()
 }))
-vi.mock('../../diagnostics/startup/terminal-startup-timing', async () => {
-  const { paneSessionStub } = await import('../test-fixtures/pane-session-stub')
-  return { createTerminalStartupTiming: () => paneSessionStub() }
-})
 
 const WSL_RUNTIME: ProjectExecutionRuntimeResolution = {
   status: 'resolved',
@@ -38,7 +34,6 @@ function captureOutput(projectRuntime: ProjectExecutionRuntimeResolution | undef
     transportStreamGeneration: 0,
     pendingHiddenSnapshotFit: null,
     pendingReattachFit: null,
-    startupTiming: null,
     projectRuntime
   }) as ConnectPanePtySession
   installTerminalLaunchInputAttempt(session)

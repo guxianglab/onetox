@@ -1,6 +1,6 @@
 /** Damp rendered park oscillation by retaining panes: bursts threaten React #185, sustained flips repeatedly remount/replay. This bounds churn without fixing its unknown driver; apply pins to all rendered tabs, including non-cold-park drivers. Retention force-park bypasses sustained pins, never burst protection. */
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
-import { REACT_NESTED_UPDATE_LIMIT } from '../../../../../../shared/crash-reporting/react-update-depth-attribution'
+// React DOM 19.2.x root-global NESTED_UPDATE_LIMIT; the burst threshold derives from React's commit budget.
+const REACT_NESTED_UPDATE_LIMIT = 50
 
 export const TERMINAL_TAB_PARK_FLIP_WINDOW_MS = 60_000
 /** Flips per window that no sane park policy should reach. */
@@ -61,7 +61,7 @@ function easedFlipCount(noticeLimit: number): number {
   return Math.ceil(noticeLimit / 2)
 }
 
-// Expire pins even after tabs leave candidate sets; absent deadline reads cannot prolong damping or mute telemetry.
+// Expire pins even after tabs leave candidate sets; absent deadline reads cannot prolong damping.
 function isParkVerdictPinLive(record: ParkVerdictFlipRecord, nowMs: number): boolean {
   return record.pinnedUntilMs != null && nowMs < record.pinnedUntilMs
 }
@@ -85,7 +85,7 @@ export function getParkVerdictUnparkPinUntilMs(args: {
   return record.pinnedUntilMs
 }
 
-/** Records park-verdict churn per tab; damps bursts and breadcrumbs the rest. */
+/** Records park-verdict churn per tab and damps bursts. */
 export function recordParkVerdictFlips(args: {
   records: Map<string, ParkVerdictFlipRecord>
   liveTabIds: ReadonlySet<string>
@@ -178,21 +178,12 @@ export function recordParkVerdictFlips(args: {
       record.pinnedUntilMs = nowMs + flipWindowMs
       record.pinTrigger = 'burst'
       record.lastFlipMs = record.pinnedUntilMs
-      recordRendererCrashBreadcrumb('terminal_park_verdict_churn', {
-        tabId,
-        trigger: 'burst',
-        flips: record.burstFlips,
-        elapsedMs: nowMs - record.burstStartMs,
-        windowMs: burstWindowMs,
-        pinnedForMs: flipWindowMs
-      })
       continue
     }
-    // Suppress duplicate sustained crumbs while a live burst pin already reported this window.
+    // Suppress duplicate sustained pins while a live burst pin already covers this window.
     if (!isParkVerdictPinLive(record, nowMs) && !record.notified && record.flips >= noticeLimit) {
       record.notified = true
       // Notice-limit churn must damp too: 3–5s flips avoid bursts but repeatedly remount panes for minutes.
-      let pinData: { pinnedForMs: number; sustainedPinCount: number } | undefined
       if (allowSustainedPin) {
         const sustainedPinCount = (record.sustainedPinCount ?? 0) + 1
         const pinnedForMs = Math.min(flipWindowMs * 2 ** (sustainedPinCount - 1), sustainedPinMaxMs)
@@ -200,17 +191,7 @@ export function recordParkVerdictFlips(args: {
         record.pinnedUntilMs = nowMs + pinnedForMs
         record.pinTrigger = 'window'
         record.lastFlipMs = record.pinnedUntilMs
-        pinData = { pinnedForMs, sustainedPinCount }
       }
-      // Count is always noticeLimit here; elapsed time distinguishes slow churn from burst-speed flips.
-      recordRendererCrashBreadcrumb('terminal_park_verdict_churn', {
-        tabId,
-        trigger: 'window',
-        flips: record.flips,
-        elapsedMs: nowMs - record.windowStartMs,
-        windowMs: flipWindowMs,
-        ...pinData
-      })
     }
   }
 }
@@ -221,7 +202,7 @@ export type ParkVerdictPinSelection = {
   earliestPinExpiryMs: number | null
 }
 
-/** Expire rendered-verdict pins for every live tab, including worktree/activation drivers outside cold candidates; cold-only reads would mute telemetry without damping their churn. */
+/** Expire rendered-verdict pins for every live tab, including worktree/activation drivers outside cold candidates; cold-only reads would leave their churn undamped. */
 export function selectParkVerdictPinnedTabIds(args: {
   records: Map<string, ParkVerdictFlipRecord>
   tabIds: Iterable<string>

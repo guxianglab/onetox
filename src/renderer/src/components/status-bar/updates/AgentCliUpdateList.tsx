@@ -68,7 +68,7 @@ function AgentCliUpdateListRow({
   const t = useTranslate()
   const { update, run } = row
   const manual = update ? agentCliManualUpdate(update) : null
-  const product = agentCliProductName(row.agent, t, 'short')
+  const product = agentCliProductName(row.agent, t)
   // Repeated Update, Try again and Copy buttons name the CLI and computer they act on, after the
   // visible label so speech and voice control match what is shown.
   const target = hostLabel

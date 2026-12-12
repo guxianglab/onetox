@@ -98,7 +98,6 @@ function PopoutRoot(): React.JSX.Element {
   return (
     <RecoverableRenderErrorBoundary
       boundaryId="dashboard-popout.root"
-      surface="dashboard-popout"
       title={t('dashboardPopout.recoverableError.title', 'Orca dashboard hit an error.')}
       description={t(
         'dashboardPopout.recoverableError.description',

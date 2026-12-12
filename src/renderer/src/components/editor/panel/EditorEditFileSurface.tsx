@@ -256,11 +256,7 @@ export function EditorEditFileSurface({
   const monacoRemountKey = `${viewStateScopeId}\u0000${activeFile.filePath}`
   const monacoEditor = (
     // Contain Monaco initialization errors to this pane; retry remounts the editor.
-    <RecoverableRenderErrorBoundary
-      boundaryId="editor.monaco"
-      surface="code-editor"
-      resetKey={monacoRemountKey}
-    >
+    <RecoverableRenderErrorBoundary boundaryId="editor.monaco" resetKey={monacoRemountKey}>
       <MonacoEditor
         key={monacoRemountKey}
         fileId={activeFile.id}

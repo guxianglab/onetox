@@ -18,7 +18,6 @@ import { decodeLocalImageForCache } from './local-image-blob-decode'
 import { enqueueLocalImageLoad } from './local-image-load-queue'
 import {
   localImageSrcStatus,
-  logLocalImageReadFailure,
   type LocalImageSrcOutcome,
   type LocalImageSrcStatus
 } from './local-image-src-status'
@@ -243,7 +242,6 @@ export function loadLocalImageAbsolutePath(
           }
           const hasBinaryBytes = Boolean(result.binaryBytes && result.binaryBytes.byteLength > 0)
           if (!result.isBinary || (!result.content && !hasBinaryBytes)) {
-            logLocalImageReadFailure(cacheKey, absolutePath, 'not-an-image')
             return null
           }
           const blob = await decodeLocalImageForCache(cacheKey, result, superseded)
@@ -261,10 +259,7 @@ export function loadLocalImageAbsolutePath(
       ),
     superseded
   )
-    .catch((error: unknown) => {
-      logLocalImageReadFailure(cacheKey, absolutePath, 'read-error', error)
-      return null
-    })
+    .catch(() => null)
     .finally(() => {
       if (inFlightBlobUrlLoads.get(cacheKey) === loadPromise) {
         inFlightBlobUrlLoads.delete(cacheKey)

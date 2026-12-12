@@ -129,7 +129,6 @@ export function NativeChatDiffCard({
         <NativeChatExpandable open={expanded}>
           <RecoverableRenderErrorBoundary
             boundaryId="native-chat.diff-card-body"
-            surface="terminal-workbench"
             resetKey={file.path}
             fallback={() => (
               <div className="ml-6 mt-1 max-h-72 overflow-auto scrollbar-sleek">

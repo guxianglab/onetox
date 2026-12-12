@@ -246,8 +246,7 @@ export function bindLiveDataCallback(session: ConnectPanePtySession): void {
       }
       session.writePtyOutputToXterm(
         admitLiveStreamBytes(orderedRendererData, rendererData, streamChunk) ?? '',
-        foreground,
-        { liveStartupBatch: true }
+        foreground
       )
       if (foreground) {
         session.recordRendererOrderedSeq(rendererMeta)

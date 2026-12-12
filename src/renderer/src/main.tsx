@@ -67,7 +67,6 @@ function RendererRoot(): React.JSX.Element {
   return (
     <RecoverableRenderErrorBoundary
       boundaryId="app.root"
-      surface="app-root"
       title={t('app.recoverableError.rootTitle', 'Orca hit a renderer error.')}
       description={t(
         'app.recoverableError.rootDescription',
