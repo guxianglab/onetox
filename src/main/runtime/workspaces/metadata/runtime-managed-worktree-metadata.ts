@@ -198,7 +198,6 @@ export function persistRuntimeManagedWorktreeSortOrder(args: {
   const updates = writeWorktreeSortOrder(
     args.store,
     { orderedIds: args.orderedIds, hostIds: args.hostIds },
-    () => false,
     Date.now(),
     repos
   )

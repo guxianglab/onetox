@@ -143,12 +143,7 @@ export function registerWorktreeMetadataHandlers(
     if (!Array.isArray(args?.orderedIds) || args.orderedIds.length === 0) {
       return
     }
-    writeWorktreeSortOrder(
-      store,
-      args,
-      (worktreeId) => isWslMoveWorkspaceBlocked(store, worktreeId),
-      Date.now()
-    )
+    writeWorktreeSortOrder(store, args, Date.now())
   })
 
   ipc.handle('worktrees:getBranchRenameFailureOutput', (_event, args: { worktreeId: string }) => {

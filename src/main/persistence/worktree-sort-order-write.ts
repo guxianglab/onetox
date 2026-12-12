@@ -36,7 +36,6 @@ type SortOrderStore = {
 export function writeWorktreeSortOrder(
   store: SortOrderStore,
   request: WorktreeSortOrderRequest,
-  isBlocked: (worktreeId: string) => boolean,
   now: number,
   repos = createRepoRowExecutionHostLookup(store.getRepos())
 ): WorktreeSortOrderUpdate[] {
@@ -45,11 +44,6 @@ export function writeWorktreeSortOrder(
   const targets = new Map<string, HostWorktreeTarget | undefined>()
   request.orderedIds.forEach((worktreeId, index) => {
     if (targets.has(worktreeId)) {
-      return
-    }
-    // Host-qualified reads can migrate legacy metadata, so check frozen moves first.
-    if (isBlocked(worktreeId)) {
-      targets.set(worktreeId, undefined)
       return
     }
     if (!hostIds) {

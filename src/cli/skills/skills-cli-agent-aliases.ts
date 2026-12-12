@@ -5,7 +5,7 @@ import {
 
 const CANONICAL_PROVIDER_BY_SKILLS_CLI_KEY = new Map<string, SkillInstallProviderId>([
   ['opencode', 'opencode']
-])
+] as const)
 
 export function skillsCliAgentAliases(
   agentKeys: Readonly<Record<string, string | null>>

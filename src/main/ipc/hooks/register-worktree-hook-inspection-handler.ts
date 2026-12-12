@@ -6,8 +6,6 @@ import {
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { inspectSetupScriptImportCandidates } from '../../../shared/workspace-setup/setup-script-imports'
 import { joinWorktreeRelativePath } from '../../runtime/files/paths/runtime-relative-paths'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { readFile, stat } from 'node:fs/promises'
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { resolveRepoForExecutionHost } from '../worktrees/repo-host-ownership'
@@ -34,7 +32,7 @@ export function registerWorktreeHookInspectionHandler(
 
       return inspectSetupScriptImportCandidates(
         async (relativePath) => {
-          const filePath = windowsFsPath(joinWorktreeRelativePath(repo.path, relativePath))
+          const filePath = joinWorktreeRelativePath(repo.path, relativePath)
           try {
             return await readFile(filePath, 'utf-8')
           } catch (error) {
@@ -46,7 +44,7 @@ export function registerWorktreeHookInspectionHandler(
         },
         {
           fileExists: async (relativePath) => {
-            const filePath = windowsFsPath(joinWorktreeRelativePath(repo.path, relativePath))
+            const filePath = joinWorktreeRelativePath(repo.path, relativePath)
             try {
               const fileStat = await stat(filePath)
               return !fileStat.isDirectory()

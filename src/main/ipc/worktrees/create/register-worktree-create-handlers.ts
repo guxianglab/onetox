@@ -9,10 +9,6 @@ import type {
   RunApprovedWorktreeSetupResult
 } from '../../../../shared/worktree/create-types'
 import { runApprovedCreatedWorktreeSetup } from '../../../runtime/workspaces/creation/created-worktree-approved-setup'
-import {
-  addWorktreeCreatePhaseAttributes,
-  withWorktreeSpan
-} from '../../../observability/instrumentation'
 import { workspaceSourceSchema } from '../../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { WorkspaceSource } from '../../../../shared/workspace/creation/workspace-source'
 
@@ -31,7 +27,6 @@ import { getRepoExecutionHostId } from '../../../../shared/execution-host/execut
 import { workspaceLifecycleKey } from '../../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'
 import { beginWorkspaceCreateTelemetry } from '../../../workspaces/creation/workspace-create-telemetry'
-import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { applyWorkspaceCreatePluginHook } from '../../../plugins/hooks/workspace-create-plugin-hook'
 import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
 import { createdWorktreeLifecycleIdentity } from '../../../runtime/workspaces/lifecycle/worktree-lifecycle-event'
@@ -47,12 +42,11 @@ export function registerWorktreeCreateHandlers(
     async (_event, rawArgs: CreateWorktreeArgs): Promise<CreateWorktreeResult> => {
       const args = normalizeLinkedWorkItemFields(rawArgs)
       // Parent Git spans without recording user branch names or remote URLs.
-      return withWorktreeSpan({ stage: 'create' }, async (span) => {
+      return (async () => {
         const repo = store.getRepo(args.repoId)
         if (!repo) {
           throw new Error(`Repo not found: ${args.repoId}`)
         }
-        assertWslMoveRepoWritable(store, repo)
         return withProjectWorktreeCreate(repo, async () => {
           const createArgs = await applyWorkspaceCreatePluginHook(args, repo)
 
@@ -99,10 +93,6 @@ export function registerWorktreeCreateHandlers(
           } finally {
             creation?.close()
           }
-          if (result.timing) {
-            addWorktreeCreatePhaseAttributes(span, result.timing)
-          }
-
           telemetry.succeeded(result.timing)
 
           if (isFolderRepo(repo)) {
@@ -120,7 +110,7 @@ export function registerWorktreeCreateHandlers(
           // Stamp after the create notification bumps generation so the reply names its resulting catalog.
           return { ...result, catalogVersion: getLocalWorktreeCatalogVersion(repo.id) }
         })
-      })
+      })()
     }
   )
 
@@ -137,12 +127,11 @@ export function registerWorktreeCreateHandlers(
     'worktrees:adoptProvisionedRoot',
     async (_event, rawArgs: AdoptProvisionedRootArgs): Promise<CreateWorktreeResult> => {
       const args = normalizeLinkedWorkItemFields(rawArgs)
-      return withWorktreeSpan({ stage: 'create' }, async () => {
+      return (async () => {
         const repo = findExactRepoOwner(store, args.repoId, args.executionHostId)
         if (!repo || isFolderRepo(repo)) {
           throw new Error('Provisioned-root repository ownership is missing or ambiguous.')
         }
-        assertWslMoveRepoWritable(store, repo)
         const sourceParse = workspaceSourceSchema.safeParse(args.telemetrySource)
         const source: WorkspaceSource = sourceParse.success ? sourceParse.data : 'unknown'
         let result: CreateWorktreeResult
@@ -176,7 +165,7 @@ export function registerWorktreeCreateHandlers(
           ...createdWorktreeLifecycleIdentity(result.worktree)
         })
         return { ...result, catalogVersion: getLocalWorktreeCatalogVersion(repo.id) }
-      })
+      })()
     }
   )
 }
