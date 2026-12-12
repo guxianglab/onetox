@@ -22,7 +22,16 @@ import {
 } from '../../../../../shared/bots/bot-mcp-apps'
 import { BotAppStepHeading } from './BotAppStepParts'
 import { sitePlace, urlVariableHint, urlVariableLabel } from './bot-app-url-variable-copy'
-import type { BotMcpAppPreset } from './BotAppUrlStep'
+
+/** An MCP app the catalog lists: added by its URL under its own name, no editor. */
+export type BotMcpAppPreset = {
+  name: string
+  title: string
+  line: string
+  url: string
+  variable?: BotMcpAppUrlVariable
+  logo: React.ReactNode
+}
 
 export function BotAppUrlVariableForm({
   className,

@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openStructuredSession } from '@/lib/agent-session/open/open-structured-session'
 import type { Bot, BotAgent } from '../../../../shared/bot-types'
 import { useConfirmNewHomeChat } from './bot-home-chat-confirm'
 import { botErrorMessage } from './bot-presentation'
@@ -30,7 +30,7 @@ export function useBotNewChatLaunch(bot: Bot, workspaceId?: string): BotNewChatL
     }
     void start()
       .then((sessionId) =>
-        activateAiVaultStructuredSession(
+        openStructuredSession(
           { structuredSession: { workspaceId: resolved.workspaceId, sessionId } },
           undefined,
           resolved.activationTarget

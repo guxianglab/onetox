@@ -83,7 +83,7 @@ const BOT: Bot = {
   hostId: 'local',
   folder: 'alpha',
   folderWorkspaceId: HOME_ID,
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   createdAt: 1,
@@ -725,7 +725,7 @@ describe('connecting shared bot placeholder hand-off', () => {
           ok: true,
           sessionId: SHARED_SESSION_ID,
           workspaceId: SHARED_HOME_KEY,
-          agent: 'claude'
+          agent: 'opencode'
         }
       }
       if (method === 'session.tabs.list') {

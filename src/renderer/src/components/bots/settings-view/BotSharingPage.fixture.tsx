@@ -13,7 +13,7 @@ const builder: Bot = {
   hostId: 'local',
   folder: 'release-helper',
   folderWorkspaceId: 'fw-release-helper',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: false, couldNotFinish: true },

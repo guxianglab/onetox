@@ -20,7 +20,7 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'release-helper',
   folderWorkspaceId: 'fw-release-helper',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -33,40 +33,20 @@ const bot: Bot = {
   updatedAt: 0
 }
 
-// The user has three agents on this host, one whose chat this host can't run, and has turned one
-// off in Agent settings (no row); every other agent only offers to install itself first.
-const SETUP_ONLY: TuiAgent[] = [
-  'grok',
-  'omp',
-  'pi',
-  'antigravity',
-  'hermes',
-  'copilot',
-  'opencode2',
-  'kimi',
-  'kiro',
-  'aug',
-  'goose',
-  'kilo',
-  'mimo-code',
-  'droid',
-  'qwen-code',
-  'cline',
-  'devin',
-  'codebuddy'
-]
+// The user has two agents' chats on this host, and one agent left that only offers to install
+// itself first.
+const SETUP_ONLY: TuiAgent[] = ['dsh']
 const rows: NewTabAgentMenuRow[] = [
-  { kind: 'chat', agent: 'claude' },
-  { kind: 'chat', agent: 'codex' },
+  { kind: 'chat', agent: 'opencode' },
+  { kind: 'chat', agent: 'opencode2' },
   ...SETUP_ONLY.map((agent) => ({ kind: 'chat' as const, agent, setup: true as const })),
-  { kind: 'chat-unavailable', agent: 'cursor', reason: 'not-on-host' },
   { kind: 'cli', agent: 'opencode', chat: true }
 ]
 const model: NewTabAgentMenuModel = {
   state: 'settled',
   rows,
   detection: {
-    detectedIds: ['claude', 'codex', 'cursor', 'opencode', 'gemini'],
+    detectedIds: ['opencode', 'opencode2', 'dsh'],
     isLoading: false,
     detectionFailed: false,
     isRefreshing: false,

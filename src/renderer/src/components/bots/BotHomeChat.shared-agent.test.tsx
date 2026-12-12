@@ -54,7 +54,7 @@ function hostAgent(): Bot {
     hostId: LOCAL_EXECUTION_HOST_ID,
     folder: 'builder',
     folderWorkspaceId: FOLDER_ID,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -89,7 +89,7 @@ function homeTab(environmentId: string): Tab {
     contentType: 'agent-session',
     entityId: HOME_SESSION,
     executionHostId: toRuntimeExecutionHostId(environmentId),
-    agentSessionAgent: 'claude',
+    agentSessionAgent: 'opencode',
     isPinned: true
   })
 }
@@ -192,7 +192,7 @@ function installHosts(shared: readonly string[]): void {
           mirrorHomeAdded(request.selector.replace(/^runtime:/, ''))
           return {
             ok: true,
-            result: { ok: true, sessionId: HOME_SESSION, workspaceId: WORKSPACE, agent: 'claude' }
+            result: { ok: true, sessionId: HOME_SESSION, workspaceId: WORKSPACE, agent: 'opencode' }
           }
         }
         if (request.method === 'bots.list') {

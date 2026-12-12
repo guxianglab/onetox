@@ -34,7 +34,7 @@ const bots: readonly Bot[] = [
     hostId: 'local',
     folder: 'release-bot',
     folderWorkspaceId: 'w-a',
-    agent: 'codex',
+    agent: 'opencode2',
     avatar: null,
     paused: false,
     permissionMode: 'ask',

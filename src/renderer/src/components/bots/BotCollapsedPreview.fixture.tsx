@@ -28,7 +28,7 @@ function bot(
     hostId: 'local',
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: mascotAvatar(mascot),
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -57,7 +57,7 @@ function chat(owner: Bot, state: AgentStatusEntry['state']): AgentStatusEntry {
   return {
     paneKey: chatPaneKey(`chat-${owner.id}`),
     worktreeId: folderWorkspaceKey(owner.folderWorkspaceId),
-    agentType: 'claude',
+    agentType: 'opencode',
     prompt: '',
     state,
     updatedAt: Date.now(),

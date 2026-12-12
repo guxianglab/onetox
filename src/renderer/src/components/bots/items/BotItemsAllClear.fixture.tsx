@@ -17,7 +17,7 @@ const letterBot: Bot = {
   hostId: 'local',
   folder: 'release-helper',
   folderWorkspaceId: 'w1',
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   permissionMode: 'ask',

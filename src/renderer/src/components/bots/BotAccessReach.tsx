@@ -1,16 +1,5 @@
 import React, { useState } from 'react'
-import {
-  ChevronDown,
-  CircleCheck,
-  GitPullRequest,
-  Laptop,
-  Mail,
-  MessageSquare,
-  SquarePen,
-  UserRound,
-  ShieldCheck,
-  Undo2
-} from 'lucide-react'
+import { ChevronDown, CircleCheck, Laptop, ShieldCheck, UserRound, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -28,19 +17,12 @@ import {
   botAccessReach,
   botAccessSummary,
   botStartingPermission,
-  type BotAccessConnector,
   type BotAccessFix,
   type BotReachLine,
-  type BotStartingPermission,
-  CONNECTOR_REACH_COPY,
-  GOOGLE_REACH_COPY,
-  type GoogleReachArea
+  type BotStartingPermission
 } from '../../../../shared/bots/bot-access-reach'
 import { finalSentenceStop, joinSentences } from '../../../../shared/text/sentence-joining'
 import { botAgentLabel, botErrorMessage } from './bot-presentation'
-import { useBotGoogleReach } from './google/google-connect-client'
-import { setBotGoogle } from './google/set-bot-google'
-import { useTurnOnBotGoogle } from './google/use-turn-on-bot-google'
 import { useBotAccessPlace } from './use-bot-access-place'
 import { useBotNewChatPermission } from './use-bot-new-chat-permission'
 
@@ -50,19 +32,13 @@ import { useBotConnectorPaged } from './bot-connector-page'
 const copy = (t: Translate, id: BotAccessCopyId, values: Record<string, unknown> = {}): string =>
   t(`bots.access.${id}`, BOT_ACCESS_COPY[id], values)
 
-/** What the desktop reads to word a bot's access: its starting permission and whether Google reaches. */
+/** What the desktop reads to word a bot's access: its starting permission. */
 export function useBotAccessSignals(bot: Bot): {
   permission: BotStartingPermission
-  google: GoogleReachArea[]
-  /** Google is on but its status isn't known yet, so it may reach anything. */
-  googleUnknown: boolean
 } {
   const appDefault = useBotNewChatPermission(bot)
-  const { areas, unknown } = useBotGoogleReach(bot)
   return {
-    permission: botStartingPermission(bot, appDefault ?? null),
-    google: areas,
-    googleUnknown: unknown
+    permission: botStartingPermission(bot, appDefault ?? null)
   }
 }
 
@@ -159,14 +135,6 @@ function permissionWords(
   }
 }
 
-const CONNECTOR_ICON: Record<BotAccessConnector, React.ElementType> = {
-  linear: SquarePen,
-  slack: MessageSquare,
-  github: GitPullRequest,
-  discord: MessageSquare,
-  telegram: MessageSquare
-}
-
 function reachWords(
   t: Translate,
   bot: Bot,
@@ -182,39 +150,27 @@ function reachWords(
       }
     case 'permission':
       return permissionWords(t, bot, line)
-    case 'connector':
-      return {
-        title: copy(t, CONNECTOR_REACH_COPY[line.connector], { name: bot.name }),
-        Icon: CONNECTOR_ICON[line.connector]
-      }
-    case 'google':
-      return { title: copy(t, GOOGLE_REACH_COPY[line.area ?? 'unknown']), Icon: Mail }
   }
 }
 
 /** What anyone who can ask the bot reaches through it, one line each. */
 export function BotAccessReachList({
   bot,
-  connector,
   className
 }: {
   bot: Bot
-  connector: BotAccessConnector | null
   className?: string
 }): React.JSX.Element {
   const t = useTranslate()
   const place = useBotAccessPlace(bot.hostId)
-  const { permission, google } = useBotAccessSignals(bot)
-  const lines = botAccessReach({ agent: bot.agent, permission, connector, google })
+  const { permission } = useBotAccessSignals(bot)
+  const lines = botAccessReach({ agent: bot.agent, permission })
   return (
     <ul className={className ?? 'space-y-2.5 text-sm'}>
       {lines.map((line) => {
         const { title, detail, Icon } = reachWords(t, bot, line, place)
         return (
-          <li
-            key={line.kind === 'google' ? `google:${line.area}` : line.kind}
-            className="flex gap-2.5"
-          >
+          <li key={line.kind} className="flex gap-2.5">
             <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
             <span className="min-w-0">
               {title}
@@ -247,7 +203,6 @@ function BotAccessAdvice({
   const place = useBotAccessPlace(bot.hostId)
   const [applied, setApplied] = useState<Applied[]>([])
   const [newBotOpen, setNewBotOpen] = useState(false)
-  const turnOnGoogle = useTurnOnBotGoogle()
   const [busy, setBusy] = useState(false)
   // One fix at a time, so a double click can't apply it twice.
   const run = <T,>(work: () => Promise<T>, then?: (result: T) => void): void => {
@@ -262,15 +217,6 @@ function BotAccessAdvice({
       onKeepOnlyMe()
       return
     }
-    if (fix === 'google-off') {
-      // Undo gives back the same accounts it had, from off: a change made since is refused.
-      const undo = (): Promise<boolean> => turnOnGoogle(bot, bot.googleAccounts, { on: false })
-      run(
-        () => setBotGoogle(bot, false),
-        () => setApplied((all) => [...all, { fix, undo }])
-      )
-      return
-    }
     const before = bot.permissionMode ?? null
     run(
       () => updateBot(bot, { permissionMode: 'ask' }),
@@ -281,7 +227,6 @@ function BotAccessAdvice({
         ])
     )
   }
-  // Turning Google back on asks again when others can ask; a cancel keeps it off.
   const undo = (entry: Applied): void =>
     run(entry.undo, (result) => {
       if (result !== false) {
@@ -302,15 +247,9 @@ function BotAccessAdvice({
       action: copy(t, 'fixOnlyMeAction'),
       Icon: UserRound
     },
-    'google-off': {
-      title: copy(t, 'fixGoogle', { name: bot.name }),
-      detail: copy(t, 'fixGoogleDetail'),
-      action: copy(t, 'fixGoogleAction'),
-      Icon: Mail
-    },
     'ask-for-approval': {
       title: copy(t, 'fixAsk'),
-      detail: copy(t, bot.agent === 'codex' ? 'fixAskDetailCodex' : 'fixAskDetail', {
+      detail: copy(t, 'fixAskDetail', {
         name: bot.name
       }),
       action: copy(t, 'fixAskAction'),
@@ -326,11 +265,7 @@ function BotAccessAdvice({
       {applied.map((entry) => (
         <div key={entry.fix} role="status" className="flex items-center gap-2.5 text-sm">
           <CircleCheck className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="min-w-0 flex-1">
-            {copy(t, entry.fix === 'google-off' ? 'fixGoogleDone' : 'fixAskDone', {
-              name: bot.name
-            })}
-          </span>
+          <span className="min-w-0 flex-1">{copy(t, 'fixAskDone', { name: bot.name })}</span>
           <Button size="xs" variant="ghost" disabled={busy} onClick={() => undo(entry)}>
             <Undo2 />
             {copy(t, 'undo')}
@@ -369,17 +304,15 @@ function BotAccessAdvice({
 export function BotAccessDetails({
   bot,
   others,
-  connector,
   onKeepOnlyMe
 }: {
   bot: Bot
   others: number
-  connector: BotAccessConnector
   onKeepOnlyMe: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { permission, google } = useBotAccessSignals(bot)
-  const advice = botAccessAdvice({ others, permission, google: google.length > 0 })
+  const { permission } = useBotAccessSignals(bot)
+  const advice = botAccessAdvice({ others, permission })
   const [reachOpen, setReachOpen] = useState(true)
   if (others === 0) {
     return null
@@ -402,11 +335,7 @@ export function BotAccessDetails({
             />
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <BotAccessReachList
-              bot={bot}
-              connector={connector}
-              className="space-y-2.5 pt-1 text-sm"
-            />
+            <BotAccessReachList bot={bot} className="space-y-2.5 pt-1 text-sm" />
           </CollapsibleContent>
         </Collapsible>
         {advice.open ? null : (

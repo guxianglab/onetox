@@ -14,7 +14,7 @@ const base: Turn = {
   botId: 'bot-1',
   botName: 'Triage',
   avatar: mascotAvatar('F1'),
-  agent: 'claude',
+  agent: 'opencode',
   sessionId: 'bot-group-member-1'
 }
 

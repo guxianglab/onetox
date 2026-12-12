@@ -76,7 +76,7 @@ const storedBot: Bot = {
   hostId: 'local',
   folder: 'seeded-bot',
   folderWorkspaceId: 'seeded-home',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: 'upload:v1',
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

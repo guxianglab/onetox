@@ -25,7 +25,7 @@ function bot(id: string, name: string, fields: Partial<Bot> = {}): Bot {
     hostId: 'local',
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: {
@@ -83,7 +83,7 @@ function thread(
     source,
     externalId: `T1:${sessionId}`,
     sessionId,
-    agent: 'claude',
+    agent: 'opencode',
     paneKey: chatPaneKey(sessionId),
     title,
     place,

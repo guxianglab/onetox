@@ -3,7 +3,6 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { BotShareReview } from '../../../../../shared/bots/bot-share-received'
-import { BOT_CONNECTORS } from '../bot-connectors'
 import type { BotSharePage } from './bot-share-pages'
 
 export type BotShareReviewList =
@@ -33,13 +32,9 @@ export function reviewFlagPage(page: BotSharePage | null): BotShareReviewPage | 
     : page
 }
 
-/** "GitHub, Slack": the accounts a bot made from the link asks its owner to connect. */
+/** The accounts a bot made from the link asks its owner to connect, as their connector kinds. */
 export function reviewAccounts(review: BotShareReview): string[] {
-  return review.bot.connectors.map(
-    ({ kind }) =>
-      BOT_CONNECTORS.find((connector) => connector.id === kind)?.label ??
-      (kind === 'composio' ? 'Composio' : kind)
-  )
+  return review.bot.connectors.map(({ kind }) => kind)
 }
 
 /** "Dara · Nov 8, 2026 · Not reviewed": who shared it and when, from their account. */

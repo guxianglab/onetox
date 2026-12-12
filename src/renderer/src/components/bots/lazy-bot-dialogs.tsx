@@ -3,7 +3,6 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { NewBotDialog } from './NewBotDialog'
 import type { ImportBotDialog } from './ImportBotDialog'
 import type { BotGroupMembersDialog } from './BotGroupMembersDialog'
-import type { AddConnectorDialog } from './AddConnectorDialog'
 
 const NewBotDialogImpl = lazy(() =>
   import('./NewBotDialog').then((module) => ({ default: module.NewBotDialog }))
@@ -13,9 +12,6 @@ const ImportBotDialogImpl = lazy(() =>
 )
 const BotGroupMembersDialogImpl = lazy(() =>
   import('./BotGroupMembersDialog').then((module) => ({ default: module.BotGroupMembersDialog }))
-)
-const AddConnectorDialogImpl = lazy(() =>
-  import('./AddConnectorDialog').then((module) => ({ default: module.AddConnectorDialog }))
 )
 
 export function LazyNewBotDialog(props: ComponentProps<typeof NewBotDialog>): React.JSX.Element {
@@ -42,16 +38,6 @@ export function LazyBotGroupMembersDialog(
   return (
     <Suspense fallback={null}>
       <BotGroupMembersDialogImpl {...props} />
-    </Suspense>
-  )
-}
-
-export function LazyAddConnectorDialog(
-  props: ComponentProps<typeof AddConnectorDialog>
-): React.JSX.Element {
-  return (
-    <Suspense fallback={null}>
-      <AddConnectorDialogImpl {...props} />
     </Suspense>
   )
 }

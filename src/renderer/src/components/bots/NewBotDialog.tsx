@@ -5,10 +5,6 @@ import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { useManageProjectsSettingsAction } from '@/components/new-workspace/type-ahead/manage-settings-navigation'
 import { useBotDialogLeaveGuards } from './use-bot-dialog-leave-guards'
-import {
-  AddRemoteHostDialog,
-  type AddRemoteHostMode
-} from '@/components/sidebar/host-admission/ssh/AddRemoteHostDialog'
 import { useAppStore } from '@/store'
 import {
   Dialog,
@@ -100,7 +96,6 @@ export function NewBotDialog({
   const [typedName, setName] = useState<string | null>(
     fromShare ? null : (proposal?.name ?? initialName ?? '')
   )
-  const [addHostMode, setAddHostMode] = useState<AddRemoteHostMode | null>(null)
   const [draft, setDraft] = useState(() => draftOf(proposal, initialPurpose))
   const shown = shownDraft(proposal, draft, t)
   const keepDraft = (next: typeof draft): void => setDraft(canonicalDraft(proposal, next, t))
@@ -168,7 +163,6 @@ export function NewBotDialog({
   const close = (made?: Bot): void => {
     setSubmitted(false)
     setName(fromShare ? null : (proposal?.name ?? ''))
-    setAddHostMode(null)
     projectField.reset()
     setDraft(draftOf(proposal, initialPurpose))
     agentSetup.reset()
@@ -196,7 +190,7 @@ export function NewBotDialog({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault()
-    if (createInFlight.current || hostChoice.busy) {
+    if (createInFlight.current) {
       return
     }
     if (!trimmedName || purposeTooLong || blocked || !menu.choices.length || intake.reading) {
@@ -357,7 +351,6 @@ export function NewBotDialog({
               onSetupChange={agentSetup.setSetup}
               keptPermission={agentSetup.intent}
               chatDefault={agentSetup.chatDefault}
-              onAddHost={hosts || offerAcceptance ? undefined : setAddHostMode}
               onManageHosts={handleManageHosts}
               disabled={creating}
               showSubmitFeedback={submitted}
@@ -400,13 +393,9 @@ export function NewBotDialog({
             shareSource={fromShare}
             onShareBack={fromShare ? () => confirmIfIdle(fromShare.onBack) : undefined}
             creating={creating}
-            hostBusy={hostChoice.busy}
           />
         </form>
       </DialogContent>
-      {addHostMode ? (
-        <AddRemoteHostDialog mode={addHostMode} onOpenChange={setAddHostMode} />
-      ) : null}
       <BotHostedAddProjectDialog field={projectField} />
     </Dialog>
   )

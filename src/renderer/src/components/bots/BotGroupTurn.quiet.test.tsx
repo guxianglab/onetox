@@ -31,7 +31,7 @@ function renderMemberTurn(state: 'running' | 'completed', words: string): HTMLEl
     botId: 'bot-1',
     botName: 'Triage',
     avatar: null,
-    agent: 'claude',
+    agent: 'opencode',
     sessionId: 'bot-group-member-1',
     mailbox: true,
     frozenItems: [
@@ -95,7 +95,7 @@ it('hides item comments and status moves in a group room while keeping Needs you
     botId: 'bot-1',
     botName: 'Triage',
     avatar: null,
-    agent: 'claude',
+    agent: 'opencode',
     sessionId: 'bot-group-member-2',
     mailbox: true,
     frozenItems: [

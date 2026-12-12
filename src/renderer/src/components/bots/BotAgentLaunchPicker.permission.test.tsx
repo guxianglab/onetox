@@ -48,31 +48,31 @@ function makeSettledModel(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): Ne
     rows: [
       {
         kind: 'chat',
-        agent: 'claude',
-        provider: 'claude',
+        agent: 'opencode',
+        provider: 'opencode',
         ready: true,
         executionHostId: hostId
       },
       {
         kind: 'chat',
-        agent: 'codex',
-        provider: 'codex',
+        agent: 'opencode2',
+        provider: 'opencode2',
         ready: true,
         executionHostId: hostId
       },
       {
         kind: 'chat',
-        agent: 'pi',
-        provider: 'pi',
+        agent: 'dsh',
+        provider: 'dsh',
         ready: true,
         executionHostId: hostId
       }
     ],
     detection: {
-      detectedIds: ['claude', 'codex', 'pi'],
-      installedIds: ['claude', 'codex', 'pi']
+      detectedIds: ['opencode', 'opencode2', 'dsh'],
+      installedIds: ['opencode', 'opencode2', 'dsh']
     },
-    defaultTuiAgent: 'claude',
+    defaultTuiAgent: 'opencode',
     pickerContext: {
       key: `bot:${hostId}`,
       executionHostId: hostId,
@@ -126,13 +126,13 @@ afterEach(() => {
 
 describe('BotAgentLaunchPicker default permission wording', () => {
   it('shows resolved mode with Default badge and tooltip instead of Same as chats', async () => {
-    const setup: BotAgentSetup = { agent: 'claude' }
+    const setup: BotAgentSetup = { agent: 'opencode' }
     render(
       <TooltipProvider delayDuration={0}>
         <BotAgentLaunchPicker
           hostId={LOCAL_EXECUTION_HOST_ID}
           model={makeSettledModel(LOCAL_EXECUTION_HOST_ID)}
-          choices={['claude', 'codex']}
+          choices={['opencode', 'opencode2']}
           value={setup}
           onChange={() => {}}
         />
@@ -142,12 +142,12 @@ describe('BotAgentLaunchPicker default permission wording', () => {
     await openPickerDropdown()
 
     expect(screen.queryByText(/Same as chats/i)).toBeNull()
-    const permTrigger = screen.getByRole('button', { name: 'Claude permissions' })
+    const permTrigger = screen.getByRole('button', { name: 'OpenCode permissions' })
     expect(permTrigger.textContent).toContain('Default')
     expect(permTrigger.textContent).toContain('Approve for me')
     expect(permTrigger.getAttribute('aria-description')).toBe('From Settings → Agents')
 
-    await openPermissionDropdown('Claude')
+    await openPermissionDropdown('OpenCode')
     const defaultRadio = screen.getByRole('menuitemradio', { name: /Approve for me.*Default/ })
     expect(defaultRadio.getAttribute('aria-checked')).toBe('true')
     expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → Agents')
@@ -167,8 +167,8 @@ describe('BotAgentLaunchPicker default permission wording', () => {
         <BotAgentLaunchPicker
           hostId={PAIRED_HOST_ID}
           model={makeSettledModel(PAIRED_HOST_ID)}
-          choices={['claude', 'codex']}
-          value={{ agent: 'codex' }}
+          choices={['opencode', 'opencode2']}
+          value={{ agent: 'opencode2' }}
           onChange={() => {}}
         />
       </TooltipProvider>
@@ -177,8 +177,8 @@ describe('BotAgentLaunchPicker default permission wording', () => {
     await openPickerDropdown()
 
     const expectedTooltip =
-      'From Settings → Agents on studio-mini. Codex has no Accept edits, so it starts in Ask for approval.'
-    const permTrigger = screen.getByRole('button', { name: 'Codex permissions' })
+      'From Settings → Agents on studio-mini. OpenCode 2 has no Accept edits, so it starts in Ask for approval.'
+    const permTrigger = screen.getByRole('button', { name: 'OpenCode 2 permissions' })
     expect(permTrigger.textContent).toContain('Default')
     expect(permTrigger.textContent).toContain('Ask for approval')
     expect(permTrigger.getAttribute('aria-description')).toBe(expectedTooltip)
@@ -192,8 +192,8 @@ describe('BotAgentLaunchPicker default permission wording', () => {
         <BotAgentLaunchPicker
           hostId={LOCAL_EXECUTION_HOST_ID}
           model={makeSettledModel(LOCAL_EXECUTION_HOST_ID)}
-          choices={['claude', 'codex']}
-          value={{ agent: 'claude' }}
+          choices={['opencode', 'opencode2']}
+          value={{ agent: 'opencode' }}
           onChange={() => {}}
         />
       </TooltipProvider>
@@ -201,10 +201,10 @@ describe('BotAgentLaunchPicker default permission wording', () => {
 
     await openPickerDropdown()
 
-    const permTrigger = screen.getByRole('button', { name: 'Claude permissions' })
+    const permTrigger = screen.getByRole('button', { name: 'OpenCode permissions' })
     expect(permTrigger.textContent).toContain('Default')
     expect(permTrigger.textContent).toContain('Own settings')
-    expect(permTrigger.textContent).not.toContain("Use Claude's own settings")
+    expect(permTrigger.textContent).not.toContain("Use OpenCode's own settings")
   })
 
   it('shows "<host> offline" without a Default badge on the trigger when paired host is offline', async () => {
@@ -217,8 +217,8 @@ describe('BotAgentLaunchPicker default permission wording', () => {
         <BotAgentLaunchPicker
           hostId={PAIRED_HOST_ID}
           model={makeSettledModel(PAIRED_HOST_ID)}
-          choices={['claude', 'codex']}
-          value={{ agent: 'claude' }}
+          choices={['opencode', 'opencode2']}
+          value={{ agent: 'opencode' }}
           onChange={() => {}}
         />
       </TooltipProvider>
@@ -226,14 +226,14 @@ describe('BotAgentLaunchPicker default permission wording', () => {
 
     await openPickerDropdown()
 
-    const permTrigger = screen.getByRole('button', { name: 'Claude permissions' })
+    const permTrigger = screen.getByRole('button', { name: 'OpenCode permissions' })
     expect(permTrigger.textContent).toContain('studio-mini offline')
     expect(permTrigger.textContent).not.toContain('Default')
     expect(permTrigger.textContent).not.toContain('Full access')
     expect(permTrigger.textContent).not.toContain('Own settings')
     expect(permTrigger.getAttribute('aria-description')).toBeNull()
 
-    await openPermissionDropdown('Claude')
+    await openPermissionDropdown('OpenCode')
     const defaultRadio = screen.getByRole('menuitemradio', { name: /studio-mini offline.*Default/ })
     expect(defaultRadio.getAttribute('aria-checked')).toBe('true')
   })
@@ -245,8 +245,8 @@ describe('BotAgentLaunchPicker default permission wording', () => {
         <BotAgentLaunchPicker
           hostId={LOCAL_EXECUTION_HOST_ID}
           model={makeSettledModel(LOCAL_EXECUTION_HOST_ID)}
-          choices={['claude', 'codex']}
-          value={{ agent: 'claude', permissionMode: 'full-access' }}
+          choices={['opencode', 'opencode2']}
+          value={{ agent: 'opencode', permissionMode: 'full-access' }}
           onChange={onChange}
         />
       </TooltipProvider>
@@ -254,39 +254,17 @@ describe('BotAgentLaunchPicker default permission wording', () => {
 
     await openPickerDropdown()
 
-    const permTrigger = screen.getByRole('button', { name: 'Claude permissions' })
+    const permTrigger = screen.getByRole('button', { name: 'OpenCode permissions' })
     expect(permTrigger.textContent).toContain('Full access')
     expect(permTrigger.textContent).not.toContain('Default')
     expect(permTrigger.getAttribute('aria-description')).toBeNull()
 
-    await openPermissionDropdown('Claude')
+    await openPermissionDropdown('OpenCode')
     const defaultRadio = screen.getByRole('menuitemradio', { name: /Approve for me.*Default/ })
     expect(defaultRadio.getAttribute('aria-checked')).toBe('false')
     expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → Agents')
     fireEvent.click(defaultRadio)
-    expect(onChange).toHaveBeenCalledWith({ agent: 'claude' }, true)
-  })
-
-  it('shows disabled Full access for no-approval agents like Pi instead of Same as all agents', async () => {
-    render(
-      <TooltipProvider delayDuration={0}>
-        <BotAgentLaunchPicker
-          hostId={LOCAL_EXECUTION_HOST_ID}
-          model={makeSettledModel(LOCAL_EXECUTION_HOST_ID)}
-          choices={['claude', 'codex', 'pi']}
-          value={{ agent: 'pi' }}
-          onChange={() => {}}
-        />
-      </TooltipProvider>
-    )
-
-    await openPickerDropdown()
-
-    const permTrigger = screen.getByRole('button', { name: 'Pi permissions' })
-    expect(permTrigger.hasAttribute('disabled')).toBe(true)
-    expect(permTrigger.textContent).toContain('Full access')
-    expect(permTrigger.textContent).not.toContain('Same as all agents')
-    expect(permTrigger.textContent).not.toContain('Default')
+    expect(onChange).toHaveBeenCalledWith({ agent: 'opencode' }, true)
   })
 
   it('does not linearly scan runtimeEnvironments on unrelated store writes', async () => {
@@ -316,8 +294,8 @@ describe('BotAgentLaunchPicker default permission wording', () => {
         <BotAgentLaunchPicker
           hostId={PAIRED_HOST_ID}
           model={makeSettledModel(PAIRED_HOST_ID)}
-          choices={['claude']}
-          value={{ agent: 'claude' }}
+          choices={['opencode']}
+          value={{ agent: 'opencode' }}
           onChange={() => {}}
         />
       </TooltipProvider>

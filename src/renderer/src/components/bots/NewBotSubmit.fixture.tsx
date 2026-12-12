@@ -222,7 +222,7 @@ function pendingReview(width: 340 | 480, pending: 'agents' | 'picture', recover 
         throw new Error(`Create must show ${expected} as inline status and leave focus in place`)
       }
       if (recover) {
-        const agents = ['claude'] as const
+        const agents = ['opencode'] as const
         useAppStore.setState({
           detectedAgentIds: [...agents],
           localDetectedAgentIdsByContext: { host: [...agents], 'host\u0000all-agents': [...agents] }

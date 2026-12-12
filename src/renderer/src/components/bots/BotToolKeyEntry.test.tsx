@@ -64,7 +64,6 @@ it('includes a key-missing tool in Needs you before any problems check runs', ()
       google: false
     },
     {
-      slack: () => ({ workspace: null, needsOwner: false, updateNeeded: false }),
       linearNeedsOwner: () => false,
       github: { installations: [], needsOwner: false },
       google: null,

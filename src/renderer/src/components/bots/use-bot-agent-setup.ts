@@ -85,7 +85,7 @@ export function useBotAgentSetup(
   >(null)
   const [intent, setIntent] = useState<BotPermissionIntent | undefined>(keptPermission)
   const fallback = newBotAgent(choices, defaultAgent)
-  const chatDefaultAgent = fallback ?? defaultAgent ?? 'claude'
+  const chatDefaultAgent = fallback ?? defaultAgent ?? 'opencode'
   const ownPick = picked === 'chat-default' || picked?.hostId === hostId
   const initialAgent = initialSetup?.agent
   const initialHere =

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { LoaderCircle, RefreshCw, X } from 'lucide-react'
+import { LoaderCircle, MessageSquare, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
@@ -17,7 +17,6 @@ import {
 } from '../../../../shared/bots/bot-look-around'
 import { GitHubIcon } from '../icons/GitHubIcon'
 import { LinearIcon } from '../icons/LinearIcon'
-import { SlackIcon } from '../icons/SlackIcon'
 import { BotPanelSection } from './BotPanelSection'
 import { BotRowHoverCard } from './BotPanelRow'
 import { useBotPanelFold } from './use-bot-panel-fold'
@@ -29,7 +28,7 @@ import { useNativeChatComposerGlow } from '@/components/native-chat/native-chat-
 import { cn } from '@/lib/class-names'
 import { botUpNextGlowScope } from './bot-up-next-reveal'
 
-const SOURCE_ICONS = { slack: SlackIcon, linear: LinearIcon, github: GitHubIcon } as const
+const SOURCE_ICONS = { slack: MessageSquare, linear: LinearIcon, github: GitHubIcon } as const
 
 const LOOKED_TIME = { hour: 'numeric', minute: '2-digit' } as const
 const LOOKED_DATE = { month: 'short', day: 'numeric' } as const

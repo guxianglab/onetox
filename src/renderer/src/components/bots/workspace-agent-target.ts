@@ -1,7 +1,7 @@
 // Renderer RPC targeting and workspace-scoped chat actions backed by the single shared resolver.
 import { OWNER_VIEW_ACCOUNT } from '../../../../shared/workspace/identity/person-workspace-key'
 import { OWNER_UNMADE_HOME_ID } from '../../../../shared/bots/bot-chat-tree-homes'
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openStructuredSession } from '@/lib/agent-session/open/open-structured-session'
 import { openBotHomeTab, refreshBotHost } from '@/lib/bot-catalog'
 import { readBots } from '@/lib/bot-catalog-snapshot'
 import { botHostTarget } from '@/lib/bot-hosts'
@@ -120,7 +120,7 @@ export async function openWorkspaceHomeChatRow(
   const sessionId = isWorkspaceHome
     ? await openWorkspaceHomeChat(resolved.agent, resolved.workspaceId)
     : chatId
-  return activateAiVaultStructuredSession(
+  return openStructuredSession(
     { structuredSession: { workspaceId: resolved.workspaceId, sessionId } },
     undefined,
     resolved.activationTarget

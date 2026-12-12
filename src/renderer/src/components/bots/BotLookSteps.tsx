@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Check, LoaderCircle, X } from 'lucide-react'
+import { Check, LoaderCircle, MessageSquare, X } from 'lucide-react'
 import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/class-names'
@@ -12,9 +12,8 @@ import { LOOK_STEPS_SHOWN, lookSteps, type LookStep } from '../../../../shared/b
 import { ORCA_CLI_SHELL_LAUNCHER } from '../../../../shared/cli/orca-cli-display-command'
 import { GitHubIcon } from '../icons/GitHubIcon'
 import { LinearIcon } from '../icons/LinearIcon'
-import { SlackIcon } from '../icons/SlackIcon'
 
-const SOURCE_ICONS = { slack: SlackIcon, linear: LinearIcon, github: GitHubIcon } as const
+const SOURCE_ICONS = { slack: MessageSquare, linear: LinearIcon, github: GitHubIcon } as const
 
 function placeText(step: Extract<LookStep, { target: string }>): string {
   if (step.target) {

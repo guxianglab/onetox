@@ -74,7 +74,6 @@ export function useBotOfferHostChoice(
     ...choice,
     hostChoice: {
       ...raw,
-      busy: raw.busy || offer.busy,
       hosts: raw.hosts.map(selectable),
       host: stale ? { ...host, blocked: 'offline' as const } : host,
       setHostId: (hostId: ExecutionHostId) => {

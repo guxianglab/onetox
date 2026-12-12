@@ -1,12 +1,19 @@
 // Every state of the one Share dialog, against a stubbed runtime: not shared, shared, busy, refused.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
+import type { AppState } from '@/store/types'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotShareCandidateSummary } from '../../../../../shared/bots/bot-package'
 import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
-import { ORCA_CONNECTED } from '../orca-sign-in.test-fixture'
-import { signedOutStore } from '../orca-cloud-sign-in-host-fixture'
+import { ORCA_CONNECTED, ORCA_SIGNED_OUT, orcaSignIn } from '../orca-sign-in.test-fixture'
 import { BotShareFlow } from './BotShareFlow'
 import type { BotShareLink } from './use-bot-share-link'
+
+/** Signed out of Orca, with Sign in working, for the one signed-out share fixture. */
+const signedOutStore = (): Partial<AppState> => ({
+  orcaProfileAuthStatus: ORCA_SIGNED_OUT,
+  orcaProfileSignInProgress: null,
+  connectCurrentOrcaProfile: orcaSignIn()
+})
 
 const builder: Bot = {
   id: 'bot-builder',
@@ -14,7 +21,7 @@ const builder: Bot = {
   hostId: 'local',
   folder: 'bot-builder',
   folderWorkspaceId: 'fw-builder',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: 'mascot:M1',
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -49,7 +56,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
       schemaVersion: 1,
       name: 'Bot builder',
       purpose: 'Builds and maintains Orca bots for the team.',
-      agentHint: 'claude',
+      agentHint: 'opencode',
       skills: [{ name: 'orca' }, { name: 'website' }],
       tools: [],
       connectors: [],
@@ -69,11 +76,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
           description: 'Drive Orca worktrees, terminals and the browser',
           homePath: 'skills/orca'
         },
-        {
-          name: 'website',
-          description: 'Edit and deploy the marketing site',
-          homePath: 'skills/website'
-        },
+        { name: 'website', description: 'Edit and deploy the site', homePath: 'skills/website' },
         {
           name: 'release-notes',
           description: 'Draft notes from merged PRs',

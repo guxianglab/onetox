@@ -22,7 +22,7 @@ function bot(id: string): Bot {
     hostId: 'local',
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -54,7 +54,7 @@ const LIMIT_RESET = now + 40 * MIN
 const chats: AgentStatusEntry[] = [...owners, resumesBot].map((owner) => ({
   paneKey: chatPaneKey(`chat-${owner.id}`),
   worktreeId: folderWorkspaceKey(owner.folderWorkspaceId),
-  agentType: 'claude',
+  agentType: 'opencode',
   prompt: '',
   state: 'done',
   updatedAt: now - 240 * MIN,

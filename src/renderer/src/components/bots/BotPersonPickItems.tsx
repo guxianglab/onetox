@@ -3,9 +3,7 @@ import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-b
 import { Check, Users } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
-import type { Bot } from '../../../../shared/bot-types'
-import { botAccountDisplayName } from '../../../../shared/bots/bot-home-of'
+import { useAppStore } from '@/store'
 import {
   botPeoplePicker,
   sameBotPersonPick,
@@ -13,11 +11,12 @@ import {
 } from '../../../../shared/bots/bot-chat-people'
 import { BotOwnerAvatar } from './bot-connector-people'
 
-/** The owner as the pick names them: "<name> (you)", else "You". `read` false skips the sign-in read. */
-export function useBotOwnPersonLabel(bot: Bot, read = true): string {
+/** The owner as the pick names them: "<name> (you)" from this window's Orca account, else "You". */
+export function useBotOwnPersonLabel(read = true): string {
   const t = useTranslate()
-  const account = useBotHostOrcaAccount(bot.hostId, read)
-  const ownName = account?.state === 'signed-in' ? botAccountDisplayName(account) : null
+  const ownName = useAppStore((state) =>
+    read ? (state.orcaProfileAuthStatus?.cloud?.displayName ?? null) : null
+  )
   return ownName
     ? t('bots.teamShare.you', '{{name}} (you)', { name: ownName })
     : t('bots.chats.filter.you', 'You')
@@ -42,8 +41,8 @@ export function useBotPeoplePick(bot: Bot): BotPersonPickLabelled[] | null {
   const t = useTranslate()
   const offered = useTeamSharingOffered()
   const entries = offered ? botPeoplePicker(bot, null) : null
-  // Only the owner's own shared copy names its viewer by the host's sign-in.
-  const ownerLabel = useBotOwnPersonLabel(bot, entries !== null && !bot.shareViewer)
+  // Only the owner's own shared copy names its viewer by the window's sign-in.
+  const ownerLabel = useBotOwnPersonLabel(entries !== null && !bot.shareViewer)
   if (!entries) {
     return null
   }

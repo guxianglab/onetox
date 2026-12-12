@@ -30,15 +30,13 @@ export function NewBotDialogFooter({
   onTemplate,
   shareSource,
   onShareBack,
-  creating,
-  hostBusy
+  creating
 }: {
   /** Offered only before anything is typed, since it closes the dialog. */
   onTemplate?: () => void
   shareSource?: NewBotShareSource
   onShareBack?: () => void
   creating: boolean
-  hostBusy: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -52,7 +50,7 @@ export function NewBotDialogFooter({
       {shareSource ? (
         <NewBotShareBack source={shareSource} onBack={onShareBack} disabled={creating} />
       ) : null}
-      <BotCreateButton type="submit" busy={creating} disabled={creating || hostBusy}>
+      <BotCreateButton type="submit" busy={creating} disabled={creating}>
         {t('bots.new.create', 'Create')}
       </BotCreateButton>
     </DialogFooter>

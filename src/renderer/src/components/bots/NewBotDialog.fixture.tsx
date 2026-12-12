@@ -264,7 +264,7 @@ const LONGEST_LINK: BotShareReview = {
     name: 'Customer Escalations Concierge for the Platform Team',
     avatar: { mascot: 'B1' },
     purpose: 'Owns customer escalations.',
-    agentHint: 'claude',
+    agentHint: 'opencode',
     skills: [],
     tools: [],
     connectors: [],

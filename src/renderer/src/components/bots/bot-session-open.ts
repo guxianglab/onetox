@@ -1,4 +1,4 @@
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openStructuredSession } from '@/lib/agent-session/open/open-structured-session'
 import { focusOpenSessionInTwinRow } from '@/lib/agent-session/open/twin-row-session-focus'
 import { cancelPendingBotThreadOpen } from '@/lib/agent-session/open/bot-thread-open-lifecycle'
 import { targetBotChatLatest } from '@/lib/agent-session/open/bot-link-item-target'
@@ -21,10 +21,8 @@ import { selectWorkspaceShown } from '@/lib/workspace/creation/worktree-creation
 import { revealWorkerPane } from '@/lib/open-orchestration-worker'
 import { useAppStore } from '@/store'
 import { requestNativeChatComposerFocus } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
-import { structuredAgentSessionTabId } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotChatTreeChat } from '../../../../shared/bots/bot-chat-tree'
-import { openAgentSessionHistoryModal } from '../right-sidebar/ai-vault/panel/agent-session-history-modal'
 import { openBotAutomation } from './bot-automation-open'
 import { openWorkspaceHomeChatRow, resolveWorkspaceAction } from './workspace-agent-target'
 import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
@@ -111,7 +109,7 @@ export async function openBotChatTab(
     if (moved) {
       return false
     }
-    return activateAiVaultStructuredSession(
+    return openStructuredSession(
       { structuredSession: { sessionId, workspaceId: folderWorkspaceKey(bot.folderWorkspaceId) } },
       { retry },
       botTarget(bot)
@@ -134,11 +132,7 @@ export async function openBotChatTab(
   }
   const target = botTarget(bot)
   const workspaceId = folderWorkspaceKey(bot.folderWorkspaceId)
-  return activateAiVaultStructuredSession(
-    { structuredSession: { sessionId, workspaceId } },
-    { retry },
-    target
-  )
+  return openStructuredSession({ structuredSession: { sessionId, workspaceId } }, { retry }, target)
 }
 
 /** Starts a bot chat on its host from the user's click, then opens it here. A move to another
@@ -209,7 +203,7 @@ export function openBotSession(
   if (!teammate.target) {
     return
   }
-  void activateAiVaultStructuredSession(
+  void openStructuredSession(
     { structuredSession: { sessionId, workspaceId: teammate.workspaceId } },
     undefined,
     teammate.activationTarget
@@ -230,14 +224,7 @@ export function openWorkspaceChatRow(bot: Bot, chat: BotChatTreeChat, workspaceI
     return
   }
   const resolved = resolveWorkspaceAction(bot, workspaceId)
-  if (chat.closed) {
-    openAgentSessionHistoryModal({
-      workspace: { worktreeId: resolved.workspaceId },
-      chatTabId: structuredAgentSessionTabId(chat.chatId),
-      initialQuery: '',
-      alongside: true
-    })
-  } else if (chat.origin === 'home') {
+  if (chat.origin === 'home') {
     void openWorkspaceHomeChatRow(resolved.agent, chat.chatId, resolved.workspaceId)
   } else {
     openBotSession(resolved.agent, chat.chatId, resolved.workspaceId)
