@@ -140,8 +140,7 @@ export function getDefaultRightSidebarActivityItems({
       id: 'ports',
       icon: Plug,
       title: t('auto.components.right.sidebar.index.441733b630', 'Ports'),
-      shortcut: portsShortcut === 'Unassigned' ? '' : portsShortcut,
-      remoteHostOnly: true
+      shortcut: portsShortcut === 'Unassigned' ? '' : portsShortcut
     }
   ]
 }

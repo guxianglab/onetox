@@ -13,9 +13,7 @@ export function LocalPortSection({
   onToggle,
   onStopPort,
   onShowDetails,
-  onOpenInBrowser,
-  onForwardPort,
-  isPortForwarded
+  onOpenInBrowser
 }: {
   id: string
   title: string
@@ -26,9 +24,6 @@ export function LocalPortSection({
   onStopPort: (port: WorkspacePort) => void
   onShowDetails: (port: WorkspacePort) => void
   onOpenInBrowser?: (port: WorkspacePort, event?: React.MouseEvent<HTMLButtonElement>) => void
-  /** Absent when this client has no SSH forward route to the port's host. */
-  onForwardPort?: (port: WorkspacePort) => void
-  isPortForwarded?: (port: WorkspacePort) => boolean
 }): React.JSX.Element | null {
   if (ports.length === 0 && !emptyText) {
     return null
