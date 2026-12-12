@@ -1,7 +1,7 @@
 // Prepare daemon copies in the background so a disappearing FUSE mount cannot sever them.
 import { existsSync } from 'node:fs'
 import { lstat, stat } from 'node:fs/promises'
-import { basename, dirname, isAbsolute, join } from 'node:path'
+import { basename, isAbsolute, join } from 'node:path'
 import {
   isAppImageExtractionComplete,
   resolveAppImageCacheRootPath,

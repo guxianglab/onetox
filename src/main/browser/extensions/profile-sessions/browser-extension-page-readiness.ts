@@ -1,6 +1,5 @@
 import { session } from 'electron'
 import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
-import { isLocalSshBrowserPartition } from '../../routing/local-host-partitions/local-ssh-browser-partitions'
 import { browserRouteSessionRegistry } from '../../routing/sessions/browser-route-session-runtime'
 import { linkBrowserExtensionsToRouteSession } from './browser-extension-route-sessions'
 import { whenBrowserExtensionsStartFor } from './browser-extension-page-start'
@@ -24,8 +23,7 @@ export function whenBrowserPartitionReadyForPage(partition: string): Promise<voi
   }
   const profileId =
     browserSessionRegistry.profileIdForPartition(partition) ??
-    (browserRouteSessionRegistry.isAllowedPartition(partition) ||
-    isLocalSshBrowserPartition(partition)
+    (browserRouteSessionRegistry.isAllowedPartition(partition)
       ? linkBrowserExtensionsToRouteSession(session.fromPartition(partition))
       : null)
   if (!profileId) {

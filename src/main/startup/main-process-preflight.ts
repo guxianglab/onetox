@@ -31,7 +31,6 @@ import {
   logStartupDiagnostic
 } from './diagnostics/startup-diagnostics'
 import { startEventLoopDelayProbe } from '../diagnostics/event-loop-delay-probe'
-import { readMainPowerContext } from '../power/read-main-power-context'
 import {
   isMainThreadDiagnosticsEnabled,
   recordSubprocessSpawn,
@@ -174,7 +173,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // Capture after overrides, before ready-time app naming can change userData on case-sensitive filesystems.
   initDataPath()
   void warnIfLayoutOwnerFlagMoved(getCanonicalUserDataPath())
-  startEventLoopDelayProbe('main', getCanonicalUserDataPath(), process.env, readMainPowerContext)
+  startEventLoopDelayProbe('main', getCanonicalUserDataPath(), process.env)
 
   // Electron fixes the Keychain service name before ready; dev userData is already pinned so renaming cannot shift it.
   if (state.devInstanceIdentity && shouldApplyPreReadyAppName(state.devInstanceIdentity)) {

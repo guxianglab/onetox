@@ -44,8 +44,6 @@ function formatCookieWarning(
 export async function importCookiesCategory(
   browser: DetectedBrowser,
   profileId: string,
-  sshTargetId: string | undefined,
-  isRegisteredSshTarget: (targetId: string) => Promise<boolean>,
   getSharedKey: (() => Promise<EncryptionKeyResult | null>) | undefined,
   signal?: AbortSignal
 ): Promise<BrowserCookiesImportCategoryResult> {
@@ -58,61 +56,37 @@ export async function importCookiesCategory(
     ...(signal ? { signal } : {})
   }
   let result: BrowserCookieImportResult
-  if (sshTargetId) {
-    const [{ importCookiesIntoSshRoutePartition }, targetRegistered] = await Promise.all([
-      import('../cookies/route-partition/browser-ssh-route-cookie-import'),
-      isRegisteredSshTarget(sshTargetId)
-    ])
-    if (signal?.aborted) {
-      return {
-        status: 'error',
-        importedCookies: 0,
-        skippedCookies: 0,
-        error: 'Import was canceled.'
-      }
+  const profile = browserSessionRegistry.getProfile(profileId)
+  if (!profile) {
+    return {
+      status: 'error',
+      importedCookies: 0,
+      skippedCookies: 0,
+      error: 'Session profile not found.'
     }
-    result = await importCookiesIntoSshRoutePartition({
-      sshTargetId,
-      browserProfileId: profileId,
-      targetRegistered,
+  }
+  const { importCookiesFromBrowser } = await import('../cookies/browser-cookie-import')
+  if (signal?.aborted) {
+    return {
+      status: 'error',
+      importedCookies: 0,
+      skippedCookies: 0,
+      error: 'Import was canceled.'
+    }
+  }
+  const raw = await importCookiesFromBrowser(browser, profile.partition, cookieImportOptions)
+  if (raw.ok) {
+    const profileName =
+      browser.profiles.find((entry) => entry.directory === browser.selectedProfile)?.name ??
+      browser.selectedProfile
+    browserSessionRegistry.updateProfileSource(profileId, {
       browserFamily: browser.family,
-      browserProfile: browser.selectedProfile,
-      detectedBrowser: browser,
-      cookieImportOptions
+      profileName,
+      importedAt: Date.now()
     })
+    result = retainLocalGoogleCookieClearTarget(raw, profile, profileId)
   } else {
-    const profile = browserSessionRegistry.getProfile(profileId)
-    if (!profile) {
-      return {
-        status: 'error',
-        importedCookies: 0,
-        skippedCookies: 0,
-        error: 'Session profile not found.'
-      }
-    }
-    const { importCookiesFromBrowser } = await import('../cookies/browser-cookie-import')
-    if (signal?.aborted) {
-      return {
-        status: 'error',
-        importedCookies: 0,
-        skippedCookies: 0,
-        error: 'Import was canceled.'
-      }
-    }
-    const raw = await importCookiesFromBrowser(browser, profile.partition, cookieImportOptions)
-    if (raw.ok) {
-      const profileName =
-        browser.profiles.find((entry) => entry.directory === browser.selectedProfile)?.name ??
-        browser.selectedProfile
-      browserSessionRegistry.updateProfileSource(profileId, {
-        browserFamily: browser.family,
-        profileName,
-        importedAt: Date.now()
-      })
-      result = retainLocalGoogleCookieClearTarget(raw, profile, profileId)
-    } else {
-      result = raw
-    }
+    result = raw
   }
 
   if (!result.ok) {

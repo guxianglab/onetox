@@ -31,13 +31,13 @@ describe('cross-drive refusal put-back', () => {
       const former =
         placement === 'former root'
           ? join(home.home, '.gemini', 'skills', NAME)
-          : join(dirname(home.claude), alias)
+          : join(dirname(home.shared), alias)
       await writeCopy(home.shared, OLD_TEXT)
       await writeCopy(former, OLD_TEXT)
       const backups = join(home.home, '.agents', '.orca-skill-backups')
       const late = lateEditingFilesystem(backups, former)
       const input = {
-        ...serviceInput(home, { agents: ['claude'] }),
+        ...serviceInput(home, { agents: ['opencode'] }),
         sources: [{ ...NEW_SOURCE, aliases: [alias] }]
       }
       const plan = await previewBundledSkillInstall(input)
@@ -81,7 +81,7 @@ describe('cross-drive refusal put-back', () => {
     await writeCopy(former, OLD_TEXT)
     const backups = join(home.home, '.agents', '.orca-skill-backups')
     const late = lateEditingFilesystem(backups, former, () => writeCopy(former, 'someone else\n'))
-    const input = serviceInput(home, { agents: ['claude'] })
+    const input = serviceInput(home, { agents: ['opencode'] })
     const plan = await previewBundledSkillInstall(input)
     const result = await installBundledSkills(
       { ...input, filesystem: late.filesystem },
@@ -116,7 +116,7 @@ describe('cross-drive refusal put-back', () => {
         return late.filesystem.rename(source, target)
       }
     }
-    const input = serviceInput(home, { agents: ['claude'] })
+    const input = serviceInput(home, { agents: ['opencode'] })
     const plan = await previewBundledSkillInstall(input)
     const result = await installBundledSkills({ ...input, filesystem }, plan.planDigest)
     const oldPath = late.oldPath()
@@ -133,7 +133,7 @@ describe('cross-drive refusal put-back', () => {
   it('reports the moved-aside path when the put-back rename itself fails', async () => {
     const home = await makeSkillHome()
     const alias = 'former-skill'
-    const former = join(dirname(home.claude), alias)
+    const former = join(dirname(home.shared), alias)
     await writeCopy(home.shared, OLD_TEXT)
     await writeCopy(former, OLD_TEXT)
     const backups = join(home.home, '.agents', '.orca-skill-backups')
@@ -150,7 +150,7 @@ describe('cross-drive refusal put-back', () => {
       }
     }
     const input = {
-      ...serviceInput(home, { agents: ['claude'] }),
+      ...serviceInput(home, { agents: ['opencode'] }),
       sources: [{ ...NEW_SOURCE, aliases: [alias] }]
     }
     const plan = await previewBundledSkillInstall(input)

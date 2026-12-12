@@ -1,9 +1,6 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { AgentStatusObservedPaneIdentities } from '../../runtime/terminal/identity/agent-status-observed-pane-identity'
 import type { AgentHookServer } from '../server/agent-hook-server'
 import { isAgentStatusHooksEnabled } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-
-type RuntimeDeps = NonNullable<ConstructorParameters<typeof OrcaRuntimeService>[2]>
 
 export function agentHookRuntimeDeps(
   server: AgentHookServer,
@@ -112,5 +109,5 @@ export function agentHookRuntimeDeps(
       server.dropStatusEntriesForRemovedWorktree(worktreeId, host),
     buildAgentHookPtyEnv: () =>
       isAgentStatusHooksEnabled(getSettings()) ? server.buildPtyEnv() : {}
-  } satisfies RuntimeDeps
+  }
 }

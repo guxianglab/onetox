@@ -23,9 +23,9 @@ describe('agent_share_failed', () => {
 
   it('names a cloud failure by its code when it is one, else by its status', () => {
     expect(agentShareCloudReason({ status: 404, error: 'unknown_share' })).toBe('unknown_share')
-    expect(agentShareCloudReason({ status: 429, error: null })).toBe('rate_limited')
+    expect(agentShareCloudReason({ status: 429, error: undefined })).toBe('rate_limited')
     expect(agentShareCloudReason({ status: 503, error: 'overloaded' })).toBe('http_5xx')
     expect(agentShareCloudReason({ status: 400, error: 'something_new' })).toBe('http_4xx')
-    expect(agentShareCloudReason({ status: null, error: null })).toBe('network')
+    expect(agentShareCloudReason({ status: null, error: undefined })).toBe('network')
   })
 })

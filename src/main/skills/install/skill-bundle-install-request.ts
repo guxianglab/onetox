@@ -10,8 +10,6 @@ import { resolveSkillInstallDestination } from './skill-install-destinations'
 import type { SkillInstallDestinationAuthority } from './skill-install-destinations'
 import { installSkillBundle } from './skill-bundle-installation'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
-import { detectSkillProvidersInWsl } from '../providers/skill-wsl-provider-detection'
-import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
 
 type StagedSkillBundle = { archivePath: string; cleanup(): Promise<void> }
@@ -79,19 +77,8 @@ async function executeParsedSkillBundleInstallRequest(
     )
     ingress = await resolveIngress(request, dependencies)
     const detectedProviders =
-      request.providers ??
-      (destination.wslDistro
-        ? await detectSkillProvidersInWsl(destination.wslDistro)
-        : await dependencies.detectProviders())
+      request.providers ?? (await dependencies.detectProviders())
     const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
-    const filesystem = destination.wslDistro
-      ? createWslSkillInstallFilesystem({
-          distro: destination.wslDistro,
-          homeDirectory: destination.homeDirectory,
-          workspaceDirectory: destination.workspaceDirectory,
-          providerRootOverrides
-        })
-      : undefined
     return await installSkillBundle({
       operationId: request.operationId,
       archivePath: ingress.archivePath,
@@ -112,7 +99,6 @@ async function executeParsedSkillBundleInstallRequest(
       hostIdentity: dependencies.authority.environmentId,
       expectedArchiveSha256: request.package.archiveSha256,
       filesystem,
-      wslDistro: destination.wslDistro,
       signal: dependencies.signal,
       onProgress: dependencies.onProgress
     })

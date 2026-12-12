@@ -88,7 +88,7 @@ function auditOpenCodeCredentials(database: SyncDatabase): string[] {
 }
 
 export async function captureDataAccountCredentials(
-  provider: ManagedDataAccountProvider,
+  _provider: ManagedDataAccountProvider,
   sourceDataHome: string,
   destinationDataHome: string
 ): Promise<string[]> {

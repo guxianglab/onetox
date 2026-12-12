@@ -8,7 +8,6 @@ import { resolveSkillInstallDestination } from '../install/skill-install-destina
 import type { ManagementDependencies } from '../install/skill-install-preview'
 import { canonicalPath } from '../install/skill-install-paths'
 import { resolveSkillProviderDestinations } from '../providers/skill-provider-destinations'
-import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 import { removeLocalSharedSkill } from './skill-remove-transaction'
 
 export async function removeSharedSkillInstall(
@@ -20,14 +19,6 @@ export async function removeSharedSkillInstall(
     dependencies.authority
   )
   const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
-  const filesystem = destination.wslDistro
-    ? createWslSkillInstallFilesystem({
-        distro: destination.wslDistro,
-        homeDirectory: destination.homeDirectory,
-        workspaceDirectory: destination.workspaceDirectory,
-        providerRootOverrides
-      })
-    : undefined
   const providerRoots = resolveSkillProviderDestinations({
     scope: destination.scope,
     homeDirectory: destination.homeDirectory,
@@ -40,7 +31,6 @@ export async function removeSharedSkillInstall(
     canonicalPath: canonicalPath(destination, request.name),
     stateDirectory: join(dependencies.stateDirectory, 'skill-installs'),
     allowedProviderRoots: providerRoots,
-    conflictResolution: request.conflictResolution,
-    filesystem
+    conflictResolution: request.conflictResolution
   })
 }

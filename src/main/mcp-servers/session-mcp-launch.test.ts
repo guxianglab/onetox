@@ -2,10 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { makeTestBot } from '../../shared/bots/bot.test-fixture'
 import { _resetSecretStoreForTests, setSecretStore } from '../../shared/secure-storage/secret-store'
-import { loadAcpLaunchMcpInputs } from '../acp/launch/acp-structured-launch-mcp'
 import {
   diffProjectBoundBotMcpScopes,
   listProjectBoundBotHomeKeys,
@@ -16,11 +14,8 @@ import { useBotToolCredentialsRoot } from '../bots/bot-tool-credentials'
 import { changeBotToolEntries, writeBotToolServers } from '../bots/bot-tools-file'
 import { setMcpServerAgentEnabled } from './mcp-host-list'
 import { mcpServerConnection } from './mcp-server-connection'
-import { initOrcaProfilePaths } from '../orca-profiles/profile-storage-paths'
-import { withKnownSessionMcpServers } from './session-mcp-at-rest'
 import {
   deliverHostMcpServers,
-  deliverHostMcpServersBesideConfig,
   sessionHostMcpDelivered
 } from './session-host-mcp-delivery'
 import {

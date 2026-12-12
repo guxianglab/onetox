@@ -16,7 +16,7 @@ import {
   readSkillRemovalRecoveryJournal,
   recoverSkillRemovalTransaction
 } from '../managed-remove/skill-remove-recovery'
-import { WslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
+import { nativeSkillInstallFilesystem } from '../filesystem/skill-install-filesystem'
 import { readSkillPlacementRecoveryJournal } from '../provider-placement/skill-placement-recovery-journal'
 import {
   readSkillDeleteRecoveryJournal,
@@ -211,28 +211,19 @@ async function recoverPendingSkillTransactionsUnobserved(
       const deleteJournal = pendingTransaction.delete
         ? await readSkillDeleteRecoveryJournal(stateDirectory, pendingTransaction.canonicalPath)
         : null
-      const distros = new Set(
-        [
-          installJournal?.receipt.wslDistro,
-          removalJournal?.receipt.wslDistro,
-          placementJournal?.wslDistro,
-          deleteJournal?.wslDistro
-        ].filter((distro): distro is string => Boolean(distro))
-      )
-      if (distros.size > 1 || (distros.size && process.platform !== 'win32')) {
+      // WSL install transactions cannot exist anymore; a journal claiming one is unrecoverable.
+      const legacyWslReceipt =
+        installJournal?.receipt.wslDistro !== undefined ||
+        removalJournal?.receipt.wslDistro !== undefined ||
+        placementJournal?.wslDistro !== undefined ||
+        deleteJournal?.wslDistro !== undefined
+      if (legacyWslReceipt) {
         throw new Error('skill-transaction-wsl-recovery-unavailable')
       }
-      const distro = [...distros][0]
-      const filesystem = distro
-        ? new WslSkillInstallFilesystem(distro, [
-            dirname(pendingTransaction.canonicalPath),
-            ...(removalJournal?.allowedProviderRoots ?? []),
-            ...(placementJournal?.actions.map((action) => action.rootPath) ?? [])
-          ])
-        : undefined
+      const filesystem = nativeSkillInstallFilesystem
       // Authorize replay from journal roots before touching disk; they are its sole containment evidence.
       if (deleteJournal) {
-        filesystem?.authorizeRoots(deleteJournal.allowedRoots)
+        deleteJournal.allowedRoots.forEach((root) => filesystem.authorizeRoots(root))
       }
       if (removalJournal) {
         await recoverSkillRemovalTransaction(

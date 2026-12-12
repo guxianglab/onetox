@@ -43,24 +43,3 @@ export function detectedManagedHookAgents(values: unknown): AgentHookTarget[] {
     (target) => target.agent
   )
 }
-
-export function readManagedHookDetectionResult(value: unknown): {
-  agents: AgentHookTarget[]
-  claudeVersion: string | null
-} {
-  if (value === null || typeof value !== 'object') {
-    return { agents: [], claudeVersion: null }
-  }
-  const agents = detectedManagedHookAgents('agents' in value ? value.agents : null)
-  const versions = 'versions' in value ? value.versions : null
-  const rawClaudeVersion =
-    versions !== null && typeof versions === 'object' && 'claude' in versions
-      ? versions.claude
-      : null
-  return {
-    agents,
-    claudeVersion: parseClaudeCliVersionOutput(
-      typeof rawClaudeVersion === 'string' ? rawClaudeVersion : null
-    )
-  }
-}

@@ -78,7 +78,7 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
     receivedAt: number
   ): EnrichedAgentHookEventPayload | undefined {
     const rowBefore = this.state.lastStatusByPaneKey.get(event.paneKey)
-    const enriched = this.applyNormalizedStatus(event, normalized.onAccepted, receivedAt)
+    const enriched = this.applyNormalizedStatus(event, normalized.onAccepted, 'hook', receivedAt)
     if (enriched) {
       this.followStopReply(rowBefore, enriched, normalized)
     }

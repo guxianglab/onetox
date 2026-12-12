@@ -102,8 +102,6 @@ export async function importBrowserDataFromBrowser(
             importCookiesCategory(
               browser,
               request.profileId,
-              request.sshTargetId,
-              deps.isRegisteredSshTarget,
               getSharedKey,
               deps.signal
             ),

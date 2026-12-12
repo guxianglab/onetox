@@ -46,6 +46,7 @@ export function installWorkerThreadDiagnostics(): void {
     sampling.unref?.()
   }
   observeWorkerThreads({
+    beforeSpawn: () => {},
     spawned: (worker, role) => {
       live.add({ worker, role, threadId: worker.threadId })
       if (!sampling) {
