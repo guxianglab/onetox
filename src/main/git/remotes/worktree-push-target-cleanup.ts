@@ -3,8 +3,8 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { GitPushTarget } from '../../../shared/worktree/types'
-import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
-import { githubRepoIdentityKey } from '../../../shared/github/repositories/repository-identity-key'
+import { parseRemoteIdentity } from '../../../shared/git/remotes/remote-identity-parsing'
+import { githubRepoIdentityKey } from '../../../shared/git/remotes/repository-identity-key'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { iterateProcessOutputLines } from '../../../shared/process-observation/process-output-field-scanner'
 
@@ -19,8 +19,8 @@ export function sameGitHubRemoteUrl(left: string, right: string): boolean {
   if (left === right) {
     return true
   }
-  const parsedLeft = parseGitHubRemoteIdentity(left)
-  const parsedRight = parseGitHubRemoteIdentity(right)
+  const parsedLeft = parseRemoteIdentity(left)
+  const parsedRight = parseRemoteIdentity(right)
   return Boolean(
     parsedLeft &&
     parsedRight &&
