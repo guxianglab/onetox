@@ -3,7 +3,6 @@ import type {
   AgentStatusClearIpcPayload,
   AgentStatusIpcPayload
 } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import type { HookTransportInterferenceReport } from '../../../shared/agent-hook-listener/transport/agent-hook-transport-interference'
 import type { HookListenerState } from '../../../shared/agent-hook-listener/listener-state'
 import type {
@@ -109,14 +108,6 @@ export abstract class AgentHookServerListeners extends AgentHookServerAgentIdent
       }
     }
   }
-
-  // Claude statusline carries usage windows for RateLimitService, not agent status.
-  setClaudeStatusLineListener(
-    listener: ((event: ClaudeStatusLineRateLimits) => void) | null
-  ): void {
-    this.onClaudeStatusLine = listener
-  }
-
   subscribeStatusChanges(listener: (statuses: AgentHookStatusChangeEntry[]) => void): () => void {
     this.statusChangeListeners.add(listener)
     return () => {

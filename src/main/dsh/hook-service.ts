@@ -1,6 +1,5 @@
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { SFTPWrapper } from 'ssh2'
 
 import type {
   AgentHookInstallState,
@@ -11,11 +10,6 @@ import { buildWindowsAgentHookCurlPostCommand } from '../agent-hooks/installatio
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
-import {
-  readTextFileRemote,
-  writeTextFileRemoteAtomic
-} from '../agent-hooks/installation/remote/hook-text-files-remote'
-import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
@@ -33,10 +27,7 @@ import {
   readManagedDshHooksConfigPath,
   removeManagedDshPatch
 } from './dsh-home-patch'
-import {
-  describeDshProfilesMissingHookPackages,
-  describeRemoteDshProfilesMissingHookPackages
-} from './dsh-hook-packages'
+import { describeDshProfilesMissingHookPackages } from './dsh-hook-packages'
 import {
   buildDshManagedHooksFile,
   DSH_HOOK_EVENTS,
@@ -46,14 +37,11 @@ import {
   getDshManagedCommandMatcher,
   getDshManagedHooksPath,
   getDshManagedScriptPath,
-  getDshRemoteConfigPath,
-  getDshRemoteManagedCommand,
-  getDshRemoteManagedHooksPath,
   readManagedDshHookEvents
 } from './hook-settings'
 
-function getManagedScript(target: 'local' | 'posix' = 'local'): string {
-  if (target === 'local' && process.platform === 'win32') {
+function getManagedScript(): string {
+  if (process.platform === 'win32') {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
@@ -211,36 +199,6 @@ export class DshHookService {
       writePatchText(configPath, nextText)
     }
     return await this.getStatus()
-  }
-
-  async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
-    const remoteConfigPath = getDshRemoteConfigPath(remoteHome)
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/dsh-hook.sh`
-    const remoteManagedHooksPath = getDshRemoteManagedHooksPath(remoteHome)
-    try {
-      const body = (await readTextFileRemote(sftp, remoteConfigPath)) ?? ''
-      await writeManagedScriptRemote(sftp, remoteScriptPath, getManagedScript('posix'))
-      await writeTextFileRemoteAtomic(
-        sftp,
-        remoteManagedHooksPath,
-        buildDshManagedHooksFile(getDshRemoteManagedCommand(remoteScriptPath))
-      )
-      const nextText = applyManagedDshPatch(body, remoteManagedHooksPath)
-      if (nextText === null) {
-        return status(remoteConfigPath, 'error', FLOW_STYLE_DETAIL)
-      }
-      await writeTextFileRemoteAtomic(sftp, remoteConfigPath, nextText)
-      const remoteDshHome = `${remoteHome.replace(/\/$/, '')}/.dsh`
-      const packagesDetail = await describeRemoteDshProfilesMissingHookPackages(sftp, remoteDshHome)
-      return status(
-        remoteConfigPath,
-        packagesDetail === null ? 'installed' : 'partial',
-        packagesDetail,
-        true
-      )
-    } catch (err) {
-      return status(remoteConfigPath, 'error', err instanceof Error ? err.message : String(err))
-    }
   }
 
   async remove(): Promise<AgentHookInstallStatus> {

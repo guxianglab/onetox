@@ -4,14 +4,7 @@ import {
 } from '../../../shared/agent-hook-listener/transport/agent-hook-startup'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { randomUUID } from 'node:crypto'
-import { join } from 'node:path'
 
-import {
-  CLAUDE_STATUSLINE_PATHNAME,
-  readClaudeStatusLineForm,
-  readClaudeStatusLineRateLimits
-} from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
-import { readClaudeStatusLineModel } from '../../../shared/agent-hook-listener/providers/claude/lifecycle/claude-statusline-model'
 import { mergeAgentHookRequestHeaders } from '../../../shared/agent-hook-listener/hook-envelope'
 import { readWindowsHookAgentProcess } from './windows-hook-agent-process'
 import { readRequestBody } from '../../../shared/agent-hook-listener/request-body'
@@ -21,13 +14,11 @@ import { isMatchingAgentHookToken } from '../../../shared/agent-hook-listener/tr
 import { isHookRequestTruncatedError } from '../../../shared/agent-hook-listener/transport/agent-hook-transport-interference'
 import { clearAllListenerCaches } from '../../../shared/agent-hook-listener/listener-state'
 import { trackEmptyPaneKeyHook } from './server-transport-rules'
-import { AgentHookServerClaudeStatusLineModel } from './server-claude-statusline-model'
 import { OPENCODE_STARTUP_PROMPT_CLAIM_PATH } from '../../../shared/agent-launch/startup/opencode-startup-prompt'
-import { CLAUDE_AGENT_VIEW_PATH } from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
 
-import type { HookServerStartOptions, NormalizedLocalHook } from './server-types'
+import type { HookServerStartOptions } from './server-types'
 
-export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStatusLineModel {
+export abstract class AgentHookServerLifecycle extends AgentHookServerStatusHookLifecycle {
   private readonly startup = new AgentHookStartup()
 
   start(options?: HookServerStartOptions): Promise<void> {
@@ -62,9 +53,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     }
     if (!isCurrent()) {
       return
-    }
-    if (this.endpointDir) {
-      void this.restoreClaudeAgentViews(join(this.endpointDir, 'claude-agent-views.json'))
     }
     const handleRequest = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
       if (req.method !== 'POST') {
@@ -110,36 +98,9 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
           res.end()
           return
         }
-        if (pathname === CLAUDE_AGENT_VIEW_PATH) {
-          const { durable, observed, ...reply } = this.claudeAgentViews.receive(body, {
-            sameMachine: this.claudeViewMayGoQuiet(body)
-          })
-          // Acknowledged only once saved, so a quit before the save cannot strand an idle Claude;
-          // without the flag the mod registers again and keeps checking in.
-          const saved = (durable || observed) && (await this.claudeAgentViews.saved())
-          res.writeHead(200, { 'content-type': 'application/json' })
-          res.end(JSON.stringify(saved ? { ...reply, durable, observed } : reply))
-          return
-        }
         await this.initializeStatusHookOwner()
         if (!isStatusCurrent()) {
           res.writeHead(404)
-          res.end()
-          return
-        }
-        if (pathname === CLAUDE_STATUSLINE_PATHNAME) {
-          const form = readClaudeStatusLineForm(body)
-          if (form) {
-            const statusLineEvent = readClaudeStatusLineRateLimits(form)
-            if (statusLineEvent) {
-              this.onClaudeStatusLine?.(statusLineEvent)
-            }
-            const modelReport = readClaudeStatusLineModel(form)
-            if (modelReport) {
-              this.applyClaudeStatusLineModel(modelReport)
-            }
-          }
-          res.writeHead(204)
           res.end()
           return
         }
@@ -160,25 +121,12 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
           return
         }
         await this.checkHookOwner(source, aliasedBody)
-        // Why: rollout/transcript reads stay off the main thread; a slow AV open on Windows froze the window (#43539, #55044).
-        const prefetch = await this.hookTranscriptPrefetch.prefetchLive(
-          this.state,
-          source,
-          aliasedBody
-        )
-        let toolCallOwner: NormalizedLocalHook['event'] = null
-        try {
-          if (!isStatusCurrent()) {
-            res.writeHead(204)
-            res.end()
-            return
-          }
-          toolCallOwner = prefetch
-            ? prefetch.run(() => this.ingestLocalHook(source, aliasedBody))
-            : this.ingestLocalHook(source, aliasedBody)
-        } finally {
-          prefetch?.release()
+        if (!isStatusCurrent()) {
+          res.writeHead(204)
+          res.end()
+          return
         }
+        const toolCallOwner = this.ingestLocalHook(source, aliasedBody)
         await this.respondToHook(req, res, source, aliasedBody, toolCallOwner)
       } catch (error) {
         if (pathname === OPENCODE_STARTUP_PROMPT_CLAIM_PATH) {
@@ -218,7 +166,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
             if (address && typeof address === 'object') {
               this.port = address.port
             }
-            this.activateClaudeHelperObservations()
             this.maybeWriteEndpointFile()
             this.scheduleReplayTranscriptPolls()
           },
@@ -265,7 +212,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.rollbackTransportStart()
     this.env = 'production'
     this.onAgentStatus = null
-    this.onClaudeStatusLine = null
     this.clearStartupPromptClaims?.()
     this.clearStartupPromptClaims = null
     this.onStartupPromptClaim = null
@@ -277,7 +223,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.clearModelWaits()
     this.programStatusFacetRepublishes.clear()
     this.clearAllTranscriptPolls()
-    this.claudeOwedNotificationExpiry.clearAll()
     this.dshChildLivenessExpiry.clearAll()
     this.endpointDir = null
     this.endpointFilePathCache = null

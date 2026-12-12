@@ -1,6 +1,4 @@
 import { AgentHookServerQuestionAnswered } from './server-question-answered'
-import type { RemoteAgentInterruptDispatch } from '../../../shared/agent-hook-listener/transport/agent-hook-interrupt-reconciliation'
-import { markClaudeLeadTurnDone } from '../../../shared/agent-hook-listener/providers/claude/lifecycle/claude-roster-state'
 import {
   isAgentInterruptInputIntent,
   isNavigationEscapeIntent,
@@ -8,75 +6,17 @@ import {
   shouldIgnoreInterruptIntent,
   type AgentInterruptInferenceRequest
 } from '../../../shared/agent-status/lifecycle/agent-interrupt-intent'
-import { isAskUserQuestionTool } from '../../../shared/agent-status/lifecycle/agent-question-answered-intent'
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../../shared/agent-status/contracts/agent-status-freshness'
 import type { AgentType } from '../../../shared/agent-status/contracts/agent-status-types'
 import type { EnrichedAgentHookEventPayload } from './server-types'
 import { equivalentInterruptAgentType, isValidPaneKey } from './server-status-identity'
 
-import { foldMainAgentWithRowChildWork } from '../../../shared/agent-hook-listener/state/agent-hook-row-child-work-fold'
-import {
-  ClaudeTerminalInterruptTracker,
-  type ClaudeTerminalEvidence
-} from '../../../shared/agent-hook-listener/providers/claude/lifecycle/claude-terminal-interrupt'
-
 export abstract class AgentHookServerStatusInference extends AgentHookServerQuestionAnswered {
-  private remoteInterruptListeners = new Set<(command: RemoteAgentInterruptDispatch) => void>()
-
-  subscribeRemoteInterruptRequests(
-    listener: (command: RemoteAgentInterruptDispatch) => void
-  ): () => void {
-    this.remoteInterruptListeners.add(listener)
-    return () => this.remoteInterruptListeners.delete(listener)
-  }
-
-  private readonly claudeTerminalInterrupts = new ClaudeTerminalInterruptTracker(
-    (paneKey) => {
-      const row = this.state.lastStatusByPaneKey.get(paneKey)
-      // Remote evidence is adjudicated by the relay that owns its input and live output.
-      return row?.connectionId ? undefined : row
-    },
-    (row) => {
-      if (
-        !('receivedAt' in row) ||
-        typeof row.receivedAt !== 'number' ||
-        !('stateStartedAt' in row) ||
-        typeof row.stateStartedAt !== 'number'
-      ) {
-        return
-      }
-      this.applyInterruptInference(
-        {
-          paneKey: row.paneKey,
-          intent: 'plain-escape',
-          baselineUpdatedAt: row.receivedAt,
-          baselineStateStartedAt: row.stateStartedAt,
-          baselinePrompt: row.payload.prompt,
-          baselineAgentType: 'claude'
-        },
-        true
-      )
-    }
-  )
-
-  observeClaudeTerminalEvidence(paneKey: string, evidence: ClaudeTerminalEvidence): void {
-    if (evidence.kind === 'input') {
-      if (evidence.fromUser && evidence.data.length > 0) {
-        this.clearSystemSessionQueryEnding()
-      }
-      this.programStatusFacets.noteInput(paneKey)
-    }
-    this.claudeTerminalInterrupts.observe(paneKey, evidence)
-  }
-
   inferInterrupt(request: AgentInterruptInferenceRequest): boolean {
-    return this.applyInterruptInference(request, false)
+    return this.applyInterruptInference(request)
   }
 
-  private applyInterruptInference(
-    request: AgentInterruptInferenceRequest,
-    claudeNativeTitleConfirmed: boolean
-  ): boolean {
+  private applyInterruptInference(request: AgentInterruptInferenceRequest): boolean {
     if (!isValidPaneKey(request.paneKey)) {
       return false
     }
@@ -105,14 +45,6 @@ export abstract class AgentHookServerStatusInference extends AgentHookServerQues
     if (requiresDoubleEscapeInterrupt(agentType, request.intent) && request.inputCount !== 2) {
       return false
     }
-    const dismissesClaudeQuestion =
-      agentType === 'claude' &&
-      request.intent === 'plain-escape' &&
-      payload.state === 'waiting' &&
-      isAskUserQuestionTool(payload.toolName)
-    if (dismissesClaudeQuestion) {
-      return this.inferQuestionAnswered(request)
-    }
     // Match the baseline so delayed inference cannot overwrite a newer hook.
     if (
       payload.state !== 'working' ||
@@ -125,17 +57,11 @@ export abstract class AgentHookServerStatusInference extends AgentHookServerQues
       return false
     }
     // Enforce navigation exclusions here too; direct requests can bypass the renderer.
-    if (
-      isNavigationEscapeIntent(agentType, request.intent) &&
-      !(agentType === 'claude' && claudeNativeTitleConfirmed)
-    ) {
+    if (isNavigationEscapeIntent(agentType, request.intent)) {
       return false
     }
     const childWorkEvidenced =
-      payload.subagents?.some((subagent) => subagent.state !== 'idle') === true ||
-      (agentType === 'claude' &&
-        (this.state.claudeRunningNonAgentTasksByPaneKey.has(existing.paneKey) ||
-          this.state.claudeActiveSessionCronPaneKeys.has(existing.paneKey)))
+      payload.subagents?.some((subagent) => subagent.state !== 'idle') === true
     // Ctrl+C at an idle main prompt cannot cancel child work; older peers use the child-evidence guard.
     if (payload.mainAgent ? payload.mainAgent.state !== 'working' : childWorkEvidenced) {
       return false
@@ -144,53 +70,12 @@ export abstract class AgentHookServerStatusInference extends AgentHookServerQues
     if (!inferred) {
       return false
     }
-    if (
-      agentType === 'claude' &&
-      request.intent === 'ctrl-c' &&
-      existing.connectionId &&
-      existing.hostTurnRevision &&
-      existing.providerSession
-    ) {
-      const command: RemoteAgentInterruptDispatch = {
-        connectionId: existing.connectionId,
-        request: {
-          paneKey: existing.paneKey,
-          hostTurnRevision: existing.hostTurnRevision,
-          launchToken: existing.launchToken,
-          providerSession: existing.providerSession,
-          intent: 'ctrl-c'
-        }
-      }
-      for (const listener of this.remoteInterruptListeners) {
-        try {
-          listener(command)
-        } catch (error) {
-          console.warn('[agent-hooks] remote interrupt dispatch failed', error)
-        }
-      }
-    }
     console.debug('[agent-hooks] inferred interrupted agent status', {
       paneKey: inferred.paneKey,
       agentType,
       intent: request.intent
     })
     return true
-  }
-
-  /** A prompt hook blocked Claude's prompt (its claimed run rested with no result), so no Stop follows. */
-  protected settleClaudePromptBlocked(row: EnrichedAgentHookEventPayload): void {
-    if (
-      this.programStatusFacets.claimedRunRestedWithoutResult(row.paneKey, 'claude') &&
-      // Relayed interrupts are adjudicated on the relay, which sees the input this host does not.
-      !row.connectionId &&
-      this.state.lastStatusByPaneKey.get(row.paneKey) === row &&
-      row.payload.agentType === 'claude' &&
-      row.payload.mainAgent?.state === 'working' &&
-      !row.restoredUnconfirmed &&
-      !row.providerSessionOnly
-    ) {
-      this.settleTurnWithoutStop(row)
-    }
   }
 
   /** End a working main-agent turn whose Stop hook never comes; cancellation marks an interrupt. */
@@ -203,17 +88,7 @@ export abstract class AgentHookServerStatusInference extends AgentHookServerQues
     }
     const { payload } = existing
     const agentType = payload.agentType
-    // Update local producer records too, or later child hooks revive stale work; remote records belong to the relay.
-    const local =
-      agentType === 'claude' && !existing.connectionId
-        ? markClaudeLeadTurnDone(this.state, existing.paneKey, outcome)
-        : undefined
-    const relayed =
-      agentType === 'claude' && existing.connectionId
-        ? foldMainAgentWithRowChildWork('done', existing)
-        : undefined
-    const state = local?.state ?? relayed?.stateName ?? 'done'
-    const workingMode = local?.workingMode ?? relayed?.workingMode
+    const state = 'done' as const
     return this.applyRestatedStatus({
       paneKey: existing.paneKey,
       tabId: existing.tabId,
@@ -223,19 +98,8 @@ export abstract class AgentHookServerStatusInference extends AgentHookServerQues
       launchToken: existing.launchToken,
       hostTurnRevision: existing.hostTurnRevision,
       source: existing.source,
-      // Retain shell evidence so restart can seed the cancelled main agent and later settle drained children.
-      ...(existing.claudeRunningNonAgentTask !== undefined
-        ? { claudeRunningNonAgentTask: existing.claudeRunningNonAgentTask }
-        : {}),
       payload: {
         state,
-        claudeTaskWakeupPending:
-          state !== 'done'
-            ? local
-              ? local.claudeTaskWakeupPending
-              : payload.claudeTaskWakeupPending
-            : undefined,
-        ...(workingMode ? { workingMode } : {}),
         prompt: payload.prompt,
         agentType,
         ...(payload.model ? { model: payload.model } : {}),
@@ -243,7 +107,7 @@ export abstract class AgentHookServerStatusInference extends AgentHookServerQues
         ...(state === 'done' && outcome ? { interrupted: true } : {}),
         // Idle children remain display state across inferred cancellation.
         ...(payload.subagents ? { subagents: payload.subagents } : {}),
-        mainAgent: local?.mainAgent ?? {
+        mainAgent: {
           state: 'done',
           ...(outcome ? { outcome } : {}),
           stateStartedAt: Date.now()

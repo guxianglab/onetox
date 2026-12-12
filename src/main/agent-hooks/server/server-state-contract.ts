@@ -161,12 +161,6 @@ export abstract class AgentHookServerStateContract {
     body: unknown
   ): NormalizedLocalHook
 
-  protected abstract setClaudeBackgroundEvidence(
-    paneKey: string,
-    runningTasks: readonly string[] | undefined,
-    hasActiveCron: boolean
-  ): void
-
   protected abstract toRetainedProviderSessionRow(
     entry: EnrichedAgentHookEventPayload | null | undefined
   ): EnrichedAgentHookEventPayload | null

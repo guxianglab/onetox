@@ -13,7 +13,6 @@ import {
   isAgentStatusHooksEnabled,
   isAgentStatusHooksEnabledForAgent
 } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-import { probeClaudeCliVersion } from '../../claude/cli-capabilities/claude-hook-event-versions'
 import { detectLocalManagedAgentCliPresence } from './local-agent-cli-presence'
 import {
   MANAGED_AGENT_HOOK_ASYNC_REMOVERS,
@@ -191,14 +190,9 @@ export async function installManagedAgentHooks(
       )
       continue
     }
-    const cliVersion =
-      agent === 'claude' && presence.executablePath
-        ? await probeClaudeCliVersion(presence.executablePath)
-        : null
     results.push(
       await runInstaller(entry, options.onInstallError, {
         ...(options.userInitiated !== undefined ? { userInitiated: options.userInitiated } : {}),
-        ...(cliVersion ? { cliVersion } : {}),
         ...(shouldContinue ? { shouldContinue: () => shouldContinue(agent) } : {}),
         ...(settings ? { launchSettings: settings } : {})
       })

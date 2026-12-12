@@ -1,17 +1,11 @@
-import { join, posix as pathPosix } from 'node:path'
+import { join } from 'node:path'
 import semver from 'semver'
-import type { SFTPWrapper } from 'ssh2'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { openDirectory } from '../../shared/open-directory'
 import {
   openLocalRegularFile,
   readLocalFileBounded
 } from '../filesystem/local-file-io/local-regular-file-read'
-import {
-  isNoEntryError,
-  readdir as readdirRemote
-} from '../agent-hooks/installation/remote/hook-sftp-operations'
-import { readTextFileRemote } from '../agent-hooks/installation/remote/hook-text-files-remote'
 
 const MAX_DSH_PROFILES = 64
 const MAX_DSH_PROFILE_DIR_ENTRIES = 256
@@ -242,77 +236,6 @@ export async function describeDshProfilesMissingHookPackages(
     }
   } finally {
     await dir.close().catch(() => undefined)
-  }
-  return formatBrokenProfiles(broken, truncated ? { profilesDir, checkedProfiles } : null)
-}
-
-/** Async SFTP counterpart so remote hook installs verify profile packages instead of blindly reporting installed. */
-export async function describeRemoteDshProfilesMissingHookPackages(
-  sftp: SFTPWrapper,
-  remoteDshHome: string
-): Promise<string | null> {
-  const profilesDir = pathPosix.join(remoteDshHome, 'profiles')
-  let entries
-  try {
-    entries = await readdirRemote(sftp, profilesDir)
-  } catch (error) {
-    return isNoEntryError(error) ? null : `Could not read the DSH profiles directory ${profilesDir}`
-  }
-  const broken: BrokenDshProfile[] = []
-  let scannedEntries = 0
-  let checkedProfiles = 0
-  let truncated = false
-  for (const entry of entries) {
-    if (
-      entry.filename === '.' ||
-      entry.filename === '..' ||
-      entry.attrs?.isDirectory?.() === false
-    ) {
-      continue
-    }
-    if (scannedEntries >= MAX_DSH_PROFILE_DIR_ENTRIES || checkedProfiles >= MAX_DSH_PROFILES) {
-      truncated = true
-      break
-    }
-    scannedEntries += 1
-    const profileDir = pathPosix.join(profilesDir, entry.filename)
-    const profileRaw = await readTextFileRemote(
-      sftp,
-      pathPosix.join(profileDir, 'package.json')
-    ).catch(() => null)
-    const profileManifest = parseManifest(profileRaw)
-    if (!profileManifest) {
-      continue
-    }
-    checkedProfiles += 1
-    const [engineRaw, ...hookRaws] = await Promise.all([
-      readTextFileRemote(
-        sftp,
-        pathPosix.join(profileDir, 'node_modules', '@deepseek-ai', 'dsh-agent', 'package.json')
-      ).catch(() => null),
-      ...DSH_HOOK_PACKAGES.map((pkg) =>
-        readTextFileRemote(
-          sftp,
-          pathPosix.join(profileDir, 'node_modules', pkg, 'package.json')
-        ).catch(() => null)
-      )
-    ])
-    const engineVersion = resolveProfileEngineVersion(profileManifest, parseManifest(engineRaw))
-    const problems: string[] = []
-    DSH_HOOK_PACKAGES.forEach((pkg, index) => {
-      const manifest = parseManifest(hookRaws[index] ?? null)
-      if (!manifest) {
-        problems.push(`missing ${pkg}`)
-        return
-      }
-      const incompatible = describeIncompatibleDshHookPackage(pkg, manifest, engineVersion)
-      if (incompatible) {
-        problems.push(`incompatible ${incompatible}`)
-      }
-    })
-    if (problems.length > 0) {
-      broken.push({ profileDir, problems, engineVersion })
-    }
   }
   return formatBrokenProfiles(broken, truncated ? { profilesDir, checkedProfiles } : null)
 }

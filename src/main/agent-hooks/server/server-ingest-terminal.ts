@@ -8,7 +8,6 @@ import { terminalStatusPayloadMatchesHook } from '../../../shared/agent-status/l
 import type { ParsedAgentStatusPayload } from '../../../shared/agent-status/contracts/agent-status-types'
 import type { EnrichedAgentHookEventPayload } from './server-types'
 import { agentSubagentsEqual } from '../../../shared/agent-status/contracts/agent-status-subagent-snapshot'
-import { isAgentStatusHeldOpenByChildWork } from '../../../shared/agent-status/lifecycle/agent-lead-status-fold'
 import { AgentHookServerIngestLaunch } from './server-ingest-launch'
 import {
   antigravityRefusedDoneRetryMs,
@@ -188,14 +187,13 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
       }
       return
     }
-    const helpersIdleAt = this.state.antigravityChildWorkByPaneKey.get(paneKey)?.helpersIdleAt
     const yieldEndsAt =
       event.fromProgramStatus === true
         ? programStatusHookYieldEndsAt(
             previous,
             payload,
             workingSince,
-            helpersIdleAt,
+            undefined,
             event.lapsesProgramStatusChildHold
           )
         : undefined
@@ -215,22 +213,10 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
         reoffer: (retried) => this.ingestTerminalStatus(retried)
       })
     }
-    if (
-      hookOwnsCommand ||
-      hookOwnsAgent ||
-      // OSC 7501 uses the hook precedence above; other terminal reports cannot settle child-held work.
-      (event.fromProgramStatus !== true &&
-        previous?.payload.agentType === 'claude' &&
-        payload.agentType === 'claude' &&
-        isAgentStatusHeldOpenByChildWork(previous.payload) &&
-        previous.payload.subagents?.some((subagent) => subagent.state === 'working') === true)
-    ) {
+    if (hookOwnsCommand || hookOwnsAgent) {
       if (previous && mutationBefore !== undefined) {
         this.commitStatusRowMutation(mutationBefore, previous)
         this.emitEnrichedStatus(previous)
-      }
-      if (hookOwnsAgent && previous) {
-        this.settleClaudePromptBlocked(previous)
       }
       return
     }
