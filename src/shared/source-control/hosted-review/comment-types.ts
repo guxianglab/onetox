@@ -30,7 +30,7 @@ export type PRComment = {
   reactionSubjectId?: string
   /** File path for inline review comments (absent for top-level conversation comments). */
   path?: string
-  /** Inline review thread’s GraphQL ID, used to resolve/unresolve it; absent for conversation comments. */
+  /** Inline review thread鈥檚 GraphQL ID, used to resolve/unresolve it; absent for conversation comments. */
   threadId?: string
   /** Whether the review thread has been resolved. Only meaningful when threadId is set. */
   isResolved?: boolean

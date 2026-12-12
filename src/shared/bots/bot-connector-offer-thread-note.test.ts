@@ -18,17 +18,13 @@ const OFFERS: ConnectorOffer[] = [
   { botId: 'bot-1', source: 'slack', workspace: 'A very long workspace name '.repeat(7).trim() },
   { botId: 'bot-1', source: 'github', addAccess: true },
   { botId: 'bot-1', source: 'linear', addAccess: true },
-  { botId: 'bot-1', source: 'google' },
   { botId: 'bot-1', source: 'slack', signIn: true },
   { botId: 'bot-1', source: 'webhook', signIn: true }
 ]
 
 describe('connectorOfferOpenLine', () => {
   it("is a line Orca Cloud puts the thread's link under, for every card", () => {
-    const lines = [
-      ...OFFERS.map((offer) => connectorOfferOpenLine(offer)),
-      connectorOfferOpenLine({ botId: 'bot-1', source: 'google' }, { googleAnotherAccount: true })
-    ]
+    const lines = [...OFFERS.map((offer) => connectorOfferOpenLine(offer))]
     for (const line of lines) {
       expect(line).toMatch(CLOUD_LINKED_INSTRUCTION)
       expect(line).not.toContain('\n')
@@ -46,9 +42,6 @@ describe('connectorOfferOpenLine', () => {
     expect(connectorOfferOpenLine({ botId: 'bot-1', source: 'linear', signIn: true })).toBe(
       'Open Orca to sign in to Orca Cloud.'
     )
-    expect(
-      connectorOfferOpenLine({ botId: 'bot-1', source: 'google' }, { googleAnotherAccount: true })
-    ).toBe('Open Orca to add another Google account.')
   })
 })
 

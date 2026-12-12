@@ -26,23 +26,14 @@ export function readAgentSessionUnavailable(value: unknown): AgentSessionUnavail
   }
 }
 
-export function agentSessionSignInCopyId(provider: string, account?: AgentSessionAccountKind) {
+export function agentSessionSignInCopyId(
+  provider: string,
+  _account?: AgentSessionAccountKind
+) {
   const signIn = agentSessionSetupFor(provider)
-  return signIn?.agent === 'claude'
-    ? account === 'managed'
-      ? 'claudeManagedNotSignedIn'
-      : 'claudeSystemNotSignedIn'
-    : signIn?.agent === 'codex'
-      ? account === 'managed'
-        ? 'codexManagedNotSignedIn'
-        : 'codexSystemNotSignedIn'
-      : signIn?.agent === 'antigravity'
-        ? account === 'system'
-          ? 'antigravitySystemNotSignedIn'
-          : 'antigravityNotSignedIn'
-        : signIn && 'slashCommand' in signIn
-          ? 'interactiveAgentNotSignedIn'
-          : signIn?.loginCommand.length
-            ? 'agentCommandNotSignedIn'
-            : 'agentNotSignedIn'
+  return signIn && 'slashCommand' in signIn
+    ? 'interactiveAgentNotSignedIn'
+    : signIn?.loginCommand.length
+      ? 'agentCommandNotSignedIn'
+      : 'agentNotSignedIn'
 }

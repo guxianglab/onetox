@@ -231,7 +231,7 @@ describe('modelPickerSections', () => {
   })
 
   it('orders legacy models inside each named agent list without pulling them behind other agents', () => {
-    const codex: AgentPickerEntry = {
+    const opencode: AgentPickerEntry = {
       agent: 'opencode',
       label: 'OpenCode',
       rows: [],

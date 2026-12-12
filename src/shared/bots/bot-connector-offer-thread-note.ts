@@ -8,8 +8,8 @@ import { CONNECTOR_OFFER_NAMES, addAccessWhat, type ConnectorOffer } from './bot
 
 type ThreadLink = Pick<ExternalConversationLink, 'source' | 'bot' | 'place'>
 
-/** What the card does beyond the offer itself: Google's Connected card adds another account. */
-export type ConnectorOfferCardKind = { googleAnotherAccount?: boolean }
+/** The card does beyond the offer itself; nothing extra remains for removed connectors. */
+export type ConnectorOfferCardKind = Record<string, never>
 
 /**
  * The line the bot ends a Slack answer with. Orca Cloud puts its "Open this thread in Orca" link under
@@ -18,15 +18,12 @@ export type ConnectorOfferCardKind = { googleAnotherAccount?: boolean }
  */
 export function connectorOfferOpenLine(
   offer: ConnectorOffer,
-  kind: ConnectorOfferCardKind = {}
+  _kind: ConnectorOfferCardKind = {}
 ): string {
   if (offer.signIn || offer.source === 'webhook') {
     return 'Open Orca to sign in to Orca Cloud.'
   }
-  if (offer.source === 'google' && kind.googleAnotherAccount) {
-    return 'Open Orca to add another Google account.'
-  }
-  if (offer.addAccess && offer.source !== 'google') {
+  if (offer.addAccess) {
     return `Open Orca to add ${addAccessWhat(offer.source)}.`
   }
   return `Open Orca to connect ${CONNECTOR_OFFER_NAMES[offer.source]}.`
