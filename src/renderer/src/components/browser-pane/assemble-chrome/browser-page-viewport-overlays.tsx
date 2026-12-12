@@ -19,16 +19,11 @@ import type {
 } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { BROWSER_GUEST_RECOVERY_ERROR_CODE } from '../host-guest/recovery/browser-page-guest-recovery'
 import { BrowserLoadFailureOverlay } from '../navigate/browser-load-failure-overlay'
-import {
-  useSshRoutedPagePortForwards,
-  useSshWorkspaceBrowserLoadFailureRoute
-} from './profile-routing/use-ssh-workspace-browser-route'
-import { openSshRoutedUrlInSystemBrowser } from '@/lib/workspace-ports/forwarded-url-system-browser-open'
+import { useSshWorkspaceBrowserLoadFailureRoute } from './profile-routing/use-ssh-workspace-browser-route'
 import type { BrowserLoadFailureAutoRetry } from '../navigate/browser-load-failure-auto-retry'
 import BrowserFind from './find/BrowserFind'
 import { BrowserNewTabPage } from '../new-tab/BrowserNewTabPage'
 import { BrowserGuestAnnotateOverlays } from '../annotate/browser-guest-annotate-overlays'
-import { BrowserPasswordFillDropdown } from '../passwords/BrowserPasswordFillDropdown'
 import type { MarkupModeController } from '../annotate/capture/useMarkupMode'
 import type { GrabModeHook } from '../annotate/grab/useGrabMode'
 import type { BrowserOverlayViewport } from '../describe-page/browser-annotation-geometry'
@@ -123,12 +118,6 @@ export function BrowserPageViewportOverlays({
         isActive={isActive}
       />
       <BrowserPageFeedbackBadge ref={feedbackBadgeRef} />
-      <BrowserPasswordFillDropdown
-        isActive={isActive}
-        browserPageId={browserTab.id}
-        containerRef={containerRef}
-        webviewRef={webviewRef}
-      />
       <BrowserFind
         browserPageId={browserTab.id}
         isOpen={findOpen}
@@ -191,17 +180,12 @@ function BrowserPageLoadFailure({
   onRetry: () => void
 }): React.JSX.Element {
   const ssh = useSshWorkspaceBrowserLoadFailureRoute(worktreeId)
-  const sshPortForwards = useSshRoutedPagePortForwards(worktreeId, sshRouted)
   return (
     <BrowserLoadFailureOverlay
       loadError={loadError}
       externalUrl={failureExternalUrl}
       onRetry={onRetry}
-      onOpenExternal={(url) =>
-        sshRouted
-          ? openSshRoutedUrlInSystemBrowser(url, sshPortForwards)
-          : void window.api.shell.openUrl(url)
-      }
+      onOpenExternal={(url) => void window.api.shell.openUrl(url)}
       certificateFailure={certificateFailure}
       sshRoutedHint={sshRouted}
       onRecheckSshRoute={sshRouted ? ssh.recheck : null}

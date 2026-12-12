@@ -190,8 +190,6 @@ export function ClientHostedBrowserPagePane(props: Props) {
     const guestLoss = watchBrowserClientPageGuestLoss({
       webview,
       webviewRef,
-      browserPageId: browserTab.id,
-      pageHostGeneration,
       onLost: () => {
         guestAvailable = false
         releaseGuest()
@@ -370,7 +368,6 @@ export function ClientHostedBrowserPagePane(props: Props) {
           />
           <ClientHostedBrowserPageOverlays
             browserPageId={browserTab.id}
-            isActive={isActive}
             containerRef={viewportContainerRef}
             webviewRef={webviewRef}
             feedbackBadgeRef={zoom.feedbackBadgeRef}

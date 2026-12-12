@@ -9,14 +9,8 @@ import { getBrowserPagesForWorkspace } from '../../browser-pane/assemble-chrome/
 import { getLiveBrowserUrl } from '../../browser-pane/describe-page/live-browser-url-registry'
 import {
   getOpenableExternalUrl,
-  getRemoteRoutedOpenableExternalUrl,
-  getSshRoutedOpenableExternalUrl
+  getRemoteRoutedOpenableExternalUrl
 } from '../../browser-pane/describe-page/browser-page-url-display'
-import {
-  useSshRoutedPagePortForwards,
-  useSshWorkspaceBrowsesThroughHost
-} from '../../browser-pane/assemble-chrome/profile-routing/use-ssh-workspace-browser-route'
-import { openSshRoutedUrlInSystemBrowser } from '@/lib/workspace-ports/forwarded-url-system-browser-open'
 
 /** Mounted only while the tab menu is open; opens what the page's own menus open for its network. */
 export function BrowserTabOpenExternallyItem({
@@ -39,25 +33,17 @@ export function BrowserTabOpenExternallyItem({
       )
     )
   })
-  const sshRouted = useSshWorkspaceBrowsesThroughHost(tab.worktreeId) && !serverHosted
-  const sshPortForwards = useSshRoutedPagePortForwards(tab.worktreeId, sshRouted)
   const liveUrl = getLiveBrowserUrl(tab.id) ?? tab.url
   const externalUrl = serverHosted
     ? getRemoteRoutedOpenableExternalUrl(liveUrl)
-    : sshRouted
-      ? getSshRoutedOpenableExternalUrl(liveUrl, sshPortForwards)
-      : getOpenableExternalUrl(liveUrl)
+    : getOpenableExternalUrl(liveUrl)
   return (
     <ContextMenuItem
       onSelect={() => {
         if (!externalUrl) {
           return
         }
-        if (sshRouted) {
-          openSshRoutedUrlInSystemBrowser(externalUrl, sshPortForwards)
-        } else {
-          onOpen(externalUrl)
-        }
+        onOpen(externalUrl)
       }}
       disabled={!externalUrl}
     >

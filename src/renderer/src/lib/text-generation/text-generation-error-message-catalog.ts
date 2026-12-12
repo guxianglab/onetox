@@ -4,7 +4,6 @@ import {
   type TextGenerationFailureCode
 } from '../../../../shared/text-generation/text-generation-failure-copy'
 import { AGENT_OUTPUT_ERROR_COPY } from './agent-output-error-copy'
-import { DICTATION_CLEANUP_ERROR_COPY } from './dictation-cleanup-error-copy'
 import { TEXT_ACTION_RECIPE_ERROR_COPY } from '../text-action-recipe-error-copy'
 
 export type TextGenerationCopyValues = Record<string, string | number>
@@ -218,6 +217,5 @@ export const TEXT_GENERATION_ERROR_COPY: Record<
       values
     ),
   ...TEXT_ACTION_RECIPE_ERROR_COPY,
-  ...AGENT_OUTPUT_ERROR_COPY,
-  ...DICTATION_CLEANUP_ERROR_COPY
+  ...AGENT_OUTPUT_ERROR_COPY
 }

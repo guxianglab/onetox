@@ -27,9 +27,6 @@ export function useBrowserNewTabLinkedItems(
     newCardStyle: foundation.newCardStyle,
     deleteState: foundation.deleteState,
     branch: review.branch,
-    issueEntry: review.issueEntry,
-    linearIssueEntry: review.linearIssueEntry,
-    linearIssueFallbackEntry: review.linearIssueFallbackEntry,
     prDisplay: review.prDisplay
   })
   // Why details open: the page shows titles and states up front, as the card's hover does.
@@ -38,31 +35,20 @@ export function useBrowserNewTabLinkedItems(
     repo,
     isFolder: review.isFolder,
     hostedReviewCacheKey: review.hostedReviewCacheKey,
-    cachedBranchFallbackGitHubPRNumber: review.cachedBranchFallbackGitHubPRNumber,
     linkedGitLabMR: review.linkedGitLabMR,
-    linkedBitbucketPR: review.linkedBitbucketPR,
-    linkedAzureDevOpsPR: review.linkedAzureDevOpsPR,
     linkedGiteaPR: review.linkedGiteaPR,
     branch: review.branch,
     fetchHostedReviewForBranch: foundation.fetchHostedReviewForBranch,
     shouldRefreshHostedReview: false,
     newCardStyle: true,
-    hoverDetailsOpen: true,
-    showIssue: true,
-    issueCacheKey: review.issueCacheKey,
-    fetchIssue: foundation.fetchIssue,
-    showLinearIssue: true,
-    fetchLinearIssue: foundation.fetchLinearIssue,
-    linearSourceContext: review.linearSourceContext,
-    linearWorkspaceId: review.linearWorkspaceId
+    hoverDetailsOpen: true
   })
   const rows = getWorkspaceLinkedItemRows(
     worktree,
     {
       review: review.prDisplay,
       issue: linked.issueDisplay,
-      linearIssue: linked.linearIssue,
-      jiraIssue: linked.jiraIssueDisplay
+      linearIssue: linked.linearIssue
     },
     // Why no per-item details: their lookup routes by the focused server, which this page must not.
     undefined
