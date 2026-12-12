@@ -71,14 +71,8 @@ export function WorkspaceAttachmentSearch({
   }
   const changeMode = useCallback(
     (mode: SmartNameMode): void => {
-      if (mode === 'linear') {
-        onKindChange('linear-issue')
-      } else if (mode === 'jira') {
-        onKindChange('jira-issue')
-      } else if (mode === 'gitlab') {
+      if (mode === 'gitlab') {
         onKindChange(kind === 'gitlab-issue' ? 'gitlab-issue' : 'gitlab-mr')
-      } else if (mode === 'github' && kind !== 'github-pr' && kind !== 'github-issue') {
-        onKindChange('github-issue')
       }
     },
     [kind, onKindChange]

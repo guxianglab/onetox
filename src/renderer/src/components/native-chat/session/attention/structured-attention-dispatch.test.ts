@@ -85,7 +85,7 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'bot-home',
   folderWorkspaceId: 'bot-home',
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -101,7 +101,7 @@ const bot: Bot = {
 const session = (sessionId: string): AgentSessionStatusSummary => ({
   sessionId,
   workspaceId: HOME,
-  agent: 'codex',
+  agent: 'opencode2',
   status: null,
   latestPrompt: '',
   updatedAt: 1

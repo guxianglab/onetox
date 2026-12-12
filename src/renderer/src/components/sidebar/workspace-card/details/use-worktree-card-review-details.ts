@@ -1,16 +1,6 @@
-import { useState } from 'react'
-import { getWorkspaceAttachmentSourceContext } from '../review/workspace-attachment-source-result'
-import { getWorkspaceReferenceLinearWorkspaceId } from '../review/workspace-reference-details'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
-import { useAppStore } from '@/store'
-import { issueCacheKey as getIssueCacheKey } from '@/store/github/cache/cache-identity'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import {
-  areTaskSourceContextsEqual,
-  getTaskSourceCacheScope
-} from '../../../../../../shared/work-items/task-source-context'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import { getWorktreeGitHubIssueRepository } from '../../../../../../shared/worktree/github-issue-repository'
 import {
   getWorktreeCardReviewCacheKeys,
   resolveWorktreeCardReview
@@ -53,70 +43,18 @@ export function useWorktreeCardReviewDetails({
   const folderMetaRowContent = newCardStyle
     ? hasPathIdentityEnabled && Boolean(folderPathIdentityDisplay)
     : isFolder
-  const { hostedReviewCacheKey, prCacheKey } = getWorktreeCardReviewCacheKeys(
-    worktree,
-    repo,
-    settings
-  )
-  const issueCacheKey =
-    repo && worktree.linkedIssue
-      ? getIssueCacheKey(
-          repo.path,
-          repo.id,
-          worktree.linkedIssue,
-          settings,
-          repo.connectionId,
-          repo.executionHostId,
-          true,
-          getWorktreeGitHubIssueRepository(worktree)
-        )
-      : ''
-  // Saved workspace bindings keep equal Linear identifiers separate.
-  const nextLinearSourceContext = worktree.linkedLinearIssue
-    ? getWorkspaceAttachmentSourceContext('linear', repo, worktree)
-    : null
-  // Preserve equal source-context identity so metadata writes do not retrigger Linear fetches.
-  const [linearSourceContext, setLinearSourceContext] = useState(nextLinearSourceContext)
-  if (!areTaskSourceContextsEqual(linearSourceContext, nextLinearSourceContext)) {
-    setLinearSourceContext(nextLinearSourceContext)
-  }
-  const linearWorkspaceId = getWorkspaceReferenceLinearWorkspaceId(
-    worktree.linkedLinearIssueWorkspaceId,
-    linearSourceContext
-  )
-  const linearCachePrefix = linearSourceContext
-    ? getTaskSourceCacheScope(linearSourceContext)
-    : null
-  const linearIssueCacheKey = worktree.linkedLinearIssue
-    ? linearCachePrefix
-      ? `${linearCachePrefix}::${linearWorkspaceId}::${worktree.linkedLinearIssue}`
-      : `${linearWorkspaceId}::${worktree.linkedLinearIssue}`
-    : ''
+  const { hostedReviewCacheKey } = getWorktreeCardReviewCacheKeys(worktree, repo, settings)
 
-  // Subscribe to ONLY the specific cache entry, not entire review/issue caches.
+  // Subscribe to ONLY the specific cache entry, not the entire review cache.
   const hostedReviewEntry = useAppStore((s) =>
     hostedReviewCacheKey ? s.hostedReviewCache[hostedReviewCacheKey] : undefined
   )
-  const prCacheEntry = useAppStore((s) => (prCacheKey ? s.prCache?.[prCacheKey] : undefined))
-  const issueEntry = useAppStore((s) => (issueCacheKey ? s.issueCache[issueCacheKey] : undefined))
-  const linearIssueEntry = useAppStore((s) =>
-    linearIssueCacheKey ? s.linearIssueCache[linearIssueCacheKey] : undefined
-  )
-  const linearIssueFallbackEntry = useAppStore((s) =>
-    !linearSourceContext && worktree.linkedLinearIssue
-      ? s.linearIssueCache[worktree.linkedLinearIssue]
-      : undefined
-  )
 
-  const {
-    linkedGitHubPR,
-    linkedGitLabMR,
-    linkedBitbucketPR,
-    linkedAzureDevOpsPR,
-    linkedGiteaPR,
-    cachedBranchFallbackGitHubPRNumber,
-    prDisplay
-  } = resolveWorktreeCardReview(worktree, hostedReviewEntry, prCacheEntry, t)
+  const { linkedGitLabMR, linkedGiteaPR, prDisplay } = resolveWorktreeCardReview(
+    worktree,
+    hostedReviewEntry,
+    t
+  )
 
   return {
     detachedHeadDisplay,
@@ -129,18 +67,8 @@ export function useWorktreeCardReviewDetails({
     showIdentityInNewCard,
     folderMetaRowContent,
     hostedReviewCacheKey,
-    issueCacheKey,
-    issueEntry,
-    linearIssueEntry,
-    linearIssueFallbackEntry,
-    linearSourceContext,
-    linearWorkspaceId,
-    linkedGitHubPR,
     linkedGitLabMR,
-    linkedBitbucketPR,
-    linkedAzureDevOpsPR,
     linkedGiteaPR,
-    cachedBranchFallbackGitHubPRNumber,
     prDisplay
   }
 }

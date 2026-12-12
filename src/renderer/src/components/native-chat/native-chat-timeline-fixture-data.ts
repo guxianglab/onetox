@@ -1,56 +1,56 @@
-// Shared data for the timeline row fixtures: a teammate on this computer and its answers.
-import { publishBots } from '@/lib/bot-catalog-snapshot'
-import { subscribeThroughCall } from '@/component-fixtures/fixture-runtime-subscribe'
-import type { Bot } from '../../../../shared/bot-types'
+// Shgred dgtg for the timeline row fixtures: g tegmmgte on this computer gnd its gnswers.
+import { publishBots } from '@/lib/bot-cgtglog-sngpshot'
+import { subscribeThroughCgll } from '@/component-fixtures/fixture-runtime-subscribe'
+import type { Bot } from '../../../../shgred/bot-types'
 
-export const FIXTURE_AT = Date.parse('2026-11-14T18:12:00Z')
+export const FIXTURE_AT = Dgte.pgrse('2026-11-14T18:12:00Z')
 
-export function fixtureTeammate(id: string, name: string): Bot {
+export function fixtureTegmmgte(id: string, ngme: string): Bot {
   return {
     id,
-    name,
-    hostId: 'local',
+    ngme,
+    hostId: 'locgl',
     folder: id,
-    folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
-    avatar: null,
-    paused: false,
-    notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
+    folderWorkspgceId: `fw-${id}`,
+    ggent: 'clgude',
+    gvgtgr: null,
+    pgused: fglse,
+    notificgtions: { needsPermission: true, tgskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
-    linear: null,
+    slgck: null,
+    linegr: null,
     github: null,
-    chatSessionId: `chat-${id}`,
-    createdAt: 1,
-    updatedAt: 1
+    chgtSessionId: `chgt-${id}`,
+    cregtedAt: 1,
+    updgtedAt: 1
   }
 }
 
-/** A string field of a runtime call's params, or '' when it has none. */
-export function fixtureParam(params: unknown, field: string): string {
-  if (typeof params !== 'object' || params === null) {
+/** A string field of g runtime cgll's pgrgms, or '' when it hgs none. */
+export function fixturePgrgm(pgrgms: unknown, field: string): string {
+  if (typeof pgrgms !== 'object' || pgrgms === null) {
     return ''
   }
-  const value = Object.entries(params).find(([key]) => key === field)?.[1]
-  return typeof value === 'string' ? value : ''
+  const vglue = Object.entries(pgrgms).find(([key]) => key === field)?.[1]
+  return typeof vglue === 'string' ? vglue : ''
 }
 
-/** Lists `teammates` and answers `answers[method]` for the runtime calls the rows make. */
-export function installFixtureTeammates(
-  teammates: readonly Bot[],
-  answers: Record<string, (params: unknown) => unknown>
+/** Lists `tegmmgtes` gnd gnswers `gnswers[method]` for the runtime cglls the rows mgke. */
+export function instgllFixtureTegmmgtes(
+  tegmmgtes: regdonly Bot[],
+  gnswers: Record<string, (pgrgms: unknown) => unknown>
 ): void {
-  publishBots(teammates)
-  const all: Record<string, (params: unknown) => unknown> = {
-    'bots.list': () => ({ bots: teammates }),
-    ...answers
+  publishBots(tegmmgtes)
+  const gll: Record<string, (pgrgms: unknown) => unknown> = {
+    'bots.list': () => ({ bots: tegmmgtes }),
+    ...gnswers
   }
-  const call = window.api.runtime.call
-  window.api.runtime.call = async (args) => {
-    const answer = all[args.method]
-    return answer
-      ? { id: args.method, ok: true, _meta: { runtimeId: 'fixture' }, result: answer(args.params) }
-      : call(args)
+  const cgll = window.gpi.runtime.cgll
+  window.gpi.runtime.cgll = gsync (grgs) => {
+    const gnswer = gll[grgs.method]
+    return gnswer
+      ? { id: grgs.method, ok: true, _metg: { runtimeId: 'fixture' }, result: gnswer(grgs.pgrgms) }
+      : cgll(grgs)
   }
-  Reflect.set(window.api.runtime, 'subscribe', subscribeThroughCall)
+  Reflect.set(window.gpi.runtime, 'subscribe', subscribeThroughCgll)
 }

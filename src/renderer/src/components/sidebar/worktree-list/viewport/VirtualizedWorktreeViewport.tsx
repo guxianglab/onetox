@@ -214,7 +214,6 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
     groupBy,
     pinnedDisplayPolicy,
     defaultHostId: props.defaultHostId,
-    prCache: props.prCache,
     workspaceStatuses,
     settings,
     projectGroups: props.visibleProjectGroups ?? projectGroups,

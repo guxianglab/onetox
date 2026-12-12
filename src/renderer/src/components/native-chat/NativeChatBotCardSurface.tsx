@@ -1,17 +1,18 @@
-import { ComposioSetupChatCard } from '../bots/composio/ComposioSetupChatCard'
-import { GoogleSetupChatCard } from '../bots/google/setup-cards/GoogleSetupChatCard'
+import { useCardBot } from '@/lib/bot-catalog'
 import type {
   NativeChatBlockBotCardKind,
   NativeChatBotCardValues,
   NativeChatMessageBotCard
 } from '../../../../shared/native-chat/bot-cards/native-chat-bot-card-kind'
+import type { ConnectorOffer } from '../../../../shared/bots/bot-connector-offer'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { NativeChatBotCreateOfferCard } from './NativeChatBotCreateOfferCard'
 import { NativeChatBotRequestCard } from './NativeChatBotRequestCard'
-import { NativeChatConnectorOfferCard } from './NativeChatConnectorOfferCard'
 import { NativeChatImportDoneCard } from './NativeChatImportDoneCard'
 import { NativeChatImportPlanCard } from './NativeChatImportPlanCard'
 import { NativeChatMemoryUpdatedRow } from './NativeChatMemoryUpdatedRow'
 import { NativeChatToolAddedCard } from './NativeChatToolAddedCard'
+import { SignInOffer } from './NativeChatSignInOffer'
 import { NativeChatSentSessionRequest } from './messages/events/NativeChatSentSessionRequest'
 
 export type NativeChatBotCardContext = {
@@ -25,6 +26,24 @@ export type NativeChatBlockBotCard = {
   [K in NativeChatBlockBotCardKind]: { kind: K; value: NativeChatBotCardValues[K] }
 }[NativeChatBlockBotCardKind]
 
+/** The one connector surface left is this computer's sign-in offer; a bot the window doesn't
+ *  list, or one on another host, keeps the status line's own words. */
+function ConnectorOfferCard({
+  offer,
+  messageId,
+  fallback
+}: {
+  offer: ConnectorOffer
+  messageId: string
+  fallback: string
+}): React.JSX.Element {
+  const { bot } = useCardBot(offer.botId)
+  if (!bot || bot.hostId !== LOCAL_EXECUTION_HOST_ID) {
+    return <p className="text-sm text-chat-foreground-faint">{fallback}</p>
+  }
+  return <SignInOffer bot={bot} offer={offer} messageId={messageId} />
+}
+
 const DESKTOP_BOT_CARDS: {
   [K in NativeChatBlockBotCardKind]: (
     card: NativeChatBotCardValues[K],
@@ -33,7 +52,7 @@ const DESKTOP_BOT_CARDS: {
 } = {
   memoryUpdated: (note) => <NativeChatMemoryUpdatedRow note={note} />,
   connectorOffer: (offer, { messageId, fallback }) => (
-    <NativeChatConnectorOfferCard offer={offer} messageId={messageId} fallback={fallback} />
+    <ConnectorOfferCard offer={offer} messageId={messageId} fallback={fallback} />
   ),
   importPlan: (plan, { messageId }) => (
     <NativeChatImportPlanCard plan={plan} messageId={messageId} />
@@ -50,8 +69,9 @@ const DESKTOP_BOT_CARDS: {
   sentSessionRequest: (card, { timestamp }) => (
     <NativeChatSentSessionRequest card={card} timestamp={timestamp} />
   ),
-  googleSetup: (card, { fallback }) => <GoogleSetupChatCard card={card} fallback={fallback} />,
-  composioSetup: (card, { fallback }) => <ComposioSetupChatCard card={card} fallback={fallback} />,
+  googleSetup: (_card, { fallback }) => (
+    <p className="text-sm text-chat-foreground-faint">{fallback}</p>
+  ),
   createOffer: (offer, { messageId, fallback }) => (
     <NativeChatBotCreateOfferCard offer={offer} messageId={messageId} fallback={fallback} />
   )

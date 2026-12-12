@@ -1,21 +1,17 @@
 import type { AgentSessionAccountKind } from '../../../../../../shared/agent-session/failures/agent-session-availability'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { useShallow } from 'zustand/react/shallow'
-import { useAppStore } from '@/store/index'
-import {
-  readWslHostChatOfferForLaunch,
-  useWslHostChatOfferSettingUp
-} from '@/lib/agent-session/launch/structured-chat-wsl-host-offer'
 import { useNativeChatHostSetup } from '../../host-access/native-chat-host-setup'
 import { nativeChatSignInAccount } from '../../host-access/native-chat-sign-in-account'
 import { useNativeChatAvailabilityNotice } from './use-native-chat-availability-notice'
 import { structuredSessionNotices } from './native-chat-structured-session-notices'
-import { structuredAgentSessionHostPlace } from '../../pane/ownership/use-structured-agent-session-host-label'
+import {
+  structuredAgentSessionHostPlace,
+  useStructuredAgentSessionHostLabel
+} from '../../pane/ownership/use-structured-agent-session-host-label'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import type { useNativeChatProvisionalLaunch } from '../../host-access/use-native-chat-provisional-launch'
 import type { useStructuredNativeChatSubmitReveal } from '../../pane/actions/use-structured-native-chat-submit-reveal'
 import type { useStructuredAgentSession } from '../../session/structured/use-structured-agent-session'
-import type { NativeChatInterruptedContinuation } from '../../usage/NativeChatInterruptedContinue'
 import type { NativeChatViewState } from '../../session/status/native-chat-view-state'
 import type { StructuredAgentSessionReadFailureNotice } from './structured-agent-session-read-failure-notice'
 import type { useNativeChatInstallSlot } from '../../host-access/NativeChatInstallSlot'
@@ -35,7 +31,6 @@ export function useNativeChatStructuredPaneNotices({
   submits,
   startFailures,
   controller,
-  continuation,
   deliveryNotices,
   agentLabel,
   viewState,
@@ -52,7 +47,6 @@ export function useNativeChatStructuredPaneNotices({
   submits: ReturnType<typeof useStructuredNativeChatSubmitReveal>
   startFailures: readonly AgentSessionFailureFact[]
   controller: ReturnType<typeof useStructuredAgentSession>
-  continuation: NativeChatInterruptedContinuation
   deliveryNotices: Parameters<typeof useNativeChatAvailabilityNotice>[0]['deliveryNotices']
   agentLabel: string
   viewState: NativeChatViewState
@@ -65,6 +59,10 @@ export function useNativeChatStructuredPaneNotices({
   hostNotice: NativeChatComposerNotice | null
 }) {
   const t = useTranslate()
+  // Where the chat runs, so failure sentences name the machine; only this computer's and runtime
+  // environments' hosts remain.
+  const hostLabel = useStructuredAgentSessionHostLabel(props.target)
+  const remoteHost = props.target.kind === 'environment'
   const launch = { ...provisionalLaunch, retry: submits.retryLaunch }
   const kickoffOwed = kickoffSignIn != null
   const details = provisionalLaunch.failure?.details
@@ -125,36 +123,25 @@ export function useNativeChatStructuredPaneNotices({
     unavailable: installing ? null : unavailable,
     setup,
     agent: props.agent,
-    wslDistro: continuation.view.wslDistro,
     launchFailure: provisionalLaunch.lifecycle === 'failed' ? provisionalLaunch.failure : null,
     journalItems: controller.journalItems,
     submissions: controller.submissions,
     deliveryNotices
   })
-  const wslHostOffer = useAppStore(
-    useShallow((s) => readWslHostChatOfferForLaunch(s, provisionalLaunch, ownerWorktreeId))
-  )
-  const wslHostOfferSettingUp = useWslHostChatOfferSettingUp(wslHostOffer?.distro)
   // While Install shows, it says what to do; a start failure's "send again" or Retry can't help.
   const notices = structuredSessionNotices(
     {
       launch: installing ? { ...launch, lifecycle: null } : launch,
       agentLabel,
-      hostName: structuredAgentSessionHostPlace(
-        continuation.view.remoteHost,
-        continuation.view.hostLabel,
-        t
-      ),
+      hostName: structuredAgentSessionHostPlace(remoteHost, hostLabel, t),
       // Said once: on the pane when the failure took it, else in the composer's notices.
       sessionError:
         viewState.kind === 'error' || !readFailure ? controller.error : readFailure.text,
       readRefusal: viewState.kind !== 'error' && readFailure ? controller.readRefusal : undefined,
-      composerError: composerError ?? continuation.continueError,
+      composerError,
       setup,
       availability,
-      hostPermission: hostSendGate.notice,
-      wslHostOffer,
-      wslHostOfferSettingUp
+      hostPermission: hostSendGate.notice
     },
     t
   )

@@ -10,12 +10,8 @@ import {
   selectRuntimePaneTitlesForWorktree
 } from './worktree-card-status-inputs'
 import { selectWorktreeAgentActivitySummary } from './worktree-agent-activity-summary'
-import { selectStoppedWslDistro } from '@/runtime/hosts/wsl/wsl-host-stopped-status'
-import { selectWorkspaceRuntimeEnvironmentId } from '../../../../lib/workspace/ownership/workspace-runtime-environment'
-import { parseRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import {
-  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { getPtyExecutionHost } from '../../../../../../shared/terminal/pty/lifecycle/terminal-execution-host'
@@ -32,44 +28,6 @@ import {
   type WorktreeStatus
 } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
 import { isAgentStatusFresh } from '../../../../../../shared/agent-status/contracts/agent-status-freshness'
-
-/** The Start card's rule: a pane with no server yet, or on the stopped one, ended with its distro. */
-function withoutStoppedHostPtys(
-  ptyIdsByTabId: Record<string, string[]>,
-  stoppedEnvironmentId: string
-): Record<string, string[]> {
-  const live: Record<string, string[]> = {}
-  for (const [tabId, ptyIds] of Object.entries(ptyIdsByTabId)) {
-    const kept = ptyIds.filter((ptyId) => {
-      const environmentId = parseRemoteRuntimePtyId(ptyId)?.environmentId
-      return environmentId != null && environmentId !== stoppedEnvironmentId
-    })
-    if (kept.length > 0) {
-      live[tabId] = kept.length === ptyIds.length ? ptyIds : kept
-    }
-  }
-  return live
-}
-
-// Why the cheap check first: every card's selector runs on each store update, and few hosts stop.
-function hasStoppedWslHost(state: {
-  wslHostStatuses?: Record<string, { state: string }>
-}): boolean {
-  for (const id in state.wslHostStatuses) {
-    if (state.wslHostStatuses[id]?.state === 'distro-stopped') {
-      return true
-    }
-  }
-  return false
-}
-
-function selectStoppedWorktreeEnvironmentId(state: AppState, worktreeId: string): string | null {
-  if (!hasStoppedWslHost(state)) {
-    return null
-  }
-  const owner = selectWorkspaceRuntimeEnvironmentId(state, worktreeId)
-  return owner && selectStoppedWslDistro(state, owner) !== null ? owner : null
-}
 
 type StatusMemo = {
   inputs: readonly unknown[]
@@ -127,18 +85,6 @@ function resolveMemoizedStatus(
   const agents = hostId
     ? getSharedWorktreeAgentRowsSelector(worktreeId, hostId)(statusInputs)
     : undefined
-  const stoppedOwner = selectStoppedWorktreeEnvironmentId(statusInputs, worktreeId)
-  const stoppedEnvironment =
-    hostId &&
-    stoppedOwner &&
-    !isExecutionHostForWorktree(
-      statusInputs,
-      worktreeId,
-      hostId,
-      toRuntimeExecutionHostId(stoppedOwner)
-    )
-      ? null
-      : stoppedOwner
   const inputs = [
     statusInputs.tabsByWorktree[worktreeId] ?? EMPTY_TABS,
     statusInputs.browserTabsByWorktree[worktreeId] ?? EMPTY_BROWSER_TABS,
@@ -147,7 +93,6 @@ function resolveMemoizedStatus(
       statusInputs.structuredChatSleptAtByPaneKey
     ),
     selectLivePtyIdsForWorktree(statusInputs, worktreeId),
-    stoppedEnvironment,
     selectRuntimePaneTitlesForWorktree(statusInputs, worktreeId),
     selectTerminalLayoutRootsForWorktree(statusInputs, worktreeId),
     selectPaneForegroundAgentsForWorktree(statusInputs, worktreeId),
@@ -166,7 +111,6 @@ function resolveMemoizedStatus(
     allBrowserTabs,
     anyStructuredChat,
     ptyIdsByTabId,
-    stoppedEnvironmentId,
     runtimePaneTitlesByTabId,
     terminalLayoutRootsByTabId,
     paneForegroundAgentByPaneKey
@@ -217,9 +161,7 @@ function resolveMemoizedStatus(
     tabs,
     browserTabs,
     hasStructuredChat,
-    ptyIdsByTabId: stoppedEnvironmentId
-      ? withoutStoppedHostPtys(ptyIdsByTabId, stoppedEnvironmentId)
-      : ptyIdsByTabId,
+    ptyIdsByTabId,
     runtimePaneTitlesByTabId,
     agentStatusPaneIdsByTabId: summary.agentStatusPaneIdsByTabId,
     stalePaneIdsByTabId: summary.stalePaneIdsByTabId,

@@ -24,15 +24,7 @@ import { NATIVE_CHAT_ROW_LANDING_RING } from './native-chat-row-landing-ring'
 import { NativeChatBotFindUnfoldedContext } from '../../viewport/find/native-chat-find-query'
 import { NativeChatAgentMessageCard } from './NativeChatAgentMessageCard'
 import { NativeChatAgentMessageSenders } from '../agent-senders/NativeChatAgentMessageSenders'
-import { NativeChatConnectorAskerTag } from '../../NativeChatConnectorAskerTag'
 import { NativeChatTypedByTag, useOtherPersonTypist } from '../../NativeChatTypedByTag'
-import {
-  NativeChatSlackMirrorPostLine,
-  NativeChatSlackMirrorTag,
-  useNativeChatSlackMirrorPost
-} from '../../slack-mirror/NativeChatSlackMirrorPost'
-import { slackMirrorPostLine } from '../../../../../../shared/connectors/slack-mirror-post-line'
-import { NativeChatConnectorNoAccessNote } from '../../NativeChatConnectorNoAccessNote'
 import { nativeChatHostDetailText } from '../notices/native-chat-host-detail-text'
 import { NativeChatDetailsDisclosure } from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
@@ -120,13 +112,10 @@ export function NativeChatUserMessageRow({
   // Only the transcript's own message keeps its id: a pending send or launch prompt loses it on
   // settling, with or without a delivery notice, and so does a sending or not-sent row.
   const replyable = deliveryNotice === undefined && !isNativeChatTemporaryUserMessage(message)
-  const slackPost = useNativeChatSlackMirrorPost(message.id)
   const typist = useOtherPersonTypist(message.typist)
   // A bot request's answer shows on its card, not as a mailbox pointer.
   const folded = useFoldedIntoBotRequest(from)
   const unfoldedForFind = useContext(NativeChatBotFindUnfoldedContext)
-  // A Slack message draws its markup; copy keeps `markdown`, its readable form.
-  const drawn = message.drawnMarkdown
   if (folded && !unfoldedForFind) {
     return <div ref={rowRef} hidden />
   }
@@ -142,7 +131,6 @@ export function NativeChatUserMessageRow({
       // Read by the context menu, so it offers Reply only where the row's own Reply shows.
       data-native-chat-reply-unavailable={from || replyable ? undefined : ''}
       data-native-chat-rewind-item={rewind && !sending ? message.id : undefined}
-      data-native-chat-slack-posted={slackPost?.state === 'posted' ? message.id : undefined}
       // A "New" line right after it leaves room for its hover actions (`NativeChatTranscriptRow`).
       data-native-chat-prompt-row
       className={cn(
@@ -151,8 +139,7 @@ export function NativeChatUserMessageRow({
         from ? 'items-start' : 'items-end'
       )}
     >
-      {!from && message.asker ? <NativeChatConnectorAskerTag asker={message.asker} /> : null}
-      {!from && !message.asker && (message.itemOwner || typist || slackPost?.state === 'posted') ? (
+      {!from && (message.itemOwner || typist) ? (
         <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5">
           {message.itemOwner ? (
             <NativeChatAgentMessageSenders
@@ -163,13 +150,7 @@ export function NativeChatUserMessageRow({
             />
           ) : null}
           {typist ? <NativeChatTypedByTag typist={typist} /> : null}
-          {slackPost?.state === 'posted' ? (
-            <NativeChatSlackMirrorTag nameless={typist !== undefined} />
-          ) : null}
         </div>
-      ) : null}
-      {message.asker?.noAccess ? (
-        <NativeChatConnectorNoAccessNote messageId={message.id} asker={message.asker} />
       ) : null}
       {from ? (
         <NativeChatAgentMessageCard
@@ -192,7 +173,6 @@ export function NativeChatUserMessageRow({
               <NativeChatUserMessageBody
                 messageId={message.id}
                 markdown={shownMarkdown}
-                drawnMarkdown={drawn}
                 structuredAttachments={structuredAttachments}
                 runtimeContext={runtimeContext}
                 onRefolded={onRefolded}
@@ -252,13 +232,10 @@ export function NativeChatUserMessageRow({
           replyable={replyable}
           {...(rewind ? { rewind: { itemId: message.id, surface: rewind } } : {})}
           endsRow={
-            slackMirrorPostLine(slackPost) === null &&
-            deliveryNotice?.text === undefined &&
-            !deliveryNotice?.detail
+            deliveryNotice?.text === undefined && !deliveryNotice?.detail
           }
         />
       ) : null}
-      {from ? null : <NativeChatSlackMirrorPostLine itemId={message.id} post={slackPost} />}
       {deliveryNotice?.text !== undefined && deliveryNotice.signIn ? (
         <NativeChatTranscriptSignInNotice
           agentName={deliveryNotice.signIn.agentName}

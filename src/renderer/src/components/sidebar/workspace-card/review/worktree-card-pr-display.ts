@@ -1,14 +1,13 @@
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 
 type LinkedReviewMetadataProvider = Exclude<HostedReviewInfo['provider'], 'unsupported'>
 
 export function isCachedMergedBranchPRCurrentForWorktree(
-  cachedPR: PRInfo | HostedReviewInfo | null | undefined,
+  cachedPR: HostedReviewInfo | null | undefined,
   worktree: Pick<Worktree, 'head'>
 ): boolean {
   return (

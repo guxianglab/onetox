@@ -64,10 +64,8 @@ type AddRepoLocalStartStepProps = {
   notice?: ReactNode
   actionsDisabled?: boolean
   browseHostKind?: 'local' | 'runtime'
-  offersServerSshHosts?: boolean
   onBrowse: () => void
   onOpenCloneStep: () => void
-  onOpenRemoteStep: () => void
   onOpenCreateStep: () => void
   onStopNestedScan: () => void
 }
@@ -82,10 +80,8 @@ export function AddRepoLocalStartStep({
   notice,
   actionsDisabled = false,
   browseHostKind = 'local',
-  offersServerSshHosts,
   onBrowse,
   onOpenCloneStep,
-  onOpenRemoteStep,
   onOpenCreateStep,
   onStopNestedScan
 }: AddRepoLocalStartStepProps): React.JSX.Element {
@@ -97,10 +93,8 @@ export function AddRepoLocalStartStep({
     {
       onBrowse,
       onOpenCloneStep,
-      onOpenRemoteStep,
       onOpenCreateStep,
-      browseHostKind,
-      offersServerSshHosts
+      browseHostKind
     },
     t
   )

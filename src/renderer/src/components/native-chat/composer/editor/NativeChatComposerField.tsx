@@ -56,9 +56,6 @@ export function NativeChatComposerField({
   isStopping = false,
   afterStop,
   attachDisabled,
-  dictationDisabled,
-  isDictating,
-  isDictationHoldMode,
   imeEnterGesture,
   onDraftChange,
   onTextareaSelect,
@@ -72,9 +69,6 @@ export function NativeChatComposerField({
   onHoverMentionOption,
   onRemoveImageAttachment,
   onAttach,
-  onDictationToggle,
-  onDictationHoldStart,
-  onDictationHoldEnd,
   onSend,
   steerPreview = null,
   steerInterrupts,
@@ -82,7 +76,6 @@ export function NativeChatComposerField({
   onStop,
   sessionOptionsSurface,
   sessionOptionsSnapshot,
-  contextUsage,
   sessionOptionsPickerRequest,
   harnessSwitch,
   goalMode,
@@ -187,9 +180,6 @@ export function NativeChatComposerField({
   })
   const editorPaste = useLatestHandler(onPaste)
   const attach = useLatestHandler(onAttach)
-  const dictationToggle = useLatestHandler(onDictationToggle)
-  const dictationHoldStart = useLatestHandler(onDictationHoldStart)
-  const dictationHoldEnd = useLatestHandler(onDictationHoldEnd)
   const send = useLatestHandler(onSend)
   const runSteerPreview = useLatestHandler(onSteerPreview ?? noop)
   const stop = useLatestHandler(onStop ?? noop)
@@ -371,9 +361,8 @@ export function NativeChatComposerField({
             <div
               className={cn(
                 'flex flex-wrap items-center gap-2 pt-0.5',
-                // An empty launch prompt is one line; its controls appear once it has focus, content or live dictation.
+                // An empty launch prompt is one line; its controls appear once it has focus or content.
                 launch &&
-                  !isDictating &&
                   draft === '' &&
                   imageAttachments.length === 0 &&
                   'hidden group-focus-within/composer:flex'
@@ -382,7 +371,6 @@ export function NativeChatComposerField({
               <NativeChatComposerActions
                 editSession={editSession}
                 attachDisabled={attachDisabled}
-                dictationDisabled={dictationDisabled}
                 sendDisabled={sendButtonDisabled}
                 saveReasonId={saveReasonId}
                 sendBlockedReason={sendBlockedReason}
@@ -392,12 +380,7 @@ export function NativeChatComposerField({
                 hasDraft={hasDraft}
                 alternateSend={alternateSend}
                 isStopping={isStopping}
-                isDictating={isDictating}
-                isDictationHoldMode={isDictationHoldMode}
                 onAttach={attach}
-                onDictationToggle={dictationToggle}
-                onDictationHoldStart={dictationHoldStart}
-                onDictationHoldEnd={dictationHoldEnd}
                 onSend={send}
                 steerPreview={steerPreview}
                 steerInterrupts={steerInterrupts}
@@ -405,7 +388,6 @@ export function NativeChatComposerField({
                 onStop={onStop ? stop : undefined}
                 sessionOptionsSurface={sessionOptionsSurface}
                 sessionOptionsSnapshot={sessionOptionsSnapshot}
-                contextUsage={contextUsage}
                 sessionOptionsPickerRequest={sessionOptionsPickerRequest}
                 harnessSwitch={harnessSwitch}
                 focusComposer={focusComposer}

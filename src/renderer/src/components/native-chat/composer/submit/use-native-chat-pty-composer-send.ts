@@ -39,10 +39,6 @@ import type { NativeChatSendClassification } from '../../../../../../shared/nati
 import type { NativeChatSendLifecycle } from '../../session/terminal/send/use-native-chat-send-lifecycle'
 import type { NativeChatPtySessionOptionsSurface } from '../../../../../../shared/native-chat/input/session-options/native-chat-pty-session-options'
 import type { NativeChatOptimisticSendOutcome } from '../../session/terminal/delivery/native-chat-optimistic-send-outcome'
-import {
-  answerNativeChatCommandInComposer,
-  type NativeChatLocalCommandAnswer
-} from '../../session/options/terminal/use-native-chat-local-command-answer'
 
 /** How a terminal chat delivers a send: slash-like text alone is typed as a command; anything with images is a message. */
 export function nativeChatPtySendRoute(
@@ -68,7 +64,6 @@ export function useNativeChatPtyComposerSend(args: {
   optimisticSendOutcome?: NativeChatOptimisticSendOutcome
   onSlashCommand?: (command: string, output?: string) => void
   onCommandSent?: (command: string, delivery: NativeChatSendHandle) => void
-  answerCommandLocally?: NativeChatLocalCommandAnswer
   onSubmitted?: () => void
   sessionOptionsSurface: NativeChatPtySessionOptionsSurface | null
   terminalTabId: string
@@ -97,9 +92,6 @@ export function useNativeChatPtyComposerSend(args: {
         return false
       }
       const classification = retry ? 'chat' : args.classifySend(text)
-      if (classification === 'command' && answerNativeChatCommandInComposer(args)) {
-        return false
-      }
       if (!admitNativeChatPastedText(args.draftScopeKey, text, args.setNotice)) {
         return false
       }

@@ -15,9 +15,6 @@ import type { AgentType } from '../../../../../../shared/agent-status/contracts/
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { prepareQueuedMessageEditText } from '../../../../../../shared/native-chat/input/queued-messages/queued-message-edit-command'
 import { translate } from '@/i18n/i18n'
-import { registerDictationComposerTarget } from '../../../dictation/dictation-insertion-target'
-import { useSendAfterDictation } from '../../../dictation/use-dictation-queued-send'
-import { insertNativeChatComposerDraftText } from '../../drafts/native-chat-composer-draft-insertion'
 import { registerNativeChatComposerDestination } from '../../composer/focus/native-chat-composer-destination'
 import type { NativeChatComposerSendIntent } from '../../composer/submit/native-chat-composer-send-intent'
 import type {
@@ -90,27 +87,6 @@ export function useNativeChatComposerEditSession({
     return undefined
   }, [isEditing, root, handle, draftScopeKey])
 
-  useLayoutEffect(() => {
-    const element = root.current
-    if (!element) {
-      return
-    }
-    const destination = captureNativeChatEditDraftDestination(draftScopeKey)
-    return registerDictationComposerTarget(element, (text) => {
-      if (destination?.active === false) {
-        return false
-      }
-      const focused = element.ownerDocument.activeElement
-      insertNativeChatComposerDraftText(destination?.scopeKey ?? draftScopeKey, text, {
-        // The mounted editor takes focus; don't pull it from a field the user moved to mid-dictation.
-        draftOnly:
-          !!focused && focused !== element.ownerDocument.body && !element.contains(focused),
-        dictated: true
-      })
-      return true
-    })
-  }, [draftScopeKey, root])
-
   const refuseEditCommand = useCallback(
     (text: string): boolean => {
       if (!editSession || acceptsText(text)) {
@@ -126,18 +102,17 @@ export function useNativeChatComposerEditSession({
     },
     [editSession, setNotice, acceptsText]
   )
-  const sendOrQueue = useSendAfterDictation(root, submission.send)
   const send = useCallback(
     (intent?: NativeChatComposerSendIntent) => {
       if (!editSession) {
-        sendOrQueue(intent)
+        submission.send(intent)
         return
       }
       if (!disabled && !sendHeld && editSession.canSave) {
         editSession.save()
       }
     },
-    [disabled, editSession, sendHeld, sendOrQueue]
+    [disabled, editSession, sendHeld, submission.send]
   )
   const submit = useLatestHandler(() => send())
   // Notes may send with the draft only when Enter would deliver it as a message, never run it as a command.
@@ -187,7 +162,6 @@ export function useNativeChatComposerEditSession({
         isWorking: false,
         goalMode: undefined,
         sessionOptionsSurface: null,
-        contextUsage: null,
         sessionOptionsPickerRequest: null,
         onChoosePickerItem: chooseEditItem
       }

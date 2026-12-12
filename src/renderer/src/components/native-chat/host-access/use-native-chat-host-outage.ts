@@ -38,10 +38,6 @@ export function useNativeChatHostOutage(target: RuntimeClientTarget): NativeChat
       ? runtimeHostContactFromSnapshot(entry.snapshot, entry.status).verdict === 'refused'
       : false
   })
-  const stoppedDistro = useAppStore((s) => {
-    const wsl = environmentId === null ? undefined : s.wslHostStatuses[environmentId]
-    return wsl?.state === 'distro-stopped' ? wsl.distro : null
-  })
   const hostLabel = useAppStore((s) =>
     environmentId === null
       ? null
@@ -68,12 +64,8 @@ export function useNativeChatHostOutage(target: RuntimeClientTarget): NativeChat
     if (environmentId === null) {
       return null
     }
-    // The host's own verdict outranks a transport guess: a plain reconnect can't boot the distro.
-    if (stoppedDistro !== null) {
-      return { kind: 'stopped', environmentId, hostLabel: stoppedDistro, canReconnect: true }
-    }
     return shown === null || hostLabel === null
       ? null
       : { kind: shown, environmentId, hostLabel, canReconnect: shown === 'offline' && !refused }
-  }, [environmentId, hostLabel, refused, shown, stoppedDistro])
+  }, [environmentId, hostLabel, refused, shown])
 }

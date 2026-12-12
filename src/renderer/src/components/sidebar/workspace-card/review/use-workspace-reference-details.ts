@@ -7,7 +7,6 @@ import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-at
 import { getReadonlyWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
 import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
 import { canReadWorkspaceReferenceReview } from './workspace-reference-review-source'
-import { useWslHostOffForRepo } from './use-wsl-host-off-review'
 import {
   getWorkspaceReferenceRequest,
   getWorkspaceReferenceRuntimeVersion,
@@ -38,8 +37,6 @@ export function useWorkspaceReferenceDetails(
   hoverOpen: boolean
 ): WorkspaceReferenceDetailsMap {
   const runtimeVersion = getWorkspaceReferenceRuntimeVersion(workspace, repo)
-  // Its WSL host is off: show what is cached as last known, and don't ask the host.
-  const hostOff = useWslHostOffForRepo(repo)
   const requests = useMemo((): readonly ReferenceRequest[] => {
     const attachments = getReadonlyWorkspaceAttachments(workspace)
     if (attachments.length === 0) {
@@ -64,7 +61,7 @@ export function useWorkspaceReferenceDetails(
     )
   )
   useEffect(() => {
-    if (!hoverOpen || hostOff || requests.length === 0) {
+    if (!hoverOpen || requests.length === 0) {
       return
     }
     const controller = new AbortController()
@@ -72,7 +69,7 @@ export function useWorkspaceReferenceDetails(
       void readWorkspaceReferenceDetails(request, controller.signal).catch(() => {})
     }
     return () => controller.abort()
-  }, [requests, hoverOpen, hostOff])
+  }, [requests, hoverOpen])
   if (requests.length === 0) {
     return EMPTY_REFERENCE_DETAILS
   }
@@ -102,7 +99,7 @@ export function useWorkspaceReferenceDetails(
         : undefined
     result[getWorkspaceAttachmentKey(request.item)] = entry
       ? entry.data
-        ? { ...entry.data, stale: entry.stale || hostOff }
+        ? { ...entry.data, stale: entry.stale }
         : undefined
       : primary
   }

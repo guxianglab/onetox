@@ -13,26 +13,22 @@ export const getWorktreeCardReviewCacheKeys = getWorktreeReviewCacheKeys
 export function resolveWorktreeCardReview(
   worktree: Worktree,
   hostedReviewEntry: AppState['hostedReviewCache'][string] | undefined,
-  prCacheEntry: AppState['prCache'][string] | undefined,
   t?: Translate
 ) {
   return {
-    linkedGitHubPR: worktree.linkedPR ?? null,
     linkedGitLabMR: worktree.linkedGitLabMR ?? null,
-    linkedBitbucketPR: worktree.linkedBitbucketPR ?? null,
-    linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: worktree.linkedGiteaPR ?? null,
-    ...deriveWorktreeCardPrDisplay(worktree, hostedReviewEntry, prCacheEntry, t)
+    ...deriveWorktreeCardPrDisplay(worktree, hostedReviewEntry, t)
   }
 }
 
 /** The PR state a workspace card shows, or null when it shows none. */
 export function selectWorktreeCardReviewState(
-  state: Pick<AppState, 'hostedReviewCache' | 'prCache' | 'settings'>,
+  state: Pick<AppState, 'hostedReviewCache' | 'settings'>,
   worktree: Worktree,
   repo: Repo | undefined
 ): WorktreeCardPrDisplay['state'] | null {
-  const { hostedReviewCacheKey, prCacheKey } = getWorktreeCardReviewCacheKeys(
+  const { hostedReviewCacheKey } = getWorktreeCardReviewCacheKeys(
     worktree,
     repo,
     state.settings
@@ -40,8 +36,7 @@ export function selectWorktreeCardReviewState(
   return (
     resolveWorktreeCardReview(
       worktree,
-      hostedReviewCacheKey ? state.hostedReviewCache[hostedReviewCacheKey] : undefined,
-      prCacheKey ? state.prCache?.[prCacheKey] : undefined
+      hostedReviewCacheKey ? state.hostedReviewCache[hostedReviewCacheKey] : undefined
     ).prDisplay?.state ?? null
   )
 }

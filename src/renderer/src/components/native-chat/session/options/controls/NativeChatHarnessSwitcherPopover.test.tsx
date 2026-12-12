@@ -8,12 +8,8 @@ import type {
   SessionOptionDescriptor,
   SessionOptionsSurface
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeEnvironmentStatus } from '../../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { useAppStore } from '@/store'
-import { appRuntimeStatusSubscriptions } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { NativeChatSessionOptionPickers } from './NativeChatSessionOptionPickers'
-import { resetClientAppVersionForTests } from './NativeChatHarnessSwitcherPopover'
 import { TooltipProvider } from '../../../../ui/tooltip'
 import type { NewTabAgentMenuRow } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import type {
@@ -43,7 +39,7 @@ vi.mock('../../../../agent/use-agent-launch-picker-inventory', () => ({
     inventoryAgentsSeen.agents = rows.map((row) => row.agent)
     return rows.map((row) => ({
       agent: row.agent,
-      label: row.agent === 'claude' ? 'Claude' : 'Codex',
+      label: row.agent === 'opencode' ? 'OpenCode' : 'OpenCode 2',
       rows: [row],
       surfaces: ['chat' as const],
       defaultSurface: 'chat' as const,
@@ -52,7 +48,7 @@ vi.mock('../../../../agent/use-agent-launch-picker-inventory', () => ({
       catalog: {
         origin: 'probe' as const,
         fetchedAt: 1,
-        models: (row.agent === 'claude' ? ['Opus 5.5', 'Sonnet 5.5'] : ['GPT-6.2-Sol']).map(
+        models: (row.agent === 'opencode' ? ['Opus 5.5', 'Sonnet 5.5'] : ['GPT-6.2-Sol']).map(
           (id) => ({ id, label: id, isDefault: false, efforts: [] })
         )
       },
@@ -66,12 +62,11 @@ afterEach(() => {
   release.on = true
   observedRows.rows = []
   inventoryAgentsSeen.agents = []
-  resetClientAppVersionForTests()
   useAppStore.setState({ runtimeEnvironments: [], runtimeStatusByEnvironmentId: new Map() })
   vi.restoreAllMocks()
 })
 
-const MODELS = { claude: ['Opus 5.5', 'Sonnet 5.5'], codex: ['GPT-6.2-Sol', 'GPT-6.1 Terra'] }
+const MODELS = { opencode: ['Opus 5.5', 'Sonnet 5.5'], opencode2: ['GPT-6.2-Sol', 'GPT-6.1 Terra'] }
 const opt = (
   id: string,
   label: string,
@@ -87,7 +82,7 @@ const opt = (
   kind
 })
 const entry = (
-  agent: 'claude' | 'codex',
+  agent: 'opencode' | 'opencode2',
   label: string,
   extra?: Partial<AgentPickerEntry>
 ): AgentPickerEntry => ({
@@ -107,7 +102,7 @@ const entry = (
   ...extra
 })
 
-const ENTRIES = [entry('claude', 'Claude'), entry('codex', 'Codex')]
+const ENTRIES = [entry('opencode', 'OpenCode'), entry('opencode2', 'OpenCode 2')]
 const LIVE: SessionOptionDescriptor[] = [
   opt(
     'model',
@@ -115,7 +110,7 @@ const LIVE: SessionOptionDescriptor[] = [
     {
       type: 'select',
       currentValue: 'Sonnet 5.5',
-      choices: MODELS.claude.map((value) => ({ value, label: value }))
+      choices: MODELS.opencode.map((value) => ({ value, label: value }))
     },
     'model'
   )
@@ -173,8 +168,8 @@ function Harness({
       ? { ...(pick.model && { model: pick.model }), ...(pick.effort && { effort: pick.effort }) }
       : undefined
   const harnessSwitch: NativeChatHarnessSwitchControl = {
-    activeAgent: 'claude',
-    selectedAgent: pick?.agent ?? 'claude',
+    activeAgent: 'opencode',
+    selectedAgent: pick?.agent ?? 'opencode',
     pendingSwitch: pick,
     ...(targetModelLabel ? { targetModelLabel } : {}),
     pickedTargetSelection: pick
@@ -186,9 +181,9 @@ function Harness({
     switchTo: async (agent, options, modelLabel) => {
       onSwitch(agent, options)
       onSwitchWithLabel?.(agent, options, modelLabel)
-      setTargetModelLabel(agent === 'claude' ? undefined : modelLabel)
+      setTargetModelLabel(agent === 'opencode' ? undefined : modelLabel)
       setPick(
-        agent === 'claude'
+        agent === 'opencode'
           ? null
           : {
               agent,
@@ -237,21 +232,21 @@ it('keeps the 216px whole-row list intact with a catalog warning across search a
     const px = Number(/^(\d+)px$/.exec(row?.style.height ?? '')?.[1])
     return px === 216 && px % 36 === 0 ? 'whole-216' : `cut ${row?.style.height}`
   }
-  const warned = entry('claude', 'Claude', {
+  const warned = entry('opencode', 'OpenCode', {
     catalog: {
       origin: 'probe',
       fetchedAt: 1,
       unavailable: { reason: 'agentCommandNotRunnable' },
-      models: MODELS.claude.map((id) => ({ id, label: id, isDefault: false, efforts: [] }))
+      models: MODELS.opencode.map((id) => ({ id, label: id, isDefault: false, efforts: [] }))
     }
   })
-  render(<Harness entries={[warned, entry('codex', 'Codex')]} />)
+  render(<Harness entries={[warned, entry('opencode2', 'OpenCode 2')]} />)
   expect(document.querySelector('[data-slot="command-list"] [role="status"]')).toBeNull()
   const states = [listPx()]
   await act(async () => fireEvent.change(search(), { target: { value: 'GPT' } }))
   states.push(listPx())
   await act(async () => fireEvent.change(search(), { target: { value: '' } }))
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
   states.push(listPx())
   await act(async () => fireEvent.change(search(), { target: { value: 'GPT' } }))
   states.push(listPx())
@@ -260,36 +255,36 @@ it('keeps the 216px whole-row list intact with a catalog warning across search a
 
 it('labels the switching trigger with 12px icon, WCAG accessible name, and aria-description', () => {
   render(<Harness snapshot={[...LIVE, ...EFFORT_FAST]} />)
-  const trigger = screen.getByRole('button', { name: 'Sonnet 5.5 Med Fast, Claude' })
+  const trigger = screen.getByRole('button', { name: 'Sonnet 5.5 Med Fast, OpenCode' })
   const label = trigger.querySelector('[data-composer-label]')!
-  const icon = label.querySelector('[data-agent-icon="claude"]')
+  const icon = label.querySelector('[data-agent-icon="opencode"]')
   expect(icon?.getAttribute('aria-hidden')).toBe('true')
   expect(icon?.querySelector('svg')?.getAttribute('width')).toBe('12')
   expect(label.textContent).toBe('Sonnet 5.5Med Fast')
   expect(trigger.getAttribute('aria-description')).toBe('Medium')
 
   cleanup()
-  render(<Harness initialPick={{ agent: 'codex', model: 'GPT-6.2-Sol', effort: 'xhigh' }} />)
+  render(<Harness initialPick={{ agent: 'opencode2', model: 'GPT-6.2-Sol', effort: 'xhigh' }} />)
   expect(
     screen
-      .getByRole('button', { name: 'GPT-6.2-Sol XHigh, Codex' })
+      .getByRole('button', { name: 'GPT-6.2-Sol XHigh, OpenCode 2' })
       .getAttribute('aria-description')
-  ).toBe('Extra high. Switches to Codex for your next message')
+  ).toBe('Extra high. Switches to OpenCode 2 for your next message')
 
   cleanup()
-  render(<Harness initialPick={{ agent: 'codex', model: 'GPT-6.2-Sol', effort: 'default' }} />)
-  expect(screen.getByRole('button', { name: 'GPT-6.2-Sol, Codex' })).toBeTruthy()
+  render(<Harness initialPick={{ agent: 'opencode2', model: 'GPT-6.2-Sol', effort: 'default' }} />)
+  expect(screen.getByRole('button', { name: 'GPT-6.2-Sol, OpenCode 2' })).toBeTruthy()
 })
 
 it('browses on a rail click and switches on the next message for a searched model pick without live writes', async () => {
   const onSwitch = vi.fn()
   const onSet = vi.fn()
   render(<Harness onSwitch={onSwitch} onSet={onSet} />)
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
   expect(onSwitch).not.toHaveBeenCalled()
   await act(async () => fireEvent.change(search(), { target: { value: 'GPT-6.1 Terra' } }))
   await act(async () => fireEvent.keyDown(search(), { key: 'Enter' }))
-  expect(onSwitch).toHaveBeenLastCalledWith('codex', { model: 'GPT-6.1 Terra' })
+  expect(onSwitch).toHaveBeenLastCalledWith('opencode2', { model: 'GPT-6.1 Terra' })
   expect(onSet).not.toHaveBeenCalled()
   expect(document.querySelector('[data-agent-launch-picker]')).toBeNull()
 })
@@ -297,187 +292,16 @@ it('browses on a rail click and switches on the next message for a searched mode
 it('shows the pending switch footer and clears it on Cancel', async () => {
   const onSwitch = vi.fn()
   render(<Harness onSwitch={onSwitch} />)
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
   await act(async () => fireEvent.click(screen.getByRole('option', { name: 'GPT-6.2-Sol' })))
-  expect(screen.getByRole('status').textContent).toContain('Codex')
+  expect(screen.getByRole('status').textContent).toContain('OpenCode 2')
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' })))
-  expect(onSwitch).toHaveBeenLastCalledWith('claude', undefined)
+  expect(onSwitch).toHaveBeenLastCalledWith('opencode', undefined)
   expect(screen.queryByRole('status')).toBeNull()
 })
 
-it('adds zero host-status listeners while closed and updates all three unavailable lock reasons live while open', async () => {
-  const getVersion = vi.fn(() => Promise.resolve('1.4.295'))
-  Object.defineProperty(window, 'api', {
-    configurable: true,
-    value: { updater: { getVersion } }
-  })
-  const hostEnv: PublicKnownRuntimeEnvironment = {
-    id: 'env-old',
-    name: 'Build Box',
-    createdAt: 1,
-    updatedAt: 1,
-    lastUsedAt: null,
-    runtimeId: null,
-    endpoints: [],
-    preferredEndpointId: ''
-  }
-  const statusWithVersion = (appVersion: string): RuntimeEnvironmentStatus => ({
-    checkedAt: 1,
-    appVersion,
-    status: {
-      runtimeId: 'rt-old',
-      rendererGraphEpoch: 1,
-      graphStatus: 'ready',
-      authoritativeWindowId: null,
-      liveTabCount: 0,
-      liveLeafCount: 0,
-      appVersion
-    }
-  })
-  useAppStore.setState({
-    runtimeEnvironments: [hostEnv],
-    runtimeStatusByEnvironmentId: new Map([['env-old', statusWithVersion('1.4.294')]])
-  })
-
-  const subscribeSpy = vi.spyOn(appRuntimeStatusSubscriptions(), 'subscribeEntry')
-  const unavailableUnsupported: NativeChatHarnessSwitchUnavailable = {
-    environmentId: 'env-old',
-    reason: 'host-unsupported'
-  }
-  const view = render(<Harness defaultOpen={false} unavailable={unavailableUnsupported} />)
-  expect(subscribeSpy).not.toHaveBeenCalled()
-  expect(getVersion).not.toHaveBeenCalled()
-
-  const trigger = screen.getByRole('button', { name: /Sonnet 5\.5/ })
-  await act(async () => fireEvent.keyDown(trigger, { key: 'ArrowDown' }))
-
-  await waitFor(() => {
-    const codexTab = screen.getByRole('tab', { name: 'Codex' })
-    expect(codexTab.getAttribute('aria-disabled')).toBe('true')
-    expect(codexTab.getAttribute('aria-description')).toBe(
-      'Switching needs a newer version on Build Box'
-    )
-    expect(screen.getByRole('status').textContent).toBe(
-      'Switching needs a newer version on Build Box'
-    )
-  })
-  expect(subscribeSpy).toHaveBeenCalledTimes(1)
-  expect(getVersion).toHaveBeenCalledTimes(1)
-
-  // Live host version update while open flips tooltip and footer from outdated to host-off.
-  act(() => {
-    useAppStore.setState({
-      runtimeStatusByEnvironmentId: new Map([['env-old', statusWithVersion('1.4.295')]])
-    })
-  })
-  await waitFor(() => {
-    expect(screen.getByRole('tab', { name: 'Codex' }).getAttribute('aria-description')).toBe(
-      "Build Box can't switch agents yet"
-    )
-    expect(screen.getByRole('status').textContent).toBe("Build Box can't switch agents yet")
-  })
-
-  // Missing host name falls back to the generic server-off reason.
-  act(() => {
-    useAppStore.setState({ runtimeEnvironments: [] })
-  })
-  await waitFor(() => {
-    expect(screen.getByRole('tab', { name: 'Codex' }).getAttribute('aria-description')).toBe(
-      "This server can't switch agents yet"
-    )
-    expect(screen.getByRole('status').textContent).toBe("This server can't switch agents yet")
-  })
-
-  // Live transition to unreachable updates tooltip and footer while open.
-  act(() => {
-    useAppStore.setState({ runtimeEnvironments: [hostEnv] })
-  })
-  view.rerender(
-    <Harness
-      defaultOpen={false}
-      unavailable={{ environmentId: 'env-old', reason: 'host-unreachable' }}
-    />
-  )
-  await waitFor(() => {
-    expect(screen.getByRole('tab', { name: 'Codex' }).getAttribute('aria-description')).toBe(
-      "Can't reach Build Box, so agents can't be switched right now"
-    )
-    expect(screen.getByRole('status').textContent).toBe(
-      "Can't reach Build Box, so agents can't be switched right now"
-    )
-  })
-})
-
-it('keeps ready disabled stubs in the rail on an older remote host without surfacing their models in search', async () => {
-  Object.defineProperty(window, 'api', {
-    configurable: true,
-    value: { updater: { getVersion: vi.fn(() => Promise.resolve('1.4.295')) } }
-  })
-  const hostEnv: PublicKnownRuntimeEnvironment = {
-    id: 'env-old',
-    name: 'Build Box',
-    createdAt: 1,
-    updatedAt: 1,
-    lastUsedAt: null,
-    runtimeId: null,
-    endpoints: [],
-    preferredEndpointId: ''
-  }
-  const hostStatus: RuntimeEnvironmentStatus = {
-    checkedAt: 1,
-    appVersion: '1.4.294',
-    status: {
-      runtimeId: 'rt-old',
-      rendererGraphEpoch: 1,
-      graphStatus: 'ready',
-      authoritativeWindowId: null,
-      liveTabCount: 0,
-      liveLeafCount: 0,
-      appVersion: '1.4.294'
-    }
-  }
-  useAppStore.setState({
-    runtimeEnvironments: [hostEnv],
-    runtimeStatusByEnvironmentId: new Map([['env-old', hostStatus]])
-  })
-  observedRows.rows = [
-    { kind: 'chat', agent: 'claude' },
-    { kind: 'chat', agent: 'codex' },
-    { kind: 'chat', agent: 'grok', setup: true }
-  ]
-
-  render(
-    <Harness
-      entries={null}
-      unavailable={{ environmentId: 'env-old', reason: 'host-unsupported' }}
-    />
-  )
-
-  expect(inventoryAgentsSeen.agents).toEqual(['claude'])
-  const claudeTab = screen.getByRole('tab', { name: 'Claude' })
-  expect(claudeTab.getAttribute('aria-selected')).toBe('true')
-  expect(claudeTab.getAttribute('aria-disabled')).toBeNull()
-
-  const codexTab = screen.getByRole('tab', { name: 'Codex' })
-  await waitFor(() => {
-    expect(codexTab.getAttribute('aria-disabled')).toBe('true')
-    expect(codexTab.getAttribute('aria-description')).toBe(
-      'Switching needs a newer version on Build Box'
-    )
-    expect(screen.getByRole('status').textContent).toBe(
-      'Switching needs a newer version on Build Box'
-    )
-  })
-  expect(screen.queryByRole('tab', { name: /Grok/ })).toBeNull()
-
-  await act(async () => fireEvent.change(search(), { target: { value: 'codex' } }))
-  expect(screen.getByText('No models match your search.')).toBeTruthy()
-  await act(async () => fireEvent.change(search(), { target: { value: 'gpt' } }))
-  expect(screen.getByText('No models match your search.')).toBeTruthy()
-})
-
-const codexSettledEntry = (extra?: Partial<AgentPickerEntry>): AgentPickerEntry =>
-  entry('codex', 'Codex', {
+const opencode2SettledEntry = (extra?: Partial<AgentPickerEntry>): AgentPickerEntry =>
+  entry('opencode2', 'OpenCode 2', {
     coherentCatalog: true,
     catalog: {
       origin: 'probe',
@@ -516,10 +340,10 @@ it('browses on rail click without staging, then stages model and shown effort on
   render(
     <Harness
       onSwitchWithLabel={onSwitchWithLabel}
-      entries={[entry('claude', 'Claude'), codexSettledEntry()]}
+      entries={[entry('opencode', 'OpenCode'), opencode2SettledEntry()]}
     />
   )
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
   expect(onSwitchWithLabel).not.toHaveBeenCalled()
   expect(document.querySelector('[data-agent-launch-setup] [data-current="true"]')).toBeNull()
   const footer = document.querySelector<HTMLElement>(
@@ -528,15 +352,15 @@ it('browses on rail click without staging, then stages model and shown effort on
   expect(footer?.className).toContain('h-[38px]')
   expect(footer?.childElementCount).toBe(0)
   expect(screen.queryByRole('slider')).toBeNull()
-  expect(screen.getByRole('button', { name: 'Sonnet 5.5, Claude' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Sonnet 5.5, OpenCode' })).toBeTruthy()
 
   await act(async () => fireEvent.click(screen.getByRole('option', { name: 'GPT-6.1-Sol' })))
   expect(onSwitchWithLabel).toHaveBeenLastCalledWith(
-    'codex',
+    'OpenCode 2',
     { model: 'gpt-6.1-sol', effort: 'xhigh' },
     'GPT-6.1-Sol'
   )
-  expect(screen.getByRole('button', { name: 'GPT-6.1-Sol XHigh, Codex' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'GPT-6.1-Sol XHigh, OpenCode 2' })).toBeTruthy()
   expect(screen.getByRole('option', { name: 'GPT-6.1-Sol' }).getAttribute('data-current')).toBe(
     'true'
   )
@@ -549,23 +373,23 @@ it('commits a browsed agent configured unlisted model on click', async () => {
     <Harness
       onSwitchWithLabel={onSwitchWithLabel}
       entries={[
-        entry('claude', 'Claude'),
-        codexSettledEntry({ structured: { model: 'gpt-custom-unlisted' } })
+        entry('opencode', 'OpenCode'),
+        opencode2SettledEntry({ structured: { model: 'gpt-custom-unlisted' } })
       ]}
     />
   )
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
   expect(onSwitchWithLabel).not.toHaveBeenCalled()
   const unlisted = screen.getByRole('option', { name: 'gpt-custom-unlisted' })
   expect(unlisted.getAttribute('data-current')).toBe('false')
 
   await act(async () => fireEvent.click(unlisted))
   expect(onSwitchWithLabel).toHaveBeenLastCalledWith(
-    'codex',
+    'OpenCode 2',
     { model: 'gpt-custom-unlisted' },
     undefined
   )
-  expect(screen.getByRole('button', { name: 'gpt-custom-unlisted, Codex' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'gpt-custom-unlisted, OpenCode 2' })).toBeTruthy()
   expect(
     screen.getByRole('option', { name: 'gpt-custom-unlisted' }).getAttribute('data-current')
   ).toBe('true')
@@ -582,22 +406,22 @@ it('marks the empty-catalog default row current only when no explicit model is s
   render(
     <Harness
       entries={[
-        entry('claude', 'Claude'),
-        codexSettledEntry({
+        entry('opencode', 'OpenCode'),
+        opencode2SettledEntry({
           catalog: emptyCatalog,
           structured: { model: 'gpt-custom-unlisted' }
         })
       ]}
     />
   )
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
   await act(async () =>
     fireEvent.click(screen.getByRole('option', { name: 'gpt-custom-unlisted' }))
   )
   expect(
     screen.getByRole('option', { name: 'gpt-custom-unlisted' }).getAttribute('data-current')
   ).toBe('true')
-  expect(screen.getByRole('option', { name: 'Codex default' }).getAttribute('data-current')).toBe(
+  expect(screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')).toBe(
     'false'
   )
   expect(document.querySelectorAll('[data-agent-launch-setup] [data-current="true"]')).toHaveLength(
@@ -606,14 +430,14 @@ it('marks the empty-catalog default row current only when no explicit model is s
 
   cleanup()
   render(
-    <Harness entries={[entry('claude', 'Claude'), codexSettledEntry({ catalog: emptyCatalog })]} />
+    <Harness entries={[entry('opencode', 'OpenCode'), opencode2SettledEntry({ catalog: emptyCatalog })]} />
   )
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
-  expect(screen.getByRole('option', { name: 'Codex default' }).getAttribute('data-current')).toBe(
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'OpenCode 2' })))
+  expect(screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')).toBe(
     'false'
   )
-  await act(async () => fireEvent.click(screen.getByRole('option', { name: 'Codex default' })))
-  expect(screen.getByRole('option', { name: 'Codex default' }).getAttribute('data-current')).toBe(
+  await act(async () => fireEvent.click(screen.getByRole('option', { name: 'OpenCode 2 default' })))
+  expect(screen.getByRole('option', { name: 'OpenCode 2 default' }).getAttribute('data-current')).toBe(
     'true'
   )
   expect(document.querySelectorAll('[data-agent-launch-setup] [data-current="true"]')).toHaveLength(

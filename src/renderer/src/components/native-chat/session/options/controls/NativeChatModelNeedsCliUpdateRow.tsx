@@ -69,18 +69,10 @@ export function NativeChatModelNeedsCliUpdateRow({
           </span>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4}>
-          {update.agent === 'claude'
-            ? t('agentCliUpdate.modelRequiresClaude', 'Requires Claude Code CLI {{version}}', {
-                version: model.minVersion
-              })
-            : update.agent === 'codex'
-              ? t('agentCliUpdate.modelRequiresCodex', 'Requires Codex CLI {{version}}', {
-                  version: model.minVersion
-                })
-              : t('agentCliUpdate.modelRequires', 'Requires {{product}} {{version}}', {
-                  product: agentCliProductName(update.agent, t),
-                  version: model.minVersion
-                })}
+          {t('agentCliUpdate.modelRequires', 'Requires {{product}} {{version}}', {
+            product: agentCliProductName(update.agent, t),
+            version: model.minVersion
+          })}
         </TooltipContent>
       </Tooltip>
     </CommandItem>

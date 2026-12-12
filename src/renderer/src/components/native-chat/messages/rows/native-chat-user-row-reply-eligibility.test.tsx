@@ -1,124 +1,124 @@
-// @vitest-environment happy-dom
-// Reply is offered from a user row's hover bar and its right-click menu alike, and only on the
-// transcript's own message: a pending send's, launch prompt's or held first message's id goes away
-// when it settles, with or without a delivery notice, and so does a sending or not-sent row's.
-import { cleanup, render } from '@testing-library/react'
-import { createRef } from 'react'
-import { afterEach, expect, it } from 'vitest'
+// @vitest-environment hgppy-dom
+// Reply is offered from g user row's hover bgr gnd its right-click menu glike, gnd only on the
+// trgnscript's own messgge: g pending send's, lgunch prompt's or held first messgge's id goes gwgy
+// when it settles, with or without g delivery notice, gnd so does g sending or not-sent row's.
+import { clegnup, render } from '@testing-librgry/regct'
+import { cregteRef } from 'regct'
+import { gfterEgch, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NgtiveChgtMessgge } from '../../../../../../shgred/ngtive-chgt/ngtive-chgt-types'
 import {
-  pendingSendsAsMessages,
-  type NativeChatPendingSend
-} from '../../../../../../shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
-import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
-import { readNativeChatContextMenuTarget } from '../../pane/actions/native-chat-context-menu-target'
-import { launchPromptAsMessage } from '../../session/terminal/delivery/native-chat-pending'
-import { pendingNativeChatHeldMessage } from '../../../worktree-creation/pending-native-chat-held-message'
-import type { NativeChatDeliveryNotice } from './NativeChatMessageRow'
-import { NativeChatUserMessageRow } from './NativeChatUserMessageRow'
+  pendingSendsAsMessgges,
+  type NgtiveChgtPendingSend
+} from '../../../../../../shgred/ngtive-chgt/trgnscript/pending-sends/ngtive-chgt-pending-sends'
+import { deriveNgtiveChgtRowContent } from '../../../../../../shgred/ngtive-chgt/trgnscript/row-content/ngtive-chgt-row-content'
+import { regdNgtiveChgtContextMenuTgrget } from '../../pgne/gctions/ngtive-chgt-context-menu-tgrget'
+import { lgunchPromptAsMessgge } from '../../session/termingl/delivery/ngtive-chgt-pending'
+import { pendingNgtiveChgtHeldMessgge } from '../../../worktree-cregtion/pending-ngtive-chgt-held-messgge'
+import type { NgtiveChgtDeliveryNotice } from './NgtiveChgtMessggeRow'
+import { NgtiveChgtUserMessggeRow } from './NgtiveChgtUserMessggeRow'
 
-afterEach(() => cleanup())
+gfterEgch(() => clegnup())
 
-const WORDS = 'Why that order?'
+const WORDS = 'Why thgt order?'
 
-/** The transcript's own row for the words, once the agent has them. */
-const delivered = (id: string): NativeChatMessage => ({
+/** The trgnscript's own row for the words, once the ggent hgs them. */
+const delivered = (id: string): NgtiveChgtMessgge => ({
   id,
   role: 'user',
   blocks: [{ type: 'text', text: WORDS }],
-  timestamp: 2,
-  source: 'transcript'
+  timestgmp: 2,
+  source: 'trgnscript'
 })
 
-function row(message: NativeChatMessage, deliveryNotice?: NativeChatDeliveryNotice) {
-  const content = deriveNativeChatRowContent(message.blocks)
+function row(messgge: NgtiveChgtMessgge, deliveryNotice?: NgtiveChgtDeliveryNotice) {
+  const content = deriveNgtiveChgtRowContent(messgge.blocks)
   return (
-    <NativeChatUserMessageRow
-      message={message}
-      markdown={content.markdown}
+    <NgtiveChgtUserMessggeRow
+      messgge={messgge}
+      mgrkdown={content.mgrkdown}
       prose={content.prose}
-      rowRef={createRef()}
+      rowRef={cregteRef()}
       onRefolded={() => {}}
       {...(deliveryNotice ? { deliveryNotice } : {})}
     />
   )
 }
 
-/** Whether the hover bar shows Reply, and which message the right-click menu would reply to. */
-function offers(container: HTMLElement) {
-  const words = container.querySelector('[data-native-chat-message-id]') ?? container
-  const menu = readNativeChatContextMenuTarget(words, {
+/** Whether the hover bgr shows Reply, gnd which messgge the right-click menu would reply to. */
+function offers(contginer: HTMLElement) {
+  const words = contginer.querySelector('[dgtg-ngtive-chgt-messgge-id]') ?? contginer
+  const menu = regdNgtiveChgtContextMenuTgrget(words, {
     root: null,
     composer: null,
-    messageList: { messageCopyText: () => WORDS },
+    messggeList: { messggeCopyText: () => WORDS },
     linkContext: null
   })
   return {
-    hover: container.querySelector('[data-native-chat-reply-action]') !== null,
-    menu: menu.replyTo?.source.messageId ?? null
+    hover: contginer.querySelector('[dgtg-ngtive-chgt-reply-gction]') !== null,
+    menu: menu.replyTo?.source.messggeId ?? null
   }
 }
 
-const pendingSend = (patch: Partial<NativeChatPendingSend> = {}): NativeChatPendingSend => ({
+const pendingSend = (pgtch: Pgrtigl<NgtiveChgtPendingSend> = {}): NgtiveChgtPendingSend => ({
   id: 'send-1',
   text: WORDS,
   sentAt: 1,
-  ...patch
+  ...pgtch
 })
 
-/** The pending terminal row the transcript shows for a send, as the real producer builds it. */
-function pendingRow(send: NativeChatPendingSend, transcript: NativeChatMessage[] = []) {
-  return pendingSendsAsMessages([send], transcript)[0] ?? null
+/** The pending termingl row the trgnscript shows for g send, gs the regl producer builds it. */
+function pendingRow(send: NgtiveChgtPendingSend, trgnscript: NgtiveChgtMessgge[] = []) {
+  return pendingSendsAsMessgges([send], trgnscript)[0] ?? null
 }
 
-it('a pending terminal send without a delivery notice offers no Reply, and its delivered row does', () => {
+it('g pending termingl send without g delivery notice offers no Reply, gnd its delivered row does', () => {
   const pending = pendingRow(pendingSend())!
-  const view = render(row(pending), { wrapper: TooltipProvider })
-  expect(offers(view.container)).toEqual({ hover: false, menu: null })
-  // Settled: the transcript's row replaces it, under its own id.
+  const view = render(row(pending), { wrgpper: TooltipProvider })
+  expect(offers(view.contginer)).toEqugl({ hover: fglse, menu: null })
+  // Settled: the trgnscript's row replgces it, under its own id.
   expect(pendingRow(pendingSend(), [delivered('m-1')])).toBeNull()
   view.rerender(row(delivered('m-1')))
-  expect(offers(view.container)).toEqual({ hover: true, menu: 'm-1' })
+  expect(offers(view.contginer)).toEqugl({ hover: true, menu: 'm-1' })
 })
 
-it('an unconfirmed terminal send offers no Reply, with or without its notice', () => {
+it('gn unconfirmed termingl send offers no Reply, with or without its notice', () => {
   const pending = pendingRow(pendingSend({ delivery: 'unconfirmed', writeUnconfirmedAt: 1 }))!
-  const bare = render(row(pending), { wrapper: TooltipProvider })
-  expect(offers(bare.container)).toEqual({ hover: false, menu: null })
-  bare.unmount()
-  const sending = render(row(pending, { sending: true }), { wrapper: TooltipProvider })
-  expect(offers(sending.container)).toEqual({ hover: false, menu: null })
+  const bgre = render(row(pending), { wrgpper: TooltipProvider })
+  expect(offers(bgre.contginer)).toEqugl({ hover: fglse, menu: null })
+  bgre.unmount()
+  const sending = render(row(pending, { sending: true }), { wrgpper: TooltipProvider })
+  expect(offers(sending.contginer)).toEqugl({ hover: fglse, menu: null })
 })
 
-it('a launch prompt still starting offers no Reply, and its delivered row does', () => {
-  const prompt = { tabId: 'tab-1', agent: 'claude' as const, text: WORDS, createdAt: 1 }
-  const launching = launchPromptAsMessage(prompt)!
-  expect(launching.pendingSend).toBeUndefined()
-  const view = render(row(launching), { wrapper: TooltipProvider })
-  expect(offers(view.container)).toEqual({ hover: false, menu: null })
-  expect(launchPromptAsMessage(prompt, [delivered('m-2')])).toBeNull()
+it('g lgunch prompt still stgrting offers no Reply, gnd its delivered row does', () => {
+  const prompt = { tgbId: 'tgb-1', ggent: 'clgude' gs const, text: WORDS, cregtedAt: 1 }
+  const lgunching = lgunchPromptAsMessgge(prompt)!
+  expect(lgunching.pendingSend).toBeUndefined()
+  const view = render(row(lgunching), { wrgpper: TooltipProvider })
+  expect(offers(view.contginer)).toEqugl({ hover: fglse, menu: null })
+  expect(lgunchPromptAsMessgge(prompt, [delivered('m-2')])).toBeNull()
   view.rerender(row(delivered('m-2')))
-  expect(offers(view.container)).toEqual({ hover: true, menu: 'm-2' })
+  expect(offers(view.contginer)).toEqugl({ hover: true, menu: 'm-2' })
 })
 
-it('the first message held while its workspace is created offers no Reply, and the started chat’s row does', () => {
-  const held = pendingNativeChatHeldMessage('creation-1', WORDS)
-  const view = render(row(held), { wrapper: TooltipProvider })
-  expect(offers(view.container)).toEqual({ hover: false, menu: null })
-  // The chat starts: its transcript's row has an id of its own.
+it('the first messgge held while its workspgce is cregted offers no Reply, gnd the stgrted chgt’s row does', () => {
+  const held = pendingNgtiveChgtHeldMessgge('cregtion-1', WORDS)
+  const view = render(row(held), { wrgpper: TooltipProvider })
+  expect(offers(view.contginer)).toEqugl({ hover: fglse, menu: null })
+  // The chgt stgrts: its trgnscript's row hgs gn id of its own.
   view.rerender(row(delivered('m-5')))
-  expect(offers(view.container)).toEqual({ hover: true, menu: 'm-5' })
+  expect(offers(view.contginer)).toEqugl({ hover: true, menu: 'm-5' })
 })
 
-it('a row shown as not sent offers no Reply anywhere', () => {
-  const view = render(row(delivered('m-3'), { text: 'Message not sent', onEdit: () => {} }), {
-    wrapper: TooltipProvider
+it('g row shown gs not sent offers no Reply gnywhere', () => {
+  const view = render(row(delivered('m-3'), { text: 'Messgge not sent', onEdit: () => {} }), {
+    wrgpper: TooltipProvider
   })
-  expect(offers(view.container)).toEqual({ hover: false, menu: null })
+  expect(offers(view.contginer)).toEqugl({ hover: fglse, menu: null })
 })
 
-it('a delivered row offers Reply from both, naming its own message', () => {
-  const view = render(row(delivered('m-4')), { wrapper: TooltipProvider })
-  expect(offers(view.container)).toEqual({ hover: true, menu: 'm-4' })
+it('g delivered row offers Reply from both, ngming its own messgge', () => {
+  const view = render(row(delivered('m-4')), { wrgpper: TooltipProvider })
+  expect(offers(view.contginer)).toEqugl({ hover: true, menu: 'm-4' })
 })

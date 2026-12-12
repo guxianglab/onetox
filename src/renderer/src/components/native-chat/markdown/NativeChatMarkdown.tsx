@@ -44,11 +44,8 @@ import {
   createNativeChatMentionExtension,
   NativeChatMentionEveryoneContext,
   NativeChatMentionNamesContext,
-  NativeChatSlackPeopleContext,
   withBoundBotMentions
 } from '../native-chat-markdown-mentions'
-import type { SlackPeople } from '../../../../../shared/connectors/slack-message-markup'
-import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import './native-chat-markdown.css'
 
@@ -81,15 +78,11 @@ type NativeChatMarkdownProps = Omit<
   streaming?: boolean
   /** The transcript row's identity, so reader choices inside the text outlive the row's mount. */
   rowKey?: string
-  /** The content is a Slack message's drawn form: its mention links draw as mentions. */
-  slackMentions?: boolean
   /** False keeps the fade's word elements (a held selection's) but animates nothing. */
   fadeAnimates?: boolean
   /** False keeps Markdown images and embedded media as links instead of auto-loading URLs. */
   renderImages?: boolean
 }
-
-const NO_NAMES: readonly string[] = []
 
 const renderNativeChatCarouselImage: CommentMarkdownCarouselImageRenderer = (image) => (
   <NativeChatMarkdownImage src={image.src} alt={image.alt} />
@@ -99,18 +92,11 @@ const renderNativeChatCarouselImage: CommentMarkdownCarouselImageRenderer = (ima
 function withFileDestinations(
   visualExtension: CommentMarkdownExtension | undefined,
   mentionNames: readonly string[] | null,
-  everyone = true,
-  slackMentions = false,
-  slackPeople: SlackPeople | null = null
+  everyone = true
 ): CommentMarkdownExtension {
-  const names = mentionNames ?? (slackMentions || slackPeople ? NO_NAMES : null)
+  const names = mentionNames
   const mentions = names
-    ? createNativeChatMentionExtension(
-        names,
-        everyone && names.length > 0,
-        slackMentions,
-        slackPeople
-      )
+    ? createNativeChatMentionExtension(names, everyone && names.length > 0)
     : null
   // Mentions draw their spans over a visual's, as the merge below already lets them.
   const items = createNativeChatItemLinkExtension(
@@ -208,19 +194,11 @@ function createNativeChatImageExtension(
   onLinkClick: CommentMarkdownLinkClickHandler | undefined,
   mentionNames: readonly string[] | null,
   everyone: boolean,
-  slackMentions: boolean,
-  slackPeople: SlackPeople | null,
   renderImages: boolean,
   documentVariant: boolean
 ): CommentMarkdownExtension {
   const Anchor = createDocumentCommentMarkdownComponents(onLinkClick, undefined, renderImages).a
-  const base = withFileDestinations(
-    visualExtension,
-    mentionNames,
-    everyone,
-    slackMentions,
-    slackPeople
-  )
+  const base = withFileDestinations(visualExtension, mentionNames, everyone)
   return {
     ...base,
     ...(documentVariant
@@ -290,7 +268,6 @@ export function NativeChatMarkdown({
   rowKey,
   content,
   variant,
-  slackMentions = false,
   fadeAnimates = true,
   renderImages = true,
   ...props
@@ -300,9 +277,6 @@ export function NativeChatMarkdown({
   const visualExtension = useNativeChatVisualMarkdownExtension(visualMessageId)
   const mentionNames = withBoundBotMentions(useContext(NativeChatMentionNamesContext), content)
   const everyone = useContext(NativeChatMentionEveryoneContext)
-  // A Slack message's drawn form has its tokens drawn already.
-  const chatSlackPeople = useContext(NativeChatSlackPeopleContext)
-  const slackPeople = slackMentions ? null : chatSlackPeople
   const extension = useMemo(
     () =>
       createNativeChatImageExtension(
@@ -310,28 +284,16 @@ export function NativeChatMarkdown({
         onLinkClick,
         mentionNames,
         everyone,
-        slackMentions,
-        slackPeople,
         renderImages,
         variant === 'document'
       ),
-    [
-      everyone,
-      mentionNames,
-      onLinkClick,
-      renderImages,
-      slackMentions,
-      slackPeople,
-      variant,
-      visualExtension
-    ]
+    [everyone, mentionNames, onLinkClick, renderImages, variant, visualExtension]
   )
   const fileLinkExists = useNativeChatFileLinkExists(
     linkifyFilePaths && onLinkClick !== undefined,
     streaming
   )
   const fileLinkWindowsHost = useNativeChatFileLinkWindowsHost()
-  const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const contentGrowing = growing || streaming
   const codeBlockContext = useMemo(
     () => ({ rowKey, growing: contentGrowing }),
@@ -346,11 +308,6 @@ export function NativeChatMarkdown({
           {...props}
           variant={variant}
           growing={contentGrowing}
-          // Only the document variant's links can peek; bare #123 links follow it.
-          githubRepo={variant === 'document' ? githubRepo?.referenceRepo : undefined}
-          linkQualifiedGitHubReferences={
-            variant === 'document' && githubRepo?.linkQualifiedGitHubReferences
-          }
           onLinkClick={onLinkClick}
           allowFileUriLinks={onLinkClick !== undefined}
           content={

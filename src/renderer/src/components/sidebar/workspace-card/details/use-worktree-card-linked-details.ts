@@ -1,9 +1,6 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { getReadonlyWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
-import type { IssueInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
-import type { LinearIssue } from '../../../../../../shared/linear/issue-types'
-import { getWorktreeCardJiraIssueDisplay } from '../review/worktree-card-jira-issue-display'
-import type { WorktreeCardIssueDisplay } from '../metadata/worktree-card-meta-types'
+import type { WorktreeCardIssueDisplay, WorktreeCardLinearIssueDisplay } from '../metadata/worktree-card-meta-types'
 import {
   coerceWorktreeCardVisibleTitle,
   getWorktreeCardTitleDisplay
@@ -21,46 +18,25 @@ export function useWorktreeCardLinkedDetails({
   newCardStyle,
   deleteState,
   branch,
-  issueEntry,
-  linearIssueEntry,
-  linearIssueFallbackEntry,
   prDisplay
 }: Pick<WorktreeCardProps, 'worktree'> &
   Pick<Foundation, 'newCardStyle' | 'deleteState'> &
-  Pick<
-    ReviewDetails,
-    'branch' | 'issueEntry' | 'linearIssueEntry' | 'linearIssueFallbackEntry' | 'prDisplay'
-  >) {
+  Pick<ReviewDetails, 'branch' | 'prDisplay'>) {
   const t = useTranslate()
-  const issue: IssueInfo | null | undefined = worktree.linkedIssue
-    ? issueEntry !== undefined
-      ? issueEntry.data
-      : undefined
-    : null
-  const issueDisplay: WorktreeCardIssueDisplay | null =
-    issue ??
-    (worktree.linkedIssue
-      ? {
-          number: worktree.linkedIssue,
-          // Why: linked metadata persists immediately but GitHub details arrive async; show the link number so it doesn't look unlinked.
-          title:
-            issue === null
-              ? t(
-                  'auto.components.sidebar.useWorktreeCardLinkedDetails.issueUnavailable',
-                  'Issue details unavailable'
-                )
-              : t(
-                  'auto.components.sidebar.useWorktreeCardLinkedDetails.loadingIssue',
-                  'Loading issue...'
-                )
-        }
-      : null)
-  const linearIssue: LinearIssue | null | undefined = worktree.linkedLinearIssue
-    ? (linearIssueEntry?.data ?? linearIssueFallbackEntry?.data)
+  // GitHub issue details were fetched per link; with issues gone, linked rows keep their number only.
+  const issueDisplay: WorktreeCardIssueDisplay | null = worktree.linkedIssue
+    ? {
+        number: worktree.linkedIssue,
+        title: t(
+          'auto.components.sidebar.useWorktreeCardLinkedDetails.issueUnavailable',
+          'Issue details unavailable'
+        )
+      }
     : null
 
+  // Linear rows keep their stored link; an attachment URL stands in for the fetched issue details.
   let linearIssueUrlFallback: string | undefined
-  if (worktree.linkedLinearIssue && !linearIssue) {
+  if (worktree.linkedLinearIssue) {
     const attachments = getReadonlyWorkspaceAttachments(worktree)
     let matchCount = 0
     for (let i = 0; i < attachments.length; i += 1) {
@@ -79,42 +55,20 @@ export function useWorktreeCardLinkedDetails({
       }
     }
   }
-
-  const linearIssueDisplay = worktree.linkedLinearIssue
-    ? linearIssue
-      ? {
-          identifier: linearIssue.identifier,
-          title: linearIssue.title,
-          url: linearIssue.url,
-          stateName: linearIssue.state?.name,
-          stateType: linearIssue.state?.type,
-          labels: linearIssue.labels
-        }
-      : {
-          identifier: worktree.linkedLinearIssue,
-          title:
-            linearIssueEntry || linearIssueFallbackEntry
-              ? t(
-                  'auto.components.sidebar.useWorktreeCardLinkedDetails.linearIssueUnavailable',
-                  'Linear issue details unavailable'
-                )
-              : t(
-                  'auto.components.sidebar.useWorktreeCardLinkedDetails.loadingLinearIssue',
-                  'Loading Linear issue...'
-                ),
-          url: linearIssueUrlFallback
-        }
+  const linearIssue: WorktreeCardLinearIssueDisplay | null = worktree.linkedLinearIssue
+    ? {
+        identifier: worktree.linkedLinearIssue,
+        title: worktree.linkedLinearIssue,
+        url: linearIssueUrlFallback
+      }
     : null
-  const jiraIssueDisplay = getWorktreeCardJiraIssueDisplay(worktree)
+  const linearIssueDisplay = linearIssue
+
   const visibleCardTitle = newCardStyle
     ? getWorktreeCardTitleDisplay({
         storedDisplayName: worktree.displayName,
         displayNameMode: worktree.displayNameMode,
         branchName: branch,
-        // Fetched titles only: display fallbacks hold localized loading/unavailable placeholders.
-        linearIssueTitle: linearIssue?.title,
-        jiraIssueTitle: jiraIssueDisplay?.title,
-        issueTitle: issue?.title,
         reviewTitle: prDisplay?.title
       })
     : coerceWorktreeCardVisibleTitle(worktree.displayName)
@@ -131,7 +85,6 @@ export function useWorktreeCardLinkedDetails({
     issueDisplay,
     linearIssue,
     linearIssueDisplay,
-    jiraIssueDisplay,
     visibleCardTitle,
     isDeleting,
     isQueuedForDeletion,

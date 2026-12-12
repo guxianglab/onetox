@@ -44,23 +44,13 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
   const hostId =
     typeof modalData.hostId === 'string' ? normalizeExecutionHostId(modalData.hostId) : null
 
-  // Remote files remain on the named host’s disk; ghost-host labels explain where recovery is possible.
+  // Remote files remain on the named host's disk; ghost-host labels explain where recovery is possible.
   const sshConnectionId = useAppStore(
     (s) =>
       s.repos
         .find((repo) => repo.id === repoId && (!hostId || getRepoExecutionHostId(repo) === hostId))
         ?.connectionId?.trim() ?? null
   )
-  const sshHostLabel = useAppStore((s) => {
-    if (!sshConnectionId) {
-      return null
-    }
-    return (
-      s.sshTargetLabels.get(sshConnectionId) ??
-      s.removedSshTargetLabels.get(sshConnectionId) ??
-      sshConnectionId
-    )
-  })
 
   const onRecipeVmServer = useAppStore(
     (s) =>
@@ -127,17 +117,11 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
           'This removes {{name}} from Orca. Its VM recipe determines whether the environment and its files are permanently deleted.',
           { name: NAME_TOKEN }
         )
-      : sshHostLabel
-        ? t(
-            'auto.components.sidebar.RemoveFolderDialog.removeDescriptionSsh',
-            'This only removes {{name}} from Orca. Its files stay on {{host}} — re-add that SSH host to recover it.',
-            { name: NAME_TOKEN, host: sshHostLabel }
-          )
-        : t(
-            'auto.components.sidebar.RemoveFolderDialog.removeDescriptionLocal',
-            'This only removes {{name}} from Orca. It is still on your disk.',
-            { name: NAME_TOKEN }
-          )
+      : t(
+          'auto.components.sidebar.RemoveFolderDialog.removeDescriptionLocal',
+          'This only removes {{name}} from Orca. It is still on your disk.',
+          { name: NAME_TOKEN }
+        )
   const [descriptionBeforeName, descriptionAfterName] = description.split(NAME_TOKEN)
 
   const handleConfirm = useCallback(() => {

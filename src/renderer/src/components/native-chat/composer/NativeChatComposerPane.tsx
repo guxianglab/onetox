@@ -4,7 +4,6 @@ import { useNativeChatMobileHoldNotice } from '../host-access/use-native-chat-mo
 import { forwardRef, useCallback, useRef } from 'react'
 import { useNativeChatComposerCaret } from './editor/use-native-chat-composer-caret'
 import { useNativeChatComposerInterrupt } from './submit/use-native-chat-composer-interrupt'
-import { useNativeChatContextUsageSummary } from '../usage/use-native-chat-context-usage-summary'
 import { useNativeChatDraft } from '../drafts/use-native-chat-draft'
 import { useNativeChatDraftEvents } from './editor/use-native-chat-draft-events'
 import { useNativeChatComposerRecall } from '../drafts/use-native-chat-composer-recall'
@@ -21,10 +20,6 @@ import { useNativeChatFileDrops } from '../attachments/intake/use-native-chat-fi
 import { useNativeChatComposerKeyDown } from './editor/use-native-chat-composer-keydown'
 import { useNativeChatSendLifecycle } from '../session/terminal/send/use-native-chat-send-lifecycle'
 import { useNativeChatComposerSessionOptions } from './controls/use-native-chat-composer-session-options'
-import {
-  useNativeChatDictation,
-  nativeChatDictationFieldProps
-} from './editor/use-native-chat-dictation'
 import { useNativeChatPtyComposerSend } from './submit/use-native-chat-pty-composer-send'
 import { useNativeChatStructuredComposerSend } from './submit/use-native-chat-structured-composer-send'
 import { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
@@ -58,7 +53,6 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       onOptimisticSendCanceled,
       onSlashCommand,
       onSubmitted,
-      answerCommandLocally,
       onSwitchToTerminal,
       launchSeed,
       structuredTransport,
@@ -209,7 +203,6 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setNotice
     })
 
-    const dictation = useNativeChatDictation(textareaRef, disabled)
     // What option commands and PTY sends share to reach, and read, the agent's input line.
     const ptyCommandTarget = {
       agent,
@@ -226,8 +219,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       onSwitchToTerminal,
       paneKey,
       structuredTransport
-    })
-    const contextUsageSummary = useNativeChatContextUsageSummary(structuredTransport)
+    )
 
     // What every send does to the box once it takes the draft.
     const draftEdits = { setDraft, setCaret, clearSkillOrigin }
@@ -244,7 +236,6 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     const ptyCommandRouting = {
       ...ptyCommandTarget,
       ...sessionOptions.ptyCommandRouting,
-      answerCommandLocally,
       trackPendingSend,
       ...draftEdits,
       clearImageAttachments,
@@ -391,7 +382,6 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             isStopping={isStopping}
             afterStop={afterStop}
             attachDisabled={attachDisabled}
-            {...nativeChatDictationFieldProps(dictation)}
             imeEnterGesture={imeEnterGesture}
             {...draftEvents}
             onKeyDown={handleKeyDown}
@@ -409,7 +399,6 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             onStop={interrupt}
             sessionOptionsSurface={sessionOptions.surface}
             sessionOptionsSnapshot={sessionOptions.snapshot}
-            contextUsage={contextUsageSummary}
             sessionOptionsPickerRequest={structuredTransport?.optionPickerRequest ?? null}
             harnessSwitch={structuredTransport?.harnessSwitch ?? null}
             agent={agent}

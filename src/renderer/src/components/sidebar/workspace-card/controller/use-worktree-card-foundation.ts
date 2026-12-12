@@ -1,29 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 
 import { DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE } from '../../../../../../shared/agent-status/presentation/agent-activity-display-mode'
 import { getWorktreeCardDetails } from '../../../../../../shared/worktree/row-display/card-properties'
 import {
-  isRuntimeOwnedSshTargetId,
   parseExecutionHostId,
   toRuntimeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { getHostDisplayLabelOverrides } from '../../../../../../shared/execution-host/host-setting-overrides'
 import { getWorkspacePortsByWorktreeId } from '@/lib/workspace-ports/workspace-port-groups'
-import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
-import { hydrateRuntimeEnvironmentSshState } from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import {
-  useAppStoreWithHostStatuses,
   useRuntimeHostDisconnected,
   useRuntimeHostStatusSelector
 } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { isRuntimeHostKnownUnreachable } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import type { RuntimeEnvironmentStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { useAppStore } from '@/store'
-import {
-  selectRuntimeAwareSshStatus,
-  selectRuntimeAwareSshTargetLabel,
-  selectRuntimeAwareSshTargetRemoved
-} from '@/store/slices/ssh/runtime-environment-ssh-selectors'
 import {
   EMPTY_WORKSPACE_PORTS,
   shouldBeginWorktreeRename,
@@ -59,9 +50,7 @@ export function useWorktreeCardFoundation({
     deleteFolderWorkspace,
     setActiveWorktree,
     setRenamingWorktreeId,
-    fetchHostedReviewForBranch,
-    fetchIssue,
-    fetchLinearIssue
+    fetchHostedReviewForBranch
   } = getAppStoreState()
   const shouldBeginRename = useAppStore((s) =>
     shouldBeginWorktreeRename(s.renamingWorktreeId, worktree.id, renameRowKey)
@@ -191,30 +180,6 @@ export function useWorktreeCardFoundation({
       : EMPTY_WORKSPACE_PORTS
   })
 
-  // Avoid per-card host-qualified scans; twins use direct SSH status for this status-only chip.
-  const sshOwnerEnvironmentId = useAppStore((s) =>
-    repo?.connectionId ? runtimeEnvironmentIdUnlessTwin(s, worktree.id) : null
-  )
-  const sshStatus = useAppStoreWithHostStatuses((s, statuses) => {
-    // Why: runtime-owned SSH targets suppress their ssh:state-changed broadcasts, so don't show a false "disconnected" chip for them.
-    if (!repo?.connectionId || isRuntimeOwnedSshTargetId(repo.connectionId)) {
-      return null
-    }
-    return selectRuntimeAwareSshStatus(s, statuses, sshOwnerEnvironmentId, repo.connectionId)
-  })
-  useEffect(() => {
-    if (sshOwnerEnvironmentId) {
-      void hydrateRuntimeEnvironmentSshState(sshOwnerEnvironmentId).catch(() => {})
-    }
-  }, [sshOwnerEnvironmentId])
-  const isSshDisconnected = sshStatus != null && sshStatus !== 'connected'
-  // Require positive removal evidence; runtime-owned targets are absent from listTargets by design.
-  const sshTargetRemoved = useAppStoreWithHostStatuses((s, statuses) =>
-    repo?.connectionId && !isRuntimeOwnedSshTargetId(repo.connectionId)
-      ? selectRuntimeAwareSshTargetRemoved(s, statuses, sshOwnerEnvironmentId, repo.connectionId)
-      : false
-  )
-
   const parsedRepoHost = parseExecutionHostId(repo?.executionHostId)
   const runtimeOwnerEnvironmentId =
     worktree.runtimeOwnerEnvironmentId ??
@@ -239,12 +204,6 @@ export function useWorktreeCardFoundation({
     selectKnownUnreachable
   )
   const [titleRenaming, setTitleRenaming] = useState(false)
-  // Why: read the target label from its owning host's store instead of exposing HUB-private SSH metadata as client-local state.
-  const sshTargetLabel = useAppStore((s) =>
-    repo?.connectionId
-      ? selectRuntimeAwareSshTargetLabel(s, sshOwnerEnvironmentId, repo.connectionId)
-      : ''
-  )
 
   return {
     openModal,
@@ -257,8 +216,6 @@ export function useWorktreeCardFoundation({
     setRenamingWorktreeId,
     fetchHostedReviewForBranch,
     settings,
-    fetchIssue,
-    fetchLinearIssue,
     cardProps,
     agentActivityDisplayMode,
     hasProjectGroups,
@@ -275,17 +232,12 @@ export function useWorktreeCardFoundation({
     conflictOperation,
     remoteBranchConflict,
     workspacePorts,
-    sshOwnerEnvironmentId,
-    sshStatus,
-    isSshDisconnected,
-    sshTargetRemoved,
     parsedRepoHost,
     runtimeHostId,
     runtimeHostLabel,
     isRuntimeDisconnected,
     isRuntimeKnownUnreachable,
     titleRenaming,
-    setTitleRenaming,
-    sshTargetLabel
+    setTitleRenaming
   }
 }

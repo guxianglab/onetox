@@ -31,7 +31,7 @@ function bot(id: string, name: string, mascot: BotMascotId, sidebarOrder: number
     hostId: 'local',
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: mascotAvatar(mascot),
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

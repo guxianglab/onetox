@@ -17,18 +17,14 @@ export function canReadWorkspaceReferenceReview(
   if (
     sourceContext &&
     (sourceContext.hostId !== getRepoExecutionHostId(repo) ||
-      (sourceContext.repoId && sourceContext.repoId !== repo.id) ||
-      (sourceContext.accountLabel &&
-        (item.provider !== 'github' || sourceContext.accountLabel !== repo.ghAccount?.user)))
+      (sourceContext.repoId && sourceContext.repoId !== repo.id))
   ) {
     return false
   }
   const identity = sourceContext?.providerIdentity
   const identityUrl =
-    identity?.provider === 'github'
-      ? `https://${identity.host ?? 'github.com'}/${identity.owner}/${identity.repo}/pull/${item.number}`
-      : identity?.provider === 'gitlab' && identity.webUrl
-        ? `${identity.webUrl}/-/merge_requests/${item.number}`
-        : null
+    identity?.provider === 'gitlab' && identity.webUrl
+      ? `${identity.webUrl}/-/merge_requests/${item.number}`
+      : null
   return !identityUrl || isWorkspaceRepositoryAttachment({ ...item, url: identityUrl }, repo)
 }

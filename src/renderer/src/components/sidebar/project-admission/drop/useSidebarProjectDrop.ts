@@ -22,7 +22,6 @@ import { userNamedFileAccess } from '@/lib/files/access/local-file-access'
 import { listWslHostWindowsPathAccess } from '@/lib/files/os-open/windows-path-access'
 import { addOnThisComputerLabel } from '@/lib/workspace/creation/wsl-host-windows-drive-refusal-toast'
 import type { AppState } from '@/store/types'
-import { resolveWslMappedDrivePath } from '../host-selection/wsl-mapped-drive-path'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { isWslHostsSettingOn } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 
@@ -33,22 +32,15 @@ function getWslDropHosts(state: Pick<AppState, 'runtimeEnvironments' | 'settings
   )
 }
 
-/** Routes a drop; a drive mapped to a host's distro share goes to that host, any other as before. */
+/** Routes a drop onto the focused runtime host, or as a local folder. */
 export async function routeDroppedPath(path: string): Promise<SidebarProjectDropRoute> {
-  const sharePath =
-    getWslDropHosts(useAppStore.getState()).length > 0
-      ? await resolveWslMappedDrivePath(path)
-      : null
   // Why: re-read live state; a runtime can be focused while the drop is prepared.
   const state = useAppStore.getState()
-  const routeArgs = {
+  return routeSidebarProjectDrop({
     focusedRuntimeId: getFocusedDropRuntimeId(state.settings),
-    wslHosts: getWslDropHosts(state)
-  }
-  const shareRoute = sharePath ? routeSidebarProjectDrop({ ...routeArgs, path: sharePath }) : null
-  return shareRoute?.kind === 'wsl-host'
-    ? shareRoute
-    : routeSidebarProjectDrop({ ...routeArgs, path })
+    wslHosts: getWslDropHosts(state),
+    path
+  })
 }
 
 function refuseSidebarProjectDrop(route: SidebarProjectDropRoute): boolean {

@@ -10,7 +10,6 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { buildExecutionHostRegistry } from '../../../../../../shared/execution-host/execution-host-registry'
 import type {
-  EphemeralVmHostLifecycle,
   ExecutionHostHealth,
   ExecutionHostVmState
 } from '../../../../../../shared/execution-host/execution-host-health'
@@ -25,24 +24,13 @@ import type {
   SshConnectionStatus
 } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { translateHostDisplayLabel } from '../../../../runtime/hosts/display/execution-host-label'
-import {
-  isWslHostRuntimeEnvironment,
-  type PublicKnownRuntimeEnvironment
-} from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type {
   RuntimeEnvironmentStatus,
   RuntimeHostBlockedReason
 } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { WslHostStatus } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { sshConnectFailureText } from '@/ssh/ssh-host-server-status-copy'
-import {
-  getWslHostRowDetail,
-  getWslHostRowHealth,
-  getWslHostRowServerFilesMissingDetail,
-  getWslHostRowTurnedOffDetail
-} from '../../host-admission/wsl/wsl-host-row-status'
 
 export type SidebarHostOption = {
   id: ExecutionHostId
@@ -92,12 +80,6 @@ export function buildSidebarHostOptions(
     >[]
     // Apply display-label overrides consistently across sidebar host controls.
     hostLabelOverrides?: ReadonlyMap<ExecutionHostId, string>
-    wslHostStatuses?: Readonly<Record<string, WslHostStatus>>
-    /** False keeps WSL hosts' rows but marks them turned off. */
-    wslHostsEnabled?: boolean
-    /** True keeps WSL hosts' rows but marks them unable to run in this build. */
-    wslHostServerFilesMissing?: boolean
-    ephemeralVmHosts?: readonly EphemeralVmHostLifecycle[]
   },
   t?: Translate
 ): SidebarHostOption[] {
@@ -111,15 +93,6 @@ export function buildSidebarHostOptions(
       projectSshTargetIds.add(decodeURIComponent(repo.executionHostId.slice('ssh:'.length)))
     }
   }
-  const wslDistroByHostId = new Map<ExecutionHostId, { environmentId: string; distro: string }>()
-  for (const environment of args.runtimeEnvironments ?? []) {
-    if (isWslHostRuntimeEnvironment(environment)) {
-      wslDistroByHostId.set(toRuntimeExecutionHostId(environment.id), {
-        environmentId: environment.id,
-        distro: environment.orcadDeployment.distro
-      })
-    }
-  }
   const activeRuntimeHostId = args.settings?.activeRuntimeEnvironmentId?.trim()
     ? toRuntimeExecutionHostId(args.settings.activeRuntimeEnvironmentId.trim())
     : null
@@ -128,8 +101,7 @@ export function buildSidebarHostOptions(
     settings: args.settings,
     runtimeEnvironments: args.runtimeEnvironments,
     runtimeStatusByEnvironmentId: args.runtimeStatusByEnvironmentId,
-    hostLabelOverrides: args.hostLabelOverrides,
-    ephemeralVmHosts: args.ephemeralVmHosts
+    hostLabelOverrides: args.hostLabelOverrides
   }).map((host) => {
     if (host.kind === 'local') {
       return {
@@ -140,13 +112,9 @@ export function buildSidebarHostOptions(
     }
     if (host.kind === 'ssh') {
       const targetId = decodeURIComponent(host.id.slice('ssh:'.length))
-      const state = args.sshConnectionStates?.get(targetId)
       // Disconnected hosts remain listed when configured or still referenced by projects.
       return {
         ...host,
-        ...(host.health === 'error' && state
-          ? { failureReason: sshConnectFailureText(state, state.error?.trim() || host.detail, t) }
-          : {}),
         presence: configuredSshTargetIds.has(targetId)
           ? 'configured'
           : projectSshTargetIds.has(targetId)
@@ -154,42 +122,11 @@ export function buildSidebarHostOptions(
             : 'active'
       }
     }
-    const wsl = wslDistroByHostId.get(host.id)
-    const status = wsl ? args.wslHostStatuses?.[wsl.environmentId] : undefined
     return {
       ...host,
-      ...(wsl && args.wslHostServerFilesMissing === true
-        ? {
-            wslDistro: wsl.distro,
-            wslUnavailable: 'server-files-missing' as const,
-            detail: getWslHostRowServerFilesMissingDetail(t),
-            health: 'disconnected' as const
-          }
-        : wsl && args.wslHostsEnabled === false
-          ? {
-              wslDistro: wsl.distro,
-              wslUnavailable: 'turned-off' as const,
-              detail: getWslHostRowTurnedOffDetail(t),
-              health: 'disconnected' as const
-            }
-          : wsl
-            ? wslHostRowFields(wsl.distro, host.health, status, t)
-            : {}),
       presence: host.id === activeRuntimeHostId ? 'active' : 'project'
     }
   })
-}
-
-function wslHostRowFields(
-  distro: string,
-  serverHealth: ExecutionHostHealth,
-  status: WslHostStatus | undefined,
-  t: Translate | undefined
-): { wslDistro: string; detail: string; health: ExecutionHostHealth } {
-  const health = getWslHostRowHealth(serverHealth, status)
-  // #54432: disconnected with no status of its own means nothing dialed it yet, not a failure.
-  const notConnected = health === 'disconnected' && (!status || status.state === 'closed')
-  return { wslDistro: distro, detail: getWslHostRowDetail(status, t, notConnected), health }
 }
 
 export function sidebarHostDisplayLabel(host: SidebarHostOption, t: Translate = translate): string {

@@ -19,13 +19,11 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 import { addRepoBusyLabels } from './add-repo-busy-labels'
 import {
   addLocalPathsForGeneration,
-  heldByWslHostOffer,
   useDroppedLocalPathAutoAdd,
   usePickedLocalPathsAutoAdd,
   type LocalPathAddMode,
   type LocalPathAddResult,
-  type PausedLocalPathAdd,
-  type OfferWslHost
+  type PausedLocalPathAdd
 } from './add-repo-local-path-batch'
 import { runWithFinally } from '@/lib/run-with-finally'
 
@@ -45,8 +43,7 @@ export function useAddRepoLocalFolderFlow({
   showNestedRepoReview,
   onGitRepoReady,
   setIsAdding,
-  setAddProjectBusyLabel,
-  offerWslHost
+  setAddProjectBusyLabel
 }: {
   isOpen: boolean
   droppedLocalPath: string
@@ -69,8 +66,6 @@ export function useAddRepoLocalFolderFlow({
   ) => Promise<void>
   setIsAdding: (isAdding: boolean) => void
   setAddProjectBusyLabel: (label: string | null) => void
-  /** True when it held this single local path to offer running its WSL distro as a host. */
-  offerWslHost?: OfferWslHost
 }): {
   handleBrowse: () => Promise<void>
   resetLocalFolderFlow: () => void
@@ -270,7 +265,6 @@ export function useAddRepoLocalFolderFlow({
     droppedLocalPath,
     droppedLocalPathHandledRef,
     localAddGenRef,
-    offerWslHost,
     addPath: handleAddLocalPath
   })
 
@@ -279,7 +273,6 @@ export function useAddRepoLocalFolderFlow({
     pickedLocalPaths,
     pickedLocalPathsHandledRef,
     localAddGenRef,
-    offerWslHost,
     addPaths: handleAddLocalPaths,
     onUnsettled: onPickedPathsUnsettled,
     setIsAdding,
@@ -296,19 +289,11 @@ export function useAddRepoLocalFolderFlow({
         if (paths.length === 0 || gen !== localAddGenRef.current) {
           return
         }
-        const isCurrent = (): boolean => gen === localAddGenRef.current
-        if (
-          paths.length === 1
-            ? await heldByWslHostOffer(offerWslHost, paths[0], isCurrent)
-            : !isCurrent()
-        ) {
-          return
-        }
         await handleAddLocalPaths(paths, 'local_folder_picker', gen)
       },
       () => finishAddAttempt(gen)
     )
-  }, [finishAddAttempt, handleAddLocalPaths, offerWslHost, setAddProjectBusyLabel, setIsAdding])
+  }, [finishAddAttempt, handleAddLocalPaths, setAddProjectBusyLabel, setIsAdding])
 
   return { handleBrowse, resetLocalFolderFlow, handleAddLocalPath }
 }

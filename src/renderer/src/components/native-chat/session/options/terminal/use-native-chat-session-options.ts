@@ -138,8 +138,7 @@ export function useNativeChatSessionOptions(args: {
     ensureNativeChatModelEnrichment({
       agent,
       hostKey: discoveryContext.hostKey,
-      discover: () =>
-        discoverNativeChatCatalogModels(agent, discoveryContext.runtime, discoveryContext.hostKey)
+      discover: () => discoverNativeChatCatalogModels(agent, discoveryContext.runtime)
     })
     return unsubscribe
   }, [agent, discoveryContext, surface])

@@ -8,7 +8,6 @@ import { useTranslate } from '@/i18n/use-translate'
 
 type CreateProjectParentBrowserProps = {
   runtimeEnvironmentId?: string | null
-  sshTargetId?: string | null
   createParent: string
   onParentChange: (value: string) => void
   onClose: () => void
@@ -16,7 +15,6 @@ type CreateProjectParentBrowserProps = {
 
 export function CreateProjectParentBrowser({
   runtimeEnvironmentId,
-  sshTargetId,
   createParent,
   onParentChange,
   onClose
@@ -38,27 +36,15 @@ export function CreateProjectParentBrowser({
           )}
         </DialogDescription>
       </DialogHeader>
-      {sshTargetId ? (
-        <RemoteFileBrowser
-          targetId={sshTargetId}
-          initialPath={createParent || '~'}
-          onSelect={(path) => {
-            onParentChange(path)
-            onClose()
-          }}
-          onCancel={onClose}
-        />
-      ) : (
-        <RemoteFileBrowser
-          runtimeEnvironmentId={runtimeEnvironmentId as string}
-          initialPath={createParent || '~'}
-          onSelect={(path) => {
-            onParentChange(path)
-            onClose()
-          }}
-          onCancel={onClose}
-        />
-      )}
+      <RemoteFileBrowser
+        runtimeEnvironmentId={runtimeEnvironmentId as string}
+        initialPath={createParent || '~'}
+        onSelect={(path) => {
+          onParentChange(path)
+          onClose()
+        }}
+        onCancel={onClose}
+      />
     </>
   )
 }

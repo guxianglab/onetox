@@ -124,8 +124,8 @@ const WorktreeList = React.memo(function WorktreeList({
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const settings = useAppStore((s) => s.settings)
   const cardProps = useAppStore((s) => s.worktreeCardProperties)
-  const { prCache, hostedReviewCache } = useAppStore(
-    useShallow((s) => selectWorktreeListReviewCacheInputs(s, groupBy, cardProps))
+  const { hostedReviewCache } = useAppStore(
+    useShallow((s) => selectWorktreeListReviewCacheInputs(s, cardProps))
   )
   const pinnedDisplayPolicy = getPinnedWorktreeDisplayPolicy(settings)
   const defaultHostId = getSettingsFocusedExecutionHostId(settings)
@@ -162,7 +162,6 @@ const WorktreeList = React.memo(function WorktreeList({
     folderWorkspaces,
     projectGrouping,
     detectedWorktreesByRepo,
-    prCache,
     agentSendTargetWorktreeId
   })
   const visibleProjectRepoIdsBySection = useMemo(
@@ -384,7 +383,6 @@ const WorktreeList = React.memo(function WorktreeList({
         allRepoIds={rowModel.allRepoIds}
         onReorderHostSections={rowModel.handleReorderHostSections}
         onHostDragActiveChange={rowModel.setHostDragActive}
-        prCache={prCache}
         hostedReviewCache={hostedReviewCache}
         workspaceStatuses={boardStatuses}
         projectGrouping={projectGrouping}

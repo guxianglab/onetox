@@ -1,16 +1,13 @@
-import { useContext } from 'react'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
-import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
 import { BotTurnedOffLine } from '@/components/bots/BotTurnedOffLine'
 import { nativeChatBotCard } from '../../native-chat-bot-cards'
 import { nativeChatSwitchNoticeText } from './native-chat-switch-notice-text'
 import { NativeChatPermissionNextMessageRow } from './NativeChatPermissionNextMessageRow'
-import { AlertCircle, AlertTriangle, Globe, Info, Notebook } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Info, Notebook } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NativeChatForkedFromRow } from './NativeChatForkedFromRow'
 import { NativeChatHarnessSwitchedRow } from './NativeChatHarnessSwitchedRow'
-import { NativeChatAutomaticSwitchRow } from '../reasoning/NativeChatSwitchingAccountsLine'
 import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
@@ -28,8 +25,6 @@ import {
   type NativeChatNoticeTone
 } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
 import { useNativeChatOrcaStopView } from './native-chat-orca-stop-context'
-import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
-import { NativeChatInterruptedContinueButton } from '../../usage/NativeChatInterruptedContinue'
 import { nativeChatOrcaStopRowText } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-words'
 import { sayNativeChatOrcaStopTranslated } from './native-chat-orca-stop-words-text'
 import { openBotSettings } from '@/components/bots/bot-settings-open'
@@ -53,9 +48,7 @@ import { nativeChatFailureNoticeText } from './native-chat-failure-notice-text'
 import { nativeChatHostDetailText } from './native-chat-host-detail-text'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { nativeChatSignInHostWords } from '../../host-access/native-chat-sign-in-notice'
-import { NativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
-import { CODEX_BROWSER_COMPLETION_PRESENTATION } from '../../../../../../shared/agent-session/journal/codex-browser-completion'
 
 const BOT_CONTEXT_WORDS: Record<BotContextChange, () => string> = {
   soul: () => translate('components.native-chat.botContext.soul', BOT_CONTEXT_NOTE_COPY.soul),
@@ -75,8 +68,7 @@ export function NativeChatNoticeRow({
   messageId,
   timestamp = null,
   agentName,
-  hostAgentName,
-  suppressUsageLimitRow = true
+  hostAgentName
 }: {
   block: NativeChatTextBlock
   /** The transcript row's message, so a plan's code blocks keep their wrap past the row's mount. */
@@ -85,24 +77,13 @@ export function NativeChatNoticeRow({
   agentName?: string
   /** The agent's English name as its host writes it; matches host words the shown label may not. */
   hostAgentName?: string
-  /** Pure usage-limit rows live in the dock card; mixed-block system notices keep their full text. */
-  suppressUsageLimitRow?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   useTranslation()
-  const inSubagentSheet = useContext(NativeChatInSubagentSheet)
   const orcaStopView = useNativeChatOrcaStopView()
 
   if (block.presentation === NATIVE_CHAT_GOAL_CHECK_SUMMARY) {
     return <NativeChatGoalCheckNotice text={block.text} />
-  }
-
-  if (block.presentation === CODEX_BROWSER_COMPLETION_PRESENTATION) {
-    return (
-      <NativeChatEventRow icon={<Globe aria-hidden className="size-3.5" />} timestamp={timestamp}>
-        {block.text}
-      </NativeChatEventRow>
-    )
   }
 
   if (block.presentation === PULL_REQUEST_EVENT_PRESENTATION) {
@@ -116,9 +97,6 @@ export function NativeChatNoticeRow({
   }
   if (look.kind === 'harness-switched') {
     return <NativeChatHarnessSwitchedRow look={look} />
-  }
-  if (look.kind === 'automatic-switch') {
-    return <NativeChatAutomaticSwitchRow look={look} />
   }
   if (look.kind === 'divider') {
     return (
@@ -171,7 +149,7 @@ export function NativeChatNoticeRow({
   if (look.kind === 'host-status') {
     return <NativeChatHostStatusLine presentation={look.presentation} tone={block.tone} />
   }
-  if (look.kind === 'account-switch' || look.kind === 'model-fallback') {
+  if (look.kind === 'model-fallback') {
     return (
       <p className="min-w-0 max-w-full select-text text-sm text-chat-foreground-faint [overflow-wrap:anywhere]">
         {nativeChatSwitchNoticeText(look, t)}
@@ -249,19 +227,17 @@ export function NativeChatNoticeRow({
   }
   // Name Orca and its host as the stop cause; without host context, preserve the original words.
   const { orcaStop } = block
-  const { hostLabel, remoteHost, continueAvailable, wslDistro } = orcaStopView
+  const { hostLabel, remoteHost } = orcaStopView
   // A paired server with no name to show is still a remote server; its id is not a name.
   const machine =
     hostLabel ?? (remoteHost ? sayNativeChatOrcaStopTranslated('unnamedServer') : null)
   const named = orcaStop !== undefined && machine !== null
-  const continueOffered =
-    orcaStop?.turnItemId !== undefined && orcaStop.turnItemId === orcaStopView.offeredTurnItemId
   const failure = readWholeAgentSessionFailureFact(block.failure)
   const text = named
     ? nativeChatOrcaStopRowText(
         orcaStop.cause,
         machine,
-        { continueAvailable, remoteHost },
+        { continueAvailable: orcaStopView.continueAvailable, remoteHost },
         sayNativeChatOrcaStopTranslated
       )
     : nativeChatFailureNoticeText({
@@ -271,22 +247,9 @@ export function NativeChatNoticeRow({
         hostAgentName,
         hostLabel,
         remoteHost,
-        wslDistro,
         t
       })
   const failureDetail = agentSessionFailureDetailText(failure)
-  // The dock's card says the chat's current stop, and a past one leaves only Antigravity's sign-in
-  // offer; a current notice the card is not saying (e.g. a /compact's) keeps its full row.
-  // Mixed-block system messages and subagent sheets (no dock card) keep their full text and details.
-  if (
-    suppressUsageLimitRow &&
-    !inSubagentSheet &&
-    block.orcaStop === undefined &&
-    failure?.kind === 'usageLimitReached' &&
-    block.usageLimitTurnItemId !== nativeChatTranscriptUsageLimitTurnItemId(orcaStopView)
-  ) {
-    return <NativeChatNoticeAuthRecovery block={block} agentName={agentName} standalone />
-  }
   const detail = failureDetail?.trim() !== text.trim() ? failureDetail : undefined
   const shownDetail = detail && nativeChatHostDetailText(detail, t)
   const tone = named ? 'notice' : look.kind === 'line' ? look.tone : null
@@ -321,12 +284,8 @@ export function NativeChatNoticeRow({
       <div className="flex items-start gap-2">
         {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
         <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{text}</p>
-        {continueOffered ? (
-          <NativeChatInterruptedContinueButton onContinue={orcaStopView.continueNow} />
-        ) : null}
       </div>
       <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />
-      {resolved ? null : <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
       {details}
     </div>
   )

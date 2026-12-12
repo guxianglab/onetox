@@ -14,15 +14,9 @@ import { useWorktreeActivityStatus } from '../activity/use-worktree-activity-sta
 import { laneStatusWithLineage } from './worktree-card-lineage-lane-status'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store/index'
-import {
-  selectEphemeralVmWorkspaceRuntime,
-  selectEphemeralVmWorkspaceWaking
-} from '@/store/slices/ephemeral-vm/ephemeral-vm-lifecycle'
 import { selectIsSleepingWorktree } from '../../workspace-actions/sleep/use-worktree-sleep-state'
-import { getEphemeralVmHostState } from '../../../../../../shared/execution-host/execution-host-health'
-import { getVmStateLabel, VmStateIcon, WorktreeCardVmStateBadge } from './WorktreeCardVmStateBadge'
 import type { WorktreeCardPrDisplay } from '../review/worktree-card-pr-display'
-import { ReviewIcon } from '@/components/github/review-status-icon'
+import { ReviewIcon } from '../review/review-status-icon'
 import { getReviewStatusLabel, STALE_REVIEW_SHIMMER } from '../review/worktree-review-presentation'
 import { handleShimmerAnimationStart } from '@/components/ui/shared-animation-clock'
 import type { WorkspaceReviewChecksSummary } from '../../../../../../shared/workspace-attachments/workspace-review-checks'

@@ -23,24 +23,8 @@ export type NativeChatSignInNoticeView = {
 
 export function nativeChatNotSignedInSentence(
   agentName: string,
-  t: Translate = translate,
-  setup?: Pick<NativeChatHostSetup, 'signInAccountLabel' | 'switchedToSignInAccount'> | null
+  t: Translate = translate
 ): string {
-  const account = setup?.signInAccountLabel?.trim()
-  if (account) {
-    if (setup?.switchedToSignInAccount) {
-      return t(
-        'components.native-chat.signInNotice.switchedAccountNotSignedIn',
-        "Orca switched this chat to {{account}}, which isn't signed in.",
-        { account }
-      )
-    }
-    return t(
-      'components.native-chat.signInNotice.notSignedInOnAccount',
-      "{{agent}} isn't signed in on {{account}}.",
-      { agent: agentName, account }
-    )
-  }
   return t('components.native-chat.signInNotice.notSignedIn', "{{agent}} isn't signed in.", {
     agent: agentName
   })
@@ -88,7 +72,6 @@ export function nativeChatSignInNoticeView(
   if (signIn.signedIn) {
     return { signedIn: true, button: null }
   }
-  // Pi and OMP open their CLI; the user still types its login command there.
   const slashCommand =
     signIn.loginCommand && entry && 'slashCommand' in entry ? entry.slashCommand : null
   return {
@@ -97,7 +80,7 @@ export function nativeChatSignInNoticeView(
       label: signIn.signingIn
         ? t('components.native-chat.claudeSignIn.signingIn', 'Signing in…')
         : t('components.native-chat.signInNotice.signIn', 'Sign in'),
-      description: signInDescription(entry, signIn, t),
+      description: signInDescription(signIn, t),
       busy: signIn.signingIn,
       onClick: signIn.signIn
     },
@@ -114,29 +97,9 @@ export function nativeChatSignInNoticeView(
   }
 }
 
-function signInDescription(
-  entry: ReturnType<typeof agentSessionSetupFor>,
-  signIn: NativeChatSignIn,
-  t: Translate
-): string {
-  if (!signIn.loginCommand && entry?.agent === 'codex') {
-    return t(
-      'components.native-chat.signInNotice.signsInCodexAccount',
-      'Signs in this Codex account'
-    )
-  }
-  if (!signIn.loginCommand) {
-    return t(
-      'components.native-chat.signInNotice.signsInClaudeAccount',
-      'Signs in this Claude account'
-    )
-  }
-  // Claude's system login is a wrapper script; name the command the user would recognize if raw.
-  const command =
-    entry?.agent === 'claude' && signIn.loginCommand.includes('ORCA_CLAUDE_INJECTED_CONFIG_DIR')
-      ? entry.loginCommand.join(' ')
-      : signIn.loginCommand
+function signInDescription(signIn: NativeChatSignIn, t: Translate): string {
+  // The retained agents sign in by running their CLI's login command in a terminal.
   return t('components.native-chat.signInNotice.runsCommand', 'Runs {{command}} in a terminal', {
-    command
+    command: signIn.loginCommand
   })
 }

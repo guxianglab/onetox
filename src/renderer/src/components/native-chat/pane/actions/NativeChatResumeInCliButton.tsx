@@ -9,7 +9,7 @@ import {
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useTranslate } from '@/i18n/use-translate'
-import { AI_VAULT_AGENTS } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   runNativeChatCliFork,
   useNativeChatCliForkPending
@@ -75,7 +75,7 @@ export function NativeChatResumeInCliButton({
   const pending = useNativeChatCliForkPending(
     executionHostScope ? { executionHostScope, sessionId: nativeChat.sessionId } : null
   )
-  const agent = AI_VAULT_AGENTS.find((candidate) => candidate === nativeChat.agent)
+  const agent = isTuiAgent(nativeChat.agent) ? nativeChat.agent : null
   const label = t(
     'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
     'Continue in terminal'

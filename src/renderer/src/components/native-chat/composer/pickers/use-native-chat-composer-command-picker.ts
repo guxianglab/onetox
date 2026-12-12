@@ -100,8 +100,6 @@ export function useNativeChatComposerCommandPicker(
   const picker = { ...listed, completeItem }
   const resume = useNativeChatResumeCommand({
     structuredTransport,
-    agent,
-    terminalTabId,
     picker,
     editor,
     setNotice

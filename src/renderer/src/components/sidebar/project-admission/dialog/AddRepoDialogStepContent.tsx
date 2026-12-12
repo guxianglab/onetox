@@ -1,17 +1,11 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { CloneStep } from './AddRepoCloneStep'
-import { RemoteStep } from './AddRepoRemoteStep'
-import { useServerSshProjects } from '../host-selection/use-server-ssh-projects'
 import { CreateStep } from './AddRepoCreateStep'
 import { AddRepoLocalStartStep } from './AddRepoStartSteps'
 import { AddRepoServerPathStartStep } from './AddRepoServerStartStep'
 import { AddRepoNestedImportStep } from '../nested-import/AddRepoNestedImportStep'
 import type { AddRepoDialogStep } from './add-repo-dialog-types'
 import type { NestedRepoScanResult } from '../../../../../../shared/project/groups/project-group-types'
-import type {
-  SshConnectionState,
-  SshTarget
-} from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { GitAvailability } from '../create/create-project-defaults'
 import type { CloneFolderOverride } from '../clone-folder/use-clone-folder-override'
 
@@ -25,8 +19,6 @@ type AddRepoDialogStepContentProps = {
   nestedScanInProgress: boolean
   nestedScanId: string | null
   serverPath: string
-  /** The path came from Windows' picker or an Explorer drop, so the host's browser is skipped. */
-  serverPathPrefilled?: boolean
   directEntry?: boolean
   isAddingServerPath: boolean
   cloneUrl: string
@@ -35,12 +27,7 @@ type AddRepoDialogStepContentProps = {
   cloneFolder: CloneFolderOverride | null
   cloneProgress: { phase: string; percent: number } | null
   isCloning: boolean
-  sshTargets: (SshTarget & { state?: SshConnectionState })[]
-  selectedTargetId: string | null
   selectedHostLabel?: string | null
-  remotePath: string
-  remoteError: string | null
-  isAddingRemote: boolean
   nestedScan: NestedRepoScanResult | null
   nestedIsSsh?: boolean
   nestedSelectedPaths: Set<string>
@@ -62,14 +49,9 @@ type AddRepoDialogStepContentProps = {
   onBrowse: () => void
   onOpenCloneStep: () => void
   onOpenCreateStep: () => void
-  onOpenRemoteStep: (targetId?: string | null) => void
   onStopNestedScan: () => void
   onServerPathChange: (path: string) => void
   onAddServerPath: (kind: 'git' | 'folder') => void
-  onSelectTarget: (id: string) => void
-  onRemotePathChange: (path: string) => void
-  onAddRemoteRepo: () => void
-  onConnectTarget: (id: string) => Promise<void>
   onCloneUrlChange: (url: string) => void
   onCloneDestinationChange: (destination: string) => void
   onCloneFolderNameChange: (name: string) => void
@@ -95,7 +77,6 @@ export function AddRepoDialogStepContent({
   nestedScanInProgress,
   nestedScanId,
   serverPath,
-  serverPathPrefilled = false,
   directEntry = false,
   isAddingServerPath,
   cloneUrl,
@@ -104,12 +85,7 @@ export function AddRepoDialogStepContent({
   cloneFolder,
   cloneProgress,
   isCloning,
-  sshTargets,
-  selectedTargetId,
   selectedHostLabel,
-  remotePath,
-  remoteError,
-  isAddingRemote,
   nestedScan,
   nestedIsSsh,
   nestedSelectedPaths,
@@ -130,14 +106,9 @@ export function AddRepoDialogStepContent({
   onBrowse,
   onOpenCloneStep,
   onOpenCreateStep,
-  onOpenRemoteStep,
   onStopNestedScan,
   onServerPathChange,
   onAddServerPath,
-  onSelectTarget,
-  onRemotePathChange,
-  onAddRemoteRepo,
-  onConnectTarget,
   onCloneUrlChange,
   onCloneDestinationChange,
   onCloneFolderNameChange,
@@ -152,14 +123,7 @@ export function AddRepoDialogStepContent({
   onPickCreateParent,
   onCreate
 }: AddRepoDialogStepContentProps): React.JSX.Element | null {
-  // The selected server owns the SSH hosts eligible for project creation.
-  const serverSsh = useServerSshProjects(
-    activeRuntimeEnvironmentId ?? null,
-    selectedHostLabel ?? null,
-    onOpenRemoteStep
-  )
-  // Server-owned SSH hosts need their paired server; return to Start if it disappears.
-  if (step === 'add' || (step === 'remote' && !serverSsh)) {
+  if (step === 'add') {
     return (
       <AddRepoLocalStartStep
         notice={windowsDriveNotice}
@@ -171,10 +135,8 @@ export function AddRepoDialogStepContent({
         hostSelector={hostSelector}
         actionsDisabled={actionsDisabled}
         browseHostKind={browseHostKind}
-        offersServerSshHosts={serverSsh !== null}
         onBrowse={onBrowse}
         onOpenCloneStep={onOpenCloneStep}
-        onOpenRemoteStep={onOpenRemoteStep}
         onOpenCreateStep={onOpenCreateStep}
         onStopNestedScan={onStopNestedScan}
       />
@@ -190,29 +152,11 @@ export function AddRepoDialogStepContent({
         isAddingServerPath={isAddingServerPath}
         addProjectBusyLabel={addProjectBusyLabel}
         hostSelector={hostSelector}
-        initialBrowsing={!(serverPathPrefilled && serverPath.trim())}
         directEntry={directEntry}
         onServerPathChange={onServerPathChange}
         onAddServerPath={onAddServerPath}
         onOpenCloneStep={onOpenCloneStep}
         onOpenCreateStep={onOpenCreateStep}
-      />
-    )
-  }
-
-  if (step === 'remote' && serverSsh) {
-    return (
-      <RemoteStep
-        sshTargets={sshTargets}
-        selectedTargetId={selectedTargetId}
-        remotePath={remotePath}
-        remoteError={remoteError}
-        isAddingRemote={isAddingRemote}
-        onSelectTarget={onSelectTarget}
-        onRemotePathChange={onRemotePathChange}
-        onAdd={onAddRemoteRepo}
-        onConnectTarget={onConnectTarget}
-        server={serverSsh}
       />
     )
   }

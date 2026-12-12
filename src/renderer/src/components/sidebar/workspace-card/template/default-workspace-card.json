@@ -66,11 +66,6 @@
                   "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
                 },
                 {
-                  "el": "SshControl",
-                  "when": "host.kind == 'ssh'",
-                  "props": { "iconOnly": "=!vars.classic" }
-                },
-                {
                   "el": "RuntimeHostMark",
                   "when": "host.kind == 'runtime' && place.lineHostLabel == null && (!vars.v2 || !vars.hostBadge)"
                 },

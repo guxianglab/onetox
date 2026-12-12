@@ -23,17 +23,12 @@ import {
   useNativeChatInBotChat
 } from '../../messages/rows/native-chat-bot-answer-context'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
-import { nativeChatUsageLimitNoticeDraws } from './native-chat-usage-limit-notice-row'
-import { useNativeChatOrcaStopView } from '../../messages/notices/native-chat-orca-stop-context'
-import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
 import {
   NO_LEAVING_TURNS,
   useNativeChatQuietTurnLeave
 } from '../turns/use-native-chat-quiet-turn-leave'
 
 /** Choose slots/activity together so reasoning shown by the activity line never also gets a transcript row. */
-
-const ALWAYS_DRAW_USAGE_LIMIT = (): boolean => true
 
 const NO_ROWS: readonly NativeChatMessage[] = []
 export function useNativeChatTranscriptSlots({
@@ -42,7 +37,7 @@ export function useNativeChatTranscriptSlots({
   ...input
 }: Omit<
   NativeChatTranscriptSlotsInput,
-  'liveReasoningId' | 'workers' | 'usageLimitNoticeDraws' | 'agentName'
+  'liveReasoningId' | 'workers' | 'agentName'
 > & {
   /** `messages` as of their last change other than a streaming reply's text, row for row. */
   structureMessages?: readonly NativeChatMessage[]
@@ -66,16 +61,6 @@ export function useNativeChatTranscriptSlots({
 } {
   const visualOwner = useContext(NativeChatVisualOwnerContext)
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
-  const orcaStopView = useNativeChatOrcaStopView()
-  const transcriptUsageLimitTurn = nativeChatTranscriptUsageLimitTurnItemId(orcaStopView)
-  // Subagent sheets have no dock card of their own, so keep their usage-limit rows visible.
-  const usageLimitNoticeDraws = useMemo<((message: NativeChatMessage) => boolean) | undefined>(
-    () =>
-      inSubagentSheet
-        ? ALWAYS_DRAW_USAGE_LIMIT
-        : nativeChatUsageLimitNoticeDraws(transcriptUsageLimitTurn),
-    [inSubagentSheet, transcriptUsageLimitTurn]
-  )
   const workers = useNativeChatWorkers()
   const botChat = useNativeChatInBotChat()
   const botAnswers = useContext(NativeChatBotAnswerContext) || botChat
@@ -187,7 +172,6 @@ export function useNativeChatTranscriptSlots({
       leavingTurnKeys,
       botAnswers,
       botChat,
-      usageLimitNoticeDraws,
       unfoldBotUpdates: unfoldedForFind,
       inSubagentSheet,
       foldedRequestMail,
@@ -201,7 +185,6 @@ export function useNativeChatTranscriptSlots({
       foldedRequestMail,
       timedRows,
       leavingTurnKeys,
-      usageLimitNoticeDraws,
       workers,
       expandedTurnKeys,
       imageSources,

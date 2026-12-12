@@ -48,7 +48,7 @@ import { NativeChatSurface, NativeChatSurfaceFindBar } from './NativeChatSurface
 import { runNativeChatTerminalPaneShortcut } from './pane/routing/native-chat-pane-shortcut'
 import { useNativeChatFileLinkContext } from './links/actions/use-native-chat-file-link-context'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
-import { useNativeChatLocalCommandAnswer } from './session/options/terminal/use-native-chat-local-command-answer'
+import { useNativeChatDeliveryProjection } from './session/terminal/delivery/use-native-chat-delivery-projection'
 import { useNativeChatImageRuntimeContext } from './media/images/native-chat-image-runtime-context'
 
 export function NativeChatResolvedView({
@@ -147,10 +147,7 @@ export function NativeChatResolvedView({
     session,
     commandMarkers
   )
-  // Why: answer from the conversation the pane shows, so a `/clear` sent here reads as reset.
-  const answerLocally = useNativeChatLocalCommandAnswer(agent, sessionAfterCommandBoundaries)
-  const launchPromptDeliveryNotices = useNativeChatLaunchPromptDeliveryNotice(
-    paneLaunchPrompt?.failed ? launchPromptMessage?.id : null,
+  const launchPromptDeliveryNotices = useNativeChatLaunchPromptDeliveryNotice(    paneLaunchPrompt?.failed ? launchPromptMessage?.id : null,
     sessionAfterCommandBoundaries.messages
   )
   // Why memoized: a fresh map each render would re-render every memoized transcript row.
@@ -357,7 +354,6 @@ export function NativeChatResolvedView({
               optimisticSendOutcome={delivery}
               onSlashCommand={onSlashCommand}
               onSubmitted={revealLatest}
-              answerCommandLocally={answerLocally}
               onSwitchToTerminal={onSwitchToTerminal}
               launchSeed={{ ...launchDraftSignal, ownsTabWideLaunchDraft, readTerminalDraft }}
               recallSource={{ messages: sessionWithPending.messages, commands: commandMarkers }}

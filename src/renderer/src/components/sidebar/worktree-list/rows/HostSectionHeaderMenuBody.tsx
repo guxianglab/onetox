@@ -1,15 +1,5 @@
 import React, { useCallback, useState } from 'react'
-import {
-  AlertTriangle,
-  Link2,
-  Pencil,
-  Plug,
-  Play,
-  PlugZap,
-  RefreshCw,
-  Settings2,
-  Trash2
-} from 'lucide-react'
+import { AlertTriangle, Link2, Pencil, RefreshCw, Settings2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenuContent,
@@ -22,18 +12,14 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { sshConnectVerb } from '@/ssh/ssh-connect-verb'
-import { formatSshUserFacingError } from '@/components/settings/ssh/targets/ssh-user-facing-error'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { runtimePairingRepairRoute } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { describeRuntimeCompatBlock } from '@/runtime/hosts/display/runtime-host-copy'
-import { startWslHostAndReloadProjects } from '@/runtime/hosts/wsl/wsl-host-user-start'
 import { clearRuntimeCompatibilityCache } from '@/runtime/rpc/compatibility/runtime-compatibility-cache'
 import { unwrapRuntimeRpcResult } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { HostHeaderRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import { buildHostHeaderMenuModel } from '../../host-lifecycle/host-header-menu-items'
-import { selectStartableStoppedWslDistro } from '../../../wsl-host-stopped/use-stopped-wsl-host'
 import { HostRenameDialog } from '../../host-lifecycle/HostRenameDialog'
 import { HostRemoveDialog } from '../../host-lifecycle/HostRemoveDialog'
 import { RuntimeRepairDialog } from '../../../runtime-access/RuntimeRepairDialog'
@@ -60,8 +46,6 @@ function openManageHost(row: HostHeaderRow): void {
       repoId: null,
       sectionId: parsed?.kind === 'runtime' ? parsed.environmentId : undefined
     })
-  } else if (row.kind === 'ssh') {
-    state.openSettingsTarget({ pane: 'ssh', repoId: null, sectionId: 'ssh' })
   } else {
     state.openSettingsTarget({ pane: 'general', repoId: null })
   }
@@ -80,13 +64,6 @@ export function HostSectionHeaderMenuBody({
   const [removeOpen, setRemoveOpen] = useState(false)
   const [repairOpen, setRepairOpen] = useState(false)
   const mountedRef = useMountedRef()
-  const sshStatus = useAppStore((s) => {
-    const parsed = parseExecutionHostId(row.hostId)
-    if (parsed?.kind !== 'ssh') {
-      return null
-    }
-    return s.sshConnectionStates.get(parsed.targetId)?.status ?? null
-  })
 
   const parsedHost = parseExecutionHostId(row.hostId)
   const runtimeEnvironmentId = parsedHost?.kind === 'runtime' ? parsedHost.environmentId : null
@@ -94,61 +71,18 @@ export function HostSectionHeaderMenuBody({
     const environment = s.runtimeEnvironments.find((entry) => entry.id === runtimeEnvironmentId)
     return environment ? runtimePairingRepairRoute(environment) : 'access-link'
   })
-  const repairableWithAccessLink = repairRoute === 'access-link'
-  const stoppedWslDistro = useAppStore((s) =>
-    selectStartableStoppedWslDistro(s, runtimeEnvironmentId)
-  )
   const model = buildHostHeaderMenuModel({
     kind: row.kind,
     health: row.health,
-    sshConnected: sshStatus === 'connected',
     compatibility: row.compatibility,
     blockedReason: row.blockedReason,
-    repairableWithAccessLink,
-    wslDistroStopped: stoppedWslDistro !== null
+    repairableWithAccessLink: repairRoute === 'access-link'
   })
   const removalTarget = resolveHostRemoval(row.hostId)
 
   const handleManage = useCallback(() => {
     openManageHost(row)
   }, [row])
-
-  const runSshAction = useCallback(
-    async (action: 'connect' | 'disconnect') => {
-      const parsed = parseExecutionHostId(row.hostId)
-      if (parsed?.kind !== 'ssh') {
-        return
-      }
-      onBusyChange(true)
-      await runWithFinally(
-        async () => {
-          try {
-            await window.api.ssh[action]({ targetId: parsed.targetId })
-          } catch (err) {
-            toast.error(
-              err instanceof Error
-                ? formatSshUserFacingError(err.message)
-                : action === 'connect'
-                  ? translate(
-                      'auto.components.sidebar.HostSectionHeaderMenu.2c29e2de68',
-                      'Connection failed'
-                    )
-                  : translate(
-                      'auto.components.sidebar.HostSectionHeaderMenu.bf07aee59e',
-                      'Disconnect failed'
-                    )
-            )
-          }
-        },
-        () => {
-          if (mountedRef.current) {
-            onBusyChange(false)
-          }
-        }
-      )
-    },
-    [mountedRef, onBusyChange, row.hostId]
-  )
 
   const handleCheckConnection = useCallback(async () => {
     const parsed = parseExecutionHostId(row.hostId)
@@ -220,19 +154,6 @@ export function HostSectionHeaderMenuBody({
             <DropdownMenuSeparator />
           </>
         )}
-        {model.actions.includes('wsl-start') && runtimeEnvironmentId && (
-          <>
-            <DropdownMenuItem
-              onSelect={() => void startWslHostAndReloadProjects(runtimeEnvironmentId)}
-            >
-              <Play className="size-3.5" />
-              {t('components.native-chat.hostOutage.startDistro', 'Start {{distro}}', {
-                distro: stoppedWslDistro
-              })}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </>
-        )}
         {model.blocked && (
           <>
             <Tooltip>
@@ -259,18 +180,6 @@ export function HostSectionHeaderMenuBody({
           <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
             <Pencil className="size-3.5" />
             {t('auto.components.sidebar.HostSectionHeaderMenu.8d1e2f3a4b', 'Rename…')}
-          </DropdownMenuItem>
-        )}
-        {model.actions.includes('ssh-reconnect') && (
-          <DropdownMenuItem onSelect={() => void runSshAction('connect')}>
-            <Plug className="size-3.5" />
-            {sshConnectVerb(sshStatus, t)}
-          </DropdownMenuItem>
-        )}
-        {model.actions.includes('ssh-disconnect') && (
-          <DropdownMenuItem onSelect={() => void runSshAction('disconnect')}>
-            <PlugZap className="size-3.5" />
-            {t('auto.components.sidebar.HostSectionHeaderMenu.59b553e2aa', 'Disconnect')}
           </DropdownMenuItem>
         )}
         {model.actions.includes('runtime-check-connection') && (
@@ -311,7 +220,7 @@ export function HostSectionHeaderMenuBody({
           name={row.label}
         />
       )}
-      {removalTarget && (
+      {removalTarget?.kind === 'runtime' && (
         <HostRemoveDialog
           open={removeOpen}
           onOpenChange={setRemoveOpen}

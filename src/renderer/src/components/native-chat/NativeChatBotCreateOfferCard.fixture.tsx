@@ -19,7 +19,7 @@ function makeBot(id: string, name: string, createdAt: number, avatar: string | n
     hostId: 'local',
     folder: id,
     folderWorkspaceId: `fw-${id}`,
-    agent: 'claude',
+    agent: 'opencode',
     avatar,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -96,7 +96,7 @@ const remoteOffer: BotCreateOfferRecord = {
   proposal: {
     ...ledger.proposal,
     destination: { version: 1, label: 'bot-server', installationId },
-    agent: 'claude'
+    agent: 'opencode'
   }
 }
 const detailedRemoteOffer: BotCreateOfferRecord = {
@@ -113,7 +113,7 @@ const remoteLaunchOffer: BotCreateOfferRecord = {
   ...detailedRemoteOffer,
   proposal: {
     ...detailedRemoteOffer.proposal,
-    launch: { model: 'claude-opus-4-8', options: { effort: 'medium' } }
+    launch: { model: 'opencode-opus-4-8', options: { effort: 'medium' } }
   }
 }
 const remoteReceipt: BotOfferSourceState = {
@@ -207,7 +207,7 @@ function remoteFixture(
           return {
             id: 'agents',
             ok: true,
-            result: { agents: ['claude'], unavailable: {} },
+            result: { agents: ['opencode'], unavailable: {} },
             _meta: { runtimeId: serverId }
           }
         }
