@@ -15,6 +15,7 @@ import { isHookRequestTruncatedError } from '../../../shared/agent-hook-listener
 import { clearAllListenerCaches } from '../../../shared/agent-hook-listener/listener-state'
 import { trackEmptyPaneKeyHook } from './server-transport-rules'
 import { OPENCODE_STARTUP_PROMPT_CLAIM_PATH } from '../../../shared/agent-launch/startup/opencode-startup-prompt'
+import { AgentHookServerStatusHookLifecycle } from './server-status-hook-lifecycle'
 
 import type { HookServerStartOptions } from './server-types'
 
