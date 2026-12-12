@@ -1,28 +1,19 @@
 // Install the import-free hook before react-dom reads it during evaluation; the observer below wraps a per-commit property and can load later.
 import './diagnostics/react-commits/react-devtools-commit-hook-shim'
-import './diagnostics/react-commits/react-commit-cascade-observer'
 import './assets/main.css'
 
 import { StrictMode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  getEnterpriseBrandConfig,
-  isEnterpriseEdition,
-  isEnterpriseFeatureEnabled
-} from '../../shared/enterprise'
+import { getEnterpriseBrandConfig, isEnterpriseEdition } from '../../shared/enterprise'
 import App from './App'
 import { RecoverableRenderErrorBoundary } from './components/error-boundaries/RecoverableRenderErrorBoundary'
-import { installRendererCrashDiagnostics } from './diagnostics/crash-reporting/crash-diagnostics'
-import { recordRendererCrashBreadcrumb } from './diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { installAutomationHostDiagnostic } from './components/automations/hosts/automation-host-diagnostics'
 import {
   applyCachedPluginAppTheme,
   applyDocumentTheme,
   readCachedPluginAppTheme
 } from './app-shell/appearance/document-theme'
-import { installTypingLatencyDiagnostic } from './diagnostics/typing-latency/diagnostic'
 import { installFocusedHostGestureWake } from './runtime/rpc/calls/focused-host-gesture-wake'
-import { installRelayedWslHostStatuses } from './runtime/hosts/relayed-wsl-hosts/relayed-wsl-host-status-install'
 import { installAppKeyboardRouter } from './lib/keyboard/app-keyboard-router'
 import { installOwnerNoticeSound } from './attention/owner-notice-sound'
 import { I18nProvider } from './i18n/I18nProvider'
@@ -47,17 +38,7 @@ import.meta.hot?.dispose(disposeBodyOverlayAttributes)
 if (isEnterpriseEdition()) {
   document.title = getEnterpriseBrandConfig().appName
 }
-if (isEnterpriseFeatureEnabled('crashReporting')) {
-  recordRendererCrashBreadcrumb('renderer_bootstrap_started', { dev: import.meta.env.DEV })
-  installRendererCrashDiagnostics()
-}
-if (isEnterpriseFeatureEnabled('perfNotices')) {
-  installTypingLatencyDiagnostic()
-}
 installFocusedHostGestureWake()
-if (isEnterpriseFeatureEnabled('wslHosts')) {
-  import.meta.hot?.dispose(installRelayedWslHostStatuses())
-}
 installAppKeyboardRouter()
 installOwnerNoticeSound()
 installAutomationHostDiagnostic()
@@ -77,7 +58,6 @@ import.meta.hot?.dispose(() => browserClientPageRenderer?.dispose())
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {
-  recordRendererCrashBreadcrumb('renderer_root_missing')
   throw new Error('Renderer root element not found.')
 }
 
@@ -107,7 +87,6 @@ getOrCreateRendererRoot(rootElement, import.meta.hot?.data).render(
     </I18nProvider>
   </StrictMode>
 )
-recordRendererCrashBreadcrumb('renderer_bootstrap_rendered')
 
 // Defer pane-webgl-renderer and the 243KB WebGL addon until after first render; keeps pane-manager off boot’s import graph (matches web/main.tsx).
 void import('./lib/pane-manager/terminal-rendering/pane-webgl-renderer')

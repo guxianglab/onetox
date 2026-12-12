@@ -2,7 +2,6 @@ import type { ComposerModel } from '../composer-model'
 
 type SourceIdentityActionsInput = Pick<
   ComposerModel,
-  | 'applyLinkedWorkItem'
   | 'branchAutoNameRef'
   | 'branchIntent'
   | 'branchNameOverride'
@@ -17,8 +16,6 @@ type SourceIdentityActionsInput = Pick<
   | 'setBranchNameOverridePreservesNameEdits'
   | 'setCreateError'
   | 'setForkPushWarning'
-  | 'setLinkDebouncedQuery'
-  | 'setLinkDirectItem'
   | 'setLinkPopoverOpen'
   | 'setLinkQuery'
   | 'setLinkedGitLabIssue'
@@ -39,14 +36,11 @@ import {
   getLinkedWorkItemSuggestedName,
   getLinkedWorkItemWorkspaceName
 } from '../../../../../shared/workspace/naming/workspace-name'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import { shouldApplyWorkspaceSourceAutoName } from '../../../../../shared/new-workspace/workspace-source'
-import { isLinearLinkedWorkItem } from '@/lib/work-items/linear/linear-linked-work-item'
 import { resolveComposerManualBranchNameChange } from '../../../../../shared/new-workspace/composer-branch-selection'
 
 export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
   const {
-    applyLinkedWorkItem,
     branchAutoNameRef,
     branchIntent,
     branchNameOverride,
@@ -61,8 +55,6 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
     setBranchNameOverridePreservesNameEdits,
     setCreateError,
     setForkPushWarning,
-    setLinkDebouncedQuery,
-    setLinkDirectItem,
     setLinkPopoverOpen,
     setLinkQuery,
     setLinkedGitLabIssue,
@@ -77,7 +69,7 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
     smartSourceSelectionRef
   } = input
 
-  // Clear the other provider’s hidden slots so stale identity cannot win review routing.
+  // Clear the other provider's hidden slots so stale identity cannot win review routing.
   const applyLinkedGitLabWorkItem = useCallback(
     (item: GitLabWorkItem): void => {
       smartSourceSelectionRef.current = null
@@ -98,13 +90,12 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
         title: item.title,
         url: item.url
       })
-      // Why: GitLabWorkItem.branchName lines up structurally with GitHubWorkItem's; cast to reuse the naming heuristic without forking it.
       const suggestedName = getLinkedWorkItemSuggestedName({
         type: item.type === 'mr' ? 'pr' : 'issue',
         number: item.number,
         title: item.title,
         branchName: item.branchName
-      } as unknown as GitHubWorkItem)
+      })
       const titleName = getLinkedWorkItemWorkspaceName({
         type: item.type,
         provider: 'gitlab',
@@ -145,40 +136,18 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
     ]
   )
 
-  const handleSelectLinkedItem = useCallback(
-    (item: GitHubWorkItem): void => {
-      smartSourceSelectionRef.current = null
-      applyLinkedWorkItem(item)
-      setLinkPopoverOpen(false)
-      setLinkQuery('')
-      setLinkDebouncedQuery('')
-      setLinkDirectItem(null)
-    },
-    [
-      applyLinkedWorkItem,
-      setLinkDebouncedQuery,
-      setLinkDirectItem,
-      setLinkPopoverOpen,
-      setLinkQuery,
-      smartSourceSelectionRef
-    ]
-  )
-
   const handleLinkPopoverChange = useCallback(
     (open: boolean): void => {
       setLinkPopoverOpen(open)
       if (!open) {
         setLinkQuery('')
-        setLinkDebouncedQuery('')
-        setLinkDirectItem(null)
       }
     },
-    [setLinkDebouncedQuery, setLinkDirectItem, setLinkPopoverOpen, setLinkQuery]
+    [setLinkPopoverOpen, setLinkQuery]
   )
 
   const handleRemoveLinkedWorkItem = useCallback((): void => {
     smartSourceSelectionRef.current = null
-    const removedLinearItem = isLinearLinkedWorkItem(linkedWorkItem)
     setLinkedWorkItem(null)
     setLinkedTaskSourceContext(null)
     setLinkedIssue('')
@@ -187,19 +156,9 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
     if (name === lastAutoNameRef.current) {
       lastAutoNameRef.current = ''
     }
-    if (removedLinearItem) {
-      // Unlinking a Linear issue must also release its source-owned branch override.
-      setBranchNameOverride(undefined)
-      setBranchNameOverridePreservesNameEdits(false)
-      branchAutoNameRef.current = ''
-    }
   }, [
-    linkedWorkItem,
     name,
-    branchAutoNameRef,
     lastAutoNameRef,
-    setBranchNameOverride,
-    setBranchNameOverridePreservesNameEdits,
     setForkPushWarning,
     setLinkedIssue,
     setLinkedPR,
@@ -210,7 +169,7 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
 
   const handleNameValueChange = useCallback(
     (nextName: string): void => {
-      if (nextName !== name && smartSourceSelectionRef.current?.kind === 'github-submit-lookup') {
+      if (nextName !== name && smartSourceSelectionRef.current !== null) {
         smartSourceSelectionRef.current = null
       }
       // Manual edits stop source-driven renaming until cleared.
@@ -245,7 +204,7 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
 
   const handleBranchNameOverrideChange = useCallback(
     (value: string | undefined): void => {
-      if (smartSourceSelectionRef.current?.kind === 'github-submit-lookup') {
+      if (smartSourceSelectionRef.current !== null) {
         smartSourceSelectionRef.current = null
       }
       const next = resolveComposerManualBranchNameChange({
@@ -280,7 +239,6 @@ export function useSourceIdentityActions(input: SourceIdentityActionsInput) {
 
   return {
     applyLinkedGitLabWorkItem,
-    handleSelectLinkedItem,
     handleLinkPopoverChange,
     handleRemoveLinkedWorkItem,
     handleNameValueChange,

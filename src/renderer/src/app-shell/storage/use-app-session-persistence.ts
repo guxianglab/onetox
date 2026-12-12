@@ -5,10 +5,6 @@ import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/l
 import { subscribeWorkspaceSessionHostWrites } from '../../lib/workspace/persistence/workspace-session-host-write-subscriber'
 import { buildActiveViewUnloadPatch } from '../startup/active-view-persist'
 import {
-  isIntentionalAppRestartInProgress,
-  registerUpdaterBeforeUnloadBypass
-} from '../updates/updater-beforeunload'
-import {
   buildWorkspaceSessionPayload,
   shouldPersistWorkspaceSession
 } from '../../lib/workspace/persistence/workspace-session'
@@ -33,10 +29,6 @@ import {
   isWindowCloseCheckpointInProgress
 } from '../shutdown/window-close-request-coordinator'
 import {
-  ORCA_APP_RESTART_ABORTED_EVENT,
-  ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT
-} from '../../../../shared/updater/updater-renderer-events'
-import {
   ORCA_NATIVE_UNLOAD_FAILED_EVENT,
   ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
   ORCA_RENDERER_UNLOAD_PREVENTED_EVENT
@@ -47,8 +39,6 @@ const SLEEPING_AGENT_RESUME_CAPTURE_INTERVAL_MS = 60_000
 
 /** Persist renderer sessions through per-host debounced writes and a synchronous shutdown checkpoint. */
 export function useAppSessionPersistence(): void {
-  useEffect(() => registerUpdaterBeforeUnloadBypass(), [])
-
   // Subscribe outside React: disk persistence needs no renders on tab/file/browser changes.
   useEffect(() => {
     // A remount starts from whole fields again.
@@ -99,9 +89,7 @@ export function useAppSessionPersistence(): void {
       },
       buildUiPatch: () => buildActiveViewUnloadPatch(useAppStore.getState()),
       hasDirtyOpenFiles: () => useAppStore.getState().openFiles.some((file) => file.isDirty),
-      // Allow quit fallback too; SIGKILL to escape a blocked quit loses more state (#15352).
-      isDegradableShutdownInProgress: () =>
-        isIntentionalAppRestartInProgress() || isWindowCloseCheckpointInProgress(),
+      isDegradableShutdownInProgress: () => isWindowCloseCheckpointInProgress(),
       // Relay ids left the snapshots; a stage without them (durable fallback) leaves main's as they are.
       stageBeforeUnloadSync: (args) =>
         window.api.app.stageBeforeUnloadSync(
@@ -124,11 +112,6 @@ export function useAppSessionPersistence(): void {
       ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
       shutdownCheckpoint.abortAfterCheckpointFailure
     )
-    window.addEventListener(ORCA_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
-    window.addEventListener(
-      ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
-      shutdownCheckpoint.abandonAttempt
-    )
     window.addEventListener(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT, shutdownCheckpoint.abandonAttempt)
     return () => {
       window.removeEventListener(ORCA_NATIVE_UNLOAD_FAILED_EVENT, reportNativeUnloadFailure)
@@ -136,11 +119,6 @@ export function useAppSessionPersistence(): void {
       window.removeEventListener(
         ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
         shutdownCheckpoint.abortAfterCheckpointFailure
-      )
-      window.removeEventListener(ORCA_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
-      window.removeEventListener(
-        ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
-        shutdownCheckpoint.abandonAttempt
       )
       window.removeEventListener(
         ORCA_RENDERER_UNLOAD_PREVENTED_EVENT,

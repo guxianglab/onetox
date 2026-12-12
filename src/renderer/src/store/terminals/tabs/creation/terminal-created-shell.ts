@@ -1,5 +1,5 @@
 import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
-import { getProjectRuntimeFolder } from '@/runtime/hosts/wsl/local-project-runtime-workspace'
+import { getProjectRuntimeFolder } from '@/runtime/hosts/preflight/local-folder-runtime-context'
 import { findLocalFolderWorkspaceRuntimeRepo } from '../../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { folderWorkspaceToWorktree } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
@@ -47,12 +47,7 @@ export function resolveTerminalCreatedShell(
     s.settings?.terminalWindowsShell,
     // Why: SSH PTYs ignore local Windows shell selection; a local shell icon would mislabel a remote terminal.
     isRemoteWorktree,
-    facts
-      ? facts.platform
-      : remoteConnectionId
-        ? ((s.sshConnectionStates.get(remoteConnectionId)
-            ?.remotePlatform as NodeJS.Platform | null) ?? null)
-        : null,
+    facts ? facts.platform : null,
     // Why: new terminals enter the worktree's repo-scoped WSL distro even when the global Windows shell is PowerShell/cmd.exe.
     isWslWorktree,
     facts

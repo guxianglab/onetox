@@ -1,7 +1,3 @@
-import {
-  registerLinearLinkedIssueRefresh,
-  refreshDefaultLinkedLinearIssue
-} from '../../../lib/work-items/linear/linear-linked-issue-refresh'
 import { enqueueTerminalSideEffectBatch } from '@/components/terminal-pane/pty-transport/output/terminal-side-effect-facts-handler'
 import { emitPairedBotsChanged, emitPairedBotsStreamCameBack } from '@/lib/bot-host-listing'
 import { readBotChangeScopeWithItems } from '../../../../../shared/bots/bot-change-scope'
@@ -13,14 +9,9 @@ import {
   refreshRuntimeEnvironmentCatalog,
   setRuntimeEnvironmentCatalogSource
 } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
-import {
-  applyRuntimeEnvironmentSshStateChanged,
-  hydrateRuntimeEnvironmentSshState
-} from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import { subscribeRuntimeClientEvents } from '@/runtime/rpc/subscriptions/runtime-client-events'
 import { hostsBrowserPagesFor } from '@/runtime/browser/client-hosting/browser-client-host-request-answer'
 import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
-import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import {
   getRepoExecutionHostId,
@@ -61,7 +52,6 @@ export function registerRuntimeClientIpcBridge(
   worktreeRuntime: WorktreeEventRuntime
 ): () => void {
   const { worktreeChangeRefreshQueue, activateNotifiedWorktree } = worktreeRuntime
-  const linearRefresh = registerLinearLinkedIssueRefresh(unsubs)
   let stopped = false
   unsubs.push(() => {
     stopped = true
@@ -86,11 +76,7 @@ export function registerRuntimeClientIpcBridge(
     runtimeProjectRefreshScheduler.request(environmentId)
   }
 
-  const handleRuntimeClientEvent = (
-    environmentId: string,
-    event: RuntimeClientEvent,
-    generation = getEnvironmentSshStateGeneration(environmentId)
-  ): void => {
+  const handleRuntimeClientEvent = (environmentId: string, event: RuntimeClientEvent): void => {
     if (event.type === 'notificationAttentionAcknowledged') {
       void window.api.notifications
         .acknowledgeAttention(event.acknowledgement, toRuntimeExecutionHostId(environmentId))
@@ -143,10 +129,6 @@ export function registerRuntimeClientIpcBridge(
         .fetchBrowserSessionProfiles(toRuntimeExecutionHostId(environmentId))
       return
     }
-    if (event.type === 'sshStateChanged') {
-      applyRuntimeEnvironmentSshStateChanged(environmentId, event.targetId, event.state, generation)
-      return
-    }
     const endpoint = { kind: 'environment' as const, environmentId }
     if (event.type === 'worktreesChanged') {
       if (event.sortOrderOnly !== true) {
@@ -171,12 +153,6 @@ export function registerRuntimeClientIpcBridge(
       )
       return
     }
-    if (event.type === 'linearLinkedIssueUpdated') {
-      refreshDefaultLinkedLinearIssue(event)
-      linearRefresh.handle(endpoint, event)
-      return
-    }
-    // This window builds its sidebar from its own store, never from a host's phone feed.
     if (event.type === 'sidebarInputsChanged') {
       return
     }
@@ -191,7 +167,6 @@ export function registerRuntimeClientIpcBridge(
     const runtimeRevision = getRuntimeEnvironmentRevision(environmentId)
     const isCurrent = (): boolean =>
       !stopped &&
-      generation === getEnvironmentSshStateGeneration(environmentId) &&
       runtimeGeneration === getRuntimeEnvironmentConnectionGeneration(environmentId) &&
       runtimeRevision === getRuntimeEnvironmentRevision(environmentId)
     const owned = adoptFromEndpoint(endpoint, {
@@ -229,7 +204,6 @@ export function registerRuntimeClientIpcBridge(
     getDesiredEnvironmentIds: () => getRuntimeClientEventEnvironmentIds(readSyncState()),
     getSubscriptionKey: (environmentId) => buildRuntimeClientEventEnvironmentKey([environmentId]),
     subscribe: (environmentId, onEvent, onError, isCurrent, onClose) => {
-      const sshGeneration = getEnvironmentSshStateGeneration(environmentId)
       const runtimeGeneration = getRuntimeEnvironmentConnectionGeneration(environmentId)
       const runtimeRevision = getRuntimeEnvironmentRevision(environmentId)
       void useAppStore.getState().fetchHostWorkspaceStatuses(environmentId)
@@ -237,7 +211,6 @@ export function registerRuntimeClientIpcBridge(
         environmentId,
         (event) => {
           if (
-            sshGeneration === getEnvironmentSshStateGeneration(environmentId) &&
             runtimeGeneration === getRuntimeEnvironmentConnectionGeneration(environmentId) &&
             runtimeRevision === getRuntimeEnvironmentRevision(environmentId)
           ) {
@@ -250,7 +223,6 @@ export function registerRuntimeClientIpcBridge(
             return
           }
           invalidateRuntimeClientEventReplay({
-            getSshStateReference: () => useAppStore.getState().sshStateByEnvironment,
             refreshRuntimeStatus: () => {
               const snapshot = readRuntimeStatuses().get(environmentId)?.snapshot
               if (!snapshot || snapshot.transport === 'unknown') {
@@ -263,10 +235,6 @@ export function registerRuntimeClientIpcBridge(
               emitPairedBotsStreamCameBack(environmentId)
               useAppStore.getState().recheckAgentCliUpdates({ kind: 'environment', environmentId })
             },
-            markEnvironmentSshStateStale: () =>
-              useAppStore.getState().markEnvironmentSshStateStale(environmentId),
-            hydrateEnvironmentSshState: () =>
-              hydrateRuntimeEnvironmentSshState(environmentId, { force: true }),
             sync: () => runtimeClientEventsSync.sync([environmentId])
           })
         },
@@ -297,16 +265,11 @@ export function registerRuntimeClientIpcBridge(
     requestProjectRefresh: (environmentId) =>
       // The scheduler coalesces bursts per environment.
       requestProjectRefresh(environmentId),
-    markEnvironmentSshStateStale: (environmentId) => {
-      // No-op when the environment has no SSH bucket (e.g. web client).
-      useAppStore.getState().markEnvironmentSshStateStale(environmentId)
-    },
     sync: runtimeClientEventsSync.sync
   })
   const unsubscribeRuntimeEnvironmentStore = subscribeAppStoreWithStatuses(
     runtimeEnvironmentSyncWrites(handleRuntimeEnvironmentStoreWrite)
   )
-  // Subscribe before streams start; replay invalidation can synchronously publish SSH buckets needing exactly one replacement subscription.
   runtimeClientEventsSync.sync()
   unsubs.push(runtimeClientEventsSync.stop)
   unsubs.push(runtimeProjectRefreshScheduler.stop)

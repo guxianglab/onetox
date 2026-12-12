@@ -1,13 +1,10 @@
 // Install the import-free hook before react-dom reads it during evaluation; the observer below wraps a per-commit property and can load later.
 import './diagnostics/react-commits/react-devtools-commit-hook-shim'
-import './diagnostics/react-commits/react-commit-cascade-observer'
 import './assets/main.css'
 
 import { StrictMode, useEffect } from 'react'
 import { DashboardPopoutRoot } from './components/dashboard-popout/DashboardPopoutRoot'
 import { RecoverableRenderErrorBoundary } from './components/error-boundaries/RecoverableRenderErrorBoundary'
-import { installRendererCrashDiagnostics } from './diagnostics/crash-reporting/crash-diagnostics'
-import { recordRendererCrashBreadcrumb } from './diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { applyStartupAppTheme, useAppThemePaint } from './app-shell/appearance/use-app-theme-paint'
 import { buildAppFontFamily } from './app-shell/appearance/app-font-family'
 import { applyCodeFontSmoothing } from './lib/editor/appearance/code-font-smoothing'
@@ -16,7 +13,6 @@ import { useTranslate } from './i18n/use-translate'
 import { useAppStore } from './store/index'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { getOrCreateRendererRoot } from './app-shell/startup/react-renderer-root'
-import { setReactCommitCascadeRendererSurface } from './diagnostics/react-commits/react-commit-cascade-telemetry'
 import { installOsFileDropCancellationGuard } from './lib/files/drop/os-file-drop-cancellation-guard'
 import { installBodyOverlayAttributes } from './lib/overlay-interaction/body-overlay-attributes'
 import { useReduceVisualEffects } from './hooks/theme/use-reduce-visual-effects'
@@ -26,9 +22,6 @@ import.meta.hot?.dispose(disposeOsFileDropGuard)
 const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
 import.meta.hot?.dispose(disposeBodyOverlayAttributes)
 // Each popout has a separate React root/DOM/JS context; run full renderer bootstrap despite sharing preload/window.api.
-recordRendererCrashBreadcrumb('popout_bootstrap_started', { dev: import.meta.env.DEV })
-installRendererCrashDiagnostics('dashboard-popout')
-setReactCommitCascadeRendererSurface('dashboard-popout')
 
 function applyPopoutFonts(settings: GlobalSettings | null): void {
   document.documentElement.style.setProperty(
@@ -53,7 +46,6 @@ applyPopoutFonts(startupSettings)
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {
-  recordRendererCrashBreadcrumb('popout_root_missing')
   throw new Error('Pop-out root element not found.')
 }
 
@@ -126,4 +118,3 @@ getOrCreateRendererRoot(rootElement, import.meta.hot?.data).render(
     </I18nProvider>
   </StrictMode>
 )
-recordRendererCrashBreadcrumb('popout_bootstrap_rendered')

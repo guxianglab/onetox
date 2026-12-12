@@ -6,7 +6,6 @@ import { memo, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '@/i18n/use-translate'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
-import { CrashReportDialog } from '../components/crash-report/CrashReportDialog'
 import { MarkdownTemplatePicker } from '../components/editor/markdown/documents/MarkdownTemplatePicker'
 import RecentTabSwitcher from '../components/tab-bar/recent-switcher/RecentTabSwitcher'
 import { SkillFreshnessUpdateDialogHost } from '../components/skills/freshness/SkillFreshnessUpdateDialogHost'
@@ -19,9 +18,7 @@ import { ZoomOverlay } from './chrome/ZoomOverlay'
 import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
 import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
 import { OrcaYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialogHost'
-import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
 import { useAppStore } from '../store/index'
-import { shouldMountUpdateCardForStatus } from './root-surfaces/update-notification-visibility'
 import { useLazyModalMounts } from './root-surfaces/use-lazy-modal-mounts'
 import { AppNotificationCards } from './root-surfaces/AppNotificationCards'
 import {
@@ -49,8 +46,6 @@ import {
   FeatureTipsModal,
   FeatureWallModal,
   FloatingTerminalPanel,
-  NativeChatAccountUsageDialog,
-  NodeDistMirrorDialog,
   NonGitFolderDialog,
   OnboardingFlow,
   PreservedBranchBatchReviewModal,
@@ -58,7 +53,6 @@ import {
   QuickOpen,
   SetupGuideModal,
   SetupGuideTelemetryObserver,
-  SshPassphraseDialog,
   StatusBar,
   WorkspaceCleanupDialog
 } from './root-surfaces/app-root-lazy-surfaces'
@@ -85,9 +79,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   const telemetryOptedIn = useAppStore(selectAppRootSurfaceTelemetryOptedIn)
   const statusBarVisible = useAppStore((s) => s.statusBarVisible)
   const persistedUIReady = useAppStore((s) => s.persistedUIReady)
-  const updateStatus = useAppStore((s) => s.updateStatus)
   const activeContextualTourId = useAppStore((s) => s.activeContextualTourId)
-  const hasSshCredentialRequest = useAppStore((s) => s.sshCredentialQueue.length > 0)
 
   return (
     <>
@@ -151,18 +143,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
             <ProjectAddedDialog />
           </ModalBoundary>
         ) : null}
-        {/* Root hosting prevents chat capture handlers receiving /resume and /usage dialog events. */}
-        {activeModal === 'chat-account-usage' ? (
-          <ModalBoundary boundaryId="modal.chat-account-usage" resetKey>
-            <NativeChatAccountUsageDialog />
-          </ModalBoundary>
-        ) : null}
-        {/* Opened by toast, SSH host row and terminal pane. */}
-        {activeModal === 'node-dist-mirror' ? (
-          <ModalBoundary boundaryId="modal.node-dist-mirror" resetKey>
-            <NodeDistMirrorDialog />
-          </ModalBoundary>
-        ) : null}
         {enterpriseFlags.autoUpdater ? <AgentCliUpdateFailedDialogHost /> : null}
         {/* The viewer must outlive the virtualized chat row that opened it. */}
         {activeModal === 'diagram-viewer' ? (
@@ -222,12 +202,8 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
           <ContextualTourOverlay />
         </Suspense>
       )}
-      <MacosUpdateRequirementHost />
       <AppNotificationCards
         activeView={activeView}
-        shouldMountUpdateCard={
-          enterpriseFlags.autoUpdater && shouldMountUpdateCardForStatus(updateStatus)
-        }
         chatUiHereCornerCardOpen={onboardingGate.chatUiHereCornerCardOpen}
         onChatUiHereCornerCardClose={() => onboardingGate.setChatUiHereCornerCardOpen(false)}
       />
@@ -265,30 +241,9 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
         ) : null}
         <OrcaYamlTrustDialogHost />
       </Suspense>
-      {enterpriseFlags.sshAndRemoteHosts && hasSshCredentialRequest ? (
-        <Suspense fallback={null}>
-          <ModalBoundary boundaryId="modal.ssh-passphrase" resetKey={activeModal}>
-            <SshPassphraseDialog />
-          </ModalBoundary>
-        </Suspense>
-      ) : null}
       <ModalBoundary boundaryId="modal.markdown-template-picker" resetKey={activeModal}>
         <MarkdownTemplatePicker />
       </ModalBoundary>
-      {enterpriseFlags.crashReporting ? (
-        <ModalBoundary
-          boundaryId="modal.crash-report"
-          reportAsCrash={false}
-          resetKey={activeModal}
-          title={t('auto.App.722d03aa62', 'The crash report dialog hit an error.')}
-          description={t(
-            'auto.App.acd66311dc',
-            'Use the Help menu after retrying if you still need diagnostics.'
-          )}
-        >
-          <CrashReportDialog />
-        </ModalBoundary>
-      ) : null}
       {onboardingGate.onboarding && onboardingGate.shouldRender
         ? createPortal(
             <Suspense fallback={null}>

@@ -2,67 +2,36 @@ import type { ComposerModel } from '../composer-model'
 
 type ComposerSourceContextStateInput = Pick<
   ComposerModel,
-  | 'folderSourceRepos'
   | 'decisions'
   | 'initialLinkedWorkItem'
   | 'initialName'
   | 'initialPrompt'
   | 'initialNote'
   | 'initialTaskSourceContext'
-  | 'isProjectGroupTarget'
   | 'newWorkspaceDraft'
   | 'persistDraft'
   | 'onRepoIdOverrideChange'
-  | 'projects'
-  | 'repoId'
-  | 'selectedProjectGroup'
-  | 'selectedProjectHostSetupId'
-  | 'selectedProjectId'
-  | 'selectedRepo'
-  | 'selectedRepoIsGit'
   | 'setInternalRepoId'
   | 'setPendingInitialWorkspaceTarget'
-  | 'selectedWorkspaceTarget'
 >
 
-import { useCallback, useMemo, useState } from 'react'
-import { getWorkspaceSourceProvider } from '../../../../../shared/new-workspace/workspace-source'
+import { useCallback, useState } from 'react'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
-import { getLinearLinkedWorkItemBranchName } from '@/lib/work-items/linear/linear-linked-work-item'
-import {
-  type TaskSourceContext,
-  buildTaskSourceContextFromRepo,
-  normalizeTaskSourceContext
-} from '../../../../../shared/work-items/task-source-context'
-import { resolveJiraSourceHostId } from '../../../../../shared/jira/jira-source-host'
-import {
-  normalizeGitHubLinkedWorkItem,
-  getGitHubLinkedWorkItemIdentity
-} from './source-selection-decisions'
+import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 
 export function useComposerSourceContextState(input: ComposerSourceContextStateInput) {
   const {
-    folderSourceRepos,
     decisions,
     initialLinkedWorkItem,
     initialName,
     initialPrompt,
     initialNote,
     initialTaskSourceContext,
-    isProjectGroupTarget,
     newWorkspaceDraft,
     persistDraft,
     onRepoIdOverrideChange,
-    projects,
-    repoId,
-    selectedProjectGroup,
-    selectedProjectHostSetupId,
-    selectedProjectId,
-    selectedRepo,
-    selectedRepoIsGit,
     setInternalRepoId,
-    setPendingInitialWorkspaceTarget,
-    selectedWorkspaceTarget
+    setPendingInitialWorkspaceTarget
   } = input
   const { getMatchingLinkedTaskSourceContext } = decisions
   const setRepoId = useCallback(
@@ -93,10 +62,11 @@ export function useComposerSourceContextState(input: ComposerSourceContextStateI
     persistDraft ? (newWorkspaceDraft?.attachments ?? []) : []
   )
 
-  const normalizedInitialLinkedWorkItem = normalizeGitHubLinkedWorkItem(initialLinkedWorkItem)
+  const normalizedInitialLinkedWorkItem: LinkedWorkItemSummary | null | undefined =
+    initialLinkedWorkItem
 
-  const normalizedDraftLinkedWorkItem = persistDraft
-    ? normalizeGitHubLinkedWorkItem(newWorkspaceDraft?.linkedWorkItem)
+  const normalizedDraftLinkedWorkItem: LinkedWorkItemSummary | null | undefined = persistDraft
+    ? (newWorkspaceDraft?.linkedWorkItem ?? null)
     : null
 
   const draftLinkedTaskSourceContext = persistDraft
@@ -111,122 +81,19 @@ export function useComposerSourceContextState(input: ComposerSourceContextStateI
     initialTaskSourceContext
   )
 
-  const initialLinkedWorkItemSeed =
-    normalizedInitialLinkedWorkItem &&
-    getWorkspaceSourceProvider(normalizedInitialLinkedWorkItem) === 'jira' &&
-    !initialLinkedTaskSourceContext
-      ? null
-      : normalizedInitialLinkedWorkItem
-
-  const draftLinkedWorkItemSeed =
-    normalizedDraftLinkedWorkItem &&
-    getWorkspaceSourceProvider(normalizedDraftLinkedWorkItem) === 'jira' &&
-    !draftLinkedTaskSourceContext
-      ? null
-      : normalizedDraftLinkedWorkItem
-
   const linkedWorkItemSeed = persistDraft
     ? (draftLinkedWorkItemSeed ?? initialLinkedWorkItemSeed)
     : initialLinkedWorkItemSeed
-
-  const linkedWorkItemSeedIdentity = getGitHubLinkedWorkItemIdentity(linkedWorkItemSeed)
 
   const [linkedWorkItem, setLinkedWorkItem] = useState<LinkedWorkItemSummary | null>(
     () => linkedWorkItemSeed
   )
 
-  const initialLinearBranchName = getLinearLinkedWorkItemBranchName(linkedWorkItemSeed)
-
   const [linkedTaskSourceContext, setLinkedTaskSourceContext] = useState<TaskSourceContext | null>(
     () => draftLinkedTaskSourceContext ?? initialLinkedTaskSourceContext
   )
 
-  const derivedGitHubTaskSourceContext = useMemo(() => {
-    if (
-      !linkedWorkItem ||
-      getWorkspaceSourceProvider(linkedWorkItem) !== 'github' ||
-      !selectedRepo ||
-      selectedWorkspaceTarget.status !== 'ready'
-    ) {
-      return null
-    }
-    const selectedProject = projects.find(
-      (project) => project.id === selectedWorkspaceTarget.target.projectId
-    )
-    if (selectedProject?.providerIdentity?.provider !== 'github') {
-      return null
-    }
-    return buildTaskSourceContextFromRepo({
-      provider: 'github',
-      projectId: selectedWorkspaceTarget.target.projectId,
-      repo: selectedRepo,
-      projectHostSetupId: selectedWorkspaceTarget.target.projectHostSetupId,
-      providerIdentity: selectedProject.providerIdentity
-    })
-  }, [linkedWorkItem, projects, selectedRepo, selectedWorkspaceTarget])
-
-  const taskSourceContext = linkedTaskSourceContext ?? derivedGitHubTaskSourceContext
-
-  const selectedRepoGitHubSourceContext = useMemo(() => {
-    if (!selectedRepo || !selectedRepoIsGit) {
-      return null
-    }
-    if (taskSourceContext?.provider === 'github') {
-      return taskSourceContext
-    }
-    if (selectedWorkspaceTarget.status === 'ready') {
-      const selectedProject = projects.find(
-        (project) => project.id === selectedWorkspaceTarget.target.projectId
-      )
-      return buildTaskSourceContextFromRepo({
-        provider: 'github',
-        projectId: selectedWorkspaceTarget.target.projectId,
-        repo: selectedRepo,
-        projectHostSetupId: selectedWorkspaceTarget.target.projectHostSetupId,
-        providerIdentity:
-          selectedProject?.providerIdentity?.provider === 'github'
-            ? selectedProject.providerIdentity
-            : null
-      })
-    }
-    return buildTaskSourceContextFromRepo({
-      provider: 'github',
-      projectId: selectedRepo.id,
-      repo: selectedRepo
-    })
-  }, [projects, selectedRepo, selectedRepoIsGit, selectedWorkspaceTarget, taskSourceContext])
-
-  const smartNameJiraSourceContext = useMemo(() => {
-    if (!selectedProjectId) {
-      return null
-    }
-    const sourceRepo = isProjectGroupTarget
-      ? (folderSourceRepos.find((repo) => repo.id === repoId) ?? null)
-      : selectedRepo
-    return normalizeTaskSourceContext({
-      provider: 'jira',
-      projectId: selectedProjectGroup?.id ?? selectedProjectId,
-      hostId: resolveJiraSourceHostId({
-        workspaceHostId:
-          selectedWorkspaceTarget.status === 'ready' ? selectedWorkspaceTarget.target.hostId : null,
-        groupExecutionHostId: selectedProjectGroup?.executionHostId,
-        groupConnectionId: selectedProjectGroup?.connectionId
-      }),
-      projectHostSetupId: selectedProjectGroup ? null : selectedProjectHostSetupId,
-      repoId: sourceRepo?.id ?? null,
-      providerIdentity: null,
-      accountLabel: null
-    })
-  }, [
-    folderSourceRepos,
-    isProjectGroupTarget,
-    repoId,
-    selectedProjectGroup,
-    selectedProjectHostSetupId,
-    selectedProjectId,
-    selectedRepo,
-    selectedWorkspaceTarget
-  ])
+  const taskSourceContext = linkedTaskSourceContext
 
   return {
     setRepoId,
@@ -245,15 +112,10 @@ export function useComposerSourceContextState(input: ComposerSourceContextStateI
     initialLinkedWorkItemSeed,
     draftLinkedWorkItemSeed,
     linkedWorkItemSeed,
-    linkedWorkItemSeedIdentity,
     linkedWorkItem,
     setLinkedWorkItem,
-    initialLinearBranchName,
     linkedTaskSourceContext,
     setLinkedTaskSourceContext,
-    derivedGitHubTaskSourceContext,
-    taskSourceContext,
-    selectedRepoGitHubSourceContext,
-    smartNameJiraSourceContext
+    taskSourceContext
   }
 }

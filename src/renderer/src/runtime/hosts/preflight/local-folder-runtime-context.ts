@@ -5,8 +5,9 @@ import {
   type ProjectExecutionRuntimeResolution
 } from '../../../../../shared/execution-host/project-execution-runtime'
 import { localMultiRepoFolderRuntimePreference } from '../../../../../shared/folder-workspaces/folder-workspace-runtime-preference'
+import { resolveQualifiedFolderWorkspaceResult } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
-import { getProjectRuntimeFolder } from '../wsl/local-project-runtime-workspace'
+import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { LocalProjectRuntimeWslContext } from './local-preflight-context-cache'
 
 type FolderRuntimeState = Pick<
@@ -14,6 +15,27 @@ type FolderRuntimeState = Pick<
   'activeWorktreeId' | 'projects' | 'repos' | 'settings' | 'worktreesByRepo'
 > &
   Partial<Pick<AppState, 'folderWorkspaces' | 'projectGroups' | 'activeWorkspaceExecutionHostId'>>
+
+/** The local folder workspace a `folder:` worktree id resolves to; null for any other workspace. */
+export function getProjectRuntimeFolder(
+  state: FolderRuntimeState,
+  worktreeId: string,
+  hostId?: AppState['activeWorkspaceExecutionHostId']
+) {
+  const scope = parseWorkspaceKey(worktreeId)
+  if (scope?.type !== 'folder') {
+    return null
+  }
+  const result = resolveQualifiedFolderWorkspaceResult(
+    state,
+    scope.folderWorkspaceId,
+    hostId ??
+      (worktreeId === state.activeWorktreeId
+        ? (state.activeWorkspaceExecutionHostId ?? undefined)
+        : undefined)
+  )
+  return result.kind === 'selected' ? result.value : null
+}
 
 /** A local folder spanning several repos; null for any other workspace. */
 export function getMultiRepoFolder(
