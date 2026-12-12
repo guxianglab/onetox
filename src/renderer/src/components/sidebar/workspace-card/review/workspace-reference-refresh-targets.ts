@@ -26,12 +26,12 @@ type ReferenceWorkspace = {
 }
 
 function isHostVisible(state: AppState, hostId: string): boolean {
-  const visibleHosts: readonly string[] =
+  const visibleHosts =
     state.visibleWorkspaceHostIds ??
     (state.workspaceHostScope && state.workspaceHostScope !== 'all'
       ? [state.workspaceHostScope]
       : null)
-  return !visibleHosts || visibleHosts.includes(hostId)
+  return !visibleHosts || visibleHosts.some((entry) => entry === hostId)
 }
 
 /** Workspaces the window owns whose reviews this process keeps fresh (hosted review only). */

@@ -24,7 +24,7 @@ function seedSourceProviders(): void {
     preflightStatus: {
       git: { installed: true },
       glab: { installed: true, authenticated: true },
-      gh: { installed: false }
+      gh: { installed: false, authenticated: false }
     },
     preflightStatusChecked: true,
     preflightStatusContextKey: localPreflightContextKey(getLocalPreflightContext(currentState)),
