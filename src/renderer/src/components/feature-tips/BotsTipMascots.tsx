@@ -38,20 +38,17 @@ function Paw({
   width,
   height,
   rotate,
-  fill,
-  tapping
+  fill
 }: {
   left: number
   width: number
   height: number
   rotate: number
   fill: string
-  tapping: boolean
 }): JSX.Element {
   return (
     <span
       className="bt-paw"
-      data-state={tapping ? 'tap' : 'rest'}
       style={{ left, top: 0, width, height, transform: `rotate(${rotate}deg)` }}
     >
       <span className="bt-paw-press">
@@ -73,15 +70,13 @@ function Paw({
 
 /**
  * Two of the bots peeking over the dialog's top edge: bodies behind it, paws over its edge. They
- * blink, and the monkey's paws tap as page 1's messages land. Still under reduced motion.
+ * blink. Still under reduced motion.
  */
 export function BotsTipMascots({
   open,
-  tapping,
   reducedMotion
 }: {
   open: boolean
-  tapping: boolean
   reducedMotion: boolean
 }): JSX.Element {
   const [risen, setRisen] = useState(false)
@@ -125,11 +120,11 @@ export function BotsTipMascots({
       </div>
       <div className="bt-mascot-paws" data-mascots {...on(risen)}>
         <span className="bt-mk bt-mk-monkey-paws">
-          <Paw left={0} width={30} height={18} rotate={-8} fill="#835137" tapping={tapping} />
-          <Paw left={78} width={30} height={18} rotate={8} fill="#835137" tapping={tapping} />
+          <Paw left={0} width={30} height={18} rotate={-8} fill="#835137" />
+          <Paw left={78} width={30} height={18} rotate={8} fill="#835137" />
         </span>
         <span className="bt-mk bt-mk-penguin-paws">
-          <Paw left={0} width={26} height={16} rotate={-18} fill="#1a3251" tapping={false} />
+          <Paw left={0} width={26} height={16} rotate={-18} fill="#1a3251" />
         </span>
       </div>
     </div>

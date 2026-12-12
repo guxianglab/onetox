@@ -6,7 +6,7 @@ const store = {
   settings: {
     ...getDefaultSettings('/fixture'),
     agentPermissionDefault: 'own' as const,
-    agentPermissionOverrides: { codex: 'full-access' as const, claude: 'ask' as const }
+    agentPermissionOverrides: { opencode: 'full-access' as const, dsh: 'ask' as const }
   }
 }
 

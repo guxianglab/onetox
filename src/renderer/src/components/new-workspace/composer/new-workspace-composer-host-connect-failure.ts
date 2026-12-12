@@ -2,12 +2,8 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import type { NeedsSetupProjectHostOption } from '../../../lib/workspace/creation/project-host-setup-options'
 
-export function toastHostConnectFailure(
-  action: NonNullable<NeedsSetupProjectHostOption['connectAction']>,
-  error: unknown
-): void {
+export function toastHostConnectFailure(error: unknown): void {
   const fallback = translate(
     'auto.components.NewWorkspaceComposerCard.hostConnectionFailed',
     'Connection failed'

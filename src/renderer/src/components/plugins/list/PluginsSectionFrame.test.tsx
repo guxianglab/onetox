@@ -20,7 +20,7 @@ function frameElement(
       <ActiveSettingsSectionProvider value="plugins">
         <PluginsSectionFrame
           railPage={railPage}
-          page={{ openKey, back: vi.fn() }}
+          page={{ openKey }}
           featureEnabled
           count={44}
           headerAction={null}

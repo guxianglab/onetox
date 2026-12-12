@@ -16,7 +16,7 @@ import { skillBackupLocation, type SkillBackupHost } from './skill-backup-locati
 const HOME = '/home/dev'
 const NAME = 'orca-cli'
 const SHARED = `${HOME}/.agents/skills/${NAME}`
-const FORMER = `${HOME}/.codex/skills/orca`
+const FORMER = `${HOME}/.dsh/skills/orca`
 const LOCAL: SkillBackupHost = { kind: 'local' }
 const REMOTE: SkillBackupHost = { kind: 'remote', name: 'build-box' }
 const BACKUP = `${HOME}/.agents/.orca-skill-backups/${NAME}-2026-11-22T09-14-03-512Z-4f1c2a9e-7b3d-4e8a-9c21-6d0e5f3b8a17`
@@ -137,11 +137,11 @@ export const realEdit = rowFixture([leave(SHARED, SKILL_ONLY, {})])
 /** A link that Replace would move by itself: no whole-folder line. */
 export const linkCopy = rowFixture([
   leave(
-    `${HOME}/.claude/skills/${NAME}`,
+    `${HOME}/.opencode/skills/${NAME}`,
     { kind: 'link', target: '/opt/skills/orca-cli' },
     {
       role: 'agent',
-      agents: ['claude'],
+      agents: ['opencode'],
       reason: 'other'
     }
   )
@@ -153,7 +153,7 @@ export const fileCopy = rowFixture([
 
 /** A copy under a former skill name stays visible and is never offered for Replace. */
 export const formerNameCopy = rowFixture([
-  leave(FORMER, WITH_EXTRAS, { role: 'agent', agents: ['codex'], replaceable: false })
+  leave(FORMER, WITH_EXTRAS, { role: 'agent', agents: ['dsh'], replaceable: false })
 ])
 
 // Long locales at the dialog's narrow width: the backup lines must wrap, not clip.

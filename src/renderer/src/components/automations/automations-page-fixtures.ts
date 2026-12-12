@@ -128,7 +128,8 @@ export function makeRun(overrides: Partial<AutomationRun> = {}): AutomationRun {
 export function makeRunUsage(overrides: Partial<AutomationRunUsage> = {}): AutomationRunUsage {
   return {
     status: 'known',
-    provider: 'opencode',
+    // The shared provider union is still claude/codex (shared bucket); null until it slims.
+    provider: null,
     model: 'deepseek-chat',
     inputTokens: 1_000,
     outputTokens: 500,

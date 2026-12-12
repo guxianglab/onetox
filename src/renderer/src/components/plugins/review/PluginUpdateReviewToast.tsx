@@ -18,7 +18,6 @@ import {
   requiredNewerOrca,
   type LoadedUpdate
 } from '../state/plugin-update-approval'
-import { useOrcaVersion } from '../state/use-plugin-page-navigation'
 import { PluginUpdatePublisher, PluginUpdateVersions } from './PluginUpdateIdentity'
 import { PluginUpdateAdditionList } from './PluginUpdateReview'
 import { pluginUpdateAdditions } from './plugin-update-additions'
@@ -159,7 +158,9 @@ export function PluginUpdateReviewToast({
   onResize: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const orcaVersion = useOrcaVersion()
+  // Why: the auto-updater that exposed the app version was removed, so the host version is unknown
+  // to the renderer and the "Needs Orca X" gates never fire.
+  const orcaVersion = null
   const loaded = useLoadedNotices(notices)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)

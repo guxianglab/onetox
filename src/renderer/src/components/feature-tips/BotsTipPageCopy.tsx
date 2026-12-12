@@ -1,19 +1,6 @@
 import { memo, type JSX, type ReactNode } from 'react'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { GitHubIcon } from '@/components/icons/GitHubIcon'
-import { LinearIcon } from '@/components/icons/LinearIcon'
-import slackLogo from '@/assets/connector-brands/slack.svg'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
-import { BOT_AGENTS } from '../../../../shared/bot-types'
-import { finalSentenceStop } from '../../../../shared/text/sentence-joining'
-import { FeatureTipRotatingSlot } from './FeatureTipRotatingSlot'
-
-// Product names, never translated.
-const BRAND_SLACK = 'Slack'
-const BRAND_GITHUB = 'GitHub'
-const BRAND_LINEAR = 'Linear'
 
 /** One page's copy: the title, a two-line description and three bold-lead lines. */
 function PageCopy({
@@ -66,96 +53,6 @@ function PageCopy({
     </DialogHeader>
   )
 }
-
-function AskChip({ children, dark }: { children: ReactNode; dark?: boolean }): JSX.Element {
-  return <span className={cn('bt-ask-chip', dark && 'bt-dark-tile')}>{children}</span>
-}
-
-/** Page 1's copy. `slotStart` changes each time the page starts, so its rotating names start over. */
-export const TeammatePageCopy = memo(function TeammatePageCopy({
-  active,
-  slotStart
-}: {
-  active: boolean
-  slotStart: number
-}): JSX.Element {
-  const t = useTranslate()
-  const askInLead = t('featureTips.botsTeammate.askIn', 'Anyone can ask it in')
-  const askIn = [
-    {
-      key: 'slack',
-      label: BRAND_SLACK,
-      icon: (
-        <AskChip>
-          <img src={slackLogo} alt="" />
-        </AskChip>
-      )
-    },
-    {
-      key: 'github',
-      label: BRAND_GITHUB,
-      icon: (
-        <AskChip>
-          <GitHubIcon />
-        </AskChip>
-      )
-    },
-    {
-      key: 'linear',
-      label: BRAND_LINEAR,
-      icon: (
-        <AskChip dark>
-          <LinearIcon />
-        </AskChip>
-      )
-    }
-  ]
-  return (
-    <PageCopy
-      active={active}
-      title={t('featureTips.botsTeammate.title', 'Your AI teammate')}
-      description={t(
-        'featureTips.botsTeammate.description',
-        'Ask it in a thread. It runs the work, gets it reviewed and brings back a pull request.'
-      )}
-      lines={[
-        [
-          t('featureTips.botsTeammate.alwaysOnLead', 'Always on.'),
-          t('featureTips.botsTeammate.alwaysOn', 'Picks up work while you’re away.')
-        ],
-        [
-          t('featureTips.botsTeammate.teamLead', 'Part of the team.'),
-          <>
-            {askInLead}{' '}
-            <FeatureTipRotatingSlot
-              // Page 1 shown again starts its names over.
-              key={slotStart}
-              items={askIn}
-              staticLabel={t('featureTips.botsTeammate.askInPlaces', 'Slack, GitHub or Linear')}
-            />
-            {finalSentenceStop(askInLead)}
-          </>
-        ],
-        [
-          t('featureTips.botsTeammate.learnsLead', 'Learns as it goes.'),
-          t('featureTips.botsTeammate.learns', 'Remembers what you teach it.')
-        ]
-      ]}
-      after={
-        <p className="bt-agents-row">
-          <span>{t('featureTips.botsTeammate.agents', 'Works with the agents you use')}</span>
-          <span className="bt-agents-marks">
-            {BOT_AGENTS.map((agent) => (
-              <span key={agent}>
-                <AgentIcon agent={agent} size={14} />
-              </span>
-            ))}
-          </span>
-        </p>
-      }
-    />
-  )
-})
 
 export const ItemsPageCopy = memo(function ItemsPageCopy({
   active

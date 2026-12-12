@@ -13,9 +13,6 @@ function getPrimaryBusyLabel(action: FeatureTipAction, t: Translate = translate)
   if (action === 'setup-cli') {
     return t('auto.components.feature.tips.FeatureTipActions.installing', 'Installing...')
   }
-  if (action === 'enable-session-search') {
-    return t('auto.components.feature.tips.FeatureTipActions.turningOn', 'Turning on...')
-  }
   return t('auto.components.feature.tips.FeatureTipActions.working', 'Working...')
 }
 

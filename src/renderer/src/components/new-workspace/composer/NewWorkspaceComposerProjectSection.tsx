@@ -246,7 +246,7 @@ export function NewWorkspaceComposerProjectSection({
       {!shouldShowRunTargetPicker && ephemeralVmRecipeError ? (
         <p className="whitespace-pre-line text-2xs text-destructive">{ephemeralVmRecipeError}</p>
       ) : null}
-      {selectedRepoRequiresConnection && selectedRepoConnectionId ? (
+      {selectedRepoRequiresConnection && selectedRepoConnectionId && onConnectSelectedRepo ? (
         <div
           role="status"
           aria-live="polite"

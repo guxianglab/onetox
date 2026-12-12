@@ -208,7 +208,7 @@ export default function NewWorkspaceComposerCard(
         await useAppStore.getState().readRuntimeHostStatusSnapshots()
       } catch (error) {
         await useAppStore.getState().readRuntimeHostStatusSnapshots()
-        toastHostConnectFailure(action, error)
+        toastHostConnectFailure(error)
       }
     },
     []

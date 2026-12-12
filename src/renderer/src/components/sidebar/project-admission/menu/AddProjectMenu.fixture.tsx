@@ -131,7 +131,6 @@ function ComposerRunOnUbuntuFrame({
         projectDescriptionId="fixture-composer-project-desc"
         onAddProject={() => {}}
         onAddProjectEntryRequest={() => {}}
-        handleOpenRemoteHostDialog={() => {}}
         focusNameInput={() => {}}
         shouldShowRunTargetPicker
         projectHostSetupOptions={composerHosts}
@@ -139,12 +138,9 @@ function ComposerRunOnUbuntuFrame({
         selectedRepoExecutionHostId="runtime:wsl-ubuntu"
         handleProjectHostSetupChange={() => {}}
         ephemeralVmRecipes={[]}
-        handleAddSshHost={() => {}}
-        handleAddRemoteServer={() => {}}
         handleConnectRunTargetHost={async () => {}}
         handleSetLocation={() => {}}
         onConnectSelectedRepo={async () => {}}
-        sshStatusLabel="Connected"
         connectButtonLabel="Connect"
         selectedProjectName={selectedProjectId ?? ''}
       />

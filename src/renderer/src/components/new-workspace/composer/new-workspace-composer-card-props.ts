@@ -130,8 +130,9 @@ export type NewWorkspaceComposerCardProps = {
   selectedRepoConnectionId: string | null
   selectedRepoSshStatus: SshConnectionStatus | null
   selectedRepoRequiresConnection: boolean
-  selectedRepoConnectInProgress: boolean
-  onConnectSelectedRepo: () => Promise<void>
+  /** Supplied while a connect affordance exists for the selected repo; absent hides it. */
+  selectedRepoConnectInProgress?: boolean
+  onConnectSelectedRepo?: () => Promise<void>
   branchesEnabled?: boolean
   setupControlsEnabled?: boolean
   canUseSparseCheckout: boolean

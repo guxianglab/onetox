@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { WorkspaceAttachment, Worktree } from '../../../../../../shared/worktree/types'
 import type { AttachmentInputKind } from '../metadata/worktree-attachment-editing'
+import { getWorkspaceAttachmentSourceContext } from './workspace-attachment-source-result'
 import { WorkspaceAttachmentSearch } from './WorkspaceAttachmentSearch'
 
 export type WorkspaceAttachmentComposerProps = {
@@ -24,12 +25,17 @@ export function WorkspaceAttachmentComposer(
 ): React.JSX.Element {
   const [query, setQuery] = useState(props.initialInput ?? '')
   const [kind, setKind] = useState(props.initialKind)
+  const gitlabSourceContext = useMemo(
+    () => getWorkspaceAttachmentSourceContext('gitlab', props.repo, props.workspace),
+    [props.repo, props.workspace]
+  )
   const [retryGeneration, setRetryGeneration] = useState(0)
   return (
     <div data-workspace-reference-search="">
       <WorkspaceAttachmentSearch
         key={retryGeneration}
         {...props}
+        gitlabSourceContext={gitlabSourceContext}
         onRetry={() => {
           setRetryGeneration((generation) => generation + 1)
           requestAnimationFrame(() => props.inputRef.current?.focus())

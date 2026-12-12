@@ -17,7 +17,6 @@ import {
   chip,
   hover,
   hoverElement,
-  signedIn,
   PaneProbe,
   wait,
   escape
@@ -27,7 +26,6 @@ import {
 export const hoverOpenPr = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => header(),
   interact: (frame) => hover(frame, '#41230')
 })
@@ -35,7 +33,6 @@ export const hoverOpenPr = defineFixture({
 export const hoverMergedPr = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => header(),
   interact: (frame) => hover(frame, '#41188')
 })
@@ -43,7 +40,6 @@ export const hoverMergedPr = defineFixture({
 export const hoverIssue = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => header(),
   interact: (frame) => hover(frame, '#41201')
 })
@@ -52,7 +48,6 @@ export const hoverIssue = defineFixture({
 export const keyboardFocus = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => header(),
   interact: async (frame) => {
     chip(frame, '#41230').focus()
@@ -64,7 +59,6 @@ export const keyboardFocus = defineFixture({
 export const narrowPane = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => narrowHeader(),
   interact: (frame) => hover(frame, '#41230')
 })
@@ -73,7 +67,6 @@ export const narrowPane = defineFixture({
 export const hoverPassingPr = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () =>
     header([
       pr(41236, 'open', 'success', 'Share link API with expiring tokens'),
@@ -86,7 +79,6 @@ export const hoverPassingPr = defineFixture({
 export const lookupLoading = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => header([pr(LOADING, 'open', 'pending', 'Share dialog analytics events')]),
   interact: (frame) => hover(frame, `#${LOADING}`)
 })
@@ -95,7 +87,6 @@ export const lookupLoading = defineFixture({
 export const lookupFails = defineFixture({
   width: 720,
   store,
-  setup: signedIn('fail'),
   render: () => header([pr(FAILING, 'open', 'pending', 'Share dialog keyboard shortcuts')]),
   interact: (frame) => hover(frame, `#${FAILING}`)
 })
@@ -104,7 +95,6 @@ export const lookupFails = defineFixture({
 export const overflowRow = defineFixture({
   width: 420,
   store,
-  setup: signedIn(),
   render: () => header(),
   interact: async (frame) => {
     const more = [...frame.querySelectorAll<HTMLButtonElement>('button')].find((button) =>
@@ -137,7 +127,6 @@ export const noGitHubRepo = defineFixture({
 export const fileChipTooltip = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => header(),
   interact: async (frame) => {
     hoverElement(chip(frame, 'share-dialog-mock'))
@@ -164,7 +153,6 @@ export const activeTwinOnOtherHost = defineFixture({
     activeWorktreeId: `folder:${fixtureCos.folderWorkspaceId}`,
     activeWorkspaceExecutionHostId: 'runtime:studio'
   },
-  setup: signedIn(),
   render: () => header([pr(41236, 'open', 'success', 'Share link API with expiring tokens')]),
   interact: (frame) => hover(frame, '#41236')
 })
@@ -173,7 +161,6 @@ export const activeTwinOnOtherHost = defineFixture({
 export const escapeClosesCardFirst = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => <PaneProbe />,
   interact: async (frame) => {
     const target = chip(frame, '#41230')
@@ -190,7 +177,6 @@ export const escapeClosesCardFirst = defineFixture({
 export const clickOpensLink = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => <PaneProbe />,
   interact: async (frame) => {
     const target = chip(frame, '#41188')
@@ -206,7 +192,6 @@ export const clickOpensLink = defineFixture({
 export const zoomedNarrowWindow = defineFixture({
   width: 260,
   store,
-  setup: signedIn(),
   render: () => header(),
   interact: (frame) => hover(frame, '#41230')
 })
@@ -215,7 +200,6 @@ export const zoomedNarrowWindow = defineFixture({
 export const idle = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => <PaneProbe />
 })
 
@@ -224,7 +208,6 @@ export const idle = defineFixture({
 export const retryRecovers = defineFixture({
   width: 720,
   store,
-  setup: signedIn('failOnce'),
   render: () => (
     <PaneProbe
       links={[...LINKS, pr(FAILING, 'open', 'pending', 'Share dialog keyboard shortcuts')]}
@@ -237,7 +220,6 @@ export const retryRecovers = defineFixture({
 export const staleChecksOmitted = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () =>
     header([pr(STALE_CHECKS, 'open', 'success', 'Share dialog: copy-link button', now - 3 * hour)]),
   interact: (frame) => hover(frame, `#${STALE_CHECKS}`)
@@ -317,9 +299,7 @@ const WAIT_LINKS: BotItemLinkView[] = [
 
 /** The item's live waits, as the host's Activity read lists them. */
 function liveWaits(): () => void {
-  const github = signedIn()
   return () => {
-    github()
     const runtime = window.api.runtime
     const fallback = runtime.call
     const waits = [WATCH, RECHECK].map((automation) => ({

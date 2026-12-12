@@ -5,11 +5,7 @@ import { ONBOARDING_FINAL_STEP } from '../../../../shared/onboarding/onboarding-
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { EventProps } from '../../../../shared/telemetry/telemetry-event-classification'
 import type { AppState } from '@/store/types'
-import {
-  getGitHubTaskSourceStatus,
-  getLinearTaskSourceStatus,
-  type TaskSourcesExitAction
-} from './onboarding-flow-state'
+import { getGitHubTaskSourceStatus, type TaskSourcesExitAction } from './onboarding-flow-state'
 import type { StepNumber, STEPS } from './use-onboarding-flow-types'
 import { buildWindowsTerminalSnapshotPayload } from './windows-terminal-onboarding-telemetry'
 type OnboardingTelemetryArgs = {
@@ -19,8 +15,6 @@ type OnboardingTelemetryArgs = {
   paintedThemeRef: { current: GlobalSettings['theme'] }
   preflightStatus: AppState['preflightStatus']
   preflightStatusLoading: boolean
-  linearStatus: AppState['linearStatus']
-  linearStatusChecked: boolean
   /** A treatment remount waiting on settings shows a loading screen, not the step. */
   waitingForSettings: boolean
 }
@@ -32,8 +26,6 @@ export function useOnboardingFlowTelemetry({
   paintedThemeRef,
   preflightStatus,
   preflightStatusLoading,
-  linearStatus,
-  linearStatusChecked,
   waitingForSettings
 }: OnboardingTelemetryArgs) {
   const startedTrackedRef = useRef(false)
@@ -90,14 +82,15 @@ export function useOnboardingFlowTelemetry({
     ): void => {
       const payload: EventProps<'onboarding_task_sources_snapshot'> = {
         github_status: getGitHubTaskSourceStatus(preflightStatus, preflightStatusLoading),
-        linear_status: getLinearTaskSourceStatus(linearStatus, linearStatusChecked),
+        // Why: the Linear integration was removed, so its status can never leave not_connected.
+        linear_status: 'not_connected',
         exit_action: exitAction,
         duration_ms: durationMs,
         advanced_via: advancedVia
       }
       track('onboarding_task_sources_snapshot', payload)
     },
-    [linearStatus, linearStatusChecked, preflightStatus, preflightStatusLoading]
+    [preflightStatus, preflightStatusLoading]
   )
 
   const trackCurrentStepCompleted = useCallback(

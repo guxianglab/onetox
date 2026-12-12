@@ -124,7 +124,7 @@ function OPENCODELaunchField(): React.JSX.Element {
             }
           }}
           entries={[OPENCODE_ENTRY]}
-          agent="OPENCODE"
+          agent="opencode"
           value={draft}
           onPick={(_agent, next) => next && setDraft(next)}
         />
@@ -169,7 +169,7 @@ function OPENCODESettingsEffort(props: {
   return (
     <div className="min-h-[300px] w-[360px] bg-background p-4">
       <AgentChoiceControls
-        agent="OPENCODE"
+        agent="opencode"
         value={value}
         liveCatalog={props.live}
         layout="rows"

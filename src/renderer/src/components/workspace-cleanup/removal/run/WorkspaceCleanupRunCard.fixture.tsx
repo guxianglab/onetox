@@ -171,9 +171,6 @@ function ChatInContext(): React.JSX.Element {
         onChooseMentionFile={noop}
         onRemoveImageAttachment={noop}
         onAttach={noop}
-        onDictationToggle={noop}
-        onDictationHoldStart={noop}
-        onDictationHoldEnd={noop}
         onSend={noop}
         sessionOptionsSurface={null}
         sessionOptionsSnapshot={[]}

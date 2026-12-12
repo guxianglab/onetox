@@ -66,7 +66,7 @@ export function CliFeatureTipVisual(): JSX.Element {
             <span className="mr-1.5 text-foreground">●</span>
             {t(
               'auto.components.feature.tips.CliFeatureTipVisual.22e62f3bab',
-              'Claude Code session started'
+              'OpenCode session started'
             )}
           </div>
           {CLI_AGENT_COMMANDS.map((command, index) => {
