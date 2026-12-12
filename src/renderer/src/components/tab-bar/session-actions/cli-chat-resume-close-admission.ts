@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
-import { agentLabel } from '../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
+import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { admitStructuredLaunchOnHost } from '@/lib/agent-session/launch/structured-agent-session-host-admission'
 import { structuredChatUnavailableToast } from '@/lib/agent-session/launch/structured-agent-session-launch-failure'
@@ -18,11 +18,10 @@ import {
   type CliChatResumeAdmittedClose,
   type CliChatResumeClose
 } from '../../../../../shared/agent-session/view/cli-chat-resume-close-verdict'
-import { reportCliChatResumeOwner } from './cli-chat-resume-feedback'
+import { reportCliChatResumeOwner, cliConversationExitGuidance } from './cli-chat-resume-feedback'
 import { agentSessionWriteFailureText } from '../../native-chat/messages/notices/agent-session-write-notice-text'
 import { agentSessionRefusalFailure } from '../../../../../shared/agent-session/failures/agent-session-write-failure'
 import { cliChatResumeClosingPaneKeys } from './cli-chat-resume-close-terminal'
-import { cliConversationExitGuidance } from '@/lib/agent-session/resume/history/cli-conversation-exit-guidance'
 import { structuredLaunchesHoldingIdentity } from '@/lib/agent-session/launch/structured-agent-session-launch-holders'
 import { structuredLaunchIdentity } from '@/lib/agent-session/launch/structured-agent-session-launch-registry'
 import { openStructuredAgentSessionProvisionalTab } from '@/lib/agent-session/launch/structured-agent-session-launch-surface'
@@ -145,7 +144,7 @@ export async function admitCliChatResumeClose(
         providerSessionId: source.providerSessionId,
         closingPaneKeys: cliChatResumeClosingPaneKeys(state, source)
       },
-      agent === 'antigravity' ? { signal, localWaitMs: 15_000 } : { signal }
+      { signal }
     ),
     signal
   )
@@ -159,7 +158,7 @@ export async function admitCliChatResumeClose(
         ? translate(
             'components.native-chat.resumeInNewChat.notSavedYet',
             "{{agent}} hasn't saved this conversation yet. Try again after it replies.",
-            { agent: agentLabel(source.agent) }
+            { agent: structuredAgentLabel(source.agent) }
           )
         : isIdentityRefusal
           ? agentSessionWriteFailureText(

@@ -13,7 +13,7 @@ const WORKSPACE_ID = 'tab-width-fixture'
 const TITLES = [
   'Should we regenerate the conversation title?',
   'Native chat tab title regeneration',
-  'Codex Chat',
+  'OpenCode Chat',
   "You're the president agent coordinating this review"
 ]
 const noop = (): void => {}
@@ -44,7 +44,7 @@ function TabWidthFixture({
     color: null,
     sortOrder: index,
     createdAt: 0,
-    launchAgent: agentTabs ? 'codex' : undefined
+    launchAgent: agentTabs ? 'opencode' : undefined
   }))
 
   return (

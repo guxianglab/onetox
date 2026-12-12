@@ -10,7 +10,7 @@ import { useAppStore } from '../../../store/index'
 import { formatShortcutLabel, useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import { TerminalTabSplitMenuSection } from '../pane-actions/TerminalTabSplitMenuSection'
-import { TabSessionSurfaceSwitchMenuItems } from '../session-actions/TabSessionSurfaceSwitchMenuItems'
+import { CliChatResumeMenuItems } from '../session-actions/CliChatResumeMenuItems'
 import type { NativeChatTabSession } from '../session-actions/tab-session-history-switch'
 import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { useAllowAutoClose } from './use-allow-auto-close'
@@ -124,10 +124,9 @@ export function SortableTabContextMenu({
       ) : null}
       {/* Moving a chat to the terminal retires its tab, so a tab that stays open cannot move. */}
       {closable && canContinueInTerminal ? (
-        <TabSessionSurfaceSwitchMenuItems
+        <CliChatResumeMenuItems
           key={sessionSwitchOpening}
           tab={tab}
-          nativeChat={nativeChat}
           leadingSeparator={!showTerminalViewSwitch}
           onComplete={onSessionSwitchComplete}
         />

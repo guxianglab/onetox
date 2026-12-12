@@ -19,10 +19,10 @@ const repo: Repo = {
 }
 
 const worktree = makeWorktree({ id: WORKSPACE_ID, repoId: repo.id, path: '/workspace/orca' })
-const tabs = ['Claude recovery', 'Claude follow-up'].map((title, index) =>
-  makeTab({ id: `term-${index}`, worktreeId: WORKSPACE_ID, title, launchAgent: 'claude' })
+const tabs = ['OpenCode recovery', 'OpenCode follow-up'].map((title, index) =>
+  makeTab({ id: `term-${index}`, worktreeId: WORKSPACE_ID, title, launchAgent: 'opencode' })
 )
-const activeClaudeTab = tabs[0]!
+const activeOpencodeTab = tabs[0]!
 
 const noop = (): void => {}
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 250))
@@ -48,7 +48,7 @@ function Strip({ tabs }: { tabs: TerminalTab[] }): React.JSX.Element {
       <div className="@container/tab-strip h-8 bg-card">
         <TabBar
           tabs={tabs}
-          activeTabId={activeClaudeTab.id}
+          activeTabId={activeOpencodeTab.id}
           activeTabType="terminal"
           worktreeId={WORKSPACE_ID}
           groupId={GROUP_ID}
@@ -88,13 +88,13 @@ function searchFixture(count: number) {
     width: 560,
     store: {
       activeWorktreeId: WORKSPACE_ID,
-      activeTabId: activeClaudeTab.id,
+      activeTabId: activeOpencodeTab.id,
       activeTabType: 'terminal',
       activeGroupIdByWorktree: { [WORKSPACE_ID]: GROUP_ID },
       repos: [repo],
       worktreesByRepo: { [repo.id]: [worktree] },
-      localDetectedAgentIdsByContext: { host: ['claude', 'codex'] },
-      ensureDetectedAgents: async () => ['claude', 'codex'],
+      localDetectedAgentIdsByContext: { host: ['opencode', 'opencode2'] },
+      ensureDetectedAgents: async () => ['opencode', 'opencode2'],
       tabsByWorktree: { [WORKSPACE_ID]: fixtureTabs },
       groupsByWorktree: {
         [WORKSPACE_ID]: [
@@ -109,7 +109,7 @@ function searchFixture(count: number) {
       unifiedTabsByWorktree: { [WORKSPACE_ID]: unifiedTabs }
     },
     render: () => <Strip tabs={fixtureTabs} />,
-    interact: (frame) => openMenuAndSearch(frame, 'cl')
+    interact: (frame) => openMenuAndSearch(frame, 'op')
   })
 }
 

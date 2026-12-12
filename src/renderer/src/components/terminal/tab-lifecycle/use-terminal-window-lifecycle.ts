@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '../../../store/index'
-import { isIntentionalAppRestartInProgress } from '@/app-shell/updates/updater-beforeunload'
 import { preventUnloadAndScheduleShutdownCheckpointReset } from '@/app-shell/shutdown/shutdown-checkpoint-guard'
 import { setWindowCloseRequestHandler } from '../../../app-shell/shutdown/window-close-request-coordinator'
 import { runAfterEditorFramesFlush } from '../../editor/save/flush/editor-pending-flush'
@@ -37,9 +36,6 @@ export function useTerminalWindowLifecycle(
   } = controller
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent): void => {
-      if (isIntentionalAppRestartInProgress()) {
-        return
-      }
       const dirtyFiles = useAppStore.getState().openFiles.filter((file) => file.isDirty)
       if (dirtyFiles.length > 0) {
         preventUnloadAndScheduleShutdownCheckpointReset(event, window)
@@ -51,10 +47,6 @@ export function useTerminalWindowLifecycle(
 
   useEffect(() => {
     setWindowCloseRequestHandler(({ isQuitting }) => {
-      if (isIntentionalAppRestartInProgress()) {
-        window.api.ui.confirmWindowClose()
-        return
-      }
       if (windowCloseAfterDirtyRef.current) {
         return
       }

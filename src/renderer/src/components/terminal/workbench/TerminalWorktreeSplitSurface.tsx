@@ -102,13 +102,11 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
         activityTerminalPortals={activityTerminalPortals}
         backgroundMountTabIds={backgroundMountTabIds}
         activationDeferredMountTabIds={activationDeferredMountTabIds}
-        surfaceReleased={surfaceReleased}
         mountRetainedBrowserOverlay={shouldMountRetainedBrowserOverlay({
           isWorktreeVisible: isVisible,
           hasDeferredBackgroundMounts: hasPendingBackgroundMounts,
           needsBrowserGuestPaint
         })}
-        mountEmulatorOverlay={isVisible || !hasPendingBackgroundMounts}
         useWindowChatSurface
       />
     </div>
