@@ -161,6 +161,14 @@ export default function FeatureTipsModal(): JSX.Element | null {
         closeModal()
         break
       }
+      case 'enable-voice':
+      case 'enable-session-search': {
+        // Why: voice dictation and session search no longer exist on the trimmed build;
+        // the startup gate marks their tips completed so they never surface. If a stale
+        // opener names one directly, acknowledge it instead of running a retired action.
+        closeModal()
+        break
+      }
       case 'setup-cli': {
         const setupRequestId = setupRequestIdRef.current + 1
         setupRequestIdRef.current = setupRequestId

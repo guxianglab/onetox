@@ -8,11 +8,11 @@ import type {
   AgentJournalConnectorDelivery
 } from '../../shared/agent-session/journal/agent-journal-bot-message-fields'
 import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
-import {
-  type JournalConnectorReplyCut,
-  type JournalConnectorReplyExpect,
-  type JournalConnectorReplyOutcome,
-  type JournalConnectorReplyRow
+import type {
+  JournalConnectorReplyCut,
+  JournalConnectorReplyExpect,
+  JournalConnectorReplyOutcome,
+  JournalConnectorReplyRow
 } from '../../shared/agent-session/journal/journal-connector-reply'
 import { agentTurnVerdict } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
 import {

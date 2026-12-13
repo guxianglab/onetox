@@ -1,8 +1,8 @@
 import type { AgentJournalTurnOutcome } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
-import {
-  type JournalConnectorReplyFill,
-  type JournalConnectorReplyKey,
-  type JournalConnectorReplyRow
+import type {
+  JournalConnectorReplyFill,
+  JournalConnectorReplyKey,
+  JournalConnectorReplyRow
 } from '../../shared/agent-session/journal/journal-connector-reply'
 import {
   connectorReplyTurnOutcome,
@@ -99,7 +99,10 @@ const LEGACY_QUIET_ENDING = /(?:^|\s)[`*_]*NO_REPLY[`*_.!]*\s*$/
  * legacy turn end.
  */
 /** The reply journal's writes, as the retained store exposes them. */
-type ReplyFillJournal = Pick<JournalSqlConnectorReplies, 'read' | 'readOwed' | 'fillOutcomes' | 'sent'>
+type ReplyFillJournal = Pick<
+  JournalSqlConnectorReplies,
+  'read' | 'readOwed' | 'fillOutcomes' | 'sent'
+>
 
 export function conversationReplyFill(
   journal: () => ReplyFillJournal | null,

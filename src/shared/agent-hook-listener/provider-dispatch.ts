@@ -62,9 +62,6 @@ export function normalizeProviderEvent(input: {
     case 'dsh':
       payload = normalizeDshEvent(state, eventName, promptText, paneKey, hookPayload)
       break
-    default:
-      payload = null
-      break
   }
   const replyCandidate = state.eventReplyCandidate
   state.eventReplyCandidate = undefined

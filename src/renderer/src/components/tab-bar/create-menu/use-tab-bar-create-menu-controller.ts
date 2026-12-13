@@ -165,6 +165,9 @@ export function useTabBarCreateMenuController({
       case 'open-markdown':
         onOpenFileTab?.()
         break
+      case 'go-to-simulator':
+      case 'new-simulator': // Why: simulator is trimmed away; the menu model never offers it.
+        break
       case 'new-plugin-file': // usePluginNewFileMenuOptions handles these first.
     }
   }

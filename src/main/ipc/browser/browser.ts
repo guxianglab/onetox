@@ -30,7 +30,6 @@ import { announceRegisteredBrowserExtensionTab } from '../../browser/extensions/
 import { isBrowserClientPageGuest } from '../../browser/client-pages/lifecycle/browser-client-page-memory-registry'
 import { registerLazyBrowserExtensionIpcHandlers } from './lazy-browser-extension-ipc'
 import { registerBrowserPromptHandlers } from './browser-prompt-ipc'
-import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
 
 let agentBrowserBridgeRef: AgentBrowserBridge | null = null
 
@@ -46,9 +45,7 @@ export function setAgentBrowserBridgeRef(bridge: AgentBrowserBridge | null): voi
   agentBrowserBridgeRef = bridge
 }
 
-export function registerBrowserHandlers(
-  store: BrowserMemorySaverSettingsSource
-): void {
+export function registerBrowserHandlers(store: BrowserMemorySaverSettingsSource): void {
   resetLazyGrabModeState()
   ipcMain.removeHandler('browser:registerGuest')
   ipcMain.removeHandler('browser:isGuestRegistered')
@@ -242,6 +239,4 @@ export function registerBrowserHandlers(
   registerLazyBrowserSessionProfileHandlers()
 
   registerLazyBrowserExtensionIpcHandlers()
-  if (isEnterpriseFeatureEnabled('browserPasswordImport')) {
-  }
 }

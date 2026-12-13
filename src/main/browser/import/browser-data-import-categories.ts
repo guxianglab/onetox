@@ -6,9 +6,7 @@ import type { BrowserCookieImportResult } from '../../../shared/browser/workspac
 import type { EncryptionKeyResult } from '../cookies/sources/chromium-encryption-key-contract'
 import { browserSessionRegistry } from '../sessions/profiles/browser-session-registry'
 import { retainLocalGoogleCookieClearTarget } from '../cookies/browser-google-cookie-clear-target'
-import {
-  type DetectedBrowser
-} from '../cookies/sources/browser-cookie-source-profiles'
+import type { DetectedBrowser } from '../cookies/sources/browser-cookie-source-profiles'
 
 function formatCookieWarning(
   result: Extract<BrowserCookieImportResult, { ok: true }>

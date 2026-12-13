@@ -1,5 +1,8 @@
 import { randomBytes } from 'node:crypto'
-import type { RuntimeMetadata, RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+import type {
+  RuntimeMetadata,
+  RuntimeTransportMetadata
+} from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import {
@@ -19,15 +22,11 @@ import {
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
 } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { RuntimeLongPollAdmission } from './runtime-rpc-long-poll-admission'
 import {
   classifyRuntimeLongPoll,
-  AGENT_WAIT_LONG_POLL_CAP,
-  ASK_LONG_POLL_SHARE,
-  BROWSER_HOST_LONG_POLL_SHARE,
   KEEPALIVE_INTERVAL_MS,
-  LONG_POLL_CAP,
-  SPECIALIZED_LONG_POLL_SHARE,
-  type RuntimeLongPollClass
+  LONG_POLL_CAP
 } from './runtime-rpc-long-poll'
 import { OWNER_RPC_CALLER_SCOPE, type RpcCallerScope } from '../callers/rpc-caller-scope'
 import { LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
@@ -102,12 +101,7 @@ export class RuntimeRpcRequestAdmission {
   protected readonly authToken = randomBytes(24).toString('hex')
   protected readonly keepaliveIntervalMs: number
   protected readonly longPollCap: number
-  protected readonly agentWaitLongPollCap: number
   protected readonly metadataOwnershipPollMs: number
-  protected readonly askLongPollCap: number
-  protected readonly browserHostLongPollCap: number
-  protected readonly browserHostLongPollCapPerDevice: number
-  protected readonly specializedLongPollCap: number
   protected activeTransports: RpcTransport[] = []
   protected transports: RuntimeTransportMetadata[] = []
   protected metadataOwnershipWatch: RuntimeMetadataOwnershipWatch | null = null
@@ -119,12 +113,7 @@ export class RuntimeRpcRequestAdmission {
     this.runtime.cleanupSubscriptionsForConnection(connectionId)
     this.binaryMessageRouter.deleteConnection(connectionId)
   })
-  protected activeLongPolls = 0
-  protected activeAgentWaitLongPolls = 0
-  // Why: subset of activeLongPolls held by orchestration.ask, fenced by askLongPollCap.
-  protected activeAskLongPolls = 0
-  protected activeBrowserHostLongPolls = 0
-  protected readonly activeBrowserHostLongPollsByDevice = new Map<string, number>()
+  protected readonly longPollAdmission: RuntimeLongPollAdmission
   protected clientRequestsInFlight = 0
   protected lastClientRequestAt = Date.now()
   // Set once an idle stop commits: from then on no client message is dispatched.
@@ -160,16 +149,8 @@ export class RuntimeRpcRequestAdmission {
     this.candidateFenced = fenceUntilCommitted
     this.keepaliveIntervalMs = keepaliveIntervalMs
     this.longPollCap = longPollCap
-    this.agentWaitLongPollCap = AGENT_WAIT_LONG_POLL_CAP
+    this.longPollAdmission = new RuntimeLongPollAdmission({ longPollCap })
     this.metadataOwnershipPollMs = metadataOwnershipPollMs
-    // Derive reservation from any caller-selected cap; do not make it independently configurable.
-    this.askLongPollCap = Math.max(1, Math.floor(longPollCap * ASK_LONG_POLL_SHARE))
-    this.browserHostLongPollCap = Math.max(
-      1,
-      Math.floor(longPollCap * BROWSER_HOST_LONG_POLL_SHARE)
-    )
-    this.browserHostLongPollCapPerDevice = Math.max(1, Math.floor(this.browserHostLongPollCap / 2))
-    this.specializedLongPollCap = Math.max(1, Math.floor(longPollCap * SPECIALIZED_LONG_POLL_SHARE))
   }
 
   // One-shot Unix requests use shared tokens from mode-0600 metadata (design §3.1).
@@ -193,7 +174,7 @@ export class RuntimeRpcRequestAdmission {
 
     // Only long polls consume admission slots; short RPCs bypass (design §7).
     const longPoll = classifyRuntimeLongPoll(request)
-    const rejection = this.admitLongPoll(longPoll)
+    const rejection = this.longPollAdmission.admit(longPoll)
     if (rejection) {
       return this.buildError(request.id, 'runtime_busy', rejection)
     }
@@ -219,90 +200,13 @@ export class RuntimeRpcRequestAdmission {
             : undefined
       })
     } finally {
-      this.releaseLongPoll(longPoll)
+      this.longPollAdmission.release(longPoll)
     }
   }
 
   // Pairing admin context is gone with the pairing stack; no caller can reach a `pairing.` method.
   protected ownerPairingAdmin(): PairingAdminRpcContext | undefined {
     return undefined
-  }
-
-  // Share total/ask fences across transports: preserve short-RPC slots and reserve wait/check capacity from slow asks.
-  protected admitLongPoll(
-    longPoll: RuntimeLongPollClass | null,
-    pairedDeviceId?: string
-  ): string | null {
-    if (!longPoll) {
-      return null
-    }
-    if (longPoll === 'agent-wait') {
-      if (this.activeAgentWaitLongPolls >= this.agentWaitLongPollCap) {
-        return 'agent.wait capacity reached; retry with backoff'
-      }
-      this.activeAgentWaitLongPolls += 1
-      return null
-    }
-    if (this.activeLongPolls >= this.longPollCap) {
-      return 'long-poll capacity reached; retry with backoff'
-    }
-    if (
-      (longPoll === 'ask' || longPoll === 'browser-host') &&
-      this.activeAskLongPolls + this.activeBrowserHostLongPolls >= this.specializedLongPollCap
-    ) {
-      return longPoll === 'ask'
-        ? 'orchestration.ask capacity reached; retry with backoff'
-        : 'browser-host capacity reached; retry with backoff'
-    }
-    if (longPoll === 'ask' && this.activeAskLongPolls >= this.askLongPollCap) {
-      return 'orchestration.ask capacity reached; retry with backoff'
-    }
-    if (
-      longPoll === 'browser-host' &&
-      (this.activeBrowserHostLongPolls >= this.browserHostLongPollCap ||
-        (pairedDeviceId !== undefined &&
-          (this.activeBrowserHostLongPollsByDevice.get(pairedDeviceId) ?? 0) >=
-            this.browserHostLongPollCapPerDevice))
-    ) {
-      return 'browser-host capacity reached; retry with backoff'
-    }
-    this.activeLongPolls += 1
-    if (longPoll === 'ask') {
-      this.activeAskLongPolls += 1
-    } else if (longPoll === 'browser-host') {
-      this.activeBrowserHostLongPolls += 1
-      if (pairedDeviceId !== undefined) {
-        this.activeBrowserHostLongPollsByDevice.set(
-          pairedDeviceId,
-          (this.activeBrowserHostLongPollsByDevice.get(pairedDeviceId) ?? 0) + 1
-        )
-      }
-    }
-    return null
-  }
-
-  protected releaseLongPoll(longPoll: RuntimeLongPollClass | null, pairedDeviceId?: string): void {
-    if (!longPoll) {
-      return
-    }
-    if (longPoll === 'agent-wait') {
-      this.activeAgentWaitLongPolls = Math.max(0, this.activeAgentWaitLongPolls - 1)
-      return
-    }
-    this.activeLongPolls = Math.max(0, this.activeLongPolls - 1)
-    if (longPoll === 'ask') {
-      this.activeAskLongPolls = Math.max(0, this.activeAskLongPolls - 1)
-    } else if (longPoll === 'browser-host') {
-      this.activeBrowserHostLongPolls = Math.max(0, this.activeBrowserHostLongPolls - 1)
-      if (pairedDeviceId !== undefined) {
-        const remaining = (this.activeBrowserHostLongPollsByDevice.get(pairedDeviceId) ?? 1) - 1
-        if (remaining > 0) {
-          this.activeBrowserHostLongPollsByDevice.set(pairedDeviceId, remaining)
-        } else {
-          this.activeBrowserHostLongPollsByDevice.delete(pairedDeviceId)
-        }
-      }
-    }
   }
 
   protected parseAndAuth(

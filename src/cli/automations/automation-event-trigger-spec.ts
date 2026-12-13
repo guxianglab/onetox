@@ -30,9 +30,8 @@ function invalid(message: string): RuntimeClientError {
   return new RuntimeClientError('invalid_argument', message)
 }
 
-const EVENTS: Pick<AutomationConnectorEventTrigger, 'source' | 'event'>[] = [
-  ...AUTOMATION_EVENT_KINDS.github.map((event) => ({ source: 'github' as const, event }))
-]
+const EVENTS: Pick<AutomationConnectorEventTrigger, 'source' | 'event'>[] =
+  AUTOMATION_EVENT_KINDS.github.map((event) => ({ source: 'github' as const, event }))
 
 function eventOf(head: string): Pick<AutomationConnectorEventTrigger, 'source' | 'event'> {
   const known = EVENTS.find(({ source, event }) => `${source}.${event}` === head)

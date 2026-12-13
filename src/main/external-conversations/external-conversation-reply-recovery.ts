@@ -13,24 +13,15 @@ import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/recor
 import { readAgentSessionFailureFact } from '../../shared/agent-session/failures/agent-session-failure'
 import type { ConnectorFailure } from '../../shared/connectors/connector-failure-contract'
 import { connectorFailure } from './external-conversation-failure'
-
-/** The reply journal's reads and writes, as the retained store exposes them. */
-type ConnectorReplyJournal = Pick<
-  JournalSqlConnectorReplies,
-  'read' | 'readOwed' | 'fillOutcomes' | 'sent'
->
-type ConnectorReplyCutJournal = ConnectorReplyJournal & {
-  cut: JournalSqlConnectorReplies['cut']
-  recut: JournalSqlConnectorReplies['recut']
-  releaseClaim: JournalSqlConnectorReplies['releaseClaim']
-  holdForRetry: JournalSqlConnectorReplies['holdForRetry']
-}
-import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
 import type { ConversationReplyFill } from './external-conversation-reply-fill'
 import { fillRecoveredTurn } from './external-conversation-reply-turn-fill'
 import { heldHeads } from './external-conversation-reply-empty-retry'
 import { reportConversationFor } from './external-conversation-report-claim'
 import type { ExternalConversationLinkStore } from './external-conversation-links'
+import type {
+  ConnectorReplyCutJournal,
+  ConnectorReplyJournal
+} from './external-conversation-reply-journal'
 import {
   claimCut,
   expectOf,

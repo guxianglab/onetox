@@ -533,6 +533,8 @@ jobs:
         id: orcad-smoke-scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        # Bash script: the runner moved to windows-2025, whose default shell is pwsh.
+        shell: bash
         run: |
           # Detection failures run the smoke; renames retain the removed input path.
           DIFF_BASE="$(node config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs "$BASE_SHA")"

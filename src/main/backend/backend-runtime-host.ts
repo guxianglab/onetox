@@ -1,7 +1,7 @@
 import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
-import {
-  type BackendBootstrap,
-  type BackendDocumentBinding
+import type {
+  BackendBootstrap,
+  BackendDocumentBinding
 } from '../../shared/backend/backend-service-contract'
 import {
   BACKEND_CORE_IPC_HOST_SEND_CHANNELS,

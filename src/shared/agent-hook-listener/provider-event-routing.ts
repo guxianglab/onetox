@@ -19,8 +19,6 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
     case 'opencode':
     case 'opencode2':
       return eventName === 'SessionStart'
-    default:
-      return false
   }
 }
 
@@ -29,7 +27,8 @@ export function isTurnEndEvent(source: AgentHookSource, eventName: unknown): boo
   switch (source) {
     case 'dsh':
       return eventName === 'Stop'
-    default:
+    case 'opencode':
+    case 'opencode2':
       return false
   }
 }
@@ -98,7 +97,5 @@ export function extractToolFields(
     case 'opencode':
     case 'opencode2':
       return extractOpenCodeToolFields(eventName, hookPayload)
-    default:
-      return {}
   }
 }
