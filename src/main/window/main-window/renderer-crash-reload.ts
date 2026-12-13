@@ -54,6 +54,9 @@ export function createRendererCrashReloadGuard(args: {
       if (lastLoadAt !== null && now - lastLoadAt >= CRASH_RELOAD_STABLE_LOAD_MS) {
         streak = 0
         firstCrashAt = now
+        // One stable load buys exactly one fresh streak: consume its timestamp so later
+        // reloads that crash before finishing their next load cannot spend it again.
+        lastLoadAt = null
       }
       streak += 1
       if (streak > CRASH_RELOAD_MAX_STREAK) {

@@ -15,8 +15,11 @@ export type BotItemOpenWorker = {
   state: 'working' | 'unknown'
 }
 export type BotItemOpenAutomation = { ref: string; name: string | null }
+/** An explicitly linked PR whose state this host cannot verify (no cache, no network): it still blocks a plain close. */
+export type BotItemPendingPullRequest = { ref: string }
 export type BotItemOpenWork = {
   pullRequests: BotItemOpenPullRequest[]
+  pendingPullRequests: BotItemPendingPullRequest[]
   workers: BotItemOpenWorker[]
   automations: BotItemOpenAutomation[]
 }
@@ -24,9 +27,11 @@ export type BotItemOpenWork = {
 /** Derives open/draft PRs, live workers, and active waits from joined item links. */
 export function botItemOpenWork(links: readonly BotItemLinkView[]): BotItemOpenWork {
   const pullRequests: BotItemOpenPullRequest[] = []
+  const pendingPullRequests: BotItemPendingPullRequest[] = []
   const workers: BotItemOpenWorker[] = []
   const automations: BotItemOpenAutomation[] = []
   const seenPrs = new Set<string>()
+  const seenPendingPrs = new Set<string>()
   const seenWaits = new Set<string>()
   const addPr = (pr: Extract<BotItemLinkView, { kind: 'pr' }>['pr']): void => {
     if (!pr?.shown || (pr.state !== 'open' && pr.state !== 'draft')) {
@@ -44,6 +49,15 @@ export function botItemOpenWork(links: readonly BotItemLinkView[]): BotItemOpenW
       })
     }
   }
+  // Fail closed: a directly linked PR whose state is unknown stays pending verification rather
+  // than reading as settled, so a plain close cannot drop a PR this host never checked.
+  const addPendingPr = (ref: string): void => {
+    const key = ref.toLowerCase()
+    if (!seenPendingPrs.has(key) && !seenPrs.has(key)) {
+      seenPendingPrs.add(key)
+      pendingPullRequests.push({ ref })
+    }
+  }
   for (const link of botItemLinksOnePerChain(links)) {
     if (link.kind === 'dispatch') {
       if (isLiveBotItemWorker(link.state)) {
@@ -52,14 +66,21 @@ export function botItemOpenWork(links: readonly BotItemLinkView[]): BotItemOpenW
       }
       addPr(link.pr)
     } else if (link.kind === 'pr') {
-      addPr(link.pr)
+      if (link.pr?.shown) {
+        addPr(link.pr)
+      } else {
+        addPendingPr(link.ref)
+      }
     } else if (link.kind === 'automation' && link.active && !seenWaits.has(link.ref)) {
       seenWaits.add(link.ref)
       automations.push({ ref: link.ref, name: link.name })
     }
   }
-  return { pullRequests, workers, automations }
+  return { pullRequests, pendingPullRequests, workers, automations }
 }
 
 export const hasBotItemOpenWork = (w: BotItemOpenWork): boolean =>
-  w.pullRequests.length > 0 || w.workers.length > 0 || w.automations.length > 0
+  w.pullRequests.length > 0 ||
+  w.pendingPullRequests.length > 0 ||
+  w.workers.length > 0 ||
+  w.automations.length > 0

@@ -36,8 +36,11 @@ export async function addLocalRepoFromPath(
   const resolvedPath = gitInfo?.rootPath ?? path
   const pathKey = normalizeRuntimePathForComparison(path)
   const reopen = repoKind === 'folder' && !options?.preserveExistingKind
+  // Every reuse path proves local ownership the same way: a repo whose only identity is a legacy
+  // `ssh:`/`connectionId` pin belongs to an unreachable host, never to this machine, so it is not
+  // a local candidate and a same-path local registration creates a fresh local record instead.
   const isLocalCandidate = (repo: Repo): boolean =>
-    reopen ? getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID : !repo.connectionId
+    getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
   const reuse = async (repo: Repo) => ({
     repo: reopen ? await reopenProjectAsFolder(store, repo) : repo,
     alreadyExisted: true
@@ -57,7 +60,8 @@ export async function addLocalRepoFromPath(
       .getRepos()
       .find(
         (repo) =>
-          !repo.connectionId && normalizeRuntimePathForComparison(repo.path) === resolvedPathKey
+          getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
+          normalizeRuntimePathForComparison(repo.path) === resolvedPathKey
       )
     if (existingAfterRootResolve) {
       return { repo: existingAfterRootResolve, alreadyExisted: true }
@@ -74,7 +78,9 @@ export async function addLocalRepoFromPath(
   const isMainCheckout = matchLinkedWorktreeMainCheckout(gitInfo)
   const trackedMainRepo = store
     .getRepos()
-    .find((repo) => !repo.connectionId && isMainCheckout(repo))
+    .find(
+      (repo) => getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID && isMainCheckout(repo)
+    )
   if (trackedMainRepo) {
     return { repo: trackedMainRepo, alreadyExisted: true }
   }

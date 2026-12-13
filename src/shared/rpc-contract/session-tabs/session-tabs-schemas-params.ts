@@ -144,6 +144,14 @@ export const SetTabProps = lazyZodSchema(() =>
 export const CreateTerminalTab = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
     person: SessionTabListPerson.optional(),
+    // Retired chat-fork parameter (chat forks were removed): declaring it with a never schema
+    // turns the default unknown-key strip into an explicit param error, so a caller sending it
+    // can never fall through into a plain terminal create.
+    sourceChatFork: z
+      .never({
+        error: 'sourceChatFork was retired and is no longer accepted'
+      })
+      .optional(),
     afterTabId: z.string().optional(),
     targetGroupId: z.string().optional(),
     command: z.string().optional(),

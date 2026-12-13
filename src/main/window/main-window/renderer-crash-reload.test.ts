@@ -84,4 +84,26 @@ describe('the renderer crash reload guard', () => {
     }
     expect(reloads).toHaveBeenCalledTimes(5)
   })
+
+  it('spends one stable load once: crashes before the next load finishes cannot reset the budget again', () => {
+    const { guard, crash, reloads } = makeGuard()
+    // A boot load finishes and survives the stable period, proving recovery exactly once.
+    guard.onLoad()
+    vi.advanceTimersByTime(35_000)
+    // Review round 2 scenario: every reload after that crashes before any load finishes, so
+    // `did-finish-load` never fires again and each crash lands on the same spent budget.
+    const allowed = Array.from({ length: 6 }, () => {
+      const result = crash()
+      vi.advanceTimersByTime(1_000)
+      return result
+    })
+    // Three reloads total: the spent stable load reset the streak once, then the consecutive
+    // crashes exhausted it. Crashes 4-6 and every later one are refused.
+    expect(allowed).toEqual([true, true, true, false, false, false])
+    expect(reloads).toHaveBeenCalledTimes(3)
+    // Still inside the streak window with no new stable load: refusing continues.
+    expect(crash()).toBe(false)
+    vi.advanceTimersByTime(1_000)
+    expect(reloads).toHaveBeenCalledTimes(3)
+  })
 })

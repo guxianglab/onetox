@@ -1,7 +1,9 @@
 // Guards bot item closes against dropping open PRs, live workers, or active waits.
 // Enterprise hard-slim build: there is no live PR network lookup; the guard decides from the
 // cached link state, so a cached open/draft PR still blocks the close (fail closed) and no
-// request ever reaches a fixed GitHub host.
+// request ever reaches a fixed GitHub host. A directly linked PR whose state cannot be
+// verified (no cache and no refresh result) stays pending verification and blocks a plain
+// close the same way; `--force` closes with a reason remain the deliberate way past it.
 import type { BotItemLinkView, BotItemPullRequest } from '../../shared/bots/bot-items'
 import {
   botItemOpenWork,
@@ -92,6 +94,9 @@ export function assertBotItemCloseAllowed(
     return
   }
   const blockers = [
+    ...openWork.pendingPullRequests.map(
+      (pr) => `- Unverified PR link: ${pr.ref} (state unknown; not cached or refreshed)`
+    ),
     ...openWork.pullRequests.map((pr) => `- Open PR: ${pr.ref} (${pr.state}) ${pr.url}`),
     ...openWork.workers.map(
       (w) =>
