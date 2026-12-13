@@ -3,8 +3,8 @@
 
 import {
   LOCAL_EXECUTION_HOST_ID,
+  UNRESOLVED_OWNER_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { STILL_LIVE_DETAIL_PREFIX } from '../../../../shared/worktree/removal/removal'
@@ -45,9 +45,10 @@ export function structuredSessionTeardownHostId(
   if (fence.resolvedRuntimeEnvironmentId !== undefined) {
     return toRuntimeExecutionHostId(fence.resolvedRuntimeEnvironmentId)
   }
-  // Both absent and null connection fences select only this machine.
+  // Both absent and null connection fences select only this machine; a non-null legacy
+  // `ssh:` fence maps to the unserved sentinel so it matches (and closes) no other host.
   const connectionId = fence.resolvedConnectionId ?? null
-  return connectionId === null ? LOCAL_EXECUTION_HOST_ID : toSshExecutionHostId(connectionId)
+  return connectionId === null ? LOCAL_EXECUTION_HOST_ID : UNRESOLVED_OWNER_HOST_ID
 }
 
 /** Track all workspace members separately from attached children so chats at rest cannot outlive workspace deletion. */

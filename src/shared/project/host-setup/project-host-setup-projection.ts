@@ -1,4 +1,7 @@
-import { getRepoExecutionHostId } from '../../execution-host/execution-host'
+import {
+  getRepoExecutionHostId,
+  normalizeExecutionHostId
+} from '../../execution-host/execution-host'
 import {
   normalizeProjectHostSetupRow,
   normalizeProjectRow
@@ -24,11 +27,7 @@ function isDefaultGitHubHost(host: string | undefined): boolean {
   return hostname.length === 0 || hostname === 'github.com' || hostname === 'www.github.com'
 }
 
-function githubRepoIdentityKey(identity: {
-  owner: string
-  repo: string
-  host?: string
-}): string {
+function githubRepoIdentityKey(identity: { owner: string; repo: string; host?: string }): string {
   const slug = `${identity.owner}/${identity.repo}`
   return identity.host && !isDefaultGitHubHost(identity.host) ? `${identity.host}/${slug}` : slug
 }
@@ -291,6 +290,8 @@ function createSetupFromRepo(repo: Repo, projectId: string): ProjectHostSetup {
   const hostId = getRepoExecutionHostId(repo)
   const createdAt = catalogTimestampFromAddedAt(repo.addedAt)
   const setupMethod = repo.projectHostSetupMethod ?? 'legacy-repo'
+  // Only representable host ids are copied; the removed `ssh:` spellings fail closed downstream.
+  const setupExecutionHostId = normalizeExecutionHostId(repo.executionHostId)
   return {
     id: repo.id,
     projectId,
@@ -300,7 +301,7 @@ function createSetupFromRepo(repo: Repo, projectId: string): ProjectHostSetup {
     displayName: repo.displayName,
     ...(repo.kind ? { kind: repo.kind } : {}),
     ...(repo.connectionId !== undefined ? { connectionId: repo.connectionId } : {}),
-    ...(repo.executionHostId !== undefined ? { executionHostId: repo.executionHostId } : {}),
+    ...(setupExecutionHostId ? { executionHostId: setupExecutionHostId } : {}),
     ...(repo.worktreeBasePath ? { worktreeBasePath: repo.worktreeBasePath } : {}),
     ...(repo.hookSettings ? { hookSettings: repo.hookSettings } : {}),
     ...(repo.gitUsername ? { gitUsername: repo.gitUsername } : {}),

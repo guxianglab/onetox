@@ -19,7 +19,8 @@ function repoPtyHostFence(repo: RepoIdentity): WorktreePtyHostFence {
   const host = parseExecutionHostId(getRepoExecutionHostId(repo))
   return host?.kind === 'runtime'
     ? { resolvedRuntimeEnvironmentId: host.environmentId }
-    : { resolvedConnectionId: host?.kind === 'ssh' ? host.targetId : null }
+    : // The removed `ssh:` host spelling no longer names a connection fence.
+      { resolvedConnectionId: null }
 }
 
 /** Terminals not known to have exited count: a lost-contact PTY may still be running. */

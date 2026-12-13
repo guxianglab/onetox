@@ -33,9 +33,7 @@ export function addRepoOpenTargetHostId({
   if (
     defaultHost &&
     selectableHosts.includes(defaultHost) &&
-    (canSelectAddRepoHost(defaultHost) ||
-      canConnectAddRepoHost(defaultHost) ||
-      defaultHost.kind === 'ssh')
+    (canSelectAddRepoHost(defaultHost) || canConnectAddRepoHost(defaultHost))
   ) {
     return defaultHost.id
   }

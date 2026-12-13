@@ -1,8 +1,8 @@
 /** Client listings hide retained SSH/WSL source rows kept for downgrades; internal routing, selectors and migration use the full store. */
 import {
   LOCAL_EXECUTION_HOST_ID,
+  getConnectionExecutionHostId,
   getRepoExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
@@ -157,7 +157,8 @@ function folderHostId(folder: FolderWorkspace): ExecutionHostId | null {
   if (folder.executionHostId) {
     return folder.executionHostId
   }
-  return folder.connectionId ? toSshExecutionHostId(folder.connectionId) : null
+  // The removed `ssh:` spelling maps a present connectionId to the unserved sentinel.
+  return folder.connectionId ? getConnectionExecutionHostId(folder.connectionId) : null
 }
 
 /** Exclude hosts known only through hidden rows from not-covered listings, or clients would be directed to intentionally hidden sources. */

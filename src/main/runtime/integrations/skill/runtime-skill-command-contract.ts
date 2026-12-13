@@ -160,13 +160,13 @@ export type RuntimeSkillCommandHost = {
     id: string
     path: string
     connectionId?: string | null
-    executionHostId?: ExecutionHostId | null
+    executionHostId?: string | null
   }[]
   listFolderWorkspaces(): {
     id: string
     folderPath: string
     connectionId?: string | null
-    executionHostId?: ExecutionHostId | null
+    executionHostId?: string | null
   }[]
   listResolvedWorktrees(): Promise<{ id: string; path: string; hostId?: ExecutionHostId }[]>
   showManagedWorktree(selector: string): Promise<{ id: string; path: string }>

@@ -16,7 +16,7 @@ import {
   canonicalExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId
+  UNRESOLVED_OWNER_HOST_ID
 } from '../../../../../shared/execution-host/execution-host'
 import { buildExternalAutomationListEntries } from '../external/external-automation-list-entries'
 import { externalAutomationScopeEntries } from '../external/external-automation-scope-gating'
@@ -180,8 +180,9 @@ export function useAutomationsPageListState({
         (catalogAuthority.kind === 'runtime'
           ? toRuntimeExecutionHostId(catalogAuthority.environmentId)
           : (canonicalExecutionHostId(run.runContext?.hostId) ??
+            // Legacy ssh acquisitions have no dialable host; the sentinel refuses absence confirmation.
             (acquiredOwner?.selector.kind === 'ssh'
-              ? toSshExecutionHostId(acquiredOwner.selector.targetId)
+              ? UNRESOLVED_OWNER_HOST_ID
               : LOCAL_EXECUTION_HOST_ID)))
       return { ...target, workspaceCatalogHostId }
     },

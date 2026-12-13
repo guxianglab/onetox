@@ -198,9 +198,6 @@ function rejectLocalPairingStoreRetargeting(
 
 function requireSshHostFlag(flags: Map<string, string | boolean>): string {
   const host = parseHostFlag(flags)
-  if (host?.kind === 'ssh') {
-    return host.targetId
-  }
   if (!host) {
     throw new RuntimeClientError('invalid_argument', 'Missing required --host ssh:<target-id>')
   }

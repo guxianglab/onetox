@@ -118,9 +118,9 @@ describe('visibleAccountHostId', () => {
   it('keeps direct SSH as a distinct owner without a paired RPC route', () => {
     const shown = state({
       activePendingCreationId: 'c1',
-      pendingWorktreeCreations: { c1: pendingChat('local-repo', 'ssh:machine') }
+      pendingWorktreeCreations: { c1: pendingChat('local-repo', 'runtime:machine') }
     })
-    expect(visibleAccountHostId(shown)).toBe('ssh:machine')
+    expect(visibleAccountHostId(shown)).toBe('runtime:machine')
   })
 
   it('honors executionHostId before the source host and qualifies its checkout', () => {

@@ -6,7 +6,6 @@
 import {
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
@@ -204,7 +203,8 @@ function resourceEvidence(
   if (sshTargetId && !environmentId) {
     return {
       kind: 'authority',
-      authority: { endpoint: { kind: 'self' }, at: toSshExecutionHostId(sshTargetId) }
+      // Legacy pin: keep the `ssh:` spelling for comparisons; a self endpoint never dials it.
+      authority: { endpoint: { kind: 'self' }, at: `ssh:${encodeURIComponent(sshTargetId)}` }
     }
   }
   // Explicit null is this app; undefined says nothing.

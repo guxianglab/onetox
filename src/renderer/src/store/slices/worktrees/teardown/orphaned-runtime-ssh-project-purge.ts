@@ -1,7 +1,6 @@
 import {
   getRepoExecutionHostId,
-  toSshExecutionHostId,
-  type ExecutionHostId
+  toSshExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { AppState } from '../../../types'
 
@@ -16,7 +15,8 @@ export async function purgeOrphanedRuntimeSshProjects(
   // Drop blanks once, before both lookups, so a repo with no connectionId never matches below.
   const purgeableSshTargetIds = destroyedSshTargetIds.filter((id) => id !== '')
   const destroyedTargetIds = new Set(purgeableSshTargetIds)
-  const destroyedHostIds = new Set<ExecutionHostId>(
+  // Value-level compare: legacy setups keep raw `ssh:` hostIds the parser no longer returns.
+  const destroyedHostIds = new Set<string>(
     purgeableSshTargetIds.map((id) => toSshExecutionHostId(id))
   )
   const orphanedSetups = get()

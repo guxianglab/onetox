@@ -60,7 +60,7 @@ it('leaves a folder that is not a resolved local folder unresolved, whatever rep
     id: 'fs',
     folderPath: '/srv/mono',
     connectionId: 'ssh-1',
-    executionHostId: 'ssh:ssh-1'
+    executionHostId: 'runtime:ssh-1'
   })
   const state = {
     activeRepoId: 'a',

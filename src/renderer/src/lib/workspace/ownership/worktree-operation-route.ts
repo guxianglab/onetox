@@ -6,16 +6,14 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
-import { resolveExactWorktreeRoute } from './worktree-owner-route'
 import { teammateViewOperationRoute } from './fixed-workspace-operation-route'
 import {
   findIndexedDetectedWorktrees,
-  findIndexedWorktrees,
   findIndexedWorktrees as findIndexedWorktreeOwners,
   hasIndexedDetectedWorktree,
   resolveIndexedWorktreeOwner
 } from './worktree-runtime-owner-index'
-import { findIndexedRepoOwnerForHost, resolveIndexedRepoOwner } from './repo-owner-index'
+import { resolveIndexedRepoOwner } from './repo-owner-index'
 import { resolveExplicitWorktreeOperationRouteResult } from './worktree-operation-catalog-route'
 import { onPairedWebClientHost } from '../../../app-shell/platform/paired-web-client-host'
 import {
@@ -89,77 +87,10 @@ export function resolveWorktreeOperationRouteForHost(
   return resolution.kind === 'resolved' ? resolution.route : null
 }
 
-/** A direct repo row backs a listing no row ties to a server, so a same-id proxy cannot claim it. */
-function isDirectListing(
-  state: WorktreeOperationRouteState,
-  worktreeId: string,
-  executionHostId: ExecutionHostId,
-  hubOwners: { environmentIds: Set<string> }
-): boolean {
-  const repoId = getRepoIdFromWorktreeId(worktreeId)
-  return (
-    hubOwners.environmentIds.size === 0 &&
-    Boolean(findIndexedRepoOwnerForHost(state.repos, repoId, executionHostId))
-  )
-}
-
-type HubOwners = { environmentIds: Set<string>; hasAmbiguousOwner: boolean }
-const NO_HUB_OWNERS: HubOwners = { environmentIds: new Set(), hasAmbiguousOwner: false }
-const hubOwnerIndexes = new WeakMap<
-  readonly WorktreeOperationOwnerRecord[],
-  {
-    known: readonly WorktreeOperationOwnerRecord[]
-    detected: readonly WorktreeOperationOwnerRecord[]
-    repos: WorktreeOperationRouteState['repos']
-    result: HubOwners
-  }
->()
-
-function collectHubOwnerEnvironmentIds(
-  state: WorktreeOperationRouteState,
-  worktreeId: string,
-  executionHostId: ExecutionHostId
-): HubOwners {
-  const known = findIndexedWorktrees(state.worktreesByRepo, worktreeId, executionHostId)
-  const detected = findIndexedDetectedWorktrees(
-    state.detectedWorktreesByRepo,
-    worktreeId,
-    executionHostId
-  )
-  const rows = known.length ? known : detected
-  if (!rows.length) {
-    return NO_HUB_OWNERS
-  }
-  const cached = hubOwnerIndexes.get(rows)
-  if (
-    cached &&
-    cached.known === known &&
-    cached.detected === detected &&
-    cached.repos === state.repos
-  ) {
-    return cached.result
-  }
-  const environmentIds = new Set<string>()
-  let hasAmbiguousOwner = false
-  // Both catalogs contribute every rival row; a singular owner lookup would lose ambiguity.
-  for (const owners of [known, detected]) {
-    for (const owner of owners) {
-      const resolution = resolveExactWorktreeRoute(state, owner)
-      hasAmbiguousOwner ||= resolution.kind === 'ambiguous'
-      if (resolution.kind === 'resolved' && resolution.route.runtimeEnvironmentId) {
-        environmentIds.add(resolution.route.runtimeEnvironmentId)
-      }
-    }
-  }
-  const result = { environmentIds, hasAmbiguousOwner }
-  hubOwnerIndexes.set(rows, { known, detected, repos: state.repos, result })
-  return result
-}
-
-// Authoritative SSH selection still needs HUB transport. Rival HUBs or contradictory transport rows remain ambiguous; dropping transport would use this app’s own SSH connection (review-5 #2).
+// Local selection proves identity; runtime selection carries its own environment id.
 function resolveSelectedHostRoute(
   state: WorktreeOperationRouteState,
-  worktreeId: string,
+  _worktreeId: string,
   selectedHost: NonNullable<ReturnType<typeof parseExecutionHostId>>
 ): WorktreeOperationRouteResolution {
   if (selectedHost.kind === 'runtime') {
@@ -168,45 +99,11 @@ function resolveSelectedHostRoute(
       route: { executionHostId: selectedHost.id, runtimeEnvironmentId: selectedHost.environmentId }
     }
   }
-  // Why: only an `ssh:` selection can hide a paired HUB owner, so local stays an O(1) hot path.
-  if (selectedHost.kind !== 'ssh') {
-    return {
-      kind: 'resolved',
-      route: onPairedWebClientHost(state, {
-        executionHostId: selectedHost.id,
-        runtimeEnvironmentId: null
-      })
-    }
-  }
-  const scope = parseWorkspaceKey(worktreeId)
-  if (
-    scope?.type === 'folder' &&
-    findFolderWorkspaceOwner(state, scope.folderWorkspaceId, selectedHost.id)
-  ) {
-    return {
-      kind: 'resolved',
-      route: {
-        executionHostId: selectedHost.id,
-        runtimeEnvironmentId: getRuntimeEnvironmentIdForFolderWorkspace(
-          state,
-          scope.folderWorkspaceId,
-          selectedHost.id
-        )
-      }
-    }
-  }
-  const hubOwners = collectHubOwnerEnvironmentIds(state, worktreeId, selectedHost.id)
-  if (
-    hubOwners.environmentIds.size > 1 ||
-    (hubOwners.hasAmbiguousOwner && !isDirectListing(state, worktreeId, selectedHost.id, hubOwners))
-  ) {
-    return { kind: 'ambiguous' }
-  }
   return {
     kind: 'resolved',
     route: onPairedWebClientHost(state, {
       executionHostId: selectedHost.id,
-      runtimeEnvironmentId: hubOwners.environmentIds.values().next().value ?? null
+      runtimeEnvironmentId: null
     })
   }
 }

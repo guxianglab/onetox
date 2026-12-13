@@ -11,7 +11,7 @@ import type { AppState } from '@/store/types'
 import {
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
+  UNRESOLVED_OWNER_HOST_ID,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { HostAuthority } from '../../../../../../shared/execution-host/host-authority'
@@ -118,16 +118,18 @@ function thisAppFolderOwner(
   if (connectionId === undefined) {
     return { kind: 'unresolved' }
   }
+  // A legacy connectionId names an SSH target this build no longer serves: the sentinel fails closed.
   return connectionId ? { kind: 'ssh', connectionId } : { kind: 'local' }
 }
 
-/** Preserve endpoint and nested SSH target so writes reach the owning host. */
+/** Preserve the endpoint; rows can no longer name a nested SSH target, so ssh places fail closed. */
 function operationOwnerFromAuthority({ endpoint, at }: HostAuthority): FileExplorerOperationOwner {
   if (endpoint.kind === 'environment') {
     return {
       kind: 'runtime',
       environmentId: endpoint.environmentId,
-      executionHostId: at === 'local' ? toRuntimeExecutionHostId(endpoint.environmentId) : at
+      executionHostId:
+        at === 'local' ? toRuntimeExecutionHostId(endpoint.environmentId) : UNRESOLVED_OWNER_HOST_ID
     }
   }
   // `at` names a physical host and the `ssh:` variant is gone, so a non-environment endpoint is local.
@@ -150,11 +152,9 @@ export function getFileExplorerOperationRoute(
         expectedExecutionHostId: 'local'
       }
     case 'ssh':
-      return {
-        target: { kind: 'local' },
-        connectionId: owner.connectionId,
-        expectedExecutionHostId: toSshExecutionHostId(owner.connectionId)
-      }
+      // A legacy connection-named owner has no dialable route in this build; refuse rather than
+      // let the write land on this machine.
+      return null
     case 'runtime': {
       return {
         target: { kind: 'environment', environmentId: owner.environmentId },
@@ -209,8 +209,7 @@ export function captureFileExplorerOperationGuard(
   }
   const guardedRoute: FileExplorerOperationRoute = {
     ...route,
-    expectedExecutionHostId: operationHost.kind === 'ssh' ? operationHost.id : 'local',
-    ...(operationHost.kind === 'ssh' ? { expectedSshTargetId: operationHost.targetId } : {})
+    expectedExecutionHostId: 'local'
   }
   return {
     route: guardedRoute,
@@ -228,10 +227,8 @@ function getFileExplorerGenerationRoute(
     case 'local':
       return { executionHostId: 'local', runtimeEnvironmentId: null }
     case 'ssh':
-      return {
-        executionHostId: toSshExecutionHostId(owner.connectionId),
-        runtimeEnvironmentId: null
-      }
+      // Legacy connection-named owners have no dialable route in this build; the caller refuses.
+      return null
     case 'runtime':
       return {
         executionHostId: owner.executionHostId,

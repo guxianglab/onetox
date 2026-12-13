@@ -1,6 +1,5 @@
 import {
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
@@ -39,20 +38,13 @@ export async function cleanupEphemeralVmRuntimesForDeleted(args: {
         (runtime.cleanupStatus !== 'succeeded' || runtime.sshTargetId !== undefined) &&
         ((runtime.workspaceId !== undefined && workspaceIdSet.has(runtime.workspaceId)) ||
           (runtime.workspaceId !== undefined &&
-            ((runtime.runtimeEnvironmentId !== undefined &&
-              hostScopedWorkspaceIdentities.has(
-                composeWorktreeHostIdentity(
-                  toRuntimeExecutionHostId(runtime.runtimeEnvironmentId),
-                  runtime.workspaceId
-                )
-              )) ||
-              (runtime.sshTargetId !== undefined &&
-                hostScopedWorkspaceIdentities.has(
-                  composeWorktreeHostIdentity(
-                    toSshExecutionHostId(runtime.sshTargetId),
-                    runtime.workspaceId
-                  )
-                )))) ||
+            runtime.runtimeEnvironmentId !== undefined &&
+            hostScopedWorkspaceIdentities.has(
+              composeWorktreeHostIdentity(
+                toRuntimeExecutionHostId(runtime.runtimeEnvironmentId),
+                runtime.workspaceId
+              )
+            )) ||
           (runtime.sshTargetId !== undefined && sshTargetIdSet.has(runtime.sshTargetId)))
     )
     let releasedServer = false

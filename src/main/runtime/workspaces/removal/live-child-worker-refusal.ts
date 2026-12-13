@@ -1,7 +1,7 @@
 import {
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { isWindowsAbsolutePathLike } from '../../../../shared/file-access/cross-platform-path'
@@ -64,7 +64,8 @@ const fenceFor = (hostId?: ExecutionHostId): WorktreePtyHostFence => {
   }
   return host.kind === 'runtime'
     ? { resolvedRuntimeEnvironmentId: host.environmentId }
-    : { resolvedConnectionId: host.kind === 'ssh' ? host.targetId : null }
+    : // The removed `ssh:` host spelling no longer names a connection fence.
+      { resolvedConnectionId: null }
 }
 
 const metaFor = (store: RuntimeStore, id: string, hostId?: ExecutionHostId) =>
@@ -188,7 +189,8 @@ export function assertNoLiveChildWorkerForRuntime(
           ? metaFor(store, parent.worktreeId, target.owner)?.instanceId
           : undefined))
     const childOwner: ExecutionHostId | undefined = pty.connectionId
-      ? toSshExecutionHostId(pty.connectionId)
+      ? // A legacy `connectionId` names an unserved SSH target; the sentinel matches no host.
+        getConnectionExecutionHostId(pty.connectionId)
       : pty.ptyId.startsWith('remote:')
         ? undefined
         : LOCAL_EXECUTION_HOST_ID

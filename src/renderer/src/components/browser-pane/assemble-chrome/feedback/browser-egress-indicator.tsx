@@ -11,8 +11,7 @@ import {
 } from '@/components/settings/navigation/settings-navigation-types'
 import {
   parseExecutionHostId,
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
+  toRuntimeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { getHostSettingOverride } from '../../../../../../shared/execution-host/host-setting-overrides'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -129,15 +128,12 @@ export function SshEgressIndicator({
     settings,
     runtimeEnvironments
   )
-  const targetId = routeEligibility?.targetId
   const routed = routeEligibility?.eligible ?? false
+  // Rows no longer name an ssh target, so route eligibility stays null and no target label exists.
   const hostLabel =
     host?.kind === 'runtime'
       ? runtimeHostLabel(settings, host.environmentId, environment?.name)
-      : targetId
-        ? (getHostSettingOverride(settings, toSshExecutionHostId(targetId), 'displayLabel') ??
-          targetId)
-        : null
+      : null
   if (hostLabel === null) {
     return <Globe className="size-3.5 shrink-0 text-muted-foreground" />
   }

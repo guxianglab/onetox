@@ -57,7 +57,7 @@ describe('worktree-meta-structure-index and catalog fast paths', () => {
       },
       {
         worktreeId: 'r::/b',
-        executionHostId: 'ssh:host-1.example_2~a',
+        executionHostId: 'runtime:host-1.example_2~a',
         instanceId: 'id with spaces/日本語'
       }
     ] as const

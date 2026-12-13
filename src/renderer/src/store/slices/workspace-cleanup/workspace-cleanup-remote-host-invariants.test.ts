@@ -33,7 +33,7 @@ const NOW = 1_700_000_000_000
 const WT = 'repo1::/shared/workspace'
 const LOCAL: ExecutionHostId = 'local'
 const REMOTE: ExecutionHostId = 'runtime:env-1'
-const SSH: ExecutionHostId = 'ssh:devbox'
+const SSH: ExecutionHostId = 'runtime:devbox'
 
 const makeCandidate = (
   executionHostId: ExecutionHostId,

@@ -1,9 +1,6 @@
 import type { PreloadApi } from '../../../../../preload/api-types'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type {
-  SshConnectionState,
-  SshMutationExpectation
-} from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshMutationExpectation } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { toRuntimeWorktreeSelector } from '../../../runtime/rpc/targets/runtime-worktree-selector'
 import type { RuntimeFileSnapshot } from '../../../runtime/files/reads/runtime-file-range-client'
@@ -43,7 +40,6 @@ type WebFileMutationSession = {
   /** Pin later writes to the connection that advertised these capabilities so host-dependent choices stay valid. */
   assertMutationSupported: (options: { pinConnection: boolean }) => Promise<readonly string[]>
   callRuntimeResult: (method: string, params: unknown) => Promise<unknown>
-  getSshState: (targetId: string) => Promise<SshConnectionState | null>
 }
 
 type WebFileMutationDependencies = {
@@ -55,26 +51,15 @@ type WebFileMutationProvenance = SshMutationExpectation & {
 }
 
 async function captureWebFileMutationProvenance(
-  file: ResolvedWebRuntimeFile,
-  getSshState: WebFileMutationSession['getSshState']
+  file: ResolvedWebRuntimeFile
 ): Promise<WebFileMutationProvenance> {
   const host = parseExecutionHostId(file.worktree.hostId)
+  // Fail closed: a stored host id that no longer parses (legacy `ssh:`) never dials or writes.
   if (file.worktree.hostId !== undefined && !host) {
     throw new Error(SSH_OWNER_CHANGED_MESSAGE)
   }
-  if (!host || host.kind === 'local' || host.kind === 'runtime') {
-    return { expectedExecutionHostId: 'local' }
-  }
-
-  const state = await getSshState(host.targetId)
-  if (state?.targetId !== host.targetId || state.connectionGeneration === undefined) {
-    throw new Error(SSH_OWNER_CHANGED_MESSAGE)
-  }
-  return {
-    expectedExecutionHostId: host.id,
-    expectedSshTargetId: host.targetId,
-    expectedSshConnectionGeneration: state.connectionGeneration
-  }
+  // The ssh-expectation RPC contract fields stay on the type; this build only ever writes local rows.
+  return { expectedExecutionHostId: 'local' }
 }
 
 function assertSameWorktree(
@@ -184,7 +169,7 @@ export function createWebFileMutationMethods(
     pinConnection = false
   ): Promise<unknown> => {
     const capabilities = await session.assertMutationSupported({ pinConnection })
-    const provenance = await captureWebFileMutationProvenance(file, session.getSshState)
+    const provenance = await captureWebFileMutationProvenance(file)
     const refined = refine ? await refine(capabilities) : { method, params }
     if ('ok' in refined) {
       return refined

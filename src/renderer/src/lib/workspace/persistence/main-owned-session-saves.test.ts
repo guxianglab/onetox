@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId
+  toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
   viewRecordWorkspacesOf,
@@ -241,7 +241,7 @@ describe('sparse window saves on a main-owned layout', () => {
   })
 
   it('closing the last browser tab on an SSH host leaves no phantom label in later saves', () => {
-    const ssh = toSshExecutionHostId('box')
+    const ssh = toRuntimeExecutionHostId('box')
     const session = fleet()
     session.browserTabsByWorktree = {
       [key(3)]: [

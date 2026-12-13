@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, Laptop, Server, Terminal } from 'lucide-react'
+import { ChevronRight, Laptop, Server } from 'lucide-react'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { GitHubRepositoryIdentity } from '../../../../../shared/source-control/hosted-review/repository-identity'
@@ -35,7 +35,7 @@ export function SettingsCheckoutHostIcon({
   setup: ProjectHostSetup
 }): React.JSX.Element {
   const kind = parseExecutionHostId(getSettingsCheckoutHostId(setup))?.kind
-  const Icon = kind === 'local' ? Laptop : kind === 'ssh' ? Terminal : Server
+  const Icon = kind === 'local' ? Laptop : Server
   return <Icon className="size-4 shrink-0" aria-hidden />
 }
 

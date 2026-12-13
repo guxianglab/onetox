@@ -13,7 +13,7 @@ function hostRow(hostId: ExecutionHostId): RenderRow {
     type: 'host-header',
     key: `host:${hostId}`,
     hostId,
-    kind: hostId === 'local' ? 'local' : 'ssh',
+    kind: hostId === 'local' ? 'local' : 'runtime',
     label: hostId,
     detail: '',
     health: 'available',
@@ -32,7 +32,7 @@ function virtualItem(index: number, start: number, size: number): VirtualItem {
 
 describe('getActiveStickyIndexesForScroll', () => {
   // Host A [0], group under A [1], host B [2] at 600.
-  const rows = [hostRow('ssh:build'), groupRow('repo'), hostRow('local')]
+  const rows = [hostRow('runtime:build'), groupRow('repo'), hostRow('local')]
   const virtualItems = [virtualItem(0, 0, 42), virtualItem(1, 46, 34), virtualItem(2, 600, 46)]
 
   it('pushes the pinned host and its group out as the next host reaches them', () => {
@@ -53,7 +53,7 @@ describe('getActiveStickyIndexesForScroll', () => {
   })
 
   it('pushes a global group above the first host out as that host arrives', () => {
-    const globalRows = [groupRow('empty'), hostRow('ssh:build')]
+    const globalRows = [groupRow('empty'), hostRow('runtime:build')]
     expect(
       getActiveStickyIndexesForScroll({
         rows: globalRows,
@@ -72,7 +72,7 @@ describe('getActiveStickyIndexesForScroll', () => {
 
   it('pushes only for an incoming host, not an incoming group or an unmounted host', () => {
     // Host A [0], groups [1] and [2] under A, host B [3] at 600.
-    const hostGroupRows = [hostRow('ssh:build'), groupRow('a'), groupRow('b'), hostRow('local')]
+    const hostGroupRows = [hostRow('runtime:build'), groupRow('a'), groupRow('b'), hostRow('local')]
     const items = [
       virtualItem(0, 0, 42),
       virtualItem(1, 46, 34),

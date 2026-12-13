@@ -129,13 +129,13 @@ export function createBrowserCookieImportActions(
         })
       )
       try {
-        // Settings on an SSH host fills that host's jar for the profile, on this computer.
+        // Settings on this computer fill its local jar for the profile; legacy ssh host ids are
+        // stripped at load, so this client path never names a remote jar any more.
         const result: BrowserCookieImportResult = await window.api.browser.sessionImportFromBrowser(
           {
             profileId,
             browserFamily,
-            browserProfile,
-            ...(parsedHostId?.kind === 'ssh' ? { sshTargetId: parsedHostId.targetId } : {})
+            browserProfile
           }
         )
         if (result.ok) {
@@ -190,12 +190,7 @@ export function createBrowserCookieImportActions(
       const parsedHostId = parseExecutionHostId(hostId)
       let ok = false
       try {
-        if (parsedHostId?.kind === 'ssh') {
-          ok = await window.api.browser.sessionClearCookiesForSshHost({
-            sshTargetId: parsedHostId.targetId,
-            profileId
-          })
-        } else if (parsedHostId?.kind === 'runtime') {
+        if (parsedHostId?.kind === 'runtime') {
           ok = await clearPairedServerProfileCookies(
             get,
             hostId,

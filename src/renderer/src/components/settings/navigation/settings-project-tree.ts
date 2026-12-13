@@ -10,6 +10,7 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { ProjectOrderBy } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { walkProjectGroupTree } from '../../../../../shared/sidebar-list/sections/project-group-tree'
 import type { ProjectSectionEntry } from '../../../../../shared/sidebar-list/sections/project-section-grouping'
+import type { ProjectSectionRepo } from '../../../../../shared/sidebar-list/sections/project-grouping-index'
 import {
   getLogicalRepoOrderRankById,
   type ActivityItem
@@ -133,8 +134,25 @@ function getProjectActivityItems(
   return maxActivityAt !== Number.NEGATIVE_INFINITY ? [{ lastActivityAt: maxActivityAt }] : []
 }
 
-type SettingsWalkEntry = ProjectSectionEntry<ActivityItem, Repo> & {
+type SettingsWalkRepo = ProjectSectionRepo &
+  Partial<Pick<Repo, 'projectGroupId' | 'projectGroupOrder'>>
+
+type SettingsWalkEntry = ProjectSectionEntry<ActivityItem, SettingsWalkRepo> & {
   section: SettingsProjectNavSection
+}
+
+/** Project a raw repo row to the section shape the shared tree walks: the host id resolves through the shared reader. */
+function toSettingsWalkRepo(repo: Repo): SettingsWalkRepo {
+  return {
+    id: repo.id,
+    displayName: repo.displayName,
+    path: repo.path,
+    addedAt: repo.addedAt,
+    connectionId: repo.connectionId,
+    executionHostId: getRepoExecutionHostId(repo),
+    ...(repo.projectGroupId !== undefined ? { projectGroupId: repo.projectGroupId } : {}),
+    ...(repo.projectGroupOrder !== undefined ? { projectGroupOrder: repo.projectGroupOrder } : {})
+  }
 }
 
 export function buildSettingsProjectTree(args: {
@@ -180,7 +198,15 @@ export function buildSettingsProjectTree(args: {
           projectOrderBy === 'recent'
             ? getProjectActivityItems(section.project, args.repoLastActivityAt)
             : [],
-        repo: selectHeaderRepoFromIndex(section.project, reposByHostAndId, reposById, repoOrder),
+        repo: (() => {
+          const headerRepo = selectHeaderRepoFromIndex(
+            section.project,
+            reposByHostAndId,
+            reposById,
+            repoOrder
+          )
+          return headerRepo ? toSettingsWalkRepo(headerRepo) : undefined
+        })(),
         repoIds: new Set(section.project.setups.map((setup) => setup.repoId)),
         section
       }

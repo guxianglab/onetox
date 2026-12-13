@@ -5,7 +5,6 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
-  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
@@ -31,28 +30,9 @@ export async function isSkillSshDestination(
     if (hostIds.size > 1) {
       throw new Error('skill-install-workspace-host-ambiguous')
     }
-    const executionHost = parseExecutionHostId([...hostIds][0])
-    if (!executionHost || executionHost.kind === 'local') {
-      return false
-    }
-    // Non-SSH hosts retain local-path fallthrough; runtime-owned repos must not fail SSH classification.
-    if (executionHost.kind !== 'ssh') {
-      return false
-    }
-    // Resolve host-qualified inventory: worktree ids collide and showManagedWorktree lacks the SSH row's hostId.
-    const worktrees = (await host.listResolvedWorktrees()).filter(
-      (candidate) =>
-        candidate.id === destination.worktreeId &&
-        (!candidate.hostId || candidate.hostId === executionHost.id)
-    )
-    if (worktrees.length !== 1) {
-      throw new Error(
-        worktrees.length > 1
-          ? 'skill-install-workspace-host-ambiguous'
-          : 'skill-install-workspace-not-found'
-      )
-    }
-    return true
+    // The removed `ssh:` host variant is gone, so no repo host is SSH-served any more; workspace
+    // installs take the local-path fallthrough like local and runtime hosts did.
+    return false
   }
   const folders = host
     .listFolderWorkspaces()
@@ -79,7 +59,7 @@ export async function resolveSkillProviderRoots(
 
 export function folderExecutionHostId(folder: {
   connectionId?: string | null
-  executionHostId?: ExecutionHostId | null
+  executionHostId?: string | null
 }): ExecutionHostId {
   return (
     normalizeExecutionHostId(folder.executionHostId) ??

@@ -53,14 +53,14 @@ describe('terminalQuickCommandMatchesWorkspaceProject', () => {
     expect(matched).toBe(false)
   })
 
-  it('matches an SSH workspace against a command saved on the settings host for the same project', () => {
+  it('matches a runtime workspace against a command saved on the settings host for the same project', () => {
     const matched = terminalQuickCommandMatchesWorkspaceProject(repoCommand('local-repo'), {
       commandHostId: 'local',
-      targetHostId: 'ssh:box',
+      targetHostId: 'runtime:box',
       targetRepoId: 'ssh-repo',
       projectHostSetups: [
         { hostId: 'local', projectId: 'proj-1', repoId: 'local-repo' },
-        { hostId: 'ssh:box', projectId: 'proj-1', repoId: 'ssh-repo' }
+        { hostId: 'runtime:box', projectId: 'proj-1', repoId: 'ssh-repo' }
       ]
     })
     expect(matched).toBe(true)

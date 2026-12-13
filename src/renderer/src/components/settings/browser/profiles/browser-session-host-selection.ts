@@ -21,15 +21,10 @@ export function browserSessionHostOption(
     detail:
       host.kind === 'local'
         ? t('auto.components.settings.BrowserPane.86b7c83fee', 'This computer')
-        : host.kind === 'ssh'
-          ? t(
-              'settings.browser.sessionHost.sshDetail',
-              'Pages for this SSH host open on this computer.'
-            )
-          : t(
-              'auto.components.settings.BrowserPane.c0f85056d9',
-              'Browser profiles on this Orca server.'
-            )
+        : t(
+            'auto.components.settings.BrowserPane.c0f85056d9',
+            'Browser profiles on this Orca server.'
+          )
   }
 }
 

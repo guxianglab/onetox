@@ -68,13 +68,9 @@ export function resolveTerminalPaneOwnerContext(
       : undefined
   const connectionId = folder
     ? folder.connectionId
-    : selectedHost?.kind === 'local'
+    : selectedHost
       ? null
-      : selectedHost?.kind === 'ssh'
-        ? selectedHost.targetId
-        : selectedHost
-          ? null
-          : getConnectionIdFromState(state, worktreeId)
+      : getConnectionIdFromState(state, worktreeId)
   const route =
     tabHost && !selectedHost
       ? null

@@ -1,6 +1,7 @@
 import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
 import type { DiffCommentBaseMutation } from '../../../../../shared/file-review/diff-comment-mutation'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 import type { DiffCommentOwner } from './diff-comment-owner'
 import { toRuntimeWorktreeSelector } from '../../../runtime/rpc/targets/runtime-worktree-selector'
@@ -51,6 +52,10 @@ export async function writeDiffCommentsToHost(
   // The captured authority is the route: this app names the place it keeps the copy, a server owns its own.
   const { endpoint, at } = owner.authority
   if (endpoint.kind === 'self') {
+    if (at !== LOCAL_EXECUTION_HOST_ID) {
+      // A legacy self+ssh authority names no served host; refuse rather than write on this machine.
+      throw new Error('This workspace has no serving host to save review notes on.')
+    }
     const meta = await window.api.worktrees.updateMeta({
       worktreeId,
       executionHostId: at,
@@ -89,6 +94,10 @@ export async function readDiffCommentsFromHost(owner: DiffCommentOwner): Promise
   }
   const { endpoint, at } = owner.authority
   if (endpoint.kind === 'self') {
+    if (at !== LOCAL_EXECUTION_HOST_ID) {
+      // A legacy self+ssh authority names no served host; refuse rather than read on this machine.
+      throw new Error('This workspace has no serving host to read review notes from.')
+    }
     const meta = await window.api.worktrees.updateMeta({
       worktreeId: owner.worktreeId,
       executionHostId: at,

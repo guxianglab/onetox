@@ -117,7 +117,7 @@ describe('advanceIncrementalStampSort', () => {
     const remoteTwin = makeWorktree({
       id: 'shared',
       repoId: 'r1',
-      hostId: 'ssh:box',
+      hostId: 'runtime:box',
       displayName: 'Shared',
       lastActivityAt: 200
     })

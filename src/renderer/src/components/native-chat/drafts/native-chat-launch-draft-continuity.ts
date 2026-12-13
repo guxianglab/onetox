@@ -1,5 +1,6 @@
 import type { SshRepoReadoption } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import {
+  parseExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
@@ -50,10 +51,10 @@ export function continueReadoptedLaunchDrafts(readoptions: readonly SshRepoReado
       }
     }
   }
-  const destinations = new Map<LaunchDraftSource, ExecutionHostId>()
+  const destinations = new Map<LaunchDraftSource, string>()
   for (const source of sources) {
     const repo = getRepoIdFromWorktreeId(source.workspaceId)
-    let host = source.executionHostId
+    let host: string = source.executionHostId
     const visited = new Set<string>()
     let event = routes.get(JSON.stringify([host, repo]))
     while (event && !visited.has(host)) {
@@ -71,7 +72,9 @@ export function continueReadoptedLaunchDrafts(readoptions: readonly SshRepoReado
     claims.set(event, new Map([...(claims.get(event) ?? []), ...repositories]))
   }
   transitionLaunchDrafts((source) => {
-    const executionHostId = destinations.get(source)
+    const destination = destinations.get(source)
+    // Legacy `ssh:` destinations no longer parse as owners, so such drafts never rebind.
+    const executionHostId = destination ? parseExecutionHostId(destination)?.id : undefined
     return executionHostId ? { workspaceId: source.workspaceId, executionHostId } : undefined
   })
 }

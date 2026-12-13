@@ -59,7 +59,8 @@ export type HostTwinFixture = {
 }
 
 function remoteHostFor(kind: HostTwinKind): ExecutionHostId {
-  return kind === 'local+runtime' ? `runtime:${TWIN_RUNTIME_ENV}` : `ssh:${TWIN_SSH_TARGET}`
+  // Legacy ssh twins load as runtime-hosted rows; each kind keeps its own host id and pty spelling.
+  return `runtime:${kind === 'local+runtime' ? TWIN_RUNTIME_ENV : TWIN_SSH_TARGET}`
 }
 
 function remotePtyIdFor(kind: HostTwinKind): string {

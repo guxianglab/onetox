@@ -11,12 +11,12 @@ export function localAndSshTwinRows(
   return {
     repos: [
       { id: repoId, executionHostId: 'local' },
-      { id: repoId, connectionId: 'box', executionHostId: 'ssh:box' }
+      { id: repoId, connectionId: 'box', executionHostId: 'runtime:box' }
     ],
     worktreesByRepo: {
       [repoId]: [
         { id: worktreeId, repoId, hostId: 'local' },
-        { id: worktreeId, repoId, hostId: 'ssh:box' }
+        { id: worktreeId, repoId, hostId: 'runtime:box' }
       ]
     }
   }

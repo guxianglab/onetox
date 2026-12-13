@@ -72,12 +72,11 @@ export async function removeOrphanOrFolderWorktree({
       )
     }
     const ptyProvider = runtime.getLocalProvider()
-    const externalOrphanHost = orphanHost?.kind === 'ssh' || orphanHost?.kind === 'runtime'
+    const externalOrphanHost = orphanHost?.kind === 'runtime'
     if (ptyProvider) {
       await killAllProcessesForWorktree(removalTarget.id, {
         runtime,
         resolvedWorktreeId: removalTarget.id,
-        ...(orphanHost?.kind === 'ssh' ? { resolvedConnectionId: orphanHost.targetId } : {}),
         ...(orphanHost?.kind === 'runtime'
           ? { resolvedRuntimeEnvironmentId: orphanHost.environmentId }
           : {}),
@@ -99,10 +98,8 @@ export async function removeOrphanOrFolderWorktree({
         : undefined
     if (orphanWatcherPath) {
       await runtime
-        .acquireFileWatcherRemoval(
-          orphanWatcherPath,
-          orphanHost?.kind === 'ssh' ? orphanHost.targetId : undefined
-        )
+        // The removed `ssh:` host spelling no longer names a watcher connection scope.
+        .acquireFileWatcherRemoval(orphanWatcherPath, undefined)
         .then((gate) => gate.finish(false))
         .catch(() => {})
     }
@@ -156,9 +153,8 @@ export async function removeOrphanOrFolderWorktree({
     (await hasEffectiveArchiveScriptAsync(repo, undefined, {
       canReadFilesystem: async () => true
     }))
-  // Use the resolved SSH owner, including executionHostId-only rows; runtime-nested targets belong to that environment's namespace.
-  const folderHost = parseExecutionHostId(removalHostId)
-  const folderConnectionId = folderHost?.kind === 'ssh' ? folderHost.targetId : null
+  // The removed `ssh:` host spelling no longer names a watcher/connection scope; teardown is local.
+  const folderConnectionId: string | null = null
   const gate = await runtime.acquireFileWatcherRemoval(repo.path, folderConnectionId ?? undefined)
   try {
     await teardownFolderWorkspacePtys(

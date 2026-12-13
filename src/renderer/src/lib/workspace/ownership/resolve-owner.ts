@@ -12,7 +12,6 @@ import {
 import {
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
@@ -137,7 +136,7 @@ export function resolveOwnerOfRoute(
     : match
 }
 
-/** Server routes omit nested SSH; resolve connectionId from the owning folder/repo row, matching resolveWorktreeExecutionHost. */
+/** Server routes omit nested SSH; rows can no longer name a nested ssh place, but ambiguity must still refuse. */
 function withNestedPlace(
   state: WorktreeOperationRouteState,
   ref: WorkspaceOwnerRef,
@@ -154,14 +153,7 @@ function withNestedPlace(
           owner: getNestedSshTargetIdForFolderWorkspace(state, scope.folderWorkspaceId, ref.hostId)
         }
       : nestedRepoTargetId(state, ref.workspaceId, authority.endpoint.environmentId)
-  return targetId.kind === 'resolved'
-    ? {
-        kind: 'resolved',
-        owner: targetId.owner
-          ? { ...authority, at: toSshExecutionHostId(targetId.owner) }
-          : authority
-      }
-    : targetId
+  return targetId.kind === 'resolved' ? { kind: 'resolved', owner: authority } : targetId
 }
 
 function nestedRepoTargetId(
@@ -172,9 +164,6 @@ function nestedRepoTargetId(
   const hostId = toRuntimeExecutionHostId(environmentId)
   const row = findIndexedWorktreeOwnerForHost(selectWorktreesByRepo(state), worktreeId, hostId)
   const physical = parseExecutionHostId(row?.hostId)
-  if (physical?.kind === 'ssh') {
-    return { kind: 'resolved', owner: physical.targetId }
-  }
   const detected = findIndexedDetectedWorktrees(
     selectDetectedWorktreesByRepo(state),
     worktreeId
@@ -182,13 +171,7 @@ function nestedRepoTargetId(
     (candidate) =>
       candidate.runtimeOwnerEnvironmentId === environmentId || candidate.hostId === hostId
   )
-  const targets = new Set(
-    detected.map((candidate) => {
-      const physical = parseExecutionHostId(candidate.hostId)
-      return physical?.kind === 'ssh' ? physical.targetId : null
-    })
-  )
-  if (targets.size === 0) {
+  if (detected.length === 0) {
     const repoId = getRepoIdFromWorktreeId(worktreeId)
     let repo = resolveQualifiedIndexedRepoOwnerForHost(state.repos, repoId, hostId)
     if (repo.kind === 'ambiguous' && physical?.id === hostId) {
@@ -197,11 +180,8 @@ function nestedRepoTargetId(
     if (repo.kind === 'ambiguous') {
       return repo
     }
-    targets.add(null)
   }
-  return targets.size > 1
-    ? { kind: 'ambiguous' }
-    : { kind: 'resolved', owner: targets.values().next().value ?? null }
+  return { kind: 'resolved', owner: null }
 }
 
 /** Two hosts publish this workspace (or contest it), so no host-routed action may pick one. */
@@ -298,9 +278,8 @@ export function isUnprovenServerSshRoute(
   return !someWorktreeCopy(
     state,
     workspaceId,
-    (row) =>
-      parseExecutionHostId(row.hostId)?.id === at &&
-      row.runtimeOwnerEnvironmentId?.trim() === endpoint.environmentId
+    // Value-level compare: legacy rows keep raw `ssh:` hostIds the parser no longer returns.
+    (row) => row.hostId === at && row.runtimeOwnerEnvironmentId?.trim() === endpoint.environmentId
   )
 }
 

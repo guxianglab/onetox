@@ -94,7 +94,7 @@ describe('worktree metadata row patches', () => {
     installFakeAppEnvironment({ getPath: () => appDir })
     const { store, authority, readState } = await fixture()
     const local = hostWorktreeTarget({ id: LOCAL, hostId: 'local' })
-    const twin = hostWorktreeTarget({ id: LOCAL, hostId: 'ssh:twin-host' })
+    const twin = hostWorktreeTarget({ id: LOCAL, hostId: 'runtime:twin-host' })
     store.setWorktreeMeta(local, { comment: 'naïve 修复 ✓' })
     store.setWorktreeMeta(twin, { instanceId: 'instance-twin', comment: 'twin' })
     store.setWorktreeMeta(
@@ -109,7 +109,7 @@ describe('worktree metadata row patches', () => {
 
     const localRow = (comment: string) =>
       `{"instanceId":"instance-local","projectId":"project-fixture","hostId":"local","projectHostSetupId":"setup-local","displayName":"Fixture local","comment":"${comment}","linkedPR":42,"isUnread":true,"isPinned":true,"sortOrder":1,"lastActivityAt":${NOW},"createdAt":${NOW}}`
-    const remoteRow = `{"instanceId":"instance-remote","projectId":"project-fixture","hostId":"ssh:build-host","projectHostSetupId":"setup-remote","displayName":"Fixture remote","comment":"Preserve this comment","linkedPR":42,"isUnread":true,"isPinned":true,"sortOrder":1,"lastActivityAt":${NOW},"createdAt":${NOW}}`
+    const remoteRow = `{"instanceId":"instance-remote","projectId":"project-fixture","hostId":"runtime:build-host","projectHostSetupId":"setup-remote","displayName":"Fixture remote","comment":"Preserve this comment","linkedPR":42,"isUnread":true,"isPinned":true,"sortOrder":1,"lastActivityAt":${NOW},"createdAt":${NOW}}`
     const secondRow = `{"instanceId":"instance-second","displayName":"Second","comment":"","isUnread":false,"sortOrder":${NOW},"lastActivityAt":0,"workspaceStatus":"in-progress","hostId":"local"}`
     const stored = () => {
       const state = readState()
@@ -121,9 +121,9 @@ describe('worktree metadata row patches', () => {
     }
     // Defaulted fields (linkedIssue, isArchived, ...) stay omitted; the local row is regenerated
     // from its locator row, so only the twin is stored by identity.
-    const byIdentity = `{"wt2:ssh%3Atwin-host:instance-twin":{"instanceId":"instance-twin","displayName":"","comment":"twin, edited","isUnread":false,"sortOrder":${NOW},"lastActivityAt":0,"workspaceStatus":"in-progress","hostId":"ssh:twin-host"}}`
+    const byIdentity = `{"wt2:runtime%3Atwin-host:instance-twin":{"instanceId":"instance-twin","displayName":"","comment":"twin, edited","isUnread":false,"sortOrder":${NOW},"lastActivityAt":0,"workspaceStatus":"in-progress","hostId":"runtime:twin-host"}}`
     const aliases =
-      '{"local|repo-local::/fixture/local":["wt2:local:instance-local"],"ssh:twin-host|repo-local::/fixture/local":["wt2:ssh%3Atwin-host:instance-twin"],"local|repo-local::/fixture/second":["wt2:local:instance-second"]}'
+      '{"local|repo-local::/fixture/local":["wt2:local:instance-local"],"runtime:twin-host|repo-local::/fixture/local":["wt2:runtime%3Atwin-host:instance-twin"],"local|repo-local::/fixture/second":["wt2:local:instance-second"]}'
     expect(stored()).toEqual([
       `{"${LOCAL}":${localRow('naïve 修复 ✓✓')},"repo-remote::/fixture/remote":${remoteRow},"repo-local::/fixture/second":${secondRow}}`,
       byIdentity,

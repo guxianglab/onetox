@@ -79,7 +79,7 @@ describe('getCollapsibleSectionHeaderKeys', () => {
       repo: local,
       hostRepos: new Map([
         ['local', local],
-        ['ssh:box', remote]
+        ['runtime:box', remote]
       ]),
       hostWorktreeCounts: new Map([['local', 0]])
     }
@@ -93,10 +93,10 @@ describe('getCollapsibleSectionHeaderKeys', () => {
       rows: [header, pending],
       hostOptions: [
         { id: 'local', kind: 'local', label: 'Local', detail: '', health: 'local' },
-        { id: 'ssh:box', kind: 'ssh', label: 'box', detail: '', health: 'available' }
+        { id: 'runtime:box', kind: 'runtime', label: 'box', detail: '', health: 'available' }
       ],
       workspaceHostScope: 'all',
-      visibleWorkspaceHostIds: ['local', 'ssh:box'],
+      visibleWorkspaceHostIds: ['local', 'runtime:box'],
       defaultHostId: 'local',
       localHostLabel: 'Local'
     })

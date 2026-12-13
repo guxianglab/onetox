@@ -1,12 +1,12 @@
 import { shallow } from 'zustand/shallow'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { WorkspaceHostScope } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import {
   ALL_EXECUTION_HOSTS_SCOPE,
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  type ExecutionHostId
+  type ExecutionHostId,
+  type ExecutionHostScope
 } from '../../../../../../shared/execution-host/execution-host'
 import { buildExecutionHostRegistry } from '../../../../../../shared/execution-host/execution-host-registry'
 import type {
@@ -37,7 +37,7 @@ export type SidebarHostOption = {
   label: string
   isDefaultLocalLabel?: boolean
   detail: string
-  kind: 'local' | 'ssh' | 'runtime'
+  kind: 'local' | 'runtime'
   health: ExecutionHostHealth
   presence: 'local' | 'configured' | 'project' | 'active'
   /** Why a failed SSH host failed, as Settings → SSH Hosts says it; host pickers show it. */
@@ -58,7 +58,7 @@ export type SidebarHostOption = {
 }
 
 export type SidebarHostScopeOption = {
-  id: WorkspaceHostScope
+  id: ExecutionHostScope
   label: string
   detail: string
   health: ExecutionHostHealth | 'mixed'
@@ -84,16 +84,6 @@ export function buildSidebarHostOptions(
   // Unused since the WSL/SSH row-detail copy went; kept so callers can keep passing the translator.
   _t?: Translate
 ): SidebarHostOption[] {
-  const configuredSshTargetIds = new Set(args.sshTargetLabels?.keys() ?? [])
-  const projectSshTargetIds = new Set<string>()
-  for (const repo of args.repos) {
-    if (repo.connectionId?.trim()) {
-      projectSshTargetIds.add(repo.connectionId.trim())
-    }
-    if (repo.executionHostId?.startsWith('ssh:')) {
-      projectSshTargetIds.add(decodeURIComponent(repo.executionHostId.slice('ssh:'.length)))
-    }
-  }
   const activeRuntimeHostId = args.settings?.activeRuntimeEnvironmentId?.trim()
     ? toRuntimeExecutionHostId(args.settings.activeRuntimeEnvironmentId.trim())
     : null
@@ -109,18 +99,6 @@ export function buildSidebarHostOptions(
         ...host,
         isDefaultLocalLabel: host.isDefaultLocalLabel,
         presence: 'local'
-      }
-    }
-    if (host.kind === 'ssh') {
-      const targetId = decodeURIComponent(host.id.slice('ssh:'.length))
-      // Disconnected hosts remain listed when configured or still referenced by projects.
-      return {
-        ...host,
-        presence: configuredSshTargetIds.has(targetId)
-          ? 'configured'
-          : projectSshTargetIds.has(targetId)
-            ? 'project'
-            : 'active'
       }
     }
     return {

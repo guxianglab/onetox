@@ -34,9 +34,9 @@ export function resolveNewBrowserTabProfile(
     return { sessionProfileId: repoProfileId }
   }
   const hostKind = parseExecutionHostId(hostId)?.kind
-  // Why local and SSH only: those pages render on this desktop's profiles; a paired host's pages use its own.
+  // Why local only: those pages render on this desktop's profiles; a paired host's pages use its own.
   const owner =
-    hostKind === 'local' || hostKind === 'ssh'
+    hostKind === 'local'
       ? getManagedBrowserProfileOwner(state.settings?.browserProfileScope, worktreeId)
       : null
   if (owner) {

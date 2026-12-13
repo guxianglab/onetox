@@ -29,11 +29,11 @@ describe.skipIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
       expect(first.hostIdByWorktreeId('repo-1::/tmp/w1')).toBe('local')
 
       // Mutate the repo object in place while keeping the state field identities unchanged.
-      repo.executionHostId = 'ssh:box-1'
+      repo.executionHostId = 'runtime:box-1'
 
       const second = buildHostSessionRouting(state)
       expect(second).not.toBe(first)
-      expect(second.hostIdByWorktreeId('repo-1::/tmp/w1')).toBe('ssh:box-1')
+      expect(second.hostIdByWorktreeId('repo-1::/tmp/w1')).toBe('runtime:box-1')
     })
   }
 )

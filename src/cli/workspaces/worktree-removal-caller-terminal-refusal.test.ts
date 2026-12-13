@@ -12,16 +12,22 @@ import {
 
 const target = { id: 'repo-1::/work/probe', path: '/work/probe', hostId: 'local' as const }
 
-const terminals: Record<string, { worktreeId: string; executionHostId: 'local' | 'ssh:box' }> = {
-  term_self: { worktreeId: 'repo-1::/work/probe', executionHostId: 'local' },
-  term_win: { worktreeId: 'repo-1::c:/work/probe', executionHostId: 'local' },
-  term_folder: { worktreeId: 'folder:f1', executionHostId: 'local' },
-  term_twin: { worktreeId: 'repo-1::/work/probe', executionHostId: 'ssh:box' }
-}
+const terminals: Record<string, { worktreeId: string; executionHostId: 'local' | 'runtime:box' }> =
+  {
+    term_self: { worktreeId: 'repo-1::/work/probe', executionHostId: 'local' },
+    term_win: { worktreeId: 'repo-1::c:/work/probe', executionHostId: 'local' },
+    term_folder: { worktreeId: 'folder:f1', executionHostId: 'local' },
+    term_twin: { worktreeId: 'repo-1::/work/probe', executionHostId: 'runtime:box' }
+  }
 
 const panes: Record<
   string,
-  { handle: string; worktreeId: string; executionHostId: 'local' | 'ssh:box'; connected: boolean }
+  {
+    handle: string
+    worktreeId: string
+    executionHostId: 'local' | 'runtime:box'
+    connected: boolean
+  }
 > = {
   'tab-1:leaf-1': {
     handle: 'term_reminted',
@@ -53,7 +59,9 @@ function makeHost(
   async function call(
     method: 'terminal.show',
     params: { terminal: string }
-  ): Promise<{ result: { terminal: { worktreeId: string; executionHostId: 'local' | 'ssh:box' } } }>
+  ): Promise<{
+    result: { terminal: { worktreeId: string; executionHostId: 'local' | 'runtime:box' } }
+  }>
   async function call(
     method: 'terminal.resolvePane',
     params: { paneKey: string }
@@ -62,7 +70,7 @@ function makeHost(
       terminal: {
         handle: string
         worktreeId: string
-        executionHostId: 'local' | 'ssh:box'
+        executionHostId: 'local' | 'runtime:box'
         connected: boolean
       }
     }
@@ -182,7 +190,7 @@ describe('refuseRemovalFromOwnTerminal', () => {
     await expect(
       refuseRemovalFromOwnTerminal(
         host,
-        { id: 'repo-1::/work/probe', hostId: 'ssh:box' },
+        { id: 'repo-1::/work/probe', hostId: 'runtime:box' },
         { ORCA_AGENT_SESSION_ID: 'sess-self' }
       )
     ).resolves.toBeUndefined()

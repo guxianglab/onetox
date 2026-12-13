@@ -27,8 +27,8 @@ export function editorMoveOwnerFromContext(
   return {
     runtimeEnvironmentId:
       context.target.kind === 'environment' ? context.target.environmentId : null,
-    sshHostId:
-      expected?.kind === 'ssh' ? expected.id : expected?.kind === 'local' ? null : undefined,
+    // Legacy `ssh:` expectations no longer parse; unknown owners stay undefined so matching reads the rows.
+    sshHostId: expected?.kind === 'local' ? null : undefined,
     worktreeId
   }
 }
@@ -43,7 +43,6 @@ function openFileOwner(
 ): FileOwner {
   const generation = file.operationProvenance?.generation
   const captured = generation?.route
-  const capturedHost = parseExecutionHostId(generation?.authority?.at ?? captured?.executionHostId)
   const runtimeEnvironmentId =
     file.runtimeEnvironmentId !== undefined
       ? file.runtimeEnvironmentId?.trim() || null
@@ -52,14 +51,13 @@ function openFileOwner(
         : ownerEnvironmentId(state, file.worktreeId)
   return {
     runtimeEnvironmentId,
-    sshHostId:
-      capturedHost?.kind === 'ssh'
-        ? capturedHost.id
-        : generation?.authority
-          ? null
-          : file.externalSshTargetId
-            ? toSshExecutionHostId(file.externalSshTargetId)
-            : undefined
+    // Rows can no longer carry a parsed ssh host; an authority proves server-local, an external
+    // pin keeps its legacy `ssh:` spelling for compatibility comparisons only.
+    sshHostId: generation?.authority
+      ? null
+      : file.externalSshTargetId
+        ? toSshExecutionHostId(file.externalSshTargetId)
+        : undefined
   }
 }
 

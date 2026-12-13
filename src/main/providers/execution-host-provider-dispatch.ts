@@ -53,8 +53,6 @@ export function resolveGitRouteForHost(hostId: string | null | undefined): Execu
   switch (parsed.kind) {
     case 'local':
       return { kind: 'local', hostId: parsed.id, createProvider: createLocalGitProvider }
-    case 'ssh':
-      return { kind: 'ssh', hostId: parsed.id, connectionId: parsed.targetId }
     case 'runtime':
       return { kind: 'runtime', hostId: parsed.id, environmentId: parsed.environmentId }
   }
@@ -67,8 +65,6 @@ export function resolveFilesystemRouteForHost(
   switch (parsed.kind) {
     case 'local':
       return { kind: 'local', hostId: parsed.id, createProvider: createLocalFilesystemProvider }
-    case 'ssh':
-      return { kind: 'ssh', hostId: parsed.id, connectionId: parsed.targetId }
     case 'runtime':
       return { kind: 'runtime', hostId: parsed.id, environmentId: parsed.environmentId }
   }

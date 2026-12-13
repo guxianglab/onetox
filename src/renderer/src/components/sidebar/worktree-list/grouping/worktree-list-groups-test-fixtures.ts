@@ -79,7 +79,7 @@ export const projectHostSetups: ProjectHostSetup[] = [
   {
     id: remoteRepo.id,
     projectId: project.id,
-    hostId: 'ssh:gpu-vm',
+    hostId: 'runtime:gpu-vm',
     repoId: remoteRepo.id,
     path: remoteRepo.path,
     displayName: remoteRepo.displayName,

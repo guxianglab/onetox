@@ -81,17 +81,12 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
       return null
     }
     const targetConnectionId =
-      parsedTargetHost?.kind === 'ssh'
-        ? parsedTargetHost.targetId
-        : targetWorktreeId
-          ? null
-          : undefined
+      // The removed `ssh:` host spelling no longer names a relayed connection to probe.
+      targetWorktreeId ? null : undefined
     if (
       targetConnectionId !== null &&
       this.ptyController.supportsForegroundProcessEvidence &&
-      !(await this.ptyController.supportsForegroundProcessEvidence(
-        parsedTargetHost?.kind === 'ssh' ? parsedTargetHost.id : undefined
-      ))
+      !(await this.ptyController.supportsForegroundProcessEvidence(undefined))
     ) {
       // Legacy relays ignore projection hints and would rescan the expensive process table on every mobile tick.
       return null

@@ -23,7 +23,7 @@ it('counts unread copies of one worktree on two hosts as two, as the sidebar sho
   const count = countUnreadWorktreesInBucket(
     [
       makeWorktree({ id, repoId: 'repo-1', hostId: 'local', isUnread: true }),
-      makeWorktree({ id, repoId: 'repo-1', hostId: 'ssh:box', isUnread: true })
+      makeWorktree({ id, repoId: 'repo-1', hostId: 'runtime:box', isUnread: true })
     ],
     {
       repoMap: new Map(),
@@ -158,16 +158,21 @@ it('retires only the removed copy stamp on a same-id host-twin delete', () => {
   const store = createTestStore()
   const id = 'repo-1::/work/twin'
   const localCopy = makeWorktree({ id, repoId: 'repo-1', hostId: 'local', lastActivityAt: 1 })
-  const remoteCopy = makeWorktree({ id, repoId: 'repo-1', hostId: 'ssh:box', lastActivityAt: 1 })
+  const remoteCopy = makeWorktree({
+    id,
+    repoId: 'repo-1',
+    hostId: 'runtime:box',
+    lastActivityAt: 1
+  })
   store.setState({ worktreesByRepo: { 'repo-1': [localCopy, remoteCopy] } })
   store.getState().bumpWorktreeActivity(id)
 
   const localKey = composeWorktreeHostIdentity('local', id)
-  const remoteKey = composeWorktreeHostIdentity('ssh:box', id)
+  const remoteKey = composeWorktreeHostIdentity('runtime:box', id)
   expect(store.getState().worktreeActivityStamps.table.byKey.has(localKey)).toBe(true)
   expect(store.getState().worktreeActivityStamps.table.byKey.has(remoteKey)).toBe(true)
 
-  dropConfirmedHostRow(store.setState, id, 'local', 'ssh:box')
+  dropConfirmedHostRow(store.setState, id, 'local', 'runtime:box')
   expect(store.getState().worktreeActivityStamps.table.byKey.has(localKey)).toBe(false)
   expect(store.getState().worktreeActivityStamps.table.byKey.has(remoteKey)).toBe(true)
 })

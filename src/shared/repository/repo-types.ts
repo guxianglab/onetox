@@ -58,10 +58,10 @@ export type Repo = {
   worktreeBasePath?: string
   hookSettings?: RepoHookSettings
   editorFormatter?: EditorFormatter
-  /** SSH target ID for remote repos. null/undefined = local. */
+  /** SSH target ID for remote repos. Legacy SSH is removed (fail-closed); loads clear it. null/undefined = local. */
   connectionId?: string | null
   /** Runtime-host repos otherwise resemble local repos (connectionId: null); retain their explicit execution owner. */
-  executionHostId?: 'local' | `ssh:${string}` | `runtime:${string}` | null
+  executionHostId?: 'local' | `runtime:${string}` | null
   /** Absent means auto; writers omit on creation for persisted-record compatibility. */
   issueSourcePreference?: IssueSourcePreference
   /** Controls Orca's fork-default-branch sync offer for repos with upstream metadata. */

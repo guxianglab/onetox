@@ -10,7 +10,7 @@ import type { WorkspaceCleanupReviewInfo } from '../candidate-evidence/workspace
 
 const NOW = 1_700_000_000_000
 const LOCAL: ExecutionHostId = 'local'
-const DEVBOX: ExecutionHostId = 'ssh:devbox'
+const DEVBOX: ExecutionHostId = 'runtime:devbox'
 const CLOUD: ExecutionHostId = 'runtime:cloud-env'
 
 const NO_REVIEW: WorkspaceCleanupReviewInfo = {

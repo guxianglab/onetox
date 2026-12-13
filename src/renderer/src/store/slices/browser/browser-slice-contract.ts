@@ -117,7 +117,8 @@ export type RemovedBrowserHistory = {
 }
 
 export type BrowserCookieImportExecutionResult = BrowserCookieImportResult & {
-  executionHostId: ExecutionHostId
+  /** Where the import landed; a legacy ssh page route keeps its `ssh:` spelling as report text only. */
+  executionHostId: string
   executionHostLabel: string
   // Why: for a remote environment the import silently runs on either machine; toasts must say which.
   executionMachine: 'client' | 'remote'

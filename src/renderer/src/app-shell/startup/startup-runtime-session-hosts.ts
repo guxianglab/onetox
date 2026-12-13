@@ -30,9 +30,10 @@ async function listSharedWorkspaceHostEnvironmentIdsForStartup(): Promise<string
 
 export async function listRuntimeSessionHostsForStartup(): Promise<{
   hostIds: ExecutionHostId[]
-  sshHostIdByRuntimeHostId: Map<ExecutionHostId, ExecutionHostId>
+  /** Legacy `ssh:` partition keys a runtime's managed server succeeded; migration readers only. */
+  sshHostIdByRuntimeHostId: Map<ExecutionHostId, string>
 }> {
-  const sshHostIdByRuntimeHostId = new Map<ExecutionHostId, ExecutionHostId>()
+  const sshHostIdByRuntimeHostId = new Map<ExecutionHostId, string>()
   const hostIds = new Set<ExecutionHostId>()
   const [environments, sharedEnvironmentIds] = await Promise.all([
     listPairedRuntimeEnvironmentsForStartup(),

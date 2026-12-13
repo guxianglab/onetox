@@ -4,8 +4,8 @@ import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtim
 import type { DashboardCardTerminalInput } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
+  getConnectionExecutionHostId,
+  toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { parseAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import '@/lib/workspace/ownership/connection-context'
@@ -85,7 +85,8 @@ export function resolveDashboardCardTerminalInput(
     sshPty?.connectionId ??
     (runtimeEnvironmentId ? null : getConnectionIdFromState(state, args.worktreeId))
   const executionHostId = sshPty
-    ? toSshExecutionHostId(sshPty.connectionId)
+    ? // A legacy app-ssh pty names an undialable target; the sentinel keeps non-local input behavior.
+      getConnectionExecutionHostId(sshPty.connectionId)
     : runtimeEnvironmentId
       ? toRuntimeExecutionHostId(runtimeEnvironmentId)
       : getExecutionHostIdForWorktree(state, args.worktreeId)

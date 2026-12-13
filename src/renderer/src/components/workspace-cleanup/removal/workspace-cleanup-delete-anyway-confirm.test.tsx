@@ -37,7 +37,7 @@ const candidate = makeCandidate({
   worktreeId: 'repo-1::/repo/flaky',
   path: '/repo/flaky',
   displayName: 'flaky-login',
-  executionHostId: 'ssh:workbench-lab'
+  executionHostId: 'runtime:workbench-lab'
 })
 const identity = getWorkspaceCleanupCandidateIdentity(candidate)
 const failure = {

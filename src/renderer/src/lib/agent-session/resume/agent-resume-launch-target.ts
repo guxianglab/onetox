@@ -111,7 +111,6 @@ function resolveResumeLaunchPlatform(args: AgentResumeLaunchTargetArgs): NodeJS.
   // Why POSIX when a remote host has not reported its OS: such hosts are almost always POSIX, as launches assume.
   if (
     args.connectionId ||
-    hostKind === 'ssh' ||
     hostKind === 'runtime' ||
     (args.worktreePath && isWslUncPath(args.worktreePath))
   ) {

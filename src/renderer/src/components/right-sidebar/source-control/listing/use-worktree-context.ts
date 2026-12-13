@@ -79,7 +79,8 @@ export function useSourceControlWorktreeContext() {
   const activeRepoId = activeRepo?.id ?? null
   const activeRepoPath = activeRepo?.path ?? null
   const activeRepoConnectionId = activeRepo?.connectionId ?? null
-  const activeRepoExecutionHostId = activeRepo?.executionHostId ?? null
+  // Resolve through the shared reader: legacy connection-only rows map to the unresolved sentinel, never raw.
+  const activeRepoExecutionHostId = activeRepo ? getRepoExecutionHostId(activeRepo) : null
   const gitIdentityDisplay = activeWorktree ? getWorktreeGitIdentityDisplay(activeWorktree) : null
   const branchName = gitIdentityDisplay?.kind === 'branch' ? gitIdentityDisplay.branchName : ''
   const entries = useSourceControlState((s) =>
@@ -185,15 +186,9 @@ export function useSourceControlWorktreeContext() {
   const activeRepoTarget = useMemo(
     () =>
       activeRepoId
-        ? ipcOrRuntimeTargetForHostId(
-            scope?.executionHostId ??
-              getRepoExecutionHostId({
-                connectionId: activeRepoConnectionId,
-                executionHostId: activeRepoExecutionHostId
-              })
-          )
+        ? ipcOrRuntimeTargetForHostId(scope?.executionHostId ?? activeRepoExecutionHostId)
         : null,
-    [activeRepoConnectionId, activeRepoExecutionHostId, activeRepoId, scope?.executionHostId]
+    [activeRepoExecutionHostId, activeRepoId, scope?.executionHostId]
   )
   const activeRepoRuntimeEnvironmentId =
     activeRepoTarget?.kind === 'environment' ? activeRepoTarget.environmentId : null

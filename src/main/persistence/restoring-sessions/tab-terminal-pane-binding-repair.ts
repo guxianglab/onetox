@@ -79,9 +79,7 @@ function repairRestoredSessions(state: PersistedState, repair: SessionRepair): P
         Object.entries(state.workspaceSessionsByHostId).map(([hostId, session]) => {
           const kind = parseExecutionHostId(hostId)?.kind
           const repaired =
-            session && kind !== 'runtime'
-              ? repair(session, kind === 'ssh' ? () => true : sshRepoWorkspace)
-              : session
+            session && kind !== 'runtime' ? repair(session, sshRepoWorkspace) : session
           hostSessionsChanged ||= repaired !== session
           return [hostId, repaired]
         })

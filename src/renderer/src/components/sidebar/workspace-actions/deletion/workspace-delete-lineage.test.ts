@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-types'
@@ -72,7 +71,7 @@ function makeLineage(child: Worktree, parent: Worktree): WorktreeLineage {
   }
 }
 
-const SSH_HOST: ExecutionHostId = toSshExecutionHostId('build-box')
+const REMOTE_HOST: ExecutionHostId = toRuntimeExecutionHostId('build-box')
 
 describe('getWorkspaceDeleteLineage', () => {
   it('returns valid descendants for parent delete copy and child-first delete-all targets', () => {
@@ -122,38 +121,44 @@ describe('getWorkspaceDeleteLineage', () => {
   })
 
   it('resolves a colliding child id to the parent host', () => {
-    const parent: Worktree = { ...makeWorktree('parent', '/workspaces/parent'), hostId: SSH_HOST }
+    const parent: Worktree = {
+      ...makeWorktree('parent', '/workspaces/parent'),
+      hostId: REMOTE_HOST
+    }
     const localChild: Worktree = {
       ...makeWorktree('child', '/workspaces/parent/child'),
       hostId: LOCAL_EXECUTION_HOST_ID
     }
-    const sshChild: Worktree = { ...localChild, hostId: SSH_HOST }
+    const sshChild: Worktree = { ...localChild, hostId: REMOTE_HOST }
 
     const lineage = getWorkspaceDeleteLineage(parent, [parent, localChild, sshChild], {
       [localChild.id]: makeLineage(localChild, parent)
     })
 
     expect(lineage.deleteAllTargets.map((worktree) => worktree.hostId)).toEqual([
-      SSH_HOST,
-      SSH_HOST
+      REMOTE_HOST,
+      REMOTE_HOST
     ])
   })
 
   it('keeps the parent host preference stable regardless of row order', () => {
-    const parent: Worktree = { ...makeWorktree('parent', '/workspaces/parent'), hostId: SSH_HOST }
+    const parent: Worktree = {
+      ...makeWorktree('parent', '/workspaces/parent'),
+      hostId: REMOTE_HOST
+    }
     const localChild: Worktree = {
       ...makeWorktree('child', '/workspaces/parent/child'),
       hostId: LOCAL_EXECUTION_HOST_ID
     }
-    const sshChild: Worktree = { ...localChild, hostId: SSH_HOST }
+    const sshChild: Worktree = { ...localChild, hostId: REMOTE_HOST }
 
     const lineage = getWorkspaceDeleteLineage(parent, [parent, sshChild, localChild], {
       [localChild.id]: makeLineage(localChild, parent)
     })
 
     expect(lineage.deleteAllTargets.map((worktree) => worktree.hostId)).toEqual([
-      SSH_HOST,
-      SSH_HOST
+      REMOTE_HOST,
+      REMOTE_HOST
     ])
   })
 
@@ -166,7 +171,7 @@ describe('getWorkspaceDeleteLineage', () => {
     const sshParent: Worktree = {
       ...localParent,
       instanceId: 'ssh-parent',
-      hostId: SSH_HOST
+      hostId: REMOTE_HOST
     }
     const localChild: Worktree = {
       ...makeWorktree('child', '/workspaces/parent/child'),
@@ -176,7 +181,7 @@ describe('getWorkspaceDeleteLineage', () => {
     const sshChildBase: Worktree = {
       ...localChild,
       instanceId: 'ssh-child',
-      hostId: SSH_HOST
+      hostId: REMOTE_HOST
     }
     const sshChild = {
       ...sshChildBase,
@@ -289,21 +294,24 @@ describe('preserving children during workspace deletion', () => {
       hostId: LOCAL_EXECUTION_HOST_ID
     }
     const sibling = makeWorktree('child', '/workspaces/parent-sibling')
-    const remote = { ...makeWorktree('remote', '/workspaces/parent/child'), hostId: SSH_HOST }
+    const remote = { ...makeWorktree('remote', '/workspaces/parent/child'), hostId: REMOTE_HOST }
 
     expect(canPreserveWorkspaceDeleteChildren(parent, [sibling, remote], false)).toBe(true)
   })
 
   it('treats an unstamped child as potentially belonging to its paired parent host', () => {
-    const parent = { ...makeWorktree('parent', '/workspaces/parent'), hostId: SSH_HOST }
+    const parent = { ...makeWorktree('parent', '/workspaces/parent'), hostId: REMOTE_HOST }
     const child = makeWorktree('child', '/workspaces/parent/child')
 
     expect(canPreserveWorkspaceDeleteChildren(parent, [child], false)).toBe(false)
   })
 
   it('rejects unconfirmed descendants and same-ID replacements while allowing completed detachments', () => {
-    const child = { ...makeWorktree('child', '/workspaces/child'), hostId: SSH_HOST }
-    const grandchild = { ...makeWorktree('grandchild', '/workspaces/grandchild'), hostId: SSH_HOST }
+    const child = { ...makeWorktree('child', '/workspaces/child'), hostId: REMOTE_HOST }
+    const grandchild = {
+      ...makeWorktree('grandchild', '/workspaces/grandchild'),
+      hostId: REMOTE_HOST
+    }
 
     expect(workspaceDeleteTargetsMatch([child, grandchild], [grandchild])).toBe(true)
     expect(workspaceDeleteTargetsMatch([child], [{ ...child, instanceId: 'replacement' }])).toBe(

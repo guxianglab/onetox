@@ -5,8 +5,8 @@ import type { Worktree } from '../worktree/types'
 export const LOCAL_EXECUTION_HOST_ID = 'local'
 export const ALL_EXECUTION_HOSTS_SCOPE = 'all'
 
-export type ExecutionHostKind = 'local' | 'ssh' | 'runtime'
-export type ExecutionHostId = typeof LOCAL_EXECUTION_HOST_ID | `ssh:${string}` | `runtime:${string}`
+export type ExecutionHostKind = 'local' | 'runtime'
+export type ExecutionHostId = typeof LOCAL_EXECUTION_HOST_ID | `runtime:${string}`
 
 export type ExecutionHostScope = typeof ALL_EXECUTION_HOSTS_SCOPE | ExecutionHostId
 
@@ -20,7 +20,6 @@ export function isNativeLocalLocation(location: {
 
 export type ParsedExecutionHost =
   | { kind: 'local'; id: typeof LOCAL_EXECUTION_HOST_ID }
-  | { kind: 'ssh'; id: `ssh:${string}`; targetId: string }
   | { kind: 'runtime'; id: `runtime:${string}`; environmentId: string }
 
 export function getCurrentLocalPlatform(): NodeJS.Platform | null {
@@ -58,15 +57,43 @@ export function normalizeHostPart(value: string | null | undefined): string | nu
   return value?.trim() || null
 }
 
-export function toSshExecutionHostId(targetId: string): `ssh:${string}` {
+/** Legacy `ssh:<target>` spelling for migration readers and wire-compat comparisons; not an ExecutionHostId any more. */
+export function toSshExecutionHostId(targetId: string): string {
   return `ssh:${encodeURIComponent(targetId)}`
 }
 
-/** Legacy `connectionId` spelling: absent means this machine, present means that SSH target. */
+/**
+ * Decodes the legacy `ssh:<target>` host spelling that {@link parseExecutionHostId} no longer
+ * reads, with the removed parser's exact rules (trim; reject empty or `|`-bearing encodings; the
+ * decoded target must be non-empty). Null for every other value. Migration readers use this so
+ * persisted legacy rows keep matching; it never produces an {@link ExecutionHostId}.
+ */
+export function parseSshExecutionHostTargetId(value: string | null | undefined): string | null {
+  const normalized = normalizeHostPart(value)
+  if (!normalized?.startsWith('ssh:')) {
+    return null
+  }
+  const encoded = normalized.slice(4)
+  if (!encoded || encoded.includes('|')) {
+    return null
+  }
+  try {
+    const decoded = decodeURIComponent(encoded)
+    return decoded || null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Legacy `connectionId` spelling: absent means this machine. A present value named an SSH target that
+ * this build no longer serves (fail-closed), so it maps to the never-dialed unresolved-owner sentinel
+ * instead of local: routing and equality checks must refuse, never execute on this machine.
+ */
 export function getConnectionExecutionHostId(
   connectionId: string | null | undefined
 ): ExecutionHostId {
-  return connectionId ? toSshExecutionHostId(connectionId) : LOCAL_EXECUTION_HOST_ID
+  return connectionId ? UNRESOLVED_OWNER_HOST_ID : LOCAL_EXECUTION_HOST_ID
 }
 
 export function toRuntimeExecutionHostId(environmentId: string): `runtime:${string}` {
@@ -100,11 +127,10 @@ const PARSED_EXECUTION_HOST_CACHE_LIMIT = 256
 const parsedExecutionHostCache = new Map<string, ParsedExecutionHost>()
 
 function parsePrefixedExecutionHost(normalized: string): ParsedExecutionHost | null {
-  const isSsh = normalized.startsWith('ssh:')
-  if (!isSsh && !normalized.startsWith('runtime:')) {
+  if (!normalized.startsWith('runtime:')) {
     return null
   }
-  const encoded = normalized.slice(isSsh ? 4 : 8)
+  const encoded = normalized.slice(8)
   // An unencoded | would rebind composeWorktreeHostIdentity’s first-delimiter alias to another host.
   if (!encoded || encoded.includes('|')) {
     return null
@@ -114,11 +140,11 @@ function parsePrefixedExecutionHost(normalized: string): ParsedExecutionHost | n
     if (!decoded) {
       return null
     }
-    return Object.freeze(
-      isSsh
-        ? { kind: 'ssh', id: `ssh:${encoded}` as const, targetId: decoded }
-        : { kind: 'runtime', id: `runtime:${encoded}` as const, environmentId: decoded }
-    )
+    return Object.freeze({
+      kind: 'runtime',
+      id: `runtime:${encoded}` as const,
+      environmentId: decoded
+    })
   } catch {
     return null
   }
@@ -166,9 +192,6 @@ export function canonicalExecutionHostId(value: string | null | undefined): Exec
     return LOCAL_EXECUTION_HOST_ID
   }
   const parsed = parseExecutionHostId(value)
-  if (parsed?.kind === 'ssh') {
-    return toSshExecutionHostId(parsed.targetId)
-  }
   if (parsed?.kind === 'runtime') {
     return toRuntimeExecutionHostId(parsed.environmentId)
   }
@@ -266,23 +289,27 @@ export function isRepoOnCatalogHost(repo: {
   )
 }
 
-/** Legacy automation migration distinguishes an SSH stamp from a legacy dial target. */
-export function isRepoSshOnlyHost(repo: Pick<Repo, 'connectionId' | 'executionHostId'>): boolean {
-  return normalizeHostPart(repo.connectionId) === null && false
+/** Legacy automation migration distinguished an SSH stamp from a legacy dial target; the `ssh:` host variant is removed, so no repo is SSH-only. */
+export function isRepoSshOnlyHost(_repo: Pick<Repo, 'connectionId' | 'executionHostId'>): boolean {
+  return false
 }
 
+/**
+ * The SSH target behind an execution host id, if any. The `ssh:` host variant is removed from this
+ * build (fail-closed for legacy data), so this is always null; kept because wire-compat readers and
+ * legacy migration code still ask.
+ */
 export function getSshTargetIdForExecutionHost(
-  executionHostId: string | null | undefined
+  _executionHostId: string | null | undefined
 ): string | null {
-  const parsed = parseExecutionHostId(executionHostId)
-  return parsed?.kind === 'ssh' ? parsed.targetId : null
+  return null
 }
 
-/** The SSH target this client may dial for a row's files; null for local and `runtime:` rows. */
+/** The SSH target this client may dial for a row's files; the removed `ssh:` variant never dials, so always null. */
 export function getRepoDialableSshTargetId(
-  repo: Pick<Repo, 'connectionId' | 'executionHostId'>
+  _repo: Pick<Repo, 'connectionId' | 'executionHostId'>
 ): string | null {
-  return getSshTargetIdForExecutionHost(getRepoExecutionHostId(repo))
+  return null
 }
 
 // Resolve both legacy connectionId and unified ssh:<target> ownership or SSH-only rows would execute locally.
@@ -296,11 +323,11 @@ export function getRepoSshConnectionId(
   return host?.kind === 'runtime' ? normalizeHostPart(repo.connectionId) : null
 }
 
-/** Resolve both SSH spellings for routing checks; a raw connectionId never reads as local, and ssh:B overrides stale connectionId A. */
+/** Resolve both SSH spellings for routing checks; a raw connectionId never reads as local, and the removed `ssh:` spelling is gone. */
 export function getRepoRoutingConnectionId(
   repo: Pick<Repo, 'connectionId' | 'executionHostId'>
 ): string | null {
-  return getRepoDialableSshTargetId(repo) ?? normalizeHostPart(repo.connectionId)
+  return normalizeHostPart(repo.connectionId)
 }
 
 export function getWorktreeExecutionHostId(
@@ -341,8 +368,6 @@ export function getExecutionHostLabel(id: ExecutionHostScope | null | undefined)
   switch (parsed.kind) {
     case 'local':
       return getLocalExecutionHostLabel()
-    case 'ssh':
-      return parsed.targetId
     case 'runtime':
       return parsed.environmentId
   }

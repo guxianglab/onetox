@@ -15,8 +15,7 @@ import { readLocalGitBashAvailability } from '../capabilities/local-git-bash-ava
 import { CLIENT_PLATFORM } from '../../../lib/workspace/creation/new-workspace'
 import {
   getExecutionHostIdForWorktree,
-  getResourceExecutionHostIdForWorktree,
-  runtimeEnvironmentIdOrLocalUnlessTwin
+  getResourceExecutionHostIdForWorktree
 } from '../../../lib/workspace/ownership/worktree-runtime-owner'
 import { translate } from '@/i18n/i18n'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
@@ -191,8 +190,8 @@ function targetOnHost(
             ? getConnectionIdForWorktreeCopy(state, worktreeId, executionHostId)
             : getConnectionIdFromState(state, worktreeId)) ?? null)
         : null,
-    sshOwnerEnvironmentId:
-      host?.kind === 'ssh' ? runtimeEnvironmentIdOrLocalUnlessTwin(state, worktreeId) : null
+    // Rows can no longer name an ssh owner; the field stays in the contract as null.
+    sshOwnerEnvironmentId: null
   }
 }
 
@@ -232,15 +231,12 @@ function resolveRepoWorktreePlatformFact(
   const ownHost = parseExecutionHostId(worktree.hostId)
   // Why: a per-worktree host (e.g. a local checkout of a server project) outranks the repo's.
   const host = ownHost && ownHost.id !== repoHost?.id ? ownHost : repoHost
-  const serverOwner =
-    worktree.runtimeOwnerEnvironmentId?.trim() ||
-    (repoHost?.kind === 'runtime' ? repoHost.environmentId : null)
   return resolveHostPlatform(state, statuses, {
     host,
     nestedSshTargetId:
       host?.kind === 'runtime' && host === repoHost ? repo.connectionId?.trim() || null : null,
-    // Why: a server-projected SSH worktree is reached through that server's own connection.
-    sshOwnerEnvironmentId: host?.kind === 'ssh' ? serverOwner : null,
+    // Rows can no longer name an ssh owner; the field stays in the contract as null.
+    sshOwnerEnvironmentId: null,
     workspacePath: worktree.path ?? repo.path,
     projectRuntime: () => getLocalProjectExecutionRuntimeContext(state, worktree.id)
   })

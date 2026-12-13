@@ -1,6 +1,6 @@
 import {
+  getConnectionExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../execution-host/execution-host'
 import {
@@ -21,8 +21,10 @@ export function getPtyExecutionHost(ptyId: string | null | undefined): PtyExecut
   const ssh = parseAppSshPtyId(ptyId)
   if (ssh) {
     const connectionId = ssh.connectionId.trim()
+    // A legacy relayed PTY's connection names an unserved SSH target; the sentinel keeps it
+    // distinct from local so attribution never lands on this machine.
     return connectionId && connectionId === ssh.connectionId
-      ? toSshExecutionHostId(connectionId)
+      ? getConnectionExecutionHostId(connectionId)
       : 'foreign'
   }
   const remote = parseRemoteRuntimePtyId(ptyId)

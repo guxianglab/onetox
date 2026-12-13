@@ -45,7 +45,7 @@ const group = (id: string, extra: Partial<ProjectGroup> = {}): ProjectGroup => (
   updatedAt: 0,
   ...extra
 })
-const SSH = { connectionId: 'box' }
+const REMOTE = { executionHostId: 'runtime:box' } as const
 
 /** The rendered rows with both hosts in the filter. */
 function hostSectionRows(repos: Repo[], worktrees: Worktree[], projectGroups: ProjectGroup[]) {
@@ -77,12 +77,12 @@ function hostSectionRows(repos: Repo[], worktrees: Worktree[], projectGroups: Pr
       hostScoped: true,
       orderedHostOptions: [
         { id: 'local', kind: 'local', label: 'local', detail: '', health: 'local' },
-        { id: 'ssh:box', kind: 'ssh', label: 'box', detail: '', health: 'available' }
+        { id: 'runtime:box', kind: 'runtime', label: 'box', detail: '', health: 'available' }
       ]
     },
     {
       workspaceHostScope: 'all',
-      visibleWorkspaceHostIds: ['local', 'ssh:box'],
+      visibleWorkspaceHostIds: ['local', 'runtime:box'],
       defaultHostId: 'local',
       localHostLabel: 'local'
     },
@@ -107,32 +107,32 @@ function groupPlacement(repos: Repo[], worktrees: Worktree[], projectGroups: Pro
 
 // A group whose only workspaces are pinned has no rows of its own (#53176).
 describe('project groups without rows in host sections', () => {
-  const ungrouped = [repo('a'), repo('b', SSH)]
+  const ungrouped = [repo('a'), repo('b', REMOTE)]
   const ungroupedRows = [worktree('a1', 'a'), worktree('b1', 'b')]
 
   it('draws the group where its projects are, not above every section', () => {
     expect(
       groupPlacement(
-        [...ungrouped, repo('p', { ...SSH, projectGroupId: 'G' })],
+        [...ungrouped, repo('p', { ...REMOTE, projectGroupId: 'G' })],
         [...ungroupedRows, worktree('p1', 'p', true)],
-        // Direct SSH creates groups locally, without a connection id.
+        // Direct second-host rows create groups locally, without a connection id.
         [group('G')]
       )
-    ).toEqual({ 'ssh:box': ['G'] })
+    ).toEqual({ 'runtime:box': ['G'] })
   })
 
   it('gives an ancestor drawn above a child on another host its own copy too', () => {
     expect(
       groupPlacement(
-        [repo('q', { projectGroupId: 'O' }), repo('p', { ...SSH, projectGroupId: 'G' })],
+        [repo('q', { projectGroupId: 'O' }), repo('p', { ...REMOTE, projectGroupId: 'G' })],
         [worktree('q1', 'q', true), worktree('p1', 'p', true)],
         [
           group('O'),
-          group('G', { ...SSH, parentGroupId: 'O' }),
-          group('H', { ...SSH, parentGroupId: 'O', tabOrder: 1 })
+          group('G', { ...REMOTE, parentGroupId: 'O' }),
+          group('H', { ...REMOTE, parentGroupId: 'O', tabOrder: 1 })
         ]
       )
-    ).toEqual({ local: ['O'], 'ssh:box': ['O', 'G', 'H'] })
+    ).toEqual({ local: ['O'], 'runtime:box': ['O', 'G', 'H'] })
   })
 
   it('draws each ancestor once per host section when sibling children are empty', () => {
@@ -140,25 +140,29 @@ describe('project groups without rows in host sections', () => {
       groupPlacement(
         [
           ...ungrouped,
-          repo('g', { ...SSH, projectGroupId: 'G' }),
-          repo('h', { ...SSH, projectGroupId: 'H' })
+          repo('g', { ...REMOTE, projectGroupId: 'G' }),
+          repo('h', { ...REMOTE, projectGroupId: 'H' })
         ],
         [...ungroupedRows, worktree('g1', 'g', true), worktree('h1', 'h', true)],
         [
-          group('O', SSH),
-          group('M', { ...SSH, parentGroupId: 'O' }),
-          group('G', { ...SSH, parentGroupId: 'M' }),
-          group('H', { ...SSH, parentGroupId: 'M', tabOrder: 1 })
+          group('O', REMOTE),
+          group('M', { ...REMOTE, parentGroupId: 'O' }),
+          group('G', { ...REMOTE, parentGroupId: 'M' }),
+          group('H', { ...REMOTE, parentGroupId: 'M', tabOrder: 1 })
         ]
       )
-    ).toEqual({ 'ssh:box': ['O', 'M', 'G', 'H'] })
+    ).toEqual({ 'runtime:box': ['O', 'M', 'G', 'H'] })
   })
 
   it('keeps the primary copy of an ancestor where its projects are', () => {
     const rows = hostSectionRows(
-      [repo('a'), repo('x', { ...SSH, projectGroupId: 'X' }), repo('l', { projectGroupId: 'G' })],
+      [
+        repo('a'),
+        repo('x', { ...REMOTE, projectGroupId: 'X' }),
+        repo('l', { projectGroupId: 'G' })
+      ],
       [worktree('a1', 'a'), worktree('x1', 'x'), worktree('l1', 'l', true)],
-      [group('X', SSH), group('G', { parentGroupId: 'X' })]
+      [group('X', REMOTE), group('G', { parentGroupId: 'X' })]
     )
     const copiesOfX = rows.flatMap((row) =>
       row.type === 'header' && row.projectGroup?.id === 'X'
@@ -167,21 +171,21 @@ describe('project groups without rows in host sections', () => {
     )
     expect(copiesOfX).toEqual([
       { hostId: 'local', repeated: true },
-      { hostId: 'ssh:box', repeated: false }
+      { hostId: 'runtime:box', repeated: false }
     ])
   })
 
   it('keeps a group with no projects on its own host', () => {
-    expect(groupPlacement(ungrouped, ungroupedRows, [group('E', SSH)])).toEqual({
-      'ssh:box': ['E']
+    expect(groupPlacement(ungrouped, ungroupedRows, [group('E', REMOTE)])).toEqual({
+      'runtime:box': ['E']
     })
   })
 
   it('keeps the list flat when only one host has workspaces', () => {
-    expect(groupPlacement([repo('a')], [worktree('a1', 'a')], [group('E', SSH)])).toEqual({
+    expect(groupPlacement([repo('a')], [worktree('a1', 'a')], [group('E', REMOTE)])).toEqual({
       'above host sections': ['E']
     })
-    expect(groupPlacement([repo('b', SSH)], [worktree('b1', 'b')], [group('E')])).toEqual({
+    expect(groupPlacement([repo('b', REMOTE)], [worktree('b1', 'b')], [group('E')])).toEqual({
       'above host sections': ['E']
     })
   })

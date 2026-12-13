@@ -776,7 +776,6 @@ import {
   TerminalReveal,
   TerminalSend,
   TerminalSetPaneTitle,
-  TerminalViewClaudeAgent,
   TerminalWait
 } from './terminal/terminal-handle-params'
 import { TerminalLimitUpdateParams } from './terminal/terminal-limit-params'
@@ -1750,10 +1749,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminal.stop': TerminalCloseAll,
   'terminal.stopExact': TerminalStopExact,
   'terminal.subscribe': TerminalSubscribe,
-  'terminal.subscribeClaudeAgentViews': null,
   'terminal.unsubscribe': TerminalUnsubscribe,
   'terminal.updateViewport': TerminalUpdateViewport,
-  'terminal.viewClaudeAgent': TerminalViewClaudeAgent,
   'terminal.wait': TerminalWait,
   'terminalDaemon.limit': null,
   'terminalDaemon.restartSevered': TerminalDaemonRestartSeveredParams,

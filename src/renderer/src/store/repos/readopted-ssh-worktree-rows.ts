@@ -1,55 +1,13 @@
 import type { SshRepoReadoption } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import {
-  toSshExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
 
-type HostedWorktree = {
-  id: string
-  hostId?: ExecutionHostId
-}
-
-function reconcileRows<T extends HostedWorktree>(
-  rows: readonly T[],
-  oldHostId: ExecutionHostId,
-  newHostId: ExecutionHostId
-): T[] {
-  const owners = new Set(
-    rows.filter((row) => row.hostId !== oldHostId).map((row) => `${row.id}\0${row.hostId ?? ''}`)
-  )
-  const result: T[] = []
-  for (const row of rows) {
-    if (row.hostId !== oldHostId) {
-      result.push(row)
-      continue
-    }
-    const key = `${row.id}\0${newHostId}`
-    if (!owners.has(key)) {
-      result.push({ ...row, hostId: newHostId })
-      owners.add(key)
-    }
-  }
-  return result
-}
-
-export function reconcileReadoptedSshWorktreesByRepo<T extends HostedWorktree>(
+/**
+ * Rows no longer carry `ssh:` host ids — load-time normalization strips them and no write path
+ * recreates them — so a legacy target rename can never match a row. Kept as a no-op for the
+ * catalog merge caller; the readoption events still drive launch-draft continuity elsewhere.
+ */
+export function reconcileReadoptedSshWorktreesByRepo<T extends { id: string; hostId?: string }>(
   rowsByRepo: Readonly<Record<string, readonly T[]>>,
-  readoptions: readonly SshRepoReadoption[]
+  _readoptions: readonly SshRepoReadoption[]
 ): Record<string, T[]> {
-  let result = rowsByRepo as Record<string, T[]>
-  for (const readoption of readoptions) {
-    const oldHostId = toSshExecutionHostId(readoption.oldTargetId)
-    const newHostId = toSshExecutionHostId(readoption.newTargetId)
-    for (const repoId of readoption.repoIds) {
-      const rows = result[repoId]
-      if (!rows?.some((row) => row.hostId === oldHostId)) {
-        continue
-      }
-      if (result === rowsByRepo) {
-        result = { ...result }
-      }
-      result[repoId] = reconcileRows(rows, oldHostId, newHostId)
-    }
-  }
-  return result
+  return rowsByRepo as Record<string, T[]>
 }

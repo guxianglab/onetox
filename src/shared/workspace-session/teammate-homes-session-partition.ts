@@ -1,7 +1,7 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
+  getConnectionExecutionHostId,
   normalizeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../execution-host/execution-host'
 import { isPersonWorkspaceKey } from '../workspace/identity/person-workspace-key'
@@ -46,14 +46,16 @@ export function personWorkspacePartition(
 }
 
 /** The partition a pane's binding and layout are saved in: a teammate's own workspace's in theirs,
- *  whatever machine runs it; else its host's (`undefined` = local). */
+ *  whatever machine runs it; else its host's (`undefined` = local). A legacy `connectionId` names
+ *  an SSH target this build no longer serves (fail-closed), so its panes save under the
+ *  never-dialed unresolved-owner partition instead of local. */
 export function paneSessionPartition(
   worktreeId: string,
   connectionId: string | null | undefined
 ): WorkspaceSessionPartitionId | undefined {
   return (
     personWorkspacePartition(worktreeId) ??
-    (connectionId ? toSshExecutionHostId(connectionId) : undefined)
+    (connectionId ? getConnectionExecutionHostId(connectionId) : undefined)
   )
 }
 

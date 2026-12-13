@@ -53,15 +53,12 @@ export function registerHostCatalogHandlers(
       const worktreeIds = Array.isArray(args?.worktreeIds) ? args.worktreeIds : []
       const parsedHost = parseExecutionHostId(requestedExecutionHostId)
       // SSH/runtime rows bypass local stale GC; authoritative host scans must retire them.
-      if (
-        (parsedHost?.kind !== 'ssh' && parsedHost?.kind !== 'runtime') ||
-        worktreeIds.length === 0
-      ) {
+      if (parsedHost?.kind !== 'runtime' || worktreeIds.length === 0) {
         return nothingForgotten
       }
       // Exact-owner lookup rejects contradictory runtime/connection ownership before destructive work.
       const repo = findExactRepoOwner(store, args?.repoId ?? '', requestedExecutionHostId)
-      if (!repo || (parsedHost.kind === 'ssh' && repo.connectionId !== parsedHost.targetId)) {
+      if (!repo) {
         return nothingForgotten
       }
       // Folder metadata is the workspace itself; a remote filesystem scan cannot prove it removed.

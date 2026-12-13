@@ -3,12 +3,15 @@ import type { ServedProjectSections } from './project-section-catalog-schema'
 import type { ProjectSectionRepo } from '../sections/project-section-grouping'
 import type { Repo } from '../../repository/repo-types'
 import type { SidebarFeedCatalog } from '../feed/sidebar-feed-rows'
+import { normalizeExecutionHostId } from '../../execution-host/execution-host'
 
 /** A repo as a served catalog or a host's repo.list names it, before the builder reads it. */
 export type SidebarCatalogRepo = ProjectSectionRepo &
   Partial<Pick<Repo, 'badgeColor' | 'projectGroupId' | 'projectGroupOrder' | 'hiddenAt'>>
 
 function catalogRepo(repo: SidebarCatalogRepo): Repo {
+  // Only representable host ids survive into a catalog row; the removed `ssh:` spellings fail closed.
+  const executionHostId = normalizeExecutionHostId(repo.executionHostId)
   return {
     id: repo.id,
     path: repo.path,
@@ -16,7 +19,7 @@ function catalogRepo(repo: SidebarCatalogRepo): Repo {
     badgeColor: repo.badgeColor ?? '',
     addedAt: repo.addedAt ?? 0,
     ...(repo.connectionId !== undefined ? { connectionId: repo.connectionId } : {}),
-    ...(repo.executionHostId ? { executionHostId: repo.executionHostId } : {}),
+    ...(executionHostId ? { executionHostId } : {}),
     ...(repo.projectGroupId ? { projectGroupId: repo.projectGroupId } : {}),
     ...(repo.projectGroupOrder !== undefined ? { projectGroupOrder: repo.projectGroupOrder } : {}),
     ...(typeof repo.hiddenAt === 'number' ? { hiddenAt: repo.hiddenAt } : {})

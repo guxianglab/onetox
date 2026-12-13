@@ -44,7 +44,7 @@ const oD = wt(orca, 'Zeta', {
 })
 const oArchived = wt(orca, 'archived', { isArchived: true, sortOrder: 99 })
 const osMain = mainWt(orcaSsh, { sortOrder: 5 })
-const osX = wt(orcaSsh, 'remote-x', { isPinned: true, sortOrder: 45, hostId: 'ssh:gpu-vm' })
+const osX = wt(orcaSsh, 'remote-x', { isPinned: true, sortOrder: 45, hostId: 'runtime:gpu-vm' })
 const aMain = mainWt(api, { sortOrder: 4, hostId: 'runtime:env-1' })
 const aY = wt(api, 'api-y', {
   sortOrder: 35,
@@ -55,7 +55,7 @@ const aY = wt(api, 'api-y', {
 const lMain = mainWt(lab, { sortOrder: 3 })
 const lMr = wt(lab, 'gitlab-mr', { sortOrder: 25, linkedGitLabMR: 7 })
 const sLocal = wt(shared, 'same', { sortOrder: 15, hostId: 'local' })
-const sSsh: Worktree = { ...sLocal, hostId: 'ssh:gpu-vm', isPinned: true, sortOrder: 16 }
+const sSsh: Worktree = { ...sLocal, hostId: 'runtime:gpu-vm', isPinned: true, sortOrder: 16 }
 const eMain = mainWt(ext, { sortOrder: 2 })
 
 export const GOLDEN_WORKTREE_IDS = {
@@ -150,7 +150,7 @@ export function buildGoldenStoreState(
       [lMr.id]: lineage(lMr, oA)
     },
     projects,
-    projectHostSetups: [setup(orca, 'local'), setup(orcaSsh, 'ssh:gpu-vm')],
+    projectHostSetups: [setup(orca, 'local'), setup(orcaSsh, 'runtime:gpu-vm')],
     projectGroups: [
       group('pg-work', 'Work', { tabOrder: 0 }),
       group('pg-nested', 'Nested', { parentGroupId: 'pg-work', tabOrder: 0 }),

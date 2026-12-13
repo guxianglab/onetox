@@ -60,11 +60,12 @@ describe('migrateWorktreeIdentity worktree-reference coverage', () => {
       ...REFERENCE_FIXTURES.closedTerminalTabTombstonesByTabId
     }
     const state = persistedState(getDefaultWorkspaceSession())
-    state.workspaceSessionsByHostId = { 'ssh:target': hostSession }
+    state.workspaceSessionsByHostId = { 'runtime:target': hostSession }
     expect(migrateWorktreeIdentity(state, OLD, NEW)).toBe(true)
     expect(
-      state.workspaceSessionsByHostId?.['ssh:target']?.closedTerminalTabTombstonesByTabId?.['tab-1']
-        ?.worktreeId
+      state.workspaceSessionsByHostId?.['runtime:target']?.closedTerminalTabTombstonesByTabId?.[
+        'tab-1'
+      ]?.worktreeId
     ).toBe(NEW)
   })
 

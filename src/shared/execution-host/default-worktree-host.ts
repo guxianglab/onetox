@@ -2,6 +2,7 @@ import {
   canonicalExecutionHostId,
   isOwnedSshTargetId,
   parseRoutableExecutionHostId,
+  parseSshExecutionHostTargetId,
   type ExecutionHostId
 } from './execution-host'
 
@@ -15,11 +16,18 @@ export function normalizeDefaultWorktreeHostId(value: unknown): ExecutionHostId 
   if (typeof value !== 'string') {
     return null
   }
-  const parsed = parseRoutableExecutionHostId(value)
-  if (!parsed) {
+  if (value.startsWith('ssh:')) {
+    // Legacy persisted `ssh:<target>` spelling (the host variant is removed): decode the target
+    // and fail closed. An owned plumbing target resets to Automatic exactly as the removed guard
+    // did; every other legacy spelling is no longer a representable host, so it is Automatic too.
+    const targetId = parseSshExecutionHostTargetId(value)
+    if (targetId !== null && isOwnedSshTargetId(targetId)) {
+      return null
+    }
     return null
   }
-  if (parsed.kind === 'ssh' && isOwnedSshTargetId(parsed.targetId)) {
+  const parsed = parseRoutableExecutionHostId(value)
+  if (!parsed) {
     return null
   }
   return canonicalExecutionHostId(parsed.id)

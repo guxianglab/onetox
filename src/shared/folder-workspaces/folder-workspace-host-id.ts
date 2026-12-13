@@ -1,10 +1,10 @@
 import type { FolderWorkspace } from './folder-workspace-types'
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import {
+  getConnectionExecutionHostId,
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../execution-host/execution-host'
 
@@ -16,8 +16,10 @@ export function getFolderWorkspaceHostId(
   if (explicitHostId) {
     return explicitHostId
   }
+  // A legacy `connectionId` named an SSH target this build no longer serves (fail-closed), so it
+  // maps to the never-dialed unresolved-owner partition instead of local.
   if (workspace.connectionId) {
-    return toSshExecutionHostId(workspace.connectionId)
+    return getConnectionExecutionHostId(workspace.connectionId)
   }
   let matchingHostId: ExecutionHostId | undefined
   for (const group of projectGroups) {

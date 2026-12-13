@@ -1,5 +1,6 @@
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import { UNRESOLVED_OWNER_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { RepositoryRemoveProjectSection } from './RepositoryRemoveProjectSection'
 
@@ -29,7 +30,8 @@ function setup(id: string, hostId: ProjectHostSetup['hostId'], path: string): Pr
 const setups = [
   setup('a', 'local', '/Users/dev/orca'),
   setup('b', 'local', '/Users/dev/orca/workspaces/orca'),
-  setup('c', 'ssh:openclaw', '/home/dev/orca')
+  // A legacy connection-named setup: the sentinel keeps it unroutable in this build.
+  setup('c', UNRESOLVED_OWNER_HOST_ID, '/home/dev/orca')
 ]
 
 const entry = { title: 'Remove project', description: '', keywords: ['remove'] }

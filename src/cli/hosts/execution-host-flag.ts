@@ -2,7 +2,6 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
   parseExecutionHostId,
-  toSshExecutionHostId,
   type ParsedExecutionHost
 } from '../../shared/execution-host/execution-host'
 import {
@@ -216,30 +215,41 @@ async function readEnvironmentSummaries(): Promise<EnvironmentSummary[]> {
   return (await listEnvironments(getDefaultUserDataPath())).map(({ id, name }) => ({ id, name }))
 }
 
-// Validate SSH IDs against the connected runtime, not this machine's pairing store.
+// Validate host selections against the connected runtime, not this machine's pairing store.
 export async function resolveHostFlagTarget(
   flags: Map<string, string | boolean>,
   client: RuntimeClient
 ): Promise<ParsedExecutionHost | undefined> {
   const host = parseHostFlag(flags)
-  if (host?.kind !== 'ssh' && host?.kind !== 'alias') {
+  if (host?.kind !== 'alias') {
     return host
   }
-  if (host.kind === 'alias' && isLocalHostListName(host.alias)) {
+  if (isLocalHostListName(host.alias)) {
     return resolveLocalHostListName(host.alias, client)
   }
-  // Server lookup already missed; SSH is the remaining alias scope.
-  const wanted = host.kind === 'ssh' ? host.targetId : host.alias
-  const flagSpelling = host.kind === 'ssh' ? `--host ${host.id}` : `--host ${host.alias}`
+  // The `ssh:` host variant is removed: an alias can no longer name an SSH host. Resolving keeps
+  // the "unknown host" diagnostics, and a match still refuses instead of silently selecting
+  // another machine than the one this build can serve.
+  const wanted = host.alias
+  const flagSpelling = `--host ${host.alias}`
   const targetId = await resolveSshHostTargetId(
     client,
     wanted,
     readEnvironmentSummaries,
     flagSpelling,
-    host.kind === 'alias'
+    true
   )
-  const sshHostId = toSshExecutionHostId(targetId)
-  return parseExecutionHostId(sshHostId) ?? { kind: 'ssh', id: sshHostId, targetId }
+  throw new RuntimeClientError(
+    'invalid_argument',
+    `${flagSpelling} names SSH target ${targetId}, and SSH targets are no longer served as execution hosts in this build.`,
+    {
+      knownSshTargets: [{ id: targetId, label: wanted }],
+      nextSteps: [
+        'Run the command against a paired Orca server with --host runtime:<environment-id> or --environment.',
+        'Drop --host to answer for this machine.'
+      ]
+    }
+  )
 }
 
 async function resolveLocalHostListName(

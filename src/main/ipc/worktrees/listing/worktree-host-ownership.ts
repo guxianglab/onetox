@@ -4,7 +4,7 @@ import { getRepoKind } from '../../../../shared/repository/repo-kind'
 import {
   getRepoExecutionHostId,
   parseExecutionHostId,
-  toSshExecutionHostId,
+  UNRESOLVED_OWNER_HOST_ID,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -54,7 +54,9 @@ export function resolveRepoOwnershipEvidence(repo: Repo): RepoOwnershipEvidence 
   if (hasConnection && !connectionId) {
     return { status: 'malformed' }
   }
-  const connectionHostId = connectionId ? toSshExecutionHostId(connectionId) : null
+  // The removed `ssh:` spelling maps a present connectionId to the unserved unresolved-owner
+  // sentinel: it contradicts any other explicit host and never serves as a dialable owner.
+  const connectionHostId = connectionId ? UNRESOLVED_OWNER_HOST_ID : null
   if (explicitHost && connectionHostId && explicitHost.id !== connectionHostId) {
     return { status: 'contradictory' }
   }

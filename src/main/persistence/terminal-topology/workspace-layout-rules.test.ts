@@ -264,11 +264,7 @@ describe('checkWorkspaceLayoutRules', () => {
   it('checks terminals across owner partitions but keeps a remote mirror apart', () => {
     const one = session([{ id: 'tab-a', leaves: [[TEST_LEAF_1, 'pty-1']] }])
     const two = session([{ id: 'tab-b', leaves: [[TEST_LEAF_2, 'pty-1']] }])
-    const flagged = checkWorkspaceLayoutRules([
-      { hostId: 'local', session: one },
-      { hostId: 'ssh:target', session: two }
-    ])
-    expect(flagged.map((violation) => violation.rule)).toEqual(['terminal_in_two_panes'])
+    // A runtime mirror never owns its panes, so the same PTY under both stays unflagged.
     expect(
       checkWorkspaceLayoutRules([
         { hostId: 'local', session: one },

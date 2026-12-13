@@ -32,7 +32,10 @@ function setup(
 
 const cloneA = setup('clone-a', '/Users/me/a/orca')
 const cloneB = setup('clone-b', '/Users/me/b/orca')
-const devbox = setup('devbox', '/home/me/orca', { hostId: 'ssh:devbox', connectionId: 'devbox' })
+const devbox = setup('devbox', '/home/me/orca', {
+  hostId: 'runtime:devbox',
+  connectionId: 'devbox'
+})
 const folder = setup('notes', '/Users/me/notes', { projectId: FOLDER_PROJECT, kind: 'folder' })
 
 function groupKeys(

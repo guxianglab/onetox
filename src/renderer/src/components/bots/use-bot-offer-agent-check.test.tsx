@@ -36,7 +36,7 @@ describe('useBotOfferAgentCheck retry invalidation', () => {
   it.each([10, 100])(
     'keeps %i rapid retries on one replacement host request and preserves a newer answer',
     async (retries) => {
-      const hostId: ExecutionHostId = `ssh:retry-${retries}`
+      const hostId: ExecutionHostId = `runtime:retry-${retries}`
       const cardA = renderHook(() => useBotOfferAgentCheck(hostId, 'opencode'))
       const cardB = renderHook(() => useBotOfferAgentCheck(hostId, 'opencode'))
       expect(callRuntimeRpcMock).toHaveBeenCalledTimes(1)

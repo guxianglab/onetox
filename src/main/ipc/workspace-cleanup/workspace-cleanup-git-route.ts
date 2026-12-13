@@ -5,6 +5,7 @@ import {
   getRepoExecutionHostId,
   getWorktreeExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
+  UNRESOLVED_OWNER_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -49,9 +50,12 @@ export function resolveWorkspaceCleanupWorktreeGitRoute(
   repo: Pick<Repo, 'connectionId' | 'executionHostId'>
 ): WorkspaceCleanupWorktreeGitRoute {
   const hostId = getWorktreeExecutionHostId(worktree, repo)
-  return hostId === repoRoute.hostId
+  // The removed `ssh:` route spelling never compared equal to a host id; it reports a mismatch
+  // whose listed host is the never-matched unresolved-owner sentinel.
+  const listedHostId = repoRoute.kind === 'ssh' ? null : repoRoute.hostId
+  return listedHostId !== null && hostId === listedHostId
     ? repoRoute
-    : { kind: 'host-mismatch', hostId, listedHostId: repoRoute.hostId }
+    : { kind: 'host-mismatch', hostId, listedHostId: listedHostId ?? UNRESOLVED_OWNER_HOST_ID }
 }
 
 export function isRemoteWorkspaceCleanupHost(

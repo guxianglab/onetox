@@ -9,6 +9,7 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import type { SleptMailRecord } from './mail-wake-obligation'
+import { parseSshExecutionHostTargetId } from '../../../../../shared/execution-host/execution-host'
 
 type RepoHost = Pick<Repo, 'connectionId' | 'executionHostId'>
 
@@ -33,7 +34,8 @@ export class SleptPaneHost {
     const onHost = (saved: string | null) =>
       saved !== null && canonicalExecutionHostId(saved) === canonical
     const ssh = parseExecutionHostId(host)
-    const sshTarget = ssh?.kind === 'ssh' ? ssh.targetId : undefined
+    // The removed `ssh:` host spelling keeps matching through the legacy decode; never an id.
+    const sshTarget = parseSshExecutionHostTargetId(host) ?? undefined
     return (paneKey) => {
       const record = this.index.records.get(paneKey)
       if (!record) {

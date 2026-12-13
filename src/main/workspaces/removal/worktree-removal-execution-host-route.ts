@@ -48,7 +48,6 @@ export function resolveWorktreeRemovalHomeForHost(
     case 'local':
       return CLIENT_REMOVAL_HOME
     // Only a local host may use this client's home as deletion authority.
-    case 'ssh':
     case 'runtime':
     case undefined:
       return executionHostRemovalHome(null)

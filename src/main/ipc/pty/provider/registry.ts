@@ -9,8 +9,8 @@ import { ptyOwnership } from './ownership-state'
 import type { TerminalOscColorQueryReplyColors } from '../../../../shared/terminal/protocol/queries/terminal-osc-color-reply'
 import { colorQueryReplyColorsEqual } from '../../../../shared/terminal/pty/ingress/pty-owner-color-query-colors'
 import {
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { getPtyExecutionHost } from '../../../../shared/terminal/pty/lifecycle/terminal-execution-host'
@@ -85,10 +85,11 @@ export function resolvePtyExecutionHost(ptyId: string): ResolvedPtyHost {
   if (owner !== undefined) {
     return owner
   }
-  // Disconnected SSH IDs retain their host and must never reach local fallback.
+  // Disconnected SSH IDs retain their host and must never reach local fallback; the removed
+  // `ssh:` spelling maps to the unserved sentinel, so getProvider keeps refusing them.
   const ssh = parseAppSshPtyId(ptyId)
   if (ssh) {
-    return toSshExecutionHostId(ssh.connectionId)
+    return getConnectionExecutionHostId(ssh.connectionId)
   }
   // Bare restored IDs may be local before ownership hydration; encoded remote/malformed SSH IDs may not.
   return getPtyExecutionHost(ptyId) ?? LOCAL_EXECUTION_HOST_ID

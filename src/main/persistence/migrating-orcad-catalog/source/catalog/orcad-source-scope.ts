@@ -34,12 +34,12 @@ type OrcadMigrationScopeRows = {
   partitionHostId?: string
 }
 
-/** A relay-era SSH target: its rows name the target, and live on the target's host id. */
+/** A relay-era SSH target: its rows name the target, and live on the target's legacy `ssh:` host id. */
 export type OrcadMigrationSshSourceScope = OrcadMigrationScopeRows & {
   kind: 'ssh-relay'
   targetId: string
   targetGeneration: number | null
-  hostId: ReturnType<typeof toSshExecutionHostId>
+  hostId: string
 }
 
 /** Local projects inside one WSL distro: rows live on host `local`, and no SSH target is involved. */

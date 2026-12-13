@@ -5,11 +5,9 @@ import type { AgentStatusEntry } from '../../../../../shared/agent-status/contra
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import { parseAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import {
@@ -247,8 +245,8 @@ export function resolveActivityExecutionHostId(
   if (entry.connectionId !== undefined) {
     return LOCAL_EXECUTION_HOST_ID
   }
-  const connectionId = parseAppSshPtyId(terminalPtyId ?? '')?.connectionId
-  return connectionId ? toSshExecutionHostId(connectionId) : undefined
+  // Legacy `app-ssh:` ptys name targets this build no longer serves; no host evidence is the fail-closed answer.
+  return undefined
 }
 
 export function resolveActivityEventOwner(

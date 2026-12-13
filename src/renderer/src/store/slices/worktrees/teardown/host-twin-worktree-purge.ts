@@ -1,8 +1,5 @@
 import type { AppState } from '../../../types'
-import {
-  toSshExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import '../../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import {
   collectRemovedHostTwinState,
@@ -110,14 +107,9 @@ export function buildHostTwinPurgeState(
     agentLaunchConfigByPaneKey: omitters.omitByPaneKey(s.agentLaunchConfigByPaneKey)
   }
   // Why SSH only: a record whose tab is gone names its host just by connection; null is ambiguous.
-  const sshRecordPaneKeys = Object.entries(s.sleepingAgentSessionsByPaneKey ?? {}).flatMap(
-    ([paneKey, record]) =>
-      twinIds.has(record.worktreeId) &&
-      record.connectionId &&
-      canonical(record.worktreeId)(toSshExecutionHostId(record.connectionId)) === hostId
-        ? [paneKey]
-        : []
-  )
+  // Rows no longer carry ssh hosts, so a connection-named record can never belong to this purge's
+  // (local/runtime) host; no sleeping record is dropped on host evidence alone.
+  const sshRecordPaneKeys: string[] = []
   const layout = removeWorktreeLayout(s, {
     worktreeIds: new Set(),
     tabIds: doomed.doomedTabIds,

@@ -1,8 +1,8 @@
 import {
   ALL_EXECUTION_HOSTS_SCOPE,
+  getConnectionExecutionHostId,
   getWorktreeExecutionHostId,
   normalizeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId,
   type ExecutionHostScope
 } from '../../execution-host/execution-host'
@@ -98,7 +98,9 @@ export function getProjectGroupExecutionHostIdForRows(
   if (executionHostId) {
     return executionHostId
   }
-  return group.connectionId ? toSshExecutionHostId(group.connectionId) : defaultHostId
+  // A legacy `connectionId` named an SSH target this build no longer serves (fail-closed), so it
+  // maps to the never-matched unresolved-owner host instead of the default.
+  return group.connectionId ? getConnectionExecutionHostId(group.connectionId) : defaultHostId
 }
 
 export function getFolderWorkspaceExecutionHostIdForRows({
@@ -125,6 +127,7 @@ export function getFolderWorkspaceExecutionHostIdForRows({
     }
   }
   return folderWorkspace.connectionId
-    ? toSshExecutionHostId(folderWorkspace.connectionId)
+    ? // A legacy `connectionId` names an unserved SSH target; the sentinel never matches a host.
+      getConnectionExecutionHostId(folderWorkspace.connectionId)
     : defaultHostId
 }

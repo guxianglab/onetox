@@ -76,9 +76,9 @@ describe('Explorer watch targets during a Files search', () => {
     searchIn(
       [
         makeWorktree({ id: 'twin', repoId: 'R4', path: STORE_ROOT, hostId: 'local' }),
-        makeWorktree({ id: 'twin', repoId: 'R5', path: STORE_ROOT, hostId: 'ssh:c1' })
+        makeWorktree({ id: 'twin', repoId: 'R5', path: STORE_ROOT, hostId: 'runtime:c1' })
       ],
-      [repo('R4'), repo('R5', { connectionId: 'c1', executionHostId: 'ssh:c1' })]
+      [repo('R4'), repo('R5', { executionHostId: 'runtime:c1' })]
     )
     // Unresolved: no row is chosen, so no watch exists whether or not a search is active.
     expect(watchedPaths()).toEqual([])
@@ -90,7 +90,7 @@ describe('Explorer watch targets during a Files search', () => {
     setSearch(true)
     expect(watchedPaths()).toEqual([])
 
-    useAppStore.setState({ activeWorkspaceExecutionHostId: 'ssh:c1' })
+    useAppStore.setState({ activeWorkspaceExecutionHostId: 'runtime:c1' })
     expect(watchedPaths()).toEqual([STORE_ROOT])
   })
 

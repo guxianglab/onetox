@@ -28,10 +28,13 @@ export function getAutomationHostDetailDisplay(input: {
           : `${entry.authorityLabel} · ${entry.label}`
     }
   }
+  // Uncaptured legacy rows only: an ssh target keeps its `ssh:` spelling as display text, never a dialable id.
   const hostId =
     automation.executionTargetType === 'ssh'
       ? toSshExecutionHostId(automation.executionTargetId)
       : 'local'
-  const label = hostLabelById?.get(hostId) ?? getExecutionHostLabel(hostId)
+  const label =
+    hostLabelById?.get(hostId) ??
+    (automation.executionTargetType === 'ssh' ? hostId : getExecutionHostLabel('local'))
   return { label, title: label }
 }

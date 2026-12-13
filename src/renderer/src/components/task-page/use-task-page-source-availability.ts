@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react'
 import { useAppStore } from '@/store/index'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getTaskSourceHostAvailabilityForHost } from './task-page-source-context'
 import type { TaskSourceHostAvailability } from './source-selection/task-source-context-summary'
 import { getRepoBackedProviderAvailability } from '@/components/task-page/source-selection/task-source-provider-availability'
@@ -31,7 +32,7 @@ export function useTaskPageSourceAvailabilityPrelude(model: TaskPageRuntimeHosts
   const getTaskPickerRepoHostLabel = useCallback(
     (repo: Repo): string | null => {
       const context = getTaskPageRepoSourceContext(repo, 'gitlab')
-      const hostId = context?.hostId ?? repo.executionHostId ?? 'local'
+      const hostId = context?.hostId ?? getRepoExecutionHostId(repo)
       return hostRegistryById.get(hostId)?.label ?? null
     },
     [hostRegistryById]

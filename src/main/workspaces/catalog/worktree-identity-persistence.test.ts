@@ -38,14 +38,14 @@ describe('host-qualified worktree metadata', () => {
     store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'local' }), {
       displayName: 'Local feature'
     })
-    store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'ssh:build-box' }), {
+    store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'runtime:build-box' }), {
       displayName: 'Remote feature'
     })
     store.flush()
 
     const reloaded = createStore()
     expect(reloaded.getWorktreeMetaForHost(worktreeId, 'local')?.displayName).toBe('Local feature')
-    expect(reloaded.getWorktreeMetaForHost(worktreeId, 'ssh:build-box')?.displayName).toBe(
+    expect(reloaded.getWorktreeMetaForHost(worktreeId, 'runtime:build-box')?.displayName).toBe(
       'Remote feature'
     )
   })
@@ -82,14 +82,14 @@ describe('host-qualified worktree metadata', () => {
     store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'local' }), {
       displayName: 'Local feature'
     })
-    store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'ssh:build-box' }), {
+    store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'runtime:build-box' }), {
       displayName: 'Remote feature'
     })
 
-    store.removeWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'ssh:build-box' }))
+    store.removeWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'runtime:build-box' }))
 
     expect(store.getWorktreeMetaForHost(worktreeId, 'local')?.displayName).toBe('Local feature')
-    expect(store.getWorktreeMetaForHost(worktreeId, 'ssh:build-box')).toBeUndefined()
+    expect(store.getWorktreeMetaForHost(worktreeId, 'runtime:build-box')).toBeUndefined()
     store.flush()
     expect(Object.keys(readDataFile().worktreeMetaByIdentity ?? {})).toHaveLength(1)
   })
@@ -99,16 +99,16 @@ describe('host-qualified worktree metadata', () => {
     store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'local' }), {
       displayName: 'Local feature'
     })
-    store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'ssh:build-box' }), {
+    store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'runtime:build-box' }), {
       displayName: 'Remote feature'
     })
 
     expect(store.removeUnhostedWorktreeMeta(worktreeId)).toBe(false)
     removeWorktreeMetaRow(store, worktreeId, undefined)
-    expect(store.getWorktreeMetaForHost(worktreeId, 'ssh:build-box')?.displayName).toBe(
+    expect(store.getWorktreeMetaForHost(worktreeId, 'runtime:build-box')?.displayName).toBe(
       'Remote feature'
     )
-    store.removeWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'ssh:build-box' }))
+    store.removeWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: 'runtime:build-box' }))
 
     store.flush()
     const persisted = readDataFile()

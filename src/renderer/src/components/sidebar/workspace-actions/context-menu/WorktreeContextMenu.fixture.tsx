@@ -139,9 +139,9 @@ export const folderProject = menuFixture({ ...repo, kind: 'folder' })
 export const folderWorkspace = menuFixture(repo, { ...worktree, id: 'folder:release' })
 export const recipeVm = menuFixture(
   { ...repo, connectionId: 'runtime-ssh-preview' },
-  { ...worktree, hostId: 'ssh:runtime-ssh-preview' }
+  { ...worktree, hostId: 'runtime:recipe-vm' }
 )
 export const ssh = menuFixture(
   { ...repo, connectionId: 'preview' },
-  { ...worktree, hostId: 'ssh:preview' }
+  { ...worktree, hostId: 'runtime:preview' }
 )

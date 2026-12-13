@@ -155,8 +155,6 @@ export function resolveFolderWorkspaceRowHost<R extends FolderHostRepo>(
     normalizeHostPart(workspace.connectionId) ??
     (scopeConnections.size === 1 ? [...scopeConnections][0] : null)
   switch (explicitHost?.kind) {
-    case 'ssh':
-      return { kind: 'ssh', targetId: explicitHost.targetId }
     case 'runtime':
       return {
         kind: 'runtime',

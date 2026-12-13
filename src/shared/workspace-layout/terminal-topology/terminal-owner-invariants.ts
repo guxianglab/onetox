@@ -36,7 +36,7 @@ export type TerminalOwnerConflictReason =
 /** `runtime:` partitions belong to a remote Orca server and are written only by its tab sync. */
 export function isTerminalOwnerPartition(hostId: WorkspaceSessionPartitionId): boolean {
   const kind = parseExecutionHostId(executionHostOfPartition(hostId))?.kind
-  return kind === 'local' || kind === 'ssh'
+  return kind === 'local'
 }
 
 /** Every leaf of every tab row; a layout left behind by a removed tab row owns nothing. */

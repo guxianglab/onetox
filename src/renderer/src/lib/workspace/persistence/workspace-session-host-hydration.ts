@@ -156,8 +156,8 @@ export async function fetchWorkspaceSessionWithRuntimeHostOwners(
   api: SessionReadApi,
   repos: readonly Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>[],
   additionalRuntimeHostIds: readonly ExecutionHostId[] = [],
-  /** Managed or SSH-tunnelled servers mapped to the SSH host they run on. */
-  sshHostIdByRuntimeHostId: ReadonlyMap<ExecutionHostId, ExecutionHostId> = new Map()
+  /** Managed or SSH-tunnelled servers mapped to the legacy `ssh:` partition key they run on. */
+  sshHostIdByRuntimeHostId: ReadonlyMap<ExecutionHostId, string> = new Map()
 ): Promise<WorkspaceSessionHostRead> {
   const readPartition = async (hostId: ExecutionHostId): Promise<WorkspaceSessionState | null> => {
     try {

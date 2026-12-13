@@ -12,6 +12,8 @@ const ENV = 'env-1'
 const WT = 'repo-1::/work/repo'
 const PATH = '/work/repo/a.ts'
 
+import { UNRESOLVED_OWNER_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+
 function file(id: string, patch: Partial<OpenFile> = {}): OpenFile {
   return {
     id,
@@ -27,9 +29,11 @@ function file(id: string, patch: Partial<OpenFile> = {}): OpenFile {
 
 /** A file opened on an SSH host's relay route, before that host became a server. */
 function openedOverSsh(id: string, targetId: string): OpenFile {
+  void targetId
   const provenance: EditorFileOperationProvenance = {
     generation: {
-      route: { executionHostId: `ssh:${targetId}`, runtimeEnvironmentId: null },
+      // The legacy ssh-era spelling no longer parses; the unroutable sentinel stands for it.
+      route: { executionHostId: UNRESOLVED_OWNER_HOST_ID, runtimeEnvironmentId: null },
       runtimeConnectionGeneration: null,
       runtimePairingRevision: undefined
     },
@@ -84,7 +88,7 @@ function serverStore(openFiles: OpenFile[], serverWorktree = true) {
 }
 
 describe('restored editors a server gate re-owns first', () => {
-  it('takes unowned files and files opened over the converted SSH host, not other owners', () => {
+  it('takes unowned files only; ssh-era and other owner evidence never re-owns', () => {
     const store = serverStore([
       file('restored'),
       openedOverSsh('relay-era', 'ssh-1'),
@@ -94,7 +98,7 @@ describe('restored editors a server gate re-owns first', () => {
 
     const reowns = restoredEditorReowns(store.getState(), WT, ENV)
 
-    expect(reowns.map(({ file }) => file.id)).toEqual(['restored', 'relay-era'])
+    expect(reowns.map(({ file }) => file.id)).toEqual(['restored'])
     expect(reowns.every(({ route }) => route?.worktreeId === WT)).toBe(true)
   })
 

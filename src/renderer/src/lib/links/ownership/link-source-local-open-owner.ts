@@ -1,7 +1,4 @@
-import {
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { getResolvedExecutionHostIdForWorktree } from '../../workspace/ownership/resolved-worktree-execution-host'
 import type { HttpLinkSourceOwner } from '../../browser/navigation/http-link-routing'
@@ -17,7 +14,8 @@ export function getLinkSourceLocalOpenOwner(
     case 'runtime':
       return toRuntimeExecutionHostId(sourceOwner.runtimeEnvironmentId)
     case 'ssh':
-      return toSshExecutionHostId(sourceOwner.connectionId)
+      // A legacy connection-named source has no served host; unresolved refuses a local open.
+      return 'unresolved'
     case 'unknown':
       return 'unresolved'
     case 'local':

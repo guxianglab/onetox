@@ -32,6 +32,7 @@ vi.mock('@/components/terminal-pane/links/files/terminal-remote-file-download-op
 
 import { resolveRemoteMarkdownFileLink } from './markdown-remote-file-link'
 import { openRemoteMarkdownFileWithSystemDefault } from './markdown-remote-file-system-open'
+import { UNRESOLVED_OWNER_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import {
   MARKDOWN_REHYPE_NORMALIZATION_PLUGINS,
   MARKDOWN_REMARK_PLUGINS
@@ -79,7 +80,14 @@ function createSshState({ served }: { served: boolean }): ServedSshRuntimeChanne
           { id: 'repo-nested', connectionId: 'ssh-target-2', executionHostId: 'runtime:env-ssh-1' },
           { id: 'repo-1', connectionId: undefined, executionHostId: 'runtime:env-ssh-1' }
         ]
-      : [{ id: 'repo-1', connectionId: 'ssh-target-1', executionHostId: 'ssh:ssh-target-1' }],
+      : [
+          {
+            id: 'repo-1',
+            connectionId: 'ssh-target-1',
+            // Legacy direct-ssh spellings no longer type-check; the sentinel keeps this repo unroutable.
+            executionHostId: UNRESOLVED_OWNER_HOST_ID
+          }
+        ],
     worktreesByRepo: {
       ...(served
         ? {
@@ -88,7 +96,7 @@ function createSshState({ served }: { served: boolean }): ServedSshRuntimeChanne
                 id: 'wt-nested-ssh',
                 repoId: 'repo-nested',
                 path: '/srv/repo',
-                hostId: 'ssh:ssh-target-2',
+                hostId: 'runtime:env-ssh-1',
                 runtimeOwnerEnvironmentId: 'env-ssh-1'
               }
             ]
@@ -99,7 +107,8 @@ function createSshState({ served }: { served: boolean }): ServedSshRuntimeChanne
           id: served ? 'wt-served' : 'wt-unserved',
           repoId: 'repo-1',
           path: '/srv/repo',
-          hostId: served ? 'runtime:env-ssh-1' : 'ssh:ssh-target-1',
+          // The unserved ssh workspace has no dialable host in this build; the sentinel stays unroutable.
+          hostId: served ? 'runtime:env-ssh-1' : UNRESOLVED_OWNER_HOST_ID,
           runtimeOwnerEnvironmentId: served ? 'env-ssh-1' : undefined
         }
       ]

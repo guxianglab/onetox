@@ -13,8 +13,8 @@ vi.mock('@/runtime/repo-hooks/runtime-hooks-client', () => runtime)
 function IssueCommand(): React.JSX.Element {
   const state = useRepositoryIssueCommand({
     repoId: 'repo-1',
-    repoHostIdentity: 'ssh:box\0repo-1',
-    selectedHostId: 'ssh:box'
+    repoHostIdentity: 'runtime:box\0repo-1',
+    selectedHostId: 'runtime:box'
   })
   return <RepositoryIssueCommandSetting {...state} />
 }

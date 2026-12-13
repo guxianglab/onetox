@@ -20,7 +20,7 @@ const LOCAL_TAB_ID = 'tab-local'
 const REMOTE_TAB_ID = 'tab-remote'
 const LOCAL_LEAF_ID = 'leaf-local'
 const REMOTE_LEAF_ID = 'leaf-remote'
-const REMOTE_HOST_ID = 'ssh:build-host'
+const REMOTE_HOST_ID = 'runtime:build-host'
 
 export type ProfileStateCutoverFixture = PersistedState & {
   futureTopLevelExtension: {

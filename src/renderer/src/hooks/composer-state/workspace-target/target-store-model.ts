@@ -17,7 +17,7 @@ import type { Project, ProjectHostSetup } from '../../../../../shared/project/pr
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeEnvironmentStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import type { WorkspaceHostScope } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { ExecutionHostScope } from '../../../../../shared/execution-host/execution-host'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
 import type { WorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
 
@@ -67,7 +67,7 @@ export type ComposerTargetStoreModel = {
   workspaceStatuses: readonly WorkspaceStatusDefinition[]
   runtimeEnvironments: readonly PublicKnownRuntimeEnvironment[]
   runtimeStatusByEnvironmentId: ReadonlyMap<string, RuntimeEnvironmentStatus>
-  workspaceHostScope: WorkspaceHostScope
+  workspaceHostScope: ExecutionHostScope
   eligibleRepos: Repo[]
   hostOptions: ExecutionHostRegistryEntry[]
   actionableHostIds: Set<ExecutionHostId>

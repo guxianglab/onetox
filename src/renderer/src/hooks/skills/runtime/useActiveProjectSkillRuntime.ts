@@ -37,10 +37,7 @@ export function useActiveProjectSkillRuntime(hostId?: ExecutionHostId): ProjectS
     }))
   )
   const activeWorkspaceHostId = useAppStore((state) =>
-    servingExecutionHostId(
-      getResolvedExecutionHostIdForWorktree(state, state.activeWorktreeId),
-      state.runtimeEnvironments
-    )
+    servingExecutionHostId(getResolvedExecutionHostIdForWorktree(state, state.activeWorktreeId))
   )
   const currentPlatform = getCurrentPlatform()
   const windowsCapabilities = useWindowsTerminalCapabilities(currentPlatform === 'win32')

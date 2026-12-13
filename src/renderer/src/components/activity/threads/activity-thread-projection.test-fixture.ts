@@ -6,7 +6,6 @@ import type { AgentStatusEntry } from '../../../../../shared/agent-status/contra
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
@@ -18,8 +17,8 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 export const BASE_NOW = 1_700_000_000_000
 export const REMOTE_ENV_ID = 'env-remote-1'
 export const REMOTE_HOST_ID = toRuntimeExecutionHostId(REMOTE_ENV_ID)
+/** Legacy app-ssh pty ids still name this connection id; rows themselves no longer carry ssh stamps. */
 export const SSH_CONN_ID = 'ssh-conn-1'
-export const SSH_HOST_ID = toSshExecutionHostId(SSH_CONN_ID)
 
 export function paneKeyForTab(tabId: string, leafIndex = 1): string {
   return makePaneKey(tabId, `00000000-0000-4000-8000-${leafIndex.toString(16).padStart(12, '0')}`)
@@ -161,8 +160,7 @@ export function seedPropertyStore(): PropertyFixtureIds {
       makeRepo('repo-local', 'Local Repo', LOCAL_EXECUTION_HOST_ID),
       makeRepo('repo-remote', 'Remote Repo', REMOTE_HOST_ID),
       makeRepo('repo-shared', 'Shared Local', LOCAL_EXECUTION_HOST_ID),
-      makeRepo('repo-shared', 'Shared Remote', REMOTE_HOST_ID),
-      makeRepo('repo-shared', 'Shared SSH', SSH_HOST_ID)
+      makeRepo('repo-shared', 'Shared Remote', REMOTE_HOST_ID)
     ],
     worktreesByRepo: {
       'repo-local': [
@@ -171,8 +169,7 @@ export function seedPropertyStore(): PropertyFixtureIds {
       ],
       'repo-shared': [
         makeWorktree(wtIds[2], 'repo-shared', 'twin-local', { hostId: LOCAL_EXECUTION_HOST_ID }),
-        makeWorktree(wtIds[2], 'repo-shared', 'twin-remote', { hostId: REMOTE_HOST_ID }),
-        makeWorktree(wtIds[2], 'repo-shared', 'twin-ssh', { hostId: SSH_HOST_ID })
+        makeWorktree(wtIds[2], 'repo-shared', 'twin-remote', { hostId: REMOTE_HOST_ID })
       ],
       'repo-remote': []
     },

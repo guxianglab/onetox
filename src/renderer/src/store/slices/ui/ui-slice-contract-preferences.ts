@@ -12,10 +12,7 @@ import type {
   ProjectOrderBy,
   StatusBarItem,
   WorktreeCardMode,
-  WorktreeCardProperty,
-  WorkspaceHostOrder,
-  WorkspaceHostScope,
-  VisibleWorkspaceHostIds
+  WorktreeCardProperty
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import type { AutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
 import type { WorkspaceStatusDefinition } from '../../../../../shared/worktree/types'
@@ -23,6 +20,10 @@ import type { WorkspacePortScanResult } from '../../../../../shared/workspace/po
 import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
 import type { PersistedUIWriteBaseline } from './persisted-ui-write-baseline'
 import type { UISliceCore } from './ui-slice-contract-core'
+import type {
+  ExecutionHostId,
+  ExecutionHostScope
+} from '../../../../../shared/execution-host/execution-host'
 import type { BotSidebarView } from '../../../../../shared/bots/bot-sidebar-view'
 import type { BotChatFold } from '../../../../../shared/bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../../../../../shared/bots/bot-item-activity-marks'
@@ -42,12 +43,12 @@ export type UISlicePreferences = {
   setShowActiveOnly: (v: boolean) => void
   showSleepingWorkspaces: boolean
   setShowSleepingWorkspaces: (v: boolean) => void
-  workspaceHostScope: WorkspaceHostScope
-  setWorkspaceHostScope: (scope: WorkspaceHostScope) => void
-  visibleWorkspaceHostIds: VisibleWorkspaceHostIds
-  setVisibleWorkspaceHostIds: (ids: VisibleWorkspaceHostIds) => void
-  workspaceHostOrder: WorkspaceHostOrder
-  setWorkspaceHostOrder: (ids: WorkspaceHostOrder) => void
+  workspaceHostScope: ExecutionHostScope
+  setWorkspaceHostScope: (scope: ExecutionHostScope) => void
+  visibleWorkspaceHostIds: readonly ExecutionHostId[] | null
+  setVisibleWorkspaceHostIds: (ids: readonly ExecutionHostId[] | null) => void
+  workspaceHostOrder: ExecutionHostId[]
+  setWorkspaceHostOrder: (ids: readonly ExecutionHostId[]) => void
   /** Automations page host filter, in stable form. Never written from an unhydrated catalog. */
   automationHostFilter: AutomationHostFilter
   setAutomationHostFilter: (filter: AutomationHostFilter) => void
@@ -63,8 +64,8 @@ export type UISlicePreferences = {
   botSidebarView: BotSidebarView
   setBotSidebarView: (patch: Partial<BotSidebarView>) => void
   /** The Bots section's host filter, this client's own; null lists every host's bots. */
-  botsVisibleHostIds: VisibleWorkspaceHostIds
-  setBotsVisibleHostIds: (ids: VisibleWorkspaceHostIds) => void
+  botsVisibleHostIds: readonly ExecutionHostId[] | null
+  setBotsVisibleHostIds: (ids: readonly ExecutionHostId[] | null) => void
   botChatFolds: Record<string, BotChatFold>
   /** A chat's manual fold, shared by Activity and the sidebar; undefined while it folds by default. */
   botChatFold: (hostId: string, botId: string, chatId: string) => BotChatFold | undefined
@@ -94,8 +95,8 @@ export type UISlicePreferences = {
   filterRepoIds: readonly string[]
   setFilterRepoIds: (ids: readonly string[]) => void
   /** Agents-view scope filters, independent from workspace navigation filters. */
-  agentsVisibleHostIds: VisibleWorkspaceHostIds
-  setAgentsVisibleHostIds: (ids: VisibleWorkspaceHostIds) => void
+  agentsVisibleHostIds: readonly ExecutionHostId[] | null
+  setAgentsVisibleHostIds: (ids: readonly ExecutionHostId[] | null) => void
   agentsFilterRepoIds: readonly string[]
   setAgentsFilterRepoIds: (ids: readonly string[]) => void
   agentsHideWorkspacesFromOtherDevices: boolean

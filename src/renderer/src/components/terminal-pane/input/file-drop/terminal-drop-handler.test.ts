@@ -39,7 +39,7 @@ type DropCase = {
   worktreePath: string
   wslRuntimeDistro: string | null
   connectionId: string | null
-  executionHostId: 'local' | 'ssh:target-1' | 'runtime:env-1'
+  executionHostId: 'local' | 'runtime:target-1' | 'runtime:env-1'
   dragged: string[]
   written: string
 }
@@ -144,7 +144,7 @@ const cases: DropCase[] = [
     worktreePath: '/home/me/repo',
     wslRuntimeDistro: 'Ubuntu',
     connectionId: 'conn-1',
-    executionHostId: 'ssh:target-1',
+    executionHostId: 'runtime:target-1',
     dragged: ['/home/me/repo/a\\b.txt'],
     written: "'/home/me/repo/a\\b.txt' "
   },

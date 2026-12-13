@@ -1,7 +1,7 @@
 import {
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { getFixedWorkspaceOperationRoute } from './fixed-workspace-operation-route'
@@ -41,7 +41,8 @@ function getResolvedFolderHost(
   }
   const connectionId = folder?.connectionId?.trim() || group?.connectionId?.trim()
   if (connectionId) {
-    return toSshExecutionHostId(connectionId)
+    // A legacy connection-named folder has no served host; the sentinel keeps it unroutable.
+    return getConnectionExecutionHostId(connectionId)
   }
   const restoredHost = parseExecutionHostId(
     state.restoredRuntimeHostIdByWorkspaceSessionKey?.[folderWorkspaceKey(folderWorkspaceId)]

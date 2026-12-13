@@ -183,14 +183,22 @@ export function buildPaletteFilterModel({
   )
 
   // Keep repository IDs aligned with the sidebar; project grouping remains a row concern.
-  const repositoryLabels = getRepoDisplayLabelsByPath([...repoById.values()])
+  // Project rows through the shared resolver: Repo's raw host field can still carry legacy spellings.
+  const repoLabelItem = (repo: Repo) => ({
+    path: repo.path,
+    displayName: repo.displayName,
+    connectionId: null,
+    executionHostId: getRepoExecutionHostId(repo)
+  })
+  const repositoryLabels = getRepoDisplayLabelsByPath([...repoById.values()].map(repoLabelItem))
   const listedRepoIds = new Set(withoutHiddenRepos(repos).map((repo) => repo.id))
   const repositories = [...repoById.values()]
     .filter((repo) => listedRepoIds.has(repo.id))
     .map((repo) =>
       toFilterOption({
         id: repo.id,
-        label: repositoryLabels.get(getRepoDisplayLabelKey(repo)) ?? repo.displayName,
+        label:
+          repositoryLabels.get(getRepoDisplayLabelKey(repoLabelItem(repo))) ?? repo.displayName,
         detail: repo.path,
         count: worktreeCountByRepoId.get(repo.id) ?? 0
       })

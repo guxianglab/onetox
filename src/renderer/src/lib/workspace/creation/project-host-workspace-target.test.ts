@@ -3,7 +3,6 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   UNRESOLVED_OWNER_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { normalizeDefaultWorktreeHostId } from '../../../../../shared/execution-host/default-worktree-host'
@@ -12,7 +11,7 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import { resolveWorkspaceCreationTarget } from './project-host-workspace-target'
 
 const REMOTE_SERVER_HOST = toRuntimeExecutionHostId('devbox-gpu')
-const REMOTE_SSH_HOST = toSshExecutionHostId('prod-builder')
+const REMOTE_BUILDER_HOST = toRuntimeExecutionHostId('prod-builder')
 
 function makeRepo(overrides: Partial<Repo> & Pick<Repo, 'id' | 'path'>): Repo {
   return {
@@ -41,7 +40,7 @@ describe('normalizeDefaultWorktreeHostId', () => {
   it('canonicalizes valid hosts and rejects non-routable or runtime-owned SSH plumbing', () => {
     expect(normalizeDefaultWorktreeHostId('local')).toBe(LOCAL_EXECUTION_HOST_ID)
     expect(normalizeDefaultWorktreeHostId('runtime:wsl:Ubuntu')).toBe('runtime:wsl%3AUbuntu')
-    expect(normalizeDefaultWorktreeHostId('ssh:prod-builder')).toBe(REMOTE_SSH_HOST)
+    expect(normalizeDefaultWorktreeHostId('ssh:prod-builder')).toBe(REMOTE_BUILDER_HOST)
     expect(normalizeDefaultWorktreeHostId(UNRESOLVED_OWNER_HOST_ID)).toBeNull()
     expect(normalizeDefaultWorktreeHostId('ssh:runtime-ssh-ephemeral-1')).toBeNull()
     expect(normalizeDefaultWorktreeHostId('ssh:machine-vm-1')).toBeNull()
@@ -82,7 +81,7 @@ describe('resolveWorkspaceCreationTarget', () => {
     id: 'repo-orca-ssh',
     path: '/srv/orca',
     connectionId: 'prod-builder',
-    executionHostId: REMOTE_SSH_HOST
+    executionHostId: REMOTE_BUILDER_HOST
   })
   const localDocsRepo = makeRepo({
     id: 'repo-docs-local',
@@ -110,7 +109,7 @@ describe('resolveWorkspaceCreationTarget', () => {
     makeSetup({
       id: 'setup-orca-ssh',
       projectId: projectOrca.id,
-      hostId: REMOTE_SSH_HOST,
+      hostId: REMOTE_BUILDER_HOST,
       repoId: remoteSshOrcaRepo.id,
       path: remoteSshOrcaRepo.path
     }),
@@ -125,7 +124,7 @@ describe('resolveWorkspaceCreationTarget', () => {
   const actionableHostIds = new Set<ExecutionHostId>([
     LOCAL_EXECUTION_HOST_ID,
     REMOTE_SERVER_HOST,
-    REMOTE_SSH_HOST
+    REMOTE_BUILDER_HOST
   ])
 
   it('retargets an active local repo to the saved default remote host for the same project', () => {
@@ -197,13 +196,13 @@ describe('resolveWorkspaceCreationTarget', () => {
       projectHostSetups,
       activeRepoId: null,
       focusedHostScope: 'all',
-      preferredHostId: REMOTE_SSH_HOST,
+      preferredHostId: REMOTE_BUILDER_HOST,
       actionableHostIds
     })
 
     expect(result.status).toBe('ready')
     if (result.status === 'ready') {
-      expect(result.target.hostId).toBe(REMOTE_SSH_HOST)
+      expect(result.target.hostId).toBe(REMOTE_BUILDER_HOST)
       expect(result.target.repoId).toBe(remoteSshOrcaRepo.id)
     }
   })

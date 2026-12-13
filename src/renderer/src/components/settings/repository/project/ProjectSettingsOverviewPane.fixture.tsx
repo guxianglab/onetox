@@ -1,4 +1,5 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
+import { getConnectionExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { Project, ProjectHostSetup } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { SettingsHeader } from '../../navigation/SettingsHeader'
@@ -64,7 +65,8 @@ function makeSetup(repo: Repo): ProjectHostSetup {
   return {
     id: `setup-${repo.id}`,
     projectId: `proj-${repo.id}`,
-    hostId: repo.connectionId ? `ssh:${repo.connectionId}` : 'local',
+    // A legacy connection names an undialable target; the sentinel keeps the setup unroutable.
+    hostId: repo.connectionId ? getConnectionExecutionHostId(repo.connectionId) : 'local',
     repoId: repo.id,
     path: repo.path,
     displayName: repo.displayName,

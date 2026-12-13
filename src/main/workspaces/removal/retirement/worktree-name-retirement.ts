@@ -1,8 +1,7 @@
 import {
   getRepoExecutionHostId,
   isRuntimeOwnedSshTargetId,
-  LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId
+  LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import {
   EMPTY_RETIRED_NAME_REGISTRY,
@@ -24,6 +23,7 @@ import {
   retirementHostIdentity,
   retirementNamespaceKey,
   retirementNamespaceKeysToRead,
+  resolveLegacySshRepoTargetId,
   type SshTargetLookup
 } from './worktree-retirement-namespace'
 import { discoverRetiredWorktreeNames } from './worktree-retirement-discovery'
@@ -142,8 +142,9 @@ async function getRetirementCollisionKey(
 
 /** Provisioning replaces both runtime address and filesystem. */
 function isRuntimeOwnedRetirementHost(repo: Repo): boolean {
-  const parsed = parseExecutionHostId(getRepoExecutionHostId(repo))
-  return parsed?.kind === 'ssh' && isRuntimeOwnedSshTargetId(parsed.targetId)
+  // Legacy `ssh:runtime-ssh-*` spellings (the removed host variant) still mark provisioned VMs.
+  const legacyTargetId = resolveLegacySshRepoTargetId(repo)
+  return legacyTargetId !== null && isRuntimeOwnedSshTargetId(legacyTargetId)
 }
 
 function sshTargetLookup(store: { getSshTarget?: SshTargetLookup }): SshTargetLookup {
