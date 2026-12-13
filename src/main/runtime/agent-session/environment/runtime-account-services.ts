@@ -1,6 +1,3 @@
-import type { ClaudeAccountService } from '../../../claude-accounts/service'
-import type { CodexAccountService } from '../../../codex-accounts/service'
-import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState,
@@ -8,16 +5,11 @@ import type {
 } from '../../../../shared/agent-accounts/managed-account-types'
 import type { RateLimitState } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
-export type RuntimeAccountServices = {
-  claudeAccounts: ClaudeAccountService
-  codexAccounts: CodexAccountService
-  rateLimits: RateLimitService
-}
+export type RuntimeAccountServices = Record<string, never>
 
 export type AccountsSnapshot = {
   opencode?: ManagedDataAccountsState
-  devin?: ManagedDataAccountsState
-  claude: ClaudeRateLimitAccountsState
-  codex: CodexRateLimitAccountsState
-  rateLimits: RateLimitState
+  claude?: ClaudeRateLimitAccountsState
+  codex?: CodexRateLimitAccountsState
+  rateLimits?: RateLimitState
 }

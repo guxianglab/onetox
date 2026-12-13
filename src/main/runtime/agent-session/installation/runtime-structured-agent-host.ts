@@ -1,5 +1,4 @@
 import type { AgentTransitionDetector } from '../../../agent-hooks/observations/agent-transition-detector'
-import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import type { TeammateHomeBots } from '../records/agent-session-record-home-names'
 import type { AgentSessionRecordStoreLocation } from '../records/agent-session-record-store-slot'
 import {
@@ -10,7 +9,6 @@ import {
 import { ensureStructuredAgentModelCatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
 import type { StructuredAgentModelCatalogDeps } from './structured-agent-runtime-registration-types'
 import { nativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat/settings/native-chat-shell-environment'
-import { resolveStructuredAgentCommandAsync } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
 import { structuredAgentConfiguredArgs } from '../../../native-chat/agent-launch/structured-agent-configured-args'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -36,7 +34,7 @@ import {
   usageLimitAutoContinueSwitchDeps
 } from './usage-limit-account-usage'
 import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
-import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
+import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { hostSleepKey } from '../../terminal/stop/worktree-terminal-sleep-key'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
@@ -110,9 +108,9 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
   }
 
   private buildAutomaticSwitchRuntime() {
-    const settings = (): AccountSwitchSettings => this.requireStore().getSettings()
+    const settings = (): Partial<GlobalSettings> => this.requireStore().getSettings()
     const sources = usageLimitAccountSources({
-      rateLimits: () => this.accounts.usageRateLimits(),
+      rateLimits: this.accounts.usageRateLimits(),
       settings,
       shellEnvironment: () => hostShellEnvironment(true),
       shellEnvironmentRevision: hostShellEnvironmentRevision,
