@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { spawnProcess } from '@orca/process-host'
 import { bundledRipgrepCommand } from './bundled-ripgrep-path'
 
 export type BundledRipgrepSpawnOptions = {
@@ -17,9 +17,15 @@ export type BundledRipgrepSpawnOptions = {
 export function spawnBundledRipgrep(
   args: string[],
   options: BundledRipgrepSpawnOptions
-): ReturnType<typeof spawn> {
-  const { wslDistro: _wslDistro, wslDistroForOutput: _wslDistroForOutput, ...spawnOptions } =
-    options
-  const command = bundledRipgrepCommand()
-  return spawn(command, args, spawnOptions)
+): ReturnType<typeof spawnProcess> {
+  // wslDistro fields are dead options callers still pass; uid/gid were a darwin sandbox drop the
+  // Windows-only enterprise desktop never exercises and the process host does not expose.
+  const {
+    wslDistro: _wslDistro,
+    wslDistroForOutput: _wslDistroForOutput,
+    uid: _uid,
+    gid: _gid,
+    ...spec
+  } = options
+  return spawnProcess({ program: bundledRipgrepCommand(), args, ...spec })
 }
