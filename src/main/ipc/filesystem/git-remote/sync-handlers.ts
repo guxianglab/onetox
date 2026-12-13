@@ -19,8 +19,7 @@ import {
   materializeWorktreePushTargetRemote
 } from '../../worktrees/worktree-remote'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 export function registerGitRemoteSyncHandlers(
   context: FilesystemHandlerContext,
@@ -34,7 +33,7 @@ export function registerGitRemoteSyncHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string; pushTarget?: GitPushTarget }
     ): Promise<GitUpstreamStatus> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -56,7 +55,7 @@ export function registerGitRemoteSyncHandlers(
         pushTarget?: GitPushTarget
       }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -99,7 +98,7 @@ export function registerGitRemoteSyncHandlers(
       const expectedUpstream = validateGitForkSyncExpectedUpstream(args.expectedUpstream, {
         required: true
       })
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,

@@ -34,8 +34,7 @@ import { getWorktreeSharedLinkPaths } from '../../../git/worktrees/content-paths
 import { applyGitStatusUpstreamRefWatchRequest } from '../../worktrees/git/git-status-upstream-ref-watch-request'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 export async function registerFilesystemGitStatusHandlers(
   context: FilesystemHandlerContext,
@@ -77,7 +76,7 @@ export async function registerFilesystemGitStatusHandlers(
         ...(controller ? { signal: controller.signal } : {})
       }
       try {
-        requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+        requireReachableGitRouteForLegacyConnectionId(args.connectionId)
         const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
         // Reuse one registered-worktree lookup for frequent status polls and repo metadata reads.
         const repo = getLocalRepoForRegisteredWorktree(store, args.worktreePath, worktreePath)
@@ -116,7 +115,7 @@ export async function registerFilesystemGitStatusHandlers(
         area?: GitStagingArea
       }
     ): Promise<GitStatusResult> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       // Re-read on every status change: a background poll (E9).
       return readWorktreeGitUnlessWslStopped(
         store,
@@ -137,7 +136,7 @@ export async function registerFilesystemGitStatusHandlers(
       _event,
       args: { worktreePath: string; paths: string[]; connectionId?: string }
     ): Promise<string[]> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       return readWorktreeGitUnlessWslStopped(
         store,
         args.worktreePath,
@@ -175,7 +174,7 @@ export async function registerFilesystemGitStatusHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string }
     ): Promise<GitConflictOperation> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -192,7 +191,7 @@ export async function registerFilesystemGitStatusHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string }
     ): Promise<GitMutationInFlight> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -220,7 +219,7 @@ export async function registerFilesystemGitStatusHandlers(
         taskFolderWorktreeId?: string
       }
     ): Promise<GitDiffResult> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       return readWorktreeGitUnlessWslStopped(
         store,
         args.worktreePath,

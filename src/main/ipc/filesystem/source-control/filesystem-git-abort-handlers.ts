@@ -1,12 +1,11 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type { GitAbortOperationRequest } from '../../../../shared/git/status/git-status-types'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   abortMerge,
   abortRebase
 } from '../../../git/source-control/mutations/git-conflict-operation'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 import { resolveRegisteredWorktreePath } from '../../worktrees/removal/registered-worktree-roots-cache'
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
@@ -23,7 +22,7 @@ export function registerFilesystemGitAbortHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string } & GitAbortOperationRequest
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -44,7 +43,7 @@ export function registerFilesystemGitAbortHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string } & GitAbortOperationRequest
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,

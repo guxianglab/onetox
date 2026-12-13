@@ -1,5 +1,4 @@
-import { getConnectionExecutionHostId } from '../../../shared/execution-host/execution-host'
-import { requireReachableGitRoute } from '../../providers/execution-host-provider-dispatch'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../providers/execution-host-provider-dispatch'
 import {
   REMOTE_URL_PROBE_TIMEOUT_MS,
   readRemoteUrl,
@@ -55,7 +54,7 @@ export async function assertRemoteUrlReadable(
   context: RemoteUrlProbeContext,
   remoteName = 'origin'
 ): Promise<void> {
-  requireReachableGitRoute(getConnectionExecutionHostId(context.connectionId))
+  requireReachableGitRouteForLegacyConnectionId(context.connectionId)
   try {
     await readRemoteUrl(context, remoteName)
   } catch (error) {

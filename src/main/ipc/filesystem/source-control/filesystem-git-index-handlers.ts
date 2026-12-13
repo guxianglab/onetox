@@ -21,8 +21,7 @@ import { getWorktreeSharedLinkPaths } from '../../../git/worktrees/content-paths
 import { validateGitRelativeFilePath } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { parseGitStageWorktreeScope } from '../../../../shared/git/paths/git-stage-worktree-scope'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 import {
   CONFLICT_RESOLUTIONS,
   type ConflictResolution
@@ -39,7 +38,7 @@ export function registerFilesystemGitIndexHandlers(
       _event,
       args: { worktreePath: string; filePath: string; connectionId?: string }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const filePath = validateGitRelativeFilePath(worktreePath, args.filePath)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
@@ -65,7 +64,7 @@ export function registerFilesystemGitIndexHandlers(
       if (!CONFLICT_RESOLUTIONS.includes(args.resolution)) {
         throw new Error('Unknown conflict resolution')
       }
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const filePath = validateGitRelativeFilePath(worktreePath, args.filePath)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
@@ -86,7 +85,7 @@ export function registerFilesystemGitIndexHandlers(
       _event,
       args: { worktreePath: string; filePath: string; connectionId?: string }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const filePath = validateGitRelativeFilePath(worktreePath, args.filePath)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
@@ -104,7 +103,7 @@ export function registerFilesystemGitIndexHandlers(
       _event,
       args: { worktreePath: string; filePath: string; connectionId?: string }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const filePath = validateGitRelativeFilePath(worktreePath, args.filePath)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
@@ -122,7 +121,7 @@ export function registerFilesystemGitIndexHandlers(
       _event,
       args: { worktreePath: string; filePaths: string[]; connectionId?: string }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const filePaths = args.filePaths.map((p) => validateGitRelativeFilePath(worktreePath, p))
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
@@ -144,7 +143,7 @@ export function registerFilesystemGitIndexHandlers(
       args: { worktreePath: string; filePaths: string[]; connectionId?: string; scope?: unknown }
     ): Promise<void> => {
       const scope = parseGitStageWorktreeScope(args.scope)
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const filePaths = args.filePaths.map((p) => validateGitRelativeFilePath(worktreePath, p))
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
@@ -174,7 +173,7 @@ export function registerFilesystemGitIndexHandlers(
       _event,
       args: { worktreePath: string; filePaths: string[]; connectionId?: string }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const filePaths = args.filePaths.map((p) => validateGitRelativeFilePath(worktreePath, p))
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(

@@ -9,8 +9,7 @@ import {
 } from '../local-worktree-runtime-options'
 import { setWorktreeGitStatusRefWatch } from '../creation/worktree-base-directory-watcher'
 import type { GitStatusRefBindingRequest } from './worktree-git-status-ref-watch'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 const UPSTREAM_REF_RESOLUTION_TIMEOUT_MS = 15_000
 
@@ -23,7 +22,7 @@ export function applyGitStatusUpstreamRefWatchRequest(
       return undefined
     }
     const signal = abortSignalWithTimeout(bindingSignal, UPSTREAM_REF_RESOLUTION_TIMEOUT_MS)
-    requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+    requireReachableGitRouteForLegacyConnectionId(args.connectionId)
     const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
     const repo = getLocalRepoForRegisteredWorktree(store, args.worktreePath, worktreePath)
     const gitOptions = getLocalGitOptionsForRepo(store, repo)

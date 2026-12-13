@@ -8,8 +8,7 @@ import { getHistory, getHistoryRefs } from '../../../git/source-control/history'
 import type { GitBlameResult } from '../../../../shared/git/blame/git-blame-types'
 import { getBlame } from '../../../git/source-control/blame/git-blame-read'
 import { validateGitRelativeFilePath } from '../../../filesystem/local-file-io/filesystem-path-containment'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 
@@ -20,7 +19,7 @@ export function registerFilesystemGitHistoryHandlers(
   ipc.handle(
     'git:refs',
     async (_event, args: { worktreePath: string; connectionId?: string; query?: string }) => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       return readWorktreeGitUnlessWslStopped(
         store,
         args.worktreePath,
@@ -50,7 +49,7 @@ export function registerFilesystemGitHistoryHandlers(
         historyToken: args.historyToken,
         skip: args.skip
       }
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       return readWorktreeGitUnlessWslStopped(
         store,
         args.worktreePath,
@@ -71,7 +70,7 @@ export function registerFilesystemGitHistoryHandlers(
         connectionId?: string
       }
     ): Promise<GitBlameResult> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       // Passive: never wakes a stopped WSL distro.
       return readWorktreeGitUnlessWslStopped(
         store,

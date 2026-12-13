@@ -5,8 +5,7 @@ import {
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
 import type { GitExecOptions } from '../command-runner/git-exec-options'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
-import { requireReachableGitRoute } from '../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../providers/execution-host-provider-dispatch'
 import { withRepositoryGitCause } from '../repository-git-cause'
 import {
   TRACKED_UPSTREAM_SNAPSHOT_CACHE_TTL_MS,
@@ -67,7 +66,7 @@ export async function probeTrackedUpstreamSnapshot(
   let reviewSourceResolver: GitReviewBranchSourceResolver | undefined
   if (reviewBranchName && !probeFailed && !routeChanged) {
     try {
-      requireReachableGitRoute(getConnectionExecutionHostId(connectionId))
+      requireReachableGitRouteForLegacyConnectionId(connectionId)
       if (!rawUpstreamsByBranchName.has(reviewBranchName)) {
         rawUpstreamsByBranchName.set(reviewBranchName, '')
       }
@@ -120,7 +119,7 @@ export async function probeRawTrackedUpstreamBranches(
     '--format=%(refname)%00%(upstream)%00%(upstream:remotename)',
     'refs/heads'
   ]
-  requireReachableGitRoute(getConnectionExecutionHostId(connectionId))
+  requireReachableGitRouteForLegacyConnectionId(connectionId)
   try {
     const result = await withRepositoryGitCause(
       repoPath,

@@ -1,9 +1,10 @@
 /** Unknown/unserved hosts must fail closed; runtime SSH targets belong to their server, never this client. */
 
 import {
+  LOCAL_EXECUTION_HOST_ID,
+  normalizeHostPart,
   parseExecutionHostId,
   type ExecutionHostId,
-  type LOCAL_EXECUTION_HOST_ID,
   type ParsedExecutionHost
 } from '../../shared/execution-host/execution-host'
 import { createLocalFilesystemProvider } from './filesystem/local-provider'
@@ -76,6 +77,18 @@ export function resolveFilesystemRouteForHost(
 /** For work this process runs itself: `ssh:` and `runtime:` hosts throw, never run here. */
 export function requireReachableGitRoute(hostId: string | null | undefined): LocalGitRoute {
   return requireLocalRoute(resolveGitRouteForHost(hostId))
+}
+
+/** Legacy persisted `connectionId` named an SSH host. SSH is no longer served, so fail closed
+ *  instead of silently routing that worktree to this machine. */
+export function requireReachableGitRouteForLegacyConnectionId(
+  connectionId: string | null | undefined
+): LocalGitRoute {
+  const legacy = normalizeHostPart(connectionId)
+  if (legacy) {
+    throw new SshHostNotServedError(legacy)
+  }
+  return requireReachableGitRoute(LOCAL_EXECUTION_HOST_ID)
 }
 
 export function requireReachableFilesystemRoute(
