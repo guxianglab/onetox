@@ -7,7 +7,6 @@ import {
   textGenerationFailure,
   textGenerationFailureCodeFields
 } from '../../shared/text-generation/text-generation-failure-copy'
-import { runClaudeGenerationAttempts } from '../../shared/text-generation/launch/claude-background-run-isolation'
 import { stripPrefilledReasoningPreamble } from '../../shared/source-control/ai/generation/commit-message-agent-output'
 import type { CommandTemplateBackslash } from '../../shared/source-control/ai/generation/commit-message-prompt'
 import { isCustomAgentId } from '../../shared/source-control/ai/generation/commit-message-agent-spec'
@@ -49,8 +48,7 @@ export async function runGenerationRequest(input: {
 }): Promise<InternalTextGenerationResult> {
   const params = {
     ...input.params,
-    backslash: commandBackslashMode(input.target),
-    toolFree: input.operation === 'dictation-cleanup'
+    backslash: commandBackslashMode(input.target)
   }
   const prompt =
     input.operation === 'conversation-name'
@@ -102,25 +100,24 @@ export async function runGenerationRequest(input: {
     plan: CommitMessagePlan<GenerationArgument>
   ): Promise<InternalTextGenerationResult> =>
     plan.openCodeTask
-        ? runOpenCodeTextTask({
-            plan: plainPlan(plan),
-            target: input.target,
-            operation: input.operation,
-            spawnAgent: input.spawnAgent,
-            shouldExecute: input.shouldExecute,
-            ...(remainingTimeoutMs !== undefined ? { timeoutMs: remainingTimeoutMs } : {}),
-            legacyVariantFlag:
-              input.params.agentId === 'opencode' && input.operation !== 'jira-issue-summary'
-          })
-        : runLocalPlanForAgent({
-            agentId: input.params.agentId,
-            plan,
-            target: input.target,
-            operation: input.operation,
-            spawnAgent: input.spawnAgent,
-            shouldExecute: input.shouldExecute,
-            ...(remainingTimeoutMs !== undefined ? { timeoutMs: remainingTimeoutMs } : {})
-          })
+      ? runOpenCodeTextTask({
+          plan: plainPlan(plan),
+          target: input.target,
+          operation: input.operation,
+          spawnAgent: input.spawnAgent,
+          shouldExecute: input.shouldExecute,
+          ...(remainingTimeoutMs !== undefined ? { timeoutMs: remainingTimeoutMs } : {}),
+          legacyVariantFlag: input.params.agentId === 'opencode'
+        })
+      : runLocalPlanForAgent({
+          agentId: input.params.agentId,
+          plan,
+          target: input.target,
+          operation: input.operation,
+          spawnAgent: input.spawnAgent,
+          shouldExecute: input.shouldExecute,
+          ...(remainingTimeoutMs !== undefined ? { timeoutMs: remainingTimeoutMs } : {})
+        })
   const execute = (
     plan: CommitMessagePlan<GenerationArgument>
   ): Promise<InternalTextGenerationResult> =>
@@ -129,40 +126,8 @@ export async function runGenerationRequest(input: {
       : launch(plan).then((result) =>
           !result.success && result.errorCode === 'timedOut' ? { ...result, ...timedOut } : result
         )
-  let result = await runClaudeGenerationAttempts({
-    agentId: input.params.agentId,
-    canOmitEffort: Boolean(params.thinkingLevel),
-    run: (attempt): Promise<InternalTextGenerationResult> => {
-      if (attempt.strictMcp && !attempt.legacyToolPolicy && !attempt.omitEffort) {
-        return execute(plan)
-      }
-      // Old CLIs can't deny MCP tools by pattern, so a tool-free task stops rather than load them.
-      if (params.toolFree && !attempt.strictMcp && attempt.legacyToolPolicy) {
-        return Promise.resolve({
-          success: false,
-          ...textGenerationFailure('claudeCliCannotRunToolFree')
-        })
-      }
-      const retry = planCommitMessageGeneration(
-        attempt.omitEffort ? { ...params, thinkingLevel: undefined } : params,
-        prompt,
-        attempt
-      )
-      return retry.ok
-        ? execute(localPlan(retry))
-        : Promise.resolve({
-            success: false,
-            error: retry.error,
-            ...textGenerationFailureCodeFields(retry)
-          })
-    },
-    failedExit: (outcome) => (outcome.success ? undefined : outcome.failureOutput)
-  })
-  if (
-    input.operation !== 'jira-issue-summary' &&
-    !result.success &&
-    input.params.agentId === 'opencode'
-  ) {
+  let result = await execute(plan)
+  if (!result.success && input.params.agentId === 'opencode') {
     const retry = openCodeVariantRetryPlan(plan, result.failureOutput?.stderr ?? '')
     if (retry) {
       result = await execute(retry)
@@ -173,7 +138,6 @@ export async function runGenerationRequest(input: {
     !result.success ||
     !isCustomAgentId(input.params.agentId) ||
     input.operation === 'pull-request-fields' ||
-    input.operation === 'jira-issue-summary' ||
     input.operation === 'bot-suggestions'
   ) {
     return result

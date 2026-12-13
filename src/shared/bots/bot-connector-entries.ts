@@ -1,9 +1,7 @@
-// A bot's connectors as one list: each Slack workspace, Linear workspace and GitHub org it is in,
-// Google, Webhooks, the apps it signed in to through Composio, and the apps it has as tools. The
-// desktop and the phone both list these rows, each from what its own reads say of every service.
-import { botLinearWorkspaces, type Bot, type BotLinear } from '../bot-types'
+// A bot's connectors as one list: each Feishu / Lark app it is linked to, Webhooks, and the apps it
+// has as tools. The desktop and the phone both list these rows, each from what its own reads say.
+import { botLarkApps, type Bot, type BotLarkLink } from '../bot-types'
 import type { BotOwnTool, BotToolProblem } from '../bot-tools'
-import type { ConnectorGitHubInstallation } from '../connector-bot-github-contract'
 import { BOT_MCP_APPS, type BotMcpApp } from './bot-mcp-apps'
 import { botToolSubtitle, botToolTitle, isBotUrlTool } from './bot-tool-labels'
 import {
@@ -11,8 +9,6 @@ import {
   type BotConnectorTitle,
   type BotConnectorTitleParts
 } from './bot-connector-titles'
-
-type ComposioSignIn = { id?: string; app: string; name?: string; label?: string; status: string }
 
 /** A tool as each side reads it; the phone's sign-in carries only its state. */
 type AppTool = Pick<BotOwnTool, 'name' | 'detail' | 'remote' | 'keyMissing'> & {
@@ -27,56 +23,30 @@ export type BotToolApp<Tool extends AppTool = BotOwnTool> = {
   problem: BotToolProblem | undefined
 }
 
-export type ComposioProblem = 'key' | 'unread' | null
-
-type UntitledEntry<_Connection, Tool extends AppTool> = { key: string; needsOwner: boolean } & (
-  | { kind: 'linear'; linear: BotLinear }
-  | {
-      kind: 'github'
-      /** None: GitHub as a whole, until it is linked and installed. */ installation?: ConnectorGitHubInstallation
-    }
-  | { kind: 'google' }
+type UntitledEntry<Tool extends AppTool> = { key: string; needsOwner: boolean } & (
+  | { kind: 'lark'; lark: BotLarkLink }
   | { kind: 'webhooks' }
   /** An app the bot has as a tool: one Add to <bot> lists, or one added by URL. */
   | ({ kind: 'app' } & BotToolApp<Tool>)
 )
 
 /** One row; its title tells it from the bot's other rows of the same service. */
-export type BotConnectorEntry<
-  Connection extends ComposioSignIn = ComposioSignIn,
-  Tool extends AppTool = BotOwnTool
-> = UntitledEntry<Connection, Tool> & { title: BotConnectorTitle }
+export type BotConnectorEntry<Tool extends AppTool = BotOwnTool> = UntitledEntry<Tool> & {
+  title: BotConnectorTitle
+}
 
 /** What each side's reads say of the bot's services, as the list needs it. */
-export type BotConnectorFacts<Connection extends ComposioSignIn, Tool extends AppTool> = {
-  slack?: (teamId: string) => {
-    workspace: string | null
-    needsOwner: boolean
-    updateNeeded: boolean
-  }
-  linearNeedsOwner: (workspace: BotLinear) => boolean
-  github: {
-    /** The orgs Orca is installed in where the host is linked; none until read. */
-    installations: readonly ConnectorGitHubInstallation[]
-    /** GitHub as a whole needs the owner (shown while no org is). */ needsOwner: boolean
-  }
-  /** Null until read. */
-  google: { emails: readonly string[] } | null
-  composio?: {
-    key: string | undefined
-    added: boolean
-    unread: boolean
-    connections: readonly Connection[]
-  }
+export type BotConnectorFacts<Tool extends AppTool> = {
+  larkNeedsOwner: (app: BotLarkLink) => boolean
   /** Null until read. */
   tools: {
     own: readonly Tool[]
     problems: Readonly<Record<string, BotToolProblem>>
   } | null
-  words: { webhooks: string; viaComposio?: string; composioApps?: string; titleSeparator: string }
+  words: { webhooks: string; titleSeparator: string }
 }
 
-type ConnectorBot = Pick<Bot, 'linear' | 'linearWorkspaces' | 'github' | 'google'>
+type ConnectorBot = Pick<Bot, 'larkApps'>
 
 export function isBotAppTool(tool: AppTool): boolean {
   return isBotUrlTool(tool)
@@ -113,60 +83,26 @@ function botToolAppNeedsOwner({ tool, problem }: BotToolApp<AppTool>): boolean {
 }
 
 /** The list itself, in the order both sides draw it. */
-export function botConnectorEntries<Connection extends ComposioSignIn, Tool extends AppTool>(
+export function botConnectorEntries<Tool extends AppTool>(
   bot: ConnectorBot,
-  facts: BotConnectorFacts<Connection, Tool>
-): BotConnectorEntry<Connection, Tool>[] {
+  facts: BotConnectorFacts<Tool>
+): BotConnectorEntry<Tool>[] {
   const { words } = facts
-  const entries: UntitledEntry<Connection, Tool>[] = []
+  const entries: UntitledEntry<Tool>[] = []
   const parts: BotConnectorTitleParts[] = []
-  const add = (
-    entry: UntitledEntry<Connection, Tool>,
-    title: Omit<BotConnectorTitleParts, 'key'>
-  ) => {
+  const add = (entry: UntitledEntry<Tool>, title: Omit<BotConnectorTitleParts, 'key'>) => {
     entries.push(entry)
     parts.push({ key: entry.key, ...title })
   }
-  for (const workspace of botLinearWorkspaces(bot)) {
+  for (const app of botLarkApps(bot)) {
     add(
       {
-        kind: 'linear',
-        key: `linear:${workspace.workspaceId}`,
-        linear: workspace,
-        needsOwner: facts.linearNeedsOwner(workspace)
+        kind: 'lark',
+        key: `lark:${app.appId}`,
+        lark: app,
+        needsOwner: facts.larkNeedsOwner(app)
       },
-      { service: 'Linear', place: workspace.workspaceName }
-    )
-  }
-  if (bot.github) {
-    const removed = bot.github.removedInstallationIds ?? []
-    const orgs = facts.github.installations.filter(
-      (entry) => !removed.includes(entry.installationId)
-    )
-    for (const installation of orgs) {
-      add(
-        {
-          kind: 'github',
-          key: `github:${installation.installationId}`,
-          installation,
-          needsOwner: false
-        },
-        { service: 'GitHub', place: installation.accountLogin }
-      )
-    }
-    if (orgs.length === 0) {
-      add(
-        { kind: 'github', key: 'github', needsOwner: facts.github.needsOwner },
-        { service: 'GitHub' }
-      )
-    }
-  }
-  if (bot.google === true && facts.google) {
-    const { emails } = facts.google
-    // One row for every account, so it names none unless another row is also Google.
-    add(
-      { kind: 'google', key: 'google', needsOwner: emails.length === 0 },
-      { service: 'Google', hints: [emails.join(', ')] }
+      { service: 'Lark', place: app.botName ?? app.tenantName }
     )
   }
   // Shown once the bot has a hook; its row hides itself until then.

@@ -86,13 +86,6 @@ export const BotLinearSchema = lazyZodSchema(() =>
   })
 )
 
-/** The bot answers on GitHub, in every installation of Orca's one shared GitHub app the owner's link can see but the removed ones. */
-export const BotGitHubSchema = lazyZodSchema(() =>
-  z.object({
-    removedInstallationIds: z.array(z.string().min(1)).max(100).optional()
-  })
-)
-
 /** A Discord server connected through the shared Discord connector. */
 export const BotDiscordServerSchema = lazyZodSchema(() =>
   z.object({
@@ -181,14 +174,9 @@ export const BotSchema = lazyZodSchema(() =>
     notifications: BotNotificationsSchema,
     members: z.array(BotMemberSchema).max(BOT_MAX_MEMBERS),
     shares: BotSharesSchema.optional().catch(undefined), // Orca accounts and invites; members: Slack/GitHub/Linear-only
-    /** The first of slackApps, kept for readers that know one workspace (older Orcas, the phone). */
-    slack: BotSlackLinkSchema.nullable(),
     /** Every Slack workspace the bot is in, first one first; absent on bots saved before several. */
     slackApps: z.array(BotSlackLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-    /** The first of linearWorkspaces, as `slack` is of slackApps. */
-    linear: BotLinearLinkSchema.nullable().default(null),
     linearWorkspaces: z.array(BotLinearLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-    github: BotGitHubSchema.extend(createBotLinkOwner()).nullable().default(null),
     /** Connected Discord servers; absent on older records, dropped cleanly if malformed. */
     discordServers: z
       .array(BotDiscordLinkSchema)
@@ -294,7 +282,6 @@ export type BotMember = z.infer<typeof BotMemberSchema>
 export type BotNotifications = z.infer<typeof BotNotificationsSchema>
 export type BotSlackApp = z.infer<typeof BotSlackAppSchema>
 export type BotLinear = z.infer<typeof BotLinearSchema>
-export type BotGitHub = z.infer<typeof BotGitHubSchema>
 export type BotDiscordServer = z.infer<typeof BotDiscordServerSchema>
 export type BotTelegramBot = z.infer<typeof BotTelegramBotSchema>
 export type BotLarkApp = z.infer<typeof BotLarkAppSchema>

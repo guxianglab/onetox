@@ -95,7 +95,6 @@ const OLD_BOT_FILE = {
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId: 'owner-home',
   shares: [
     {
@@ -189,17 +188,17 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
   it('never writes a Home for a removed or declined share, leaving the list as it was', () => {
     const bot = BotSchema.parse(OLD_BOT_FILE)
     const removed = { ...bot, shares: [] }
-    expect(() => withBotHome(removed, ALICE, { sessionId: 'alice-home', agent: 'opencode' })).toThrow(
-      'bot_not_shared'
-    )
+    expect(() =>
+      withBotHome(removed, ALICE, { sessionId: 'alice-home', agent: 'opencode' })
+    ).toThrow('bot_not_shared')
     expect(removed.shares).toEqual([])
     const declined = BotSchema.parse({
       ...OLD_BOT_FILE,
       shares: [{ ...OLD_BOT_FILE.shares[0], acceptedAt: undefined, declinedAt: 3 }]
     })
-    expect(() => withBotHome(declined, ALICE, { sessionId: 'alice-home', agent: 'opencode' })).toThrow(
-      'bot_not_shared'
-    )
+    expect(() =>
+      withBotHome(declined, ALICE, { sessionId: 'alice-home', agent: 'opencode' })
+    ).toThrow('bot_not_shared')
     expect(
       botHome(
         { ...declined, ...withBotHome(declined, 'owner', { sessionId: 'x', agent: 'opencode' }) },

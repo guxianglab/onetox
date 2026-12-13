@@ -22,9 +22,6 @@ function baseBotRecord() {
     paused: false,
     notifications: { needsPermission: true, taskComplete: false, couldNotFinish: true },
     members: [],
-    slack: null,
-    linear: null,
-    github: null,
     createdAt: 1,
     updatedAt: 1
   }

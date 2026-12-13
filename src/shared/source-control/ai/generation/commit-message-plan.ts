@@ -18,10 +18,7 @@ import {
 } from './commit-message-agent-spec'
 import { planCustomCommand } from './commit-message-prompt'
 import { planAdditionalAgentArgs } from './commit-message-generation-options'
-import {
-  taskPolicyRecipeArgs,
-  applySingletonOptionOverrides
-} from './commit-message-recipe-options'
+import { applySingletonOptionOverrides } from './commit-message-recipe-options'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
 import {
   isDirectOpenCodeGenerationCommand,
@@ -40,8 +37,6 @@ export type CommitMessagePlanInput = {
   customAgentCommand?: string
   agentCommandOverride?: string
   agentArgs?: string
-  /** The prompt is the user's own words, not a repo task: the agent gets no tools where its CLI allows. */
-  toolFree?: boolean
 }
 
 export type CommitMessagePlan<Argument = string> = {
@@ -54,8 +49,6 @@ export type CommitMessagePlan<Argument = string> = {
   /** Task-owned UTF-8 policy artifacts, materialized on the execution host. */
   taskFiles?: { name: string; content: string; argIndex?: number; interpolateDirectory?: boolean }[]
   policyProbeArgs?: string[]
-  /** True when the run carries zero workspace/tool authority (e.g. dictation cleanup). */
-  toolFree?: boolean
   /** Human-readable label used in error prefixes (e.g. "Claude failed: ..."). */
   label: string
   /** Leading command assignments, applied on the execution host. */
@@ -106,8 +99,7 @@ function insertAdditionalAgentArgs(args: {
 
 export function planCommitMessageGeneration(
   input: CommitMessagePlanInput,
-  prompt: string,
-  options: { strictMcp?: boolean; legacyToolPolicy?: boolean } = {}
+  prompt: string
 ): CommitMessagePlanResult {
   if (isCustomAgentId(input.agentId)) {
     const command = input.customAgentCommand?.trim() ?? ''
@@ -184,21 +176,12 @@ export function planCommitMessageGeneration(
   if (!command.ok) {
     return { ok: false, error: command.error }
   }
-  const prefixArgs = taskPolicyRecipeArgs(input.agentId, command.prefixArgs, {
-    toolFree: input.toolFree,
-    isPrefix: true,
-    binary: command.binary
-  })
-  const recipeArgs = taskPolicyRecipeArgs(input.agentId, agentArgs.args, {
-    toolFree: input.toolFree
-  })
+  const prefixArgs = command.prefixArgs
+  const recipeArgs = agentArgs.args
   const baseArgs = spec.buildArgs({
     prompt: argvPrompt,
     model: input.model,
     thinkingLevel: input.thinkingLevel,
-    strictMcp: options.strictMcp,
-    legacyToolPolicy: options.legacyToolPolicy,
-    toolFree: input.toolFree,
     userArgs: [...prefixArgs, ...recipeArgs]
   })
   // Replace singleton values rather than stack them: yargs arrays crash CLIs such as OpenCode model.split.
@@ -258,7 +241,6 @@ export function planCommitMessageGeneration(
           }
         : {}),
       label: spec.label,
-      ...(input.toolFree ? { toolFree: true } : {}),
       ...(input.agentId === 'opencode' || input.agentId === 'opencode2'
         ? {
             openCodeTask: {

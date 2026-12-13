@@ -122,7 +122,7 @@ beforeEach(() => {
   const linkedBot = (bot: typeof SHARED): Bot =>
     makeTestBot({
       ...bot,
-      slack: { appId: 'A-SECRET', teamId: 'T-SECRET', ownerUserId: 'U-OWNER' },
+      slackApps: [{ appId: 'A-SECRET', teamId: 'T-SECRET', ownerUserId: 'U-OWNER' }],
       chatSessionId: ids.ownersChat,
       // Alice's share row: the name a teammate's actions are recorded by.
       ...(bot.id === SHARED.id

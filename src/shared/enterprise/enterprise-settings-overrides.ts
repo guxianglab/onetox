@@ -63,7 +63,6 @@ export function applyEnterpriseDefaultSettings(
     antigravityServerAutoUpdateEnabled: false,
     claudeOAuthUsageEnabled: false,
     claudeCodeThemeSync: false,
-    claudeSubagentNavigationEnabled: false,
     browserClientHostedRemoteEnabled: false
   }
 }
@@ -119,7 +118,6 @@ export function enforceEnterpriseSettingsPolicy(
     antigravityServerAutoUpdateEnabled: false,
     claudeOAuthUsageEnabled: false,
     claudeCodeThemeSync: false,
-    claudeSubagentNavigationEnabled: false,
     browserClientHostedRemoteEnabled: false
   }
 }

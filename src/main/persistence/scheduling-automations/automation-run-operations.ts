@@ -140,7 +140,6 @@ export function createAutomationRun(
     terminalPtyId: null,
     outputSnapshot: null,
     precheckResult: null,
-    usage: null,
     error: null,
     startedAt: null,
     dispatchedAt: null,
@@ -244,8 +243,6 @@ export function updateAutomationRun(
     precheckResult: Object.hasOwn(result, 'precheckResult')
       ? normalizeAutomationPrecheckResult(result.precheckResult)
       : normalizeAutomationPrecheckResult(current.precheckResult),
-    usage: Object.hasOwn(result, 'usage') ? (result.usage ?? null) : (current.usage ?? null),
-    // Its other fields (terminal references, usage) still update; its outcome is the cancel.
     error:
       previous.error === AUTOMATION_RUN_CANCELLED_ERROR ? previous.error : (result.error ?? null),
     ...resultErrorCodeFields(result, previous),

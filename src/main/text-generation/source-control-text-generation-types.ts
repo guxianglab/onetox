@@ -42,13 +42,16 @@ export type TextGenerationOperation =
   | 'commit-message'
   | 'pull-request-fields'
   | 'branch-name'
-  | 'jira-issue-summary'
   | 'conversation-name'
   | 'bot-suggestions'
-  | 'dictation-cleanup'
 
-export type CommitMessageGenerationTarget =
-  | { kind: 'local'; cwd: string; env?: NodeJS.ProcessEnv; wslDistro?: string; laneId?: string }
+export type CommitMessageGenerationTarget = {
+  kind: 'local'
+  cwd: string
+  env?: NodeJS.ProcessEnv
+  wslDistro?: string
+  laneId?: string
+}
 
 export type InternalTextGenerationResult =
   | { success: true; rawOutput: string; agentLabel?: string }

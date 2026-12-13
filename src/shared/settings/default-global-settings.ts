@@ -307,7 +307,6 @@ export function buildDefaultSettings(args: {
     // Why: hydrate a stable empty shape so renderer optional-chained reads never hit undefined.
     // Why: keep agent/model maps empty so first use follows the default agent's model, not a frozen stale choice.
     commitMessageAi: getDefaultCommitMessageAiSettings(),
-    sourceControlAi: getDefaultSourceControlAiSettings(),
-    voiceDictationModeDefaultedToAuto: true
+    sourceControlAi: getDefaultSourceControlAiSettings()
   }
 }

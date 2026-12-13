@@ -144,11 +144,10 @@ export function caller(sessionId: string): OrchestrationSessionCaller {
 export function setupBotMail(h: ReturnType<typeof createOrchestrationRpcHarness>) {
   const { db, runtime } = h.setup(false)
   const bots = [
-    makeTestBot({ id: 'ranger', name: 'Ranger', slack: { appId: 'A1', teamId: 'T1' } }),
+    makeTestBot({ id: 'ranger', name: 'Ranger' }),
     makeTestBot({
       id: 'docs',
       name: 'Docs',
-      slack: { appId: 'A2', teamId: 'T1' },
       members: [{ id: 'U_DANA', name: 'Dana', source: 'slack', workspaceId: 'T1' }]
     })
   ]

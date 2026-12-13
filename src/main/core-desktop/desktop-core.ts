@@ -1,4 +1,3 @@
-import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { DesktopPushService } from '../runtime/push/desktop-push-service'
@@ -20,8 +19,6 @@ import { beginProfileShutdownCheckpoint } from '../persistence/profile-shutdown-
 
 /** The desktop application core's services; composition fills the slots, shutdown retires them. */
 export class DesktopCore {
-  claudeUsage: AutomationUsageClient | null = null
-  codexUsage: AutomationUsageClient | null = null
   stopTeamPolicyRefresh: (() => void) | null = null
   runtime: OrcaRuntimeService | null = null
   runtimeRpc: OrcaRuntimeRpcServer | null = null

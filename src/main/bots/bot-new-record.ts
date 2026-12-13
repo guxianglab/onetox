@@ -32,12 +32,9 @@ export function newBotRecord(
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
     chatSessionId: null,
     firstRun: true,
     ...(input.importFrom ? { importedFrom: importedFrom(input.importFrom) } : {}),
-    linear: null,
-    github: null,
     createdAt: now,
     updatedAt: now
   }

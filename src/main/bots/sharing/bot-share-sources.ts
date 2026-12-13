@@ -220,8 +220,7 @@ export function deriveConnectors(
   const kinds = new Set<BotPackageConnector>()
   const connected: [boolean, BotPackageConnector][] = [
     [botSlackApps(bot).length > 0, 'slack'],
-    [botLinearWorkspaces(bot).length > 0, 'linear'],
-    [bot.github !== null, 'github']
+    [botLinearWorkspaces(bot).length > 0, 'linear']
   ]
   for (const [on, kind] of connected) {
     if (on) {

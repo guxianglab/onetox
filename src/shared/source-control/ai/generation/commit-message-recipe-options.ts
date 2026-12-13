@@ -2,17 +2,6 @@ import { generationOptionTokens, type GenerationArgument } from './generation-ar
 import { findOptionOccurrence } from '../../../cli/command-option-occurrence'
 import { compactRecipeOptions, findRecipeOption } from './commit-message-generation-options'
 
-export function taskPolicyRecipeArgs(
-  agent: string,
-  args: string[],
-  _options: { toolFree?: boolean; isPrefix?: boolean; binary?: string } = {}
-): string[] {
-  if (agent === 'jcode') {
-    return compactRecipeOptions(args, ['--tool-profile', '--tools'])
-  }
-  return args
-}
-
 function applyRecipeOptionOverride<T extends GenerationArgument>(args: {
   generatedArgs: T[]
   recipeArgs: T[]

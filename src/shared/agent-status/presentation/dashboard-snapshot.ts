@@ -62,7 +62,7 @@ export type DashboardCardSubagent = {
   failed?: true
 }
 
-export type DashboardCardHostKind = 'local' | 'ssh' | 'wsl' | 'remote'
+export type DashboardCardHostKind = 'local' | 'remote'
 export type DashboardCardWorkspaceKind = 'worktree' | 'folder'
 
 export type DashboardWorkspace = {

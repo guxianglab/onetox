@@ -20,20 +20,19 @@ import {
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
 // cloudSignedOut: the bot's host isn't signed in to Orca Cloud (orcaCloudNeedsSignIn), so nothing
 // reaches it through Orca Cloud.
-export type BotConnectors = Pick<Bot, 'name'> &
-  Partial<Pick<Bot, 'slack' | 'github' | 'linear'>> & {
-    webhooks?: boolean
-    cloudSignedOut?: boolean
-    /** Its host is a headless Orca server by this name, whose signed-out copy names it; null on a
-     *  computer with Orca's window; absent from an older host, which didn't say. */
-    signInServer?: string | null
-    /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
-    githubEvents2?: boolean
-    /** Its host's Orca Cloud sends github.workflow_finished (`triggers.workflows`). */
-    githubWorkflows?: boolean
-    /** Its host's Orca Cloud sends github.ci_finished (`triggers.ci_finished`). */
-    githubCiFinished?: boolean
-  }
+export type BotConnectors = Pick<Bot, 'name'> & {
+  webhooks?: boolean
+  cloudSignedOut?: boolean
+  /** Its host is a headless Orca server by this name, whose signed-out copy names it; null on a
+   *  computer with Orca's window; absent from an older host, which didn't say. */
+  signInServer?: string | null
+  /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
+  githubEvents2?: boolean
+  /** Its host's Orca Cloud sends github.workflow_finished (`triggers.workflows`). */
+  githubWorkflows?: boolean
+  /** Its host's Orca Cloud sends github.ci_finished (`triggers.ci_finished`). */
+  githubCiFinished?: boolean
+}
 
 type EventRule = Pick<AutomationEventTrigger, 'source' | 'event'>
 
@@ -41,10 +40,7 @@ const WEBHOOKS_OFF = "Orca Cloud doesn't support webhooks yet"
 
 /** The sources whose events can start this bot's automations. */
 export function botEventSources(bot: BotConnectors): AutomationEventSource[] {
-  const connected: Record<AutomationEventSource, unknown> = {
-    slack: bot.slack,
-    github: bot.github,
-    linear: bot.linear,
+  const connected: Partial<Record<AutomationEventSource, unknown>> = {
     webhook: bot.webhooks === true
   }
   return Object.keys(connected)

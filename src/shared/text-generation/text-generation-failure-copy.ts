@@ -25,14 +25,8 @@ export const TEXT_GENERATION_FAILURE_COPY = {
   emptyCommitMessageWithDetail: '{{label}} returned an empty message. CLI output: {{detail}}',
   emptyPullRequestDetails: '{{label}} returned an empty details.',
   emptyPullRequestDetailsWithDetail: '{{label}} returned an empty details. CLI output: {{detail}}',
-  emptyJiraSummary: '{{label}} returned an empty summary.',
-  emptyJiraSummaryWithDetail: '{{label}} returned an empty summary. CLI output: {{detail}}',
   commitMessageUnparseable: 'Generated commit message could not be parsed.',
   pullRequestDetailsUnparseable: 'Generated pull request details could not be parsed.',
-  jiraSummaryEmptyAfterSanitization: 'Generated summary was empty after sanitization.',
-  jiraDescriptionRequired: 'Description is required.',
-  jiraAccountDisconnected: 'Reconnect the selected Jira account on this host.',
-  jiraSummaryBusyInOtherDraft: 'A Jira title is already being generated in another draft.',
   stagedChangesReadFailed: 'Failed to read staged changes.',
   noStagedChanges: 'No staged changes to summarize.',
   noBranchChanges: 'No branch changes to summarize.',
@@ -40,8 +34,6 @@ export const TEXT_GENERATION_FAILURE_COPY = {
   commandTemplateEmptyPullRequest: 'Command template is empty for pull request details.',
   commandTemplateEmptyBranchName: 'Command template is empty for branch names.',
   commandTemplateEmptyChatName: 'Command template is empty for chat names.',
-  commandTemplateEmptyDictationCleanup: 'Command template is empty for dictation cleanup.',
-  claudeCliCannotRunToolFree: 'Claude Code needs an update.',
   sourceControlAgentUnsupported:
     'Choose a supported Source Control AI agent for this action in Settings -> Git -> Source Control AI. Supported agents: {{agents}}, or Custom command.',
   chatNameAgentUnsupported:
@@ -49,8 +41,6 @@ export const TEXT_GENERATION_FAILURE_COPY = {
   sourceControlCustomCommandEmpty:
     'Custom command is empty. Add one in Settings -> Git -> Source Control AI.',
   chatNameCustomCommandEmpty: 'Custom command is empty. Add one in Settings -> Chat -> Chat names.',
-  dictationCleanupAgentUnsupported:
-    'Choose a supported agent for AI cleanup in Settings -> Voice -> Cleanup. Supported agents: {{agents}}, or Custom command.',
   agentCannotGenerateCommitMessage:
     'Agent "{{agent}}" does not support Source Control AI commit messages. Supported agents: {{agents}}, or Custom command.',
   agentCannotGeneratePullRequest:
@@ -59,8 +49,6 @@ export const TEXT_GENERATION_FAILURE_COPY = {
     'Agent "{{agent}}" does not support Source Control AI branch names. Supported agents: {{agents}}, or Custom command.',
   agentCannotGenerateChatName:
     'Agent "{{agent}}" does not support chat names. Supported agents: {{agents}}, or Custom command.',
-  agentCannotGenerateDictationCleanup:
-    'Agent "{{agent}}" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command.',
   noModelForAgent: 'No model is available for {{label}}.',
   planCustomCommandEmpty:
     'Custom command is empty. Add one in Settings → Git → AI Commit Messages.',

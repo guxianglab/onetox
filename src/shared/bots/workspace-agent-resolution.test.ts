@@ -47,9 +47,6 @@ function makeAgent(overrides: Partial<Bot> = {}): Bot {
         homeSessionId: MATE_HOME_SESSION
       }
     ],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: OWNER_HOME_SESSION,
     createdAt: 1,
     updatedAt: 1,

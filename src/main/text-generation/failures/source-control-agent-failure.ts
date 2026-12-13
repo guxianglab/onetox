@@ -30,16 +30,15 @@ export function agentHostFailure(label: string): TextGenerationFailureFields {
   }
 }
 
-// Their stdout is a name or the user's own dictated words, not a diagnostic worth keeping in the error.
+// Their stdout is a name, not a diagnostic worth keeping in the error.
 const OPERATIONS_WITHOUT_STDOUT_DETAIL: ReadonlySet<TextGenerationOperation> = new Set([
   'branch-name',
-  'conversation-name',
-  'dictation-cleanup'
+  'conversation-name'
 ])
 
-/** The agent's answer without CLI framing; dictated text keeps the lines and markers Git text drops. */
-export function cleanAgentAnswer(raw: string, operation: TextGenerationOperation): string {
-  return cleanGeneratedText(raw, operation === 'dictation-cleanup' ? 'prose' : 'git')
+/** The agent's answer without CLI framing. */
+export function cleanAgentAnswer(raw: string): string {
+  return cleanGeneratedText(raw, 'git')
 }
 
 type AgentCliFailureOptions = {
@@ -93,14 +92,12 @@ export function userFacingUnsafeWindowsBatchArgs(label: string): TextGenerationF
 
 const EMPTY_RESULT_FAILURES = {
   'commit-message': ['emptyCommitMessage', 'emptyCommitMessageWithDetail'],
-  'pull-request-fields': ['emptyPullRequestDetails', 'emptyPullRequestDetailsWithDetail'],
-  'jira-issue-summary': ['emptyJiraSummary', 'emptyJiraSummaryWithDetail']
+  'pull-request-fields': ['emptyPullRequestDetails', 'emptyPullRequestDetailsWithDetail']
 } as const
 
 const UNCODED_EMPTY_RESULT_NAMES = {
   'branch-name': 'branch name',
   'conversation-name': 'chat name',
-  'dictation-cleanup': 'cleanup',
   'bot-suggestions': 'answer'
 } as const
 
@@ -112,7 +109,6 @@ export function emptyResultFailure(
   if (
     operation === 'branch-name' ||
     operation === 'conversation-name' ||
-    operation === 'dictation-cleanup' ||
     operation === 'bot-suggestions'
   ) {
     // Background rename failures are stored as English rename errors, outside the coded result path.
@@ -179,12 +175,7 @@ export function finalizeFromAgentOutput(args: {
       failureOutput: captureFailureOutput(label, code, stdout, stderr)
     }
   }
-  const cleaned = cleanAgentAnswer(
-    parsed?.ok
-      ? parsed.text
-      : stdout,
-    args.operation
-  )
+  const cleaned = cleanAgentAnswer(parsed?.ok ? parsed.text : stdout)
   if (cleaned) {
     return { success: true, rawOutput: cleaned, agentLabel: label }
   }

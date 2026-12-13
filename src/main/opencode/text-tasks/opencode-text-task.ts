@@ -66,7 +66,7 @@ export async function runOpenCodeTextTask(input: {
       stop: killSourceControlAgentProcess,
       shouldExecute: input.shouldExecute
     })
-    const cleaned = cleanAgentAnswer(rawOutput, input.operation)
+    const cleaned = cleanAgentAnswer(rawOutput)
     if (!cleaned) {
       throw new OpenCodeTextTaskError('session')
     }

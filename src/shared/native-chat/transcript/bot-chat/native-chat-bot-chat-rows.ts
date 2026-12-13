@@ -24,7 +24,6 @@ export const NATIVE_CHAT_BOT_CARD_ROW_KIND: Record<NativeChatBotCardKind, 'updat
   sentSessionRequest: 'update',
   connectorOffer: 'kept',
   importPlan: 'kept',
-  googleSetup: 'kept',
   createOffer: 'kept',
   webhook: 'kept'
 }

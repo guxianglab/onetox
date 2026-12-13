@@ -68,10 +68,7 @@ const makeBot = (
   permissionMode: 'ask',
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId,
-  linear: null,
-  github: null,
   createdAt: 1,
   updatedAt: 1
 })

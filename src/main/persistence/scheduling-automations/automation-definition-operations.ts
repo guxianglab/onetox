@@ -99,11 +99,7 @@ export function createAutomation(
       })
   refuseManagedOrcadHost(operations.state, executionTarget, workspaceSshPin)
   if (options?.destination) {
-    const context = automationProjectionContext(
-      operations.state,
-      operations.storageAuthority,
-      false
-    )
+    const context = automationProjectionContext(operations.state, operations.storageAuthority)
     assertAutomationDestination(options.destination, context)
     assertExecutionTargetMatchesDestination(executionTarget, options.destination, workspaceSshPin)
   }

@@ -2,6 +2,7 @@ import type { AgentHookEventPayload } from '../listener-event'
 import { isSameAgentProcess } from '../../agent-status/process/agent-process-presence'
 import { sameAgentStatusTerminalOwner } from '../../agent-status/identity/agent-status-terminal-owner'
 import { hasSeparateHookSessionAdmission, readHookSessionContext } from '../pane-provider-session'
+import { isAgentHookSource } from '../transport/agent-hook-relay'
 import { extractAgentProviderSession } from '../../agent-session/lifecycle/agent-session-resume'
 import { resolveAgentStatusIdentity } from '../../agent-status/identity/agent-status-identity'
 import type { HookProcessVerdict } from './hook-process-root-evidence'
@@ -82,7 +83,12 @@ export function previewHookPresence<T extends AgentHookEventPayload>(
   }
   const recorded = previous?.agentPresence
   const recordedAgent = recorded?.agent
-  const scopedSource = hasSeparateHookSessionAdmission(recordedAgent) ? recordedAgent : undefined
+  const scopedSource =
+    recordedAgent !== undefined &&
+    isAgentHookSource(recordedAgent) &&
+    hasSeparateHookSessionAdmission(recordedAgent)
+      ? recordedAgent
+      : undefined
   let owner = recorded
   let statusAdmissionSession = context.statusAdmissionSession
   if (scopedSource && retireBinding && recorded) {

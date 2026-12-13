@@ -23,7 +23,6 @@ function terminalRunMidTurn(): AutomationRun {
     terminalPtyId: null,
     outputSnapshot: null,
     precheckResult: null,
-    usage: null,
     error: null,
     startedAt: 1_000,
     dispatchedAt: 1_000,

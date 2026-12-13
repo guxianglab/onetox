@@ -137,15 +137,6 @@ export function readPathFromKeys(
   return undefined
 }
 
-function withTranscriptPath(
-  metadata: AgentProviderSessionMetadata,
-  payload: Record<string, unknown>,
-  keys: readonly string[] = ['transcript_path', 'transcriptPath']
-): AgentProviderSessionMetadata {
-  const transcriptPath = readPathFromKeys(payload, keys)
-  return transcriptPath ? { ...metadata, transcriptPath } : metadata
-}
-
 export function isResumableTuiAgent(value: unknown): value is ResumableTuiAgent {
   return typeof value === 'string' && RESUMABLE_TUI_AGENT_SET.has(value)
 }
@@ -179,20 +170,10 @@ export function extractAgentProviderSession(
   payload: Record<string, unknown>
 ): AgentProviderSessionMetadata | null {
   switch (source) {
-    // Capture transcript_path: recent Claude filenames differ from hook session_id, defeating ID-based globs.
-    case 'claude':
-    case 'codex': {
-      const id = readSessionId(payload, ['session_id'])
-      return id ? withTranscriptPath({ key: 'session_id', id }, payload) : null
-    }
     // DSH's bridge has no persistence artifact and sends an empty transcript_path; retain its session ID only.
     case 'dsh': {
       const id = readSessionId(payload, ['session_id'])
       return id ? { key: 'session_id', id } : null
-    }
-    case 'antigravity': {
-      const id = readSessionId(payload, ['conversationId', 'conversation_id'])
-      return id ? withTranscriptPath({ key: 'conversation_id', id }, payload) : null
     }
     case 'opencode':
     case 'opencode2': {

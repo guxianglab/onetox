@@ -3,7 +3,6 @@ import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import {
   BACKEND_PORT_REQUEST,
   BACKEND_STALL_REPORT,
-  type AutomationUsageClient,
   type BackendConnectionState,
   type BackendSupervisorRole
 } from '../../shared/backend/backend-service-contract'
@@ -110,16 +109,6 @@ export class BackendSupervisor {
   onConnectionStateChanged = (listener: (state: BackendConnectionState) => void): (() => void) =>
     this.connectionTracker.onChange(listener)
   restart = (): Promise<void> => this.ensureReady(true)
-
-  automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
-    return {
-      getAutomationRunUsage: async (input) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
-        (await this.callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
-          ReturnType<AutomationUsageClient['getAutomationRunUsage']>
-        >
-    }
-  }
 
   /** Forwards a runtime call without resetting crash backoff or bypassing the give-up cap. */
   callRuntimeControl = (

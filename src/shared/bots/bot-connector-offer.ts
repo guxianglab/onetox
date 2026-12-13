@@ -16,7 +16,7 @@ import {
   type OrcaSignInServer
 } from './host-orca-sign-in'
 
-export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github'] as const
+export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear'] as const
 export type ConnectorOfferSource = (typeof CONNECTOR_OFFER_SOURCES)[number]
 export type LinkedOfferSource = ConnectorOfferSource
 
@@ -34,10 +34,9 @@ export const ConnectorOfferSchema = lazyZodSchema(() =>
   z.object({
     botId: z.string().min(1),
     source: z.enum(OFFER_SOURCES),
-    /** A workspace or org the owner named that the bot isn't in yet: the card adds it. */
+    /** A workspace the owner named that the bot isn't in yet: the card adds it. */
     workspace: z.string().trim().min(1).max(200).optional(),
-    /** Already connected: the card adds access (GitHub repositories or organizations, or another
-     *  Slack or Linear workspace). */
+    /** Already connected: the card adds access (another Slack or Linear workspace). */
     addAccess: z.literal(true).optional(),
     /** The host is signed out of Orca: the card is a Sign in line for the source's events. */
     signIn: z.literal(true).optional()
@@ -46,11 +45,9 @@ export const ConnectorOfferSchema = lazyZodSchema(() =>
 
 export type ConnectorOffer = z.infer<typeof ConnectorOfferSchema>
 
-/** What a connected source's add-access card adds: GitHub's install page covers both repositories and orgs. */
+/** What a connected source's add-access card adds: another workspace of that connector. */
 export function addAccessWhat(source: LinkedOfferSource): string {
-  return source === 'github'
-    ? 'more GitHub repositories or organizations'
-    : `another ${CONNECTOR_OFFER_NAMES[source]} workspace`
+  return `another ${CONNECTOR_OFFER_NAMES[source]} workspace`
 }
 
 // "Slack events", "Webhooks": what a sign-in card is for.
@@ -100,14 +97,10 @@ export function connectorOfferOf(body: AgentJournalItemBody): ConnectorOffer | n
   return parsed.success ? parsed.data : null
 }
 
-type OfferingBot = Pick<Bot, 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github'>
+type OfferingBot = Pick<Bot, 'slackApps' | 'linearWorkspaces'>
 
 function connected(bot: OfferingBot, source: LinkedOfferSource): boolean {
-  return source === 'slack'
-    ? botSlackApps(bot).length > 0
-    : source === 'linear'
-      ? botLinearWorkspaces(bot).length > 0
-      : bot.github !== null
+  return source === 'slack' ? botSlackApps(bot).length > 0 : botLinearWorkspaces(bot).length > 0
 }
 
 /** Whether a Linear workspace the owner named is one the bot is in; the others' names live in the cloud. */
@@ -161,9 +154,8 @@ export function signInOfferReply(
   }
 }
 
-/** What `bot connectors --offer` answers. A source the bot has gets the card that adds access (more GitHub
- *  repositories or organizations, or another workspace), except a Linear workspace it is already in. The
- *  bot eval's stand-in answers with it too. */
+/** What `bot connectors --offer` answers. A source the bot has gets the card that adds access (another
+ *  workspace), except a Linear workspace it is already in. The bot eval's stand-in answers with it too. */
 export function connectorOfferReply(
   bot: OfferingBot,
   source: LinkedOfferSource,
@@ -176,8 +168,8 @@ export function connectorOfferReply(
       message: `${name} is already connected in ${workspace}; no card was shown.`
     }
   }
-  // A workspace named for Slack or Linear gets its own Add workspace card; GitHub's page picks the org.
-  if (connected(bot, source) && (source === 'github' || !workspace)) {
+  // A workspace named for Slack or Linear gets its own Add workspace card.
+  if (connected(bot, source) && !workspace) {
     return {
       offered: true,
       addAccess: true,

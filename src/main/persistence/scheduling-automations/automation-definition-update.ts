@@ -109,8 +109,7 @@ export function mergeAutomationUpdate(
 ): Automation {
   const projectionContext = automationProjectionContext(
     operations.state,
-    operations.storageAuthority,
-    false
+    operations.storageAuthority
   )
   assertAutomationOwnerFence({
     automation: current,

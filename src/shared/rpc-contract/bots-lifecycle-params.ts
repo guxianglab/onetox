@@ -14,7 +14,6 @@ import {
   BotNameSchema,
   NewBotNameSchema,
   BotNotificationsSchema,
-  BotGitHubSchema,
   BotDiscordServerSchema,
   BotTelegramBotSchema,
   BotLarkAppSchema,
@@ -172,13 +171,9 @@ export const BotUpdate = lazyZodSchema(() =>
         removeMembers: z.array(BotMemberKeySchema).max(BOT_MAX_MEMBERS).optional(),
         /** People added on the host to whoever can ask now, so a concurrent removal isn't undone. */
         addMembers: z.array(BotMemberSchema).max(BOT_MAX_MEMBERS).optional(),
-        /** The bot's only Slack workspace; slackApps sets several. */
-        slack: BotSlackAppSchema.nullable().optional(),
+        /** Every Slack workspace the bot is in. */
         slackApps: z.array(BotSlackAppSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-        /** The bot's only Linear workspace; linearWorkspaces sets several. */
-        linear: BotLinearSchema.nullable().optional(),
         linearWorkspaces: z.array(BotLinearSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-        github: BotGitHubSchema.nullable().optional(),
         discordServers: z.array(BotDiscordServerSchema).max(BOT_MAX_DISCORD_SERVERS).optional(),
         telegramBots: z.array(BotTelegramBotSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
         larkApps: z.array(BotLarkAppSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),

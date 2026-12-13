@@ -19,10 +19,7 @@ describe('unchanged bot edits', () => {
         paused: false,
         notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
         members: [],
-        slack: null,
         slackApps: [],
-        linear: null,
-        github: null,
         chatSessionId: null,
         createdAt: 1,
         updatedAt: 1

@@ -107,15 +107,7 @@ function botShareConnectorFields(
   bot: Bot
 ): Pick<
   Bot,
-  | 'members'
-  | 'slack'
-  | 'slackApps'
-  | 'linear'
-  | 'linearWorkspaces'
-  | 'github'
-  | 'discordServers'
-  | 'google'
-  | 'googleAccounts'
+  'members' | 'slackApps' | 'linearWorkspaces' | 'discordServers' | 'google' | 'googleAccounts'
 > {
   const slackLink = (link: BotSlackLink) => ({ appId: link.appId, teamId: link.teamId })
   const linearLink = (link: BotLinearLink) => ({
@@ -136,15 +128,8 @@ function botShareConnectorFields(
       ...(member.avatarUrl !== undefined ? { avatarUrl: member.avatarUrl } : {}),
       ...(member.kind !== undefined ? { kind: member.kind } : {})
     })),
-    slack: bot.slack ? slackLink(bot.slack) : null,
     ...(bot.slackApps ? { slackApps: bot.slackApps.map(slackLink) } : {}),
-    linear: bot.linear ? linearLink(bot.linear) : null,
     ...(bot.linearWorkspaces ? { linearWorkspaces: bot.linearWorkspaces.map(linearLink) } : {}),
-    github: bot.github
-      ? bot.github.removedInstallationIds
-        ? { removedInstallationIds: [...bot.github.removedInstallationIds] }
-        : {}
-      : null,
     ...(bot.discordServers ? { discordServers: bot.discordServers.map(discordLink) } : {}),
     ...(bot.google !== undefined ? { google: bot.google } : {}),
     ...(bot.googleAccounts ? { googleAccounts: [...bot.googleAccounts] } : {})

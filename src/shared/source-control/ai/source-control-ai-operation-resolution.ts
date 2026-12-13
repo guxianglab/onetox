@@ -92,16 +92,14 @@ const COMMAND_TEMPLATE_EMPTY = {
   commitMessage: 'commandTemplateEmptyCommitMessage',
   pullRequest: 'commandTemplateEmptyPullRequest',
   branchName: 'commandTemplateEmptyBranchName',
-  conversationName: 'commandTemplateEmptyChatName',
-  dictationCleanup: 'commandTemplateEmptyDictationCleanup'
+  conversationName: 'commandTemplateEmptyChatName'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
 
 const AGENT_CANNOT_GENERATE = {
   commitMessage: 'agentCannotGenerateCommitMessage',
   pullRequest: 'agentCannotGeneratePullRequest',
   branchName: 'agentCannotGenerateBranchName',
-  conversationName: 'agentCannotGenerateChatName',
-  dictationCleanup: 'agentCannotGenerateDictationCleanup'
+  conversationName: 'agentCannotGenerateChatName'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
 
 // Each failure names the settings page where the action's agent is chosen.
@@ -109,17 +107,15 @@ const AGENT_UNSUPPORTED = {
   commitMessage: 'sourceControlAgentUnsupported',
   pullRequest: 'sourceControlAgentUnsupported',
   branchName: 'sourceControlAgentUnsupported',
-  conversationName: 'chatNameAgentUnsupported',
-  dictationCleanup: 'dictationCleanupAgentUnsupported'
+  conversationName: 'chatNameAgentUnsupported'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
 
 const CUSTOM_COMMAND_EMPTY = {
   commitMessage: 'sourceControlCustomCommandEmpty',
   pullRequest: 'sourceControlCustomCommandEmpty',
   branchName: 'sourceControlCustomCommandEmpty',
-  conversationName: 'chatNameCustomCommandEmpty',
   // The custom command is set under Source Control AI for every action that isn't a chat name.
-  dictationCleanup: 'sourceControlCustomCommandEmpty'
+  conversationName: 'sourceControlCustomCommandEmpty'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
 
 function supportedAgentLabels(operation: AiTextOperation): string {

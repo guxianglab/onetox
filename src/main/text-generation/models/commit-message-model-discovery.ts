@@ -7,10 +7,6 @@ import {
   type AgentModelProbeSpec
 } from '../../../shared/agent-session/options/model-catalog/agent-model-probe-spec'
 import type { CommitMessagePlan } from '../../../shared/source-control/ai/generation/commit-message-plan'
-import {
-  runClaudeBackgroundAttempts,
-  type ClaudeBackgroundFailedExit
-} from '../../../shared/text-generation/launch/claude-background-run-isolation'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import {
   finalizeModelDiscoveryOutput,
@@ -22,9 +18,7 @@ import {
   SOURCE_CONTROL_GENERATION_TIMEOUT_MS
 } from '../execution/source-control-generation-limits'
 import { managedGenerationBinary } from '../execution/managed-generation-binary'
-import {
-  agentHostFailure
-} from '../failures/source-control-agent-failure'
+import { agentHostFailure } from '../failures/source-control-agent-failure'
 import { killSourceControlAgentProcess } from '../execution/source-control-agent-termination'
 import type {
   DiscoverCommitMessageModelsResult,
@@ -86,19 +80,7 @@ export async function discoverModelsLocal(
     planned.plan.env,
     input.options.wslDistro ? 'linux' : process.platform
   )
-  const attempt = await runClaudeBackgroundAttempts({
-    agentId: input.agentId,
-    run: (strictMcp): ReturnType<typeof discoverModelsOnce> => {
-      const rebuilt = strictMcp
-        ? planned
-        : planModelDiscovery(spec, input.agentCommandOverride, input.backslash)
-      return rebuilt.ok
-        ? discoverModelsOnce(probe, spec, rebuilt.plan, env)
-        : Promise.resolve({ result: { success: false as const, error: rebuilt.error } })
-    },
-    failedExit: (outcome) => (outcome.result.success ? undefined : outcome.failedExit)
-  })
-  return attempt.result
+  return (await discoverModelsOnce(probe, spec, planned.plan, env)).result
 }
 
 async function discoverModelsOnce(
@@ -106,9 +88,7 @@ async function discoverModelsOnce(
   spec: AgentModelProbeSpec,
   plan: CommitMessagePlan,
   env: NodeJS.ProcessEnv | undefined
-): Promise<{ result: DiscoverCommitMessageModelsResult; failedExit?: ClaudeBackgroundFailedExit }> {
-  let failedExit: ClaudeBackgroundFailedExit | undefined
-
+): Promise<DiscoverCommitMessageModelsResult> {
   const binary = input.binary ?? plan.binary
   const couldNotStart = `${spec.label} model discovery could not be started. Check the agent CLI configuration and try again.`
   const startFailure = (error: unknown): DiscoverCommitMessageModelsResult => ({
@@ -223,9 +203,6 @@ async function discoverModelsOnce(
         }
         stdout += stdoutDecoder.end()
         stderr += stderrDecoder.end()
-        if (!settled && !outputLimitExceeded) {
-          failedExit = { exitCode: code, stdout, stderr }
-        }
         finish(
           outputLimitExceeded
             ? { success: false, error: `${spec.label} returned too much model data.` }
@@ -245,6 +222,5 @@ async function discoverModelsOnce(
     })
     return { result, processClosed }
   }
-  const result = await startDiscovery().result
-  return { result, failedExit }
+  return await startDiscovery().result
 }

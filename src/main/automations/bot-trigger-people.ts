@@ -240,7 +240,7 @@ async function person(
  */
 export function cloudTriggerPeopleSearch(
   client: BotsCloudClient,
-  bot: Pick<Bot, 'id' | 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces'>
+  bot: Pick<Bot, 'id' | 'slackApps' | 'linearWorkspaces'>
 ): TriggerPeopleSearch {
   return async (source, query) => {
     const lookups =

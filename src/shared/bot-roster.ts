@@ -90,16 +90,7 @@ export function soulSpecialty(soul: string | null): string | null {
 export function botRosterFields(
   bot: Pick<
     Bot,
-    | 'id'
-    | 'name'
-    | 'agent'
-    | 'paused'
-    | 'slack'
-    | 'slackApps'
-    | 'linear'
-    | 'linearWorkspaces'
-    | 'github'
-    | 'discordServers'
+    'id' | 'name' | 'agent' | 'paused' | 'slackApps' | 'linearWorkspaces' | 'discordServers'
   >
 ): Omit<BotRosterEntry, 'specialty'> {
   return {
@@ -113,17 +104,13 @@ export function botRosterFields(
 
 /** Where a bot's connectors are linked, by the names Orca keeps for them. */
 export function botLinkedPlaces(
-  bot: Pick<
-    Bot,
-    'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github' | 'discordServers'
-  >
+  bot: Pick<Bot, 'slackApps' | 'linearWorkspaces' | 'discordServers'>
 ): string[] {
   return [
     ...botSlackApps(bot).map((app) => `Slack workspace ${app.teamId}`),
     ...botLinearWorkspaces(bot).map(
       (linear) => `Linear ${linear.workspaceName || linear.workspaceId}`
     ),
-    ...(bot.github ? ['GitHub'] : []),
     ...botDiscordServers(bot).map((server) => `Discord ${server.guildName || server.guildId}`)
   ]
 }

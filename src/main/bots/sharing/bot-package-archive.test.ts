@@ -35,8 +35,7 @@ const bot = makeTestBot({
   id: '3f2b6c1e-8d4a-4b7e-9c1f-5a6d7e8f9a0b',
   name: 'Release notes',
   agent: 'opencode',
-  avatar: 'mascot:H1',
-  github: {}
+  avatar: 'mascot:H1'
 })
 
 function automation(overrides: Partial<Automation>): Automation {

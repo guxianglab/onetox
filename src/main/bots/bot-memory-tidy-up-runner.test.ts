@@ -42,10 +42,7 @@ function rig(count: number) {
     permissionMode: 'ask',
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
     chatSessionId: null,
-    linear: null,
-    github: null,
     createdAt: 0,
     updatedAt: 0
   }))

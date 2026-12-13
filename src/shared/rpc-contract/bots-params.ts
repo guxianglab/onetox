@@ -254,12 +254,6 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     next.tidyUp = patchTidyUp(botTidyUp(bot), tidyUp, Date.now())
   }
   next.members = applyBotMemberUpdates(next.members, { removeMember, removeMembers, addMembers })
-  // `slack` and `linear` mirror the first of their lists, for readers that know one workspace.
-  if (rest.slackApps) {
-    next.slack = rest.slackApps[0] ?? null
-  } else if (rest.slack !== undefined) {
-    next.slackApps = rest.slack ? [rest.slack] : []
-  }
   if (next.slackApps) {
     // A workspace's people go with it, so a removed workspace never hands them to another.
     // Untagged people are the first workspace's as it was before this update.
@@ -267,7 +261,6 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     const teams = new Set(next.slackApps.map((app) => app.teamId))
     const tagged = withSlackMembersTagged({
       members: next.members,
-      slack: null,
       slackApps: first ? [first] : []
     }).members
     next.members = tagged.filter(
@@ -276,11 +269,6 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
         member.workspaceId === undefined ||
         teams.has(member.workspaceId)
     )
-  }
-  if (rest.linearWorkspaces) {
-    next.linear = rest.linearWorkspaces[0] ?? null
-  } else if (rest.linear !== undefined) {
-    next.linearWorkspaces = rest.linear ? [rest.linear] : []
   }
   if (rest.discordServers) {
     // Drop Discord access entries for servers removed from this record.

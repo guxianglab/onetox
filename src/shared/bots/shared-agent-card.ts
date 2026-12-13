@@ -8,14 +8,7 @@ import { BotStoredOutfitSchema } from './bot-avatar-outfit'
 
 type CardSource = Pick<
   Bot,
-  | 'avatar'
-  | 'avatarColor'
-  | 'avatarOutfit'
-  | 'slack'
-  | 'slackApps'
-  | 'linear'
-  | 'linearWorkspaces'
-  | 'github'
+  'avatar' | 'avatarColor' | 'avatarOutfit' | 'slackApps' | 'linearWorkspaces'
 >
 
 /** The card the hello carries for an agent; absent when it has neither a mascot nor a service.
@@ -23,7 +16,6 @@ type CardSource = Pick<
 export function agentCardOf(agent: CardSource, google = false): AgentCard | undefined {
   const picture = parseBotAvatar(agent.avatar)
   const on: Record<AgentCardService, boolean> = {
-    github: agent.github !== null,
     slack: botSlackApps(agent).length > 0,
     linear: botLinearWorkspaces(agent).length > 0,
     google

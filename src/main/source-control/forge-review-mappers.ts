@@ -1,12 +1,6 @@
 import type { HostedReviewInfo } from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import { hostedReviewInfoFromGitHubPRInfo } from '../../shared/source-control/hosted-review/hosted-review-github'
-import type { PRInfo } from '../../shared/source-control/hosted-review/pull-request-types'
 import type { MRInfo } from '../../shared/gitlab/gitlab-types'
 import type { GiteaPullRequestInfo } from '../gitea/pull-request-mappers'
-
-export function mapGitHubReview(pr: PRInfo): HostedReviewInfo {
-  return hostedReviewInfoFromGitHubPRInfo(pr)
-}
 
 function mapGitLabReviewState(state: MRInfo['state']): HostedReviewInfo['state'] {
   if (state === 'opened' || state === 'locked') {
