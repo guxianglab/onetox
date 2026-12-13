@@ -3,14 +3,14 @@ import { useCallback, useMemo } from 'react'
 import { useAppStore } from '@/store/index'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { getTaskSourceHostAvailabilityForHost } from './task-page-source-context'
-import type { TaskSourceHostAvailability } from './source-selection/task-source-context-summary'
-import { getRepoBackedProviderAvailability } from '@/components/task-page/source-selection/task-source-provider-availability'
 import {
+  getRepoExecutionHostId,
   getSettingsFocusedExecutionHostId,
   parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
+import { getTaskSourceHostAvailabilityForHost } from './task-page-source-context'
+import type { TaskSourceHostAvailability } from './source-selection/task-source-context-summary'
+import { getRepoBackedProviderAvailability } from '@/components/task-page/source-selection/task-source-provider-availability'
 import { isRuntimeHostKnownUnreachable } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { useTaskPageSourceSummary } from './use-task-page-source-summary'
 export type TaskPageSourceAvailabilityPreludeModel = ReturnType<

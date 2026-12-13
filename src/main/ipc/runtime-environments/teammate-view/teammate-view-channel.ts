@@ -2,7 +2,7 @@
 // (`teammate-view:<person key>`), answered in-process as that teammate's device would be over its
 // socket: each stream is a connection of its own, its terminal bytes routed both ways as the RPC
 // server routes a socket's.
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -26,7 +26,6 @@ import { mapRuntimeError } from '../../../runtime/rpc/responses/rpc-response'
 import { DESKTOP_RPC_CALLER } from '../../../runtime/rpc/callers/rpc-caller-identity'
 import { DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES } from '../../runtime-client/desktop-renderer-runtime-capabilities'
 import { viewCallParamsToHome } from './teammate-view-call-fingerprint'
-import { createHash } from 'node:crypto'
 import { RuntimeBinaryMessageRouter } from '../../../runtime/rpc/server/runtime-binary-message-router'
 import { onTeamSharingSwitched } from '../../../bots/team-share/team-sharing-switch'
 

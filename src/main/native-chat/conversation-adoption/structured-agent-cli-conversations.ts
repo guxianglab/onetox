@@ -1,4 +1,4 @@
-import { isAbsolute } from 'node:path'
+import { basename, extname, isAbsolute } from 'node:path'
 import { admitTranscriptPath } from '../transcript-discovery/transcript-path-admission'
 import {
   isLegacyAgentSessionAccountHome,
@@ -7,7 +7,6 @@ import {
 import type { AgentSessionProviderHandleLink } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { TUI_AGENT_CONFIG } from '../../../shared/agent-launch/catalog/tui-agent-config'
-import { basename, extname } from 'node:path'
 
 /** A session-file transcript names its conversation by a trailing UUID, else its file stem. */
 function sessionIdFromFileName(filePath: string): string {

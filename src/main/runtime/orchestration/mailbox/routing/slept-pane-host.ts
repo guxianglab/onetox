@@ -5,11 +5,11 @@ import {
   isRemoteExecutionHostId,
   isUnresolvedOwnerHostId,
   normalizeHostPart,
-  parseExecutionHostId
+  parseExecutionHostId,
+  parseSshExecutionHostTargetId
 } from '../../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import type { SleptMailRecord } from './mail-wake-obligation'
-import { parseSshExecutionHostTargetId } from '../../../../../shared/execution-host/execution-host'
 
 type RepoHost = Pick<Repo, 'connectionId' | 'executionHostId'>
 

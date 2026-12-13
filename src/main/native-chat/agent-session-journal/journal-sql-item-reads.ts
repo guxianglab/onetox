@@ -20,6 +20,7 @@ import {
   type JournalThreadGoalSource
 } from './projection/journal-thread-goal-source'
 import type {
+  ClaudeJournalSnapshot,
   JournalItemKindsSelection,
   JournalMessageOptions,
   JournalNamedTurn
@@ -32,7 +33,6 @@ import {
 } from './journal-sql-continuation-context'
 import { readJournalDomainRestartCut, type JournalRestartCut } from './journal-sql-restart-cut'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { ClaudeJournalSnapshot } from './journal-reads'
 import type {
   JournalSqlLifecycleRead,
   JournalSqlLifecycleReadResult
