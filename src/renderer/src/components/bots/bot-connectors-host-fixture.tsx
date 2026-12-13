@@ -27,11 +27,6 @@ export const base: Bot = {
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [{ id: 'U-sam', name: 'Sam Lee' }],
-  slack: { appId: 'A1', teamId: 'T1' },
-  linear: null,
-  linearWorkspaces: [{ workspaceId: 'org-globex', workspaceName: 'Globex', urlKey: 'globex' }],
-  github: {},
-  google: true,
   chatSessionId: null,
   createdAt: 1,
   updatedAt: 1
@@ -40,31 +35,20 @@ export const empty: Bot = {
   ...base,
   id: 'bot-new',
   name: 'Scout',
-  members: [],
-  slack: null,
-  linearWorkspaces: [],
-  github: null,
-  google: false
+  members: []
 }
 
 // Only in Slack: its lone row starts closed like any other.
 export const slackOnly: Bot = {
   ...base,
   id: 'bot-builder',
-  name: 'Bot builder',
-  linearWorkspaces: [],
-  github: null,
-  google: false
+  name: 'Bot builder'
 }
 
 // In two Slack workspaces; with `sameService`, also in two GitHub orgs and on GitHub through Composio.
 export const twoOfEach: Bot = {
   ...base,
-  id: 'bot-pair',
-  slackApps: [
-    { appId: 'A1', teamId: 'T1' },
-    { appId: 'A2', teamId: 'T2' }
-  ]
+  id: 'bot-pair'
 }
 
 // Signed in to Vercel on one agent, then switched to another whose CLI holds no sign-in for it.

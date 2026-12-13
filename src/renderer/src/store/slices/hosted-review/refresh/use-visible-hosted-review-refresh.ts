@@ -6,6 +6,10 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { createVisibleHostedReviewRefreshScheduler } from '@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-scheduler'
 import { followOwningHostCadence } from '@/store/slices/hosted-review/refresh/owning-host-cadence-replan'
 import { createWorkspaceReferenceRefreshTargetsSelector } from '@/components/sidebar/workspace-card/review/workspace-reference-refresh-targets'
+import {
+  getVisibleHostedReviewRefreshTargets,
+  visibleHostedReviewRefreshInputsChanged
+} from '@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-targets'
 
 export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean }): void {
   useEffect(() => {
@@ -13,15 +17,17 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
       return
     }
     const scheduler = createVisibleHostedReviewRefreshScheduler()
-    const selectReferences = createWorkspaceReferenceRefreshTargetsSelector({
-      selectedOnly: isWebClientLocation()
-    })
+    const selectedOnly = isWebClientLocation()
+    const selectReferences = createWorkspaceReferenceRefreshTargetsSelector({ selectedOnly })
+    let hostedTargets: ReturnType<typeof getVisibleHostedReviewRefreshTargets> = []
     let referenceTargets: readonly ReturnType<typeof selectReferences>[number][] = []
     let referenceInputs = referenceTargets
     const { update: applyTargets, dispose: stopFollowingCadence } = followOwningHostCadence(
-      () => [...referenceTargets],
+      () => [...hostedTargets, ...referenceTargets],
       (targets) => {
-        referenceTargets = targets
+        referenceTargets = targets.slice(hostedTargets.length)
+        hostedTargets = targets.slice(0, hostedTargets.length)
+        scheduler.update(targets)
       }
     )
     const update = (reviewInputsChanged: boolean): void => {
@@ -35,6 +41,11 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
       }
       referenceInputs = references
       referenceTargets = references
+      if (reviewInputsChanged) {
+        hostedTargets = getVisibleHostedReviewRefreshTargets(state, useAppStore.getState, {
+          selectedOnly
+        })
+      }
       applyTargets()
     }
     const visibilityChanged = (): void => {
@@ -43,13 +54,7 @@ export function useVisibleHostedReviewRefresh({ enabled }: { enabled: boolean })
       scheduler.setVisible(isWindowVisible())
     }
     const unsubscribe = useAppStore.subscribe((state, previous) => {
-      update(
-        state.repos !== previous.repos ||
-          state.worktreesByRepo !== previous.worktreesByRepo ||
-          state.detectedWorktreesByRepo !== previous.detectedWorktreesByRepo ||
-          state.folderWorkspaces !== previous.folderWorkspaces ||
-          state.projectGroups !== previous.projectGroups
-      )
+      update(visibleHostedReviewRefreshInputsChanged(state, previous))
     })
     const stopRevisionChanges = onRuntimeEnvironmentRevisionsChanged(() => update(true))
     visibilityChanged()

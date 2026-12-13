@@ -14,10 +14,7 @@ const bot: Bot = {
   permissionMode: 'ask',
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId: null,
-  linear: null,
-  github: null,
   createdAt: 1,
   updatedAt: 1
 }

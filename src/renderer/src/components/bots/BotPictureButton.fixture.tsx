@@ -17,9 +17,6 @@ const bot: Bot = {
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: { appId: 'A1', teamId: 'T1' },
-  linear: null,
-  github: null,
   chatSessionId: null,
   createdAt: 1,
   updatedAt: 1

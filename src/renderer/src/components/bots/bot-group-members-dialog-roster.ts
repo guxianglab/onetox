@@ -40,9 +40,6 @@ export function withUnlistedMembers(bots: readonly Bot[], group: BotGroup | unde
             paused: false,
             notifications: { needsPermission: false, taskComplete: false, couldNotFinish: false },
             members: [],
-            slack: null,
-            linear: null,
-            github: null,
             chatSessionId: member.chatSessionId,
             createdAt: 0,
             updatedAt: 0

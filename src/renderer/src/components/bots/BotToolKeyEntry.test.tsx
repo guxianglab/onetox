@@ -55,21 +55,13 @@ const WORKING_TOOL: BotOwnTool = {
 it('includes a key-missing tool in Needs you before any problems check runs', () => {
   const entries = botConnectorEntries(
     {
-      linear: null,
-      linearWorkspaces: undefined,
-      github: null,
-      google: false
+      larkApps: []
     },
     {
-      linearNeedsOwner: () => false,
-      github: { installations: [], needsOwner: false },
-      google: null,
-      composio: { key: undefined, added: false, unread: false, connections: [] },
+      larkNeedsOwner: () => false,
       tools: { own: [KEY_MISSING_TOOL, WORKING_TOOL], problems: {} },
       words: {
         webhooks: 'Webhooks',
-        viaComposio: 'via Composio',
-        composioApps: 'Composio apps',
         titleSeparator: ' · '
       }
     }

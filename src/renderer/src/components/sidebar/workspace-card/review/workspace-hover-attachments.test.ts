@@ -12,15 +12,15 @@ import {
 describe('isStoredLinkForReview', () => {
   it('uses a URL-less stored PR task source before matching its number', () => {
     const stored: WorkspaceAttachment = {
-      provider: 'github',
+      provider: 'gitlab',
       type: 'pr',
       number: 7,
       taskSourceContext: {
         kind: 'task-source',
-        provider: 'github',
+        provider: 'gitlab',
         projectId: 'project',
         hostId: LOCAL_EXECUTION_HOST_ID,
-        providerIdentity: { provider: 'github', owner: 'acme', repo: 'orca' }
+        providerIdentity: { provider: 'gitlab', namespace: 'acme', project: 'orca' }
       }
     }
     const elsewhere = referenceReview(7, { url: 'https://github.com/acme/other/pull/7' })

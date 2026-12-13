@@ -1,9 +1,6 @@
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { AgentIdleEdgeMeta } from '../../../../../../shared/terminal/output/terminal-output-side-effects'
-import {
-  idleEdgeSettledAtRest,
-  isClaudeIdleEdge
-} from '@/components/terminal-pane/agent-status/agent-idle-edge'
+import { isClaudeIdleEdge } from '@/components/terminal-pane/agent-status/agent-idle-edge'
 import { useAppStore } from '@/store/index'
 
 export function installPaneAgentTitleLifecycle(session: ConnectPanePtySession): void {
@@ -31,9 +28,6 @@ export function installPaneAgentTitleLifecycle(session: ConnectPanePtySession): 
     ) {
       session.deps.setCacheTimerStartedAt(session.cacheKey, Date.now())
     }
-    if (idleEdgeSettledAtRest(title, meta)) {
-      session.setFocusReportSuppressionForAgentCompletion(title, activeHookStatus?.agentType)
-    }
     if (session.syncAgentTaskCompleteTrackingEnabled()) {
       session.agentCompletionCoordinator.observeClassifiedTitleCompletion(title)
     }
@@ -41,7 +35,6 @@ export function installPaneAgentTitleLifecycle(session: ConnectPanePtySession): 
     session.queueAgentIdleTerminalModeReset()
   }
   session.onAgentBecameWorking = (): void => {
-    session.suppressNativeWindowsIdleCodexFocusReports = false
     session.clearSuppressedTitleSideEffects()
     if (session.syncAgentTaskCompleteTrackingEnabled()) {
       session.requiresFreshWorkingForAgentTaskCompleteNotification = false

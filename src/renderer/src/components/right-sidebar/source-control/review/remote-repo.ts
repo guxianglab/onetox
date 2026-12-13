@@ -34,14 +34,8 @@ function cleanPath(path: string): string | null {
 }
 
 function providerForHost(host: string): ManualReviewProvider | null {
-  if (host === 'github.com') {
-    return 'github'
-  }
   if (host === 'gitlab.com') {
     return 'gitlab'
-  }
-  if (host === 'bitbucket.org') {
-    return 'bitbucket'
   }
   return null
 }

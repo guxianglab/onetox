@@ -180,16 +180,7 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
                   providerReadGeneration:
                     readOutcome === 'provider'
                       ? generation
-                      : state.hostedReviewCache[cacheKey]?.providerReadGeneration,
-                  // Why: fallback PR hints come from this branch's PR cache; preserve that provenance separately from request identity.
-                  ...(review?.provider === 'github' &&
-                  options?.linkedGitHubPR == null &&
-                  options?.linkedGitLabMR == null &&
-                  options?.linkedBitbucketPR == null &&
-                  options?.linkedAzureDevOpsPR == null &&
-                  options?.linkedGiteaPR == null
-                    ? { branchLookupGitHubPRNumber: review.number }
-                    : {})
+                      : state.hostedReviewCache[cacheKey]?.providerReadGeneration
                 })
               }
             })

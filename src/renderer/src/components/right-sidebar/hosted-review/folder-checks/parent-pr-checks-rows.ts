@@ -3,7 +3,6 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { getWorktreeCardPrDisplay } from '@/components/sidebar/workspace-card/review/worktree-card-pr-display'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import {
@@ -137,7 +136,7 @@ function buildParentPrChecksRow(
     reviewState: review?.state ?? fallbackDisplay?.state ?? null,
     reviewStatus: review?.status ?? fallbackDisplay?.status ?? null,
     provider: review?.provider ?? fallbackDisplay?.provider ?? null,
-    githubRepository: review?.provider === 'github' ? (review.githubRepository ?? null) : null,
+    githubRepository: null,
     summary: getRowSummary(status, review, detailNames),
     detailNames,
     checks: checkDetails,
@@ -153,9 +152,7 @@ function getReviewSnapshot(
 ): { review: HostedReviewInfo | null | undefined; hasCacheEntry: boolean } {
   if (
     outcome?.kind === 'found' &&
-    !isStaleMergedGitHubReviewForHead({ data: outcome.review }, args.worktree.head) &&
-    (outcome.review.provider !== 'github' ||
-      !isGitHubPRSuppressed(args.worktree, outcome.review.number))
+    !isStaleMergedGitHubReviewForHead({ data: outcome.review }, args.worktree.head)
   ) {
     return { review: outcome.review, hasCacheEntry: true }
   }

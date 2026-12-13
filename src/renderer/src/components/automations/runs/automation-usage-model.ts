@@ -1,7 +1,19 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { AutomationUsageSummary } from '../../../../../shared/automations/history/automation-usage-summary'
-import type { AutomationRunUsage } from '../../../../../shared/automations/history/automation-run'
+import type { AutomationRunStatus } from '../../../../../shared/automations/history/automation-run'
+import type { SetupTrustMismatch } from '../../../../../shared/worktree/create-types'
+
+export type AutomationUsageSummary = {
+  totalTokens: number
+  estimatedCostUsd: number | null
+  knownRuns: number
+  unavailableRuns: number
+  lastRunStatus?: AutomationRunStatus
+  lastRunAt?: number
+  lastRunListedAt?: number
+  lastRunSetupSkipped?: boolean
+  lastRunSetupSkippedContent?: SetupTrustMismatch
+}
 
 // Keep retained-run summaries shared across owning authorities; only display formatting belongs to the renderer.
 
@@ -36,24 +48,10 @@ export function formatAutomationCost(
 }
 
 export function getAutomationUsageStatusLabel(
-  usage: AutomationRunUsage | null | undefined,
-  t: Translate = translate,
-  intlLocale?: string
+  _usage: null | undefined,
+  t: Translate = translate
 ): string {
-  if (!usage || usage.status === 'unavailable') {
-    return (
-      usage?.unavailableMessage ??
-      t('auto.components.automations.AutomationsPage.usageUnavailable', 'Usage unavailable')
-    )
-  }
-  const count = usage.totalTokens ?? 0
-  // count drives CLDR plural selection; tokens is the compact display form.
-  return t('auto.components.automations.usage.tokensAndCost', '{{tokens}} tokens · {{cost}}', {
-    count,
-    tokens: formatAutomationTokens(usage.totalTokens, intlLocale),
-    cost: formatAutomationCost(usage.estimatedCostUsd, t),
-    defaultValue_one: '{{tokens}} token · {{cost}}'
-  })
+  return t('auto.components.automations.AutomationsPage.usageUnavailable', 'Usage unavailable')
 }
 
 export function formatAutomationUsageSummary(

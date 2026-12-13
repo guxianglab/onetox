@@ -75,8 +75,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
       restoreAvailableDefaultTaskProvider(
         preferredVisibleTaskProviders,
         {
-          gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          linearConnected: false
+          gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true
         },
         defaultTaskSource
       ),

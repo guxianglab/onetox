@@ -40,7 +40,7 @@ export function useChecksListState({
   onLoadCheckDetails,
   worktreeId: worktreeIdOverride,
   getGitLabProjectRef,
-  githubRepository
+  githubRepository: _githubRepository
 }: ChecksListProps) {
   const activeWorktree = useActiveWorktree()
   const resolvedWorktreeId = worktreeIdOverride ?? activeWorktree?.id ?? null
@@ -148,7 +148,6 @@ export function useChecksListState({
           details: null,
           loading: true,
           error: retryError,
-          githubRepository: githubRepository ?? null,
           gitlabProjectRef: getGitLabProjectRef?.() ?? null
         })
       }
@@ -166,7 +165,6 @@ export function useChecksListState({
                     'auto.components.right.sidebar.checks.panel.content.e15a8b77ef',
                     'No inline details are available for this check.'
                   ),
-              githubRepository: githubRepository ?? null,
               gitlabProjectRef: getGitLabProjectRef?.() ?? null
             })
           }
@@ -211,7 +209,6 @@ export function useChecksListState({
               details: null,
               loading: false,
               error,
-              githubRepository: githubRepository ?? null,
               gitlabProjectRef: getGitLabProjectRef?.() ?? null
             })
           }
@@ -239,7 +236,6 @@ export function useChecksListState({
       checkDetailsContextKey,
       detailsByCheckKey,
       getGitLabProjectRef,
-      githubRepository,
       onLoadCheckDetails,
       patchOpenCheckRunDetails,
       resolvedWorktreeId
@@ -271,7 +267,6 @@ export function useChecksListState({
         details: detailsState.details ?? null,
         loading: detailsState.loading ?? false,
         error: detailsState.error ?? null,
-        githubRepository: githubRepository ?? null,
         gitlabProjectRef: getGitLabProjectRef?.() ?? null
       })
     }
@@ -279,7 +274,6 @@ export function useChecksListState({
     checkDetailsContextKey,
     detailsByCheckKey,
     getGitLabProjectRef,
-    githubRepository,
     patchOpenCheckRunDetails,
     resolvedWorktreeId,
     rows

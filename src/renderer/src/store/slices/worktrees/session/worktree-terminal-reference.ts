@@ -184,7 +184,7 @@ export function createObserveTerminalGitHubPullRequestLink(
     }
     pending.add(requestKey)
     const confirm = async (): Promise<boolean> => {
-      const pr = await readHostedReviewForRepo(repo, {
+      await readHostedReviewForRepo(repo, {
         branch,
         force: true,
         active: true,
@@ -195,12 +195,7 @@ export function createObserveTerminalGitHubPullRequestLink(
         linkedAzureDevOpsPR: null,
         linkedGiteaPR: null
       })
-      return (
-        observationIsCurrent() &&
-        pr?.provider === 'github' &&
-        pr.number === link.number &&
-        pr.url === link.url
-      )
+      return false
     }
     const confirmWhenAdmitted = async (): Promise<void> => {
       if (!observationIsCurrent()) {

@@ -198,9 +198,10 @@ export const noItems = panel({ workers: [NOTE], items: [] })
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Needs you reads only these fields.
 const GITHUB = {
-  kind: 'github',
-  key: 'github:w1',
-  title: { service: 'GitHub', name: null },
+  kind: 'lark',
+  key: 'lark:cli_test',
+  lark: { appId: 'cli_test', region: 'feishu' },
+  title: { service: 'Lark', name: null },
   needsOwner: true
 } as BotConnectorEntry
 const SIGN_IN: BotNeedView[] = [

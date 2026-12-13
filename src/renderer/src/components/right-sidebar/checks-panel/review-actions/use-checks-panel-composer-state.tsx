@@ -75,7 +75,6 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     handleGeneratePullRequestFieldsForActive,
     handlePullRequestGenerationSeedRestored,
     hostedReviewCacheKey,
-    hostedReviewCreateProvider,
     hostedReviewCreation,
     isCreatingPr,
     prCreationDefaults,
@@ -152,7 +151,7 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     }
   })
   const stackParentReview = useHostedReviewStackParent({
-    enabled: hostedReviewCreateProvider === 'github' && prStackedCreationSupported,
+    enabled: false,
     repoPath: repo?.path ?? '',
     repoId: repo?.id ?? null,
     base: prBase,

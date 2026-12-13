@@ -100,7 +100,7 @@ const OFFLINE_REPO = { ...REPO, id: 'repo-remote', connectionId: 'ssh-sample-hos
 const CHILD_IDS = SEEDS.filter((seed) => seed.id.startsWith('ti-prs-child-')).map((s) => s.id)
 
 const pr = (number: number) => ({
-  provider: 'github' as const,
+  provider: 'gitlab' as const,
   type: 'pr' as const,
   number,
   url: `https://github.com/example/sample/pull/${number}`
@@ -237,7 +237,7 @@ function seedReviewStates(): void {
         cache[hostedReviewCacheKey] = {
           fetchedAt: now,
           data: {
-            provider: 'github',
+            provider: 'gitlab',
             number: worktree.linkedPR,
             title: `Sample change ${worktree.linkedPR}`,
             url: `https://github.com/example/sample/pull/${worktree.linkedPR}`,
@@ -256,7 +256,7 @@ function seedReviewStates(): void {
       cache[getWorkspaceReferenceRequest(item, worktree, repo).key] = {
         fetchedAt: now,
         data: {
-          provider: 'github',
+          provider: 'gitlab',
           number: item.number,
           title: `Sample change ${item.number} with a long descriptive title`,
           url: item.url ?? '',
@@ -277,7 +277,7 @@ function seedBranchReview(): void {
   const { hostedReviewCacheKey } = getWorktreeReviewCacheKeys(worktree, REPO, settings)
   const url = 'https://github.com/example/sample/pull/812'
   const data: HostedReviewInfo = {
-    provider: 'github',
+    provider: 'gitlab',
     number: 812,
     title: 'Sample change 812',
     url,

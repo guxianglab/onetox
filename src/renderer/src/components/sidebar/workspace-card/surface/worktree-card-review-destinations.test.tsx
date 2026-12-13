@@ -42,7 +42,7 @@ const NOW = Date.UTC(2026, 11, 1)
 
 function review(number: number, url: string, state: HostedReviewInfo['state']): HostedReviewInfo {
   return {
-    provider: 'github',
+    provider: 'gitlab',
     number,
     title: `Change ${number}`,
     url,
@@ -169,7 +169,7 @@ it.each(['v1', 'v2'] as const)(
     const container = renderCard(
       {
         fetchedAt: NOW,
-        data: { ...review(55, bitbucketUrl, 'open'), provider: 'bitbucket' }
+        data: { ...review(55, bitbucketUrl, 'open'), provider: 'gitea' }
       },
       style
     )

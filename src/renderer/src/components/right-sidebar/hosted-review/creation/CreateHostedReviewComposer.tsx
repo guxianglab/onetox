@@ -130,7 +130,8 @@ export function CreateHostedReviewComposer({
   const supportsDraft = hostedReviewProviderSupportsDraft(provider)
   const effectiveDraft = supportsDraft && draft
   const ReviewIcon = provider === 'gitlab' ? GitMerge : GitPullRequestArrow
-  const stackedModeAvailable = provider === 'github' && stackedCreationSupported
+  void stackedCreationSupported
+  const stackedModeAvailable = false
   const normalizedBase = hostedReviewBaseLabel(base)
   const stackSelectionKey = stackParentReview
     ? `${normalizedBase}:${stackParentReview.number}`

@@ -34,17 +34,11 @@ export function resolveProvisionalHostedReviewProvider(input: {
   if (input.linkedGitLabMR != null) {
     return 'gitlab'
   }
-  if (input.linkedAzureDevOpsPR != null) {
-    return 'azure-devops'
-  }
   if (input.linkedGiteaPR != null) {
     return 'gitea'
-  }
-  if (input.linkedGitHubPR != null || input.fallbackGitHubPR != null) {
-    return 'github'
   }
   if (input.remoteInferredProvider && supportsHostedReviewCreation(input.remoteInferredProvider)) {
     return input.remoteInferredProvider
   }
-  return 'github'
+  return 'unsupported'
 }

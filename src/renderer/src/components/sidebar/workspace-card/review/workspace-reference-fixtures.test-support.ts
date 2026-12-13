@@ -35,7 +35,7 @@ export const referenceWorkspace: Worktree = {
 }
 export function referenceAttachment(number = 7): WorkspaceAttachment {
   return {
-    provider: 'github',
+    provider: 'gitlab',
     type: 'pr',
     number,
     url: `https://github.com/acme/orca/pull/${number}`
@@ -47,7 +47,7 @@ export function referenceReview(
 ): HostedReviewInfo {
   const reviewNumber = overrides.number ?? number
   return {
-    provider: 'github',
+    provider: 'gitlab',
     number: reviewNumber,
     title: `Review ${reviewNumber}`,
     url: `https://github.com/acme/orca/pull/${reviewNumber}`,

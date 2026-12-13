@@ -11,10 +11,6 @@ import {
   isXtermWheelCursorKey
 } from '../../input/pointer/terminal-pointer-input-sequences'
 import { shouldDropQuarantinedTerminalInput } from '../../input/terminal-input-quarantine'
-import {
-  TERMINAL_FOCUS_IN_SEQUENCE,
-  TERMINAL_FOCUS_OUT_SEQUENCE
-} from '../../../../../../shared/terminal/protocol/input-modes/terminal-focus-reports'
 import { installTerminalSelectionFitGuard } from '../../viewport/terminal-selection-fit-guard'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import { recordAdmittedTerminalUserInput } from '@/diagnostics/telemetry/telemetry'
@@ -43,15 +39,6 @@ export function installPtyInputForward(session: ConnectPanePtySession): void {
     // Mobile driver lock withholds desktop input until explicit Take back restores input and dimensions.
     if (currentPtyId && isPtyLocked(currentPtyId)) {
       session.clearPendingTerminalInputIntent()
-      return
-    }
-    if (
-      session.isNativeWindowsConpty &&
-      session.suppressNativeWindowsIdleCodexFocusReports &&
-      (data === TERMINAL_FOCUS_IN_SEQUENCE || data === TERMINAL_FOCUS_OUT_SEQUENCE)
-    ) {
-      // Why: Codex can leave focus reporting armed after a Windows turn, but
-      // disabling the mode would permanently silence focus events on resume.
       return
     }
     // Reply to device queries before blocking stale-line tails; dropping replies hangs TUIs, but replaying a replaced shell’s partial command could execute its suffix (#10065).

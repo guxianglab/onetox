@@ -35,9 +35,6 @@ const agent: Bot = {
       addedAt: 1
     }
   ],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'owner-home',
   createdAt: 1,
   updatedAt: 1

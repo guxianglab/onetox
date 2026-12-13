@@ -1,8 +1,4 @@
 import {
-  getRepoExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID
-} from '../../../../../../shared/execution-host/execution-host'
-import {
   buildPaletteDocument,
   type PaletteDocument
 } from '../../../../../../shared/palette-match/palette-document'
@@ -26,7 +22,6 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import {
   getPaletteWorktreeIdentity,
   resolvePaletteRepoForWorktree
@@ -60,7 +55,7 @@ export type WorktreePaletteDocumentSources = {
 
 function resolveReviewSource(
   worktree: Worktree,
-  repo: Repo | undefined,
+  _repo: Repo | undefined,
   sources: WorktreePaletteDocumentSources
 ): WorktreePaletteReviewSource | null {
   const checksReview = sources.checksReviewByWorktree?.get(worktree)
@@ -72,22 +67,6 @@ function resolveReviewSource(
     return null
   }
 
-  const branch = resolveWorktreeBranchLabel(worktree)
-  // Legacy hostless caches are safe only for local owners; remote rows would borrow another host’s review.
-  const cached =
-    repo && sources.prCache && getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
-      ? sources.prCache[`${repo.path}::${branch}`]?.data
-      : null
-  if (
-    cached &&
-    (worktree.linkedPR === null || cached.number === worktree.linkedPR) &&
-    !isGitHubPRSuppressed(worktree, cached.number)
-  ) {
-    return { provider: 'github', number: cached.number, title: cached.title }
-  }
-  if (worktree.linkedPR != null) {
-    return { provider: 'github', number: worktree.linkedPR }
-  }
   if (worktree.linkedGitLabMR != null) {
     return { provider: 'gitlab', number: worktree.linkedGitLabMR }
   }

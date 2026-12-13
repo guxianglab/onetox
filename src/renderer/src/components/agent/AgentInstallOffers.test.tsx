@@ -255,9 +255,6 @@ it('keeps New Home Chat and shows AgentInstallOffers in bot + menu when 0 offere
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: 'helper-chat',
     createdAt: 0,
     updatedAt: 0
@@ -440,9 +437,6 @@ it('omits install offers for teammate shared bots even when model has a chat set
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: 'shared-chat',
     createdAt: 0,
     updatedAt: 0

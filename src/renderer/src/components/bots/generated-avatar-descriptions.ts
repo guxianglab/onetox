@@ -1,6 +1,4 @@
-// The description that made a picture, kept so its caption can show it: in memory by the picture's
-// PNG until it is saved, then in settings by the bot's saved avatar, so it survives a restart.
-import { useAppStore } from '@/store'
+// The description that made a picture, kept in memory so its caption can show it.
 
 /** Pictures made this session, newest last; a picture applied later finds its description here. */
 const made = new Map<string, string>()
@@ -27,9 +25,7 @@ function savedKey(owner: SavedPictureOwner): string | null {
   return owner.avatar ? `${owner.hostId ?? 'local'}|${owner.id}|${owner.avatar}` : null
 }
 
-// Each save reads the record once the one before it has published, so two quick saves keep both.
-let saving: Promise<void> = Promise.resolve()
-// Captions queued but not yet published, so a picture put back meanwhile still finds its own.
+// Captions kept by saved avatar key for this session.
 const queued = new Map<string, string>()
 
 /** The description saved with an avatar, read outside render. */
@@ -38,9 +34,7 @@ export function savedPictureDescription(owner: SavedPictureOwner): string | null
   if (!key) {
     return null
   }
-  return (
-    queued.get(key) ?? useAppStore.getState().settings?.generatedAvatarDescriptions?.[key] ?? null
-  )
+  return queued.get(key) ?? null
 }
 
 /** After `png` is saved as the owner's avatar: keeps its description, when it was generated. A picture
@@ -60,33 +54,16 @@ export function keepSavedPictureDescription(
   if (!description || !key) {
     return
   }
+  queued.delete(key)
   queued.set(key, description)
-  saving = saving.then(async () => {
-    const { settings, updateSettingsOrThrow } = useAppStore.getState()
-    if (!settings) {
-      return
-    }
-    const entries = Object.entries(settings.generatedAvatarDescriptions ?? {}).filter(
-      ([saved]) => saved !== key
-    )
-    // Newest last; the oldest go once there are more than the cap.
-    const kept = [...entries, [key, description] as const].slice(-MAX_SAVED)
-    try {
-      await updateSettingsOrThrow({ generatedAvatarDescriptions: Object.fromEntries(kept) })
-    } catch {
-      // Not saved: the caption stays queued, so this session still finds it.
-      return
-    }
-    if (queued.get(key) === description) {
-      queued.delete(key)
-    }
-  })
+  const oldest = queued.keys().next()
+  if (queued.size > MAX_SAVED && !oldest.done) {
+    queued.delete(oldest.value)
+  }
 }
 
 /** The description saved with the owner's current avatar, if it was generated. */
 export function useSavedPictureDescription(owner: SavedPictureOwner): string | null {
   const key = savedKey(owner)
-  return useAppStore((store) =>
-    key ? (store.settings?.generatedAvatarDescriptions?.[key] ?? null) : null
-  )
+  return key ? (queued.get(key) ?? null) : null
 }

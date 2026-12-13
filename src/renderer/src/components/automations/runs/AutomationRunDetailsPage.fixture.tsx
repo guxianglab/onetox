@@ -15,7 +15,7 @@ import { canRerunAutomationRun, getAutomationRunViewState } from './automation-r
 import { createAutomationRunWorkspaceAction } from './automation-run-workspace-action'
 import { getAutomationRunDetailsWorkspaceName } from './automation-run-workspace-display'
 import type { SelectedAutomationRunHistoryOutcome } from './use-selected-automation-run-history'
-import { makeAutomation, makeRun, makeRunUsage } from '../automations-page-fixtures'
+import { makeAutomation, makeRun } from '../automations-page-fixtures'
 
 const NOW = Date.UTC(2026, 10, 20, 19, 0)
 const HOUR = 60 * 60 * 1000
@@ -156,8 +156,7 @@ const scenarios = {
   longNameUsage: {
     run: {
       workspaceId: 'ws-1',
-      workspaceDisplayName: LONG_NAME,
-      usage: makeRunUsage({ totalTokens: 118_400, estimatedCostUsd: 0.42 })
+      workspaceDisplayName: LONG_NAME
     },
     hostLabel: 'build-box.example.net'
   },
@@ -165,8 +164,7 @@ const scenarios = {
     run: {
       workspaceId: 'ws-2',
       workspaceDisplayName: 'Release notes',
-      trigger: 'manual',
-      usage: makeRunUsage({ totalTokens: 21_000, estimatedCostUsd: 0.08 })
+      trigger: 'manual'
     }
   },
   notLaunched: {

@@ -168,22 +168,9 @@ export function isStaleMergedGitHubReviewForHead(
   cached: { data: HostedReviewInfo | null } | undefined,
   currentHeadOid: string | null | undefined
 ): boolean {
-  // Branch cache may outlive merged work: reuse/preserve merged GitHub reviews only at their head or confirmed-contained commits.
-  const head = typeof currentHeadOid === 'string' ? currentHeadOid.trim() : ''
-  if (head.length === 0) {
-    return false
-  }
-  const data = cached?.data
-  return (
-    data !== null &&
-    data !== undefined &&
-    (!('provider' in data) || data.provider === 'github') &&
-    data.state === 'merged' &&
-    typeof data.headSha === 'string' &&
-    data.headSha.length > 0 &&
-    data.headSha !== head &&
-    data.confirmedContainedHeadOid !== head
-  )
+  void cached
+  void currentHeadOid
+  return false
 }
 
 export function hasNewerHostedReviewCacheEntry(

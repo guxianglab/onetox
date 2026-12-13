@@ -23,9 +23,6 @@ const bot: Bot = {
     couldNotFinish: true
   },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'release-helper-chat',
   createdAt: 0,
   updatedAt: 0

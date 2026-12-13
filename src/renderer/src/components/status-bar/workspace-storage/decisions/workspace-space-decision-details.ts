@@ -5,7 +5,6 @@ import type { HostedReviewProvider } from '../../../../../../shared/source-contr
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import type { WorkspaceSpaceWorktree } from '../../../../../../shared/workspace-disk-space/workspace-space-types'
 import '../../../sidebar/workspace-card/activity/worktree-card-empty-inputs'
 import { branchDisplayName } from '../../../sidebar/workspace-card/identity/worktree-branch-display'
@@ -148,13 +147,7 @@ export function getWorkspaceDecisionDetails(
     ownerExecutionHostId,
     repo !== null && repo !== undefined
   )
-  const cachedHostedReview = inputs.hostedReviewCache[reviewCacheKey]?.data
-  const hostedReview =
-    cachedHostedReview?.provider === 'github' &&
-    workspaceRecord &&
-    isGitHubPRSuppressed(workspaceRecord, cachedHostedReview.number)
-      ? null
-      : cachedHostedReview
+  const hostedReview = inputs.hostedReviewCache[reviewCacheKey]?.data
   const linkedPR = workspaceRecord?.linkedPR ?? null
   const reviewLabel =
     hostedReview !== undefined && hostedReview !== null

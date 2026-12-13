@@ -26,27 +26,8 @@ export function installNativeWindowsPanePolicy(session: ConnectPanePtySession): 
   if (session.isNativeWindowsConpty) {
     const initialAgentStatus = session.state.agentStatusByPaneKey.get(session.cacheKey)
     let lastAgentDoneStartedAt = resolveLatestAgentDoneStartedAt(initialAgentStatus)
-    if (
-      !initialAgentStatus &&
-      session.paneStartup?.telemetry?.launch_source === 'sidebar' &&
-      session.paneStartup.telemetry.request_kind === 'resume' &&
-      (session.paneStartup.launchAgent === 'codex' ||
-        session.paneStartup.telemetry.agent_kind === 'codex')
-    ) {
-      // Completed Codex resumes can lack a done row; keep the Windows stale-focus guard until work resumes.
-      session.suppressNativeWindowsIdleCodexFocusReports = true
-    }
-    if (initialAgentStatus?.state === 'done') {
-      session.setFocusReportSuppressionForAgentCompletion(undefined, initialAgentStatus.agentType)
-    }
     session.unsubscribeWindowsDoneTerminalModeReset = useAppStore.subscribe((nextState) => {
       const nextAgentStatus = nextState.agentStatusByPaneKey.get(session.cacheKey)
-      const nextAgentStatusState = nextAgentStatus?.state
-      if (nextAgentStatus?.state === 'done') {
-        session.setFocusReportSuppressionForAgentCompletion(undefined, nextAgentStatus.agentType)
-      } else if (nextAgentStatusState) {
-        session.suppressNativeWindowsIdleCodexFocusReports = false
-      }
       const nextAgentDoneStartedAt = resolveLatestAgentDoneStartedAt(nextAgentStatus)
       // Why: a NEW completed turn — same-state `done` pings keep stateStartedAt, so they no-op.
       if (

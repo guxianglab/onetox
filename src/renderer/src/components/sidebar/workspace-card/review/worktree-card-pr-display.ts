@@ -2,7 +2,6 @@ import type { HostedReviewInfo } from '../../../../../../shared/source-control/h
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 
 type LinkedReviewMetadataProvider = Exclude<HostedReviewInfo['provider'], 'unsupported'>
 
@@ -22,10 +21,7 @@ export function isCachedMergedBranchPRCurrentForWorktree(
 }
 
 type LinkedReviewNumbers = {
-  linkedPR: number | null
   linkedGitLabMR: number | null
-  linkedBitbucketPR: number | null
-  linkedAzureDevOpsPR: number | null
   linkedGiteaPR: number | null
 }
 
@@ -43,7 +39,6 @@ export type WorktreeCardPrDisplay =
 
 type WorktreeCardPrDisplayOptions = {
   reviewHintKey?: string
-  /** GitHub PR number proven by a branch-scoped lookup. */
   branchLookupGitHubPRNumber?: number | null
   suppressedGitHubPR?: number | null
 }
@@ -53,14 +48,8 @@ function getLinkedReviewNumber(
   links: LinkedReviewNumbers
 ): number | null {
   switch (provider) {
-    case 'github':
-      return links.linkedPR
     case 'gitlab':
       return links.linkedGitLabMR
-    case 'bitbucket':
-      return links.linkedBitbucketPR
-    case 'azure-devops':
-      return links.linkedAzureDevOpsPR
     case 'gitea':
       return links.linkedGiteaPR
   }
@@ -95,35 +84,17 @@ function makeLinkedReviewFallback(
 
 export function getWorktreeCardPrDisplay(
   review: HostedReviewInfo | null | undefined,
-  linkedPR: number | null,
+  _linkedPR: number | null,
   linkedGitLabMR: number | null = null,
-  linkedBitbucketPR: number | null = null,
-  linkedAzureDevOpsPR: number | null = null,
+  _linkedBitbucketPR: number | null = null,
+  _linkedAzureDevOpsPR: number | null = null,
   linkedGiteaPR: number | null = null,
   options: WorktreeCardPrDisplayOptions = {},
   t?: Translate
 ): WorktreeCardPrDisplay | null {
   const links = {
-    linkedPR,
     linkedGitLabMR,
-    linkedBitbucketPR,
-    linkedAzureDevOpsPR,
     linkedGiteaPR
-  }
-  const hasLinkedReview =
-    linkedPR !== null ||
-    linkedGitLabMR !== null ||
-    linkedBitbucketPR !== null ||
-    linkedAzureDevOpsPR !== null ||
-    linkedGiteaPR !== null
-  if (
-    review?.provider === 'github' &&
-    isGitHubPRSuppressed(
-      { linkedPR, suppressedGitHubPR: options.suppressedGitHubPR ?? null },
-      review.number
-    )
-  ) {
-    return null
   }
   if (review) {
     if (review.provider === 'unsupported') {
@@ -131,16 +102,7 @@ export function getWorktreeCardPrDisplay(
     }
     const linkedReviewNumber = getLinkedReviewNumber(review.provider, links)
     if (linkedReviewNumber === null) {
-      if (review.provider !== 'github' && review.provider !== 'gitlab') {
-        return review
-      }
-      // Why: GitHub refreshes retain a linked-style request hint; trust only the separately recorded branch-lookup provenance.
-      if (
-        !hasLinkedReview &&
-        review.provider === 'github' &&
-        options.branchLookupGitHubPRNumber != null &&
-        options.branchLookupGitHubPRNumber === review.number
-      ) {
+      if (review.provider !== 'gitlab') {
         return review
       }
       // Linked lookups can outlive their requesting metadata; only neutral branch results are safe when unlinked.
@@ -152,20 +114,8 @@ export function getWorktreeCardPrDisplay(
     return makeLinkedReviewFallback(review.provider, linkedReviewNumber, undefined, t)
   }
 
-  if (linkedPR !== null) {
-    return makeLinkedReviewFallback('github', linkedPR, review, t)
-  }
-
   if (linkedGitLabMR !== null) {
     return makeLinkedReviewFallback('gitlab', linkedGitLabMR, review, t)
-  }
-
-  if (linkedBitbucketPR !== null) {
-    return makeLinkedReviewFallback('bitbucket', linkedBitbucketPR, review, t)
-  }
-
-  if (linkedAzureDevOpsPR !== null) {
-    return makeLinkedReviewFallback('azure-devops', linkedAzureDevOpsPR, review, t)
   }
 
   if (linkedGiteaPR !== null) {

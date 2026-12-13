@@ -8,8 +8,6 @@ import {
   resolveRemoteFailureExternalUrl
 } from '../../../../../shared/browser/navigation/browser-url'
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
-import { forwardedUrlForRemoteUrl } from '@/lib/workspace-ports/workspace-port-urls'
-import type { PortForwardEntry } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import { browserFileUrlToAbsolutePath } from './browser-artifact-upload'
 import type { BrowserTabPageState } from './browser-page-types'
 
@@ -38,37 +36,19 @@ export function getRemoteRoutedOpenableExternalUrl(currentUrl: string): string |
   return resolveRemoteFailureExternalUrl(redactKagiSessionToken(currentUrl))
 }
 
-/** For a page that browses through an SSH host, whose loopback this desktop reaches only through that port's forward. */
-export function getSshRoutedOpenableExternalUrl(
-  currentUrl: string,
-  forwards: readonly PortForwardEntry[]
-): string | null {
-  const url = redactKagiSessionToken(currentUrl)
-  // A public URL opens as is; only the SSH host's loopback needs its forward.
-  const publicUrl = resolveRemoteFailureExternalUrl(url)
-  if (publicUrl) {
-    return publicUrl
-  }
-  const forwarded = forwardedUrlForRemoteUrl(url, forwards)
-  return forwarded ? normalizeExternalBrowserUrl(forwarded) : null
-}
-
 export function createBrowserPageExternalOpeners(
-  sshRouted: boolean,
-  sshPortForwards: readonly PortForwardEntry[],
+  _sshRouted: boolean,
+  _sshPortForwards: readonly unknown[],
   openExternalUrl: (url: string) => void
 ): {
   sshRoutedExternalUrl: ((url: string) => string | null) | undefined
   resolveOpenExternal: (url: string) => (() => void) | null
 } {
-  const sshRoutedExternalUrl = sshRouted
-    ? (url: string) => getSshRoutedOpenableExternalUrl(url, sshPortForwards)
-    : undefined
   const resolveOpenExternal = (url: string): (() => void) | null => {
-    const resolved = (sshRoutedExternalUrl ?? getOpenableExternalUrl)(url)
+    const resolved = getOpenableExternalUrl(url)
     return resolved ? () => openExternalUrl(resolved) : null
   }
-  return { sshRoutedExternalUrl, resolveOpenExternal }
+  return { sshRoutedExternalUrl: undefined, resolveOpenExternal }
 }
 
 export function retryBrowserTabLoad(

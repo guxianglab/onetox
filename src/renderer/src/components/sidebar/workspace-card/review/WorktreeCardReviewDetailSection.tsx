@@ -13,7 +13,6 @@ export function WorktreeCardReviewDetailSection({
   review,
   reviewMenuOpen,
   onReviewMenuOpenChange,
-  onOpenReviewInOrca,
   onUnlinkReview,
   closeHover,
   onOpenLink,
@@ -66,9 +65,7 @@ export function WorktreeCardReviewDetailSection({
               provider={getProviderName(review)}
               open={reviewMenuOpen}
               onOpenChange={onReviewMenuOpenChange}
-              onOpenInOrca={
-                review.url && review.provider === 'github' ? onOpenReviewInOrca : undefined
-              }
+              onOpenInOrca={undefined}
               onUnlink={onUnlinkReview}
               closeHover={closeHover}
             />

@@ -42,7 +42,7 @@ export function CheckRunDetails({
   worktreeId,
   detailsStickySurface = 'sidebar',
   getGitLabProjectRef,
-  githubRepository,
+  githubRepository: _githubRepository,
   onRetry
 }: {
   check: PRCheckDetail
@@ -86,7 +86,6 @@ export function CheckRunDetails({
       details: state?.details ?? null,
       loading: state?.loading ?? false,
       error: state?.error ?? null,
-      githubRepository: githubRepository ?? null,
       gitlabProjectRef: getGitLabProjectRef?.() ?? null
     })
   }

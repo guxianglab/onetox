@@ -22,10 +22,6 @@ export function useTaskSourceProviderReadiness(
   // Failed preflight retains stale status; reject it so Task Sources agrees with Integrations.
   const reviewReadyForConnection = !reviewChecking && preflightStatusError === null
   const reviewUnavailable = !reviewChecking && preflightStatusError !== null
-  const githubConnected =
-    reviewReadyForConnection &&
-    preflightStatus?.gh?.installed === true &&
-    preflightStatus.gh.authenticated === true
   const gitlabConnected =
     reviewReadyForConnection &&
     preflightStatus?.glab?.installed === true &&
@@ -36,12 +32,6 @@ export function useTaskSourceProviderReadiness(
   return useMemo(() => {
     const visible = new Set(visibleProvidersKey.split(',') as TaskProvider[])
     return {
-      github: {
-        connected: githubConnected,
-        checking: reviewChecking,
-        unavailable: reviewUnavailable,
-        visible: visible.has('github')
-      },
       gitlab: {
         connected: gitlabConnected,
         checking: reviewChecking,
@@ -49,5 +39,5 @@ export function useTaskSourceProviderReadiness(
         visible: visible.has('gitlab')
       }
     }
-  }, [githubConnected, gitlabConnected, reviewChecking, reviewUnavailable, visibleProvidersKey])
+  }, [gitlabConnected, reviewChecking, reviewUnavailable, visibleProvidersKey])
 }

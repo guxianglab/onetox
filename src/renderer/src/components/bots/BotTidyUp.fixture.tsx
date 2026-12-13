@@ -16,9 +16,6 @@ const releaseManager: Bot = {
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'chat-release',
   createdAt: 1,
   updatedAt: 1

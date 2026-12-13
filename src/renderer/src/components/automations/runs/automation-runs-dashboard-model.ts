@@ -40,8 +40,8 @@ export function projectAutomationRunsDashboardRun(run: AutomationRun): Automatio
     runNumber: run.runNumber,
     workspaceId: run.workspaceId,
     workspaceDisplayName: run.workspaceDisplayName,
-    estimatedCostUsd: run.usage?.estimatedCostUsd ?? null,
-    usageKnown: run.usage?.status === 'known'
+    estimatedCostUsd: null,
+    usageKnown: false
   }
 }
 

@@ -18,7 +18,6 @@ import { TerminalStreamPosition } from '../pty-transport/delivery/terminal-strea
 import { writeTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-terminal-output-scheduler'
 import { createTerminalStructuralReplayCoordinator } from '@/lib/pane-manager/terminal-replay/terminal-structural-replay-coordinator'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 
 import { shouldWritePtyOutputForeground } from './output/foreground-output-visibility'
 import { exposeE2eTerminalPtyOutputDebug } from './instrumentation/e2e-terminal-pty-harness'
@@ -145,13 +144,6 @@ export function connectPanePty(
   session.remoteOutputGatedPtyId = null
   session.remoteOutputFactConsumerPtyId = null
   session.suppressViewportClaimTerminalResize = false
-  session.suppressNativeWindowsIdleCodexFocusReports = false
-  session.setFocusReportSuppressionForAgentCompletion = (
-    _title: string | undefined,
-    agentType: AgentType | undefined
-  ): void => {
-    session.suppressNativeWindowsIdleCodexFocusReports = agentType === 'codex'
-  }
   // Idle callbacks precede deferred setup; switch from the shared scheduler to the PTY writer to preserve hidden-byte ordering and recovery.
   session.idleCursorReset = new TerminalIdleCursorReset()
   session.streamPosition = new TerminalStreamPosition()

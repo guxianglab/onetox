@@ -116,7 +116,7 @@ export function ChecksPanelEmptyContent({
     const operationLabel = checksPanelOperationLabel(conflictOperation, t)
     const emptyReviewIsGitLab =
       linkedGitLabMR !== null || hostedReviewCreation?.provider === 'gitlab'
-    const emptyReviewCopy = localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'github', t)
+    const emptyReviewCopy = localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'gitea', t)
     const canPushCreate = hostedReviewCreation?.blockedReason === 'needs_push'
     const shouldPushBeforeCreateReview = createPrPushFirst || canPushCreate
     const canPublishBranch =
@@ -139,7 +139,7 @@ export function ChecksPanelEmptyContent({
         reviewLabel: emptyReviewCopy.reviewLabel,
         reviewShortLabel: emptyReviewCopy.shortLabel,
         providerName: hostedReviewCreateCopy.providerName,
-        isGitHubProvider: hostedReviewCreateProvider === 'github',
+        isGitHubProvider: false,
         reviewLookup: checksPanelReviewLookup,
         openReviewUrl: checksPanelReviewLookupResult.openReviewUrl,
         eligibilityBlockedReason: hostedReviewCreation?.blockedReason,

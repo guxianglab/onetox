@@ -66,9 +66,6 @@ describe('homeBotLookupFor', () => {
       paused: false,
       notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
       members: [],
-      slack: null,
-      linear: null,
-      github: null,
       chatSessionId: `${id}-chat`,
       createdAt: 0,
       updatedAt: 0

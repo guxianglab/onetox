@@ -15,13 +15,9 @@ export function checksPanelManualRefreshProvider(
     model.hostedReview?.provider ??
     (model.isGitLabReviewContext
       ? 'gitlab'
-      : model.linkedBitbucketPR != null
-        ? 'bitbucket'
-        : model.linkedAzureDevOpsPR != null
-          ? 'azure-devops'
-          : model.linkedGiteaPR != null
-            ? 'gitea'
-            : model.hostedReviewCreateProvider)
+      : model.linkedGiteaPR != null
+        ? 'gitea'
+        : model.hostedReviewCreateProvider)
   )
 }
 

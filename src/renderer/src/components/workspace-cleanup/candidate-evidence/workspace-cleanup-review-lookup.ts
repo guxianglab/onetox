@@ -11,7 +11,6 @@ import type {
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorkspaceCleanupCandidate } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
-import { isGitHubPRSuppressed } from '../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import './workspace-cleanup-host-indexes'
 import { getWorkspaceCleanupCandidateHostId } from '../../../../../shared/workspace-cleanup/workspace-cleanup-host-identity'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -43,12 +42,7 @@ export function getWorkspaceCleanupReviewInfo(
   const repo = findWorkspaceCleanupCandidateRepo(candidate, lookup.reposById)
   const worktree = findCandidateWorktree(candidate, repo, lookup)
   const cachedHostedReview = getCachedHostedReview(candidate, worktree, repo, state)
-  const hostedReview =
-    cachedHostedReview?.provider === 'github' &&
-    worktree &&
-    isGitHubPRSuppressed(worktree, cachedHostedReview.number)
-      ? null
-      : cachedHostedReview
+  const hostedReview = cachedHostedReview
   if (hostedReview) {
     return {
       hasReview: true,
@@ -177,16 +171,6 @@ function getLinkedReviewFallback(
         { value0: worktree.linkedGitLabMR }
       ),
       provider: 'gitlab'
-    }
-  }
-  if (worktree.linkedPR != null) {
-    return {
-      label: t(
-        'components.workspace.cleanup.presentation.githubPullRequestNumber',
-        'PR #{{value0}}',
-        { value0: worktree.linkedPR }
-      ),
-      provider: 'github'
     }
   }
   return null

@@ -7,7 +7,7 @@ import type {
   AutomationAuthorityRef,
   AutomationOwnerRef
 } from '../../../../../shared/automations/ownership/automation-owner-ref'
-import type { AutomationUsageSummary } from '../../../../../shared/automations/history/automation-usage-summary'
+import type { AutomationUsageSummary } from '../runs/automation-usage-model'
 
 /** A legacy SSH row carries no registration generation, which is why it can never be fenced. */
 export type AutomationHostRowSelector = AutomationListItemSelector | LegacyAutomationSelector

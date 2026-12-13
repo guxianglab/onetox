@@ -170,7 +170,7 @@ export function FixtureFileRows({
 }
 
 const BASE_OPEN_REVIEW: HostedReviewInfo = {
-  provider: 'github',
+  provider: 'gitlab',
   number: 812,
   title: '',
   state: 'open',
@@ -225,9 +225,9 @@ export const FIXTURE_HOSTED_REVIEWS = {
     state: 'open',
     status: 'failure'
   },
-  bitbucketOpenFailure: {
+  giteaOpenFailure: {
     ...BASE_OPEN_REVIEW,
-    provider: 'bitbucket',
+    provider: 'gitea',
     number: 1212,
     state: 'open',
     status: 'failure'
@@ -248,7 +248,7 @@ export const PR_REVIEW_STATE_KEYS: HostedReviewFixtureKey[] = [
   'merged',
   'closed',
   'gitlabOpenFailure',
-  'bitbucketOpenFailure'
+  'giteaOpenFailure'
 ]
 
 const FIXTURE_HOSTED_REVIEWS_BY_KEY = new Map<string, HostedReviewInfo>(

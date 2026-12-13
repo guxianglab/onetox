@@ -165,7 +165,7 @@ export function seedWorkspaces(seeds: readonly WorkspaceSeed[], now: number): vo
       // A plain branch lookup, not a linked-PR request.
       linkedReviewHintKey: '',
       data: {
-        provider: 'github',
+        provider: 'gitlab',
         number: seed.pr.number,
         title: seed.name,
         state: seed.pr.state,

@@ -68,7 +68,7 @@ export function HostedReviewHeaderLink({
   )
 
   const trigger =
-    review.provider === 'github' || review.provider === 'gitlab' ? (
+    review.provider === 'gitlab' ? (
       <button
         type="button"
         className={HOSTED_REVIEW_LINK_CLASS}

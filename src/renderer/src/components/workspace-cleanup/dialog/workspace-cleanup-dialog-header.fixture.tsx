@@ -184,7 +184,7 @@ export const optionOneDialog = defineFixture({
           hasReview: true,
           label: 'PR #812',
           state: 'merged',
-          provider: 'github',
+          provider: 'gitlab',
           title: null
         },
         selected: true
@@ -197,7 +197,7 @@ export const optionOneDialog = defineFixture({
           hasReview: true,
           label: 'PR #841',
           state: 'merged',
-          provider: 'github',
+          provider: 'gitlab',
           title: null
         },
         selected: true

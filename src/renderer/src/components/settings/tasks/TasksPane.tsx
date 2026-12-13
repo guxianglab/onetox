@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Github, Gitlab } from 'lucide-react'
+import { Gitlab } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
 import {
@@ -40,18 +40,6 @@ const PROVIDER_META: Partial<
     }
   >
 > = {
-  github: {
-    get label() {
-      return translate('auto.components.settings.TasksPane.e14063e727', 'GitHub')
-    },
-    get description() {
-      return translate(
-        'auto.components.settings.TasksPane.githubDescription',
-        'Browse GitHub issues and start workspaces from them.'
-      )
-    },
-    Icon: ({ className }) => <Github className={className} />
-  },
   gitlab: {
     get label() {
       return translate('auto.components.settings.TasksPane.7c5d7fdc20', 'GitLab')
@@ -75,11 +63,8 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
   const readinessByProvider = useTaskSourceProviderReadiness(visibleProviders)
   useIntegrationProviderStatusRefresh()
 
-  const allowedProviders = TASK_PROVIDERS.filter(
-    (provider) =>
-      isTaskProviderAllowedByEnterprisePolicy(provider) &&
-      provider !== 'linear' &&
-      provider !== 'jira'
+  const allowedProviders = TASK_PROVIDERS.filter((provider) =>
+    isTaskProviderAllowedByEnterprisePolicy(provider)
   )
   // Warn only about started-then-stalled setup; untouched providers are the default.
   const stalledVisible = getStalledVisibleTaskProviders(allowedProviders, readinessByProvider)

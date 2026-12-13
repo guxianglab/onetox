@@ -20,10 +20,7 @@ const BOT: Bot = {
   permissionMode: 'ask',
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId: null,
-  linear: null,
-  github: null,
   createdAt: 1,
   updatedAt: 1
 }
@@ -50,11 +47,12 @@ const REQUEST: BotNeedsYouAsks = {
   needs: [
     {
       kind: 'connector',
-      key: 'connector:github',
+      key: 'connector:lark:cli_test',
       connector: {
-        kind: 'github',
-        key: 'github',
-        title: { service: 'GitHub', name: null },
+        kind: 'lark',
+        key: 'lark:cli_test',
+        lark: { appId: 'cli_test', region: 'feishu' },
+        title: { service: 'Lark', name: null },
         needsOwner: true
       }
     }

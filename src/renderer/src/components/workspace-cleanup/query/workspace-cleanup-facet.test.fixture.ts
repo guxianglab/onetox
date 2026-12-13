@@ -64,7 +64,7 @@ export function makeReviewInfo(
     hasReview: true,
     label: 'PR #42',
     state: 'open',
-    provider: 'github',
+    provider: 'gitlab',
     title: 'Alpha cleanup',
     ...overrides
   }

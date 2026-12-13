@@ -90,9 +90,6 @@ const BOT: Bot = {
   updatedAt: 1,
   notifications: { needsPermission: false, taskComplete: false, couldNotFinish: false },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'home-chat'
 }
 

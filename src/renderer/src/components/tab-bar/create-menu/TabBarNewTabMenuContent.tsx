@@ -48,10 +48,7 @@ type TabBarNewTabMenuBodyProps = {
   queueNewActiveTerminalFocusAfterNewTabMenuClose: () => void
   queueTerminalTabFocusAfterNewTabMenuClose: (tabId: string) => void
   queueFocusAfterNewTabMenuClose: (focus: () => void, synchronous?: true) => void
-  mobileEmulatorEnabled: boolean
   managedBrowserCreationEnabled: boolean
-  mobileEmulatorCreationEnabled: boolean
-  workspaceHasSimulatorTab: boolean
   showWindowsShellMenu: boolean
   projectRuntimeShellMenuMode: TabBarRuntimeModel['projectRuntimeShellMenuMode']
   defaultWindowsShell: string
@@ -83,10 +80,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
   queueNewActiveTerminalFocusAfterNewTabMenuClose,
   queueTerminalTabFocusAfterNewTabMenuClose,
   queueFocusAfterNewTabMenuClose,
-  mobileEmulatorEnabled,
   managedBrowserCreationEnabled,
-  mobileEmulatorCreationEnabled,
-  workspaceHasSimulatorTab,
   showWindowsShellMenu,
   projectRuntimeShellMenuMode,
   defaultWindowsShell,
@@ -109,10 +103,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
     newTabMenuOpen,
     terminalOnly,
     showAgentLaunchItems,
-    mobileEmulatorEnabled,
     managedBrowserCreationEnabled,
-    mobileEmulatorCreationEnabled,
-    workspaceHasSimulatorTab,
     showWindowsShellMenu,
     projectRuntimeShellMenuMode,
     defaultWindowsShell,
@@ -272,10 +263,7 @@ export function TabBarNewTabMenuContent({
           createMenu.queueTerminalTabFocusAfterNewTabMenuClose
         }
         queueFocusAfterNewTabMenuClose={createMenu.queueFocusAfterNewTabMenuClose}
-        mobileEmulatorEnabled={runtime.mobileEmulatorEnabled}
         managedBrowserCreationEnabled={runtime.managedBrowserCreationEnabled}
-        mobileEmulatorCreationEnabled={runtime.mobileEmulatorCreationEnabled}
-        workspaceHasSimulatorTab={runtime.workspaceHasSimulatorTab}
         showWindowsShellMenu={runtime.showWindowsShellMenu}
         projectRuntimeShellMenuMode={runtime.projectRuntimeShellMenuMode}
         defaultWindowsShell={runtime.defaultWindowsShell}

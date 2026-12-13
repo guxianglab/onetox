@@ -2,7 +2,7 @@ import type { DropdownActionInputs } from '../../../../../../shared/source-contr
 import type { HostedReviewCreationEligibility } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 const CAN_CREATE_PR: HostedReviewCreationEligibility = {
-  provider: 'github',
+  provider: 'gitlab',
   review: null,
   canCreate: true,
   blockedReason: null,

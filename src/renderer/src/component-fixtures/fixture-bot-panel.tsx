@@ -40,9 +40,6 @@ export const fixtureCos: Bot = {
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'chat-cos',
   createdAt: 1,
   updatedAt: 1

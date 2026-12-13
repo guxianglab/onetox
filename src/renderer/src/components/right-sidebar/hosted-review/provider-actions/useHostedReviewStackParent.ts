@@ -64,14 +64,11 @@ export function useHostedReviewStackParent({
         ...(repoId ? { repoId } : {}),
         active: true
       }).then(
-        (review) => {
+        () => {
           if (cancelled) {
             return
           }
-          const openGitHubReview =
-            review?.provider === 'github' && (review.state === 'open' || review.state === 'draft')
-              ? { number: review.number, url: review.url }
-              : null
+          const openGitHubReview = null
           setSettled({ key: lookupKey, review: openGitHubReview })
         },
         () => {

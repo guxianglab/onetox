@@ -1,10 +1,9 @@
 import type { OpenCheckRunDetailsState } from '../../../../../../shared/editor/views/editor-tab-view-types'
 import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
-import type { GitHubRepositoryIdentity } from '../../../../../../shared/source-control/hosted-review/repository-identity'
 
 export type CheckRunDetailsTabPatch = Pick<
   OpenCheckRunDetailsState,
-  'requestId' | 'details' | 'loading' | 'error' | 'githubRepository' | 'gitlabProjectRef'
+  'requestId' | 'details' | 'loading' | 'error' | 'gitlabProjectRef'
 >
 
 let nextCheckRunDetailsRequestId = 0
@@ -12,13 +11,6 @@ let nextCheckRunDetailsRequestId = 0
 export function createCheckRunDetailsRequestId(): number {
   nextCheckRunDetailsRequestId += 1
   return nextCheckRunDetailsRequestId
-}
-
-export function isSameGitHubRepository(
-  a: GitHubRepositoryIdentity | null,
-  b: GitHubRepositoryIdentity | null
-): boolean {
-  return a === b || (a?.owner === b?.owner && a?.repo === b?.repo && a?.host === b?.host)
 }
 
 export function getCheckRunTabIdentity(check: PRCheckDetail): string {

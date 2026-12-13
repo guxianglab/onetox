@@ -71,7 +71,7 @@ const issue = {
 }
 
 const review = {
-  provider: 'github' as const,
+  provider: 'gitlab' as const,
   number: 37162,
   title: 'perf(renderer): pause long-lived status animations offscreen and honor reduced motion',
   state: 'merged' as const,
@@ -188,7 +188,7 @@ export const linkedCollection = defineFixture({
   render: () => (
     <OpenHover
       workspace={workspaceWith([
-        { provider: 'github', type: 'issue', number: issue.number, url: issue.url },
+        { provider: 'gitlab', type: 'issue', number: issue.number, url: issue.url },
         {
           provider: 'linear',
           type: 'issue',
@@ -196,7 +196,7 @@ export const linkedCollection = defineFixture({
           identifier: linearIssue.identifier,
           url: linearIssue.url
         },
-        { provider: 'github', type: 'pr', number: review.number, url: review.url }
+        { provider: 'gitlab', type: 'pr', number: review.number, url: review.url }
       ])}
       issue={issue}
       linearIssue={linearIssue}
@@ -208,7 +208,7 @@ export const linkedCollection = defineFixture({
 })
 
 const storedPr: WorkspaceAttachment = {
-  provider: 'github',
+  provider: 'gitlab',
   type: 'pr',
   number: 801,
   url: 'https://github.com/example/sample/pull/801'

@@ -31,10 +31,6 @@ export const getActionDescriptions = createLocalizedCatalog((): Record<AiActionI
     'settings.chat.names.recipeDescription',
     'Generate a short name from the first message in a new chat.'
   ),
-  dictationCleanup: translate(
-    'settings.voice.cleanup.recipeDescription',
-    'Clean up dictated text before it lands.'
-  ),
   commitMessage: translate(
     'auto.components.settings.source.control.action.recipe.options.commitMessage',
     'Generate the commit message from staged changes.'

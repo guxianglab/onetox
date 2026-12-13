@@ -18,7 +18,6 @@ import { folderWorkspaceToWorktree } from '../../../../../shared/folder-workspac
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
-import { parseAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
@@ -53,12 +52,9 @@ function buildHostLabelLookup(
 }
 
 function remoteHostKind(
-  connectionId: string | null | undefined,
+  _connectionId: string | null | undefined,
   executionHostId: string | null | undefined
 ): ActiveDashboardWorkspace['remoteHostKind'] {
-  if (connectionId || executionHostId?.startsWith('ssh:')) {
-    return 'ssh'
-  }
   return executionHostId && executionHostId !== 'local' ? 'remote' : null
 }
 
@@ -163,19 +159,16 @@ export function collectActiveDashboardWorkspaces(
 export function dashboardCardHostKind(
   workspace: ActiveDashboardWorkspace,
   ptyId: string | null,
-  terminalInput: DashboardCard['terminalInput'],
-  clientPlatform: NodeJS.Platform
+  _terminalInput: DashboardCard['terminalInput'],
+  _clientPlatform: NodeJS.Platform
 ): DashboardCardHostKind {
   if (workspace.remoteHostKind) {
     return workspace.remoteHostKind
   }
-  if (ptyId && parseAppSshPtyId(ptyId)) {
-    return 'ssh'
-  }
   if (ptyId && getRemoteRuntimePtyEnvironmentId(ptyId)) {
     return 'remote'
   }
-  return clientPlatform === 'win32' && terminalInput?.hostPlatform === 'linux' ? 'wsl' : 'local'
+  return 'local'
 }
 
 export function dashboardCardMapWorkspaceMetadata(
