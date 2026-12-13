@@ -104,7 +104,7 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
     getKeybindings: () => keybindings?.getOverrides() ?? {},
     getFloatingWorkspaceShortcutsActive: () =>
       keybindings?.committedFloatingWorkspaceShortcutsActive() ?? false,
-    onBeforeReload: (_reload, webContentsId) => {
+    onBeforeReload: ({ webContentsId }) => {
       if (state.mainWindow?.webContents.id === webContentsId) {
         markExpectedRendererReload(webContentsId)
       }

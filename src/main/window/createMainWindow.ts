@@ -99,11 +99,7 @@ export function createMainWindow(
   })()
 
   const settings = nativeSettings?.getSettings()
-  browserManager.setDictationShortcutForwardingPredicate(() => {
-    const voice = nativeSettings?.getSettings().voice
-    // Chromium drops a page's key releases after a press cancelled here, so Hold can't see its release; the page keeps the key then.
-    return voice?.enabled === true && voice.dictationMode !== 'hold'
-  })
+  browserManager.setDictationShortcutForwardingPredicate(() => false)
   const windowMaterial = resolveWindowMaterial(
     settings,
     { platform: process.platform, osRelease: release() },

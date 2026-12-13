@@ -3,7 +3,6 @@ import {
   setAfterRuntimeEnvironmentRemoval,
   setBeforeRuntimeEnvironmentRemoval
 } from '../../ipc/runtime-environments/catalog/runtime-environment-removal-hooks'
-import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { clearProviderPtyState } from '../../ipc/pty/provider/state-cleanup'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
@@ -62,11 +61,7 @@ export function initializeMainProcessRuntime(
       canRecoverPersistentLocalPtys: () => getDaemonProvider() !== null
     },
     pairedEnvironments: {
-      // Resolve per call: the RPC server/device registry is constructed later with this runtime.
-      getPairedDeviceName: (pairedDeviceId) =>
-        core.runtimeRpc?.pairedDeviceName(pairedDeviceId) ?? null,
-      getPairedDeviceAccount: (pairedDeviceId, connectionClaim) =>
-        core.runtimeRpc?.pairedDeviceTypist(pairedDeviceId, connectionClaim) ?? null,
+      getPairedDeviceName: () => null,
       orchestrationEnvironmentTransport: {
         ...createOrchestrationEnvironmentTransport(),
         onEnvironmentVerified: (listener) =>

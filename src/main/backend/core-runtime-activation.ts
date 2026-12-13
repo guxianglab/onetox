@@ -44,7 +44,11 @@ export async function activateBackendRuntime(
   profileShutdown: BackendCoreProfileShutdown
 ): Promise<Pick<OrcadHandle, 'readiness'>> {
   const { time: timed, report } = createOrcadStartupTimingForHost(host.onProgress)
-  const { ready: daemonStartup } = await prepareBackendDaemon(Promise.resolve(), timed, registerCleanup)
+  const { ready: daemonStartup } = await prepareBackendDaemon(
+    Promise.resolve(),
+    timed,
+    registerCleanup
+  )
   const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedOrcaRuntime } =
     await import('./shared-runtime-construction')
   const { createOrcadRuntimeRpcServer } = await import('../orcad/host-runtime/orcad-runtime-rpc')
@@ -182,7 +186,13 @@ export async function activateBackendRuntime(
   registerCleanup(runtime.attachAgentStatusStore(agentHookServer))
 
   // Headless registration threads Store into persistence.
-  await registerHeadlessPtyRuntime(runtime, undefined, () => profileStore.getSettings(), undefined, profileStore)
+  await registerHeadlessPtyRuntime(
+    runtime,
+    undefined,
+    () => profileStore.getSettings(),
+    undefined,
+    profileStore
+  )
 
   // Recover browser/orchestration authority before clients attach to the runtime graph.
   attachSharedRuntimeHostPorts(runtime, {})
@@ -206,7 +216,6 @@ export async function activateBackendRuntime(
   const bindHost = resolveOrcadBindHost(host.options.bind)
   const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
   pairedEnvironments.bindRpc(rpc)
-  runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   await timed('rpc', () => rpc.start())
@@ -221,7 +230,7 @@ export async function activateBackendRuntime(
     () => ({
       pid: process.pid,
       runtimeId: runtime.getRuntimeId(),
-      boundEndpoint: rpc.getWebSocketEndpoint()
+      boundEndpoint: null
     })
   )
   rpc.openCommittedAdmission()

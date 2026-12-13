@@ -7,31 +7,23 @@ import {
 } from '../../../shared/remote-runtime/pairing/shared-host-keys'
 
 type PairedEnvironmentRuntimeOptions = Required<
-  Pick<
-    RuntimeConstructionDependencies,
-    'orchestrationEnvironmentTransport' | 'getPairedDeviceName' | 'getPairedDeviceAccount'
-  >
+  Pick<RuntimeConstructionDependencies, 'orchestrationEnvironmentTransport' | 'getPairedDeviceName'>
 >
 
 /** Runtime options for this host's pairings: the servers it dials and the devices paired to it. */
 export function createOrcadPairedEnvironmentOptions(): {
   runtimeOptions: PairedEnvironmentRuntimeOptions
   /** RPC owns the device registry and starts after the runtime. */
-  bindRpc: (rpc: Pick<OrcaRuntimeRpcServer, 'pairedDeviceName' | 'pairedDeviceTypist'>) => void
+  bindRpc: (rpc: OrcaRuntimeRpcServer) => void
 } {
-  let rpc: Pick<OrcaRuntimeRpcServer, 'pairedDeviceName' | 'pairedDeviceTypist'> | null = null
   // A headless host's own profile accepts no shares.
   setSharedHosts(NO_SHARED_HOSTS)
   return {
     runtimeOptions: {
       // A headless host is a Run home too; it places workers on its own paired servers (#36853).
       orchestrationEnvironmentTransport: createOrchestrationEnvironmentTransport(),
-      getPairedDeviceName: (pairedDeviceId) => rpc?.pairedDeviceName(pairedDeviceId) ?? null,
-      getPairedDeviceAccount: (pairedDeviceId, connectionClaim) =>
-        rpc?.pairedDeviceTypist(pairedDeviceId, connectionClaim) ?? null
+      getPairedDeviceName: () => null
     },
-    bindRpc: (server) => {
-      rpc = server
-    }
+    bindRpc: () => {}
   }
 }

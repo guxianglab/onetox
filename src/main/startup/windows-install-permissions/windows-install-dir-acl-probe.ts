@@ -1,8 +1,5 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { sanitizeCrashReportString } from '../../../shared/crash-reporting/crash-report-redaction'
-import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
-import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { loadWindowsSecurity } from '../../../shared/secure-storage/windows-security-addon'
 import type { WindowsDacl } from '@orca/windows-security'
 import {
@@ -24,13 +21,15 @@ const PACKAGE_SID = /^S-1-15-2-[0-9-]+$/i
 /** ALL APPLICATION PACKAGES and ALL RESTRICTED APPLICATION PACKAGES. */
 const WELL_KNOWN_PACKAGE_SIDS = new Set(['S-1-15-2-1', RESTRICTED_APP_PACKAGES_SID])
 
+export type AclBreadcrumbData = Record<string, unknown>
+
 export type WindowsInstallDirAclProbeOptions = {
   platform?: NodeJS.Platform
   isServeMode?: boolean
   installDir?: string
   fileExists?: (path: string) => boolean
-  recordBreadcrumb?: typeof recordDurableCrashBreadcrumb
-  onDone?: (data: CrashReportBreadcrumbData) => void
+  recordBreadcrumb?: (name: string, data?: AclBreadcrumbData, key?: string) => void
+  onDone?: (data: AclBreadcrumbData) => void
 }
 
 type AclFacts = {
@@ -91,8 +90,8 @@ function resolveTargets(installDir: string, fileExists: (path: string) => boolea
 }
 
 function runProbe(options: WindowsInstallDirAclProbeOptions): void {
-  const record = options.recordBreadcrumb ?? recordDurableCrashBreadcrumb
-  let data: CrashReportBreadcrumbData
+  const record = options.recordBreadcrumb ?? (() => {})
+  let data: AclBreadcrumbData
   try {
     const installDir = options.installDir ?? dirname(process.execPath)
     const targets = resolveTargets(installDir, options.fileExists ?? existsSync)
@@ -113,7 +112,7 @@ function runProbe(options: WindowsInstallDirAclProbeOptions): void {
             probedTargetCount: targets.length,
             orphanPackageSidCount: orphans.length,
             // Cap orphan identity evidence while retaining cross-report correlation.
-            orphanPackageSids: sanitizeCrashReportString(orphans.slice(0, 3).join(','), 200),
+            orphanPackageSids: orphans.slice(0, 3).join(',').slice(0, 200),
             // Either well-known grant satisfies the orphan for this verdict.
             hasWellKnownPackageGrant,
             // Diagnostic only: the -1-only shape launched clean on hardware.
@@ -121,7 +120,7 @@ function runProbe(options: WindowsInstallDirAclProbeOptions): void {
             matchesPoisonSignature: poisoned
           }
   } catch (error) {
-    data = { status: 'failed', reason: sanitizeCrashReportString(`probe: ${String(error)}`, 200) }
+    data = { status: 'failed', reason: `probe: ${String(error)}`.slice(0, 200) }
   }
   record(WINDOWS_INSTALL_DIR_ACL_BREADCRUMB, data)
   options.onDone?.(data)

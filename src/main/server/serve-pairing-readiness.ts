@@ -9,9 +9,8 @@ export async function buildServePairingReadiness(
     mobilePairing?: boolean
     grantDesktopControl?: boolean
   },
-  rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
+  _rpc?: OrcaRuntimeRpcServer
 ): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
-  void rpc
   // Client pairing is gone: the bound endpoint is the only advertised address, and no offer exists.
   return {
     boundEndpoint: null,

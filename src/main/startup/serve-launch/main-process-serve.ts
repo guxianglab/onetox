@@ -1,5 +1,4 @@
 import { app } from 'electron'
-import { notifyServeSupervisorReady } from '../../updater/serve-update-handoff'
 import { clearServeAbortPark } from '../../../shared/remote-runtime/serve-supervisor/serve-abort-park'
 import { findBundledWebClientRoot } from '../../../shared/web-client/bundled-web-client-root'
 import { buildServePairingReadiness, servePublishMode } from '../../server/serve-pairing-readiness'
@@ -27,7 +26,6 @@ export async function printServeReady(options: ServeOptions): Promise<void> {
     },
     output
   )
-  notifyServeSupervisorReady(runtime.getRuntimeId())
   // Successful readiness disproves the previous serve-abort park.
   clearServeAbortPark(app.getPath('userData'))
 }

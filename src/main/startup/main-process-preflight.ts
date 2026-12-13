@@ -189,9 +189,6 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
       userData: app.getPath('userData'),
       e2eUserData: Boolean(process.env.ORCA_E2E_USER_DATA_DIR)
     })
-    void import('./diagnostics/event-loop-stall-probe').then(({ startEventLoopStallProbe }) =>
-      startEventLoopStallProbe()
-    )
   }
   // Session-long main-thread diagnostics (#7576) distinguish cold cache from unstable filesystem stamps via hit/miss/unprovable counts.
   if (isMainThreadDiagnosticsEnabled()) {
@@ -246,8 +243,6 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   installDevParentDisconnectQuit(shouldCoupleToDevParent)
   installDevParentWatchdog(shouldCoupleToDevParent)
   installDevParentSignalQuit(shouldCoupleToDevParent)
-  // #16761: install supervisor disconnect after canonical path setup but before any await, which would allow orphaning before listener installation.
-  installServeSupervisorDisconnectQuit(state.isServeMode)
   // Use captured userData for the next-launch press-and-hold record.
   applyMacPressAndHoldDefaultAtStartup(getCanonicalUserDataPath())
   initOrcaProfilePaths()

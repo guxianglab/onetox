@@ -1,6 +1,5 @@
 // @protected-copy
 import { dirname } from 'node:path'
-import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
 import { translateMain } from '../../i18n/main-i18n'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import {
@@ -153,7 +152,7 @@ function startRepair(
 
 /** Apply clean/unknown/poison evidence; only poison dispatches repair. */
 export function startWindowsInstallDirAclRepairIfPoisoned(
-  data: CrashReportBreadcrumbData,
+  data: Record<string, unknown>,
   options: WindowsInstallDirAclRecoveryOptions
 ): void {
   // Every verdict ends pending wait; unreadable evidence cannot corroborate provisional repair and grace would release it anyway.
@@ -167,7 +166,7 @@ export function startWindowsInstallDirAclRepairIfPoisoned(
 }
 
 function applyInstallDirAclProbeVerdict(
-  data: CrashReportBreadcrumbData,
+  data: Record<string, unknown>,
   options: WindowsInstallDirAclRecoveryOptions
 ): void {
   if (!isInstallDirAclPoisonVerdict(data)) {

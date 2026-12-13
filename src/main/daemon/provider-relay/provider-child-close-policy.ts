@@ -1,8 +1,8 @@
-import { PROVIDER_SUPERVISOR_MAX_STOP_MS } from '../../../provider-process/provider-process-supervisor'
+import { PROVIDER_SUPERVISOR_MAX_STOP_MS } from '../../provider-process/provider-process-supervisor'
 import type {
   ProviderProcessClosePolicy,
   ProviderProcessCloseResult
-} from '../../../provider-process/provider-process-close'
+} from '../../provider-process/provider-process-close'
 
 export const GRACEFUL_EXIT_MS = 1_500
 // A signalled supervisor escalates on its own; forcing it sooner kills it and orphans the agent child.

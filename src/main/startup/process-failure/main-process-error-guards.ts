@@ -78,18 +78,7 @@ export function recordFatalMainProcessError(kind: FatalMainProcessErrorKind, err
     }
     recordWindowCount += 1
   }
-  const suppressedSinceLast = recordsSuppressed
-  recordsSuppressed = 0
   const details = fatalMainProcessErrorDetails(error)
-  try {
-    recordDurableCrashBreadcrumb(
-      kind,
-      suppressedSinceLast > 0 ? { ...details, suppressedSinceLast } : details,
-      kind
-    )
-  } catch {
-    // Diagnostic failure must not create a second fault.
-  }
   try {
     console.error(
       `[${kind}] ${details.errorStack || `${details.errorName}: ${details.errorMessage}`}`
@@ -108,26 +97,15 @@ export function installStdioWriteErrorSink(
     ['stderr', process.stderr]
   ]
 ): void {
-  for (const [streamName, stream] of streams) {
+  for (const [, stream] of streams) {
     let failed = false
     // Node re-emits a failed sync write as an async 'error' event; console swallows only the first.
     // Stdio retries at most once per event-loop turn, so output resumes once space frees up.
-    stream?.on('error', (error: unknown) => {
+    stream?.on('error', () => {
       if (failed) {
         return
       }
       failed = true
-      try {
-        // Not console: it writes to the stream that just failed.
-        recordDurableCrashBreadcrumb('main_stdio_write_failed', {
-          stream: streamName,
-          errorCode: boundedString(readErrorProperty(error, 'code') ?? '', 100),
-          // libuv has no name for some errnos (e.g. EDQUOT) and reports code UNKNOWN.
-          errno: boundedString(readErrorProperty(error, 'errno') ?? '', 20)
-        })
-      } catch {
-        // The log volume that failed may also hold the trace.
-      }
     })
   }
 }

@@ -1,6 +1,5 @@
 import { statfsSync } from 'node:fs'
 import { app } from 'electron'
-import { recordCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 
 const DEV_SHM_PATH = '/dev/shm'
 const DEV_SHM_OVERRIDE_ENV_VAR = 'ORCA_DEV_SHM'
@@ -42,9 +41,4 @@ export function configureLinuxDevShmUsage(): void {
   if (disable && !app.commandLine.hasSwitch('disable-dev-shm-usage')) {
     app.commandLine.appendSwitch('disable-dev-shm-usage')
   }
-  recordCrashBreadcrumb('dev_shm_policy', {
-    ...(reading ? { devShmTotalMB: reading.totalMib, devShmFreeMB: reading.freeMib } : {}),
-    devShmUsageDisabled: disable,
-    reason
-  })
 }

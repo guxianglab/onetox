@@ -18,19 +18,11 @@ export type RuntimeDesktopHostPorts = {
   systemAppearance?: RuntimeSystemAppearancePort
 }
 
-export type RuntimeAccountsHostPort = Pick<
-  RuntimeConstructionDependencies,
-  | 'prepareClaudeAuth'
-  | 'getAdditionalAiVaultCodexHomePaths'
-  | 'prepareAiVaultSessionResume'
-  | 'prepareCodexStructuredLaunch'
-  | 'resolveCodexStructuredLaunchHome'
-  | 'prepareCodexCatalogProbeHome'
->
+export type RuntimeAccountsHostPort = Pick<RuntimeConstructionDependencies, 'prepareClaudeAuth'>
 
 export type RuntimePairedEnvironmentsHostPort = Pick<
   RuntimeConstructionDependencies,
-  'orchestrationEnvironmentTransport' | 'getPairedDeviceName' | 'getPairedDeviceAccount'
+  'orchestrationEnvironmentTransport' | 'getPairedDeviceName'
 >
 
 export type RuntimePtyHostPort = Pick<

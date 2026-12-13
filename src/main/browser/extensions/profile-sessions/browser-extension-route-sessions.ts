@@ -1,5 +1,6 @@
 import { app, type Session } from 'electron'
 import { routedLocalBrowserProfileId } from '../../sessions/profiles/browser-session-local-profile'
+import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
 import { browserRouteSessionRegistry } from '../../routing/sessions/browser-route-session-runtime'
 import { enforceBrowserRouteWebRtcPolicy } from '../../network/egress/browser-route-webrtc-policy'
 import { linkBrowserExtensionRouteProfile } from './browser-extension-route-profiles'

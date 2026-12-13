@@ -53,7 +53,6 @@ export type DesktopCorePaths = {
 /** What the composing process supplies: native effects and facts the core cannot own. */
 export type DesktopCoreNative = {
   isQuitting(): boolean
-  isNativeUpdateInstallUnderWay(): boolean
   isServeMode(): boolean
   servedOrcaProfileId(): string | undefined
   openExternal(url: string): Promise<void>
@@ -66,10 +65,8 @@ export type DesktopCoreNative = {
   ): Promise<AgentBrowserBridge>
   configureBrowserAutomation(executeRpc: BrowserClientPageAutomationRpc): void
   afterFirstWindowShown(task: () => void, fallbackMs: number): void
-  /** Speech warmup, theme sync and theme source, at their place after core's deferred maintenance. */
+  /** Theme sync and theme source, at their place after core's deferred maintenance. */
   startThemeAndSpeech(fallbackMs: number): void
-  /** Child-process crash sampling, registered before the duplicate-pane repair await. */
-  startCrashObservers(): void
 }
 
 export type DesktopCoreComposition = {
@@ -142,7 +139,7 @@ async function sweepOrphanedAgentBrowserSessionsIfPresent(
 }
 
 function startBrowserAutomation(
-  core: DesktopCore,
+  _core: DesktopCore,
   runtime: OrcaRuntimeService,
   native: DesktopCoreNative,
   userDataPath: string
@@ -209,7 +206,7 @@ export async function composeDesktopCore(
     // Remote clients mirror schedules; only server processes execute remote_host_service ownership.
     allowRemoteHostScheduling: native.isServeMode(),
     // A macOS update closes windows long before will-quit.
-    isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay()
+    isHostQuitting: () => native.isQuitting()
   })
   configureRuntimeServices(core, runtime, {
     store,
@@ -224,12 +221,7 @@ export async function composeDesktopCore(
   const providerMaintenanceReady = new Promise<void>((resolve) => {
     releaseProviderMaintenance = resolve
   })
-  registerDeferredDesktopCoreServices(
-    runtime,
-    store,
-    native.isQuitting,
-    providerMaintenanceReady
-  )
+  registerDeferredDesktopCoreServices(runtime, store, native.isQuitting, providerMaintenanceReady)
   scheduleDeferredMaintenance(runtime, store, deps, () => releaseProviderMaintenance())
   native.startThemeAndSpeech(WORKTREE_TRASH_SWEEP_FALLBACK_MS)
   // Retained agents' own MCP files follow the host list.
@@ -244,7 +236,6 @@ export async function composeDesktopCore(
       shouldHydrateShellPath: paths.isPackaged
     })
   }
-  native.startCrashObservers()
   // Await duplicate-pane repair behind queued writes; all later phases must read the repaired tree.
   if (ORCA_LAYOUT_OWNER_IS_MAIN) {
     await repairDuplicatePtyPanesOnStart(store, runtime)

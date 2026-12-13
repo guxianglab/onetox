@@ -22,7 +22,6 @@ import type { MainWindowFocusLifecycle } from './main-window-focus-lifecycle'
 import { sendResolvedWindowShortcutAction } from './main-window-shortcut-actions'
 import { isMacAppPasteInput } from '../editing/mac-app-paste-input'
 import { sendAppMenuPasteRequest } from '../editing/app-menu-paste-request'
-import { dictationShortcutMode } from '../../../shared/speech/dictation/dictation-shortcut-mode'
 import {
   textInputOwnsComposition,
   type TextShortcutInput
@@ -74,33 +73,8 @@ export function installMainWindowShortcutRouting(args: {
         ? getWindowShortcutActionId(action)
         : null
 
-    // Hold and Auto need renderer keyup; consume only single-keydown toggles in main.
     if (action.type === 'dictationKeyDown') {
-      const voiceSettings = nativeSettings?.getSettings().voice
-      // No model still forwards: the renderer's startDictation shows the setup toast.
-      if (!voiceSettings?.enabled || textInputOwnsComposition(options.input)) {
-        return false
-      }
-      const dictationMode = dictationShortcutMode(voiceSettings)
-      // A double tap has no release to hold, so Auto toggles on it.
-      const toggles =
-        dictationMode === 'toggle' ||
-        (dictationMode === 'auto' && options.input.doubleTapModifier !== undefined)
-      if (!toggles) {
-        return false
-      }
-      if (isAutoRepeat) {
-        event.preventDefault()
-        return true
-      }
-      event.preventDefault()
-      if (capturedTerminalActionId) {
-        mainWindow.webContents.send('ui:terminalShortcutCaptured', {
-          actionId: capturedTerminalActionId
-        })
-      }
-      mainWindow.webContents.send('ui:dictationKeyDown')
-      return true
+      return false
     }
 
     if (action.type === 'toggleQuickCommandsMenu' && isAutoRepeat) {

@@ -56,19 +56,13 @@ function retireBrowsers(): NamedQuitTeardown[] {
     await state.core.runtime?.getOffscreenBrowserBackend()?.destroyAll?.()
     await state.core.runtime?.getAgentBrowserBridge()?.destroyAllSessions()
   })()
-  // Local SSH browser routes own loopback listeners and ssh -N -D children that must not outlive the app (P2-4).
-  const localSshRouteShutdown =
-    import('../../browser/routing/local-host-partitions/local-ssh-browser-route')
-      .then((routes) => routes.closeAllLocalSshBrowserRoutes())
-      .catch(() => {})
   browserManager.setBrowserGuestStateChangedListener(null)
   browserManager.setWindowPageRowChangedListener(null)
   browserManager.setOffscreenTabOpener(null)
   browserManager.setServerPagePopupPresenter(null)
   return [
     { name: 'browser', promise: browserShutdown },
-    { name: 'browser-session-cookies', promise: browserSessionCookieFlush },
-    { name: 'local-ssh-browser-routes', promise: localSshRouteShutdown }
+    { name: 'browser-session-cookies', promise: browserSessionCookieFlush }
   ]
 }
 
@@ -122,12 +116,6 @@ function installWillQuitHandler(): void {
                       ({ shutdownPairedRuntimeBrowserClientHosts }) =>
                         shutdownPairedRuntimeBrowserClientHosts()
                     )
-                },
-                {
-                  name: 'paired-port-forwards',
-                  promise: import('../../ports/paired-forwards/paired-port-forwards').then(
-                    ({ closeAllPairedPortForwards }) => closeAllPairedPortForwards()
-                  )
                 }
               ]
             },
@@ -139,7 +127,7 @@ function installWillQuitHandler(): void {
           teardowns: [
             ...coreTeardowns,
             // Set by afterPushStopped above; quit observes the helper's exit.
-            { name: 'menu-bar-helper', promise: waitForMacMenuBarRetirement() },
+            { name: 'menu-bar-helper', promise: waitForMacMenuBarRetirement() }
           ],
           deadlineMs: quitTeardownDeadlineMs(false),
           // After the teardown, so they save every write it accepted; each never rejects.

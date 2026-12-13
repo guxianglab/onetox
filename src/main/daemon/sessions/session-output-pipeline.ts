@@ -5,7 +5,6 @@ import { TerminalShellRecoveryBarrier } from '../shell-readiness/terminal-shell-
 import { release } from 'node:os'
 import type { SessionOptions } from './session-options'
 import { windowsPtyForOwnerBackend } from '../../../shared/terminal/pty/native-process/xterm-conpty-options'
-import { createWslGuestRootObserver } from '../../../shared/shell/wsl/wsl-guest-root-marker'
 import { agentSuppressesOscColorQueryReplies } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import { PtyStartupIngress } from '../../../shared/terminal/pty/ingress/pty-startup-ingress'
 
@@ -56,7 +55,6 @@ export function createSessionShellReady(
   session: Pick<Session, 'startupIngress' | 'noteInputWritten' | 'startupInputQueued'>
 ): SessionShellReadyBarrier {
   const acceptStartupIngress = (data: string): void => session.startupIngress.accept(data)
-  const observeRoot = opts.onWslGuestRoot && createWslGuestRootObserver(opts.onWslGuestRoot)
   const barrier = new SessionShellReadyBarrier({
     sessionId: opts.sessionId,
     subprocess: opts.subprocess,
@@ -68,12 +66,7 @@ export function createSessionShellReady(
     installDeviceAttributesFilter: () => output.installDeviceAttributesFilter(),
     releaseDeviceAttributesFilter: () => output.releaseDeviceAttributesFilter(),
     noteQueuedInputWritten: () => session.noteInputWritten(),
-    acceptStartupIngress: observeRoot
-      ? (data) => {
-          observeRoot(data)
-          acceptStartupIngress(data)
-        }
-      : acceptStartupIngress
+    acceptStartupIngress
   })
   session.startupInputQueued = () => barrier.hasQueuedInput
   return barrier

@@ -1,7 +1,6 @@
 import { terminalStartError } from '../../../shared/terminal/pty/lifecycle/terminal-start-failure'
 import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
 import type { SubprocessHandle } from '../sessions/session-subprocess-handle'
-import type { WslGuestRoot } from '../../../shared/shell/wsl/wsl-guest-root-marker'
 import { buildStartupCommandSubmission } from '../../../shared/shell/launch/startup-command-submission'
 import {
   stageStartupCommand,
@@ -25,10 +24,7 @@ import type { InternalCreateOrAttachOptions } from './terminal-host-agent-sessio
 import type { CreateOrAttachResult } from './terminal-host-create-contract'
 import { resolveDaemonSessionScrollbackRows } from '../sessions/daemon-session-scrollback-window'
 import { TerminalAttachCanceledError } from '../protocol/daemon-errors'
-import {
-  recordSessionSpawnPaneKey,
-  recordSessionWslGuestRoot
-} from './terminal-host-session-listing'
+import { recordSessionSpawnPaneKey } from './terminal-host-session-listing'
 import {
   attachSessionInputViewer,
   isSessionInputClosed,
@@ -109,12 +105,6 @@ export async function spawnAndPublishSession(
   const bracketedPasteSafe =
     shellReadySupported &&
     (subprocess.shellPath === undefined || shellPathSupportsPtyStartupBarrier(subprocess.shellPath))
-  // Why: output buffered before the session subscribes replays while it is constructed, so a root
-  // found then is held and recorded once the session exists.
-  let heldRoot: WslGuestRoot | undefined
-  let recordRoot = (root: WslGuestRoot): void => {
-    heldRoot = root
-  }
   const session = new Session({
     sessionId: opts.sessionId,
     cols: size.cols,
@@ -134,8 +124,6 @@ export async function spawnAndPublishSession(
     ...(opts.startupIngress ? { startupIngress: opts.startupIngress } : {}),
     wslDistro,
     uncHost: opts.cwd ? extractUncShareHost(opts.cwd) : undefined,
-    // A WSL guest root rides only this live session's inventory row; it dies with the session.
-    ...(wslDistro ? { onWslGuestRoot: (root) => recordRoot(root) } : {}),
     onExit: createSessionExitHandler(
       deps.onSessionExit,
       opts.sessionId,
@@ -148,10 +136,6 @@ export async function spawnAndPublishSession(
       ? { shellReadyTimeoutMs: opts.shellReadyTimeoutMs }
       : {})
   })
-  recordRoot = (root) => recordSessionWslGuestRoot(session, root)
-  if (heldRoot) {
-    recordRoot(heldRoot)
-  }
   physical.useRecovery(recoverUnpublishedTerminalSession(session))
   opts.onPhysicalOwner?.(session.physicalCompletion, terminalSessionExitCode(session))
   if (!session.isAlive) {
