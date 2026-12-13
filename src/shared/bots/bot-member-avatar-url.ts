@@ -1,10 +1,11 @@
 import { botMemberSource, type BotMember } from '../bot-types'
 
-// GitHub people are saved by numeric user id, which GitHub serves a picture for; Slack's are saved
-// with the URL the cloud sent when they were added, and Linear's people have none.
+// Enterprise hard-slim build: no remote avatar fetch for GitHub members (the id →
+// avatars.githubusercontent.com URL construction was removed). Members without a stored
+// avatarUrl render their local initial-letter avatar.
 export function botMemberAvatarUrl(member: BotMember): string | null {
   if (botMemberSource(member) === 'github') {
-    return /^\d+$/.test(member.id) ? `https://avatars.githubusercontent.com/u/${member.id}` : null
+    return null
   }
   return member.avatarUrl ?? null
 }

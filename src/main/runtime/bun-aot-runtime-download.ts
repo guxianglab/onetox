@@ -4,11 +4,8 @@ import { chmod, mkdir, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 
-const MAIN_RELEASE_REPO = 'stablyai/orca'
-const getVersionChannel = (version: string): 'stable' | 'next' | null =>
-  version.trim() ? (version.includes('-') ? 'next' : 'stable') : null
-const getReleaseRepoForChannel = (_channel: string): string => MAIN_RELEASE_REPO
-const normalizeTagToVersion = (tag: string): string => tag.replace(/^v/i, '')
+// Enterprise hard-slim build: no public release repo, channel mapping or tag normalization —
+// the only download source is the ORCA_BUN_AOT_RUNTIME_URL intranet mirror.
 
 export type BunAotDownloadErrorCode =
   | 'aborted'
@@ -78,11 +75,16 @@ export function bunAotRuntimeDownloadUrl(
   if (override) {
     return override
   }
-  const channel = getVersionChannel(appVersion)
-  const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
-  const normalizedVersion = normalizeTagToVersion(appVersion)
-  const exeSuffix = platform === 'win32' ? '.exe' : ''
-  return `https://github.com/${repo}/releases/download/v${normalizedVersion}/orca-runtime-${platform}-${arch}${exeSuffix}`
+  // Enterprise hard-slim build: the public GitHub release source was removed. A deployment that
+  // wants the managed runtime points ORCA_BUN_AOT_RUNTIME_URL at its own intranet mirror;
+  // without it, downloads fail closed instead of reaching the public internet.
+  void appVersion
+  void platform
+  void arch
+  throw new BunAotDownloadError(
+    'network_error',
+    'No runtime download source configured. Set ORCA_BUN_AOT_RUNTIME_URL to an intranet mirror.'
+  )
 }
 
 function throwIfAborted(signal: AbortSignal): void {

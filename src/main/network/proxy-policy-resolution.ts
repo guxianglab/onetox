@@ -10,7 +10,9 @@ import {
   type ElectronProxyCredentials
 } from './electron-proxy-credentials'
 
-export const PROXY_PROBE_URL = 'https://api.anthropic.com/'
+// Only ever handed to Electron's local `resolveProxy` PAC evaluation — no request is made — but
+// the host is kept under the reserved .invalid TLD so no configuration can send traffic there.
+export const PROXY_PROBE_URL = 'https://proxy-probe.invalid/'
 
 export type ProxyApplyResult =
   | { source: 'settings'; proxyRules: string; proxyBypassRules?: string }

@@ -157,14 +157,6 @@ export const BOT_MCP_APPS: readonly BotMcpApp[] = [
     category: 'monitoring'
   },
   {
-    id: 'posthog',
-    name: 'PostHog',
-    line: 'Query product analytics and feature flags',
-    url: 'https://mcp.posthog.com/mcp',
-    signIn: 'browser',
-    category: 'monitoring'
-  },
-  {
     id: 'cloudflare',
     name: 'Cloudflare',
     line: 'Manage Workers, DNS and the rest of an account',

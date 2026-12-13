@@ -55,8 +55,20 @@ async function fetchJson(url: string): Promise<unknown> {
   return response.json()
 }
 
+// Enterprise hard-slim build: release lookups never reach the public npm registry by default.
+// A deployment that wants version checks points ONETOX_NPM_REGISTRY_BASE_URL at its own npm
+// mirror; without it, `latestAgentCliRelease` answers null (nothing newer is known) and no
+// request is issued.
+function npmRegistryBaseUrl(): string {
+  return (process.env.ONETOX_NPM_REGISTRY_BASE_URL?.trim() ?? '').replace(/\/+$/, '')
+}
+
 async function npmDistTagVersion(pkg: string, tag = 'latest'): Promise<string> {
-  const url = `https://registry.npmjs.org/${pkg.replace('/', '%2f')}/${tag}`
+  const base = npmRegistryBaseUrl()
+  if (!base) {
+    throw new Error('no npm registry configured (ONETOX_NPM_REGISTRY_BASE_URL)')
+  }
+  const url = `${base}/${pkg.replace('/', '%2f')}/${tag}`
   const body = (await fetchJson(url)) as { version?: unknown }
   if (typeof body.version !== 'string' || !VERSION.test(body.version)) {
     throw new Error(`${url} answered an unexpected version shape`)
@@ -65,5 +77,8 @@ async function npmDistTagVersion(pkg: string, tag = 'latest'): Promise<string> {
 }
 
 export async function latestAgentCliRelease(source: AgentCliReleaseSource): Promise<string | null> {
+  if (!npmRegistryBaseUrl()) {
+    return null
+  }
   return lookUpVersion(`npm ${source.package}`, () => npmDistTagVersion(source.package))
 }
