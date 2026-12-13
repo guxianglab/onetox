@@ -10,7 +10,6 @@ type TerminalCreateLaunchFields = {
   launchAgent?: unknown
   launchConfig?: unknown
   resumeProviderSession?: unknown
-  sourceChatFork?: unknown
 }
 
 /**
@@ -25,7 +24,6 @@ export function terminalCreateFeatureRequirement(
     params.launchAgent !== undefined ||
     params.launchConfig !== undefined ||
     params.resumeProviderSession !== undefined ||
-    params.sourceChatFork !== undefined ||
     recognizeAgentLaunchCommand(params.command) !== null
   return agentLaunch ? ACCOUNTS : NONE
 }

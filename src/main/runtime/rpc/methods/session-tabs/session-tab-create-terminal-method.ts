@@ -18,7 +18,6 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
     const { runtime, signal, clientKind, clientCapabilities } = context
     const tabTarget = await resolveSessionTabTarget(params, context)
     return runtime.createMobileSessionTerminal(params.worktree, {
-      ...(params.sourceChatFork ? { sourceChatFork: params.sourceChatFork } : {}),
       terminalImageViewerSupported: terminalImageViewerSupported(context),
       afterTabId: params.afterTabId,
       targetGroupId: params.targetGroupId,
