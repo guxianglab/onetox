@@ -44,6 +44,8 @@ const SHARED_FINGERPRINT_FILES = [
   'config/scripts/native-build/native-binary-format.mjs',
   'config/scripts/native-build/posix/build-provider-exec.mjs',
   'config/scripts/native-build/windows/windows-pe-imports.mjs',
+  // Enterprise hard-slim build: the linux glibc-floor helper was stripped; fingerprint entries
+  // that are absent in this tree are skipped (a restored helper changes the fingerprint again).
   'config/scripts/native-build/linux/verify-linux-glibc-floor.cjs'
 ]
 
@@ -220,11 +222,12 @@ export function rustBinaryFingerprint(
     (rel) => `native/${crateName}/src/${rel}`
   )
   for (const file of [...staticFiles, ...rustSources]) {
-    hash
-      .update('\0')
-      .update(file)
-      .update('\0')
-      .update(readFileSync(join(root, file)))
+    const filePath = join(root, file)
+    if (!existsSync(filePath)) {
+      // Enterprise hard-slim build: absent (stripped) fingerprint inputs contribute nothing.
+      continue
+    }
+    hash.update('\0').update(file).update('\0').update(readFileSync(filePath))
   }
   return hash.digest('hex')
 }
