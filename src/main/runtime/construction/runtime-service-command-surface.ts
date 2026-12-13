@@ -2,7 +2,7 @@ import type { RuntimeAccountController } from '../agent-session/environment/runt
 import type { RuntimeBrowserDriverController } from '../browser/driver/runtime-browser-driver-controller'
 import type { RuntimeClientEventBus } from '../client/events/runtime-client-event-bus'
 import type { RuntimeMessageWaiters } from '../orchestration/mailbox/runtime-message-waiters'
-import type { RuntimeMobileNotificationController } from '../push/notifications/runtime-mobile-notification-controller'
+import type { RuntimeMobileNotificationController } from '../notifications/runtime-mobile-notification-controller'
 import type { RuntimeNativeChatDraftResolutions } from '../agent-session/launch/runtime-native-chat-draft-resolutions'
 import type { RuntimeSubscriptionRegistry } from '../client/runtime-subscription-registry'
 import type { NotificationAttentionAcknowledgement } from '../../../shared/notifications/notification-settings-types'

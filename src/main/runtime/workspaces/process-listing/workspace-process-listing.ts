@@ -25,7 +25,7 @@ import {
   runtimeVisibleRepos,
   withoutHiddenHosts
 } from '../catalog/runtime-visible-catalog'
-import { isWorkspaceNotificationMuted } from '../../push/notifications/workspace-notification-mute'
+import { isWorkspaceNotificationMuted } from '../../notifications/workspace-notification-mute'
 import { WorkerAutoReleaseActivity } from '../../orchestration/terminal-authority/release/worker-auto-release-activity'
 import type { TabPerson } from '../../../bots/team-share/teammate-rules'
 import { worktreePsView } from './worktree-ps-viewer'

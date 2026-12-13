@@ -32,12 +32,12 @@ import {
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { WorktreeRowsChanges } from '../client/events/worktree-rows-change-events'
-import { readTerminalAgentWorkspaceLabels } from '../push/notifications/terminal-agent-workspace-labels'
+import { readTerminalAgentWorkspaceLabels } from '../notifications/terminal-agent-workspace-labels'
 import { isOwnerFiled } from '../terminal/records/pty-audience'
 import {
   TerminalAgentPhonePush,
   type TerminalAgentWorkspaceLabels
-} from '../push/notifications/terminal-agent-phone-push'
+} from '../notifications/terminal-agent-phone-push'
 /** All hosts/builds own transition detection and windowless phone pushes. */
 export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTerminalWorkerRestartResume {
   readonly agentTransitions = new AgentTransitionDetector({

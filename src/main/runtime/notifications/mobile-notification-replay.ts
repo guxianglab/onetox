@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { MobileNotificationEvent } from './runtime-mobile-notification-controller'
 
-// Buffer missed mobile notifications; notificationSeq must match live fan-out for client watermarks/dedup.
+// Buffer missed notifications; notificationSeq must match live fan-out for client watermarks/dedup.
 export type ReplayableMobileNotification = MobileNotificationEvent & {
   notificationSeq: number
   // Identify the counter lifetime so persisted watermarks survive desktop restarts.

@@ -1,12 +1,5 @@
-// The invite email for someone a bot was just shared with, sent by Orca Cloud's sign-in service as
-// this host's signed-in account (the bot's owner). Only the email: the share stands either way.
-import { randomUUID } from 'node:crypto'
-import * as z from 'zod'
-import { OrcaCloudRequestError } from '../../orca-profiles/cloud-auth/profile-cloud-client'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-
-const INVITE_TIMEOUT_MS = 15_000
-const InviteAnswer = lazyZodSchema(() => z.object({ sent: z.boolean() }))
+// Enterprise hard-slim build: Orca Cloud's invite emails were removed (Wave 3). The share stands
+// either way; every invite answers "not sent", as a host without Orca Cloud always did.
 
 export type BotInviteEmail = { to: string; agentName: string }
 
@@ -15,47 +8,11 @@ export type BotInviteCloudCall = <T>(
   operation: (accessToken: string, apiBaseUrl: string) => Promise<T>
 ) => Promise<{ status: 'ok'; value: T } | { status: 'reconnect-required' }>
 
-/** One invite request; a rejected access token throws so the session refreshes and retries once. */
-export async function postBotInvite(
-  apiBaseUrl: string,
-  accessToken: string,
-  invite: BotInviteEmail,
-  fetchImpl: typeof fetch = fetch
-): Promise<boolean> {
-  const response = await fetchImpl(`${apiBaseUrl}/v1/desktop/agent-invites`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${accessToken}` },
-    // One id per send, so the cloud's retry of this request mails once.
-    body: JSON.stringify({ ...invite, requestId: randomUUID() }),
-    redirect: 'error',
-    signal: AbortSignal.timeout(INVITE_TIMEOUT_MS)
-  })
-  if (response.status === 401) {
-    throw new OrcaCloudRequestError(401)
-  }
-  // Past its hourly limit (429), on an older cloud with no such route (404), and in log mode or on
-  // a refusal (sent: false), the email waits for Resend.
-  if (!response.ok) {
-    return false
-  }
-  const answer = InviteAnswer.safeParse(await response.json().catch(() => null))
-  return answer.data?.sent === true
-}
-
 /** Whether the email went out; false (Email not sent yet) on a host with no Orca Cloud. Never
  *  throws, since a share is never refused for its email. */
 export async function sendBotInviteEmail(
-  call: BotInviteCloudCall | null,
-  invite: BotInviteEmail
+  _call: BotInviteCloudCall | null,
+  _invite: BotInviteEmail
 ): Promise<boolean> {
-  if (!call) {
-    return false
-  }
-  try {
-    const result = await call((token, apiBaseUrl) => postBotInvite(apiBaseUrl, token, invite))
-    return result.status === 'ok' && result.value
-  } catch (error) {
-    console.warn('[bots] invite email not sent:', error instanceof Error ? error.message : error)
-    return false
-  }
+  return false
 }

@@ -50,8 +50,6 @@ function stopPluginsAndSessions(
     getWorkspaceCleanupRunner(core.runtime)?.stop()
   }
   // Plugin hosts are forked children; dispose escalates to SIGKILL, and the teardown join keeps Electron from exiting first and orphaning them.
-  core.pluginKillListService?.dispose()
-  core.pluginKillListService = null
   core.pluginMarketplaceService = null
   core.pluginMarketplaceInstaller = null
   core.ensurePluginMarketplaceServices = null
@@ -95,10 +93,11 @@ export function beginDesktopCoreShutdown(
       return false
     }
   )
-  core.desktopPushService?.stop()
   native.afterPushStopped()
-  const { pluginHostShutdown, structuredAgentSessionShutdown } =
-    stopPluginsAndSessions(core, trigger)
+  const { pluginHostShutdown, structuredAgentSessionShutdown } = stopPluginsAndSessions(
+    core,
+    trigger
+  )
   // Wait briefly for ref maintenance instead of killing mid-prune and stranding its lock; an orphan can finish safely.
   const refMaintenanceShutdown = settleWithinMs(
     Promise.all([core.repoMaintenanceShutdown, core.uninstallRepoMaintenanceIdleGate?.()]).then(

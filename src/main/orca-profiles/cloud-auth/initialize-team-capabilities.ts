@@ -1,5 +1,4 @@
 import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-profiles'
-import { readStoredTeamPolicySession } from '../cloud-session/profile-cloud-session-store'
 import { initializeManagedPolicy } from '../managed-policy/managed-policy-state'
 import { initializeActiveTeamProfile } from './active-team-capabilities'
 import { isEnterpriseFeatureEnabled } from '../../../shared/enterprise'
@@ -12,8 +11,7 @@ export async function initializeTeamCapabilities(
     return
   }
   await initializeManagedPolicy()
-  const finish = initializeActiveTeamProfile(userDataPath, profile)
-  if (profile.cloud) {
-    finish(await readStoredTeamPolicySession(profile.id, userDataPath))
-  }
+  // Enterprise hard-slim build: cloud sessions were removed (Wave 3); only the local active
+  // profile gate and the managed policy stay. No stored session is ever read back.
+  initializeActiveTeamProfile(userDataPath, profile)
 }

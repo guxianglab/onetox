@@ -1,19 +1,19 @@
 // Apply this host's persisted sidebar filters to phone pushes, never the shared unread dot or paired-client settings.
 // Main lacks renderer tab state, so sleeping stays renderer-owned; host-local rows need no paired-device ownership map.
 // Missing UI/workspace state and hidden parents with shown lineage children fail open.
-import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
-import type { Worktree } from '../../../../shared/worktree/types'
-import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
+import type { Worktree } from '../../../shared/worktree/types'
+import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import {
   isHiddenByWorkspaceKindSwitch,
   type WorkspaceKindSwitches
-} from '../../../../shared/worktree/visibility/workspace-kinds'
+} from '../../../shared/worktree/visibility/workspace-kinds'
 import {
   EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT,
   isWorkspaceOwnedBySomeoneElse
-} from '../../../../shared/workspace-view/workspace-creator-visibility'
-import type { NotificationSettings } from '../../../../shared/notifications/notification-settings-types'
-import type { RuntimeStore } from '../../construction/runtime-store-contract'
+} from '../../../shared/workspace-view/workspace-creator-visibility'
+import type { NotificationSettings } from '../../../shared/notifications/notification-settings-types'
+import type { RuntimeStore } from '../construction/runtime-store-contract'
 
 export type WorkspaceNotificationMuteDeps = {
   store: Pick<

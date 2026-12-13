@@ -1,5 +1,4 @@
 import { withTestRelayReach } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { clearRelayDialHolds } from '../connections/runtime-environment-relay-link'
 import { ipcMain } from 'electron'
 import {
   bindPairedTeammateView,
@@ -152,7 +151,6 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
       clearRuntimeEnvironmentManualDisconnect(environment.id)
       noteRuntimeEnvironmentConnectRequested(environment.id)
-      clearRelayDialHolds(environment.id)
       return getRuntimeEnvironmentStatus(getUserDataPath(), environment.id, args.timeoutMs, {
         reconnect: true
       })

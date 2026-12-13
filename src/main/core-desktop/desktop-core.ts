@@ -1,17 +1,12 @@
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
-import type { DesktopPushService } from '../runtime/push/desktop-push-service'
 import type { AutomationService } from '../automations/automation-service'
 import type { PluginService } from '../plugins/plugin-service'
-import type { PluginKillListService } from '../plugins/catalog/plugin-kill-list-service'
-import type { PluginInstallStatsService } from '../plugins/catalog/plugin-install-stats-service'
 import type { PluginAutoUpdater } from '../plugins/catalog/plugin-auto-updater'
 import type { PluginUpdateReviewNotices } from '../plugins/catalog/plugin-update-review-notices'
 import type { PluginMarketplaceService } from '../plugins/catalog/plugin-marketplace-service'
 import type { PluginMarketplaceInstaller } from '../plugins/catalog/plugin-marketplace-installer'
 import type { KeybindingService } from '../keybindings/keybinding-service'
-import type { DesktopPairingNotification } from '../../shared/remote-runtime/pairing/desktop-pairing-notification'
-import type { MobileRelayStatusDetail } from '../../shared/remote-runtime/relay/mobile-relay-status'
 import type { Store } from '../persistence/loading-store/store'
 import type { RendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { ServeReadinessPublisher } from '../server/serve-readiness'
@@ -24,10 +19,6 @@ export class DesktopCore {
   runtimeRpc: OrcaRuntimeRpcServer | null = null
   installRemoteManagedAgentHooks?: () => void
   readonly serveReadinessPublisher = new ServeReadinessPublisher()
-  desktopPushService: DesktopPushService | null = null
-  desktopRelayStatus: MobileRelayStatusDetail = { status: 'offline' }
-  pendingUnpairedDeviceAuthFailure = false
-  pendingDesktopPairingNotifications: DesktopPairingNotification[] = []
   uninstallRepoMaintenanceIdleGate: (() => Promise<void>) | null = null
   uninstallHookStatusRepublish: (() => void) | null = null
   repoMaintenanceShutdown: Promise<void> = Promise.resolve()
@@ -35,8 +26,6 @@ export class DesktopCore {
   automations: AutomationService | null = null
   pluginService: PluginService | null = null
   stopTeamPluginPolicy: (() => void) | null = null
-  pluginKillListService: PluginKillListService | null = null
-  pluginInstallStatsService: PluginInstallStatsService | null = null
   pluginMarketplaceService: PluginMarketplaceService | null = null
   pluginMarketplaceInstaller: PluginMarketplaceInstaller | null = null
   ensurePluginMarketplaceServices:

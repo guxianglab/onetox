@@ -1,6 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
 import { getActiveTeamProfileScope } from '../../orca-profiles/cloud-auth/active-team-capabilities'
-import type { OrcaCloudSessionIdentity } from '../../orca-profiles/cloud-session/profile-cloud-session-store'
 
 type TeamProfile = NonNullable<ReturnType<typeof getActiveTeamProfileScope>>
 
@@ -50,7 +49,7 @@ export function takeRequiredPluginFailures(): { pluginKeys: readonly string[]; n
 }
 
 export function getRequiredPluginFailureHeader(
-  identity: OrcaCloudSessionIdentity | undefined
+  identity: { userId: string; cloudProfileId: string } | undefined
 ): string | undefined {
   const active = activeReport()
   if (

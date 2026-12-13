@@ -9,7 +9,7 @@ import type { RuntimeTerminalRead } from '../../../../../shared/terminal/runtime
 import {
   TerminalAgentTurnNews,
   type TerminalAgentTurnNewsItem
-} from '../../../push/notifications/terminal-agent-turn-news'
+} from '../../../notifications/terminal-agent-turn-news'
 import { readCoordinatorMailSnapshot } from '../../db/messages/dispatch-read-mail'
 import { redactWorkerTerminalView } from '../../terminal-authority/views/worker-terminal-redaction'
 import {

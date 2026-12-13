@@ -72,9 +72,6 @@ async function installMainWindowCoreServices(
             marketplace,
             installer,
             ...(state.core.pluginAutoUpdater ? { autoUpdater: state.core.pluginAutoUpdater } : {}),
-            ...(state.core.pluginInstallStatsService
-              ? { installStats: state.core.pluginInstallStatsService }
-              : {}),
             ...(state.core.pluginUpdateReviewNotices
               ? { reviewNotices: state.core.pluginUpdateReviewNotices }
               : {})
@@ -86,27 +83,21 @@ async function installMainWindowCoreServices(
     throw new Error('Main window closed while preparing services')
   }
   automations.start()
-  await attachMainWindowServices(
-    window,
-    store,
-    runtime,
-    undefined,
-    {
-      hostInitialization: deps.hostInitialization,
-      awaitLocalPtyStartup: () => state.localPtyStartupReady,
-      awaitLocalPtyProviderStartup: () => state.localPtyProviderStartupReady,
-      onBeforeRendererReload: ({ ignoreCache, webContentsId }) => {
-        if (window.webContents.id === webContentsId) {
-          deps.markExpectedRendererReload(webContentsId)
-        }
-        deps.recordRendererReload(ignoreCache)
-      },
-      // Recovery did-finish-load must skip orphan sweeping to preserve live PTYs (#5787).
-      isRecoveryReloadInFlight,
-      isServeMode: state.isServeMode,
-      onWorktreeLifecycle: emitPluginWorktreeLifecycle
-    }
-  )
+  await attachMainWindowServices(window, store, runtime, undefined, {
+    hostInitialization: deps.hostInitialization,
+    awaitLocalPtyStartup: () => state.localPtyStartupReady,
+    awaitLocalPtyProviderStartup: () => state.localPtyProviderStartupReady,
+    onBeforeRendererReload: ({ ignoreCache, webContentsId }) => {
+      if (window.webContents.id === webContentsId) {
+        deps.markExpectedRendererReload(webContentsId)
+      }
+      deps.recordRendererReload(ignoreCache)
+    },
+    // Recovery did-finish-load must skip orphan sweeping to preserve live PTYs (#5787).
+    isRecoveryReloadInFlight,
+    isServeMode: state.isServeMode,
+    onWorktreeLifecycle: emitPluginWorktreeLifecycle
+  })
   if (window.isDestroyed() || state.mainWindow !== window || state.isQuitting) {
     throw new Error('Main window closed while preparing services')
   }

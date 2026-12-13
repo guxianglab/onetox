@@ -2,11 +2,18 @@
 // server over Relay, signing in with the device key that share keeps. Its environment's endpoint
 // carries a token naming the share in place of a device token, so the paired path signs in by key.
 import type { PairedE2EEDeviceKeyCredential } from '../e2ee/paired-e2ee-client-handshake'
-import type { RuntimeRelayCredentialStore } from '../control/remote-runtime-relay-authenticated-channel'
+import type { SharedHostLinkEntry } from '../relay/client/shared-host-relay-link'
 import type { KnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
 import type { PairedRuntimeConnection } from './paired-runtime-connection'
 import type { PairingRelay } from './mobile-relay-pairing-offer'
 import { runtimeRelayEndpoint } from './runtime-relay-endpoint'
+
+/** Enterprise hard-slim build: the relay dialer was removed; the kept-share model still names
+ *  this store shape (the share's relay invite and resume credential kept with its entry). */
+export type RuntimeRelayCredentialStore = {
+  entry: () => SharedHostLinkEntry | undefined
+  save: (entry: SharedHostLinkEntry) => void
+}
 
 const SHARED_HOST_TOKEN_PREFIX = 'shared-host:'
 

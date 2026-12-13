@@ -1,281 +1,104 @@
-import { createHash, randomUUID } from 'node:crypto'
 import type {
   SkillCloudDownloadGrant,
   SkillCloudInstallTarget,
-  SkillCloudOwnedShare,
   SkillCloudOperation,
   SkillCloudOptions,
+  SkillCloudOwnedShare,
   SkillCloudPackageDetails,
   SkillCloudPublishRequest,
   SkillCloudPublishResult,
   SkillCloudShare,
   SkillCloudVersion
 } from '../../../shared/skills/sharing/skill-cloud-contract'
-import { resolveArtifactCloudApiUrl } from '../../artifacts/artifact-cloud-config'
-import { runSkillCloudOperation } from './skill-cloud-auth'
-import { uploadSkillPackageToSignedPolicy } from './skill-cloud-direct-upload'
-import { skillCloudRequest } from './skill-cloud-request'
-import { SkillCloudRequestError } from './skill-cloud-request-error'
 
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
-
-function publishUploadIdempotencyKey(request: SkillCloudPublishRequest): string {
-  return (
-    request.idempotencyKey ??
-    createHash('sha256').update(`${request.packageId}\0${request.archiveSha256}`).digest('hex')
-  )
-}
-
-function id(value: string): string {
-  if (!ID_PATTERN.test(value)) {
-    throw new Error('skill-cloud-id-invalid')
+function unshareable(): { status: 'unconfigured'; message: string } {
+  return {
+    status: 'unconfigured',
+    // Enterprise hard-slim build: the Orca Cloud package routes were removed, so no request
+    // is ever issued. The CLI and renderer surface this as "sharing is not configured".
+    message: 'Skill cloud sharing is not available in this build.'
   }
-  return encodeURIComponent(value)
 }
 
+/**
+ * Enterprise hard-slim build: the Orca Cloud skill-package routes were removed (Wave 3).
+ * The method surface stays so the runtime skill commands and IPC handlers keep typechecking;
+ * every operation answers `unconfigured` and nothing in this class touches the network.
+ */
 export class SkillCloudService {
-  constructor(private readonly userDataPath: string) {}
+  constructor(_userDataPath: string) {}
 
   async publish(
-    request: SkillCloudPublishRequest
+    _request: SkillCloudPublishRequest
   ): Promise<SkillCloudOperation<SkillCloudPublishResult>> {
-    const version = await this.publishVersion(request)
-    if (version.status !== 'ok') {
-      return version
-    }
-    const share = await this.createShare(version.value.packageId, request)
-    return share.status === 'ok'
-      ? { status: 'ok', value: { version: version.value, share: share.value } }
-      : share
+    return unshareable()
   }
 
   publishVersion(
-    request: SkillCloudPublishRequest
+    _request: SkillCloudPublishRequest
   ): Promise<SkillCloudOperation<SkillCloudVersion>> {
-    return this.withAuth(request, async (token, apiUrl) => {
-      let upload: {
-        upload: {
-          id: string
-          policy: { url: string; fields: Record<string, string>; expiresAt: string }
-        }
-      }
-      try {
-        upload = await skillCloudRequest<typeof upload>({
-          apiUrl,
-          authToken: token,
-          path: '/v1/skill-packages/uploads',
-          method: 'POST',
-          body: {
-            expectedArchiveSha256: request.archiveSha256,
-            expectedCompressedBytes: request.compressedBytes
-          },
-          idempotencyKey: publishUploadIdempotencyKey(request),
-          signal: request.signal
-        })
-      } catch (error) {
-        const existing = await skillCloudRequest<{ package: SkillCloudPackageDetails }>({
-          apiUrl,
-          authToken: token,
-          path: `/v1/skill-packages/${id(request.packageId)}`,
-          signal: request.signal
-        }).catch(() => null)
-        const published = existing?.package.versions.find(
-          (version) =>
-            version.archiveSha256 === request.archiveSha256 &&
-            version.compressedBytes === request.compressedBytes
-        )
-        if (published) {
-          return published
-        }
-        throw error
-      }
-      await uploadSkillPackageToSignedPolicy({
-        policy: upload.upload.policy,
-        archivePath: request.archivePath,
-        expectedBytes: request.compressedBytes,
-        signal: request.signal,
-        onProgress: (bytesSent) =>
-          request.onProgress?.({
-            phase: 'uploading',
-            bytesSent,
-            totalBytes: request.compressedBytes
-          })
-      })
-      request.onProgress?.({
-        phase: 'finalizing',
-        bytesSent: request.compressedBytes,
-        totalBytes: request.compressedBytes
-      })
-      const finalized: { version: SkillCloudVersion } = await skillCloudRequest<{
-        version: SkillCloudVersion
-      }>({
-        apiUrl,
-        authToken: token,
-        path: `/v1/skill-packages/uploads/${id(upload.upload.id)}/finalize`,
-        method: 'POST',
-        body: { releaseNotes: request.releaseNotes },
-        idempotencyKey: upload.upload.id,
-        signal: request.signal
-      })
-      if (finalized.version.packageId !== request.packageId) {
-        throw new Error('skill-cloud-published-package-mismatch')
-      }
-      return finalized.version
-    })
+    return Promise.resolve(unshareable())
   }
 
   createShare(
-    packageId: string,
-    request: SkillCloudOptions & {
+    _packageId: string,
+    _request: SkillCloudOptions & {
       pinnedVersionId?: string
       idempotencyKey?: string
       signal?: AbortSignal
     }
   ): Promise<SkillCloudOperation<SkillCloudShare>> {
-    return this.withAuth(request, async (token, apiUrl) => {
-      const shared = await skillCloudRequest<{ share: SkillCloudShare }>({
-        apiUrl,
-        authToken: token,
-        path: `/v1/skill-packages/${id(packageId)}/shares`,
-        method: 'POST',
-        body: {
-          pinnedVersionId: request.pinnedVersionId
-        },
-        idempotencyKey: request.idempotencyKey ?? randomUUID(),
-        signal: request.signal
-      })
-      return shared.share
-    })
+    return Promise.resolve(unshareable())
   }
 
   resolveShare(
-    shareId: string,
-    options: SkillCloudOptions
+    _shareId: string,
+    _options: SkillCloudOptions
   ): Promise<SkillCloudOperation<{ id: string; version: SkillCloudVersion }>> {
-    return this.withoutAuth(options, async (apiUrl) => {
-      const result = await skillCloudRequest<{
-        share: { id: string; version: SkillCloudVersion }
-      }>({ apiUrl, path: `/v1/skill-shares/${id(shareId)}` })
-      return result.share
-    })
+    return Promise.resolve(unshareable())
   }
 
   createDownloadGrant(
-    shareId: string,
-    options: SkillCloudOptions & { versionId?: string; installTarget?: SkillCloudInstallTarget }
+    _shareId: string,
+    _options: SkillCloudOptions & { versionId?: string; installTarget?: SkillCloudInstallTarget }
   ): Promise<SkillCloudOperation<SkillCloudDownloadGrant>> {
-    return this.withoutAuth(options, (apiUrl) =>
-      skillCloudRequest<SkillCloudDownloadGrant>({
-        apiUrl,
-        path: `/v1/skill-shares/${id(shareId)}/download-grants`,
-        method: 'POST',
-        body: {
-          ...(options.versionId ? { versionId: options.versionId } : {}),
-          ...(options.installTarget ? { installTarget: options.installTarget } : {})
-        }
-      })
-    )
+    return Promise.resolve(unshareable())
   }
 
   createPackageVersionDownloadGrant(
-    packageId: string,
-    versionId: string,
-    options: SkillCloudOptions & { installTarget?: SkillCloudInstallTarget }
+    _packageId: string,
+    _versionId: string,
+    _options: SkillCloudOptions & { installTarget?: SkillCloudInstallTarget }
   ): Promise<SkillCloudOperation<SkillCloudDownloadGrant>> {
-    return this.withAuth(options, (token, apiUrl) =>
-      skillCloudRequest<SkillCloudDownloadGrant>({
-        apiUrl,
-        authToken: token,
-        path: `/v1/skill-packages/${id(packageId)}/versions/${id(versionId)}/download-grants`,
-        method: 'POST',
-        body: options.installTarget ? { installTarget: options.installTarget } : {}
-      })
-    )
+    return Promise.resolve(unshareable())
   }
 
   getPackage(
-    packageId: string,
-    options: SkillCloudOptions
+    _packageId: string,
+    _options: SkillCloudOptions
   ): Promise<SkillCloudOperation<SkillCloudPackageDetails>> {
-    return this.withAuth(options, async (token, apiUrl) => {
-      const result = await skillCloudRequest<{ package: SkillCloudPackageDetails }>({
-        apiUrl,
-        authToken: token,
-        path: `/v1/skill-packages/${id(packageId)}`
-      })
-      return result.package
-    })
+    return Promise.resolve(unshareable())
   }
 
   /** Id of the caller's live package with this name; null when the name is free. */
-  findOwnedPackageId(name: string, options: SkillCloudOptions) {
-    return this.withAuth(options, async (token, apiUrl) => {
-      const found = await skillCloudRequest<{ package: { id: string } }>({
-        apiUrl,
-        authToken: token,
-        path: `/v1/skill-packages/by-name/${encodeURIComponent(name)}`
-      }).catch((error: unknown) => {
-        // Why: any 404, so an API without this route still publishes the first share.
-        if (error instanceof SkillCloudRequestError && error.statusCode === 404) {
-          return null
-        }
-        throw error
-      })
-      return found?.package.id ?? null
-    })
+  findOwnedPackageId(_name: string, _options: SkillCloudOptions) {
+    return Promise.resolve<SkillCloudOperation<string | null>>(unshareable())
   }
 
   listOwnedShares(
-    options: SkillCloudOptions
+    _options: SkillCloudOptions
   ): Promise<SkillCloudOperation<SkillCloudOwnedShare[]>> {
-    return this.withAuth(options, async (token, apiUrl) => {
-      const result = await skillCloudRequest<{ shares: SkillCloudOwnedShare[] }>({
-        apiUrl,
-        authToken: token,
-        path: '/v1/skill-shares'
-      })
-      return result.shares
-    })
+    return Promise.resolve(unshareable())
   }
 
-  revokeShare(shareId: string, options: SkillCloudOptions): Promise<SkillCloudOperation<void>> {
-    return this.withAuth(options, (token, apiUrl) =>
-      skillCloudRequest<void>({
-        apiUrl,
-        authToken: token,
-        path: `/v1/skill-shares/${id(shareId)}`,
-        method: 'DELETE'
-      })
-    )
+  revokeShare(_shareId: string, _options: SkillCloudOptions): Promise<SkillCloudOperation<void>> {
+    return Promise.resolve(unshareable())
   }
 
-  deletePackage(packageId: string, options: SkillCloudOptions): Promise<SkillCloudOperation<void>> {
-    return this.withAuth(options, (token, apiUrl) =>
-      skillCloudRequest<void>({
-        apiUrl,
-        authToken: token,
-        path: `/v1/skill-packages/${id(packageId)}`,
-        method: 'DELETE'
-      })
-    )
-  }
-
-  private withAuth<T>(
-    options: SkillCloudOptions,
-    operation: (token: string, apiUrl: string) => Promise<T>
-  ): Promise<SkillCloudOperation<T>> {
-    return runSkillCloudOperation({
-      userDataPath: this.userDataPath,
-      options,
-      operation
-    })
-  }
-
-  private async withoutAuth<T>(
-    options: SkillCloudOptions,
-    operation: (apiUrl: string) => Promise<T>
-  ): Promise<SkillCloudOperation<T>> {
-    const value = await operation(resolveArtifactCloudApiUrl(options.apiUrl))
-    return { status: 'ok', value }
+  deletePackage(
+    _packageId: string,
+    _options: SkillCloudOptions
+  ): Promise<SkillCloudOperation<void>> {
+    return Promise.resolve(unshareable())
   }
 }

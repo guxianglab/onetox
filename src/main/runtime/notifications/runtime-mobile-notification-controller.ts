@@ -1,33 +1,32 @@
-import { agentSessionExecutionLocationsEqual } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import {
-  NotificationAttentionReadFrontiers,
-  notificationWasAcknowledged
-} from '../../../../shared/notifications/notification-attention-acknowledgement'
+// Enterprise hard-slim build: the mobile push gateway and its dismissal/presence stores were
+// removed with `runtime/push` (Wave 3). This controller keeps the retained notification core:
+// the desktop banner and sound, the runtime event fan-out (renderer subscriptions), the replay
+// buffer for reconnecting clients, and attention read-frontiers for teammate read marks.
+// Push registration, phone coverage and dismissal reconciliation remain as fail-closed stubs.
+import { NotificationAttentionReadFrontiers } from '../../../shared/notifications/notification-attention-acknowledgement'
 import {
   getEffectiveNotificationSoundId,
   type NotificationAttentionAcknowledgement,
   type NotificationSettings
-} from '../../../../shared/notifications/notification-settings-types'
-import { reserveNotificationCooldown } from '../../../../shared/notifications/notification-burst-cooldown'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { AgentStatusState } from '../../../../shared/agent-status/contracts/agent-status-types'
+} from '../../../shared/notifications/notification-settings-types'
+import { reserveNotificationCooldown } from '../../../shared/notifications/notification-burst-cooldown'
+import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
+import type { AgentStatusState } from '../../../shared/agent-status/contracts/agent-status-types'
 import type {
   StructuredAttentionOrigin,
   StructuredAttentionState
-} from '../../../../shared/agent-session/view/agent-session-attention'
+} from '../../../shared/agent-session/view/agent-session-attention'
 import type {
   MobilePushTestResult,
   MobilePushRegisterInput,
   MobilePushRegisterResult
-} from '../../../../shared/notifications/mobile-push-contract'
+} from '../../../shared/notifications/mobile-push-contract'
 import { MobileNotificationReplayBuffer } from './mobile-notification-replay'
-// Shared contract, not the dispatcher: phones typecheck this file and must not pull in Node timers.
-import type { NotificationPushCoverageRequest as PushCoverageRequest } from '../../../../shared/rpc-contract/notifications/notifications-params'
-import { notifyRuntimeListeners } from '../../events/runtime-listener-delivery'
-import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
-import { MobileNotificationDismissalStore } from './mobile-notification-dismissal-store'
-import { DesktopClientPresenceTracker } from './desktop-client-presence-tracker'
-import type { DeliveredNotificationIdentity } from '../../../../shared/notifications/mobile-notification-identity'
+// Shared contract, not the dispatcher: clients typecheck this file and must not pull in Node timers.
+import type { NotificationPushCoverageRequest as PushCoverageRequest } from '../../../shared/rpc-contract/notifications/notifications-params'
+import { notifyRuntimeListeners } from '../events/runtime-listener-delivery'
+import { getRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
+import type { DeliveredNotificationIdentity } from '../../../shared/notifications/mobile-notification-identity'
 
 export type MobileNotificationDispatchEvent = {
   type: 'notification'
@@ -40,9 +39,9 @@ export type MobileNotificationDispatchEvent = {
   body: string
   worktreeId?: string
   workspaceExecutionHostId?: ExecutionHostId | null
-  /** The pane the phone opens on tap; old phones ignore it and open the workspace's default tab. */
+  /** The pane the client opens on tap; old clients ignore it and open the workspace's default tab. */
   paneKey?: string
-  /** See `NotificationDispatchRequest.executionHost`; old phones ignore it and open the desktop's. */
+  /** See `NotificationDispatchRequest.executionHost`; old clients ignore it and open the desktop's. */
   executionHost?: `runtime:${string}`
   notificationId?: string
   notificationSeq?: number
@@ -66,7 +65,7 @@ export type MobileNotificationEvent =
   | MobileNotificationDispatchEvent
   | MobileNotificationDismissEvent
 
-/** The desktop push service, once it exists; absent on hosts that never started one. */
+/** A push gateway, once registered; enterprise builds never set one, so every call fails closed. */
 export type MobilePushRegistrar = {
   test(deviceId: string): Promise<MobilePushTestResult>
   register(input: MobilePushRegisterInput): Promise<MobilePushRegisterResult>
@@ -94,72 +93,58 @@ export class RuntimeMobileNotificationController {
   private readonly listeners = new Set<(event: MobileNotificationEvent) => void>()
   private readonly legacyCooldown = new Map<string, number>()
   private readonly replay = new MobileNotificationReplayBuffer()
-  private pushRegistrar: MobilePushRegistrar | null = null
-  private dismissalStore: MobileNotificationDismissalStore | null = null
-  private readonly desktopClients = new DesktopClientPresenceTracker()
 
-  configureDismissalStore(userDataPath: string): void {
-    this.dismissalStore = new MobileNotificationDismissalStore(userDataPath)
+  configureDismissalStore(_userDataPath: string): void {
+    // No phone dismissal store in enterprise builds.
   }
 
   /** Waits for the pending dismissal write without closing the store. */
   flushDismissals(): Promise<void> {
-    return this.dismissalStore?.flush() ?? Promise.resolve()
+    return Promise.resolve()
   }
 
   closeDismissals(): Promise<void> {
-    return this.dismissalStore?.close() ?? Promise.resolve()
+    return Promise.resolve()
   }
 
   reconcileDismissedPushes(
-    delivered: readonly DeliveredNotificationIdentity[]
+    _delivered: readonly DeliveredNotificationIdentity[]
   ): DeliveredNotificationIdentity[] {
-    return this.dismissalStore?.reconcile(delivered) ?? []
+    return []
   }
 
-  setPushRegistrar(registrar: MobilePushRegistrar | null): void {
-    this.pushRegistrar = registrar
+  setPushRegistrar(_registrar: MobilePushRegistrar | null): void {
+    // No push gateway in enterprise builds; registration answers below fail closed.
   }
 
-  async registerPushDevice(input: MobilePushRegisterInput): Promise<MobilePushRegisterResult> {
-    return (
-      (await this.pushRegistrar?.register(input)) ?? {
-        registered: false,
-        reason: 'gateway_unreachable'
-      }
-    )
+  async registerPushDevice(_input: MobilePushRegisterInput): Promise<MobilePushRegisterResult> {
+    return { registered: false, reason: 'gateway_unreachable' }
   }
 
-  async testPushDevice(deviceId: string): Promise<MobilePushTestResult> {
-    return (await this.pushRegistrar?.test(deviceId)) ?? { accepted: false, reason: 'unavailable' }
+  async testPushDevice(_deviceId: string): Promise<MobilePushTestResult> {
+    return { accepted: false, reason: 'unavailable' }
   }
 
-  async unregisterPushDevice(deviceId: string): Promise<{ unregistered: boolean }> {
-    return (await this.pushRegistrar?.unregister(deviceId)) ?? { unregistered: false }
+  async unregisterPushDevice(_deviceId: string): Promise<{ unregistered: boolean }> {
+    return { unregistered: false }
   }
 
-  /** The subset of these phones this host pushes itself; empty when it pushes none. */
-  async coveredPushTokenDigests(request: PushCoverageRequest): Promise<string[]> {
-    return (await this.pushRegistrar?.coveredTokenDigests(request)) ?? []
+  /** The subset of these phones this host pushes itself; none, without a gateway. */
+  async coveredPushTokenDigests(_request: PushCoverageRequest): Promise<string[]> {
+    return []
   }
 
   /** `bindForget` runs for a connection without a live report, before it is recorded. */
   reportDesktopClientPresence(
-    connectionId: string,
-    away: boolean,
-    bindForget: (forget: () => void) => void
+    _connectionId: string,
+    _away: boolean,
+    _bindForget: (forget: () => void) => void
   ): void {
-    if (!this.desktopClients.has(connectionId)) {
-      bindForget(() => this.desktopClients.forget(connectionId))
-    }
-    this.desktopClients.report(connectionId, away, Date.now())
+    // No phone presence tracking in enterprise builds; every host reads as desktop-present.
   }
 
-  // Unknown must not silence phones; require fresh desktop/local activity. Headless serves use attached desktops, whose silence means away (#31570).
+  // Unknown must not silence clients; without presence tracking the desktop surface decides alone (#31570).
   private resolveDesktopAway(): boolean | undefined {
-    if (this.desktopClients.anyPresent(Date.now())) {
-      return false
-    }
     const surface = getRuntimeDesktopSurface()
     return surface.isAwayForMobileNotifications ? surface.isAwayForMobileNotifications() : true
   }
@@ -197,15 +182,6 @@ export class RuntimeMobileNotificationController {
       }
     }
     const seq = this.replay.record(event)
-    try {
-      this.dismissalStore?.record({
-        ...event,
-        notificationSeq: seq,
-        notificationEpoch: this.replay.epoch
-      })
-    } catch {
-      console.warn('[notifications] Could not persist dismissal recovery state')
-    }
     notifyRuntimeListeners(
       this.listeners,
       (listener) =>
@@ -227,23 +203,7 @@ export class RuntimeMobileNotificationController {
   }
 
   dismiss(notificationId: string): void {
-    // Reads rebuild ids for alerts that never went out (chat panes, silenced workers); each would cost a silent push.
-    if (this.dismissalStore && !this.dismissalStore.hasLiveDelivery(notificationId)) {
-      return
-    }
     this.dispatch({ type: 'dismiss', notificationId })
-  }
-
-  private retireDelivery(delivery: DeliveredNotificationIdentity): void {
-    this.dispatch({
-      type: 'dismiss',
-      notificationId: delivery.notificationId,
-      dismissedDelivery: {
-        notificationId: delivery.notificationId,
-        notificationEpoch: delivery.notificationEpoch,
-        notificationSeq: delivery.notificationSeq
-      }
-    })
   }
 
   acknowledgeAttention(
@@ -251,33 +211,10 @@ export class RuntimeMobileNotificationController {
     executionHost?: MobileNotificationDispatchEvent['executionHost']
   ): void {
     this.attentionReads.accept(acknowledgement, executionHost)
-    for (const delivery of this.dismissalStore?.liveDeliveries() ?? []) {
-      if (
-        notificationWasAcknowledged(
-          { ...delivery, origin: delivery.structuredOrigin },
-          acknowledgement,
-          executionHost
-        )
-      ) {
-        this.retireDelivery(delivery)
-      }
-    }
   }
 
-  reconcileStructuredPromptAttention(state: StructuredAttentionState): void {
-    const pending = new Set(state.pendingPromptIds)
-    for (const delivery of this.dismissalStore?.liveDeliveries() ?? []) {
-      const origin = delivery.structuredOrigin
-      if (
-        origin?.cause.kind === 'prompt' &&
-        origin.sessionId === state.sessionId &&
-        agentSessionExecutionLocationsEqual(origin.scope, state.scope) &&
-        delivery.executionHost === state.executionHost &&
-        !pending.has(origin.cause.promptId)
-      ) {
-        this.retireDelivery(delivery)
-      }
-    }
+  reconcileStructuredPromptAttention(_state: StructuredAttentionState): void {
+    // Retirements were driven by the phone dismissal store, which enterprise builds never keep.
   }
 
   async dispatchPlugin(input: {
@@ -291,15 +228,15 @@ export class RuntimeMobileNotificationController {
     try {
       delivered = getRuntimeDesktopSurface().showNotification({ title, body })
     } catch {
-      // Headless runtimes still relay the notification to mobile clients.
+      // Headless runtimes still relay the notification to connected clients.
     }
     this.dispatch({ type: 'notification', source: 'plugin', title, body })
     return { delivered }
   }
 
   /**
-   * A banner here and a push to phones, under the notifications switch, once per cooldown for each id.
-   * Phones get the 'plugin' source, which every gateway takes and which carries no agent state.
+   * A desktop banner, under the notifications switch, once per cooldown for each id. The event
+   * also fans out to connected clients, which render their own surfaces from it.
    */
   dispatchOwnerNotice(
     notice: OwnerNotice,
@@ -326,7 +263,7 @@ export class RuntimeMobileNotificationController {
       try {
         getRuntimeDesktopSurface().showNotification({ title, body, sound, worktreeId, paneKey })
       } catch {
-        // Headless runtimes still relay the notice to phones.
+        // Headless runtimes still relay the notice to connected clients.
       }
     }
     if (notice.phone === false) {
