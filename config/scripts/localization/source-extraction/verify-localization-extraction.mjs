@@ -109,7 +109,7 @@ export function collectKeyLiterals(sourceText, evidence) {
   return evidence
 }
 
-async function collectSourceKeyEvidence(root) {
+export async function collectSourceKeyEvidence(root) {
   const evidence = { literals: new Set(), dynamicPrefixes: new Set() }
   for (const file of await collectSourceFiles(root, path.join(root, KEY_LITERAL_SCAN_ROOT))) {
     collectKeyLiterals(await fs.readFile(file, 'utf8'), evidence)
