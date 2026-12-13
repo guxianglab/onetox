@@ -26,10 +26,7 @@ export function isFrozenOrcadSourceSessionPartition(
   return false
 }
 
-export function visibleRepos(
-  store: CatalogStore,
-  _getUserDataPath = appUserDataPath
-): Repo[] {
+export function visibleRepos(store: CatalogStore, _getUserDataPath = appUserDataPath): Repo[] {
   return store.getRepos()
 }
 
@@ -53,7 +50,7 @@ export function visibleFolderWorkspace(
   folderWorkspaceId: string,
   _getUserDataPath = appUserDataPath
 ): FolderWorkspace | null {
-  return store.getFolderWorkspace(folderWorkspaceId)
+  return store.getFolderWorkspace(folderWorkspaceId) ?? null
 }
 
 export function visibleProjectHostSetups(

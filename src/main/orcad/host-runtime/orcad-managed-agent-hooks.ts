@@ -1,9 +1,6 @@
-import { hydrateAgentCliShellPath } from '../../agent-hooks/installation/local-agent-cli-presence'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { adoptLoginShellAgentHomes } from '../../agent-hooks/installation/agent-home-login-shell'
-import {
-  isAgentStatusHooksEnabled
-} from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
+import { isAgentStatusHooksEnabled } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { reconcileStartupManagedAgentHooks } from '../../agent-hooks/installation/managed-agent-hook-startup'
 import { refreshInstalledOpenCodeStatusPlugins } from '../../opencode/status-hooks/opencode-status-plugin-startup-refresh'
 import type { ProfilePreferences } from '../../persistence/loading-store/profile-preferences/profile-preferences'

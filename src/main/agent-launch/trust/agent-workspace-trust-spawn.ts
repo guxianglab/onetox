@@ -87,10 +87,8 @@ export function applyAgentWorkspaceTrustToSpawn(
   }
   return applyAgentWorkspaceTrust(preset, workspacePath, {
     env: args.env,
-    claudeAuth: args.claudeAuth,
     wslDistro: args.wslDistro,
-    connectionId: args.connectionId,
-    codexHome: args.codexHome
+    connectionId: args.connectionId
   }).then((fields) => {
     if (fields.agentWorkspaceTrust) {
       args.spawnOptions.agentWorkspaceTrust = fields.agentWorkspaceTrust
@@ -111,7 +109,6 @@ export async function applyStructuredCodexWorkspaceTrust(args: {
   }
   await applyAgentWorkspaceTrust('codex', args.workspacePath, {
     env: args.launchEnv,
-    claudeAuth: null,
     wslDistro: null,
     connectionId: null,
     codexHome: args.codexHome

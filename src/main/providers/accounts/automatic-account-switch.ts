@@ -1,13 +1,7 @@
 import type { OrderedAccountProvider } from '../../../shared/agent-accounts/provider-account-order'
-import type {
-  AutomaticAccountSwitchSettings
-} from '../../../shared/settings/host-owned-settings'
-import type {
-  AutomaticAccountSwitchCut,
-  AutomaticAccountSwitchResult
-} from './automatic-switch-adapter'
+import type { AutomaticAccountSwitchSettings } from '../../../shared/settings/host-owned-settings'
+import type { AutomaticAccountSwitchCut } from './automatic-switch-adapter'
 
-export { sameAutomaticSwitchSettings, type AccountSwitchSettings, type ManagedAccountLane }
 export type { AutomaticAccountSwitchCut }
 export type AutomaticAccountSwitchRequest = {
   provider: OrderedAccountProvider

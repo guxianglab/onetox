@@ -76,8 +76,7 @@ async function executeParsedSkillBundleInstallRequest(
       dependencies.authority
     )
     ingress = await resolveIngress(request, dependencies)
-    const detectedProviders =
-      request.providers ?? (await dependencies.detectProviders())
+    const detectedProviders = request.providers ?? (await dependencies.detectProviders())
     const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
     return await installSkillBundle({
       operationId: request.operationId,
@@ -98,7 +97,6 @@ async function executeParsedSkillBundleInstallRequest(
       destinationIdentity: destination.destinationIdentity,
       hostIdentity: dependencies.authority.environmentId,
       expectedArchiveSha256: request.package.archiveSha256,
-      filesystem,
       signal: dependencies.signal,
       onProgress: dependencies.onProgress
     })

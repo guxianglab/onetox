@@ -23,6 +23,7 @@ import { mcpHostServerNameOfEntry, type McpAgentFileEntry } from './mcp-agent-fi
 
 /** A TOML basic string literal for `value`, with the spec's escapes. */
 function tomlString(value: string): string {
+  // oxlint-disable-next-line no-control-regex -- TOML basic string escaping requires matching ASCII control chars.
   const escaped = value.replace(/[\\"\u0000-\u001f\u007f]/g, (character) => {
     switch (character) {
       case '\\':
@@ -50,10 +51,7 @@ export type McpAgentFileFormat = 'toml' | 'json'
 
 /** The servers' table in each agent's file. */
 const SERVERS_KEY: Record<McpFileAgent, string> = {
-  grok: 'mcp_servers',
-  cursor: 'mcpServers',
-  droid: 'mcpServers',
-  antigravity: 'mcpServers'
+  opencode: 'mcp'
 }
 
 export type McpAgentFileEdit = {
@@ -64,10 +62,10 @@ export type McpAgentFileEdit = {
 
 /** How the entry is spelled in the agent's file: Droid wants its transport named. */
 export function mcpAgentFileValue(
-  agent: McpFileAgent,
+  _agent: McpFileAgent,
   entry: McpAgentFileEntry
 ): Record<string, unknown> {
-  return agent === 'droid' ? { type: 'stdio', ...entry } : { ...entry }
+  return { ...entry }
 }
 
 /** The file's server names; null when the text doesn't parse as its format. */

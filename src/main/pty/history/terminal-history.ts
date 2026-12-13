@@ -229,8 +229,7 @@ export function injectHistoryEnv(
 
   const worktreeHash = hashWorktreeId(worktreeId)
 
-  const wslInfo = process.platform === 'win32' ? parseWslPath(cwd) : null
-  const wslDistro = wslInfo?.distro ?? options.wslDistro?.trim()
+  const wslDistro = options.wslDistro?.trim()
   const histDir = ensureHistoryDir(worktreeHash, wslDistro)
   if (!histDir) {
     return result

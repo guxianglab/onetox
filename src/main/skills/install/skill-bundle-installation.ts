@@ -152,11 +152,7 @@ export async function installSkillBundle(
   }).destinationRoot
   await mkdir(destinationRoot, { recursive: true })
   const stateDirectory = join(input.orcaStateDirectory, 'skill-installs')
-  const recovery = await beginSkillExtractionRecovery(
-    stateDirectory,
-    destinationRoot,
-    input.wslDistro
-  )
+  const recovery = await beginSkillExtractionRecovery(stateDirectory, destinationRoot)
   const extractionPath = recovery.extractionPath
   try {
     const extracted = await extractSkillBundleArchive({

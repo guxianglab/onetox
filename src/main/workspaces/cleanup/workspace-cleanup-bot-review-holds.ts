@@ -86,19 +86,9 @@ export function parseGitHubPrUrl(raw: string | undefined): GitHubPrIdentity | nu
 }
 
 function attachmentSourceContextRepo(
-  attachment: WorkspaceAttachment
+  _attachment: WorkspaceAttachment
 ): { host: string; owner: string; repo: string } | null {
-  const identity = attachment.taskSourceContext?.providerIdentity
-  if (!identity || identity.provider !== 'github') {
-    return null
-  }
-  const owner = identity.owner?.trim().toLowerCase()
-  const repo = identity.repo?.trim().toLowerCase()
-  if (!owner || !repo) {
-    return null
-  }
-  const host = (identity.host?.trim() || 'github.com').toLowerCase()
-  return { host, owner, repo }
+  return null
 }
 
 function readCachedReviewPREntry(

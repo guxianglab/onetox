@@ -80,7 +80,7 @@ export async function discoverModelsLocal(
     planned.plan.env,
     input.options.wslDistro ? 'linux' : process.platform
   )
-  return (await discoverModelsOnce(probe, spec, planned.plan, env)).result
+  return discoverModelsOnce(probe, spec, planned.plan, env)
 }
 
 async function discoverModelsOnce(

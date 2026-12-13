@@ -1,5 +1,5 @@
 import { readdir } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
 import {
   acquireSkillInstallLock,
@@ -223,7 +223,7 @@ async function recoverPendingSkillTransactionsUnobserved(
       const filesystem = nativeSkillInstallFilesystem
       // Authorize replay from journal roots before touching disk; they are its sole containment evidence.
       if (deleteJournal) {
-        deleteJournal.allowedRoots.forEach((root) => filesystem.authorizeRoots(root))
+        filesystem.authorizeRoots?.(deleteJournal.allowedRoots)
       }
       if (removalJournal) {
         await recoverSkillRemovalTransaction(

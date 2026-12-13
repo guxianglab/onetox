@@ -312,5 +312,3 @@ export async function spawnUnifiedPty(
     file
   )
 }
-
-registerWslConsolePtyBackend(spawnUnifiedPty)

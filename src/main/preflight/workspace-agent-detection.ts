@@ -4,7 +4,6 @@ import type { ProjectLaunchContext } from '../../shared/rpc-contract/preflight/p
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { WORKSPACE_ON_OTHER_RUNTIME } from '../../shared/remote-runtime/protocol/preflight-runtime-capabilities'
-import { refreshAtRestCommandContext } from '../native-chat/agent-session-wire/options/at-rest-command-context'
 import { captureHostShellEnvironment } from '../runtime/agent-session/environment/structured-agent-shell-environment'
 import {
   getRepoExecutionHostId,
@@ -34,6 +33,7 @@ import { SshHostNotServedError } from '../providers/ssh-host-not-served-error'
 import {
   detectInstalledAgentsWithShellPathHydration,
   refreshShellPathAndDetectAgents,
+  type PreflightRuntimeContext,
   type RefreshAgentsResult
 } from './agent-detection'
 import {
@@ -192,7 +192,7 @@ export async function detectAgentsOnHost(
   if (host.kind === 'ssh') {
     throw new SshHostNotServedError(host.connectionId)
   }
-  return detectInstalledAgentsWithShellPathHydration(options)
+  return detectInstalledAgentsWithShellPathHydration(host.context, options)
 }
 
 /** Background detection needs no host wake now that WSL hosting is gone. */
@@ -207,9 +207,7 @@ export async function refreshAgentsOnHost(
     throw new SshHostNotServedError(host.connectionId)
   }
   const refresh = async (): Promise<RefreshAgentsResult> =>
-    options
-      ? refreshShellPathAndDetectAgents(options)
-      : refreshShellPathAndDetectAgents()
+    options ? refreshShellPathAndDetectAgents(options) : refreshShellPathAndDetectAgents()
   const result = await captureHostShellEnvironment(refresh)
   notifyAgentsRefreshedOnHost(userInitiated)
   return result

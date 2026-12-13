@@ -97,7 +97,6 @@ export function killWindowsPrecheckProcessTree(child: ChildProcess): void {
     childProcessHasExited(child) ||
     !admitSelfInitiatedTreeKill({
       pid,
-      site: 'automation-precheck-timeout',
       scope: 'win-taskkill-tree'
     })
   ) {

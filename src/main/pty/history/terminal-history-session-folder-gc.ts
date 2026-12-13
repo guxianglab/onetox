@@ -81,7 +81,6 @@ async function isLocalWorktreeGone(
   if (
     !parsed ||
     !repoPath ||
-    isWslBackedPath(repoPath) ||
     !isProbeableLocalPath(parsed.worktreePath) ||
     worktreeId.includes(FOLDER_WORKSPACE_INSTANCE_SEPARATOR)
   ) {
@@ -106,10 +105,7 @@ async function isLocalWorktreeGone(
 
 /** Drive paths on Windows, absolute paths elsewhere; WSL and network shares can report ENOENT for live folders. */
 function isProbeableLocalPath(path: string): boolean {
-  // A drive mapped into WSL is a WSL share: a probe boots its stopped distro.
-  return process.platform === 'win32'
-    ? /^[A-Za-z]:[\\/]/.test(path) && !isWslBackedPath(path)
-    : path.startsWith('/')
+  return process.platform === 'win32' ? /^[A-Za-z]:[\\/]/.test(path) : path.startsWith('/')
 }
 
 async function cachedKnownSiblingPresent(

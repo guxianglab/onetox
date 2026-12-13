@@ -146,7 +146,7 @@ export async function runGenerationRequest(input: {
   if (answer === result.rawOutput) {
     return result
   }
-  const rawOutput = cleanAgentAnswer(answer, input.operation)
+  const rawOutput = cleanAgentAnswer(answer)
   return rawOutput
     ? { ...result, rawOutput }
     : { success: false, ...emptyResultFailure(input.operation, plan.label) }

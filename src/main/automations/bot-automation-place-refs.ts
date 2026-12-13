@@ -20,11 +20,14 @@ import {
   legacyResultPlaceOf,
   legacySubjectOf
 } from '../../shared/connector-place-names'
-import {
-  ConnectorRefNotFoundError,
-  type ConnectorRefResolver,
-  type ConnectorRefRole
-} from '../connector-cloud/connector-ref-resolution'
+class ConnectorRefNotFoundError extends Error {}
+type ConnectorRefRole = 'in' | 'project' | 'subject' | 'resultsTo'
+type ConnectorRefResolver = (
+  botId: string,
+  source: string,
+  role: ConnectorRefRole,
+  value: string
+) => Promise<{ ref: string; label?: string }>
 
 export type BotPlaces = { on?: AutomationEventTrigger[]; resultsTo?: AutomationBotResultsTo }
 type ResultPlace = Extract<AutomationBotResultsTo, object>

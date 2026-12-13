@@ -12,7 +12,6 @@ import {
 } from '../mcp-host-list-launch'
 import { mcpHostListFolder } from '../mcp-host-list-folder'
 
-const WINDOWS_CMD_SHIMS = new Set(['npx', 'npm', 'pnpm', 'pnpx', 'yarn'])
 const CMD_SPECIAL = /[&|<>^()%]/g
 
 /**
@@ -105,9 +104,7 @@ export async function terminalServers(
   const bridged: BotToolServer[] = []
   const servers = entries.flatMap((entry) => {
     const { server } = entry
-    const shaped = shared(server)
-      ? server
-      : throughOrcaExec(entry, { agent, workspaceId }, cli)
+    const shaped = shared(server) ? server : throughOrcaExec(entry, { agent, workspaceId }, cli)
     if (shaped && shaped !== server) {
       bridged.push(server)
     }

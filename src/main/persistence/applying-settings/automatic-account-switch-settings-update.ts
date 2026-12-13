@@ -38,7 +38,9 @@ export function applyAutomaticAccountSwitchSettingsUpdate(
         touched = true
       }
       if (provider !== 'antigravity') {
-        const nextAccounts = updates[MANAGED_ROSTER_KEYS[provider]]
+        const nextAccounts = updates[MANAGED_ROSTER_KEYS[provider]] as
+          | readonly { id: string }[]
+          | undefined
         if (nextAccounts && ids?.length) {
           const liveIds = new Set(nextAccounts.map((account) => account.id))
           const filtered = ids.filter((id) => liveIds.has(id))

@@ -15,10 +15,7 @@ import { isGhAuthenticated, isGlabAuthenticated } from './hosted-cli-auth-probe'
 export type { PreflightRuntimeContext }
 import { refreshAgentCommandSearchPath } from '../ipc/command-path/agent-detection-shell-path'
 import { isCliSelectionStale } from '../ipc/command-path/command-path-resolver'
-import {
-  findRunnableLocalCommand,
-  isCommandAvailable
-} from '../ipc/preflight/preflight-command-exec'
+import { findRunnableLocalCommand } from '../ipc/preflight/preflight-command-exec'
 import {
   detectInstalledAgents,
   type InstalledAgentDetectionOptions
@@ -45,9 +42,6 @@ export type PreflightStatus = {
     tokenConfigured: boolean
   }
 }
-
-export { detectRemoteWindowsTerminalCapabilities }
-export type { RemoteWindowsTerminalCapabilities }
 
 const LOCAL_UNREADY_PREFLIGHT_TTL_MS = 30_000
 let cachedLocal: { result: PreflightStatus; expiresAt: number } | null = null
@@ -79,9 +73,7 @@ type CommandRuntime = {
   absent?: boolean
 }
 
-async function detectCommandRuntime(
-  command: 'git' | 'gh' | 'glab'
-): Promise<CommandRuntime> {
+async function detectCommandRuntime(command: 'git' | 'gh' | 'glab'): Promise<CommandRuntime> {
   // Pin auth to the copy that passed --version, so PATH cannot select the dead shim again.
   const probe = await findRunnableLocalCommand(command, { terminationBarrier: command !== 'git' })
   return probe.status === 'available'

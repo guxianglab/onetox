@@ -94,11 +94,7 @@ export async function previewLocalSkillPackage(
   input: LocalSkillInstallInput
 ): Promise<LocalSkillInstallPreview> {
   const filesystem = input.filesystem ?? nativeSkillInstallFilesystem
-  const recovery = await beginSkillExtractionRecovery(
-    input.stateDirectory,
-    input.destinationRoot,
-    input.wslDistro
-  )
+  const recovery = await beginSkillExtractionRecovery(input.stateDirectory, input.destinationRoot)
   try {
     const extracted = await inspectExtractedPackage(input, recovery.extractionPath)
     return await previewLocalExtractedSkillPackage(input, extracted)
@@ -130,11 +126,7 @@ export async function installLocalSkillPackage(
   dependencies: SkillInstallTransactionDependencies = {}
 ): Promise<SkillInstallResult> {
   const filesystem = input.filesystem ?? nativeSkillInstallFilesystem
-  const recovery = await beginSkillExtractionRecovery(
-    input.stateDirectory,
-    input.destinationRoot,
-    input.wslDistro
-  )
+  const recovery = await beginSkillExtractionRecovery(input.stateDirectory, input.destinationRoot)
   try {
     const extracted = await inspectExtractedPackage(input, recovery.extractionPath)
     return await installLocalExtractedSkillPackage(input, extracted, dependencies)

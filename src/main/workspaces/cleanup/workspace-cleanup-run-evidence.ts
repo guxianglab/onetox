@@ -24,11 +24,10 @@ import {
   WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT,
   type WorkspaceCleanupCandidate
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
-import {
-  hasEnabledGeneralWorkspaceCleanupRule,
-  type ResolvedWorkspaceCleanupPolicy,
-  type WorkspaceCleanupRepoOverride,
-  type WorkspaceCleanupRules
+import type {
+  ResolvedWorkspaceCleanupPolicy,
+  WorkspaceCleanupRepoOverride,
+  WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { WorkspaceCleanupEvaluationInput } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import type { WorkspaceCleanupWorkspaceRef } from '../../../shared/workspace-cleanup/workspace-cleanup-run'

@@ -276,7 +276,8 @@ export async function readAgentMcpServerNames(
                 {
                   configName: name,
                   ...(bridge.env ? { env: bridge.env } : {}),
-                  disabled: bridge.disabled
+                  disabled: bridge.disabled,
+                  restricted: false
                 }
               ]
             }

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, renameSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { removeHostTree } from '../../filesystem/host-tree-removal'
 import { deleteFishHistoryFile, resolveFishHistoryDir } from './fish-history-session'
-import { readHistoryMeta, readHistoryMetaAsync } from './terminal-history'
+import { readHistoryMeta } from './terminal-history'
 import {
   getHistoryRoot,
   listWslHistoryRoots,
@@ -11,8 +11,6 @@ import {
   PENDING_DELETE_DIR_NAME
 } from './terminal-history-paths'
 import { hashWorktreeId } from './terminal-history-id'
-import { deleteWslFishHistoryFile } from '../../wsl/history/wsl-fish-history-cleanup'
-import { deferUntilWslDistroRunning } from '../../wsl/discovery/wsl-background-distro-gate'
 
 const pendingHistoryTreeRemovals = new Map<string, Promise<void>>()
 export const MAX_PENDING_HISTORY_TREE_REMOVALS = 64
@@ -195,36 +193,11 @@ function scheduleHistoryTreeRemoval(dir: string, wslDistro?: string): void {
     wslDistroByTombstone.set(dir, wslDistro)
   }
   let removalSucceeded = false
-  let awaitingDistro = false
-  const cleanupDistro = wslDistroByTombstone.get(dir)
-  const removal = (async () => {
-    if (cleanupDistro) {
-      const meta = await readHistoryMetaAsync(dir)
-      if (meta?.fishSession) {
-        // Missing fish must not block removal of the other history files.
-        const outcome = await deleteWslFishHistoryFile(cleanupDistro, meta.fishSession).catch(
-          (err: unknown) => {
-            console.warn(
-              `[pty:history] Failed to delete WSL fish history: ${err instanceof Error ? err.message : String(err)}`
-            )
-            return undefined
-          }
-        )
-        // meta.json is the only record of the guest-side file; retain it while its distro is stopped.
-        awaitingDistro = outcome === 'distro-stopped'
-        if (awaitingDistro) {
-          return
-        }
-      }
-    }
-    await removeHostTree(dir)
-  })()
+  const removal = removeHostTree(dir)
     .then(() => {
-      removalSucceeded = !awaitingDistro
-      if (removalSucceeded) {
-        historyTreeRemovalAttempts.delete(dir)
-        wslDistroByTombstone.delete(dir)
-      }
+      removalSucceeded = true
+      historyTreeRemovalAttempts.delete(dir)
+      wslDistroByTombstone.delete(dir)
     })
     .catch((err: unknown) => {
       console.warn(
@@ -236,15 +209,7 @@ function scheduleHistoryTreeRemoval(dir: string, wslDistro?: string): void {
       if (pendingHistoryTreeRemovals.get(dir) === removal) {
         pendingHistoryTreeRemovals.delete(dir)
       }
-      if (awaitingDistro && cleanupDistro) {
-        tombstonesAwaitingWslDistro.add(dir)
-        deferUntilWslDistroRunning(cleanupDistro, `history-tombstone:${dir}`, () => {
-          if (tombstonesAwaitingWslDistro.delete(dir)) {
-            scheduleHistoryTreeRemoval(dir)
-          }
-        })
-      }
-      if (removalSucceeded || awaitingDistro) {
+      if (removalSucceeded) {
         replenishHistoryTreeRemovals(historyRootForTombstone(dir))
       }
     })

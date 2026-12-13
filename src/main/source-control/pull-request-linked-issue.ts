@@ -16,7 +16,7 @@ function inferIssueProvider(
   meta: PullRequestLinkedIssueMeta,
   provider?: HostedReviewProvider | null
 ): 'github' | 'gitlab' | null {
-  if (provider === 'github' || provider === 'gitlab') {
+  if (provider === 'gitlab') {
     return provider
   }
   if (provider) {
@@ -54,8 +54,7 @@ export async function loadPullRequestLinkedIssue(args: {
     return null
   }
   const provider = inferIssueProvider(args.meta, args.provider)
-  const number =
-    provider === 'gitlab' ? args.meta.linkedGitLabIssue : null
+  const number = provider === 'gitlab' ? args.meta.linkedGitLabIssue : null
   // GitHub issues cannot be loaded without the removed forge client; GitLab issues stay available.
   if (!provider || provider === 'github' || !isLinkedIssueNumber(number)) {
     return null

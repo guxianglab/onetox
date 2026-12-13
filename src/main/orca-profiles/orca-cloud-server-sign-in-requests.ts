@@ -1,6 +1,7 @@
 import { mainSessionFetch } from '../network/main-session-fetch'
-import type { OrcaAccountMachinePlatform } from '../../shared/orca-account-server-sign-in'
 import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
+
+type OrcaAccountMachinePlatform = 'darwin' | 'linux' | 'win32'
 
 const REQUEST_TIMEOUT_MS = 15_000
 const USER_CODE_PATTERN = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/

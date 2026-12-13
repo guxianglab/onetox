@@ -17,10 +17,9 @@ import {
   getPersistedWorkspaceCleanupActivityAt,
   type WorkspaceCleanupBlocker
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
-import {
-  hasEnabledWorkspaceCleanupRule,
-  type ResolvedWorkspaceCleanupPolicy,
-  type WorkspaceCleanupRules
+import type {
+  ResolvedWorkspaceCleanupPolicy,
+  WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import {
   evaluateWorkspaceCleanup,

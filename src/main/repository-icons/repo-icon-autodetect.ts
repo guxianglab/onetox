@@ -2,14 +2,8 @@ import { readFile, stat } from 'node:fs/promises'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type { RepoKind } from '../../shared/repository/repo-types'
 import { withoutByteOrderMark } from '../../shared/text/byte-order-mark'
-import {
-  faviconUrlFromWebsite,
-  type RepoIcon
-} from '../../shared/repository/appearance/repo-icon'
-import {
-  resolveFilesystemRouteForHost,
-  resolveGitRouteForHost
-} from '../providers/execution-host-provider-dispatch'
+import { faviconUrlFromWebsite, type RepoIcon } from '../../shared/repository/appearance/repo-icon'
+import { resolveFilesystemRouteForHost } from '../providers/execution-host-provider-dispatch'
 import { detectGitRemoteIdentity } from '../workspaces/catalog/repo-git-remote-identity'
 import { detectRepoFileIcon } from './repo-icon-file-detection'
 import { joinWorktreeRelativePath } from '../runtime/files/paths/runtime-relative-paths'
@@ -80,7 +74,6 @@ async function detectRepoLocalIcon(
 
 export async function detectRepoIcon({
   repoPath,
-  kind,
   executionHostId
 }: {
   repoPath: string

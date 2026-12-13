@@ -4,7 +4,6 @@ import type {
   StructuredAgentCommandSettings,
   StructuredAgentResolutionOperation
 } from '../../native-chat/agent-launch/structured-agent-command-resolution'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { StructuredAgentLaunchBasis } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
 import { withoutCallerIdentity } from '../../runtime/agent-session/environment/structured-session-child-env'
 import type { AcpKeptLaunch, AcpLaunchSpec } from './acp-launch-contract'

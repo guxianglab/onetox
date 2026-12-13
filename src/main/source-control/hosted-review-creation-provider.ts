@@ -54,14 +54,6 @@ export function reviewCopy(provider: HostedReviewProvider): {
       authInstruction: 'Run glab auth login'
     }
   }
-  if (provider === 'azure-devops') {
-    return {
-      shortLabel: 'PR',
-      reviewLabel: 'pull request',
-      providerName: 'Azure DevOps',
-      authInstruction: 'Set ORCA_AZURE_DEVOPS_TOKEN'
-    }
-  }
   if (provider === 'gitea') {
     return {
       shortLabel: 'PR',
@@ -70,19 +62,11 @@ export function reviewCopy(provider: HostedReviewProvider): {
       authInstruction: 'Set ORCA_GITEA_TOKEN and Gitea server URL in Settings > Integrations'
     }
   }
-  if (provider === 'bitbucket') {
-    return {
-      shortLabel: 'PR',
-      reviewLabel: 'pull request',
-      providerName: 'Bitbucket',
-      authInstruction: 'Connect Bitbucket in Settings > Integrations'
-    }
-  }
   return {
     shortLabel: 'PR',
     reviewLabel: 'pull request',
-    providerName: 'GitHub',
-    authInstruction: 'Run gh auth login'
+    providerName: 'Hosted Review',
+    authInstruction: 'Configure a supported hosted review provider'
   }
 }
 

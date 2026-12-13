@@ -169,14 +169,9 @@ export async function runCleanupScenario(args: {
     unverifiableTerminalCount: 0,
     agents: []
   } as unknown as RuntimeWorktreePsSummary
-  const prData = { ...args.pr, headSha: args.pr.headSha ?? prHead }
   const store = partialRuntimeStore({
     getRepos: () => [repo],
-    getWorktreeMeta: () => undefined,
-    getGitHubCache: () => ({
-      pr: { [`${repo.id}::${args.branch}`]: { data: prData, fetchedAt: NOW - 1_000 } },
-      issue: {}
-    })
+    getWorktreeMeta: () => undefined
   })
   const scenarioTerminals = args.terminals ?? []
   const terminalsByPtyId = new Map(

@@ -51,8 +51,7 @@ function isJournal(value: unknown, ownerToken: string): value is SkillExtraction
     journal.destinationRoot.length <= 32_768 &&
     journal.extractionPath.length <= 32_768 &&
     normalized(dirname(journal.extractionPath)) === normalized(journal.destinationRoot) &&
-    basename(journal.extractionPath) === `.orca-skill-extract-${ownerToken}` &&
-    journal.wslDistro === undefined
+    basename(journal.extractionPath) === `.orca-skill-extract-${ownerToken}`
   )
 }
 

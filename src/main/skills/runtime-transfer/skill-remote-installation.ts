@@ -224,10 +224,6 @@ export async function installSkillBundleOnRemoteRuntime(input: {
       return SkillBundleInstallResultSchema.parse(direct.result)
     }
     if (!input.capabilities.includes(SKILL_UPLOAD_CAPABILITY)) {
-      recordSkillCapabilityAbsence({
-        capability: SKILL_UPLOAD_CAPABILITY,
-        destination: 'remote-runtime'
-      })
       throw new Error('skill-bundle-remote-download-unavailable')
     }
     return await retrySkillTransferRpc({

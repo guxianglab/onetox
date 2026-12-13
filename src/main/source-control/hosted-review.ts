@@ -20,17 +20,8 @@ function reviewLinkForProvider(
   provider: ForgeProviderId
 ): { linkedReviewNumber?: number | null; fallbackReviewNumber?: number | null } {
   switch (provider) {
-    case 'github':
-      return {
-        linkedReviewNumber: input.linkedGitHubPR ?? null,
-        fallbackReviewNumber: input.linkedGitHubPR == null ? (input.fallbackGitHubPR ?? null) : null
-      }
     case 'gitlab':
       return { linkedReviewNumber: input.linkedGitLabMR ?? null }
-    case 'bitbucket':
-      return { linkedReviewNumber: input.linkedBitbucketPR ?? null }
-    case 'azure-devops':
-      return { linkedReviewNumber: input.linkedAzureDevOpsPR ?? null }
     case 'gitea':
       return { linkedReviewNumber: input.linkedGiteaPR ?? null }
   }

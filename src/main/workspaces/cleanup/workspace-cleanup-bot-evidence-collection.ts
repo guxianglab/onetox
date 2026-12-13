@@ -84,7 +84,7 @@ export function applyBotWorkspaceEvidence(args: {
   botCtx: BotCleanupPostGitContext
   isSharedFolderMember: boolean
 }): WorkspaceCleanupEvaluationInput {
-  const { summary, repo, store, runtime, now, hostInput, botCtx, isSharedFolderMember } = args
+  const { summary, repo, store, now, hostInput, botCtx, isSharedFolderMember } = args
   const botEvidence = evaluateBotWorkspaceEvidence({
     summary,
     repo,
@@ -224,7 +224,7 @@ export async function collectBotCleanupPostGitContext(args: {
   preGit: BotCleanupPreGitContext
 }): Promise<BotCleanupPostGitContext> {
   const { store, runtime, repos, summaries, anyGeneralRuleEnabled, preGit } = args
-  const prCache = store.getGitHubCache().pr
+  const prCache = {}
   const shouldReadBotItems = anyGeneralRuleEnabled || preGit.potentialBotIds.size > 0
   if (!shouldReadBotItems) {
     return {

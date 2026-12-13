@@ -82,8 +82,10 @@ export function createAcpModelCatalogProbe(
     }
     // Start in home; only explicit chat-folder discovery reads project config.
     const cwd = deps.homePath ?? homedir()
-    const { command, prefixArgs, env, envToDelete, spec } =
-      await resolveAcpLaunchInvocation(accountSpec, accountHome, {
+    const { command, prefixArgs, env, envToDelete, spec } = await resolveAcpLaunchInvocation(
+      accountSpec,
+      accountHome,
+      {
         ...deps,
         ...(lookup !== 'recover'
           ? {
@@ -93,7 +95,8 @@ export function createAcpModelCatalogProbe(
           : {}),
         operation,
         resolveWorkingDirectory: () => cwd
-      })
+      }
+    )
     assertStructuredAgentResolutionCurrent(operation)
     const { inputStamp, configEffortsInput } = await acpModelCatalogStampWithConfig(spec, {
       command,
@@ -223,7 +226,7 @@ export function createAcpModelCatalogProbe(
                       hooks.onProgress,
                       hooks.deferred,
                       gate.onSession(started),
-                      auth,
+                      undefined,
                       configEfforts
                     )
                   },

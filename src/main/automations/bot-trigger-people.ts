@@ -12,7 +12,16 @@ import {
   needsWorkflows
 } from '../../shared/automation-github-triggers'
 import { botLinearWorkspaces, type Bot } from '../../shared/bot-types'
-import type { BotsCloudClient } from '../connector-cloud/bots-cloud-client'
+
+type TriggerPeopleCloudClient = {
+  linearMembers: (
+    workspaceId: string,
+    query: string
+  ) => Promise<{ ok: true; value: { members: Person[] } } | { ok: false }>
+  githubUsers: (
+    query: string
+  ) => Promise<{ ok: true; value: { members: Person[] } } | { ok: false }>
+}
 
 type Person = { id: string; name: string }
 /** The people a source lists for the query; null when Orca Cloud can't say now. */
@@ -239,7 +248,7 @@ async function person(
  * name under two ids is two people. Null only when no workspace could say.
  */
 export function cloudTriggerPeopleSearch(
-  client: BotsCloudClient,
+  client: TriggerPeopleCloudClient,
   bot: Pick<Bot, 'id' | 'slackApps' | 'linearWorkspaces'>
 ): TriggerPeopleSearch {
   return async (source, query) => {

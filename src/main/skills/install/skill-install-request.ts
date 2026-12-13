@@ -87,8 +87,7 @@ async function executeParsedSkillInstallRequest(
   let ingress: StagedSkillPackage | null = null
   try {
     ingress = await resolveIngress(request, dependencies)
-    const detectedProviders =
-      request.providers ?? (await dependencies.detectProviders())
+    const detectedProviders = request.providers ?? (await dependencies.detectProviders())
     const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
     return await installSharedSkill({
       operationId: request.operationId,
@@ -106,7 +105,6 @@ async function executeParsedSkillInstallRequest(
       expectedPackageId: request.package.packageId,
       expectedVersionId: request.package.versionId,
       conflictResolution: request.conflictResolution,
-      filesystem,
       signal: dependencies.signal
     })
   } catch (error) {
