@@ -72,9 +72,10 @@ it('detects 0-ready settled menus and filters disabled install offer candidates'
       rows: [{ kind: 'cli', agent: 'opencode' }]
     })
   ).toBe(false)
-  expect(agentInstallOfferCandidates(undefined)).toEqual(['opencode2', 'opencode', 'dsh'])
-  expect(agentInstallOfferCandidates(['opencode2'])).toEqual(['opencode', 'dsh'])
-  expect(agentInstallOfferCandidates(['opencode2', 'opencode', 'dsh'])).toEqual([])
+  // `dsh` is not host-installable in this build, so the install offers are opencode2/opencode only.
+  expect(agentInstallOfferCandidates(undefined)).toEqual(['opencode2', 'opencode'])
+  expect(agentInstallOfferCandidates(['opencode2'])).toEqual(['opencode'])
+  expect(agentInstallOfferCandidates(['opencode2', 'opencode'])).toEqual([])
 })
 
 it('omits setup-only chats unsearched and agrees agent-for-agent with listAgentPickerEntries', () => {
@@ -138,9 +139,10 @@ it('listedAgentIds returns enabled detected agents, is null-safe, keeps kept, an
     listedAgentIds({ detected: ['opencode'], disabled: ['opencode'], kept: 'opencode' })
   ).toEqual(['opencode'])
   expect(listedAgentIds({ detected: null, disabled, kept: 'dsh' })).toEqual(['dsh'])
-  expect(
-    listedAgentIds({ detected: ['opencode'], disabled, kept: ['opencode', 'dsh'] })
-  ).toEqual(['opencode', 'dsh'])
+  expect(listedAgentIds({ detected: ['opencode'], disabled, kept: ['opencode', 'dsh'] })).toEqual([
+    'opencode',
+    'dsh'
+  ])
 
   // Agrees with listAgentMenuRows and listAgentPickerEntries when CLI-installed agents are listed.
   const rows = buildNewTabAgentMenuRows({

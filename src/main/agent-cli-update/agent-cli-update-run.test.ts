@@ -115,7 +115,7 @@ describe('runAgentCliUpdate', () => {
 
     expect(failed).toMatchObject({ ok: false })
     expect(failed.ok ? '' : failed.output).toContain(
-      'Orca reads opencode 1.0.0 from /npm/bin/opencode; the latest release is 2.0.0.'
+      'Orca reads OpenCode 1.0.0 from /npm/bin/opencode; the latest release is 2.0.0.'
     )
     // The user drops the shadowing PATH entry; the check now reads the updated copy at its latest release.
     found = '/home/bin/opencode'
