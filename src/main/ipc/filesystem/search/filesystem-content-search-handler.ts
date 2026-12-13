@@ -5,14 +5,11 @@ import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
 } from '../../../../shared/concurrency/abort-signal-reason'
-import { resolveBundledRipgrepWslRouting } from '../../../ripgrep/bundled-ripgrep-wsl-routing'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { resolveDesktopAuthorizedPath } from '../access/local-file-access-resolution'
 import { createSenderScopedRequestCancellations } from '../../renderer-requests/sender-scoped-request-cancellation'
 import { stopBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-stop'
 import { runBundledRipgrepTextSearch } from '../../../ripgrep/bundled-ripgrep-text-search'
-import { assertBundledRipgrepRootDistroRunning } from '../../../ripgrep/bundled-ripgrep-wsl-distro-gate'
-import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 
 export function registerFilesystemContentSearchHandler(
@@ -39,22 +36,14 @@ export function registerFilesystemContentSearchHandler(
         if (args.connectionId) {
           throw new SshHostNotServedError(args.connectionId)
         }
-        await assertBundledRipgrepRootDistroRunning(args.rootPath, store)
         const rootPath = await waitForPromiseWithSignal(
           resolveDesktopAuthorizedPath(args.rootPath, store),
           signal
         )
         throwIfSignalAborted(signal)
-        const localGitOptions = getLocalGitOptionsForRegisteredWorktree(
-          store,
-          args.rootPath,
-          rootPath
-        )
         const searchKey = `${event.sender.id}:${rootPath}`
-        const { wslDistro, wslDistroForOutput } = resolveBundledRipgrepWslRouting(
-          rootPath,
-          localGitOptions.wslDistro
-        )
+        const wslDistro: string | undefined = undefined
+        const wslDistroForOutput: string | undefined = undefined
 
         const previousChild = activeTextSearches.get(searchKey)
         if (previousChild) {

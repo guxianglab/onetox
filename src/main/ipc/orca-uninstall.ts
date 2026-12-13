@@ -9,9 +9,7 @@ import {
   type OrcaUninstallPlan,
   type OrcaUninstallRunStepArgs
 } from '../../shared/uninstall/orca-uninstall-types'
-import { getClaudeAgentViewService } from '../claude/agent-view/agent-view-service'
 import type { Store } from '../persistence/loading-store/store'
-import { getLinuxRootPackageType } from '../updater/linux-package/linux-update-package-type'
 import {
   findWindowsUninstaller,
   resolveOrcaInstallIdentity
@@ -21,10 +19,6 @@ import {
   runOrcaUninstallStep,
   type OrcaUninstallHost
 } from '../uninstall/orca-uninstall-cleanup'
-import {
-  listOrcaUninstallSshHosts,
-  removeOrcaUninstallSshHostHooks
-} from '../uninstall/orca-uninstall-ssh-hosts'
 import { stopTerminalDaemonsForUninstall } from '../daemon/providers/lifecycle/daemon-uninstall-shutdown'
 import { isLocalTerminalDaemonLive } from '../daemon/launch/local-terminal-daemon-stop'
 import { readLocalCliInstallStatus, removeLocalCliRegistration } from './cli'
@@ -42,21 +36,19 @@ async function createHost(store: Store): Promise<OrcaUninstallHost> {
       exePath: app.getPath('exe'),
       homeDir: homedir(),
       env: process.env,
-      linuxPackageType: process.platform === 'linux' ? getLinuxRootPackageType() : null
+      linuxPackageType: null
     }),
     disableAgentStatusHooks: async () => {
       await store.updateSettingsAndFlush(
         { agentStatusHooksEnabled: false },
         { notifyListeners: true }
       )
-      // Settle the agent-view disable so it can't rewrite the marker after cleanup deletes it.
-      await getClaudeAgentViewService().reconcile(store.getSettings())
     },
     launchSettings: store.getSettings(),
     getCliStatus: readLocalCliInstallStatus,
     removeCli: removeLocalCliRegistration,
-    listHosts: () => listOrcaUninstallSshHosts(userDataPath),
-    removeHostHooks: (hostId) => removeOrcaUninstallSshHostHooks(userDataPath, hostId),
+    listHosts: async () => [],
+    removeHostHooks: async () => [],
     isTerminalDaemonLive: () => isLocalTerminalDaemonLive(userDataPath),
     stopTerminalDaemon: () => stopTerminalDaemonsForUninstall(userDataPath)
   }

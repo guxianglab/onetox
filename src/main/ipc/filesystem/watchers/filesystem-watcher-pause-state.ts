@@ -17,8 +17,7 @@ function isLocalWatchPaused(rootKey: string): boolean {
   if (!root && erroredRoots.has(rootKey)) {
     return true
   }
-  // Only Parcel roots share the stalled child; WSL roots poll inside the distro.
-  return localDeliveryStalled && root !== undefined && !isWslPath(root.rootPath)
+  return localDeliveryStalled && root !== undefined
 }
 
 function rootListeners(rootKey: string): Map<number, WebContents> {

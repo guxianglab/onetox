@@ -10,9 +10,7 @@ export function spawnWslWatcherProcess(
   return spawnProcess({
     program: windowsSystem32Binary('wsl.exe'),
     args: ['-d', distro, '--exec', 'sh', '-s', '--', linuxPath],
-    stdio: 'pipe',
-    // Inherited cwd may be a deleted worktree, causing spawn wsl.exe ENOENT (#16463).
-    cwd: resolveWslInteropSpawnCwd()
+    stdio: 'pipe'
   })
 }
 

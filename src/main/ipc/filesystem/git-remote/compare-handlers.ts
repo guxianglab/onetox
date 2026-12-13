@@ -13,8 +13,6 @@ import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { broadcastWhenRefusedWslDistroRuns } from '../../preflight/preflight-wsl-refusal-retry'
-import { wslDistrosInUseBy } from '../wsl-distro-still-used'
 
 export function registerGitRemoteCompareHandlers(
   context: FilesystemHandlerContext,
@@ -34,22 +32,12 @@ export function registerGitRemoteCompareHandlers(
       }
     ): Promise<GitBranchCompareResult> => {
       requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
-      let worktreePath: string
-      let gitOptions: ReturnType<typeof getLocalGitOptionsForRegisteredWorktree>
-      try {
-        // A 30 s poll while Source Control shows the branch: its Git would boot a stopped WSL distro (E9).
-        await assertWslUncPathRunning(args.worktreePath)
-        worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
-        gitOptions = getLocalGitOptionsForRegisteredWorktree(store, args.worktreePath, worktreePath)
-        await assertWslUncPathRunning(worktreePath, gitOptions.wslDistro)
-      } catch (error) {
-        // The running signal tells the renderer to re-ask once the distro runs, however it starts.
-        void broadcastWhenRefusedWslDistroRuns(error, {
-          key: 'git-branch-compare',
-          inUse: wslDistrosInUseBy(store)
-        })
-        throw error
-      }
+      const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
+      const gitOptions = getLocalGitOptionsForRegisteredWorktree(
+        store,
+        args.worktreePath,
+        worktreePath
+      )
       return getBranchCompare(worktreePath, args.baseRef, {
         ...gitOptions,
         ...(args.admissionTier ? { admissionTier: args.admissionTier } : {})

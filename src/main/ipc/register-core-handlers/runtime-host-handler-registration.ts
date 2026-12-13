@@ -5,5 +5,5 @@ export async function registerRuntimeHostHandlers(
   store: Store,
   hostInitialization?: Promise<void>
 ): Promise<void> {
-  await registerRuntimeEnvironmentHandlers(store, hostInitialization)
+  await registerRuntimeEnvironmentHandlers(store, () => null, hostInitialization)
 }

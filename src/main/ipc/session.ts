@@ -96,7 +96,7 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
       _event,
       args: WorkspaceSessionState,
       hostId?: string | null,
-      options?: WindowSessionSetOptions
+      options?: WorkspaceSessionSetOptions
     ): WorkspaceSessionSetResult => {
       const stored = isFenced(hostId) ? null : store.getWorkspaceSession(hostId)
       const own = stored && windowSessionWrite(hostId, args, stored)

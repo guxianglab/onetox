@@ -55,7 +55,7 @@ export function registerAutomationHandlers(
   const managerCache = new ExternalAutomationManagerCache()
   const scopedExternal = createScopedExternalAutomations({
     // Let the guard reject hidden targets so filtering cannot change its error contract.
-    registry: { getSshTargets: () => store.getSshTargets() },
+    registry: { getSshTargets: () => [] },
     scheduler: probeScheduler,
     cache: managerCache
   })

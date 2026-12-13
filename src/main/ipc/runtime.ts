@@ -86,8 +86,7 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
     // Match status.get's capped name wait; later reads pick up a lookup that is still running.
     await Promise.all([
       runtime.machineNameReady(),
-      warmGitBashAvailabilityWithin(MACHINE_NAME_PUBLISH_WAIT_MS),
-      ensureBundledMobileWebBundleCheckedAsync()
+      warmGitBashAvailabilityWithin(MACHINE_NAME_PUBLISH_WAIT_MS)
     ])
     return runtime.getStatus()
   })
@@ -207,7 +206,6 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
       }))
     }
   )
-
 
   // In-memory renderer rows need a main-owned source for reload restoration.
   ipcMain.removeHandler('runtime:getClientHostedBrowserRows')

@@ -28,15 +28,10 @@ export function registerFilesystemChunkReadHandler(
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
-      return guardWslUncPathAccess(
-        args.filePath,
-        async () =>
-          readLocalFileRange(
-            await resolveLocalFileRequestPath(args.filePath, args.access, store),
-            args.offset,
-            args.length
-          ),
-        { wake: args.wakeWslDistro === true }
+      return readLocalFileRange(
+        await resolveLocalFileRequestPath(args.filePath, args.access, store),
+        args.offset,
+        args.length
       )
     }
   )

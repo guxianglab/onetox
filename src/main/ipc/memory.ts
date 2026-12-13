@@ -20,10 +20,8 @@ export function registerMemoryHandlers(store: Store, ipc: IpcHandleRegistrar = i
         : collectMemorySnapshot(store)
     }
   )
-  ipc.handle('memory:readPerfNoticeSignals', () => readPerfNoticeSignals(store))
-  ipc.handle('memory:countHiddenBrowserPages', (_event, hiddenForMs: unknown) =>
-    countHiddenBrowserPages(typeof hiddenForMs === 'number' ? hiddenForMs : 0)
-  )
+  ipc.handle('memory:readPerfNoticeSignals', () => null)
+  ipc.handle('memory:countHiddenBrowserPages', () => 0)
   ipc.handle('memory:resourceWindowVisible', (event) =>
     isResourceWindowVisible(BrowserWindow.fromWebContents(event.sender))
   )

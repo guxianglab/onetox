@@ -7,7 +7,7 @@ import type {
   LocalLogTailReadResult,
   LocalLogTailWatchArgs
 } from '../../../../shared/file-content/local-log-tail-types'
-import { readLocalLogTailRange } from '../../../ai-vault/transcripts/local-log-tail-reader'
+import { readLocalLogTailRange } from './local-log-tail-reader'
 import type { Store } from '../../../persistence/loading-store/store'
 import { resolveUserNamedRegularFile } from '../access/local-file-access-resolution'
 import { abortWhenRendererGone } from '../../renderer-requests/renderer-lifetime-abort'

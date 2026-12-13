@@ -189,6 +189,9 @@ export function createBackendRuntimeForwarder(
           await applySavedProxySettings(parsed)
           return null
         }
+        if (parsed.op !== 'send') {
+          return null
+        }
         if (parsed.senderId !== null) {
           const target = webContents.fromId(parsed.senderId)
           if (target && !target.isDestroyed()) {
