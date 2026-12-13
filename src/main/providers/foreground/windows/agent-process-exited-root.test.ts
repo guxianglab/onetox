@@ -28,8 +28,8 @@ function resolve(
 }
 
 // The pane root (5368) exited after starting the npm shim; Windows keeps its pid on the orphans.
-const shim = { pid: 5656, ppid: ROOT_PID, name: 'sh.exe', command: 'sh.exe claude' }
-const claude = { pid: 15864, ppid: 5656, name: 'claude.exe', command: 'claude.exe --resume' }
+const shim = { pid: 5656, ppid: ROOT_PID, name: 'sh.exe', command: 'sh.exe dsh' }
+const dsh = { pid: 15864, ppid: 5656, name: 'dsh.exe', command: 'dsh.exe --resume' }
 
 describe('resolveWindowsAgentForegroundProcessWithAvailability after the pane root exits', () => {
   beforeEach(() => {
@@ -40,22 +40,22 @@ describe('resolveWindowsAgentForegroundProcessWithAvailability after the pane ro
   it('names the agent its orphans keep on the pane console', async () => {
     host.rows = [
       { ...shim, creationTimeMs: SPAWNED_AT + 900 },
-      { ...claude, creationTimeMs: SPAWNED_AT + 1_200 }
+      { ...dsh, creationTimeMs: SPAWNED_AT + 1_200 }
     ]
-    host.consoles = [[shim.pid, claude.pid]]
+    host.consoles = [[shim.pid, dsh.pid]]
     await expect(resolve()).resolves.toMatchObject({
       available: true,
-      processName: 'claude',
-      processId: claude.pid
+      processName: 'dsh',
+      processId: dsh.pid
     })
   })
 
   it('never credits orphans of an earlier process that held the reused root pid', async () => {
     host.rows = [
       { ...shim, creationTimeMs: SPAWNED_AT - 60_000 },
-      { ...claude, creationTimeMs: SPAWNED_AT - 59_000 }
+      { ...dsh, creationTimeMs: SPAWNED_AT - 59_000 }
     ]
-    host.consoles = [[shim.pid, claude.pid]]
+    host.consoles = [[shim.pid, dsh.pid]]
     await expect(resolve()).resolves.toEqual({ available: false, processName: null })
   })
 
@@ -64,10 +64,10 @@ describe('resolveWindowsAgentForegroundProcessWithAvailability after the pane ro
     host.rows = [
       { ...server, creationTimeMs: SPAWNED_AT + 500 },
       { ...shim, creationTimeMs: SPAWNED_AT + 900 },
-      { ...claude, creationTimeMs: SPAWNED_AT + 1_200 }
+      { ...dsh, creationTimeMs: SPAWNED_AT + 1_200 }
     ]
     // The shim opened a new console, so the one holding the agent cannot be proven to be the pane's.
-    host.consoles = [[server.pid], [shim.pid, claude.pid]]
+    host.consoles = [[server.pid], [shim.pid, dsh.pid]]
     await expect(resolve()).resolves.toEqual({ available: false, processName: null })
   })
 
@@ -75,9 +75,9 @@ describe('resolveWindowsAgentForegroundProcessWithAvailability after the pane ro
     const server = { pid: 7000, ppid: ROOT_PID, name: 'node.exe', command: 'node.exe server.js' }
     host.rows = [{ ...server, creationTimeMs: SPAWNED_AT + 500 }]
     host.consoles = [[server.pid]]
-    const resolution = await resolve({ anchorProcessId: claude.pid, anchorProcessName: 'claude' })
+    const resolution = await resolve({ anchorProcessId: dsh.pid, anchorProcessName: 'dsh' })
     // The pane job closed with its root, so job evidence is unavailable and only the scan can retire the anchor.
-    const anchor = { processName: 'claude', pid: claude.pid }
+    const anchor = { processName: 'dsh', pid: dsh.pid }
     expect(reconcileWindowsAgentDecision(resolution, 'unavailable', anchor, ROOT_PID)).toBeNull()
   })
 })

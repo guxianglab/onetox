@@ -178,7 +178,7 @@ it('sleeps a teammate’s own terminals alone, telling only their devices', asyn
     // Its resume record is saved in K, in the teammates' partition, never the owner's session.
     expect(
       r.profile.getWorkspaceSession(TEAM).sleepingAgentSessionsByPaneKey?.[matesPane]
-    ).toMatchObject({ worktreeId: K, agent: 'claude' })
+    ).toMatchObject({ worktreeId: K, agent: 'opencode' })
     expect(probe.relays.filter((relay) => relay.via !== 'window')).toEqual([])
     expect(await probe.ownerState()).toBe(before)
   } finally {

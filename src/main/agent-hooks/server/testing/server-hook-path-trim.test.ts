@@ -154,7 +154,7 @@ describe('agent hook server main-path trim', () => {
     const queryResponse = await postHookEvent(
       server,
       buildBody({ hook_event_name: 'UserPromptSubmit', prompt: 'with query' }),
-      '/hook/claude?source=test&v=1'
+      '/hook/dsh?source=test&v=1'
     )
     expect(queryResponse.status).toBe(204)
     expect(queryResponse.headers.get('x-orca-tool-hooks')).toBe('0')
@@ -165,7 +165,7 @@ describe('agent hook server main-path trim', () => {
     const dotSegmentStatus = await postRawHookPath(
       server,
       buildBody({ hook_event_name: 'Stop' }),
-      '/ignored/../hook/claude'
+      '/ignored/../hook/dsh'
     )
     expect(dotSegmentStatus).toBe(204)
     expect(server.getStatusSnapshot().find((row) => row.paneKey === PANE)?.state).toBe('done')
@@ -173,7 +173,7 @@ describe('agent hook server main-path trim', () => {
     const encodedDotStatus = await postRawHookPath(
       server,
       buildBody({ hook_event_name: 'UserPromptSubmit', prompt: 'encoded dot' }),
-      '/%2e/hook/claude'
+      '/%2e/hook/dsh'
     )
     expect(encodedDotStatus).toBe(204)
     expect(server.getStatusSnapshot().find((row) => row.paneKey === PANE)?.prompt).toBe(

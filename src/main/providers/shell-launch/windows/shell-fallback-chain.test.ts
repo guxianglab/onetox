@@ -41,7 +41,7 @@ describe('Windows PowerShell spawn chain startup command', () => {
 
     expect(powershell.startupCommand).toBeUndefined()
     expect(cmd.startupCommand).toBe(
-      `opencode --dangerously-skip-permissions -- "fix 100"^%" of ""it"" & <x> | y ^ z 'q'"`
+      `opencode --dangerously-skip-permissions --prompt "fix 100"^%" of ""it"" & <x> | y ^ z 'q'"`
     )
     // Quotes cannot survive cmd /K argv, so this line is typed into cmd.exe instead.
     expect(cmd.startupCommandDeliveredInShellArgs).toBe(false)
@@ -61,7 +61,7 @@ describe('Windows PowerShell spawn chain startup command', () => {
     const command = plan?.launchCommand ?? ''
     expect(command.startsWith('& "C:\\Program Files\\Vendor\\opencode.exe"')).toBe(true)
     expect(attemptsFor(command)[1].startupCommand).toBe(
-      '"C:\\Program Files\\Vendor\\opencode.exe" --model "a b" -- "fix it"'
+      '"C:\\Program Files\\Vendor\\opencode.exe" --model "a b" --prompt "fix it"'
     )
   })
 
@@ -76,7 +76,9 @@ describe('Windows PowerShell spawn chain startup command', () => {
       convertPowerShellStartupCommandToCmd(
         `& "C:\\Program Files\\Vendor\\opencode.exe" --allowedTools "Bash(git:*),Read" "it's @home"`
       )
-    ).toBe(`"C:\\Program Files\\Vendor\\opencode.exe" --allowedTools "Bash(git:*),Read" "it's @home"`)
+    ).toBe(
+      `"C:\\Program Files\\Vendor\\opencode.exe" --allowedTools "Bash(git:*),Read" "it's @home"`
+    )
   })
 
   it('delivers a plain converted line in cmd.exe /K argv', () => {

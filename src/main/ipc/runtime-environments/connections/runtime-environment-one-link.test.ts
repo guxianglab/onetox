@@ -64,8 +64,8 @@ it('decides one link: off by default, the cloud flag for Relay hosts only, the l
 
   signInWithRelayOneLink(false)
   vi.stubEnv('ORCA_TEST_REMOTE_RUNTIME_ONE_LINK', '1')
-  // A WSL host's open browser pane socket is what holds it awake: never one link.
-  expect(allowed()).toEqual({ relay: true, direct: true, wsl: false })
+  // The WSL provider is gone in this build: a `wsl:` id is just another direct host now.
+  expect(allowed()).toEqual({ relay: true, direct: true, wsl: true })
 
   signInWithRelayOneLink(true)
   vi.stubEnv('ORCA_DISABLE_REMOTE_RUNTIME_ONE_LINK', '1')

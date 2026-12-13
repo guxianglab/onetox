@@ -20,7 +20,7 @@ vi.mock('./session-tabs-inventory', () => ({
 const { SESSION_TAB_MUTATION_METHODS } = await import('./session-tab-mutation-methods')
 const activate = SESSION_TAB_MUTATION_METHODS.find((m) => m.name === 'session.tabs.activate')!
 
-const HINT = { agent: 'claude', providerSession: { key: 'session_id', id: 'saved-conversation' } }
+const HINT = { agent: 'opencode', providerSession: { key: 'session_id', id: 'saved-conversation' } }
 
 async function call(params: Record<string, unknown>): Promise<unknown> {
   let resumeHint: unknown = 'not-called'
