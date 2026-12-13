@@ -26,9 +26,6 @@ export function repoWorktreeHostScope(
   repo: Pick<Repo, 'connectionId' | 'executionHostId'> | null | undefined
 ): string {
   const host = repo ? parseExecutionHostId(getRepoExecutionHostId(repo)) : null
-  if (host?.kind === 'ssh') {
-    return JSON.stringify({ kind: 'ssh', targetId: host.targetId })
-  }
   if (host?.kind === 'runtime') {
     return JSON.stringify({ kind: 'runtime', hostId: host.id })
   }

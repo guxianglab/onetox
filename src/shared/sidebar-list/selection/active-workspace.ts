@@ -24,7 +24,7 @@ export function isActiveSidebarWorkspace(
   return (
     activeHost?.kind === 'runtime' &&
     activeHost.environmentId === worktree.runtimeOwnerEnvironmentId?.trim() &&
-    parseExecutionHostId(worktree.hostId)?.kind === 'ssh'
+    false
   )
 }
 

@@ -1,10 +1,7 @@
 import type { AppState } from '@/store/types'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import '../../../../../shared/orca-profiles/constants'
 import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
 import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/orca-profiles/orca-profiles'
@@ -58,8 +55,6 @@ export function createBrowserLinkSessionMatcher(
 ): (workspace: BrowserWorkspace) => boolean {
   const partitionFor = createPartitionResolver(state, hostId)
   const expectedPartition = partitionFor(profileId, explicitPartition)
-  // The verified SSH route derives a partition from this target and profile even before its list loads.
-  const sshProfileRoute = parseExecutionHostId(hostId)?.kind === 'ssh' && explicitPartition === null
   const matchesByWorkspace = new Map<string, boolean>()
   return (workspace) => {
     const cached = matchesByWorkspace.get(workspace.id)
@@ -70,10 +65,8 @@ export function createBrowserLinkSessionMatcher(
     const matches =
       workspace.sessionProfileId !== undefined &&
       workspace.sessionProfileId === profileId &&
-      ((expectedPartition !== null &&
-        partitionFor(workspace.sessionProfileId, workspace.sessionPartition) ===
-          expectedPartition) ||
-        (sshProfileRoute && !workspace.sessionPartition))
+      expectedPartition !== null &&
+      partitionFor(workspace.sessionProfileId, workspace.sessionPartition) === expectedPartition
     matchesByWorkspace.set(workspace.id, matches)
     return matches
   }

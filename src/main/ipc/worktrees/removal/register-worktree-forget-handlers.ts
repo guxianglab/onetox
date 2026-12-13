@@ -97,12 +97,11 @@ export function registerWorktreeForgetHandlers(
           args.hostId
         )
         const ownerHost = parseExecutionHostId(ownerHostId)
-        const externalHost = ownerHost?.kind === 'ssh' || ownerHost?.kind === 'runtime'
+        const externalHost = ownerHost?.kind === 'runtime'
         // Off-host teardown must never include same-ID local inventory.
         await killAllProcessesForWorktree(args.worktreeId, {
           runtime,
           resolvedWorktreeId: args.worktreeId,
-          ...(ownerHost?.kind === 'ssh' ? { resolvedConnectionId: ownerHost.targetId } : {}),
           ...(ownerHost?.kind === 'runtime'
             ? { resolvedRuntimeEnvironmentId: ownerHost.environmentId }
             : {}),

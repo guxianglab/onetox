@@ -1,6 +1,5 @@
 import {
   getRepoExecutionHostId,
-  getSshTargetIdForExecutionHost,
   getWorktreeExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
@@ -96,12 +95,6 @@ export function buildFeedHostOptions(
     settings: {
       activeRuntimeEnvironmentId: focused?.kind === 'runtime' ? focused.environmentId : null
     },
-    sshTargetLabels: new Map(
-      Object.entries(domains.desktop?.sshHosts ?? {}).flatMap(([hostId, host]) => {
-        const targetId = getSshTargetIdForExecutionHost(hostId)
-        return targetId ? [[targetId, host.label] as const] : []
-      })
-    ),
     runtimeEnvironments: servers.map(({ parsed, host }) => ({
       id: parsed.environmentId,
       name: host.label

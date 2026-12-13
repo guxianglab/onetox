@@ -3,7 +3,6 @@ import type { AgentSessionExecutionLocation } from '../../../../shared/agent-ses
 import type { StructuredSessionRemovedWorkspaceKind } from '../../../../shared/agent-session/view/open-structured-agent-session'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import { resolveQualifiedFolderWorkspaceResult } from '../../../../shared/folder-workspaces/folder-workspace-execution-host'
@@ -138,7 +137,7 @@ export async function prepareStructuredWorkspaceAuthority(
     repo = owners[0]
     const owner = repo
     path = isFolderRepo(owner) ? owner.path : parsed.worktreePath
-    connectionId = getRepoSshConnectionId(owner) ?? undefined
+    connectionId = undefined
     const runtimeNow = () => {
       const value = resolveLocalProjectRuntimeForRepo(store, owner)
       return value?.status === 'resolved' ? value.runtime.cacheKey : value?.repair.cacheKey
@@ -178,7 +177,7 @@ export async function prepareStructuredWorkspaceAuthority(
         current.length === 1 &&
         workspacePathsMatch(current[0].path, owner.path, executionHostId, location.wslDistro) &&
         isFolderRepo(current[0]) === isFolderRepo(owner) &&
-        (getRepoSshConnectionId(current[0]) ?? undefined) === connectionId &&
+        undefined === connectionId &&
         runtimeNow() === runtimeKey &&
         meta?.instanceId === occupant?.instanceId &&
         !!meta === !!occupant

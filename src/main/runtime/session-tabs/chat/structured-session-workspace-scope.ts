@@ -4,8 +4,8 @@ import { OrcaRuntimeWithStructuredSessionAccountHome } from './structured-sessio
 import {
   isNativeLocalLocation,
   LOCAL_EXECUTION_HOST_ID,
-  getConnectionExecutionHostId,
-  getRepoExecutionHostId
+  getRepoExecutionHostId,
+  type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
@@ -166,9 +166,7 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithStr
     if (folder) {
       return {
         worktree: this.folderWorkspaceToResolvedWorktree(folder),
-        executionHostId: getConnectionExecutionHostId(
-          this.resolveFolderWorkspaceConnectionId(folder)
-        )
+        executionHostId: LOCAL_EXECUTION_HOST_ID as ExecutionHostId
       }
     }
     let worktreeId = this.getValidatedExplicitWorktreeIdSelector(selector)

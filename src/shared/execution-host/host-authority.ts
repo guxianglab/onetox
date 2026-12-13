@@ -92,9 +92,6 @@ export function hostAuthorityFromOperationRoute(route: {
   if (!endpoint) {
     return null
   }
-  if (host?.kind === 'ssh') {
-    return { endpoint, at: host.id }
-  }
   if (host?.kind === 'runtime' && host.environmentId !== transportId) {
     return 'contradictory'
   }

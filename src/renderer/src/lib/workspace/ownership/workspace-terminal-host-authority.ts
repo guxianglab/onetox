@@ -24,15 +24,6 @@ export type WorkspaceTerminalHostAuthorityState = WorktreeRuntimeOwnerState & {
   sshConnectionStates?: ReadonlyMap<string, SshConnectionState>
 }
 
-/** Use connection evidence: managed hosts publish runtime tabs, and ssh: workspace snapshots have no responder after relay removal (#27214). */
-function resolveDirectSshAuthority(
-  state: WorkspaceTerminalHostAuthorityState,
-  targetId: string
-): HostLiveTerminalProbeVerdict {
-  // Not connected is "we could not ask", never "nothing there".
-  return state.sshConnectionStates?.get(targetId)?.status === 'connected' ? 'none' : 'unverifiable'
-}
-
 /** Ask who owns terminal creation, not whether this window is a live paired client; host desktop/client windows answered that differently and both seeded (#15556). */
 export function resolveWorkspaceTerminalHostAuthority(
   state: WorkspaceTerminalHostAuthorityState,
@@ -90,9 +81,6 @@ export function resolveWorkspaceTerminalHostAuthority(
   const host = parseExecutionHostId(route?.executionHostId)
   if (host?.kind === 'runtime') {
     return 'unverifiable'
-  }
-  if (host?.kind === 'ssh' && scope?.type !== 'folder') {
-    return resolveDirectSshAuthority(state, host.targetId)
   }
   // Local/out-of-replace-scope clients own their rows; absent catalogs alone prove no remote owner and must not strand unhydrated workspaces.
   return 'none'

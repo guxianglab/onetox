@@ -20,7 +20,6 @@ import {
 import { getJobTrace, retryJob } from '../../../gitlab/pipelines/pipeline-job-mutations'
 import { updateIssue } from '../../../gitlab/issues/issue-update'
 import { updateMR } from '../../../gitlab/merge-requests/merge-request-update'
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 
 type LocalGitArgs = [] | [{ wslDistro?: string }]
 
@@ -39,7 +38,7 @@ export class RuntimeGitLabMutationCommands {
       title,
       body,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       ...this.deps.getLocalGitArgs(repo)
     )
   }
@@ -56,7 +55,7 @@ export class RuntimeGitLabMutationCommands {
       number,
       updates,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -74,7 +73,7 @@ export class RuntimeGitLabMutationCommands {
       number,
       body,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -92,7 +91,7 @@ export class RuntimeGitLabMutationCommands {
       iid,
       body,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -110,7 +109,7 @@ export class RuntimeGitLabMutationCommands {
       iid,
       input,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -130,7 +129,7 @@ export class RuntimeGitLabMutationCommands {
       discussionId,
       resolved,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -146,7 +145,7 @@ export class RuntimeGitLabMutationCommands {
       repo.path,
       jobId,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -162,7 +161,7 @@ export class RuntimeGitLabMutationCommands {
       repo.path,
       jobId,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -180,7 +179,7 @@ export class RuntimeGitLabMutationCommands {
       iid,
       method ?? 'merge',
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -198,7 +197,7 @@ export class RuntimeGitLabMutationCommands {
       repo.path,
       iid,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -216,7 +215,7 @@ export class RuntimeGitLabMutationCommands {
       iid,
       updates,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )
@@ -234,7 +233,7 @@ export class RuntimeGitLabMutationCommands {
       iid,
       reviewerIds,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       ...this.deps.getLocalGitArgs(repo)
     )

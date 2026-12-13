@@ -2,7 +2,6 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { CreateWorktreeResult } from '../../../../shared/worktree/create-types'
 import type { GitWorktreeInfo, Worktree } from '../../../../shared/worktree/types'
-import { getRepoSshConnectionId } from '../../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import {
   buildProvisionedRootMeta,
@@ -36,7 +35,7 @@ export async function adoptRuntimeProvisionedRoot(
     throw new Error('Provisioned-root recipes do not support sparse checkout.')
   }
   const repo = await ports.resolveRepo(repoSelector)
-  if (isFolderRepo(repo) || getRepoSshConnectionId(repo)) {
+  if (isFolderRepo(repo) || null) {
     throw new Error('Provisioned-root adoption requires a Git checkout on this host.')
   }
   if (!provisionedRootPathsEqual(repo.path, request.expectedPath)) {

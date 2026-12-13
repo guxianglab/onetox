@@ -3,10 +3,7 @@ import {
   snapshotPendingWorktreeRemovals,
   withUnregisteredRemovalCheckouts
 } from '../../../workspaces/removal/worktree-removal-listing'
-import {
-  getRepoDialableSshTargetId,
-  getRepoExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { DetectedWorktreeListResult } from '../../../../shared/worktree/types'
@@ -68,7 +65,7 @@ export async function listDetectedWorktreesForCapturedRepo(
 ): Promise<DetectedWorktreeListResult | { providerAbortStatus: 'canceled' | 'timed-out' } | null> {
   // Unserved SSH ownership permits metadata listing only, never local Git.
   const repoKind = getRepoKind(repo)
-  const connectionId = getRepoDialableSshTargetId(repo)
+  const connectionId = null
   const abortedResult = () =>
     providerAbort?.signal.aborted
       ? ({ providerAbortStatus: providerAbort.status() } as const)

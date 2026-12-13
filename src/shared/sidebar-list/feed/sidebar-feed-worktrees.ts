@@ -1,8 +1,4 @@
-import {
-  getSshTargetIdForExecutionHost,
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../execution-host/execution-host'
+import { parseExecutionHostId, type ExecutionHostId } from '../../execution-host/execution-host'
 import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-types'
 import { projectGroupIdFromRepoId } from '../../folder-workspaces/folder-workspace-worktree'
 import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
@@ -159,7 +155,7 @@ function folderWorkspaceOf(
     name: worktree.displayName,
     folderPath: worktree.path,
     executionHostId: ownerHostId,
-    connectionId: getSshTargetIdForExecutionHost(ownerHostId),
+    connectionId: null,
     ...(worktree.creatorProvenance ? { creatorProvenance: worktree.creatorProvenance } : {}),
     linkedTask: null,
     ...(worktree.linkedItems ? { linkedItems: worktree.linkedItems } : {}),

@@ -80,29 +80,28 @@ function editorFileReadContext(
   file: Parameters<typeof getEditorFileReadContext>[1],
   provenance: EditorFileOperationProvenance,
   resolvedWorktreePath: string | null
-) {
+): {
+  target: RuntimeClientTarget
+  worktreeId: string
+  worktreePath: string | null
+  connectionId?: string
+  expectedSshTargetId?: string
+  expectedExecutionHostId?: 'local' | `ssh:${string}`
+} {
   const route = provenance.generation.route
   const host = parseExecutionHostId(provenance.generation.authority?.at ?? route.executionHostId)
   const externalSshTargetId = file.externalSshTargetId?.trim()
-  if (
-    externalSshTargetId &&
-    (host?.kind !== 'ssh' ||
-      route.runtimeEnvironmentId !== null ||
-      host.targetId !== externalSshTargetId)
-  ) {
+  // A file pinned to an external SSH target has no serving host in this client; refuse instead
+  // of silently serving it from the wrong machine.
+  if (externalSshTargetId) {
     throw new Error(OWNER_CHANGED_MESSAGE)
   }
   return {
     target: runtimeTargetForOwnerEnvironment(route.runtimeEnvironmentId),
     worktreeId: file.worktreeId,
     worktreePath: resolvedWorktreePath,
-    ...(host
-      ? { expectedExecutionHostId: host.kind === 'ssh' ? host.id : ('local' as const) }
-      : {}),
-    ...(route.runtimeEnvironmentId === null && host?.kind === 'ssh'
-      ? { connectionId: host.targetId }
-      : {}),
-    ...(host?.kind === 'ssh' ? { expectedSshTargetId: host.targetId } : {})
+    // Runtime routes execute on their paired server's local host; the `ssh:` variant is gone.
+    ...(host ? { expectedExecutionHostId: 'local' as const } : {})
   }
 }
 

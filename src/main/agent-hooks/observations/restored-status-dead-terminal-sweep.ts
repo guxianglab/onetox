@@ -1,5 +1,5 @@
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -97,7 +97,7 @@ function resolveDeclaredExecutionHost(owner: ExecutionHostOwner): ExecutionHostI
   if (owner.executionHostId?.trim()) {
     return parseExecutionHostId(owner.executionHostId)?.id ?? null
   }
-  return getConnectionExecutionHostId(owner.connectionId?.trim())
+  return LOCAL_EXECUTION_HOST_ID
 }
 
 /** Resolve persisted workspace ownership; unknown provenance is not local authority. */

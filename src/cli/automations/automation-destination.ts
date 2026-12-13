@@ -8,7 +8,6 @@ import type { AutomationDestination } from '../../shared/automations/ownership/a
 import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { SshTargetSummary } from '../../shared/remote-runtime/ssh/ssh-types'
 import type { Repo } from '../../shared/repository/repo-types'
-import { getRepoRoutingConnectionId } from '../../shared/execution-host/execution-host'
 import { getManagedOrcadSshTargetId } from '../../shared/execution-host/managed-orcad-execution-host'
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import { RuntimeClient } from '../runtime/client'
@@ -64,7 +63,7 @@ async function resolveAutomationWriteTarget(
     return {}
   }
   const { repo, worktreeId } = await resolveTargetRepo(client, target)
-  const connectionId = getRepoRoutingConnectionId(repo)
+  const connectionId = null
   if (!connectionId) {
     return { destination: { selector: { kind: 'self' } }, repo, worktreeId }
   }
@@ -98,7 +97,7 @@ export async function routeAutomationCreate<
 ): Promise<{ writer: RuntimeClient; params: TCreate & { destination?: AutomationDestination } }> {
   const { destination, repo, worktreeId } = await resolveAutomationWriteTarget(client, target)
   const here = { writer: client, params: { ...create, ...(destination ? { destination } : {}) } }
-  const connectionId = repo ? getRepoRoutingConnectionId(repo) : null
+  const connectionId = repo ? null : null
   const server =
     repo && connectionId && client.isRemote === false
       ? (await listEnvironments(client.userDataPath)).find(

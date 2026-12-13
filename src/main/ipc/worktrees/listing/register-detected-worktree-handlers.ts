@@ -4,7 +4,6 @@ import type {
   HostQualifiedDetectedWorktreeResult,
   ProviderRequestId
 } from '../../../../shared/worktree/catalog/detected-worktree-provider-contract'
-import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { DetectedWorktreeRequestArgs } from '../ipc-context-schemas'
 import { listDetectedWorktreesForCapturedRepo } from './detected-provider-listing'
 import { listHostQualifiedDetectedWorktrees } from './host-qualified-worktree-listing'
@@ -25,8 +24,7 @@ export function registerDetectedWorktreeHandlers(context: WorktreeIpcContext): v
       args: DetectedWorktreeRequestArgs
     ): Promise<DetectedWorktreeListResult | HostQualifiedDetectedWorktreeResult> => {
       if ('executionHostId' in args) {
-        const parsedHost = parseExecutionHostId(args.executionHostId)
-        const directSshRequest = parsedHost?.kind === 'ssh'
+        const directSshRequest = false
         const controller = directSshRequest
           ? detectedWorktreeCancellations.begin(event, args.providerRequestId)
           : null

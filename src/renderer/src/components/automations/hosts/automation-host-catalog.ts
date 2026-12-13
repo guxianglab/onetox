@@ -8,7 +8,6 @@ import type {
   StableAutomationAuthorityRef,
   StableAutomationCatalogRef
 } from '../../../../../shared/automations/ownership/automation-owner-ref'
-import { isOwnedSshTargetId } from '../../../../../shared/execution-host/execution-host'
 import {
   automationAuthorityCatalogKey,
   type AutomationCatalogSshMirrorInput,
@@ -165,11 +164,7 @@ function resolveSshScopeGap(
 }
 
 function projectSshEntries(ctx: AuthorityProjectionContext): AutomationHostCatalogEntry[] {
-  const liveTargets = new Map(
-    ctx.ssh.targets
-      .filter((target) => !isOwnedSshTargetId(target.targetId))
-      .map((target) => [target.targetId, target])
-  )
+  const liveTargets = new Map(ctx.ssh.targets.map((target) => [target.targetId, target]))
   const candidateIds = new Set<string>(liveTargets.keys())
   for (const targetId of ctx.ssh.removedTargetLabels.keys()) {
     candidateIds.add(targetId)
@@ -179,9 +174,6 @@ function projectSshEntries(ctx: AuthorityProjectionContext): AutomationHostCatal
   }
   const entries: AutomationHostCatalogEntry[] = []
   for (const targetId of candidateIds) {
-    if (isOwnedSshTargetId(targetId)) {
-      continue
-    }
     const live = liveTargets.get(targetId)
     const catalogState = resolveSshCatalogState(
       live !== undefined,

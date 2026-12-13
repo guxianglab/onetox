@@ -2,8 +2,8 @@ import { OrcaRuntimeWithRefreshPtyWorktreeRecordsFromController } from './pty-wo
 import type * as PtyControllerContract from './runtime-pty-controller-contract'
 import type { PtyProcessInfo } from '../../../providers/pty/process-info'
 import {
-  type ExecutionHostId,
-  getConnectionExecutionHostId
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import {
   PTY_CONTROLLER_LIST_PROVIDER_MARGIN_MS,
@@ -45,7 +45,7 @@ export abstract class OrcaRuntimeWithPtyControllerInventoryListing extends OrcaR
       return null
     }
     let generation = ++this.ptyControllerInventorySequence
-    const providerKey = getConnectionExecutionHostId(connectionId)
+    const providerKey: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
     // Why one deadline: joining newer listings must not extend a deadline-free read without end.
     const overallDeadline = deadline ?? Date.now() + PTY_CONTROLLER_LIST_TIMEOUT_MS
     const listBudget = () =>

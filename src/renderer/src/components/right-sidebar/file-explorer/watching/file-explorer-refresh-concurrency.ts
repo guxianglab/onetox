@@ -1,4 +1,3 @@
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { FileExplorerOperationOwner } from '../tree/file-explorer-types'
 
 export const FILE_EXPLORER_LOCAL_REFRESH_CONCURRENCY = 16
@@ -13,9 +12,7 @@ export function fileExplorerRefreshConcurrency(owner: FileExplorerOperationOwner
     case 'ssh':
       return FILE_EXPLORER_REMOTE_REFRESH_CONCURRENCY
     case 'runtime':
-      return parseExecutionHostId(owner.executionHostId)?.kind === 'ssh'
-        ? FILE_EXPLORER_REMOTE_REFRESH_CONCURRENCY
-        : FILE_EXPLORER_RUNTIME_REFRESH_CONCURRENCY
+      return FILE_EXPLORER_RUNTIME_REFRESH_CONCURRENCY
     case 'unresolved':
       // Unknown ownership may use the slowest transport; stay conservative.
       return FILE_EXPLORER_REMOTE_REFRESH_CONCURRENCY

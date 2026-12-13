@@ -16,8 +16,6 @@ import {
   type HostAuthorityEndpoint
 } from '../../../../../shared/execution-host/host-authority'
 import type { ExecutionHostOwnerMatch } from '../../../../../shared/execution-host/worktree-execution-host-resolution'
-import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import {
   selectDetectedWorktreesByRepo,
   selectWorktreesByRepo
@@ -27,11 +25,8 @@ import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { focusFreeRouteStateOf } from '../../editor/file-operations/editor-file-operation-provenance'
 import { namedHostForOwnerRef, resolveOwner, resolveOwnerOfRoute } from './resolve-owner'
 import { resolveUnstampedRecordHost } from './worktree-operation-catalog-route'
-import { resolveExactWorktreeRoute, routeForOwner } from './worktree-owner-route'
-import {
-  findIndexedDetectedWorktrees,
-  findIndexedWorktrees as findIndexedWorktreeOwners
-} from './worktree-runtime-owner-index'
+import { routeForOwner } from './worktree-owner-route'
+import { findIndexedWorktrees as findIndexedWorktreeOwners } from './worktree-runtime-owner-index'
 import type {
   WorktreeOperationOwnerRecord,
   WorktreeOperationRouteState
@@ -141,28 +136,12 @@ export function resolveRecordOwner(
   return memoOnCatalog(recordOwnerCache, rows, inputs, key, compute)
 }
 
-/** A host's copy, also before it lists: an unlisted SSH copy takes its server from repo setup, as its record would. */
+/** A host's copy, also before it lists. */
 export function resolveOwnerOnHost(
   state: WorktreeOperationRouteState,
   workspaceId: string,
   hostId: ExecutionHostId
 ): OwnerMatch {
-  const host = parseExecutionHostId(hostId)
-  const onHost = (record: WorktreeOperationOwnerRecord) =>
-    parseExecutionHostId(record.hostId)?.id === host?.id
-  if (
-    host?.kind === 'ssh' &&
-    parseWorkspaceKey(workspaceId)?.type !== 'folder' &&
-    !findIndexedWorktreeOwners(selectWorktreesByRepo(state), workspaceId).some(onHost) &&
-    !findIndexedDetectedWorktrees(selectDetectedWorktreesByRepo(state), workspaceId).some(onHost)
-  ) {
-    const route = resolveExactWorktreeRoute(state, {
-      id: workspaceId,
-      repoId: getRepoIdFromWorktreeId(workspaceId),
-      hostId: host.id
-    })
-    return route.kind === 'resolved' ? resolveOwnerOfRoute(state, workspaceId, route.route) : route
-  }
   return resolveOwner(state, { workspaceId, hostId })
 }
 

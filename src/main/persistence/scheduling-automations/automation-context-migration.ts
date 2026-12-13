@@ -185,9 +185,6 @@ export function getAutomationSchedulerOwner(repo: Repo | undefined): AutomationS
     return 'local_host_service'
   }
   const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  if (host?.kind === 'ssh') {
-    return 'ssh_bridge'
-  }
   if (host?.kind === 'runtime') {
     return 'remote_host_service'
   }

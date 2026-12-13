@@ -1,11 +1,7 @@
 import type { Automation } from '../automation-definition'
 import type { Repo } from '../../repository/repo-types'
 import type { WorkspaceRunContext } from '../../work-items/task-source-context'
-import {
-  getRepoExecutionHostId,
-  isRepoSshOnlyHost,
-  parseExecutionHostId
-} from '../../execution-host/execution-host'
+import { getRepoExecutionHostId, parseExecutionHostId } from '../../execution-host/execution-host'
 
 /** A captured target names a row; a legacy bare id must resolve uniquely. */
 export function findAutomationRepo<
@@ -60,6 +56,6 @@ export function automationRequiresHostReselection(
     automation.executionTargetGeneration === undefined &&
     automation.runContext !== undefined &&
     !!repo &&
-    isRepoSshOnlyHost(repo)
+    false
   )
 }

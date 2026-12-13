@@ -34,7 +34,6 @@ import {
   parseProjectGroupIpcArgs
 } from './repo-ipc-arg-schemas'
 import { addLocalRepoFromPath } from './local-repo-registration'
-import { sshHostWithoutServerMessage } from '../../../shared/project/host-setup/project-host-setup-target'
 
 function buildProjectHostSetupResult(store: Store, repo: Repo): ProjectHostSetupResult {
   const setup = getProjectHostSetupForRepo(store.getProjectHostSetups(), repo)
@@ -130,14 +129,10 @@ export function registerProjectHostSetupHandlers(
           ? await addLocalRepoFromPath(store, args.path, args.kind, undefined, {
               preserveExistingKind: true
             })
-          : parsedHost.kind === 'ssh'
-            ? {
-                error: sshHostWithoutServerMessage(parsedHost.targetId)
-              }
-            : {
-                error:
-                  'Runtime hosts must be set up through the runtime projectHostSetup.setupExistingFolder RPC.'
-              }
+          : {
+              error:
+                'Runtime hosts must be set up through the runtime projectHostSetup.setupExistingFolder RPC.'
+            }
       if ('error' in result) {
         throw new Error(result.error)
       }

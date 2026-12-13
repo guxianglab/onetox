@@ -8,7 +8,6 @@ import type { StableAutomationCatalogRef } from '../../../../../shared/automatio
 import {
   getRepoExecutionHostId,
   getConnectionExecutionHostId,
-  getRepoSshConnectionId,
   toSshExecutionHostId,
   parseExecutionHostId,
   toRuntimeExecutionHostId
@@ -100,13 +99,7 @@ export function automationRepoForRow(
       ? 'local'
       : context?.hostId
   const matches = owned.filter(
-    (repo) =>
-      repo.id === repoId &&
-      (!context ||
-        (repo.path === context.path &&
-          (getRepoSshConnectionId(repo)
-            ? toSshExecutionHostId(getRepoSshConnectionId(repo)!)
-            : 'local') === hostId))
+    (repo) => repo.id === repoId && (!context || (repo.path === context.path && hostId === 'local'))
   )
   return matches.length === 1 ? matches[0] : undefined
 }
@@ -184,10 +177,7 @@ export function automationWorktreesForRepo(
           : (worktree.hostId ??
             (legacyOwner?.connectionId
               ? toSshExecutionHostId(legacyOwner.connectionId)
-              : 'local'))) ===
-          (getRepoSshConnectionId(repo)
-            ? toSshExecutionHostId(getRepoSshConnectionId(repo)!)
-            : 'local')
+              : 'local'))) === 'local'
       )
     }
     return (

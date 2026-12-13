@@ -34,7 +34,6 @@ import {
 } from '../../../../skills/discovery/skill-discovery-target'
 import { SKILL_INSTALL_RESULT_V2_CAPABILITY } from '../../../../../shared/skills/capabilities/skill-install-capability'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   SkillsCancelInstallParams,
   SkillsDiscoverParams,
@@ -55,9 +54,6 @@ async function withWorkspaceCwd(
     return params
   }
   const target = await runtime.resolveRuntimeFileTarget(`id:${params.worktreeId}`)
-  if (parseExecutionHostId(target.executionHostId)?.kind === 'ssh') {
-    throw new Error('Skill discovery is unavailable for SSH hosts.')
-  }
   return { ...params, cwd: target.worktree.path }
 }
 

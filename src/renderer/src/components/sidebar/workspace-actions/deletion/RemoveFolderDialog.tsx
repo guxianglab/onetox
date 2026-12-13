@@ -11,11 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
-import {
-  getRepoExecutionHostId,
-  isRuntimeOwnedSshTargetId,
-  normalizeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+import { normalizeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { countOpenRepoTerminalTabs } from '@/store/repos/repo-removal'
 import { worktreeBelongsToHost } from '@/store/repos/repo-host-identity'
 import { getRecipeVmSshTargetForHost } from '@/runtime/ephemeral-vm/recipe-vm-managed-host'
@@ -43,14 +39,6 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
   const displayName = typeof modalData.displayName === 'string' ? modalData.displayName : ''
   const hostId =
     typeof modalData.hostId === 'string' ? normalizeExecutionHostId(modalData.hostId) : null
-
-  // Remote files remain on the named host's disk; ghost-host labels explain where recovery is possible.
-  const sshConnectionId = useAppStore(
-    (s) =>
-      s.repos
-        .find((repo) => repo.id === repoId && (!hostId || getRepoExecutionHostId(repo) === hostId))
-        ?.connectionId?.trim() ?? null
-  )
 
   const onRecipeVmServer = useAppStore(
     (s) =>
@@ -110,18 +98,17 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
         )
 
   // Translate the whole sentence for reorderable locales, then restore emphasis at the name sentinel.
-  const description =
-    onRecipeVmServer || isRuntimeOwnedSshTargetId(sshConnectionId)
-      ? t(
-          'auto.components.sidebar.RemoveFolderDialog.removeDescriptionVmRecipe',
-          'This removes {{name}} from Orca. Its VM recipe determines whether the environment and its files are permanently deleted.',
-          { name: NAME_TOKEN }
-        )
-      : t(
-          'auto.components.sidebar.RemoveFolderDialog.removeDescriptionLocal',
-          'This only removes {{name}} from Orca. It is still on your disk.',
-          { name: NAME_TOKEN }
-        )
+  const description = onRecipeVmServer
+    ? t(
+        'auto.components.sidebar.RemoveFolderDialog.removeDescriptionVmRecipe',
+        'This removes {{name}} from Orca. Its VM recipe determines whether the environment and its files are permanently deleted.',
+        { name: NAME_TOKEN }
+      )
+    : t(
+        'auto.components.sidebar.RemoveFolderDialog.removeDescriptionLocal',
+        'This only removes {{name}} from Orca. It is still on your disk.',
+        { name: NAME_TOKEN }
+      )
   const [descriptionBeforeName, descriptionAfterName] = description.split(NAME_TOKEN)
 
   const handleConfirm = useCallback(() => {

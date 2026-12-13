@@ -43,12 +43,14 @@ export function canSleepInsteadOfClosingTab(
   ) {
     return false
   }
-  const host = parseExecutionHostId(
-    owner.kind === 'resolved'
-      ? owner.route.executionHostId
-      : resolveUnstampedRecordHost(state, worktree)
-  )
-  if (host?.kind !== 'local' && host?.kind !== 'ssh') {
+  // Only this desktop's local workspace may sleep instead of closing; the `ssh:` variant is gone.
+  if (
+    parseExecutionHostId(
+      owner.kind === 'resolved'
+        ? owner.route.executionHostId
+        : resolveUnstampedRecordHost(state, worktree)
+    )?.kind !== 'local'
+  ) {
     return false
   }
   const ptyIdsByLeafId = state.terminalLayoutsByTabId?.[args.terminalTabId]?.ptyIdsByLeafId ?? {}

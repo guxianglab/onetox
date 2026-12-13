@@ -7,6 +7,7 @@ import {
   type SleepingAgentLaunchConfig
 } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import {
+  LOCAL_EXECUTION_HOST_ID,
   getConnectionExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
@@ -142,7 +143,7 @@ export function readWorkerResumeSession(
       ? {
           agent,
           providerSession,
-          captureHostId: getConnectionExecutionHostId(connectionId),
+          captureHostId: LOCAL_EXECUTION_HOST_ID,
           ...(launchConfig ? { launchConfig } : {})
         }
       : null

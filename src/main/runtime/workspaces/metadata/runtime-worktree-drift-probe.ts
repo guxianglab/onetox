@@ -1,4 +1,3 @@
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getDefaultBaseRefAsync as getBaseRefDefault } from '../../../git/refs/resolution/repo-default-base-ref'
 import { getRecentDriftSubjects, getRemoteDrift } from '../../../git/remotes/repo-remote-queries'
@@ -28,7 +27,7 @@ export async function probeRuntimeWorktreeDrift(args: {
     return null
   }
   const repo = args.store.getRepos().find((candidate: Repo) => candidate.id === worktree.repoId)
-  if (!repo || getRepoRoutingConnectionId(repo)) {
+  if (!repo || null) {
     return null
   }
   const gitExecOptions = getLocalProjectGitExecOptions(args.store, repo)

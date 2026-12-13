@@ -6,7 +6,6 @@ import {
 } from './catalog/runtime-worktree-path-identity'
 import {
   getRepoExecutionHostId,
-  getSshTargetIdForExecutionHost,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import {
@@ -94,12 +93,8 @@ export abstract class RuntimeWorkspaceSelectors extends RuntimeProjectLaunchCont
     if (requiredHostId !== undefined || !this.store || !splitWorktreeIdForFilesystem(id)) {
       return []
     }
-    const owner = resolveWorktreeMetaOwner(this.store, id)
-    const fallback =
-      owner && getSshTargetIdForExecutionHost(owner.hostId) && this.store.getWorktreeMeta(id)
-        ? this.buildResolvedWorktreeFromId(id)
-        : null
-    return fallback ? [fallback] : []
+    // No SSH target is served in this variant: a bare id never resolves against a remote filesystem.
+    return []
   }
 
   protected matchWorktreeSelector(

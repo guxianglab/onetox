@@ -5,7 +5,6 @@ import { isFloatingWorkspaceId } from '../../shared/workspace/identity/floating-
 import { parseWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../shared/execution-host/execution-host'
@@ -43,11 +42,8 @@ export function getCallerExecutionHostId(
 }
 
 // Paths may exist on multiple hosts; runtime:* and unstamped rows belong to this runtime.
-function isOnCallerHost(row: CatalogRow, callerHostId: ExecutionHostId): boolean {
-  const rowHostId = row.hostId ?? LOCAL_EXECUTION_HOST_ID
-  return parseExecutionHostId(callerHostId)?.kind === 'ssh'
-    ? rowHostId === callerHostId
-    : parseExecutionHostId(rowHostId)?.kind !== 'ssh'
+function isOnCallerHost(_row: CatalogRow, _callerHostId: ExecutionHostId): boolean {
+  return true
 }
 
 function enclosingCandidatesOnHost<Row extends CatalogRow>(

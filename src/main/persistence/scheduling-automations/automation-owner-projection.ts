@@ -1,4 +1,3 @@
-import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
 import {
   automationRequiresHostReselection,
   findAutomationRepo
@@ -120,7 +119,7 @@ export function automationProjectionContext(
     sshTargetIdForGeneration: (generation) => targetIdByGeneration.get(generation),
     repoConnectionId: (repoId, automation) => {
       const repo = findAutomationRepo(reposById.get(repoId) ?? [], repoId, automation?.runContext)
-      return repo ? getRepoSshConnectionId(repo) : undefined
+      return repo ? null : undefined
     },
     workspaceHost: (automation) =>
       resolveAutomationWorkspaceHost(folderWorkspaceHostState(state), automation.workspaceId)

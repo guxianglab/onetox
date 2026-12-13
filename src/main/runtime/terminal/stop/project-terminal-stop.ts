@@ -1,8 +1,8 @@
 import { OrcaRuntimeWithStopExactTerminalsForWorktree } from './worktree-terminal-stop-targets'
 import {
+  LOCAL_EXECUTION_HOST_ID,
   getConnectionExecutionHostId,
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
@@ -179,7 +179,7 @@ export abstract class OrcaRuntimeWithStopTerminalsForProject extends OrcaRuntime
     await raceDeadline(refresh, refreshDeadline)
     // Why not the row's stamp: a `runtime:` stamp is how paired clients address a project that runs
     // here, natively or over its nested SSH connection.
-    const fence = { resolvedConnectionId: getRepoSshConnectionId(repo) }
+    const fence = { resolvedConnectionId: null }
     const removedHosts = this.removedProjectHosts.get(repo.id) ?? new Set<ExecutionHostId>()
     removedHosts.add(getConnectionExecutionHostId(fence.resolvedConnectionId))
     this.removedProjectHosts.set(repo.id, removedHosts)
@@ -258,7 +258,7 @@ export abstract class OrcaRuntimeWithStopTerminalsForProject extends OrcaRuntime
       unclosedStructuredSessions
     } = await import('../../workspaces/removal/structured-session-worktree-teardown')
     const { members, live } = listStructuredSessionsForProject(repo.id, {
-      resolvedConnectionId: getRepoSshConnectionId(repo)
+      resolvedConnectionId: null
     })
     const progress = createStructuredSweepProgress(live)
     await raceDeadline(
@@ -286,9 +286,7 @@ export abstract class OrcaRuntimeWithStopTerminalsForProject extends OrcaRuntime
     if (!removedHosts.has(spawnHostId)) {
       return survivors.length > 0
     }
-    return survivors.some(
-      (row) => getConnectionExecutionHostId(getRepoSshConnectionId(row)) === spawnHostId
-    )
+    return spawnHostId === LOCAL_EXECUTION_HOST_ID && survivors.length > 0
   }
 
   /** A paired server's row is residue here: its sessions run on that server, never in this process. */
@@ -302,12 +300,12 @@ export abstract class OrcaRuntimeWithStopTerminalsForProject extends OrcaRuntime
   private projectSiblingSharesFence(
     repo: Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>
   ): boolean {
-    const connectionId = getRepoSshConnectionId(repo)
+    const connectionId = null
     return this.rowsRunHere().some(
       (row) =>
         row.id === repo.id &&
         getRepoExecutionHostId(row) !== getRepoExecutionHostId(repo) &&
-        getRepoSshConnectionId(row) === connectionId
+        null === connectionId
     )
   }
 }

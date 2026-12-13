@@ -1,8 +1,6 @@
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
@@ -49,14 +47,9 @@ function repositoryEvidence(repos: readonly RepoOwnerRecord[]): RepositoryEviden
   }
   repos.forEach((repo, position) => {
     const hostId = getRepoExecutionHostId(repo)
-    const connectionId = getRepoSshConnectionId(repo)
-    const physicalHostId = connectionId ? toSshExecutionHostId(connectionId) : hostId
+    // Nested SSH connections no longer add a second physical spelling; the unified host id is exact.
     add(evidenceKey(repo.id), position, hostId, false)
     add(evidenceKey(repo.id, hostId), position, hostId, true)
-    if (physicalHostId !== hostId) {
-      add(evidenceKey(repo.id, physicalHostId), position, hostId, false)
-    }
-    add(evidenceKey(repo.id, hostId, physicalHostId), position, hostId, false)
   })
   const index = { rows, records: new Set(repos) }
   repoEvidenceCache.set(repos, index)

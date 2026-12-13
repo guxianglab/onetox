@@ -48,12 +48,7 @@ export function selectSettingsCheckoutHostLabel(
   const label = selectExecutionHostDisplayLabel(state, hostId, {
     t
   })
-  return parseExecutionHostId(hostId)?.kind === 'ssh' && hostId !== setup.hostId
-    ? t('auto.components.settings.RepositoryPane.nestedHostLabel', '{{value0}} via {{value1}}', {
-        value0: label,
-        value1: selectExecutionHostDisplayLabel(state, setup.hostId, { t })
-      })
-    : label
+  return label
 }
 export type SettingsProjectNavSection = {
   id: string
@@ -148,14 +143,6 @@ export function SettingsProjectNavRow({
             {suffix ? <span className="text-muted-foreground"> {suffix}</span> : null}
           </span>
           <RepoForkIndicator upstream={section.upstream} />
-          {!expandable &&
-          project &&
-          parseExecutionHostId(getSettingsCheckoutHostId(project.setups[0]))?.kind === 'ssh' ? (
-            <span className="ms-auto inline-flex shrink-0 items-center gap-1 text-3xs text-muted-foreground">
-              <Server className="size-3" />
-              {t('auto.components.settings.SettingsSidebar.e0900f83e7', 'SSH')}
-            </span>
-          ) : null}
         </button>
         {expandable ? (
           <CollapsibleTrigger asChild>

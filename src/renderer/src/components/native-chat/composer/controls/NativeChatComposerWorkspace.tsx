@@ -188,13 +188,7 @@ export function NativeChatComposerWorkspace({
       )}
       {identity && (
         <div className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center">
-          {identity.kind === 'branch' &&
-          rowWorktreeId &&
-          repoId &&
-          hostId &&
-          path &&
-          // Direct SSH ids aren't served by the git switch route; those keep click-to-copy.
-          parseExecutionHostId(hostId)?.kind !== 'ssh' ? (
+          {identity.kind === 'branch' && rowWorktreeId && repoId && hostId && path ? (
             <NativeChatComposerBranchPicker
               worktreeId={rowWorktreeId}
               worktreePath={path}

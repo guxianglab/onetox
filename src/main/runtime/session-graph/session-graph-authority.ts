@@ -1,7 +1,6 @@
 import { getRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -187,7 +186,7 @@ export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extend
     if (resolvedFolder && host?.kind === 'runtime' && checkPath) {
       throw new Error(WORKSPACE_ON_OTHER_RUNTIME)
     }
-    const connectionId = getRepoSshConnectionId(workspace)
+    const connectionId = null
     if (checkPath) {
       const status = await getResolvedFolderWorkspacePathStatus(
         workspace,

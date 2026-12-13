@@ -47,7 +47,7 @@ export function resolveActivationPtyListScope(
     // Paired hosts own their activation; a client inventory cannot authorize a writer there.
     return undefined
   }
-  return { connectionId: host.kind === 'ssh' ? host.targetId : null }
+  return { connectionId: null }
 }
 
 /** An unavailable execution host cannot be replaced with the client's diagnostic inventory. */

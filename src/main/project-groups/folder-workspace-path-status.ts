@@ -134,10 +134,7 @@ export function getResolvedFolderWorkspacePathStatus(
   if (host?.kind === 'runtime') {
     return Promise.resolve({ path: workspace.folderPath, exists: false, reason: 'unavailable' })
   }
-  return statFolderPath(
-    workspace.folderPath,
-    host?.kind === 'ssh' ? { kind: 'ssh', connectionId: host.targetId } : { kind: 'local' }
-  )
+  return statFolderPath(workspace.folderPath, { kind: 'local' })
 }
 
 export async function getFolderWorkspacePathStatusForPath(args: {

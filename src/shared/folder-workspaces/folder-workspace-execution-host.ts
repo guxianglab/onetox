@@ -11,7 +11,6 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeHostPart,
   parseExecutionHostId,
-  toSshExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../execution-host/execution-host'
@@ -57,11 +56,9 @@ export type FolderWorkspaceHost =
   | { kind: 'runtime'; environmentId: string; sshTargetId: string | null }
   | { kind: 'ambiguous' }
 
-/** Resolve legacy connectionId and unified SSH ownership in both candidate filters and the resolver; raw reads can discard SSH-only rows early.
- * Non-SSH hosts retain raw connectionId for runtime-nested targets, which require the environment to dial. */
+/** Resolve legacy connectionId in both candidate filters and the resolver; raw reads can discard SSH-only rows early. */
 function getRepoScopeConnectionId(repo: FolderHostRepo): string | null {
-  const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  return host?.kind === 'ssh' ? host.targetId : normalizeHostPart(repo.connectionId)
+  return normalizeHostPart(repo.connectionId)
 }
 
 function getFolderScopeCandidateRepos<R extends FolderHostRepo>(args: {
@@ -257,23 +254,16 @@ export function resolveQualifiedFolderWorkspaceResult<W extends FolderHostWorksp
     const hostId: ExecutionHostId | null =
       host.kind === 'local'
         ? LOCAL_EXECUTION_HOST_ID
-        : host.kind === 'ssh'
-          ? toSshExecutionHostId(host.targetId)
-          : host.kind === 'runtime'
-            ? toRuntimeExecutionHostId(host.environmentId)
-            : null
+        : host.kind === 'runtime'
+          ? toRuntimeExecutionHostId(host.environmentId)
+          : null
     underivable ||= hostId === null
     return hostId && (!requiredHostId || hostId === requiredHostId)
       ? [
           {
             workspace,
             hostId,
-            connectionId:
-              host.kind === 'ssh'
-                ? host.targetId
-                : host.kind === 'runtime'
-                  ? host.sshTargetId
-                  : null
+            connectionId: host.kind === 'runtime' ? host.sshTargetId : null
           }
         ]
       : []

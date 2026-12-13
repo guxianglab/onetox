@@ -1,11 +1,8 @@
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
-  parseExecutionHostId,
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
+  toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
   findIndexedReviewRepository,
@@ -28,11 +25,9 @@ export function reviewRepositoryMatchesWorkspace(
   if (!host || host === getRepoExecutionHostId(repo)) {
     return true
   }
-  const connectionId = getRepoSshConnectionId(repo)
-  return (
-    parseExecutionHostId(host)?.kind === 'ssh' &&
-    Boolean(connectionId && toSshExecutionHostId(connectionId) === host)
-  )
+  // A differing legacy `ssh:` workspace host matched by repo connection only; the `ssh:`
+  // variant is gone, so nothing else can match.
+  return false
 }
 
 /** Explicit repository context is authoritative when consistent; direct SSH wins implicit recovery. */
@@ -54,8 +49,7 @@ export function resolveReviewRepository(
     findIndexedReviewRepository(
       repos,
       workspace.repoId,
-      owner ? toRuntimeExecutionHostId(owner) : (host ?? undefined),
-      owner && parseExecutionHostId(host)?.kind === 'ssh' ? (host ?? undefined) : undefined
+      owner ? toRuntimeExecutionHostId(owner) : (host ?? undefined)
     ) ??
     (!owner && !host
       ? findIndexedReviewRepository(repos, workspace.repoId, LOCAL_EXECUTION_HOST_ID)

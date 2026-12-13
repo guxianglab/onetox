@@ -1,8 +1,8 @@
 import {
   getRepoExecutionHostId,
-  getSshTargetIdForExecutionHost,
   LOCAL_EXECUTION_HOST_ID,
   normalizeHostPart,
+  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -14,7 +14,11 @@ export function getStoredRepoExecutionHostId(
   repo: Pick<Repo, 'connectionId' | 'executionHostId'>
 ): ExecutionHostId {
   const hostId = getRepoExecutionHostId(repo)
-  return getSshTargetIdForExecutionHost(hostId) ? hostId : LOCAL_EXECUTION_HOST_ID
+  // Legacy SSH rows stay fail-closed: naming an ssh host must never route git to this machine.
+  if (parseExecutionHostId(hostId)?.kind === 'ssh') {
+    return hostId
+  }
+  return LOCAL_EXECUTION_HOST_ID
 }
 
 /** Store rows may carry runtime stamps for local files; connectionIds still require SSH. */

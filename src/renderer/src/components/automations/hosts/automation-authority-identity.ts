@@ -6,7 +6,6 @@ import type { StableAutomationAuthorityRef } from '../../../../../shared/automat
 import { automationAuthorityCatalogKey } from './automation-host-catalog-types'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
@@ -23,11 +22,11 @@ export function repoConnectionIdIn(
   selectedConnectionId?: string | null
 ): (repoId: string) => string | null | undefined {
   return (repoId) => {
-    const candidates = (repoTable.get(repoId) ?? []).filter(
-      (repo) =>
-        selectedConnectionId === undefined || getRepoSshConnectionId(repo) === selectedConnectionId
-    )
-    return candidates.length === 1 ? getRepoSshConnectionId(candidates[0]) : undefined
+    // SSH targets are gone from this client, so a scoped string selection can never match and
+    // stays absent; local and unscoped lookups admit candidates and resolve local or ambiguous.
+    const admitsCandidates = selectedConnectionId === undefined || selectedConnectionId === null
+    const candidates = admitsCandidates ? (repoTable.get(repoId) ?? []) : []
+    return candidates.length === 1 ? null : undefined
   }
 }
 

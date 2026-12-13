@@ -1,7 +1,6 @@
 import {
   parseRoutableExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../execution-host/execution-host'
 import type { GlobalSettings } from '../../settings/global-settings-types'
@@ -40,12 +39,10 @@ export function normalizePredictiveEchoStyle(value: unknown): PredictiveEchoStyl
 
 function canonicalRemoteHostId(hostId: string | null | undefined): ExecutionHostId | null {
   const parsed = parseRoutableExecutionHostId(hostId)
-  if (!parsed || parsed.kind === 'local') {
+  if (!parsed || parsed.kind !== 'runtime') {
     return null
   }
-  return parsed.kind === 'ssh'
-    ? toSshExecutionHostId(parsed.targetId)
-    : toRuntimeExecutionHostId(parsed.environmentId)
+  return toRuntimeExecutionHostId(parsed.environmentId)
 }
 
 function readHostOverride(

@@ -1,7 +1,4 @@
-import {
-  parseExecutionHostId,
-  toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { WorkspaceMetadataSet } from '../../../../../../shared/worktree/metadata/workspace-metadata-set'
 import { getWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
@@ -26,11 +23,7 @@ function rowMatcher(
   }
   const environmentHost = toRuntimeExecutionHostId(source.environmentId)
   const options = worktreeHostMatchOptions(state, set.repoId, environmentHost)
-  const sshHost = parseExecutionHostId(set.hostId)?.kind === 'ssh' ? set.hostId : null
-  return (row) =>
-    row.id === set.worktreeId &&
-    worktreeMatchesHost(row, environmentHost, options) &&
-    (sshHost ? row.hostId === sshHost : parseExecutionHostId(row.hostId ?? null)?.kind !== 'ssh')
+  return (row) => row.id === set.worktreeId && worktreeMatchesHost(row, environmentHost, options)
 }
 
 /**

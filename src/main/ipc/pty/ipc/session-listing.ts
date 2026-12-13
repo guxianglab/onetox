@@ -14,8 +14,8 @@ import { isTeammatePty } from '../../../runtime/terminal/records/pty-audience'
 import { ptyOwnership } from '../provider/ownership-state'
 import { getProvider, registeredPtyProviders, type ResolvedPtyHost } from '../provider/registry'
 import {
-  getConnectionExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
 export function installPtySessionListingIpcHandler(deps: {
@@ -60,8 +60,8 @@ export function installPtySessionListingIpcHandler(deps: {
           ? registeredPtyProviders()
           : [
               {
-                provider: getProvider(getConnectionExecutionHostId(scope.connectionId)),
-                hostId: getConnectionExecutionHostId(scope.connectionId)
+                provider: getProvider(LOCAL_EXECUTION_HOST_ID),
+                hostId: LOCAL_EXECUTION_HOST_ID as ExecutionHostId
               }
             ],
         ({ provider, hostId }) => {

@@ -1,6 +1,5 @@
 import { onMcpHostListSignInChanged } from '../../../mcp-servers/mcp-host-list-sign-in'
 import { noteMcpHostListChanged } from '../../../mcp-servers/mcp-host-list-changes'
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { composeWorktreeId } from '../../../../shared/worktree/id'
@@ -56,12 +55,9 @@ export abstract class RuntimeWorkspaceCatalogEvents extends OrcaRuntimeWithGetSt
     this.emitClientEvent({ type: 'gitStatusChanged', repoId, ...(worktreeIds && { worktreeIds }) })
   }
 
-  // Watcher events carry only a repo id, so one shared with an SSH repo would be owner-blind.
   private soleLocalRepo(repoId: string): Repo | null {
     const matchingRepos = this.store?.getRepos().filter((repo) => repo.id === repoId) ?? []
-    return matchingRepos.length === 1 && !getRepoRoutingConnectionId(matchingRepos[0])
-      ? matchingRepos[0]
-      : null
+    return matchingRepos.length === 1 ? matchingRepos[0] : null
   }
 
   // Ids spelled as clients listed them; an unlisted path may be another spelling of any checkout, so name none.

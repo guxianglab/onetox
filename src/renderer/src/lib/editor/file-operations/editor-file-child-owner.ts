@@ -3,7 +3,6 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { HostAuthority } from '../../../../../shared/execution-host/host-authority'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { getFolderFileConnectionOwnerFromState } from '../../workspace/ownership/connection-owner-resolution'
@@ -68,12 +67,11 @@ export function editorFileChildAuthority(repo: Repo | undefined): HostAuthority 
   if (!route || !repo) {
     return undefined
   }
-  const ssh = getRepoSshConnectionId(repo)
   return {
     endpoint: route.runtimeEnvironmentId
       ? { kind: 'environment', environmentId: route.runtimeEnvironmentId }
       : { kind: 'self' },
-    at: ssh ? `ssh:${encodeURIComponent(ssh)}` : 'local'
+    at: 'local'
   }
 }
 

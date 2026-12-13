@@ -4,7 +4,6 @@ import type { GitPushTarget } from '../../../../shared/worktree/types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
@@ -25,11 +24,7 @@ export function triggerTerminalSpawnPushTargetMaterialization(
 ): void {
   // A server's own `runtime:` stamp runs here too; only an `ssh:` row's git runs elsewhere.
   const hostId = repo ? getRepoExecutionHostId(repo) : LOCAL_EXECUTION_HOST_ID
-  if (
-    !pushTarget?.remoteUrl ||
-    pushTarget.remoteCreated ||
-    (repo && getRepoRoutingConnectionId(repo))
-  ) {
+  if (!pushTarget?.remoteUrl || pushTarget.remoteCreated || (repo && null)) {
     return
   }
   materializeWorktreePushTargetRemote(

@@ -1,8 +1,5 @@
 import { sshArtifactSourceKey } from '../../../../../shared/artifacts/artifact-cli-bridge'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 /** The host a shared file is read from. */
 export type FileArtifactOwner = {
@@ -22,10 +19,6 @@ export function canonicalArtifactFilePath(filePath: string): string {
 /** Unify published links per file/host across editor, preview, browser and CLI; SSH keys match the CLI. */
 export function fileArtifactSourceKey(owner: FileArtifactOwner, filePath: string): string {
   const path = canonicalArtifactFilePath(filePath)
-  const host = parseExecutionHostId(owner.executionHostId)
-  if (host?.kind === 'ssh') {
-    return sshArtifactSourceKey(host.targetId, path)
-  }
   if (owner.externalSshTargetId) {
     return sshArtifactSourceKey(owner.externalSshTargetId, path)
   }

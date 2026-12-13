@@ -6,10 +6,6 @@ import '@/lib/workspace/ownership/connection-context'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
-import { isRuntimeOwnedSshTargetId } from '../../../../../shared/execution-host/execution-host'
-import { getOrcadSshDeployment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { isConnectedRuntimeHostState } from '../../../../../shared/remote-runtime/host-status/runtime-host-connection-state'
-import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 
 /**
  * `local`: no remote target this client reaches for the worktree — a local workspace, a
@@ -55,7 +51,7 @@ export function resolveWorktreeHostConnection(
   targetId: string | null | undefined,
   environmentIdOverride?: string | null
 ): WorktreeHostConnection {
-  if (!targetId || isRuntimeOwnedSshTargetId(targetId)) {
+  if (!targetId) {
     return LOCAL_HOST_CONNECTION
   }
   // Directly dialed remote targets no longer exist; a leftover id stays unverifiable, not down.
@@ -92,8 +88,8 @@ export function selectWorktreeHostConnectionPhase(
 }
 
 /**
- * The connection this client's browser route rides. A recipe VM's target publishes no dial
- * state, but its server's tunnel runs over that same connection, so the server's state stands in.
+ * The connection this client's browser route rides. Recipe-VM routes no longer stand in for a
+ * raw `runtime-ssh-` connection, so they resolve like any other host's connection.
  */
 export function resolveBrowserRouteHostConnection(
   state: AppState,
@@ -101,32 +97,7 @@ export function resolveBrowserRouteHostConnection(
   worktreeId: string | null,
   targetId: string | null
 ): WorktreeHostConnection {
-  if (!targetId || !isRuntimeOwnedSshTargetId(targetId)) {
-    return resolveWorktreeHostConnection(state, statuses, worktreeId, targetId, null)
-  }
-  const environmentId = state.runtimeEnvironments?.find(
-    (environment) => getOrcadSshDeployment(environment)?.sshTargetId === targetId
-  )?.id
-  if (!environmentId) {
-    return LOCAL_HOST_CONNECTION
-  }
-  const entry = statuses.get(environmentId)
-  const hostState = runtimeHostConnectionStateForEntry(entry)
-  const connected = isConnectedRuntimeHostState(hostState)
-  // Only a live dial waits; lost or never-attempted contact settles so the route card offers recovery.
-  return {
-    phase: connected
-      ? 'connected'
-      : entry && hostState === 'checking'
-        ? 'connecting'
-        : 'unavailable',
-    targetId,
-    environmentId: null,
-    publishedStatus: null,
-    connectedEpoch: connected
-      ? `${targetId}:${entry?.connectionGeneration ?? ''}:${entry?.hostContactEpoch ?? ''}`
-      : null
-  }
+  return resolveWorktreeHostConnection(state, statuses, worktreeId, targetId, null)
 }
 
 export function useWorktreeHostConnection(

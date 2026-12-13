@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   parseRoutableExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
@@ -50,7 +50,7 @@ export function getLocalPathOpenOwnerForRoute(route: {
   if (runtimeEnvironmentId) {
     return toRuntimeExecutionHostId(runtimeEnvironmentId)
   }
-  return getConnectionExecutionHostId(route.connectionId?.trim())
+  return LOCAL_EXECUTION_HOST_ID
 }
 
 /** The inverse of {@link getLocalPathOpenOwnerForRoute}, for callers that still take a route. */
@@ -61,7 +61,7 @@ export function getRouteForLocalPathOpenOwner(owner: ExecutionHostId | 'unresolv
 } {
   const host = owner === 'unresolved' ? null : parseRoutableExecutionHostId(owner)
   return {
-    connectionId: host?.kind === 'ssh' ? host.targetId : null,
+    connectionId: null,
     runtimeEnvironmentId: host?.kind === 'runtime' ? host.environmentId : null,
     ownerUnresolved: !host
   }

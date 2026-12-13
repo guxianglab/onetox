@@ -7,7 +7,6 @@ import { WORKSPACE_ON_OTHER_RUNTIME } from '../../shared/remote-runtime/protocol
 import { captureHostShellEnvironment } from '../runtime/agent-session/environment/structured-agent-shell-environment'
 import {
   getRepoExecutionHostId,
-  getSshTargetIdForExecutionHost,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '../../shared/execution-host/execution-host'
@@ -122,7 +121,7 @@ function resolveWorktree(
   if (routing.kind === 'unowned') {
     return null
   }
-  const sshTargetId = getSshTargetIdForExecutionHost(routing.hostId)
+  const sshTargetId = null
   if (sshTargetId) {
     return { kind: 'ssh', connectionId: sshTargetId }
   }
@@ -153,9 +152,6 @@ function resolveFolderWorkspace(
     : resolveFolderWorkspaceHost(state, folderWorkspaceId)
   if (!host) {
     throw new Error('worktree_execution_host_unresolved')
-  }
-  if (host.kind === 'ssh') {
-    return { kind: 'ssh', connectionId: host.targetId }
   }
   if (host.kind === 'ambiguous') {
     throw new Error('worktree_execution_host_unresolved')
@@ -220,7 +216,7 @@ export async function detectProjectLaunchContext(
   onlyTuiAgent?: TuiAgent
 ): Promise<ProjectLaunchContext> {
   const host = getRepoExecutionHostId(repo)
-  const ssh = getSshTargetIdForExecutionHost(host)
+  const ssh = null
   if (parseExecutionHostId(host)?.kind === 'runtime') {
     throw new Error(WORKSPACE_ON_OTHER_RUNTIME)
   }

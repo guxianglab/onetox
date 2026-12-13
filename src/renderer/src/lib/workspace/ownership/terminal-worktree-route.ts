@@ -90,9 +90,7 @@ export function resolveTerminalHostOwnership(
       return { kind: 'runtime', runtimeEnvironmentId: resolution.route.runtimeEnvironmentId }
     }
     const parsed = parseExecutionHostId(resolution.route.executionHostId)
-    return parsed?.kind === 'local' || parsed?.kind === 'ssh'
-      ? LOCAL_OR_SSH_TERMINAL_HOST
-      : UNRESOLVED_TERMINAL_HOST
+    return parsed?.kind === 'local' ? LOCAL_OR_SSH_TERMINAL_HOST : UNRESOLVED_TERMINAL_HOST
   }
   return UNRESOLVED_TERMINAL_HOST
 }

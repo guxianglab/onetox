@@ -1,7 +1,5 @@
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
-  LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -51,10 +49,9 @@ function getRepoLocationKey(repo: Pick<Repo, 'path' | 'connectionId' | 'executio
   return `${getRepoExecutionHostId(repo)}\0${repo.path}`
 }
 
-// Bare runtime stamps address files here; nested SSH targets belong to the peer.
+// Probe under the repo's own stored host; no nested SSH peer exists in this variant.
 function getRepoProbeHostId(repo: Repo): ExecutionHostId | null {
-  const hostId = getStoredRepoExecutionHostId(repo)
-  return hostId === LOCAL_EXECUTION_HOST_ID && getRepoSshConnectionId(repo) ? null : hostId
+  return getStoredRepoExecutionHostId(repo)
 }
 
 function getCurrentRepo(store: RepoIdentityStore, snapshot: Repo): Repo | undefined {

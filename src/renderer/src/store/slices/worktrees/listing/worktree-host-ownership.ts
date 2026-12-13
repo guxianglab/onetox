@@ -26,13 +26,9 @@ export function withRepoHostOwnership<
   const parsedOwner = parseExecutionHostId(hostId)
   const runtimeOwnerEnvironmentId =
     parsedOwner?.kind === 'runtime' ? parsedOwner.environmentId : undefined
-  // Why: an SSH worktree reached through a paired HUB has two owners; retain the SSH execution host and stamp the HUB transport separately.
-  const nextHostId =
-    hostId === LOCAL_EXECUTION_HOST_ID ||
-    (runtimeOwnerEnvironmentId !== undefined &&
-      parseExecutionHostId(worktree.hostId)?.kind === 'ssh')
-      ? worktree.hostId
-      : hostId
+  // Why: an SSH worktree reached through a paired HUB has two owners; the `ssh:` variant is
+  // gone, so only an explicit local host keeps the row's own id.
+  const nextHostId = hostId === LOCAL_EXECUTION_HOST_ID ? worktree.hostId : hostId
   const projectId = worktree.projectId ?? setup?.projectId
   const projectHostSetupId = worktree.projectHostSetupId ?? setup?.id
   if (

@@ -1,5 +1,5 @@
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { posix, resolve } from 'node:path'
+import { resolve } from 'node:path'
 
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { Store } from '../../persistence/loading-store/store'
@@ -26,10 +26,7 @@ import {
   getLocalProjectWorktreeGitOptions
 } from '../../workspaces/execution-host/project-runtime-git-options'
 import { getWorktreeSharedLinkPaths } from '../../git/worktrees/content-paths/worktree-shared-directories'
-import {
-  getRepoExecutionHostId,
-  getRepoSshConnectionId
-} from '../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { getStoredRepoExecutionHostId } from '../../workspaces/execution-host/repo-execution-host'
 
 function assertRegisteredRepo(repoPath: string, store: Store, repoId?: string): Repo {
@@ -57,10 +54,7 @@ function assertRegisteredRepoForBranch(
   }
   const matches = store.getRepos().filter((candidate) => {
     // Check filesystem ownership, not dialability, before applying local path rules.
-    const samePath = getRepoSshConnectionId(candidate)
-      ? normalizeRemoteHostedReviewPath(candidate.path) ===
-        normalizeRemoteHostedReviewPath(args.repoPath)
-      : resolve(candidate.path) === resolve(args.repoPath)
+    const samePath = resolve(candidate.path) === resolve(args.repoPath)
     return (
       candidate.id === args.repoId &&
       samePath &&
@@ -82,18 +76,6 @@ async function resolveHostedReviewWorktreePath(
 ): Promise<string> {
   if (!worktreePath) {
     return repo.path
-  }
-  if (getRepoSshConnectionId(repo)) {
-    const remoteWorktreePath = normalizeRemoteHostedReviewPath(worktreePath)
-    const repoWorktrees = await listRepoWorktreeGraph(repo)
-    if (
-      !repoWorktrees.some(
-        (worktree) => normalizeRemoteHostedReviewPath(worktree.path) === remoteWorktreePath
-      )
-    ) {
-      throw new Error('Access denied: worktree does not belong to repository')
-    }
-    return remoteWorktreePath
   }
   const resolvedWorktreePath = await resolveRegisteredWorktreePath(worktreePath, store)
   if (
@@ -120,19 +102,7 @@ async function resolveHostedReviewWorktreePath(
   return resolvedWorktreePath
 }
 
-function normalizeRemoteHostedReviewPath(remotePath: string): string {
-  if (!remotePath || remotePath.includes('\0')) {
-    throw new Error('Access denied: invalid worktree path')
-  }
-  // Remote paths use POSIX rules; Windows resolve would rewrite their identity.
-  const normalized = posix.normalize(remotePath)
-  return normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized
-}
-
-export function registerHostedReviewHandlers(
-  store: Store,
-  ipc: IpcHandleRegistrar
-): void {
+export function registerHostedReviewHandlers(store: Store, ipc: IpcHandleRegistrar): void {
   ipc.handle('hostedReview:forBranch', async (_event, args: HostedReviewForBranchArgs) => {
     const repo = assertRegisteredRepoForBranch(args, store)
     const localGitOptions = {
@@ -193,7 +163,7 @@ export function registerHostedReviewHandlers(
       admissionTier: 'interactive' as const
     }
     // Exclude Orca-owned symlinks from local dirty checks; remote paths must never read or cache unrelated local orca.yaml files (#10451).
-    const sharedLinkPaths = getRepoSshConnectionId(repo) ? [] : getWorktreeSharedLinkPaths(repo)
+    const sharedLinkPaths = getWorktreeSharedLinkPaths(repo)
     const executionOptions =
       Object.keys(localGitOptions).length > 0 || sharedLinkPaths.length > 0
         ? {
@@ -231,7 +201,7 @@ export function registerHostedReviewHandlers(
       ...getLocalProjectGhExecOptions(store, repo),
       admissionTier: 'interactive' as const
     }
-    const sharedLinkPaths = getRepoSshConnectionId(repo) ? [] : getWorktreeSharedLinkPaths(repo)
+    const sharedLinkPaths = getWorktreeSharedLinkPaths(repo)
     const executionOptions = {
       ...(Object.keys(localGitOptions).length > 0 ? { localGitExecOptions: localGitOptions } : {}),
       ...(sharedLinkPaths.length > 0 ? { sharedLinkPaths } : {})

@@ -1,5 +1,4 @@
 import {
-  getRepoDialableSshTargetId,
   parseExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
@@ -49,21 +48,11 @@ export async function listHostQualifiedDetectedWorktrees(
   if (!repo) {
     return rejected('ambiguous-owner')
   }
-  const connectionId = getRepoDialableSshTargetId(repo)
-  if (
-    (parsedHost.kind === 'local' && connectionId) ||
-    (parsedHost.kind === 'ssh' && connectionId !== parsedHost.targetId)
-  ) {
+  if (parsedHost.kind !== 'local') {
     return rejected('rejected')
   }
   const isCurrent = (): boolean => {
     if (!isCapturedRepoCurrent(store, repo, args.executionHostId)) {
-      return false
-    }
-    if (
-      (parsedHost.kind === 'local' && connectionId) ||
-      (parsedHost.kind === 'ssh' && connectionId !== parsedHost.targetId)
-    ) {
       return false
     }
     return parsedHost.kind === 'local'

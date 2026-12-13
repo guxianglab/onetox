@@ -58,7 +58,7 @@ export function forgetPersistedWorktreeMetaForRemovals(
   worktreeIds: readonly string[]
 ): void {
   const parsedHost = parseExecutionHostId(hostId)
-  if (worktreeIds.length === 0 || (parsedHost?.kind !== 'ssh' && parsedHost?.kind !== 'runtime')) {
+  if (worktreeIds.length === 0 || parsedHost?.kind !== 'runtime') {
     return
   }
   const forget = window.api.worktrees.forgetRemovedForExecutionHost

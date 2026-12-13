@@ -1,6 +1,5 @@
 import {
   getRepoExecutionHostId,
-  isRuntimeOwnedSshTargetId,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { getProjectIdentityKey } from '../../../../../shared/project/host-setup/project-host-setup-projection'
@@ -18,9 +17,6 @@ function isPerWorkspaceRuntimeRepo(
   repo: Repo,
   runtimeEnvironments: readonly RuntimeEnvironmentSource[]
 ): boolean {
-  if (isRuntimeOwnedSshTargetId(repo.connectionId)) {
-    return true
-  }
   const host = parseExecutionHostId(getRepoExecutionHostId(repo))
   if (host?.kind !== 'runtime') {
     return false

@@ -1,7 +1,6 @@
 import {
   ALL_EXECUTION_HOSTS_SCOPE,
   getRepoExecutionHostId,
-  isRuntimeOwnedSshTargetId,
   type ExecutionHostScope
 } from '../execution-host/execution-host'
 import { isGitRepoKind } from '../repository/repo-kind'
@@ -17,7 +16,7 @@ export function getNewWorkspaceDialogEligibleRepos<T extends Pick<Repo, 'path' |
   repos: readonly T[]
 ): T[] {
   // Runtime-owned SSH repos are hidden plumbing. Selecting them after VM creation seeds a recipe-less repo and hides Run on in the next create.
-  return repos.filter((repo) => Boolean(repo.path) && !isRuntimeOwnedSshTargetId(repo.connectionId))
+  return repos.filter((repo) => Boolean(repo.path) && !false)
 }
 
 export function resolveNewWorkspaceDialogRepoId({

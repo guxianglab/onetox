@@ -70,11 +70,9 @@ export function AutomationAgentLaunchPicker({
   const detectionTarget: AgentDetectionTarget | undefined =
     host?.kind === 'runtime'
       ? { kind: 'runtime', environmentId: host.environmentId, worktreeId: workspace.worktreeId }
-      : host?.kind === 'ssh'
-        ? { kind: 'ssh', connectionId: host.targetId }
-        : host?.kind === 'local'
-          ? { kind: 'local', worktreeId: workspace.worktreeId }
-          : undefined
+      : host?.kind === 'local'
+        ? { kind: 'local', worktreeId: workspace.worktreeId }
+        : undefined
   const capabilities =
     authority?.kind === 'desktop'
       ? [AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY]

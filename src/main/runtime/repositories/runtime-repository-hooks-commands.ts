@@ -1,7 +1,4 @@
-import {
-  getRepoDialableSshTargetId,
-  isRepoOnCatalogHost
-} from '../../../shared/execution-host/execution-host'
+import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
 import { scopeHooksToRepoKind } from '../../../shared/folder-workspaces/folder-workspace-hooks'
 import { projectGroupIdFromRepoId } from '../../../shared/folder-workspaces/folder-workspace-worktree'
 import { readFile } from 'node:fs/promises'
@@ -68,7 +65,7 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
       source: SetupHooksCreateSource
     ) => Promise<{ hooks: OrcaHooks | null } | undefined>
   ) {
-    const connectionId = getRepoDialableSshTargetId(repo)
+    const connectionId = null
     // Why: an `ssh:` repo is not served here, nor a folder another host owns; neither reports hooks.
     if (connectionId || (isFolderRepo(repo) && !isRepoOnCatalogHost(repo))) {
       return {
@@ -114,7 +111,7 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
     if (isFolderRepo(repo) && !isRepoOnCatalogHost(repo)) {
       return { status: 'ok' as const, hasHooks: false, hooks: null, mayNeedUpdate: false }
     }
-    const connectionId = getRepoDialableSshTargetId(repo)
+    const connectionId = null
     if (connectionId) {
       return { status: 'error' as const, hasHooks: false, hooks: null, mayNeedUpdate: false }
     }
@@ -139,9 +136,6 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
     }
     return inspectSetupScriptImportCandidates(async (relativePath) => {
       const filePath = joinWorktreeRelativePath(repo.path, relativePath)
-      if (getRepoDialableSshTargetId(repo)) {
-        return null
-      }
       try {
         return await readFile(filePath, 'utf-8')
       } catch (error) {

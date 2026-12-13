@@ -2,7 +2,6 @@ import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catal
 import type { AgentLaunchModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import { executionRuntimePlatform } from '../../../../../../../../shared/agent-launch/startup/agent-launch-runtime'
 import { agentPromptRidesLaunchCommand } from '../../../../../../../../shared/agent-launch/startup/tui-agent-startup'
-import { getRepoSshConnectionId } from '../../../../../../../../shared/execution-host/execution-host'
 import { buildWindowsDispatchBriefPointer } from '../../../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
 import {
   isWslShellName,
@@ -130,8 +129,7 @@ async function isNativeWindowsTerminalLaunchTarget(args: {
       .showManagedWorktree?.(`id:${args.resolvedWorktree.id}`)
       .then((worktree) => worktree.path)
       .catch(() => undefined))
-  const connectionId =
-    folderWorkspace?.connectionId ?? (repo ? getRepoSshConnectionId(repo) : null) ?? null
+  const connectionId = folderWorkspace?.connectionId ?? null
   if (!worktreePath || connectionId) {
     return false
   }

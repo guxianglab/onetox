@@ -2,7 +2,6 @@ import { toast } from 'sonner'
 import type { BrowserCookieImportSummary } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { isHandledWireDiscriminant } from '../../../../../shared/rpc-contract/handled-wire-discriminant'
 import { translate } from '@/i18n/i18n'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 type CookieImportWarning = NonNullable<BrowserCookieImportSummary['warning']>
 type CookieImportWarningCode = CookieImportWarning['code']
@@ -120,8 +119,9 @@ export type BrowserCookieImportExecution = {
   executionRemoteEnvironment: boolean
 }
 
-function isSshPageImport(execution: BrowserCookieImportExecution): boolean {
-  return parseExecutionHostId(execution.executionHostId)?.kind === 'ssh'
+function isSshPageImport(_execution: BrowserCookieImportExecution): boolean {
+  // Cookie imports no longer run against `ssh:` hosts.
+  return false
 }
 
 // Remote imports may run on either machine; identify where cookies were read and stored in the toast.

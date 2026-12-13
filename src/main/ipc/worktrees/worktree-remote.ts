@@ -118,7 +118,7 @@ import { resolveCreatedWorktree } from './creation/created-worktree-reconciliati
 import { notifyLineageRepos } from '../../workspaces/catalog/worktree-lineage-change-notification'
 import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -703,7 +703,7 @@ export function ipcGitWorktreeTarget(args: {
   return args.worktreeId
     ? hostWorktreeTarget({
         id: args.worktreeId,
-        hostId: getConnectionExecutionHostId(args.connectionId)
+        hostId: LOCAL_EXECUTION_HOST_ID
       })
     : undefined
 }

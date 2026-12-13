@@ -1,6 +1,5 @@
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import {
-  getRepoDialableSshTargetId,
   isRepoOnCatalogHost,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -43,15 +42,6 @@ export function registerWorktreeHookCheckHandler(
       // A folder owned by another host has no hooks here; its own host reports them.
       if (isFolderRepo(repo) && !isRepoOnCatalogHost(repo)) {
         return { status: 'ok', hasHooks: false, hooks: null, mayNeedUpdate: false }
-      }
-
-      if (getRepoDialableSshTargetId(repo)) {
-        return {
-          status: 'error',
-          hasHooks: false,
-          hooks: null,
-          mayNeedUpdate: false
-        }
       }
 
       if (args.createSource && !args.background) {

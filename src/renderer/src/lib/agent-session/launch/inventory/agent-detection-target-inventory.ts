@@ -130,9 +130,7 @@ export function ensureDetectedAgentsForRepo(
   if (host?.kind === 'runtime') {
     return null
   }
-  return host?.kind === 'ssh'
-    ? state.ensureRemoteDetectedAgents(host.targetId)
-    : state.ensureDetectedAgents()
+  return state.ensureDetectedAgents()
 }
 
 /** A just-created workspace's agents; names it to its project's host while the new row hydrates. */

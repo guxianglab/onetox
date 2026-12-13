@@ -4,7 +4,6 @@ import type { RuntimeWorkspaceCatalog } from './catalog/workspace-catalog'
 import type { OrcaRuntimeWithListManagedWorktrees } from './managed-workspace-operations'
 import type { OrcaRuntimeWithTransitionGraphReloadToTerminalState } from '../session-graph/session-graph-authority'
 import {
-  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -81,11 +80,10 @@ export abstract class OrcaRuntimeWithResolveKnownWorkspaceFileTarget extends Run
     }
     for (const folderWorkspace of this.store?.getFolderWorkspaces?.() ?? []) {
       try {
-        const candidateConnectionId = this.resolveFolderWorkspaceConnectionId(folderWorkspace)
         const worktree = this.folderWorkspaceToResolvedWorktree(folderWorkspace)
-        const target = {
+        const target: { worktree: ResolvedWorktree; executionHostId: ExecutionHostId } = {
           worktree,
-          executionHostId: getConnectionExecutionHostId(candidateConnectionId)
+          executionHostId: LOCAL_EXECUTION_HOST_ID
         }
         targets.set(`${target.executionHostId}\0${worktree.id}`, target)
       } catch {

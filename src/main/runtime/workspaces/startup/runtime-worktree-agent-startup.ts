@@ -7,7 +7,6 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import { repoIsRemote } from '../../../../shared/agent-launch/startup/agent-launch-remote'
-import { getRepoSshConnectionId } from '../../../../shared/execution-host/execution-host'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   isTuiAgentEnabled,
@@ -62,7 +61,7 @@ type StartupEnvironment = {
 export async function resolveWorktreeStartupDraftAgent(
   environment: Pick<StartupEnvironment, 'repo' | 'settings'> & { requestedAgent?: TuiAgent }
 ): Promise<TuiAgent | null> {
-  const { repo, settings } = environment
+  const { settings } = environment
   const preferredAgent = environment.requestedAgent ?? settings.defaultTuiAgent
   // Blank explicitly requests a shell; linked drafts must not auto-pick an agent.
   if (preferredAgent === 'blank') {
@@ -73,7 +72,7 @@ export async function resolveWorktreeStartupDraftAgent(
   }
   let detected: string[] = []
   // Detect on the execution host; raw connectionId misses executionHostId-only SSH repos.
-  const sshConnectionId = getRepoSshConnectionId(repo)
+  const sshConnectionId = null
   try {
     // Sparse launch environments may lack host detection dependencies.
     // Disabled agents cannot be picked here, so background detection never probes them (#34635).

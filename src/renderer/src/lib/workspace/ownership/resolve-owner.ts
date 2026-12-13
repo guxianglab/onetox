@@ -10,7 +10,6 @@ import {
   selectDetectedWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
-  getRepoSshConnectionId,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
@@ -198,7 +197,7 @@ function nestedRepoTargetId(
     if (repo.kind === 'ambiguous') {
       return repo
     }
-    targets.add(repo.kind === 'resolved' ? getRepoSshConnectionId(repo.owner) : null)
+    targets.add(null)
   }
   return targets.size > 1
     ? { kind: 'ambiguous' }

@@ -1,5 +1,4 @@
 import {
-  isRuntimeOwnedSshTargetId,
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
@@ -27,9 +26,8 @@ export async function cleanupEphemeralVmRuntimesForDeleted(args: {
   const retainedSshTargetIds = new Set<string>()
   try {
     const workspaceIdSet = new Set(args.workspaceIds ?? [])
-    const sshTargetIdSet = new Set(
-      (args.runtimeOwnedSshTargetIds ?? []).filter((id) => isRuntimeOwnedSshTargetId(id))
-    )
+    // Destroy-by-raw-SSH-target-id no longer applies: recipe VM targets route through their runtime id.
+    const sshTargetIdSet = new Set<string>()
     const hostScopedWorkspaceIdentities = new Set(
       (args.hostScopedWorkspaces ?? []).map((target) =>
         composeWorktreeHostIdentity(target.executionHostId, target.workspaceId)
@@ -80,10 +78,10 @@ export async function cleanupEphemeralVmRuntimesForDeleted(args: {
     }
   } catch (error) {
     console.error('Failed to clean up ephemeral VM runtime for deleted workspace:', error)
+    // Cleanup failed wholesale: retain every runtime-owned target the caller passed so its
+    // purge only destroys runtimes with confirmed destruction.
     for (const targetId of args.runtimeOwnedSshTargetIds ?? []) {
-      if (isRuntimeOwnedSshTargetId(targetId)) {
-        retainedSshTargetIds.add(targetId)
-      }
+      retainedSshTargetIds.add(targetId)
     }
   }
   return {

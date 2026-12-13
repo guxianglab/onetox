@@ -3,7 +3,7 @@ import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owne
 import { getRemoteRuntimePtyEnvironmentId } from '@/runtime/hosted-terminals/identity/remote-runtime-pty-owner'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
@@ -245,7 +245,7 @@ export function resolveActivityExecutionHostId(
     return toRuntimeExecutionHostId(runtimeEnvironmentId)
   }
   if (entry.connectionId !== undefined) {
-    return getConnectionExecutionHostId(entry.connectionId)
+    return LOCAL_EXECUTION_HOST_ID
   }
   const connectionId = parseAppSshPtyId(terminalPtyId ?? '')?.connectionId
   return connectionId ? toSshExecutionHostId(connectionId) : undefined

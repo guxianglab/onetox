@@ -57,9 +57,7 @@ export function sourceControlRepoAgentRows(
     detectionTarget:
       host?.kind === 'runtime'
         ? { kind: 'runtime', environmentId: host.environmentId }
-        : host?.kind === 'ssh'
-          ? { kind: 'ssh', connectionId: host.targetId }
-          : { kind: 'local' }
+        : { kind: 'local' }
   }
 }
 

@@ -1,5 +1,4 @@
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { resolveIndexedSshRepositoryHost } from './repository-owner-index'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type {
   WorktreeOperationOwnerRecord,
@@ -35,42 +34,12 @@ export function addRoute(
   routes.set(JSON.stringify(route), route)
 }
 
-function resolveRepoRouteForSshOwner(
-  repos: WorktreeOperationRouteState['repos'],
-  owner: WorktreeOperationOwnerRecord
-): WorktreeOperationRouteResolution {
-  if (!repos || !owner.hostId) {
-    return { kind: 'missing' }
-  }
-  const evidence = resolveIndexedSshRepositoryHost(repos, owner.repoId, owner.hostId)
-  if (evidence.kind !== 'resolved') {
-    return evidence
-  }
-  const route = routeForOwner({ hostId: evidence.hostId })
-  return route ? { kind: 'resolved', route } : { kind: 'missing' }
-}
-
 export function resolveExactWorktreeRoute(
-  state: WorktreeOperationRouteState,
+  _state: WorktreeOperationRouteState,
   owner: WorktreeOperationOwnerRecord
 ): WorktreeOperationRouteResolution {
   const route = routeForOwner(owner)
-  if (!route) {
-    return { kind: 'missing' }
-  }
-  if (route.runtimeEnvironmentId || parseExecutionHostId(route.executionHostId)?.kind !== 'ssh') {
-    return { kind: 'resolved', route }
-  }
-  // Recover an optional HUB transport only from the repo setup matching the worktree's SSH host.
-  const repoRoute = resolveRepoRouteForSshOwner(state.repos, owner)
-  if (repoRoute.kind === 'ambiguous') {
-    return repoRoute
-  }
-  if (repoRoute.kind === 'resolved' && repoRoute.route.runtimeEnvironmentId) {
-    return {
-      kind: 'resolved',
-      route: { ...route, runtimeEnvironmentId: repoRoute.route.runtimeEnvironmentId }
-    }
-  }
-  return { kind: 'resolved', route }
+  // HUB-transport recovery from a matching SSH repo setup is gone with the `ssh:` variant;
+  // a stamped route is exact on its own.
+  return route ? { kind: 'resolved', route } : { kind: 'missing' }
 }

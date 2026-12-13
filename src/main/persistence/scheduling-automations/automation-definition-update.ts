@@ -1,5 +1,4 @@
 import { retainAutomationReselectionContexts } from './automation-host-reselection'
-import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { findAutomationRepoForWrite } from '../../../shared/automations/ownership/automation-repo-target'
 import {
@@ -223,7 +222,7 @@ export function mergeAutomationUpdate(
     selectorMoveRequested,
     sshTargetGeneration: sshTargetGenerationForConnection(
       operations.state,
-      repo ? getRepoSshConnectionId(repo) : undefined
+      repo ? null : undefined
     ),
     workspaceSshPin,
     workspaceSshPinMoved

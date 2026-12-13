@@ -91,13 +91,11 @@ export function collectActiveDashboardWorkspaces(
   let hostLabels: ReadonlyMap<ExecutionHostId, string> | null = null
   const resolveHostLabel = (executionHostId: ExecutionHostId): string | undefined => {
     const parsed = includeMapMetadata ? parseExecutionHostId(executionHostId) : null
-    if (parsed?.kind !== 'ssh' && parsed?.kind !== 'runtime') {
+    if (parsed?.kind !== 'runtime') {
       return undefined
     }
     hostLabels ??= buildHostLabelLookup(state)
-    const label =
-      hostLabels.get(executionHostId) ??
-      (parsed.kind === 'ssh' ? parsed.targetId : parsed.environmentId)
+    const label = hostLabels.get(executionHostId) ?? parsed.environmentId
     return sliceAtCodeUnitLimit(label, DASHBOARD_MAX_LABEL_LENGTH)
   }
 

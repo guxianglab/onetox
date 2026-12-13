@@ -116,12 +116,8 @@ export function readPanePredictiveEchoConfig(params: {
     }
   }
   const parsed = parseRoutableExecutionHostId(params.executionHostId)
-  if (parsed && parsed.kind !== 'local') {
-    push(
-      parsed.kind === 'ssh'
-        ? toSshExecutionHostId(parsed.targetId)
-        : toRuntimeExecutionHostId(parsed.environmentId)
-    )
+  if (parsed?.kind === 'runtime') {
+    push(toRuntimeExecutionHostId(parsed.environmentId))
   }
   if (params.connectionId) {
     push(toSshExecutionHostId(params.connectionId))

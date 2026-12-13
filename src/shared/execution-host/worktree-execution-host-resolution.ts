@@ -4,8 +4,6 @@
 import type { Repo } from '../repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
-  getSshTargetIdForExecutionHost,
   normalizeExecutionHostId,
   type ExecutionHostId
 } from './execution-host'
@@ -62,9 +60,7 @@ export function resolveWorktreeExecutionHost<T extends ExecutionHostOwnerRow>(
     return {
       kind: 'resolved',
       hostId: worktreeHostId,
-      connectionId:
-        getSshTargetIdForExecutionHost(worktreeHostId) ??
-        (owner ? getRepoSshConnectionId(owner) : null),
+      connectionId: null,
       owner
     }
   }
@@ -79,7 +75,7 @@ export function resolveWorktreeExecutionHost<T extends ExecutionHostOwnerRow>(
   return {
     kind: 'resolved',
     hostId,
-    connectionId: getRepoSshConnectionId(match.owner),
+    connectionId: null,
     owner: match.owner
   }
 }

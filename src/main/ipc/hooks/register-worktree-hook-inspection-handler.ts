@@ -1,8 +1,5 @@
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import {
-  getRepoDialableSshTargetId,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { inspectSetupScriptImportCandidates } from '../../../shared/workspace-setup/setup-script-imports'
 import { joinWorktreeRelativePath } from '../../runtime/files/paths/runtime-relative-paths'
@@ -22,7 +19,7 @@ export function registerWorktreeHookInspectionHandler(
     async (_event, args: { repoId: string; hostId?: ExecutionHostId }) => {
       const repo = resolveRepoForExecutionHost(store, args.repoId, args.hostId)
       // SSH ownership must never fall through to local filesystem inspection.
-      if (!repo || isFolderRepo(repo) || getRepoDialableSshTargetId(repo)) {
+      if (!repo || isFolderRepo(repo) || null) {
         return []
       }
 

@@ -5,10 +5,8 @@ import type { OrcaRuntimeWithAgentTransitions } from '../construction/orca-runti
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { DEFAULT_HIDE_SLEEPING_WORKSPACES } from '../../../shared/workspace-view/sleeping-workspace-visibility'
 import {
-  getConnectionExecutionHostId,
   isLocalExecutionHost,
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import type { SidebarTemporalSnapshot } from '../../../shared/sidebar-list/feed/sidebar-temporal-snapshot'
@@ -78,7 +76,7 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
       if (!pty?.worktreeId) {
         return null
       }
-      const hostId = getConnectionExecutionHostId(pty.connectionId)
+      const hostId = LOCAL_EXECUTION_HOST_ID
       return {
         worktreeId: pty.worktreeId,
         sshHostId: hostId === LOCAL_EXECUTION_HOST_ID ? null : hostId
@@ -175,10 +173,9 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
     if (!ownsHostReadMarks(reader)) {
       return () => {}
     }
-    const hostId = this.workspaceHostId(worktreeId)
     const workspace = {
       worktreeId,
-      sshHostId: hostId && parseExecutionHostId(hostId)?.kind === 'ssh' ? hostId : null
+      sshHostId: null
     }
     // Phone ids cannot disambiguate same-id workspaces on two hosts; guessing would clear another host's unread flag.
     if (!this.isTwinRepoWorkspace(worktreeId) && writeUnreadFlag(this.store, workspace, false)) {

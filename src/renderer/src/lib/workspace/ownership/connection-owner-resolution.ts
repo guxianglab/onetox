@@ -2,10 +2,7 @@ import type { AppState } from '@/store/types'
 import { findIndexedRepoOwnerForHost, resolveIndexedRepoOwner } from './repo-owner-index'
 import { resolveIndexedWorktreeOwner } from './worktree-runtime-owner-index'
 import { resolveWorktreeExecutionHost } from '../../../../../shared/execution-host/worktree-execution-host-resolution'
-import {
-  getRepoExecutionHostId,
-  getRepoSshConnectionId
-} from '../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
@@ -98,7 +95,7 @@ export function getRepoConnectionIdFromState(
     return undefined
   }
   const resolution = resolveIndexedRepoOwner(state.repos, repoId)
-  return resolution.kind === 'resolved' ? getRepoSshConnectionId(resolution.owner) : undefined
+  return resolution.kind === 'resolved' ? null : undefined
 }
 
 export function getConnectionIdForFileFromState(
@@ -147,15 +144,9 @@ export function getFolderFileConnectionOwnerFromState(
   const longest = matchingRepos.filter(
     (candidate) => candidate.normalizedPath.length === longestPathLength
   )
-  const owners = new Set(
-    longest.map(({ repo }) =>
-      JSON.stringify([getRepoExecutionHostId(repo), getRepoSshConnectionId(repo)])
-    )
-  )
+  const owners = new Set(longest.map(({ repo }) => getRepoExecutionHostId(repo)))
   const repo = longest[0]?.repo
-  return owners.size === 1 && repo
-    ? { connectionId: getRepoSshConnectionId(repo), repo }
-    : undefined
+  return owners.size === 1 && repo ? { connectionId: null, repo } : undefined
 }
 
 /**

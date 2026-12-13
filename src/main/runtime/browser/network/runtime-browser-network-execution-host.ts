@@ -36,25 +36,5 @@ export function resolveRuntimeBrowserNetworkExecutionHost(
       revision: input.runtimeRevision
     }
   }
-  if (host?.kind === 'ssh') {
-    const state = input.sshState
-    const connectionGeneration = state?.connectionGeneration
-    if (
-      state?.targetId !== host.targetId ||
-      state.status !== 'connected' ||
-      !state.providerEpoch ||
-      typeof connectionGeneration !== 'number' ||
-      !Number.isSafeInteger(connectionGeneration) ||
-      connectionGeneration < 0
-    ) {
-      throw new Error('browser_tunnel_execution_host_unavailable')
-    }
-    return {
-      kind: 'ssh',
-      targetId: host.targetId,
-      providerEpoch: state.providerEpoch,
-      connectionGeneration
-    }
-  }
   throw new Error('browser_tunnel_execution_host_unavailable')
 }

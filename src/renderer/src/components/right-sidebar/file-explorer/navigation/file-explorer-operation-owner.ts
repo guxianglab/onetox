@@ -130,8 +130,8 @@ function operationOwnerFromAuthority({ endpoint, at }: HostAuthority): FileExplo
       executionHostId: at === 'local' ? toRuntimeExecutionHostId(endpoint.environmentId) : at
     }
   }
-  const host = parseExecutionHostId(at)
-  return host?.kind === 'ssh' ? { kind: 'ssh', connectionId: host.targetId } : { kind: 'local' }
+  // `at` names a physical host and the `ssh:` variant is gone, so a non-environment endpoint is local.
+  return { kind: 'local' }
 }
 
 export function getFileExplorerOperationOwner(
@@ -156,12 +156,9 @@ export function getFileExplorerOperationRoute(
         expectedExecutionHostId: toSshExecutionHostId(owner.connectionId)
       }
     case 'runtime': {
-      const host = parseExecutionHostId(owner.executionHostId)
       return {
         target: { kind: 'environment', environmentId: owner.environmentId },
-        ...(host?.kind === 'ssh'
-          ? { expectedExecutionHostId: host.id }
-          : { expectedExecutionHostId: 'local' as const })
+        expectedExecutionHostId: 'local'
       }
     }
     case 'unresolved':

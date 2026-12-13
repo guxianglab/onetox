@@ -66,19 +66,15 @@ export async function removeFolderWorkspace(
       canReadFilesystem: async () => true
     }))
   const ownerHost = parseExecutionHostId(removalHostId)
-  const gate = await runtime.acquireFileWatcherRemoval(
-    repo.path,
-    ownerHost?.kind === 'ssh' ? ownerHost.targetId : undefined
-  )
+  const gate = await runtime.acquireFileWatcherRemoval(repo.path, undefined)
   try {
     // Shared-root folder removal has no Git step to close shells; stop them before dropping metadata.
     {
       // Fence by resolved repo ownership; same-ID metadata can describe another host's workspace.
-      const externalHost = ownerHost?.kind === 'ssh' || ownerHost?.kind === 'runtime'
+      const externalHost = ownerHost?.kind === 'runtime'
       await killAllProcessesForWorktree(args.worktreeId, {
         runtime,
         resolvedWorktreeId: args.worktreeId,
-        ...(ownerHost?.kind === 'ssh' ? { resolvedConnectionId: ownerHost.targetId } : {}),
         ...(ownerHost?.kind === 'runtime'
           ? { resolvedRuntimeEnvironmentId: ownerHost.environmentId }
           : {}),

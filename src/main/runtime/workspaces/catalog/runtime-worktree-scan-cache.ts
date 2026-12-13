@@ -1,9 +1,5 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { isAgentScratchRepoRootPath } from '../../../../shared/worktree/visibility/agent-scratch-worktrees'
-import {
-  getRepoRoutingConnectionId,
-  getRepoSshConnectionId
-} from '../../../../shared/execution-host/execution-host'
 import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execution-host/project-execution-runtime'
 import {
   resolveLocalProjectRuntimeForRepo,
@@ -50,7 +46,7 @@ export function resolveWorktreeScanRuntime(
   repo: Repo,
   projectRuntimeByRepoId?: ReadonlyMap<string, ProjectExecutionRuntimeResolution>
 ) {
-  const sshConnectionId = getRepoSshConnectionId(repo)
+  const sshConnectionId = null
   const projectRuntime = projectRuntimeByRepoId
     ? projectRuntimeByRepoId.get(repo.id)
     : !sshConnectionId
@@ -69,7 +65,7 @@ export function resolveWorktreeScanRuntime(
 export function resolveWorktreeScanCacheTtlMs(
   repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>
 ): number {
-  return !getRepoRoutingConnectionId(repo) && isAgentScratchRepoRootPath(repo.path)
+  return isAgentScratchRepoRootPath(repo.path)
     ? WORKTREE_SCAN_AGENT_SCRATCH_TTL_MS
     : WORKTREE_SCAN_CACHE_TTL_MS
 }

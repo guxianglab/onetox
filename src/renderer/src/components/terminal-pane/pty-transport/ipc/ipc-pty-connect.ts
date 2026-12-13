@@ -1,7 +1,6 @@
 import { admitTerminalNoticeLifetime } from '../../provider-notices/terminal-notice-lifetime'
 import { terminalLaunchFacts } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { readTerminalSpawnDeferral } from '../../../../../../shared/terminal/pty/admission/spawn-admission-contract'
-import { isRuntimeOwnedSshTargetId } from '../../../../../../shared/execution-host/execution-host'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { ensurePtyDispatcher } from '../delivery/pty-dispatcher'
 import {
@@ -234,7 +233,7 @@ function handleConnectError(
     return undefined
   }
   if (connectionId && message.includes('No PTY provider for connection')) {
-    if (!isRuntimeOwnedSshTargetId(connectionId)) {
+    {
       context
         .getCallbacks()
         .onError?.('SSH connection is not active. Use the reconnect dialog or Settings to connect.')

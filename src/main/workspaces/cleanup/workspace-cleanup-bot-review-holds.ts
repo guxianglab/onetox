@@ -1,9 +1,6 @@
 // Cross-repo review attachment holds and cross-platform file-link path containment for bot cleanup.
 import { botItemPrRefOfUrl } from '../../../shared/bots/bot-items'
-import {
-  getRepoExecutionHostId,
-  getRepoRoutingConnectionId
-} from '../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { getGitHubPRCacheKeyCandidates } from '../../../shared/git/cache/repo-cache-key'
 import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -102,8 +99,7 @@ function readCachedReviewPREntry(
   }
   const branch = worktree.branch.replace(/^refs\/heads\//, '')
   const keys = getGitHubPRCacheKeyCandidates(repo, branch)
-  const lookup =
-    !getRepoRoutingConnectionId(repo) && !repo.executionHostId ? keys : keys.slice(0, 1)
+  const lookup = !repo.executionHostId ? keys : keys.slice(0, 1)
   const entry = lookup.map((key) => prCache[key]).find((candidate) => candidate != null)
   const fetchedAt =
     entry && 'fetchedAt' in entry && typeof entry.fetchedAt === 'number'

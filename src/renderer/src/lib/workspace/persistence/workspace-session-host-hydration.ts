@@ -257,18 +257,9 @@ export async function fetchWorkspaceSessionWithRuntimeHostOwners(
 }
 
 /** Include every stored SSH partition even without a repo; older mains lacking census fall back to catalog hosts. */
-async function listPersistedSshPartitionHostIds(api: SessionReadApi): Promise<ExecutionHostId[]> {
-  if (!api.listHostIds) {
-    return []
-  }
-  try {
-    return (await api.listHostIds()).filter(
-      (hostId) => parseExecutionHostId(hostId)?.kind === 'ssh'
-    )
-  } catch (err) {
-    console.warn('[session] skipping the persisted partition census:', err)
-    return []
-  }
+async function listPersistedSshPartitionHostIds(_api: SessionReadApi): Promise<ExecutionHostId[]> {
+  // The `ssh:` execution-host variant is gone, so no stored partition id qualifies anymore.
+  return []
 }
 
 /** Exclude foreign keys and contested keys absent from assembled state. Without an existing read source, write would default unknown contested rows to local and re-split storage. Existing contested rows may gap-fill because their partition is retained. One-boot invisibility is preferable to moving/deleting persisted rows. */

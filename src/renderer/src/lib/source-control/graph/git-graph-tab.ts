@@ -24,10 +24,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { GIT_GRAPH_TAB_CAPABILITY } from '../../../../../shared/source-control/runtime/git-graph-capabilities'
 import { readCachedRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/runtime-compatibility-cache'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
-import {
-  getSshTargetIdForExecutionHost,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 type ScopeState = WorktreeOperationRouteState &
   Pick<ReturnType<typeof useAppStore.getState>, 'repos' | 'worktreesByRepo'>
@@ -77,7 +74,7 @@ export function gitGraphScope(
     ? {
         worktree,
         route,
-        connectionId: getSshTargetIdForExecutionHost(route.executionHostId),
+        connectionId: null,
         target: runtimeTargetForOwnerEnvironment(route.runtimeEnvironmentId)
       }
     : null

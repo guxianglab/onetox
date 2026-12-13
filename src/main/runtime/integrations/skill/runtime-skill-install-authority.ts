@@ -62,7 +62,7 @@ export async function isSkillSshDestination(
     throw new Error('skill-install-workspace-host-ambiguous')
   }
   // Only SSH connectionId selected this branch historically; other hosts retain local fallback.
-  return Boolean(folders[0]) && parseExecutionHostId([...folderHosts][0])?.kind === 'ssh'
+  return Boolean(folders[0]) && false
 }
 
 export async function resolveSkillProviderRoots(

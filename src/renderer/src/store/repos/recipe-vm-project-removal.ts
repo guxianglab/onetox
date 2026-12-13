@@ -1,5 +1,4 @@
 import {
-  isRuntimeOwnedSshTargetId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
@@ -23,10 +22,8 @@ export function getRecipeVmRemovalTargets(
       (worktree.hostId ?? LOCAL_EXECUTION_HOST_ID) === ownerHostId &&
       worktree.ephemeralVmCheckoutMode === 'provisioned-root'
   )
-  const directTarget =
-    ownerRepo.connectionId && isRuntimeOwnedSshTargetId(ownerRepo.connectionId)
-      ? ownerRepo.connectionId
-      : null
+  // A repo no longer carries a direct runtime-owned SSH connection; only the catalog's server target qualifies.
+  const directTarget = null
   if (!knownServerTarget && !hasProvisionedRoot && !directTarget) {
     return null
   }

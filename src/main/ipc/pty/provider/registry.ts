@@ -9,7 +9,6 @@ import { ptyOwnership } from './ownership-state'
 import type { TerminalOscColorQueryReplyColors } from '../../../../shared/terminal/protocol/queries/terminal-osc-color-reply'
 import { colorQueryReplyColorsEqual } from '../../../../shared/terminal/pty/ingress/pty-owner-color-query-colors'
 import {
-  getSshTargetIdForExecutionHost,
   LOCAL_EXECUTION_HOST_ID,
   toSshExecutionHostId,
   type ExecutionHostId
@@ -51,7 +50,7 @@ export function registeredPtyProviders(): RegisteredPtyProvider[] {
 }
 
 function ptyHostNotDispatchableMessage(hostId: ResolvedPtyHost): string {
-  const connectionId = hostId === 'foreign' ? null : getSshTargetIdForExecutionHost(hostId)
+  const connectionId = hostId === 'foreign' ? null : null
   if (connectionId === null) {
     return `PTY host "${hostId}" is not dispatchable from this process`
   }
@@ -97,15 +96,12 @@ export function resolvePtyExecutionHost(ptyId: string): ResolvedPtyHost {
 
 export function getPtySshConnectionId(ptyId: string): string | null {
   const hostId = resolvePtyExecutionHost(ptyId)
-  return hostId === 'foreign' ? null : getSshTargetIdForExecutionHost(hostId)
+  return hostId === 'foreign' ? null : null
 }
 
 /** This machine, or an SSH host whose PTYs read as retryable rather than definitively foreign. */
 export function isDispatchablePtyHost(hostId: ResolvedPtyHost): boolean {
-  return (
-    hostId === LOCAL_EXECUTION_HOST_ID ||
-    (hostId !== 'foreign' && getSshTargetIdForExecutionHost(hostId) !== null)
-  )
+  return hostId === LOCAL_EXECUTION_HOST_ID
 }
 
 export function getProviderForPty(ptyId: string): IPtyProvider {

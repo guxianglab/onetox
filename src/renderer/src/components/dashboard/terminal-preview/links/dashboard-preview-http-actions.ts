@@ -1,6 +1,5 @@
 import { toast } from 'sonner'
 import { intentPresentation } from '@/lib/browser/workspace/workspace-browser-tab-presentation'
-import { parseAppSshPtyId } from '../../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import { parseRoutableExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   parseRemoteRuntimePtyId,
@@ -46,11 +45,8 @@ export function dashboardPreviewHttpActions(
   if (!host) {
     return null
   }
-  const ssh = parseAppSshPtyId(source.ptyId)
-  if (
-    source.ptyId.startsWith('ssh:') &&
-    (!ssh || host.kind !== 'ssh' || ssh.connectionId !== host.targetId)
-  ) {
+  // An `ssh:` pty id belongs to the removed SSH variant and never routes through this host.
+  if (source.ptyId.startsWith('ssh:')) {
     return null
   }
   const qualified = resolveOwner(state, { workspaceId: source.worktreeId, hostId: host.id })
@@ -70,9 +66,7 @@ export function dashboardPreviewHttpActions(
   const owner: HttpLinkSourceOwner =
     endpoint?.kind === 'environment'
       ? { kind: 'runtime', runtimeEnvironmentId: endpoint.environmentId }
-      : host.kind === 'ssh'
-        ? { kind: 'ssh', connectionId: host.targetId }
-        : { kind: 'local' }
+      : { kind: 'local' }
   const route = resolveWorktreeOperationRoute(state, source.worktreeId)
   const matchesHost = createBrowserLinkHostMatcher(state, source.worktreeId, host.id)
   const canOpen = Boolean(

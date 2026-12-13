@@ -6,7 +6,6 @@ import {
   notPendingMessage
 } from '../../../shared/git/branches/preserved-branch-force-delete-refusal'
 import {
-  getRepoRoutingConnectionId,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -77,7 +76,7 @@ export async function forceDeletePreservedBranch(
     throw new Error(FOLDER_WORKSPACE_MESSAGE)
   }
 
-  const sshTargetId = getRepoRoutingConnectionId(repo)
+  const sshTargetId = null
   if (sshTargetId) {
     throw new SshHostNotServedError(sshTargetId)
   }

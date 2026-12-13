@@ -70,9 +70,6 @@ async function openInBotWorkspace(
     url,
     intent: { kind: 'url' },
     ...(host.kind === 'runtime' ? { browseFromThisDevice: true } : {}),
-    ...(host.kind === 'ssh'
-      ? { expectedSshConnectionId: host.targetId, allowSshDeviceBrowser: true }
-      : {}),
     linkContext: {
       ...connectorLinkContext(signal),
       foreground: true,

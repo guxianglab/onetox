@@ -20,9 +20,6 @@ type DashboardHostBadgeProps = {
 
 function fallbackHostLabel(executionHostId: ExecutionHostId | undefined): string | null {
   const parsed = parseExecutionHostId(executionHostId)
-  if (parsed?.kind === 'ssh') {
-    return parsed.targetId
-  }
   if (parsed?.kind === 'runtime') {
     return parsed.environmentId
   }

@@ -3,7 +3,6 @@ import type { ProjectHostSetup } from '../../../../../shared/project/project-typ
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   toSshExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
@@ -47,8 +46,6 @@ export function repoHostMatchesRunContext(
   if (getRepoExecutionHostId(repo) !== targetHostId) {
     return false
   }
-  const connectionId = getRepoSshConnectionId(repo)
-  return connectionId
-    ? runHostId === toSshExecutionHostId(connectionId)
-    : runHostId === 'local' || runHostId === targetHostId
+  // A runtime host no longer carries a nested SSH connection to match against.
+  return runHostId === 'local' || runHostId === targetHostId
 }

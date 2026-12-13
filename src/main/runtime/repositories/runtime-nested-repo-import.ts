@@ -11,9 +11,7 @@ import type {
 } from '../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
-  getRepoDialableSshTargetId,
   getRepoExecutionHostId,
-  getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
 import { awaitWindowsHostGitEnvironmentReady } from '../../git/command-runner/host-routing/windows-host-git-environment'
@@ -155,13 +153,11 @@ export class RuntimeNestedRepoImport {
         const findExisting = (): Repo | undefined =>
           store.getRepos().find(
             (repo) =>
-              getRepoDialableSshTargetId(repo) === null &&
-              (normalizeRuntimePathForComparison(repo.path) === normalizedImportRepoPath ||
-                // The resolved spelling names this machine's folder, so only native rows may match it.
-                (resolvedImportRepoPath !== null &&
-                  getRepoRoutingConnectionId(repo) === null &&
-                  !getRepoExecutionHostId(repo).startsWith('ssh:') &&
-                  normalizeRuntimePathForComparison(repo.path) === resolvedImportRepoPath))
+              normalizeRuntimePathForComparison(repo.path) === normalizedImportRepoPath ||
+              // The resolved spelling names this machine's folder, so only native rows may match it.
+              (resolvedImportRepoPath !== null &&
+                !getRepoExecutionHostId(repo).startsWith('ssh:') &&
+                normalizeRuntimePathForComparison(repo.path) === resolvedImportRepoPath)
           )
         const group = groupResolver.getGroupForRepo(repoPath)
         // This host scanned the folder; runtime: is the paired-client address, not another machine.

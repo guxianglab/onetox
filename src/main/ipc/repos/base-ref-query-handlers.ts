@@ -13,7 +13,6 @@ import {
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import {
   getRepoExecutionHostId,
-  getRepoRoutingConnectionId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { getDefaultBaseRefAsync as getBaseRefDefault } from '../../git/refs/resolution/repo-default-base-ref'
@@ -34,10 +33,6 @@ export function registerBaseRefQueryHandlers(
       const repo = getRepoForExecutionHost(store, args.repoId, args.hostId)
       if (!repo || isFolderRepo(repo)) {
         // Folder projects have no Git base ref; null prevents a fabricated renderer default.
-        return { defaultBaseRef: null, remoteCount: 0 }
-      }
-      // SSH Git state is unavailable to this local handler.
-      if (getRepoRoutingConnectionId(repo)) {
         return { defaultBaseRef: null, remoteCount: 0 }
       }
       // Where the project's runtime runs Git; a runtime needing repair reads with host Git.
@@ -85,9 +80,6 @@ async function searchBaseRefDetailsForRepo(
   }
   // Bound Git work and retained results while accepting oversized IPC page requests.
   const limit = clampRepoSearchRefsLimit(requestedLimit)
-  if (getRepoRoutingConnectionId(repo)) {
-    return []
-  }
   return searchBaseRefDetails(
     repo.path,
     args.query,

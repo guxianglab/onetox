@@ -108,10 +108,9 @@ function workspaceHost(
     case 'ssh':
       return { runtimeEnvironmentId: null, sshHostId: toSshExecutionHostId(owner.connectionId) }
     case 'runtime': {
-      const host = parseExecutionHostId(owner.executionHostId)
       return {
         runtimeEnvironmentId: owner.environmentId,
-        sshHostId: host?.kind === 'ssh' ? host.id : null
+        sshHostId: null
       }
     }
     case 'unresolved':

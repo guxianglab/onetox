@@ -147,7 +147,6 @@ export function getRuntimeEnvironmentIdForFolderWorkspace(
   }
   if (
     parsed?.kind === 'local' ||
-    parsed?.kind === 'ssh' ||
     folderWorkspace?.connectionId?.trim() ||
     projectGroup?.connectionId?.trim()
   ) {

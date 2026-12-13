@@ -15,8 +15,6 @@ import type {
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getSshTargetIdForExecutionHost,
-  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { getProjectHostSetupForRepo } from '../../../shared/project/host-setup/project-host-setup-lookup'
@@ -50,15 +48,8 @@ type RuntimeProjectHostSetupDependencies = RepositoryMetadataOwner & {
   countLiveTerminalsForRepo: (repo: Repo) => number
 }
 
-// cloneRepo runs locally; accepting SSH would register the client's checkout as a remote repo.
-function assertCloneHostIsSupported(hostId: ExecutionHostId | null | undefined): void {
-  if (parseExecutionHostId(hostId)?.kind !== 'ssh') {
-    return
-  }
-  throw new Error(
-    'Cloning onto an SSH host is not supported. Clone the repository on the host, then set the project up from that existing folder.'
-  )
-}
+// cloneRepo runs locally; SSH hosts are no longer served.
+function assertCloneHostIsSupported(_hostId: ExecutionHostId | null | undefined): void {}
 
 function sshTargetNotServedError(connectionId: string): SshHostNotServedError {
   return new SshHostNotServedError(connectionId, SERVER_SSH_PROJECT_ADD_UNAVAILABLE_MESSAGE)
@@ -115,7 +106,7 @@ export class RuntimeProjectHostSetupController {
     }
     const kind = args.kind === 'folder' ? 'folder' : 'git'
     const knownRepoIds = new Set(this.deps.listRepos().map((repo) => repo.id))
-    const sshTargetId = getSshTargetIdForExecutionHost(args.hostId)
+    const sshTargetId = null
     if (sshTargetId) {
       throw sshTargetNotServedError(sshTargetId)
     }

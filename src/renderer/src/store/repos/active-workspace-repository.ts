@@ -1,9 +1,6 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { AppState } from '../types'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getIndexedRepoMap as getCachedRepoMap } from './repository-catalog-index'
 
@@ -21,20 +18,13 @@ function resolveRepoOnActiveWorkspaceHost(
   activeWorkspaceExecutionHostId: ExecutionHostId
 ): Repo | null {
   const repoCandidates = state.repos.filter((candidate) => candidate.id === repoId)
-  const hostMatch = repoCandidates.find(
-    (candidate) => getRepoExecutionHostId(candidate) === activeWorkspaceExecutionHostId
+  // Paired-hub repo/SSH-worktree mismatch recovery is gone with the `ssh:` variant; an exact
+  // host match is the only acceptance.
+  return (
+    repoCandidates.find(
+      (candidate) => getRepoExecutionHostId(candidate) === activeWorkspaceExecutionHostId
+    ) ?? null
   )
-  if (hostMatch) {
-    return hostMatch
-  }
-  // Paired-hub repo/SSH-worktree mismatch is valid via withRepoHostOwnership; reject other mismatches.
-  if (parseExecutionHostId(activeWorkspaceExecutionHostId)?.kind !== 'ssh') {
-    return null
-  }
-  const pairedHubRepos = repoCandidates.filter(
-    (candidate) => parseExecutionHostId(getRepoExecutionHostId(candidate))?.kind === 'runtime'
-  )
-  return pairedHubRepos.length === 1 ? pairedHubRepos[0] : null
 }
 
 export function selectRepoByIdForActiveWorkspace(

@@ -54,9 +54,6 @@ export function useProjectSecretsState(project: Project | null, yamlHooks: OrcaH
         continue
       }
       const parsed = parseExecutionHostId(setup.hostId)
-      if (parsed?.kind === 'ssh') {
-        continue
-      }
       seen.add(setup.hostId)
       const isRemote = parsed?.kind === 'runtime'
       const env = isRemote

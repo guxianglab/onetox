@@ -1,7 +1,6 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
@@ -110,12 +109,12 @@ export function runtimeRepoMatchesExecutionHost(
   return getRepoExecutionHostId(repo) === executionHostId
 }
 
-/** Registration reads this machine's path; an SSH row at that path belongs to another machine. */
+/** Registration reads this machine's path. */
 export function runtimeRepoIsRegistrationCandidate(
   repo: Pick<Repo, 'connectionId' | 'executionHostId'>,
   executionHostId?: ExecutionHostId | null
 ): boolean {
-  return runtimeRepoMatchesExecutionHost(repo, executionHostId) && !getRepoSshConnectionId(repo)
+  return runtimeRepoMatchesExecutionHost(repo, executionHostId)
 }
 
 export function parseExactWorktreeIdSelector(

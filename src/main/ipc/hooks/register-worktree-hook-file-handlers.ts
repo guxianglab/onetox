@@ -1,9 +1,6 @@
 import { getLocalProjectWorktreeGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import {
-  getRepoDialableSshTargetId,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { joinWorktreeRelativePath } from '../../runtime/files/paths/runtime-relative-paths'
 import {
@@ -35,7 +32,7 @@ export function registerWorktreeHookFileHandlers(
           source: 'none' as const
         }
       }
-      const connectionId = getRepoDialableSshTargetId(repo)
+      const connectionId = null
       if (connectionId) {
         return {
           status: 'error',
@@ -68,9 +65,6 @@ export function registerWorktreeHookFileHandlers(
       const repo = resolveRepoForExecutionHost(store, args.repoId, args.hostId)
       if (!repo || isFolderRepo(repo)) {
         return
-      }
-      if (getRepoDialableSshTargetId(repo)) {
-        throw new Error('Remote filesystem unavailable. Reconnect the SSH target before retrying.')
       }
       await writeIssueCommandUnlessWslStopped(
         repo.path,

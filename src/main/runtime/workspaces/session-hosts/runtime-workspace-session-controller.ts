@@ -73,7 +73,7 @@ export class RuntimeWorkspaceSessionController {
         }
         return parsedHostId
       }
-      return getConnectionExecutionHostId(this.deps.resolveFolderConnectionId(workspace))
+      return LOCAL_EXECUTION_HOST_ID
     }
     const resolvedWorktreeId = scope?.type === 'worktree' ? scope.worktreeId : worktreeId
     const repoId = getRepoIdFromWorktreeId(resolvedWorktreeId)

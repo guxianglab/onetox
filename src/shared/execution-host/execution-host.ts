@@ -268,10 +268,7 @@ export function isRepoOnCatalogHost(repo: {
 
 /** Legacy automation migration distinguishes an SSH stamp from a legacy dial target. */
 export function isRepoSshOnlyHost(repo: Pick<Repo, 'connectionId' | 'executionHostId'>): boolean {
-  return (
-    normalizeHostPart(repo.connectionId) === null &&
-    parseExecutionHostId(repo.executionHostId)?.kind === 'ssh'
-  )
+  return normalizeHostPart(repo.connectionId) === null && false
 }
 
 export function getSshTargetIdForExecutionHost(
@@ -296,9 +293,6 @@ export function getRepoSshConnectionId(
   repo: Pick<Repo, 'connectionId' | 'executionHostId'>
 ): string | null {
   const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  if (host?.kind === 'ssh') {
-    return host.targetId
-  }
   return host?.kind === 'runtime' ? normalizeHostPart(repo.connectionId) : null
 }
 

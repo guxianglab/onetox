@@ -6,7 +6,6 @@ import type { WslDistrosInUse } from '../preflight/wsl-renderer-reask-deferrals'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import {
   getRepoExecutionHostId,
-  getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
 import { resolveLocalProjectRuntime } from '../../workspaces/execution-host/local-folder-runtime'
@@ -68,7 +67,7 @@ export function readWslDistrosUsedByProjects(store: RuntimeStore): ReadonlySet<s
       used.add(distro.trim().toLowerCase())
     }
   }
-  const repos = store.getRepos().filter((repo) => !getRepoRoutingConnectionId(repo))
+  const repos = store.getRepos()
   for (const repo of repos) {
     add(parseWslUncPath(repo.path)?.distro)
   }

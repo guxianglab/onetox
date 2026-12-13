@@ -185,10 +185,7 @@ export abstract class AgentHookServerCleanup extends AgentHookServerPaneSleep {
     }
     const ownedByRemoved = (claim: { connectionId: string | null; worktreeId?: string }): boolean =>
       worktreeIdsEqual(physicalWorkspaceOf(claim.worktreeId ?? ''), worktreeId) &&
-      (!parsed ||
-        (parsed.kind === 'ssh'
-          ? claim.connectionId === parsed.targetId
-          : isLocalHookConnectionId(claim.connectionId)))
+      (!parsed || isLocalHookConnectionId(claim.connectionId))
     // The startup snapshot may outlive its replaced map entry; revoke only the removed owner.
     for (const commitment of this.hydratedAuthorityCommitments) {
       if (ownedByRemoved(commitment)) {
