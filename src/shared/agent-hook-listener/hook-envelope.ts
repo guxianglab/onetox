@@ -174,7 +174,7 @@ function takeHookPayload(body: Record<string, unknown>, raw: string): unknown {
 /** Validates the transport envelope while preserving warning-before-tab-rejection order. */
 export function parseHookEnvelope(
   state: HookListenerState,
-  source: AgentHookSource,
+  _source: AgentHookSource,
   body: unknown,
   expectedEnv: string,
   _isReplay = false
@@ -186,31 +186,14 @@ export function parseHookEnvelope(
   const paneKey = typeof record.paneKey === 'string' ? record.paneKey.trim() : ''
   const parsedPaneKey = parsePaneKey(paneKey)
   const rawPayload = record.payload
-  // Antigravity may carry a transition with absent stdin; every other provider requires payload.
-  const antigravityPayloadAbsent =
-    source === 'antigravity' &&
-    (rawPayload === undefined || (typeof rawPayload === 'string' && rawPayload.trim() === ''))
-  const hookPayload = antigravityPayloadAbsent
-    ? {}
-    : typeof rawPayload === 'string'
-      ? takeHookPayload(record, rawPayload)
-      : rawPayload
+  const hookPayload =
+    typeof rawPayload === 'string' ? takeHookPayload(record, rawPayload) : rawPayload
   if (
     !paneKey ||
     paneKey.length > MAX_PANE_KEY_LEN ||
     !parsedPaneKey ||
     typeof hookPayload !== 'object' ||
     hookPayload === null
-  ) {
-    return null
-  }
-  // OpenCode plugins such as oh-my-opencode run ~/.claude hooks, Orca's included, for OpenCode's
-  // own turns; Orca's OpenCode plugin already reports those. Claude session ids are UUIDs (#26189).
-  if (
-    source === 'claude' &&
-    'session_id' in hookPayload &&
-    typeof hookPayload.session_id === 'string' &&
-    hookPayload.session_id.startsWith('ses_')
   ) {
     return null
   }

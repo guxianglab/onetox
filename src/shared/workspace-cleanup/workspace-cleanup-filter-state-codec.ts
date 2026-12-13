@@ -20,14 +20,7 @@ import {
   type WorkspaceCleanupSortState
 } from './workspace-cleanup-filter-model'
 
-const REVIEW_PROVIDER_VALUES: HostedReviewProvider[] = [
-  'github',
-  'gitlab',
-  'bitbucket',
-  'azure-devops',
-  'gitea',
-  'unsupported'
-]
+const REVIEW_PROVIDER_VALUES: HostedReviewProvider[] = ['gitlab', 'gitea', 'unsupported']
 
 /** Default unknown fields independently when reading older/newer settings instead of discarding the entire filter state. */
 export function normalizeWorkspaceCleanupFilterState(value: unknown): WorkspaceCleanupFilterState {

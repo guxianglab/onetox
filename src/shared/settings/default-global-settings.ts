@@ -257,7 +257,7 @@ export function buildDefaultSettings(args: {
     skipCodexRateLimitResetConfirm: false,
     skipClaudeRateLimitResetConfirm: false,
     defaultTaskViewPreset: 'all',
-    defaultTaskSource: 'github',
+    defaultTaskSource: 'gitlab',
     visibleTaskProviders: [...TASK_PROVIDERS],
     visibleTaskProvidersDefaultedForJira: true,
     defaultRepoSelection: null,

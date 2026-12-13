@@ -1,9 +1,6 @@
 import type { AgentHookSource } from './transport/agent-hook-relay'
 
 export const HOOK_SOURCE_BY_PATHNAME: Readonly<Record<string, AgentHookSource>> = Object.freeze({
-  '/hook/claude': 'claude',
-  '/hook/codex': 'codex',
-  '/hook/antigravity': 'antigravity',
   '/hook/opencode': 'opencode',
   '/hook/opencode2': 'opencode2',
   '/hook/dsh': 'dsh'

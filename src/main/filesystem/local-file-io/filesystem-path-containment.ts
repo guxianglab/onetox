@@ -1,5 +1,6 @@
 import { resolve, relative, isAbsolute, sep, dirname } from 'node:path'
-import { statSync, realpath } from 'node:fs/promises'
+import { statSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 /** Check native-path containment; accept Unicode-equivalent spellings only after proving filesystem identity. */

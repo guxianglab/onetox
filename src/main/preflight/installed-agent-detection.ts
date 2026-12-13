@@ -114,7 +114,7 @@ export async function detectInstalledAgents(
       ...[...overrides.values()].map((probe) => probe.command)
     ])
   ]
-  const found = await detectAgentCommandsOnHost(probeCommands, { context })
+  const found = await detectAgentCommandsOnHost(probeCommands)
   const detected = resolveDetectedTuiAgentIds(commands, found, runtime)
   // Orca's own copies live on this host, not in a WSL guest; terminals get their folders on PATH.
   if (runtime !== 'wsl') {

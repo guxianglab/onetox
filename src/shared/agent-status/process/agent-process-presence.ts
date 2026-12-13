@@ -1,6 +1,5 @@
 import { AGENT_TYPE_MAX_LENGTH } from '../contracts/agent-status-field-normalization'
 import type { AgentType } from '../contracts/agent-status-types'
-import { extractAgentProviderSession } from '../../agent-session/lifecycle/agent-session-resume'
 
 export type AgentProcessIdentity = {
   pid: number
@@ -84,13 +83,9 @@ export function readAgentProcessPresence(value: unknown): AgentProcessPresence |
   }
   const process = 'process' in value ? readAgentProcessIdentity(value.process) : undefined
   const session =
-    value.agent === 'antigravity'
-      ? extractAgentProviderSession(value.agent, {
-          conversationId: 'session' in value ? value.session : undefined
-        })?.id
-      : 'session' in value && typeof value.session === 'string' && value.session.length <= 256
-        ? value.session
-        : undefined
+    'session' in value && typeof value.session === 'string' && value.session.length <= 256
+      ? value.session
+      : undefined
   return {
     agent: value.agent,
     ...(process ? { process } : {}),
