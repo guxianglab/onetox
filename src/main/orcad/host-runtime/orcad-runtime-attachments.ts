@@ -83,11 +83,15 @@ export async function startOrcadManagedRuntimeReleases(runtime: OrcaRuntimeServi
 
 export function registerOrcadRuntimeShutdownSteps(
   runtime: OrcaRuntimeService,
-  registerCleanup: (cleanup: BackendServiceCleanup) => void
+  registerCleanup: (cleanup: BackendServiceCleanup) => void,
+  stopLarkHost?: () => void
 ): void {
   // Run after RPC stops; later dismissal records save synchronously until exit.
   registerCleanup(() => runtime.closeNotificationDismissals())
   // Stop recovery retries before final profile flush.
   registerCleanup(() => runtime.stopRestoredMailRedrive())
   registerCleanup(() => runtime.stopLegacyWorkerTerminalRecovery())
+  // The shared runtime installed the Feishu/Lark host: its stop unwatches the connector switch,
+  // clears the RPC-visible host and stops listeners and connections before the profile flush.
+  registerCleanup(() => stopLarkHost?.())
 }

@@ -87,11 +87,12 @@ describe('loading a profile with legacy SSH ownership', () => {
     expect(repo?.connectionId).toBe('prod-box')
     expect(repo?.executionHostId).toBe(LEGACY_SSH_HOST)
 
-    // A folder workspace never persists executionHostId (normalizeFolderWorkspaces design); its
-    // durable connectionId pin is what must survive, and it does.
+    // Since review round 2 the folder workspace row persists the unroutable unresolved-owner
+    // sentinel (rewritten from the legacy `ssh:` spelling at the load boundary) alongside its
+    // durable connectionId pin; both survive the load.
     const workspace = loaded.folderWorkspaces[0]
     expect(workspace?.connectionId).toBe('prod-box')
-    expect(workspace?.executionHostId).toBeUndefined()
+    expect(workspace?.executionHostId).toBe(UNRESOLVED_OWNER_HOST_ID)
   })
 
   it('still routes the kept ownership to the unresolved-owner host, never local', () => {

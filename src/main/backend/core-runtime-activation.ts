@@ -144,7 +144,7 @@ export async function activateBackendRuntime(
   const { createOrcadPairedEnvironmentOptions } =
     await import('../orcad/host-runtime/orcad-paired-environment-options')
   const pairedEnvironments = createOrcadPairedEnvironmentOptions()
-  const { runtime } = createSharedOrcaRuntime({
+  const { runtime, stopLarkHost } = createSharedOrcaRuntime({
     store: profileStore,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(runtimeUserDataPath, runtimeUserDataPath),
     agentHookServer,
@@ -200,7 +200,7 @@ export async function activateBackendRuntime(
   runtime.agentTransitions.seedRestoredRows()
   void runtime.sidebarFacts?.reconcileSortStampTiers(getLocalPtyProvider())
 
-  registerOrcadRuntimeShutdownSteps(runtime, registerCleanup)
+  registerOrcadRuntimeShutdownSteps(runtime, registerCleanup, stopLarkHost)
   returnFreePagesAtStop = async () => {
     const { maintainOrchestrationDbAtQuit } =
       await import('../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')

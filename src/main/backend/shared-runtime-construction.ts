@@ -8,6 +8,8 @@ import type { RuntimeStore } from '../runtime/construction/runtime-store-contrac
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { AgentStatusObservedPaneIdentities } from '../runtime/terminal/identity/agent-status-observed-pane-identity'
 import { installLarkHost } from '../lark/lark-host-install'
+import type { InstalledLarkHost } from '../lark/lark-host-install'
+import type { LarkHostService, LarkHostServiceDeps } from '../lark/lark-host-service'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { skillPackageDownloadOrigins } from '../skills/runtime-transfer/skill-client-mediated-transfer'
@@ -38,6 +40,9 @@ export type SharedRuntimeConstructionOptions = {
 export type SharedRuntimeConstructionResult = {
   runtime: OrcaRuntimeService
   observedPaneIdentities: AgentStatusObservedPaneIdentities
+  /** Stops the installed Feishu/Lark host on host shutdown; every host must register this on its
+   *  cleanup chain so the instance, its switch listener and its connections do not outlive it. */
+  stopLarkHost: () => void
 }
 
 export type SharedRuntimeHostAttachmentOptions = {
@@ -108,14 +113,29 @@ export function createSharedOrcaRuntime(
 ): SharedRuntimeConstructionResult {
   const { deps, observedPaneIdentities } = buildSharedRuntimeConstructionDeps(options)
   const runtime = new OrcaRuntimeService(options.store, deps)
-  installSharedRuntimeLarkHost(runtime)
-  return { runtime, observedPaneIdentities }
+  const larkHost = installSharedRuntimeLarkHost(runtime)
+  return { runtime, observedPaneIdentities, stopLarkHost: () => larkHost.stop() }
+}
+
+/** Optional installLarkHost overrides. Production always gates on the real connector switch and
+ *  loads the real service; tests pass doubles here so they can walk the installation function. */
+export type SharedRuntimeLarkHostSeams = {
+  isEnabled?: () => boolean
+  loadService?: () => Promise<{
+    LarkHostService: new (deps: LarkHostServiceDeps) => LarkHostService
+  }>
 }
 
 /** The runtime's local Feishu/Lark host, installed on every host kind and dark until the cloud
- *  allowlist switch turns it on; `bots.lark.*` RPC answers through `runtime.larkHost`. */
-function installSharedRuntimeLarkHost(runtime: OrcaRuntimeService): void {
-  installLarkHost({
+ *  allowlist switch turns it on; `bots.lark.*` RPC answers through `runtime.larkHost`. The
+ *  caller owns the returned installer's `stop`: it unwatches the switch subscription, clears
+ *  `runtime.larkHost` and stops the service (listeners, WS, retries, state store), and both
+ *  production hosts register it on their shutdown cleanup chains. */
+export function installSharedRuntimeLarkHost(
+  runtime: OrcaRuntimeService,
+  seams?: SharedRuntimeLarkHostSeams
+): InstalledLarkHost {
+  return installLarkHost({
     deps: {
       userDataPath: getProfileUserDataPath(),
       getBots: () => runtime.bots.list(),
@@ -133,7 +153,9 @@ function installSharedRuntimeLarkHost(runtime: OrcaRuntimeService): void {
     },
     onInstance: (service) => {
       runtime.larkHost = service
-    }
+    },
+    ...(seams?.isEnabled ? { isEnabled: seams.isEnabled } : {}),
+    ...(seams?.loadService ? { loadService: seams.loadService } : {})
   })
 }
 

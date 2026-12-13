@@ -30,6 +30,22 @@ describe('loading an SSH-only legacy folder workspace', () => {
     expect(getFolderWorkspaceHostId(row, [])).not.toBe(LOCAL_EXECUTION_HOST_ID)
   })
 
+  it('keeps the persisted sentinel through a save → reload round-trip and stays idempotent', () => {
+    // Review round 3: the first load rewrites the legacy `ssh:` spelling to the sentinel, and
+    // that rewritten row is exactly what persistence saves and the next load parses again.
+    // Re-normalization must recognize the sentinel itself, or the ownership degrades back to
+    // a local directory on every restart after the first save.
+    const [firstLoad] = normalizeFolderWorkspaces([rawRow], [])
+    const savedRow: unknown = JSON.parse(JSON.stringify(firstLoad))
+    const [secondLoad] = normalizeFolderWorkspaces([savedRow], [])
+    expect(secondLoad.executionHostId).toBe(UNRESOLVED_OWNER_HOST_ID)
+    expect(getFolderWorkspaceWorktreeHostId(secondLoad)).toBe(UNRESOLVED_OWNER_HOST_ID)
+    expect(getFolderWorkspaceHostId(secondLoad, [])).not.toBe(LOCAL_EXECUTION_HOST_ID)
+    // Further generations (save → reload again) stay pinned to the sentinel too.
+    const [thirdLoad] = normalizeFolderWorkspaces([JSON.parse(JSON.stringify(secondLoad))], [])
+    expect(thirdLoad.executionHostId).toBe(UNRESOLVED_OWNER_HOST_ID)
+  })
+
   it('still strips fetch-time runtime host ids, which stay absent from the loaded row', () => {
     const [row] = normalizeFolderWorkspaces(
       [{ ...rawRow, id: 'ws-runtime', executionHostId: 'runtime:env-9' }],

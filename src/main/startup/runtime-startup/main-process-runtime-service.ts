@@ -45,7 +45,7 @@ export function initializeMainProcessRuntime(
   // Desktop and headless serve alike: whichever runs the profile's cleanup reports through here.
   installLegacyJournalRetirementReporting()
   // Process-scope subscription covers desktop, headless serve and fleet status.
-  const { runtime, observedPaneIdentities } = createSharedOrcaRuntime({
+  const { runtime, observedPaneIdentities, stopLarkHost } = createSharedOrcaRuntime({
     store,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(
       getProfileUserDataPath(),
@@ -69,6 +69,9 @@ export function initializeMainProcessRuntime(
       }
     }
   })
+  // The installed Feishu/Lark host stops with the app: shutdown unwatches its connector switch
+  // and stops its listeners and connections instead of discarding the installer's stop.
+  deps.registerCleanup(stopLarkHost)
   // Desktop and headless hosts each evaluate their own panes' rules.
   startAgentStateRulesLiveUpdates(store, () => {})
   bindTerminalPaneStatusLifecycle(runtime, store)

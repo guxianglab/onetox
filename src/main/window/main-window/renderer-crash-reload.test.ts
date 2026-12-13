@@ -106,4 +106,83 @@ describe('the renderer crash reload guard', () => {
     vi.advanceTimersByTime(1_000)
     expect(reloads).toHaveBeenCalledTimes(3)
   })
+
+  it('never re-judges a crashed load stable at the 30-second line: the fourth reload is refused', () => {
+    const { guard, crash, reloads } = makeGuard()
+    guard.onLoad()
+    // Review round 3 scenario: the first crash lands one second before the load would prove
+    // stability, and no load ever finishes again.
+    vi.advanceTimersByTime(29_000)
+    const allowed = Array.from({ length: 4 }, () => {
+      const result = crash()
+      vi.advanceTimersByTime(1_000)
+      return result
+    })
+    // Any crash consumes the load's timestamp at once, so the crashes at 30s/31s cannot spend
+    // the already-crashed load as a fresh stable streak: the fourth reload is refused.
+    expect(allowed).toEqual([true, true, true, false])
+    expect(reloads).toHaveBeenCalledTimes(3)
+  })
+
+  it('runs a true rolling window: the budget never reopens mid-span across the 60-second edge', () => {
+    const { crash, reloads } = makeGuard()
+    let atSeconds = 0
+    const crashAt = (secondsFromStart: number) => {
+      vi.advanceTimersByTime((secondsFromStart - atSeconds) * 1_000)
+      atSeconds = secondsFromStart
+      return crash()
+    }
+    // Review round 3 boundary probe: no stable load anywhere, crashes straddling the 60-second
+    // edge. At 65s the first crash has expired, so three crashes remain in the window; at 66s
+    // four crashes fall inside one rolling span and the old fixed window would have reset.
+    expect(crashAt(0)).toBe(true)
+    expect(crashAt(50)).toBe(true)
+    expect(crashAt(55)).toBe(true)
+    expect(crashAt(65)).toBe(true)
+    expect(crashAt(66)).toBe(false)
+    expect(reloads).toHaveBeenCalledTimes(4)
+  })
+
+  it('caps five crashes inside one rolling 60-second span instead of accepting them all', () => {
+    const { crash, reloads } = makeGuard()
+    // Review round 3 probe in milliseconds from boot: the old window anchored on the first
+    // crash accepted all six events even though five share one rolling span.
+    let atMs = 0
+    const allowed = [1_000, 59_900, 60_900, 62_000, 63_000, 64_000].map((offsetMs) => {
+      vi.advanceTimersByTime(offsetMs - atMs)
+      atMs = offsetMs
+      return crash()
+    })
+    expect(allowed).toEqual([true, true, true, true, false, false])
+    expect(reloads).toHaveBeenCalledTimes(4)
+    // A further crash while four crashes remain inside a rolling span stays refused.
+    vi.advanceTimersByTime(1_000)
+    expect(crash()).toBe(false)
+    expect(reloads).toHaveBeenCalledTimes(4)
+  })
+
+  it('reopens the budget only by natural expiry after quiet, without any stable load', () => {
+    const { crash, reloads } = makeGuard()
+    expect(crash()).toBe(true)
+    expect(crash()).toBe(true)
+    expect(crash()).toBe(true)
+    expect(crash()).toBe(false)
+    // The refused crash cancelled the pending reload, so the spent window sits silently.
+    vi.advanceTimersByTime(60_001)
+    expect(reloads).not.toHaveBeenCalled()
+    // After 60 seconds of quiet every recorded crash has expired, so the next crash starts a
+    // fresh window on its own — no stable load is required for expiry (only for an instant
+    // reset), and the renewed budget is again capped at three.
+    expect(crash()).toBe(true)
+    vi.advanceTimersByTime(1_000)
+    expect(reloads).toHaveBeenCalledTimes(1)
+    expect(crash()).toBe(true)
+    vi.advanceTimersByTime(1_000)
+    expect(reloads).toHaveBeenCalledTimes(2)
+    expect(crash()).toBe(true)
+    vi.advanceTimersByTime(1_000)
+    expect(reloads).toHaveBeenCalledTimes(3)
+    expect(crash()).toBe(false)
+    expect(reloads).toHaveBeenCalledTimes(3)
+  })
 })

@@ -55,6 +55,32 @@ describe('the folder workspace path status of a loaded SSH-only legacy workspace
     expect(status).toEqual({ path: localTwinPath, exists: false, reason: 'unavailable' })
   })
 
+  it('keeps refusing the local probe after save → reload of the persisted sentinel row', async () => {
+    // Review round 3: the sentinel rewrite happens on the FIRST load only, so the row the
+    // store saves (and the next load parses) carries `runtime:unresolved-owner`, not the raw
+    // `ssh:` spelling. The reload must keep the sentinel, or a same-named local directory
+    // starts answering exists:true after the first restart.
+    const root = mkdtempSync(join(tmpdir(), 'orca-legacy-ssh-path-'))
+    sandboxRoots.push(root)
+    const localTwinPath = join(root, 'deployed-app')
+    mkdirSync(localTwinPath, { recursive: true })
+
+    const [firstLoad] = loadedLegacyWorkspace(localTwinPath)
+    expect(firstLoad.executionHostId).toBe('runtime:unresolved-owner')
+    const savedRow: unknown = JSON.parse(JSON.stringify(firstLoad))
+
+    const store = {
+      getRepos: () => [],
+      getProjectGroups: () => [],
+      getFolderWorkspaces: () => normalizeFolderWorkspaces([savedRow], [])
+    }
+    const status = await getFolderWorkspacePathStatus(store, {
+      scope: 'folder-workspace',
+      folderWorkspaceId: 'ws-ssh-legacy'
+    })
+    expect(status).toEqual({ path: localTwinPath, exists: false, reason: 'unavailable' })
+  })
+
   it('still probes the local disk for an ordinary local folder workspace', async () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-legacy-ssh-path-'))
     sandboxRoots.push(root)

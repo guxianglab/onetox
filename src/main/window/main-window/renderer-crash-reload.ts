@@ -3,11 +3,11 @@
 // Reloads are bounded, so a renderer that dies on boot cannot loop the window forever.
 import type { RenderProcessGoneDetails } from 'electron'
 
-/** How long one crash-free load keeps the streak reset. */
+/** How long one crash stays counted in the rolling streak window. */
 const CRASH_RELOAD_STREAK_WINDOW_MS = 60_000
 /** How long a load must survive before it alone proves recovery and restarts the budget. */
 const CRASH_RELOAD_STABLE_LOAD_MS = 30_000
-/** Consecutive crashes within the window after which auto-reload gives up. */
+/** Crashes allowed inside any rolling streak window after which auto-reload gives up. */
 const CRASH_RELOAD_MAX_STREAK = 3
 const CRASH_RELOAD_DELAY_MS = 1_000
 
@@ -27,8 +27,8 @@ export function createRendererCrashReloadGuard(args: {
   markReloadExpected: () => void
   log: (message: string, details?: unknown) => void
 }): RendererCrashReloadGuard {
-  let streak = 0
-  let firstCrashAt = 0
+  /** Crash timestamps inside the rolling streak window, oldest first. */
+  let crashTimes: number[] = []
   let lastLoadAt: number | null = null
   let timer: NodeJS.Timeout | undefined
 
@@ -44,22 +44,20 @@ export function createRendererCrashReloadGuard(args: {
         return false
       }
       const now = Date.now()
-      if (now - firstCrashAt > CRASH_RELOAD_STREAK_WINDOW_MS) {
-        streak = 0
-        firstCrashAt = now
-      }
-      // Only a load that stayed up a while proves the renderer recovered. A load that dies
-      // right after finishing never resets the budget, so a load-crash loop exhausts it and
-      // the reloads actually stop instead of looping the window forever.
+      // Only a load that stayed up a while proves the renderer recovered: its crash starts a
+      // fresh window. Any earlier crash ends that load's chance to ever prove stability, so
+      // its timestamp is consumed at once — a load that died before the stable period must
+      // never be re-judged stable by a later crash crossing the threshold.
       if (lastLoadAt !== null && now - lastLoadAt >= CRASH_RELOAD_STABLE_LOAD_MS) {
-        streak = 0
-        firstCrashAt = now
-        // One stable load buys exactly one fresh streak: consume its timestamp so later
-        // reloads that crash before finishing their next load cannot spend it again.
-        lastLoadAt = null
+        crashTimes = []
       }
-      streak += 1
-      if (streak > CRASH_RELOAD_MAX_STREAK) {
+      lastLoadAt = null
+      // True rolling window: expire crashes older than the window, then count this one, so no
+      // 60-second span ever admits more reloads than the streak maximum — not even by the
+      // window boundary rolling an exhausted budget back open mid-span.
+      crashTimes = crashTimes.filter((crashedAt) => now - crashedAt < CRASH_RELOAD_STREAK_WINDOW_MS)
+      crashTimes.push(now)
+      if (crashTimes.length > CRASH_RELOAD_MAX_STREAK) {
         // A crash scheduled before the budget ran out must not fire after giving up.
         clearTimeout(timer)
         timer = undefined
