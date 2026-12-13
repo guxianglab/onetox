@@ -206,8 +206,7 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
                   body: buildWindowsDispatchBriefPointerForTarget(
                     ctx.id,
                     cliTarget,
-                    params.devMode,
-                    runtime
+                    params.devMode
                   ),
                   operationId: orchestrationMutation?.requestId ?? ctx.id
                 }

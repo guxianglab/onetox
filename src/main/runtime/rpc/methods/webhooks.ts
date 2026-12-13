@@ -16,12 +16,10 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import { defineMethod } from '../core'
 
 function automationOf(runtime: OrcaRuntimeService, hookId: string): Automation {
-  const automation = runtime
-    .listAutomationsForScope()
-    .automations.find((entry) => {
-      const rule = automationWebhookTrigger(entry)
-      return rule !== undefined && hookIdOfRule(rule.id) === hookId
-    })
+  const automation = runtime.listAutomationsForScope().automations.find((entry) => {
+    const rule = automationWebhookTrigger(entry)
+    return rule !== undefined && hookIdOfRule(rule.id) === hookId
+  })
   if (!automation) {
     throw new Error('webhook_not_found')
   }
@@ -63,7 +61,7 @@ export const WEBHOOK_METHODS = [
     params: WebhookDelete,
     handler: async ({ hookId }, { runtime }) => {
       // The cloud deletes the hook once nothing here lists its rule; the relay it answered is gone.
-      await dropWebhookRule(automationOf(runtime, hookId), {
+      await dropWebhookRule<Promise<unknown>>(automationOf(runtime, hookId), {
         setTriggers: (id, on) => runtime.updateAutomation(id, { on }),
         remove: (id) => deleteAutomationRecordingCancelledWait(runtime, id, undefined)
       })

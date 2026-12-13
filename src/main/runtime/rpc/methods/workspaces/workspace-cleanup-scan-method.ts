@@ -16,8 +16,6 @@ export const WORKSPACE_CLEANUP_SCAN_METHOD = defineMethod({
   share: 'not-shared',
   params: WorkspaceCleanupScanParams,
   handler: async (params, { runtime, signal }) => {
-    // orcad has no renderer filling its PR cache; read stale linked PRs first, bounded (#50758).
-    await runtime.hostPRCache?.backfill({ wait: true, signal, worktreeIds: params.worktreeIds })
     return scanWorkspaceCleanup(runtime.requireStore(), params, {
       signal,
       getOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
@@ -47,12 +45,6 @@ export const WORKSPACE_CLEANUP_SCAN_STREAM_METHOD = defineStreamingMethod({
     }
     const targeted = hasTargetedWorkspaceCleanupScan(scanArgs)
     try {
-      // orcad has no renderer filling its PR cache; read stale linked PRs first, bounded (#50758).
-      await ctx.runtime.hostPRCache?.backfill({
-        wait: true,
-        signal: controller.signal,
-        worktreeIds: params.worktreeIds
-      })
       if (stream.isClosed()) {
         return
       }

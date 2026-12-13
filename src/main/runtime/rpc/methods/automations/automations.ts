@@ -3,6 +3,7 @@ import { AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY } from '../../../../../shar
 import type { AutomationOwnerPrecondition } from '../../../../../shared/automations/ownership/automation-owner-precondition'
 import { remoteRpcContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { defineMethod, type RpcContext, InvalidArgumentError } from '../../core'
+import { normalizeStoredTaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { previewAutomationRunsPage } from './automation-runs-preview-page'
 import {
   attachAutomationRunsWaiting,
@@ -118,7 +119,14 @@ export const AUTOMATION_METHODS = [
           : params.bot
       const bot = inChat && withCallerHome(context.runtime, caller, inChat)
       const { plugin } = context
-      const input = { ...params, bot }
+      const input = {
+        ...params,
+        sourceContext:
+          params.sourceContext === undefined
+            ? undefined
+            : normalizeStoredTaskSourceContext(params.sourceContext),
+        bot
+      }
       const automation = plugin
         ? await context.runtime.createAutomation(
             // Provenance comes from the in-process caller only; params cannot claim it.
@@ -139,7 +147,13 @@ export const AUTOMATION_METHODS = [
     params: AutomationUpdate,
     handler: async (params, context) => {
       refuseFromLookAround(params.callerSessionId, context)
-      const automation = await context.runtime.updateAutomation(params.id, params.updates, {
+      const updates = {
+        ...params.updates,
+        ...(params.updates.sourceContext !== undefined
+          ? { sourceContext: normalizeStoredTaskSourceContext(params.updates.sourceContext) }
+          : {})
+      }
+      const automation = await context.runtime.updateAutomation(params.id, updates, {
         expectedOwner: mutationOwner(params.id, params.expectedOwner, context),
         destination: params.destination,
         expectedWorkspaceMode: params.expectedWorkspaceMode

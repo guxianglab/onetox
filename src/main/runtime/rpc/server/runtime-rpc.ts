@@ -2,7 +2,6 @@
 import { basename, join } from 'node:path'
 import { stat } from 'node:fs/promises'
 import { RuntimeRpcRequestAdmission } from './runtime-rpc-request-admission'
-import type { OrcaRuntimeRpcServerOptions } from './runtime-rpc-request-admission'
 import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import type { RpcTransport } from '../transport'
 import { UnixSocketTransport } from '../transports/unix-socket-transport'

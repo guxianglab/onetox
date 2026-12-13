@@ -1,4 +1,3 @@
-import { getPublicSshState } from '../../../hosts/platform-probe/public-ssh-state'
 import { defineMethod, defineStreamingMethod } from '../../core'
 import {
   ClaimLegacyJournalRetirementParams,

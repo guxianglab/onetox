@@ -292,9 +292,9 @@ export const TERMINAL_LIFECYCLE_METHODS = [
     name: 'agentTeams.tmuxCompat',
     ...notShared('workspace'),
     params: AgentTeamsTmuxCompat,
-    handler: async (params, { runtime }) => ({
-      tmux: await runtime.handleAgentTeamsTmuxCompat(params)
-    })
+    handler: async () => {
+      throw new Error('Agent teams tmux compatibility is not supported in this build.')
+    }
   }),
   defineMethod({
     name: 'agentTeams.prepareLaunch',

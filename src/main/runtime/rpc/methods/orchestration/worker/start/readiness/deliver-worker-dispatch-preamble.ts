@@ -149,12 +149,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   const turn = usesBriefPointer
     ? {
         purpose: 'dispatch-brief-pointer' as const,
-        body: buildWindowsDispatchBriefPointerForTarget(
-          args.dispatchId,
-          cliTarget,
-          args.devMode,
-          runtime
-        ),
+        body: buildWindowsDispatchBriefPointerForTarget(args.dispatchId, cliTarget, args.devMode),
         operationId: args.requestId
       }
     : {

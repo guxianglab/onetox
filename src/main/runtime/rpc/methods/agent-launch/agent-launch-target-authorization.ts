@@ -5,11 +5,6 @@ import { AgentLaunchTargetForbiddenError } from '../../../../../shared/agent-lau
 import type { AgentLaunchTarget } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { RpcContext } from '../../core'
 
-const CREATE_METHOD_BY_TARGET_KIND = {
-  'create-worktree': 'worktree.create',
-  'create-folder-workspace': 'folderWorkspace.create'
-} as const satisfies Record<Exclude<AgentLaunchTarget['kind'], 'existing'>, string>
-
 export function assertAgentLaunchTargetAuthorized(
   target: Pick<AgentLaunchTarget, 'kind'>,
   context: Pick<RpcContext, 'clientKind'>

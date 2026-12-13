@@ -1,6 +1,6 @@
 import { defineMethod, notShared } from '../../core'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
-import { OrcadFeature } from '../../startup/orcad-readiness'
+import type { OrcadFeature } from '../../startup/orcad-readiness'
 import {
   AddDataAccountParams,
   SelectDataAccountParams,
@@ -86,6 +86,9 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       if (clientKind !== undefined) {
         throw new Error('Adding accounts is only available on the Orca host runtime.')
       }
+      if (params.provider !== 'opencode') {
+        throw new Error(`Account provider "${params.provider}" is not supported in this build.`)
+      }
       return runtime.addDataAccountFromHome(params.provider, params.sourceDataHome, params.label)
     }
   }),
@@ -93,15 +96,23 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     name: 'accounts.selectData',
     ...notShared('accounts-admin'),
     params: SelectDataAccountParams,
-    handler: async (params, { runtime }) =>
-      runtime.selectDataAccount(params.provider, params.accountId)
+    handler: async (params, { runtime }) => {
+      if (params.provider !== 'opencode') {
+        throw new Error(`Account provider "${params.provider}" is not supported in this build.`)
+      }
+      return runtime.selectDataAccount(params.provider, params.accountId)
+    }
   }),
   defineMethod({
     name: 'accounts.removeData',
     ...notShared('accounts-admin'),
     params: RemoveDataAccountParams,
-    handler: async (params, { runtime }) =>
-      runtime.removeDataAccount(params.provider, params.accountId)
+    handler: async (params, { runtime }) => {
+      if (params.provider !== 'opencode') {
+        throw new Error(`Account provider "${params.provider}" is not supported in this build.`)
+      }
+      return runtime.removeDataAccount(params.provider, params.accountId)
+    }
   }),
   defineMethod({
     name: 'accounts.list',

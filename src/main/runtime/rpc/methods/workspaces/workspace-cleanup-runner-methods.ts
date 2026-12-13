@@ -8,7 +8,7 @@ import { ensureWorkspaceCleanupRunner } from '../../../../workspaces/cleanup/wor
 import { reportClientUnsavedEditors } from '../../../../workspaces/cleanup/workspace-cleanup-client-unsaved-editors'
 import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
 import { readOrcaChatHistoryDiskUsage } from '../../../../workspaces/cleanup/chat-history/orca-chat-history-disk-usage'
-import { defineMethod, type RpcContext } from '../../core'
+import { defineMethod } from '../../core'
 
 /** The cleanup runner of the host that owns the repos; clients merge hosts themselves. */
 export const WORKSPACE_CLEANUP_RUNNER_METHODS = [

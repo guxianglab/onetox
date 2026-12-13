@@ -1,7 +1,6 @@
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 import { botToolsEpoch, forgetBotToolsEpoch } from '../../../bots/bot-tools-revision'
 import { join } from 'node:path'
-import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { BotOwnTool, BotToolServer } from '../../../../shared/bot-tools'
 import type { Bot, BotAgent } from '../../../../shared/bot-types'
 import {
@@ -24,13 +23,10 @@ import {
   ownedBotToolSignInStatus,
   ownedSignInKey
 } from '../../../bots/tool-oauth/bot-tool-owned-sign-in'
-import { ClaudeMirrorScrubs } from '../../../bots/bot-tool-secret-scrub'
-import { existsSync } from 'node:fs'
 import { botToolRelay } from '../../../bots/tool-relay/bot-tool-relay'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import {
   botToolProblems,
-  hasBotToolsCli,
   listBotTools,
   updateBotTool,
   type BotToolsFolder,
@@ -49,11 +45,9 @@ import {
 } from '../../../mcp-servers/mcp-host-list-health-checks'
 import { parseBotToolPaste } from '../../../../shared/bot-tool-paste'
 import { readBotToolDetails, resolveBotToolInput } from '../../../bots/bot-tool-details'
-import { structuredAgentHostLaunchSources } from '../../agent-session/launch/structured-agent-launch-support'
-import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { appendOrcaChatCard } from '../../orca-chat-card'
-import { defineMethod, sharedByBot, InvalidArgumentError } from '../core'
+import { defineMethod, sharedByBot } from '../core'
 import { refuseFromLook, targetBot } from './bots-tools-target'
 import { problemsClient } from './problems-client'
 
@@ -80,52 +74,18 @@ export async function botToolsHome(runtime: OrcaRuntimeService, bot: Bot): Promi
 
 /** A tools folder with the agent CLI and account a new chat runs for Claude Code and Codex. */
 export async function toolsHomeFor(
-  runtime: OrcaRuntimeService,
+  _runtime: OrcaRuntimeService,
   agent: BotAgent,
   folder: BotToolsFolder
 ): Promise<BotToolsHome> {
-  if (agent !== 'claude' && agent !== 'codex') {
-    return { ...folder, agent }
-  }
-  const release = new AbortController()
-  try {
-    const sources = await structuredAgentHostLaunchSources(agent, runtime, release.signal)
-    const program = structuredAgentRuntimeMetadata(agent)?.chatProgram
-    if (!program) {
-      throw new InvalidArgumentError(`${agent} isn't available on this computer.`)
-    }
-    const { command, prefixArgs, env } = await program.resolve(sources.env, sources.commandSettings)
-    const home = requireLegacyAgentSessionAccountHome(sources.accountHome).path
-    return {
-      ...folder,
-      agent,
-      command,
-      prefixArgs: [...prefixArgs],
-      env,
-      accountHome: home
-    }
-  } finally {
-    release.abort()
-  }
+  return { ...folder, agent }
 }
 
-const scrubs = new WeakMap<OrcaRuntimeService, ClaudeMirrorScrubs>()
-
 /**
- * Moves saved values an older Orca left in the bot's tools file, and in the Claude config of the
- * account its CLI runs on now, to the credential store; throws when that can't be done.
+ * Moves saved values an older Orca left in the bot's tools file to the credential store.
  */
-export async function scrubBotToolSecrets(runtime: OrcaRuntimeService, bot: Bot): Promise<void> {
+export async function scrubBotToolSecrets(_runtime: OrcaRuntimeService, bot: Bot): Promise<void> {
   await readBotToolServers(botHomeFolder(bot))
-  if (bot.agent !== 'claude' || !existsSync(botToolSignInFolder(bot.id))) {
-    return
-  }
-  const state = scrubs.get(runtime) ?? new ClaudeMirrorScrubs()
-  scrubs.set(runtime, state)
-  const home = await botToolsHome(runtime, bot)
-  if (hasBotToolsCli(home)) {
-    await state.ensure(home)
-  }
 }
 
 /** Signs a bot's tools out before the bot is deleted; a CLI that can't run doesn't stop the delete. */
