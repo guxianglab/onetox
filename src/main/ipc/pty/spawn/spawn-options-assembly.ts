@@ -10,7 +10,7 @@ import { withCodexStartupImageCommand } from '../../../../shared/agent-launch/st
 import { prepareOpenCodePtyLaunch } from '../../../opencode/opencode-pty-launch'
 import { applyAgentWorkspaceTrustToSpawn } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
+import type { ClaudeRuntimeAuthPreparation, CodexAccountSelectionTarget } from '../host-env/types'
 import { getStartupTerminalIngressIntent } from '../host-env/terminal-startup-color-query-replies'
 import { promoteAgentTeamsShimPath } from '../host-env/path'
 import { resolveConfiguredTerminalShellArgs } from '../host-env/configured-terminal-shell-args'
@@ -63,7 +63,7 @@ export type PtySpawnLaunchOptionsInput = {
   headlessHost?: boolean
   getSettings?: () => GlobalSettings | undefined
   store: TrustInput['store']
-  claudeAuth: TrustInput['claudeAuth']
+  claudeAuth?: ClaudeRuntimeAuthPreparation | null
 }
 
 export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptionsInput): Promise<{
@@ -177,7 +177,6 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     isFreshLaunch: !input.preAdoptedStablePane && launchCommand !== undefined,
     settings: input.getSettings?.(),
     env,
-    claudeAuth: input.claudeAuth,
     wslDistro: input.expectedWslDistro,
     connectionId: connectionId ?? null,
     codexHome: input.selectedCodexHomePath,

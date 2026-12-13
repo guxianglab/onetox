@@ -5,7 +5,6 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
-import { isWslMoveWorktreeBlocked } from '../../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 
 // GUI terminals can run Git before Orca sync; request deferred push-target setup on spawn and reattach (#17828).
 export function triggerPtySpawnPushTargetMaterialization(
@@ -22,10 +21,6 @@ export function triggerPtySpawnPushTargetMaterialization(
   }
   // Partial stores and failed lookups must not turn this best-effort hook into a spawn failure.
   try {
-    // Host-qualified reads can migrate legacy rows; leave moving WSL rows frozen.
-    if (isWslMoveWorktreeBlocked(args.worktreeId, LOCAL_EXECUTION_HOST_ID)) {
-      return
-    }
     // Same-ID twins on another host have independent push targets.
     const pushTarget = (
       deps.store.getWorktreeMetaForHost

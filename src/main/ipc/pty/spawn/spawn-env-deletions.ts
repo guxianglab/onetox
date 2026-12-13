@@ -30,8 +30,6 @@ export function assemblePtySpawnEnvDeletions(input: {
       input.callerEnvToDelete?.map((key) =>
         canonicalAgentSessionStampEnvKey(key, process.platform)
       ) ?? [],
-      // Persistent daemons and older hosts must not resurrect a parent's agent ownership.
-      PI_PROCESS_OWNER_ENV_KEYS,
       input.agentTeamsEnvToDelete,
       // Disable legacy hooks on old hosts while preserving ORCA_REAL pointers needed by Windows shims.
       input.isDaemonHostSpawn || input.connectionId ? LEGACY_TERMINAL_SHIM_REMOTE_ENV_KEYS : [],

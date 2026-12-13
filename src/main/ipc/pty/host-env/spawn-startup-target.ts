@@ -7,7 +7,7 @@ import {
   type TerminalStartupCwdMissingDirFallback
 } from '../../../../shared/shell/launch/terminal-startup-cwd'
 import type { TerminalWorkspaceLaunchScope } from '../../../runtime/orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
+import type { CodexAccountSelectionTarget } from './types'
 import {
   resolvePlainTerminalWorkspace,
   resolvePlainTerminalProjectRuntime,

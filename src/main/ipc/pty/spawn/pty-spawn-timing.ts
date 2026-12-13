@@ -1,4 +1,3 @@
-
 // Opt-in phase timing attributes spawn latency without tracing; mark actual spans to avoid blaming env assembly for auth/hook prep.
 
 export type PtySpawnTiming = {
@@ -35,13 +34,6 @@ export function createPtySpawnTiming(): PtySpawnTiming {
             .map(([key, value]) => `${key}=${value}`)
             .join(' ')}`
         : ''
-      try {
-        startSpan('pty.spawn.timing', {
-          attributes: { ptyId: id, totalMs, phaseDurations, ...extra }
-        }).end()
-      } catch {
-        // Optional diagnostics must not reject a successful spawn.
-      }
       console.log(
         `[pty-spawn-timing] id=${id} total=${Math.round(totalMs)}ms ${phases.join(' ')}${extras}`
       )

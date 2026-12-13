@@ -5,7 +5,6 @@ import { stampRuntimeSourceEnv } from '../../../../shared/remote-runtime/host-ca
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isAgentStatusHooksEnabled } from '../../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-import type { CodexSessionResumePreparation } from '../../../codex/history/resume/codex-session-resume-home'
 import { isSafePtySessionId } from '../../../daemon/sessions/pty-session-id'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import { getRuntimeSourceStamp } from '../../../runtime/hosts/platform-probe/host-descriptor'
@@ -18,7 +17,7 @@ import type {
   PreparedCodexResumeHome
 } from './codex-resume'
 import { promoteAgentTeamsShimPath } from './path'
-import type { GetSelectedCodexHomePath } from './types'
+import type { CodexSessionResumePreparation, GetSelectedCodexHomePath } from './types'
 import { clearProviderPtyState } from '../provider/state-cleanup'
 
 export type PtySpawnCodexResumeDeps = {

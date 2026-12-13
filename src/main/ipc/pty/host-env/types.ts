@@ -1,11 +1,40 @@
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
-import type { ClaudeRuntimeAuthPreparation } from '../../../claude-accounts/runtime-auth/runtime-auth-types'
-import type { ClaudeAccountSelectionTarget } from '../../../claude-accounts/selection/runtime-selection'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
-import type { CodexPaneHomeRoute } from '../../../codex/configuration/homes/codex-pane-account-registry-types'
-import type { CodexSessionResumePreparation } from '../../../codex/history/resume/codex-session-resume-home'
+
+export type ClaudeRuntimeAuthPreparation = {
+  envPatch?: Record<string, string>
+  configDir?: string | null
+  credentialsPath?: string | null
+  accountId?: string | null
+}
+
+export type ClaudeAccountSelectionTarget = {
+  runtime: 'host' | 'wsl'
+  wslDistro?: string | null
+}
+
+export type CodexAccountSelectionTarget = {
+  runtime: 'host' | 'wsl'
+  wslDistro?: string | null
+}
+
+export type CodexPaneHomeRoute = {
+  codexHomePath: string | null
+  accountId?: string | null
+}
+
+export type CodexSessionResumePreparation =
+  | {
+      outcome: 'resume'
+      codexHomePath: string
+      windowsRestartKeptOldAccount?: boolean
+      requiredCodexHomePath?: string
+    }
+  | {
+      outcome: 'fresh'
+      claimedCodexProvenance?: boolean
+    }
 
 export type BuildPtyHostEnvOptions = {
   isPackaged: boolean
@@ -34,7 +63,6 @@ export type CodexHomeLaunchContext = {
   launchesCodex?: boolean
 }
 
-// Codex hook-trust preparation may await app-server I/O without blocking main (#16441).
 export type GetSelectedCodexHomePath = (
   target?: CodexAccountSelectionTarget,
   launchEnv?: NodeJS.ProcessEnv,
