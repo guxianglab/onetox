@@ -46,17 +46,6 @@ export function importJournalDomainProfile(
       recordJournalLegacyChatRevision(destination, String(id), revision)
     }
   })
-  if (source.prepare("SELECT 1 FROM sqlite_schema WHERE name='sqlite_sequence'").get()) {
-    const highWater = source
-      .prepare("SELECT seq FROM main.sqlite_sequence WHERE name='pr_check_events'")
-      .get()
-    if (highWater) {
-      destination.prepare("DELETE FROM sqlite_sequence WHERE name='pr_check_events'").run()
-      destination
-        .prepare("INSERT INTO sqlite_sequence(name,seq) VALUES('pr_check_events',?)")
-        .run(highWater.seq)
-    }
-  }
 }
 
 const PAGE_ROWS = 128
