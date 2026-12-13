@@ -129,7 +129,6 @@ export abstract class OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
       void this.windowsAntigravityPromptFiles.discardForPty(ptyId)
     }
     this.advancePtyLifecycleGeneration(ptyId)
-    this.forgetAgyInvocation(ptyId)
     this.pairedRendererSessionOwnedPtyIds.delete(ptyId)
     this.terminalIdentity.removePty(ptyId)
     this.pendingPtyHandleReplacementFences.delete(ptyId)
@@ -169,8 +168,6 @@ export abstract class OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
       if (this.handlesMovedOnFrom(handle, ptyId)) {
         return
       }
-      // Pruning can bypass onPtyExit; release leader teams here too.
-      this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
       this.terminalIdentity.removeSynthetic(handle)
       const record = this.handles.get(handle)
       if (record?.tabId.startsWith('pty:')) {

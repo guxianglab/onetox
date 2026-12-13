@@ -19,10 +19,7 @@ import { writeOrchestrationPointerWithSettlement } from '../../orchestration/mai
 import type { WriteSettlement } from '../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 import { readTerminalWaitText } from '../wait/terminal-wait-tail-state'
 import { ptyTuiIdleEvidence } from '../wait/tui-idle-evidence-source'
-import {
-  refusesAntigravityTurnStopScreen,
-  selectTurnStopHookStart
-} from './terminal-turn-stop-antigravity'
+import { selectTurnStopHookStart } from './terminal-turn-stop-antigravity'
 import type { DeferredReservedTypesByMailbox } from '../../orchestration/mailbox/terminal-pointer/mailbox-pointer-state'
 
 /** The interrupted send: the Dispatch the sender named, and the mailbox routing stored the mail in. */
@@ -73,31 +70,18 @@ export abstract class OrcaRuntimeWithTerminalTurnStops extends OrcaRuntimeWithRe
       : super.deliveryRefusal(ptyId)
   }
 
-  private isHookOnlyAntigravity(ptyId: string): boolean {
-    return (
-      this.getPaneTerminalAgent(ptyId) === 'antigravity' &&
-      (this.ptyTitleTrackersByPtyId.get(ptyId)?.programActivity ?? null) === null
-    )
+  private isHookOnlyAntigravity(_ptyId: string): boolean {
+    return false
   }
 
   // Esc would answer a prompt that ordinary mail can skip.
-  private refusesTurnStop(ptyId: string, requireCaughtUpScreen = true): boolean {
+  private refusesTurnStop(ptyId: string, _requireCaughtUpScreen = true): boolean {
     const pty = this.ptysById.get(ptyId)
     if (!pty) {
       return true
     }
     const refusal = super.deliveryRefusal(ptyId)
-    const blocked =
-      this.getPaneTerminalAgent(ptyId) === 'antigravity'
-        ? refusesAntigravityTurnStopScreen({
-            refusalKind: refusal && refusal !== 'no-terminal' ? refusal.kind : refusal,
-            caughtUpLines: this.readCurrentTrustedScreen(ptyId)?.lines ?? null,
-            readRuledLines: () => this.readRuledScreen(ptyId)?.lines ?? null,
-            isSynchronizedOutput: !!this.readWholeScreenModel(ptyId)?.emulator.isSynchronizedOutput,
-            hookOnly: this.isHookOnlyAntigravity(ptyId),
-            requireCaughtUpScreen
-          })
-        : refusal !== null
+    const blocked = refusal !== null
     return (
       blocked ||
       ptyTuiIdleEvidence(this.tuiIdleEvidenceSource, pty, () =>
@@ -116,9 +100,7 @@ export abstract class OrcaRuntimeWithTerminalTurnStops extends OrcaRuntimeWithRe
     if (!stop) {
       return INTERRUPT_UNAVAILABLE
     }
-    void this.pressTerminalTurnStop(stop).catch(() =>
-      stop.lease.release(this.getPaneTerminalAgent(stop.target.ptyId) === 'antigravity')
-    )
+    void this.pressTerminalTurnStop(stop).catch(() => stop.lease.release(false))
     return 'stop requested'
   }
 
@@ -297,18 +279,10 @@ export abstract class OrcaRuntimeWithTerminalTurnStops extends OrcaRuntimeWithRe
     const agent = this.getPaneTerminalAgent(target.ptyId)
     const key = agentTurnStopWrite(agent)
     // The agent itself must be in front: a shell, or a program the agent started, gets no Esc.
-    let foreground =
+    const foreground =
       key && isTuiAgent(agent)
         ? await readExactAgentForeground(this, this.ptyController, target.ptyId, agent)
         : 'unknown'
-    if (
-      foreground === 'agent' &&
-      agent === 'antigravity' &&
-      !this.readCurrentTrustedScreen(target.ptyId)
-    ) {
-      await this.catchUpTrustedScreen(target.ptyId)
-      foreground = await readExactAgentForeground(this, this.ptyController, target.ptyId, agent)
-    }
     // Every binding is read again: the Dispatch, its mailbox or the turn may have moved meanwhile.
     const current = foreground === 'agent' ? this.resolveTurnStopTarget(route) : null
     if (
@@ -322,7 +296,7 @@ export abstract class OrcaRuntimeWithTerminalTurnStops extends OrcaRuntimeWithRe
       !this.ownsTurnStopMailbox(current) ||
       !this.mayPressTerminalTurnStop(current, true)
     ) {
-      lease.release(agent === 'antigravity')
+      lease.release(false)
       return
     }
     let settlement: WriteSettlement

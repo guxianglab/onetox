@@ -20,7 +20,7 @@ type PaneScan = {
   pendingBytes: number
   resolvingAgent?: boolean
   /** The waiting row we published, identified by its receipt stamp like hook-silence rechecks. */
-  owned?: { agent: 'claude' | 'codex' | 'omp'; receivedAt: number }
+  owned?: { agent: TuiAgent; receivedAt: number }
   /** The card we published; republished when the terminal moves the cursor. */
   prompt?: string
   /** An unaimable card seen once; it replaces ours only if the next read still shows it. */
@@ -134,6 +134,9 @@ export class TrustDialogStatusObserver {
     emulator: HeadlessEmulator,
     read?: { prompt: string }
   ): void {
+    if (!agent) {
+      return
+    }
     const before = this.deps.readStatus(ptyId)
     if (before?.observation?.origin === 'hook' && !before.providerSessionOnly) {
       return

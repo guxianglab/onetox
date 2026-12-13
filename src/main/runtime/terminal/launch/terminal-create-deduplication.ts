@@ -15,7 +15,10 @@ import {
   type ResolvedWorktree,
   inferWorktreeIdFromPtyId
 } from '../../workspaces/catalog/runtime-worktree-path-identity'
-import { getConnectionExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import {
+  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../../shared/execution-host/execution-host'
 import { resolveWorktreeLaunchHost } from '../../workspaces/catalog/worktree-launch-host-repo'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
@@ -133,10 +136,7 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
     const pty = this.recordPtyWorktree(session.id, authoritativeWorktreeId ?? worktreeId, {
       connected: true,
       title: session.title,
-      ...(session.incarnationId ? { incarnationId: session.incarnationId } : {}),
-      ...(session.wslDistro !== undefined
-        ? { wslDistro: session.wslDistro, isWsl: session.wslDistro !== null }
-        : {})
+      ...(session.incarnationId ? { incarnationId: session.incarnationId } : {})
     })
     const adoptedHandle = this.issuePtyHandle(pty)
     if (adoptedHandle !== terminalHandle) {

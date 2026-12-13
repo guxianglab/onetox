@@ -14,14 +14,15 @@ export abstract class OrcaRuntimeWithGetUnpersistedTrackedTitleForPty extends Or
     ptyId: string,
     rawTitle: string,
     normalizedTitle: string,
-    meta?: TerminalTitleFactMeta
+    meta?: TerminalTitleFactMeta,
+    options?: { statusOnly?: boolean; status?: AgentStatus; deliverPendingMail?: boolean }
   ): boolean
   protected abstract confirmPtyAgentExit(ptyId: string, recoverCompletedHook?: boolean): void
   protected abstract classifyPtyTitleStatus(ptyId: string, rawTitle: string): AgentStatus | null
   protected abstract applyPtyProgramActivity(ptyId: string, activity: AgentStatus | null): void
   protected abstract createTerminalSideEffectCommandCodeDetector(
     ptyId: string
-  ): NonNullable<RuntimePtyTitleTrackerEntry['commandCodeDetector']>
+  ): RuntimePtyTitleTrackerEntry['commandCodeDetector']
 
   protected getUnpersistedTrackedTitleForPty(ptyId: string | null): string | null {
     if (!ptyId || this.getTrackedRawTitleForPty(ptyId) !== null) {

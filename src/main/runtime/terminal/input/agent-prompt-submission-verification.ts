@@ -8,7 +8,7 @@ import type {
 export const AGENT_PROMPT_HOOK_EFFECT_TIMEOUT_MS = AGENT_PROMPT_EFFECT_TIMEOUT_MS
 const AGENT_PROMPT_EFFECT_POLL_MS = 50
 
-const HOOK_OBSERVED_TURN_START_AGENTS = new Set<TerminalAgent>(['antigravity', 'codex', 'kimi'])
+const HOOK_OBSERVED_TURN_START_AGENTS = new Set<TerminalAgent>()
 
 /** The prompt bytes are written before verification, so this only ever means "not observed". */
 export const AGENT_PROMPT_STALLED_ERROR = 'agent_prompt_stalled'
@@ -53,10 +53,8 @@ export function resolveAgentPromptEffectTimeoutMs(agent: TerminalAgent | null | 
     : AGENT_PROMPT_EFFECT_TIMEOUT_MS
 }
 
-export function isTerminalSendSettlementAgent(
-  agent: TerminalAgent | null | undefined
-): agent is 'antigravity' | 'claude' | 'codex' {
-  return agent === 'antigravity' || agent === 'claude' || agent === 'codex'
+export function isTerminalSendSettlementAgent(_agent: TerminalAgent | null | undefined): boolean {
+  return false
 }
 
 export function buildAcceptedAgentPromptDelivery(args: {

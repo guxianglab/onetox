@@ -195,9 +195,6 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
           agentSessionOwners: session.incarnationId ? (session.agentSessionOwners ?? []) : [],
           spawnPaneKey: session.paneKey ?? null,
           ...(worktreeInferredFromCwd ? { worktreeInferredFromCwd: true } : {}),
-          ...(session.wslDistro !== undefined
-            ? { isWsl: Boolean(session.wslDistro), wslDistro: session.wslDistro }
-            : {}),
           ...(restoresExactSurface
             ? { tabId: persistedSurface.tabId, paneKey: persistedSurface.paneKey }
             : {})

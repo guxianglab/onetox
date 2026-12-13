@@ -199,11 +199,6 @@ export abstract class OrcaRuntimeWithOnPtyExit extends RuntimeTerminalWorkerMode
       this.terminalCwdByPtyId.delete(ptyId)
       this.terminalFileUriHostnameByPtyId.delete(ptyId)
       this.wslDistroByPtyId.delete(ptyId)
-      // Natural exits must release Claude leader teams too; explicit-close-only cleanup leaked teams for the runtime lifetime.
-      const exitedTeamLeaderHandle = this.handleByPtyId.get(ptyId)
-      if (exitedTeamLeaderHandle) {
-        this.claudeAgentTeams.removeTeamForLeaderHandle(exitedTeamLeaderHandle)
-      }
       this.layouts.delete(ptyId)
       this.dropLayoutQueue(ptyId)
       this.freshSubscribeGuard.delete(ptyId)

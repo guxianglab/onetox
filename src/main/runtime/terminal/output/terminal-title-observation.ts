@@ -1,4 +1,5 @@
 import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
+import type { RuntimeTerminalAgentStatusEvent } from './terminal-agent-status-events'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import { OrcaRuntimeWithGetUnpersistedTrackedTitleForPty } from './terminal-title-tracker'
 import { detectAgentStatusFromTitle } from '../../../../shared/agent-status/title/agent-title-status'
@@ -35,6 +36,55 @@ export abstract class OrcaRuntimeWithApplyTrackedPtyTitle extends OrcaRuntimeWit
   protected abstract markPaneLiveTitlesDirty(ref: string): void
   /** A title moved a terminal agent to another status; worktree.ps rows show it without a hook row. */
   protected abstract onTitleAgentStatusChanged(): void
+  protected abstract recordAgentPromptLifecycleState(
+    ptyId: string,
+    status: AgentStatus | null
+  ): void
+
+  /** The panes a PTY's in-band status belongs to: its mounted leaves, else its own pane record. */
+  protected resolveTerminalAgentStatusTargets(
+    ptyId: string
+  ): Pick<
+    RuntimeTerminalAgentStatusEvent,
+    'source' | 'paneKey' | 'tabId' | 'worktreeId' | 'connectionId' | 'terminalHandle'
+  >[] {
+    type TerminalAgentStatusTarget = Pick<
+      RuntimeTerminalAgentStatusEvent,
+      'source' | 'paneKey' | 'tabId' | 'worktreeId' | 'connectionId' | 'terminalHandle'
+    >
+    const targets = new Map<string, TerminalAgentStatusTarget>()
+    const pty = this.ptysById.get(ptyId)
+    const connectionId = pty?.connectionId ?? null
+    for (const leaf of this.getLeavesForPty(ptyId)) {
+      const paneKey = this.makeRuntimePaneKey(leaf)
+      targets.set(paneKey, {
+        source: 'mounted-leaf',
+        paneKey,
+        tabId: leaf.tabId,
+        worktreeId: leaf.worktreeId,
+        connectionId
+      })
+    }
+    const recorded = targets.size === 0 && pty ? this.paneOfPty(pty) : null
+    if (pty && recorded?.paneKey) {
+      targets.set(recorded.paneKey, {
+        source: 'pty-record',
+        paneKey: recorded.paneKey,
+        tabId: recorded.tabId ?? undefined,
+        worktreeId: pty.worktreeId,
+        connectionId
+      })
+    }
+    if (this.onTerminalAgentStatus) {
+      for (const target of targets.values()) {
+        const terminalHandle = this.getAgentStatusTerminalHandleForPaneKey(target.paneKey)
+        if (terminalHandle) {
+          target.terminalHandle = terminalHandle
+        }
+      }
+    }
+    return [...targets.values()]
+  }
 
   /** The command-code completion feature went with the trim; trackers carry no output detector. */
   protected createTerminalSideEffectCommandCodeDetector(): null {

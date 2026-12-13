@@ -185,10 +185,6 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
   abstract ensureAgentBrowserBridge(): Promise<typeof this.agentBrowserBridge>
 
   protected readonly edgeCommands = new RuntimeEdgeCommandController({
-    jiraHost: {
-      getSettings: () => this.requireStore().getSettings(),
-      getAgentEnvironment: () => this.accounts.getCommitMessageAgentEnvironment()
-    },
     browserHost: {
       getRuntimeId: () => this.getRuntimeId(),
       getAgentBrowserBridge: () => this.agentBrowserBridge,
@@ -303,7 +299,6 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
 
   // The first subscribe creates the layout entry; bypass the missing-entry short circuit until that enqueue resolves.
   protected freshSubscribeGuard = new Set<string>()
-
 
   // Why: create and drift probes must share one fetch/freshness owner.
   protected readonly remoteFetches = new RuntimeRemoteFetchController()
