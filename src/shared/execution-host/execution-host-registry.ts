@@ -15,13 +15,7 @@ import type { RuntimeEnvironmentSource } from '../remote-runtime/host-catalog/ru
 import type { GlobalSettings } from '../settings/global-settings-types'
 import type { Repo } from '../repository/repo-types'
 import { isRepoOnProjectsHiddenHost } from '../project/catalog/hidden-projects'
-import { annotateManagedOrcadExecutionHosts } from './managed-orcad-execution-host'
-import {
-  annotateRelayedWslHosts,
-  readRelayedWslHosts
-} from '../remote-runtime/relay/relayed-wsl-hosts'
-import { getSshConnectionHealth, type EphemeralVmHostLifecycle } from './execution-host-health'
-import { applyEphemeralVmHostLifecycles } from './execution-host-vm-lifecycle'
+import { getSshConnectionHealth } from './execution-host-health'
 import type {
   ExecutionHostRegistryEntry,
   RuntimeStatusByEnvironmentId,
@@ -120,8 +114,6 @@ export function buildExecutionHostRegistry(args: {
   /** Defaults to this process's platform, which only the host itself may use. */
   localHostLabel?: string
   localHostLabelIsDefault?: boolean
-  /** VM runtime records by the server they host; their lifecycle outranks transport health. */
-  ephemeralVmHosts?: readonly EphemeralVmHostLifecycle[]
 }): ExecutionHostRegistryEntry[] {
   const hosts = new Map<ExecutionHostId, ExecutionHostRegistryEntry>()
   hosts.set(LOCAL_EXECUTION_HOST_ID, {
@@ -218,18 +210,6 @@ export function buildExecutionHostRegistry(args: {
       connectionStatus: state?.status
     })
   }
-
-  // Paired machines' own WSL hosts, listed whether or not their projects have loaded yet.
-  for (const view of readRelayedWslHosts()) {
-    addRuntimeHost(hosts, view.environmentId, view.label, undefined, undefined)
-  }
-  annotateRelayedWslHosts(hosts)
-  annotateManagedOrcadExecutionHosts({
-    hosts,
-    runtimeEnvironments: args.runtimeEnvironments ?? [],
-    sshConnectionStates: args.sshConnectionStates
-  })
-  applyEphemeralVmHostLifecycles(hosts, args.ephemeralVmHosts, args.runtimeStatusByEnvironmentId)
 
   const overrides = args.hostLabelOverrides
   if (!overrides || overrides.size === 0) {

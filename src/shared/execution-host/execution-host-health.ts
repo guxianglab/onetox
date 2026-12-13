@@ -23,14 +23,6 @@ export type ExecutionHostVmState =
   // Create failed or was interrupted (app quit mid-provision); the VM may still need Destroy.
   | 'provision_failed'
 
-/** One VM runtime record projected onto the host it serves. */
-export type EphemeralVmHostLifecycle = {
-  runtimeEnvironmentId: string
-  status: EphemeralVmRuntimeStatus
-  /** A resume is in flight for this VM (the record only flips once it finishes). */
-  waking: boolean
-}
-
 /** An SSH host's health; a target with no lifecycle state has never connected. */
 export function getSshConnectionHealth(
   status: SshConnectionStatus | undefined
