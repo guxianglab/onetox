@@ -265,7 +265,9 @@ export function normalizeExecutionHostOrder(
   return normalized ?? []
 }
 
-// Wire readers supply strings; this function owns invalid-id interpretation.
+// Wire readers supply strings; this function owns invalid-id interpretation. A legacy `ssh:`
+// host spelling or `connectionId` is unreachable ownership in this build: it maps to the
+// never-routable unresolved-owner sentinel, never to this machine.
 export function getRepoExecutionHostId(repo: {
   connectionId?: string | null
   executionHostId?: string | null
@@ -274,10 +276,13 @@ export function getRepoExecutionHostId(repo: {
   if (executionHostId) {
     return executionHostId
   }
+  if (parseSshExecutionHostTargetId(repo.executionHostId)) {
+    return UNRESOLVED_OWNER_HOST_ID
+  }
   return getConnectionExecutionHostId(normalizeHostPart(repo.connectionId))
 }
 
-/** True only for catalog-local files; unknown hosts or a stale connectionId beside local cannot prove locality. */
+/** True only for catalog-local files; unknown hosts, a stale connectionId, or a legacy `ssh:` host beside local cannot prove locality. */
 export function isRepoOnCatalogHost(repo: {
   connectionId?: string | null
   executionHostId?: string | null
@@ -285,7 +290,8 @@ export function isRepoOnCatalogHost(repo: {
   const executionHostId = normalizeHostPart(repo.executionHostId)
   return (
     (executionHostId === null || executionHostId === LOCAL_EXECUTION_HOST_ID) &&
-    normalizeHostPart(repo.connectionId) === null
+    normalizeHostPart(repo.connectionId) === null &&
+    parseSshExecutionHostTargetId(repo.executionHostId) === null
   )
 }
 

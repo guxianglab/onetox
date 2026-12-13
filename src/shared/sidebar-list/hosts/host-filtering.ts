@@ -3,6 +3,8 @@ import {
   getConnectionExecutionHostId,
   getWorktreeExecutionHostId,
   normalizeExecutionHostId,
+  parseSshExecutionHostTargetId,
+  UNRESOLVED_OWNER_HOST_ID,
   type ExecutionHostId,
   type ExecutionHostScope
 } from '../../execution-host/execution-host'
@@ -98,9 +100,12 @@ export function getProjectGroupExecutionHostIdForRows(
   if (executionHostId) {
     return executionHostId
   }
-  // A legacy `connectionId` named an SSH target this build no longer serves (fail-closed), so it
-  // maps to the never-matched unresolved-owner host instead of the default.
-  return group.connectionId ? getConnectionExecutionHostId(group.connectionId) : defaultHostId
+  // A legacy `ssh:` spelling or `connectionId` named an SSH target this build no longer serves
+  // (fail-closed), so it maps to the never-matched unresolved-owner host instead of the default.
+  if (parseSshExecutionHostTargetId(group.executionHostId) || group.connectionId) {
+    return UNRESOLVED_OWNER_HOST_ID
+  }
+  return defaultHostId
 }
 
 export function getFolderWorkspaceExecutionHostIdForRows({
@@ -115,6 +120,10 @@ export function getFolderWorkspaceExecutionHostIdForRows({
   const explicitFolderHostId = normalizeExecutionHostId(folderWorkspace.executionHostId)
   if (explicitFolderHostId) {
     return explicitFolderHostId
+  }
+  // A legacy `ssh:` folder pin is unreachable ownership in this build: it never loads as local.
+  if (parseSshExecutionHostTargetId(folderWorkspace.executionHostId)) {
+    return UNRESOLVED_OWNER_HOST_ID
   }
   if (projectGroup) {
     const explicitProjectGroupHostId = normalizeExecutionHostId(projectGroup.executionHostId)

@@ -10,9 +10,6 @@ import { normalizeWorkspaceLineageByChildKey } from '../../applying-settings/ui-
 import { dropInferredParentsOverFolderParents } from '../workspace-lineage/folder-parent-lineage-persistence'
 import { normalizeCrossStoreLineageByChildKey } from '../../../../shared/worktree/lineage/cross-store-lineage-records'
 import { normalizePersistedBots } from '../../../../shared/bot-types'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { splitBotsByOlderBuildSupport } from '../../../../shared/bots/bot-older-build-support'
 import {
   moveRecordSharesToStore,
@@ -44,70 +41,13 @@ import { normalizeRetiredNameRegistryMap } from '../project-catalog/retired-name
 import { hydrateWorktreeMetaAliasProjection } from '../worktree-metadata/worktree-meta-alias-projection'
 
 /**
- * Legacy `ssh:` execution hosts have no served target in this build; dialing them is refused
- * fail-closed downstream, so the stale spellings must not survive a profile load either. Strip
- * them from the archived fields once and mark the profile for save.
- *
- * Scope guard: a folder workspace's `connectionId` is the durable pin main projects from, and
- * runtime (recipe VM) workspaces still pin their provisioned target that way — only workspaces
- * whose effective host was a legacy `ssh:` spelling lose the pin. Repo `connectionId` and group
- * `connectionId` only ever named a legacy SSH dial target (runtime repos/groups carry a
- * `runtime:` executionHostId instead), so they clear unconditionally.
+ * Legacy `ssh:` execution hosts and legacy `connectionId` pins have no served target in this
+ * build, and a profile load deliberately KEEPS that ownership instead of stripping it: the host
+ * derivations (`getRepoExecutionHostId`, the folder/group row hosts) map every legacy spelling
+ * to the never-routable unresolved-owner sentinel, and the provider dispatch refuses the dial —
+ * so an old remote repo or workspace can never load as a local one. `sshTargets` itself still
+ * clears below: the dial targets are gone, only their ownership survives.
  */
-function stripLegacySshProfileState(
-  repos: Repo[],
-  projectGroups: ProjectGroup[],
-  folderWorkspaces: FolderWorkspace[],
-  markNeedsSave: () => void
-): void {
-  let stripped = false
-  for (const repo of repos) {
-    if (repo.connectionId !== undefined && repo.connectionId !== null) {
-      delete repo.connectionId
-      stripped = true
-    }
-    if (typeof repo.executionHostId === 'string' && repo.executionHostId.startsWith('ssh:')) {
-      delete repo.executionHostId
-      stripped = true
-    }
-  }
-  // Record which groups were legacy SSH before clearing, so workspace pins inherited from them
-  // are judged against the loaded values, not the already-stripped ones.
-  const legacySshGroupIds = new Set<string>()
-  for (const group of projectGroups) {
-    if (typeof group.executionHostId === 'string' && group.executionHostId.startsWith('ssh:')) {
-      legacySshGroupIds.add(group.id)
-      delete group.executionHostId
-      stripped = true
-    }
-    if (group.connectionId !== undefined && group.connectionId !== null) {
-      delete group.connectionId
-      stripped = true
-    }
-  }
-  for (const workspace of folderWorkspaces) {
-    const ownHostId =
-      typeof workspace.executionHostId === 'string' ? workspace.executionHostId : null
-    if (ownHostId !== null && ownHostId.startsWith('ssh:')) {
-      delete workspace.executionHostId
-      if (workspace.connectionId !== undefined && workspace.connectionId !== null) {
-        delete workspace.connectionId
-      }
-      stripped = true
-    } else if (
-      ownHostId === null &&
-      legacySshGroupIds.has(workspace.projectGroupId) &&
-      workspace.connectionId !== undefined &&
-      workspace.connectionId !== null
-    ) {
-      delete workspace.connectionId
-      stripped = true
-    }
-  }
-  if (stripped) {
-    markNeedsSave()
-  }
-}
 
 export function normalizeLoadedProfileState(
   parsed: PersistedState,
@@ -124,14 +64,8 @@ export function normalizeLoadedProfileState(
     parsed.folderWorkspaces,
     normalizedProjectGroups
   )
-  // Legacy `ssh:` execution hosts are refused fail-closed in this build; drop the stale
-  // spellings from the archived fields so a save rewrites the profile without them.
-  stripLegacySshProfileState(
-    migratedExternalVisibility.repos,
-    normalizedProjectGroups,
-    normalizedFolderWorkspaces,
-    markNeedsSave
-  )
+  // Legacy `ssh:`/`connectionId` ownership is kept (see above): the host derivations map it to
+  // the unresolved-owner sentinel and every dial is refused, so nothing loads as a local repo.
   const parsedBotOrder = Array.isArray(parsed.botOrder)
     ? parsed.botOrder.filter((id): id is string => typeof id === 'string')
     : undefined
