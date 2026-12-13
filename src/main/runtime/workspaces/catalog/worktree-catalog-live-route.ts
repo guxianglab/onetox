@@ -8,14 +8,12 @@ import {
   type WorktreeCatalogRoute
 } from '../../../workspaces/catalog/repo-worktree-catalog-route'
 import { getWorktreeRouteInputsRevision } from '../../../workspaces/catalog/local-worktree-scan-generation'
-import { getWslDiscoveryRevision } from '../../../wsl/discovery/wsl-discovery-change'
 import { resolveLocalProjectRuntimesForRepos } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { resolveWorktreeScanRuntime } from './runtime-worktree-scan-cache'
 
 type RouteSnapshot = {
   inputsRevision: number
-  wslRevision: number
   routes: Map<string, WorktreeCatalogRoute>
 }
 
@@ -52,13 +50,8 @@ export function registerWorktreeCatalogRoutes(store: RuntimeStore | null | undef
   let snapshot: RouteSnapshot | null = null
   setWorktreeCatalogRouteResolver((repoId, hostId) => {
     const inputsRevision = getWorktreeRouteInputsRevision()
-    const wslRevision = getWslDiscoveryRevision()
-    if (
-      !snapshot ||
-      snapshot.inputsRevision !== inputsRevision ||
-      snapshot.wslRevision !== wslRevision
-    ) {
-      snapshot = { inputsRevision, wslRevision, routes: buildRoutes(store) }
+    if (!snapshot || snapshot.inputsRevision !== inputsRevision) {
+      snapshot = { inputsRevision, routes: buildRoutes(store) }
     }
     return snapshot.routes.get(`${repoId}\0${hostId}`) ?? null
   })

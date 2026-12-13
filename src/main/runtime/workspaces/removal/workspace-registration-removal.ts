@@ -12,7 +12,6 @@ import {
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
 import { readWorktreeMetaForRepo } from '../../../persistence/host-qualified-worktree-meta'
 import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive-hook-config-lookup'
-import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
   gateFolderWorkspaceRemovalOnArchiveHook,
@@ -155,7 +154,7 @@ export async function removeOrphanOrFolderWorktree({
     !archive.runHooks &&
     isRepoOnCatalogHost(repo) &&
     (await hasEffectiveArchiveScriptAsync(repo, undefined, {
-      canReadFilesystem: async () => !(await blockedWslDistroForPath(repo.path))
+      canReadFilesystem: async () => true
     }))
   // Use the resolved SSH owner, including executionHostId-only rows; runtime-nested targets belong to that environment's namespace.
   const folderHost = parseExecutionHostId(removalHostId)

@@ -272,7 +272,7 @@ export function sidebarInputsFeedDomains(
           return null
         }
         const store = requireStore()
-        const prCache = store.getGitHubCache().pr
+        const prCache = {}
         return {
           ...buildWorkspaceReviewFacts(worktrees, store.getRepos(), prCache),
           // A paired server's rows by the window's cache too.
@@ -284,8 +284,7 @@ export function sidebarInputsFeedDomains(
           watchCatalog(changed),
           // A branch or link change reaches the facts through the rows' revision.
           workspaceRows.revision.onChange(changed),
-          pairedServerRows.revision.onChange(changed),
-          sources.store()?.onGitHubCacheWritten?.(changed)
+          pairedServerRows.revision.onChange(changed)
         ]
         return () => detaches.forEach((detach) => detach?.())
       },

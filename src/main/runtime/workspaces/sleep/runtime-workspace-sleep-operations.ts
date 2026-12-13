@@ -24,11 +24,18 @@ import { parseExecutionHostId } from '../../../../shared/execution-host/executio
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
-import type {
-  RecipeWorkspaceRemoval,
-  RecipeWorkspaceRemoveParams
-} from '../../../ephemeral-vm/workspace-removal'
 import type { RecipeEnvironmentDescription } from '../../../../shared/remote-runtime/ephemeral-vm-recipes/recipe-host-removal'
+
+export type RecipeWorkspaceRemoveParams = {
+  workspaceId: string
+  hostId?: string | null
+}
+
+export type RecipeWorkspaceRemoval = {
+  removed: boolean
+  error?: string
+}
+
 /** Desktop-only wiring: removal of a workspace whose recipe environment this host provisioned. */
 export type RecipeWorkspaceRemovalHooks = {
   owns: (params: RecipeWorkspaceRemoveParams) => boolean

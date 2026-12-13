@@ -189,7 +189,6 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
       !exactName &&
       branchConflictKind &&
       isAllowedPushTargetRemoteConflict(branchConflictKind, branchName, args.request)
-    let selectedReviewConflictMatched = false
     if (branchConflictKind) {
       if (allowedPushTargetRemoteConflict) {
         const selectedReview = getSelectedReviewBranch(args.request)
@@ -202,7 +201,6 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
           ).catch(() => null)
           if (review?.matchesSelected) {
             branchConflictKind = null
-            selectedReviewConflictMatched = true
           }
         }
       }
