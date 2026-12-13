@@ -160,6 +160,11 @@ function appendStaticCrtEnv(baseEnv) {
 }
 
 function resolveGlibcFloorProfile(floorName = 'desktop') {
+  if (!glibcVerification) {
+    throw new Error(
+      'The linux glibc-floor helpers are not in this build; linux rust targets cannot be built.'
+    )
+  }
   if (floorName === 'server') {
     return glibcVerification.SERVER_SLOT_GLIBC_FLOOR
   }
@@ -244,8 +249,9 @@ export function buildRustBinary(
   { platform = process.platform, optional = false, glibcFloor = 'desktop' } = {}
 ) {
   const { crateName, fallbackLabel } = spec
-  const validatedFloorProfile = resolveGlibcFloorProfile(glibcFloor)
-  const glibcFloorProfile = platform === 'linux' ? validatedFloorProfile : undefined
+  // Enterprise hard-slim build: the linux glibc-floor helpers were stripped; resolve the profile
+  // only for linux targets, which cannot build in this tree anyway.
+  const glibcFloorProfile = platform === 'linux' ? resolveGlibcFloorProfile(glibcFloor) : undefined
   const root = resolve(import.meta.dirname, '../../..')
   const crateRoot = join(root, 'native', crateName)
   mkdirSync(dirname(output), { recursive: true })
