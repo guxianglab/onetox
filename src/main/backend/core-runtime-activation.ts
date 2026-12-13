@@ -156,6 +156,19 @@ export async function activateBackendRuntime(
       headlessTerminalScrollbackRows: resolveDaemonSessionScrollbackRows()
     }
   })
+  // The installed Feishu/Lark host must stop even when startup fails between this construction and
+  // the shutdown-step registration below: register its stop before the first step that can fail
+  // (runtime service mounting, PTY registration, terminal recovery). The guard makes that later
+  // registration a no-op instead of a second stop, and a throw here cannot suppress the others.
+  let larkHostStopped = false
+  const stopLarkHostOnce = (): void => {
+    if (larkHostStopped) {
+      return
+    }
+    larkHostStopped = true
+    stopLarkHost()
+  }
+  registerCleanup(stopLarkHostOnce)
   bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
   profileShutdown.paneGrids = profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
@@ -200,7 +213,7 @@ export async function activateBackendRuntime(
   runtime.agentTransitions.seedRestoredRows()
   void runtime.sidebarFacts?.reconcileSortStampTiers(getLocalPtyProvider())
 
-  registerOrcadRuntimeShutdownSteps(runtime, registerCleanup, stopLarkHost)
+  registerOrcadRuntimeShutdownSteps(runtime, registerCleanup, stopLarkHostOnce)
   returnFreePagesAtStop = async () => {
     const { maintainOrchestrationDbAtQuit } =
       await import('../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
