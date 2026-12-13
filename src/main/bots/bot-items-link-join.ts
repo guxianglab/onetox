@@ -121,16 +121,12 @@ export class BotItemLinkJoin {
   private async workerPr(
     worker: BotWorkWorker,
     readWorkspace: ReturnType<typeof workspaceReader>,
-    openPrOnly = false
+    _openPrOnly = false
   ): Promise<BotItemPullRequest | null> {
     if (worker.host !== 'local') {
       return { shown: false, reason: 'server' }
     }
-    const workspace = await readWorkspace(worker, {
-      prOnly: true,
-      openPrOnly,
-      skipGoneCheck: true
-    }).catch(() => null)
+    const workspace = await readWorkspace(worker).catch(() => null)
     const pr = workspace && workspace !== 'gone' ? workspace.pullRequest : null
     if (!pr) {
       return null

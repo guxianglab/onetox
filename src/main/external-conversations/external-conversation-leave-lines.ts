@@ -2,17 +2,18 @@
 // the thread's link with its mute, so it posts once however the turn ends, after a restart too,
 // and is dropped once an @mention brings the bot back.
 import { createHash } from 'node:crypto'
-import { CONNECTOR_CLOUD_MENTIONED_FEATURE } from '../../shared/connector-cloud-features'
-import { cloudConversation } from '../../shared/connectors/connector-cloud-contract'
-import type { ConnectorReplyBody } from '../connector-cloud/connector-replies'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { readThreadMute, writeLinkFact } from './external-conversation-link-writes'
-import { threadMuteSaving } from '../connector-cloud/connector-thread-mute-saves'
 import {
   allLinks,
   findLink,
   type ExternalConversationLinkStore
 } from './external-conversation-links'
+
+const CONNECTOR_CLOUD_MENTIONED_FEATURE = 'mentioned'
+type ConnectorReplyBody = Record<string, unknown>
+const cloudConversation = (_key: { source: string; externalId: string }): null => null
+const threadMuteSaving = (_thread: { source: string; externalId: string }): boolean => false
 
 /** The line Orca posts as the bot once it has left; never the agent's words. */
 export const THREAD_LEFT_LINE =

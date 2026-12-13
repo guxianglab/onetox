@@ -58,7 +58,7 @@ type Source = {
 }
 
 async function homeSources(
-  bot: Pick<Bot, 'agent'>,
+  _bot: Pick<Bot, 'agent'>,
   home: Home,
   leftOut: BotShareLeftOut[],
   signal?: AbortSignal

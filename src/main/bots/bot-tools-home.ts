@@ -14,21 +14,16 @@ export type BotToolsFolder = {
   hostRevocationGeneration?: number
 }
 
-/** The agent CLI a Claude Code or Codex bot's turns run, as the host would launch it now. */
+/** The agent CLI a bot's turns run, as the host would launch it now. */
 export type BotToolsCli = BotToolsFolder & {
-  agent: 'claude' | 'codex'
+  agent: BotAgent
   command: string
   prefixArgs: string[]
   env: Record<string, string>
-  /** Claude: its config dir when not the default; Codex: its CODEX_HOME. */
   accountHome: string | null
 }
 
-/** A bot's tools on this host. Only Claude Code and Codex have a CLI Orca checks and signs them in
- *  through; another agent's tools are its folder's file, delivered at launch. */
-export type BotToolsHome =
-  | BotToolsCli
-  | (BotToolsFolder & { agent: Exclude<BotAgent, BotToolsCli['agent']> })
+/** A bot's tools on this host. */
+export type BotToolsHome = BotToolsFolder & { agent: BotAgent }
 
-export const hasBotToolsCli = (home: BotToolsHome): home is BotToolsCli =>
-  home.agent === 'claude' || home.agent === 'codex'
+export const hasBotToolsCli = (_home: BotToolsHome): _home is BotToolsCli => false

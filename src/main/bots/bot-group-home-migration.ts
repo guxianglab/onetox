@@ -19,7 +19,7 @@ export async function migrateBotGroupHomes(groups: BotGroupRuntime): Promise<voi
     await runKeyedSerializedOperation(groups.queues, legacy.id, async () => {
       const agent =
         groups.runtime.bots.list().find((bot) => bot.id === legacy.members[0]?.botId)?.agent ??
-        'claude'
+        'opencode'
       const { anchorSessionId, ...group } = legacy
       const home = await groups.runtime.bots.createGroupHome(legacy.name, agent)
       groups.store.put({

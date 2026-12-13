@@ -1,15 +1,38 @@
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { ConnectorMessage, ReplyTarget } from './external-conversation-types'
-import type { SendDelivery, ThreadDelivery } from '../connector-cloud/connector-deliveries'
 import type { EndedTurnReplies } from './external-conversation-reply-fill'
 import type { ExternalConversationLinkStore } from './external-conversation-links'
 import { readThreadMute } from './external-conversation-link-writes'
-import type { ConnectorTransport } from '../connector-cloud/connector-machine'
-import type { ConnectorCallObserver } from '../connector-cloud/connector-transport'
 import type {
   ConnectorActionArgs,
   ConnectorActionVerb
 } from '../../shared/connector-action-contract'
+
+type ConnectorCallObserver = {
+  requestStarted: () => void
+  requestSettled: (status: number | null) => void
+  callStarted: () => void
+  callSettled: () => void
+  noRequest: () => void
+}
+
+type ConnectorTransport = {
+  call: <T>(
+    path: string,
+    body: unknown,
+    schema: unknown,
+    options?: { signal?: AbortSignal; requests?: ConnectorCallObserver }
+  ) => Promise<{ ok: true; value: T } | { ok: false; error?: string; status?: number }>
+}
+
+type SendDelivery = {
+  kind: 'send'
+  deliveryId: string
+  conversation: { source: string; externalId: string }
+  reply?: { text?: string }
+}
+
+type ThreadDelivery = SendDelivery & { thread?: string }
 
 /** Per HTTP request: a loss, mid-flight abort or 5xx may have reached Slack (uncertain), a 2xx/3xx
  *  answer was delivered, and a 4xx (a 401 before a failed renewal too) reached nothing. */

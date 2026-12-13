@@ -42,7 +42,7 @@ export function runtimeBotItems(runtime: {
     workRuntime: runtime.workRuntime,
     db: runtime.db,
     bots: runtime.bots,
-    githubCache: () => runtime.store()?.getGitHubCache() ?? { pr: {}, issue: {} },
+    githubCache: () => ({ pr: {}, issue: {} }),
     automations: () => runtime.store()?.listAutomations?.() ?? [],
     chatTitle: (chatId) =>
       readAgentSessionRecordStore()?.getRecord(chatId)?.conversationName ?? null,

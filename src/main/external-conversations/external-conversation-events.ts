@@ -12,7 +12,7 @@ import type {
   ConnectorPrompt,
   ConnectorTurnFor,
   ConnectorTurnOrigin
-} from '../../shared/connectors/connector-cloud-contract'
+} from '../../shared/connectors/external-conversation-turn-types'
 import type { ConnectorWorkLink } from '../../shared/connector-work-link-contract'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { ChatNews } from './external-conversation-chat'

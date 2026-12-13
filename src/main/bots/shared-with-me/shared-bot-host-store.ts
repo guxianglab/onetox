@@ -11,7 +11,9 @@ import { writeSecureFileAsync } from '../../../shared/secure-storage/secure-file
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import nacl from 'tweetnacl'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { isMissingFileError } from '../../runtime/rpc/server/pairing/device-registry-corruption'
+
+const isMissingFileError = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 
 export const SHARED_BOT_HOSTS_FILENAME = 'shared-bot-hosts.json'
 

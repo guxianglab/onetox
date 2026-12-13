@@ -5,12 +5,31 @@
 import type { Bot } from '../../../shared/bot-types'
 import type { BotOwnTool, BotToolProblem, BotTools } from '../../../shared/bot-tools'
 import type { BotToolSignInStatus } from '../../../shared/bot-tool-sign-in'
-import type { ConnectorLinearState } from '../../../shared/connector-bot-linear-contract'
 import type { ConnectorGitHubState } from '../../../shared/connector-bot-github-contract'
-import type {
-  GoogleAccountView,
-  GoogleStatusView
-} from '../../../shared/google/google-connect-types'
+
+export type ConnectorLinearState = {
+  installUrl: string
+  workspaces: {
+    workspaceId: string
+    name: string
+    urlKey: string
+    installed: boolean
+    userId: string | null
+    userName: string | null
+    defaultBotId: string | null
+  }[]
+}
+
+export type GoogleAccountView = {
+  email: string
+  default?: boolean
+  services?: string[]
+}
+
+export type GoogleStatusView = {
+  installed: boolean
+  accounts: GoogleAccountView[]
+}
 
 /** Another agent's id reads as none, so a teammate never learns of the owner's other agents. */
 const onlyShared = (botId: string | null, sharedBotId: string): string | null =>

@@ -12,7 +12,6 @@ import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import { readWorkspaceReviewPR } from '../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import { getGitHubPRCacheKeyCandidates } from '../../shared/git/cache/repo-cache-key'
 import { canonicalWorktreePath } from '../git/worktrees/catalog/worktree-path-comparison'
-import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import type { ScopedWorktreeReads } from '../runtime/workspaces/catalog/scoped-worktree-row-resolution'
 import type { ExternalConversationLinkStore } from '../external-conversations/external-conversation-links'
 import type { BotWorkWorkspace } from './bot-work-types'
@@ -34,7 +33,6 @@ export type BotWorkLinkStore = Omit<
   'getWorktreeMeta' | 'getWorktreeMetaForHost' | 'getAllWorktreeMeta' | 'getAllWorktreeMetaForHost'
 > & {
   getRepos: () => readonly BotWorkRepo[]
-  getGitHubCache: RuntimeStore['getGitHubCache']
   peekWorktreeMetaForHost?: (
     worktreeId: string,
     executionHostId: ExecutionHostId
@@ -53,13 +51,18 @@ export type BotWorkLinkStore = Omit<
 
 export type PrMetaIndexByRepo = Map<string, Map<string, BotWorkPrMeta | null>>
 
-type CachedPr = NonNullable<
-  ReturnType<
-    typeof readWorkspaceReviewPR<
-      NonNullable<ReturnType<RuntimeStore['getGitHubCache']>['pr'][string]['data']>
-    >
-  >
->
+type CachedPr = {
+  number: number
+  title: string
+  state: string
+  url: string
+  draft?: boolean
+  isDraft?: boolean
+  headRefName?: string
+  baseRefName?: string
+  headSha?: string
+  updatedAt?: string
+}
 
 export function repoMatchesPrCacheKeys(repo: BotWorkRepo, keys: readonly string[]): boolean {
   if (keys.length === 0) {
@@ -251,18 +254,14 @@ export async function readLocalWorkspacePr(
 /** One of this host's surviving worktrees as the work record reads it. */
 export async function readLocalWorkspaceMeta(
   showManagedTerminalWorkspace: BotWorkWorkspaceShow,
-  store: BotWorkLinkStore,
-  repo: BotWorkRepo,
   worktreeId: string,
   reads: ScopedWorktreeReads
 ): Promise<BotWorkWorkspace> {
   const worktree = await showManagedTerminalWorkspace(`id:${worktreeId}`, undefined, reads)
-  // The PR the workspace's row shows: the desktop's cached read, never a GitHub call of its own.
-  const pr = readWorkspaceReviewPR(worktree, repo, store.getGitHubCache().pr)
   return {
     name: worktree.displayName || worktree.branch,
     branch: worktree.branch || null,
     head: worktree.head,
-    pullRequest: pr ? toBotWorkPullRequest(pr) : null
+    pullRequest: null
   }
 }

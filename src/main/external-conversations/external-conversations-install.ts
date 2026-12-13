@@ -8,8 +8,6 @@ import { setConnectorClaimSource } from '../native-chat/agent-session-wire/recov
 import type { AgentTransitionDetector } from '../agent-hooks/observations/agent-transition-detector'
 import type { RuntimeWorktreeLifecycleEvent } from '../runtime/workspaces/lifecycle/worktree-lifecycle-event'
 import { isRefOf } from '../../shared/connector-place-names'
-import type { ConnectorRefResolver } from '../connector-cloud/connector-ref-resolution'
-import type { ConnectorTransport } from '../connector-cloud/connector-machine'
 import type { Bot } from '../../shared/bot-types'
 import {
   getStructuredAgentSessionHost,
@@ -41,12 +39,25 @@ import {
   type BotConversationActsForSources
 } from '../bots/bot-conversation-acts-for'
 import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import {
-  CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE,
-  type ConnectorCloudFeature
-} from '../../shared/connector-cloud-features'
 import { ownsHostReadMarks } from '../bots/team-share/teammate-rules'
 import type { RpcCallerScope } from '../runtime/rpc/callers/rpc-caller-scope'
+
+const CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE = 'prompts.audience'
+type ConnectorCloudFeature = string
+type ConnectorRefResolver = (
+  botId: string,
+  source: string,
+  role: string,
+  value: string
+) => Promise<{ ref: string; label?: string }>
+type ConnectorTransport = {
+  call: <T>(
+    path: string,
+    body: unknown,
+    schema: unknown,
+    options?: { signal?: AbortSignal }
+  ) => Promise<{ ok: true; value: T } | { ok: false; error?: string; status?: number }>
+}
 
 /** The seam is local and subscribes to nothing until watched, so it lives for the process, built on first use. */
 export function installExternalConversations(
