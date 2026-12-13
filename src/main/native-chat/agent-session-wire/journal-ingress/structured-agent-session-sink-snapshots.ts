@@ -1,5 +1,5 @@
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { ClaudeJournalSnapshot } from '../../../claude/subagents/claude-subagent-journaled-identities'
+import type { ClaudeJournalSnapshot } from '../../agent-session-journal/journal-reads'
 import type { LiveTextReaders } from './structured-agent-session-event-sink'
 
 /** How a conversation's owner delivers saved facts and holds reading across a replacement. */

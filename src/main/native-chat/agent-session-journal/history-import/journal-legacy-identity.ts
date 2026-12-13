@@ -15,40 +15,14 @@ export function createLegacyIdentityTracker(input: {
   agent: AgentType
   sessionId: string
 }): LegacyIdentityTracker {
-  if (input.transcriptAgent === 'claude') {
-    return { identify: (line, index) => claudeIdentity(line, index, input.agent, input.sessionId) }
-  }
   return {
     identify: (line, index) => ({
       provider: 'legacy',
       agent: input.agent,
       sessionId: input.sessionId,
-      recordId: legacyRecordId(line, index, input.transcriptAgent === 'codex')
+      recordId: legacyRecordId(line, index, false)
     })
   }
-}
-
-function claudeIdentity(
-  line: string,
-  lineIndex: number,
-  agent: AgentType,
-  sessionId: string
-): AgentJournalItemIdentity {
-  return claudeLegacyIdentity(parseRecord(line), lineIndex, agent, sessionId)
-}
-
-function claudeLegacyIdentity(
-  record: unknown,
-  lineIndex: number,
-  agent: AgentType,
-  sessionId: string
-): AgentJournalItemIdentity {
-  const uuid = stringField(record, 'uuid')
-  if (!uuid) {
-    return { provider: 'legacy', agent, sessionId, recordId: `#${lineIndex}` }
-  }
-  // Forks retain original item UUIDs; using the fork session ID would duplicate identities.
-  return { provider: 'claude', sessionId: stringField(record, 'sessionId') ?? sessionId, uuid }
 }
 
 /** Line position is stable only within a given import; prefer stored IDs when available. */

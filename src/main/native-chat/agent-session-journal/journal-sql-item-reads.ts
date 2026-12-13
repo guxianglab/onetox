@@ -32,8 +32,7 @@ import {
 } from './journal-sql-continuation-context'
 import { readJournalDomainRestartCut, type JournalRestartCut } from './journal-sql-restart-cut'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { ClaudeJournalSnapshot } from '../../claude/subagents/claude-subagent-journaled-identities'
-import { readJournalDomainClaudeIdentities } from './journal-sql-claude-identities'
+import type { ClaudeJournalSnapshot } from './journal-reads'
 import type {
   JournalSqlLifecycleRead,
   JournalSqlLifecycleReadResult
@@ -195,7 +194,7 @@ export function readJournalDomainItems(
       return {
         kind: 'claude-snapshot',
         snapshot: {
-          ...readJournalDomainClaudeIdentities(db, prefix),
+          // Claude subagent identities are retired in enterprise builds.
           threadGoal: readThreadGoal(db, prefix)
         }
       }

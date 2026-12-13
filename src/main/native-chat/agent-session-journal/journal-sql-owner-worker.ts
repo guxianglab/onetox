@@ -11,7 +11,6 @@ import type {
 } from './journal-sql-protocol'
 import { prepareJournalSqlRequest } from './journal-sql-ready-batch'
 import { restoreJournalSqlFailure } from './journal-sql-failure'
-import type { JournalSqlTiming } from './journal-sql-protocol'
 
 export class JournalIndeterminateWriteError extends Error {
   override readonly name = 'JournalIndeterminateWriteError'

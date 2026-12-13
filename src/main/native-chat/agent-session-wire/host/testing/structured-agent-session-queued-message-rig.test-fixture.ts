@@ -36,8 +36,8 @@ import {
   type RigSendOptions,
   type QueuedRigProviderOptions
 } from './structured-agent-session-queued-message-rig-provider.test-fixture'
-import { ACP_LAUNCH_SPECS } from '../../../../../../acp/launch/acp-launch-registry'
-import { acpStructuredAgentDefinition } from '../../../../../../acp/session/acp-structured-agent-definitions'
+import { ACP_LAUNCH_SPECS } from '../../../../acp/launch/acp-launch-registry'
+import { acpStructuredAgentDefinition } from '../../../../acp/session/acp-structured-agent-definitions'
 import { structuredAgentsDeclaringNothing } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 
 export const QUEUED_RIG_CALLER = { callerKey: 'client-1' }

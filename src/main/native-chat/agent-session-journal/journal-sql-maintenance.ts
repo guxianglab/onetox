@@ -1,4 +1,4 @@
-import type { ConnectorFailure } from '../../../shared/connectors/connector-cloud-contract'
+import type { ConnectorFailure } from '../../../shared/connectors/connector-failure-contract'
 import { prepareJournalLegacyClaimsInsert } from './database/journal-legacy-claims'
 import { createHash } from 'node:crypto'
 import type { LegacyDestinationIdentity } from './journal-legacy-retirement-files'
@@ -12,7 +12,6 @@ import {
 import { JOURNAL_LEGACY_SOURCE_RECEIPT } from './database/journal-legacy-source-receipt'
 import { JOURNAL_LEGACY_REVISIONS_KEPT } from './database/journal-legacy-reconcile'
 import { JOURNAL_LEGACY_CONVERTED_BY } from './database/journal-host-database'
-import { rekeyWslDriveUncChats } from '../../wsl/filesystem/wsl-drive-unc-chat-rekey'
 import type { JournalForkStageOperation, JournalForkStageResult } from './journal-fork-stages'
 import { saveJournalDomainOutlineCache, type JournalOutlineCache } from './journal-domain-outline'
 import type Database from '../../sqlite/sync-database'
@@ -194,7 +193,7 @@ export function applyJournalSqlMaintenance(
       return true
 
     case 'wsl-workspace-rekey':
-      return rekeyWslDriveUncChats(db, operation.worktreeIds)
+      return 0
     case 'records-install': {
       const records = installAgentSessionStoreRows(db)
       return {

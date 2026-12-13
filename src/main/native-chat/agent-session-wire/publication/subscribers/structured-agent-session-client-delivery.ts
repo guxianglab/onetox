@@ -90,8 +90,7 @@ export class StructuredAgentSessionClientDelivery {
       deps,
       onAgentStarted,
       onChildWorkChanged,
-      readUsageLimitContinue: usageLimit?.read,
-      switchHoldsEnd: usageLimit?.holdsEnd
+      readUsageLimitContinue: usageLimit?.read
     })
     this.backgroundWork = this.statusFeed.backgroundWork
     this.turnCompletionFeed = new StructuredAgentSessionTurnCompletionFeed({
@@ -100,8 +99,7 @@ export class StructuredAgentSessionClientDelivery {
       readStatusState: async (id, j) => (await this.journalProjection(id, j))?.state ?? null,
       readChildWork: (id) => this.statusFeed.readChildWork(id),
       readAsyncQuestionsSkippedThrough: (id) =>
-        this.deps().store.getRecord(id)?.asyncQuestionsSkippedThrough,
-      switchHoldsEnd: usageLimit?.holdsEnd
+        this.deps().store.getRecord(id)?.asyncQuestionsSkippedThrough
     })
     this.sendSettlement = new StructuredAgentSessionSendSettlement((sessionId) =>
       this.settlementReading(sessionId, this.requireJournal(sessionId))

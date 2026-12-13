@@ -5,8 +5,6 @@ import {
   providerDiagnostic,
   providerDiagnosticOf
 } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { redactString } from '../../../../shared/observability/redactor'
-import { startSpan } from '../../../observability/tracer'
 import { createStructuredAgentSessionLogRepeats } from './structured-agent-session-log-repeats'
 
 export type StructuredAgentSessionLogFields = {
@@ -94,10 +92,6 @@ export function createStructuredAgentSessionLogger(options?: {
       if (suppressed === null) {
         return
       }
-      const span = startSpan(`agentSession.${scope}`, {
-        attributes: suppressed > 0 ? { ...attributes, suppressed } : attributes
-      })
-      span.fail(error instanceof Error ? error : message)
       const print = level === 'error' ? console.error : console.warn
       print(
         `[agent-session] ${scope}: ${message}`,
@@ -136,8 +130,7 @@ function errorAttributes(error: unknown): Record<string, unknown> {
   const details = isAgentSessionRefusalError(error) ? error.refusal.details : undefined
   const reason = details && 'reason' in details ? details.reason : undefined
   const diagnostic = providerDiagnosticOf(error)
-  const detail =
-    diagnostic && providerDiagnostic(redactString(diagnostic.text), diagnostic.audience)
+  const detail = diagnostic && providerDiagnostic(diagnostic.text, diagnostic.audience)
   return {
     ...(detail ? { providerDetail: detail.text } : {}),
     ...(code !== undefined ? { errorCode: code } : {}),

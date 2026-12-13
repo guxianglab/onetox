@@ -1,4 +1,4 @@
-import type { ConnectorFailure } from '../../../../shared/connectors/connector-cloud-contract'
+import type { ConnectorFailure } from '../../../../shared/connectors/connector-failure-contract'
 import type Database from '../../../sqlite/sync-database'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'

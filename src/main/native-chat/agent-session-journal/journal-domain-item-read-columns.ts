@@ -5,7 +5,6 @@ import type { AgentJournalRenderItem } from '../../../shared/agent-session/journ
 import { isAgentSessionContextClear } from '../../../shared/agent-session/conversation-context/agent-session-context-clear'
 import { currentAgentSessionThreadGoalSourceBySequence } from '../../../shared/agent-session/thread-goals/agent-session-thread-goal'
 import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { claudeAgentRowFacts } from '../../claude/subagents/claude-subagent-journaled-identities'
 import { journalDomainHistoryMetadata } from './journal-domain-history-metadata'
 import { journalDomainOutlineSource } from './journal-domain-outline-source'
 import {
@@ -58,7 +57,6 @@ export function journalDomainItemReadColumns(
 ): JournalDomainItemReadColumns {
   const { body } = item
   const turn = readAgentJournalTurn(body)
-  const producer = claudeAgentRowFacts(item)
   return [
     body.kind,
     body.kind === 'message' ? body.role : null,
@@ -66,9 +64,9 @@ export function journalDomainItemReadColumns(
     turn?.userItemId ?? null,
     Number(isAgentSessionContextClear(body)),
     Number(currentAgentSessionThreadGoalSourceBySequence([item]) !== undefined),
-    producer?.agentId ?? null,
-    producer?.parentRef ?? null,
-    producer?.attempt ?? null,
+    null,
+    null,
+    null,
     Number(
       body.kind === 'message' &&
         body.role === 'user' &&

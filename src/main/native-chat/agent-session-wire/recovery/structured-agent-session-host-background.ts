@@ -12,7 +12,6 @@ import { isUsageLimitChatOpen } from './structured-agent-session-usage-limit-dis
 import { structuredAgentSessionChildHasOpenWork } from '../termination/structured-agent-session-idle-sweep'
 import { retainedStructuredAgentSessionWork } from '../delivery/structured-agent-session-outgrown-retirement'
 import { usageLimitContinueHostCalls } from './structured-agent-session-usage-limit-goal-resume'
-import type { UsageLimitContinueDeps } from './structured-agent-session-usage-limit-continue-deps'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 
 export type UsageLimitDeliveryHooks = {
@@ -65,7 +64,8 @@ export function opened(
   queued.onOpened(id)
 }
 
-type PublishedHost = Pick<StructuredAgentSessionHost, 'deps'> & {
+type PublishedHost = {
+  deps: StructuredAgentSessionMutationContext['deps']
   usageLimitContinue?: Pick<StructuredAgentSessionUsageLimitContinue, 'readState'>
 }
 

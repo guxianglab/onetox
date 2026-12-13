@@ -108,24 +108,6 @@ export class StructuredAgentSessionUsageLimitContinue {
     ;[this.limitedProviders, this.cold, this.attempts, this.holds].forEach((c) => c?.clear())
   }
 
-  private wakeForHold(sessionId: string): void {
-    if (this.disposed) {
-      return
-    }
-    this.pendingHoldIds.add(sessionId)
-    if (!this.holdWakeScheduled) {
-      this.holdWakeScheduled = true
-      queueMicrotask(() => {
-        this.holdWakeScheduled = false
-        if (!this.disposed && !this.running && this.pendingHoldIds.size > 0) {
-          const next = new Set(this.pendingHoldIds)
-          this.pendingHoldIds.clear()
-          void this.runPass(next)
-        }
-      })
-    }
-  }
-
   private noteLimitedCut(id: string, read: HostUsageLimitCut | null): void {
     if (!this.disposed) {
       const blocked = isUsageLimitCutStillBlocked(id, read, this.holds, this.deps.now())

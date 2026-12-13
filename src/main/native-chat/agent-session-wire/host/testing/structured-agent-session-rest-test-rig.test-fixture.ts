@@ -21,8 +21,8 @@ import type {
   StructuredAgentSessionAdapter
 } from '../../providers/structured-agent-session-adapter'
 import { StructuredAgentSessionHost } from '../structured-agent-session-host'
-import { ACP_LAUNCH_SPECS } from '../../../../../../acp/launch/acp-launch-registry'
-import { acpStructuredAgentDefinition } from '../../../../../../acp/session/acp-structured-agent-definitions'
+import { ACP_LAUNCH_SPECS } from '../../../../acp/launch/acp-launch-registry'
+import { acpStructuredAgentDefinition } from '../../../../acp/session/acp-structured-agent-definitions'
 import { structuredAgentsDeclaringNothing } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import { structuredAgentSessionHeldStarts } from '../../startup/testing/structured-agent-session-held-start.test-fixture'
 import type { StructuredAgentSessionHostDeps } from '../structured-agent-session-host-types'

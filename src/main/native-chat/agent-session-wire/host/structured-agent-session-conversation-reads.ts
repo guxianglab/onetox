@@ -33,7 +33,12 @@ import {
   quitKeepsStructuredAgent
 } from '../termination/structured-agent-session-quit-keeps-agent'
 import { agentSessionRecordShownName } from '../../../runtime/agent-session/records/agent-session-record-shown-name'
-import type { RemoteServerUpdateStoppedChat } from '../../../../shared/remote-runtime/host-catalog/remote-server-update'
+
+type RemoteServerUpdateStoppedChat = {
+  sessionId: string
+  name: string | null
+  worktreeId: string
+}
 
 type ReadContext = {
   deps: StructuredAgentSessionHostDeps

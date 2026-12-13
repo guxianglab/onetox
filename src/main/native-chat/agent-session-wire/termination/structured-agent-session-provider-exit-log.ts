@@ -1,6 +1,4 @@
 import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { redactString } from '../../../../shared/observability/redactor'
-import { startSpan } from '../../../observability/tracer'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 import type { StructuredAgentSessionChildExit } from './structured-agent-session-child-exit-record'
@@ -27,12 +25,9 @@ export function logProviderChildExit(
       end.expected || close || end.exit.closedByOrca || end.failure?.kind === 'hostFault'
         ? 'orca'
         : 'agent',
-    // The reason can carry the agent's stderr tail; the console line is not redacted downstream.
-    reason: redactString(end.exit.reason),
+    reason: end.exit.reason,
     duringStartup: end.duringStartup,
-    ...(close
-      ? { closeCause: close.cause, closeReason: close.reason && redactString(close.reason) }
-      : {}),
+    ...(close ? { closeCause: close.cause, closeReason: close.reason } : {}),
     ...(close?.quit ? { quit: true } : {}),
     ...(end.failure ? { failure: end.failure.kind } : {})
   }
@@ -43,7 +38,6 @@ export function logProviderChildExit(
   }
   // A requested end is normal; record it without a failed span.
   try {
-    startSpan('agentSession.provider-exit', { attributes: fields }).end()
     console.info('[agent-session] provider-exit: agent process ended by Orca', fields)
   } catch {
     // Diagnostics never fail the exit they describe.

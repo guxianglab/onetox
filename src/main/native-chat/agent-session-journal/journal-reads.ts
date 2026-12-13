@@ -11,14 +11,11 @@ import type {
 import type { AgentJournalCursor } from '../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentSessionContextUsage } from '../../../shared/agent-session/conversation-context/agent-session-context-usage'
 import type { JournalItemLinkageVisitor } from './journal-store-contracts'
-import type {
-  JournalHistoryItem,
-  JournalHistoryReadOptions
-} from './journal-history-items'
+import type { JournalHistoryItem, JournalHistoryReadOptions } from './journal-history-items'
 import type { JournalReducerState } from './projection/journal-reducer'
 import type { JournalItemEcho } from './projection/journal-item-echo'
 import type { JournalThreadGoalSource } from './projection/journal-thread-goal-source'
-import type { ClaudeJournalSnapshot } from '../../claude/subagents/claude-subagent-journaled-identities'
+export type ClaudeJournalSnapshot = Record<string, unknown>
 import type { JournalInputReader } from './journal-input-reads'
 import type { HostUsageLimitCut } from '../agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import type { JournalStatusState } from './journal-status-state'

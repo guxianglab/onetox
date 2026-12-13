@@ -24,7 +24,7 @@ import type {
   StructuredAgentSessionLiveTextSource,
   StructuredAgentSessionSnapshotSource
 } from './structured-agent-session-sink-snapshots'
-import type { ClaudeJournalSnapshot } from '../../../claude/subagents/claude-subagent-journaled-identities'
+import type { ClaudeJournalSnapshot } from '../../agent-session-journal/journal-reads'
 import {
   createStructuredAgentSessionItemAppend,
   createStructuredAgentSessionResolvedAppend
