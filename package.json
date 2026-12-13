@@ -113,7 +113,6 @@
     "verify:plugin-authoring-skill-references": "node config/scripts/skills/bundle-generation/generate-plugin-authoring-skill-references.mjs --check",
     "generate:skill-bundle-manifest": "node config/scripts/skills/bundle-generation/generate-skill-bundle-manifest.mjs --write",
     "verify:skill-bundle-manifest": "node config/scripts/skills/bundle-generation/generate-skill-bundle-manifest.mjs",
-    "verify:macos-entitlements": "node config/scripts/desktop-distribution/macos/verify-macos-entitlements.mjs",
     "vendor:feature-wall-assets": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/assets/feature-wall/vendor-feature-wall-assets.mjs",
     "tc:node": "node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json",
     "tc:cli": "node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.cli.json",
@@ -140,12 +139,6 @@
     "dev:fixtures": "vite --config config/vite.fixtures.config.ts",
     "fixtures:shot": "node config/scripts/component-fixtures/fixtures-shot.mjs",
     "build:wsl-guest": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/remote-host-build/wsl-guest/build-wsl-guest.mjs",
-    "build:computer-macos": "node config/scripts/native-build/macos/build-computer-macos.mjs",
-    "build:keyboard-layout-macos": "node config/scripts/native-build/macos/build-keyboard-layout-macos.mjs",
-    "build:process-footprint-macos": "node config/scripts/native-build/macos/build-process-footprint-macos.mjs",
-    "build:socket-owner-macos": "node config/scripts/native-build/macos/build-socket-owner-macos.mjs",
-    "build:notification-status-macos": "node config/scripts/native-build/macos/build-notification-status-macos.mjs",
-    "build:menu-bar-macos": "node config/scripts/native-build/macos/build-menu-bar-macos.mjs",
     "build:native": "node config/scripts/native-build/composition/build-native-for-platform.mjs",
     "verify:computer-native": "node config/scripts/runtime-verification/desktop-transport/verify-computer-native.mjs",
     "verify:cli-bin": "node config/scripts/cli-build/verify-cli-bin.mjs",
@@ -169,7 +162,6 @@
     "audit:translate-helpers": "node config/scripts/localization/reactive-translate/report-translate-helpers.mjs",
     "build:cli": "pnpm run build:packages && node config/scripts/cli-build/build-cli.mjs && pnpm run prepare:cli-output",
     "prepare:cli-output": "node config/scripts/cli-build/verify-cli-bin.mjs --fix-executable --fix-package-json && node config/scripts/development/setup/install-dev-cli.mjs",
-    "test:linux-cli-contract": "node config/scripts/runtime-verification/desktop-transport/run-linux-cli-launch-contract-docker.mjs --appimage dist/orca-linux.AppImage",
     "test:repro:skills-cli-runtime": "pnpm run build:cli && pnpm run build:electron-vite && pnpm run verify:built-skills-cli",
     "build:electron-vite": "pnpm run build:packages && node config/scripts/desktop-build/execution/run-electron-vite-build.mjs",
     "build:electron-vite:parallel": "pnpm run build:packages && node config/scripts/development/launch/run-electron-vite-targets-in-parallel.mjs",
@@ -196,9 +188,6 @@
     "build:win": "pnpm run build:desktop && pnpm run ensure:electron-runtime && electron-builder --config config/electron-builder.config.cjs --win",
     "build:win:arm64": "pnpm run build:desktop && pnpm run ensure:electron-runtime && node config/scripts/build-windows-arm64.mjs",
     "build:icons": "bash resources/icon-source/generate.sh",
-    "build:mac": "pnpm run build:desktop && pnpm run build:native && pnpm run ensure:electron-runtime && node config/scripts/desktop-distribution/macos/build-mac-local.mjs",
-    "build:mac:release": "node config/scripts/desktop-distribution/macos/verify-macos-release-env.mjs && ORCA_MAC_RELEASE=1 pnpm run build:desktop && ORCA_MAC_RELEASE=1 pnpm run build:native && pnpm run ensure:electron-runtime && ORCA_MAC_RELEASE=1 electron-builder --config config/electron-builder.config.cjs --mac",
-    "build:linux": "pnpm run build:desktop && pnpm run ensure:electron-runtime && node config/scripts/desktop-distribution/linux/build-linux-local.mjs",
     "test:e2e": "pnpm run ensure:electron-runtime && npx playwright test --config tests/playwright.config.ts --project=electron-headless",
     "test:e2e:workspace-session-golden": "pnpm run ensure:electron-runtime && npx playwright test tests/e2e/golden-journeys/golden-worktree-create-switch.spec.ts --config tests/playwright.config.ts --project electron-headless --workers=1",
     "test:e2e:source-control-golden": "pnpm run ensure:electron-runtime && npx playwright test tests/e2e/golden-journeys/golden-file-open-edit-save.spec.ts tests/e2e/golden-journeys/golden-source-control-commit.spec.ts tests/e2e/golden-journeys/golden-source-control-open-diff.spec.ts --grep @golden --config tests/playwright.config.ts --project electron-headless --workers=1",
@@ -215,7 +204,6 @@
     "test:e2e:computer": "vitest run --config tests/e2e/vitest.config.ts",
     "bench:idle-cpu": "pnpm run ensure:electron-runtime && node config/scripts/performance/idle-cpu/run-idle-cpu-benchmark.mjs",
     "bench:spinners": "pnpm run ensure:electron-runtime && node tests/tools/benchmarks/spinner-rendering/run.mjs",
-    "bench:macos-computer-helper-owner-loss": "node config/scripts/performance/macos-computer-owner/macos-computer-helper-owner-loss-benchmark.mjs",
     "bench:startup": "pnpm run ensure:electron-runtime && node tests/tools/benchmarks/startup-time-bench.mjs",
     "bench:daemon-coldstart": "pnpm run ensure:electron-runtime && node tests/tools/benchmarks/daemon-coldstart-bench.mjs",
     "bench:wsl-hook-relay-reattach": "pnpm run build:wsl-guest && node config/scripts/performance/wsl-hooks/wsl-hook-relay-reattach-benchmark.mjs",
@@ -328,7 +316,6 @@
     "happy-dom": "^21.0.4",
     "hast-util-from-html-isomorphic": "2.0.0",
     "hast-util-to-jsx-runtime": "2.3.7",
-    "hast-util-to-text": "4.0.3",
     "husky": "^9.1.7",
     "i18next-cli": "1.74.2",
     "lint-staged": "^16.4.0",
@@ -375,7 +362,6 @@
     "typescript": "^7.0.2",
     "typescript-api": "npm:typescript@6.0.3",
     "unified": "^11.0.5",
-    "unist-util-visit-parents": "6.0.2",
     "vite": "^8.4.1",
     "vitest": "5.1.0",
     "vscode-oniguruma": "^2.0.1",
@@ -420,15 +406,6 @@
           ],
           "rules": [
             "react-doctor/no-derived-state-effect"
-          ]
-        },
-        {
-          "files": [
-            "src/renderer/src/components/task-page/github/issue-creation/use-task-page-github-issue-draft.ts",
-            "src/renderer/src/components/task-page/jira/creation/use-task-page-jira-creation-state.ts"
-          ],
-          "rules": [
-            "react-doctor/no-adjust-state-on-prop-change"
           ]
         },
         {
