@@ -280,7 +280,6 @@ describe('UtilityWorkerHost batched acks', () => {
         throw new Error('should not fall back in-process')
       },
       undefined,
-      undefined,
       1024
     )
 

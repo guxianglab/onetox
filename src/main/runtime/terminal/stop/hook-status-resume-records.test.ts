@@ -25,7 +25,7 @@ const session = {
       paneKey,
       tabId: 'tab-a',
       worktreeId: 'wt-a',
-      agent: 'claude' as const,
+      agent: 'opencode' as const,
       providerSession: { key: 'session_id' as const, id: 'session-a' },
       prompt: '',
       state: 'done' as const,
@@ -40,7 +40,7 @@ function commandFor(row: Partial<AgentStatusIpcPayload>) {
   const status = resumeStatusFromHookRow(
     {
       paneKey,
-      agentType: 'claude',
+      agentType: 'opencode',
       state: 'done',
       prompt: '',
       connectionId: null,

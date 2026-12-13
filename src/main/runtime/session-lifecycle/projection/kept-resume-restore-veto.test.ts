@@ -14,7 +14,7 @@ const record: SleepingAgentSessionRecord = {
   paneKey: PANE_KEY,
   tabId: TAB_ID,
   worktreeId: WORKTREE_ID,
-  agent: 'claude',
+  agent: 'opencode',
   providerSession: { key: 'session_id', id: 'session-a' },
   prompt: 'task',
   state: 'working',
@@ -26,7 +26,7 @@ const record: SleepingAgentSessionRecord = {
 const tab: RuntimeMobileSessionTerminalTab = {
   type: 'terminal',
   id: `${TAB_ID}::${LEAF_ID}`,
-  title: 'claude',
+  title: 'opencode',
   isActive: true,
   parentTabId: TAB_ID,
   leafId: LEAF_ID

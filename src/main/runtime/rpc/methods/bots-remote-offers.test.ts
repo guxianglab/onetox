@@ -91,7 +91,6 @@ function host(role: 'source' | 'destination', filesystem = localBotHomeFilesyste
     deleteBotAutomations: (botId) =>
       deleteAutomationsOfBot(store.listAutomations(), botId, (id) => runtime.deleteAutomation(id)),
     botsRoot: () => home,
-    slackIconsRoot: () => join(dir, 'bot-slack-icons'),
     filesystem
   })
   Object.assign(runtime, { bots })

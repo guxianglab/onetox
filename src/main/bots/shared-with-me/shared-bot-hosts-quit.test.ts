@@ -32,7 +32,7 @@ const accepted: MineShare = {
 }
 
 type MineAnswer = Awaited<ReturnType<SharedBotsCloud['mine']>>
-const SIGNED_OUT: MineAnswer = { ok: false, status: 401, error: 'signed_out', retryAfterMs: null }
+const SIGNED_OUT: MineAnswer = { ok: false, status: 401, error: 'signed_out' }
 
 /** A computer that accepted `accepted` before, over a cloud whose list read answers `mine`. */
 async function kept(mine: () => Promise<MineAnswer>, account: () => string | null = () => 'ada') {
@@ -98,8 +98,7 @@ describe('the agents kept on this computer', () => {
     const { service, file, before } = await kept(async () => ({
       ok: false,
       status: 503,
-      error: 'unavailable',
-      retryAfterMs: null
+      error: 'unavailable'
     }))
     await service.refresh()
     service.stop()

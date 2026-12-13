@@ -183,7 +183,7 @@ describe('agent hook server main-path trim', () => {
 
   it('writes 204 with x-orca-tool-hooks=0 in one writeHead response when no plugin hooks listen', async () => {
     const httpServer = createServer((req, res) => {
-      void respondAfterAgentToolPluginHooks(res, 'claude', {}, req.headers, {
+      void respondAfterAgentToolPluginHooks(res, 'opencode', {}, req.headers, {
         paneKey: PANE,
         worktreeId: 'wt-1',
         hookEventName: 'PreToolUse'

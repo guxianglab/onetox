@@ -11,12 +11,11 @@ const SLACK = {
   bot: { kind: 'bot' as const, botId: 'bot-1' },
   place: '#orca'
 }
-const CONNECT: ConnectorOffer = { botId: 'bot-1', source: 'github' }
+const CONNECT: ConnectorOffer = { botId: 'bot-1', source: 'linear' }
 
 const OFFERS: ConnectorOffer[] = [
   CONNECT,
   { botId: 'bot-1', source: 'slack', workspace: 'A very long workspace name '.repeat(7).trim() },
-  { botId: 'bot-1', source: 'github', addAccess: true },
   { botId: 'bot-1', source: 'linear', addAccess: true },
   { botId: 'bot-1', source: 'slack', signIn: true },
   { botId: 'bot-1', source: 'webhook', signIn: true }
@@ -24,7 +23,7 @@ const OFFERS: ConnectorOffer[] = [
 
 describe('connectorOfferOpenLine', () => {
   it("is a line Orca Cloud puts the thread's link under, for every card", () => {
-    const lines = [...OFFERS.map((offer) => connectorOfferOpenLine(offer))]
+    const lines = OFFERS.map((offer) => connectorOfferOpenLine(offer))
     for (const line of lines) {
       expect(line).toMatch(CLOUD_LINKED_INSTRUCTION)
       expect(line).not.toContain('\n')
@@ -32,9 +31,9 @@ describe('connectorOfferOpenLine', () => {
   })
 
   it('says what the card is for', () => {
-    expect(connectorOfferOpenLine(CONNECT)).toBe('Open Orca to connect GitHub.')
-    expect(connectorOfferOpenLine({ botId: 'bot-1', source: 'github', addAccess: true })).toBe(
-      'Open Orca to add more GitHub repositories or organizations.'
+    expect(connectorOfferOpenLine(CONNECT)).toBe('Open Orca to connect Linear.')
+    expect(connectorOfferOpenLine({ botId: 'bot-1', source: 'linear', addAccess: true })).toBe(
+      'Open Orca to add another Linear workspace.'
     )
     expect(connectorOfferOpenLine({ botId: 'bot-1', source: 'slack', addAccess: true })).toBe(
       'Open Orca to add another Slack workspace.'
@@ -50,7 +49,7 @@ describe('connectorOfferThreadNote', () => {
     const note = connectorOfferThreadNote('bot-1', SLACK, CONNECT)
     expect(note).toContain("not in the Slack thread in #orca, so don't say it is there")
     expect(note).toContain(
-      'End it with this line, word for word and in English even if the rest is in another language, and put no table in that message: "Open Orca to connect GitHub."'
+      'End it with this line, word for word and in English even if the rest is in another language, and put no table in that message: "Open Orca to connect Linear."'
     )
     expect(note).toContain(
       "Orca then adds a link to this chat under it, so don't write one yourself."

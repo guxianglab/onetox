@@ -62,7 +62,6 @@ describe('manual Review Workspaces per-pass probe bounds', () => {
       partialRuntimeStore({
         getRepos: () => repos,
         getSettings: () => ({ workspaceCleanupPolicy: getDefaultWorkspaceCleanupRules() }),
-        getGitHubCache: () => ({ pr: {}, issue: {} }),
         getAllWorktreeMeta: () => allMeta,
         getWorktreeMeta: (id) => allMeta[id],
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: bot-home keys read only folderWorkspaceId.

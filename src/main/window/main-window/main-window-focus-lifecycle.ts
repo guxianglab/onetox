@@ -8,6 +8,7 @@ import {
 } from '../../browser/client-pages/renderer/browser-client-page-renderer-runtime'
 import { registerRendererDocumentNavigation } from '../security/renderer-document-navigation'
 import { setUnreadDockBadgeCount } from '../../dock/unread-badge'
+import { createRendererCrashReloadGuard } from './renderer-crash-reload'
 
 export type MainWindowFocusLifecycle = {
   dispose: () => void
@@ -31,6 +32,14 @@ export function installMainWindowFocusLifecycle(args: {
   const { isWindowClosing, mainWindow, opts, rendererWebContentsId } = args
   // Capture once: the BrowserWindow getter throws after close, but late IPC and webContents events can still arrive.
   const rendererWebContents = mainWindow.webContents
+  // The deleted renderer-recovery chain's one kept behavior: one bounded local reload per crash.
+  const crashReload = createRendererCrashReloadGuard({
+    isWindowClosing,
+    reloadMainWindow: () => args.reloadMainWindow({}),
+    markReloadExpected: () =>
+      opts?.onBeforeReload?.({ ignoreCache: false, webContentsId: rendererWebContentsId }),
+    log: (message, details) => console.error(message, details)
+  })
   // Mirror TipTap focus before main shortcut resolution so bare Cmd/Ctrl+B remains bold (docs/markdown-cmd-b-bold-design.md).
   let markdownEditorFocused = false
   let terminalInputFocused = false
@@ -125,6 +134,7 @@ export function installMainWindowFocusLifecycle(args: {
     if (!isWindowClosing()) {
       opts?.onRendererProcessGone?.(details, rendererWebContentsId)
       console.error('[window] Renderer process gone; close confirmation will be bypassed', details)
+      crashReload.onCrash(details, false)
     }
   })
   rendererWebContents.on('destroyed', () => {
@@ -133,10 +143,12 @@ export function installMainWindowFocusLifecycle(args: {
   })
   rendererWebContents.on('did-finish-load', () => {
     rendererProcessGone = false
+    crashReload.onLoad()
     attachBrowserClientPageRenderer(rendererWebContents)
   })
 
   const dispose = (): void => {
+    crashReload.dispose()
     resetAllFocus()
     editableContextMenu.dispose()
     ipcMain.removeListener(markdownFocusChannel, onMarkdownEditorFocused)

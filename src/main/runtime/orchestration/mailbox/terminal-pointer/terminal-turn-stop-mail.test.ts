@@ -1,5 +1,4 @@
-import { readFileSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { rmSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   WRITE_ACCEPTED,
@@ -201,24 +200,6 @@ function workingHookRow(startedAt: number): AgentStatusIpcPayload {
     prompt: '',
     receivedAt: startedAt,
     stateStartedAt: startedAt
-  }
-}
-
-function agyHookRow(
-  state: 'working' | 'done',
-  at: number,
-  turnStartedAt?: number
-): AgentStatusIpcPayload {
-  return {
-    paneKey: PANE_KEY,
-    terminalHandle: TERMINAL_HANDLE,
-    connectionId: null,
-    agentType: 'dsh',
-    state,
-    prompt: '',
-    receivedAt: at,
-    stateStartedAt: at,
-    ...(turnStartedAt !== undefined ? { turnStartedAt } : {})
   }
 }
 

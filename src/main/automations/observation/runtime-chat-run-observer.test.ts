@@ -30,7 +30,6 @@ const run: AutomationRun = {
   terminalPtyId: null,
   outputSnapshot: null,
   precheckResult: null,
-  usage: null,
   error: null,
   startedAt: NOW,
   dispatchedAt: NOW,

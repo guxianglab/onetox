@@ -10,7 +10,6 @@ import {
   previewBundledSkillInstall
 } from './bundled-skill-installation'
 import {
-  linkDirectory,
   makeSkillHome,
   NAME,
   NEW_SOURCE,
@@ -37,15 +36,13 @@ const RENAMED: BundledSkillSource = {
 }
 
 /**
- * A SKILL.md-only current shared copy, an agent link into it, and an agent copy under the former
- * name holding `text` plus Codex's `agents/openai.yaml`. The canonical side is a clean keep.
+ * A SKILL.md-only current shared copy and an agent copy under the former name beside it, holding
+ * `text` plus Codex's `agents/openai.yaml`. The canonical side is a clean keep.
  */
 async function formerCopyBesideCleanKeep(text: string, installedOnly: boolean) {
   const home = await makeSkillHome()
   await writeCopy(home.shared, NEW_TEXT)
-  await mkdir(dirname(home.claude), { recursive: true })
-  await linkDirectory(home.shared, home.claude)
-  const former = join(dirname(home.claude), FORMER_NAME)
+  const former = join(dirname(home.shared), FORMER_NAME)
   await writeCopy(former, text)
   await mkdir(join(former, 'agents'))
   await writeFile(join(former, SIDECAR), SIDECAR_TEXT)
@@ -70,7 +67,6 @@ describe('former-name copy beside a clean canonical keep', () => {
       )
       const listed = [
         [home.shared, 'keep', undefined, undefined],
-        [home.claude, 'keep', undefined, undefined],
         [former, 'leave', 'edited', undefined]
       ]
       expect(await rows()).toEqual(listed)
@@ -91,10 +87,7 @@ describe('former-name copy beside a clean canonical keep', () => {
   it('keeps hiding a former-name copy holding unknown text', async () => {
     const { home, rows } = await formerCopyBesideCleanKeep(UNKNOWN_TEXT, true)
 
-    expect(await rows()).toEqual([
-      [home.shared, 'keep', undefined, undefined],
-      [home.claude, 'keep', undefined, undefined]
-    ])
+    expect(await rows()).toEqual([[home.shared, 'keep', undefined, undefined]])
   })
 
   it("keeps hiding a former-name copy holding Orca's text with a cloud receipt", async () => {
@@ -103,9 +96,6 @@ describe('former-name copy beside a clean canonical keep', () => {
     await mkdir(dirname(receipt), { recursive: true })
     await writeFile(receipt, '{}')
 
-    expect(await rows()).toEqual([
-      [home.shared, 'keep', undefined, undefined],
-      [home.claude, 'keep', undefined, undefined]
-    ])
+    expect(await rows()).toEqual([[home.shared, 'keep', undefined, undefined]])
   })
 })

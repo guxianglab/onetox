@@ -101,15 +101,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'orca')).toBe(EXPECTED_POINTER)
     expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'orca-dev')).toBe(EXPECTED_DEV_POINTER)
 
-    for (const agent of [
-      'opencode2',
-      'opencode',
-      'pi',
-      'dsh',
-      'opencode',
-      'copilot',
-      'opencode'
-    ] as const) {
+    for (const agent of ['opencode2', 'opencode', 'dsh'] as const) {
       for (const shell of ['powershell', 'cmd'] as const) {
         const offered = planStartupWithPromptCandidate(
           {
@@ -523,7 +515,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     vi.useFakeTimers()
     vi.setSystemTime(FIXED_TEST_TIME_MS)
 
-    const createCarriedFixture = (agent: 'pi' | 'opencode') => {
+    const createCarriedFixture = (agent: 'opencode' | 'opencode2') => {
       const db = new OrchestrationDb(':memory:')
       openDbs.push(db)
       const run = db.createRun({
@@ -688,65 +680,65 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       }
     }
 
-    // 1. tui-idle agent (Pi): mid-turn Pi never reaches tui-idle, yet brief_fetched_at settles immediately without 60s wait.
-    const piReady = createCarriedFixture('pi')
-    const piReadyPromise = piReady.runHandOver()
+    // 1. A mid-turn agent that never reaches idle: brief_fetched_at settles immediately without 60s wait.
+    const briefReady = createCarriedFixture('opencode2')
+    const briefReadyPromise = briefReady.runHandOver()
     await vi.advanceTimersByTimeAsync(100)
-    piReady.db.recordDispatchBriefFetched(piReady.dispatch.id)
-    expect(await piReadyPromise).toMatchObject({ state: 'ready', turnStart: 'observed' })
-    expect(piReady.sendSpy).not.toHaveBeenCalled()
+    briefReady.db.recordDispatchBriefFetched(briefReady.dispatch.id)
+    expect(await briefReadyPromise).toMatchObject({ state: 'ready', turnStart: 'observed' })
+    expect(briefReady.sendSpy).not.toHaveBeenCalled()
 
-    // 2. tui-idle agent (Pi) that never fetches its brief: enters awaiting_agent at foreground timeout, then fires 10-min never-ready report.
-    const piHung = createCarriedFixture('pi')
-    const piHungPromise = piHung.runHandOver()
+    // 2. An agent that never fetches its brief: enters awaiting_agent at foreground timeout, then fires 10-min never-ready report.
+    const briefHung = createCarriedFixture('opencode2')
+    const briefHungPromise = briefHung.runHandOver()
     await vi.advanceTimersByTimeAsync(10_000)
-    expect(await piHungPromise).toMatchObject({ state: 'starting', stage: 'awaiting_agent' })
+    expect(await briefHungPromise).toMatchObject({ state: 'starting', stage: 'awaiting_agent' })
     await vi.advanceTimersByTimeAsync(10 * 60_000)
-    expect(piHung.db.getWorkerDispatch(piHung.dispatch.id)).toMatchObject({
+    expect(briefHung.db.getWorkerDispatch(briefHung.dispatch.id)).toMatchObject({
       state: 'failed',
       stage: 'agent_readiness'
     })
-    expect(piHung.db.getWorkerDispatch(piHung.dispatch.id)?.last_error).toContain('10 min')
+    expect(briefHung.db.getWorkerDispatch(briefHung.dispatch.id)?.last_error).toContain('10 min')
 
-    // 3. Hook agent (Claude): mid-turn Claude never reaches tui-idle, yet real observeTerminalAgentPrompt settles immediately on working hook.
-    const claudeReady = createCarriedFixture('opencode')
-    const claudeReadyPromise = claudeReady.runHandOver()
+    // 3. Hook agent: a mid-turn agent never reaches tui-idle, yet real observeTerminalAgentPrompt settles immediately on a working hook.
+    const hookReady = createCarriedFixture('opencode')
+    const hookReadyPromise = hookReady.runHandOver()
     await vi.advanceTimersByTimeAsync(100)
-    claudeReady.setHookWorking()
+    hookReady.setHookWorking()
     await vi.advanceTimersByTimeAsync(100)
-    expect(await claudeReadyPromise).toMatchObject({ state: 'ready', turnStart: 'observed' })
-    expect(claudeReady.sendSpy).not.toHaveBeenCalled()
+    expect(await hookReadyPromise).toMatchObject({ state: 'ready', turnStart: 'observed' })
+    expect(hookReady.sendSpy).not.toHaveBeenCalled()
 
-    // 4. Hook agent (Claude) that never starts a turn or fetches brief: never ready at spawn, enters awaiting_agent, then fails at 10 min.
-    const claudeHung = createCarriedFixture('opencode')
-    const claudeHungPromise = claudeHung.runHandOver()
+    // 4. Hook agent that never starts a turn or fetches brief: never ready at spawn, enters awaiting_agent, then fails at 10 min.
+    const hookHung = createCarriedFixture('opencode')
+    const hookHungPromise = hookHung.runHandOver()
     await vi.advanceTimersByTimeAsync(10_000)
-    expect(await claudeHungPromise).toMatchObject({ state: 'starting', stage: 'awaiting_agent' })
+    expect(await hookHungPromise).toMatchObject({ state: 'starting', stage: 'awaiting_agent' })
     await vi.advanceTimersByTimeAsync(10 * 60_000)
-    expect(claudeHung.db.getWorkerDispatch(claudeHung.dispatch.id)).toMatchObject({
+    expect(hookHung.db.getWorkerDispatch(hookHung.dispatch.id)).toMatchObject({
       state: 'failed',
       stage: 'agent_readiness'
     })
-    expect(claudeHung.db.getWorkerDispatch(claudeHung.dispatch.id)?.last_error).toContain('10 min')
+    expect(hookHung.db.getWorkerDispatch(hookHung.dispatch.id)?.last_error).toContain('10 min')
 
-    // 5. Hook agent (Claude) where brief fetch wins before turn-start poll: releases the carried registration so a later hook-only send still observes its turn start.
-    const claudeBriefWins = createCarriedFixture('opencode')
-    const claudeBriefPromise = claudeBriefWins.runHandOver()
-    claudeBriefWins.db.recordDispatchBriefFetched(claudeBriefWins.dispatch.id)
-    expect(await claudeBriefPromise).toMatchObject({ state: 'ready', turnStart: 'observed' })
+    // 5. Hook agent where brief fetch wins before turn-start poll: releases the carried registration so a later hook-only send still observes its turn start.
+    const hookBriefWins = createCarriedFixture('opencode')
+    const hookBriefPromise = hookBriefWins.runHandOver()
+    hookBriefWins.db.recordDispatchBriefFetched(hookBriefWins.dispatch.id)
+    expect(await hookBriefPromise).toMatchObject({ state: 'ready', turnStart: 'observed' })
 
-    const followUpPrompt = claudeBriefWins.runtime.registerCarriedLaunchPromptDelivery(
+    const followUpPrompt = hookBriefWins.runtime.registerCarriedLaunchPromptDelivery(
       'term_worker',
       'opencode',
       'req_followup_after_brief'
     )
     expect(followUpPrompt).toBeDefined()
-    const observeFollowUp = claudeBriefWins.runtime.observeTerminalAgentPrompt(
+    const observeFollowUp = hookBriefWins.runtime.observeTerminalAgentPrompt(
       'term_worker',
       followUpPrompt!,
       1_000
     )
-    claudeBriefWins.setHookOnlyWorking()
+    hookBriefWins.setHookOnlyWorking()
     await vi.advanceTimersByTimeAsync(100)
     expect(await observeFollowUp).toMatchObject({
       requestId: 'req_followup_after_brief',

@@ -36,7 +36,6 @@ describe('bot launch settings apply on the next turn', () => {
     const ws = folderWorkspaceKey(saved.folderWorkspaceId)
     const loc = { ...HOST_TEST_LOCATION, workspaceId: ws, workspaceKind: 'folder' as const }
     const cur = await createQueuedMessageTestRig({
-      agent: 'opencode',
       sessionId: 'home-chat',
       restartable: true,
       location: loc,

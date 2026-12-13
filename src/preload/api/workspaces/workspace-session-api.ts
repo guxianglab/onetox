@@ -20,7 +20,7 @@ export type WorkspaceSessionApi = {
     get: (hostId?: ExecutionHostId) => Promise<WorkspaceSessionState>
     /** Read persisted partitions at boot; the host catalog may omit some. */
     listHostIds: () => Promise<ExecutionHostId[]>
-    // `relays: 'separate'`: main keeps its relay ids, applying only `carried` by ownership.
+    // `view`: main-owned layouts' view record of the partition; the patch then carries no layout fields.
     set: (
       args: WorkspaceSessionState,
       hostId?: ExecutionHostId,

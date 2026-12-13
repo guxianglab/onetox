@@ -18,7 +18,7 @@ it.each([100, 1_000])(
       paneKey,
       tabId: 'tab',
       worktreeId: `folder:workspace-${published - 1}`,
-      agent: 'codex',
+      agent: 'opencode2',
       providerSession: { key: 'session_id', id: 'conversation' },
       prompt: '',
       state: 'done',

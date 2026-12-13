@@ -13,7 +13,7 @@ import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 
 export function botChat(name: string, sessionId: string) {
-  const bot = makeTestBot({ name, agent: 'claude', chatSessionId: sessionId })
+  const bot = makeTestBot({ name, agent: 'opencode', chatSessionId: sessionId })
   const saved = agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId }))
   const record = agentSessionConversationView({
     ...saved,

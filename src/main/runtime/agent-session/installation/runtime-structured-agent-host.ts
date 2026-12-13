@@ -33,7 +33,7 @@ import {
   usageLimitAccountSources,
   usageLimitAutoContinueSwitchDeps
 } from './usage-limit-account-usage'
-import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
+
 import { hostSleepKey } from '../../terminal/stop/worktree-terminal-sleep-key'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
@@ -119,9 +119,7 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
     // The Claude/Codex/Antigravity account switchers are gone; no adapter can ever match.
     return {
       adapters: new Map(),
-      accountSources,
-      readCooldowns: (provider: AutomaticAccountSwitchProvider) =>
-        settings().accountCooldowns?.[provider]
+      accountSources
     }
   }
 

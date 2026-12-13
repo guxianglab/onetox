@@ -26,7 +26,6 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
       workspaceKind: 'folder' as const
     }
     const cur = await createQueuedMessageTestRig({
-      agent: 'opencode',
       sessionId: 'home-chat',
       restartable: true,
       location,

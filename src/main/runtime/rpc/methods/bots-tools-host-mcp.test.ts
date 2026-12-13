@@ -98,23 +98,23 @@ describe('bots.tools.setHostMcpServers', () => {
     expect(botToolRelay.kept.of(existing.token)?.folders.host).toBeUndefined()
     expect(botToolRelay.kept.isHostRevoked(liveBot.id)).toBe(true)
 
-    const asCodexCli = (home: typeof preDisableHome): BotToolsCli => ({
+    const asOtherCli = (home: typeof preDisableHome): BotToolsCli => ({
       ...home,
-      agent: 'codex',
-      command: 'codex',
+      agent: 'opencode2',
+      command: 'opencode2',
       prefixArgs: [],
       env: {},
       accountHome: null
     })
 
-    await cliWithLaunchTools(asCodexCli(preDisableHome), [])
+    await cliWithLaunchTools(asOtherCli(preDisableHome), [])
     expect(botToolRelay.kept.of(existing.token)?.folders.host).toBeUndefined()
     expect(botToolRelay.kept.isHostRevoked(liveBot.id)).toBe(true)
 
     // Case 2: stale Bot captured before async work, botToolsHome + cliWithLaunchTools run AFTER disable.
     const postDisableHome = await botToolsHome(runtime, staleBot)
     expect(postDisableHome.hostMcpServers).toBe(false)
-    await cliWithLaunchTools(asCodexCli(postDisableHome), [])
+    await cliWithLaunchTools(asOtherCli(postDisableHome), [])
     expect(botToolRelay.kept.of(existing.token)?.folders.host).toBeUndefined()
     expect(botToolRelay.kept.isHostRevoked(liveBot.id)).toBe(true)
   })

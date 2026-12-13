@@ -158,7 +158,7 @@ it('opens each credential a fixed number of times per write that replaces every 
 
 // Guards PR #62033: toggling agent-file consent writes top-level metadata only and must open zero credentials.
 it('opens zero credentials when toggling agent-file sync consent', async () => {
-  const toggle = (folder: string) => setMcpAgentFileAllowed('cursor', true, folder)
+  const toggle = (folder: string) => setMcpAgentFileAllowed('opencode', true, folder)
   expect(await opensFor(10, toggle)).toBe(0)
   expect(await opensFor(100, toggle)).toBe(0)
 })

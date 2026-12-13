@@ -52,7 +52,6 @@ function sweepRun(overrides: Partial<AutomationRun>): AutomationRun {
     terminalPtyId: null,
     outputSnapshot: null,
     precheckResult: null,
-    usage: null,
     error: null,
     startedAt: 10,
     dispatchedAt: 10,

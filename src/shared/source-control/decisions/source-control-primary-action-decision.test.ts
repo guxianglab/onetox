@@ -7,7 +7,7 @@ import {
 import type { SourceControlPrimaryActionDecisionInputs } from './source-control-primary-action-decision-types'
 
 const CAN_CREATE_PR: HostedReviewCreationEligibility = {
-  provider: 'github',
+  provider: 'gitlab',
   review: null,
   canCreate: true,
   blockedReason: null,

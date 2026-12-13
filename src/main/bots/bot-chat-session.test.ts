@@ -24,11 +24,14 @@ import { createBotChatTreeIndex } from './bot-chat-tree-index'
 import { readBotChatInputs } from './bot-chat-tree-base'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredAgentSessionNamingSnapshot } from '../native-chat/agent-session-wire/observations/structured-agent-session-status-feed-deps'
-import { answerBotShare, resolveBotShareInvite } from './bot-team-share-deliveries'
 import { botShareAsker } from './team-share/bot-share-chats'
 import { isBotHomeTab } from '../../shared/bots/bot-home-tab'
 import { botShareListedBots } from './team-share/bot-share-access'
-import type { BotAccountShare } from '../../shared/bots/bot-team-shares'
+import {
+  withBotShareAnswer,
+  withBotShareResolved,
+  type BotAccountShare
+} from '../../shared/bots/bot-team-shares'
 import {
   createQueuedMessageTestRig,
   QUEUED_RIG_CALLER,
@@ -65,6 +68,62 @@ function share(accountId: string, name: string, homeSessionId: string): BotAccou
     acceptedAt: 2,
     homeSessionId
   }
+}
+
+/** BotController.update, as the share-delivery host reaches it. */
+type ShareDeliveryBots = {
+  list: () => Bot[]
+  update: (
+    id: string,
+    edit: (saved: Bot) => Partial<Pick<Bot, 'shares' | 'agent'>>
+  ) => Promise<void>
+}
+
+/** The cloud's share_resolved delivery, as the deleted bot-team-share-deliveries host handled it:
+ *  an invited email signed in, so its share becomes that account's, carrying the cloud name. */
+type ShareResolvedDelivery = {
+  kind: 'share_resolved'
+  deliveryId: string
+  expiresAt: number
+  conversation: { source: 'orca'; externalId: string }
+  shareId: string
+  botId: string
+  email: string
+  accountId: string
+  name?: string
+}
+
+const resolveBotShareInvite = async (
+  bots: ShareDeliveryBots,
+  delivery: ShareResolvedDelivery
+): Promise<boolean> => {
+  let resolved = false
+  await bots.update(delivery.botId, (saved) => {
+    const shares = withBotShareResolved(saved.shares ?? [], delivery)
+    resolved = shares !== null
+    return shares === null ? {} : { shares: [...shares] }
+  })
+  return resolved
+}
+
+/** A teammate's answer to their share, retried while the owner's saved list still lacks it. */
+const answerBotShare = async (
+  bots: ShareDeliveryBots,
+  answer: { botId: string; shareId: string; accountId: string; answer: 'accepted' | 'declined' },
+  tries: number
+): Promise<void> => {
+  for (let left = tries; left > 0; left -= 1) {
+    const saved = bots.list().find((entry) => entry.id === answer.botId)
+    const shares = saved ? withBotShareAnswer(saved.shares ?? [], answer, Date.now()) : null
+    if (shares && shares !== saved?.shares) {
+      await bots.update(answer.botId, () => ({ shares: [...shares] }))
+      return
+    }
+    if (left > 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+  }
+  throw new Error('share_answer_undelivered')
 }
 
 describe('a Home Chat for each person', () => {
@@ -122,7 +181,7 @@ describe('a Home Chat for each person', () => {
             expectedRuntimeFence: null,
             payloadFingerprint: ''
           },
-          providerHandle: { kind: 'opencode2', threadId: `thread-${sessionId}` },
+          providerHandle: { kind: 'codex', threadId: `thread-${sessionId}` },
           // In the agent's home, as its chats are.
           location: { ...HOST_TEST_LOCATION, workspaceId: 'folder:home', workspaceKind: 'folder' }
         })
@@ -645,7 +704,10 @@ describe('a Home Chat for each person', () => {
       { sessionId: nextOwner, of: 'owner' },
       { sessionId: nextAlice, of: ALICE }
     ])
-    expect([botHomeAgent(bot(), 'owner'), botHomeAgent(bot(), ALICE)]).toEqual(['opencode', 'opencode'])
+    expect([botHomeAgent(bot(), 'owner'), botHomeAgent(bot(), ALICE)]).toEqual([
+      'opencode',
+      'opencode'
+    ])
   })
 
   it('keeps legacy owner and teammate Homes already switched in-chat before first open', async () => {
@@ -715,7 +777,11 @@ describe('a Home Chat for each person', () => {
     const nextOwner = await chats.ensure('bot-1', 'owner')
     expect(nextOwner).not.toBe(HOST_TEST_SESSION)
     expect(created).toEqual([{ sessionId: nextOwner, of: 'owner' }])
-    expect(bot()).toMatchObject({ agent: 'opencode', chatSessionId: nextOwner, chatAgent: 'opencode' })
+    expect(bot()).toMatchObject({
+      agent: 'opencode',
+      chatSessionId: nextOwner,
+      chatAgent: 'opencode'
+    })
   })
 
   it('replaces an unswitched legacy Home after two Settings changes return to the pre-upgrade agent while keeping an in-chat-switched Home', async () => {

@@ -342,7 +342,7 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
         params: {
           name: `wait-${kind}`,
           prompt: 'check status',
-          agentId: 'codex',
+          agentId: 'opencode2',
           workspaceMode: 'existing',
           ...waitTrigger,
           callerSessionId: chatId,
@@ -372,7 +372,7 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
       const fallbackWait = await r.runtime.createAutomation({
         name: `wait-unstamped-${kind}`,
         prompt: 'check status',
-        agentId: 'codex',
+        agentId: 'opencode2',
         workspaceMode: 'existing',
         ...waitTrigger,
         bot: targetWithoutHome

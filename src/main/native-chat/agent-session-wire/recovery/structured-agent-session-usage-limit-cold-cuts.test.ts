@@ -143,8 +143,7 @@ it('skips point-reads for migrated chats without usage-limit rows while finding 
       unindexedReads.push(id)
       return readCutFromDb(upgradedDb, id)
     },
-    logger: noopLogger,
-    switchReset: (_id, cut) => cut
+    logger: noopLogger
   })
   await unindexedCold.readUnread(all)
   await unindexedCold.readUnread(all)
@@ -168,8 +167,7 @@ it('skips point-reads for migrated chats without usage-limit rows while finding 
       pointReads.push(id)
       return readCutFromDb(freshDb, id)
     },
-    logger: noopLogger,
-    switchReset: (_id, cut) => cut
+    logger: noopLogger
   })
 
   await cold.readUnread(all)
@@ -210,8 +208,7 @@ it('does not retry failed cold reads until hidden/shown or opened, falls back on
       }
       return null
     },
-    logger: { warn: (msg: string) => warnings.push(msg), error: () => {} },
-    switchReset: (_id, cut) => cut
+    logger: { warn: (msg: string) => warnings.push(msg), error: () => {} }
   })
 
   // Failed cold read is skipped on subsequent passes until retain or forget.
@@ -248,8 +245,7 @@ it('does not retry failed cold reads until hidden/shown or opened, falls back on
       return []
     },
     readSavedCut: async () => null,
-    logger: noopLogger,
-    switchReset: (_id, cut) => cut
+    logger: noopLogger
   })
   const pending = coldRace.readUnread(['chat-race'])
   coldRace.forget('chat-race')
@@ -269,8 +265,7 @@ it('does not retry failed cold reads until hidden/shown or opened, falls back on
       await otherGate
       return { turnItemId: 't-keep', resetsAt: RESET_AT, chain: 0 }
     },
-    logger: noopLogger,
-    switchReset: (_id, cut) => cut
+    logger: noopLogger
   })
   const otherPending = coldOther.read('chat-cancel', true)
   coldOther.forget('chat-unrelated')
@@ -289,8 +284,7 @@ it('does not retry failed cold reads until hidden/shown or opened, falls back on
       await directGate
       return { turnItemId: 't-stale', resetsAt: RESET_AT, chain: 0 }
     },
-    logger: noopLogger,
-    switchReset: (_id, cut) => cut
+    logger: noopLogger
   })
   const directPending = coldDirect.read('chat-direct', true)
   coldDirect.clear()
@@ -314,8 +308,7 @@ it('classifies positive candidates once across multi-pass draining instead of re
       pointReads.push(id)
       return null
     },
-    logger: noopLogger,
-    switchReset: (_id, cut) => cut
+    logger: noopLogger
   })
 
   for (let pass = 0; pass < 4; pass += 1) {

@@ -76,7 +76,6 @@ function createTestRuntimeStore(overrides: Partial<RuntimeStore>): RuntimeStore 
       lastActivityAt: 0
     }),
     removeWorktreeMeta: () => {},
-    getGitHubCache: () => ({ pr: {}, issue: {} }),
     getSettings: () => ({
       workspaceDir: '',
       nestWorkspaces: false,

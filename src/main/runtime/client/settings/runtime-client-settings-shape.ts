@@ -65,8 +65,6 @@ export type RuntimeClientSettings = Pick<
   sourceControlAi: RuntimeClientSourceControlAi
   /** This host's Chat or CLI choice for new agents; null on a headless host nobody set one on. Absent on older hosts. */
   nativeChatDefaults: NativeChatDefaultSettings | null
-  /** Models directory and microphone stay host-private. */
-  voice: { enabled?: boolean; sttModel?: string }
   /** Not `notifications`: older paired browsers merge that key over their own switches. */
   hostNotifications: HostNotificationSettings
   /** Where a phone's Linear account setup goes (the "New projects open on" host); the phone reads it once

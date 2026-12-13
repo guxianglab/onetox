@@ -87,7 +87,7 @@ export const attachChat = (
         expectedRuntimeFence: null,
         payloadFingerprint: ''
       },
-      providerHandle: { kind: 'opencode2', threadId },
+      providerHandle: { kind: 'codex', threadId },
       location
     })
   )

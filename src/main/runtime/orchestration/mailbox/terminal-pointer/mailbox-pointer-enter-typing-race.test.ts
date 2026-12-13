@@ -36,13 +36,11 @@ afterEach(() => {
   }
 })
 
-const RULE = '─'.repeat(80)
-
 type ComposerAgent = Extract<TuiAgent, 'opencode'>
 
-function paintAgentComposer(agent: ComposerAgent, text = ''): string {
-    const body = text ? `┃ ${text}` : '┃ '
-    return `\x1b[H\x1b[2J\x1b]0;opencode ready\x07\x1b[20;1H┃ \r\n${body}\r\n┃ \r\n┃ Build · model\x1b[21;${body.length + 1}H`
+function paintAgentComposer(text = ''): string {
+  const body = text ? `┃ ${text}` : '┃ '
+  return `\x1b[H\x1b[2J\x1b]0;opencode ready\x07\x1b[20;1H┃ \r\n${body}\r\n┃ \r\n┃ Build · model\x1b[21;${body.length + 1}H`
 }
 
 function foregroundProcessFor(agent: ComposerAgent): string {
@@ -73,14 +71,14 @@ describe('Mailbox pointer initial-Enter typing race', () => {
         let seq = 1
         write.mockImplementation((_ptyId: string, data: string) => {
           if (isMailboxPointer(data)) {
-            runtime.onPtyData(PTY_ID, paintAgentComposer(agent, data.trim()), ++seq)
+            runtime.onPtyData(PTY_ID, paintAgentComposer(data.trim()), ++seq)
           } else if (data === '\r') {
-            runtime.onPtyData(PTY_ID, paintAgentComposer(agent, ''), ++seq)
+            runtime.onPtyData(PTY_ID, paintAgentComposer(''), ++seq)
           }
           return true
         })
 
-        runtime.onPtyData(PTY_ID, paintAgentComposer(agent), seq)
+        runtime.onPtyData(PTY_ID, paintAgentComposer(), seq)
         await runtime.serializeMainTerminalBuffer(PTY_ID)
         await vi.advanceTimersByTimeAsync(4_000)
 
@@ -97,7 +95,7 @@ describe('Mailbox pointer initial-Enter typing race', () => {
         // User starts typing at t = 150 ms before Enter fires.
         const userText = 'hold on checking logs'
         runtime.terminalRunFacts.recordInput(PTY_ID, 'driving', userText)
-        runtime.onPtyData(PTY_ID, paintAgentComposer(agent, `${staged} ${userText}`), ++seq)
+        runtime.onPtyData(PTY_ID, paintAgentComposer(`${staged} ${userText}`), ++seq)
         await runtime.serializeMainTerminalBuffer(PTY_ID)
 
         // At t = 500 ms (and t = 600 ms), Enter must NOT fire on the user's text.
@@ -117,7 +115,7 @@ describe('Mailbox pointer initial-Enter typing race', () => {
         expect(runtime.readTerminalMailHold(`run:${run.id}`)).toEqual({ kind: 'draft' })
 
         // Once the user clears or submits their prompt, unread mail stages fresh and submits cleanly.
-        runtime.onPtyData(PTY_ID, paintAgentComposer(agent, ''), ++seq)
+        runtime.onPtyData(PTY_ID, paintAgentComposer(''), ++seq)
         await runtime.serializeMainTerminalBuffer(PTY_ID)
         await vi.advanceTimersByTimeAsync(6_000)
 
@@ -143,7 +141,7 @@ describe('Mailbox pointer initial-Enter typing race', () => {
     try {
       await runtime.listTerminals()
       let seq = 1
-      runtime.onPtyData(PTY_ID, paintAgentComposer('opencode'), seq)
+      runtime.onPtyData(PTY_ID, paintAgentComposer(), seq)
       await runtime.serializeMainTerminalBuffer(PTY_ID)
       await vi.advanceTimersByTimeAsync(4_000)
 
@@ -171,5 +169,4 @@ describe('Mailbox pointer initial-Enter typing race', () => {
       db.close()
     }
   })
-
 })

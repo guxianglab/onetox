@@ -67,8 +67,7 @@ const createScanStore = (repo: Repo) =>
     getWorktreeMeta: () => undefined,
     getWorktreeMetaForHost: () => undefined,
     getAllWorktreeMeta: () => ({}),
-    getSettings: () => ({}),
-    getGitHubCache: () => ({ pr: {}, issue: {} })
+    getSettings: () => ({})
   })
 function createRemovalContext(repo: Repo): WorktreeIpcContext {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test context provides only the members read by executeWorktreeRemoval.

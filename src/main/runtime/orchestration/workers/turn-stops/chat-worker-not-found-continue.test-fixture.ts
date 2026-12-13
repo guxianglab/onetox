@@ -8,14 +8,10 @@ import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/
 import { agentJournalItemKey } from '../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { acpLaunchSpecFor } from '../../../../acp/launch/acp-launch-registry'
 import { acpStructuredAgentDefinition } from '../../../../acp/session/acp-structured-agent-definitions'
-import { AcpTimelineTranslator } from '../../../../acp/timeline/acp-timeline-translator'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionRequestFailure } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
 import { structuredAgentsDeclaringNothing } from '../../../../native-chat/agent-session-wire/providers/testing/structured-agent-session-adapter-router.test-fixture'
-import {
-  HOST_TEST_NOW as NOW,
-  HOST_TEST_THREAD as THREAD
-} from '../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
+import { HOST_TEST_NOW as NOW } from '../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { createQueuedMessageTestRig } from '../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { eventually } from '../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
 import { OrchestrationDb } from '../../db/orchestration-db'
@@ -44,7 +40,6 @@ export async function createSupervisedHarness(options?: {
     NonNullable<Parameters<typeof createQueuedMessageTestRig>[0]>['hostDeps']
   >['queuedAgentMessageOwed']
 }) {
-  const agent = options?.agent ?? 'opencode'
   const sessionId = options?.sessionId ?? WORKER
   const supervised = options?.supervised ?? true
   const agents = structuredAgentsDeclaringNothing([

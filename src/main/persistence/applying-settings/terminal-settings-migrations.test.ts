@@ -6,12 +6,10 @@ it('drops the retired Antigravity switches and keeps other settings as saved', (
     antigravityManagedAgyEnabled: false,
     antigravityUsageEnabled: false,
     experimentalTerminalAttention: true,
-    experimentalRustTerminalHost: true
+    experimentalRustTerminalHost: true,
+    workspaceDir: 'C:\\repo'
   }
-  expect(stripRetiredGlobalSettings(stored)).toEqual({
-    experimentalTerminalAttention: true,
-    experimentalRustTerminalHost: true
-  })
+  expect(stripRetiredGlobalSettings(stored)).toEqual({ workspaceDir: 'C:\\repo' })
 })
 
 it('drops the retired first-bot card skip flag and keeps Enable bots as saved', () => {

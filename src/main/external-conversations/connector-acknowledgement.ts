@@ -58,9 +58,9 @@ export function observeSlackAction(cloud: ConnectorTransport, signal?: AbortSign
     noRequest: () => {}
   }
   const transport: ConnectorTransport = {
-    async call(path, body, schema, options?) {
+    call: async <T>(path, body, schema, options?) => {
       current = signal ?? options?.signal
-      const result = await cloud.call(path, body, schema, { ...options, requests })
+      const result = await cloud.call<T>(path, body, schema, { ...options, requests })
       uncertain ||= !result.ok && result.error === 'post_uncertain'
       return result
     }

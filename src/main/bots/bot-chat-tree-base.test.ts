@@ -23,7 +23,6 @@ function makeRun(
     terminalPtyId: null,
     outputSnapshot: null,
     precheckResult: null,
-    usage: null,
     error: null,
     startedAt: 1_000,
     dispatchedAt: null,

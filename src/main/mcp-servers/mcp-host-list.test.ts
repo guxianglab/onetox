@@ -77,7 +77,7 @@ describe("a host's MCP server list", () => {
       folder
     )
     await setMcpServerAgentEnabled(added.id, 'grok', false, folder)
-    await setMcpAgentFileAllowed('cursor', true, folder)
+    await setMcpAgentFileAllowed('opencode', true, folder)
     const { version } = await mcpServerDetails(added.id, folder)
     // A switch flipped while the editor is open doesn't make its save stale.
     const workspaces = { later: false, on: ['repo-1', 'folder:notes'], off: ['repo-2'] }
@@ -109,10 +109,7 @@ describe("a host's MCP server list", () => {
       })
     ])
     expect((await readMcpHostList(folder)).agentFiles).toEqual({
-      grok: false,
-      cursor: true,
-      droid: false,
-      antigravity: false
+      opencode: true
     })
     const [entry] = stored(folder).servers
     expect(JSON.stringify(stored(folder))).not.toContain(SECRET)

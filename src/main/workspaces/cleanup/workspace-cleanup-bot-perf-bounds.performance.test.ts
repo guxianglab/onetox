@@ -623,8 +623,6 @@ describe('bot worktree cleanup SQLite and automation-index N/10N bounds', () => 
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
         getSettings: () => ({ workspaceCleanupPolicy: getDefaultWorkspaceCleanupRules() }) as never,
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
-        getGitHubCache: () => ({ pr: {} }) as never,
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
         getWorktreeMeta: (id: string) => metaById.get(id) as never,
         getFolderWorkspaces: () => [],
         getAllWorkspaceLineage: () => ({}),

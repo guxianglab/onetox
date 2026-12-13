@@ -133,7 +133,7 @@ describe('one-line rows', () => {
   it('keeps the row gap around a boxed card and an agent reply', () => {
     const offer = notice({
       presentation: 'connector-offer',
-      connectorOffer: { botId: 'b1', source: 'github' }
+      connectorOffer: { botId: 'b1', source: 'linear' }
     })
     const reply = row('assistant', { blocks: [{ type: 'text', text: 'Done.' }] })
     expect(nativeChatActivityRowJoins([update(), offer, update()], () => false).size).toBe(0)

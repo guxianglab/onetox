@@ -37,7 +37,6 @@ function run(index: number): AutomationRun {
     terminalPtyId: null,
     outputSnapshot: null,
     precheckResult: null,
-    usage: null,
     error: null,
     startedAt: index,
     dispatchedAt: index,
@@ -117,28 +116,6 @@ async function lateCompletionWork(retained: number) {
       truncated: false
     }
   })
-  await writer.updateRun({
-    runId: 'run-0',
-    status: 'dispatch_failed',
-    usage: {
-      status: 'unavailable',
-      provider: null,
-      model: null,
-      inputTokens: null,
-      outputTokens: null,
-      cacheReadTokens: null,
-      cacheWriteTokens: null,
-      reasoningOutputTokens: null,
-      totalTokens: null,
-      estimatedCostUsd: null,
-      estimatedCostSource: null,
-      providerSessionId: null,
-      attribution: null,
-      collectedAt: 200,
-      unavailableReason: 'run_not_finished',
-      unavailableMessage: null
-    }
-  })
   const finalRun = operations.state.automationRuns[0]
   return {
     cancel: cancelled,
@@ -150,8 +127,7 @@ async function lateCompletionWork(retained: number) {
       announcements: work.announcements - beforeControls.announcements,
       error: finalRun.error,
       terminalSessionId: finalRun.terminalSessionId,
-      output: finalRun.outputSnapshot?.content ?? null,
-      usageStatus: finalRun.usage?.status ?? null
+      output: finalRun.outputSnapshot?.content ?? null
     }
   }
 }
@@ -163,13 +139,12 @@ it('saves and announces nothing for results that arrive after a cancel, at 10,00
       late: { mutations: 0, syncFlushes: 0, flushes: 0, announcements: 0 },
       identitiesPreserved: true,
       controls: {
-        mutations: 3,
-        flushes: 3,
-        announcements: 3,
+        mutations: 2,
+        flushes: 2,
+        announcements: 2,
         error: AUTOMATION_RUN_CANCELLED_ERROR,
         terminalSessionId: 'term-1',
-        output: 'partial output',
-        usageStatus: 'unavailable'
+        output: 'partial output'
       }
     })
   }

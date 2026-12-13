@@ -40,7 +40,7 @@ function makeHookRow(
   }
 }
 
-async function createRuntime(deps: ConstructorParameters<typeof OrcaRuntimeService>[2]) {
+async function createRuntime(deps: ConstructorParameters<typeof OrcaRuntimeService>[1]) {
   let now = FIXED_NOW - 20_000
   const size = { cols: 120, rows: 40 }
   const runtime = new OrcaRuntimeService(undefined, deps)

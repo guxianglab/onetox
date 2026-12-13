@@ -307,7 +307,7 @@ describe('supervised worker NOT_FOUND (code 404) one-shot auto-continue', () => 
     await escalateChatWorkerError(fHuman.failure, hHuman.deps)
     expect(await hHuman.hostContinuations()).toHaveLength(0)
 
-    const hClaude = await createSupervisedHarness({ agent: 'claude' })
+    const hClaude = await createSupervisedHarness({ agent: 'opencode' })
     const fClaude = await hClaude.appendFailedTurn('turn-1', EXACT_404_WARNING)
     await escalateChatWorkerError(fClaude.failure, hClaude.deps)
     expect(await hClaude.hostContinuations()).toHaveLength(0)

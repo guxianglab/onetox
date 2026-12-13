@@ -47,7 +47,6 @@ const run = (id: string, status: AutomationRun['status']): AutomationRun => ({
   terminalPtyId: null,
   outputSnapshot: null,
   precheckResult: null,
-  usage: null,
   error: null,
   startedAt: 10,
   dispatchedAt: 10,
