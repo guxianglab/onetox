@@ -19,7 +19,7 @@ import {
   type AgentCliUpdateSettings,
   type OwnAgentCli
 } from './agent-cli-own-install'
-import { latestAgentCliRelease } from './agent-cli-latest-release'
+import { latestAgentCliRelease, npmMirrorRegistryEnv } from './agent-cli-latest-release'
 import { readModelsNeedingCliUpdate } from './agent-cli-model-requirements'
 import {
   agentCliUpdateDefinition,
@@ -251,7 +251,8 @@ async function updateAgentCli(
       program: cli.program,
       args: plan.args,
       cwd: homedir(),
-      env: cli.env,
+      // A mirror deployment's npm-based update downloads from the registry its version check read.
+      env: { ...cli.env, ...npmMirrorRegistryEnv() },
       // npm prints nothing while it downloads, and its install can outlast the idle stop; killing it
       // mid-install leaves the CLI it replaced without the binary it needs.
       idleStop: !isNpmInstall(cli.realPath)

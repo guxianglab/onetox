@@ -422,6 +422,11 @@ module.exports = {
     for (const macIcon of ['app-icons/orca-watercolor-mac.png', 'icon-dev-mac.png']) {
       rmSync(join(resourcesDir, 'app.asar.unpacked', 'resources', macIcon), { force: true })
     }
+    // electron-builder writes a GitHub app-update.yml after this hook is registered but before it
+    // runs (PublishManager subscribes first), inferred from the package homepage; this build has no
+    // Electron updater consumer, so the dead release metadata must not ship. latest.yml, the
+    // delivery manifest the archive verifier hashes against, is written later and keeps its file.
+    rmSync(join(resourcesDir, 'app-update.yml'), { force: true })
     assertNoWindowsExecutablesInRuntimeNodeModules(resourcesDir, context.electronPlatformName)
     verifyPackagedMainRuntimeDeps(resourcesDir)
     verifyPackagedMainChunks(resourcesDir)

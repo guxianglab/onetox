@@ -11852,7 +11852,6 @@
             "a9f3d7b5c8": "login",
             "d16378a88f": "minimax",
             "b2c4e7f1a8": "endpoint",
-            "3a9b6d2c4e": "api key",
             "5d8f1a3b7c": "china",
             "7e2a4b8c1d": "overseas",
             "cursor": {
@@ -11885,15 +11884,6 @@
             "4518496456": "Active Codex account",
             "be3a748ebb": "Claude accounts",
             "9b6ce52c36": "MiniMax usage",
-            "deepseek": {
-              "title": "DeepSeek API",
-              "description": "Track your DeepSeek API prepaid balance in the status bar and on mobile.",
-              "kw": {
-                "deepseek": "deepseek",
-                "dsh": "dsh",
-                "balance": "balance"
-              }
-            },
             "copilot": {
               "title": "GitHub Copilot usage",
               "description": "AI credits read from your Copilot CLI sign-in on this computer.",
@@ -15992,40 +15982,6 @@
           "cancel": "Cancel",
           "confirm": "Remove",
           "unknownHost": "Unknown host"
-        },
-        "DeepSeekAccountsSection": {
-          "title": "DeepSeek API",
-          "subtitle": "Track your DeepSeek API prepaid balance in the status bar and on mobile.",
-          "consoleLink": "Get API key",
-          "detailsUnavailable": "DeepSeek API key details are only readable on the computer running Orca.",
-          "keyStored": "API key saved",
-          "keyStoredHelp": "Stored locally and sent only to api.deepseek.com for balance checks. Takes priority over DEEPSEEK_API_KEY.",
-          "keyStoredOnHostHelp": "Stored on {{host}} and sent from there only to api.deepseek.com for balance checks. Takes priority over DEEPSEEK_API_KEY.",
-          "keyStoredOnHostHelpNoName": "Stored on the remote server and sent from there only to api.deepseek.com for balance checks. Takes priority over DEEPSEEK_API_KEY.",
-          "usingEnv": "Using DEEPSEEK_API_KEY from environment",
-          "usingEnvHelp": "Orca reads DEEPSEEK_API_KEY from this computer’s environment. Save a key below to override it.",
-          "usingEnvOnHostHelp": "Orca reads DEEPSEEK_API_KEY from {{host}}’s environment. Save a key below to override it.",
-          "usingEnvOnHostHelpNoName": "Orca reads DEEPSEEK_API_KEY from the remote server’s environment. Save a key below to override it.",
-          "notConfigured": "No DeepSeek API key linked",
-          "notConfiguredHelp": "Save a DeepSeek API key below, or set DEEPSEEK_API_KEY in your environment.",
-          "notConfiguredOnHostHelp": "Save a DeepSeek API key below, or set DEEPSEEK_API_KEY on {{host}}.",
-          "notConfiguredOnHostHelpNoName": "Save a DeepSeek API key below, or set DEEPSEEK_API_KEY on the remote server.",
-          "refreshBalance": "Refresh balance",
-          "hostOnly": "Change the DeepSeek API key in the desktop app on the computer running Orca.",
-          "keyTitle": "API key",
-          "saved": "Saved",
-          "notSaved": "Not saved",
-          "keyPlaceholder": "Paste your DeepSeek API key (sk-...)",
-          "replace": "Replace",
-          "save": "Save",
-          "forgetKey": "Forget key",
-          "keyHelp": "Used read-only against GET api.deepseek.com/user/balance to show your remaining USD or CNY balance.",
-          "balanceTitle": "Account balance",
-          "balanceDescription": "Live prepaid balance for the linked DeepSeek API account.",
-          "keyDescription": "Paste an API key from platform.deepseek.com. Stored locally, encrypted when the OS supports it, and sent only to api.deepseek.com for balance checks.",
-          "keyOnHostDescription": "Paste an API key from platform.deepseek.com. Stored on {{host}} and sent from there only to api.deepseek.com for balance checks.",
-          "keySaved": "DeepSeek API key saved.",
-          "keySaveFailed": "DeepSeek API key update failed."
         },
         "CopilotAccountsSection": {
           "source": {

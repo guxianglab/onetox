@@ -9,26 +9,7 @@ import {
 } from './palette-results'
 
 describe('Cmd+J settings results', () => {
-  it('opens the single DeepSeek provider result for its balance row wording', () => {
-    const sections = buildSettingsNavigationMetadata({
-      isMac: true,
-      isWindows: false,
-      isWebClient: false,
-      repos: []
-    })
-    const settingsResults = buildCmdJSettingsResults(sections)
-    const deepSeekId = 'settings:accounts:accounts-deepseek'
-
-    expect(settingsResults.filter((result) => result.id === deepSeekId)).toHaveLength(1)
-    const [top] = rankCmdJMiddleResults({
-      query: 'account balance',
-      settingsResults,
-      actionResults: []
-    })
-    expect(top).toMatchObject({ id: deepSeekId, qualityClass: 'exact-intent' })
-  })
-
-  it('lists a single Han, Kana or Hangul character only where it starts a title', async () => {
+  it('lists a single Han character only where it starts a title', async () => {
     const rank = async (language: UiLanguage, query: string): Promise<CmdJRankedMiddleResult[]> => {
       await setRendererUiLanguage(language)
       const sections = buildSettingsNavigationMetadata({
@@ -47,22 +28,12 @@ describe('Cmd+J settings results', () => {
       }
     }
     try {
-      for (const [language, query] of [
-        ['zh', '终'],
-        ['ja', 'タ'],
-        ['ko', '터']
-      ] as const) {
-        const results = await rank(language, query)
-        expect(results.map((result) => result.id)).toContain('settings:terminal')
-        expectWeakTitleStartMatches(results, query)
-      }
-      // 设/の sit inside every pane's keywords or titles; matching them there would list every row.
-      for (const [language, query] of [
-        ['zh', '设'],
-        ['ja', 'の']
-      ] as const) {
-        expectWeakTitleStartMatches(await rank(language, query), query)
-      }
+      // This build ships en and zh catalogs only; Kana and Hangul titles have no shipped surface.
+      const results = await rank('zh', '终')
+      expect(results.map((result) => result.id)).toContain('settings:terminal')
+      expectWeakTitleStartMatches(results, '终')
+      // 设 sits inside every pane's keywords or titles; matching it there would list every row.
+      expectWeakTitleStartMatches(await rank('zh', '设'), '设')
       expect(await rank('en', 't')).toEqual([])
     } finally {
       await setRendererUiLanguage('en')

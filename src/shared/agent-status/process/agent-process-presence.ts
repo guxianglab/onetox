@@ -60,12 +60,13 @@ export function readAgentProcessIdentity(value: unknown): AgentProcessIdentity |
   return { pid, platform, startTime }
 }
 
-// Only installed Claude and Antigravity commands capture the agent process before the managed shell.
+// The retained agents' hook commands capture the agent process before their managed shell
+// (Windows' native hook exe posts it as windowsAgentProcess; POSIX hooks post agentProcess).
 export function readHookAgentProcess(
   source: string,
   value: unknown
 ): AgentProcessIdentity | undefined {
-  return source === 'claude' || source === 'antigravity'
+  return source === 'opencode' || source === 'opencode2' || source === 'dsh'
     ? readAgentProcessIdentity(value)
     : undefined
 }

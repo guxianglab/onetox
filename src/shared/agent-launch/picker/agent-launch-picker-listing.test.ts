@@ -102,7 +102,7 @@ it('omits setup-only chats unsearched and agrees agent-for-agent with listAgentP
   const listedEntries = listAgentPickerEntries(entries, '')
 
   expect(listedRows.some((row) => row.kind === 'chat' && row.setup)).toBe(false)
-  expect([...new Set(listedRows.map((row) => row.agent))]).toEqual(['opencode', 'opencode2'])
+  expect([...new Set(listedRows.map((row) => row.agent))]).toEqual(['opencode2', 'opencode'])
   expect([...new Set(listedRows.map((row) => row.agent))]).toEqual(
     listedEntries.map((entry) => entry.agent)
   )

@@ -19,7 +19,11 @@ vi.mock('../native-chat/agent-model-catalog/agent-model-catalog-input-stamp', ()
 vi.mock('../native-chat/agent-model-catalog/agent-model-catalog-store', () => ({
   agentModelCatalogStore: { expireLaunchScopes: () => {} }
 }))
-vi.mock('./agent-cli-latest-release', () => ({ latestAgentCliRelease }))
+// The mirror env stays real: its reading of ONETOX_NPM_REGISTRY_BASE_URL is what runs in production.
+vi.mock('./agent-cli-latest-release', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  latestAgentCliRelease
+}))
 vi.mock('./agent-cli-model-requirements', () => ({ readModelsNeedingCliUpdate: async () => [] }))
 
 import { checkAgentCliUpdates, runAgentCliUpdate } from './agent-cli-update-service'
@@ -123,5 +127,33 @@ describe('runAgentCliUpdate', () => {
       updates: [],
       current: ['opencode']
     })
+  })
+
+  it('hands a configured npm mirror to the updater child, and none without one', async () => {
+    onDisk = new Map([['/bin/opencode', '1.0.0']])
+    found = '/bin/opencode'
+    const registryEnv = { MIRROR_MARKER: 'kept' }
+    const cli = { ...cliAt('/bin/opencode'), env: registryEnv }
+    findOwnAgentCli.mockImplementation(async () => cli)
+
+    process.env.ONETOX_NPM_REGISTRY_BASE_URL = 'https://npm.intranet.example/data/'
+    try {
+      await runAgentCliUpdate('opencode', {})
+      expect(runProcess).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          env: { ...registryEnv, npm_config_registry: 'https://npm.intranet.example/data' }
+        }),
+        'tail'
+      )
+
+      delete process.env.ONETOX_NPM_REGISTRY_BASE_URL
+      await runAgentCliUpdate('opencode', {})
+      expect(runProcess).toHaveBeenLastCalledWith(
+        expect.objectContaining({ env: registryEnv }),
+        'tail'
+      )
+    } finally {
+      delete process.env.ONETOX_NPM_REGISTRY_BASE_URL
+    }
   })
 })

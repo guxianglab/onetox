@@ -28,10 +28,15 @@ describe('Settings search with the shipped Chinese catalog', () => {
     const results = buildSettingsSearchResults(sections, () => undefined)
     const targetIds = (query: string): string[] =>
       rankSettingsSearchResults(query, results).map((result) => result.targetId)
+    const sectionIds = (query: string): string[] =>
+      rankSettingsSearchResults(query, results).map((result) => result.section.id)
 
-    expect(targetIds('GitHub Copilot usage')).toContain('accounts-copilot')
+    // The Copilot preset and the DeepSeek balance section were cut; the retained OpenCode Go
+    // cookie row is the provider entry an English query must still find.
+    expect(sectionIds('OpenCode Go cookie')).toContain('accounts')
+    // The stale DeepSeek balance copy no longer resolves anywhere.
     for (const query of ['DeepSeek balance', 'Account balance']) {
-      expect(targetIds(query).filter((id) => id === 'accounts-deepseek')).toHaveLength(1)
+      expect(targetIds(query).filter((id) => id === 'accounts-deepseek')).toHaveLength(0)
     }
     const noisy = rankSettingsSearchResults('on us', results)
     expect(noisy.filter((result) => result.section.id === 'accounts')).toEqual([])

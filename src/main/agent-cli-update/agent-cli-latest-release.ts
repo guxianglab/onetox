@@ -63,6 +63,13 @@ function npmRegistryBaseUrl(): string {
   return (process.env.ONETOX_NPM_REGISTRY_BASE_URL?.trim() ?? '').replace(/\/+$/, '')
 }
 
+/** The configured npm mirror as an updater child's environment, so an npm-based self-update
+ *  downloads from the same intranet registry the version check read. Empty when none is set. */
+export function npmMirrorRegistryEnv(): Record<string, string> {
+  const base = npmRegistryBaseUrl()
+  return base ? { npm_config_registry: base } : {}
+}
+
 async function npmDistTagVersion(pkg: string, tag = 'latest'): Promise<string> {
   const base = npmRegistryBaseUrl()
   if (!base) {
