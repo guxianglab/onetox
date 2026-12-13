@@ -3,7 +3,7 @@
 import { build } from 'esbuild'
 import { JSONC_PARSER_ESM_ALIAS } from '../../../build-plugins/jsonc-parser-esm.ts'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   OPENCODE_SQLITE_READER_FILENAME,
@@ -46,34 +46,50 @@ function stampVersion(bundleFile, versionFile) {
   writeFileSync(join(outDir, versionFile), `${RELAY_VERSION}+${hash}`)
 }
 
-await bundle('src/wsl-guest/wsl-agent-hook-relay.ts', 'wsl-agent-hook-relay.js', {
-  alias: JSONC_PARSER_ESM_ALIAS
-})
-stampVersion('wsl-agent-hook-relay.js', '.version')
-console.log(`Built WSL hook relay → ${outDir}/wsl-agent-hook-relay.js`)
+/** Enterprise hard-slim build: the WSL guest entries were physically stripped; skip whichever
+ *  sources are absent instead of failing the desktop build, keeping the extraResources root. */
+async function bundleWhenPresent(entry, outfile, extra) {
+  if (!existsSync(join(ROOT, entry))) {
+    console.log(`Skipped WSL guest ${outfile}: ${entry} is not in this build.`)
+    return
+  }
+  await bundle(entry, outfile, extra)
+}
 
-await bundle('src/wsl-guest/wsl-browser-network-relay.ts', 'wsl-browser-network-relay.js')
-stampVersion('wsl-browser-network-relay.js', '.browser-network-version')
-console.log(`Built WSL browser network relay → ${outDir}/wsl-browser-network-relay.js`)
+if (existsSync(join(ROOT, 'src/wsl-guest/wsl-agent-hook-relay.ts'))) {
+  await bundleWhenPresent('src/wsl-guest/wsl-agent-hook-relay.ts', 'wsl-agent-hook-relay.js', {
+    alias: JSONC_PARSER_ESM_ALIAS
+  })
+  stampVersion('wsl-agent-hook-relay.js', '.version')
+  console.log(`Built WSL hook relay → ${outDir}/wsl-agent-hook-relay.js`)
+}
+if (existsSync(join(ROOT, 'src/wsl-guest/wsl-browser-network-relay.ts'))) {
+  await bundleWhenPresent(
+    'src/wsl-guest/wsl-browser-network-relay.ts',
+    'wsl-browser-network-relay.js'
+  )
+  stampVersion('wsl-browser-network-relay.js', '.browser-network-version')
+  console.log(`Built WSL browser network relay → ${outDir}/wsl-browser-network-relay.js`)
+}
 
-await bundle(
+await bundleWhenPresent(
   'src/main/claude-accounts/profiles/wsl/claude-profile-wsl-entry.ts',
   WSL_CLAUDE_PROFILE_HELPER_FILENAME
 )
-await bundle(
+await bundleWhenPresent(
   'src/main/codex/history/shared-store/codex-account-history-wsl-entry.ts',
   WSL_CODEX_ACCOUNT_HISTORY_HELPER_FILENAME
 )
-await bundle(
+await bundleWhenPresent(
   'src/main/codex/configuration/settings/codex-config-sync-wsl-entry.ts',
   WSL_CODEX_CONFIG_SYNC_HELPER_FILENAME
 )
-await bundle(
+await bundleWhenPresent(
   'src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-process-entry.ts',
   OPENCODE_SQLITE_READER_FILENAME,
   { external: ['electron'] }
 )
-await bundle(
+await bundleWhenPresent(
   'src/main/opencode/text-tasks/wsl/opencode-wsl-text-task-entry.ts',
   OPENCODE_WSL_TEXT_TASK_FILENAME
 )
