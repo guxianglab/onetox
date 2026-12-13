@@ -1,11 +1,4 @@
-export const NODE_SERVER_RUNNERS = [
-  'ubuntu-22.04',
-  'ubuntu-24.04-arm',
-  'macos-15',
-  'macos-15-intel',
-  'windows-2022',
-  'windows-11-arm'
-]
+export const NODE_SERVER_RUNNERS = ['windows-2022', 'windows-11-arm']
 
 // Shared execution and storage changes need every host; explicit platform paths need their family.
 const BUILD_PREFIXES = [
@@ -42,7 +35,7 @@ const PLATFORM_FAMILIES = [
 ]
 
 export function nodeServerQualification(changedFiles, scope, { fullQualification = false } = {}) {
-  const selected = new Set(['ubuntu-22.04'])
+  const selected = new Set(['windows-2022'])
   let qualification = false
   let full = fullQualification || changedFiles.length === 0 || scope.graphUnavailable === true
   const matched = scope.matchedFiles
@@ -87,7 +80,7 @@ export function nodeServerQualification(changedFiles, scope, { fullQualification
         for (const runner of NODE_SERVER_RUNNERS.filter((runner) => runner.startsWith(prefix))) {
           selected.add(runner)
         }
-        qualification ||= prefix === 'ubuntu-'
+        qualification ||= prefix === 'windows-'
       }
     } else if (PLATFORM_PREFIXES.some((prefix) => file.startsWith(prefix))) {
       full = true

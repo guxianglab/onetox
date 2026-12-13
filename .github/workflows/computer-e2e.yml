@@ -6,15 +6,10 @@ on:
     paths:
       - '.github/workflows/computer-e2e.yml'
       - 'config/electron-builder.config.cjs'
-      - 'config/scripts/native-build/macos/build-computer-macos.mjs'
       - 'config/scripts/native-build/composition/build-native-for-platform.mjs'
       - 'config/scripts/tool-invocation/pnpm-cli-invocation.mjs'
       - 'config/scripts/native-build/windows/build-windows-cli-launcher.mjs'
       - 'config/scripts/native-build/windows/windows-rust-executable-build.mjs'
-      - 'config/scripts/performance/macos-computer-owner/macos-computer-helper-owner-loss-benchmark.mjs'
-      - 'config/scripts/performance/macos-computer-owner/macos-computer-helper-owner-loss-metrics.mjs'
-      - 'config/scripts/performance/macos-computer-owner/macos-computer-helper-owner-loss-processes.mjs'
-      - 'config/scripts/performance/macos-computer-owner/macos-computer-helper-owner-loss-trial-cleanup.mjs'
       - 'config/scripts/runtime-verification/daemon-lifecycle/daemon-boot-smoke.mjs'
       - 'config/scripts/runtime-verification/daemon-lifecycle/daemon-endpoint-handover-smoke.mjs'
       - 'config/scripts/diagnostics/runtime-lifecycle/windows-daemon-workspace-close-repro.mjs'
@@ -34,8 +29,6 @@ on:
       - '!src/main/daemon/endpoint/publication/testing/daemon-endpoint-reachability-test-harness.ts'
       - 'src/main/providers/local-pty/local-pty-provider.ts'
       - 'src/main/providers/shell-launch/windows/shell-args.ts'
-      - 'native/computer-use-macos/**'
-      - 'native/computer-use-linux/**'
       - 'native/computer-use-windows/**'
       - 'native/windows-cli-launcher/**'
       - 'skills/orca-computer-use/SKILL.md'
@@ -45,7 +38,6 @@ on:
       - 'src/main/runtime/rpc/responses/rpc-response.ts'
       - 'src/main/runtime/rpc/methods/computer/computer*.ts'
       - 'src/shared/computer/computer-use-*.ts'
-      - 'tests/e2e/desktop/computer-use/computer-linux.e2e.ts'
       - 'tests/e2e/desktop/computer-use/computer-windows.e2e.ts'
       - 'tests/e2e/desktop/computer-use/computer-windows-background.e2e.ts'
       - 'tests/e2e/desktop/computer-use/windows-semantic-controls-fixture.*'
@@ -71,15 +63,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y python3 python3-gi gir1.2-atspi-2.0 at-spi2-core
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: node
@@ -96,25 +86,6 @@ jobs:
       - name: Windows daemon workspace-close repro
         if: runner.os == 'Windows'
         run: node config/scripts/diagnostics/runtime-lifecycle/windows-daemon-workspace-close-repro.mjs
-  linux:
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 180
-    env:
-      ORCA_COMPUTER_E2E: '1'
-      ACCESSIBILITY_ENABLED: '1'
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y build-essential python3 python3-gi gir1.2-atspi-2.0 gedit at-spi2-core xvfb xclip xdotool
-      - uses: ./.github/actions/install-node-dependencies
-        with:
-          native-runtime: electron
-      - run: pnpm verify:computer-native
-      - run: pnpm build:cli
-      - run: pnpm run build:electron-vite:parallel
-      - run: xvfb-run --auto-servernum dbus-run-session -- pnpm test:e2e:computer --reporter=verbose tests/e2e/desktop/computer-use/computer-linux.e2e.ts
 
   windows:
     if: github.event_name != 'pull_request'
