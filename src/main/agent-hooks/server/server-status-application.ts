@@ -32,12 +32,7 @@ function resolveTurnStartedAt(
     payload.toolAgentId === undefined &&
     payload.isReplay !== true &&
     payload.providerSessionOnly !== true &&
-    (payload.opensTurn === true || isNewTurnEvent(payload.source, payload.hookEventName)) &&
-    !(
-      payload.source === 'codex' &&
-      payload.hookEventName === 'SessionStart' &&
-      !payload.hasExplicitPrompt
-    )
+    (payload.opensTurn === true || isNewTurnEvent(payload.source, payload.hookEventName))
   ) {
     return payload.payload.sessionBoundary === true ? undefined : at
   }

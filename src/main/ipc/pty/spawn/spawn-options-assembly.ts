@@ -179,7 +179,6 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     env,
     wslDistro: input.expectedWslDistro,
     connectionId: connectionId ?? null,
-    codexHome: input.selectedCodexHomePath,
     spawnOptions
   })
   if (trustWrite) {

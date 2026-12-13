@@ -110,8 +110,8 @@ export async function verifyPtyStopped(
  *  retires: owner reconciliation can stamp the same process's incarnation mid-stop. */
 export function finishPtyShutdown(
   id: string,
-  connectionId: string | null | undefined,
-  store: Store | undefined,
+  _connectionId: string | null | undefined,
+  _store: Store | undefined,
   evidence: PtyRetirementEvidence
 ): string | undefined | null {
   if (

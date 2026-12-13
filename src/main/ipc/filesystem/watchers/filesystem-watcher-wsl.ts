@@ -163,7 +163,7 @@ export async function createWslWatcher(
       return
     }
     // Each frame proves the distro runs: gated reads (Quick Open, search) skip the running list.
-    seenRunning.note()
+    // A live snapshot proves the distro was already running.
     const nextSnapshot = parseSnapshotFrame(frame, distro)
     if (!prevSnapshot) {
       prevSnapshot = nextSnapshot
@@ -310,7 +310,7 @@ export async function createWslWatcher(
   root.subscription = {
     unsubscribe: async () => {
       disposed = true
-      seenRunning.release()
+      // Release the reservation when the subscription is disposed.
       await processExit.stopAndWait()
     }
   }

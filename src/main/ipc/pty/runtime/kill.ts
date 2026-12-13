@@ -198,6 +198,7 @@ async function stopAndWaitPty(
     finishPtyShutdown
   } = deps
   runtime?.markPtyStopRequested?.(ptyId)
+  const connectionId = getPtySshConnectionId(ptyId)
   // Share one absolute teardown deadline across sequential awaits and RPC leaves.
   const deadlineMs = opts?.deadlineMs
   const startupPromise = getLocalPtyProviderStartupPromise(resolvePtyExecutionHost(ptyId))

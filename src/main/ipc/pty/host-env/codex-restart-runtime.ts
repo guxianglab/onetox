@@ -78,24 +78,16 @@ export async function stopAgentPaneWithOptionalCodexAccountPrep<Refusal extends 
   launchEnv?: NodeJS.ProcessEnv
   checkBeforeStop: () => Refusal | null
 }) {
-  const { ptyController, pty, tabId, leafId, checkBeforeStop } = args
+  const { ptyController, pty, checkBeforeStop } = args
   let stopAttempted = false
   let stopped = false
-  let releasePaneCreate: (() => void) | undefined
-  const release = () => {
-    releasePaneCreate?.()
-  }
+  const release = () => {}
   const fail = (refusal: Refusal | 'busy' | 'stop_failed' | 'create_failed') => ({
     ok: false as const,
     refusal,
     stopped,
     release
   })
-  const acquired = ptyController.reservePaneCreate?.(tabId, leafId)
-  if (acquired === null) {
-    return fail('busy')
-  }
-  releasePaneCreate = acquired
   try {
     const refusal = checkBeforeStop()
     if (refusal) {
@@ -108,7 +100,7 @@ export async function stopAgentPaneWithOptionalCodexAccountPrep<Refusal extends 
     )
     stopAttempted = true
     try {
-      stopped = await ptyController.stopAndWait(pty.ptyId)
+      stopped = (await ptyController.stopAndWait?.(pty.ptyId)) ?? false
     } finally {
       settleStop(stopped)
     }

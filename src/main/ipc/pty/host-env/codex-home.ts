@@ -83,22 +83,19 @@ export function codexHomePathsEqual(left: string | null, right: string): boolean
 }
 
 export function recordCodexPaneAccountForSpawn(_args: {
-  id: string
-  codexHomePath: string | null
-  reattached?: boolean
-  reattachedHomeRoute?: CodexPaneHomeRoute | null
-  launchEnv?: NodeJS.ProcessEnv
-  startedAt?: Date
-  startedSequence?: number
-  target?: CodexAccountSelectionTarget
+  ptyId: string
+  isDaemonHostSpawn: boolean
+  isReattach: boolean
+  pinnedByResume: boolean
+  launchCodexHomePath: string | null
+  target: CodexAccountSelectionTarget
   settings?: GlobalSettings
-  connectionId?: string | null
 }): void {
   // Codex managed accounts are retired in enterprise builds.
 }
 
 export function snapshotCodexPaneHomeRoutes(
-  _ptyIds: Iterable<string>
+  _ptyIds: Iterable<string | undefined>
 ): Map<string, CodexPaneHomeRoute | null> {
   return new Map()
 }

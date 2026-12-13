@@ -48,7 +48,7 @@ async function createHost(store: Store): Promise<OrcaUninstallHost> {
     getCliStatus: readLocalCliInstallStatus,
     removeCli: removeLocalCliRegistration,
     listHosts: async () => [],
-    removeHostHooks: async () => [],
+    removeHostHooks: async () => undefined,
     isTerminalDaemonLive: () => isLocalTerminalDaemonLive(userDataPath),
     stopTerminalDaemon: () => stopTerminalDaemonsForUninstall(userDataPath)
   }

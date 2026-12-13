@@ -7,7 +7,6 @@ import {
 } from '../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import { isTurnEndedAt } from '../../../shared/agent-hook-listener/state/agent-hook-turn-end-timing'
-import { normalizeClaudePromptId } from '../../../shared/agent-hook-listener/listener-limits'
 import {
   readAgentProcessPresence,
   type AgentProcessPresence
@@ -16,10 +15,7 @@ import {
   isAgentHookSource,
   type AgentHookSource
 } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
-import {
-  readClaudeSettledRequests,
-  type ClaudeSettledRequest
-} from '../../../shared/agent-hook-listener/claude-settled-permission-requests'
+import type { ClaudeSettledRequest } from '../../../shared/agent-hook-listener/claude-settled-permission-requests'
 
 export type RemoteAgentStatusEnvelope = {
   paneKey: string
@@ -120,23 +116,15 @@ export function normalizeRemoteEnvelopeFields(envelope: {
         ? envelope.hookEventName.trim()
         : undefined,
     source,
-    providerPromptId:
-      source === 'claude' ? normalizeClaudePromptId(envelope.providerPromptId) : undefined,
-    opensTurn:
-      source === 'claude' && envelope.opensTurn === true && envelope.isReplay !== true
-        ? true
-        : undefined,
+    providerPromptId: undefined,
+    opensTurn: undefined,
     hostTurnEnd: {
       ...(isTurnEndedAt(envelope.turnEndedAt) ? { turnEndedAt: envelope.turnEndedAt } : {}),
       ...(isTurnEndDisposition(envelope.turnEndDisposition)
         ? { turnEndDisposition: envelope.turnEndDisposition }
         : {})
     },
-    compactTrigger:
-      source === 'claude' &&
-      (envelope.compactTrigger === 'manual' || envelope.compactTrigger === 'auto')
-        ? envelope.compactTrigger
-        : undefined,
+    compactTrigger: undefined,
     worktreeId:
       envelope.worktreeId !== undefined && envelope.worktreeId.trim().length > 0
         ? envelope.worktreeId.trim()
@@ -150,15 +138,7 @@ export function normalizeRemoteEnvelopeFields(envelope: {
       typeof envelope.toolUseId === 'string' && envelope.toolUseId.trim().length > 0
         ? envelope.toolUseId.trim()
         : undefined,
-    // Live hooks settle their own requests, except a batch end, which lists the requests it resolved; retained settlements repair replay gaps.
-    claudeSettledRequests:
-      source !== 'claude'
-        ? undefined
-        : envelope.isReplay === true
-          ? readClaudeSettledRequests(envelope.claudeSettledRequests)
-          : envelope.hookEventName === 'PostToolBatch'
-            ? readClaudeSettledRequests(envelope.claudeSettledRequests, Number.POSITIVE_INFINITY)
-            : undefined,
+    claudeSettledRequests: undefined,
     toolAgentId:
       typeof envelope.toolAgentId === 'string' && envelope.toolAgentId.trim().length > 0
         ? envelope.toolAgentId.trim()

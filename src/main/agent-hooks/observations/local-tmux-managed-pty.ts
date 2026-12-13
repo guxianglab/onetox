@@ -50,13 +50,8 @@ export function createLocalPtyInventoryReader(options: InventoryOptions): LocalP
     }
     const cachedAt = capturedAt
     let row = find(await read(), paneKey, id)
-    // A snapshot taken before this PTY spawned (or reported its guest root) is no answer for it.
-    if (
-      (!row || (row.wslDistro && !row.wslGuestRoot)) &&
-      cachedAt !== -Infinity &&
-      cachedAt === capturedAt &&
-      cachedAt !== forcedAt
-    ) {
+    // A snapshot taken before this PTY spawned is no answer for it.
+    if (!row && cachedAt !== -Infinity && cachedAt === capturedAt && cachedAt !== forcedAt) {
       capturedAt = -Infinity
       row = find(await read(), paneKey, id)
       forcedAt = capturedAt
@@ -73,7 +68,7 @@ export function createLocalTmuxManagedPtyResolver(
       return null
     }
     const row = await readInventory(paneKey)
-    if (!row?.rootProcessId || !row.incarnationId || !row.worktreeId || row.wslDistro) {
+    if (!row?.rootProcessId || !row.incarnationId || !row.worktreeId) {
       return null
     }
     return {
@@ -96,7 +91,7 @@ export function createLocalHookPaneRootResolver(
 ): HookPaneProcessIo['resolveRoot'] {
   return async (paneKey, worktreeId) => {
     const row = await readInventory(paneKey, { bySpawnPaneKey: true }).catch(() => null)
-    if (!row || row.wslDistro || (worktreeId && row.worktreeId && row.worktreeId !== worktreeId)) {
+    if (!row || (worktreeId && row.worktreeId && row.worktreeId !== worktreeId)) {
       return null
     }
     return row.rootProcessId && row.incarnationId
@@ -116,26 +111,12 @@ export type RelayPaneRootIssuer = (
  *  binding the relay echoes on the owner it proves. A PTY from an owner that records none keeps the
  *  relay on its legacy path; nothing but a returned root binds. */
 export function createWslBridgePaneRootReader(
-  readInventory: LocalPtyInventoryReader,
-  getPtyId: (paneKey: string) => string | undefined | null
+  _readInventory: LocalPtyInventoryReader,
+  _getPtyId: (paneKey: string) => string | undefined | null
 ): (
   issue: RelayPaneRootIssuer,
   distro: string,
   paneKey: string
 ) => Promise<Record<string, unknown>> {
-  return async (issue, distro, paneKey) => {
-    const row = await readInventory(paneKey, { bySpawnPaneKey: true }).catch(() => null)
-    if (row?.wslDistro !== distro) {
-      return {}
-    }
-    if (!row.wslGuestRoot || !row.incarnationId) {
-      return { legacy: true }
-    }
-    const binding = issue(
-      paneKey,
-      row.incarnationId,
-      () => (getPtyId(paneKey) ?? row.id) === row.id
-    )
-    return binding ? { root: row.wslGuestRoot, incarnation: binding } : {}
-  }
+  return async () => ({})
 }
