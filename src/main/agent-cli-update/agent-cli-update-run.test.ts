@@ -27,6 +27,7 @@ vi.mock('./agent-cli-latest-release', async (importOriginal) => ({
 vi.mock('./agent-cli-model-requirements', () => ({ readModelsNeedingCliUpdate: async () => [] }))
 
 import { checkAgentCliUpdates, runAgentCliUpdate } from './agent-cli-update-service'
+import { readEnvironmentVariable } from '../../shared/shell/launch/environment-overlay'
 
 const cliAt = (program: string) => ({
   program,
@@ -132,26 +133,37 @@ describe('runAgentCliUpdate', () => {
   it('hands a configured npm mirror to the updater child, and none without one', async () => {
     onDisk = new Map([['/bin/opencode', '1.0.0']])
     found = '/bin/opencode'
-    const registryEnv = { MIRROR_MARKER: 'kept' }
+    // Windows children resolve variables case-insensitively, so a public registry the parent
+    // inherited under any spelling must not mask the mirror the child is handed.
+    const registryEnv = {
+      MIRROR_MARKER: 'kept',
+      NPM_CONFIG_REGISTRY: 'https://registry.npmjs.org'
+    }
     const cli = { ...cliAt('/bin/opencode'), env: registryEnv }
     findOwnAgentCli.mockImplementation(async () => cli)
+    const childEnv = (): Record<string, string> =>
+      (runProcess.mock.lastCall as unknown as [{ env: Record<string, string> }])[0].env
 
     process.env.ONETOX_NPM_REGISTRY_BASE_URL = 'https://npm.intranet.example/data/'
     try {
       await runAgentCliUpdate('opencode', {})
-      expect(runProcess).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          env: { ...registryEnv, npm_config_registry: 'https://npm.intranet.example/data' }
-        }),
-        'tail'
+      const env = childEnv()
+      expect(readEnvironmentVariable(env, 'npm_config_registry')).toBe(
+        'https://npm.intranet.example/data'
       )
+      expect(env.MIRROR_MARKER).toBe('kept')
+      if (process.platform === 'win32') {
+        // Exactly one spelling of the registry variable survives, and it points at the mirror.
+        const aliases = Object.keys(env).filter(
+          (key) => key.toUpperCase() === 'NPM_CONFIG_REGISTRY'
+        )
+        expect(aliases).toEqual(['NPM_CONFIG_REGISTRY'])
+        expect(env[aliases[0]]).toBe('https://npm.intranet.example/data')
+      }
 
       delete process.env.ONETOX_NPM_REGISTRY_BASE_URL
       await runAgentCliUpdate('opencode', {})
-      expect(runProcess).toHaveBeenLastCalledWith(
-        expect.objectContaining({ env: registryEnv }),
-        'tail'
-      )
+      expect(childEnv()).toEqual(registryEnv)
     } finally {
       delete process.env.ONETOX_NPM_REGISTRY_BASE_URL
     }

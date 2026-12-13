@@ -1,6 +1,7 @@
 // The newest release of each agent CLI users install themselves, looked up at most hourly.
 
 import { getMainHttpClient } from '../network/http-client'
+import { overlayEnvironmentVariables } from '../../shared/shell/launch/environment-overlay'
 
 export type AgentCliReleaseSource = { kind: 'npm'; package: string }
 
@@ -63,11 +64,19 @@ function npmRegistryBaseUrl(): string {
   return (process.env.ONETOX_NPM_REGISTRY_BASE_URL?.trim() ?? '').replace(/\/+$/, '')
 }
 
-/** The configured npm mirror as an updater child's environment, so an npm-based self-update
- *  downloads from the same intranet registry the version check read. Empty when none is set. */
-export function npmMirrorRegistryEnv(): Record<string, string> {
-  const base = npmRegistryBaseUrl()
-  return base ? { npm_config_registry: base } : {}
+/** An updater child's environment with the configured npm mirror overlaid, so an npm-based
+ *  self-update downloads from the same intranet registry the version check read. On Windows
+ *  the overlay replaces every case spelling of the registry variable, so an inherited public
+ *  alias cannot mask the mirror in the child. Without a mirror the environment passes through. */
+export function npmMirrorRegistryEnv(
+  base: Readonly<Record<string, string>>,
+  platform: NodeJS.Platform = process.platform
+): Record<string, string> {
+  const mirror = npmRegistryBaseUrl()
+  if (!mirror) {
+    return { ...base }
+  }
+  return overlayEnvironmentVariables(base, { npm_config_registry: mirror }, platform)
 }
 
 async function npmDistTagVersion(pkg: string, tag = 'latest'): Promise<string> {

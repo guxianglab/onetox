@@ -252,7 +252,7 @@ async function updateAgentCli(
       args: plan.args,
       cwd: homedir(),
       // A mirror deployment's npm-based update downloads from the registry its version check read.
-      env: { ...cli.env, ...npmMirrorRegistryEnv() },
+      env: npmMirrorRegistryEnv(cli.env),
       // npm prints nothing while it downloads, and its install can outlast the idle stop; killing it
       // mid-install leaves the CLI it replaced without the binary it needs.
       idleStop: !isNpmInstall(cli.realPath)
