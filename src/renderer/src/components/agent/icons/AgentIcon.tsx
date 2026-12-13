@@ -43,20 +43,8 @@ export function AgentIcon({
       />
     )
   }
-  if (catalogEntry?.faviconDomain) {
-    // Use Google’s favicon service only when no SVG or bundled favicon exists, as in the README badges.
-    return (
-      <img
-        src={`https://www.google.com/s2/favicons?domain=${catalogEntry.faviconDomain}&sz=64`}
-        width={size}
-        height={size}
-        className={mutedClass}
-        alt=""
-        aria-hidden
-        style={{ borderRadius: 2 }}
-      />
-    )
-  }
+  // Enterprise hard-slim build: the Google favicon service fallback was removed; agents without a
+  // bundled or configured icon render their initial letter offline.
   return (
     <AgentLetterIcon
       letter={getAgentLabel(agent).charAt(0).toUpperCase()}

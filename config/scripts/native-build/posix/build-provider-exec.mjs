@@ -17,8 +17,21 @@ import {
 } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import glibcVerification from '../linux/verify-linux-glibc-floor.cjs'
-import { linuxNativeToolchainImage } from '../linux/build-wayland-clipboard.mjs'
+// Enterprise hard-slim build: the linux toolchain helpers were stripped; load them only when
+// present so packaging on other platforms does not fail at import time. Linux targets stay
+// unbuildable in this tree (the helpers below throw if a linux branch is ever reached).
+let glibcVerification = null
+let linuxNativeToolchainImage = null
+try {
+  const [glibc, wayland] = await Promise.all([
+    import('../linux/verify-linux-glibc-floor.cjs'),
+    import('../linux/build-wayland-clipboard.mjs')
+  ])
+  glibcVerification = glibc.default
+  linuxNativeToolchainImage = wayland.linuxNativeToolchainImage
+} catch {
+  // Linux toolchain helpers are absent in this build.
+}
 
 const PROVIDER_EXEC_EXECUTABLE = 'orca-provider-exec'
 // Equals the desktop's minimumSystemVersion; the pinned server Node needs a newer macOS anyway.
@@ -38,8 +51,8 @@ const HOST_GLIBC_RUNTIME =
     ? (process.report?.getReport()?.header?.glibcVersionRuntime ?? null)
     : null
 const SLOT_GLIBC_FLOORS = {
-  glibc: glibcVerification.SERVER_SLOT_GLIBC_FLOOR,
-  glibc217: glibcVerification.COMPAT_SLOT_GLIBC_FLOOR
+  glibc: glibcVerification?.SERVER_SLOT_GLIBC_FLOOR,
+  glibc217: glibcVerification?.COMPAT_SLOT_GLIBC_FLOOR
 }
 
 /** `darwin-<arch>`, desktop `linux-<arch>`, or a server slot `linux-<arch>-<libc>`. */

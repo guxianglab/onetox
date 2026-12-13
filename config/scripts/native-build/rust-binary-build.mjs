@@ -18,7 +18,13 @@ import {
   findDynamicVcRuntimeImports,
   readPeImportedDllNames
 } from './windows/windows-pe-imports.mjs'
-import glibcVerification from './linux/verify-linux-glibc-floor.cjs'
+// Enterprise hard-slim build: the linux toolchain helpers were stripped; load them only when present.
+let glibcVerification = null
+try {
+  glibcVerification = (await import('./linux/verify-linux-glibc-floor.cjs')).default
+} catch {
+  // Linux toolchain helpers are absent in this build.
+}
 import { ensureRustupTarget } from './rustup-target.mjs'
 
 const TARGETS = {
