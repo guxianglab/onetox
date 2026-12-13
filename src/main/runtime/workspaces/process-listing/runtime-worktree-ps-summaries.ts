@@ -70,7 +70,10 @@ export function buildRuntimeWorktreePsSummaries(args: {
     args.worktreeId === undefined
       ? args.resolvedWorktrees
       : args.resolvedWorktrees.filter((worktree) => worktree.id === args.worktreeId)
-  for (const { worktree } of withOwnerRepos(resolvedWorktrees, args.store?.getRepos() ?? [])) {
+  for (const { worktree, repo } of withOwnerRepos(
+    resolvedWorktrees,
+    args.store?.getRepos() ?? []
+  )) {
     const meta = readMeta(worktree)
     const linkedPR: RuntimeWorktreePsSummary['linkedPR'] =
       meta?.linkedPR != null ? { number: meta.linkedPR, state: UNCACHED_LINKED_PR_STATE } : null

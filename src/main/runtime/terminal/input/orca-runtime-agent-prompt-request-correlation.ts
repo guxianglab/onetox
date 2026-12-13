@@ -39,7 +39,7 @@ export abstract class OrcaRuntimeWithAgentPromptRequestCorrelation extends OrcaR
   /** Register a spawn-baseline prompt receipt so carried argv launches reuse observeTerminalAgentPrompt. */
   registerCarriedLaunchPromptDelivery(
     handle: string,
-    agent: TerminalAgent | null,
+    _agent: TerminalAgent | null,
     requestId: string
   ): RuntimeTerminalPromptDelivery | undefined {
     try {

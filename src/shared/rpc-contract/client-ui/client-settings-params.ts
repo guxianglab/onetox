@@ -78,32 +78,6 @@ export const NativeChatSessionOptionsMutation = lazyZodSchema(() =>
   ])
 )
 
-export const GitHubProjectRef = lazyZodSchema(() =>
-  z
-    .object({
-      owner: z.string(),
-      ownerType: z.enum(['organization', 'user']),
-      number: z.number().int(),
-      host: z.string().optional()
-    })
-    .strict()
-)
-
-export const GitHubProjectSettings = lazyZodSchema(() =>
-  z
-    .object({
-      pinned: z.array(GitHubProjectRef),
-      recent: z.array(
-        GitHubProjectRef.extend({
-          lastOpenedAt: z.string()
-        }).strict()
-      ),
-      lastViewByProject: z.record(z.string(), z.object({ viewId: z.string() }).strict()),
-      activeProject: GitHubProjectRef.nullable()
-    })
-    .strict()
-)
-
 const HostNotificationSettingsUpdate = lazyZodSchema(() =>
   z
     .object({
@@ -156,7 +130,15 @@ export const SettingsUpdate = lazyZodSchema(() =>
       minimaxUsageModels: z.string().optional(),
       minimaxEndpoint: z.enum(['overseas', 'cn']).optional(),
       zcodePlanSite: z.enum(['zai', 'bigmodel']).optional(),
-      githubProjects: GitHubProjectSettings.optional(),
+      gitlabProjects: z
+        .object({
+          pinned: z.array(z.object({ host: z.string(), path: z.string() }).strict()),
+          recent: z.array(
+            z.object({ host: z.string(), path: z.string(), lastOpenedAt: z.string() }).strict()
+          )
+        })
+        .strict()
+        .optional(),
       prBotAuthorOverrides: z
         .unknown()
         .transform((value) => normalizePRBotAuthorOverrides(value))

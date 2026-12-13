@@ -188,7 +188,7 @@ function setupRuntime(args: {
       })
     })
   )
-  const runtime = new TestRuntime(store, undefined, {
+  const runtime = new TestRuntime(store, {
     getAgentProviderSessionRowsForPane: (paneKey) => rowsByPaneKey.get(paneKey) ?? []
   })
   const stopped: string[] = []

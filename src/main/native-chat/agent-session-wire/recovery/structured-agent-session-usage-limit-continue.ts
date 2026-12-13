@@ -38,7 +38,6 @@ export class StructuredAgentSessionUsageLimitContinue {
   private rerun = false
   private disposed = false
   private readonly pendingHoldIds = new Set<string>()
-  private holdWakeScheduled = false
   private readonly attempts = new Map<string, Attempt>()
   private readonly cancelling = new Set<string>()
   private readonly holds: UsageLimitAccountHolds

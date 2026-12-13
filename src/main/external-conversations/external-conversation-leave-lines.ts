@@ -13,7 +13,6 @@ import {
 const CONNECTOR_CLOUD_MENTIONED_FEATURE = 'mentioned'
 type ConnectorReplyBody = Record<string, unknown>
 const cloudConversation = (_key: { source: string; externalId: string }): null => null
-const threadMuteSaving = (_thread: { source: string; externalId: string }): boolean => false
 
 /** The line Orca posts as the bot once it has left; never the agent's words. */
 export const THREAD_LEFT_LINE =
@@ -169,9 +168,9 @@ export function leaveLines(deps: LeaveLinesDeps): LeaveLines {
         posting.set(id, next)
         timer(next, wait)
       }
-      // The leave's save is on disk first: one that fails puts the thread back, owing nothing, and
-      // one whose outcome was unknown is written again before the line says so.
-      await threadMuteSaving(link)?.catch(() => undefined)
+      // The leave's mute is on disk first: the flush below makes one that fails put the thread
+      // back, owing nothing, and one whose outcome was unknown is written again before the line
+      // says so.
       if (owed(link, turnId) && deps.flush) {
         try {
           await deps.flush()

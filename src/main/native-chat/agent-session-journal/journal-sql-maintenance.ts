@@ -89,7 +89,6 @@ export type JournalSqlMaintenance =
       destination?: LegacyDestinationIdentity
     }
   | { kind: 'records-install' }
-  | { kind: 'wsl-workspace-rekey'; worktreeIds: readonly (readonly [string, string])[] }
   | JournalForkStageOperation
   | { kind: 'outline-cache'; cache: JournalOutlineCache }
   | { kind: 'projection-state'; sessionId: string }
@@ -192,8 +191,6 @@ export function applyJournalSqlMaintenance(
       )
       return true
 
-    case 'wsl-workspace-rekey':
-      return 0
     case 'records-install': {
       const records = installAgentSessionStoreRows(db)
       return {

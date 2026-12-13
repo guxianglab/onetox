@@ -24,7 +24,7 @@ it('relays a paired worker status as progress at home and still wakes for action
   const server = harness.setup(false)
   const dispatcher = new RpcDispatcher({ runtime: server.runtime, methods: ORCHESTRATION_METHODS })
   const pulls = new AbortController()
-  const runtime = new OrcaRuntimeService(null, undefined, {
+  const runtime = new OrcaRuntimeService(null, {
     orchestrationEnvironmentTransport: {
       resolve: () => paired,
       call: async (_selector, method, params) => {

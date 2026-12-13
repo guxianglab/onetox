@@ -85,25 +85,16 @@ export function botShareGitHubState(
 function googleAccount(account: GoogleAccountView): GoogleAccountView {
   return {
     email: account.email,
-    status: account.status,
-    services: account.services.map((service) => ({
-      service: service.service,
-      state: service.state
-    })),
-    checkedAt: account.checkedAt,
-    connectedAt: account.connectedAt
+    ...(account.default !== undefined ? { default: account.default } : {}),
+    ...(account.services ? { services: [...account.services] } : {})
   }
 }
 
 /** Read as the shared agent itself reads it (only its accounts), without the app's identity or key. */
-export function botShareGoogleStatus(view: GoogleStatusView, sharedBot: Bot): GoogleStatusView {
+export function botShareGoogleStatus(view: GoogleStatusView, _sharedBot: Bot): GoogleStatusView {
   return {
-    client: view.client ? { clientId: '', source: view.client.source, savedAt: 0 } : null,
-    accounts: view.accounts.map(googleAccount),
-    defaultAccount: view.defaultAccount,
-    bots: view.bots
-      .filter((bot) => bot.id === sharedBot.id)
-      .map((bot) => ({ id: bot.id, name: bot.name, accounts: bot.accounts?.slice() }))
+    installed: view.installed,
+    accounts: view.accounts.map(googleAccount)
   }
 }
 

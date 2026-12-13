@@ -201,7 +201,7 @@ export function injectHistoryEnv(
   spawnEnv: Record<string, string>,
   worktreeId: string,
   shellPath: string,
-  cwd: string,
+  _cwd: string,
   options: { wslDistro?: string | null } = {}
 ): HistoryInjectionResult {
   // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.

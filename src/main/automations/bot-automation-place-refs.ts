@@ -21,7 +21,7 @@ import {
   legacySubjectOf
 } from '../../shared/connector-place-names'
 class ConnectorRefNotFoundError extends Error {}
-type ConnectorRefRole = 'in' | 'project' | 'subject' | 'resultsTo'
+type ConnectorRefRole = 'place' | 'project' | 'subject'
 type ConnectorRefResolver = (
   botId: string,
   source: string,
@@ -225,7 +225,7 @@ export async function resolvedResultPlace(
   const found = channel
     ? await resolve(botId, 'slack', 'place', value)
     : await resolve(botId, 'linear', 'subject', value)
-  const legacy = found.key ?? value
+  const legacy = value
   const located = { ref: found.ref, label: found.label }
   return channel ? { channel: legacy, ...located } : { linearIssue: legacy, ...located }
 }

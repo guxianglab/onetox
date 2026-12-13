@@ -1,24 +1,16 @@
-// Local workspace probes and PR-only git-HEAD reads for BotWorkRuntime.
+// Local workspace probes for BotWorkRuntime.
 import { access } from 'node:fs/promises'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../shared/execution-host/execution-host'
-import { isFolderRepo } from '../../shared/repository/repo-kind'
-import { isFolderWorkspaceInstanceId, splitWorktreeId } from '../../shared/worktree/id'
 import type { WorktreeMeta } from '../../shared/worktree/meta-types'
 import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
-import { readWorkspaceReviewPR } from '../../shared/sidebar-list/feed-facts/workspace-review-facts'
-import { getGitHubPRCacheKeyCandidates } from '../../shared/git/cache/repo-cache-key'
-import { canonicalWorktreePath } from '../git/worktrees/catalog/worktree-path-comparison'
 import type { ScopedWorktreeReads } from '../runtime/workspaces/catalog/scoped-worktree-row-resolution'
 import type { ExternalConversationLinkStore } from '../external-conversations/external-conversation-links'
 import type { BotWorkWorkspace } from './bot-work-types'
 import type { BotWorkWorkspaceShow } from './bot-work-workspace-show'
-import { readLocalGitBranchForRepo, type RepoCommonDirCache } from './bot-work-local-git-head'
-
-export type { RepoCommonDirCache }
 
 export type BotWorkRepo = ReturnType<ExternalConversationLinkStore['getRepos']>[number]
 
@@ -47,31 +39,6 @@ export type BotWorkLinkStore = Omit<
     hostId: ExecutionHostId,
     repoId?: string
   ) => Record<string, LinkStoreWorktreeMeta & BotWorkPrMeta>
-}
-
-export type PrMetaIndexByRepo = Map<string, Map<string, BotWorkPrMeta | null>>
-
-type CachedPr = {
-  number: number
-  title: string
-  state: string
-  url: string
-  draft?: boolean
-  isDraft?: boolean
-  headRefName?: string
-  baseRefName?: string
-  headSha?: string
-  updatedAt?: string
-}
-
-export function repoMatchesPrCacheKeys(repo: BotWorkRepo, keys: readonly string[]): boolean {
-  if (keys.length === 0) {
-    return false
-  }
-  const prefixes = getGitHubPRCacheKeyCandidates(repo, '')
-  const active =
-    getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID ? prefixes : prefixes.slice(0, 1)
-  return keys.some((key) => active.some((prefix) => key.startsWith(prefix)))
 }
 
 async function pathExists(targetPath: string): Promise<boolean> {
@@ -121,134 +88,6 @@ export async function isLocalWorkspaceGone(
   }
   // Probe the repo path fresh on a missing worktree so a volume lost mid-batch never closes rows.
   return pathExists(repo.path)
-}
-
-function toBotWorkPullRequest(pr: CachedPr): NonNullable<BotWorkWorkspace['pullRequest']> {
-  return {
-    number: pr.number,
-    url: pr.url,
-    state: pr.state,
-    checks: pr.checksStatus,
-    review: pr.reviewDecision ?? null,
-    headSha: pr.headSha ?? null
-  }
-}
-
-function localMetaComparisonKey(worktreePath: string): string {
-  const canonical = canonicalWorktreePath(worktreePath)
-  return process.platform === 'darwin' ? canonical.normalize('NFC') : canonical
-}
-
-function getRepoPrMetaIndex(
-  store: BotWorkLinkStore,
-  repoId: string,
-  prMetaIndexByRepo: PrMetaIndexByRepo
-): Map<string, BotWorkPrMeta | null> {
-  let index = prMetaIndexByRepo.get(repoId)
-  if (index) {
-    return index
-  }
-  index = new Map()
-  prMetaIndexByRepo.set(repoId, index)
-  const raw = store.getAllWorktreeMetaForHost
-    ? store.getAllWorktreeMetaForHost(LOCAL_EXECUTION_HOST_ID, repoId)
-    : store.getAllWorktreeMeta?.()
-  if (!raw) {
-    return index
-  }
-  for (const [id, meta] of Object.entries(raw)) {
-    if (!meta || (meta.linkedPR == null && meta.suppressedGitHubPR == null)) {
-      continue
-    }
-    if (meta.hostId && meta.hostId !== LOCAL_EXECUTION_HOST_ID) {
-      continue
-    }
-    const candidate = splitWorktreeId(id)
-    if (!candidate || candidate.repoId !== repoId || !candidate.worktreePath) {
-      continue
-    }
-    const key = localMetaComparisonKey(candidate.worktreePath)
-    // Match catalog ambiguity handling: two distinct stored ids folding to one path stay ambiguous.
-    index.set(key, index.has(key) ? null : meta)
-  }
-  return index
-}
-
-function readLocalWorktreeMeta(
-  store: BotWorkLinkStore,
-  worktreeId: string,
-  parsed: { repoId: string; worktreePath: string },
-  prMetaIndexByRepo: PrMetaIndexByRepo
-): BotWorkPrMeta | undefined {
-  const exact = store.peekWorktreeMetaForHost
-    ? store.peekWorktreeMetaForHost(worktreeId, LOCAL_EXECUTION_HOST_ID)
-    : store.getWorktreeMetaForHost
-      ? store.getWorktreeMetaForHost(worktreeId, LOCAL_EXECUTION_HOST_ID)
-      : (() => {
-          const meta = store.getWorktreeMeta?.(worktreeId)
-          return !meta?.hostId || meta.hostId === LOCAL_EXECUTION_HOST_ID ? meta : undefined
-        })()
-  if (exact) {
-    return exact
-  }
-  const index = getRepoPrMetaIndex(store, parsed.repoId, prMetaIndexByRepo)
-  if (index.size === 0) {
-    return undefined
-  }
-  return index.get(localMetaComparisonKey(parsed.worktreePath)) ?? undefined
-}
-
-/** Fast PR-only workspace read: resolves a local git worktree's branch from `.git`/`HEAD` directly
- *  instead of running `git worktree list --porcelain` across the repository. */
-export async function readLocalWorkspacePr(
-  showManagedTerminalWorkspace: BotWorkWorkspaceShow,
-  store: BotWorkLinkStore,
-  repo: BotWorkRepo,
-  worktreeId: string,
-  parsed: { repoId: string; worktreePath: string },
-  reads: ScopedWorktreeReads,
-  prMetaIndexByRepo: PrMetaIndexByRepo,
-  repoCommonDirCache: RepoCommonDirCache
-): Promise<BotWorkWorkspace | null> {
-  if (isFolderRepo(repo) || isFolderWorkspaceInstanceId(worktreeId)) {
-    return null
-  }
-  if (
-    getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID ||
-    parseWslUncPath(parsed.worktreePath)
-  ) {
-    return readLocalWorkspaceMeta(showManagedTerminalWorkspace, store, repo, worktreeId, reads)
-  }
-  const head = await readLocalGitBranchForRepo(
-    parsed.worktreePath,
-    repo,
-    repoCommonDirCache,
-    localMetaComparisonKey
-  )
-  if (head.kind === 'fallback') {
-    return readLocalWorkspaceMeta(showManagedTerminalWorkspace, store, repo, worktreeId, reads)
-  }
-  if (head.kind !== 'branch') {
-    return null
-  }
-  const meta = readLocalWorktreeMeta(store, worktreeId, parsed, prMetaIndexByRepo)
-  const pr = readWorkspaceReviewPR(
-    {
-      branch: head.branch,
-      linkedPR: meta?.linkedPR ?? null,
-      suppressedGitHubPR: meta?.suppressedGitHubPR ?? null
-    },
-    repo,
-    store.getGitHubCache().pr
-  )
-  return pr
-    ? {
-        name: head.branch,
-        branch: head.branch,
-        head: '',
-        pullRequest: toBotWorkPullRequest(pr)
-      }
-    : null
 }
 
 /** One of this host's surviving worktrees as the work record reads it. */

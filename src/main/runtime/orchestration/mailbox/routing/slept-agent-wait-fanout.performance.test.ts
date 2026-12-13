@@ -105,7 +105,6 @@ function mount(count: number, manual: boolean, owed = 0) {
       getWorkspaceSessionHostIds: () => ['local'],
       onWorkspaceSessionWritten: () => () => {}
     }),
-    undefined,
     {
       getAgentStatusSnapshotForPane: (pane) => {
         const record = records[pane]

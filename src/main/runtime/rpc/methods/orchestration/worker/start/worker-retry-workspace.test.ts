@@ -780,7 +780,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
   it('resolves the live renamed server name through a real runtime-bound method call', async () => {
     const db = new OrchestrationDb(':memory:')
     activeDb = db
-    const runtime = new OrcaRuntimeService(null, undefined, {
+    const runtime = new OrcaRuntimeService(null, {
       orchestrationEnvironmentTransport: {
         resolve: async () => ({
           environmentId: 'env_renamed',

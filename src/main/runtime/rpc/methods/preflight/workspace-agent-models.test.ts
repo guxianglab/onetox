@@ -36,7 +36,6 @@ it('reads a mirrored folder only from its owner, even when the caller has the sa
         notes('runtime:peer', '/restricted')
       ]
     }),
-    undefined,
     {
       orchestrationEnvironmentTransport: {
         resolve: () => ({

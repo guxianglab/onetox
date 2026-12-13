@@ -43,7 +43,7 @@ function makeHookRow(
 async function createRuntime(deps: ConstructorParameters<typeof OrcaRuntimeService>[2]) {
   let now = FIXED_NOW - 20_000
   const size = { cols: 120, rows: 40 }
-  const runtime = new OrcaRuntimeService(undefined, undefined, deps)
+  const runtime = new OrcaRuntimeService(undefined, deps)
   const writes: string[] = []
   runtime.setPtyController({
     write: (_ptyId: string, data: string) => {

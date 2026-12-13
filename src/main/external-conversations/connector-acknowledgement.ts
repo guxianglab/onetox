@@ -58,7 +58,7 @@ export function observeSlackAction(cloud: ConnectorTransport, signal?: AbortSign
     noRequest: () => {}
   }
   const transport: ConnectorTransport = {
-    async call(path, body, schema, options) {
+    async call(path, body, schema, options?) {
       current = signal ?? options?.signal
       const result = await cloud.call(path, body, schema, { ...options, requests })
       uncertain ||= !result.ok && result.error === 'post_uncertain'
@@ -170,7 +170,7 @@ export function connectorDeliveryReply(
   delivery: ThreadDelivery,
   later: readonly SendDelivery[]
 ): Pick<ConnectorMessage, 'reply'> {
-  if (!account || (delivery.kind !== 'start' && delivery.kind !== 'send')) {
+  if (!account || delivery.kind !== 'send') {
     return {}
   }
   return {

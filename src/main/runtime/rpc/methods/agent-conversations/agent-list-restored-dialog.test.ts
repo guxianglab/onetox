@@ -65,7 +65,7 @@ async function listAfterRestart(state: 'waiting' | 'working', screen: string) {
     receivedAt: FIXED_NOW - 2 * 60 * 60_000,
     stateStartedAt: FIXED_NOW - 2 * 60 * 60_000
   })
-  const runtime = new OrcaRuntimeService(fake(store), undefined, {
+  const runtime = new OrcaRuntimeService(fake(store), {
     getAgentStatusSnapshot: () => [restoredRow]
   })
   runtime.setPtyController({

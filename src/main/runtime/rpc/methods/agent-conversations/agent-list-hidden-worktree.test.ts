@@ -82,7 +82,7 @@ async function listAgents(
     getWorktreeMeta: () => undefined,
     getFolderWorkspaces: () => []
   }
-  const runtime = new OrcaRuntimeService(fake(store), undefined, {
+  const runtime = new OrcaRuntimeService(fake(store), {
     getAgentStatusSnapshot: () => catalog.agentWorktreeIds.map(agentRow)
   })
   vi.spyOn(

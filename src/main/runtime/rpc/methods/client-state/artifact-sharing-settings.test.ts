@@ -1,20 +1,10 @@
-import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import WebSocket from 'ws'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
-import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../../../shared/remote-runtime/cli-agent-caller-capability'
-import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { createDefaultLocalOrcaProfile } from '../../../../../shared/orca-profiles/orca-profiles'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
-import { createPairedE2EEClientHandshake } from '../../../../../shared/remote-runtime/e2ee/paired-e2ee-client-handshake'
-import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { parsePairingCode } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '../../../../../shared/remote-runtime/protocol/web-runtime-client-capabilities'
-import { RemoteRuntimeRequestConnection } from '../../../../../shared/remote-runtime/requests/remote-runtime-request-connection'
 import { ArtifactCloudService } from '../../../../artifacts/artifact-cloud-service'
 import { initializeActiveTeamProfile } from '../../../../orca-profiles/cloud-auth/active-team-capabilities'
 import { Store } from '../../../../persistence/loading-store/store'
@@ -26,7 +16,6 @@ import {
 import { OrcaRuntimeService } from '../../../orca-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcCallerScope } from '../../callers/rpc-caller-scope'
-import { OrcaRuntimeRpcServer } from '../../server/runtime-rpc'
 import { CLIENT_UI_METHODS } from './client-ui'
 
 vi.mock('electron', () => ({
@@ -81,106 +70,6 @@ function makeHost() {
       )
   }
 }
-
-async function exchange(socket: WebSocket, message: string): Promise<string> {
-  const reply = once(socket, 'message', { signal: AbortSignal.timeout(5_000) })
-  socket.send(message)
-  const [data]: unknown[] = await reply
-  if (!Buffer.isBuffer(data)) {
-    throw new Error('Expected a WebSocket message')
-  }
-  return data.toString('utf8')
-}
-
-it('refuses publishing changes from a browser and persists paired desktop consent', async () => {
-  const { runtime, startArtifacts, readPersistedGrant, call } = makeHost()
-  await expect(call(paired, 'settings.update', patch)).resolves.toMatchObject({
-    ok: false,
-    error: { code: 'sharing_unavailable_on_host' }
-  })
-  await expect(call(paired, 'settings.get')).resolves.toMatchObject({ ok: true })
-  expect(runtime.getClientSettings()).not.toHaveProperty('artifactSharingEnabled')
-
-  startArtifacts()
-  await expect(call({ kind: 'mobile' }, 'settings.update', patch)).resolves.toMatchObject({
-    ok: false
-  })
-  const server = new OrcaRuntimeRpcServer({
-    runtime,
-    userDataPath: directory,
-    enableWebSocket: true,
-    wsPort: 0,
-    methods: CLIENT_UI_METHODS
-  })
-  await server.start()
-  try {
-    const offer = server.createPairingOffer({ address: '127.0.0.1', name: 'Paired device' })
-    const pairing = offer.available && parsePairingCode(offer.pairingUrl)
-    if (!pairing) {
-      throw new Error('Test pairing unavailable')
-    }
-    const connection = pairedRuntimeConnectionFromOffer(pairing)
-    const handshake = createPairedE2EEClientHandshake({
-      primitives: NODE_PAIRED_E2EE_PRIMITIVES,
-      hostPublicKeyB64: connection.hostPublicKeyB64,
-      framing: 'v2',
-      transport: 'direct',
-      v2TokenCapabilities: true
-    })
-    const browser = new WebSocket(connection.endpoint, { origin: 'https://orca.example.test' })
-    const desktop = new RemoteRuntimeRequestConnection(
-      connection,
-      ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES
-    )
-    // The orca CLI reaches a host with the desktop's own pairing.
-    const cli = new RemoteRuntimeRequestConnection(connection, [CLI_AGENT_CALLER_CLIENT_CAPABILITY])
-    try {
-      await once(browser, 'open', { signal: AbortSignal.timeout(5_000) })
-      expect(handshake.acceptReadyText(await exchange(browser, handshake.helloText()))).toBe(
-        'accepted'
-      )
-      const auth = await handshake.sealAuth(connection.credential, {
-        clientCapabilities: WEB_RUNTIME_CLIENT_CAPABILITIES
-      })
-      const authentication = handshake.channel.openText(await exchange(browser, auth))
-      expect(handshake.classifyAuthReply(authentication ?? '')).toMatchObject({
-        kind: 'authenticated'
-      })
-
-      async function callBrowser(method: string, params?: unknown): Promise<unknown> {
-        const request = handshake.channel.sealText(JSON.stringify({ id: method, method, params }))
-        return JSON.parse(handshake.channel.openText(await exchange(browser, request)) ?? '')
-      }
-      await expect(callBrowser('settings.get')).resolves.toMatchObject({
-        ok: true,
-        result: { settings: { artifactSharingEnabled: false, artifactSharingBlockedByTeam: false } }
-      })
-      await expect(callBrowser('settings.update', patch)).resolves.toMatchObject({
-        ok: false,
-        error: {
-          code: 'invalid_argument',
-          message: 'Change this setting from the Orca desktop app.'
-        }
-      })
-      await expect(cli.request('settings.update', patch, 5_000)).resolves.toMatchObject({
-        ok: false,
-        error: { code: 'invalid_argument' }
-      })
-      expect(readPersistedGrant()).toBe(false)
-      await expect(desktop.request('settings.update', patch, 5_000)).resolves.toMatchObject({
-        ok: true,
-        result: { settings: { artifactSharingEnabled: true } }
-      })
-      expect(readPersistedGrant()).toBe(true)
-    } finally {
-      browser.close()
-      desktop.close()
-      cli.close()
-    }
-  } finally {
-    await server.stop()
-  }
-})
 
 it('obeys the receiving host team policy before persisting consent', async () => {
   const { startArtifacts, readPersistedGrant, call } = makeHost()

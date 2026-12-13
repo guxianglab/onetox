@@ -34,7 +34,7 @@ vi.mock('../../../../crash-reporting/process-exits/expected-teardown-state', () 
 class PaneRuntime extends OrcaRuntimeService {
   constructor(server: AgentHookServer) {
     const deps = agentHookRuntimeDeps(server, { read: () => ({ kind: 'unobserved' }) }, () => ({}))
-    super(null, undefined, {
+    super(null, {
       checkHookAgentPresence: deps.checkHookAgentPresence,
       retireAgentHookCompatibilityAuthority: deps.retireAgentHookCompatibilityAuthority
     })

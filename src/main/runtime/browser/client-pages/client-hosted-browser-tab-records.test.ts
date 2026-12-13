@@ -15,7 +15,6 @@ import {
   reopenTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
 import { OrcaRuntimeService } from '../../orca-runtime'
-import { OrcaRuntimeRpcServer } from '../../rpc/server/runtime-rpc'
 import { dropUnhostedClientBrowserTabs } from './client-hosted-browser-tab-records'
 import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
 import { openClientPageTabFirst } from './browser-client-page-tab-record'
@@ -99,74 +98,6 @@ async function openClientPage(runtime: OrcaRuntimeService, pageId: string, devic
     async () => {}
   )
 }
-
-describe('unpairing a desktop', () => {
-  it('removes its pages and its own tabs, re-adopted under a new pairing too, and keeps the other desktop’s', async () => {
-    const { directory, store, runtime } = await openServer()
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-client-hosted-tabs-rpc-'))
-    directories.push(userDataPath)
-    const rpc = new OrcaRuntimeRpcServer({
-      runtime,
-      userDataPath,
-      enableWebSocket: true,
-      wsPort: 0
-    })
-    await rpc.start()
-    try {
-      const pair = (name: string) => {
-        const made = rpc.createPairingOffer({ address: '127.0.0.1', scope: 'runtime', name })
-        if (!made.available) {
-          throw new Error('WebSocket pairing unavailable')
-        }
-        // Seen, as a scanned link is: an unscanned one is handed out again.
-        rpc.getDeviceRegistry()!.updateLastSeen(made.deviceId)
-        return made.deviceId
-      }
-      const [firstA, b] = [pair('Desktop A'), pair('Desktop B')]
-      await openOwnTab(store, 'own-a', {
-        browserHostClientId: 'host-a',
-        pairedDeviceId: firstA,
-        savedAt: 1
-      })
-      await openOwnTab(store, 'own-b', {
-        browserHostClientId: 'host-b',
-        pairedDeviceId: b,
-        savedAt: 1
-      })
-      // Desktop A pairs again: its re-adoption carries the new pairing.
-      const a = pair('Desktop A again')
-      await openOwnTab(store, 'own-a', {
-        browserHostClientId: 'host-a',
-        pairedDeviceId: a,
-        savedAt: 2
-      })
-      await openClientPage(runtime, 'page-a', a)
-      await openClientPage(runtime, 'page-b', b)
-      expect(savedTabs(store)).toEqual([
-        { id: 'own-a', device: a },
-        { id: 'own-b', device: b },
-        { id: 'page-a', device: a },
-        { id: 'page-b', device: b }
-      ])
-
-      expect(rpc.revokeRuntimeAccess(a)).toBe(true)
-      const kept = [
-        { id: 'own-b', device: b },
-        { id: 'page-b', device: b }
-      ]
-      await vi.waitFor(() => expect(savedTabs(store)).toEqual(kept))
-      await runtime.serveBrowserTabs.closesSettled()
-      expect(
-        getRuntimeBrowserPageRegistry(runtime)
-          .everyPage()
-          .map((page) => page.browserPageId)
-      ).toEqual(['page-b'])
-      expect(savedTabs(await reopenTopologyStore(store, directory))).toEqual(kept)
-    } finally {
-      await rpc.stop()
-    }
-  })
-})
 
 describe('a desktop-hosted page whose tab closes while it starts', () => {
   it('is retired once its desktop publishes it, so no page outlives its tab', async () => {

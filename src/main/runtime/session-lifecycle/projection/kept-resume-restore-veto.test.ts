@@ -36,7 +36,7 @@ const tab: RuntimeMobileSessionTerminalTab = {
  *  restore veto answers yes, so the veto alone decides. */
 class RestoringRuntime extends OrcaRuntimeService {
   constructor(exitKeptResume: boolean) {
-    super(null, undefined, {
+    super(null, {
       getPaneAgentIdentity: (paneKey, savedRecord) =>
         paneAgentIdentity({
           paneKey,

@@ -123,17 +123,16 @@ function dshTokenUsageTotal(usage: unknown): number {
   if (!record) {
     return 0
   }
-  const total = numberValue(record.totalTokens ?? record.total_tokens)
+  const read = (value: unknown): number => numberValue(value) ?? 0
+  const total = read(record.totalTokens ?? record.total_tokens)
   if (total > 0) {
     return total
   }
   return (
-    numberValue(record.inputTokens ?? record.input_tokens) +
-    numberValue(record.outputTokens ?? record.output_tokens) +
-    numberValue(
-      record.cacheReadTokens ?? record.cachedInputTokens ?? record.cache_read_input_tokens
-    ) +
-    numberValue(record.cacheWriteTokens ?? record.cache_creation_input_tokens)
+    read(record.inputTokens ?? record.input_tokens) +
+    read(record.outputTokens ?? record.output_tokens) +
+    read(record.cacheReadTokens ?? record.cachedInputTokens ?? record.cache_read_input_tokens) +
+    read(record.cacheWriteTokens ?? record.cache_creation_input_tokens)
   )
 }
 

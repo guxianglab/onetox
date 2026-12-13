@@ -73,7 +73,7 @@ export class SharedBotReadPace {
     if (this.stopped) {
       return
     }
-    const waitMs = this.deps.nextReadMs(this.deps.invites?.up ?? false)
+    const waitMs = this.deps.nextReadMs(this.deps.invites?.up() ?? false)
     if (waitMs !== null) {
       this.timer = setTimeout(() => this.deps.read(), waitMs)
       this.timer.unref?.()
@@ -91,19 +91,16 @@ export class SharedBotReadPace {
     if (this.stopped) {
       return
     }
-    if (event !== 'shares-changed') {
+    if (event !== 'shares_changed') {
       // Up, the idle read stops; down, it resumes.
       this.schedule()
     }
-    if (event === 'closed') {
-      return
-    }
     const now = this.deps.now()
     // Wakes sent while it was down are lost: one read catches up, unless one just did.
-    if (event === 'opened' && now - this.lastAnsweredAt < REOPEN_READ_SKIP_MS) {
+    if (event === 'reopened' && now - this.lastAnsweredAt < REOPEN_READ_SKIP_MS) {
       return
     }
-    const spread = event === 'opened' ? REOPEN_READ_SPREAD_MS : SHARES_CHANGED_SPREAD_MS
+    const spread = event === 'reopened' ? REOPEN_READ_SPREAD_MS : SHARES_CHANGED_SPREAD_MS
     const dueAt = now + (this.deps.random ?? Math.random)() * spread
     const asked = this.wakeRead
     // The newest wake is the one a read must begin after.

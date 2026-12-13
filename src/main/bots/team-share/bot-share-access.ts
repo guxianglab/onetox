@@ -10,7 +10,14 @@ import type {
 } from '../../../shared/bots/bot-share-phone'
 import type { BotHostUpdates } from '../../../shared/rpc-contract/bots-params'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
-import type { BotShareOfferMint } from '../bot-team-share-deliveries'
+import type { BotTeamShareOffer } from '../../../shared/bots/bot-team-share-seal'
+
+/** Mints the invite a teammate's device connects with (one row per device key and share). */
+type BotShareOfferMint = (input: {
+  botId: string
+  accountId: string
+  devicePublicKey: string
+}) => Promise<BotTeamShareOffer>
 
 /** The RPC server's teammate devices; null until it starts, and on a host without one. */
 export type BotShareDevices = {

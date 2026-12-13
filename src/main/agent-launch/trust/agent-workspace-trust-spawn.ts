@@ -95,22 +95,3 @@ export function applyAgentWorkspaceTrustToSpawn(
     }
   })
 }
-
-/** Read-only Codex chats need explicit folder trust to load .codex config. */
-export async function applyStructuredCodexWorkspaceTrust(args: {
-  workspacePath: string
-  launchEnv: Record<string, string | undefined>
-  codexHome: string
-  settings: AgentWorkspaceTrustSetting
-  repoDecision: AgentWorkspaceTrustDecision | undefined
-}): Promise<void> {
-  if (!shouldPreTrustAgentWorkspace(args.settings?.agentWorkspaceTrustEnabled, args.repoDecision)) {
-    return
-  }
-  await applyAgentWorkspaceTrust('codex', args.workspacePath, {
-    env: args.launchEnv,
-    wslDistro: null,
-    connectionId: null,
-    codexHome: args.codexHome
-  })
-}

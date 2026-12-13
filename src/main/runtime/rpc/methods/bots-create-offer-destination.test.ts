@@ -178,7 +178,7 @@ function pairedFixture(
       return response
     }
   }
-  const runtime = new OrcaRuntimeService(null, undefined, {
+  const runtime = new OrcaRuntimeService(null, {
     orchestrationEnvironmentTransport: transport
   })
   vi.spyOn(runtime.bots, 'list').mockReturnValue([

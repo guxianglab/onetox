@@ -48,7 +48,7 @@ describe('send about a worker or question an asleep paired server owns', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'orca-remote-item-mail-'))
     db = new OrchestrationDb(join(dir, 'home.db'))
-    runtime = new OrcaRuntimeService(null, undefined, {
+    runtime = new OrcaRuntimeService(null, {
       orchestrationEnvironmentTransport: {
         resolve: () => SERVER,
         list: async () => [{ environmentId: SERVER.environmentId, name: SERVER.name }],

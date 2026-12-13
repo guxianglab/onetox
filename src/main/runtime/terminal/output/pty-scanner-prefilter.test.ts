@@ -13,8 +13,8 @@ vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
 
 const grid = { cols: 80, rows: 24 }
 
-function createRuntime(deps?: ConstructorParameters<typeof OrcaRuntimeService>[2]) {
-  const runtime = new OrcaRuntimeService(null, undefined, deps)
+function createRuntime(deps?: ConstructorParameters<typeof OrcaRuntimeService>[1]) {
+  const runtime = new OrcaRuntimeService(null, deps)
   runtime.setPtyController({
     write: () => true,
     kill: () => true,

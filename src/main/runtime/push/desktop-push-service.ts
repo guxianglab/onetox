@@ -25,11 +25,11 @@ export class DesktopPushService {
   stop(): void {}
 
   async test(_deviceId: string): Promise<MobilePushTestResult> {
-    return { ok: false, error: 'Mobile push is not available in this build.' }
+    return { accepted: false, reason: 'unavailable' }
   }
 
   async register(_input: MobilePushRegisterInput): Promise<MobilePushRegisterResult> {
-    return { registered: false, error: 'Mobile push is not available in this build.' }
+    return { registered: false, reason: 'not_mobile' }
   }
 
   async unregister(_deviceId: string): Promise<{ unregistered: boolean }> {
