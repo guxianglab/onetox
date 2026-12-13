@@ -3,7 +3,7 @@ import { BrowserWindow, ipcMain, shell } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { showSingleFlightOpenDialog } from '../dialogs/single-flight-open-dialog'
 import { readFile, stat } from 'node:fs/promises'
-import { basename, extname, posix, win32 } from 'node:path'
+import { basename, extname } from 'node:path'
 import type {
   ShellOpenExternalEditorRequest,
   ShellOpenExternalEditorResult,
@@ -22,16 +22,10 @@ import {
   launchExternalEditor,
   resolveExternalEditorLaunchSpec
 } from '../../external-editors/external-editor-launch'
-import { resolveRemoteSshEditorLaunchSpec } from '../../external-editors/remote-ssh-editor-launch'
 import { resolveOpenInEditorCommand } from '../../external-editors/open-in-editor-command'
 import { openPathInDefaultApp } from '../../external-editors/default-app-location-open'
 import { registerForwardedUrlOpenHandler } from './forwarded-url-open-handler'
-import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
-import {
-  isEditorSshHostForOwner,
-  listAppRuntimeEnvironments,
-  type ListRuntimeEnvironments
-} from './shell-editor-ssh-host'
+import { listAppRuntimeEnvironments, type ListRuntimeEnvironments } from './shell-editor-ssh-host'
 import {
   isLocallyOwned,
   localFileUriPath,
@@ -63,13 +57,12 @@ async function openInFileManager(
   }
 }
 
-type ShellHandlerStore = Pick<Store, 'getSshTarget' | 'getSettings'> &
-  Omit<RuntimeStore, 'getSettings'>
+type ShellHandlerStore = Pick<Store, 'getSettings'> & Omit<RuntimeStore, 'getSettings'>
 
 async function openInExternalEditor(
   store: ShellHandlerStore,
   request: ShellOpenExternalEditorRequest,
-  listRuntimeEnvironments: ListRuntimeEnvironments
+  _listRuntimeEnvironments: ListRuntimeEnvironments
 ): Promise<ShellOpenExternalEditorResult> {
   const command = resolveOpenInEditorCommand(request, store.getSettings().openInApplications)
   if (command === null) {
@@ -77,31 +70,7 @@ async function openInExternalEditor(
   }
   const connectionId = request.connectionId?.trim()
   if (connectionId) {
-    const sshTarget = store.getSshTarget(connectionId)
-    if (!sshTarget) {
-      return request.ownerHostId === toSshExecutionHostId(connectionId)
-        ? { ok: false, reason: 'ssh-target-not-found' }
-        : { ok: false, reason: 'remote-runtime-unsupported' }
-    }
-    if (!(await isEditorSshHostForOwner(sshTarget, request.ownerHostId, listRuntimeEnvironments))) {
-      return { ok: false, reason: 'remote-runtime-unsupported' }
-    }
-    if (sshTarget.owner?.type === 'on-demand-runtime') {
-      return { ok: false, reason: 'remote-runtime-unsupported' }
-    }
-    if (!posix.isAbsolute(request.path) && !win32.isAbsolute(request.path)) {
-      return { ok: false, reason: 'not-absolute' }
-    }
-    const remoteLaunch = resolveRemoteSshEditorLaunchSpec(command, request.path, sshTarget)
-    if (!remoteLaunch.ok) {
-      return remoteLaunch
-    }
-    try {
-      await launchExternalEditor(remoteLaunch.launchSpec)
-      return { ok: true }
-    } catch {
-      return { ok: false, reason: 'launch-failed' }
-    }
+    return { ok: false, reason: 'remote-runtime-unsupported' }
   }
 
   const target = await resolveOwnedPathTarget(request.path, request.ownerHostId, store)

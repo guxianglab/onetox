@@ -29,10 +29,7 @@ export async function addLocalRepoFromPath(
   const gitInfo = repoKind === 'git' ? await inspectGitRepoForRegistrationAsync(path) : null
   if (gitInfo && !gitInfo.isRepo) {
     return {
-      error:
-        gitInfo.ownershipError ??
-        (await describeWslUncAccessDenied(path, store.getSettings())) ??
-        `Not a valid git repository: ${path}`
+      error: gitInfo.ownershipError ?? `Not a valid git repository: ${path}`
     }
   }
 

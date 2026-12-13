@@ -76,8 +76,7 @@ export async function scanWorkspaceCleanup(
   for (const repo of allRepos) {
     repoOwnerCountById.set(repo.id, (repoOwnerCountById.get(repo.id) ?? 0) + 1)
   }
-  // One snapshot per scan: merged-review evidence reads it without the network.
-  const prCache = store.getGitHubCache().pr
+  const prCache = {}
   const scopedTargetWorktreeIds =
     targetWorktreeIdsByRepo.size > 0
       ? [...targetWorktreeIdsByRepo.values()].flatMap((ids) => [...ids])

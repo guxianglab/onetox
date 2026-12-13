@@ -16,8 +16,6 @@ import {
   discoverSkillsOnTarget,
   resolveSkillDiscoveryTarget
 } from '../../skills/discovery/skill-discovery-target'
-import { unavailableWhileWslDistroStopped } from '../../skills/discovery/skill-discovery-stopped-wsl-roots'
-import { runAsWslUserAct, wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { registerSkillCloudIpcHandlers } from './skill-cloud-ipc-handlers'
 import { handleMainWindowSkillIpc } from './skill-ipc-main-window'
 
@@ -32,34 +30,23 @@ export function registerSkillsHandlers(store: Store, runtime?: OrcaRuntimeServic
       refresh,
       ...(readStoppedWslRootsFor ? { readStoppedWslRootsFor } : {})
     })
-  // Passive UI mounts discovery, so it must not start a stopped WSL distro.
   const discover = async (target?: SkillDiscoveryTarget): Promise<SkillDiscoveryResult> => {
     const parsedTarget = target ? SkillDiscoveryTargetSchema.parse(target) : undefined
-    return unavailableWhileWslDistroStopped(
-      async () =>
-        discoverResolved(
-          await resolveSkillDiscoveryTarget(parsedTarget, { refuseStoppedWslDistro: true }),
-          parsedTarget?.refresh === true
-        ),
-      parsedTarget?.sourceKinds
+    return discoverResolved(
+      await resolveSkillDiscoveryTarget(parsedTarget),
+      parsedTarget?.refresh === true
     )
   }
-  // Share is a click on named skills: it may start their distro, as any user act may.
   const discoverForUserAct = async (
     target?: SkillDiscoveryTarget,
     skillDirectories?: readonly string[]
   ): Promise<SkillDiscoveryResult> => {
     const parsedTarget = target ? SkillDiscoveryTargetSchema.parse(target) : undefined
     const resolvedTarget = await resolveSkillDiscoveryTarget(parsedTarget)
-    const distro =
-      resolvedTarget.kind === 'wsl'
-        ? resolvedTarget.distro
-        : resolvedTarget.cwd
-          ? wslDistroForPath(resolvedTarget.cwd)
-          : null
-    return runAsWslUserAct(distro, () =>
-      // Only the chosen skills' roots may start a stopped distro; without folders, any may.
-      discoverResolved(resolvedTarget, parsedTarget?.refresh === true, skillDirectories ?? 'all')
+    return discoverResolved(
+      resolvedTarget,
+      parsedTarget?.refresh === true,
+      skillDirectories ?? 'all'
     )
   }
 

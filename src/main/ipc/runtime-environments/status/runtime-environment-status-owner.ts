@@ -16,7 +16,6 @@ import {
   RUNTIME_HOST_STATUS_CHANNEL,
   type RuntimeHostStatusSnapshot,
   runtimeHostStatusError,
-  runtimeHostStatusFailure,
   type RuntimeHostStatusResponse
 } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 import {

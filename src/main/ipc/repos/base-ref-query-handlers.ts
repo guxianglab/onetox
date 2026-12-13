@@ -20,8 +20,6 @@ import { getDefaultBaseRefAsync as getBaseRefDefault } from '../../git/refs/reso
 import { getRemoteCount } from '../../git/remotes/repo-remote-queries'
 import { searchBaseRefDetails } from '../../git/refs/resolution/repo-base-ref-search'
 import { getProjectRuntimeReadGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
-import { broadcastWhenWslDistroRunning } from '../preflight/preflight-wsl-refusal-retry'
 
 export function registerBaseRefQueryHandlers(
   store: Store,
@@ -44,16 +42,6 @@ export function registerBaseRefQueryHandlers(
       }
       // Where the project's runtime runs Git; a runtime needing repair reads with host Git.
       const git = getProjectRuntimeReadGitOptions(store, repo)
-      // Opening Settings must not start a stopped distro (E9); the renderer re-asks once it runs.
-      const blocked = await blockedWslDistroForPath(repo.path, git.wslDistro)
-      if (blocked?.state === 'offline') {
-        // An offline bridge project (slice 10): nothing to wait for, so no running-distro poll.
-        return { defaultBaseRef: null, remoteCount: 0 }
-      }
-      if (blocked) {
-        broadcastWhenWslDistroRunning(blocked.distro, `base-ref-default:${repo.id}`)
-        return { defaultBaseRef: null, remoteCount: 0, refusedWslDistro: blocked.distro }
-      }
       const [defaultBaseRef, remoteCount] = await Promise.all([
         getBaseRefDefault(repo.path, git),
         getRemoteCount(repo.path, git)

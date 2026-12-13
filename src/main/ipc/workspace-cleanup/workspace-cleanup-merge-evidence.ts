@@ -164,7 +164,7 @@ async function readMergeEvidence(
     review?.state === 'merged'
       ? {
           number: review.number,
-          provider: 'github' as const,
+          provider: 'gitlab' as const,
           containsHead: reviewContainsHead,
           // aheadOfDefault === 0 already lands via Git ancestry; skip extra branch ref reads on already-merged rows.
           ...(reviewContainsHead && aheadOfDefault > 0 && (await isBranchAtHead())
@@ -176,7 +176,7 @@ async function readMergeEvidence(
     review?.state === 'closed'
       ? {
           number: review.number,
-          provider: 'github' as const
+          provider: 'gitlab' as const
         }
       : undefined
   // Only worth proving when HEAD has not already landed another way.

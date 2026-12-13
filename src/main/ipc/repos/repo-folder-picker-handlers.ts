@@ -12,7 +12,7 @@ import { showSingleFlightOpenDialog } from '../dialogs/single-flight-open-dialog
 // Why: the OS's last-used folder is shared with attachment and save dialogs, so start beside the newest local project.
 function newestLocalProjectParent(store: Pick<Store, 'getRepos'>): string | undefined {
   let newest: Repo | undefined
-  for (const repo of withoutWslMovedRepos(store.getRepos())) {
+  for (const repo of store.getRepos()) {
     if (
       getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
       (!newest || repo.addedAt > newest.addedAt)

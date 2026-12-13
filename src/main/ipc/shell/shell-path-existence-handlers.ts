@@ -9,10 +9,6 @@ import {
 } from '../../../shared/file-access/path-existence-batch'
 import { pathExists } from './shell-owned-path-target'
 import {
-  guardWslUncPathAccess,
-  WslDistroStoppedError
-} from '../../wsl/filesystem/wsl-unc-access-gate'
-import {
   isDeviceNamespacePath,
   isNetworkSharePath
 } from '../filesystem/access/automatic-load-path-text'
@@ -54,30 +50,17 @@ export function registerShellPathExistenceHandlers(
         if (!(await isPermittedUnpromptedPath(path, store))) {
           return false
         }
-        return guardWslUncPathAccess(path, () => pathExists(path)).catch(
-          (error: unknown): ShellPathExistence => ({
-            error: error instanceof Error ? error.message : String(error)
-          })
-        )
+        return pathExists(path).catch((error: unknown): ShellPathExistence => ({
+          error: error instanceof Error ? error.message : String(error)
+        }))
       })
     )
   })
 
-  ipc.handle(
-    'shell:pathExists',
-    async (_event, filePath: string, options?: { wakeWslDistro?: boolean }): Promise<boolean> => {
-      if (!(await isPermittedUnpromptedPath(filePath, store))) {
-        return false
-      }
-      // Settings mounts ask unprompted, and a UNC stat boots a stopped distro (E9); clicks wake it.
-      return guardWslUncPathAccess(filePath, () => pathExists(filePath), {
-        wake: options?.wakeWslDistro === true
-      }).catch((error: unknown) => {
-        // A mount's own Retry asks again in the background, so it can't start the distro either.
-        throw error instanceof WslDistroStoppedError
-          ? new WslDistroStoppedError(error.distro, { retryStartsIt: false })
-          : error
-      })
+  ipc.handle('shell:pathExists', async (_event, filePath: string): Promise<boolean> => {
+    if (!(await isPermittedUnpromptedPath(filePath, store))) {
+      return false
     }
-  )
+    return pathExists(filePath)
+  })
 }

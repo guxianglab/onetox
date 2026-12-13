@@ -40,8 +40,6 @@ export function retireRemovedRuntimeEnvironment(
   clearRuntimeEnvironmentCapabilityEvidence(environmentId)
   notifyRuntimeEnvironmentRemoved(environmentId)
   revokeRemoteFilePreviewGrants(environmentId)
-  // Its forwards stop listening here before its pairing credential goes away, and never come back.
-  void forgetPairedPortForwards(environmentId)
   // Retained session partitions make listings advertise the removed server as a known host.
   const removedHostId = toRuntimeExecutionHostId(environmentId)
   store.removeWorkspaceSessionHost(removedHostId)

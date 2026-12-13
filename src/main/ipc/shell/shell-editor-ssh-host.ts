@@ -51,9 +51,5 @@ export async function isEditorSshHostForOwner(
   if (getOrcadSshDeployment(environment)) {
     return getManagedOrcadFenceEnvironmentId(target) === environment.id
   }
-  // Edits retain generation, so also pin the settings used to verify SSH access.
-  const access = environment.sshAccess
-  return (
-    !!access?.targetFingerprint && fingerprintRuntimeSshTarget(target) === access.targetFingerprint
-  )
+  return false
 }

@@ -160,7 +160,7 @@ export async function subscribeRuntimeEnvironment(
             HOLDING_STREAMS.has(method) && !preparation?.background
               ? ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES
               : desktopRuntimeClientCapabilities(environment.id),
-          idlePassive: preparation?.background,
+          idlePassive: Boolean(preparation?.background),
           signal
         }
       )

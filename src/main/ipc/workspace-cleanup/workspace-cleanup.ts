@@ -59,18 +59,6 @@ export function registerWorkspaceCleanupHandlers(
       const lifetime = abortWhenRendererGone(sender)
       lifetime.signal.addEventListener('abort', () => controller.abort(), { once: true })
       try {
-        if (prBackfillRuntime) {
-          // Hidden rows aren't polled by the sidebar; refresh stale linked PRs first, bounded.
-          const { backfillWorkspaceCleanupPRCache } =
-            await import('./workspace-cleanup-pr-backfill')
-          await backfillWorkspaceCleanupPRCache({
-            store,
-            runtime: prBackfillRuntime,
-            worktreeId: scanArgs.worktreeId,
-            worktreeIds: scanArgs.worktreeIds,
-            signal: controller.signal
-          })
-        }
         const { scanWorkspaceCleanup } = await import('./workspace-cleanup-scan')
         const result = await scanWorkspaceCleanup(store, scanArgs, {
           signal: controller.signal,

@@ -35,11 +35,6 @@ import {
 } from './repo-ipc-arg-schemas'
 import { addLocalRepoFromPath } from './local-repo-registration'
 import { sshHostWithoutServerMessage } from '../../../shared/project/host-setup/project-host-setup-target'
-import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
-import {
-  assertWslMoveHostSetupIdWritable,
-  assertWslMoveHostSetupWritable
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 function buildProjectHostSetupResult(store: Store, repo: Repo): ProjectHostSetupResult {
   const setup = getProjectHostSetupForRepo(store.getProjectHostSetups(), repo)
@@ -64,7 +59,6 @@ export function registerProjectHostSetupHandlers(
         rawArgs,
         'project_host_setup_create_invalid_args'
       )
-      assertWslMoveHostSetupWritable(store, args)
       const result = store.createProjectHostSetup(args)
       if (!result) {
         throw new Error(`Project not found: ${args.projectId}`)
@@ -82,13 +76,9 @@ export function registerProjectHostSetupHandlers(
         rawArgs,
         'project_host_setup_update_invalid_args'
       )
-      assertWslMoveHostSetupIdWritable(store, args)
       const result = await updateProjectHostSetupWithProvenKind(
         store,
-        (setupArgs) => {
-          assertWslMoveHostSetupIdWritable(store, setupArgs)
-          return store.updateProjectHostSetup(setupArgs)
-        },
+        (setupArgs) => store.updateProjectHostSetup(setupArgs),
         args
       )
       if (!result) {
@@ -111,7 +101,6 @@ export function registerProjectHostSetupHandlers(
         rawArgs,
         'project_host_setup_delete_invalid_args'
       )
-      assertWslMoveHostSetupIdWritable(store, args)
       const result = store.deleteProjectHostSetup(args)
       if (!result) {
         throw new Error(`Project host setup not found: ${args.setupId}`)
@@ -143,10 +132,7 @@ export function registerProjectHostSetupHandlers(
             })
           : parsedHost.kind === 'ssh'
             ? {
-                error: sshHostWithoutServerMessage(
-                  getSshTargetRegistryStore()?.getTarget(parsedHost.targetId)?.label ??
-                    parsedHost.targetId
-                )
+                error: sshHostWithoutServerMessage(parsedHost.targetId)
               }
             : {
                 error:

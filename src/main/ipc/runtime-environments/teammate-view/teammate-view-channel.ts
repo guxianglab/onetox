@@ -26,8 +26,8 @@ import { mapRuntimeError } from '../../../runtime/rpc/responses/rpc-response'
 import { DESKTOP_RPC_CALLER } from '../../../runtime/rpc/callers/rpc-caller-identity'
 import { DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES } from '../../runtime-client/desktop-renderer-runtime-capabilities'
 import { viewCallParamsToHome } from './teammate-view-call-fingerprint'
+import { createHash } from 'node:crypto'
 import { RuntimeBinaryMessageRouter } from '../../../runtime/rpc/server/runtime-binary-message-router'
-import { fingerprintAuthenticatedPairingCredential } from '../../../runtime/rpc/server/pairing/device-principal'
 import { onTeamSharingSwitched } from '../../../bots/team-share/team-sharing-switch'
 
 export type TeammateViewHost = {
@@ -158,9 +158,9 @@ function deviceOptions(
   extraCapabilities: readonly string[] = []
 ): RpcDispatchStreamingOptions {
   return {
-    authenticatedCallerFingerprint: fingerprintAuthenticatedPairingCredential(
-      `teammate-view:${caller.pairedDeviceId}`
-    ),
+    authenticatedCallerFingerprint: createHash('sha256')
+      .update(`teammate-view:${caller.pairedDeviceId}`)
+      .digest('hex'),
     clientId: caller.pairedDeviceId,
     pairedDeviceId: caller.pairedDeviceId,
     clientKind: 'runtime',

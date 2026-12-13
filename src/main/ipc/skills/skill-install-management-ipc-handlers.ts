@@ -109,7 +109,7 @@ export function registerSkillInstallManagementIpcHandlers(runtime: OrcaRuntimeSe
   handleMainWindowSkillIpc('skills:listWslDistros', async (_event, environmentIdValue: unknown) => {
     const environmentId = environmentIdSchema.optional().parse(environmentIdValue)
     if (!environmentId) {
-      return listWslDistrosAsync()
+      return []
     }
     const response = await callRuntimeEnvironment(
       getRuntimeEnvironmentRegistryRoot(),

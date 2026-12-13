@@ -18,7 +18,7 @@ import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from '../../../../shared/remote-ru
  * whose open browser pane's own socket is what holds it awake.
  */
 export function remoteRuntimeOneLinkAllowed(
-  environmentId: string,
+  _environmentId: string,
   connection: PairedRuntimeConnection
 ): boolean {
   if (remoteRuntimeOneLinkLocallyDisabled()) {

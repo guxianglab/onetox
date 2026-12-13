@@ -21,10 +21,6 @@ import {
   ProjectGroupUpdateManyArgs,
   parseProjectGroupIpcArgs
 } from './repo-ipc-arg-schemas'
-import {
-  assertWslMoveProjectWritable,
-  assertWslMoveRepoWritable
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import type { activeNestedRepoScans, runNestedRepoScanForIpc } from './nested-repo-scan-ipc'
 import { runtimeVisibleProjectGroups } from '../../runtime/workspaces/catalog/runtime-visible-catalog'
 
@@ -147,11 +143,8 @@ export function registerProjectGroupHandlers(
       ? { id: args.projectId, executionHostId: args.hostId }
       : store.getRepo(args.projectId)
     if (!target) {
-      assertWslMoveProjectWritable(store, { repoId: args.projectId })
       return null
     }
-    // Fence the selected host only; a WSL move must not block its SSH sibling.
-    assertWslMoveRepoWritable(store, target)
     const moved = store.moveProjectToGroup(target, args.groupId, args.order)
     if (moved) {
       notifyReposChanged(mainWindow)
