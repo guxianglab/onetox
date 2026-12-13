@@ -10,7 +10,14 @@ export class WslHostWindowsOnlyAgentError extends Error {}
 
 export function resolveWslHostAgentLaunchInputs(
   inputs: AgentStartupPlanInputs,
-  _probe?: WslHostAgentProbe
+  _probe?: WslHostAgentProbe | string
 ): AgentStartupPlanInputs {
+  return inputs
+}
+
+export function resolveWslHostAgentResumeInputs<T>(
+  inputs: T,
+  _probe?: WslHostAgentProbe | string
+): T {
   return inputs
 }

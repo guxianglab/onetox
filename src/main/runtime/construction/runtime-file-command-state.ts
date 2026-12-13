@@ -105,7 +105,7 @@ export abstract class OrcaRuntimeWithFileCommands extends OrcaRuntimeWithPreserv
     resolveNativeChatMediaPath: (request) => {
       const host = getStructuredAgentSessionHost()
       return resolveNativeChatMediaPath(request, {
-        getConversation: (id) => host?.deps.store.getConversation(id),
+        conversation: (id) => host?.deps.store.getConversation(id),
         getSessionTabId: (id) => host?.getSessionTabId(id),
         providerRows: (tabId) => this.getAgentProviderSessionRows(tabId)
       })

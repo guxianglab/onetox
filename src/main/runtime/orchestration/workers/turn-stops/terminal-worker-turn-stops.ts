@@ -193,7 +193,6 @@ export class TerminalWorkerTurnStops {
           mailTaken: stop.mailTaken,
           latestCoordinatorSequence: stop.latestCoordinatorSequence,
           lastOutput,
-          ...(requestError ? { requestError } : {}),
           ...(approval ? { approval } : {})
         }
       },

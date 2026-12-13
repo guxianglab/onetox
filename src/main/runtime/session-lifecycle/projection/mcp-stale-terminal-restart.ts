@@ -148,9 +148,8 @@ export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithRe
     return this.getAgentStatusRowsForPane(recorded).some(isBusyAgentStatusRow)
   }
 
-  private isAgentTeamsLead(ptyId: string): boolean {
-    const handle = this.handleByPtyId.get(ptyId)
-    return handle !== undefined && this.claudeAgentTeams.holdsHandle(handle)
+  private isAgentTeamsLead(_ptyId: string): boolean {
+    return false
   }
 
   /**
@@ -250,7 +249,10 @@ export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithRe
         const { pty, pane, session } = next
         // Last before the stop: earlier restarts take seconds, in which this pane's agent can start
         // working, exit, form an Agent Team, move to another conversation, or the list can change back.
-        const result = await this.restartAgentPaneInPlace(pty.ptyId, session!, async () => {
+        const result = await this.restartAgentPaneInPlace(
+          pty.ptyId,
+          session!,
+          async () => {
             const current = this.ptysById.get(pty.ptyId)
             const agent = current ? mcpTerminalAgent(current, pane) : null
             if (

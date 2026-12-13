@@ -98,7 +98,7 @@ export class RuntimeClientSettingsController {
         settings.terminalScrollbackRows
       ),
       terminalWordSeparator: settings.terminalWordSeparator ?? TERMINAL_DEFAULT_WORD_SEPARATOR,
-      defaultTaskSource: settings.defaultTaskSource ?? 'github',
+      defaultTaskSource: settings.defaultTaskSource ?? 'gitlab',
       defaultTaskViewPreset: settings.defaultTaskViewPreset ?? 'issues',
       visibleTaskProviders: settings.visibleTaskProviders ?? [...TASK_PROVIDERS],
       defaultRepoSelection: settings.defaultRepoSelection ?? null,

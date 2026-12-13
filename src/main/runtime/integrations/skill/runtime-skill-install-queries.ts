@@ -1,10 +1,8 @@
 import '../../../../shared/git/admission/git-admission-state'
-import '../../../crash-reporting/process-exits/main-process-lifecycle-identity'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { detectInstalledAgentsWithShellPathHydration } from '../../../preflight/installed-agent-detection'
 import { listManagedSkillInstalls } from '../../../skills/transaction-state/skill-install-provenance'
-import { WslSkillInstallFilesystem } from '../../../skills/filesystem/skill-wsl-install-filesystem'
 import { nativeSkillInstallFilesystem } from '../../../skills/filesystem/skill-install-filesystem'
 import {
   previewSharedSkillBundleInstall,
@@ -70,11 +68,7 @@ export class RuntimeSkillInstallQueries extends RuntimeSkillInstallCommands {
     const [installs, worktrees] = await Promise.all([
       listManagedSkillInstalls(join(this.userDataPath(), 'skill-installs'), {
         observeReceipt: async (receipt) =>
-          receipt.wslDistro
-            ? new WslSkillInstallFilesystem(receipt.wslDistro, [
-                dirname(receipt.canonicalPath)
-              ]).observeSkill(receipt.canonicalPath, receipt.fileModes)
-            : nativeSkillInstallFilesystem.observeSkill(receipt.canonicalPath, receipt.fileModes)
+          nativeSkillInstallFilesystem.observeSkill(receipt.canonicalPath, receipt.fileModes)
       }),
       this.host.listResolvedWorktrees()
     ])

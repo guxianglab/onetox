@@ -1,5 +1,4 @@
 import { homedir } from 'node:os'
-import { getWslHome } from '../../../wsl/discovery/distro-catalog'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import {
   getConnectionExecutionHostId,
@@ -12,11 +11,6 @@ import {
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { SkillInstallDestinationAuthority } from '../../../skills/install/skill-install-destinations'
-import {
-  resolveEnvironmentSkillProviderRoots,
-  resolveWslSkillProviderRoots,
-  withClaudeSkillProviderRoot
-} from '../../../skills/providers/skill-provider-runtime-roots'
 import type { SkillInstallRequest } from '../../../../shared/skills/installation/skill-install-contract'
 import type { SkillProviderRootOverrides } from '../../../skills/providers/skill-provider-destinations'
 import type { RuntimeSkillCommandHost } from './runtime-skill-command-contract'
@@ -72,26 +66,15 @@ export async function isSkillSshDestination(
 }
 
 export async function resolveSkillProviderRoots(
-  host: RuntimeSkillCommandHost,
-  destination: {
+  _host: RuntimeSkillCommandHost,
+  _destination: {
     scope: 'global' | 'workspace'
     homeDirectory: string
     workspaceDirectory?: string
     wslDistro?: string
   }
 ): Promise<SkillProviderRootOverrides> {
-  if (destination.scope !== 'global') {
-    return {}
-  }
-  const roots = destination.wslDistro
-    ? await resolveWslSkillProviderRoots(destination.wslDistro)
-    : resolveEnvironmentSkillProviderRoots()
-  const config = host.getClaudeConfigDirectory?.(
-    destination.wslDistro
-      ? { runtime: 'wsl', wslDistro: destination.wslDistro }
-      : { runtime: 'host' }
-  )
-  return withClaudeSkillProviderRoot(roots, config)
+  return {}
 }
 
 export function folderExecutionHostId(folder: {
@@ -156,9 +139,6 @@ export function createSkillInstallAuthority(
       const wsl = parseWslUncPath(workspace.folderPath)
       return { id, path: workspace.folderPath, ...(wsl ? { wslDistro: wsl.distro } : {}) }
     },
-    resolveWsl: async (distro) =>
-      process.platform === 'win32'
-        ? ((homeDirectory) => (homeDirectory ? { homeDirectory } : null))(getWslHome(distro))
-        : null
+    resolveWsl: async () => null
   }
 }

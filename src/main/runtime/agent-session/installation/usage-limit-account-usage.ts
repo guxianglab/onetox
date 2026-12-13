@@ -50,14 +50,23 @@ export function usageLimitAccountSources(_deps: UsageLimitAccountSourceDeps): {
 
 export function earliestOtherCoolingDownAccountResetAt(
   _provider: string,
-  _settings: Partial<GlobalSettings>,
+  _settings: Pick<
+    Partial<GlobalSettings>,
+    'automaticAccountSwitching' | 'automaticAccountSwitchFloors' | 'accountCooldowns'
+  >,
   _now: number
 ): number | undefined {
   return undefined
 }
 
 export function usageLimitAutoContinueSwitchDeps(
-  settings: () => Partial<GlobalSettings>,
+  settings: () => Pick<
+    Partial<GlobalSettings>,
+    | 'automaticAccountSwitching'
+    | 'automaticAccountSwitchFloors'
+    | 'accountCooldowns'
+    | 'nativeChatAutoContinueAfterUsageLimit'
+  >,
   updateSettings?: (patch: Partial<GlobalSettings>) => void
 ) {
   return {

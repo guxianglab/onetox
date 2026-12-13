@@ -27,7 +27,6 @@ import type {
   RuntimeAutomationCreateInput,
   RuntimeAutomationUpdateInput
 } from './runtime-automation-run-context'
-import type { ConnectorRefResolver } from '../../../connector-cloud/connector-ref-resolution'
 import type { Bot } from '../../../../shared/bot-types'
 import type { TriggerPeopleSearch } from '../../../automations/bot-trigger-people'
 import { NO_CLOUD_TRIGGERS } from '../../../automations/bot-trigger-people'
@@ -42,7 +41,7 @@ export class RuntimeAutomationController {
   /** Whether this host's Orca Cloud binds an event run to its thread; set with the connector. */
   takesThreadReplies: () => boolean = () => false
   /** Looks places up as refs where this host's Orca Cloud takes them; set with the connector. */
-  placeRefs: () => ConnectorRefResolver | null = () => null
+  placeRefs: () => null = () => null
   /** Who a rule's from= names, where this host's Orca Cloud takes it; set with the connector. */
   triggerPeople: (bot: Bot) => TriggerPeopleSearch | null = () => null
   /** Which rules this host's Orca Cloud takes (CloudTriggers); set with the connector. */

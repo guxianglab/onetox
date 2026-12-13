@@ -112,8 +112,8 @@ export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): Mark
     getWorkspaceSessionForWorktree: (worktreeId) =>
       runtime.getWorkspaceSessionForWorktree(worktreeId),
     readFile: fileIo(routeOf).readFile,
-    forSave: async (worktreeId, file) => {
-      const found = await routeOf(worktreeId, file)
+    forSave: async (worktreeId) => {
+      const found = await routeOf(worktreeId)
       // A host move mid-save must not redirect the pinned write.
       const route: MarkdownFileRoute =
         found.environmentId !== null

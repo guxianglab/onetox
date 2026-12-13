@@ -69,18 +69,13 @@ export function buildAcceptedAgentPromptDelivery(args: {
   settlementAgent: 'antigravity' | 'claude' | 'codex' | null
   inputAccepted: RuntimeTerminalPromptDelivery
 } {
-  const settlementAgent = isTerminalSendSettlementAgent(args.foregroundAgent)
-    ? args.foregroundAgent
-    : isTerminalSendSettlementAgent(args.launchAgent)
-      ? args.launchAgent
-      : null
   return {
-    settlementAgent,
+    settlementAgent: null,
     inputAccepted: {
       requestId: args.requestId,
       stages: ['input_accepted'],
-      provider: settlementAgent ?? 'unsupported',
-      observation: settlementAgent ? 'supported' : 'unsupported',
+      provider: 'unsupported',
+      observation: 'unsupported',
       processIncarnation: args.processIncarnation,
       generation: args.generation,
       baselineWorkingSequence: args.baseline.workingSequence,

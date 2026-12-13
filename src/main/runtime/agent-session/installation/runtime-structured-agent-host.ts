@@ -34,7 +34,6 @@ import {
   usageLimitAutoContinueSwitchDeps
 } from './usage-limit-account-usage'
 import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { hostSleepKey } from '../../terminal/stop/worktree-terminal-sleep-key'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
@@ -108,7 +107,7 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
   }
 
   private buildAutomaticSwitchRuntime() {
-    const settings = (): Partial<GlobalSettings> => this.requireStore().getSettings()
+    const settings = () => this.requireStore().getSettings()
     const sources = usageLimitAccountSources({
       rateLimits: this.accounts.usageRateLimits(),
       settings,

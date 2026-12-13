@@ -72,12 +72,10 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
         false
       )
       if (mainClose) {
-        this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
         return mainClose
       }
     }
     const pty = this.getLivePtyForHandle(handle)
-    this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
     if (pty) {
       const closeAuthority: RuntimePtyTabCloseAuthority = {
         handle,
@@ -270,7 +268,6 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
         true
       )
       if (mainClose) {
-        this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
         return mainClose
       }
     }
@@ -293,7 +290,6 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
         reason: 'user',
         expectedPtyCloseAuthority: closeAuthority
       })
-      this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
       return { handle, tabId, closeMode: 'tab', ptyKilled: false }
     }
     this.assertGraphReady()
@@ -305,7 +301,6 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
     await this.closeHostTerminalTab(`id:${leaf.worktreeId}`, leaf.tabId, {
       reason: 'user'
     })
-    this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
     return { handle, tabId: leaf.tabId, ptyKilled: false, ...hostClose?.close, closeMode: 'tab' }
   }
 }

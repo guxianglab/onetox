@@ -6,7 +6,7 @@ const trackers = new WeakMap<HeadlessEmulator, FreebuffScreenStatusTracker>()
 export function observeFreebuffTerminalStatus(
   emulator: HeadlessEmulator,
   data: string,
-  startupCommand: string | undefined,
+  _startupCommand: string | undefined,
   launchAgent?: string | null,
   preScannedOscTitle?: string | null
 ) {

@@ -1,11 +1,27 @@
-import type {
-  RemoteServerUpdateInstallMode,
-  RemoteServerUpdateInstallOptions,
-  RemoteServerUpdateInstallResult,
-  RemoteServerUpdaterSnapshot
-} from '../../../../shared/remote-runtime/host-catalog/remote-server-update'
-import type { UpdateCheckOptions } from '../../../../shared/updater/update-status-types'
 import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
+
+export type RemoteServerUpdateInstallMode =
+  | 'unsupported-headless-serve'
+  | 'manual'
+  | 'automatic'
+  | string
+
+export type RemoteServerUpdateInstallOptions = Record<string, unknown>
+export type RemoteServerUpdateInstallResult = {
+  installed: boolean
+  reason?: string
+}
+export type RemoteServerUpdaterSnapshot = {
+  appVersion: string
+  runtimeId: string
+  support: {
+    installMode: RemoteServerUpdateInstallMode
+    automatic: boolean
+    reason?: string
+  }
+  status: { state: string; [key: string]: unknown }
+}
+export type UpdateCheckOptions = Record<string, unknown>
 
 type MaybePromise<T> = T | Promise<T>
 

@@ -5,10 +5,7 @@ import type {
   AgentPromptTurnStartEvidence,
   AgentPromptWaitTextCache
 } from './agent-prompt-submission-verification'
-import {
-  isTerminalSendSettlementAgent,
-  verifyAgentPromptSubmission
-} from './agent-prompt-submission-verification'
+import { verifyAgentPromptSubmission } from './agent-prompt-submission-verification'
 import { AgentPromptRequestCorrelation } from './agent-prompt-request-correlation'
 import {
   readAgentPromptAftermath,
@@ -47,15 +44,11 @@ export abstract class OrcaRuntimeWithAgentPromptRequestCorrelation extends OrcaR
   ): RuntimeTerminalPromptDelivery | undefined {
     try {
       const binding = this.getTerminalPromptRequestBinding(handle)
-      const settlementAgent = isTerminalSendSettlementAgent(agent) ? agent : null
-      if (settlementAgent) {
-        this.registerAgentPromptRequest(binding.ptyId, binding.generation, requestId, 0, null)
-      }
       return {
         requestId,
         stages: ['input_accepted'],
-        provider: settlementAgent ?? 'unsupported',
-        observation: settlementAgent ? 'supported' : 'unsupported',
+        provider: 'unsupported',
+        observation: 'unsupported',
         processIncarnation: binding.processIncarnation,
         generation: binding.generation,
         baselineWorkingSequence: 0,

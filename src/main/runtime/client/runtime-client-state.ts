@@ -235,7 +235,7 @@ export abstract class OrcaRuntimeWithPtyForegroundProcessReads extends OrcaRunti
   }
 
   getStatsSummary(): StatsSummary | null {
-    return this.stats?.getSummary() ?? null
+    return null
   }
 
   getMemorySnapshot(): Promise<MemorySnapshot> {

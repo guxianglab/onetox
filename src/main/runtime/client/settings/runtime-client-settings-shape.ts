@@ -5,7 +5,6 @@ import type {
   HostOwnedSettings,
   ReportedHostOwnedSettings
 } from '../../../../shared/settings/host-owned-settings'
-import type { VoiceSettings } from '../../../../shared/speech/speech-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   mergeWorkspaceCleanupRulesInput,
@@ -31,7 +30,6 @@ export type RuntimeClientSettings = Pick<
   | 'agentDefaultArgs'
   | 'agentDefaultEnv'
   | 'agentStatusHooksEnabled'
-  | 'claudeSubagentNavigationEnabled'
   | 'terminalCopyTrimsGutter'
   | 'terminalScrollbackRows'
   | 'terminalWordSeparator'
@@ -68,7 +66,7 @@ export type RuntimeClientSettings = Pick<
   /** This host's Chat or CLI choice for new agents; null on a headless host nobody set one on. Absent on older hosts. */
   nativeChatDefaults: NativeChatDefaultSettings | null
   /** Models directory and microphone stay host-private. */
-  voice: Pick<VoiceSettings, 'enabled' | 'sttModel'>
+  voice: { enabled?: boolean; sttModel?: string }
   /** Not `notifications`: older paired browsers merge that key over their own switches. */
   hostNotifications: HostNotificationSettings
   /** Where a phone's Linear account setup goes (the "New projects open on" host); the phone reads it once

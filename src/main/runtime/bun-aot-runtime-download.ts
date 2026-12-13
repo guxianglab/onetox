@@ -3,12 +3,12 @@ import { createWriteStream } from 'node:fs'
 import { chmod, mkdir, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
-import {
-  getReleaseRepoForChannel,
-  getVersionChannel,
-  MAIN_RELEASE_REPO,
-  normalizeTagToVersion
-} from '../../shared/updater/release-channel'
+
+const MAIN_RELEASE_REPO = 'stablyai/orca'
+const getVersionChannel = (version: string): 'stable' | 'next' | null =>
+  version.trim() ? (version.includes('-') ? 'next' : 'stable') : null
+const getReleaseRepoForChannel = (_channel: string): string => MAIN_RELEASE_REPO
+const normalizeTagToVersion = (tag: string): string => tag.replace(/^v/i, '')
 
 export type BunAotDownloadErrorCode =
   | 'aborted'
