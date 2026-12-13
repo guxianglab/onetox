@@ -1,18 +1,13 @@
 // Guards bot item closes against dropping open PRs, live workers, or active waits.
-import { z } from 'zod'
-import {
-  botItemPrUrl,
-  parseBotItemPrRef,
-  type BotItemLinkView,
-  type BotItemPullRequest
-} from '../../shared/bots/bot-items'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+// Enterprise hard-slim build: there is no live PR network lookup; the guard decides from the
+// cached link state, so a cached open/draft PR still blocks the close (fail closed) and no
+// request ever reaches a fixed GitHub host.
+import type { BotItemLinkView, BotItemPullRequest } from '../../shared/bots/bot-items'
 import {
   botItemOpenWork,
   hasBotItemOpenWork,
   type BotItemOpenWork
 } from '../../shared/bots/bot-item-open-work'
-import { ghExecFileAsync } from '../git/command-runner/hosted-cli/gh-exec-file'
 import { BotItemError } from './bot-item-error'
 import {
   disposePrRefreshPool,
@@ -24,68 +19,7 @@ import type { BotItemRecord } from './bot-items-schema'
 
 export { disposePrRefreshPool, type LivePrCheckResult, type LivePrRefresher }
 
-const PR_TIMEOUT_MS = 8_000
 const PR_MAX_REFRESHES = 10
-
-const GitHubPullSchema = lazyZodSchema(() =>
-  z.object({
-    merged: z.boolean().nullish(),
-    merged_at: z.string().nullish(),
-    state: z.string().nullish(),
-    draft: z.boolean().nullish(),
-    html_url: z.string().nullish(),
-    title: z.string().nullish()
-  })
-)
-
-/** Reads one GitHub PR's live state via `gh api`.
- *  Returns null on any error (including 404 on private repos) so cached open/draft PRs fail closed. */
-export async function fetchLiveBotItemPrState(
-  ref: string,
-  _now?: () => number,
-  signal?: AbortSignal
-): Promise<LivePrCheckResult | null> {
-  const parsed = signal?.aborted ? null : parseBotItemPrRef(ref)
-  const [owner, repo] = parsed?.repo.split('/') ?? []
-  if (!parsed || !owner || !repo) {
-    return null
-  }
-  try {
-    const opts = {
-      host: 'github.com',
-      timeout: PR_TIMEOUT_MS,
-      idempotent: true,
-      ...(signal ? { signal } : {})
-    }
-    const { stdout } = await ghExecFileAsync(
-      ['api', `repos/${owner}/${repo}/pulls/${parsed.number}`],
-      opts
-    )
-    const parsedBody = GitHubPullSchema.safeParse(JSON.parse(stdout))
-    if (!parsedBody.success) {
-      return null
-    }
-    const d = parsedBody.data
-    const state =
-      d.merged === true || d.merged_at
-        ? 'merged'
-        : d.state?.toLowerCase() === 'closed'
-          ? 'closed'
-          : d.draft === true
-            ? 'draft'
-            : 'open'
-    const found: LivePrCheckResult = {
-      ref,
-      number: parsed.number,
-      url: d.html_url || botItemPrUrl(ref) || ref,
-      state,
-      title: d.title || null
-    }
-    return found
-  } catch {
-    return null
-  }
-}
 
 const isOpenPr = (pr: BotItemPullRequest | null): boolean =>
   Boolean(pr?.shown && (pr.state === 'open' || pr.state === 'draft'))

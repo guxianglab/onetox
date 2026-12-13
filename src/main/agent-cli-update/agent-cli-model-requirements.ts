@@ -1,4 +1,5 @@
-// The CLI version each model on Orca's list needs, read from Orca's repo at most hourly.
+// The CLI version each model on Orca's list needs, read from a configured intranet mirror at
+// most hourly; the table bundled with this build answers by default and no request is issued.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -10,11 +11,15 @@ import type {
 } from '../../shared/agent-launch/installation/agent-cli-update'
 import bundled from './agent-cli-model-requirements.json'
 
-// Every released app reads this path, so the file must stay where it is.
-const LIST_URL =
-  'https://raw.githubusercontent.com/stablyai/orca/main/src/main/agent-cli-update/agent-cli-model-requirements.json'
 const REFRESH_MS = 60 * 60_000
 const LIST_TIMEOUT_MS = 10_000
+
+// Enterprise hard-slim build: the requirements table never comes from GitHub Raw. A
+// deployment that serves its own table points ONETOX_AGENT_CLI_MODEL_REQUIREMENTS_URL at it;
+// unset, the bundled table answers and no request is issued.
+function listUrl(): string {
+  return process.env.ONETOX_AGENT_CLI_MODEL_REQUIREMENTS_URL?.trim() ?? ''
+}
 
 // Agents an older app doesn't know are kept here and skipped on lookup, so the file can grow.
 const listSchema = lazyZodSchema(() =>
@@ -37,7 +42,13 @@ let fetched: { list: AgentCliModelRequirementList | null; at: number } | null = 
 let lookup: Promise<void> | null = null
 
 async function fetchList(): Promise<AgentCliModelRequirementList> {
-  const response = await getMainHttpClient().fetch(LIST_URL, {
+  const url = listUrl()
+  if (!url) {
+    throw new Error(
+      'no model requirements source configured (ONETOX_AGENT_CLI_MODEL_REQUIREMENTS_URL)'
+    )
+  }
+  const response = await getMainHttpClient().fetch(url, {
     signal: AbortSignal.timeout(LIST_TIMEOUT_MS)
   })
   if (!response.ok) {
@@ -47,9 +58,9 @@ async function fetchList(): Promise<AgentCliModelRequirementList> {
   return listSchema.parse(await response.json())
 }
 
-/** The published list, else the one this build shipped with. */
+/** The published list when an intranet source is configured, else the one this build shipped with. */
 async function currentList(): Promise<AgentCliModelRequirementList> {
-  if (!fetched || Date.now() - fetched.at >= REFRESH_MS) {
+  if (listUrl() && (!fetched || Date.now() - fetched.at >= REFRESH_MS)) {
     lookup ??= fetchList()
       .then((list) => {
         fetched = { list, at: Date.now() }

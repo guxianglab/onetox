@@ -19,7 +19,6 @@ import {
   parseAgentStateRulesBundle,
   type AgentStateRulesBundle
 } from './agent-state-rules-bundle'
-import { AGENT_STATE_RULES_ENGINE_VERSION } from './agent-state-rules-schema'
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 60 * 1000
 const FETCH_TIMEOUT_MS = 30_000
@@ -36,10 +35,16 @@ export function agentStateRulesChannelForAppVersion(
   return trimmed.includes('-') ? 'next' : 'stable'
 }
 
-// Fixed download URLs avoid API rate limits and latest-release redirects.
-export function agentStateRulesDownloadUrl(channel: AgentStateRulesChannel): string {
-  const tag = `agent-state-rules-engine-${AGENT_STATE_RULES_ENGINE_VERSION}-${channel}`
-  return `https://github.com/stablyai/orca/releases/download/${tag}/agent-state-rules.json`
+// Enterprise hard-slim build: packaged rule updates only ever come from an explicitly
+// configured intranet source. ONETOX_AGENT_STATE_RULES_URL holds the rules file URL, with
+// `{channel}` replaced by `next`/`stable`; unset means live updates never fetch and the
+// bundled rules stand, which also covers old settings that still enable them.
+export function agentStateRulesDownloadUrl(channel: AgentStateRulesChannel): string | null {
+  const configured = process.env.ONETOX_AGENT_STATE_RULES_URL?.trim() ?? ''
+  if (!configured) {
+    return null
+  }
+  return configured.replace(/\{channel\}/g, channel)
 }
 
 // Shared userData must not expose next-only rules to stable builds.
@@ -113,7 +118,9 @@ export class AgentStateRulesLiveUpdater {
     this.stop()
     const settings = this.deps.readSettings()
     const live = this.deps.isPackaged && settings.agentStateRulesLiveUpdates !== false
-    const run = { channel: live ? agentStateRulesChannelForAppVersion(this.deps.appVersion) : null }
+    const wanted = live ? agentStateRulesChannelForAppVersion(this.deps.appVersion) : null
+    // A configured source is what turns fetching on; without one the bundled rules answer.
+    const run = { channel: wanted && agentStateRulesDownloadUrl(wanted) ? wanted : null }
     this.run = run
     const overridePath = settings.agentStateRulesPath
     const [override, cached] = await Promise.all([
@@ -177,8 +184,12 @@ export class AgentStateRulesLiveUpdater {
   }
 
   private async fetchText(channel: AgentStateRulesChannel): Promise<string | null> {
+    const url = agentStateRulesDownloadUrl(channel)
+    if (!url) {
+      return null
+    }
     try {
-      const response = await this.deps.fetch(agentStateRulesDownloadUrl(channel), {
+      const response = await this.deps.fetch(url, {
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
       })
       if (!response.ok) {

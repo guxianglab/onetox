@@ -213,15 +213,6 @@ export const BOT_MCP_APPS: readonly BotMcpApp[] = [
     category: 'coding'
   },
   {
-    id: 'atlassian',
-    name: 'Atlassian',
-    line: 'Jira issues and Confluence pages',
-    url: 'https://mcp.atlassian.com/v2/mcp',
-    signIn: 'browser',
-    category: 'docs',
-    composio: ['jira', 'confluence']
-  },
-  {
     id: 'notion',
     name: 'Notion',
     line: 'Search, read and edit pages',
