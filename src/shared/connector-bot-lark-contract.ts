@@ -42,14 +42,22 @@ const REGION_ENDPOINTS: Record<LarkRegion, LarkEndpoints> = {
   }
 }
 
+// Unconfigured enterprise deployments answer the reserved .invalid host instead of any public
+// Feishu/Lark domain, so REST, registration and WebSocket all fail closed together and nothing
+// silently reaches the public cloud.
+const UNCONFIGURED_ENTERPRISE_ENDPOINT = 'https://open.feishu.invalid'
+
 export function larkEndpoints(region: LarkRegion): LarkEndpoints {
   const base = REGION_ENDPOINTS[region]
-  if (region !== 'feishu' || !isEnterpriseEdition()) {
+  if (!isEnterpriseEdition()) {
     return base
   }
   const { openApiBaseUrl, accountsBaseUrl } = getEnterpriseDefaultConfig().lark
-  const normalizedOpenApi = openApiBaseUrl.replace(/\/+$/, '')
-  const normalizedAccounts = accountsBaseUrl.replace(/\/+$/, '')
+  const normalizedOpenApi = (openApiBaseUrl ?? UNCONFIGURED_ENTERPRISE_ENDPOINT).replace(/\/+$/, '')
+  const normalizedAccounts = (accountsBaseUrl ?? UNCONFIGURED_ENTERPRISE_ENDPOINT).replace(
+    /\/+$/,
+    ''
+  )
   return {
     ...base,
     openApiBaseUrl: normalizedOpenApi,

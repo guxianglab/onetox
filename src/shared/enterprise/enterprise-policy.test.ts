@@ -189,8 +189,9 @@ describe('enterprise settings defaults and enforcement', () => {
     )
 
     const defaults = getEnterpriseDefaultConfig(env)
-    expect(defaults.lark.openApiBaseUrl).toBe('https://open.feishu.cn')
-    expect(defaults.lark.accountsBaseUrl).toBe('https://accounts.feishu.cn')
+    // No public fallback: unconfigured lark endpoints stay unset so requests fail closed.
+    expect(defaults.lark.openApiBaseUrl).toBeNull()
+    expect(defaults.lark.accountsBaseUrl).toBeNull()
   })
 })
 
@@ -213,7 +214,48 @@ describe('larkEndpoints enterprise integration', () => {
         consoleUrl: 'https://open.feishu.internal/app',
         adminConsoleUrl: 'https://feishu.cn/admin'
       })
-      expect(larkEndpoints('lark').openApiBaseUrl).toBe('https://open.larksuite.com')
+      // Enterprise lark region follows the same configured mirror, never the public domain.
+      expect(larkEndpoints('lark')).toEqual({
+        region: 'lark',
+        openApiBaseUrl: 'https://open.feishu.internal',
+        accountsBaseUrl: 'https://accounts.feishu.internal',
+        consoleUrl: 'https://open.feishu.internal/app',
+        adminConsoleUrl: 'https://www.larksuite.com/admin'
+      })
+    } finally {
+      if (prevEdition === undefined) {
+        delete process.env.ONETOX_EDITION
+      } else {
+        process.env.ONETOX_EDITION = prevEdition
+      }
+      if (prevOpenApi === undefined) {
+        delete process.env.ONETOX_LARK_OPEN_API_BASE_URL
+      } else {
+        process.env.ONETOX_LARK_OPEN_API_BASE_URL = prevOpenApi
+      }
+      if (prevAccounts === undefined) {
+        delete process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+      } else {
+        process.env.ONETOX_LARK_ACCOUNTS_BASE_URL = prevAccounts
+      }
+    }
+  })
+
+  it('fails closed on the reserved invalid host when no intranet mirror is configured', () => {
+    const prevEdition = process.env.ONETOX_EDITION
+    const prevOpenApi = process.env.ONETOX_LARK_OPEN_API_BASE_URL
+    const prevAccounts = process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+    try {
+      process.env.ONETOX_EDITION = 'enterprise'
+      delete process.env.ONETOX_LARK_OPEN_API_BASE_URL
+      delete process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+
+      for (const region of ['feishu', 'lark'] as const) {
+        const endpoints = larkEndpoints(region)
+        expect(endpoints.openApiBaseUrl).toBe('https://open.feishu.invalid')
+        expect(endpoints.accountsBaseUrl).toBe('https://open.feishu.invalid')
+        expect(endpoints.consoleUrl).toBe('https://open.feishu.invalid/app')
+      }
     } finally {
       if (prevEdition === undefined) {
         delete process.env.ONETOX_EDITION

@@ -109,8 +109,9 @@ export class LarkWsManager {
     const history = this.historyByApp.get(config.appId) ?? []
     this.historyByApp.set(config.appId, history)
 
-    const domain =
-      config.domainOverride ?? (config.region === 'lark' ? Lark.Domain.Lark : Lark.Domain.Feishu)
+    // The WS endpoint follows the same intranet policy as REST and registration: an explicit
+    // override wins, else the region's configured Open API base. No silent SDK public default.
+    const domain = config.domainOverride ?? larkEndpoints(config.region).openApiBaseUrl
 
     const recordState = (next: LarkWsConnectionState, detail?: string): void => {
       const current = this.apps.get(config.appId)
@@ -146,7 +147,7 @@ export class LarkWsManager {
 
     const managed: ManagedApp = { config, client, state: 'connecting', history }
     this.apps.set(config.appId, managed)
-    recordState('connecting', larkEndpoints(config.region).openApiBaseUrl)
+    recordState('connecting', domain)
 
     const eventDispatcher = new Lark.EventDispatcher({
       loggerLevel: Lark.LoggerLevel.error,

@@ -25,10 +25,12 @@ import { useBrowserClientHostedDownloadNotices } from '../components/browser-pan
 import { useProfileStateSaveDelayNotice } from './storage/use-profile-state-save-delay-notice'
 import { useBotHomeTabPlacement } from '../components/bots/bot-home-tab-placement'
 import { useUnsavedEditorHostReport } from '../runtime/workspace-cleanup/unsaved-editor-host-report'
+import { useVisibleHostedReviewRefresh } from '../store/slices/hosted-review/refresh/use-visible-hosted-review-refresh'
 
 /** Keep subscriptions above surfaces that unmount or never appear on Landing. */
 export function useAppShellServices(): void {
   const persistedUIReady = useAppStore((s) => s.persistedUIReady)
+  const workspaceSessionReady = useAppStore((s) => s.workspaceSessionReady)
   const primarySelectionMiddleClickPaste = useAppStore((s) =>
     resolvePrimarySelectionMiddleClickPaste(s.settings?.primarySelectionMiddleClickPaste)
   )
@@ -41,6 +43,8 @@ export function useAppShellServices(): void {
   useHostStructuredAgentsSync()
   useLegacyChatRenameMigration()
   useHostModelCatalogSnapshotsSync()
+  // Background auto-refresh for visible GitLab MR / Gitea PR reviews, once the workspace is ready.
+  useVisibleHostedReviewRefresh({ enabled: workspaceSessionReady })
   useIpcEvents()
   useProfileStateSaveDelayNotice()
   useRemoteRuntimeRecoveryTriggers()

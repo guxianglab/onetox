@@ -7,6 +7,9 @@ import type { RuntimeConstructionDependencies } from '../runtime/construction/ru
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { AgentStatusObservedPaneIdentities } from '../runtime/terminal/identity/agent-status-observed-pane-identity'
+import { installLarkHost } from '../lark/lark-host-install'
+import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
+import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { skillPackageDownloadOrigins } from '../skills/runtime-transfer/skill-client-mediated-transfer'
 import type {
   RuntimeAccountsHostPort,
@@ -105,7 +108,33 @@ export function createSharedOrcaRuntime(
 ): SharedRuntimeConstructionResult {
   const { deps, observedPaneIdentities } = buildSharedRuntimeConstructionDeps(options)
   const runtime = new OrcaRuntimeService(options.store, deps)
+  installSharedRuntimeLarkHost(runtime)
   return { runtime, observedPaneIdentities }
+}
+
+/** The runtime's local Feishu/Lark host, installed on every host kind and dark until the cloud
+ *  allowlist switch turns it on; `bots.lark.*` RPC answers through `runtime.larkHost`. */
+function installSharedRuntimeLarkHost(runtime: OrcaRuntimeService): void {
+  installLarkHost({
+    deps: {
+      userDataPath: getProfileUserDataPath(),
+      getBots: () => runtime.bots.list(),
+      seam: () => runtime.getExternalConversationSeam(),
+      host: () => runtimeConversationHost(runtime),
+      onOwnerPaired: async (botId, appId, ownerOpenId) => {
+        await runtime.bots
+          .update(botId, (saved) => ({
+            larkApps: (saved.larkApps ?? []).map((entry) =>
+              entry.appId === appId ? { ...entry, ownerOpenId } : entry
+            )
+          }))
+          .catch(() => undefined)
+      }
+    },
+    onInstance: (service) => {
+      runtime.larkHost = service
+    }
+  })
 }
 
 export function bindSharedRuntimeAgentHooks(

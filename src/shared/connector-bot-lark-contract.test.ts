@@ -17,7 +17,7 @@ function baseBotRecord() {
     hostId: 'local' as const,
     folder: 'scout',
     folderWorkspaceId: 'folder:scout',
-    agent: 'claude' as const,
+    agent: 'opencode' as const,
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: false, couldNotFinish: true },
