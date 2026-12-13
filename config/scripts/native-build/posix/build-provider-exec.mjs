@@ -123,6 +123,12 @@ function verifyOutput(output, { platform, arch }, outputDir, toolchain) {
     }
     return
   }
+  if (!glibcVerification) {
+    // The linux toolchain helpers are stripped in the enterprise build; linux targets are unbuildable.
+    throw new Error(
+      'linux provider-exec is not buildable in this build: the glibc-floor helper is absent'
+    )
+  }
   if (!glibcVerification.collectNativeBinaries(outputDir).includes(output)) {
     throw new Error(`${output} is not an ELF executable`)
   }

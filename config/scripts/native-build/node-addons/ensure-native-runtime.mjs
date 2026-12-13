@@ -56,8 +56,12 @@ if (process.argv.includes(CHILD_CHECK_FLAG)) {
   process.exit(0)
 }
 
-if ((runtime === 'node' || runtime === 'electron') && process.platform !== 'win32') {
-  ensureUnpackagedProviderExec()
+// Enterprise hard-slim build: the Linux desktop runtime is trimmed, so Linux CI prepares no
+// provider-exec (its glibc-floor verifier is absent); only macOS still builds one.
+if (runtime === 'node' || runtime === 'electron') {
+  if (process.platform === 'darwin') {
+    ensureUnpackagedProviderExec()
+  }
 }
 
 if (runtime === 'node') {
