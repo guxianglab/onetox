@@ -18,6 +18,8 @@ on:
       - 'src/cli/runtime/**'
       - '!src/cli/runtime/**/*.test.ts'
       - 'src/shared/remote-runtime/serve-supervisor/orcad-local-serve-selection.ts'
+      # Packaging scripts build what D7 installs; a stale identifier here only surfaces in D7.
+      - 'config/scripts/orcad-distribution/**'
       - 'tests/tools/win-update-e2e/**'
       - '.github/workflows/win-orcad-serve-switch-e2e.yml'
   workflow_dispatch:
