@@ -132,7 +132,12 @@ async function run(ctx) {
   log('install', `${installed.exePath} (${installed.version})`)
 
   const seedProfile = buildFreshProfile({ repo: createSeededRepo(path.join(runDir, 'repo')) })
-  ctx.session = await launchInstalledApp({ exePath: installed.exePath, userDataDir, seedProfile })
+  ctx.session = await launchInstalledApp({
+    exePath: installed.exePath,
+    userDataDir,
+    seedProfile,
+    diagDir: 'artifacts/diag'
+  })
   await ensureTerminal(ctx.session.page, { allowCreate: true })
   await dismissOverlays(ctx.session.page)
   await startMarker(ctx.session.page, {
@@ -185,7 +190,11 @@ async function run(ctx) {
   ctx.serve = null
   check('daemon outlives orcad', isPidAlive(before.pid))
 
-  ctx.session = await launchInstalledApp({ exePath: installed.exePath, userDataDir })
+  ctx.session = await launchInstalledApp({
+    exePath: installed.exePath,
+    userDataDir,
+    diagDir: 'artifacts/diag'
+  })
   await ensureTerminal(ctx.session.page, { allowCreate: false })
   check('desktop reattached the same daemon', scopedDaemon(userDataDir).pid === before.pid)
   if (canaryReadable) {
@@ -200,7 +209,11 @@ async function run(ctx) {
   // Durable, not just accepted: write, restart the desktop, and read it back.
   await ctx.session.page.evaluate(() => window.api.settings.set({ terminalFontSize: 15 }))
   await closeApp(ctx.session.app, 45_000, { allowForceKill: false })
-  ctx.session = await launchInstalledApp({ exePath: installed.exePath, userDataDir })
+  ctx.session = await launchInstalledApp({
+    exePath: installed.exePath,
+    userDataDir,
+    diagDir: 'artifacts/diag'
+  })
   const fontSize = await ctx.session.page.evaluate(
     async () => (await window.api.settings.get()).terminalFontSize
   )
