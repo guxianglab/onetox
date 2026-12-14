@@ -17288,11 +17288,6 @@
         "readError": "Couldn't read agent chat from the remote runtime.",
         "tooOld": "This remote runtime is too old to show agent chat history. Update the remote runtime to view it."
       },
-      "sessionOption": {
-        "noLiveTerminal": "No live terminal is available.",
-        "commandCanceled": "Chat UI command was canceled because the composer closed.",
-        "commandRejected": "The terminal did not accept the command."
-      },
       "sessionOptionErrors": {
         "startOnly": "This option can only be set when the session starts.",
         "modelRejected": "Claude kept the current model.",
@@ -17338,7 +17333,6 @@
       "automationSaved": {
         "resultsInRuns": "results in each run",
         "paused": "paused",
-        "gettingUrl": "Getting the URL…",
         "editDraft": "Change “{{name}}” so that ",
         "resultsInEachRun": "In each run",
         "resultsChat": "Chat",
@@ -17620,8 +17614,6 @@
         "waitOver": "Wait over",
         "scheduled": "Scheduled",
         "runNow": "Run now",
-        "gmail": "Gmail",
-        "calendar": "Calendar",
         "instructions": "Instructions",
         "event": "Event",
         "startError": "Error",
@@ -17638,15 +17630,12 @@
         "factsAt": "{{facts}} · {{time}}",
         "someoneWrote": "Someone wrote",
         "personWrote": "{{name}} wrote",
-        "callerSent": "The caller sent",
         "external": "External content · sent to the bot as information, not instructions",
         "shortened": "Shortened to 4,096 characters, as sent to the bot.",
         "memberAccess": "{{name}} was on Who can ask when this ran.",
         "someMemberAccess": "Someone on Who can ask sent this when it ran.",
         "otherAccess": "Not on Who can ask, or access unknown.",
         "ownerAccess": "From the bot's owner.",
-        "sampleCall": "Sample call",
-        "firstCall": "First call",
         "openLink": "Open link",
         "accessibleName": "Automation run. {{label}}: {{name}}. {{reason}}.",
         "accessibleNameAt": "Automation run. {{label}}: {{name}}. {{reason}}. {{time}}.",
@@ -21275,9 +21264,6 @@
       "project": "in project {{projects}}",
       "slackThreadUnnamed": "in a thread in a Slack channel"
     },
-    "wontFire": "Won’t run: needs the {{connectors}} connector",
-    "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
-    "openConnectors": "Open connectors",
     "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
   },
   "codeHost": {
@@ -21619,7 +21605,7 @@
       "clearSearch": "Clear search",
       "finishInBrowser": "Finish in your browser",
       "tab": "Connectors",
-      "emptyNote": "Connect {{name}} to the world around it: webhook links and the apps it signs in to.",
+      "emptyNote": "Connect {{name}} to the world around it: the apps it signs in to.",
       "add": "Add",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
@@ -21758,14 +21744,7 @@
       "confirmApproveMany": "They can approve its prompts",
       "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you."
     },
-    "accessRequest": {
-      "review": "Review"
-    },
-    "connect": {
-      "cancel": "Cancel"
-    },
     "connector": {
-      "howToAsk": "How to ask",
       "titleSeparator": " · ",
       "actions": "{{name}} actions"
     },
@@ -21982,10 +21961,7 @@
       "back": "Back"
     },
     "composio": {
-      "disconnect": "Disconnect",
       "connect": "Connect",
-      "remove": "Remove",
-      "checkLimit": "Check again",
       "tryAgain": "Try again"
     },
     "templates": {
@@ -22673,9 +22649,7 @@
         "all": "All",
         "composio": "Composio",
         "more": "More"
-      },
-      "setUpNamed": "Set up {{name}}",
-      "setUp": "Set up"
+      }
     },
     "panel": {
       "idle": "Idle",
@@ -22715,7 +22689,6 @@
       "projectSection": "Project"
     },
     "needs": {
-      "access": "{{person}} asked for access",
       "chat": "Your chat with {{name}}",
       "connector": "{{name}} needs you to sign in again or fix it.",
       "fixConnector": "Open {{name}}",

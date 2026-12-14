@@ -75,12 +75,6 @@ const MESSAGE_CARDS = {
   } | null
 }
 
-/** Each card a whole line of an agent's reply names, by the directive that names it. */
-const DIRECTIVE_CARDS = {} satisfies Record<
-  string,
-  (line: string) => { kind: string; value: object } | null
->
-
 type CardOf<Readers extends Record<string, (input: never) => object | null>> = NonNullable<
   ReturnType<Readers[keyof Readers]>
 >
@@ -90,10 +84,8 @@ export type NativeChatBlockBotCard = CardOf<typeof STATUS_LINE_CARDS>
 export type NativeChatBlockBotCardKind = NativeChatBlockBotCard['kind']
 /** A card a whole message is drawn as. */
 export type NativeChatMessageBotCard = CardOf<typeof MESSAGE_CARDS>
-/** A card a line of an agent's reply names. */
-export type NativeChatDirectiveBotCard = CardOf<typeof DIRECTIVE_CARDS>
 
-type AnyBotCard = NativeChatBlockBotCard | NativeChatMessageBotCard | NativeChatDirectiveBotCard
+type AnyBotCard = NativeChatBlockBotCard | NativeChatMessageBotCard
 
 /** Every bot card kind, from the three tables above. */
 export type NativeChatBotCardKind = AnyBotCard['kind']
@@ -135,11 +127,6 @@ export function nativeChatBotMessageCardOf(
   message: NativeChatBotMessageCardFields
 ): NativeChatMessageBotCard | null {
   return firstCard<NativeChatBotMessageCardFields, NativeChatMessageBotCard>(MESSAGE_CARDS, message)
-}
-
-/** The card a whole reply line names, or null. */
-export function nativeChatBotDirectiveCardOf(line: string): NativeChatDirectiveBotCard | null {
-  return firstCard<string, NativeChatDirectiveBotCard>(DIRECTIVE_CARDS, line)
 }
 
 /** The phone's renderer map: a kind without a renderer fails the typecheck; one returning null shows the host's line. */

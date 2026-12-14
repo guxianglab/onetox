@@ -195,7 +195,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
   'bots.github.setup.new': { zh: '新增' },
   // Bots: "Review" opens items, an access request, a finished setup or a tidy-up, not a code review (评审).
   'bots.hover.review': { zh: '查看' },
-  'bots.accessRequest.review': { zh: '审核' },
   'settings.bots.tidyUp.review': { zh: '查看' },
   'auto.components.sidebar.SidebarSettingsHelpMenu.eb9884e55b': {
     ko: 'Discord',

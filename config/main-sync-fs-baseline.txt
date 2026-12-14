@@ -303,7 +303,6 @@
 3 src/main/startup/windows-startup/windows-user-data-acl.ts
 2 src/main/text-generation/prompts/source-control-prompt-files.ts
 1 src/main/warp-themes/discovery.ts
-1 src/main/webhooks/webhook-call-file.ts
 1 src/main/window/desktop-integration/custom-app-icon.ts
 3 src/main/window/desktop-integration/macos-press-and-hold-default.ts
 1 src/main/windows/windows-administrator-restart.ts

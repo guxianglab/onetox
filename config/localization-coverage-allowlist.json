@@ -308,14 +308,6 @@
     "count": 1
   },
   {
-    "filePath": "src/renderer/src/lib/bot-access-requests.ts",
-    "kind": "object-property:error",
-    "text": "cloud_unreachable",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Error code when the bot host cannot be reached; machines read it, no copy shows it."
-  },
-  {
     "filePath": "src/renderer/src/lib/bot-connector-host-calls.ts",
     "kind": "object-property:error",
     "text": "cloud_error",
@@ -440,13 +432,6 @@
     "filePath": "src/shared/bots/bot-sidebar-view.ts",
     "kind": "object-property:label",
     "text": "Name",
-    "dynamic": false,
-    "count": 1
-  },
-  {
-    "filePath": "src/shared/bots/webhook-card-view.ts",
-    "kind": "object-property:title",
-    "text": "Webhook",
     "dynamic": false,
     "count": 1
   },

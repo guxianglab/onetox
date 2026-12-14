@@ -1175,7 +1175,6 @@
         "slackWorkspace_other": "{{count}} Slack workspaces"
       }
     },
-    "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
     "extraAgentArgs": {
       "errors": {
         "controlCharacters": "Extra arguments cannot contain control characters or line breaks.",
@@ -1192,7 +1191,6 @@
       },
       "hostUpdateRequired": "Update Orca on this host to use extra arguments."
     },
-    "openConnectors": "Open connectors",
     "runFailures": {
       "agentInterrupted": "The agent was interrupted before it finished this run.",
       "agentNeverStarted": "Automation agent never started after the prompt was submitted.",
@@ -1232,8 +1230,7 @@
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
       "wslMoveInProgress": "This automation's project is moving to its WSL host, so Orca skipped this run. Runs resume when the move finishes.",
       "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Orca no longer runs this local copy."
-    },
-    "wontFire": "Won’t run: needs the {{connectors}} connector"
+    }
   },
   "bots": {
     "access": {
@@ -1249,9 +1246,6 @@
       "reject": "Reject",
       "titleMany": "Give {{count}} people access to {{name}}?",
       "titleOne": "Give {{person}} access to {{name}}?"
-    },
-    "accessRequest": {
-      "review": "Review"
     },
     "apps": {
       "line": {
@@ -1280,9 +1274,7 @@
         "todoist": "Add, sort and complete tasks",
         "vercel": "Check deployments and read their logs",
         "zapier": "Run actions in the apps you set up in Zapier"
-      },
-      "setUp": "Set up",
-      "setUpNamed": "Set up {{name}}"
+      }
     },
     "chats": {
       "moreMatches_one": "{{count}} more match. Search for more of a name to narrow it.",
@@ -1291,19 +1283,9 @@
       "showMoreWorkers_other": "Show {{count}} more workers"
     },
     "composio": {
-      "checkLimit": "Check again",
-      "connect": "Connect",
-      "disconnect": "Disconnect",
-      "remove": "Remove"
-    },
-    "connect": {
-      "cancel": "Cancel"
-    },
-    "connector": {
-      "howToAsk": "How to ask"
+      "connect": "Connect"
     },
     "connectors": {
-      "emptyNote": "Connect {{name}} to the world around it: webhook links and the apps it signs in to.",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
     },
@@ -1457,9 +1439,6 @@
         "confirm_one": "Cancel {{count}} stale item?",
         "confirm_other": "Cancel {{count}} stale items?"
       }
-    },
-    "needs": {
-      "access": "{{person}} asked for access"
     },
     "new": {
       "parts": {
@@ -2123,8 +2102,6 @@
         "accessibleNameNoReason": "Automation run. {{label}}: {{name}}.",
         "accessibleNameNoReasonAt": "Automation run. {{label}}: {{name}}. {{time}}.",
         "afterThirtyDays": "After 30 days",
-        "calendar": "Calendar",
-        "callerSent": "The caller sent",
         "cancel": "Cancel",
         "cancelled": "Cancelled",
         "copyEvent": "Copy event",
@@ -2139,8 +2116,6 @@
         "external": "External content · sent to the bot as information, not instructions",
         "factsAt": "{{facts}} · {{time}}",
         "finished": "Finished",
-        "firstCall": "First call",
-        "gmail": "Gmail",
         "happened": "Happened",
         "instructions": "Instructions",
         "memberAccess": "{{name}} was on Who can ask when this ran.",
@@ -2159,7 +2134,6 @@
         "reusedFrom": "Reused event: {{what}} · from {{time}}",
         "rowAccessibleName": "{{label}}: {{name}}. {{details}}",
         "runNow": "Run now",
-        "sampleCall": "Sample call",
         "scheduled": "Scheduled",
         "sendAgain": "Send again",
         "sentAgain": "Sent again",
@@ -2183,9 +2157,6 @@
         "whatAt": "{{what}} · {{where}}",
         "whatIn": "{{what}} in {{where}}",
         "whatOn": "{{what}} on {{where}}"
-      },
-      "automationSaved": {
-        "gettingUrl": "Getting the URL…"
       },
       "backgroundTasks": {
         "agent": "Background agent",
