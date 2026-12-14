@@ -39,6 +39,7 @@ import {
 import { readDaemonPidFiles, findDaemonProcesses } from './daemon-processes.mjs'
 import { launchInstalledApp, closeApp } from './app-driver.mjs'
 import { startStaticFeedServer } from './static-feed-server.mjs'
+import { runCommandSync } from './powershell-runner.mjs'
 
 function arg(name) {
   const i = process.argv.indexOf(name)
@@ -88,18 +89,51 @@ function scopedDaemonPids(userDataDir) {
   return [...new Set(pids)]
 }
 
-async function waitForInstalledVersion(targetVersion, timeoutMs) {
+// The updater-spawned NSIS installer replaces Orca.exe long before the payload finishes
+// copying, so a version match alone relaunches into a half-written install (run 49404085968:
+// ENOENT on an app.asar.unpacked chunk). Wait until no installer process is alive and the
+// install dir's file count is stable across two samples, then trust it.
+function installerProcessesRunning() {
+  const query = [
+    `$procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {`,
+    `  ($_.Name -like 'orca-windows-setup*') -or`,
+    `  ($_.CommandLine -like '*--updated*') -or`,
+    `  ($_.CommandLine -like '*onetox-updater*') })`,
+    `ConvertTo-Json -InputObject @{ count = $procs.Count } -Compress`
+  ].join('\n')
+  const { stdout } = runCommandSync(query)
+  const trimmed = stdout.trim()
+  if (!trimmed) {
+    // A failed query must not read as "settled"; say busy and let the timeout surface it.
+    return true
+  }
+  const parsed = JSON.parse(trimmed)
+  return (parsed?.count ?? 0) > 0
+}
+
+function fileCountUnder(dir) {
+  const { stdout } = runCommandSync(
+    `(Get-ChildItem -LiteralPath '${dir}' -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count`
+  )
+  const count = Number(stdout.trim())
+  return Number.isFinite(count) ? count : -1
+}
+
+async function waitForInstallSettled(targetVersion, timeoutMs) {
   const target = normalizeVersion(targetVersion)
   const deadline = Date.now() + timeoutMs
+  let lastCount = -1
   while (Date.now() < deadline) {
     const exe = locateInstalledExe()
-    if (exe) {
-      const installed = normalizeVersion(getInstalledAppVersion(exe))
-      if (installed === target) {
-        return exe
-      }
+    const installDir = exe ? path.dirname(exe) : null
+    const versionOk = Boolean(exe) && normalizeVersion(getInstalledAppVersion(exe)) === target
+    const busy = installerProcessesRunning()
+    const count = installDir ? fileCountUnder(installDir) : -1
+    if (versionOk && !busy && count >= 0 && count === lastCount) {
+      return exe
     }
-    await delay(1000)
+    lastCount = count
+    await delay(2000)
   }
   return null
 }
@@ -290,11 +324,11 @@ try {
   assertStdout('update-downloaded version=', 'the updater completing the download')
   assertStdout('quitting to install', 'the app quitting into the installer')
 
-  const updatedExe = await waitForInstalledVersion(newVersion, installPollTimeoutMs)
+  const updatedExe = await waitForInstallSettled(newVersion, installPollTimeoutMs)
   if (!updatedExe) {
     const found = locateInstalledExe()
     throw new Error(
-      `installed version never reached ${newVersion} within ${installPollTimeoutMs}ms (found ${found ? getInstalledAppVersion(found) : 'nothing'})`
+      `install never settled at ${newVersion} within ${installPollTimeoutMs}ms (version now: ${found ? getInstalledAppVersion(found) : 'nothing'}; see evidence table)`
     )
   }
   installedExePath = updatedExe
@@ -311,7 +345,11 @@ try {
 
   // The updated app must boot under an isolated profile.
   userDataDirAfter = path.join(runDir, 'userData-after')
-  const launched = await launchInstalledApp({ exePath: updatedExe, userDataDir: userDataDirAfter })
+  const launched = await launchInstalledApp({
+    exePath: updatedExe,
+    userDataDir: userDataDirAfter,
+    diagDir: path.join(outDir, 'relaunch-diagnostics')
+  })
   log('updated app opened its first window')
   try {
     await closeApp(launched.app)
