@@ -109,7 +109,7 @@ describe('follow-up custody for retained worker chats', () => {
       taskRunId: runId,
       creator: { kind: 'session', orcaSessionId: SESSION_X },
       maxDepth: 3,
-      startOptions: { agent: 'claude' },
+      startOptions: { agent: 'opencode2' },
       runtimeEpoch: h.runtime.getRuntimeId()
     })
     if (withCustody) {
@@ -231,7 +231,7 @@ describe('follow-up custody for retained worker chats', () => {
       revealSession: async (sessionId) => ({
         sessionId,
         workspaceId: WORKSPACE_X,
-        agent: 'claude',
+        agent: 'opencode2',
         readable: true
       }),
       send: async (_caller, request) => {
