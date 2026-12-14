@@ -90,6 +90,7 @@ jobs:
       - name: Run the intranet self-update proof
         shell: bash
         run: |
+          mkdir -p artifacts/intranet-update
           node tests/tools/win-update-e2e/intranet-update.mjs \
             --installer-old "dist/orca-windows-setup-${OLD_VERSION}.exe" \
             --installer-new dist/orca-windows-setup.exe \

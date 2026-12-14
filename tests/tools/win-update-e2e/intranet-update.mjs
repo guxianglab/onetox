@@ -25,6 +25,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { parse as parseYaml } from 'yaml'
 import { assertWin32 } from './platform-guard.mjs'
 import { findAppProcesses } from './preflight.mjs'
 import {
@@ -192,9 +193,16 @@ if (!manifestPath || !existsSync(manifestPath)) {
   process.exit(2)
 }
 
-const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-if (!manifest.version || !manifest.path || !manifest.sha512) {
+// latest.yml is YAML — electron-builder's own manifest shape, never rewritten here.
+const manifest = parseYaml(readFileSync(manifestPath, 'utf8'))
+if (!manifest?.version || !manifest?.path || !manifest?.sha512) {
   console.error('[intranet-update] latest.yml is missing version/path/sha512; not a valid update manifest')
+  process.exit(2)
+}
+if (normalizeVersion(manifest.version) !== newVersion) {
+  console.error(
+    `[intranet-update] latest.yml says ${manifest.version} but --installer-new is ${newVersion}; the feed would offer the wrong version`
+  )
   process.exit(2)
 }
 
