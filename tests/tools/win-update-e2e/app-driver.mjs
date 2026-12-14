@@ -7,6 +7,7 @@ import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { seedFreshProfile } from './onboarding-profile.mjs'
 import { isPidAlive } from './daemon-processes.mjs'
+import { createLaunchDiagnostics } from './launch-diagnostics.mjs'
 
 const NEW_TAB_BUTTON = { role: 'button', name: 'New tab' }
 const NEW_TERMINAL_ITEM = /New Terminal/i
@@ -30,7 +31,8 @@ export async function launchInstalledApp({
   exePath,
   userDataDir,
   seedProfile = null,
-  extraEnv = {}
+  extraEnv = {},
+  diagDir = null
 }) {
   const {
     ELECTRON_RUN_AS_NODE: _drop,
@@ -56,6 +58,7 @@ export async function launchInstalledApp({
   mkdirSync(requestedIsolatedHome, { recursive: true })
   // Canonicalize Windows 8.3 home aliases so Git worktree paths match Orca’s comparisons.
   const isolatedHome = realpathSync.native(requestedIsolatedHome)
+  const launchStartedAtMs = Date.now()
   const app = await electron.launch({
     executablePath: exePath,
     args: [],
@@ -65,6 +68,9 @@ export async function launchInstalledApp({
       // (logs/daemon/terminal-history) under a controlled dir.
       ...extraEnv,
       ORCA_E2E_USER_DATA_DIR: userDataDir,
+      // Startup milestones on the app's stderr prove where an early exit happened;
+      // the switch only gates extra stderr logging, never assertions.
+      ORCA_STARTUP_DIAGNOSTICS: '1',
       // Why: the driven app stays off the foreground so a local run doesn't steal focus.
       ORCA_BACKGROUND_LAUNCH: '1',
       HOME: isolatedHome,
@@ -72,12 +78,22 @@ export async function launchInstalledApp({
       ORCA_E2E_HOME_DIR: isolatedHome
     }
   })
+  const diagnostics = createLaunchDiagnostics({ app, userDataDir })
   // Kill launch tree if firstWindow fails; Electron may still run after the driver times out.
   let page
   try {
     page = await app.firstWindow({ timeout: 120_000 })
     await page.waitForLoadState('domcontentloaded')
+    diagnostics.stop()
   } catch (err) {
+    // Evidence before cleanup: log the original failure so a disposed-connection
+    // TypeError from pid resolution can never mask why the app never showed a window.
+    console.log(`[win-update-e2e] installed-app firstWindow failed: ${err?.message ?? err}`)
+    diagnostics.logSummary()
+    if (diagDir) {
+      await diagnostics.collect({ outDir: diagDir, sinceMs: launchStartedAtMs }).catch(() => {})
+    }
+    diagnostics.stop()
     const pid = await resolveElectronMainPid(app)
     if (pid) {
       try {
@@ -110,8 +126,14 @@ export async function resolveElectronMainPid(
     if (Number.isInteger(pid) && pid > 0) {
       return pid
     }
-  } catch {
-    /* the main connection may already be unavailable */
+  } catch (error) {
+    // the main connection may already be unavailable; name the reason so launch
+    // diagnosis can tell a dead app from a wedged driver connection
+    console.log(
+      `[win-update-e2e] main-pid-evaluate-failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    )
   } finally {
     clearTimeout(timeout)
   }
@@ -119,7 +141,19 @@ export async function resolveElectronMainPid(
   if (!allowLauncherFallback) {
     return null
   }
-  const fallbackPid = app.process()?.pid
+  let fallbackPid = null
+  try {
+    fallbackPid = app.process()?.pid ?? null
+  } catch (error) {
+    // A disposed ElectronApplication throws Playwright-internal TypeErrors from
+    // process(); the fallback contract is null so cleanup and evidence collection
+    // still run instead of aborting with the original launch error masked.
+    console.log(
+      `[win-update-e2e] launcher-pid-unavailable: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    )
+  }
   return Number.isInteger(fallbackPid) && fallbackPid > 0 ? fallbackPid : null
 }
 
