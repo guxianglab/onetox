@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
-import type { Bot, BotMember } from '../../../../../shared/bot-types'
+import type { Bot } from '../../../../../shared/bot-types'
 import { BotSharesSchema } from '../../../../../shared/bots/bot-team-shares'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { SharedBotInviteDialog } from '../sharing/SharedBotInviteDialog'
@@ -26,18 +26,6 @@ vi.mock('../bot-connector-entries', () => ({
   useBotConnectorEntries: () => [
     { kind: 'slack', key: 'slack:T1', teamId: 'T1', title: { service: 'Slack', name: 'Acme' } }
   ]
-}))
-vi.mock('../slack/use-slack-who-can-ask', () => ({
-  useSlackWhoCanAsk: () => ({
-    listed: (members: readonly BotMember[]) => members.filter((m) => m.source === 'slack'),
-    stamp: { source: 'slack', workspaceId: 'T1' },
-    max: 50,
-    outsiders: { search: async () => ({ members: [{ id: 'U2', name: 'Sasha' }] }) },
-    kind: 'slack',
-    connector: 'Slack',
-    workspace: 'Acme',
-    accessRequests: null
-  })
 }))
 vi.mock('../use-bot-host-label', () => ({ useBotHostLabel: () => 'Jo’s Mac' }))
 vi.mock('../orca-cloud-signed-out', () => ({ useOrcaCloudSignedOut: () => false }))

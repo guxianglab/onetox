@@ -4,9 +4,7 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '../../store'
 import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import type { BotDeepLinkOutcome } from '../../../../shared/bot-deep-link'
-import { watchAccessRequests } from '@/lib/bot-access-requests'
 import { openBotLinkHome, openBotLinkItem } from '@/lib/bot-link-open'
-import { openAccessRequestLink } from '@/lib/bot-access-request-open'
 import { openBotShareLink } from '@/components/bots/sharing/bot-share-receive-open'
 
 function openBotLink(outcome: BotDeepLinkOutcome): void {
@@ -36,8 +34,6 @@ function openBotLink(outcome: BotDeepLinkOutcome): void {
   } else if (outcome.kind === 'bot-share') {
     // Straight to the review: no model turn, nothing created until the owner's Create.
     openBotShareLink(outcome.shareId)
-  } else if (outcome.kind === 'access-request') {
-    void openAccessRequestLink(outcome.token)
   }
 }
 
@@ -67,7 +63,6 @@ export function registerBotDeepLinkIpcBridge(unsubs: (() => void)[]): void {
     unsubs.push(unsubscribe)
     return
   }
-  unsubs.push(watchAccessRequests())
   unsubs.push(window.api.ui.onBotLinkPending(pullBotLink))
   pullBotLink()
 }

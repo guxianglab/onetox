@@ -1,10 +1,9 @@
-// One notification in the flat inbox, and how each kind draws: an agent (or a bot's own chat), a bot's item in
-// Needs you, or an access request. Every row has one shape: avatar, who, when, what, and where.
+// One notification in the flat inbox, and how each kind draws: an agent (or a bot's own chat), or a
+// bot's item in Needs you. Every row has one shape: avatar, who, when, what, and where.
 import React, { useSyncExternalStore } from 'react'
-import { CircleHelp, UserPlus } from 'lucide-react'
+import { CircleHelp } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { reviewAccessRequest, type HostAccessRequest } from '@/lib/bot-access-requests'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { BotAvatar } from '@/components/bots/BotAvatar'
@@ -28,7 +27,7 @@ import {
   threadAgentStateLabel
 } from '../threads/activity-thread-presentation'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
-import { ActivityInboxRow, RowTimeLeft } from './ActivityInboxRow'
+import { ActivityInboxRow } from './ActivityInboxRow'
 import { ActivityInboxBotItemPopover } from './ActivityInboxBotItemPopover'
 import { useActivityInboxRowControls } from './ActivityInboxRowControls'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
@@ -59,16 +58,6 @@ export type ActivityInboxEntry =
       read: boolean
       /** Its host is too old to say what is new to you: it stays until it is answered. */
       todo?: true
-      gone?: true
-      openedOnly?: true
-    }
-  | {
-      kind: 'access'
-      key: string
-      at: number
-      request: HostAccessRequest
-      bot: Bot | null
-      /** Kept only because you opened it: answered, or its pane closed. Opening it again does nothing. */
       gone?: true
       openedOnly?: true
     }
@@ -106,7 +95,7 @@ function sameEntry(a: ActivityInboxEntry, b: ActivityInboxEntry): boolean {
   if (a.kind !== b.kind || a.key !== b.key || a.at !== b.at || a.gone !== b.gone) {
     return false
   }
-  if (a.kind !== 'access' && b.kind !== 'access' && a.read !== b.read) {
+  if (a.read !== b.read) {
     return false
   }
   switch (a.kind) {
@@ -120,8 +109,6 @@ function sameEntry(a: ActivityInboxEntry, b: ActivityInboxEntry): boolean {
       )
     case 'item':
       return b.kind === 'item' && a.bot === b.bot && a.item === b.item && a.todo === b.todo
-    case 'access':
-      return b.kind === 'access' && a.request === b.request && a.bot === b.bot
   }
 }
 
@@ -170,10 +157,6 @@ export const ActivityInboxEntryRow = React.memo(function ActivityInboxEntryRow({
           onClosePopover={onClosePopover}
           onOpened={onOpened}
         />
-      )
-    case 'access':
-      return (
-        <AccessEntryRow entry={entry} isFirst={isFirst} selected={selected} onOpened={onOpened} />
       )
   }
 }, sameEntryRowProps)
@@ -313,56 +296,6 @@ function ItemEntryRow({
           }}
         />
       )}
-    />
-  )
-}
-
-function AccessEntryRow({
-  entry,
-  isFirst,
-  selected,
-  onOpened
-}: RowProps<'access'>): React.JSX.Element {
-  const { request, bot } = entry
-  const t = useTranslate()
-  // The name can be empty; the request toast falls back to the handle the same way.
-  const requester = request.requester.name || request.requester.handle
-  const source = request.source === 'slack' ? 'Slack' : 'Linear'
-  return (
-    <ActivityInboxRow
-      rowKey={entry.key}
-      isFirst={isFirst}
-      avatar={bot ? botAvatar(bot) : <UserPlus className="size-3.5 text-muted-foreground" />}
-      title={bot?.name ?? requester}
-      timestamp={request.createdAt}
-      line={t('activityInbox.accessRequest', '{{name}} asked for access', { name: requester })}
-      contextIcon={<UserPlus className="size-3" aria-hidden />}
-      context={
-        // Kept after it was decided or expired: no time left to count.
-        entry.gone ? (
-          t('activityInbox.accessContext', 'Access request · {{source}}', { source })
-        ) : (
-          <RowTimeLeft at={request.expiresAt}>
-            {(left) =>
-              t(
-                'activityInbox.accessContextExpires',
-                'Access request · {{source}} · Expires in {{left}}',
-                { source, left }
-              )
-            }
-          </RowTimeLeft>
-        )
-      }
-      // A decision, not news: it stays until you decide it or it expires.
-      badge={entry.gone ? undefined : t('activityInbox.toDo', 'To do')}
-      selected={selected}
-      onOpen={() => {
-        onOpened(entry)
-        // Answered since you opened it: reviewing it again would bring the closed request back.
-        if (!entry.gone) {
-          reviewAccessRequest(request)
-        }
-      }}
     />
   )
 }

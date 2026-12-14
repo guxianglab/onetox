@@ -1,8 +1,6 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
-import { useAccessRequests } from '@/lib/bot-access-requests'
 import type { Bot } from '../../../../shared/bot-types'
-import type { HostAccessRequest } from '@/lib/bot-access-requests'
 import {
   botNeedsYouCount,
   botNowForReader,
@@ -20,8 +18,8 @@ import { usePairedServerAsks } from './use-paired-server-asks'
 import { useBotOthersWorkScope } from '@/lib/bot-own-work'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 
-export type BotNowView = BotNow<BotConnectorEntry, HostAccessRequest>
-export type BotNeedView = BotNeed<BotConnectorEntry, HostAccessRequest>
+export type BotNowView = BotNow<BotConnectorEntry>
+export type BotNeedView = BotNeed<BotConnectorEntry>
 
 /** What needs the owner and what is working, for the panel header, Activity tab and list, and panel toggle. */
 export function useBotNow(bot: Bot | null): BotNowView {
@@ -38,22 +36,15 @@ export function useBotNow(bot: Bot | null): BotNowView {
   const waitingChats = useMemo(() => botWaitingChats(chats), [chats])
   const entries = useBotConnectorEntries(bot)
   const connectors = useMemo(() => entries.filter((entry) => entry.needsOwner), [entries])
-  const requests = useAccessRequests()
-  const botId = bot?.id ?? null
-  const hostId = bot?.hostId ?? null
-  const accessRequests = useMemo(
-    () => requests.filter((request) => request.botId === botId && request.hostId === hostId),
-    [requests, botId, hostId]
-  )
   const pairedAsks = usePairedServerAsks(bot)
   return useMemo(
     () =>
       botNowForReader(
-        { activity, chatState, connectors, accessRequests, waitingChats, pairedAsks },
+        { activity, chatState, connectors, waitingChats, pairedAsks },
         others,
         agentHostId
       ),
-    [activity, chatState, connectors, accessRequests, waitingChats, pairedAsks, others, agentHostId]
+    [activity, chatState, connectors, waitingChats, pairedAsks, others, agentHostId]
   )
 }
 

@@ -2,7 +2,6 @@
 import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
-import type { HostAccessRequest } from '@/lib/bot-access-requests'
 import type { ActivityInboxEntry } from '../inbox/activity-inbox-entries'
 import { activityInboxKind } from '../inbox/activity-inbox'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -197,17 +196,6 @@ function item(
   } as BotItem
 }
 
-// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the inbox row reads only these fields.
-const accessRequest = {
-  requestId: 'req-1',
-  hostId: 'local',
-  botId: triageBot.id,
-  source: 'slack',
-  requester: { name: 'Priya', handle: 'priya' },
-  createdAt: now - 40 * MIN,
-  expiresAt: now + 3 * 60 * MIN
-} as unknown as HostAccessRequest
-
 /** The inbox as ActivityInbox builds it: one list, newest first. The Triage bot's finished chat turn is left out. */
 const UNSORTED_ENTRIES: ActivityInboxEntry[] = [
   ...THREADS.flatMap((entry): ActivityInboxEntry[] => {
@@ -255,13 +243,6 @@ const UNSORTED_ENTRIES: ActivityInboxEntry[] = [
     at: now - 22 * MIN,
     bot: releaseBot,
     item: item('i3', 12, 'Ship v1.4.2', 'Approve the release notes?', 22)
-  },
-  {
-    kind: 'access',
-    key: 'access-1',
-    at: accessRequest.createdAt,
-    request: accessRequest,
-    bot: triageBot
   }
 ]
 

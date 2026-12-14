@@ -129,9 +129,9 @@ function InboxPreview({
       <ActivityInboxToolbar
         pickedCount={pickedEntries.length}
         pickableCount={pickable.length}
-        readCount={pickable.filter((entry) => entry.kind !== 'access' && entry.read).length}
-        pickedHasRead={pickedEntries.some((entry) => entry.kind !== 'access' && entry.read)}
-        pickedHasUnread={pickedEntries.some((entry) => entry.kind !== 'access' && !entry.read)}
+        readCount={pickable.filter((entry) => entry.read).length}
+        pickedHasRead={pickedEntries.some((entry) => entry.read)}
+        pickedHasUnread={pickedEntries.some((entry) => !entry.read)}
         pickedHasClearable={pickedEntries.length > 0}
         unreadsOnly={unreadsOnly}
         onUnreadsOnlyChange={noop}

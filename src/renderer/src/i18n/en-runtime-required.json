@@ -1237,93 +1237,21 @@
   },
   "bots": {
     "access": {
-      "actsAsYou": "They act as you on {{computer}}.",
-      "adviceHeading": "Before you share",
-      "codexAsk": "Codex sandbox: read-only until a request is approved.",
-      "codexNoSandbox": "No Codex sandbox.",
-      "codexOwnSandbox": "Codex uses its configured sandbox.",
       "confirm": "Give access",
       "confirmApproveMany": "They can approve its prompts",
       "confirmApproveOne": "{{person}} can approve its prompts",
       "confirmComputer": "Run commands and change files",
-      "confirmGitHub": "Comment and push on GitHub as you",
-      "confirmGoogle": "Use your Google account",
-      "confirmLinear": "Update Linear issues as you",
       "confirmMaySkipApprovals": "May act without asking first",
       "confirmNoApprovals": "Acts without asking first",
       "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you.",
       "confirmWarning": "They’ll act as you on {{computer}}.",
-      "controlBrief": "They can act as you here.",
-      "controlBriefIfAdded": "Anyone you add can act as you here.",
-      "controlBriefIfAddedOnHost": "Anyone you add can act as you on {{computer}}.",
-      "controlBriefOnHost": "They can act as you on {{computer}}.",
-      "controlMany": "They can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "controlNone": "Anyone you add can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "controlOne": "{{person}} can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "executionComputer": "the computer this agent runs on",
-      "fixAsk": "Start new conversations in Ask for approval",
-      "fixAskAction": "Switch",
-      "fixAskConfirm": "Start new conversations in Ask for approval?",
-      "fixAskDetail": "{{name}} asks before more of its work. Whoever asked can still approve. Conversations already open keep their permission.",
-      "fixAskDetailCodex": "Codex then works read-only until a request is approved. Whoever asked can still approve. Conversations already open keep their permission.",
-      "fixAskDone": "New conversations start in Ask for approval.",
-      "fixGoogle": "Turn off Google for {{name}}",
-      "fixGoogleAction": "Turn off",
-      "fixGoogleDetail": "For everyone, you included, from its next Google request.",
-      "fixGoogleDone": "Google is off for {{name}}.",
-      "fixOnlyMe": "Keep {{name}} to yourself",
-      "fixOnlyMeAction": "Keep only me",
-      "fixOnlyMeConfirm": "Keep {{name}} to yourself?",
-      "fixOnlyMeConfirmDetail": "{{people}} can no longer ask {{name}}. Giving them access again asks you first.",
-      "fixOnlyMeDetail": "Removes the people you added here.",
-      "fixOnlyMeFailed": "Couldn’t remove {{names}}. Try again.",
-      "here": "here",
-      "newBot": "New bot…",
-      "permissionFellBack": "{{agent}} has no {{mode}} mode, so {{name}} uses Ask for approval.",
       "place": "{{connector}} ({{workspace}})",
-      "reachComputer": "Your files, commands and accounts on {{computer}}",
-      "reachComputerDetail": "As you, as far as the permission below allows.",
-      "reachDiscord": "Post in Discord as {{name}}",
-      "reachGitHub": "Comment, review and push on GitHub as you",
-      "reachGoogleCalendar": "Use your calendar",
-      "reachGoogleDocs": "Read and edit your Docs",
-      "reachGoogleDrive": "Use your Drive files",
-      "reachGoogleEmail": "Read and send your email",
-      "reachGoogleSheets": "Read and edit your Sheets",
-      "reachGoogleUnknown": "Your Google account, as far as you allowed it when you signed in",
-      "reachHeading": "What {{name}} can reach",
-      "reachLinear": "Comment on, update and create Linear issues as you",
-      "reachPermission": "New conversations start in {{mode}}",
-      "reachPermissionUnknown": "New conversations start from Settings → Agents",
-      "reachSlack": "Post in Slack as {{name}}",
-      "reachTelegram": "Post in Telegram as {{name}}",
       "reject": "Reject",
-      "separateBot": "A separate bot for the team gets its own permission, Google switch and tools. It still runs on {{computer}} as you.",
-      "summaryMany": "You and {{count}} other people can ask {{name}}.",
-      "summaryOne": "You and {{person}} can ask {{name}}.",
-      "summaryOnlyYou": "Only you can ask {{name}}.",
-      "summarySome": "You, {{people}} and {{last}} can ask {{name}}.",
-      "there": "there",
-      "thisComputer": "this computer",
-      "thisServer": "this server",
       "titleMany": "Give {{count}} people access to {{name}}?",
-      "titleOne": "Give {{person}} access to {{name}}?",
-      "trust": "Add only people you’d trust at your keyboard.",
-      "undo": "Undo",
-      "whoCanAsk": "Who can ask {{name}}",
-      "whoeverAskedApproves": "If it asks, whoever asked can approve.",
-      "yourComputer": "your computer"
+      "titleOne": "Give {{person}} access to {{name}}?"
     },
     "accessRequest": {
-      "decideFailed": "Couldn’t save your answer. Try again.",
-      "decline": "Decline",
-      "expired": "This request was already opened or has expired. Open the bot’s settings to see what is waiting.",
-      "failed": "Couldn’t open this request. Check your connection, then try again.",
-      "full": "Remove someone before adding {{person}}.",
-      "heading": "Asking for access",
-      "notHere": "This request is for a bot on another computer. Open the link on the computer that runs it.",
-      "notOwner": "This request is for another Orca account. Sign in as the bot’s owner to review it.",
-      "reviewButton": "Review…"
+      "review": "Review"
     },
     "apps": {
       "line": {
@@ -1370,6 +1298,9 @@
     },
     "connect": {
       "cancel": "Cancel"
+    },
+    "connector": {
+      "howToAsk": "How to ask"
     },
     "connectors": {
       "emptyNote": "Connect {{name}} to the world around it: webhook links and the apps it signs in to.",
@@ -1488,6 +1419,7 @@
       "unavailableBot": "Unavailable bot"
     },
     "hover": {
+      "access": "Asked for access",
       "itemsNeedYou_one": "{{count}} item it flagged for you",
       "itemsNeedYou_other": "{{count}} items it flagged for you",
       "moreAsks_one": "+{{count}} more ask",
@@ -1526,6 +1458,9 @@
         "confirm_one": "Cancel {{count}} stale item?",
         "confirm_other": "Cancel {{count}} stale items?"
       }
+    },
+    "needs": {
+      "access": "{{person}} asked for access"
     },
     "new": {
       "parts": {

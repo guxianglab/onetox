@@ -5,7 +5,7 @@ import type { ActivityInboxEntry } from './activity-inbox-entries'
 
 /** Unread news, and every to-do (an access request, an agent blocked on you, an older host's item), sorts first. */
 export function sortsAsUnread(entry: ActivityInboxEntry): boolean {
-  return entry.kind === 'access' || entry.todo === true || !entry.read
+  return entry.todo === true || !entry.read
 }
 
 type Rank = Readonly<{ at: number; top: boolean }>

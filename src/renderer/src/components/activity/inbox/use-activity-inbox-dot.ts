@@ -13,7 +13,6 @@ import {
   readActivityInboxBotKeys,
   subscribeToBotsAndSeen
 } from './activity-inbox'
-import { useLiveAccessRequests } from './use-live-access-requests'
 import { botsWithItemMarkedUnread } from './activity-inbox-bot-item-marks'
 
 // Same-turn heartbeats keep the epoch, so they never rerun the scan; turn and freshness changes bump it.
@@ -66,7 +65,7 @@ function createMarkedUnreadSelector() {
 export type ActivityInboxAttention = {
   /** An agent waits on you, or has an outcome you haven't read. */
   agents: boolean
-  /** A bot's Needs you holds something new to you, or an access request waits on your decision. */
+  /** A bot's Needs you holds something new to you. */
   bots: boolean
   /** The counted bots with an item re-marked unread, as one key; empty for none. */
   unreadMarkBotKeys: string
@@ -107,11 +106,9 @@ export function useActivityInboxAttention(): ActivityInboxAttention {
   const unreadMarkBotKeys = useAppStore((state) =>
     selectMarkedUnread(state.botItemActivityMarks, countedBotKeys)
   )
-  // A request is a to-do: it lights the dot until it is decided or expires.
-  const access = useLiveAccessRequests().length > 0
   return {
     agents,
-    bots: botsEnabled && (botTasks || unreadMarkBotKeys !== '' || access),
+    bots: botsEnabled && (botTasks || unreadMarkBotKeys !== ''),
     unreadMarkBotKeys: botsEnabled ? unreadMarkBotKeys : ''
   }
 }

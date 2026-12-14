@@ -6,7 +6,6 @@ import type { Bot } from '../../../../../shared/bot-types'
 /**
  * The last opened row stays until another opens, even once it stops being listed (its agent went back to work,
  * its item was answered). Agent rows follow their pane and bot ownership; missing panes/items are marked gone.
- * Access requests must stay live.
  */
 export function withOpenedEntry(
   entries: ActivityInboxEntry[],
@@ -15,9 +14,6 @@ export function withOpenedEntry(
   botOfThread?: (thread: AgentPaneThread) => Bot | null
 ): ActivityInboxEntry[] {
   if (!opened || entries.some((entry) => entry.key === opened.key)) {
-    return entries
-  }
-  if (opened.kind === 'access') {
     return entries
   }
   if (opened.kind !== 'agent') {
