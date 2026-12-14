@@ -6,13 +6,6 @@ import SyncDatabase from '../sqlite/sync-database'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
 
-function tableExists(database: SyncDatabase, name: string): boolean {
-  const row = database
-    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
-    .get(name)
-  return row !== undefined
-}
-
 const credential = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
     z.object({ type: z.literal('key'), key: z.string().min(1) }),
@@ -36,13 +29,11 @@ function requireRegularFile(path: string): void {
 
 function auditOpenCodeCredentials(database: SyncDatabase): string[] {
   database.pragma('query_only = ON')
-  const sessionTables = ['session', 'session_v2'].filter((name) => tableExists(database, name))
-  if (sessionTables.length === 0) {
-    throw new Error('Unsupported OpenCode credential database.')
-  }
-  // Deleted sessions may leave orphan content outside the session tables.
-  const conversationTables = [
-    ...sessionTables,
+  // One probe names every candidate table and whether it holds rows. The names come from the
+  // fixed allowlist, so the interpolated subqueries stay literal.
+  const candidates = [
+    'session',
+    'session_v2',
     'message',
     'part',
     'todo',
@@ -56,11 +47,38 @@ function auditOpenCodeCredentials(database: SyncDatabase): string[] {
     'instruction_state',
     'event'
   ]
+  const probes = candidates.map(
+    (table) => `(SELECT 1 FROM ${table} LIMIT 1) IS NOT NULL AS ${table}`
+  )
+  const probedRows = database
+    .prepare(
+      `SELECT name, ${probes.join(', ')} FROM sqlite_master WHERE type = 'table' AND name IN (${candidates
+        .map(() => '?')
+        .join(', ')})`
+    )
+    .all(...candidates)
+  const present = new Set<string>()
+  const nonEmpty = new Set<string>()
+  for (const row of probedRows) {
+    if (typeof row.name !== 'string') {
+      throw new Error('Unsupported OpenCode credential database.')
+    }
+    present.add(row.name)
+    if (row[row.name] === 1) {
+      nonEmpty.add(row.name)
+    }
+  }
+  const sessionTables = ['session', 'session_v2'].filter((name) => present.has(name))
+  if (sessionTables.length === 0) {
+    throw new Error('Unsupported OpenCode credential database.')
+  }
+  // Deleted sessions may leave orphan content outside the session tables.
+  const conversationTables = [...sessionTables, ...candidates.slice(2)]
   for (const table of conversationTables) {
-    if (!tableExists(database, table)) {
+    if (!present.has(table)) {
       continue
     }
-    if (database.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get()) {
+    if (nonEmpty.has(table)) {
       throw new Error(
         'Use an isolated OpenCode login directory; importing conversation databases is not supported.'
       )
