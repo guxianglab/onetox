@@ -305,8 +305,9 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   ...ORCAD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
-  // Missing page suppresses mobileWeb.bundle.v1, leaving paired phones without a page.
-  { filename: ORCAD_MOBILE_WEB_MANIFEST }
+  // The phone page bundle is retired with the trimmed mobile surface; marked optional so the
+  // version hash neither demands nor lists it until the feature returns.
+  { filename: ORCAD_MOBILE_WEB_MANIFEST, optional: true }
 ]
 
 /** Written after the artifacts, so it is never an input to its own hash. */
@@ -352,7 +353,7 @@ export const ORCAD_INSTALL_COMPLETE_FILENAME = '.install-complete'
 /** Slot files in hash order for <os>-<arch>[-<libc>]; mobileWebAssets comes from the slot’s own page manifest. */
 export function orcadArtifactFilenames(
   target: string,
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: readonly string[] | null
 ): string[] {
   const filenames = ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional).map(
     (artifact) => artifact.filename
@@ -368,12 +369,12 @@ export function orcadArtifactFilenames(
   } else {
     filenames.push(ORCAD_PROVIDER_EXEC_FILENAME)
   }
-  filenames.push(...mobileWebAssets)
+  filenames.push(...(mobileWebAssets ?? []))
   return filenames
 }
 
 /** Files shared by every template target; the rest live under `targets/<target>/`. */
-export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[]): string[] {
+export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[] | null): string[] {
   const filenames = ORCAD_ARTIFACTS.filter(
     (artifact) =>
       !artifact.optional &&
@@ -381,7 +382,7 @@ export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[])
       artifact.filename !== ORCAD_NODE_RUNTIME_MARKER_FILENAME &&
       artifact.filename !== ORCAD_PARCEL_WATCHER_NATIVE
   ).map((artifact) => artifact.filename)
-  filenames.push(...mobileWebAssets)
+  filenames.push(...(mobileWebAssets ?? []))
   return filenames
 }
 

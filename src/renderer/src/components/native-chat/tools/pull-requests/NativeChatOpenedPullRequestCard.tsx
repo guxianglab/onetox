@@ -112,9 +112,9 @@ export function NativeChatOpenedPullRequestCard({
       clampDetails={false}
       details={
         <div className="-mx-1 space-y-0.5">
-          {pullRequests.map((pullRequest, index) => (
+          {pullRequests.map((pullRequest) => (
             <OpenedPullRequestRow
-              key={`${pullRequest.provider}:${pullRequest.url}:${index}`}
+              key={`${pullRequest.provider}:${pullRequest.url}`}
               pullRequest={pullRequest}
             />
           ))}

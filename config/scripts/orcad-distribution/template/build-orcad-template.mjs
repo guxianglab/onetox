@@ -45,7 +45,6 @@ import {
 } from '../prebuilds/orcad-prebuild-slot-contents.mjs'
 import { runProcess } from '@orca/process-host'
 import { verifyPackagedOrcadTemplate } from './verify-packaged-orcad-template.cjs'
-import { readOrcadMobileWebAssetFilenames } from '../server-bundle/orcad-mobile-web-bundle.mjs'
 import { assertNotDarkBuild, darkBuildMarkers } from '../../../dark-build-switches.cjs'
 import { verifyNativeBinaryFormat } from '../../native-build/native-binary-format.mjs'
 // Enterprise hard-slim build: the linux toolchain helpers were stripped; load them only when present.
@@ -265,10 +264,10 @@ async function main() {
   mkdirSync(outputDir, { recursive: true })
   const [firstTarget] = templateTargets
   // Every package carries the same page: its manifest is a common file, checked byte for byte below.
-  const mobileWebAssets = readOrcadMobileWebAssetFilenames(packages[firstTarget])
+  // The phone page bundle is retired with the trimmed mobile surface; the shared template file list has no mobile-web assets.
   const commonArtifacts = isStandaloneBunMode
-    ? orcadStandaloneTemplateCommonFilenames(mobileWebAssets)
-    : orcadTemplateCommonFilenames(mobileWebAssets)
+    ? orcadStandaloneTemplateCommonFilenames(null)
+    : orcadTemplateCommonFilenames(null)
   for (const filename of commonArtifacts) {
     const source = join(packages[firstTarget], ...filename.split('/'))
     // Why check every target: the template keeps one copy, so a per-target difference would ship wrong bytes.
