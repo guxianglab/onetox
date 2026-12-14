@@ -264,10 +264,10 @@ async function main() {
   mkdirSync(outputDir, { recursive: true })
   const [firstTarget] = templateTargets
   // Every package carries the same page: its manifest is a common file, checked byte for byte below.
-  // The phone page bundle is retired with the trimmed mobile surface; the shared template file list has no mobile-web assets.
+  const mobileWebAssets = readOrcadMobileWebAssetFilenames(packages[firstTarget])
   const commonArtifacts = isStandaloneBunMode
-    ? orcadStandaloneTemplateCommonFilenames(null)
-    : orcadTemplateCommonFilenames(null)
+    ? orcadStandaloneTemplateCommonFilenames(mobileWebAssets)
+    : orcadTemplateCommonFilenames(mobileWebAssets)
   for (const filename of commonArtifacts) {
     const source = join(packages[firstTarget], ...filename.split('/'))
     // Why check every target: the template keeps one copy, so a per-target difference would ship wrong bytes.
