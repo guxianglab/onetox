@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { structuredChatShownName } from '@/runtime/native-chat/naming/structured-chat-shown-name'
@@ -50,6 +50,7 @@ export function ConnectedNativeChatResumeToast({
   store: NativeChatRestartStore
   toastId: string
 }): React.JSX.Element {
+const t = useTranslate()
   const { candidates, failed, listedAt } = useNativeChatRestartOffer(true, store)
   const run = useNativeChatRestartRun(store)
   const failureBySession = useMemo(() => resumeRunFailures(run, failed), [run, failed])
@@ -141,7 +142,7 @@ export function ConnectedNativeChatResumeToast({
             close()
           } else {
             toast.error(
-              translate(
+              t(
                 'components.native-chat.resumeToast.openUnavailable',
                 "This chat can't be opened right now."
               )
