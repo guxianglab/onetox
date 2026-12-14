@@ -1,5 +1,5 @@
 import type SyncDatabase from '../../../sqlite/sync-database'
-import { tableExists } from './schema-helpers'
+import { tableExists } from './schema-probes'
 import { hasOpenCode2Session } from '../../transcript-history/opencode/transcript-opencode2-sqlite'
 
 function asRecord(value: unknown): Record<string, unknown> | null {

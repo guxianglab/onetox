@@ -1,7 +1,7 @@
 import type { NativeChatBlock, NativeChatMessage } from '../../shared/native-chat/native-chat-types'
 import { DSH_MAX_SUPPORTED_SESSION_FORMAT_VERSION } from '../../shared/dsh-session-log'
 import { extractString } from '../../shared/text/trimmed-string'
-import { asRecord, numberValue, parseJsonObject } from './dsh-session-json-helpers'
+import { asRecord, numberValue, parseJsonObject } from './dsh-session-json-values'
 
 export type DshSessionHeader = {
   version: number
