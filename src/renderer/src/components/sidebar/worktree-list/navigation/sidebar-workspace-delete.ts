@@ -36,7 +36,11 @@ export function resolveSidebarWorkspaceDeleteIntent(args: {
   }
   const scope = parseWorkspaceKey(single.id)
   const folderWorkspaceId = scope?.type === 'folder' ? scope.folderWorkspaceId : undefined
-  if (!isMultiContext && !folderWorkspaceId && !isContextWorktreeDeletable(single, repoMap.get(single.repoId))) {
+  if (
+    !isMultiContext &&
+    !folderWorkspaceId &&
+    !isContextWorktreeDeletable(single, repoMap.get(single.repoId))
+  ) {
     return null
   }
   return createWorktreeContextMenuDeleteIntent({

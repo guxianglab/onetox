@@ -88,8 +88,7 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
         handle,
         'hooked',
         action,
-        (value) =>
-          runTerminalSendPluginHook(handle, value, inputKind, async () => undefined),
+        (value) => runTerminalSendPluginHook(handle, value, inputKind, async () => undefined),
         async (final) => ({
           allowed: true as const,
           text: final.text ?? text,

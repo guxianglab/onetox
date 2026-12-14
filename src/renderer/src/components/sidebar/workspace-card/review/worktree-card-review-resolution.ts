@@ -28,11 +28,7 @@ export function selectWorktreeCardReviewState(
   worktree: Worktree,
   repo: Repo | undefined
 ): WorktreeCardPrDisplay['state'] | null {
-  const { hostedReviewCacheKey } = getWorktreeCardReviewCacheKeys(
-    worktree,
-    repo,
-    state.settings
-  )
+  const { hostedReviewCacheKey } = getWorktreeCardReviewCacheKeys(worktree, repo, state.settings)
   return (
     resolveWorktreeCardReview(
       worktree,

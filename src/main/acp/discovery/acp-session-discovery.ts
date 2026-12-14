@@ -133,9 +133,7 @@ export async function readAcpSessionCommands(input: {
     const starting = connection.start({
       cwd: input.cwd,
       mcpServers: [],
-      ...(input.auth
-        ? acpSessionAuthOptions(input.auth.spec, initialized, input.auth.env)
-        : {})
+      ...(input.auth ? acpSessionAuthOptions(input.auth.spec, initialized, input.auth.env) : {})
     })
     // A session that answers after a cancel is still the caller's to dispose of.
     void starting.then(

@@ -57,10 +57,7 @@ function pathsOverlap(a: string, b: string, isWsl: boolean): boolean {
 }
 
 /** WSL guests are gone; only an explicit distro from legacy call sites is honored. */
-export function normalizeWorkspaceWslDistro(
-  _cwd: string,
-  wslDistro: string | null
-): string | null {
+export function normalizeWorkspaceWslDistro(_cwd: string, wslDistro: string | null): string | null {
   return wslDistro?.toLowerCase() ?? null
 }
 

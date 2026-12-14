@@ -21,10 +21,7 @@ export type NativeChatSignInNoticeView = {
   steps?: string
 }
 
-export function nativeChatNotSignedInSentence(
-  agentName: string,
-  t: Translate = translate
-): string {
+export function nativeChatNotSignedInSentence(agentName: string, t: Translate = translate): string {
   return t('components.native-chat.signInNotice.notSignedIn', "{{agent}} isn't signed in.", {
     agent: agentName
   })

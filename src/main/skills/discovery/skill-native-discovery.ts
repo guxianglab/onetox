@@ -240,7 +240,10 @@ export async function discoverSkills(args: {
       : [])
   ].filter((root) => rootMayContainSourceKind(root, args.sourceKinds))
   // Fold only linked homes that resolve inside the scan set.
-  const roots = await waitForPromiseWithSignal(withoutLinkedDefaultHomes(candidateRoots), args.signal)
+  const roots = await waitForPromiseWithSignal(
+    withoutLinkedDefaultHomes(candidateRoots),
+    args.signal
+  )
   args.signal?.throwIfAborted()
   const summaryReads: SkillSummaryReads = new Map()
   const scans = await waitForPromiseWithSignal(

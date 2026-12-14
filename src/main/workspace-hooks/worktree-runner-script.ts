@@ -75,15 +75,8 @@ async function createWorktreeRunnerScript(args: {
   setupShell?: SetupRunnerShell
   identity?: HookWorkspaceIdentity
 }): Promise<WorktreeSetupLaunch> {
-  const {
-    repo,
-    worktreePath,
-    script,
-    runnerBaseName,
-    waitForAgentStartup,
-    setupShell,
-    identity
-  } = args
+  const { repo, worktreePath, script, runnerBaseName, waitForAgentStartup, setupShell, identity } =
+    args
   const envVars = getSetupRunnerEnvVars(repo, worktreePath, identity)
   const nativeWindowsWorktree = process.platform === 'win32'
   // Preserve existing Windows cmd script syntax; only a shebang opts into bash, regardless of terminal preference.

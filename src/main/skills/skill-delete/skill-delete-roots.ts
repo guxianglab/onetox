@@ -1,6 +1,9 @@
 import { homedir } from 'node:os'
 import type { Repo } from '../../../shared/repository/repo-types'
-import { nativeSkillPathSemantics, type SkillPathSemantics } from '../../../shared/skills/paths/skill-path-containment'
+import {
+  nativeSkillPathSemantics,
+  type SkillPathSemantics
+} from '../../../shared/skills/paths/skill-path-containment'
 import { discoverClaudePluginSkillSources } from '../discovery/claude-plugin-skill-sources'
 import {
   buildSkillDiscoverySources,

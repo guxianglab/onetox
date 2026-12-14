@@ -83,8 +83,7 @@ export function unhandledProviderFrameJournalItem(
   if (method.toLowerCase().endsWith('delta')) {
     return null
   }
-  const classification =
-    options.reportsFailure === true ? 'error-surface' : 'timeline-substantive'
+  const classification = options.reportsFailure === true ? 'error-surface' : 'timeline-substantive'
   // Lead with the provider sentence; raw opcodes are unreadable protocol noise.
   const serialized = serializeProviderPayload(payload)
   const bounded = boundPayload(serialized, limits)

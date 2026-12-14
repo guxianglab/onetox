@@ -108,4 +108,3 @@ export function agentForShellCommand(text: string): TerminalAgent | null {
   const command = /^(\S+)\s+(?!\[)\S[\s\S]*$/.exec(text.trim())
   return command ? agentForNativeName(command[1]) : null
 }
-

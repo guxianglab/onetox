@@ -1,4 +1,7 @@
-import type { CheckStatus, PRMergeableState } from '../source-control/hosted-review/pull-request-types'
+import type {
+  CheckStatus,
+  PRMergeableState
+} from '../source-control/hosted-review/pull-request-types'
 
 export type GitLabMRMergeStateInput = {
   state: 'open' | 'closed' | 'merged' | 'draft'

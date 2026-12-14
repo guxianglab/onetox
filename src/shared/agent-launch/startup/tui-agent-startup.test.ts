@@ -117,14 +117,16 @@ describe('quoted executable override head (#62791)', () => {
       platform: 'win32'
     })
     expect(plan?.launchCommand).toBe(quoted)
-    expect(buildAgentStartupPlan({
-      agent: 'opencode',
-      prompt: '',
-      allowEmptyPromptLaunch: true,
-      cmdOverrides: { opencode: quoted },
-      platform: 'win32',
-      shell: 'powershell'
-    })?.launchCommand).toMatch(/^& "C:\\Program Files/)
+    expect(
+      buildAgentStartupPlan({
+        agent: 'opencode',
+        prompt: '',
+        allowEmptyPromptLaunch: true,
+        cmdOverrides: { opencode: quoted },
+        platform: 'win32',
+        shell: 'powershell'
+      })?.launchCommand
+    ).toMatch(/^& "C:\\Program Files/)
   })
 
   it('leaves explicit call operators, bare heads, cmd and POSIX shells unchanged', () => {

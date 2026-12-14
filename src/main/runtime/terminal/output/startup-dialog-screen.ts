@@ -1,4 +1,7 @@
-import { buildNativeChatFolderTrustPrompt, buildNativeChatStartupMenuPrompt } from '../../../../shared/native-chat/input/approvals/native-chat-approval-envelope'
+import {
+  buildNativeChatFolderTrustPrompt,
+  buildNativeChatStartupMenuPrompt
+} from '../../../../shared/native-chat/input/approvals/native-chat-approval-envelope'
 import type { RuntimeTerminalWaitBlockedReason } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'

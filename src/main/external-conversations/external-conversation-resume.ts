@@ -61,7 +61,5 @@ export async function resumeRefusal(
   if (!chat) {
     return refused('agent_not_reachable')
   }
-  return (await chatAwaitsResume(chat, sessionId, conversation))
-    ? null
-    : refused('not_failed')
+  return (await chatAwaitsResume(chat, sessionId, conversation)) ? null : refused('not_failed')
 }

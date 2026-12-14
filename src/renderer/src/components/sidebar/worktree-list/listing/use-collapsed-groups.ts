@@ -89,7 +89,7 @@ export function useEffectiveCollapsedGroups(args: {
       collapsedGroups,
       groupBy,
       pinnedDisplayPolicy,
-        workspaceStatuses,
+      workspaceStatuses,
       projectGroups,
       projectGrouping
     })) {

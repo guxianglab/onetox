@@ -174,9 +174,7 @@ export abstract class OrcaRuntimeWithPersonSessionTabs extends OrcaRuntimeWithRu
     const ownersHome = of === 'owner' ? null : botHomeSessionId(this.store, home)
     const named = (sessionId: string): string | null => {
       const name = namer(sessionId)
-      return sessionId === ownersHome && name === BOT_HOME_NAME
-        ? ownerHomeName(null)
-        : name
+      return sessionId === ownersHome && name === BOT_HOME_NAME ? ownerHomeName(null) : name
     }
     const titled = titleStructuredConversationTabs(snapshot, named, structuredConversationForked)
     const pinned = projectTabsWithBotHomePins(

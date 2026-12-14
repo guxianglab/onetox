@@ -65,22 +65,22 @@ export function beginProfileStateMaintenance(
   }
   // Maintenance may move the profile: pending writes settle before the authority pauses.
   const paused = pauseProfileState(runtime, domains, options).then((authority) => {
-      let consumed = false
-      return {
-        resume: async () => {
-          if (consumed || runtime.quitFlushStarted || !runtime.profileMaintenancePending) {
-            throw new Error('Profile persistence cannot resume after finalization')
-          }
-          consumed = true
-          await authority.resume()
-          if (runtime.quitFlushStarted) {
-            await runtime.profileStateAuthority?.close?.()
-            throw new Error('Profile persistence finalized during maintenance admission')
-          }
-          resumeScheduling()
+    let consumed = false
+    return {
+      resume: async () => {
+        if (consumed || runtime.quitFlushStarted || !runtime.profileMaintenancePending) {
+          throw new Error('Profile persistence cannot resume after finalization')
         }
+        consumed = true
+        await authority.resume()
+        if (runtime.quitFlushStarted) {
+          await runtime.profileStateAuthority?.close?.()
+          throw new Error('Profile persistence finalized during maintenance admission')
+        }
+        resumeScheduling()
       }
-    })
+    }
+  })
   const recoverable = paused.catch(async (error: unknown) => {
     if (await canResumeFailedMaintenance(runtime, options, error)) {
       resumeScheduling()

@@ -138,7 +138,10 @@ const giteaForgeProvider = {
 } satisfies ForgeProvider
 
 // Preserve precedence when multiple providers can interpret a remote.
-export const FORGE_PROVIDERS = [gitLabForgeProvider, giteaForgeProvider] as const satisfies readonly ForgeProvider[]
+export const FORGE_PROVIDERS = [
+  gitLabForgeProvider,
+  giteaForgeProvider
+] as const satisfies readonly ForgeProvider[]
 
 export function getForgeProviderById(id: ForgeProviderId): ForgeProvider {
   return FORGE_PROVIDERS.find((provider) => provider.id === id) ?? gitLabForgeProvider

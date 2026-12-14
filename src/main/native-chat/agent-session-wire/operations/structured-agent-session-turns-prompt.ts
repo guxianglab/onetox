@@ -97,10 +97,7 @@ async function missingAttachments(
 ): Promise<string[]> {
   const paths = [...new Set(answers?.flatMap((answer) => answer.attachments ?? []))]
   const found = await Promise.all(
-    paths.map(
-      async (path) =>
-        isAbsolute(path) && (await stat(path).catch(() => null))?.isFile()
-    )
+    paths.map(async (path) => isAbsolute(path) && (await stat(path).catch(() => null))?.isFile())
   )
   return paths.filter((_, index) => !found[index])
 }

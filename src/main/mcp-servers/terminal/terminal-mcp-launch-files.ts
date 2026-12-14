@@ -67,4 +67,3 @@ export async function writeTerminalMcpLaunchFile(
   await writePluginFileAtomically(path, contents, { mode: 0o600 })
   return path
 }
-

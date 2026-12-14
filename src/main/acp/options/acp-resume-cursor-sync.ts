@@ -93,12 +93,7 @@ export function buildAcpHandshakeLink(input: {
   kept: boolean
   launch: Pick<
     AcpStructuredLaunch,
-    | 'mcpServers'
-    | 'orcaMcpServerNames'
-    | 'botScopedMcp'
-    | 'hostMcpConfigAbsent'
-    | 'resume'
-    | 'spec'
+    'mcpServers' | 'orcaMcpServerNames' | 'botScopedMcp' | 'hostMcpConfigAbsent' | 'resume' | 'spec'
   >
   started: AcpSessionStarted
   options: Pick<AcpStructuredOptions, 'concreteModelId'>

@@ -1,5 +1,8 @@
 import type { z } from 'zod'
-import type { WorktreeCreateTiming, WorktreeCreateTimingPhase } from '../../../shared/worktree/create-types'
+import type {
+  WorktreeCreateTiming,
+  WorktreeCreateTimingPhase
+} from '../../../shared/worktree/create-types'
 import {
   WORKTREE_CREATE_PHASES,
   type WorkspaceCreateEntryPoint,

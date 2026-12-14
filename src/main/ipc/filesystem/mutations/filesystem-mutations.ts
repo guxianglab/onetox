@@ -115,11 +115,7 @@ export function registerFilesystemMutationHandlers(
       })
       await mkdir(dirname(destinationPath), { recursive: true })
       // Keep deconflicted copy destinations exclusive against late collisions.
-      await copyFile(
-        sourcePath,
-        destinationPath,
-        constants.COPYFILE_EXCL
-      )
+      await copyFile(sourcePath, destinationPath, constants.COPYFILE_EXCL)
     }
   )
 

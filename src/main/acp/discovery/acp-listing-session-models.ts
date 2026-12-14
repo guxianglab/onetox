@@ -105,9 +105,7 @@ export async function readSessionModels(
   if (!deletes && !listing.argsInSessionFolder && !listing.discardSession) {
     throw new Error(`${spec.agent} cannot delete a session, so it lists its models only in chats`)
   }
-  const auth = authContext
-    ? acpSessionAuthOptions(spec, initialized, authContext.env)
-    : undefined
+  const auth = authContext ? acpSessionAuthOptions(spec, initialized, authContext.env) : undefined
   const started = await startListingSession(connection, workspace, operation, auth)
   onSessionStarted?.(started.sessionId)
   let stopped = false

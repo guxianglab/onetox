@@ -6,10 +6,7 @@ import {
 } from '../agent-status/transport/agent-status-legacy-adapter'
 import type { AgentStatusLegacyIngressCaller } from '../agent-status/transport/agent-status-legacy-ingress-manifest'
 import type { AgentHookEventPayload, ToolSnapshot } from './listener-event'
-import {
-  deletePaneScopedCacheEntry,
-  movePaneScopedMapEntries
-} from './pane-scoped-cache-entries'
+import { deletePaneScopedCacheEntry, movePaneScopedMapEntries } from './pane-scoped-cache-entries'
 import type { HookRootAttempt } from './presence/hook-process-root-evidence'
 import {
   moveOpenCodeSessionBindings,

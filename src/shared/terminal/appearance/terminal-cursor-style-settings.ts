@@ -21,9 +21,7 @@ export function normalizeTerminalCursorStyleDefault(
   return {
     // Migrate the inherited bar default once, preserving later explicit choices.
     terminalCursorStyle:
-      defaultedToBlock && isTerminalCursorStyle(cursorStyle)
-        ? cursorStyle
-        : 'block',
+      defaultedToBlock && isTerminalCursorStyle(cursorStyle) ? cursorStyle : 'block',
     terminalCursorStyleDefaultedToBlock: true
   }
 }

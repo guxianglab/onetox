@@ -56,7 +56,8 @@ it.each<Scenario>([
     ...agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: SESSION })),
     provider: scenario.agent
   }
-  const create = vi.fn<StructuredAgentSessionHost['create']>().mockResolvedValue({    ok: false,
+  const create = vi.fn<StructuredAgentSessionHost['create']>().mockResolvedValue({
+    ok: false,
     refusal: refuse(
       'agent_session_operation_invalid',
       { reason: 'requestMalformed' },

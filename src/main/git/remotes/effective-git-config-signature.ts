@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { BoundedMap } from '../../../shared/collections/bounded-map'
-import { readLocalGitConfigSignature, type LocalGitConfigContext } from '../../../shared/git/config/local-git-config-signature'
+import {
+  readLocalGitConfigSignature,
+  type LocalGitConfigContext
+} from '../../../shared/git/config/local-git-config-signature'
 import { parseIncludedConfigPaths } from '../../../shared/git/config/local-git-config-include-parser'
 import {
   gitConfigEnvSignatureKey,

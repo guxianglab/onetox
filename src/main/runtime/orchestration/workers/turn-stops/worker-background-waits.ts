@@ -141,8 +141,8 @@ export class WorkerBackgroundWaits {
             from: worker.from,
             reason: 'errored',
             turnStartedAt: row.turnStartedAt,
-            lastOutput: row.lastAssistantMessage,
-                }
+            lastOutput: row.lastAssistantMessage
+          }
         },
         this.deps
       )

@@ -27,9 +27,6 @@ export async function readWorktreeGitUnlessWslStopped<T>(
 }
 
 /** WSL wake distros are gone; callers use this only to decide a wake that no longer exists. */
-export async function wslWakeDistrosForWorktree(
-  _store: Store,
-  _path: string
-): Promise<string[]> {
+export async function wslWakeDistrosForWorktree(_store: Store, _path: string): Promise<string[]> {
   return []
 }

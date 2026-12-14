@@ -90,7 +90,7 @@ describe('orchestration.brief RPC and CLI command', () => {
     })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
       cliCommand: 'orca',
-      runsOnNativeWindows: true,
+      runsOnNativeWindows: true
     })
     vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) => {
       if (handle === 'term_worker') {
@@ -353,5 +353,4 @@ describe('orchestration.brief RPC and CLI command', () => {
     )
     expect(assigneeRead.fetchedAt).toEqual(expect.any(String))
   })
-
 })

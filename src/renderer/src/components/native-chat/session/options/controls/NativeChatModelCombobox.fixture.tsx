@@ -81,4 +81,8 @@ export const opencode2TooOld = picker(opencode2Choices, opencode2Update('idle'))
 export const opencode2Updating = picker(opencode2Choices, opencode2Update('running'))
 export const opencode2UpdateFailed = picker(opencode2Choices, opencode2Update('failed'))
 export const opencode2ManualUpdate = picker(opencode2Choices, opencode2Update('idle', false))
-export const opencode2TooOldTooltip = picker(opencode2Choices, opencode2Update('idle'), hoverModelName)
+export const opencode2TooOldTooltip = picker(
+  opencode2Choices,
+  opencode2Update('idle'),
+  hoverModelName
+)

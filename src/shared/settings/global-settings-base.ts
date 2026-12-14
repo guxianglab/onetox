@@ -58,8 +58,7 @@ type DesktopWindowSettings = {
 }
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */
-export type GlobalSettingsBase =
-  PairingInterfaceSettings &
+export type GlobalSettingsBase = PairingInterfaceSettings &
   DefaultWorktreeHostSettings &
   UncHostGlobalSettings &
   TerminalDividerSettings &
@@ -106,8 +105,7 @@ export type GlobalSettingsBase =
   WslDriveLegacyGitSetting & {
     /** Experimental: download and run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean
-  } &
-  WslBridgeRemovalNoticeSetting & {
+  } & WslBridgeRemovalNoticeSetting & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     providerAccountOrder?: ProviderAccountOrder

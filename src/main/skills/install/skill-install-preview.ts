@@ -20,7 +20,6 @@ import {
   type SkillProviderRootOverrides
 } from '../providers/skill-provider-destinations'
 
-
 export type ManagementDependencies = {
   authority: SkillInstallDestinationAuthority
   stateDirectory: string

@@ -127,8 +127,7 @@ export function normalizeTerminalTitle(title: string): string {
 
 function hasPermissionTitleSegment(title: string): boolean {
   return getWrapperTitleSegments(title).some(
-    (segment) =>
-      containsLegacyAgentName(segment) && STRONG_PERMISSION_KEYWORDS_RE.test(segment)
+    (segment) => containsLegacyAgentName(segment) && STRONG_PERMISSION_KEYWORDS_RE.test(segment)
   )
 }
 

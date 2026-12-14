@@ -14,10 +14,7 @@ import {
 } from '../../../../shared/file-access/cross-platform-path'
 import { mapWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
 import { getWorktreeMirrorDistro } from '../../../workspaces/execution-host/project-runtime-git-options'
-import {
-  computeWorkspaceRoot,
-  getWorktreePathSettings
-} from '../paths/worktree-logic'
+import { computeWorkspaceRoot, getWorktreePathSettings } from '../paths/worktree-logic'
 import { shouldEmitBoundedWarning } from '../bounded-warning-dedupe'
 import { resolveWorktreeCommonGitDirectory } from './worktree-common-git-directory'
 import type {

@@ -6,9 +6,7 @@ import {
   isWindowsAbsolutePathLike,
   resolveRuntimePath
 } from '../../../../shared/file-access/cross-platform-path'
-import {
-  resolveWslRepoWorktreeBasePath
-} from '../../../../shared/file-access/wsl-paths'
+import { resolveWslRepoWorktreeBasePath } from '../../../../shared/file-access/wsl-paths'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
 
 type WorktreeBasePathRepo = Pick<Repo, 'path' | 'worktreeBasePath'>

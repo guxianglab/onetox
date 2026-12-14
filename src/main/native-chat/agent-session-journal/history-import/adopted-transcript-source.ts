@@ -40,7 +40,9 @@ export async function assertAdoptedSourceIdentity(
     throw new Error('This conversation belongs to another directory.')
   }
   // Create resolves a sub-folder conversation's source to that folder, so the import matches exactly.
-  if ((await adoptedSourceFolder(source.workspaceCwd, actual.cwd, signal)) !== source.workspaceCwd) {
+  if (
+    (await adoptedSourceFolder(source.workspaceCwd, actual.cwd, signal)) !== source.workspaceCwd
+  ) {
     throw otherFolderRefusal()
   }
 }

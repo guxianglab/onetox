@@ -11,9 +11,7 @@ export type JournalSqlWriteRequest = {
   urgent?: true
   command: Exclude<
     JournalSqlRequest['command'],
-    | { type: 'close' }
-    | { type: 'promote' }
-    | { type: 'start-deferred-indexes' }
+    { type: 'close' } | { type: 'promote' } | { type: 'start-deferred-indexes' }
   >
 }
 export type JournalSqlCommitResponse = Extract<

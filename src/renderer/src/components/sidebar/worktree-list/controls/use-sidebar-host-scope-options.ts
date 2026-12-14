@@ -33,7 +33,14 @@ export function useSidebarHostScopeOptions(): {
       runtimeStatusByEnvironmentId,
       hostLabelOverrides
     })
-  }, [repos, settings, runtimeEnvironments, runtimeStatusByEnvironmentId, hostLabelOverrides, language])
+  }, [
+    repos,
+    settings,
+    runtimeEnvironments,
+    runtimeStatusByEnvironmentId,
+    hostLabelOverrides,
+    language
+  ])
   const hostScopeOptions = useMemo(() => buildSidebarHostScopeOptions(hostOptions), [hostOptions])
 
   return { hostOptions, hostScopeOptions }

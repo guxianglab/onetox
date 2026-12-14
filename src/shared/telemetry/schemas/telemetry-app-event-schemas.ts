@@ -79,13 +79,7 @@ export const appStarredOrcaSchema = lazyZodSchema(() =>
   z
     .object({
       source: lazyZodSchema(() =>
-        z.enum([
-          'star_nag',
-          'agent_value_moment',
-          'onboarding_completed',
-          'settings',
-          'landing'
-        ])
+        z.enum(['star_nag', 'agent_value_moment', 'onboarding_completed', 'settings', 'landing'])
       ),
       nth_repo_added: nthRepoAddedSchema
     })

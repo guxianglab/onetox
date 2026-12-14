@@ -11,10 +11,7 @@ import {
   selectBrowserProfile
 } from '../cookies/sources/browser-cookie-detection'
 import { isSafeBrowserProfileDirectory } from '../cookies/sources/browser-cookie-source-profiles'
-import {
-  importCookiesCategory,
-  importHistoryCategory
-} from './browser-data-import-categories'
+import { importCookiesCategory, importHistoryCategory } from './browser-data-import-categories'
 
 const inFlightImports = new Set<string>()
 
@@ -98,13 +95,7 @@ export async function importBrowserDataFromBrowser(
     const cookiesTask = (async () => {
       if (cookies) {
         categories.cookies = await runIsolated(
-          () =>
-            importCookiesCategory(
-              browser,
-              request.profileId,
-              getSharedKey,
-              deps.signal
-            ),
+          () => importCookiesCategory(browser, request.profileId, getSharedKey, deps.signal),
           (error) => ({ status: 'error', importedCookies: 0, skippedCookies: 0, error })
         )
       }

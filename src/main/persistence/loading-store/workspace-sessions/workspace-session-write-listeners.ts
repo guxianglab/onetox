@@ -70,10 +70,7 @@ export function notifyWorkspaceSessionWritten(
   // Refile views before listeners project the updated session.
   const refiled = refileHeldLayouts(runtime)
   // A refiled view can move between any of the partition's workspaces, reordering beyond the reported ones.
-  const scoped =
-    workspaces !== undefined &&
-    hostId !== undefined &&
-    !refiled.has(hostId)
+  const scoped = workspaces !== undefined && hostId !== undefined && !refiled.has(hostId)
   for (const listener of runtime.workspaceSessionWriteListeners) {
     if (scoped) {
       listener(hostId, workspaces, refs)

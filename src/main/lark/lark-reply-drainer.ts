@@ -1,5 +1,8 @@
 // Drains filled Feishu/Lark rows from Orca's shared journal reply outbox with bounded backoff retry.
-import type { JournalConnectorReplyOutcome, JournalConnectorReplyRow } from '../../shared/agent-session/journal/journal-connector-reply'
+import type {
+  JournalConnectorReplyOutcome,
+  JournalConnectorReplyRow
+} from '../../shared/agent-session/journal/journal-connector-reply'
 import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
 import { deliverLarkAnswer, type LarkDeliveryTarget } from './lark-bridge-delivery'
 import { parseLarkConversationExternalId } from './lark-message-text'

@@ -114,11 +114,7 @@ export function createRendererShutdownCheckpointService(
       try {
         for (const { state: windowState, hostId, view } of capture.sessions) {
           // The same boundary as every window save: no teammates' partition, no view's entries.
-          const state = windowSessionWrite(
-            hostId,
-            windowState,
-            store.getWorkspaceSession(hostId)
-          )
+          const state = windowSessionWrite(hostId, windowState, store.getWorkspaceSession(hostId))
           if (state) {
             store.stageWorkspaceSessionBeforeUnload(
               ORCA_LAYOUT_OWNER_IS_MAIN

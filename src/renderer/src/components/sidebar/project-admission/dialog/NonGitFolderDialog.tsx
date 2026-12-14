@@ -51,14 +51,7 @@ const NonGitFolderDialog = React.memo(function NonGitFolderDialog() {
       )
     }
     closeModal()
-  }, [
-    addNonGitFolder,
-    closeModal,
-    displayName,
-    folderPath,
-    runtimeEnvironmentId,
-    modalData
-  ])
+  }, [addNonGitFolder, closeModal, displayName, folderPath, runtimeEnvironmentId, modalData])
 
   const handleOpenChange = useCallback(
     (open: boolean) => {

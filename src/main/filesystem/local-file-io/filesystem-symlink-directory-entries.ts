@@ -15,9 +15,7 @@ export function classifyFilesystemDirectoryEntries(
     let isDirectory = !isSymlink && entry.isDirectory()
     if (isSymlink && followSymlinks) {
       try {
-        isDirectory = (
-          await stat((await authorize(join(dirPath, entry.name))))
-        ).isDirectory()
+        isDirectory = (await stat(await authorize(join(dirPath, entry.name)))).isDirectory()
       } catch {
         // Broken or unauthorized targets remain file-like.
       }

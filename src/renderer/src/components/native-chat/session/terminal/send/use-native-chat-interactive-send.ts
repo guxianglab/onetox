@@ -121,11 +121,7 @@ export function useNativeChatInteractiveSend(
         onDeliverySettled?.(delivered)
       }
       const handle: NativeChatSendHandle = stepsAnswer
-        ? sendNativeChatAskAnswer(
-            targetPtyId,
-            buildAskAnswerKeys(prompt, selections),
-            onSettled
-          )
+        ? sendNativeChatAskAnswer(targetPtyId, buildAskAnswerKeys(prompt, selections), onSettled)
         : sendNativeChatMessage(targetPtyId, formatAskAnswer(prompt, selections), {
             onDeliverySettled: onSettled
           })

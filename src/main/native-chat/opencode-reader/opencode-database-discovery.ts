@@ -1,8 +1,5 @@
 import { basename, join } from 'node:path'
-import {
-  wslGatedReaddir,
-  wslGatedStat
-} from '../transcript-filesystem/wsl-transcript-fs-access'
+import { wslGatedReaddir, wslGatedStat } from '../transcript-filesystem/wsl-transcript-fs-access'
 import { WslTranscriptFsError } from '../transcript-filesystem/wsl-transcript-fs-error'
 import {
   resolveOpenCodeDataDirectory,

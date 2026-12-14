@@ -130,7 +130,9 @@ export function isGitAutoMaintenanceDisabled(configOutput: string): boolean {
 
 /** Choose path syntax before deriving the common dir; choosing after it would derive . instead. */
 function gitCommonDirForMainProcess(commonDir: string): string {
-  return (isWindowsAbsolutePathLike(commonDir) ? win32 : posix).dirname(refsDirectoryForMainProcess(commonDir))
+  return (isWindowsAbsolutePathLike(commonDir) ? win32 : posix).dirname(
+    refsDirectoryForMainProcess(commonDir)
+  )
 }
 
 export type LocalRepoRefMaintenanceTargetArgs = {

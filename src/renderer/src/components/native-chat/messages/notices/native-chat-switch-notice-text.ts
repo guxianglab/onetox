@@ -12,10 +12,7 @@ import type { NativeChatNoticeLook } from '../../../../../../shared/native-chat/
 import { nativeChatPermissionModeLabel } from '../../session/options/controls/native-chat-permission-mode-labels'
 
 export function nativeChatSwitchNoticeText(
-  look: Extract<
-    NativeChatNoticeLook,
-    { kind: 'model-fallback' | 'permission-next-message' }
-  >,
+  look: Extract<NativeChatNoticeLook, { kind: 'model-fallback' | 'permission-next-message' }>,
   t: Translate
 ): string {
   if (look.kind === 'permission-next-message') {

@@ -26,10 +26,7 @@ export function readAgentSessionUnavailable(value: unknown): AgentSessionUnavail
   }
 }
 
-export function agentSessionSignInCopyId(
-  provider: string,
-  _account?: AgentSessionAccountKind
-) {
+export function agentSessionSignInCopyId(provider: string, _account?: AgentSessionAccountKind) {
   const signIn = agentSessionSetupFor(provider)
   return signIn && 'slashCommand' in signIn
     ? 'interactiveAgentNotSignedIn'

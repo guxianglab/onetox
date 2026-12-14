@@ -21,9 +21,7 @@ export type LocalGitObjectQuarantine = {
 }
 
 /** `objects/` in Git's spelling. */
-export async function localGitObjectsDirectory(
-  commonDir: string
-): Promise<GitObjectsDirectory> {
+export async function localGitObjectsDirectory(commonDir: string): Promise<GitObjectsDirectory> {
   return {
     hostPath: pathApiForGitPath(commonDir).join(commonDir, 'objects'),
     gitPath: pathApiForGitPath(commonDir).join(commonDir, 'objects')

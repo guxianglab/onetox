@@ -94,10 +94,7 @@ export type AcpLaunchAccount = {
   /** False for a launch that signs in some other way (a key, gcloud), which no saved account names. */
   usedBy?(launch: { spec: AcpLaunchSpec }): boolean
   /** Billing/auth identity stored on `launchedAccount.accountId` for usage-limit attribution. */
-  launchedId?(
-    launch: { spec: AcpLaunchSpec },
-    accountKey: string | undefined
-  ): string | undefined
+  launchedId?(launch: { spec: AcpLaunchSpec }, accountKey: string | undefined): string | undefined
   /** A chat's process spawned on `key` (none: on a login no saved account names); `prepared` when
    *  its preparation said so. */
   spawned?(

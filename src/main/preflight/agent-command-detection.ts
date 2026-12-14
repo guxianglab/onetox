@@ -25,7 +25,5 @@ export async function detectAgentCommandsOnHost(
     buildLocalPreflightEnv()?.PATH,
     { skipPathSearch: true }
   )
-  return new Set(
-    commands.filter((cmd) => onPathCommands.has(cmd) || installDirCommands.has(cmd))
-  )
+  return new Set(commands.filter((cmd) => onPathCommands.has(cmd) || installDirCommands.has(cmd)))
 }

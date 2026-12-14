@@ -12,7 +12,6 @@ import {
 import { usageLimitCutLaunch } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch'
 import type { AutomaticSwitchAdapter, AutomaticSwitchProvider } from './automatic-switch-adapter'
 
-
 export const automaticSwitchOutMarker = (cutId: string, accountId: string): string =>
   `${cutId}:out:${accountId}`
 

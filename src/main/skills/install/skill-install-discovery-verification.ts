@@ -23,10 +23,7 @@ function unreadableRootPaths(discovery: SkillDiscoveryResult): Set<string> {
 }
 
 /** Verify only roots that answered after install; retained pre-install scans prove no new bytes. Any answered co-owning root still suffices. */
-function isAnsweredSkill(
-  skill: DiscoveredSkill,
-  unreadableRoots: ReadonlySet<string>
-): boolean {
+function isAnsweredSkill(skill: DiscoveredSkill, unreadableRoots: ReadonlySet<string>): boolean {
   if (unreadableRoots.size === 0) {
     return true
   }

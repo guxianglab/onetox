@@ -7,10 +7,7 @@ import type { BinderSessionRow, OpenCodeSessionCursor } from '../opencode-binder
 const OPENCODE_SQLITE_BUSY_TIMEOUT_MS = 1_500
 
 /** Materialize the read synchronously; the database closes before this function returns. */
-function readOpenCodeDatabase<T>(args: {
-  dbPath: string
-  read: (db: SyncDatabase) => T
-}): T {
+function readOpenCodeDatabase<T>(args: { dbPath: string; read: (db: SyncDatabase) => T }): T {
   const db = new SyncDatabase(args.dbPath, {
     readonly: true,
     fileMustExist: true,

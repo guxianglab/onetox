@@ -199,11 +199,7 @@ export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntime
           // dsh paints its draft at once and OpenCode once a file stat resolves; other gated retries
           // require two consecutive gone reads so a single mid-repaint frame does not abort
           // the retry budget.
-          if (
-            readsDshDraft ||
-            openCode ||
-            (gatedResubmits > 0 && ++consecutiveGoneReads >= 2)
-          ) {
+          if (readsDshDraft || openCode || (gatedResubmits > 0 && ++consecutiveGoneReads >= 2)) {
             return resubmits
           }
           continue

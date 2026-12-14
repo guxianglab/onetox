@@ -9,9 +9,7 @@ export type WslSessionContext = {
 }
 
 /** Windows-only: a guest path is only a WSL UNC on win32. */
-function parseWslPath(
-  windowsPath: string
-): ReturnType<typeof parseWslUncPath> {
+function parseWslPath(windowsPath: string): ReturnType<typeof parseWslUncPath> {
   if (process.platform !== 'win32') {
     return null
   }

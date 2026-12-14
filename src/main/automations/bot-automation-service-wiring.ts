@@ -78,10 +78,7 @@ export function botAutomationServiceOptions(runtime: OrcaRuntimeService) {
 }
 
 /** Bots' waits and Look around, on the runtime's scheduler. */
-export function bindBotAutomations(
-  service: AutomationService,
-  runtime: OrcaRuntimeService
-): void {
+export function bindBotAutomations(service: AutomationService, runtime: OrcaRuntimeService): void {
   service.once = runtimeBotWaits(runtime)
   runtime.inAutomationLane = (automationId, operation) =>
     service.runInAutomationLane(automationId, operation)

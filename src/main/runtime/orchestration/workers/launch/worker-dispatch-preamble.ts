@@ -57,9 +57,7 @@ function dispatchIdentityLines(params: PreambleParams): string {
 }
 
 function windowsSandboxLine(cli: string, runsOnNativeWindows: boolean | undefined): string {
-  return runsOnNativeWindows
-    ? `${windowsSandboxCliEscalationRule(cli, 'worker_done')}\n`
-    : ''
+  return runsOnNativeWindows ? `${windowsSandboxCliEscalationRule(cli, 'worker_done')}\n` : ''
 }
 
 // Chat mail arrives directly; terminal workers need the check syntax so they never guess `check --from`.

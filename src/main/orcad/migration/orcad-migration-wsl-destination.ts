@@ -19,9 +19,7 @@ export function servesWslMovedPaneHistory(env: NodeJS.ProcessEnv = process.env):
   return env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
 }
 
-export function assertOrcadMigrationSourceServedHere(
-  source: OrcadMigrationManifestSource
-): void {
+export function assertOrcadMigrationSourceServedHere(source: OrcadMigrationManifestSource): void {
   if (!isOrcadMigrationLocalWslSource(source)) {
     return
   }

@@ -1,4 +1,3 @@
-
 export type TaskViewPresetId = 'all' | 'issues' | 'review' | 'my-issues' | 'my-prs' | 'prs'
 
 export type OpenInApplication = {

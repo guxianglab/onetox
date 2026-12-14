@@ -1,4 +1,3 @@
-
 export const TASK_SOURCE_CONTEXT_RUNTIME_CAPABILITY = 'task-source-context.v1' as const
 export const GITHUB_CANONICAL_DETAILS_RUNTIME_CAPABILITY = 'github.canonical-details.v1' as const
 export const GITHUB_EXACT_DETAILS_READ_INTENT_RUNTIME_CAPABILITY =

@@ -121,4 +121,4 @@ export const BOT_TEMPLATES_PERSONAL: readonly BotTemplate[] = [
       'Today: ORC-702, review #4130.'
     ]
   }
-];
+]

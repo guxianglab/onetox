@@ -10,9 +10,7 @@ async function getOpenCodeGoCredentialsStatus(): Promise<{ apiKeyConfigured: boo
   return { apiKeyConfigured: await hasOpenCodeGoApiKey() }
 }
 
-export function registerOpenCodeGoCredentialsHandlers(
-  ipc: IpcHandleRegistrar = ipcMain
-): void {
+export function registerOpenCodeGoCredentialsHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle('opencodeGoCredentials:getStatus', () => getOpenCodeGoCredentialsStatus())
   ipc.handle('opencodeGoCredentials:saveApiKey', async (_event, key: unknown) => {
     if (typeof key !== 'string') {

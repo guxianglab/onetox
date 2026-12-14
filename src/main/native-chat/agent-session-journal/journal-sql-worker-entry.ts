@@ -34,11 +34,7 @@ if (
 }
 const port = parentPort
 const stateDirectory: string = workerData.stateDirectory
-const CONTROL_COMMANDS = new Set([
-  'close',
-  'promote',
-  'start-deferred-indexes'
-])
+const CONTROL_COMMANDS = new Set(['close', 'promote', 'start-deferred-indexes'])
 let db: Database.Database | undefined
 let batch: JournalSqlBatch | undefined
 let commands: JournalSqlCommand | undefined

@@ -117,8 +117,7 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
     }
     return {
       event,
-      onAccepted: () =>
-        bindOpenCodeTuiSession(this.state, source, body, event?.providerSession?.id)
+      onAccepted: () => bindOpenCodeTuiSession(this.state, source, body, event?.providerSession?.id)
     }
   }
 

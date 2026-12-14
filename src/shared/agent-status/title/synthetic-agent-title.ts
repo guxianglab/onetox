@@ -10,9 +10,7 @@ export type SyntheticAgentTitleProfile = {
   synthesizeWorkingTitle?: boolean
 }
 
-export const SYNTHETIC_AGENT_TITLE_AGENTS = [
-  'opencode'
-] as const satisfies readonly TuiAgent[]
+export const SYNTHETIC_AGENT_TITLE_AGENTS = ['opencode'] as const satisfies readonly TuiAgent[]
 
 export const SYNTHETIC_AGENT_TITLE_PROFILES: Record<string, SyntheticAgentTitleProfile> = {
   opencode: {

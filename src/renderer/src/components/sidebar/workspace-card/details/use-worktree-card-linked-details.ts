@@ -1,6 +1,9 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { getReadonlyWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
-import type { WorktreeCardIssueDisplay, WorktreeCardLinearIssueDisplay } from '../metadata/worktree-card-meta-types'
+import type {
+  WorktreeCardIssueDisplay,
+  WorktreeCardLinearIssueDisplay
+} from '../metadata/worktree-card-meta-types'
 import {
   coerceWorktreeCardVisibleTitle,
   getWorktreeCardTitleDisplay

@@ -133,9 +133,10 @@ export type BotAccessConfirmRow =
 
 /** The access confirm's tone and rows. `high` (red) when the setup reaches far: Full access, or a
  *  starting mode this side can't read (it may never ask); else `medium` (amber). */
-export function botAccessConfirm(input: {
-  permission: BotStartingPermission
-}): { tone: 'high' | 'medium'; rows: BotAccessConfirmRow[] } {
+export function botAccessConfirm(input: { permission: BotStartingPermission }): {
+  tone: 'high' | 'medium'
+  rows: BotAccessConfirmRow[]
+} {
   const { mode } = input.permission
   const tone = mode === 'full-access' || mode === null ? 'high' : 'medium'
   return {

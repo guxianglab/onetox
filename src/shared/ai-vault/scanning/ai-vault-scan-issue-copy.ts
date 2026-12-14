@@ -32,10 +32,8 @@ export function aiVaultScanIssueText(
   values: TemplateValues = {}
 ): AiVaultScanIssueText {
   // One pass so a param containing "{{detail}}" stays verbatim.
-  const message = AI_VAULT_SCAN_ISSUE_COPY[code].replace(
-    /\{\{(\w+)\}\}/g,
-    (slot, name: string) =>
-      name === 'detail' ? (values.detail ?? '') : String(values.params?.[name] ?? slot)
+  const message = AI_VAULT_SCAN_ISSUE_COPY[code].replace(/\{\{(\w+)\}\}/g, (slot, name: string) =>
+    name === 'detail' ? (values.detail ?? '') : String(values.params?.[name] ?? slot)
   )
   return {
     message,

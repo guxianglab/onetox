@@ -39,7 +39,8 @@ type UrlResolveResult = {
 
 export function isLocalBrowserProfileSession(candidate: Session): boolean {
   return (
-    browserRouteSessionRegistry.getPartitionForSession(candidate) === null &&    browserSessionRegistry.profileIdForSession(candidate) !== null
+    browserRouteSessionRegistry.getPartitionForSession(candidate) === null &&
+    browserSessionRegistry.profileIdForSession(candidate) !== null
   )
 }
 

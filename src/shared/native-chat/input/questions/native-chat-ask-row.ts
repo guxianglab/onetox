@@ -22,8 +22,7 @@ export function isNativeChatAskCall(block: NativeChatBlock): boolean {
   return (
     isToolCallBlock(block) &&
     block.state !== 'failed' &&
-    (isAskUserQuestionTool(block.name) ||
-      block.name === CODEX_ASYNC_QUESTION_TOOL )
+    (isAskUserQuestionTool(block.name) || block.name === CODEX_ASYNC_QUESTION_TOOL)
   )
 }
 

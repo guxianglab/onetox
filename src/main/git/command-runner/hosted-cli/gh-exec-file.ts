@@ -61,10 +61,7 @@ function nonInteractiveGhEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.Proce
   }
 }
 
-function ghRateLimitScope(
-  args: readonly string[],
-  options: GhExecOptions
-): string {
+function ghRateLimitScope(args: readonly string[], options: GhExecOptions): string {
   // Explicit argv hosts determine the actual request and therefore its breaker scope.
   const host =
     explicitGhHostname(args) ??
@@ -178,23 +175,19 @@ export async function ghExecFileWithScopeAsync(
         { signal: options.signal, timeoutMs, urgent: !idempotent },
         (remainingMs) =>
           // gh may be a shim chain; terminate the whole tree so descendants cannot outlive the deadline.
-          execFileCaptureToTermination(
-            command.binary,
-            command.args,
-            {
-              cwd: command.cwd,
-              encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
-              maxBuffer: options.maxBuffer,
-              timeout: remainingMs,
-              env: nonInteractiveGhEnv(withConfiguredProxyEnv(boundEnv ?? options.env)),
-              signal: options.signal,
-              stdin: options.stdin,
-              // gh holds no mutation fence, so a lost worker ends its lifetime as a termination does.
-              onChildTerminated: lifetime?.capture(),
-              workerLossEndsLifetime: true,
-              onDeadlineKill: () => logHostedCliDeadlineKill('gh', command.binary, args, timeoutMs)
-            }
-          )
+          execFileCaptureToTermination(command.binary, command.args, {
+            cwd: command.cwd,
+            encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
+            maxBuffer: options.maxBuffer,
+            timeout: remainingMs,
+            env: nonInteractiveGhEnv(withConfiguredProxyEnv(boundEnv ?? options.env)),
+            signal: options.signal,
+            stdin: options.stdin,
+            // gh holds no mutation fence, so a lost worker ends its lifetime as a termination does.
+            onChildTerminated: lifetime?.capture(),
+            workerLossEndsLifetime: true,
+            onDeadlineKill: () => logHostedCliDeadlineKill('gh', command.binary, args, timeoutMs)
+          })
       )
       if (lifetime) {
         await lifetime.waitPending(options.signal)

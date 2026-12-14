@@ -34,7 +34,7 @@ export async function executePtySpawn(
   const args = ctx.args
   let awaitingAnotherStart = false
   // A terminal start proves its distro started only if it began after any stop of it.
-    try {
+  try {
     if (facts.preAllocatedHandle) {
       ctx.deps.trustedTerminalHandleEnv.add(facts.preAllocatedHandle)
     }
@@ -254,7 +254,7 @@ export async function executePtySpawn(
           ? translatedSnapshotSeq + providerSnapshotLead(ctx.result.providerSequence)
           : undefined)
     }
-      const spawnedWslDistro =
+    const spawnedWslDistro =
       ctx.result.wslDistro === undefined ? ctx.expectedWslDistro : ctx.result.wslDistro
     ctx.deps.runtime?.preparePtyExecutionContext?.(ctx.result.id, spawnedWslDistro)
     ctx.spawnTiming?.mark('provider_spawn')

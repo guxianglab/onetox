@@ -51,4 +51,3 @@ export function registerLazyBrowserGrabHandlers(): void {
     registerBrowserGrabHandlers(ipc)
   })
 }
-

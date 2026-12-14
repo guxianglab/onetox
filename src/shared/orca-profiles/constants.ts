@@ -61,8 +61,7 @@ export function getDefaultSettings(homedir: string): GlobalSettings {
         typeof process !== 'undefined' && process.platform === 'win32' ? 'done' : undefined,
       terminalInactivePaneOpacity: DEFAULT_TERMINAL_INACTIVE_PANE_OPACITY,
       terminalRightClickToPaste: getDefaultTerminalRightClickToPaste(),
-      notifications: getDefaultNotificationSettings(),
-
+      notifications: getDefaultNotificationSettings()
     })
   )
 }
@@ -95,7 +94,7 @@ export function getDefaultPersistedState(homedir: string): PersistedState {
     automations: [],
     automationRuns: [],
     onboarding: getDefaultOnboardingState(),
-    featureInteractionTelemetryBuckets: {},
+    featureInteractionTelemetryBuckets: {}
   }
 }
 

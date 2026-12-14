@@ -189,7 +189,10 @@ export class StructuredAgentSessionStatusFeed {
   ): void {
     const record = this.deps.getConversation(sessionId)
     this.retireSettledChildrenOnNewTurn(sessionId, session, projection.acceptedSendKey)
-    const usageLimitContinue = this.deps.readUsageLimitContinue?.(sessionId, projection.usageLimitCut)
+    const usageLimitContinue = this.deps.readUsageLimitContinue?.(
+      sessionId,
+      projection.usageLimitCut
+    )
     const rawSummary = structuredAgentSessionStatusSummary({
       sessionId,
       session,
@@ -217,7 +220,10 @@ export class StructuredAgentSessionStatusFeed {
         publication.work = projection.work ?? publication.work
       }
       if (!this.ownership.matchesLocation(sessionId, session.params.location)) {
-        this.sink(rawSummary, this.deps.rowRetired?.(sessionId) ? undefined : session.params.location)
+        this.sink(
+          rawSummary,
+          this.deps.rowRetired?.(sessionId) ? undefined : session.params.location
+        )
       }
       return
     }
@@ -228,7 +234,10 @@ export class StructuredAgentSessionStatusFeed {
     })
     if (summaryChanged) {
       if (!reportOnly || !this.ownership.matchesLocation(sessionId, session.params.location)) {
-        this.sink(rawSummary, this.deps.rowRetired?.(sessionId) ? undefined : session.params.location)
+        this.sink(
+          rawSummary,
+          this.deps.rowRetired?.(sessionId) ? undefined : session.params.location
+        )
       }
       this.broadcast({ type: 'status', session: rawSummary })
     }

@@ -11,10 +11,7 @@ import type { JournalSqlActivity } from './journal-sql-activity'
  * (`legacySource` is its state directory) between units, at the same idle boundary and pacing.
  */
 export function createJournalSqlMaintenance(
-  writer: Pick<
-    JournalSqlOwner,
-    'maintain' | 'startDeferredIndexes' | 'mutationGeneration'
-  >,
+  writer: Pick<JournalSqlOwner, 'maintain' | 'startDeferredIndexes' | 'mutationGeneration'>,
   readers: JournalSqlReaderPool,
   conversions: JournalBackgroundConversions,
   activity: JournalSqlActivity,

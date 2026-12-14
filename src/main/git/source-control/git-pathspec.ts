@@ -58,8 +58,7 @@ export function bulkPathspecCommands(
         : pathSource === 'git'
           ? `:(literal)${filePath}`
           : literalPathspec(filePath, worktreePath, options)
-    const cost =
-      finishedCommandLineLength([...leadingArgs, pathspec], worktreePath) - baseLength
+    const cost = finishedCommandLineLength([...leadingArgs, pathspec], worktreePath) - baseLength
     if (pathspecs.length > 0 && (pathspecs.length >= BULK_CHUNK_SIZE || length + cost > budget)) {
       commands.push([...leadingArgs, ...pathspecs])
       pathspecs = []

@@ -1,13 +1,4 @@
-import {
-  Copy,
-  ExternalLink,
-  FileText,
-  Globe,
-  History,
-  Quote,
-  Reply,
-  Search
-} from 'lucide-react'
+import { Copy, ExternalLink, FileText, Globe, History, Quote, Reply, Search } from 'lucide-react'
 import { startNativeChatReply } from '../../composer/reply/native-chat-reply-context'
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'

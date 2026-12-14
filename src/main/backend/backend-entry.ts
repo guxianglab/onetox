@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import { BackendBootstrapSchema, BACKEND_CAPABILITIES } from '../../shared/backend/backend-service-contract'
+import {
+  BackendBootstrapSchema,
+  BACKEND_CAPABILITIES
+} from '../../shared/backend/backend-service-contract'
 import { BACKEND_RUNTIME_RPC_LIMITS } from '../../shared/backend/backend-runtime-contract'
 import { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'

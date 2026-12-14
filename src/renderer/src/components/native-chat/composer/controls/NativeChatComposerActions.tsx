@@ -194,9 +194,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const attach = <NativeChatAttachButton disabled={attachDisabled} onAttach={onAttach} />
   if (launchPrompt) {
     return (
-      <div className="flex w-full items-center justify-between text-muted-foreground">
-        {attach}
-      </div>
+      <div className="flex w-full items-center justify-between text-muted-foreground">{attach}</div>
     )
   }
 

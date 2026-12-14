@@ -33,10 +33,7 @@ import type { DaemonRespawnReason } from '../adapter/daemon-pty-adapter-options'
 import { DaemonPtyRouter } from '../routing/daemon-pty-router'
 import { isHoldingForNewerProtocolDaemon } from '../routing/daemon-newer-protocol-hold'
 import { cleanupDaemonForProtocol } from '../../launch/daemon-protocol-cleanup'
-import {
-  runCoalescedDaemonRestart,
-  type RestartDaemonResult
-} from './daemon-restart-state'
+import { runCoalescedDaemonRestart, type RestartDaemonResult } from './daemon-restart-state'
 import {
   getDaemonPidPath,
   getDaemonSocketPath,

@@ -13,10 +13,7 @@ import { BotItemWorkerLinks } from './bot-item-worker-links'
 import { trackDispatchLinks, type TrackedBotItems } from './bot-item-dispatch-link-refs'
 import { dispatchStarter, dispatchStarterBotId } from './bot-item-dispatch-facts'
 import { botItemsFileExists, botItemsStoreFile } from './bot-items-input'
-import {
-  BotItemLinkJoin,
-  type BotItemAutomations
-} from './bot-items-link-join'
+import { BotItemLinkJoin, type BotItemAutomations } from './bot-items-link-join'
 import {
   readBotNeedsYouCounts,
   type BotItemsRemote,

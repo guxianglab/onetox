@@ -4,9 +4,7 @@ import { dropInheritedOrcaFishHistory } from '../../pty/history/fish-history-ses
 import { dropIncoherentCondaActivationEnv } from '../../pty/shell-startup/conda-activation-env'
 import { stripLegacyTerminalShimEnv } from '../../pty/shell-startup/legacy-terminal-shim-dir'
 import { seedStartupPromptSuppressionEnv } from '../../pty/shell-startup/shell-startup-prompt-suppression-env'
-import {
-  POSIX_SHELL_STARTUP_COMMAND_ENV
-} from '../../pty/shell-startup/posix-shell-startup-command'
+import { POSIX_SHELL_STARTUP_COMMAND_ENV } from '../../pty/shell-startup/posix-shell-startup-command'
 import { selectShellStartupFeatures } from '../../pty/shell-startup/shell-startup-features'
 import {
   injectHistoryEnv,

@@ -35,9 +35,7 @@ export function extractAssistantTextFromLine(line: string): string | undefined {
   }
   const nestedMessage = isRecord(record.message) ? record.message : undefined
   const role =
-    record.role ??
-    nestedMessage?.role ??
-    (record.type === 'assistant' ? 'assistant' : undefined)
+    record.role ?? nestedMessage?.role ?? (record.type === 'assistant' ? 'assistant' : undefined)
   if (role !== 'assistant') {
     return undefined
   }

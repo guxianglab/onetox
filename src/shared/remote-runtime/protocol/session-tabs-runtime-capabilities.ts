@@ -1,4 +1,3 @@
-
 // Complete split-parent placement agrees across headed/runtime-owned hosts; legacy clients must wait for the snapshot.
 export const SESSION_TABS_SPLIT_GROUP_PLACEMENT_RUNTIME_CAPABILITY =
   'session-tabs.split-group-placement.v1' as const

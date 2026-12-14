@@ -20,7 +20,9 @@ export function reportAgentShareFailure(failure: AgentShareFailure): void {
 type CloudReason = (typeof AGENT_SHARE_CLOUD_REASONS)[number]
 
 /** An Orca Cloud failure as a closed reason: its error code when it is one we name, else its status. */
-export function agentShareCloudReason(failure: Pick<SharedFailure, 'status' | 'error'>): CloudReason {
+export function agentShareCloudReason(
+  failure: Pick<SharedFailure, 'status' | 'error'>
+): CloudReason {
   const named = AGENT_SHARE_CLOUD_REASONS.find((reason) => reason === failure.error)
   if (named) {
     return named

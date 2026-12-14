@@ -35,7 +35,9 @@ beforeEach(() => {
     } as never
   )
   vi.spyOn(runtime, 'subscribeStructuredAgentAvailability').mockImplementation((read) => {
-    read(['opencode', 'opencode2', 'opencode'].map((agent) => ({ agent, state: 'available' as const })))
+    read(
+      ['opencode', 'opencode2', 'opencode'].map((agent) => ({ agent, state: 'available' as const }))
+    )
     return () => {}
   })
   dispatcher = new RpcDispatcher({
@@ -73,6 +75,9 @@ it('refuses a teammate’s new chat on an agent the owner’s + menu doesn’t o
 
 it('lets a teammate’s new chat through on an agent the owner’s + menu offers', async () => {
   // Past the gate the chat host isn't installed here, so the start fails later, for that reason alone.
-  const started = await asTeammate('bots.session.start', { botId: 'bot-shared', agent: 'opencode2' })
+  const started = await asTeammate('bots.session.start', {
+    botId: 'bot-shared',
+    agent: 'opencode2'
+  })
   expect(JSON.stringify(started)).not.toContain('agent_not_offered')
 })

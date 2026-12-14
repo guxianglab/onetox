@@ -68,8 +68,7 @@ export function createLocalFilesystemProvider(
   options: LocalFilesystemProviderOptions
 ): LocalFilesystemProvider {
   const { resolveAuthorizedPath } = options
-  const authorize = async (path: string) =>
-    resolveAuthorizedPath(path, options.requireStore())
+  const authorize = async (path: string) => resolveAuthorizedPath(path, options.requireStore())
   // Rename/delete act on the link itself; a copy destination is a new entry, never followed.
   const authorizeLink = async (path: string) =>
     resolveAuthorizedPath(path, options.requireStore(), { preserveSymlink: true })

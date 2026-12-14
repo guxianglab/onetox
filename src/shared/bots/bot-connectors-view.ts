@@ -1,6 +1,9 @@
 // `orca bot connectors`: per service, the tool a bot uses, who it acts as, whether it is signed in on
 // this computer, and whether Orca wakes it there; with the workspaces it is in, as refs.
-import { CONNECTOR_SOURCE_NAMES, type ConnectorSource } from '../connectors/external-conversation-link'
+import {
+  CONNECTOR_SOURCE_NAMES,
+  type ConnectorSource
+} from '../connectors/external-conversation-link'
 
 export type BotConnectorService = {
   source: ConnectorSource

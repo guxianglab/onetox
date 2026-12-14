@@ -20,10 +20,7 @@ import type {
   AutomationRunTargetResult
 } from '../ownership/run-target-resolution'
 import type { AutomationBotRunTarget } from '../bot-run-target'
-import {
-  canDispatchTo,
-  describeScheduledRefusal
-} from './dispatch-refusal'
+import { canDispatchTo, describeScheduledRefusal } from './dispatch-refusal'
 import {
   automationRunFailure,
   type AutomationRunFailure

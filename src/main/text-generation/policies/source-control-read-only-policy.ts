@@ -50,7 +50,10 @@ export function prepareSourceControlReadOnlyPlan(input: {
   const result = prepare()
   return {
     result,
-    processClosed: result.then(() => undefined, () => undefined)
+    processClosed: result.then(
+      () => undefined,
+      () => undefined
+    )
   }
 
   async function prepare(): Promise<CommitMessagePlan<GenerationArgument>> {

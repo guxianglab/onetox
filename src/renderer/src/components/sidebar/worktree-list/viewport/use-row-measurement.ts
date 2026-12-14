@@ -81,12 +81,7 @@ export function useVirtualRowMeasurementSync(args: {
     measureMountedRows()
     const frameId = window.requestAnimationFrame(measureMountedRows)
     return () => window.cancelAnimationFrame(frameId)
-  }, [
-    rowIndexByKey,
-    measureMountedRows,
-    virtualizer,
-    virtualization.smoothScrollRevision
-  ])
+  }, [rowIndexByKey, measureMountedRows, virtualizer, virtualization.smoothScrollRevision])
 
   useVirtualizedScrollAnchor({
     anchorRef: scrollAnchorRef,

@@ -6,8 +6,7 @@ type MacosUpgradeSupport = 'supported' | 'unsupported' | 'unknown'
 
 function isVenturaRequirement(minimumMacosVersion: unknown): boolean {
   return (
-    typeof minimumMacosVersion === 'string' &&
-    Number(minimumMacosVersion.split('.')[0] ?? 0) >= 13
+    typeof minimumMacosVersion === 'string' && Number(minimumMacosVersion.split('.')[0] ?? 0) >= 13
   )
 }
 

@@ -165,30 +165,28 @@ export function bindTerminalRuntimeStartupServices(
   services: Promise<WindowsDesktopStartupServices>
 ): void {
   if (process.platform === 'darwin' && !state.isServeMode) {
-    installProviderProcessHost(
-      async () => {
-        await state.localPtyProviderStartupReady
-        const primary = getProviderProcessHostClient()
-        if (!primary) {
-          return null
+    installProviderProcessHost(async () => {
+      await state.localPtyProviderStartupReady
+      const primary = getProviderProcessHostClient()
+      if (!primary) {
+        return null
+      }
+      let identity = primary.getDaemonIdentity()
+      if (identity === null) {
+        const lastIdentity = getCurrentDaemonLastAuthenticatedIdentity()
+        if (lastIdentity !== null && !lastIdentity.providerSpawn) {
+          return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
         }
-        let identity = primary.getDaemonIdentity()
-        if (identity === null) {
-          const lastIdentity = getCurrentDaemonLastAuthenticatedIdentity()
-          if (lastIdentity !== null && !lastIdentity.providerSpawn) {
-            return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
-          }
-          identity = (await connectedRelayClient(primary))?.getDaemonIdentity() ?? null
-          if (identity === null && lastIdentity?.providerSpawn) {
-            return primary
-          }
-        }
-        if (identity?.providerSpawn) {
+        identity = (await connectedRelayClient(primary))?.getDaemonIdentity() ?? null
+        if (identity === null && lastIdentity?.providerSpawn) {
           return primary
         }
-        return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
       }
-    )
+      if (identity?.providerSpawn) {
+        return primary
+      }
+      return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
+    })
   }
   // Chat agents run under the terminal daemon so they outlive a restart.
   if (!state.isServeMode) {

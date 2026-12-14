@@ -26,10 +26,7 @@ export const EVICTION_MARGIN_MS = 1_000
 /** Cover drain and supervised graceful exit within quit's deadline; supervisors own later tree cleanup.
  *  The former Claude ladder's supervised grace was supervisor-max + 500ms; keep that budget. */
 export const CHILD_EVICTION_TIMEOUT_MS =
-  SNAPSHOT_DRAIN_TIMEOUT_MS +
-  PROVIDER_SUPERVISOR_MAX_STOP_MS +
-  500 +
-  EVICTION_MARGIN_MS
+  SNAPSHOT_DRAIN_TIMEOUT_MS + PROVIDER_SUPERVISOR_MAX_STOP_MS + 500 + EVICTION_MARGIN_MS
 
 /** Bound duration while preserving rejection, unlike withTimeout alone. */
 async function withPhaseTimeout(run: () => Promise<void>, timeoutMs: number): Promise<void> {

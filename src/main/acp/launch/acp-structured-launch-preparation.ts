@@ -211,12 +211,9 @@ export async function currentAcpLaunchAccount<
         ? { ...launch, preparedDirectLoginRevision: directRevision }
         : launch
     if (needsPrepare && prepare) {
-      const again = await prepare(
-        next.env,
-        closedBeforeSpawn,
-        'chat',
-        next.envToDelete
-      ).catch(failBeforeSpawn)
+      const again = await prepare(next.env, closedBeforeSpawn, 'chat', next.envToDelete).catch(
+        failBeforeSpawn
+      )
       closedBeforeSpawn()
       if (again) {
         next = { ...next, preparedAccount: again }

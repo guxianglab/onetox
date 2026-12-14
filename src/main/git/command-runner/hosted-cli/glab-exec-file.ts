@@ -66,20 +66,15 @@ export async function glabExecFileAsync(
         },
         (remainingMs) =>
           // Kill the whole shim tree so descendants cannot outlive the deadline.
-          execFileCaptureToTermination(
-            command.binary,
-            command.args,
-            {
-              cwd: command.cwd,
-              encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
-              maxBuffer: options.maxBuffer,
-              timeout: remainingMs,
-              env,
-              signal: options.signal,
-              onDeadlineKill: () =>
-                logHostedCliDeadlineKill('glab', command.binary, args, timeoutMs)
-            }
-          )
+          execFileCaptureToTermination(command.binary, command.args, {
+            cwd: command.cwd,
+            encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
+            maxBuffer: options.maxBuffer,
+            timeout: remainingMs,
+            env,
+            signal: options.signal,
+            onDeadlineKill: () => logHostedCliDeadlineKill('glab', command.binary, args, timeoutMs)
+          })
       )
       return { stdout: stdout as string, stderr: stderr as string }
     } catch (err) {

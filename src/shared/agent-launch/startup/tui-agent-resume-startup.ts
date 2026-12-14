@@ -136,5 +136,7 @@ function resumeCommandInFolder(
 }
 
 function isSameFolder(agentCwd: string, launchCwd: string): boolean {
-  return normalizeRuntimePathForComparison(agentCwd) === normalizeRuntimePathForComparison(launchCwd)
+  return (
+    normalizeRuntimePathForComparison(agentCwd) === normalizeRuntimePathForComparison(launchCwd)
+  )
 }

@@ -7,9 +7,7 @@ import { desktopChatCreationHistory } from '../../../runtime/client/navigation/d
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { isRuntimeEnvironmentManuallyDisconnected } from './runtime-environment-manual-disconnect'
-import {
-  callPairedRuntimeEnvironment
-} from '../requests/runtime-environment-transport-routing'
+import { callPairedRuntimeEnvironment } from '../requests/runtime-environment-transport-routing'
 import { rendererOrchestrationEnvelope } from '../connections/runtime-environment-shared-control-envelope'
 
 export type RecordRuntimeEnvironmentAnswer = (

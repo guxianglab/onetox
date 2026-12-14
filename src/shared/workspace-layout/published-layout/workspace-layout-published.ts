@@ -87,12 +87,7 @@ export type PublishedTab = {
 
 export type PublishedEditorFile = Pick<
   LayoutEditorFile,
-  | 'filePath'
-  | 'relativePath'
-  | 'language'
-  | 'readOnly'
-  | 'liveTail'
-  | 'runtimeEnvironmentId'
+  'filePath' | 'relativePath' | 'language' | 'readOnly' | 'liveTail' | 'runtimeEnvironmentId'
 >
 
 /** `createdAt` is optional on the wire: a host from before it was published omits it. */

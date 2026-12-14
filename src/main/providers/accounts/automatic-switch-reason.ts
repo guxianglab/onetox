@@ -235,7 +235,6 @@ export function automaticAccountSwitchOnwardStoppedText(from: string, agent: str
   )
 }
 
-
 export function stopOnwardSwitchCuts<T>(
   settings: Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchHandledCuts'>,
   provider: AutomaticAccountSwitchProvider,

@@ -148,7 +148,7 @@ export function installBrowserNavigationStallWatchdog(
     const load: PendingLoad = {
       origin: url.origin,
       url,
-        phase: isBrowserSessionWebRequestHeld(session, 'onBeforeRequest')
+      phase: isBrowserSessionWebRequestHeld(session, 'onBeforeRequest')
         ? 'no-request-seen'
         : 'unobserved',
       requestId: null,

@@ -66,10 +66,7 @@ export const OAUTH_LOOPBACK_IPC_CHANNELS = [
   'oauthLoopback:cancel'
 ] as const
 
-export function registerLazySetupIpcHandlers(
-  store: Store,
-  keybindings?: KeybindingService
-): void {
+export function registerLazySetupIpcHandlers(store: Store, keybindings?: KeybindingService): void {
   registerLazyIpcHandleGroup(CLI_IPC_CHANNELS, async (ipc) => {
     const { registerCliHandlers } = await import('../cli')
     registerCliHandlers(ipc)

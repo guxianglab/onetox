@@ -28,9 +28,7 @@ export function normalizePausedAccounts(raw: unknown): PausedAccounts {
   for (const [key, value] of Object.entries(raw)) {
     if (key === 'antigravity' && Array.isArray(value)) {
       const ids = [
-        ...new Set(
-          value.filter((v): v is string => typeof v === 'string' && v.length > 0)
-        )
+        ...new Set(value.filter((v): v is string => typeof v === 'string' && v.length > 0))
       ]
       if (ids.length > 0) {
         result[key] = ids

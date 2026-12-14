@@ -25,7 +25,12 @@ export type WorkspaceSourceItemLike = Omit<WorkspaceSourceLinkedItem, 'provider'
   provider?: WorkspaceSourceProvider
 }
 
-export type WorkspaceSourceSelectionKind = 'github-pr' | 'github-issue' | 'gitlab-mr' | 'gitlab-issue' | 'branch'
+export type WorkspaceSourceSelectionKind =
+  | 'github-pr'
+  | 'github-issue'
+  | 'gitlab-mr'
+  | 'gitlab-issue'
+  | 'branch'
 
 export type WorkspaceSourceSelection = {
   kind: WorkspaceSourceSelectionKind

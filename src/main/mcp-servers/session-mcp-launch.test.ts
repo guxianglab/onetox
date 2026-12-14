@@ -14,10 +14,7 @@ import { useBotToolCredentialsRoot } from '../bots/bot-tool-credentials'
 import { changeBotToolEntries, writeBotToolServers } from '../bots/bot-tools-file'
 import { setMcpServerAgentEnabled } from './mcp-host-list'
 import { mcpServerConnection } from './mcp-server-connection'
-import {
-  deliverHostMcpServers,
-  sessionHostMcpDelivered
-} from './session-host-mcp-delivery'
+import { deliverHostMcpServers, sessionHostMcpDelivered } from './session-host-mcp-delivery'
 import {
   createSessionLaunchedToolsStore,
   sessionHostMcpChanges,
@@ -468,7 +465,6 @@ describe('the MCP servers a chat launches with', () => {
     expect(sessionLaunchToolsOutdated(recentEmpty!)).toBe(true)
     expect(await sessionLaunchToolsChanged(recentEmpty!, undefined)).toBe(true)
   })
-
 
   it('marks hostMcpConfigAbsent only when the non-bot host config file and .orca folder are absent', async () => {
     const neverConfigured = tempDir('mcp-host-absent-')

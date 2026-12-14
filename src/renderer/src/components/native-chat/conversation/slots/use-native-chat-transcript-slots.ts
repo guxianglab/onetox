@@ -35,10 +35,7 @@ export function useNativeChatTranscriptSlots({
   line,
   structureMessages,
   ...input
-}: Omit<
-  NativeChatTranscriptSlotsInput,
-  'liveReasoningId' | 'workers' | 'agentName'
-> & {
+}: Omit<NativeChatTranscriptSlotsInput, 'liveReasoningId' | 'workers' | 'agentName'> & {
   /** `messages` as of their last change other than a streaming reply's text, row for row. */
   structureMessages?: readonly NativeChatMessage[]
   agentName?: string

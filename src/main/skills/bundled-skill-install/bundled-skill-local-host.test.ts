@@ -18,9 +18,7 @@ describe('localBundledSkillInput agents', () => {
   it('plans for the detected agents plus the included one, once each', async () => {
     await expect(agentsFor({})).resolves.toEqual(['opencode'])
     await expect(agentsFor({ includeAgent: 'opencode' })).resolves.toEqual(['opencode'])
-    await expect(
-      agentsFor({ includeAgent: 'dsh' })
-    ).resolves.toEqual(['opencode', 'dsh'])
+    await expect(agentsFor({ includeAgent: 'dsh' })).resolves.toEqual(['opencode', 'dsh'])
   })
 
   it('plans for only the named agents', async () => {

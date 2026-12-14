@@ -58,7 +58,9 @@ export const SESSION_TAB_CLOSE_METHODS = [
         // Only explicit reasons prove confirmation; legacy reasonless closes do not.
         ...(params.force && params.reason !== undefined ? { force: true } : {}),
         ...(params.terminal ? { expectedTerminalHandle: params.terminal } : {}),
-        ...(tabTarget.clientNavigationId ? { clientNavigationId: tabTarget.clientNavigationId } : {})
+        ...(tabTarget.clientNavigationId
+          ? { clientNavigationId: tabTarget.clientNavigationId }
+          : {})
       })
     }
   }),
@@ -92,7 +94,9 @@ export const SESSION_TAB_CLOSE_METHODS = [
         // COMPAT(layout-owner): session.tabs clients' publication fence on closes; remove once no supported client (phone or older desktop) speaks session.tabs.
         expectedPublicationEpoch: params.publicationEpoch,
         expectedTerminalHandle: params.terminal,
-        ...(tabTarget.clientNavigationId ? { clientNavigationId: tabTarget.clientNavigationId } : {})
+        ...(tabTarget.clientNavigationId
+          ? { clientNavigationId: tabTarget.clientNavigationId }
+          : {})
       })
     }
   }),

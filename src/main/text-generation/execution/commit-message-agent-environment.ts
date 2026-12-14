@@ -49,8 +49,7 @@ function prepareShellConfigDirEnv(
   agentId: string,
   base: Record<string, string> | undefined
 ): { ok: true; env?: NodeJS.ProcessEnv } | null {
-  const configVar =
-    agentId === 'opencode' || agentId === 'opencode2' ? 'OPENCODE_CONFIG_DIR' : null
+  const configVar = agentId === 'opencode' || agentId === 'opencode2' ? 'OPENCODE_CONFIG_DIR' : null
   if (!configVar) {
     return null
   }

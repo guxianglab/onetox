@@ -38,10 +38,7 @@ export function formatAccountsBlock(label: string, block: AccountsBlock): string
   if (block.accounts.length === 0) {
     return `No managed ${label} accounts.\n${system}`
   }
-  const activeAccountIds = new Set([
-    block.activeAccountId,
-    block.activeAccountIdsByRuntime?.host
-  ])
+  const activeAccountIds = new Set([block.activeAccountId, block.activeAccountIdsByRuntime?.host])
   // Why the id: `orca account select --account` needs it when one email signs into several orgs.
   const lines = block.accounts.map((account) => {
     const organization = getClaudeOrganizationLabel(account)

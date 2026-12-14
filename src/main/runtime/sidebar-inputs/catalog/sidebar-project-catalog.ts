@@ -6,9 +6,7 @@ import {
 } from '../../../../shared/sidebar-list/catalog/sidebar-project-catalog'
 import { savedWorkspaceCatalog } from '../../../persistence/profile-save-domains'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import {
-  runtimeVisibleProjectCatalog
-} from '../../workspaces/catalog/runtime-visible-catalog'
+import { runtimeVisibleProjectCatalog } from '../../workspaces/catalog/runtime-visible-catalog'
 
 export type SidebarProjectCatalogStore = Pick<
   RuntimeStore,

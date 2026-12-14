@@ -42,9 +42,8 @@ export class RuntimeRepositoryRegistrationController {
       throw new Error('Project path must be an absolute path')
     }
     if (kind === 'folder') {
-      const { getResolvedFolderWorkspacePathStatus } = await import(
-        '../../project-groups/folder-workspace-path-status'
-      )
+      const { getResolvedFolderWorkspacePathStatus } =
+        await import('../../project-groups/folder-workspace-path-status')
       const status = await getResolvedFolderWorkspacePathStatus(
         { folderPath: path },
         LOCAL_EXECUTION_HOST_ID
@@ -69,9 +68,7 @@ export class RuntimeRepositoryRegistrationController {
           ).inspectGitRepoForRegistrationAsync(path)
         : null
     if (gitInfo && !gitInfo.isRepo) {
-      throw new Error(
-        gitInfo.ownershipError ?? `Not a valid git repository: ${path}`
-      )
+      throw new Error(gitInfo.ownershipError ?? `Not a valid git repository: ${path}`)
     }
     // Store Git's resolved toplevel; symlink aliases/subfolders hide the main checkout as external.
     const repoPath = gitInfo?.rootPath ?? path

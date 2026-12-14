@@ -102,7 +102,10 @@ async function showJumpToLatest(frame: HTMLElement): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 100))
 }
 
-function scene(width: number, { open = false, question = false, bare = false, prompt, zh = false }: Scene) {
+function scene(
+  width: number,
+  { open = false, question = false, bare = false, prompt, zh = false }: Scene
+) {
   return defineFixture({
     // Size the pane itself so ComponentFixtureFrame's outer padding does not steal from 320/390/720.
     render: () => (

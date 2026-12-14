@@ -23,7 +23,10 @@ const AUTO_DENIED = 'denied by a built-in Claude Code safety check'
 const SCRIPT_CALL_DENIED = /^Permission denied for \S+: +/
 
 /** The transcript's last `bytes` bytes as text; null when the file is unreadable. */
-async function readTranscriptTailText(transcriptPath: string, bytes: number): Promise<string | null> {
+async function readTranscriptTailText(
+  transcriptPath: string,
+  bytes: number
+): Promise<string | null> {
   let handle
   try {
     handle = await open(transcriptPath, 'r')

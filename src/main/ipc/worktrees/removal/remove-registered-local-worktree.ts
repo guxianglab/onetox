@@ -172,7 +172,12 @@ export async function removeRegisteredLocalWorktree(
             beforeCheckoutDelete: guard.verify
           }
           removalResult = preserveBranchHeadFallback(
-            await removeWorktree(repo.path, canonicalWorktreePath, args.force ?? false, removeOptions),
+            await removeWorktree(
+              repo.path,
+              canonicalWorktreePath,
+              args.force ?? false,
+              removeOptions
+            ),
             refreshedRegisteredWorktree.head
           )
         } catch (error) {

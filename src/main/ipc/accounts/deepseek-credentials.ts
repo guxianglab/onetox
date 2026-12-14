@@ -6,9 +6,7 @@ import {
   saveDeepSeekApiKeyCredential
 } from '../../deepseek/deepseek-credential-commands'
 
-export function registerDeepSeekCredentialsHandlers(
-  ipc: IpcHandleRegistrar = ipcMain
-): void {
+export function registerDeepSeekCredentialsHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle('deepseekCredentials:getStatus', () => getDeepSeekCredentialsStatus())
   ipc.handle('deepseekCredentials:saveApiKey', (_event, key: unknown) =>
     saveDeepSeekApiKeyCredential(null, key)

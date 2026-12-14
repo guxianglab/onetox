@@ -261,7 +261,9 @@ async function runTerminalHostRoundTrip({
 // Probe helper’s own Node/node-pty round trip under release hardened runtime to exercise allow-jit and same-team library validation before notarization.
 async function verifyPackagedMacTerminalHostBoots(appPath, { arch, required }) {
   if (typeof macTerminalHostPaths !== 'function') {
-    throw new Error('[verify-packaged-daemon-entry] the macos terminal-host bundle is not in this build')
+    throw new Error(
+      '[verify-packaged-daemon-entry] the macos terminal-host bundle is not in this build'
+    )
   }
   const paths = macTerminalHostPaths(appPath)
   const prefix = macCommandPrefixForArch(arch)

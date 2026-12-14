@@ -55,10 +55,7 @@ export function isImageSourceUserTurn(message: NativeChatMessage): boolean {
 function cleanNativeChatUserText(text: string): string {
   // Strip sequences first so their printable tails cannot survive a lone-control pass.
   return stripImagePromptMarker(
-    stripAnsiEscapeSequences(text).replace(
-      TERMINAL_CONTROL_CHARACTER_PATTERN,
-      ''
-    )
+    stripAnsiEscapeSequences(text).replace(TERMINAL_CONTROL_CHARACTER_PATTERN, '')
   )
 }
 

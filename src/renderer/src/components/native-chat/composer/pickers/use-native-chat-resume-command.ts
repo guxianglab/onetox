@@ -47,9 +47,7 @@ export type NativeChatResumeCommand = {
 
 /** In a structured chat, `/fork` and `/mcp` are Orca's own; neither reaches the agent. */
 export function useNativeChatResumeCommand(args: {
-  structuredTransport:
-    | Pick<NativeChatStructuredComposerTransport, 'fork' | 'mcpPanel'>
-    | undefined
+  structuredTransport: Pick<NativeChatStructuredComposerTransport, 'fork' | 'mcpPanel'> | undefined
   picker: Pick<NativeChatPickerState, 'autocomplete' | 'isPickedSkill' | 'clearSkillOrigin'>
   editor: {
     textareaRef: RefObject<NativeChatComposerInput | null>

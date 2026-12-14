@@ -1,6 +1,4 @@
-import {
-  BACKEND_CORE_IPC_INVOKE_CHANNELS
-} from '../../shared/backend/backend-runtime-contract'
+import { BACKEND_CORE_IPC_INVOKE_CHANNELS } from '../../shared/backend/backend-runtime-contract'
 import type { IpcHandleRegistrar } from '../ipc/lazy-ipc-handle-group'
 import type { Store } from '../persistence/loading-store/store'
 import { registerLazyBackendIpcGroup } from './backend-core-ipc-host'

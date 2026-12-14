@@ -49,14 +49,12 @@ export function registerPreflightHandlers(
   )
 
   // Background and picker detection share the host preflight.
-  ipc.handle(
-    'preflight:detectAgents',
-    async (_event, args?: AgentDetectionRequest) =>
-      runPreflightAct(async () => {
-        const host: AgentDetectionHost = { kind: 'local', context: args }
-        await assertAgentDetectionHostRunning(host)
-        return detectAgentsOnHost(host, detectionOptions(args))
-      })
+  ipc.handle('preflight:detectAgents', async (_event, args?: AgentDetectionRequest) =>
+    runPreflightAct(async () => {
+      const host: AgentDetectionHost = { kind: 'local', context: args }
+      await assertAgentDetectionHostRunning(host)
+      return detectAgentsOnHost(host, detectionOptions(args))
+    })
   )
 
   ipc.handle(

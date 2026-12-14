@@ -47,10 +47,7 @@ export function prepareWindowsHostGitEnvironment(
   env: NodeJS.ProcessEnv | undefined,
   signal?: AbortSignal
 ): Promise<NodeJS.ProcessEnv | undefined> | null {
-  if (
-    process.platform !== 'win32' ||
-    waitForWindowsHostGitEnvironment === null
-  ) {
+  if (process.platform !== 'win32' || waitForWindowsHostGitEnvironment === null) {
     return null
   }
   const ready = waitForWindowsHostGitEnvironment().then(() => refreshWindowsHostPath(env))

@@ -35,9 +35,7 @@ function observeRealpath(
         release()
         return undefined
       }
-      return realpath(root)
-        .then(normalizeComparablePath)
-        .finally(release)
+      return realpath(root).then(normalizeComparablePath).finally(release)
     })
     .catch((error: unknown) =>
       error instanceof Error &&
