@@ -63,19 +63,6 @@ export async function runCliMain(
     process.stdout.write(`${version}\n`)
     return
   }
-  if (argv[0] === 'agent-teams-tmux') {
-    configureExecutable?.(['agent-teams-tmux'])
-    await runAgentTeamsTmuxShim(argv.slice(1))
-    return
-  }
-  if (argv[0] === 'claude-teams') {
-    if (argv.length === 2 && (argv[1] === '--help' || argv[1] === '-h')) {
-      printHelp(COMMAND_SPECS, ['claude-teams'])
-      return
-    }
-    await runClaudeTeams(argv.slice(1), cwd)
-    return
-  }
   // Why: tools that use orca as BROWSER run it with the URL as the only argument (#21956).
   const commandArgv =
     argv.length === 1 && /^https?:\/\//i.test(argv[0]) ? ['open-url', '--url', argv[0]] : argv
@@ -238,7 +225,7 @@ export async function runCliMain(
 
 export function runCliExecutable(argv: string[], cwd: string): Promise<void> {
   return runCliMain(argv, cwd, (commandPath) => {
-    // Serve supervises a local host; claude-teams supervises its agent child and stays on the worker default.
+    // Serve supervises a local host and keeps its own environment store.
     if (commandPath[0] !== 'serve') {
       useInlineEnvironmentStoreForCli()
     }
@@ -256,46 +243,4 @@ function runsOnCallersOrca(
     ON_CALLERS_ORCA_COMMANDS.has(commandPath[1] ?? '') &&
     flags.has('on')
   )
-}
-
-async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
-  try {
-    // Forward Claude Code arguments verbatim so new flags work without Orca changes.
-    const client = new (await loadRuntimeClientClass())(undefined, undefined, null, null)
-    await dispatch(['claude-teams'], {
-      flags: new Map(),
-      client,
-      cwd,
-      json: false,
-      rawArgs: argv
-    })
-  } catch (error) {
-    reportCliError(error, false, { commandPath: ['claude-teams'] })
-    process.exitCode = 1
-  }
-}
-
-async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
-  try {
-    const client = new (await loadRuntimeClientClass())(undefined, 10_000)
-    const response = await client.call<{
-      tmux: { stdout: string; stderr: string; exitCode: number }
-    }>(
-      'agentTeams.tmuxCompat',
-      {
-        teamId: process.env.ORCA_AGENT_TEAMS_TEAM_ID,
-        token: process.env.ORCA_AGENT_TEAMS_TOKEN,
-        envPane: process.env.TMUX_PANE,
-        cwd: process.cwd(),
-        argv
-      },
-      { timeoutMs: 10_000 }
-    )
-    process.stdout.write(response.result.tmux.stdout)
-    process.stderr.write(response.result.tmux.stderr)
-    process.exitCode = response.result.tmux.exitCode
-  } catch (error) {
-    reportCliError(error, false, { commandPath: ['agent-teams-tmux'] })
-    process.exitCode = 1
-  }
 }

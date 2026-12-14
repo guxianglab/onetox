@@ -29,7 +29,6 @@ import { BotLookAroundSchema } from '../bots/bot-look-around'
 import { BotLaunchSchema } from '../bots/bot-launch'
 import { BOT_OFFER_ALREADY_ANSWERED, BotOfferAnswerUpdateSchema } from '../bots/bot-offer-answers'
 import { OptionalBoolean, requiredString } from './rpc-param-primitives'
-import { ACCESS_REQUEST_TOKEN_PATTERN } from '../connector-bot-access-contract'
 
 /** Why a bots.* call refused. */
 export const BOT_ERROR_CODES = [
@@ -204,23 +203,6 @@ export const BotSkillProjectsScan = lazyZodSchema(() =>
     repoIds: z.array(z.string().min(1)).max(500),
     /** Adds this bot's own skills (`own`); older hosts ignore it. */
     botId: z.string().min(1).optional()
-  })
-)
-
-/** Grant or Decline one waiting Request access ask for a bot on this host. */
-export const BotAccessDecide = lazyZodSchema(() =>
-  z.object({
-    requestId: z.string().min(1).max(128),
-    decision: z.enum(['granted', 'declined'])
-  })
-)
-
-/** The owner's "Review in Orca" link (orca://bot/<botId>/access-request): its single-use token, and the bot it names. */
-export const BotAccessRedeem = lazyZodSchema(() =>
-  z.object({
-    token: z.string().regex(ACCESS_REQUEST_TOKEN_PATTERN),
-    /** Today's links name no bot; a future one may. */
-    botId: requiredString('Missing bot id').optional()
   })
 )
 

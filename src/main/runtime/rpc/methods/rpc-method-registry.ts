@@ -70,6 +70,7 @@ import { TERMINAL_DAEMON_METHODS } from './terminal/terminal-daemon'
 import { CLIENT_UI_METHODS } from './client-state/client-ui'
 import { AGENT_LAUNCH_METHODS } from './agent-launch/agent-launch'
 import { NATIVE_CHAT_METHODS } from './native-chat/native-chat'
+import { UPDATER_METHODS } from './updater/updater'
 
 const CORE_RPC_METHODS = [
   ...EAGER_CORE_RPC_METHODS,
@@ -146,6 +147,7 @@ const SERVICE_RPC_METHODS = [
   ...TERMINAL_METHODS,
   ...TERMINAL_DAEMON_METHODS,
   ...CLIENT_UI_METHODS,
+  ...UPDATER_METHODS,
   ...NATIVE_CHAT_METHODS
 ] as const
 

@@ -1,6 +1,5 @@
 import type { Automation } from './automations/automation-definition'
 import type { AutomationRun } from './automations/history/automation-run'
-import { hookIdOfRule, type WebhookFilters } from './connector-webhook-contract'
 import { assertAutomationOnce } from './automation-once'
 import { assertTriggerFilters } from './automation-trigger-filters'
 import { assertGitHubFilters, assertWorkflowWait } from './automation-github-triggers'
@@ -34,9 +33,7 @@ export const AUTOMATION_EVENT_KINDS = {
     'security_alert',
     'workflow_finished'
   ],
-  linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved'],
-  // The automation's own URL; whoever holds its key or signature can call it.
-  webhook: ['call']
+  linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved']
 } as const
 
 /**
@@ -75,21 +72,10 @@ export function automationEventKind(source: string, event: string): AutomationEv
 }
 
 /** The sources Orca Cloud delivers: a connector app's events. */
-export type ConnectorEventSource = Exclude<AutomationEventSource, 'webhook'>
+export type ConnectorEventSource = AutomationEventSource
 
 /** One rule that starts the automation; the filters narrow where it listens. */
-export type AutomationEventTrigger = AutomationConnectorEventTrigger | AutomationWebhookTrigger
-
-export function isConnectorSource(source: AutomationEventSource): source is ConnectorEventSource {
-  return source !== 'webhook'
-}
-
-/** A Slack, GitHub or Linear rule: the ones Orca Cloud matches. */
-export function isConnectorTrigger(
-  trigger: AutomationEventTrigger
-): trigger is AutomationConnectorEventTrigger {
-  return !isWebhookTrigger(trigger)
-}
+export type AutomationEventTrigger = AutomationConnectorEventTrigger
 
 /** A Slack, GitHub or Linear rule. */
 export type AutomationConnectorEventTrigger = {
@@ -124,50 +110,6 @@ export type AutomationConnectorEventTrigger = {
   }
 }[ConnectorEventSource]
 
-/**
- * The automation's webhook, id webhookRuleId(hookId); at most one per automation. A new one is sent
- * with id '' and rev 0, and the host fills both in when Orca Cloud makes the hook.
- */
-export type AutomationWebhookTrigger = WebhookFilters & {
-  id: string
-  source: 'webhook'
-  event: 'call'
-  /** Raised on each filter edit; the id, and so the URL, stays. */
-  rev: number
-}
-
-export function isWebhookTrigger(
-  trigger: AutomationEventTrigger
-): trigger is AutomationWebhookTrigger {
-  return trigger.source === 'webhook'
-}
-
-/** The automation's webhook rule, if it has one. */
-export function automationWebhookTrigger(
-  automation: Pick<Automation, 'on'>
-): AutomationWebhookTrigger | undefined {
-  return automation.on?.find(isWebhookTrigger)
-}
-
-/** The hook that starts the automation, if one does. */
-export function automationHookId(automation: {
-  on?: readonly { id: string; source: string }[]
-}): string | null {
-  const rule = automation.on?.find((trigger) => trigger.source === 'webhook')
-  return rule ? hookIdOfRule(rule.id) : null
-}
-
-/** What Orca alone knows about a webhook call, shown outside the quote. */
-export type AutomationRunWebhookCall = {
-  hookId: string
-  callId: string
-  /** The call's body, relative to the bot's folder; null when it couldn't be written. */
-  file: string | null
-  sample?: true
-  /** The hook's first call that isn't a sample. */
-  firstCall?: true
-}
-
 /** The event a run was started by. Its text is someone else's words, so it is only ever quoted. */
 export type AutomationRunEvent = {
   triggerId: string
@@ -181,13 +123,12 @@ export type AutomationRunEvent = {
   /** Display strings: who did it and where ("Dana Lee", "#infra"). */
   actor?: string
   /** The service's id for who did it, and whether that was the bot's owner, as the cloud stamped them;
-   *  a bot request from the run is for that person. Absent on a webhook's call and older runs. */
+   *  a bot request from the run is for that person. */
   actorId?: string
   fromOwner?: true
   place?: string
   url?: string
   text?: string
-  webhook?: AutomationRunWebhookCall
   /** The cloud conversation the event came in; a run that answers in the thread links to it. */
   conversation?: { source: AutomationConnectorEventTrigger['source']; externalId: string }
   /** The chat that already owns that thread, and whom it acts for (null: not recorded, so the owner
@@ -217,14 +158,6 @@ export function hasAutomationSchedule(automation: Pick<Automation, 'dtstart'>): 
   return automation.dtstart < EVENT_ONLY_SCHEDULE.dtstart
 }
 
-/** Nothing but its webhook starts it, so the automation can't outlive the webhook. */
-export function webhookIsOnlyStart(automation: Pick<Automation, 'on' | 'dtstart'>): boolean {
-  return (
-    !hasAutomationSchedule(automation) &&
-    (automation.on ?? []).every((trigger) => isWebhookTrigger(trigger))
-  )
-}
-
 /** Whether the source event already reached this run, as its latest event or a folded one. */
 export function runHasEvent(run: Pick<AutomationRun, 'event' | 'eventKeys'>, key: string): boolean {
   return run.event?.key === key || (run.eventKeys?.includes(key) ?? false)
@@ -251,7 +184,7 @@ export function withFoldedEvent<Run extends Pick<AutomationRun, 'event' | 'event
 const CALLER_THREAD_WAIT =
   'For a reminder or wait made while replying in a thread, leave out --runs-in and --results-to (and --agent, --model and --effort): it answers in that thread.'
 
-// A thread is only an event's: a schedule, a webhook call or the bot's Chat has none to answer in.
+// A thread is only an event's: a schedule or the bot's Chat has none to answer in.
 function assertThreadResults(automation: Automation): void {
   const triggers = automation.on ?? []
   const refuse = (why: string) => new Error(automation.once ? `${why} ${CALLER_THREAD_WAIT}` : why)
@@ -260,14 +193,21 @@ function assertThreadResults(automation: Automation): void {
       "--results-to thread answers in each event's thread, so only events can start the automation."
     )
   }
-  if (triggers.some(isWebhookTrigger)) {
-    throw refuse('A webhook call has no thread; send its results somewhere else.')
-  }
   if (automation.bot?.runsIn !== 'new') {
     throw refuse(
       "A run that answers in the event's thread needs its own conversation (--runs-in new)."
     )
   }
+}
+
+/**
+ * An update replaces the whole trigger set, so an empty one removes it before the rules are checked.
+ */
+export function settleAutomationTriggers(automation: Automation): void {
+  if (!automation.on?.length) {
+    delete automation.on
+  }
+  assertAutomationEventTriggers(automation)
 }
 
 export function assertAutomationEventTriggers(automation: Automation): void {
@@ -299,10 +239,6 @@ export function assertAutomationEventTriggers(automation: Automation): void {
       throw new Error('Each event trigger needs its own id.')
     }
     ids.add(trigger.id)
-    if (isWebhookTrigger(trigger)) {
-      assertWebhookTrigger(trigger, triggers)
-      continue
-    }
     assertTriggerFilters(trigger)
     assertGitHubFilters(trigger)
     assertWorkflowWait(trigger, automation)
@@ -311,19 +247,6 @@ export function assertAutomationEventTriggers(automation: Automation): void {
         `Your own events can start only github.pr_opened, not ${trigger.source}.${trigger.event}.`
       )
     }
-  }
-}
-
-// Its filters and size are checked in main, beside the one matcher (automation-webhook-rule.ts).
-function assertWebhookTrigger(
-  trigger: AutomationWebhookTrigger,
-  triggers: readonly AutomationEventTrigger[]
-): void {
-  if (triggers.filter(isWebhookTrigger).length > 1) {
-    throw new Error('An automation can have only one webhook.')
-  }
-  if (hookIdOfRule(trigger.id) === null || !Number.isInteger(trigger.rev) || trigger.rev < 1) {
-    throw new Error('This webhook has not been made yet.')
   }
 }
 

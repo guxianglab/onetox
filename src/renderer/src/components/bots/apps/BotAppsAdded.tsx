@@ -1,7 +1,7 @@
 // What the bot already has, in Add apps: the header's "N added" toggle with a few of their logos,
 // and the Added list it shows. Both read one list, so the faces are the list's first rows.
 import React from 'react'
-import { ChevronRight, Globe, Webhook } from 'lucide-react'
+import { ChevronRight, Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { botToolSubtitle, botToolTitle } from '../../../../../shared/bots/bot-tool-labels'
@@ -13,7 +13,6 @@ import type { BotToolApp } from './bot-tool-apps'
 export type BotAddedSources = {
   /** The apps the bot has that were added by URL. */
   byUrl: readonly BotToolApp[]
-  webhooks: boolean
 }
 
 type AddedApp = {
@@ -24,11 +23,9 @@ type AddedApp = {
 }
 
 /** Every route the bot has, in name order. */
-function useAddedApps({ byUrl, webhooks }: BotAddedSources): AddedApp[] {
-  const t = useTranslate()
-  const webhooksName = t('bots.webhooks.name', 'Webhooks')
-  return [
-    ...byUrl.map(({ tool }): AddedApp => {
+function useAddedApps({ byUrl }: BotAddedSources): AddedApp[] {
+  return byUrl
+    .map(({ tool }): AddedApp => {
       const name = botToolTitle(tool.name)
       const initial = Array.from(name.trim())[0]?.toLocaleUpperCase()
       return {
@@ -49,23 +46,8 @@ function useAddedApps({ byUrl, webhooks }: BotAddedSources): AddedApp[] {
           />
         )
       }
-    }),
-    ...(webhooks
-      ? [
-          {
-            key: 'webhooks',
-            name: webhooksName,
-            line: t('bots.apps.webhooks.line', 'Events from any tool or script'),
-            logo: (size: 'sm' | 'catalog') => (
-              <BotAppLogo
-                icon={<Webhook className={size === 'sm' ? 'size-3' : 'size-5'} />}
-                size={size}
-              />
-            )
-          }
-        ]
-      : [])
-  ].sort((a, b) => a.name.localeCompare(b.name))
+    })
+    .sort((a, b) => a.name.localeCompare(b.name))
 }
 
 const FACES = 3

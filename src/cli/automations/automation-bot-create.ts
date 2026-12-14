@@ -1,6 +1,5 @@
 import {
   EVENT_ONLY_SCHEDULE,
-  isConnectorTrigger,
   THREAD_REPLIES_UNSUPPORTED,
   type AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
@@ -152,7 +151,7 @@ function defaultResultsTo(
   threadReplies: boolean
 ): AutomationBotResultsTo {
   const eventsOnly = schedule.dtstart === EVENT_ONLY_SCHEDULE.dtstart && Boolean(on?.length)
-  return threadReplies && eventsOnly && runsIn === 'new' && (on ?? []).every(isConnectorTrigger)
+  return threadReplies && eventsOnly && runsIn === 'new' && (on?.length ?? 0) > 0
     ? 'thread'
     : 'chat'
 }

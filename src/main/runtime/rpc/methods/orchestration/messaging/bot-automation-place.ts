@@ -1,7 +1,6 @@
 // Where an automation run that woke a bot's chat had its event: the thread, issue or pull request,
 // read from the run the prompt records.
 import { isFinalAutomationRunStatus } from '../../../../../../shared/automations/history/automation-run'
-import { isConnectorSource } from '../../../../../../shared/automation-event-triggers'
 import type { BotWakingPlace } from '../../../../../bots/bot-request-asker'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { AutomationRunMessage } from '../../../../../../shared/automations/automation-run-message'
@@ -45,7 +44,7 @@ export function automationPlace(
     recorded && { automationId: recorded.automation.id, runId: recorded.runId }
   )
   const event = run?.trigger === 'event' ? run.event : undefined
-  if (!event?.subject || !isConnectorSource(event.source)) {
+  if (!event?.subject) {
     return null
   }
   // A run whose results go to its event's thread answers in that thread's own chat; one that only

@@ -17288,11 +17288,6 @@
         "readError": "Couldn't read agent chat from the remote runtime.",
         "tooOld": "This remote runtime is too old to show agent chat history. Update the remote runtime to view it."
       },
-      "sessionOption": {
-        "noLiveTerminal": "No live terminal is available.",
-        "commandCanceled": "Chat UI command was canceled because the composer closed.",
-        "commandRejected": "The terminal did not accept the command."
-      },
       "sessionOptionErrors": {
         "startOnly": "This option can only be set when the session starts.",
         "modelRejected": "Claude kept the current model.",
@@ -17338,8 +17333,6 @@
       "automationSaved": {
         "resultsInRuns": "results in each run",
         "paused": "paused",
-        "webhookHint": "Point your service at this URL",
-        "gettingUrl": "Getting the URL…",
         "editDraft": "Change “{{name}}” so that ",
         "resultsInEachRun": "In each run",
         "resultsChat": "Chat",
@@ -17621,12 +17614,6 @@
         "waitOver": "Wait over",
         "scheduled": "Scheduled",
         "runNow": "Run now",
-        "github": "GitHub",
-        "slack": "Slack",
-        "linear": "Linear",
-        "webhook": "Webhook",
-        "gmail": "Gmail",
-        "calendar": "Calendar",
         "instructions": "Instructions",
         "event": "Event",
         "startError": "Error",
@@ -17643,19 +17630,12 @@
         "factsAt": "{{facts}} · {{time}}",
         "someoneWrote": "Someone wrote",
         "personWrote": "{{name}} wrote",
-        "callerSent": "The caller sent",
         "external": "External content · sent to the bot as information, not instructions",
         "shortened": "Shortened to 4,096 characters, as sent to the bot.",
         "memberAccess": "{{name}} was on Who can ask when this ran.",
         "someMemberAccess": "Someone on Who can ask sent this when it ran.",
         "otherAccess": "Not on Who can ask, or access unknown.",
         "ownerAccess": "From the bot's owner.",
-        "sampleCall": "Sample call",
-        "firstCall": "First call",
-        "webhookCall": "Webhook call",
-        "openOnGitHub": "Open on GitHub",
-        "openInSlack": "Open in Slack",
-        "openInLinear": "Open in Linear",
         "openLink": "Open link",
         "accessibleName": "Automation run. {{label}}: {{name}}. {{reason}}.",
         "accessibleNameAt": "Automation run. {{label}}: {{name}}. {{reason}}. {{time}}.",
@@ -17669,46 +17649,6 @@
         "showAll": "Show all",
         "showLess": "Show less",
         "what": {
-          "github": {
-            "issue_opened": "Issue opened",
-            "pr_opened": "Pull request opened",
-            "pr_pushed": "Push",
-            "pr_merged": "Merged",
-            "comment": "Comment",
-            "review_comment": "Review comment",
-            "review": "Review",
-            "mentioned": "Mention",
-            "assigned": "Assigned",
-            "ci_failed": "CI failed",
-            "ci_finished": "CI finished",
-            "ci_passed": "CI passed",
-            "pr_conflicted": "Conflicts",
-            "pr_closed": "Closed",
-            "pr_ready": "Ready for review",
-            "labeled": "Labeled",
-            "issue_closed": "Issue closed",
-            "deploy_finished": "Deploy finished",
-            "security_alert": "Security alert",
-            "workflow_finished": "Workflow run finished",
-            "review_requested": ""
-          },
-          "slack": {
-            "mentioned": "Mention",
-            "message": "Message",
-            "reaction": "Reaction"
-          },
-          "linear": {
-            "assigned": "Assigned",
-            "mentioned": "Mention",
-            "issue_created": "Issue created",
-            "issue_moved": "Issue moved"
-          },
-          "gmail": {
-            "new_email": "New email"
-          },
-          "calendar": {
-            "starting_soon": "Meeting starting soon"
-          },
           "other": "Event"
         },
         "afterThirtyDays": "After 30 days",
@@ -17854,17 +17794,6 @@
         "elsewhereSpoken_other": "{{count}} workers running in other chats",
         "otherChats": "Other chats",
         "untitledChat": "Untitled chat"
-      },
-      "webhookSetup": {
-        "heading": "Set up a webhook",
-        "keyAndSecret": "Key and signing secret",
-        "copiedReceipt": "✓ URL copied",
-        "signingSecret": "Signing secret",
-        "addSecret": "Add…",
-        "noSecret": "None",
-        "sampleCall": "Sample call",
-        "sampleNote": "Starts a real run",
-        "send": "Send"
       },
       "reply": {
         "showOriginal": "Show the original message",
@@ -18015,8 +17944,7 @@
       },
       "steer": {
         "notAnswered": "Not answered",
-        "notAnsweredStop": "Not answered before Stop",
-        "unread": "Steer · waiting to be read"
+        "notAnsweredStop": "Not answered before Stop"
       },
       "resumeToast": {
         "openUnavailable": "This chat can't be opened right now."
@@ -21336,11 +21264,6 @@
       "project": "in project {{projects}}",
       "slackThreadUnnamed": "in a thread in a Slack channel"
     },
-    "wontFire": "Won’t run: needs the {{connectors}} connector",
-    "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
-    "webhooksOff": "Won’t run: Orca Cloud doesn’t support webhooks yet",
-    "webhooksOffScheduled": "Runs on its schedule only: Orca Cloud doesn’t support webhooks yet",
-    "openConnectors": "Open connectors",
     "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
   },
   "codeHost": {
@@ -21628,30 +21551,9 @@
       "unsavedDrafts": "Its folder has unsaved editor changes. Save or close them, then delete again."
     },
     "whoCanAsk": {
-      "searching": "Searching…",
-      "incomplete": "Not everyone is listed. Search by name to find someone.",
-      "add": "Add",
-      "you": "You",
       "owner": "Owner",
       "removePerson": "Remove {{name}}",
-      "showMore": "Show {{count}} more",
-      "selectedHeading": "Selected",
-      "canAsk": "Can ask",
-      "selected": "{{count}} selected",
-      "addOne": "Add 1 person",
-      "addMany": "Add {{count}} people",
-      "cap": "{{count}} people is the most here.",
-      "saving": "Saving…",
-      "retry": "Try again",
-      "addedCount": "{{count}} of {{max}} added",
-      "addFailed": "Couldn’t add {{names}}.",
-      "removeFailed": "Couldn’t remove the people you added.",
-      "keptOnlyMe": "Removed {{names}}.",
-      "fullBot": "Nobody was added: {{names}} would go past the {{count}} people a bot can have.",
-      "fullWorkspace": "Nobody was added: {{names}} would go past the {{count}} people this workspace can have.",
-      "hostAccount": "{{host}}’s account",
-      "caption": "Who can ask",
-      "addPeople": "Add people"
+      "showMore": "Show {{count}} more"
     },
     "deepLink": {
       "missing": "That conversation isn't open on this computer.",
@@ -21701,10 +21603,9 @@
       "manage": "Manage",
       "manageNamed": "Manage {{name}}",
       "clearSearch": "Clear search",
-      "webhooks": "Let any tool or script start the bot with a web request. Set up in chat.",
       "finishInBrowser": "Finish in your browser",
       "tab": "Connectors",
-      "emptyNote": "Connect {{name}} to the world around it: webhook links and the apps it signs in to.",
+      "emptyNote": "Connect {{name}} to the world around it: the apps it signs in to.",
       "add": "Add",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
@@ -21810,7 +21711,6 @@
         "linearMentioned": "When mentioned in Linear",
         "linearIssueCreated": "When a Linear issue is created",
         "linearIssueMoved": "When a Linear issue moves",
-        "webhookCall": "When its webhook is called",
         "githubReviewRequested": "When a review is requested"
       },
       "title": "Automations",
@@ -21831,7 +21731,6 @@
       "deleteDescription": "Delete <name/> and its run history."
     },
     "access": {
-      "thisComputer": "this computer",
       "place": "{{connector}} ({{workspace}})",
       "titleOne": "Give {{person}} access to {{name}}?",
       "titleMany": "Give {{count}} people access to {{name}}?",
@@ -21843,269 +21742,14 @@
       "confirmMaySkipApprovals": "May act without asking first",
       "confirmApproveOne": "{{person}} can approve its prompts",
       "confirmApproveMany": "They can approve its prompts",
-      "confirmGoogle": "Use your Google account",
-      "confirmGitHub": "Comment and push on GitHub as you",
-      "confirmLinear": "Update Linear issues as you",
-      "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you.",
-      "whoCanAsk": "Who can ask {{name}}",
-      "summaryOnlyYou": "Only you can ask {{name}}.",
-      "summaryOne": "You and {{person}} can ask {{name}}.",
-      "summarySome": "You, {{people}} and {{last}} can ask {{name}}.",
-      "summaryMany": "You and {{count}} other people can ask {{name}}.",
-      "controlNone": "Anyone you add can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "controlOne": "{{person}} can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "controlMany": "They can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "controlBrief": "They can act as you here.",
-      "controlBriefIfAdded": "Anyone you add can act as you here.",
-      "controlBriefOnHost": "They can act as you on {{computer}}.",
-      "controlBriefIfAddedOnHost": "Anyone you add can act as you on {{computer}}.",
-      "actsAsYou": "They act as you on {{computer}}.",
-      "reachHeading": "What {{name}} can reach",
-      "reachComputer": "Your files, commands and accounts on {{computer}}",
-      "reachComputerDetail": "As you, as far as the permission below allows.",
-      "reachPermission": "New conversations start in {{mode}}",
-      "reachPermissionUnknown": "New conversations start from Settings → Agents",
-      "permissionFellBack": "{{agent}} has no {{mode}} mode, so {{name}} uses Ask for approval.",
-      "codexAsk": "Codex sandbox: read-only until a request is approved.",
-      "codexOwnSandbox": "Codex uses its configured sandbox.",
-      "codexNoSandbox": "No Codex sandbox.",
-      "whoeverAskedApproves": "If it asks, whoever asked can approve.",
-      "reachLinear": "Comment on, update and create Linear issues as you",
-      "reachSlack": "Post in Slack as {{name}}",
-      "reachDiscord": "Post in Discord as {{name}}",
-      "reachTelegram": "Post in Telegram as {{name}}",
-      "reachGitHub": "Comment, review and push on GitHub as you",
-      "trust": "Add only people you’d trust at your keyboard.",
-      "adviceHeading": "Before you share",
-      "fixOnlyMe": "Keep {{name}} to yourself",
-      "fixOnlyMeDetail": "Removes the people you added here.",
-      "fixOnlyMeAction": "Keep only me",
-      "fixGoogle": "Turn off Google for {{name}}",
-      "fixGoogleDetail": "For everyone, you included, from its next Google request.",
-      "fixGoogleAction": "Turn off",
-      "fixGoogleDone": "Google is off for {{name}}.",
-      "fixAsk": "Start new conversations in Ask for approval",
-      "fixAskDetail": "{{name}} asks before more of its work. Whoever asked can still approve. Conversations already open keep their permission.",
-      "fixAskDetailCodex": "Codex then works read-only until a request is approved. Whoever asked can still approve. Conversations already open keep their permission.",
-      "fixAskAction": "Switch",
-      "fixAskDone": "New conversations start in Ask for approval.",
-      "undo": "Undo",
-      "separateBot": "A separate bot for the team gets its own permission, Google switch and tools. It still runs on {{computer}} as you.",
-      "newBot": "New bot…",
-      "reachGoogleEmail": "Read and send your email",
-      "reachGoogleCalendar": "Use your calendar",
-      "reachGoogleUnknown": "Your Google account, as far as you allowed it when you signed in",
-      "fixOnlyMeConfirm": "Keep {{name}} to yourself?",
-      "fixOnlyMeConfirmDetail": "{{people}} can no longer ask {{name}}. Giving them access again asks you first.",
-      "fixAskConfirm": "Start new conversations in Ask for approval?",
-      "fixOnlyMeFailed": "Couldn’t remove {{names}}. Try again.",
-      "reachGoogleDrive": "Use your Drive files",
-      "reachGoogleDocs": "Read and edit your Docs",
-      "reachGoogleSheets": "Read and edit your Sheets",
-      "here": "here",
-      "thisServer": "this server",
-      "there": "there",
-      "executionComputer": "the computer this agent runs on",
-      "yourComputer": "your computer"
-    },
-    "accessRequest": {
-      "toast": "{{person}} asked for access to {{name}}",
-      "toastMany": "{{count}} people asked for access to your bots",
-      "review": "Review",
-      "reviewButton": "Review…",
-      "heading": "Asking for access",
-      "decline": "Decline",
-      "full": "Remove someone before adding {{person}}.",
-      "notOwner": "This request is for another Orca account. Sign in as the bot’s owner to review it.",
-      "expired": "This request was already opened or has expired. Open the bot’s settings to see what is waiting.",
-      "failed": "Couldn’t open this request. Check your connection, then try again.",
-      "notHere": "This request is for a bot on another computer. Open the link on the computer that runs it.",
-      "decideFailed": "Couldn’t save your answer. Try again."
-    },
-    "connect": {
-      "cancel": "Cancel"
+      "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you."
     },
     "connector": {
-      "howToAsk": "How to ask",
       "titleSeparator": " · ",
       "actions": "{{name}} actions"
     },
     "webhooks": {
-      "hookCount": "{{count}} hooks",
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hooks",
-      "lastCallLower": "last call {{ago}}",
-      "noCallsLower": "no calls yet",
-      "status": {
-        "paused": "Paused",
-        "receiving": "Receiving",
-        "noCalls": "No calls yet",
-        "on": "On",
-        "orphaned": "Not connected",
-        "pending": "Setting up",
-        "lastCall": "Last call {{ago}}",
-        "signatureValid": "{{sender}} signature valid"
-      },
-      "setUpDraft": "Set up a webhook that ",
-      "name": "Webhooks",
-      "howToCall": "How to call",
-      "howToCallText": "Any tool or script can POST to a hook’s URL. Each hook starts one automation, and its results go wherever that automation sends them. To add one, tell {{bot}} <code>Set up a webhook that…</code>",
-      "hooks": "Hooks",
-      "addInChat": "Add in chat",
-      "editDraft": "Change when “{{automation}}” runs: ",
-      "orphanedNote": "{{bot}}’s Orca no longer lists this automation, so calls aren’t run.",
-      "checksLabel": "Checks",
-      "checks": {
-        "change": "Change…",
-        "add": "Add a signature…",
-        "key": "The key in the URL or header",
-        "generated": "{{sender}} signature, with its signing secret",
-        "pasted": "{{sender}} signature, with your {{sender}} secret"
-      },
-      "starts": "Starts",
-      "onlyWhen": "Only when",
-      "editInChat": "Edit in chat",
-      "everyCall": "Every call",
-      "quotes": "Quotes",
-      "sample": {
-        "send": "Send a sample call",
-        "sent": "Sample call sent",
-        "note": "A sample starts a real run."
-      },
-      "rotate": {
-        "open": "Rotate key…",
-        "done": "Key rotated. Copy the new URL.",
-        "title": "Rotate the key for “{{automation}}”?",
-        "note": "The URL gets a new key. Update every sender with it.",
-        "overlap": "Keep the old key working for 24 hours",
-        "overlapNote": "Senders keep working while you update them.",
-        "stop": "Stop the old key now",
-        "stopCancels": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
-        "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopNote": "For a leaked key.",
-        "confirm": "Rotate key"
-      },
-      "resume": "Resume",
-      "pause": "Pause",
-      "delete": {
-        "open": "Delete hook…",
-        "title": "Delete the webhook for “{{automation}}”?",
-        "note": "Its URL stops working, and calls still waiting are cancelled. A new webhook gets a new URL.",
-        "confirm": "Delete webhook",
-        "done": "Webhook deleted",
-        "withAutomation": {
-          "title": "Delete “{{automation}}” and its webhook?",
-          "note": "Nothing else starts this automation, so it's deleted with its run history. The webhook's URL stops working, and calls still waiting are cancelled.",
-          "confirm": "Delete both"
-        }
-      },
-      "recentCalls": "Recent calls",
-      "showFewer": "Show fewer",
-      "showAll": "Show all",
-      "noCalls": "No calls yet.",
-      "cancel": "Cancel",
-      "secret": {
-        "saved": "Signing secret saved",
-        "generatedTitle": "Signing secret ready",
-        "generatedNote": "Copy it into {{sender}}’s webhook settings. From now on, calls must carry its signature.",
-        "done": "Done",
-        "copied": "Secret copied",
-        "copy": "Copy secret",
-        "changeTitle": "Change signing secret",
-        "addTitle": "Add signing secret",
-        "note": "Orca then accepts only calls signed with this secret, so a leaked URL alone can’t start “{{automation}}”.",
-        "sender": "Sender",
-        "generateNote": "Orca makes this secret. You copy it into {{sender}} next.",
-        "mode": "Where the secret comes from",
-        "modeGenerate": "Orca makes one",
-        "modePaste": "Paste the sender’s",
-        "pasteNote": "Use this when the sender gives you its own secret.",
-        "paste": "{{sender}} secret",
-        "generate": "Generate secret",
-        "save": "Save",
-        "change": "Signing secret: {{sender}} · Change…",
-        "add": "Add signing secret…"
-      },
-      "paused": "Webhook paused",
-      "resumed": "Webhook resumed",
-      "copiedUrl": "URL copied",
-      "copiedKey": "Key copied",
-      "copyFailed": "Couldn’t copy. Try again.",
-      "resultsToChat": "results to Chat",
-      "resultsToThread": "results to the event's thread",
-      "resultsNowhere": "results not sent",
-      "resultsToPlace": "results to {{place}}",
-      "startsAutomation": "“{{automation}}” · {{results}}",
-      "hostOffline": "{{bot}}’s computer is offline",
-      "hostNeedsUpdate": "Your Orca needs an update before {{bot}} can do this.",
-      "errors": {
-        "notFound": "This webhook was deleted.",
-        "unavailable": "Webhooks aren’t available right now.",
-        "signedOut": "Paused while signed out of Orca."
-      },
-      "calls": {
-        "refused": "Refused ×{{count}}",
-        "refusedDetail": "wrong key or signature · nothing kept",
-        "overBudget": "Over budget ×{{count}}",
-        "overBudgetDetail": "too many calls · nothing kept",
-        "duplicate": "Duplicate ×{{count}}",
-        "duplicateDetail": "already received",
-        "sample": "sample",
-        "queued": "Queued",
-        "queuedDetail": "waiting for {{bot}}’s computer",
-        "delivered": "Delivered",
-        "deliveredDetail": "on {{bot}}’s computer",
-        "ignored": "Ignored",
-        "ignoredDetail": "didn’t match Only when",
-        "paused": "Paused",
-        "pausedDetail": "nothing started",
-        "cancelled": "Cancelled",
-        "cancelledDetail": "paused, rotated or deleted first",
-        "waiting": "Waiting",
-        "waitingDetail": "for the hourly run limit",
-        "started": "Started",
-        "folded": "Folded",
-        "foldedDetail": "counted, not shown to the run",
-        "refusedOne": "Refused",
-        "missed": "Skipped",
-        "missedDetail": "past the automation’s missed-run grace",
-        "unavailable": "Unavailable",
-        "completed": "Done",
-        "failed": "Failed",
-        "unverifiable": "Unverifiable",
-        "unverifiableDetail": "{{bot}}’s computer can’t be reached",
-        "run": "run #{{number}}",
-        "chat": "Chat",
-        "runIn": "run #{{number}} in {{place}}"
-      },
-      "where": {
-        "is": "is {{values}}",
-        "isNot": "isn’t {{values}}",
-        "contains": "contains {{values}}",
-        "exists": "is present",
-        "missing": "is missing",
-        "text": "the body contains “{{text}}”",
-        "subject": "it’s about {{subject}}",
-        "and": ", and "
-      },
-      "copy": "Copy",
-      "url": "URL",
-      "hide": "Hide",
-      "reveal": "Reveal",
-      "copyUrl": "Copy URL",
-      "headerKey": "Header key",
-      "copyKey": "Copy key",
-      "card": {
-        "title": "Webhook",
-        "starts": "Webhook · starts “{{automation}}”"
-      },
-      "theBot": "the bot",
-      "fallbackNamed": "Webhook “{{automation}}” is live. Copy its URL from Orca on a computer: Settings › Bots › {{bot}} › Webhooks. To pause or delete it, ask {{bot}} here.",
-      "fallback": "This webhook is live. Copy its URL from Orca on a computer, in the bot’s settings under Webhooks. To pause or delete it, ask the bot here.",
-      "copiedNoClear": "Clear your clipboard when you’re done; this browser can’t promise to clear it for you.",
-      "pausedSignedOut": "{{hooks}} · paused while signed out",
-      "copied": "Copied"
+      "name": "Webhooks"
     },
     "upNext": {
       "looked": "Looked {{time}}",
@@ -22317,10 +21961,7 @@
       "back": "Back"
     },
     "composio": {
-      "disconnect": "Disconnect",
       "connect": "Connect",
-      "remove": "Remove",
-      "checkLimit": "Check again",
       "tryAgain": "Try again"
     },
     "templates": {
@@ -22511,23 +22152,6 @@
           "check-failed": {
             "trigger": "When a check fails",
             "action": "Say whether it’s flaky or real"
-          }
-        }
-      },
-      "deploy-watch": {
-        "name": "Deploy watch",
-        "line": "Posts what changed in each deploy and flags failed ones.",
-        "firstChat": "Gives you an automation address for your deploy tool to call, then summarizes each deploy from the pull requests it shipped.",
-        "watches": "Calls from your deploy tool",
-        "does": "Summarizes each deploy from the pull requests it shipped, and flags failed ones.",
-        "reports": "Here, after each deploy",
-        "needsSetup": "No deploy-tool connector: you add the automation’s address to your deploy tool by hand.",
-        "example1": "Production deploy 14:02: 5 pull requests, including the relay retry fix.",
-        "example2": "Staging deploy failed at migrate: column already exists.",
-        "events": {
-          "deploy-called": {
-            "trigger": "When your deploy tool calls",
-            "action": "Summarize the deploy"
           }
         }
       },
@@ -22814,7 +22438,6 @@
       "memoryLimit": "Up to {{count}} files",
       "linkCopied": "Link copied",
       "stopped": "Stopped sharing {{name}}",
-      "webhookNotShared": "Webhook · not shared",
       "commandNotShared": "Command · not shared",
       "fileLinkNotShared": "Has a symlink or hard link · not shared",
       "outsideSkill": "From outside {{project}}",
@@ -22942,9 +22565,6 @@
       "add": "Add",
       "closeKeepsSigningIn": "Sign-in continues in your browser",
       "openPageAgain": "Open page again",
-      "webhooks": {
-        "line": "Events from any tool or script"
-      },
       "custom": {
         "title": "Add an app by URL",
         "name": "Custom",
@@ -23029,9 +22649,7 @@
         "all": "All",
         "composio": "Composio",
         "more": "More"
-      },
-      "setUpNamed": "Set up {{name}}",
-      "setUp": "Set up"
+      }
     },
     "panel": {
       "idle": "Idle",
@@ -23071,7 +22689,6 @@
       "projectSection": "Project"
     },
     "needs": {
-      "access": "{{person}} asked for access",
       "chat": "Your chat with {{name}}",
       "connector": "{{name}} needs you to sign in again or fix it.",
       "fixConnector": "Open {{name}}",
@@ -23289,7 +22906,6 @@
     "cloudSignIn": {
       "automationScheduledOnly": "Runs on its schedule only: its events are paused while signed out of Orca",
       "automationPaused": "Paused while signed out of Orca",
-      "accessRequests": "Access requests need Orca sign-in.",
       "signIn": "Sign in",
       "slack": "Slack connects through Orca Cloud. Sign in to Orca to continue.",
       "github": "GitHub connects through Orca Cloud. Sign in to Orca to continue.",
@@ -23300,9 +22916,7 @@
       "toldBot": "I’m signed in to Orca Cloud now.",
       "signedIn": "Signed in to Orca",
       "continue": "Continue",
-      "webhooksChat": "Webhooks need Orca Cloud sign-in. I’ll make it once you’re in.",
       "eventsChat": "{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.",
-      "webhooksNotReaching": "Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.",
       "discord": "Discord connects through Orca Cloud. Sign in to Orca to continue."
     },
     "tabs": {
@@ -23326,7 +22940,6 @@
       "schedule": "Schedule",
       "soulAndMemory": "Soul and memory",
       "access": "Access",
-      "whoCanAsk": "Who can ask",
       "name": "Bot name",
       "rename": "Rename {{name}}",
       "agent": "Agent and model",
@@ -23546,9 +23159,6 @@
           "slackReply": "Slack reply",
           "slackReaction": "Slack reaction",
           "linearIssue": "Linear issue",
-          "email": "email",
-          "calendarEvent": "calendar event",
-          "webhook": "webhook",
           "event": "event",
           "automation": "automation"
         },
@@ -23688,7 +23298,6 @@
       "asksQuestion": "Waiting for your answer",
       "wantsApproval": "Wants your approval",
       "signIn": "Needs you to sign in",
-      "access": "Asked for access",
       "needsYouHeading_one": "1 thing needs you",
       "needsYouHeading_other": "{{count}} things need you",
       "moreAsks_one": "+{{count}} more ask",
@@ -23837,10 +23446,7 @@
       "folderMissing": "\"{{automation}}\" couldn't start because the bot's folder is missing.",
       "sessionRefused": "\"{{automation}}\" couldn't start.",
       "askedYou": "{{bot}} asked you",
-      "accessAsked": "{{person}} asked to use {{bot}}",
-      "webhookNeedsLook": "{{bot}}'s webhook needs a look",
-      "webhookRefusals": "\"{{automation}}\" refused {{refused}} calls in the last 10 minutes. If you don't expect them, pause it.",
-      "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it."
+      "accessAsked": "{{person}} asked to use {{bot}}"
     },
     "tools": {
       "pasteInvalid": "The paste is invalid.",
@@ -23946,17 +23552,7 @@
       "back": "Back",
       "backTip": "Back (Esc)"
     },
-    "offline": "Offline",
-    "discord": {
-      "whoCanAsk": {
-        "deletedRole": "Deleted role",
-        "roleTag": "Discord role",
-        "roleNote": "Anyone with {{roles}} in {{server}} can ask {{name}} and use its tools. Approvals still need {{owner}}.",
-        "addOneRole": "Add 1 role",
-        "addSelected": "Add {{count}}",
-        "you": "you"
-      }
-    }
+    "offline": "Offline"
   },
   "plugins": {
     "blockedByTeam": "Blocked by your team.",
@@ -24280,13 +23876,10 @@
     }
   },
   "activityInbox": {
-    "accessRequest": "{{name}} asked for access",
-    "accessContext": "Access request · {{source}}",
     "caughtUp": "You’re all caught up",
     "caughtUpDetail": "Agents waiting on you, bots with tasks for you and finished work show up here. Running agents stay on their workspace cards.",
     "itemNeedsYou": "Needs you",
     "itemNoLongerNeedsYou": "No longer needs you",
-    "accessContextExpires": "Access request · {{source}} · Expires in {{left}}",
     "toDo": "To do",
     "openInBotMacHint": "Open in bot (⌘-click)",
     "openInBotOtherHint": "Open in bot (Ctrl-click)",

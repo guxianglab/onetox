@@ -1,9 +1,8 @@
 // A rule's `from` and `exceptFrom` as each source's user ids. What a person or bot wrote (@name, a
 // name, or an id) is looked up among the people the bot's connector sees, through Orca Cloud.
-import {
-  isConnectorTrigger,
-  type AutomationConnectorEventTrigger,
-  type AutomationEventTrigger
+import type {
+  AutomationConnectorEventTrigger,
+  AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
 import { rulePeople, withTriggerNames } from '../../shared/automation-trigger-filters'
 import {
@@ -48,12 +47,8 @@ export function assertOwnTriggers(
   on: readonly AutomationEventTrigger[] | undefined,
   saved: readonly AutomationEventTrigger[] = []
 ): void {
-  const kept = new Set(
-    saved.flatMap((rule) => (isConnectorTrigger(rule) && rule.fromOwner ? [rule.id] : []))
-  )
-  const added = (on ?? []).some(
-    (rule) => isConnectorTrigger(rule) && rule.fromOwner && !kept.has(rule.id)
-  )
+  const kept = new Set(saved.flatMap((rule) => (rule.fromOwner ? [rule.id] : [])))
+  const added = (on ?? []).some((rule) => rule.fromOwner && !kept.has(rule.id))
   if (added && !takesOwn) {
     throw new Error(OWN_TRIGGERS_UNSUPPORTED)
   }
@@ -86,14 +81,12 @@ export const CI_FINISHED_TRIGGERS_UNSUPPORTED =
 export const PROJECT_TRIGGERS_UNSUPPORTED =
   "This computer's Orca Cloud doesn't take project= yet: narrow by team with in=, or try again after it updates."
 
-const needsProject = (rule: AutomationEventTrigger) =>
-  isConnectorTrigger(rule) && (rule.project?.length ?? 0) > 0
+const needsProject = (rule: AutomationEventTrigger) => (rule.project?.length ?? 0) > 0
 
 export const EXCEPT_TRIGGERS_UNSUPPORTED =
   "This computer's Orca Cloud doesn't take except= yet: leave it out, or try again after it updates."
 
-const needsExcept = (rule: AutomationEventTrigger) =>
-  isConnectorTrigger(rule) && (rule.exceptFrom?.length ?? 0) > 0
+const needsExcept = (rule: AutomationEventTrigger) => (rule.exceptFrom?.length ?? 0) > 0
 
 /** What this host's Orca Cloud takes: rules on your own pull requests (`triggers.own`), GitHub's
  *  newer events and label= (`triggers.github2`), finished workflow runs (`triggers.workflows`),
@@ -152,27 +145,20 @@ export async function withTriggerPeople(
   const personKey = (source: AutomationConnectorEventTrigger['source'], id: string) =>
     `${source}\0${id}`
   const kept = new Set(
-    saved.flatMap((rule) =>
-      isConnectorTrigger(rule) ? rulePeople(rule).map((id) => personKey(rule.source, id)) : []
-    )
+    saved.flatMap((rule) => rulePeople(rule).map((id) => personKey(rule.source, id)))
   )
   const savedNames = new Map<string, string>(
     saved.flatMap((rule) =>
-      isConnectorTrigger(rule) && rule.names
+      rule.names
         ? Object.entries(rule.names).map(
             ([id, name]) => [personKey(rule.source, id), name] as const
           )
         : []
     )
   )
-  const keptMine = new Set(
-    saved.flatMap((rule) => (!isConnectorTrigger(rule) || !rule.onOwnerMessage ? [] : [rule.id]))
-  )
+  const keptMine = new Set(saved.flatMap((rule) => (!rule.onOwnerMessage ? [] : [rule.id])))
   return await Promise.all(
     on.map(async (rule): Promise<AutomationEventTrigger> => {
-      if (!isConnectorTrigger(rule)) {
-        return rule
-      }
       if (rule.onOwnerMessage && !search && !keptMine.has(rule.id)) {
         throw new Error(TRIGGER_PEOPLE_UNSUPPORTED)
       }

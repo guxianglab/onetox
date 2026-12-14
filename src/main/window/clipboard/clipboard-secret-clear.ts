@@ -1,7 +1,8 @@
 import { clipboard } from 'electron'
 import { publishClipboardText } from './clipboard-text-publisher'
 
-// A copied secret (a webhook key) leaves the clipboard after a minute, unless something else replaced it.
+// A copied secret (such as a bot connector's key) leaves the clipboard after a minute, unless
+// something else replaced it.
 export const SECRET_CLIPBOARD_CLEAR_MS = 60_000
 
 type SecretClipboardDeps<Timer> = {

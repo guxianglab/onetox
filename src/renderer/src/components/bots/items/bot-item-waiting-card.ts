@@ -82,12 +82,6 @@ export function waitingTriggerSubject(trigger: AutomationLabelTrigger, t: Transl
         : t('bots.items.row.waitingOn.slackReply', 'Slack reply')
     case 'linear':
       return t('bots.items.row.waitingOn.linearIssue', 'Linear issue')
-    case 'gmail':
-      return t('bots.items.row.waitingOn.email', 'email')
-    case 'calendar':
-      return t('bots.items.row.waitingOn.calendarEvent', 'calendar event')
-    case 'webhook':
-      return t('bots.items.row.waitingOn.webhook', 'webhook')
     default:
       return t('bots.items.row.waitingOn.event', 'event')
   }

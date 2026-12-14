@@ -34,10 +34,7 @@ describe('localization coverage audit', () => {
     const walk = (node) =>
       typeof node === 'string' ? english.add(node) : Object.values(node).forEach(walk)
     walk(JSON.parse(readFileSync('src/renderer/src/i18n/locales/en.json', 'utf8')))
-    for (const file of [
-      'src/shared/bots/bot-mcp-apps.ts',
-      'src/shared/composio/composio-curated-apps.ts'
-    ]) {
+    for (const file of ['src/shared/bots/bot-mcp-apps.ts']) {
       const hits = scan(file, readFileSync(file, 'utf8'), { catalogEnglish: english })
       expect(hits.filter((hit) => hit.startsWith('catalog-data:'))).toEqual([])
     }

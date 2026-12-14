@@ -351,7 +351,7 @@ function scene(scenes: Scene[], options: { m4Down?: boolean; linuxOld?: boolean 
         hosts: linuxOld ? hosts : [...hosts, { hostId: LINUX, state: 'live' }],
         updateNeeded: linuxOld ? [LINUX] : []
       })
-      const answer = { threadReplies: false, webhooks: undefined }
+      const answer = { threadReplies: false }
       stubBots(here)
       publishBots(onM4, answer, M4)
       if (!linuxOld) {

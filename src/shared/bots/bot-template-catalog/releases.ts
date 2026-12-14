@@ -86,36 +86,5 @@ export const BOT_TEMPLATES_RELEASES: readonly BotTemplate[] = [
       '#4130 typecheck: a renamed export, two call sites missed. Fix is one commit.',
       'Flakiest this week: terminal-resize test, 4 of 30 runs.'
     ]
-  },
-  {
-    id: 'deploy-watch',
-    category: 'releases',
-    name: 'Deploy watch',
-    line: 'Posts what changed in each deploy and flags failed ones.',
-    firstChat:
-      'Gives you an automation address for your deploy tool to call, then summarizes each deploy from the pull requests it shipped.',
-    mascot: 'I1',
-    watches: 'Calls from your deploy tool',
-    does: 'Summarizes each deploy from the pull requests it shipped, and flags failed ones.',
-    reports: 'Here, after each deploy',
-    connectors: ['github'],
-    schedules: [],
-    events: [
-      {
-        id: 'deploy-called',
-        name: 'When your deploy tool calls: summarize the deploy',
-        source: 'webhook',
-        event: 'call',
-        prompt:
-          'The deploy tool called. Read what it sent, find the pull requests this deploy shipped, and post a short summary here. Lead with a failure if it failed.'
-      }
-    ],
-    skills: [],
-    needsSetup:
-      'No deploy-tool connector: you add the automation’s address to your deploy tool by hand.',
-    example: [
-      'Production deploy 14:02: 5 pull requests, including the relay retry fix.',
-      'Staging deploy failed at migrate: column already exists.'
-    ]
   }
 ]

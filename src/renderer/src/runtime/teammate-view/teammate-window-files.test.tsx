@@ -320,7 +320,7 @@ function hostListsAgent(hostIds: readonly ExecutionHostId[] = [HOST_ID]): void {
     updateNeeded: []
   })
   for (const hostId of hostIds) {
-    publishBots([AGENT], { threadReplies: false, webhooks: undefined }, hostId)
+    publishBots([AGENT], { threadReplies: false }, hostId)
   }
 }
 

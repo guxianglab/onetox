@@ -2,7 +2,6 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { AUTOMATION_EVENT_KINDS } from '../automation-event-triggers'
-import { WEBHOOK_WHERE_OPS } from '../connector-webhook-contract'
 import { requiredString } from './rpc-param-primitives'
 import { BotAgentSetupSchema } from '../bots/bot-agent-setup'
 
@@ -82,30 +81,6 @@ export const AutomationEventTriggers = lazyZodSchema(() => {
             event: z.enum(AUTOMATION_EVENT_KINDS.linear),
             // Linear projects by name, id or ref; absent listens in every project.
             project: z.array(FilterText).optional()
-          })
-          .strict(),
-        // id '' and rev 0 ask the host to make the hook; the store checks paths and sizes.
-        z
-          .object({
-            id: z.string(),
-            source: z.literal('webhook'),
-            event: z.enum(AUTOMATION_EVENT_KINDS.webhook),
-            rev: z.number().int().nonnegative(),
-            where: z
-              .array(
-                z
-                  .object({
-                    path: FilterText,
-                    op: z.enum(WEBHOOK_WHERE_OPS),
-                    values: z.array(z.string()).optional()
-                  })
-                  .strict()
-              )
-              .optional(),
-            textContains: FilterText.optional(),
-            pick: z.array(FilterText).optional(),
-            subjectFrom: FilterText.optional(),
-            subject: FilterText.optional()
           })
           .strict()
       ])

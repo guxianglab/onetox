@@ -20,12 +20,9 @@ export type AutomationRunRowState = 'ran' | 'queued' | 'not-started'
 /** On a run that couldn't start: Send again is offered, already went, or isn't for this chat. */
 export type AutomationRunResend = 'offer' | 'sent' | 'none'
 
-const SOURCE_LABELS = {
-  github: 'github',
-  slack: 'slack',
-  linear: 'linear',
-  webhook: 'webhook'
-} as const satisfies Record<AutomationRunMessageEvent['source'], AutomationRunCopyKey>
+// A run row names a trimmed source's event generically: the run-row copy serves saved runs whose
+// connectors the enterprise trim retired, so their events read as plain "Event".
+const SOURCE_LABELS: Record<string, AutomationRunCopyKey> = {}
 
 function isLabeledSource(source: string): source is keyof typeof SOURCE_LABELS {
   return Object.hasOwn(SOURCE_LABELS, source)
@@ -58,34 +55,20 @@ function whatKey(event: { source: string; event: string }): string {
   return `what.${event.source}.${event.event}`
 }
 
-// Things done to a thread or pull request read "Comment on #41812"; states read "CI passed · #41979".
-const DONE_ON = new Set([
-  'what.github.comment',
-  'what.github.review_comment',
-  'what.github.review',
-  'what.github.mentioned',
-  'what.github.pr_pushed',
-  'what.github.review_requested',
-  'what.linear.mentioned'
-])
-
-function isCopyKey(key: string): key is AutomationRunCopyKey {
+function isAutomationRunCopyKey(key: string): key is AutomationRunCopyKey {
   return Object.hasOwn(AUTOMATION_RUN_COPY, key)
 }
 
 /** What happened, as a run's row names it ("CI finished", "Review"); Event when this build can't. */
 export function eventWhat(event: { source: string; event: string }, say: SayAutomationRun): string {
   const key = whatKey(event)
-  return say(isCopyKey(key) ? key : 'what.other')
+  return say(isAutomationRunCopyKey(key) ? key : 'what.other')
 }
 
 // A reused event reads mid-sentence ("Reused comment on #41812"), so its word drops the capital;
 // the place keeps it, as some languages put it first ("ENG-123 の …").
 function eventWord(event: AutomationRunMessageEvent, say: SayAutomationRun): string {
-  const word =
-    event.source === 'webhook'
-      ? say(event.webhook?.sample ? 'sampleCall' : 'webhookCall')
-      : eventWhat(event, say)
+  const word = eventWhat(event, say)
   return event.replayed ? lowerFirst(word) : word
 }
 
@@ -101,13 +84,13 @@ function eventPhrase(
   joined: 'reason' | 'facts'
 ): string {
   const what = eventWord(event, say)
-  if (event.source === 'webhook' || !where) {
+  if (!where) {
     return what
   }
   if (event.source === 'slack') {
     return say('whatIn', { what, where })
   }
-  return say(joined === 'facts' || DONE_ON.has(whatKey(event)) ? 'whatOn' : 'whatAt', {
+  return say(joined === 'facts' ? 'whatOn' : 'whatAt', {
     what,
     where
   })
@@ -206,25 +189,15 @@ export function automationRunEventLink(
   if (url.protocol !== 'https:' || url.username || url.password) {
     return null
   }
-  const label =
-    event.source === 'github'
-      ? say('openOnGitHub')
-      : event.source === 'slack'
-        ? say('openInSlack')
-        : event.source === 'linear'
-          ? say('openInLinear')
-          : say('openLink')
+  const label = say('openLink')
   return { url: url.toString(), label }
 }
 
-/** Who wrote the quoted text: the person, the caller of a webhook, or someone Orca can't name. */
+/** Who wrote the quoted text: the person, or someone Orca can't name. */
 export function automationRunQuoteAuthor(
   event: AutomationRunMessageEvent,
   say: SayAutomationRun
 ): string {
-  if (event.source === 'webhook') {
-    return say('callerSent')
-  }
   return event.actor ? say('personWrote', { name: event.actor }) : say('someoneWrote')
 }
 

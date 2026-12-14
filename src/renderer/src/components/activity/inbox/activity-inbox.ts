@@ -15,7 +15,6 @@ import {
   subscribeToBotChanges
 } from '@/lib/bot-catalog-snapshot'
 import { botRefKey } from '@/lib/bot-hosts'
-import type { HostAccessRequest } from '@/lib/bot-access-requests'
 import { readBotItemsSeen, subscribeBotItemsSeen } from '@/lib/bot-items-seen'
 import {
   freshActivityLiveAgentState,
@@ -237,31 +236,4 @@ export function botHasNewNeedingYou(bot: Bot): boolean {
 /** Whether some bot's Needs you holds something new to you. */
 export function hasActivityInboxBotAttention(botsEnabled: boolean): boolean {
   return botsEnabled && readBots().some(botHasNewNeedingYou)
-}
-
-/**
- * A request you can still answer: its host is live (the store keeps a disconnected host's), its bot is one this
- * window lists (as the request toast requires), and it hasn't expired. A request is a to-do, not news: it stays
- * listed, and lights the dot, until it is decided or expires.
- */
-export function isLiveAccessRequest(request: HostAccessRequest, now: number = Date.now()): boolean {
-  return (
-    readBotHostState(request.hostId) === 'live' &&
-    request.expiresAt > now &&
-    readBots().some((bot) => bot.id === request.botId && bot.hostId === request.hostId)
-  )
-}
-
-/** When the first of these requests expires, so a reader re-checks then; null for none. */
-export function nextAccessRequestExpiry(
-  requests: readonly HostAccessRequest[],
-  now: number
-): number | null {
-  let next: number | null = null
-  for (const request of requests) {
-    if (request.expiresAt > now && (next === null || request.expiresAt < next)) {
-      next = request.expiresAt
-    }
-  }
-  return next
 }

@@ -1,7 +1,6 @@
-// The one table of bot chat cards. Status-line fields, message fields and chat directives each map
-// to a kind here, and every kind records whether the phone draws it or shows the host's line, so a
-// new card can't reach one platform silently.
-import { parseNativeChatWebhookDirectiveLine } from '../visuals/native-chat-visual-directive'
+// The one table of bot chat cards. Status-line fields and message fields map to a kind here, and
+// every kind records whether the phone draws it or shows the host's line, so a new card can't reach
+// one platform silently.
 import {
   BOT_CREATE_OFFER_DESTINATION_FRAME_KIND,
   BotCreateOfferSchema,
@@ -76,14 +75,6 @@ const MESSAGE_CARDS = {
   } | null
 }
 
-/** Each card a whole line of an agent's reply names, by the directive that names it. */
-const DIRECTIVE_CARDS = {
-  webhook: (line: string) => {
-    const value = parseNativeChatWebhookDirectiveLine(line)
-    return value ? ({ kind: 'webhook', value } as const) : null
-  }
-} satisfies Record<string, (line: string) => { kind: string; value: object } | null>
-
 type CardOf<Readers extends Record<string, (input: never) => object | null>> = NonNullable<
   ReturnType<Readers[keyof Readers]>
 >
@@ -93,10 +84,8 @@ export type NativeChatBlockBotCard = CardOf<typeof STATUS_LINE_CARDS>
 export type NativeChatBlockBotCardKind = NativeChatBlockBotCard['kind']
 /** A card a whole message is drawn as. */
 export type NativeChatMessageBotCard = CardOf<typeof MESSAGE_CARDS>
-/** A card a line of an agent's reply names. */
-export type NativeChatDirectiveBotCard = CardOf<typeof DIRECTIVE_CARDS>
 
-type AnyBotCard = NativeChatBlockBotCard | NativeChatMessageBotCard | NativeChatDirectiveBotCard
+type AnyBotCard = NativeChatBlockBotCard | NativeChatMessageBotCard
 
 /** Every bot card kind, from the three tables above. */
 export type NativeChatBotCardKind = AnyBotCard['kind']
@@ -138,11 +127,6 @@ export function nativeChatBotMessageCardOf(
   message: NativeChatBotMessageCardFields
 ): NativeChatMessageBotCard | null {
   return firstCard<NativeChatBotMessageCardFields, NativeChatMessageBotCard>(MESSAGE_CARDS, message)
-}
-
-/** The card a whole reply line names, or null. */
-export function nativeChatBotDirectiveCardOf(line: string): NativeChatDirectiveBotCard | null {
-  return firstCard<string, NativeChatDirectiveBotCard>(DIRECTIVE_CARDS, line)
 }
 
 /** The phone's renderer map: a kind without a renderer fails the typecheck; one returning null shows the host's line. */

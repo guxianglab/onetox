@@ -71,7 +71,7 @@ const NO_KEYS: ReadonlySet<string> = new Set()
 const ROW_HEIGHT_ESTIMATE_PX = 96
 
 /**
- * Agents waiting on you, bots' items in Needs you, access requests, and finished turns, in one list, unread
+ * Agents waiting on you, bots' items in Needs you, and finished turns, in one list, unread
  * above read and newest first in each. A bot's own chats and workspaces show as that bot; dispatched child
  * workers never show.
  */
@@ -145,17 +145,6 @@ export default function ActivityInbox({
           ...agentEntries,
           ...buildBotItemEntries(itemsByBot, countedBotsByKey, itemMarks, openedKey)
         ]
-        // A request is a to-do: listed until it is decided or expires, opened or not.
-        for (const request of sources.requests) {
-          all.push({
-            kind: 'access',
-            key: `access:${request.hostId}:${request.requestId}`,
-            at: request.createdAt,
-            request,
-            bot:
-              bots.find((bot) => bot.id === request.botId && bot.hostId === request.hostId) ?? null
-          })
-        }
         const botOfThread = (thread: AgentPaneThread): Bot | null =>
           botOfWorkspace(useAppStore.getState(), bots, thread.worktree)
         return withOpenedEntry(all, opened, allThreads, botOfThread)
@@ -166,7 +155,6 @@ export default function ActivityInbox({
       countedBotsByKey,
       itemMarks,
       seenVersion,
-      sources.requests,
       bots,
       opened,
       openedKey,
@@ -273,7 +261,7 @@ export default function ActivityInbox({
       ),
     [entries]
   )
-  // To-dos (access requests, an older host's items) are left alone by Mark all read, so they never keep it enabled.
+  // To-dos (an older host's items) are left alone by Mark all read, so they never keep it enabled.
   const hasUnread = threadActions.hasUnreadThreads || unreadItemRows.length > 0
 
   const actions = useActivityInboxActions({
@@ -290,7 +278,7 @@ export default function ActivityInbox({
     setPopoverItem
   })
 
-  // A bot item or access request you opened stays selected until you open another row, wherever focus goes
+  // A bot item you opened stays selected until you open another row, wherever focus goes
   // next (opening one focuses the bot's chat). Otherwise an agent row follows the pane you have focused; until
   // a focus lands, the agent row you opened keeps the highlight.
   const focusedKey = focusedPaneKey === null ? null : `agent:${focusedPaneKey}`
@@ -377,7 +365,7 @@ export default function ActivityInbox({
     [actions]
   )
   const pickedEntries = pickableEntries.filter((entry) => pickedKeys.has(entry.key))
-  const readCount = pickableEntries.filter((entry) => entry.kind !== 'access' && entry.read).length
+  const readCount = pickableEntries.filter((entry) => entry.read).length
   // With no rows at all, a saved filter is not what hides them: say caught up, not "no match".
   const filtersApplied = statusFilter !== 'all' || searchQuery.trim().length > 0
   return (
@@ -392,8 +380,8 @@ export default function ActivityInbox({
           pickedCount={pickedEntries.length}
           pickableCount={pickableEntries.length}
           readCount={readCount}
-          pickedHasRead={pickedEntries.some((entry) => entry.kind !== 'access' && entry.read)}
-          pickedHasUnread={pickedEntries.some((entry) => entry.kind !== 'access' && !entry.read)}
+          pickedHasRead={pickedEntries.some((entry) => entry.read)}
+          pickedHasUnread={pickedEntries.some((entry) => !entry.read)}
           pickedHasClearable={actions.hasClearable(pickedEntries)}
           unreadsOnly={unreadsOnly}
           onUnreadsOnlyChange={setUnreadsOnly}

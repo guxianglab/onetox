@@ -100,11 +100,6 @@
     "ko": "설정 > 채팅 UI > 턴 활동"
   },
   {
-    "key": "components.native-chat.sessionOption.commandCanceled",
-    "en": "Chat UI command was canceled because the composer closed.",
-    "ko": "입력창이 닫혀 채팅 UI 명령이 취소되었습니다."
-  },
-  {
     "key": "featureTips.chatUiHere.switchedNoteBody",
     "en": "Prefer the terminal? Switch back anytime: search <term>Chat UI</term> in Settings.",
     "ko": "터미널을 선호하시나요? 설정에서 <term>채팅 UI</term>를 검색하면 언제든 되돌릴 수 있습니다."

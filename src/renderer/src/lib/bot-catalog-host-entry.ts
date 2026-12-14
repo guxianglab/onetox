@@ -29,8 +29,6 @@ export type BotHostEntry = {
   listed: 'pending' | 'kept' | 'read' | 'failed'
   // Whether the host's Orca Cloud binds an event's run to its thread, from the last full read.
   threadReplies: boolean
-  // Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say.
-  webhooks: boolean | undefined
   // Whether Orca Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
   connectorNeedsSignIn: boolean
   // The host's link to Orca Cloud as its bots.list says it; undefined from an older host, or without Orca Cloud.
@@ -56,7 +54,6 @@ export function emptyBotHostEntry(state: BotHostState): BotHostEntry {
     bots: [],
     listed: 'pending',
     threadReplies: false,
-    webhooks: undefined,
     connectorNeedsSignIn: false,
     connectorStatus: undefined,
     waits: {},
@@ -109,7 +106,6 @@ export function startingBotHostEntry(hostId: ExecutionHostId, state: BotHostStat
         bots: stampBotHostEntries(hostId, kept.bots),
         listed: 'kept',
         threadReplies: kept.threadReplies,
-        webhooks: kept.webhooks,
         connectorNeedsSignIn: kept.connectorNeedsSignIn,
         connectorStatus: kept.connectorStatus,
         waits: kept.waits,
@@ -147,7 +143,6 @@ export function botHostEntryFacts(entry: BotHostEntry): unknown[] {
     entry.bots,
     entry.listed,
     entry.threadReplies,
-    entry.webhooks,
     entry.waits,
     entry.pairedServerAskBotIds,
     entry.needsYou,

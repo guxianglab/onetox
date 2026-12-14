@@ -1,4 +1,4 @@
-// The bot side of the inbox: which bots have items in Needs you, those items, and pending access requests.
+// The bot side of the inbox: which bots have items in Needs you, and those items.
 import { recomputeOn } from '@/lib/recompute-on'
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
@@ -6,7 +6,6 @@ import {
   readBots,
   subscribeToBotChanges
 } from '@/lib/bot-catalog-snapshot'
-import type { HostAccessRequest } from '@/lib/bot-access-requests'
 import { botRefKey } from '@/lib/bot-hosts'
 import { readBotItemsSeen } from '@/lib/bot-items-seen'
 import { useBotItems, type BotItemsRead } from '@/components/bots/items/use-bot-items'
@@ -23,7 +22,6 @@ import {
   type ActivityInboxBot
 } from './activity-inbox'
 import { botItemsInNeedsYou } from './activity-inbox-bot-item-reads'
-import { useLiveAccessRequests } from './use-live-access-requests'
 
 // Inbox rows show Needs you items only, never worker badges, so worker notices do not need item re-reads.
 const INBOX_ITEMS_KINDS: readonly BotChangeKind[] = ['items']
@@ -39,12 +37,9 @@ function readBotsNeedingYouKey(): string {
 export type ActivityInboxBotSources = {
   /** Bots with items in Needs you; their items are read, since read items stay listed until cleared. */
   bots: ActivityInboxBot[]
-  requests: readonly HostAccessRequest[]
 }
 
-const NO_REQUESTS: readonly HostAccessRequest[] = []
-
-/** From what the renderer already holds (no fetch): the bots to read items for, and access requests. */
+/** From what the renderer already holds (no fetch): the bots to read items for. */
 export function useActivityInboxBotSources(): ActivityInboxBotSources {
   const botsEnabled = useAppStore(selectBotsEnabled)
   const botsKey = useSyncExternalStore(subscribeToBotsAndSeen, readBotsNeedingYouKey)
@@ -54,8 +49,7 @@ export function useActivityInboxBotSources(): ActivityInboxBotSources {
     () => recomputeOn([botsKey, allBots], () => readActivityInboxBots(botsEnabled)),
     [botsEnabled, botsKey, allBots]
   )
-  const requests = useLiveAccessRequests()
-  return { bots, requests: botsEnabled ? requests : NO_REQUESTS }
+  return { bots }
 }
 
 /**

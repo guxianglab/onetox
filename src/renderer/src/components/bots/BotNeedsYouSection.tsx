@@ -6,12 +6,10 @@ import { toast } from 'sonner'
 import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
-import { reviewAccessRequest } from '@/lib/bot-access-requests'
 import { WorktreeHostContextBadge } from '@/components/sidebar/workspace-card/host/WorktreeHostContextBadge'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotItem } from '../../../../shared/bots/bot-items'
 import type { BotSessionActivityRow } from '../../../../shared/bots/bot-activity-model'
-import { CONNECTOR_SOURCE_NAMES } from '../../../../shared/connectors/external-conversation-link'
 import { approvalDetailPreview } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-detail-preview'
 import { manageConnectors } from './bot-connector-descriptions'
 import { openBotAutomation } from './bot-automation-open'
@@ -253,22 +251,6 @@ const NeedItem = memo(function NeedItem({
             label: t('bots.needs.fixConnector', 'Open {{name}}', { name }),
             onOpen: () => manageConnectors(bot, need.connector.key),
             named: true
-          }}
-        />
-      )
-    }
-    case 'access': {
-      const { request } = need
-      return (
-        <NeedRow
-          kind="access"
-          title={t('bots.needs.access', '{{person}} asked for access', {
-            person: request.requester.name || request.requester.handle
-          })}
-          detail={`${CONNECTOR_SOURCE_NAMES[request.source]} · ${request.workspaceName}`}
-          action={{
-            label: t('bots.accessRequest.review', 'Review'),
-            onOpen: () => reviewAccessRequest(request)
           }}
         />
       )

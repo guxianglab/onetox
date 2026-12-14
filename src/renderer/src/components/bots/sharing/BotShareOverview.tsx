@@ -158,7 +158,6 @@ export function BotShareOverview({ ctx }: { ctx: BotShareContext }): React.JSX.E
       .map((e) => e.name)
   ]
   const skillsLeftOut = unpackableSkills(leftOut).length
-  const webhooks = leftOut.filter((entry) => entry.kind === 'automation').length
   const automations = available.schedules.length + events.length
   const tools = pickedOf(
     selection.tools,
@@ -207,8 +206,8 @@ export function BotShareOverview({ ctx }: { ctx: BotShareContext }): React.JSX.E
         <PartRow
           icon={<Clock />}
           title={t('bots.share.automations', 'Automations')}
-          empty={automations + webhooks === 0}
-          value={partValue(automationNames, automations + webhooks, t)}
+          empty={automations === 0}
+          value={partValue(automationNames, automations, t)}
           onOpen={list('automations')}
         />
         <PartRow

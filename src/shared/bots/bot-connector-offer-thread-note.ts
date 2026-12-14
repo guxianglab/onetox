@@ -14,7 +14,7 @@ type ThreadLink = Pick<ExternalConversationLink, 'source' | 'bot' | 'place'>
  * so this line always starts "Open Orca to" (pinned against the cloud's pattern in the tests).
  */
 export function connectorOfferOpenLine(offer: ConnectorOffer): string {
-  if (offer.signIn || offer.source === 'webhook') {
+  if (offer.signIn) {
     return 'Open Orca to sign in to Orca Cloud.'
   }
   if (offer.addAccess) {

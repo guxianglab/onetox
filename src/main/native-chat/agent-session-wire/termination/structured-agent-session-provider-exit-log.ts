@@ -1,3 +1,4 @@
+import { redactString } from '../../../../shared/observability/redactor'
 import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
@@ -25,9 +26,11 @@ export function logProviderChildExit(
       end.expected || close || end.exit.closedByOrca || end.failure?.kind === 'hostFault'
         ? 'orca'
         : 'agent',
-    reason: end.exit.reason,
+    reason: redactString(end.exit.reason),
     duringStartup: end.duringStartup,
-    ...(close ? { closeCause: close.cause, closeReason: close.reason } : {}),
+    ...(close
+      ? { closeCause: close.cause, closeReason: close.reason && redactString(close.reason) }
+      : {}),
     ...(close?.quit ? { quit: true } : {}),
     ...(end.failure ? { failure: end.failure.kind } : {})
   }

@@ -2,7 +2,6 @@
 // and the ones that never go out.
 import { readdir, readFile, realpath } from 'node:fs/promises'
 import { basename, relative, sep } from 'node:path'
-import { isConnectorTrigger } from '../../../shared/automation-event-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import {
   BOT_AVATAR_FILE,
@@ -91,8 +90,7 @@ function readTools(
 
 function readAutomations(
   bot: Bot,
-  automations: readonly Automation[],
-  leftOut: BotShareable['leftOut']
+  automations: readonly Automation[]
 ): Pick<BotShareable, 'schedules' | 'eventSuggestions'> {
   const own = automations.filter(
     (automation) => automation.bot?.botId === bot.id && !automation.once
@@ -114,10 +112,6 @@ function readAutomations(
       continue
     }
     for (const trigger of automation.on) {
-      if (!isConnectorTrigger(trigger)) {
-        leftOut.push({ kind: 'automation', name: automation.name, why: 'webhook' })
-        continue
-      }
       const textContains = 'textContains' in trigger ? trigger.textContains : undefined
       eventSuggestions.push({
         automationId: automation.id,
@@ -262,7 +256,7 @@ export async function readBotShareable(
     throw new Error("SOUL.md is missing or is a link; Orca shares only the bot's own files.")
   }
   const soul = await readFile(soulPath.own, 'utf8')
-  const automationParts = readAutomations(input.bot, input.automations, leftOut)
+  const automationParts = readAutomations(input.bot, input.automations)
   const readSkills = async (): Promise<BotShareSkill[]> => {
     // Each project's real folder, resolved once: the listing is read from these folders and kept
     // under them, so a path that now resolves elsewhere reads again, and nothing reads it twice.

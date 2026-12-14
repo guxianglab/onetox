@@ -5,9 +5,7 @@ import {
   type BotConnectorEntry,
   useBotConnectorInventory
 } from '@/components/bots/bot-connector-entries'
-import { useWebhooksConnector } from '@/components/bots/webhooks/use-webhooks-connector'
 import { Button } from '@/components/ui/button'
-import { BotWebhooksCard } from '@/components/bots/webhooks/BotWebhooksCard'
 import {
   BotConnectorPageShown,
   BotConnectorRowKey,
@@ -19,7 +17,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 
 /** The connectors this list shows: the shared entry type keeps deleted integrations' variants. */
-type RetainedConnectorEntry = Extract<BotConnectorEntry, { kind: 'webhooks' | 'app' }>
+type RetainedConnectorEntry = Extract<BotConnectorEntry, { kind: 'app' }>
 
 /** One connector's row in the list, which opens its own page in the list's place. */
 function BotConnectorEntryRow({
@@ -46,8 +44,6 @@ function BotConnectorEntryCard({
 }): React.JSX.Element | null {
   const { title } = entry
   switch (entry.kind) {
-    case 'webhooks':
-      return <BotWebhooksCard bot={bot} title={title} />
     case 'app':
       return <BotToolAppRow bot={bot} entry={entry} title={title} />
   }
@@ -65,7 +61,7 @@ function NoConnectors({ bot }: { bot: Bot }): React.JSX.Element {
       <p className="max-w-64 text-xs leading-5 text-muted-foreground">
         {t(
           'bots.connectors.emptyNote',
-          'Connect {{name}} to the world around it: webhook links and the apps it signs in to.',
+          'Connect {{name}} to the world around it: the apps it signs in to.',
           { name: bot.name }
         )}
       </p>
@@ -124,18 +120,12 @@ export function BotConnectorList({
  */
 export function BotConnectorsSection({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
-  const webhooks = useWebhooksConnector(bot)
   const inventory = useBotConnectorInventory(bot, 'apps')
-  // Only locally-hosted connectors remain: webhook links and tool apps.
-  const entries = inventory.entries.filter(
-    (entry): entry is RetainedConnectorEntry =>
-      entry.kind === 'app' || (entry.kind === 'webhooks' && webhooks === 'added')
-  )
-  const page = useBotConnectorPage(
-    bot,
-    entries,
-    webhooks === null ? [...inventory.unresolved, 'webhooks'] : inventory.unresolved
-  )
+  // Only locally-hosted connectors remain: tool apps.
+  const entries = inventory.entries.filter((entry): entry is RetainedConnectorEntry => {
+    return entry.kind === 'app'
+  })
+  const page = useBotConnectorPage(bot, entries, inventory.unresolved)
   // Keyed by host and bot too, so showing another bot gives each of its rows a fresh mount.
   const rows = entries.map((entry) => (
     <BotConnectorEntryRow key={botConnectorRowKey(bot, entry.key)} bot={bot} entry={entry} />

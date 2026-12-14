@@ -96,10 +96,6 @@ export type WorkerRequestError = {
   kind?: string
   /** A usage limit's reset and, when Orca continues the worker by itself, when (epoch ms). */
   usageLimit?: UsageLimitFacts
-  /** Orca automatically continued this worker once after the error; normal status notice, not an action alert. */
-  autoContinued?: true
-  /** Orca already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
-  autoContinueExhausted?: true
   /** A terminal's failure, held back like its other rests while it waits for mail; a chat's is not. */
   heldByWaits?: true
   /** What the coordinator's mail carries about the failed request. */
@@ -251,8 +247,7 @@ function mailWorkerReport(
           coordinatorApprovals: deps.coordinatorApprovals?.() === true
         })
       }),
-      payload: { taskId: dispatch.task_id, ...payload },
-      ...(stop.requestError?.autoContinued ? { notice: true as const } : {})
+      payload: { taskId: dispatch.task_id, ...payload }
     },
     (handle, type) => woken.push([handle, type])
   )
@@ -279,8 +274,7 @@ function relayWorkerReport(
     from: stop.from,
     subject,
     body,
-    payload,
-    ...(stop.requestError?.autoContinued ? { notice: true as const } : {})
+    payload
   })
 }
 

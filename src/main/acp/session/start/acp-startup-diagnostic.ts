@@ -8,6 +8,7 @@ import type { AcpDialect } from '../../acp-dialects/acp-dialect'
 import type { AcpStructuredConnection } from '../../process/acp-structured-connection'
 import { AcpAgentError, acpErrorDataWords } from '../../transport/acp-errors'
 import { acpAuthenticationRequired, acpPromptErrorDetail } from '../../turns/acp-prompt-failure'
+import { redactString } from '../../../../shared/observability/redactor'
 import { withProviderFailedMcpServer } from '../../../provider-process/provider-failed-mcp-server'
 
 /** Keep the rejection's type and retry meaning; diagnostics belong to the existing Details. */
@@ -34,8 +35,8 @@ export function withAcpStartupDiagnostic(
       // Diagnostic formatting must never replace the agent's rejection.
     }
   }
-  const rpc = words.trim()
-  const stderr = connection.stderrTail().trim()
+  const rpc = redactString(words).trim()
+  const stderr = redactString(connection.stderrTail()).trim()
   const limit = MAX_PROVIDER_DIAGNOSTIC_CHARS
   const reply = rpc.slice(0, stderr ? Math.floor(limit / 2) : limit)
   const tail = stderr.slice(-(limit - (reply ? reply.length + 1 : 0)))

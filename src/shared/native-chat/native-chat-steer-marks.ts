@@ -1,10 +1,7 @@
 import type { AgentJournalProducerLinkage } from '../agent-session/journal/agent-session-journal-types'
 
-/** What a person's steer shows under it: unread while the agent has yet to read it, or cut off by
- *  a Stop or a close before it did. */
+/** What a person's steer shows under it: cut off by a Stop or a close before the agent read it. */
 export type NativeChatSteerMarks = {
-  /** Sent into a running turn whose agent has yet to read it. */
-  unreadSteer?: true
   /** A steer a Stop or a close cut off before the agent read it. */
   notAnswered?: 'stop' | 'close'
 }

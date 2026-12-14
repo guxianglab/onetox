@@ -11,8 +11,6 @@ export type AutomationRowMark =
   | 'github'
   | 'slack'
   | 'linear'
-  | 'google'
-  | 'webhook'
   | 'schedule'
   | 'deadline'
   | 'manual'
@@ -22,8 +20,7 @@ export type AutomationRowMark =
 const SOURCE_MARKS = {
   github: 'github',
   slack: 'slack',
-  linear: 'linear',
-  webhook: 'webhook'
+  linear: 'linear'
 } as const satisfies Record<AutomationEventSource, AutomationRowMark>
 
 /** A saved automation's mark: the connector of its first event, else a wait's hourglass or a clock. */

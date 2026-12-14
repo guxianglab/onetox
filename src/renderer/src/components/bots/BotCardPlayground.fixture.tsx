@@ -303,7 +303,6 @@ const base = defineFixture({
       [releaseBot],
       {
         threadReplies: false,
-        webhooks: undefined,
         needsYou: { [releaseBot.id]: ITEMS_NEEDING_YOU },
         needsYouAt: now
       },

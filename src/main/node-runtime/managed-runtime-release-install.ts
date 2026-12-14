@@ -12,6 +12,7 @@ import {
 } from '../../shared/source-control/ai/generation/commit-message-agent-output'
 import type { ManagedRuntimeOperation } from '../../shared/agent-launch/installation/managed-runtime-install'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
+import { redactString } from '../../shared/observability/redactor'
 import {
   resolveInstalledRuntimeRelease,
   ManagedRuntimeStartError,
@@ -287,13 +288,15 @@ function startFailureText(failure: ManagedRuntimeStartFailure): string {
     case 'timeout':
       return `It timed out after ${Math.round(failure.timeoutMs / 1000)} seconds.`
     case 'version': {
-      const answered = sanitizeAgentFailureDetail(stripAnsiControlSequences(failure.answered))
+      const answered = sanitizeAgentFailureDetail(
+        redactString(stripAnsiControlSequences(failure.answered))
+      )
       return `It answered as version ${answered ?? 'unknown'}, expected ${failure.expected}.`
     }
     case 'exit': {
       const { code, signal } = failure.exit
       const status = code !== null ? `code ${code}` : `signal ${signal ?? 'unknown'}`
-      const stderr = stripAnsiControlSequences(failure.stderr)
+      const stderr = redactString(stripAnsiControlSequences(failure.stderr))
       const detail = sanitizeAgentFailureDetail(excerptAgentFailureOutput('', stderr))
       return detail ? `It exited with ${status}: ${detail}` : `It exited with ${status}.`
     }

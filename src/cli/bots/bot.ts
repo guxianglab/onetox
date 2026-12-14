@@ -29,11 +29,9 @@ export function callBots<TResult>(
   return params === undefined ? client.call<TResult>(method) : client.call<TResult>(method, params)
 }
 
-/** bots.list; webhooks says whether the host's Orca Cloud takes webhooks, absent without one;
- *  connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to Orca Cloud. */
+/** bots.list; connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to Orca Cloud. */
 export type BotsListResult = {
   bots: Bot[]
-  webhooks?: boolean
   threadReplies: boolean
   githubEvents2?: boolean
   githubWorkflows?: boolean
@@ -47,12 +45,7 @@ export type BotsListResult = {
 export type HostBot = Bot &
   Pick<
     BotConnectors,
-    | 'webhooks'
-    | 'cloudSignedOut'
-    | 'signInServer'
-    | 'githubEvents2'
-    | 'githubWorkflows'
-    | 'githubCiFinished'
+    'cloudSignedOut' | 'signInServer' | 'githubEvents2' | 'githubWorkflows' | 'githubCiFinished'
   > & {
     threadReplies: boolean
   }
@@ -72,7 +65,6 @@ export async function findBot(
   }
   return {
     ...bot,
-    webhooks: result.webhooks,
     threadReplies: result.threadReplies,
     githubEvents2: result.githubEvents2 === true,
     githubWorkflows: result.githubWorkflows === true,

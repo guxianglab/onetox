@@ -24,7 +24,6 @@ import { BOT_TOOLS_OWNED_SIGN_IN_METHODS } from './bots-tools-owned-sign-in'
 import { MCP_SERVER_METHODS } from './mcp-servers'
 import { MCP_SERVER_SIGN_IN_METHODS } from './mcp-servers-sign-in'
 import { MCP_SERVER_PASTE_METHODS } from './mcp-servers-paste'
-import { WEBHOOK_METHODS } from './webhooks'
 
 export const BOT_RPC_METHODS = [
   ...BOT_METHODS,
@@ -52,6 +51,5 @@ export const BOT_RPC_METHODS = [
   ...BOT_TOOLS_OWNED_SIGN_IN_METHODS,
   ...MCP_SERVER_METHODS,
   ...MCP_SERVER_SIGN_IN_METHODS,
-  ...MCP_SERVER_PASTE_METHODS,
-  ...WEBHOOK_METHODS
+  ...MCP_SERVER_PASTE_METHODS
 ] as const

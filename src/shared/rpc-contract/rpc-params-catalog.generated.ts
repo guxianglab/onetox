@@ -789,8 +789,6 @@ import {
   TerminalSubscribe
 } from './terminal/terminal-stream-params'
 import {
-  AgentTeamsPrepareLaunch,
-  AgentTeamsTmuxCompat,
   TerminalCloseAll,
   TerminalCreateParams,
   TerminalSetViewerColors,
@@ -803,7 +801,7 @@ import {
   TerminalUnsubscribe,
   TerminalUpdateViewport
 } from './terminal/terminal-viewport-schemas-params'
-import { WebhookDelete, WebhookPause } from './webhooks-params'
+import { UpdaterCheckParams, UpdaterInstallParams } from './updater/updater-params'
 import {
   WorkspaceCleanupDeleteOldOrcaChatsParams,
   WorkspaceCleanupPreviewParams,
@@ -991,8 +989,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSessionAttachment.uploadCommit': AttachmentUploadIdParams,
   'agentSessionAttachment.uploadStart': AttachmentUploadStartParams,
   'agentSessionAttachment.uploadStream': AttachmentUploadIdParams,
-  'agentTeams.prepareLaunch': AgentTeamsPrepareLaunch,
-  'agentTeams.tmuxCompat': AgentTeamsTmuxCompat,
   'artifacts.delete': ArtifactsDeleteParams,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
@@ -1761,8 +1757,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.set': UiUpdate,
   'ui.setCollapsed': SetCollapsedParams,
   'ui.setWorkspaceNotificationMuted': UiSetWorkspaceNotificationMuted,
-  'webhooks.delete': WebhookDelete,
-  'webhooks.pause': WebhookPause,
+  'updater.check': UpdaterCheckParams,
+  'updater.download': null,
+  'updater.getStatus': null,
+  'updater.install': UpdaterInstallParams,
   'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldOrcaChatsParams,
   'workspaceCleanup.getCachedScan': null,
   'workspaceCleanup.oldOrcaChats': null,

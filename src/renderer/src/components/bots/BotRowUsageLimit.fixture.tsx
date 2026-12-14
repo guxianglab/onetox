@@ -67,7 +67,7 @@ export const usageLimitRows = defineFixture({
     agentStatusByPaneKey: acceptedAgentStatuses(chats.map((entry) => [entry.paneKey, entry]))
   },
   setup: () => {
-    publishBots(owners, { threadReplies: false, webhooks: undefined, waits: {} })
+    publishBots(owners, { threadReplies: false, waits: {} })
     stubUsageLimitFeed(
       owners.map((owner) => ({
         sessionId: `look-${owner.id}`,
@@ -119,7 +119,7 @@ function tipFixture(topPad: string, language?: 'de') {
     width: 220,
     store: usageLimitRows.store,
     setup: () => {
-      publishBots([resumesBot], { threadReplies: false, webhooks: undefined, waits: {} })
+      publishBots([resumesBot], { threadReplies: false, waits: {} })
       stubUsageLimitFeed([
         {
           sessionId: 'look-resumes',

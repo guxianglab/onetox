@@ -18,10 +18,10 @@ vi.mock('./bot-host-kept-lists', async (importOriginal) => ({
   ...(await importOriginal<typeof KeptLists>()),
   keepBotHostList: () => {},
   readKeptBotHostList: (hostId: string) =>
-    hostId === KEPT ? { bots: [], threadReplies: false, webhooks: undefined, waits: {} } : null
+    hostId === KEPT ? { bots: [], threadReplies: false, waits: {} } : null
 }))
 
-const answer = { threadReplies: false, webhooks: undefined }
+const answer = { threadReplies: false }
 
 it('knows there is no bot only once every listed host has answered this session with none', () => {
   expect(readKnownNoBot()).toBe(false)

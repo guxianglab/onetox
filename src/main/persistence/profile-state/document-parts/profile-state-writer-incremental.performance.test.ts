@@ -17,7 +17,7 @@ import {
   PROFILE_STATE_DOCUMENT_VERSION
 } from '../database/profile-state-database-schema'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
-import { toSshExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { hashProfileStatePayload, isRecord } from '../documents/profile-state-document-validation'
 import { prepareProfileStateDomainPatches } from '../documents/profile-state-domain-patches'
 import { writeProfileStateDomains } from '../documents/profile-state-domain-writes'
@@ -484,7 +484,9 @@ describe('profile-state-writer incremental performance contract', () => {
       mayCreate: true,
       origin: 'spawn' as const
     }
-    const sshHostId = toSshExecutionHostId('conn-1')
+    // The legacy `ssh:` spelling is not an ExecutionHostId any more: a retired SSH connection maps
+    // to the never-dialed unresolved-owner sentinel, which owns a real host session partition.
+    const sshHostId = getConnectionExecutionHostId('conn-1')
     const sshBinding = {
       worktreeId: 'repo-ssh::/home/dev/wt-1',
       tabId: 'tab-ssh-1',

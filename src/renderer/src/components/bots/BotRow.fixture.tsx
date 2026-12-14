@@ -345,7 +345,6 @@ export const botRowCases = defineFixture({
       [disk, triage, release, waiting, builder, paused, docs, linear, replying, cos, quiet],
       {
         threadReplies: false,
-        webhooks: undefined,
         waits: {
           [waiting.id]: [{ label: "Nora's reply", by: nextFriday5pm() }]
         }

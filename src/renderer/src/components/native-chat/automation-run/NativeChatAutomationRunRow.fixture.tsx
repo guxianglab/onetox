@@ -100,14 +100,13 @@ const scheduledRun: AutomationRunMessage = {
 
 const hookRun: AutomationRunMessage = {
   runId: 'run-hook',
-  automation: automation('Deploy hook'),
+  automation: automation('Deploy watcher'),
   trigger: 'event',
   event: {
-    source: 'webhook',
-    event: 'call',
+    source: 'github',
+    event: 'workflow_finished',
     occurredAt: AT - 30_000,
-    text: '{"service":"web","status":"deployed","sha":"0bc55330fc6"}',
-    webhook: { hookId: 'hook-1', callId: 'call-1' }
+    text: '{"service":"web","status":"deployed","sha":"0bc55330fc6"}'
   },
   instructionsLength: ANSWER_PROMPT.length
 }

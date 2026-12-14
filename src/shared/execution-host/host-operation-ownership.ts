@@ -78,8 +78,6 @@ export const HOST_OPERATION_OWNERSHIP = {
   ui: 'host',
   updater: 'host',
   usage: 'scope-picked',
-  // A hook belongs to its bot's execution host.
-  webhooks: 'host',
   workspacePorts: 'host',
   worktree: 'host'
 } as const satisfies Record<string, HostOperationOwnership>

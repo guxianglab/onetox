@@ -25,7 +25,6 @@ export type AutomationRunMessageEvent = {
   /** The event's text was longer than what was quoted. */
   textShortened?: true
   asker?: AutomationRunEventAsker
-  webhook?: { hookId: string; callId: string; sample?: true; firstCall?: true }
 }
 
 export type AutomationRunMessage = {
@@ -62,8 +61,7 @@ const WaitEndingSchema = lazyZodSchema(() =>
 const EVENT_SOURCES: Record<AutomationRunEvent['source'], true> = {
   slack: true,
   github: true,
-  linear: true,
-  webhook: true
+  linear: true
 }
 
 const EventSourceSchema = lazyZodSchema(() =>
@@ -97,15 +95,7 @@ const EventSchema = lazyZodSchema(() =>
     replayed: z.literal(true).optional(),
     text: optionalText,
     textShortened: z.literal(true).optional(),
-    asker: z.enum(['owner', 'member', 'other']).optional(),
-    webhook: z
-      .object({
-        hookId: z.string(),
-        callId: z.string(),
-        sample: z.literal(true).optional(),
-        firstCall: z.literal(true).optional()
-      })
-      .optional()
+    asker: z.enum(['owner', 'member', 'other']).optional()
   })
 )
 

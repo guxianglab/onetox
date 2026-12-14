@@ -10,7 +10,7 @@ import type { ExecutionHostId } from '../execution-host/execution-host'
 import { scopeBotActivityForStatus, type BotOthersWorkScope } from './bot-others-work'
 
 /** Something only the owner can move. Up next is the bot's suggestions, never one of these. */
-export type BotNeed<Connector = never, Request = never> =
+export type BotNeed<Connector = never> =
   /** The Home chat asks the owner something. */
   | { kind: 'chat'; key: string }
   /** A side chat, or an automation run's chat, asks the owner something. */
@@ -20,16 +20,14 @@ export type BotNeed<Connector = never, Request = never> =
   | { kind: 'session'; key: string; row: BotSessionActivityRow }
   /** A connector the owner must sign in to or fix, as its own state says now. */
   | { kind: 'connector'; key: string; connector: Connector }
-  /** Someone asked for access to the bot. */
-  | { kind: 'access'; key: string; request: Request }
   /** An agent on a paired server wants to message the bot; a person answers its card. */
   | { kind: 'paired-ask'; key: string; card: PairedServerAskCard }
 
-export type BotNow<Connector = never, Request = never> = {
+export type BotNow<Connector = never> = {
   /** Every need, whoever's work it is: what the Activity list shows. */
-  needs: BotNeed<Connector, Request>[]
+  needs: BotNeed<Connector>[]
   /** Its reader's own needs (`botNowForReader`), which `needsYou` counts. */
-  ownNeeds: BotNeed<Connector, Request>[]
+  ownNeeds: BotNeed<Connector>[]
   /**
    * Automations whose newest run stopped for a sign-in, listed with the connector needs that likely
    * stopped them and not counted on their own: signing in is one action. Runs don't name the
@@ -41,14 +39,13 @@ export type BotNow<Connector = never, Request = never> = {
   working: number
 }
 
-export type BotNowInput<Connector, Request> = {
+export type BotNowInput<Connector> = {
   /** `automations` lists every automation, so a failed run never scrolls out like a capped feed row. */
   activity: Pick<BotActivity, 'workers' | 'inProgress' | 'automations'>
   /** The Home chat's own status; Activity lists only the work around it. */
   chatState: AgentStatusState | null
   /** The bot's connectors that need the owner. */
   connectors?: readonly (Connector & { key: string })[]
-  accessRequests?: readonly (Request & { requestId: string })[]
   /** Side and automation run chats waiting on the owner (`botWaitingChats`); a chat that `activity`
    *  already lists as waiting is counted there once. */
   waitingChats?: readonly BotWaitingChat[]
@@ -84,16 +81,15 @@ function waitsOnOwner(dot: AgentDotState | null): boolean {
 
 const CHAT_KEY = 'chat'
 
-export function botNow<Connector = never, Request = never>({
+export function botNow<Connector = never>({
   activity,
   chatState,
   connectors = [],
-  accessRequests = [],
   waitingChats = [],
   pairedAsks = []
-}: BotNowInput<Connector, Request>): BotNow<Connector, Request> {
+}: BotNowInput<Connector>): BotNow<Connector> {
   const live = [...activity.workers, ...activity.inProgress]
-  const needs: BotNeed<Connector, Request>[] = []
+  const needs: BotNeed<Connector>[] = []
   let working = 0
   if (chatState === 'blocked' || chatState === 'waiting') {
     needs.push({ kind: 'chat', key: CHAT_KEY })
@@ -124,9 +120,6 @@ export function botNow<Connector = never, Request = never>({
   for (const connector of connectors) {
     needs.push({ kind: 'connector', key: `connector:${connector.key}`, connector })
   }
-  for (const request of accessRequests) {
-    needs.push({ kind: 'access', key: `access:${request.requestId}`, request })
-  }
   for (const card of pairedAsks) {
     needs.push({ kind: 'paired-ask', key: `paired-ask:${card.messageId}`, card })
   }
@@ -137,11 +130,11 @@ export function botNow<Connector = never, Request = never>({
 
 /** `botNow` as its reader counts it: every need listed, but only their own work counted (needs you,
  *  working), other people's chats, workers and runs left out (`BotOthersWorkScope`). */
-export function botNowForReader<Connector = never, Request = never>(
-  input: BotNowInput<Connector, Request>,
+export function botNowForReader<Connector = never>(
+  input: BotNowInput<Connector>,
   scope: BotOthersWorkScope,
   agentHostId: ExecutionHostId
-): BotNow<Connector, Request> {
+): BotNow<Connector> {
   const all = botNow(input)
   const activity = scopeBotActivityForStatus(input.activity, scope, agentHostId)
   const waitingChats = input.waitingChats?.filter((chat) => !scope.hasChat(chat.sessionId))

@@ -15,17 +15,14 @@ import {
 } from '../submit/native-chat-composer-target'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import type { NativeChatSendLifecycle } from '../../session/terminal/send/use-native-chat-send-lifecycle'
-import type { NativeChatPtySessionOptionsSurface } from '../../../../../../shared/native-chat/input/session-options/native-chat-pty-session-options'
 
 export function useNativeChatPickerCommandDispatch(args: {
   agent: AgentType
   disabled: boolean
-  isDispatchingSessionOption: boolean
   resolveTarget: () => NativeChatResolvedTarget | null
   onSlashCommand?: (command: string, output?: string) => void
   onCommandSent?: (command: string, delivery: NativeChatSendHandle) => void
   onSubmitted?: () => void
-  sessionOptionsSurface: NativeChatPtySessionOptionsSurface | null
   trackPendingSend: NativeChatSendLifecycle['trackPendingSend']
   setDraft: (value: string) => void
   setCaret: Dispatch<SetStateAction<number>>
@@ -37,12 +34,10 @@ export function useNativeChatPickerCommandDispatch(args: {
   const {
     agent,
     disabled,
-    isDispatchingSessionOption,
     resolveTarget,
     onSlashCommand,
     onCommandSent,
     onSubmitted,
-    sessionOptionsSurface,
     trackPendingSend,
     setDraft,
     setCaret,
@@ -55,7 +50,7 @@ export function useNativeChatPickerCommandDispatch(args: {
     (command) => {
       const text = `/${command.name}`
       const target = resolveTarget()
-      if (!target || disabled || isDispatchingSessionOption) {
+      if (!target || disabled) {
         return
       }
       const delivery =
@@ -66,7 +61,6 @@ export function useNativeChatPickerCommandDispatch(args: {
       emitNativeChatPickerItemAccepted({ agent, itemKind: 'command' })
       // Match typed-command composer cleanup; stale attachments must not ride the next prompt.
       onSlashCommand?.(text)
-      sessionOptionsSurface?.recordOutgoingCommand(text)
       onCommandSent?.(text, delivery)
       emitNativeChatMessageSent({
         agent,
@@ -85,12 +79,10 @@ export function useNativeChatPickerCommandDispatch(args: {
       clearImageAttachments,
       clearSkillOrigin,
       disabled,
-      isDispatchingSessionOption,
       onCommandSent,
       onSlashCommand,
       onSubmitted,
       resolveTarget,
-      sessionOptionsSurface,
       setActiveSuggestion,
       setCaret,
       setDraft,

@@ -14,14 +14,12 @@ import {
   Shield,
   Smile,
   Trash2,
-  Users,
   Wrench
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAccessRequests } from '@/lib/bot-access-requests'
 import { useAppStore } from '@/store'
 import { useBotPermissionRowValue } from '../../settings/bots/BotGeneralSettings'
 import { tidyUpSupported, type Bot } from '../../../../../shared/bot-types'
@@ -36,15 +34,8 @@ import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bo
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
 import { BotPictureButton } from '../BotPictureButton'
-import { useBotConnectorState } from '../bot-connectors'
 import { botAgentLabel } from '../bot-presentation'
-import {
-  countValue,
-  lookAroundValue,
-  memoryValue,
-  tidyUpValue,
-  whoCanAskValue
-} from '../bot-settings-row-states'
+import { countValue, lookAroundValue, memoryValue, tidyUpValue } from '../bot-settings-row-states'
 import { useBotTools } from '../bot-tool-checks'
 import { useDeleteBot } from '../use-delete-bot'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -62,18 +53,6 @@ type Update = (updates: BotUpdateParams['updates']) => Promise<Bot | null>
 function BotSettingsSwitch(props: React.ComponentProps<typeof Switch>): React.JSX.Element {
   // Extend the pointer target into the row padding around the compact track.
   return <Switch {...props} size="compact" className="after:absolute after:-inset-2" />
-}
-
-function useAccessValues(bot: Bot): { connectors: string; whoCanAsk: string } {
-  const state = useBotConnectorState(bot)
-  const requests = useAccessRequests().filter(
-    (request) => request.botId === bot.id && request.hostId === bot.hostId
-  ).length
-  return {
-    connectors: countValue(state.catalog.filter(state.added).length),
-    // No connector links people any more; the requests still wait on the owner.
-    whoCanAsk: whoCanAskValue(0, requests)
-  }
 }
 
 function ScheduleGroup({
@@ -162,7 +141,6 @@ function AccessGroup({
   open: (page: BotSettingsPage) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const values = useAccessValues(bot)
   const { view } = useBotTools(bot, 'finished')
   const repos = useAppStore((state) => state.repos)
   const own = useBotOwnSkills(bot)
@@ -179,16 +157,9 @@ function AccessGroup({
       <SettingsInsetRow
         icon={<Plug />}
         title={t('settings.bots.connectors', 'Connectors')}
-        value={values.connectors}
+        value={countValue(0)}
         page="connectors"
         onOpen={() => open('connectors')}
-      />
-      <SettingsInsetRow
-        icon={<Users />}
-        title={t('bots.settingsView.whoCanAsk', 'Who can ask')}
-        value={values.whoCanAsk}
-        page="who-can-ask"
-        onOpen={() => open('who-can-ask')}
       />
       <SettingsInsetRow
         icon={<Wrench />}

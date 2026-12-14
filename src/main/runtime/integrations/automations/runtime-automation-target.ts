@@ -200,7 +200,6 @@ export function assertThreadReplies(
 export function requireCreatableAutomationBot(
   store: RuntimeStore | null,
   input: BotOwnedSettings & { bot?: AutomationBotTarget; on?: readonly AutomationEventTrigger[] },
-  webhooks: { hearing(bot: Bot): Bot },
   pendingOfferBotId?: string
 ): Bot | null {
   if (!input.bot) {
@@ -209,7 +208,7 @@ export function requireCreatableAutomationBot(
   const bot = requireAutomationBot(store, input.bot, pendingOfferBotId)
   const agent = botAutomationAgent(input.bot, bot)
   assertNoBotOwnedSettings(input, agent)
-  assertBotHearsEventTriggers(webhooks.hearing(bot), input.on)
+  assertBotHearsEventTriggers(bot, input.on)
   return bot
 }
 

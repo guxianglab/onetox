@@ -203,7 +203,6 @@ export function useActivityInboxActions(inputs: Inputs) {
         const { unreadsOnly, keptWhileUnreadsOnly } = ref.current
         const leaves =
           unreadsOnly &&
-          entry.kind !== 'access' &&
           !entry.read &&
           !isListedUnderUnreads({ ...entry, read: true }, keptWhileUnreadsOnly)
         toggleRead(entry)

@@ -194,7 +194,7 @@ export const newBotOnTop = defineFixture({
   width: 280,
   store: { folderWorkspaces: HOMES([...PLACED_AND_NEW, NEW_GROUP]) },
   setup: () => {
-    publishBots(PLACED_AND_NEW, { threadReplies: false, webhooks: undefined, waits: {} })
+    publishBots(PLACED_AND_NEW, { threadReplies: false, waits: {} })
     publishBotGroups([NEW_GROUP])
   },
   render: () => (

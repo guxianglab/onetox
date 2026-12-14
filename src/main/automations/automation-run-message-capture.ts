@@ -22,7 +22,7 @@ function runEvent(
   run: Pick<AutomationRun, 'trigger'>,
   asker: AutomationEventAsker | null
 ): AutomationRunMessageEvent {
-  const { source, occurredAt, place, url, actor, text, webhook } = event
+  const { source, occurredAt, place, url, actor, text } = event
   return {
     source,
     event: event.event,
@@ -37,17 +37,7 @@ function runEvent(
     ...(text && text.length > MAX_AUTOMATION_EVENT_TEXT_LENGTH
       ? { textShortened: true as const }
       : {}),
-    ...(asker ? { asker } : {}),
-    ...(webhook
-      ? {
-          webhook: {
-            hookId: webhook.hookId,
-            callId: webhook.callId,
-            ...(webhook.sample ? { sample: true as const } : {}),
-            ...(webhook.firstCall ? { firstCall: true as const } : {})
-          }
-        }
-      : {})
+    ...(asker ? { asker } : {})
   }
 }
 

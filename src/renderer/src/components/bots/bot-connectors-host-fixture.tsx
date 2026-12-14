@@ -9,10 +9,6 @@ import { resetBotToolSignInsForTest } from './bot-tools-client'
 import { retryBotToolCheck } from './bot-tools-revision'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotOwnTool, BotToolProblem } from '../../../../shared/bot-tools'
-import type {
-  WebhookCallRow,
-  WebhookSummary
-} from '../../../../shared/rpc-contract/webhooks-params'
 import { mascotAvatar } from '../../../../shared/bot-avatar'
 import { BotConnectorsSection } from '../settings/bots/BotConnectorsSection'
 
@@ -90,8 +86,6 @@ export type StubOptions = {
   googleSetupRunning?: boolean
   /** gh is signed out on the host the bot runs on. */
   ghSignedOut?: boolean
-  /** The bot's hooks and the calls each one lists; none by default. */
-  webhooks?: { hooks: WebhookSummary[]; calls: WebhookCallRow[] }
 }
 
 const HOST_PAGE = 'https://mcp.acme-notes.example/authorize?client_id=orca&state=fixture'
@@ -237,8 +231,6 @@ export function stub(options: StubOptions): void {
         : null,
       blocker: null
     }),
-    'webhooks.list': () => ({ hooks: options.webhooks?.hooks ?? [] }),
-    'webhooks.calls': () => ({ calls: options.webhooks?.calls ?? [] }),
     'bots.tools.list': () => ({
       agent: 'opencode',
       own: options.owned

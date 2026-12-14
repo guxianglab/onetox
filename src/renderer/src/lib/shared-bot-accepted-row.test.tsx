@@ -96,7 +96,7 @@ const ownHomes: FolderWorkspace[] = own.map((entry) => ({
 }))
 // The host's own listing of the agent: its real home, made long before the share.
 const hostIvy = bot('bot-1', { name: 'Ivy', folderWorkspaceId: 'fw-host-ivy', createdAt: 1 })
-const ANSWER = { threadReplies: false, webhooks: undefined }
+const ANSWER = { threadReplies: false }
 
 const store = {
   getState: () => ({

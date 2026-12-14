@@ -1,29 +1,13 @@
 import React, { useContext, useId, useRef } from 'react'
-import { useTranslate } from '@/i18n/use-translate'
-import type { Bot } from '../../../../shared/bot-types'
 import { BotConnectorSection } from './bot-connector-people'
-import { BotHowToAsk } from './BotHowToAsk'
-import { BotWhoCanAskList, type BotWhoCanAskService } from './BotWhoCanAskList'
-import { useWhoCanAskRequests } from './use-bot-who-can-ask'
-import { AttentionDot } from './AttentionDot'
+import { BotConnectorPageShown, BotConnectorRowKey, useBotRowOpen } from './bot-connector-page'
 import { BotFoldChevron } from './BotFoldChevron'
-import {
-  BotConnectorPageSections,
-  BotConnectorPageShown,
-  BotConnectorRowKey,
-  useBotRowOpen
-} from './bot-connector-page'
-import { BotAppBrandLogo } from './apps/BotAppBrandLogo'
-import type { BotConnector } from './bot-connectors'
-import { botConnectorTitleText, type BotConnectorTitle } from './bot-connector-titles'
+import { botConnectorTitleText } from './bot-connector-titles'
 import {
   BotConnectorMenu,
   RowFixOrStatus,
   RowName,
-  type BotConnectorActions,
-  type BotConnectorFix,
-  type BotConnectorRowFrameProps,
-  type BotConnectorStatus
+  type BotConnectorRowFrameProps
 } from './bot-connector-row-parts'
 import { BotConnectorPageRow } from './BotConnectorPageRow'
 
@@ -126,79 +110,5 @@ export function BotConnectorDetails({
         ))}
       </dl>
     </BotConnectorSection>
-  )
-}
-
-/** Settings › Bots › Connectors: one connector as a row that opens to how to ask it, its people and actions. */
-export function BotConnectorRow(props: {
-  bot: Bot
-  /** Drawn with the same brand logo as Add to <bot>. */
-  connector: Pick<BotConnector, 'id' | 'Icon'>
-  name: string | BotConnectorTitle
-  description: React.ReactNode
-  /** Null while all is well: a row shows a status only when something needs the owner. */
-  status: BotConnectorStatus | null
-  checking?: boolean
-  fix?: BotConnectorFix | null
-  /** First in the open row, under its header. */
-  lead?: React.ReactNode
-  /** Translated, with the text to type in <code>; see BotHowToAsk. */
-  howToAsk: string
-  /** Who can ask the bot here, the owner aside. */
-  people: BotWhoCanAskService
-  defaultOpen?: boolean
-  add?: BotConnectorActions['add']
-  addAccount?: BotConnectorActions['addAccount']
-  /** The connector's own page, in the row's menu. */
-  link?: BotConnectorActions['link']
-  update?: BotConnectorActions['update']
-  remove?: BotConnectorActions['remove']
-  /** In place of How to ask and Who can ask: a connector's own body (Slack's). */
-  body?: React.ReactNode
-  /** Dialogs the row opens. */
-  children?: React.ReactNode
-}): React.JSX.Element {
-  const t = useTranslate()
-  const { bot, add, link, remove, people } = props
-  const requests = useWhoCanAskRequests(bot, people)
-  return (
-    <BotConnectorRowFrame
-      icon={null}
-      logo={<BotAppBrandLogo app={props.connector} />}
-      name={props.name}
-      description={props.description}
-      status={props.status}
-      checking={props.checking}
-      fix={props.fix}
-      defaultOpen={props.defaultOpen}
-      notice={
-        requests.length > 0 ? (
-          <span className="flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
-            <AttentionDot />
-            {t('settings.bots.connectorRequests', '{{count}} requests', {
-              count: requests.length,
-              defaultValue_one: '{{count}} request'
-            })}
-          </span>
-        ) : null
-      }
-      actions={{ add, addAccount: props.addAccount, link, update: props.update, remove }}
-      narrowSpans={props.body !== undefined}
-    >
-      {props.lead ? <div className="mt-2">{props.lead}</div> : null}
-      {props.body ?? (
-        <>
-          <BotConnectorSection title={t('bots.connector.howToAsk', 'How to ask')}>
-            <p className="mb-4 text-xs leading-5 text-muted-foreground">
-              <BotHowToAsk text={props.howToAsk} />
-            </p>
-          </BotConnectorSection>
-          <BotWhoCanAskList bot={bot} service={people} />
-        </>
-      )}
-      <BotConnectorPageSections.Provider value={false}>
-        {props.children}
-      </BotConnectorPageSections.Provider>
-    </BotConnectorRowFrame>
   )
 }

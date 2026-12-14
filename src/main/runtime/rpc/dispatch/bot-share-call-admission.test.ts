@@ -626,13 +626,9 @@ describe('the share guard', () => {
     expect(forwarded).toEqual(['before'])
   })
 
-  it('reads the shared bot’s connectors only, and none of their setup', async () => {
-    expect(errorCode(await call('bots.slack.state', { botId: SHARED.id }))).toBeNull()
-    expect(errorCode(await call('bots.slack.state', { botId: OTHER.id }))).toBe('not_found')
+  it('refuses a teammate’s connector reads, whose methods the trim retired', async () => {
+    expect(errorCode(await call('bots.slack.state', { botId: SHARED.id }))).toBe('forbidden')
     expect(errorCode(await call('bots.slack.state', {}))).not.toBeNull()
-    expect(errorCode(await call('bots.slack.setUpApp', { botId: SHARED.id, teamId: 'T1' }))).toBe(
-      'forbidden'
-    )
   })
 
   it('stages an upload for any chat of the shared agent, so it can’t probe another agent’s', async () => {
@@ -729,7 +725,7 @@ describe('the share guard', () => {
         {
           id: SHARED.id,
           name: 'Reviewer',
-          agent: 'codex',
+          agent: 'opencode',
           paused: false,
           specialty: null,
           linked: ['Slack workspace T-SECRET']
@@ -768,7 +764,7 @@ describe('the share guard', () => {
   // The whole share surface, read off each method's own decision: a change here is a security review.
   it('shares exactly these methods, each scoped one with its view', () => {
     // The shared agent's connectors are teammate-connectors.test.ts's.
-    const connectors = /^(bots\.(composio|googleSetup|slack|tools)|google|webhooks)\./
+    const connectors = /^(bots\.(composio|googleSetup|slack|tools)|google)\./
     const shared = botShareMethodNames().filter((name) => !connectors.test(name))
     expect(shared.sort()).toEqual(
       [
@@ -826,13 +822,8 @@ describe('the share guard', () => {
         'bots.session.start',
         'botShare.provisionPhone',
         'botShare.revokePhone',
-        'pairing.getEndpoints',
-        'pairing.provisionRelay',
         'status.get',
         'bots.activity',
-        'bots.discord.state',
-        'bots.github.state',
-        'bots.linear.state',
         'files.list',
         'files.read',
         'files.readChunk',

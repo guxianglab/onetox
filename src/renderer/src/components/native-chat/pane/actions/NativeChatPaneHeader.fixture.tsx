@@ -156,11 +156,7 @@ function botChatScene(
         updateNeeded: []
       })
       stubBots(hostId === 'local' ? [sceneBot] : [])
-      publishBots(
-        hostId === PAIRED_HOST ? [sceneBot] : [],
-        { threadReplies: false, webhooks: undefined },
-        PAIRED_HOST
-      )
+      publishBots(hostId === PAIRED_HOST ? [sceneBot] : [], { threadReplies: false }, PAIRED_HOST)
       stubServerBots({ 'fixture-server': hostId === PAIRED_HOST ? [sceneBot] : [] })
     },
     render: () => (

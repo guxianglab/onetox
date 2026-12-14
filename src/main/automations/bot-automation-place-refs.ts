@@ -1,9 +1,8 @@
 // A bot automation's places (each rule's in=, project= and subject, and where its results post) as refs, where
 // the host's Orca Cloud takes them; else as the ids and keys an older cloud matches by name.
-import {
-  isConnectorTrigger,
-  type AutomationConnectorEventTrigger,
-  type AutomationEventTrigger
+import type {
+  AutomationConnectorEventTrigger,
+  AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
 import { withTriggerNames } from '../../shared/automation-trigger-filters'
 import { assertWorkflowRepoRef, needsWorkflows } from '../../shared/automation-github-triggers'
@@ -86,7 +85,7 @@ export async function withPlaceRefs(
   next: BotPlaces,
   saved: BotPlaces = {}
 ): Promise<BotPlaces> {
-  const savedRules = (saved.on ?? []).flatMap((rule) => (isConnectorTrigger(rule) ? [rule] : []))
+  const savedRules = saved.on ?? []
   const placeKey = (
     source: AutomationConnectorEventTrigger['source'],
     role: ConnectorRefRole,
@@ -174,9 +173,6 @@ export async function withPlaceRefs(
     next.on &&
     (await Promise.all(
       next.on.map(async (rule): Promise<AutomationEventTrigger> => {
-        if (!isConnectorTrigger(rule)) {
-          return rule
-        }
         const places =
           rule.in && (await Promise.all(rule.in.map((place) => lookUp(rule, 'place', place))))
         const projects =

@@ -9,12 +9,7 @@ import type {
 import { CONNECTOR_SOURCE_NAMES } from '../connectors/external-conversation-link'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
 import { CONNECTOR_OFFER_NO_DIRECTIONS } from './connector-offer-directions'
-import {
-  orcaCloudNeedsSignIn,
-  serverSignInSteps,
-  thisHost,
-  type OrcaSignInServer
-} from './host-orca-sign-in'
+import { orcaCloudNeedsSignIn, serverSignInSteps, type OrcaSignInServer } from './host-orca-sign-in'
 
 export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear'] as const
 export type ConnectorOfferSource = (typeof CONNECTOR_OFFER_SOURCES)[number]
@@ -24,8 +19,8 @@ export const CONNECTOR_OFFER_NAMES: Record<ConnectorOfferSource, string> = {
   ...CONNECTOR_SOURCE_NAMES
 }
 
-/** What `--offer` takes: the connectors, and webhooks, which are offered only as Sign in. */
-export const OFFER_SOURCES = [...CONNECTOR_OFFER_SOURCES, 'webhook'] as const
+/** What `--offer` takes: the connectors. */
+export const OFFER_SOURCES = [...CONNECTOR_OFFER_SOURCES] as const
 export type OfferSource = (typeof OFFER_SOURCES)[number]
 
 export const CONNECTOR_OFFER_PRESENTATION = 'connector-offer'
@@ -50,9 +45,9 @@ export function addAccessWhat(source: LinkedOfferSource): string {
   return `another ${CONNECTOR_OFFER_NAMES[source]} workspace`
 }
 
-// "Slack events", "Webhooks": what a sign-in card is for.
+// "Slack events": what a sign-in card is for.
 function signInWhat(source: OfferSource): string {
-  return source === 'webhook' ? 'Webhooks' : `${CONNECTOR_OFFER_NAMES[source]} events`
+  return `${CONNECTOR_OFFER_NAMES[source]} events`
 }
 
 /** The line a client that can't draw the card shows instead; `server` names a headless host. */
@@ -61,7 +56,7 @@ export function connectorOfferText(
   botName: string,
   server?: OrcaSignInServer
 ): string {
-  if (offer.signIn || offer.source === 'webhook') {
+  if (offer.signIn) {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
       ? `${signInWhat(offer.source)} need Orca Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
@@ -113,40 +108,18 @@ function inNamedLinearWorkspace(bot: OfferingBot, workspace: string): boolean {
 }
 
 /**
- * A host signed out of Orca offers Sign in for what reaches the bot through Orca Cloud: webhooks, or a
- * connector it already has (one it lacks gets the Connect card, whose setup asks for sign-in first).
- * Null when the offer isn't a sign-in one.
+ * A host signed out of Orca offers Sign in for a connector it already has (one it lacks gets the
+ * Connect card, whose setup asks for sign-in first). Null when the offer isn't a sign-in one.
  */
 export function signInOfferReply(
   bot: OfferingBot,
-  source: OfferSource,
-  /** The host's link to Orca Cloud (ConnectorCloudStatus); undefined without Orca Cloud. */
+  source: LinkedOfferSource,
   status: string | undefined,
-  server?: OrcaSignInServer
+  _server?: OrcaSignInServer
 ): { offered: boolean; message: string } | null {
   const signedOut = orcaCloudNeedsSignIn(status)
-  if (source !== 'webhook' && !(signedOut && connected(bot, source))) {
+  if (!(signedOut && connected(bot, source))) {
     return null
-  }
-  // Only a known link says signed in: no Orca Cloud at all is no proof of it.
-  if (status === undefined) {
-    return {
-      offered: false,
-      message: `${thisHost(server)} has no Orca Cloud connection, so it can't make webhooks; no card was shown.`
-    }
-  }
-  if (!signedOut) {
-    // Signed in; only a link that says ok is worth setting the webhook up again on.
-    const why =
-      status === 'ok'
-        ? 'Set up the webhook again.'
-        : status === 'unreachable'
-          ? "It can't reach Orca Cloud right now; set up the webhook again once it can."
-          : 'Orca Cloud refuses its link right now; tell your owner instead of trying again.'
-    return {
-      offered: false,
-      message: `${thisHost(server)} is signed in to Orca Cloud, so webhooks need no card; no card was shown. ${why}`
-    }
   }
   return {
     offered: true,

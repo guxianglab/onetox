@@ -156,7 +156,7 @@ function initialMessages(): NativeChatMessage[] {
 }
 
 function setup(): void {
-  publishBots([bot], { threadReplies: false, webhooks: false })
+  publishBots([bot], { threadReplies: false })
 }
 
 function BotHomeQuiet({ height }: { height: number }): React.JSX.Element {

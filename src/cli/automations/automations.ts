@@ -64,7 +64,6 @@ import {
 } from './automation-bot-create'
 import { findBot } from '../bots/bot'
 import { writeStdoutLine } from '../output/stdout-line'
-import { printSavedAutomation } from '../webhooks/webhooks'
 import {
   AUTOMATION_EVENT_TRIGGER_HANDLERS,
   getCreateScheduleFlag,
@@ -139,7 +138,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     }
     if (bot) {
       const saved = await createBotAutomation(client, flags, bot, schedule, on, once)
-      printSavedAutomation(saved, json, on)
+      printAutomationResult(saved, json, formatAutomationShow)
       return
     }
     const target = await resolveDefaultTarget(flags, cwd, client)
@@ -253,7 +252,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       },
       ...callerChat()
     })
-    printSavedAutomation(result, json, on, current)
+    printAutomationResult(result, json, formatAutomationShow)
     const pinned = result.result.automation.bot?.agentSetup
     // Only a setup taken from the bot's current agent is a pin; another agent was asked for.
     if (liveBot && pinned?.agent === liveBot.agent && !json) {

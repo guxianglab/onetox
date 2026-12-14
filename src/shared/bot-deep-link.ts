@@ -1,4 +1,3 @@
-import { ACCESS_REQUEST_TOKEN_PATTERN } from './connector-bot-access-contract'
 import {
   CONNECTOR_LINK_TOKEN_PATTERN,
   parseConnectorLinkUrl,
@@ -25,9 +24,6 @@ export {
   type ConnectorLinkSource
 }
 
-/** `orca://bot/access-request?t=<token>`, the owner's "Review in Orca" on a request for access to a bot. */
-export type BotAccessRequestDeepLink = { token: string }
-
 /** A pulled bot link: main focused its terminal, the renderer opens its chat, or it is gone. */
 export type BotDeepLinkOutcome =
   | { kind: 'chat'; workspaceId: string; sessionId: string; itemId?: string }
@@ -35,11 +31,8 @@ export type BotDeepLinkOutcome =
   | { kind: 'home'; botId: string; conversation?: BotDeepLink['conversation'] }
   | { kind: 'missing' }
   | ({ kind: 'connector-link' } & ConnectorLinkDeepLink)
-  | ({ kind: 'access-request' } & BotAccessRequestDeepLink)
   | { kind: 'bot-share'; shareId: string }
   | { kind: 'bot-item'; botId: string; botItem: number }
-
-const ACCESS_REQUEST_PATH = 'access-request'
 
 const BOT_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 // Matched exactly against stored links, never used as a path; bounded and printable only.
@@ -61,7 +54,7 @@ export function parseBotDeepLink(value: string): BotDeepLink | null {
     return null
   }
   const botId = url.pathname.match(/^\/([^/]+)\/?$/)?.[1]
-  if (!botId || !BOT_ID_PATTERN.test(botId) || botId === ACCESS_REQUEST_PATH) {
+  if (!botId || !BOT_ID_PATTERN.test(botId)) {
     return null
   }
   const botItemParam = url.searchParams.get('botItem')
@@ -117,26 +110,4 @@ export function formatBotDeepLink({
     url.searchParams.set('botItem', String(botItem))
   }
   return url.toString()
-}
-
-export function parseBotAccessRequestDeepLink(value: string): BotAccessRequestDeepLink | null {
-  let url: URL
-  try {
-    url = new URL(value.trim())
-  } catch {
-    return null
-  }
-  if (
-    url.protocol !== 'orca:' ||
-    url.host !== 'bot' ||
-    url.pathname !== `/${ACCESS_REQUEST_PATH}`
-  ) {
-    return null
-  }
-  const token = url.searchParams.get('t')
-  return token !== null && ACCESS_REQUEST_TOKEN_PATTERN.test(token) ? { token } : null
-}
-
-export function formatBotAccessRequestDeepLink({ token }: BotAccessRequestDeepLink): string {
-  return `orca://bot/${ACCESS_REQUEST_PATH}?t=${encodeURIComponent(token)}`
 }

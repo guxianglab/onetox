@@ -569,7 +569,7 @@ describe('connecting shared bot placeholder hand-off', () => {
   const SHARED_HOME_ID = 'shared-home-1'
   const SHARED_HOME_KEY = `folder:${SHARED_HOME_ID}`
   const SHARED_SESSION_ID = 'shared-home-chat-1'
-  const LIST_META = { threadReplies: false, webhooks: undefined }
+  const LIST_META = { threadReplies: false }
 
   const acceptedShare: SharedBotHostView = {
     environmentId: SHARED_ENV_ID,

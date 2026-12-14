@@ -3,9 +3,7 @@ export const CLI_COMMAND_NAMES = [
   'account',
   'agent',
   'agent-context',
-  'agent-teams-tmux',
   'artifacts',
-  'auth',
   'automations',
   'back',
   'bot',
@@ -14,7 +12,6 @@ export const CLI_COMMAND_NAMES = [
   'capture',
   'chat',
   'check',
-  'claude-teams',
   'clear',
   'click',
   'clipboard',
@@ -71,7 +68,6 @@ export const CLI_COMMAND_NAMES = [
   'screenshot',
   'scroll',
   'scrollintoview',
-  'search',
   'select',
   'select-all',
   'serve',
@@ -92,6 +88,5 @@ export const CLI_COMMAND_NAMES = [
   'viewport',
   'vm',
   'wait',
-  'webhooks',
   'worktree'
 ] as const

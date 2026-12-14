@@ -131,7 +131,7 @@ export const sharedBotRows = defineFixture({
       ],
       updateNeeded: []
     })
-    const answer = { threadReplies: false, webhooks: undefined }
+    const answer = { threadReplies: false }
     publishBots([docs, release], answer)
     publishBots([ivy], answer, SHARED_HOST)
   },

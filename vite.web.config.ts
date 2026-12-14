@@ -3,9 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { createKatexWoff2OnlyPlugin } from './config/build-plugins/katex-woff2-only'
 import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
-import { createPdfjsViewerAssetsPlugin } from './config/build-plugins/pdfjs-viewer-assets'
 import { createInlinedWasmAssetsPlugin } from './config/build-plugins/inlined-wasm-assets'
 import { createPierreHighlightsCoreAliasPlugin } from './config/build-plugins/pierre-highlights-core-alias'
 import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cache-retention'
@@ -31,9 +29,7 @@ export default defineConfig({
     createDarkBuildMarkerPlugin(),
     react(reactPluginOptions()),
     tailwindcss(),
-    createKatexWoff2OnlyPlugin(),
     createMinifyLocaleJsonPlugin(),
-    createPdfjsViewerAssetsPlugin(),
     // The 6.5 KB emitter stays inlined: a .wasm loader needs a top-level await, which splits every renderer chunk.
     createInlinedWasmAssetsPlugin({ keepInlined: ['pierre-highlights-emitter'] }),
     createPierreHighlightsCoreAliasPlugin(),

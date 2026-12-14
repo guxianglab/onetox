@@ -1,10 +1,8 @@
 // `--on "<source>.<event> in=... contains=... subject=..."`: one event trigger, written by a bot or a person.
 import { createHash } from 'node:crypto'
-import {
-  AUTOMATION_EVENT_KINDS,
-  isWebhookTrigger,
-  type AutomationConnectorEventTrigger,
-  type AutomationEventTrigger
+import type {
+  AutomationConnectorEventTrigger,
+  AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
 import { legacyPlaceOf, legacySubjectOf } from '../../shared/connector-place-names'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -14,11 +12,6 @@ import { offeredEvents } from './automation-offered-events'
 export { offeredEvents }
 import { parseRunFilter } from './automation-workflow-run-spec'
 import { EVENT_WORDS } from './automation-event-words'
-import {
-  describeWebhookTrigger,
-  formatWebhookTrigger,
-  parseWebhookTrigger
-} from '../webhooks/webhook-trigger-spec'
 
 const FILTER_KEYS = ['in', 'contains', 'subject', 'from', 'except', 'label', 'run'] as const
 type FilterKey = (typeof FILTER_KEYS)[number]
@@ -30,8 +23,10 @@ function invalid(message: string): RuntimeClientError {
   return new RuntimeClientError('invalid_argument', message)
 }
 
-const EVENTS: Pick<AutomationConnectorEventTrigger, 'source' | 'event'>[] =
-  AUTOMATION_EVENT_KINDS.github.map((event) => ({ source: 'github' as const, event }))
+// No event sources survive the enterprise trim: the connector relays (Slack, GitHub, Linear) and
+// their event delivery are gone, and no local producer makes automation events. The table stays
+// for the parser's shape; every --on event spec is refused until a real source returns.
+const EVENTS: Pick<AutomationConnectorEventTrigger, 'source' | 'event'>[] = []
 
 function eventOf(head: string): Pick<AutomationConnectorEventTrigger, 'source' | 'event'> {
   const known = EVENTS.find(({ source, event }) => `${source}.${event}` === head)
@@ -82,27 +77,23 @@ function quoteValue(value: string): string {
 
 /** The trigger as an --on value; parsing it gives the same trigger back. */
 export function formatAutomationEventTrigger(trigger: AutomationEventTrigger): string {
-  if (isWebhookTrigger(trigger)) {
-    return formatWebhookTrigger(trigger)
-  }
   return [
     `${trigger.source}.${trigger.event}`,
     ...(trigger.in?.length ? [`in=${quoteValue(trigger.in.join(','))}`] : []),
+    ...(trigger.project?.length ? [`project=${quoteValue(trigger.project.join(','))}`] : []),
     ...(trigger.textContains ? [`contains=${quoteValue(trigger.textContains)}`] : []),
     ...(trigger.label ? [`label=${quoteValue(trigger.label)}`] : []),
     ...(trigger.run ? [`run=${trigger.run}`] : []),
     ...(trigger.subject ? [`subject=${quoteValue(trigger.subject)}`] : []),
-    ...own.peopleFilters(trigger, quoteValue)
+    ...own.peopleFilters(trigger, quoteValue),
+    ...(trigger.onOwnerMessage ? ['on=mine'] : [])
   ].join(' ')
 }
 
 export function parseAutomationEventTrigger(spec: string): AutomationEventTrigger {
   const [head, ...rest] = [...spec.matchAll(TOKEN)]
   if (!head || head[3] === undefined) {
-    throw invalid(`--on needs an event such as github.labeled, not "${spec}".`)
-  }
-  if (head[3] === 'webhook.call') {
-    return parseWebhookTrigger(spec, entriesOf(spec, rest))
+    throw invalid(`--on needs an event as "<source>.<event>", not "${spec}".`)
   }
   const filters = filtersOf(spec, rest)
   const sourceEvent = eventOf(head[3])
@@ -178,20 +169,20 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
   return trigger
 }
 
-/** What starts it, in words: "your owner is mentioned in a channel the bot is in, in C0123, containing "deploy"". */
+/** What starts it, in words: a saved rule's raw `source.event`, now that the connector relays the
+ *  words came from are retired. */
 export function describeAutomationEventTrigger(trigger: AutomationEventTrigger): string {
-  if (isWebhookTrigger(trigger)) {
-    return describeWebhookTrigger(trigger)
-  }
-  const words: Record<string, string> = EVENT_WORDS[trigger.source]
+  const words = EVENT_WORDS[trigger.source]
   return [
-    words[trigger.event] ?? `${trigger.source}.${trigger.event}`,
+    words?.[trigger.event] ?? `${trigger.source}.${trigger.event}`,
     ...(trigger.in?.length ? [`in ${trigger.in.join(', ')}`] : []),
+    ...(trigger.project?.length ? [`in ${trigger.project.join(', ')}`] : []),
     ...(trigger.subject ? [`on ${trigger.subject}`] : []),
     ...(trigger.textContains ? [`containing "${trigger.textContains}"`] : []),
     ...(trigger.label ? [`labeled "${trigger.label}"`] : []),
     ...(trigger.run ? [`run ${trigger.run}`] : []),
     ...(own.peopleOf(trigger).length ? [`from ${own.peopleOf(trigger, 'you').join(', ')}`] : []),
-    ...(trigger.exceptFrom?.length ? [`except from ${trigger.exceptFrom.join(', ')}`] : [])
+    ...(trigger.exceptFrom?.length ? [`except from ${trigger.exceptFrom.join(', ')}`] : []),
+    ...(trigger.onOwnerMessage ? ['on your own messages'] : [])
   ].join(', ')
 }

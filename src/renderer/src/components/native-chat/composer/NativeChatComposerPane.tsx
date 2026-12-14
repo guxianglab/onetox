@@ -213,11 +213,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       readTerminalDraft: launchSeed?.readTerminalDraft
     }
     const sessionOptions = useNativeChatComposerSessionOptions({
-      ...ptyCommandTarget,
-      terminalTabId,
-      targetPtyId,
+      agent,
       onSwitchToTerminal,
-      paneKey,
       structuredTransport
     })
 
@@ -235,7 +232,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
 
     const ptyCommandRouting = {
       ...ptyCommandTarget,
-      ...sessionOptions.ptyCommandRouting,
+      onCommandSent: sessionOptions.onCommandSent,
       trackPendingSend,
       ...draftEdits,
       clearImageAttachments,
