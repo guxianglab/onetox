@@ -13,6 +13,7 @@ import {
   activateAndRevealWorktree
 } from '@/lib/workspace/activation/worktree-activation'
 import { activateTabAndFocusPane } from '@/lib/workspace/tabs/activate-tab-and-focus-pane'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '../../../../store/index'
 import type { AppState } from '../../../../store/types'
@@ -132,7 +133,8 @@ export function useResourceUsageActions({
   const navigateToTab = useCallback(
     (tabId: string, paneKey: string | null) => {
       const state = useAppStore.getState()
-      for (const [worktreeId, tabs] of Object.entries(state.tabsByWorktree)) {
+      // A teammate's viewed workspace sits in these maps under a person key; its tabs are theirs.
+      for (const [worktreeId, tabs] of ownWorkspaceEntries(state.tabsByWorktree)) {
         if (tabs.some((tab) => tab.id === tabId)) {
           navigateToWorktree(worktreeId)
           break

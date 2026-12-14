@@ -13,7 +13,6 @@
 1 src/renderer/src/components/native-chat/session/options/catalog/native-chat-session-option-discovery.ts
 1 src/renderer/src/components/settings/repository/runtime/repository-runtime-session-summary.ts
 2 src/renderer/src/components/settings/terminal/session-management/ManageSessionsSection.tsx
-1 src/renderer/src/components/sidebar/workspace-card/activity/use-worktree-activity-status.ts
 1 src/renderer/src/components/sidebar/workspace-card/activity/worktree-agent-orchestration-index.ts
 1 src/renderer/src/components/sidebar/workspace-card/activity/worktree-agent-row-selectors.ts
 5 src/renderer/src/components/status-bar/resources/pty/resource-pty-view-model.ts
@@ -51,7 +50,7 @@
 1 src/renderer/src/lib/workspace/persistence/workspace-session-browser-tabs.ts
 1 src/renderer/src/lib/workspace/persistence/workspace-session-sanitized-tabs.ts
 2 src/renderer/src/lib/workspace/persistence/workspace-session-staged-browser-tabs.ts
-3 src/renderer/src/lib/workspace/persistence/workspace-session.ts
+2 src/renderer/src/lib/workspace/persistence/workspace-session.ts
 1 src/renderer/src/lib/workspace/tabs/tab-worktree-index.ts
 3 src/renderer/src/runtime/agent-orchestration/terminal-provenance.ts
 2 src/renderer/src/runtime/hosted-terminals/actions/web-runtime-terminal-rename.ts
@@ -93,7 +92,6 @@
 2 src/renderer/src/store/slices/workspace-attention/attention-removal-follow-up.ts
 2 src/renderer/src/store/slices/workspace-attention/workspace-agent-pane-index.ts
 2 src/renderer/src/store/slices/workspace-cleanup/workspace-cleanup-local-evidence.ts
-1 src/renderer/src/store/slices/worktrees/listing/hydrated-worktree-purge.ts
 1 src/renderer/src/store/slices/worktrees/listing/worktree-purge-ids.ts
 1 src/renderer/src/store/slices/worktrees/teardown/purge-stale-runtime-host-state.ts
 1 src/renderer/src/store/slices/worktrees/teardown/worktree-purge-doomed-ids.ts
