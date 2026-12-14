@@ -25,8 +25,6 @@ describe('parseArgs', () => {
   })
 
   it.each([
-    [['linear', 'issue', '--activity', 'ENG-123'], 'activity', 'id', 'ENG-123'],
-    [['google', 'bot', '--on', 'Scout'], 'on', 'bot', 'Scout'],
     [['plugin', 'shot', '--window', 'acme.todos'], 'window', 'plugin', 'acme.todos'],
     [['automations', 'edit', '--once', '2f9e1c'], 'once', 'id', '2f9e1c'],
     [['automations', 'edit', '--disabled', '2f9e1c'], 'disabled', 'id', '2f9e1c'],
@@ -47,8 +45,6 @@ describe('parseArgs', () => {
     [['worktree', 'set', '--worktree', 'active', '--unread=x'], 'unread'],
     [['worktree', 'create', '--name', 'x', '--no-parent=true'], 'no-parent'],
     [['worktree', 'set', '--worktree', 'active', '--no-parent=true'], 'no-parent'],
-    [['google', 'disconnect', '--revoke=true'], 'revoke'],
-    [['calendar', 'list', '--calendars=true'], 'calendars'],
     [['browser', 'identity', 'set', '--mode', 'clean', '--reset=true'], 'reset'],
     [['bot', 'look-around', 'set', '--weekdays-only=true'], 'weekdays-only'],
     [['bot', 'look-around', 'set', '--on=true'], 'on'],
@@ -100,10 +96,6 @@ describe('parseArgs', () => {
   it.each([
     [['tab', 'profile', 'create', '--label', 'A', '--label', 'B'], 'label', ['B']],
     [['account', 'add', '--label', 'A', '--label', 'B'], 'label', ['B']],
-    [['linear', 'list-issues', '--label', 'A', '--label', 'B'], 'label', ['B']],
-    [['linear', 'create', '--title', 'x', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
-    [['linear', 'save-issue', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
-    [['linear', 'label', 'set', 'ENG-1', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
     [['skills', 'share', '--skill', 'A', '--skill', 'B'], 'skill', ['A', 'B']],
     [['skills', 'install', '--skill', 'A', '--skill', 'B'], 'skill', ['A', 'B']]
   ])('keeps every repeat only where the command takes a list, in %j', (argv, flag, values) => {

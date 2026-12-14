@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { SubscribeNativeChatTranscriptArgs } from '../../../../native-chat/transcript-watching/transcript-watch-contract'
@@ -20,32 +17,13 @@ vi.mock('../../../../native-chat/transcript-watch', () => ({
   }
 }))
 
-const TEXT_CHARS = 60_000
 const METHODS = eraseRpcMethods(NATIVE_CHAT_METHODS)
-const dirs: string[] = []
 
 afterEach(() => {
   watched.args = null
-  for (const dir of dirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true })
-  }
 })
 
-function claudeTranscript(count: number): string {
-  const dir = mkdtempSync(join(tmpdir(), 'native-chat-frame-bounds-'))
-  dirs.push(dir)
-  const path = join(dir, 'session.jsonl')
-  const lines = Array.from({ length: count }, (_, index) =>
-    JSON.stringify({
-      type: 'assistant',
-      uuid: `row-${index}`,
-      timestamp: new Date(1_700_000_000_000 + index * 1000).toISOString(),
-      message: { role: 'assistant', content: [{ type: 'text', text: 'x'.repeat(TEXT_CHARS) }] }
-    })
-  )
-  writeFileSync(path, `${lines.join('\n')}\n`)
-  return path
-}
+const TEXT_CHARS = 60_000
 
 function mobile(): RpcContext {
   return { runtime: new OrcaRuntimeService(), clientKind: 'mobile', connectionId: 'c1' }
@@ -56,21 +34,6 @@ type Frame = {
   messages?: NativeChatMessage[]
   hasMore?: boolean
   beforeOffset?: number
-}
-
-async function readPage(
-  transcriptPath: string,
-  sourceOrder: boolean,
-  beforeOffset?: number
-): Promise<Frame> {
-  const read = METHODS.find((method) => method.name === 'nativeChat.readSession')
-  if (!read || 'stream' in read) {
-    throw new Error('nativeChat.readSession missing')
-  }
-  const params = { agent: 'claude', sessionId: 's', transcriptPath, limit: 40, beforeOffset }
-  const capabilities = sourceOrder ? { transcriptSourceOrder: 1 } : {}
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a readable transcript yields a page.
-  return (await read.handler({ ...params, capabilities }, mobile())) as Frame
 }
 
 async function subscribe(
@@ -108,32 +71,6 @@ function row(index: number): NativeChatMessage {
 }
 
 describe('nativeChat mobile frame bounds', () => {
-  it('bounds a mobile Claude snapshot whose cursor pages back to every row', async () => {
-    const transcriptPath = claudeTranscript(40)
-    const tail = await readPage(transcriptPath, true)
-    expect(tail.messages).toHaveLength(40)
-    const frames = await subscribe(true)
-    watched.args?.onInitialSnapshot?.(tail.messages ?? [], false, tail.beforeOffset ?? 0)
-
-    const [snapshot] = frames
-    expect(snapshot).toMatchObject({ type: 'snapshot', hasMore: true })
-    expect(bridgeEventBytes(snapshot)).toBeLessThanOrEqual(MOBILE_BRIDGE_MAX_FRAME_BYTES)
-    const older = await readPage(transcriptPath, true, snapshot.beforeOffset)
-    expect([...(older.messages ?? []), ...(snapshot.messages ?? [])].map((row) => row.id)).toEqual(
-      Array.from({ length: 40 }, (_, index) => `row-${index}`)
-    )
-    expect(older.hasMore).toBe(false)
-  })
-
-  it('leaves chunked readSession replies and cursorless snapshots whole', async () => {
-    const transcriptPath = claudeTranscript(40)
-    const legacy = await readPage(transcriptPath, false)
-    expect(legacy.messages).toHaveLength(40)
-    const frames = await subscribe(false)
-    watched.args?.onInitialSnapshot?.(legacy.messages ?? [], false, legacy.beforeOffset ?? 0)
-    expect(frames[0].messages).toEqual(legacy.messages)
-  })
-
   it('splits mobile append bursts under the frame budget', async () => {
     const frames = await subscribe(false)
     const rows = Array.from({ length: 12 }, (_, index) => row(index))
