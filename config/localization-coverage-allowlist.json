@@ -266,13 +266,6 @@
     "reason": "Actual Claude CLI tool-result line in the terminal still; preserve the illustrative output and line count."
   },
   {
-    "filePath": "src/renderer/src/components/emulator-pane/streaming/use-emulator-video-stream.ts",
-    "kind": "object-property:error",
-    "text": "This build does not support WebCodecs H.264 decoding.",
-    "dynamic": false,
-    "count": 1
-  },
-  {
     "filePath": "src/renderer/src/components/sidebar/workspace-card/identity/worktree-card-header-items.tsx",
     "kind": "jsx-attribute:label",
     "text": "sidebar",
@@ -313,6 +306,30 @@
     "text": "Switch back to",
     "dynamic": false,
     "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/lib/bot-access-requests.ts",
+    "kind": "object-property:error",
+    "text": "cloud_unreachable",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Error code when the bot host cannot be reached; machines read it, no copy shows it."
+  },
+  {
+    "filePath": "src/renderer/src/lib/bot-connector-host-calls.ts",
+    "kind": "object-property:error",
+    "text": "cloud_error",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Catch-all error code for a failed bot-host call; machines read it, no copy shows it."
+  },
+  {
+    "filePath": "src/renderer/src/lib/bot-lark-state.ts",
+    "kind": "object-property:error",
+    "text": "cloud_error",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Catch-all error code when the lark bot host state read fails; machines read it, no copy shows it."
   },
   {
     "filePath": "src/shared/bots/bot-create-offer-view.ts",
@@ -452,21 +469,5 @@
   {
     "filePath": "src/shared/bots/bot-item-ask-advice.ts",
     "reason": "Agent mail for item asks."
-  },
-  {
-    "filePath": "src/renderer/src/components/bots/telegram/BotTelegramSetupSteps.tsx",
-    "kind": "jsx-text",
-    "text": "@BotFather",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Telegram account handle; the link must read exactly as it does in Telegram."
-  },
-  {
-    "filePath": "src/renderer/src/components/bots/telegram/BotTelegramSetupSteps.tsx",
-    "kind": "jsx-attribute:placeholder",
-    "text": "123456789:ABC…",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Shape of a Telegram bot token, not prose."
   }
 ]
