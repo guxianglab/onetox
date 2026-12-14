@@ -121,7 +121,6 @@ const makeAuto = (id: string, botId: string, sessionId: string, name = id): Auto
 const attachRig = (
   host: StructuredAgentSessionHost,
   sessionId: OrcaSessionId,
-  threadId: string,
   location: AgentSessionExecutionLocation
 ) =>
   host.attach(
@@ -133,7 +132,6 @@ const attachRig = (
         expectedRuntimeFence: null,
         payloadFingerprint: ''
       },
-      providerHandle: { kind: 'codex', threadId },
       location
     })
   )
@@ -216,7 +214,7 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
     rig = db = itemsStore = tmpDir = undefined
   })
 
-  async function setupDeleteRig(sessionId: OrcaSessionId, homeThread: string) {
+  async function setupDeleteRig(sessionId: OrcaSessionId) {
     tmpDir = mkdtempSync(join(tmpdir(), 'orca-side-chat-'))
     const d = (db = new OrchestrationDb(join(tmpDir, 'orchestration.db')))
     const store = (itemsStore = BotItemsStore.open(join(tmpDir, 'bot-items.sqlite')))
@@ -226,7 +224,7 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
     await eventually(() =>
       expect(r.host.collaboratorsForTests().sessions.get(sessionId)?.child?.phase).toBe('ready')
     )
-    expect(await attachRig(r.host, HOME, homeThread, botLocation)).toMatchObject({ ok: true })
+    expect(await attachRig(r.host, HOME, botLocation)).toMatchObject({ ok: true })
     await r.host.setSessionTabVisibility(HOME, true)
     const bot = makeBot(HOME)
     const notified: [string, string][] = []
@@ -245,14 +243,7 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
   }
 
   it('keeps custody intact on refused delete, then hands over Runs, mail, items, and automations once delete commits', async () => {
-    const {
-      rig: r,
-      db: d,
-      store,
-      bot,
-      notified,
-      baseRt
-    } = await setupDeleteRig(SIDE, 'thread-home')
+    const { rig: r, db: d, store, bot, notified, baseRt } = await setupDeleteRig(SIDE)
     await r.store.setUserConversationName(SIDE, 'Fix PR checks', 'rename')
     const { run, dispatch } = addDispatchedRun(d, 'side work', SIDE, 'term_worker', 'Fix CI job')
     const report = d.insertMessage({
@@ -322,14 +313,7 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
   })
 
   it('stays silent when deleting a finished side chat, unbinds non-bot chats, and still retargets automations if notice posting throws', async () => {
-    const {
-      rig: r,
-      db: d,
-      bot,
-      botLocation,
-      notified,
-      baseRt
-    } = await setupDeleteRig(IDLE_SIDE, 'thread-home-quiet')
+    const { rig: r, db: d, bot, botLocation, notified, baseRt } = await setupDeleteRig(IDLE_SIDE)
     const {
       run: finishedRun,
       task: finishedTask,
@@ -347,9 +331,9 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
       messagesFor(d, HOME).length,
       notified.length
     ]).toEqual([{ outcome: 'deleted' }, null, 0, 0])
-    expect(
-      await attachRig(r.host, OTHER_CHAT, 'thread-user-chat', botLoc(folderWorkspaceKey('other')))
-    ).toMatchObject({ ok: true })
+    expect(await attachRig(r.host, OTHER_CHAT, botLoc(folderWorkspaceKey('other')))).toMatchObject({
+      ok: true
+    })
     const userRun = createCoordRun(d, 'user work', OTHER_CHAT)
     expect([
       await deleteOrcaChat(runtime, OTHER_CHAT),
@@ -376,7 +360,7 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
       ['auto-keep']
     ])
     const fallbackSide = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c1204')
-    expect(await attachRig(r.host, fallbackSide, 'thread-fallback', botLocation)).toMatchObject({
+    expect(await attachRig(r.host, fallbackSide, botLocation)).toMatchObject({
       ok: true
     })
     const { run: fbRun } = addDispatchedRun(d, 'fallback custody run', fallbackSide, 'term_fb')
@@ -392,9 +376,7 @@ describe('bot side-chat close, delete, and replace handover to Home Chat', () =>
       currentRunCoordinatorOrcaSessionId(d.getRun(fbRun.id)!)
     ]).toEqual([{ outcome: 'deleted' }, HOME])
     const suppressedSide = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c1205')
-    expect(await attachRig(r.host, suppressedSide, 'thread-suppressed', botLocation)).toMatchObject(
-      { ok: true }
-    )
+    expect(await attachRig(r.host, suppressedSide, botLocation)).toMatchObject({ ok: true })
     const { run: supDelRun } = addDispatchedRun(d, 'suppressed delete', suppressedSide, 'term_sd')
     expect([
       await withoutBotHandover(bot.id, () => deleteOrcaChat(runtime, suppressedSide)),

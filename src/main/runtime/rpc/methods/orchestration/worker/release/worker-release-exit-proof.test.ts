@@ -97,32 +97,24 @@ describe('worker release once the exact process is proven exited', () => {
   const saveSession = (resourceId: string, sessionId: string) =>
     fixture.saveSession(resourceId, sessionId)
 
-  it('releases a requested worker whose exited terminal is gone, keeping its newest saved transcript', async () => {
+  it('releases a requested worker whose exited terminal is gone, and reports it released only once', async () => {
     setup()
     const listing = deferred<{ processes: never[]; inProcessOwner: boolean }>()
     loseWorkerTerminal(() => listing.promise)
     const { dispatchId } = await startSettledWorker()
-    const resourceId = db.getWorkerTerminalResourceByOwner(dispatchId)!.id
-    saveSession(resourceId, 'claude-session-a')
     goneAfterSettle()
 
     const release = call('orchestration.workerRelease', { dispatch: dispatchId })
     await vi.waitFor(() =>
       expect(db.getWorkerTerminalResourceByOwner(dispatchId)?.release_state).toBe('requested')
     )
-    // A /clear lands while the exit proof is pending; the archive must name the newer conversation.
-    const transcriptPath = saveSession(resourceId, 'claude-session-b')
     listing.resolve({ processes: [], inProcessOwner: false })
 
     await expect(release).resolves.toMatchObject({
       state: 'released',
       processAction: 'none',
-      archive: { source: 'transcript', status: 'captured' }
-    })
-    expect(JSON.parse(db.getWorkerTerminalArchive(dispatchId)!.content)).toMatchObject({
-      agent: 'opencode',
-      sessionId: 'claude-session-b',
-      transcriptPath
+      // The saved-transcript archive went with the transcript importers; a gone terminal archives nothing.
+      archive: { source: 'terminal', status: 'unavailable' }
     })
     await expect(
       call('orchestration.workerRelease', { dispatch: dispatchId })
@@ -631,43 +623,6 @@ describe('worker release once the exact process is proven exited', () => {
         ).resolves.toMatchObject({ state: 'released' })
       } finally {
         rmSync(runtimeDir, { recursive: true, force: true })
-      }
-    })
-
-    it('sweeps a stopped worker to its saved transcript, which released worker-read still reads', async () => {
-      setup()
-      // Two complete generations, no route, neither listing the worker: the absence is proven.
-      serveLocalDaemon(twoGenerationDaemon(otherGeneration, otherGeneration, false))
-      let transcriptPath = ''
-      const dispatchId = await stoppedWorkerFromBeforeTheSweep((resourceId) => {
-        transcriptPath = saveSession(resourceId, `claude-swept-${resourceId}`)
-      })
-      writeFileSync(
-        transcriptPath,
-        `${JSON.stringify({
-          type: 'assistant',
-          uuid: 'swept-1',
-          timestamp: '2026-11-24T00:00:00.000Z',
-          message: { role: 'assistant', content: [{ type: 'text', text: 'swept worker output' }] }
-        })}\n`
-      )
-      try {
-        await sweepStoppedWorkerTerminals(runtime, () => false)
-
-        expect(db.getWorkerTerminalResourceByOwner(dispatchId)).toMatchObject({
-          release_state: 'released',
-          archive_source: 'transcript',
-          archive_status: 'captured'
-        })
-        expect(JSON.parse(db.getWorkerTerminalArchive(dispatchId)!.content)).toMatchObject({
-          agent: 'opencode',
-          transcriptPath
-        })
-        expect(
-          JSON.stringify(await call('orchestration.workerRead', { dispatch: dispatchId }))
-        ).toContain('swept worker output')
-      } finally {
-        rmSync(transcriptPath, { force: true })
       }
     })
 

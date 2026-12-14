@@ -277,7 +277,6 @@ describe("a keep-open during a stopped or abandoned worker's exit proof", () => 
       reason: 'user_requested'
     })
     expect(revisionOf(resourceId)).toBe(1)
-    fixture.saveSession(resourceId, 'claude-session-a')
     fixture.goneAfterSettle()
 
     const release = call('orchestration.workerRelease', { dispatch: dispatchId })
@@ -291,21 +290,17 @@ describe("a keep-open during a stopped or abandoned worker's exit proof", () => 
         'UPDATE worker_terminal_release_attempts SET attempt = attempt + 1 WHERE resource_id = ?'
       )
       .run(resourceId)
-    const transcriptPath = fixture.saveSession(resourceId, 'claude-session-b')
     listing.resolve({ processes: [], inProcessOwner: false })
 
     await expect(release).resolves.toMatchObject({
       state: 'released',
       processAction: 'none',
-      archive: { source: 'transcript', status: 'captured' }
+      // The saved-transcript archive went with the transcript importers; a gone terminal archives nothing.
+      archive: { source: 'terminal', status: 'unavailable' }
     })
     expect(db.getWorkerTerminalResource(resourceId)).toMatchObject({
       ownership_state: 'released',
       release_state: 'released'
-    })
-    expect(JSON.parse(db.getWorkerTerminalArchive(dispatchId)!.content)).toMatchObject({
-      sessionId: 'claude-session-b',
-      transcriptPath
     })
     expect(revisionOf(resourceId)).toBe(2)
   })
