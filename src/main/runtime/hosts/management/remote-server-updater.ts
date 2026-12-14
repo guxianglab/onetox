@@ -1,4 +1,4 @@
-import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
+import { isEnterpriseFeatureEnabled, isEnterpriseUpdateFeedConfigured } from '../../../../shared/enterprise'
 
 // The install mode is a free-form string; the enterprise host names 'unsupported-headless-serve',
 // 'manual' and 'automatic'.
@@ -23,7 +23,7 @@ export type UpdateCheckOptions = Record<string, unknown>
 
 type MaybePromise<T> = T | Promise<T>
 
-type RemoteServerUpdaterAdapter = {
+export type RemoteServerUpdaterAdapter = {
   getSnapshot: (runtimeId: string) => MaybePromise<RemoteServerUpdaterSnapshot>
   check: (
     runtimeId: string,
@@ -71,7 +71,9 @@ export function configureRemoteServerUpdater(
   installMode: RemoteServerUpdateInstallMode,
   advertisesCapability = true
 ): void {
-  if (!isEnterpriseFeatureEnabled('autoUpdater')) {
+  // Upstream builds gate on the feature flag; the enterprise build keeps intranet self-update
+  // (owner decision 2026-12-14), so a configured intranet feed enables it there too.
+  if (!isEnterpriseFeatureEnabled('autoUpdater') && !isEnterpriseUpdateFeedConfigured()) {
     return
   }
   adapter = next

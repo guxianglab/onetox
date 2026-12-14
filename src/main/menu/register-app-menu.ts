@@ -104,7 +104,9 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   const brand = isEnterpriseEdition() ? getEnterpriseBrandConfig().appName : null
-  const showUpdater = isEnterpriseFeatureEnabled('autoUpdater')
+  // Enterprise keeps intranet self-update (owner decision 2026-12-14), so its entry must exist
+  // and honestly report when no source is configured; upstream keeps the feature-flag behavior.
+  const showUpdater = isEnterpriseFeatureEnabled('autoUpdater') || isEnterpriseEdition()
   const showCrashReport = isEnterpriseFeatureEnabled('crashReporting')
   const opt = (
     enabled: boolean,

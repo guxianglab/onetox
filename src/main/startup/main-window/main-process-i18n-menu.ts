@@ -10,6 +10,7 @@ import { zoomWorkspaceSpaceWindowIfFocused } from '../../window/workspace-space-
 import { mainProcessState as state } from '../main-process-state'
 import {
   getAppMenuQuitHandlers,
+  checkForUpdatesFromUserCommand,
   openSettingsFromSystemMenu,
   sendOpenFeatureTour,
   sendOpenSetupGuide,
@@ -29,8 +30,8 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   registerAppMenu({
     appMenuLabel: state.devInstanceIdentity?.name ?? app.name,
     ...getAppMenuQuitHandlers(),
-    // The auto-updater is removed in the enterprise build; the menu owner still requires the callback.
-    onCheckForUpdates: () => {},
+    // Intranet self-update (owner decision 2026-12-14): honestly reports an unconfigured source.
+    onCheckForUpdates: checkForUpdatesFromUserCommand,
     onBeforeReload: ({ webContentsId }) => {
       if (state.mainWindow?.webContents.id === webContentsId) {
         state.expectedRendererReload.mark(webContentsId)

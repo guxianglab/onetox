@@ -22,6 +22,16 @@ export async function initializeMainProcessReady(
       isPackaged: app.isPackaged,
       resourcesPath: process.resourcesPath
     })
+    // Intranet self-update (owner decision 2026-12-14): wired after the overrides so a feed URL
+    // from enterprise-config.json counts. Serve mode opts out; quitting to install would drop
+    // the served session without warning.
+    if (!state.isServeMode) {
+      const { configureIntranetSelfUpdater } = await import('../updater/intranet-self-updater')
+      configureIntranetSelfUpdater({
+        appVersion: () => app.getVersion(),
+        isPackaged: app.isPackaged
+      })
+    }
     if (ORCA_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode) {
       const { initializeBackendOwnedMainProcessReady } =
         await import('./main-process-ready-backend')

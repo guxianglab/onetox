@@ -27,7 +27,8 @@ describe('loadEnterpriseRuntimeOverrides', () => {
         gatewayBaseUrl: 'https://llm.internal.example/v1',
         defaultModel: 'deepseek-v3',
         giteaApiBaseUrl: 'https://git.internal.example',
-        internalPluginMarketplaceUrl: 'https://git.internal.example/plugins.git'
+        internalPluginMarketplaceUrl: 'https://git.internal.example/plugins.git',
+        updateFeedUrl: 'http://updates.internal.example/onetox/'
       })
     )
 
@@ -44,6 +45,7 @@ describe('loadEnterpriseRuntimeOverrides', () => {
     expect(env.ONETOX_INTERNAL_PLUGIN_MARKETPLACE_URL).toBe(
       'https://git.internal.example/plugins.git'
     )
+    expect(env.ONETOX_UPDATE_FEED_URL).toBe('http://updates.internal.example/onetox/')
   })
 
   it('ignores missing config files and fails closed on malformed JSON', async () => {
