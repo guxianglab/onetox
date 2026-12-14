@@ -41,7 +41,6 @@ describe('getBotTargetFlags', () => {
     const call = vi.fn(async () => ({
       result: {
         bots: [{ id: 'bot-1', name: 'ops-bot', agent: 'claude' }],
-        webhooks: false,
         threadReplies: false
       }
     }))

@@ -2,7 +2,6 @@
 import { createHash } from 'node:crypto'
 import {
   AUTOMATION_EVENT_KINDS,
-  isWebhookTrigger,
   type AutomationConnectorEventTrigger,
   type AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
@@ -14,11 +13,6 @@ import { offeredEvents } from './automation-offered-events'
 export { offeredEvents }
 import { parseRunFilter } from './automation-workflow-run-spec'
 import { EVENT_WORDS } from './automation-event-words'
-import {
-  describeWebhookTrigger,
-  formatWebhookTrigger,
-  parseWebhookTrigger
-} from '../webhooks/webhook-trigger-spec'
 
 const FILTER_KEYS = ['in', 'contains', 'subject', 'from', 'except', 'label', 'run'] as const
 type FilterKey = (typeof FILTER_KEYS)[number]
@@ -82,9 +76,6 @@ function quoteValue(value: string): string {
 
 /** The trigger as an --on value; parsing it gives the same trigger back. */
 export function formatAutomationEventTrigger(trigger: AutomationEventTrigger): string {
-  if (isWebhookTrigger(trigger)) {
-    return formatWebhookTrigger(trigger)
-  }
   return [
     `${trigger.source}.${trigger.event}`,
     ...(trigger.in?.length ? [`in=${quoteValue(trigger.in.join(','))}`] : []),
@@ -100,9 +91,6 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
   const [head, ...rest] = [...spec.matchAll(TOKEN)]
   if (!head || head[3] === undefined) {
     throw invalid(`--on needs an event such as github.labeled, not "${spec}".`)
-  }
-  if (head[3] === 'webhook.call') {
-    return parseWebhookTrigger(spec, entriesOf(spec, rest))
   }
   const filters = filtersOf(spec, rest)
   const sourceEvent = eventOf(head[3])
@@ -180,9 +168,6 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
 
 /** What starts it, in words: "your owner is mentioned in a channel the bot is in, in C0123, containing "deploy"". */
 export function describeAutomationEventTrigger(trigger: AutomationEventTrigger): string {
-  if (isWebhookTrigger(trigger)) {
-    return describeWebhookTrigger(trigger)
-  }
   const words: Record<string, string> = EVENT_WORDS[trigger.source]
   return [
     words[trigger.event] ?? `${trigger.source}.${trigger.event}`,

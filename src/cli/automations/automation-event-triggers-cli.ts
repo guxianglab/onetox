@@ -34,7 +34,7 @@ export const AUTOMATION_EVENT_TRIGGER_HANDLERS: Record<string, CommandHandler> =
     const selector = getPresentStringFlag(flags, 'bot')
     const bot = selector ? await findBot(client, selector) : undefined
     const events = Object.fromEntries(
-      offeredEventSources(source, bot).map((offered) => [offered, offeredEvents(offered, bot)])
+      offeredEventSources(source).map((offered) => [offered, offeredEvents(offered, bot)])
     )
     // The guide carries the notes a bot needs; JSON callers read it too.
     const guide = formatAutomationTriggerOptions(source, bot)

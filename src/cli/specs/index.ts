@@ -18,7 +18,6 @@ import { AGENT_HOOK_COMMAND_SPECS } from './agent-hooks'
 import { AGENT_LAUNCH_COMMAND_SPECS } from './agent-launch'
 import { BOT_COMMAND_SPECS } from './bot'
 import { BOT_ITEM_COMMAND_SPECS } from './bot-items'
-import { WEBHOOK_COMMAND_SPECS } from './webhooks'
 import { AGENT_CONVERSATION_COMMAND_SPECS } from './agent-conversations'
 import { DIAGNOSTICS_COMMAND_SPECS } from './diagnostics'
 import { TERMINAL_DAEMON_COMMAND_SPECS } from './terminal-daemon'
@@ -59,7 +58,6 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...CHAT_COMMAND_SPECS,
   ...BOT_COMMAND_SPECS,
   ...BOT_ITEM_COMMAND_SPECS,
-  ...WEBHOOK_COMMAND_SPECS,
   ...DIAGNOSTICS_COMMAND_SPECS,
   ...TERMINAL_DAEMON_COMMAND_SPECS,
   ...INTROSPECTION_COMMAND_SPECS,

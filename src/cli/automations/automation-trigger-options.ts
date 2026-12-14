@@ -21,21 +21,17 @@ import {
   SUBJECT_WORDS,
   WORKFLOW_WAIT_RECIPE
 } from './automation-event-words'
-import { WEBHOOK_TRIGGER_OPTIONS } from '../webhooks/webhook-trigger-spec'
 
-// Offered only for a bot whose host's Orca Cloud takes webhooks.
-const ALL_SOURCES: readonly AutomationEventSource[] = ['github', 'webhook']
+const ALL_SOURCES: readonly AutomationEventSource[] = ['github']
 
 function isKnownSource(raw: string): raw is AutomationEventSource {
   return ALL_SOURCES.some((source) => source === raw)
 }
 
 export function offeredEventSources(
-  only?: AutomationEventSource,
-  bot?: BotConnectors
+  only?: AutomationEventSource
 ): readonly AutomationEventSource[] {
-  const offered = ALL_SOURCES.filter((source) => source !== 'webhook' || bot?.webhooks === true)
-  return only ? offered.filter((source) => source === only) : offered
+  return only ? ALL_SOURCES.filter((source) => source === only) : ALL_SOURCES
 }
 
 /** Each source's events and filters, for `orca automations trigger-options`; with a bot, only its connectors' in full. */
@@ -44,10 +40,7 @@ export function formatAutomationTriggerOptions(
   bot?: BotConnectors
 ): string {
   const heard = bot ? botEventSources(bot) : undefined
-  const sources = offeredEventSources(only, bot).map((source) => {
-    if (source === 'webhook') {
-      return WEBHOOK_TRIGGER_OPTIONS
-    }
+  const sources = offeredEventSources(only).map((source) => {
     const words: Record<string, string> = EVENT_WORDS[source]
     if (bot && !heard?.includes(source)) {
       const name = CONNECTOR_SOURCE_NAMES[source]
