@@ -17,6 +17,7 @@ import {
 } from './placement/worker-placement-topology'
 import type { OrchestrationWorkerLaunchReceipt } from './launch/worker-launch-preferences'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
+import { redactString } from '../../../../../../../shared/observability/redactor'
 import { replaceDispatchCapabilities } from '../../../../../orchestration/terminal-authority/views/worker-terminal-redaction'
 
 type WorkerStartFailureArgs = {
@@ -87,11 +88,13 @@ export async function failWorkerStartWithReceipt(args: WorkerStartFailureArgs): 
 function failedWorkerStartReceipt(args: WorkerStartFailureArgs): unknown {
   const hostCap = readTerminalHostCapRefusal(args.error)
   // A launch's printed output can echo its injected capability or other secrets; the receipt must never carry them.
-  const reason = replaceDispatchCapabilities(
-    (hostCap && describeTerminalHostCapRefusal(hostCap, "the worker's terminal")) ??
-      formatTerminalStartFailure(args.error) ??
-      (args.error instanceof Error ? args.error.message : String(args.error))
-  ).value
+  const reason = redactString(
+    replaceDispatchCapabilities(
+      (hostCap && describeTerminalHostCapRefusal(hostCap, "the worker's terminal")) ??
+        formatTerminalStartFailure(args.error) ??
+        (args.error instanceof Error ? args.error.message : String(args.error))
+    ).value
+  )
   const unknown = isUnknownWorkerStartOutcome(args.error)
   const worker = unknown
     ? args.db.markWorkerStartUnknown(args.dispatchId, args.failedStage, reason)

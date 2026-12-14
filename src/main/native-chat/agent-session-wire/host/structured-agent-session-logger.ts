@@ -6,6 +6,7 @@ import {
   providerDiagnosticOf
 } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { createStructuredAgentSessionLogRepeats } from './structured-agent-session-log-repeats'
+import { redactString } from '../../../../shared/observability/redactor'
 
 export type StructuredAgentSessionLogFields = {
   /** Stable failure-step name for log searches. */
@@ -130,7 +131,8 @@ function errorAttributes(error: unknown): Record<string, unknown> {
   const details = isAgentSessionRefusalError(error) ? error.refusal.details : undefined
   const reason = details && 'reason' in details ? details.reason : undefined
   const diagnostic = providerDiagnosticOf(error)
-  const detail = diagnostic && providerDiagnostic(diagnostic.text, diagnostic.audience)
+  const detail =
+    diagnostic && providerDiagnostic(redactString(diagnostic.text), diagnostic.audience)
   return {
     ...(detail ? { providerDetail: detail.text } : {}),
     ...(code !== undefined ? { errorCode: code } : {}),

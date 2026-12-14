@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import type { ProviderProcessSpawner } from '../../provider-process/provider-process-spawn'
 import { spawnProcess } from '@orca/process-host'
+import { redactString, redactTextTail } from '../../../shared/observability/redactor'
 import {
+  STDERR_TAIL_MAX_CHARS,
   spawnManagedProviderProcess,
   type ManagedProviderProcess,
   type ProviderProcessExit
@@ -278,10 +280,11 @@ export class AcpAgentConnection extends AcpSessionRuntime {
     return this.exited && (result?.tree === 'unverifiable' || result?.tree === 'live')
   }
 
-  /** Reaches chat errors and saved chats; sign-in watching reads raw lines. */
+  /** Redacted, since it reaches chat errors and saved chats; sign-in watching reads raw lines. */
   stderrTail(): string {
     const tail = this.managed.stderrTail()
-    return tail.trim()
+    // A full tail starts mid-line, where a credential may have lost the marker that identifies it.
+    return (tail.length < STDERR_TAIL_MAX_CHARS ? redactString(tail) : redactTextTail(tail)).trim()
   }
 
   /** Requires advertised session listing support. */

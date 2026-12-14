@@ -1,3 +1,4 @@
+import { redactString } from '../../../../../shared/observability/redactor'
 import { replaceWrappedDispatchCapabilities } from '../../terminal-authority/views/worker-terminal-redaction'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { describeCoordinatorAnswer, describeHelperHold } from './worker-approval-text'
@@ -72,7 +73,7 @@ export type StopContext = {
 
 /** Failure text (a remote selector, a URL, a provider's echo) can carry a capability or credential. */
 export function redactFailure(text: string): string {
-  return replaceWrappedDispatchCapabilities(text).value
+  return redactString(replaceWrappedDispatchCapabilities(text).value)
 }
 
 /** Times are UTC: the coordinator may read them on another machine's clock. */
