@@ -27,6 +27,7 @@ import {
 import { createRuntimeAutomationService } from '../automations/runtime-automation-service'
 import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { initializeMainProcessPlugins } from '../startup/plugin-startup/main-process-plugins'
+import { initializeMainProcessKeybindings } from '../startup/keybindings/main-process-keybindings'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import {
   registerDeferredDesktopCoreServices,
@@ -181,6 +182,9 @@ export async function composeDesktopCore(
   await prepareWorktreeRemovalsForStore(store)
   native.startObservers()
   startCoreObservers(core, store, deps)
+  // Keybindings must exist before plugins and the main window; both readiness
+  // checks reject a core composed without them.
+  initializeMainProcessKeybindings(core, { store, homePath: paths.home })
   const runtime = initializeMainProcessRuntime(core, {
     store,
     userDataPath: paths.userData,
