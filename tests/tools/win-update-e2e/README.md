@@ -195,11 +195,30 @@ node tests/tools/win-update-e2e/daemon-processes.mjs [--user-data <dir>] [--scop
 powershell -File tests/tools/win-update-e2e/window-enum.ps1
 ```
 
+## Intranet self-update proof (`intranet-update.mjs`)
+
+Proves the app's own intranet update path end to end (disposable CI only): installs the old
+version, serves the new installer with electron-builder's own `latest.yml` from a static HTTP
+directory, launches the installed app with `ONETOX_UPDATE_FEED_URL` +
+`ONETOX_SELF_UPDATE_STARTUP_CHECK=1`, and asserts the app checked the feed, downloaded through
+electron-updater, quit into the silent install, reached the new version, and boots afterwards.
+`.github/workflows/win-intranet-update-e2e.yml` builds both installers (package version and one
+patch below) and runs it on every PR touching `src/main/updater/**` plus on `workflow_dispatch`.
+
+```
+node tests/tools/win-update-e2e/intranet-update.mjs \
+  --installer-old dist/orca-windows-setup-1.4.213.exe \
+  --installer-new dist/orca-windows-setup.exe \
+  --manifest dist/latest.yml --out artifacts/intranet-update
+```
+
 ## Files
 
 | File                           | Responsibility                                                                |
 | ------------------------------ | ----------------------------------------------------------------------------- |
 | `run.mjs`                      | Orchestrator + CLI entry                                                      |
+| `intranet-update.mjs`          | Intranet self-update proof: feed → check → download → install → boot          |
+| `static-feed-server.mjs`       | Plain HTTP directory server with a JSONL request log (the feed shape)         |
 | `cli-args.mjs`                 | Argument parsing / validation                                                 |
 | `preflight.mjs`                | win32/elevation checks, pre-existing-app refusal, baseline snapshot           |
 | `installer-steps.mjs`          | Silent install/update/uninstall, exe discovery, gh download                   |

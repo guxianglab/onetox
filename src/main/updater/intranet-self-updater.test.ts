@@ -277,7 +277,7 @@ describe('configureIntranetSelfUpdater', () => {
       }
     })
     await vi.waitFor(() =>
-      expect(updaterHarness.calls.quitAndInstall).toEqual([{ isSilent: true, isForceRunAfter: true }])
+      expect(updaterHarness.calls.quitAndInstall).toEqual([{ isSilent: true, isForceRunAfter: false }])
     )
   })
 

@@ -132,7 +132,9 @@ export type StartupSelfUpdateFlowDeps = {
   log: (message: string) => void
 }
 
-/** Opt-in startup path: check, download, quit and install — every step logged, never silent. */
+/** Opt-in startup path: check, download, quit and install — every step logged, never silent.
+ *  The installer runs without --force-run: relaunching belongs to the caller (the e2e harness
+  * relaunches under its own isolated profile; a desktop user starts the app as usual). */
 export async function runStartupSelfUpdateFlow(deps: StartupSelfUpdateFlowDeps): Promise<void> {
   const result = await deps.controller.check()
   if (!result.available) {
@@ -142,5 +144,5 @@ export async function runStartupSelfUpdateFlow(deps: StartupSelfUpdateFlowDeps):
   deps.log(`startup-check: update ${result.version} available; downloading`)
   await deps.controller.download()
   deps.log(`startup-check: update ${result.version} downloaded; quitting to install`)
-  deps.controller.install({ silent: true, forceRunAfter: true })
+  deps.controller.install({ silent: true, forceRunAfter: false })
 }

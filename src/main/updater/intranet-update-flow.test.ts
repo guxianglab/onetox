@@ -170,7 +170,7 @@ describe('runStartupSelfUpdateFlow', () => {
     await runStartupSelfUpdateFlow({ controller, log })
     expect(check).toHaveBeenCalledTimes(1)
     expect(download).toHaveBeenCalledTimes(1)
-    expect(install).toHaveBeenCalledWith({ silent: true, forceRunAfter: true })
+    expect(install).toHaveBeenCalledWith({ silent: true, forceRunAfter: false })
     expect(log).toHaveBeenCalledWith('startup-check: update 1.4.214 downloaded; quitting to install')
   })
 

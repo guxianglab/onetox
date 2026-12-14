@@ -1,0 +1,107 @@
+name: Windows packaged intranet self-update E2E
+
+# Intranet self-update proof (owner decision 2026-12-14: enterprise builds update from a plain
+# intranet HTTP directory). Installs the branch's older-versioned build, serves the branch's
+# current build + electron-builder's latest.yml from a static HTTP feed, launches the installed
+# app with ONETOX_UPDATE_FEED_URL + ONETOX_SELF_UPDATE_STARTUP_CHECK=1, and asserts the app
+# checks, downloads, installs, and the updated app boots. Run install only on disposable CI;
+# the harness refuses to run beside a pre-existing Orca app process.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - 'src/main/updater/**'
+      - 'src/shared/enterprise/**'
+      - 'config/intranet-app-update.cjs'
+      - 'config/packaged-runtime-node-modules.cjs'
+      - 'tests/tools/win-update-e2e/**'
+      - '.github/workflows/win-intranet-update-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: win-intranet-update-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  intranet-update:
+    name: packaged Windows intranet self-update
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft != true
+    runs-on: windows-2022
+    timeout-minutes: 150
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      ORCA_BACKGROUND_LAUNCH: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+
+      - uses: ./.github/actions/prepare-windows-agent-hook
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: config/.bun-version
+          no-cache: true
+
+      # The proof needs two versions of this same branch: N (installed first) and N+1 (the feed).
+      # ORCA_LOCAL_BUILD_VERSION stamps the version without touching package.json; one patch
+      # below the package version keeps the pair adjacent for every future version.
+      - name: Compute the old/new version pair
+        shell: bash
+        run: |
+          NEW_VERSION=$(node -p "require('./package.json').version")
+          OLD_VERSION=$(node -p "const [maj,min,pat]=require('./package.json').version.split('.').map(Number); [maj,min,pat-1].join('.')")
+          echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
+          echo "OLD_VERSION=$OLD_VERSION" >> "$GITHUB_ENV"
+          echo "old=$OLD_VERSION new=$NEW_VERSION"
+
+      - name: Build the OLD installer (package version minus one patch)
+        shell: bash
+        env:
+          ORCA_LOCAL_BUILD_VERSION: ${{ env.OLD_VERSION }}
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+        run: |
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+          pnpm run build:desktop:ci
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
+          mv dist/orca-windows-setup.exe "dist/orca-windows-setup-${OLD_VERSION}.exe"
+          # Only the NEW build's latest.yml may survive into the feed step.
+          rm -f dist/latest.yml dist/*.blockmap
+
+      - name: Build the NEW installer (package version)
+        shell: bash
+        env:
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+        run: |
+          pnpm run build:desktop:ci
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
+          ls -l dist
+
+      - name: Run the intranet self-update proof
+        shell: bash
+        run: |
+          node tests/tools/win-update-e2e/intranet-update.mjs \
+            --installer-old "dist/orca-windows-setup-${OLD_VERSION}.exe" \
+            --installer-new dist/orca-windows-setup.exe \
+            --manifest dist/latest.yml \
+            --out artifacts/intranet-update 2>&1 | tee artifacts/intranet-update/run.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Upload intranet self-update output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: win-intranet-update-output
+          path: artifacts/
+          retention-days: 7
+          if-no-files-found: warn
