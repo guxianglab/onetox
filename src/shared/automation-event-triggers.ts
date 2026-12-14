@@ -1,6 +1,5 @@
 import type { Automation } from './automations/automation-definition'
 import type { AutomationRun } from './automations/history/automation-run'
-import { hookIdOfRule, type WebhookFilters } from './connector-webhook-contract'
 import { assertAutomationOnce } from './automation-once'
 import { assertTriggerFilters } from './automation-trigger-filters'
 import { assertGitHubFilters, assertWorkflowWait } from './automation-github-triggers'
@@ -34,9 +33,7 @@ export const AUTOMATION_EVENT_KINDS = {
     'security_alert',
     'workflow_finished'
   ],
-  linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved'],
-  // The automation's own URL; whoever holds its key or signature can call it.
-  webhook: ['call']
+  linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved']
 } as const
 
 /**
