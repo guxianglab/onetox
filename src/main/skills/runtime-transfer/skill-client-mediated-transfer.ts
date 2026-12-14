@@ -9,7 +9,6 @@ import {
 } from '../../../shared/skills/sharing/skill-upload-session-contract'
 import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import { retrySkillTransferRpc, throwIfSkillTransferCancelled } from './skill-transfer-rpc-retry'
 
 const REMOTE_TRANSFER_TIMEOUT_MS = 5 * 60_000
@@ -175,18 +174,5 @@ async function transferSkillPackageToRuntimeUnobserved(
 export async function transferSkillPackageToRuntime(
   input: SkillClientTransferInput
 ): Promise<{ uploadId: string; cleanup(): Promise<void> }> {
-  const operation = startSkillPhaseOperation({
-    phase: 'transfer',
-    transport: 'runtime-rpc',
-    destination: 'remote-runtime',
-    compressedBytes: input.package.compressedBytes
-  })
-  try {
-    const transfer = await transferSkillPackageToRuntimeUnobserved(input)
-    operation.complete({ status: 'complete', compressedBytes: input.package.compressedBytes })
-    return transfer
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await transferSkillPackageToRuntimeUnobserved(input)
 }

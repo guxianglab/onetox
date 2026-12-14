@@ -27,6 +27,7 @@ export function useActiveProjectSkillRuntime(hostId?: ExecutionHostId): ProjectS
     useShallow((state) => ({
       activeRepoId: state.activeRepoId,
       activeWorktreeId: state.activeWorktreeId,
+      activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId,
       projects: state.projects,
       repos: state.repos,
       folderWorkspaces: selectFolderWorkspaces(state),
@@ -36,10 +37,7 @@ export function useActiveProjectSkillRuntime(hostId?: ExecutionHostId): ProjectS
     }))
   )
   const activeWorkspaceHostId = useAppStore((state) =>
-    servingExecutionHostId(
-      getResolvedExecutionHostIdForWorktree(state, state.activeWorktreeId),
-      state.runtimeEnvironments
-    )
+    servingExecutionHostId(getResolvedExecutionHostIdForWorktree(state, state.activeWorktreeId))
   )
   const currentPlatform = getCurrentPlatform()
   const windowsCapabilities = useWindowsTerminalCapabilities(currentPlatform === 'win32')

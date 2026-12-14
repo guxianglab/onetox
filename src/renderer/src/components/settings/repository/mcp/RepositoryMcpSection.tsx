@@ -5,10 +5,7 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { useSettingsHostLabel } from '../../host-scope/use-host-setting'
@@ -21,10 +18,7 @@ export function RepositoryMcpSection({ repo }: { repo: Repo }): React.JSX.Elemen
   // A repo on a legacy SSH relay or nested SSH connection drops host MCP servers at launch, so it
   // shows file-level MCP configs instead of host switches.
   const owner = getRepoExecutionHostId(repo)
-  const target =
-    repo.connectionId || parseExecutionHostId(owner)?.kind === 'ssh'
-      ? null
-      : ipcOrRuntimeTargetForHostId(owner)
+  const target = repo.connectionId ? null : ipcOrRuntimeTargetForHostId(owner)
   const { status: support, retry } = useMcpCapabilityStatus(target)
   const hostName = useSettingsHostLabel(target ?? { kind: 'local' })
 

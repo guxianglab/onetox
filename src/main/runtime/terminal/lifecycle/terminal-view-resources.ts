@@ -11,7 +11,7 @@ import { createCrewNotifiedTerminalIdentity } from '../identity/terminal-identit
 import type { WaitBlockedCheckState } from '../wait/wait-blocked-check-state'
 import { OrcaRuntimeWithStopRequestedPtyIds } from '../../construction/runtime-service-state'
 import { RuntimeSubscriptionRegistry } from '../../client/runtime-subscription-registry'
-import { RuntimeMobileNotificationController } from '../../push/notifications/runtime-mobile-notification-controller'
+import { RuntimeMobileNotificationController } from '../../notifications/runtime-mobile-notification-controller'
 import type {
   ProviderBufferAcquisition,
   RuntimeHeadlessTerminal,

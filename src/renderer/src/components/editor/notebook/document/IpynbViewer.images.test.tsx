@@ -13,9 +13,6 @@ vi.hoisted(() => {
   Object.assign(window, { api: { notebook: { onKernelFrame: () => () => {} } } })
 })
 vi.mock('../../document-images/local-image-src-reader', () => ({ readLocalImagePreview: vi.fn() }))
-vi.mock('@/diagnostics/crash-reporting/crash-breadcrumb-recorder', () => ({
-  recordRendererCrashBreadcrumb: vi.fn()
-}))
 
 beforeEach(() => {
   // happy-dom's default IntersectionObserver never fires callbacks for 0x0 elements.

@@ -20,9 +20,6 @@ type DashboardHostBadgeProps = {
 
 function fallbackHostLabel(executionHostId: ExecutionHostId | undefined): string | null {
   const parsed = parseExecutionHostId(executionHostId)
-  if (parsed?.kind === 'ssh') {
-    return parsed.targetId
-  }
   if (parsed?.kind === 'runtime') {
     return parsed.environmentId
   }
@@ -37,15 +34,10 @@ export function dashboardHostTooltipLabel(
   }: Pick<DashboardHostBadgeProps, 'hostKind' | 'executionHostId' | 'hostLabel'>,
   t: Translate = translate
 ): string | null {
-  if (hostKind !== 'ssh' && hostKind !== 'remote') {
+  if (hostKind !== 'remote') {
     return null
   }
   const label = hostLabel?.trim() || fallbackHostLabel(executionHostId)
-  if (hostKind === 'ssh') {
-    return label
-      ? t('dashboardPopout.host.sshNamed', 'SSH host · {{host}}', { host: label })
-      : t('dashboardPopout.host.ssh', 'SSH host')
-  }
   return label
     ? t('dashboardPopout.host.remoteNamed', 'Remote Orca host · {{host}}', { host: label })
     : t('dashboardPopout.host.remote', 'Remote Orca host')

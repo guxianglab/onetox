@@ -1,16 +1,7 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { Trans } from 'react-i18next'
-import {
-  AzureDevOpsIntegrationCard,
-  GiteaIntegrationCard
-} from '@/components/integrations/source-control/token-source-control-integration-cards'
-import { BitbucketIntegrationCard } from '@/components/integrations/source-control/bitbucket-integration-card'
-import {
-  GitHubIntegrationCard,
-  GitLabIntegrationCard
-} from '@/components/integrations/source-control/cli-source-control-integration-cards'
-import { JiraIntegrationCard } from '@/components/integrations/task-trackers/jira-integration-card'
-import { LinearIntegrationCard } from '@/components/integrations/task-trackers/linear-integration-card'
+import { GiteaIntegrationCard } from '@/components/integrations/source-control/token-source-control-integration-cards'
+import { GitLabIntegrationCard } from '@/components/integrations/source-control/cli-source-control-integration-cards'
 import {
   IntegrationCardGroup,
   IntegrationCardPresentationProvider
@@ -24,26 +15,6 @@ import {
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 
-function TaskSourceNameList(props: { names: readonly string[] }): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <>
-      {props.names.map((name, index) => (
-        <Fragment key={name}>
-          {index > 0
-            ? index === props.names.length - 1
-              ? props.names.length > 2
-                ? t('auto.components.feature.wall.ConnectIntegrationsList.list_end', ', and ')
-                : t('auto.components.feature.wall.ConnectIntegrationsList.list_pair', ' and ')
-              : t('auto.components.feature.wall.ConnectIntegrationsList.list_mid', ', ')
-            : null}
-          <span className="font-semibold text-foreground">{name}</span>
-        </Fragment>
-      ))}
-    </>
-  )
-}
-
 // Recommend review before tasks without gating either; completion follows real provider status.
 export function ConnectIntegrationsList(): React.JSX.Element {
   const t = useTranslate()
@@ -53,26 +24,18 @@ export function ConnectIntegrationsList(): React.JSX.Element {
 
   const flow = deriveIntegrationFlowState({
     reviewConnected: status.reviewConnected,
-    trackerProviderName: status.trackerProviderName,
-    codeHostTaskProviderName: status.codeHostTaskProviderName,
-    trackerChecking: status.trackerChecking
+    codeHostTaskProviderName: status.codeHostTaskProviderName
   })
   const reviewDone = status.reviewConnected
-  const trackerDone = status.trackerProviderName !== null
   const reviewExpanded = !reviewDone || reviewReopened
   const reviewCanToggle = reviewDone
   // Reset manual expansion when connection facts change so stale choices cannot override the new defaults.
   const [taskToggle, setTaskToggle] = useState<{
     expanded: boolean
-    whenTrackerDone: boolean
     whenReviewDone: boolean
   } | null>(null)
-  const taskToggleCurrent =
-    taskToggle !== null &&
-    taskToggle.whenTrackerDone === trackerDone &&
-    taskToggle.whenReviewDone === reviewDone
-  // Keep dedicated trackers discoverable until one connects, even when code-host issues already satisfy tasks.
-  const taskExpanded = taskToggleCurrent ? taskToggle.expanded : reviewDone && !trackerDone
+  const taskToggleCurrent = taskToggle !== null && taskToggle.whenReviewDone === reviewDone
+  const taskExpanded = taskToggleCurrent ? taskToggle.expanded : reviewDone
 
   return (
     <IntegrationCardPresentationProvider value="setup-guide">
@@ -104,10 +67,7 @@ export function ConnectIntegrationsList(): React.JSX.Element {
           canToggle={reviewCanToggle}
         >
           <IntegrationCardGroup>
-            <GitHubIntegrationCard />
             <GitLabIntegrationCard />
-            <BitbucketIntegrationCard />
-            <AzureDevOpsIntegrationCard />
             <GiteaIntegrationCard />
           </IntegrationCardGroup>
         </IntegrationStep>
@@ -125,39 +85,23 @@ export function ConnectIntegrationsList(): React.JSX.Element {
             'Connect where your team tracks work. Orca starts workspaces with the issue title, link, and context already attached.'
           )}
           summary={
-            status.trackerProviderName ? (
-              <Trans
-                i18n={i18n}
-                defaults={t(
-                  'auto.components.feature.wall.ConnectIntegrationsList.tasksConnectedSummary',
-                  '<sources/> connected for tasks'
-                )}
-                components={{ sources: <TaskSourceNameList names={status.taskSourceNames} /> }}
-              />
-            ) : (
-              <Trans
-                i18n={i18n}
-                defaults={t(
-                  'auto.components.feature.wall.ConnectIntegrationsList.codeHostTasksSummary',
-                  '<provider>{{provider}}</provider> issues available as tasks · add Linear or Jira if your team plans work there',
-                  { provider: status.codeHostTaskProviderName }
-                )}
-                components={{ provider: <span className="font-semibold text-foreground" /> }}
-              />
-            )
+            <Trans
+              i18n={i18n}
+              defaults={t(
+                'auto.components.feature.wall.ConnectIntegrationsList.codeHostTasksSummary',
+                '<provider>{{provider}}</provider> issues available as tasks',
+                { provider: status.codeHostTaskProviderName }
+              )}
+              components={{ provider: <span className="font-semibold text-foreground" /> }}
+            />
           }
           onToggle={() =>
             setTaskToggle({
               expanded: !taskExpanded,
-              whenTrackerDone: trackerDone,
               whenReviewDone: reviewDone
             })
           }
         >
-          <IntegrationCardGroup>
-            <LinearIntegrationCard />
-            <JiraIntegrationCard />
-          </IntegrationCardGroup>
           <p className="px-1 pt-0.5 text-[12px] leading-snug text-muted-foreground">
             {t(
               'auto.components.feature.wall.ConnectIntegrationsList.code_host_tasks_caption',
@@ -165,7 +109,6 @@ export function ConnectIntegrationsList(): React.JSX.Element {
             )}
           </p>
           <IntegrationCardGroup>
-            <GitHubIntegrationCard />
             <GitLabIntegrationCard />
           </IntegrationCardGroup>
         </IntegrationStep>

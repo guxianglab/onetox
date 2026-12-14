@@ -11,15 +11,12 @@ import type {
 } from '../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
-  getRepoDialableSshTargetId,
   getRepoExecutionHostId,
-  getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
 import { awaitWindowsHostGitEnvironmentReady } from '../../git/command-runner/host-routing/windows-host-git-environment'
 import { getRepoName } from '../../git/repositories/repository-name'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
-import { refuseWslHostWindowsDrivePath } from '../terminal/launch/wsl-host-windows-drive-guard'
 
 type RuntimeNestedRepoImportDependencies = {
   getStore: () => RuntimeStore | null
@@ -40,7 +37,6 @@ export class RuntimeNestedRepoImport {
     if (!isAbsolute(path)) {
       throw new Error('Project path must be an absolute path')
     }
-    await refuseWslHostWindowsDrivePath(path)
     await awaitWindowsHostGitEnvironmentReady({ cwd: path })
     const { scanNestedRepos } = await import('../../project-groups/nested-repo-discovery')
     return scanNestedRepos({ path, options: { timeoutMs: 15_000 } })
@@ -52,7 +48,6 @@ export class RuntimeNestedRepoImport {
     projectPaths: string[]
     mode: ProjectGroupImportMode
   }): Promise<ProjectGroupImportResult> {
-    await refuseWslHostWindowsDrivePath(args.parentPath)
     await awaitWindowsHostGitEnvironmentReady({ cwd: args.parentPath })
     const store = this.deps.getStore()
     if (!store?.createProjectGroup || !store.moveProjectToGroup) {
@@ -158,13 +153,11 @@ export class RuntimeNestedRepoImport {
         const findExisting = (): Repo | undefined =>
           store.getRepos().find(
             (repo) =>
-              getRepoDialableSshTargetId(repo) === null &&
-              (normalizeRuntimePathForComparison(repo.path) === normalizedImportRepoPath ||
-                // The resolved spelling names this machine's folder, so only native rows may match it.
-                (resolvedImportRepoPath !== null &&
-                  getRepoRoutingConnectionId(repo) === null &&
-                  !getRepoExecutionHostId(repo).startsWith('ssh:') &&
-                  normalizeRuntimePathForComparison(repo.path) === resolvedImportRepoPath))
+              normalizeRuntimePathForComparison(repo.path) === normalizedImportRepoPath ||
+              // The resolved spelling names this machine's folder, so only native rows may match it.
+              (resolvedImportRepoPath !== null &&
+                !getRepoExecutionHostId(repo).startsWith('ssh:') &&
+                normalizeRuntimePathForComparison(repo.path) === resolvedImportRepoPath)
           )
         const group = groupResolver.getGroupForRepo(repoPath)
         // This host scanned the folder; runtime: is the paired-client address, not another machine.

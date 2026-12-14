@@ -4,18 +4,16 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { AutomationOwnerRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { ownerKey } from '../../../../../shared/automations/ownership/automation-owner-key'
-import type { HostRemovalTarget } from '../../sidebar/host-lifecycle/host-rename-remove'
 import type { AutomationHostCatalogEntry } from '../hosts/automation-host-catalog-types'
 import type { ScopedExternalAutomationFailure } from './external-automation-scope-client'
 
 export type ExternalAutomationUncheckedHostRemoval = {
   hostId: ExecutionHostId
-  target: NonNullable<HostRemovalTarget>
+  target: { kind: 'runtime'; environmentId: string }
 }
 
 export type ExternalAutomationUncheckedHost = {
@@ -33,8 +31,7 @@ export type ExternalAutomationUncheckedSummary = {
 }
 
 /**
- * Only a host this desktop can remove right now: this computer and a server's own SSH targets never qualify, nor a
- * host missing from the catalog or a direct SSH target that a managed Orca server now serves (main refuses it).
+ * Only a host this desktop can remove right now: this computer never qualifies, nor a host missing from the catalog.
  */
 export function externalAutomationUncheckedHostRemoval(
   owner: AutomationOwnerRef,
@@ -43,14 +40,7 @@ export function externalAutomationUncheckedHostRemoval(
   if (!entry || entry.catalogState === 'removed') {
     return null
   }
-  if (owner.authority.kind === 'desktop') {
-    if (owner.selector.kind !== 'ssh' || entry.servedBy !== undefined) {
-      return null
-    }
-    const targetId = owner.selector.targetId
-    return { hostId: toSshExecutionHostId(targetId), target: { kind: 'ssh', targetId } }
-  }
-  if (owner.selector.kind !== 'self') {
+  if (owner.authority.kind !== 'runtime' || owner.selector.kind !== 'self') {
     return null
   }
   const environmentId = owner.authority.environmentId

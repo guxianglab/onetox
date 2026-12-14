@@ -1,45 +1,23 @@
-// A server page's Agents: a switch per installed agent. Grok, Cursor, Droid and Antigravity only read
-// their own MCP file, so the first switch turned on for one asks once before Orca keeps servers there.
+// A server page's Agents: a switch per installed agent.
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { botToolErrorMessage } from '@/components/bots/bot-tools-client'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { McpAgentFiles, McpFileAgent } from '../../../../../shared/mcp-servers/mcp-servers'
 import {
-  allowMcpAgentFile,
   setMcpServerAgent,
   type McpAgentProblem,
   type McpServerView
 } from '@/runtime/mcp-servers/mcp-servers-client'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
-import { isMcpFileAgent } from './mcp-server-agents'
 import { mcpAgentLabel, mcpAgentProblemText, mcpServerTitle } from './mcp-server-words'
 import { showMcpServerChangeToast } from './mcp-server-change-toast'
-
-// Each agent's own MCP file, as the consent names it.
-const AGENT_FILES: Record<McpFileAgent, string> = {
-  grok: '~/.grok/config.toml',
-  cursor: '~/.cursor/mcp.json',
-  droid: '~/.factory/mcp.json',
-  antigravity: '~/.gemini/config/mcp_config.json'
-}
-
-/** The consent's answer; `settle` runs however it ends, so the waiting switch lets go. */
-async function askFileConsent(ask: () => Promise<boolean>, settle: () => void): Promise<boolean> {
-  try {
-    return await ask()
-  } finally {
-    settle()
-  }
-}
 
 function changeTitle(
   server: McpServerView,
@@ -80,61 +58,22 @@ export function McpServerAgentsGroup({
   target,
   server,
   agents,
-  agentFiles,
   agentProblems
 }: {
   target: RuntimeClientTarget
   server: McpServerView
   agents: readonly TuiAgent[]
-  agentFiles: McpAgentFiles
   agentProblems: Record<string, McpAgentProblem> | undefined
 }): React.JSX.Element {
   const t = useTranslate()
-  const confirm = useConfirmationDialog()
-  // The agent whose switch waits on its file consent.
-  const [asking, setAsking] = useState<string | null>(null)
   // One change at a time: a second click builds on what the first left, not on what the page showed.
   const [busy, setBusy] = useState(false)
   const isOn = (agent: string): boolean => !server.agentsOff.includes(agent)
   const allOn = agents.every(isOn)
 
-  /** Lets Orca keep servers in the agent's own file first, when it never has. */
-  const consented = async (agent: string): Promise<boolean> => {
-    if (!isMcpFileAgent(agent) || agentFiles[agent]) {
-      return true
-    }
-    const label = getAgentLabel(agent)
-    setAsking(agent)
-    const ok = await askFileConsent(
-      () =>
-        confirm({
-          title: t('settings.mcpServers.fileAgent.title', 'Let Orca edit {{agent}}’s MCP file?', {
-            agent: label
-          }),
-          description: t(
-            'settings.mcpServers.fileAgent.line',
-            'Orca will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
-            { agent: label, file: AGENT_FILES[agent] }
-          ),
-          confirmLabel: t('settings.mcpServers.fileAgent.allow', 'Allow'),
-          surface: 'security'
-        }).then(async (allowed) => {
-          if (allowed) {
-            await allowMcpAgentFile(target, agent, true)
-          }
-          return allowed
-        }),
-      () => setAsking(null)
-    )
-    return ok
-  }
-
   const turn = async (changing: string[], on: boolean): Promise<void> => {
     const changed: string[] = []
     for (const agent of changing) {
-      if (on && !(await consented(agent))) {
-        continue
-      }
       await setMcpServerAgent(target, server.id, agent, on)
       changed.push(agent)
     }
@@ -202,8 +141,7 @@ export function McpServerAgentsGroup({
               ) : null}
             </span>
             <Switch
-              checked={isOn(agent) || asking === agent}
-              pending={asking === agent ? 'turning-on' : undefined}
+              checked={isOn(agent)}
               disabled={busy}
               aria-label={label}
               onCheckedChange={(on) => run([agent], on)}

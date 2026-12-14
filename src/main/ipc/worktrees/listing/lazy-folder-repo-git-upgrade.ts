@@ -3,11 +3,9 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
   getRepoExecutionHostId,
-  getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import { isWslBackedPath } from '../../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { setFolderRepoGitUpgradeWakeListener } from './folder-repo-git-upgrade-wake'
 import type * as FolderRepoGitUpgradeModule from './folder-repo-git-upgrade'
 
@@ -19,14 +17,9 @@ let pendingLoad: Promise<typeof FolderRepoGitUpgradeModule> | null = null
 let activeContext: { store: Store; mainWindow: BrowserWindow } | null = null
 let probeTimer: ReturnType<typeof setTimeout> | null = null
 
-// Local stat cannot observe SSH roots; WSL UNC roots follow their existing runtime watch policy.
+// WSL UNC roots follow their existing runtime watch policy.
 export function isFolderRepoGitUpgradeCandidate(repo: Repo): boolean {
-  return (
-    isFolderRepo(repo) &&
-    !getRepoRoutingConnectionId(repo) &&
-    getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
-    !isWslBackedPath(repo.path)
-  )
+  return isFolderRepo(repo) && getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
 }
 
 function clearProbeTimer(): void {

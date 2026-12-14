@@ -9,9 +9,7 @@ import {
 } from '../local-worktree-runtime-options'
 import { setWorktreeGitStatusRefWatch } from '../creation/worktree-base-directory-watcher'
 import type { GitStatusRefBindingRequest } from './worktree-git-status-ref-watch'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { assertWslUncPathRunning } from '../../../wsl/filesystem/wsl-unc-access-gate'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 const UPSTREAM_REF_RESOLUTION_TIMEOUT_MS = 15_000
 
@@ -24,14 +22,10 @@ export function applyGitStatusUpstreamRefWatchRequest(
       return undefined
     }
     const signal = abortSignalWithTimeout(bindingSignal, UPSTREAM_REF_RESOLUTION_TIMEOUT_MS)
-    requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
-    // Sent after each accepted status: its Git would boot a stopped WSL distro (E9).
-    await assertWslUncPathRunning(args.worktreePath)
-
+    requireReachableGitRouteForLegacyConnectionId(args.connectionId)
     const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
     const repo = getLocalRepoForRegisteredWorktree(store, args.worktreePath, worktreePath)
     const gitOptions = getLocalGitOptionsForRepo(store, repo)
-    await assertWslUncPathRunning(worktreePath, gitOptions.wslDistro)
     return resolveGitStatusUpstreamRef(
       (gitArgs, cwd, requestSignal) =>
         gitExecFileAsync(gitArgs, {

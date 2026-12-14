@@ -1,9 +1,6 @@
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { buildByIdIndex } from '../../../../../shared/collections/first-row-by-id-index'
-import { buildWorktreeByIdIndex } from './workspace-terminal-worktree-index'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../terminal-state'
-import { selectWorktreesByRepo } from '../../workspaces/catalog/workspace-record-fields'
 import {
   markFullResync,
   recordDraft,
@@ -42,8 +39,6 @@ export function createWorkspaceTerminalReconnectActions(
       const reconnectedTabsByWorktree = tabBucketDraft(tabsByWorktree)
       const reconnectedPtyIdsByTabId = recordDraft(ptyIdsByTabId)
       // No writes/awaits in the loop, so one store-snapshot index serves every iteration.
-      const worktreeById = buildWorktreeByIdIndex(selectWorktreesByRepo(get()))
-      const repoById = buildByIdIndex(get().repos)
       for (const worktreeId of ids) {
         const tabs = tabsByWorktree[worktreeId] ?? []
         const targetTabIds = pendingReconnectTabByWorktree[worktreeId] ?? []
@@ -85,33 +80,6 @@ export function createWorkspaceTerminalReconnectActions(
           }
         }
       }
-      // Why: keep deferred SSH session IDs for post-cleanup reconnect.
-      const deferredSshSessionIdsByTabId: Record<string, string> = {}
-      for (const worktreeId of ids) {
-        const worktree = worktreeById.get(worktreeId)
-        // Cold-start SSH listings are absent; derive repo ID from the composite worktree ID to retain deferred sessions.
-        const repoId = worktree?.repoId ?? getRepoIdFromWorktreeId(worktreeId)
-        const repo = repoId ? (repoById.get(repoId) ?? null) : null
-        const connectionId = repo?.connectionId
-        if (!connectionId) {
-          continue
-        }
-        // Only a hydrated target catalog proves removal; re-deferring absent targets creates permanent orphan-sweep liveness (#9911).
-        if (get().sshTargetsHydrated && !get().sshTargetLabels.has(connectionId)) {
-          continue
-        }
-        const sshConnected = get().sshConnectionStates.get(connectionId)?.status === 'connected'
-        if (sshConnected) {
-          continue
-        }
-        const tabs = tabsByWorktree[worktreeId] ?? []
-        for (const tab of tabs) {
-          const sessionId = pendingReconnectPtyIdByTabId[tab.id]
-          if (sessionId) {
-            deferredSshSessionIdsByTabId[tab.id] = sessionId
-          }
-        }
-      }
       if (signal?.aborted) {
         return
       }
@@ -125,8 +93,7 @@ export function createWorkspaceTerminalReconnectActions(
         pendingReconnectWorktreeIds: [],
         pendingReconnectTabByWorktree: {},
         // Cold path: the whole reconnect inventory is consumed.
-        pendingReconnectPtyIdByTabId: markFullResync({}, 'reconnect-inventory'),
-        deferredSshSessionIdsByTabId
+        pendingReconnectPtyIdByTabId: markFullResync({}, 'reconnect-inventory')
       })
     }
   }

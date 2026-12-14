@@ -17,24 +17,14 @@ import {
   isCustomAgentId
 } from './commit-message-agent-spec'
 import { planCustomCommand } from './commit-message-prompt'
-import {
-  KIMI_VALUE_OPTIONS,
-  findRecipeOption,
-  planAdditionalAgentArgs,
-  compactRecipeOptions
-} from './commit-message-generation-options'
-import {
-  taskPolicyRecipeArgs,
-  codexRecipeConfigArgs,
-  applySingletonOptionOverrides
-} from './commit-message-recipe-options'
+import { planAdditionalAgentArgs } from './commit-message-generation-options'
+import { applySingletonOptionOverrides } from './commit-message-recipe-options'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
 import {
   isDirectOpenCodeGenerationCommand,
   openCodeGenerationLauncherBoundary,
   mergeOpenCodeGenerationArgs
 } from '../../../text-generation/launch/opencode-generation-command'
-import { buildAntigravityGenerationInput } from '../../../text-generation/output/antigravity-generation-stream'
 
 // Share pure request/prompt-to-spawn validation and argv planning between local main and SSH JSON-RPC generators.
 
@@ -47,8 +37,6 @@ export type CommitMessagePlanInput = {
   customAgentCommand?: string
   agentCommandOverride?: string
   agentArgs?: string
-  /** The prompt is the user's own words, not a repo task: the agent gets no tools where its CLI allows. */
-  toolFree?: boolean
 }
 
 export type CommitMessagePlan<Argument = string> = {
@@ -61,8 +49,6 @@ export type CommitMessagePlan<Argument = string> = {
   /** Task-owned UTF-8 policy artifacts, materialized on the execution host. */
   taskFiles?: { name: string; content: string; argIndex?: number; interpolateDirectory?: boolean }[]
   policyProbeArgs?: string[]
-  /** True when the run carries zero workspace/tool authority (e.g. dictation cleanup). */
-  toolFree?: boolean
   /** Human-readable label used in error prefixes (e.g. "Claude failed: ..."). */
   label: string
   /** Leading command assignments, applied on the execution host. */
@@ -113,8 +99,7 @@ function insertAdditionalAgentArgs(args: {
 
 export function planCommitMessageGeneration(
   input: CommitMessagePlanInput,
-  prompt: string,
-  options: { strictMcp?: boolean; legacyToolPolicy?: boolean } = {}
+  prompt: string
 ): CommitMessagePlanResult {
   if (isCustomAgentId(input.agentId)) {
     const command = input.customAgentCommand?.trim() ?? ''
@@ -191,21 +176,12 @@ export function planCommitMessageGeneration(
   if (!command.ok) {
     return { ok: false, error: command.error }
   }
-  const prefixArgs = taskPolicyRecipeArgs(input.agentId, command.prefixArgs, {
-    toolFree: input.toolFree,
-    isPrefix: true,
-    binary: command.binary
-  })
-  const recipeArgs = taskPolicyRecipeArgs(input.agentId, agentArgs.args, {
-    toolFree: input.toolFree
-  })
+  const prefixArgs = command.prefixArgs
+  const recipeArgs = agentArgs.args
   const baseArgs = spec.buildArgs({
     prompt: argvPrompt,
     model: input.model,
     thinkingLevel: input.thinkingLevel,
-    strictMcp: options.strictMcp,
-    legacyToolPolicy: options.legacyToolPolicy,
-    toolFree: input.toolFree,
     userArgs: [...prefixArgs, ...recipeArgs]
   })
   // Replace singleton values rather than stack them: yargs arrays crash CLIs such as OpenCode model.split.
@@ -214,18 +190,15 @@ export function planCommitMessageGeneration(
     prefixArgs,
     recipeArgs,
     singletonOptions: spec.singletonOptions ?? DEFAULT_SINGLETON_OPTIONS,
-    valueOptions: input.agentId === 'kimi' ? KIMI_VALUE_OPTIONS : []
+    valueOptions: []
   })
-  const args =
-    input.agentId === 'kimi'
-      ? [...merged.generatedArgs, ...merged.recipeArgs]
-      : insertAdditionalAgentArgs({
-          baseArgs: merged.generatedArgs,
-          agentArgs: merged.recipeArgs,
-          promptDelivery: spec.promptDelivery,
-          prompt: argvPrompt,
-          builtIn: true
-        })
+  const args = insertAdditionalAgentArgs({
+    baseArgs: merged.generatedArgs,
+    agentArgs: merged.recipeArgs,
+    promptDelivery: spec.promptDelivery,
+    prompt: argvPrompt,
+    builtIn: true
+  })
   const generationArgs = mergeOpenCodeGenerationArgs(
     input.agentId,
     command.binary,
@@ -235,10 +208,6 @@ export function planCommitMessageGeneration(
   const formatOption =
     input.agentId === 'opencode' || input.agentId === 'opencode2'
       ? findOptionOccurrence(generationOptionTokens(generationArgs), ['--format'], true)
-      : null
-  const kimiFormatOption =
-    input.agentId === 'kimi'
-      ? findRecipeOption(generationArgs, ['--output-format'], KIMI_VALUE_OPTIONS)
       : null
   const directOpenCode = isDirectOpenCodeGenerationCommand(
     command.binary,
@@ -262,12 +231,7 @@ export function planCommitMessageGeneration(
     plan: {
       binary: command.binary,
       args: generationArgs.map(generationArgumentText),
-      stdinPayload:
-        input.agentId === 'antigravity'
-          ? buildAntigravityGenerationInput(prompt)
-          : spec.promptDelivery === 'stdin'
-            ? prompt
-            : null,
+      stdinPayload: spec.promptDelivery === 'stdin' ? prompt : null,
       ...(spec.promptDelivery === 'file'
         ? {
             promptFile: {
@@ -277,21 +241,6 @@ export function planCommitMessageGeneration(
           }
         : {}),
       label: spec.label,
-      ...(input.agentId === 'codex'
-        ? {
-            policyProbeArgs: [
-              ...compactRecipeOptions(merged.prefixArgs.map(generationArgumentText), [
-                '--model',
-                '-m'
-              ]),
-              ...codexRecipeConfigArgs(merged.recipeArgs.map(generationArgumentText))
-            ]
-          }
-        : {}),
-      ...(input.agentId === 'antigravity'
-        ? { policyProbeArgs: merged.prefixArgs.map(generationArgumentText) }
-        : {}),
-      ...(input.toolFree ? { toolFree: true } : {}),
       ...(input.agentId === 'opencode' || input.agentId === 'opencode2'
         ? {
             openCodeTask: {
@@ -305,14 +254,7 @@ export function planCommitMessageGeneration(
             }
           }
         : {}),
-      ...(input.agentId === 'cursor' ? { outputFormat: 'cursor-text' as const } : {}),
       ...(formatOption?.value === 'json' ? { outputFormat: 'opencode-json' as const } : {}),
-      ...(kimiFormatOption?.value === 'stream-json'
-        ? { outputFormat: 'kimi-stream-json' as const }
-        : {}),
-      ...(input.agentId === 'antigravity'
-        ? { outputFormat: 'antigravity-stream-json' as const }
-        : {}),
       ...(command.env ? { env: command.env } : {})
     }
   }

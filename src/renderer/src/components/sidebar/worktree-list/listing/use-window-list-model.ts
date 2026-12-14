@@ -48,7 +48,6 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
     repoMap,
     worktreeMap: args.worktreeMap,
     worktreeLineageById: args.worktreeLineageById,
-    prCache: args.prCache,
     settings: args.settings,
     workspaceStatuses: args.workspaceStatuses,
     effectiveCollapsedGroups: args.collapsedGroups,

@@ -23,7 +23,7 @@ const unknownFailure: RepoScanFailure = {
 const archFailure: RepoScanFailure = {
   kind: 'architecture-mismatch',
   reason: 'spawn git EBADARCH: Bad CPU type in executable /opt/sample/bin/git (x86_64) on arm64',
-  executionHostId: 'ssh:sample-host',
+  executionHostId: 'runtime:sample-host',
   isLocalMac: false
 }
 

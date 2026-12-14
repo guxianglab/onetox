@@ -28,7 +28,7 @@ export function onPairedWebClientHost<
   }
   return {
     ...route,
-    executionHostId: host?.kind === 'ssh' ? host.id : toRuntimeExecutionHostId(environmentId),
+    executionHostId: toRuntimeExecutionHostId(environmentId),
     runtimeEnvironmentId: environmentId
   }
 }

@@ -1,6 +1,5 @@
 import { useCallback, useLayoutEffect } from 'react'
 import type React from 'react'
-import { useAppStore } from '@/store'
 import { observeOffscreenRow } from '@/lib/window-activity/offscreen-animation-pause'
 import {
   useVirtualizedScrollAnchor,
@@ -14,23 +13,6 @@ import {
 import { getRenderRowKey } from '../listing/render-row'
 import type { RenderRow } from '../listing/render-row'
 import type { WorktreeListVirtualizer } from './use-virtualizer'
-
-const recordKeyCountCache = new WeakMap<Record<string, unknown>, number>()
-
-export function countRecordKeysByReference(record: Record<string, unknown>): number {
-  const cached = recordKeyCountCache.get(record)
-  if (cached !== undefined) {
-    return cached
-  }
-  let count = 0
-  for (const key in record) {
-    if (Object.hasOwn(record, key)) {
-      count += 1
-    }
-  }
-  recordKeyCountCache.set(record, count)
-  return count
-}
 
 // Measure only nodes matching their virtual keys and publish sticky-header slots for rendering.
 export function useVirtualRowMeasurementSync(args: {
@@ -50,8 +32,6 @@ export function useVirtualRowMeasurementSync(args: {
     shouldSkipScrollAnchorRestore
   } = args
   const { virtualizer, isCurrentVirtualRowElement } = virtualization
-  const prCacheLen = useAppStore((s) => countRecordKeysByReference(s.prCache))
-  const issueCacheLen = useAppStore((s) => countRecordKeysByReference(s.issueCache))
   const { rowIndexByKey } = virtualization
   const totalSize = virtualizer.getTotalSize()
   const virtualItems = virtualizer.getVirtualItems()
@@ -101,14 +81,7 @@ export function useVirtualRowMeasurementSync(args: {
     measureMountedRows()
     const frameId = window.requestAnimationFrame(measureMountedRows)
     return () => window.cancelAnimationFrame(frameId)
-  }, [
-    rowIndexByKey,
-    prCacheLen,
-    issueCacheLen,
-    measureMountedRows,
-    virtualizer,
-    virtualization.smoothScrollRevision
-  ])
+  }, [rowIndexByKey, measureMountedRows, virtualizer, virtualization.smoothScrollRevision])
 
   useVirtualizedScrollAnchor({
     anchorRef: scrollAnchorRef,

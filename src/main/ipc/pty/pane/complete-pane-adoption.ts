@@ -22,8 +22,6 @@ import {
 } from './agent-session-owners'
 import { seedHeadlessTerminalFromSpawnResult } from './terminal-spawn-restore'
 import { admitProviderReattachLaunchIdentity, reattachLaunchBinding } from './launch-authority'
-import { ensureWslHookRelayForReattach } from '../../../agent-hooks/wsl-relay/wsl-hook-relay-reattach'
-import { wslBridgePtyPresence } from '../../../agent-hooks/wsl-relay/wsl-bridge-pty-presence'
 import '../spawn/spawn-outcome'
 import { providerSnapshotLead } from '../../../runtime/terminal/output/provider-sequence-reconciliation'
 import { provenSpawnResponse } from '../../../../shared/terminal/pty/lifecycle/terminal-spawn-response'
@@ -88,10 +86,6 @@ export async function completePaneAdoption(
           beforeAttach
         )
       : undefined
-    ensureWslHookRelayForReattach(result, args.connectionId)
-    if (result.wslDistro && !args.connectionId) {
-      wslBridgePtyPresence.noteLive(result.id, result.wslDistro)
-    }
     runtime?.preparePtyExecutionContext?.(result.id, result.wslDistro ?? null, {
       preserveExisting: result.wslDistro === undefined
     })

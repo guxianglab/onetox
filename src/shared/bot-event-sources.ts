@@ -7,7 +7,6 @@ import {
   type AutomationEventTrigger,
   type ConnectorEventSource
 } from './automation-event-triggers'
-import { isGoogleTrigger } from './automation-google-triggers'
 import type { Automation } from './automations/automation-definition'
 import type { Bot } from './bot-types'
 import { CONNECTOR_SOURCE_NAMES } from './connectors/external-conversation-link'
@@ -21,20 +20,19 @@ import {
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
 // cloudSignedOut: the bot's host isn't signed in to Orca Cloud (orcaCloudNeedsSignIn), so nothing
 // reaches it through Orca Cloud.
-export type BotConnectors = Pick<Bot, 'name'> &
-  Partial<Pick<Bot, 'slack' | 'github' | 'linear' | 'google'>> & {
-    webhooks?: boolean
-    cloudSignedOut?: boolean
-    /** Its host is a headless Orca server by this name, whose signed-out copy names it; null on a
-     *  computer with Orca's window; absent from an older host, which didn't say. */
-    signInServer?: string | null
-    /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
-    githubEvents2?: boolean
-    /** Its host's Orca Cloud sends github.workflow_finished (`triggers.workflows`). */
-    githubWorkflows?: boolean
-    /** Its host's Orca Cloud sends github.ci_finished (`triggers.ci_finished`). */
-    githubCiFinished?: boolean
-  }
+export type BotConnectors = Pick<Bot, 'name'> & {
+  webhooks?: boolean
+  cloudSignedOut?: boolean
+  /** Its host is a headless Orca server by this name, whose signed-out copy names it; null on a
+   *  computer with Orca's window; absent from an older host, which didn't say. */
+  signInServer?: string | null
+  /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
+  githubEvents2?: boolean
+  /** Its host's Orca Cloud sends github.workflow_finished (`triggers.workflows`). */
+  githubWorkflows?: boolean
+  /** Its host's Orca Cloud sends github.ci_finished (`triggers.ci_finished`). */
+  githubCiFinished?: boolean
+}
 
 type EventRule = Pick<AutomationEventTrigger, 'source' | 'event'>
 
@@ -42,14 +40,8 @@ const WEBHOOKS_OFF = "Orca Cloud doesn't support webhooks yet"
 
 /** The sources whose events can start this bot's automations. */
 export function botEventSources(bot: BotConnectors): AutomationEventSource[] {
-  const connected: Record<AutomationEventSource, unknown> = {
-    slack: bot.slack,
-    github: bot.github,
-    linear: bot.linear,
-    webhook: bot.webhooks === true,
-    // Google events come from this host's own sign-in, once the owner turns Google on for the bot.
-    gmail: bot.google === true,
-    calendar: bot.google === true
+  const connected: Partial<Record<AutomationEventSource, unknown>> = {
+    webhook: bot.webhooks === true
   }
   return Object.keys(connected)
     .filter(isEventSource)
@@ -68,9 +60,6 @@ export function unheardEventTriggers<Rule extends EventRule>(
   const heard = botEventSources(bot)
   return triggers.filter((trigger) => !heard.includes(trigger.source))
 }
-
-const googleOff = (bot: BotConnectors) =>
-  `Google is off for ${bot.name}; its owner can turn it on with \`orca google bot "${bot.name}" --on\``
 
 // "Slack", "Slack or GitHub", "Slack, GitHub or Linear".
 function connectorNames(
@@ -147,11 +136,6 @@ export function botEventTriggerRefusal(
   if (unheard.length === 0) {
     return null
   }
-  const google = unheard.filter(({ source }) => isGoogleTrigger({ source }))
-  if (google.length === unheard.length) {
-    const events = [...new Set(google.map(({ source, event }) => `${source}.${event}`))]
-    return `${googleOff(bot)}. Until then ${events.join(', ')} would never start it.`
-  }
   const events = [
     ...new Set(
       unheard
@@ -181,7 +165,6 @@ export function wontFireNote(bot: BotConnectors, triggers: readonly EventRule[])
   // Only a host that says its cloud stopped taking webhooks; an older one doesn't say.
   const unheard = unheardEventTriggers({ ...bot, webhooks: bot.webhooks ?? true }, triggers)
   const connectors = unheard.filter(({ source }) => isConnectorSource(source))
-  const google = unheard.filter(({ source }) => isGoogleTrigger({ source }))
   const reasons = [
     ...(connectors.length > 0
       ? [
@@ -189,11 +172,6 @@ export function wontFireNote(bot: BotConnectors, triggers: readonly EventRule[])
             connectors.map(({ source }) => source).filter(isConnectorSource),
             'or'
           )} connector (${connectors.map(({ source, event }) => `${source}.${event}`).join(', ')})`
-        ]
-      : []),
-    ...(google.length > 0
-      ? [
-          `Google is off for ${bot.name} (${google.map(({ source, event }) => `${source}.${event}`).join(', ')})`
         ]
       : []),
     ...(unheard.some(({ source }) => source === 'webhook')

@@ -7,7 +7,6 @@ import {
   nativeSkillInstallFilesystem,
   type SkillInstallFilesystem
 } from '../filesystem/skill-install-filesystem'
-import { WslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 
 const MAX_PENDING_EXTRACTIONS = 64
 const MAX_EXTRACTION_JOURNAL_BYTES = 64 * 1024
@@ -19,7 +18,6 @@ export type SkillExtractionJournalV1 = {
   ownerToken: string
   destinationRoot: string
   extractionPath: string
-  wslDistro?: string
 }
 
 export type SkillExtractionRecoveryReport = {
@@ -53,28 +51,17 @@ function isJournal(value: unknown, ownerToken: string): value is SkillExtraction
     journal.destinationRoot.length <= 32_768 &&
     journal.extractionPath.length <= 32_768 &&
     normalized(dirname(journal.extractionPath)) === normalized(journal.destinationRoot) &&
-    basename(journal.extractionPath) === `.orca-skill-extract-${ownerToken}` &&
-    (journal.wslDistro === undefined ||
-      (typeof journal.wslDistro === 'string' &&
-        journal.wslDistro.length > 0 &&
-        journal.wslDistro.length <= 256))
+    basename(journal.extractionPath) === `.orca-skill-extract-${ownerToken}`
   )
 }
 
-function filesystemFor(journal: SkillExtractionJournalV1): SkillInstallFilesystem {
-  if (!journal.wslDistro) {
-    return nativeSkillInstallFilesystem
-  }
-  if (process.platform !== 'win32') {
-    throw new Error('skill-transaction-wsl-recovery-unavailable')
-  }
-  return new WslSkillInstallFilesystem(journal.wslDistro, [journal.destinationRoot])
+function filesystemFor(_journal: SkillExtractionJournalV1): SkillInstallFilesystem {
+  return nativeSkillInstallFilesystem
 }
 
 export async function beginSkillExtractionRecovery(
   stateDirectory: string,
-  destinationRoot: string,
-  wslDistro?: string
+  destinationRoot: string
 ): Promise<SkillExtractionJournalV1> {
   const ownerToken = randomUUID()
   const journal: SkillExtractionJournalV1 = {
@@ -82,8 +69,7 @@ export async function beginSkillExtractionRecovery(
     operation: 'extract',
     ownerToken,
     destinationRoot,
-    extractionPath: join(destinationRoot, `.orca-skill-extract-${ownerToken}`),
-    ...(wslDistro ? { wslDistro } : {})
+    extractionPath: join(destinationRoot, `.orca-skill-extract-${ownerToken}`)
   }
   await writeSkillStateFile(journalPath(stateDirectory, ownerToken), journal)
   return journal

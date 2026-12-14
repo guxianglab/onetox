@@ -8,7 +8,6 @@ import {
 } from '../../workspace/creation/surface-policy/client-creation-action-policy'
 import type { ClientCreationActionAvailability } from '../../workspace/creation/surface-policy/client-creation-action-policy'
 import { resolveWorktreeOperationRoute } from '../../workspace/ownership/worktree-operation-route'
-import { getExecutionHostIdForWorktree } from '../../workspace/ownership/worktree-runtime-owner'
 import { resolveSshWorkspaceBrowserRouteEligibility } from './ssh-workspace-browser-route-eligibility'
 import type { AppState } from '@/store/types'
 import { readAppRuntimeStatuses } from '@/store/slices/runtime-status/views/app-runtime-status-binding'
@@ -108,31 +107,15 @@ export function canOpenWorkspaceBrowserTabOnRuntime(
 }
 
 export function isExpectedSshBrowserRoute(
-  state: AppState,
-  availability: ClientCreationActionAvailability,
-  route: ReturnType<typeof resolveWorktreeOperationRoute>,
-  workspaceId: string,
-  expectedSshConnectionId: string,
-  allowClientBrowserFallback = false
+  _state: AppState,
+  _availability: ClientCreationActionAvailability,
+  _route: ReturnType<typeof resolveWorktreeOperationRoute>,
+  _workspaceId: string,
+  _expectedSshConnectionId: string,
+  _allowClientBrowserFallback = false
 ): boolean {
-  if (availability.state !== 'enabled' || workspaceId === FLOATING_TERMINAL_WORKTREE_ID || !route) {
-    return false
-  }
-  const expectedTargetId = expectedSshConnectionId.trim()
-  const eligibility = resolveSshWorkspaceBrowserRouteEligibility(
-    getExecutionHostIdForWorktree(state, workspaceId),
-    state.settings
-  )
-  const host = parseExecutionHostId(route.executionHostId)
-  return (
-    Boolean(expectedTargetId) &&
-    route.runtimeEnvironmentId === null &&
-    eligibility?.targetId === expectedTargetId &&
-    (eligibility.eligible ||
-      (allowClientBrowserFallback && availability.provider === 'local-client')) &&
-    host?.kind === 'ssh' &&
-    host.targetId === expectedTargetId
-  )
+  // Workspace routes lost the `ssh:` host variant, so no route is an expected SSH browser route.
+  return false
 }
 
 /** Whether a runtime- or SSH-owned link can open in a workspace browser tab. Links that open in

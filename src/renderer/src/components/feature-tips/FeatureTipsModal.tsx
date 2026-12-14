@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
-import { getDefaultVoiceSettings } from '../../../../shared/orca-profiles/constants'
 import {
   ORCHESTRATION_ENABLED_STORAGE_KEY,
   ORCHESTRATION_SETUP_DISMISSED_STORAGE_KEY,
@@ -31,9 +30,6 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatCliUserFacingDetail } from '@/lib/cli/cli-user-facing-detail'
-import { SessionSearchTipDialog } from './SessionSearchTipDialog'
-import { useSessionSearchTipSetup } from './use-session-search-tip-setup'
-import { VoiceDictationTipDialog } from './VoiceDictationTipDialog'
 
 export default function FeatureTipsModal(): JSX.Element | null {
   const t = useTranslate()
@@ -42,13 +38,11 @@ export default function FeatureTipsModal(): JSX.Element | null {
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   const settings = useAppStore((s) => s.settings)
-  const updateSettings = useAppStore((s) => s.updateSettings)
   const seenTipIds = useAppStore((s) => s.featureTipsSeenIds)
   const featureInteractions = useAppStore((s) => s.featureInteractions)
   const chatUiLaunchTipVariant = useAppStore((s) => s.chatUiLaunchTipVariant) ?? 'none'
   const markFeatureTipsSeen = useAppStore((s) => s.markFeatureTipsSeen)
   const modalData = useAppStore((s) => s.modalData)
-  const showAiVaultSearch = useAppStore((s) => s.showAiVaultSearch)
   const mountedRef = useMountedRef()
   const activeModalRef = useRef(activeModal)
   const setupRequestIdRef = useRef(0)
@@ -71,9 +65,6 @@ export default function FeatureTipsModal(): JSX.Element | null {
     botsEnabled
   })
   const currentTip = rawTip ? localizeFeatureTip(rawTip) : null
-  const sessionSearchSetup = useSessionSearchTipSetup({
-    dialogOpen: isOpen && currentTip?.id === 'agent-session-search'
-  })
 
   useEffect(() => {
     activeModalRef.current = activeModal
@@ -116,20 +107,6 @@ export default function FeatureTipsModal(): JSX.Element | null {
     markCurrentTipSeen()
     closeModal()
     openSettingsTarget({ pane: 'shortcuts', repoId: null })
-    openSettingsPage()
-  }
-
-  const openVoiceSettings = (): void => {
-    markCurrentTipSeen()
-    closeModal()
-    openSettingsTarget({ pane: 'voice', repoId: null })
-    openSettingsPage()
-  }
-
-  const openSessionSearchSettings = (): void => {
-    markCurrentTipSeen()
-    closeModal()
-    openSettingsTarget({ pane: 'session-history', repoId: null })
     openSettingsPage()
   }
 
@@ -184,31 +161,12 @@ export default function FeatureTipsModal(): JSX.Element | null {
         closeModal()
         break
       }
-      case 'enable-voice': {
-        const voice = settings?.voice ?? getDefaultVoiceSettings()
-        void updateSettings({
-          voice: {
-            ...voice,
-            enabled: true
-          }
-        })
-        closeModal()
-        openSettingsTarget({ pane: 'voice', repoId: null })
-        openSettingsPage()
-        break
-      }
+      case 'enable-voice':
       case 'enable-session-search': {
-        if (sessionSearchSetup.stage === 'offer') {
-          // Why: stay open through the first index so search is never offered half-built.
-          setPrimaryBusy(true)
-          await sessionSearchSetup.enable()
-          setPrimaryBusy(false)
-          break
-        }
+        // Why: voice dictation and session search no longer exist on the trimmed build;
+        // the startup gate marks their tips completed so they never surface. If a stale
+        // opener names one directly, acknowledge it instead of running a retired action.
         closeModal()
-        if (sessionSearchSetup.stage === 'ready') {
-          showAiVaultSearch()
-        }
         break
       }
       case 'setup-cli': {
@@ -368,35 +326,5 @@ export default function FeatureTipsModal(): JSX.Element | null {
     )
   }
 
-  if (currentTip.action === 'enable-session-search') {
-    return (
-      <SessionSearchTipDialog
-        open={isOpen}
-        tip={currentTip}
-        primaryBusy={primaryBusy}
-        onOpenChange={handleOpenChange}
-        onPrimaryAction={() => void handlePrimaryAction()}
-        onSettingsClick={openSessionSearchSettings}
-        stage={sessionSearchSetup.stage}
-        status={sessionSearchSetup.status}
-      />
-    )
-  }
-
-  if (currentTip.action !== 'enable-voice') {
-    currentTip.action satisfies never
-    return null
-  }
-
-  return (
-    <VoiceDictationTipDialog
-      open={isOpen}
-      tip={currentTip}
-      primaryBusy={primaryBusy}
-      onOpenChange={handleOpenChange}
-      onPrimaryAction={() => void handlePrimaryAction()}
-      onSkip={handleSkip}
-      onVoiceSettingsClick={openVoiceSettings}
-    />
-  )
+  return null
 }

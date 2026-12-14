@@ -1,7 +1,4 @@
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { resolveOwnerOrLocal } from './worktree-runtime-owner'
 import type { WorktreeRuntimeOwnerState } from './worktree-runtime-owner-state'
@@ -26,14 +23,10 @@ const UNRESOLVED: WorktreeRowOpenInOwner = {
   ownerUnresolved: true
 }
 
-function resolved(
-  runtimeEnvironmentId: string | null,
-  hostId?: string | null
-): WorktreeRowOpenInOwner {
-  const host = runtimeEnvironmentId ? null : parseExecutionHostId(hostId)
+function resolved(runtimeEnvironmentId: string | null): WorktreeRowOpenInOwner {
   return {
     runtimeEnvironmentId,
-    connectionId: host?.kind === 'ssh' ? host.targetId : null,
+    connectionId: null,
     ownerUnresolved: false
   }
 }
@@ -58,16 +51,13 @@ export function resolveWorktreeRowOpenInRuntimeOwner(
     if (owner.kind === 'missing') {
       return resolved(null)
     }
-    const { endpoint, at } = owner.owner
-    return resolved(endpoint.kind === 'environment' ? endpoint.environmentId : null, at)
+    const { endpoint } = owner.owner
+    return resolved(endpoint.kind === 'environment' ? endpoint.environmentId : null)
   }
   // Why: an inactive row can name its host before the catalog has it, so the explicit host wins.
   const resolution = resolveWorktreeOperationRouteResultForHost(state, worktree.id, worktree.hostId)
   return resolution.kind === 'resolved'
-    ? resolved(
-        resolution.route.runtimeEnvironmentId,
-        resolution.route.executionHostId ?? worktree.hostId
-      )
+    ? resolved(resolution.route.runtimeEnvironmentId)
     : UNRESOLVED
 }
 

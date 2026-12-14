@@ -230,6 +230,9 @@ export function buildWorktreeAttachmentEvidence(
   item: WorkspaceAttachment
 ): PaletteComposedEvidence | null {
   if (item.type !== 'issue' && item.provider !== 'linear' && item.provider !== 'jira') {
+    if (item.provider !== 'gitlab' && item.provider !== 'gitea') {
+      return null
+    }
     return buildWorktreeReviewEvidence({
       provider: item.provider,
       number: item.number,

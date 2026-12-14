@@ -1,17 +1,16 @@
 import { haveSameDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { AgentLaunchProfileSettings } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import type { AgentStatusHooksSettings } from '../../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-import { hermesLaunchNeedsPlugin } from '../../../hermes/hermes-arguments-profile'
 import type { RuntimeClientSettingsUpdate } from './runtime-client-settings-shape'
 
 type HookReconcileSettings = AgentLaunchProfileSettings & NonNullable<AgentStatusHooksSettings>
 
-/** Which managed hooks a settings.update must reinstall: all of them, Hermes only, or none. */
+/** Which managed hooks a settings.update must reinstall: all of them or none. */
 export function settingsUpdateHookReconcile(
   before: HookReconcileSettings,
   after: HookReconcileSettings,
   updates: RuntimeClientSettingsUpdate
-): 'all' | 'hermes' | null {
+): 'all' | null {
   if (
     // An explicit enable while already enabled is a repair request (`orca agent hooks on`), so a wiped hook config reinstalls.
     updates.agentStatusHooksEnabled === true ||
@@ -22,6 +21,5 @@ export function settingsUpdateHookReconcile(
   ) {
     return 'all'
   }
-  // Older clients still save Arguments here.
-  return hermesLaunchNeedsPlugin(before, after) ? 'hermes' : null
+  return null
 }

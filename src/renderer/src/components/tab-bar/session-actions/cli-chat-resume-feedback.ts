@@ -5,15 +5,33 @@ import {
   structuredLaunchConversationOwner,
   structuredLaunchFailure
 } from '@/lib/agent-session/launch/structured-agent-session-launch-failure'
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openStructuredSession } from '@/lib/agent-session/open/open-structured-session'
 import { agentSessionWriteFailureText } from '../../native-chat/messages/notices/agent-session-write-notice-text'
-import { agentLabel } from '../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
-import { cliConversationExitGuidance } from '@/lib/agent-session/resume/history/cli-conversation-exit-guidance'
+import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { retryStructuredAgentSessionLaunch } from '@/lib/agent-session/launch/structured-agent-session-launch'
-import { reopenNativeChatCliForkOrigin } from './native-chat-cli-fork-run'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentSessionConversationOwner } from '../../../../../shared/agent-session/failures/agent-session-refusal-details'
+import type { CliConversationRowAgent } from '../../../../../shared/agent-session/view/structured-agent-cli-conversation-adoption'
 import type { CliChatResumeSource } from './cli-chat-resume-source'
+
+/** What to do while the conversation's CLI agent has not exited yet. */
+export function cliConversationExitGuidance(
+  agent: CliConversationRowAgent,
+  fromTerminal = false
+): string {
+  const values = { agent: structuredAgentLabel(agent) }
+  return fromTerminal
+    ? translate(
+        'components.native-chat.resumeInNewChat.exitUnconfirmedFromTerminal',
+        '{{agent}} is still running this conversation in this terminal. Quit {{agent}} here, then open this conversation from Session History.',
+        values
+      )
+    : translate(
+        'components.native-chat.resumeInNewChat.exitUnconfirmed',
+        '{{agent}} is running this conversation in another terminal. Quit it there or close that terminal, then try again.',
+        values
+      )
+}
 
 /** Main's answer to a chat that already holds the conversation: open it when openOwner, else say so. */
 export async function reportCliChatResumeOwner(
@@ -22,7 +40,7 @@ export async function reportCliChatResumeOwner(
   target: RuntimeClientTarget
 ): Promise<void> {
   if (openOwner && owner) {
-    await activateAiVaultStructuredSession({ structuredSession: owner }, undefined, target)
+    await openStructuredSession({ structuredSession: owner }, undefined, target)
     return
   }
   toast.error(
@@ -38,7 +56,7 @@ export function reportCliChatResumeTerminalChanged(source: CliChatResumeSource):
     translate(
       'components.native-chat.resumeInNewChat.terminalChanged',
       'The terminal running {{agent}} changed before it closed, so Orca left it open. Try again.',
-      { agent: agentLabel(source.agent) }
+      { agent: structuredAgentLabel(source.agent) }
     )
   )
 }
@@ -52,7 +70,7 @@ export async function reportCliChatResumeFailureInChat(
   const owner = structuredLaunchConversationOwner(error)
   if (owner) {
     dropChat()
-    await activateAiVaultStructuredSession({ structuredSession: owner }, undefined, target)
+    await openStructuredSession({ structuredSession: owner }, undefined, target)
   }
 }
 
@@ -65,13 +83,11 @@ function canRestartMissingConversation(error: unknown): boolean {
   )
 }
 
-/** Reopen an unsaved fork's original chat, or fall back for agents that start fresh on missing history. */
+/** Restart the replacement chat fresh when the conversation's history is missing. */
 export async function recoverMissingConversation(
   error: unknown,
   source: CliChatResumeSource,
-  chatTabId: string | null,
-  target: RuntimeClientTarget,
-  dropChat: () => void
+  chatTabId: string | null
 ): Promise<boolean> {
   if (!canRestartMissingConversation(error)) {
     return false
@@ -79,12 +95,7 @@ export async function recoverMissingConversation(
   const chatSessionId = (
     useAppStore.getState().unifiedTabsByWorktree[source.workspaceId] ?? []
   ).find((tab) => tab.id === chatTabId)?.entityId
-  if (await reopenNativeChatCliForkOrigin(source, chatSessionId, target)) {
-    dropChat()
-    return true
-  }
   return (
-    source.agent !== 'antigravity' &&
     !!chatSessionId &&
     retryStructuredAgentSessionLaunch(source.workspaceId, chatSessionId, { fresh: true })
   )
@@ -98,7 +109,7 @@ export async function reportCliChatResumeFailure(
   closing = false
 ): Promise<void> {
   const refusal = structuredLaunchFailure(error)
-  const values = { agent: agentLabel(source.agent) }
+  const values = { agent: structuredAgentLabel(source.agent) }
   if (closing) {
     toast.error(
       translate(
@@ -141,7 +152,7 @@ export async function reportCliChatResumeFailure(
         translate(
           'components.native-chat.resumeInNewChat.notSavedYet',
           "{{agent}} hasn't saved this conversation yet. Try again after it replies.",
-          { agent: agentLabel(source.agent) }
+          values
         )
       )
       return

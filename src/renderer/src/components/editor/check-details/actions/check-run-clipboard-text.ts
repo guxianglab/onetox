@@ -2,7 +2,7 @@ import type {
   PRCheckAnnotation,
   PRCheckJob,
   PRCheckRunDetails
-} from '../../../../../../shared/github/checks/check-types'
+} from '../../../../../../shared/source-control/hosted-review/check-types'
 
 export function formatCheckRunOutputForClipboard(
   details: Pick<PRCheckRunDetails, 'title' | 'summary' | 'text'>

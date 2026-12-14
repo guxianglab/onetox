@@ -109,7 +109,6 @@ export async function createCatalogMutationFixture(
         stateDirectory,
         resolveWorkspacePath: async () => rig.root,
         resolveLaunchArgs: () => [],
-        resolveClaudeAuthPolicy: () => ({ account: 'system' }),
         resolveAgentAccountHome: async () => home
       },
       environment: {

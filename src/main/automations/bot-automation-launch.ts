@@ -6,7 +6,6 @@ import type { AutomationRun } from '../../shared/automations/history/automation-
 import { onceDueAt } from '../../shared/automation-once'
 import { automationRunMemoryLabel } from '../bots/bot-turn-source'
 import { automationRunOperationId } from './launch/automation-run-operation'
-import { LINEAR_ISSUE_KEY_PATTERN } from '../../shared/connector-bot-linear-contract'
 import type { LinkableChat } from '../external-conversations/external-conversation-chat-delivery'
 import type { ConversationKey } from '../external-conversations/external-conversation-types'
 import type { Bot } from '../../shared/bot-types'
@@ -152,9 +151,6 @@ function threadResults(
   if (run.trigger === 'manual') {
     return 'none'
   }
-  if (event?.source === 'linear' && event.subject && LINEAR_ISSUE_KEY_PATTERN.test(event.subject)) {
-    return { linearIssue: event.subject }
-  }
   return event?.conversation && threads?.adopt(event.conversation, chat, title) ? 'thread' : 'none'
 }
 
@@ -248,8 +244,7 @@ export function createBotAutomationDispatcher(
               target: {
                 runsIn,
                 resultsTo,
-                letBotReact: automation.bot?.letBotReact === true,
-                ...(route.kind === 'take' ? {} : { threadPost: route.conversation })
+                letBotReact: automation.bot?.letBotReact === true
               },
               sessionId: send.sessionId,
               ended

@@ -6,9 +6,7 @@ import type { AppState } from '@/store/types'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import {
   getRepoExecutionHostId,
-  parseExecutionHostId,
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
+  parseExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { DesktopSidebarFacts } from '../../../../../../shared/sidebar-list/feed-facts/desktop-sidebar-facts'
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
@@ -21,9 +19,6 @@ type WindowFactsState = Pick<
   | 'folderWorkspaces'
   | 'repos'
   | 'workspaceHostOrder'
-  | 'sshTargetLabels'
-  | 'sshConnectionStates'
-  | 'wslHostStatuses'
 >
 
 /** The same facts from the window's own store, in main's shape, for the rows the local runtime owns. */
@@ -46,17 +41,8 @@ export function readWindowDesktopSidebarFacts(state: WindowFactsState): DesktopS
       .map((repo) => ({ hostId: getRepoExecutionHostId(repo), repoId: repo.id }))
       .filter((entry) => parseExecutionHostId(entry.hostId)?.kind !== 'runtime'),
     workspaceHostOrder: [...state.workspaceHostOrder],
-    sshHosts: Object.fromEntries(
-      [...state.sshTargetLabels].map(([targetId, label]) => [
-        toSshExecutionHostId(targetId),
-        { label, status: state.sshConnectionStates.get(targetId)?.status ?? null }
-      ])
-    ),
-    wslHosts: Object.fromEntries(
-      Object.values(state.wslHostStatuses).map((status) => [
-        toRuntimeExecutionHostId(status.environmentId),
-        { distro: status.distro, state: status.state }
-      ])
-    )
+    // SSH and WSL hosts no longer exist in this build; the facts records stay empty for parity.
+    sshHosts: {},
+    wslHosts: {}
   }
 }

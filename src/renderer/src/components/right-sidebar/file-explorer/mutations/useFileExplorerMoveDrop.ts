@@ -69,8 +69,7 @@ export function useFileExplorerMoveDrop({
             worktreePath,
             connectionId: operationRoute.connectionId,
             expectedExecutionHostId: operationRoute.expectedExecutionHostId,
-            expectedSshTargetId: operationRoute.expectedSshTargetId,
-            expectedSshConnectionGeneration: operationRoute.expectedSshConnectionGeneration
+            expectedSshTargetId: operationRoute.expectedSshTargetId
           }
           operationGuard.assertCurrent()
           await executeOpenEditorPathMove({

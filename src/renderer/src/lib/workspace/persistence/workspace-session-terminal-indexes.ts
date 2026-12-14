@@ -1,20 +1,14 @@
-import { getRepoSshConnectionId } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 
-const hasSshRepoCache = new WeakMap<readonly Repo[], boolean>()
 const lastWorktreeRepoIdCache = new WeakMap<
   Readonly<Record<string, readonly Worktree[]>>,
   Map<string, string>
 >()
 
-export function hasAnySshRepo(repos: readonly Repo[]): boolean {
-  let hasSshRepo = hasSshRepoCache.get(repos)
-  if (hasSshRepo === undefined) {
-    hasSshRepo = repos.some((repo) => Boolean(getRepoSshConnectionId(repo)))
-    hasSshRepoCache.set(repos, hasSshRepo)
-  }
-  return hasSshRepo
+export function hasAnySshRepo(_repos: readonly Repo[]): boolean {
+  // The `ssh:` execution-host variant is gone, so no repo is an SSH repo.
+  return false
 }
 
 /** Preserve last-wins duplicate worktree id semantics across repos without flattening on every save. */

@@ -1,8 +1,8 @@
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import {
   LOCAL_EXECUTION_HOST_ID,
+  getConnectionExecutionHostId,
   getRepoExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -155,7 +155,8 @@ export function createReferenceAgentIndex(
     const hostId = activity.connectionId
       ? connectionHosts?.has(activity.connectionId)
         ? connectionHosts.get(activity.connectionId)
-        : toSshExecutionHostId(activity.connectionId)
+        : // A legacy `connectionId` names an unserved SSH target; the sentinel matches no host.
+          getConnectionExecutionHostId(activity.connectionId)
       : LOCAL_EXECUTION_HOST_ID
     if (!hostId) {
       continue

@@ -1,8 +1,4 @@
-import { connectRelayedWslHost, relayedWslHostCall } from '../relayed-wsl/relayed-wsl-host-calls'
-import { parseRelayedWslHostEnvironmentId } from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
-import { listRelayedWslHosts } from '../relayed-wsl/relayed-wsl-host-list'
 import { withTestRelayReach } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { clearRelayDialHolds } from '../connections/runtime-environment-relay-link'
 import { ipcMain } from 'electron'
 import {
   bindPairedTeammateView,
@@ -25,7 +21,6 @@ import {
   redactRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { connectThroughOwningService } from './runtime-environment-host-service-ops'
 import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { readSettingsWithRuntimeEnvironmentPreference } from '../catalog/runtime-environment-preference'
@@ -34,7 +29,8 @@ import { publishVerifiedPairing } from '../pairing/runtime-environment-verified-
 import { getRuntimeEnvironmentStatusSnapshots } from '../connections/runtime-environment-request-connections'
 import {
   clearRuntimeEnvironmentManualDisconnect,
-  isRuntimeEnvironmentManuallyDisconnected
+  isRuntimeEnvironmentManuallyDisconnected,
+  markRuntimeEnvironmentManuallyDisconnected
 } from './runtime-environment-manual-disconnect'
 import {
   closeLegacySelectorTransport,
@@ -58,19 +54,6 @@ import {
 import { isTeammateViewSelector } from '../../../bots/team-share/teammate-view-caller'
 import { noteRuntimeEnvironmentConnectRequested } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { publicRuntimeEnvironmentWithHostKey } from '../catalog/runtime-environment-host-key'
-import { clearSshCredentialDeclinedForEnvironment } from '../../../ssh/authentication/ssh-credential-decline'
-import {
-  disconnectManagedHostOfEnvironmentForUser,
-  disconnectRuntimeEnvironmentForUser,
-  liftSshUserDisconnectForEnvironment
-} from '../../ssh/ssh-host-user-disconnect'
-import { observeWslOrcadHostResponse } from '../../../wsl/orcad/wsl-orcad-host-environments'
-import {
-  assertWslHostReachable,
-  isGatedOffWslHost
-} from '../../../wsl/host-lifecycle/wsl-host-gate'
-import { getActiveTeamCapabilities } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
-import type { RemoteServerPolicySettingsReader } from '../../../updater/releases/remote-server-release-policy'
 
 let stopPairedTeammateViewSwitch: (() => void) | null = null
 
@@ -91,13 +74,9 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
   ipcMain.handle('runtimeEnvironments:getStatusSnapshots', () =>
     getRuntimeEnvironmentStatusSnapshots()
   )
-  ipcMain.handle('runtimeEnvironments:listRelayedWslHosts', () =>
-    listRelayedWslHosts(getUserDataPath())
-  )
+  ipcMain.handle('runtimeEnvironments:listRelayedWslHosts', () => [])
   ipcMain.handle('runtimeEnvironments:list', async () => {
-    const environments = (await listEnvironments(getUserDataPath())).filter(
-      (environment) => !isGatedOffWslHost(environment)
-    )
+    const environments = await listEnvironments(getUserDataPath())
     await readSettingsWithRuntimeEnvironmentPreference(store, getUserDataPath())
     return environments.map(publicRuntimeEnvironmentWithHostKey)
   })
@@ -149,11 +128,9 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
       args: { selector: string }
     ): Promise<{ disconnected: PublicKnownRuntimeEnvironment }> => {
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
-      const runtimeLayer = { userDataPath: getUserDataPath(), invalidateTransport }
-      await disconnectRuntimeEnvironmentForUser(environment.id, runtimeLayer)
+      markRuntimeEnvironmentManuallyDisconnected(environment.id)
+      await invalidateTransport(environment.id)
       closeLegacySelectorTransport(args.selector, environment.id)
-      // Also clear the managed host SSH connection shown in Settings (#30085).
-      await disconnectManagedHostOfEnvironmentForUser(environment, runtimeLayer)
       return { disconnected: redactRuntimeEnvironment(environment) }
     }
   )
@@ -166,23 +143,14 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
       if (isTeammateViewSelector(args.selector)) {
         return answerTeammateViewStatus(args.selector, isHostWindowDocument(event))
       }
-      const relayed = parseRelayedWslHostEnvironmentId(args.selector)
-      if (relayed) {
-        return await connectRelayedWslHost(getUserDataPath(), relayed, args.timeoutMs)
-      }
       // An ended share answers as one, before its host is resolved (it no longer resolves).
       const ended = await sharedHostEndedAnswer(args.selector, 'status.get')
       if (ended && !ended.ok) {
         return ended
       }
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
-      assertWslHostReachable(environment)
       clearRuntimeEnvironmentManualDisconnect(environment.id)
       noteRuntimeEnvironmentConnectRequested(environment.id)
-      clearRelayDialHolds(environment.id)
-      clearSshCredentialDeclinedForEnvironment(environment)
-      await liftSshUserDisconnectForEnvironment(environment)
-      await connectThroughOwningService(environment)
       return getRuntimeEnvironmentStatus(getUserDataPath(), environment.id, args.timeoutMs, {
         reconnect: true
       })
@@ -194,7 +162,7 @@ export function registerRuntimeEnvironmentPassiveHandlers(
   getUserDataPath: () => string,
   readDesktopConnectorAccount: () => string | null = () => null,
   recordAnswer?: RecordRuntimeEnvironmentAnswer,
-  settingsReader?: RemoteServerPolicySettingsReader
+  settingsReader?: Parameters<typeof callFromWindow>[3]
 ): void {
   registerPassiveStatusHandler(getUserDataPath)
   registerPassiveCallHandler(
@@ -229,18 +197,8 @@ function registerPassiveStatusHandler(getUserDataPath: () => string): void {
         args.timeoutMs,
         { observeOnly: args.observeOnly, force: args.force }
       )
-      observeWslOrcadHostResponse(environment.id, 'status.get', response)
       if (isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
         return manuallyDisconnectedResponse(environment)
-      }
-      if (
-        response.ok &&
-        response.result.remoteUpdateSupport?.automatic &&
-        getActiveTeamCapabilities()?.teamPolicy !== undefined
-      ) {
-        const { gateStatusResponseWithClientPolicy } =
-          await import('../../../updater/releases/remote-server-release-policy')
-        return gateStatusResponseWithClientPolicy(response)
       }
       return response
     }
@@ -251,17 +209,13 @@ function registerPassiveCallHandler(
   getUserDataPath: () => string,
   readDesktopConnectorAccount: () => string | null,
   recordAnswer?: RecordRuntimeEnvironmentAnswer,
-  settingsReader?: RemoteServerPolicySettingsReader
+  settingsReader?: Parameters<typeof callFromWindow>[3]
 ): void {
   ipcMain.handle(
     'runtimeEnvironments:call',
     async (event, args: WindowCallArgs): Promise<RuntimeRpcResponse<unknown>> => {
       if (isTeammateViewSelector(args.selector)) {
         return answerTeammateViewCall(args, isHostWindowDocument(event))
-      }
-      const relayed = relayedWslHostCall(getUserDataPath(), args)
-      if (relayed) {
-        return relayed
       }
       // Un-scope before answerSharedHostFirst and main-side observers so held sends and records stay raw.
       const rawParams = prepareSharedHostOutboundParams(args.selector, args.method, args.params)

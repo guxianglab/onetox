@@ -48,7 +48,7 @@ describe('a saved Windows agent process', () => {
     // Older builds read `process` and can only answer unverifiable for a Windows one, which
     // would keep a dead owner from being retired by their shell checks.
     expect(readAgentProcessPresence(saved)).toEqual({
-      agent: 'claude',
+      agent: 'dsh',
       session: 'session-a',
       sessionOwner: true
     })

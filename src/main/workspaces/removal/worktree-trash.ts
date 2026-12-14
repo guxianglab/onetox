@@ -10,7 +10,6 @@ import {
 } from '../../ipc/worktrees/paths/worktree-logic'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../shared/repository/repo-types'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
 import { getPathOps } from './worktree-removal-home-guard'
 import { WORKTREE_TRASH_SIBLING_PATTERN } from './worktree-trash-rename'
@@ -271,15 +270,12 @@ export async function collectWorktreeTrashSweepRoots(
     if (signal?.aborted) {
       break
     }
-    if (!isRepoOnCatalogHost(repo) || isFolderRepo(repo) || parseWslPath(repo.path)) {
+    if (!isRepoOnCatalogHost(repo) || isFolderRepo(repo)) {
       continue
     }
     try {
       const pathSettings = getWorktreePathSettings(repo, settings)
       const workspaceRoot = computeWorkspaceRoot(repo.path, pathSettings)
-      if (parseWslPath(workspaceRoot)) {
-        continue
-      }
       const workspaceKey = normalizeSweepPath(workspaceRoot)
       let workspaceStep = workspaceRootSteps.get(workspaceKey)
       if (workspaceStep === undefined) {

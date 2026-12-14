@@ -4,7 +4,6 @@ import { AGENT_LAUNCH_PANE_REFUSED_CODE } from '../../../../../shared/agent-laun
 import { appendPaneTerminalError, clearPaneTerminalError } from './terminal-error-accumulation'
 import { stripSshReconnectOwnedErrorLines } from './terminal-error-display'
 import type { TerminalPaneFoundation } from '../controller/use-terminal-pane-foundation'
-import { reloadWslDistrosAfterMissingRefusal } from '@/runtime/hosts/wsl/wsl-distro-unregistered'
 
 export function useTerminalPaneErrorCallbacks({
   managerRef,
@@ -27,7 +26,6 @@ export function useTerminalPaneErrorCallbacks({
       // A launch pane's verdict reached the tab typed; its notice shows it, not an error.
       return
     }
-    void reloadWslDistrosAfterMissingRefusal(message)
     if (isTerminalSessionStateSaveFailure(message)) {
       setTerminalError(null)
       setTerminalErrorsByPaneId({})

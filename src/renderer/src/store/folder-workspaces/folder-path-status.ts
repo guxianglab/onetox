@@ -24,10 +24,7 @@ import '../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { getFolderWorkspaceHostId } from '../../../../shared/folder-workspaces/folder-workspace-host-id'
 import { selectFolderWorkspaces } from '../workspaces/catalog/workspace-record-fields'
 
-type FolderPathStatusSnapshotState = Pick<
-  AppState,
-  'projectGroups' | 'folderWorkspaces' | 'repos' | 'sshConnectionStates'
->
+type FolderPathStatusSnapshotState = Pick<AppState, 'projectGroups' | 'folderWorkspaces' | 'repos'>
 
 type FolderPathStatusScope = {
   path: string
@@ -112,15 +109,6 @@ export function getFolderWorkspaceStatusRequestDependencies(
       ((typeof repo.projectGroupId === 'string' && groupIds.has(repo.projectGroupId)) ||
         isPathInsideOrEqual(scope.path, repo.path))
   )
-  const relevantConnectionIds = new Set<string>()
-  if (scope.connectionId) {
-    relevantConnectionIds.add(scope.connectionId)
-  }
-  for (const repo of candidateRepos) {
-    if (repo.connectionId) {
-      relevantConnectionIds.add(repo.connectionId)
-    }
-  }
   const repoFingerprint = candidateRepos
     .map(
       (repo) =>
@@ -128,7 +116,7 @@ export function getFolderWorkspaceStatusRequestDependencies(
     )
     .sort()
     .join('|')
-  return { scope, relevantConnectionIds, repoFingerprint }
+  return { scope, repoFingerprint }
 }
 
 export function getFolderWorkspaceStatusRequestSnapshot(
@@ -140,20 +128,12 @@ export function getFolderWorkspaceStatusRequestSnapshot(
   if (!dependencies) {
     return null
   }
-  const { scope, relevantConnectionIds, repoFingerprint } = dependencies
-  const sshFingerprint = [...relevantConnectionIds]
-    .map(
-      (connectionId) =>
-        `${connectionId}:${state.sshConnectionStates.get(connectionId)?.status ?? 'missing'}`
-    )
-    .sort()
-    .join('|')
+  const { scope, repoFingerprint } = dependencies
   return [
     scope.path,
     scope.projectGroupId ?? '',
     scope.connectionId ?? '',
     scope.executionHostId,
-    sshFingerprint,
     repoFingerprint
   ].join('\0')
 }

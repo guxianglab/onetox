@@ -12,8 +12,6 @@ export type UsageLimitCutReads = {
 
 type Deps = UsageLimitCutReads & {
   logger: HostDeps['logger']
-  /** The cut with a switch standing in for its unknown reset (UsageLimitAccountHolds). */
-  switchReset: (id: string, cut: HostUsageLimitCut) => HostUsageLimitCut
 }
 
 /** The cuts of chats that aren't loaded, read from history a few per pass. */
@@ -39,10 +37,10 @@ export class UsageLimitColdCuts {
     return this.cuts.has(id)
   }
 
-  /** The cut as the journal stands now, with a switch standing in for an unknown reset. */
+  /** The cut as the journal stands now. */
   async read(id: string, cold = false): Promise<HostUsageLimitCut | null> {
     const cut = await this.readJournal(id, cold)
-    return cut && this.deps.switchReset(id, cut)
+    return cut
   }
 
   /** The sweep reads the journal's own cut: it attributes the chat before a switch can stand in. */

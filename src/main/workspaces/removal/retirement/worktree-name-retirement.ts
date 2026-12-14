@@ -1,8 +1,7 @@
 import {
   getRepoExecutionHostId,
   isRuntimeOwnedSshTargetId,
-  LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId
+  LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import {
   EMPTY_RETIRED_NAME_REGISTRY,
@@ -24,12 +23,11 @@ import {
   retirementHostIdentity,
   retirementNamespaceKey,
   retirementNamespaceKeysToRead,
+  resolveLegacySshRepoTargetId,
   type SshTargetLookup
 } from './worktree-retirement-namespace'
 import { discoverRetiredWorktreeNames } from './worktree-retirement-discovery'
 import { runRetirementBackfillScan } from './worktree-retirement-backfill-scan'
-import { hasCachedWslHome } from '../../../wsl/discovery/wsl-home-cache'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import { getWorktreeMirrorDistro } from '../../execution-host/project-runtime-git-options'
 import type { ProjectRuntimeResolutionStore } from '../../execution-host/local-project-runtime-resolution'
 
@@ -135,11 +133,6 @@ async function getRetirementCollisionKey(
     return cached
   }
   const key = retirementNamespaceKey(hostIdentity, await getRetirementProbePath(repo, settings))
-  // Do not cache a stopped distro's fallback namespace; a later successful home probe can change it.
-  const wsl = parseWslPath(repo.path)
-  if (wsl && !hasCachedWslHome(wsl.distro)) {
-    return key
-  }
   if (collisionKeyCache.size >= COLLISION_KEY_CACHE_MAX) {
     collisionKeyCache.clear()
   }
@@ -149,8 +142,9 @@ async function getRetirementCollisionKey(
 
 /** Provisioning replaces both runtime address and filesystem. */
 function isRuntimeOwnedRetirementHost(repo: Repo): boolean {
-  const parsed = parseExecutionHostId(getRepoExecutionHostId(repo))
-  return parsed?.kind === 'ssh' && isRuntimeOwnedSshTargetId(parsed.targetId)
+  // Legacy `ssh:runtime-ssh-*` spellings (the removed host variant) still mark provisioned VMs.
+  const legacyTargetId = resolveLegacySshRepoTargetId(repo)
+  return legacyTargetId !== null && isRuntimeOwnedSshTargetId(legacyTargetId)
 }
 
 function sshTargetLookup(store: { getSshTarget?: SshTargetLookup }): SshTargetLookup {

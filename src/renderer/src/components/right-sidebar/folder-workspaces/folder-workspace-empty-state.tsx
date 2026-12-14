@@ -5,10 +5,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { recomputeOn } from '@/lib/recompute-on'
 import { findIndexedProjectGroupOwner } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
-import {
-  getRepoExecutionHostId,
-  getSshTargetIdForExecutionHost
-} from '../../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 import { getFolderSourceRepos } from '../../../../../shared/folder-workspaces/folder-workspace-source-repos'
 import {
@@ -49,10 +45,7 @@ export const FolderWorkspaceEmptyState = memo(function FolderWorkspaceEmptyState
     const projectGroup = projectGroupId
       ? findIndexedProjectGroupOwner(projectGroups, projectGroupId, folderHostId)
       : null
-    // Direct SSH hosts can't create worktrees from this app (managed hosts route as runtimes).
-    return getFolderSourceRepos(repos, projectGroups, projectGroup).filter(
-      (repo) => !getSshTargetIdForExecutionHost(getRepoExecutionHostId(repo))
-    )
+    return getFolderSourceRepos(repos, projectGroups, projectGroup)
   }, [projectGroupId, folderHostId, projectGroups, repos])
 
   return (

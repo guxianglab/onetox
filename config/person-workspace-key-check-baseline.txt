@@ -14,7 +14,6 @@
 1 src/renderer/src/components/tab-group/TabGroupSplitLayout.tsx # view chrome: the viewing row above the tab strips
 1 src/renderer/src/components/tab-group/TabGroupSplitNodeTree.tsx # view chrome: strip corners under the viewing row
 1 src/renderer/src/components/terminal/provider-snapshots/terminal-provider-snapshot-pty-inventory.ts # own-workspaces filter: this window holds none of their terminals
-1 src/renderer/src/lib/agent-session/history/session-names/terminal-session-name-sync.ts # own-workspaces filter: this window names none of their terminal sessions
 2 src/renderer/src/lib/agent-session/identity/pane-agent-conversations.ts # main's split of the pane index (#54488): its walks skip a viewed teammate's tabs, as ownWorkspaceEntries did
 1 src/renderer/src/lib/agent-session/open/structured-session-restore.ts # device-scoped reveal: a teammate's device requests caller-scoped navigation
 1 src/renderer/src/lib/workspace/ownership/fixed-workspace-operation-route.ts # ownership: the one place a view's workspace resolves to its view environment
@@ -37,5 +36,4 @@
 2 src/renderer/src/store/slices/worktrees/listing/detected-worktree-meta.ts # a view's row is its Home's, on the view's host
 2 src/renderer/src/store/slices/worktrees/session/set-active-worktree.ts # entering a view: its key form, no repo, no activation spawn, no GitHub refresh
 2 src/renderer/src/store/slices/worktrees/session/worktree-visit-recency.ts # own-workspaces filter: a view records no visit
-1 src/renderer/src/store/terminals/create-terminal-slice.ts # own-workspaces filter: renaming their terminal records no Session History name
 2 src/renderer/src/store/terminals/hydration/workspace-terminal-hydration.ts # old saves: a saved view key restores the Home's terminals

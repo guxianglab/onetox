@@ -1,13 +1,8 @@
-import {
-  forgeCredentialTarget,
-  forgeOwnerHostIdForWorkspace
-} from '@/runtime/source-control/forge/forge-credential-target'
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
 import React from 'react'
 import { Check, LoaderCircle, Pencil, X } from 'lucide-react'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
 import HostedReviewActions from '../../hosted-review/provider-actions/HostedReviewActions'
-import { GitHubPRStackMap } from '../../hosted-review/provider-actions/GitHubPRStackMap'
 import { SourceControlAgentActionDialog } from '../../source-control/ai/SourceControlAgentActionDialog'
 import { ChecksPanelUpdatedAtMetadata } from './checks-panel-updated-at-metadata'
 import { resolveChecksPanelHostedReviewModifierDestination } from '../review-actions/checks-panel-hosted-review-click-routing'
@@ -67,22 +62,16 @@ export function ChecksPanelActiveContent({
     editingTitle,
     getGitLabProjectRef,
     gitLabPipelineCheck,
-    handleAddPRComment,
     handleCancelEdit,
-    handleDeleteComment,
-    handleEditComment,
     handleFixChecksWithAI,
     handleLinkAnotherReview,
     handleLoadCheckDetails,
     handleOpenPR,
-    handleOpenStackPR,
     handleRefresh,
-    handleReplyToComment,
     handleResolve,
     handleResolveCommentsWithAI,
     handleResolveConflictsWithAI,
     handleSaveTitle,
-    handleSetReaction,
     handleStartEdit,
     handleTitleKeyDown,
     handleUnlinkReview,
@@ -92,7 +81,6 @@ export function ChecksPanelActiveContent({
     linkedGitLabMR,
     manualRefreshError,
     pendingCommentResolutionRef,
-    pr,
     refreshHostedReviewAfterMutation,
     repo,
     resolveCommentsWithAIDisabledReason,
@@ -134,7 +122,7 @@ export function ChecksPanelActiveContent({
         <ChecksPanelReviewHeader
           review={activeReview}
           isRefreshing={isRefreshing}
-          canUnlinkReview={activeReview.provider === 'github' ? true : linkedGitLabMR !== null}
+          canUnlinkReview={linkedGitLabMR !== null}
           modifierHintDestination={hostedReviewModifierHintDestination}
           onRefresh={() => void handleRefresh()}
           onOpenReview={handleOpenPR}
@@ -143,14 +131,6 @@ export function ChecksPanelActiveContent({
         />
 
         {detachedHeadDisplay && <DetachedHeadBadge display={detachedHeadDisplay} side="bottom" />}
-
-        {activeReview.provider === 'github' && pr?.stack ? (
-          <GitHubPRStackMap
-            stack={pr.stack}
-            currentPRNumber={pr.number}
-            onOpenPullRequest={handleOpenStackPR}
-          />
-        ) : null}
 
         {editingTitle ? (
           <div className="flex items-center gap-1">
@@ -204,7 +184,6 @@ export function ChecksPanelActiveContent({
         {activeReview && activeWorktree && repo && (
           <HostedReviewActions
             review={activeReview}
-            githubPR={pr}
             repo={repo}
             worktree={activeWorktree}
             onRefreshReview={refreshHostedReviewAfterMutation}
@@ -253,42 +232,10 @@ export function ChecksPanelActiveContent({
           checksRead={checksLoaded}
           checkDetailsContextKey={stateRequestKey}
           onLoadCheckDetails={handleLoadCheckDetails}
-          githubRepository={pr?.prRepo ?? null}
           getGitLabProjectRef={getGitLabProjectRef}
         />
       )}
       <PRCommentsList
-        imageUploadAddress={
-          pr && model.repo
-            ? () => ({
-                runtime: forgeCredentialTarget({
-                  repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
-                    model.repo!,
-                    activeWorktree
-                  )
-                }),
-                target: {
-                  kind: 'repo',
-                  repo: model.repo!.id,
-                  source: 'origin',
-                  ownerRepo: pr.prRepo ?? undefined
-                }
-              })
-            : undefined
-        }
-        editImageUploadAddress={
-          pr?.prRepo && model.repo
-            ? () => ({
-                runtime: forgeCredentialTarget({
-                  repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
-                    model.repo!,
-                    activeWorktree
-                  )
-                }),
-                target: { kind: 'slug', ...pr.prRepo!, wakeWslDistro: true }
-              })
-            : undefined
-        }
         comments={comments}
         commentsError={manualRefreshError ? null : commentsError}
         commentsLoading={commentsLoading}
@@ -301,15 +248,10 @@ export function ChecksPanelActiveContent({
         selectionClearRequest={commentsSelectionClearRequest}
         resolveCommentsWithAIDisabled={Boolean(resolveCommentsWithAIDisabledReason)}
         resolveCommentsWithAIDisabledReason={resolveCommentsWithAIDisabledReason}
-        onAddComment={pr ? handleAddPRComment : undefined}
         onResolveSelectedCommentsWithAI={
           sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
         }
-        onReply={pr ? handleReplyToComment : undefined}
-        onResolve={pr || activeGitLabReview ? handleResolve : undefined}
-        onEditComment={pr ? handleEditComment : undefined}
-        onDeleteComment={pr ? handleDeleteComment : undefined}
-        onSetReaction={canTargetPRComments ? handleSetReaction : undefined}
+        onResolve={activeGitLabReview ? handleResolve : undefined}
         onOpenLocation={
           activeWorktree
             ? (path, line) =>

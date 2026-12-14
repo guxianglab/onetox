@@ -1,5 +1,3 @@
-import { addWslEnvKeys } from '../../shell/wsl/wsl-env'
-
 const GIT_CONFIG_WSLENV_KEY_RE = /^GIT_CONFIG_(?:COUNT|KEY_\d+|VALUE_\d+)$/
 const GIT_CONFIG_INDEXED_KEY_RE = /^GIT_CONFIG_(?:KEY|VALUE)_(\d+)$/
 
@@ -63,12 +61,12 @@ export function readValidGitConfigEnvCount(env: NodeJS.ProcessEnv): number | nul
  */
 export function gitCredentialPromptGuardEnv(
   env: NodeJS.ProcessEnv,
-  platform: NodeJS.Platform = process.platform
+  _platform: NodeJS.Platform = process.platform
 ): NodeJS.ProcessEnv {
   // Why: scalar guards only. Agents scrub env names matching KEY/TOKEN/..., which drops
   // GIT_CONFIG_KEY_n but keeps GIT_CONFIG_COUNT, and Git then refuses every command (#26594).
   // GCM_INTERACTIVE is GCM's env form of credential.interactive and also suppresses its GUI.
-  const next: NodeJS.ProcessEnv = {
+  return {
     ...env,
     GIT_TERMINAL_PROMPT: '0',
     GIT_ASKPASS: env.GIT_ASKPASS ?? '',
@@ -76,13 +74,4 @@ export function gitCredentialPromptGuardEnv(
     // Why: GCM can ignore terminal/askpass guards and open its own GUI.
     GCM_INTERACTIVE: 'never'
   }
-  if (platform === 'win32') {
-    // WSLENV must forward a caller's indexed config as a complete set or Git rejects its count.
-    const configKeys =
-      readValidGitConfigEnvCount(next) === null
-        ? []
-        : Object.keys(next).filter((key) => GIT_CONFIG_WSLENV_KEY_RE.test(key))
-    addWslEnvKeys(next, ['GIT_TERMINAL_PROMPT', 'GCM_INTERACTIVE', ...configKeys])
-  }
-  return next
 }

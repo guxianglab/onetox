@@ -3,7 +3,6 @@ import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { resolveGitRouteForHost } from '../../providers/execution-host-provider-dispatch'
 import { probeBranchUpstream, type GitExec } from '../../git/worktrees/checkout/branch-rename'
-import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import type { FirstWorkBranchRenameDeps } from './first-work-branch-rename'
 import type { FirstWorkAttempt, FirstWorkRenameVerdict } from './first-work-rename-attempts'
 import { verdictBuilders } from './first-work-rename-verdicts'
@@ -14,7 +13,7 @@ export function syncRenameGuards(
   deps: FirstWorkBranchRenameDeps,
   attempt: FirstWorkAttempt
 ): FirstWorkRenameVerdict | null {
-  const { stop, defer } = verdictBuilders(worktreeId, deps)
+  const { stop } = verdictBuilders(worktreeId, deps)
   attempt.assertIncarnation()
   if (!deps.getSettings().autoRenameBranchFromWork) {
     return {
@@ -25,9 +24,6 @@ export function syncRenameGuards(
   const repo = deps.getRepo(getRepoIdFromWorktreeId(worktreeId))
   if (!repo || resolveGitRouteForHost(getRepoExecutionHostId(repo)).kind !== 'local') {
     return { ...stop('unavailable', 'project route changed during generation'), settles: false }
-  }
-  if (isWslMoveRepoBlocked(repo)) {
-    return defer('project-moving', 'a WSL move started before the branch rename')
   }
   if (!deps.canRenameOrcaCreatedBranch(worktreeId)) {
     return stop('name-chosen', 'worktree is not eligible for auto-rename', true)
@@ -47,7 +43,6 @@ export function renameGuardsPass(
     deps.getSettings().autoRenameBranchFromWork === true &&
     !!repo &&
     resolveGitRouteForHost(getRepoExecutionHostId(repo)).kind === 'local' &&
-    !isWslMoveRepoBlocked(repo) &&
     deps.canRenameOrcaCreatedBranch(worktreeId)
   )
 }

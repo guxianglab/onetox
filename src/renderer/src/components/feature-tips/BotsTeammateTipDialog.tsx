@@ -10,10 +10,9 @@ import { FeatureTipDialogFrame } from './FeatureTipDialogFrame'
 import { BotsTipGroupVisual } from './BotsTipGroupVisual'
 import { BotsTipItemsVisual } from './BotsTipItemsVisual'
 import { BotsTipMascots } from './BotsTipMascots'
-import { GroupPageCopy, ItemsPageCopy, TeammatePageCopy } from './BotsTipPageCopy'
+import { GroupPageCopy, ItemsPageCopy } from './BotsTipPageCopy'
 import { BotsTipPageNav } from './BotsTipPageNav'
-import { BotsTipSlackVisual } from './BotsTipSlackVisual'
-import { BOTS_TIP_PAGE_COUNT, mascotPawTapping } from './bots-tip-timeline'
+import { BOTS_TIP_PAGE_COUNT } from './bots-tip-timeline'
 import { useBotsTipPlayback } from './use-bots-tip-playback'
 import './bots-tip.css'
 
@@ -32,7 +31,7 @@ export function BotsTeammateTipDialog({
   const t = useTranslate()
   const primaryButtonRef = useRef<HTMLButtonElement>(null)
   const playback = useBotsTipPlayback(open)
-  const { page, visit, pageStarts, pageTimes, reducedMotion } = playback
+  const { page, visit, pageTimes, reducedMotion } = playback
   // Pages you pick are announced; the auto-advance stays quiet.
   const [announced, setAnnounced] = useState('')
   const startPage = playback.goTo
@@ -40,7 +39,6 @@ export function BotsTeammateTipDialog({
     (next: number): void => {
       startPage(next)
       const titles = [
-        t('featureTips.botsTeammate.title', 'Your AI teammate'),
         t('featureTips.botsTeammate.itemsTitle', 'Its work, in one list'),
         t('featureTips.botsTeammate.groupTitle', 'Bots work together')
       ]
@@ -86,14 +84,12 @@ export function BotsTeammateTipDialog({
   }, [open, page, goTo])
 
   const pages = [
-    <TeammatePageCopy key="teammate" active={page === 0} slotStart={pageStarts[0]!} />,
-    <ItemsPageCopy key="items" active={page === 1} />,
-    <GroupPageCopy key="group" active={page === 2} />
+    <ItemsPageCopy key="items" active={page === 0} />,
+    <GroupPageCopy key="group" active={page === 1} />
   ]
   const visuals = [
-    <BotsTipSlackVisual key="slack" t={pageTimes[0]!} />,
-    <BotsTipItemsVisual key="items" t={pageTimes[1]!} />,
-    <BotsTipGroupVisual key="group" t={pageTimes[2]!} />
+    <BotsTipItemsVisual key="items" t={pageTimes[0]!} />,
+    <BotsTipGroupVisual key="group" t={pageTimes[1]!} />
   ]
 
   return (
@@ -108,13 +104,7 @@ export function BotsTeammateTipDialog({
       wide
       scope="bots"
       copyClassName="justify-center"
-      outside={
-        <BotsTipMascots
-          open={open}
-          reducedMotion={reducedMotion}
-          tapping={page === 0 && mascotPawTapping(pageTimes[0]!)}
-        />
-      }
+      outside={<BotsTipMascots open={open} reducedMotion={reducedMotion} />}
       visual={
         // The story is drawn for the eye; the copy says it for screen readers.
         <div className="bt-visual-stack" aria-hidden inert>

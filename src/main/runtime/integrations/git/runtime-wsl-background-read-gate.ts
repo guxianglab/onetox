@@ -1,20 +1,10 @@
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { assertWslUncPathRunning } from '../../../wsl/filesystem/wsl-unc-access-gate'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
 /**
- * Paired phone, web and CLI clients poll Git followers no user is looking at; a stopped distro
- * refuses them (E9), as the desktop IPC twin does. The refusal reaches every client version as a
- * plain `runtime_error` carrying its message.
+ * Kept for callers in files this bucket does not own (file-access, git status commands). WSL
+ * hosts are deleted, so there is no distro a background read could boot; the gate passes.
  */
 export async function assertRuntimeReadWslDistroRunning(
-  target: { worktree: { path: string }; executionHostId: ExecutionHostId },
-  wslDistro?: string | null
-): Promise<void> {
-  if (target.executionHostId !== LOCAL_EXECUTION_HOST_ID) {
-    return
-  }
-  await assertWslUncPathRunning(target.worktree.path, wslDistro)
-}
+  _target: { worktree: { path: string }; executionHostId: ExecutionHostId },
+  _wslDistro?: string | null
+): Promise<void> {}

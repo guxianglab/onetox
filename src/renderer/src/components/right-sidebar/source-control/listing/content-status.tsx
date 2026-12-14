@@ -6,8 +6,6 @@ import { ConflictSummaryCard } from './conflict-status-cards'
 import { EmptyState } from './empty-state'
 import { StatusRetryButton } from './status-retry-button'
 import { TooManyChangesBanner } from './too-many-changes-banner'
-import { useWslHostReadOutage } from '../../../wsl-host-stopped/use-stopped-wsl-host'
-import { WslHostStoppedNotice } from '../../../wsl-host-stopped/WslHostStoppedNotice'
 import { useSourceControlScope } from '../panel/worktree-scope'
 import { shortRefLabel } from '../../../../../../shared/source-control/short-ref-label'
 
@@ -56,20 +54,10 @@ export function SourceControlContentStatus({
   filterFeedbackInline?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  // Why: a stopped or still-connecting host can't answer git, so its read error or "clean" result is not the workspace's.
-  const stoppedWslHost = useWslHostReadOutage(worktreeId)
   // Folder sections keep to the plain message and Retry; raw Git output stays in the worktree's own panel.
   const showRawStatusError = useSourceControlScope() === null
   return (
     <>
-      {stoppedWslHost && (
-        <WslHostStoppedNotice
-          environmentId={stoppedWslHost.environmentId}
-          distro={stoppedWslHost.distro}
-          connecting={stoppedWslHost.connecting}
-          className="py-6 text-xs"
-        />
-      )}
       {/* A paused rebase, merge or cherry-pick shows its conflicts in the header's operation bar. */}
       {unresolvedConflictCount > 0 && conflictOperation === 'unknown' && (
         <div className="px-3 pb-2">
@@ -94,7 +82,7 @@ export function SourceControlContentStatus({
           />
         </div>
       )}
-      {statusReadError !== undefined && !stoppedWslHost && (
+      {statusReadError !== undefined && (
         <div className="px-3 pb-2">
           <div className="flex flex-col gap-1 rounded-md border border-status-warning-border bg-status-warning-background px-3 py-2">
             <div className="flex items-start gap-2">
@@ -117,7 +105,7 @@ export function SourceControlContentStatus({
           </div>
         </div>
       )}
-      {showGenericEmptyState && !normalizedFilter && !stoppedWslHost ? (
+      {showGenericEmptyState && !normalizedFilter ? (
         <EmptyState
           heading={t(
             'auto.components.right.sidebar.source.control.content.status.3f425c239c',

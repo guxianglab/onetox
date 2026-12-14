@@ -4,7 +4,6 @@ import type { ComposerAutocomplete } from '../../../../shared/native-chat/input/
 import type { NativeChatPickerItem } from '../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import type { NativeChatMentionFiles } from './composer/pickers/use-native-chat-mention-files'
 import type { NativeChatComposerNotice } from './composer/controls/native-chat-composer-notice'
-import type { NativeChatContextUsageSummary } from '../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatAfterStopSend } from './composer/submit/native-chat-composer-target'
 import type {
   SessionOptionDescriptor,
@@ -58,9 +57,6 @@ export type NativeChatComposerFieldProps = {
   /** After Stop, describe whether the host queues the next message as a card or holds the send. */
   afterStop?: NativeChatAfterStopSend
   attachDisabled: boolean
-  dictationDisabled: boolean
-  isDictating: boolean
-  isDictationHoldMode: boolean
   imeEnterGesture: ReturnType<typeof useImeEnterGestureOwnership>
   onDraftChange: (value: string, element: NativeChatComposerInput) => void
   onTextareaSelect: (element: NativeChatComposerInput) => void
@@ -75,9 +71,6 @@ export type NativeChatComposerFieldProps = {
   onHoverMentionOption?: (index: number) => void
   onRemoveImageAttachment: (id: string) => void
   onAttach: () => void
-  onDictationToggle: () => void
-  onDictationHoldStart: () => void
-  onDictationHoldEnd: () => void
   onSend: () => void
   /** Held Cmd/Ctrl: Send shows, and a click runs, what Cmd/Ctrl+Enter would do. */
   steerPreview?: NativeChatSteerChordPreview | null
@@ -86,7 +79,6 @@ export type NativeChatComposerFieldProps = {
   onStop?: () => void
   sessionOptionsSurface: SessionOptionsSurface | null
   sessionOptionsSnapshot: SessionOptionDescriptor[]
-  contextUsage?: NativeChatContextUsageSummary | null
   sessionOptionsPickerRequest?: NativeChatOptionPickerRequest | null
   harnessSwitch?: NativeChatHarnessSwitchControl | null
   goalMode?: NativeChatComposerGoalMode

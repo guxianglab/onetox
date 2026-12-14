@@ -125,18 +125,13 @@ function serversInBlocks(
   return blocks.flatMap((block) =>
     Object.entries(record(valueAtKeyPath(parsed, block.path)) ?? {}).flatMap(([name, raw]) => {
       const entry = agentMcpConfigEntry(name, raw, block.dialect)
-      if (
-        !entry ||
-        (!withOrcaOwned && isOrcaOwnedAgentMcpServer(entry.server)) ||
-        block.restrictedNames?.has(name)
-      ) {
+      if (!entry || (!withOrcaOwned && isOrcaOwnedAgentMcpServer(entry.server))) {
         return []
       }
       const source: AgentMcpConfigSource = {
         ...location,
         keyPath: [...block.path, name],
-        ...(block.projectPath ? { projectPath: block.projectPath } : {}),
-        disabled: entry.disabled || (block.disabledNames?.has(name) ?? false)
+        disabled: entry.disabled
       }
       return [{ ...entry, source }]
     })
@@ -266,11 +261,8 @@ export async function readAgentMcpServerNames(
           Object.entries(record(valueAtKeyPath(parsed, block.path)) ?? {}).map(([name, raw]) => ({
             name,
             scope: location.scope,
-            ...(block.projectPath ? { projectPath: block.projectPath } : {}),
             // Parsed config is plain data, so its own flags are read in place.
-            disabled:
-              (block.disabledNames?.has(name) ?? false) ||
-              (isRecord(raw) && agentMcpConfigEntryDisabled(raw, block.dialect))
+            disabled: isRecord(raw) && agentMcpConfigEntryDisabled(raw, block.dialect)
           }))
         ),
         bridges: blocks.flatMap((block) =>
@@ -284,17 +276,14 @@ export async function readAgentMcpServerNames(
                 {
                   configName: name,
                   ...(bridge.env ? { env: bridge.env } : {}),
-                  ...(block.projectPath ? { projectPath: block.projectPath } : {}),
-                  disabled: bridge.disabled || (block.disabledNames?.has(name) ?? false),
-                  restricted: bridge.restricted || (block.restrictedNames?.has(name) ?? false)
+                  disabled: bridge.disabled,
+                  restricted: false
                 }
               ]
             }
           )
         ),
-        folderDisabled: blocks.flatMap((block) =>
-          block.projectPath ? [...(block.disabledNames ?? [])] : []
-        )
+        folderDisabled: []
       }
     })
   )

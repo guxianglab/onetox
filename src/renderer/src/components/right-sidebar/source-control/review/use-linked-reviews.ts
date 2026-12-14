@@ -8,7 +8,6 @@ import {
 import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
 
 export function useSourceControlLinkedReviews({
-  activePrFromQueue,
   activeRepo,
   activeWorktree,
   branchName,
@@ -16,7 +15,6 @@ export function useSourceControlLinkedReviews({
   hostedReviewEntry,
   remoteStatus
 }: {
-  activePrFromQueue: SourceControlWorktreeContext['activePrFromQueue']
   activeRepo: SourceControlWorktreeContext['activeRepo']
   activeWorktree: SourceControlWorktreeContext['activeWorktree']
   branchName: string
@@ -25,7 +23,8 @@ export function useSourceControlLinkedReviews({
   remoteStatus: SourceControlWorktreeContext['remoteStatus']
 }) {
   const linkedGitHubPR = activeWorktree?.linkedPR ?? null
-  const fallbackGitHubPRNumber = linkedGitHubPR == null ? (activePrFromQueue?.number ?? null) : null
+  // The PR queue that supplied a fallback number is gone; only an explicit worktree link remains.
+  const fallbackGitHubPRNumber: number | null = null
   const linkedGitLabMR = activeWorktree?.linkedGitLabMR ?? null
   const linkedBitbucketPR = activeWorktree?.linkedBitbucketPR ?? null
   const linkedAzureDevOpsPR = activeWorktree?.linkedAzureDevOpsPR ?? null

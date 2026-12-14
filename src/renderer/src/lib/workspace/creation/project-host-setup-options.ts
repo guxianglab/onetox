@@ -1,6 +1,5 @@
 import {
   getExecutionHostLabel,
-  isRuntimeOwnedSshTargetId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   type ExecutionHostId
@@ -242,10 +241,10 @@ export function isEphemeralVmProjectHost(host: ExecutionHostRegistryEntry | unde
   return host?.kind === 'runtime' && isEphemeralVmRuntimeEnvironment(host)
 }
 
-// Runtime-owned ephemeral SSH setups lack host-registry rows; check raw hostId to keep them out of run targets.
-function isRuntimeOwnedSshSetupHost(hostId: ExecutionHostId): boolean {
-  const parsed = parseExecutionHostId(hostId)
-  return parsed?.kind === 'ssh' && isRuntimeOwnedSshTargetId(parsed.targetId)
+// Runtime-owned ephemeral SSH setups lack host-registry rows; the `ssh:` variant is gone, so no
+// setup host can be one anymore and every setup stays a run target.
+function isRuntimeOwnedSshSetupHost(_hostId: ExecutionHostId): boolean {
+  return false
 }
 
 export function getHostSetupUnavailableDetail(
@@ -301,9 +300,6 @@ function getHostConnectAction(
     return undefined
   }
   const parsed = parseExecutionHostId(host.id)
-  if (parsed?.kind === 'ssh') {
-    return { kind: 'ssh', targetId: parsed.targetId }
-  }
   if (parsed?.kind === 'runtime') {
     return { kind: 'runtime', environmentId: parsed.environmentId }
   }

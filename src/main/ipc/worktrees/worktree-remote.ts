@@ -40,8 +40,6 @@ import type {
   Worktree,
   WorktreeHeadIdentity
 } from '../../../shared/worktree/types'
-import { getPRForBranch } from '../../github/client/lookup/get-pr-for-branch'
-import { isGitHubHostAuthenticated } from '../../github/repositories/github-enterprise-repository'
 import { addWorktree } from '../../git/worktrees/creation/worktree-add'
 import { addSparseWorktree } from '../../git/worktrees/creation/worktree-sparse-add'
 import { removeWorktree } from '../../git/worktrees/removal/worktree-removal'
@@ -120,7 +118,7 @@ import { resolveCreatedWorktree } from './creation/created-worktree-reconciliati
 import { notifyLineageRepos } from '../../workspaces/catalog/worktree-lineage-change-notification'
 import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -209,7 +207,6 @@ import {
   openWorktreeCreatePathClaim,
   type WorktreeCreatePathClaim
 } from '../../workspaces/creation/worktree-create-in-flight'
-import { isWslMoveWorktreeBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import {
   hostWorktreeTarget,
   type HostWorktreeTarget
@@ -573,20 +570,6 @@ async function resolveCreateBranchName(
   return branchNameOverride
 }
 
-function hasLocalGitOptions(gitOptions: { wslDistro?: string }): boolean {
-  return Object.keys(gitOptions).length > 0
-}
-
-function getLocalGitHubPrForBranch(
-  repoPath: string,
-  branchName: string,
-  gitOptions: { wslDistro?: string }
-): ReturnType<typeof getPRForBranch> {
-  return hasLocalGitOptions(gitOptions)
-    ? getPRForBranch(repoPath, branchName, null, null, null, { localGitExecOptions: gitOptions })
-    : getPRForBranch(repoPath, branchName)
-}
-
 type SelectedReviewBranchInput = Pick<
   CreateWorktreeArgs,
   | 'branchNameOverride'
@@ -604,17 +587,8 @@ type SelectedReviewBranch = {
 }
 
 function getSelectedReviewBranch(args: SelectedReviewBranchInput): SelectedReviewBranch | null {
-  if (typeof args.linkedPR === 'number') {
-    return { provider: 'github', number: args.linkedPR }
-  }
   if (typeof args.linkedGitLabMR === 'number') {
     return { provider: 'gitlab', number: args.linkedGitLabMR }
-  }
-  if (typeof args.linkedBitbucketPR === 'number') {
-    return { provider: 'bitbucket', number: args.linkedBitbucketPR }
-  }
-  if (typeof args.linkedAzureDevOpsPR === 'number') {
-    return { provider: 'azure-devops', number: args.linkedAzureDevOpsPR }
   }
   if (typeof args.linkedGiteaPR === 'number') {
     return { provider: 'gitea', number: args.linkedGiteaPR }
@@ -622,30 +596,11 @@ function getSelectedReviewBranch(args: SelectedReviewBranchInput): SelectedRevie
   return null
 }
 
-function isSelectedGitHubPrBranchOverride(
-  args: SelectedReviewBranchInput,
-  branchName: string
-): boolean {
-  return typeof args.linkedPR === 'number' && args.branchNameOverride === branchName
-}
-
 function isSelectedReviewBranchOverride(
   args: SelectedReviewBranchInput,
   branchName: string
 ): boolean {
   return getSelectedReviewBranch(args) !== null && args.branchNameOverride === branchName
-}
-
-function isMatchingSelectedGitHubPr(
-  existingPR: Awaited<ReturnType<typeof getPRForBranch>>,
-  args: SelectedReviewBranchInput,
-  branchName: string
-): boolean {
-  return Boolean(
-    existingPR &&
-    isSelectedGitHubPrBranchOverride(args, branchName) &&
-    existingPR.number === args.linkedPR
-  )
 }
 
 function isAllowedPushTargetRemoteConflict(
@@ -730,7 +685,8 @@ export async function prepareWorktreePushTarget(
             hostId
           )
         : false,
-    (host) => isGitHubHostAuthenticated(host, repoPath, null, gitOptions)
+    // GitHub hosts are gone in the enterprise build; no host can present authenticated-GitHub evidence.
+    async () => false
   )
   // Narrow legacy fork remotes opportunistically without adding migration latency to creation.
   if (store && repoId) {
@@ -747,7 +703,7 @@ export function ipcGitWorktreeTarget(args: {
   return args.worktreeId
     ? hostWorktreeTarget({
         id: args.worktreeId,
-        hostId: getConnectionExecutionHostId(args.connectionId)
+        hostId: LOCAL_EXECUTION_HOST_ID
       })
     : undefined
 }
@@ -894,10 +850,6 @@ function persistMaterializedPushTargetIfCreated(
     repos &&
     !repos.some((repo) => repo.id === repoId && getRepoExecutionHostId(repo) === worktree.hostId)
   ) {
-    return
-  }
-  // Bookkeeping incidental to the push: a project a WSL move is taking skips it, not the push.
-  if (isWslMoveWorktreeBlocked(worktree.id, worktree.hostId)) {
     return
   }
   store.setWorktreeMeta(worktree, { pushTarget: target })
@@ -1259,7 +1211,6 @@ async function performLocalWorktreeCreate(
   let selectedExistingLocalBranchName: string | null = null
   let selectedReuseBranchName: string | null = null
   let lastBranchConflictKind: 'local' | 'remote' | null = null
-  let lastExistingPR: Awaited<ReturnType<typeof getPRForBranch>> | null = null
   let lastExistingReviewNumber: number | null = null
   const shouldRetireGeneratedName =
     args.nameWasGenerated === true && isGeneratedWorktreeCreateName(sanitizedName)
@@ -1477,25 +1428,9 @@ async function performLocalWorktreeCreate(
         isAllowedPushTargetRemoteConflict(lastBranchConflictKind, branchName, args)
       if (lastBranchConflictKind) {
         if (allowedPushTargetRemoteConflict) {
-          lastExistingPR = null
           let lookupFailed = false
           const selectedReview = getSelectedReviewBranch(args)
-          if (selectedReview?.provider === 'github') {
-            try {
-              lastExistingPR = await getLocalGitHubPrForBranch(
-                repo.path,
-                branchName,
-                localWorktreeGitOptions
-              )
-            } catch {
-              lookupFailed = true
-            }
-            if (!lookupFailed && isMatchingSelectedGitHubPr(lastExistingPR, args, branchName)) {
-              lastBranchConflictKind = null
-            } else if (lastExistingPR) {
-              lastExistingReviewNumber = lastExistingPR.number
-            }
-          } else if (selectedReview) {
+          if (selectedReview) {
             let hostedReview: Awaited<ReturnType<typeof getSelectedHostedReviewForBranch>> = null
             try {
               hostedReview = await getSelectedHostedReviewForBranch(repo, branchName, args)
@@ -1512,24 +1447,6 @@ async function performLocalWorktreeCreate(
       }
       if (lastBranchConflictKind) {
         continue
-      }
-
-      // Probe PR conflicts only after collision (or for an exact name); avoid the common-path gh network round trip.
-      if ((suffix > 1 || exactName) && !checkoutExistingBranch) {
-        lastExistingPR = null
-        try {
-          lastExistingPR = await getLocalGitHubPrForBranch(
-            repo.path,
-            branchName,
-            localWorktreeGitOptions
-          )
-        } catch {
-          // GitHub API may be unreachable, rate-limited, or token missing
-        }
-        if (lastExistingPR && !isMatchingSelectedGitHubPr(lastExistingPR, args, branchName)) {
-          lastExistingReviewNumber = lastExistingPR.number
-          continue
-        }
       }
 
       if (!pathIsAvailable()) {
@@ -2036,30 +1953,10 @@ async function performLocalWorktreeCreate(
     })
   )
 
-  // Automation terminals are host-provisioned, so return none for renderer launch.
-  const provisionedByHost = Boolean(args.automationProvenance)
-  if (provisionedByHost && (setup || defaultTabs?.tabs.length)) {
-    void runtime.provisionManagedWorktreeTerminals(
-      {
-        worktreeSelector: `id:${worktree.id}`,
-        worktreeId: worktree.id,
-        worktreePath: worktree.path,
-        ...(setup ? { setup } : {}),
-        ...(defaultTabs ? { defaultTabs } : {}),
-        hasStartupTerminal: false,
-        setupCommandPlatform: getSetupRunnerCommandPlatformForLaunch(setup, 'posix'),
-        surfaceOwner: false
-      },
-      worktree
-    )
-  }
-
   extendOrcaWorktreeSettle(repo.id)
   notifyLineageRepos(
     (repoId) => {
       notifyWorktreesChanged(mainWindow, repoId)
-      // Paired clients otherwise hear of the new checkout only once its held watcher echoes flush.
-      runtime.notifyWorktreesChangedForRemoteClients(repoId)
     },
     repo.id,
     worktreeLineage?.parentWorktreeId
@@ -2083,16 +1980,12 @@ async function performLocalWorktreeCreate(
     ...(worktreeLineage ? { lineage: worktreeLineage } : {}),
     ...(workspaceLineage ? { workspaceLineage } : {}),
     ...(crossStoreLineage ? { crossStoreLineage } : {}),
-    ...(provisionedByHost
-      ? {}
-      : {
-          ...(stagedStartup.activationSetup
-            ? { setup: stagedStartup.activationSetup }
-            : setup && !stagedStartup.didSpawnSetup
-              ? { setup }
-              : {}),
-          ...(defaultTabs ? { defaultTabs } : {})
-        }),
+    ...(stagedStartup.activationSetup
+      ? { setup: stagedStartup.activationSetup }
+      : setup && !stagedStartup.didSpawnSetup
+        ? { setup }
+        : {}),
+    ...(defaultTabs ? { defaultTabs } : {}),
     ...(addResult.localBaseRefRefresh
       ? { localBaseRefRefresh: addResult.localBaseRefRefresh }
       : {}),

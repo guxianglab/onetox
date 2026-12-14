@@ -12,24 +12,14 @@ import { findOptionOccurrence } from '../../../shared/cli/command-option-occurre
 import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { readOpenCodeInlineConfig } from '../../opencode/opencode-inline-config'
 import { withOpenCodeStandaloneServer } from '../../opencode/opencode-private-server'
-import { codexTerminalMcpArgs } from './codex-terminal-mcp-args'
 import {
-  cliRefusal,
-  launchFileBasename,
-  launchFilePath,
-  NOT_PLAIN,
   platformOf,
   shimmed,
   skip,
-  withArgs,
-  withLiteralToken,
   withTokenReference,
   type TerminalMcpAdapter,
   type TerminalMcpLaunch
 } from './terminal-mcp-delivery'
-import { WSL_INTEROP_ENV } from './terminal-mcp-wsl-servers'
-import { claude, claudeAgentTeams } from './terminal-mcp-claude-adapters'
-import { pi } from './terminal-mcp-pi-adapter'
 
 export type {
   TerminalMcpAdapter,
@@ -37,167 +27,16 @@ export type {
   TerminalMcpLaunch
 } from './terminal-mcp-delivery'
 
-const copilot: TerminalMcpAdapter = {
-  agent: 'copilot',
-  executables: ['copilot'],
-  wsl: true,
-  async deliver(launch, executable) {
-    const refused = await cliRefusal(
-      launch,
-      executable,
-      { help: '--additional-mcp-config' },
-      'Update GitHub Copilot to use Orca’s servers in its terminal'
-    )
-    if (refused) {
-      return refused
-    }
-    const platform = platformOf(launch)
-    const mcpServers = Object.fromEntries(
-      launch.servers.map((given) => {
-        const server = shimmed(withLiteralToken(given, launch.token), platform)
-        return [
-          server.name,
-          'url' in server
-            ? { type: 'http', url: server.url, headers: server.headers ?? {}, tools: ['*'] }
-            : {
-                type: 'local',
-                command: server.command,
-                args: server.args,
-                ...(server.env ? { env: server.env } : {}),
-                tools: ['*']
-              }
-        ]
-      })
-    )
-    const path = await launchFilePath(launch, 'copilot', { mcpServers })
-    const command =
-      path && withArgs(launch, this.executables, ['--additional-mcp-config', `@${path}`])
-    const launchFile = launchFileBasename(path)
-    return command
-      ? { delivered: true, command, tokenInEnv: false, ...(launchFile ? { launchFile } : {}) }
-      : skip(NOT_PLAIN)
-  }
-}
-
-const amp: TerminalMcpAdapter = {
-  agent: 'amp',
-  executables: ['amp'],
-  wsl: true,
-  async deliver(launch, executable) {
-    const refused = await cliRefusal(
-      launch,
-      executable,
-      { help: '--mcp-config' },
-      'Update Amp to use Orca’s servers in its terminal'
-    )
-    if (refused) {
-      return refused
-    }
-    const platform = platformOf(launch)
-    const servers = Object.fromEntries(
-      launch.servers.map((given) => {
-        const server = shimmed(withLiteralToken(given, launch.token), platform)
-        return [
-          server.name,
-          'url' in server
-            ? { url: server.url, ...(server.headers ? { headers: server.headers } : {}) }
-            : {
-                command: server.command,
-                args: server.args,
-                ...(server.env ? { env: server.env } : {})
-              }
-        ]
-      })
-    )
-    const path = await launchFilePath(launch, 'amp', servers)
-    const command = path && withArgs(launch, this.executables, ['--mcp-config', path])
-    const launchFile = launchFileBasename(path)
-    return command
-      ? { delivered: true, command, tokenInEnv: false, ...(launchFile ? { launchFile } : {}) }
-      : skip(NOT_PLAIN)
-  }
-}
-
-// `bearer_token_env_var` on a server, first in Codex's MCP client.
-const CODEX_BEARER_ENV_VERSION = '0.60.0'
-// `env_vars` on a stdio server (openai/codex#5246): Codex starts one with only a fixed list of its
-// own variables plus these, so without it a WSL guest's `orca` never gets the interop socket.
-const CODEX_ENV_VARS_VERSION = '0.47.0'
-
-/** The WSL servers Codex can start through the guest's `orca`, and the note for an older Codex. */
-async function codexWslInterop(
-  launch: TerminalMcpLaunch,
-  executable: string
-): Promise<{ forward: ReadonlySet<string>; dropped: string[]; problem?: string }> {
-  const interop = launch.wsl?.interop ?? new Set<string>()
-  if (interop.size === 0) {
-    return { forward: interop, dropped: [] }
-  }
-  const tooOld = await cliRefusal(
-    launch,
-    executable,
-    { version: CODEX_ENV_VARS_VERSION },
-    `Update Codex in WSL to ${CODEX_ENV_VARS_VERSION} or later to use Orca’s signed-in and saved-value servers there`
-  )
-  if (!tooOld) {
-    return { forward: interop, dropped: [] }
-  }
-  // Unchecked in time: they still go, and the guest launcher finds the interop socket itself.
-  if (tooOld.delivered || !tooOld.agentWide) {
-    return { forward: new Set(), dropped: [] }
-  }
-  return { forward: new Set(), dropped: [...interop], problem: tooOld.reason }
-}
-
-const codex: TerminalMcpAdapter = {
-  agent: 'codex',
-  executables: ['codex'],
-  wsl: true,
-  async deliver(launch, executable) {
-    const relayed = launch.servers.some((server) => 'url' in server && server.headers)
-    const refused =
-      relayed &&
-      (await cliRefusal(
-        launch,
-        executable,
-        { version: CODEX_BEARER_ENV_VERSION },
-        'Update Codex to use Orca’s signed-in servers in its terminal'
-      ))
-    if (refused) {
-      return refused
-    }
-    const { forward, dropped, problem } = await codexWslInterop(launch, executable)
-    const { args, skipped } = codexTerminalMcpArgs(
-      launch.servers.filter((server) => !dropped.includes(server.name)),
-      launch.shell,
-      { names: forward, vars: WSL_INTEROP_ENV }
-    )
-    if (skipped.length + dropped.length > 0) {
-      console.warn(
-        `[mcp-servers] ${[...dropped, ...skipped].join(', ')} can’t be passed to Codex in this terminal; its session starts without them`
-      )
-    }
-    if (args.length === 0) {
-      return skip(problem ?? 'none of its servers can be passed through this shell', !!problem)
-    }
-    const command = withArgs(launch, this.executables, args)
-    return command
-      ? { delivered: true, command, tokenInEnv: relayed, ...(problem ? { problem } : {}) }
-      : skip(NOT_PLAIN)
-  }
-}
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const opencode: TerminalMcpAdapter = {
   agent: 'opencode',
   executables: ['opencode', 'opencode2'],
-  wsl: true,
   async deliver(launch, executable) {
     const given =
       launch.env.OPENCODE_CONFIG_CONTENT ??
-      (launch.wsl || launch.envToDelete?.includes('OPENCODE_CONFIG_CONTENT')
+      (launch.envToDelete?.includes('OPENCODE_CONFIG_CONTENT')
         ? undefined
         : process.env.OPENCODE_CONFIG_CONTENT)
     const config = readOpenCodeInlineConfig(given)
@@ -220,7 +59,7 @@ const opencode: TerminalMcpAdapter = {
         : null
     const useV2Schema = isV2 || existingNested !== null
     const ownServers = useV2Schema ? (existingNested ?? {}) : existingMcp
-    const platform = platformOf(launch)
+    const platform = platformOf()
     const mcp = Object.fromEntries(
       launch.servers.flatMap((given): [string, unknown][] => {
         const flatEntry = Object.hasOwn(existingMcp, given.name) ? existingMcp[given.name] : null
@@ -287,14 +126,8 @@ const opencode: TerminalMcpAdapter = {
 }
 
 const ADAPTERS: Partial<Record<TuiAgent, TerminalMcpAdapter>> = {
-  claude,
-  'claude-agent-teams': claudeAgentTeams,
-  codex,
-  copilot,
-  amp,
   opencode,
-  opencode2: opencode,
-  pi
+  opencode2: opencode
 }
 
 /** The adapter for a launched agent; null for one whose terminal takes no servers from Orca here. */

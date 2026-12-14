@@ -7,26 +7,16 @@ import {
 } from '../../../../../shared/worktree/id'
 import {
   getRepoExecutionHostId,
-  parseExecutionHostId,
-  toSshExecutionHostId
+  parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
 type PlaceholderOwner = Pick<Worktree, 'hostId' | 'runtimeOwnerEnvironmentId'>
 
-/** Match listing stamps: server-proxied nested SSH repos need ssh:<target>, not runtime:, to remain visible under SSH selection. */
+/** Match listing stamps: rows name their own host after load-time normalization strips legacy connection ids. */
 export function repoRowOwnerStamp(row: Repo): PlaceholderOwner {
   const host = parseExecutionHostId(getRepoExecutionHostId(row))
-  const connectionId = row.connectionId?.trim()
-  if (host?.kind === 'runtime') {
-    return connectionId
-      ? {
-          hostId: toSshExecutionHostId(connectionId),
-          runtimeOwnerEnvironmentId: host.environmentId
-        }
-      : { hostId: host.id }
-  }
-  // Why: a row whose explicit host disagrees with its connection is not evidence of either.
-  return connectionId && host?.id === toSshExecutionHostId(connectionId) ? { hostId: host.id } : {}
+  // A legacy connection-named row resolves to the unresolved sentinel: stamped, never dialable.
+  return host ? { hostId: host.id } : {}
 }
 
 /** Match listing host/proxy stamps; multi-host repo IDs stay unstamped rather than guessing a twin. */

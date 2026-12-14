@@ -5,7 +5,6 @@ import type { ChecksPanelComposerState } from '../review-actions/use-checks-pane
 import type { ChecksPanelCreateReviewState } from '../review-actions/use-checks-panel-create-review'
 import type { ChecksPanelBranchActionsState } from '../review-actions/use-checks-panel-branch-actions'
 import type { ChecksPanelRefreshState } from '../refresh/use-checks-panel-manual-refresh'
-import type { ChecksPanelCheckAndReviewActionsState } from '../review-actions/use-checks-panel-check-and-review-actions'
 
 export type ChecksPanelEmptyContentModel = Pick<
   ChecksPanelContextState,
@@ -14,8 +13,6 @@ export type ChecksPanelEmptyContentModel = Pick<
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'linkedReviewNumber'
-  | 'prNumber'
-  | 'prRefreshState'
   | 'suppressedGitHubPR'
 > &
   Pick<
@@ -30,7 +27,6 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'detachedHeadDisplay'
     | 'emptyRefreshing'
     | 'gitStatusProbeErrorContextKey'
-    | 'hardRefreshError'
     | 'isCreatingPr'
     | 'isPublishingBranch'
     | 'isRemoteOperationActive'
@@ -40,7 +36,6 @@ export type ChecksPanelEmptyContentModel = Pick<
   > &
   Pick<
     ChecksPanelReviewState,
-    | 'checksPanelHasHardRefreshError'
     | 'checksPanelReviewLookup'
     | 'checksPanelReviewLookupResult'
     | 'confirmedReadiness'
@@ -50,7 +45,6 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'hostedReviewCreateCopy'
     | 'hostedReviewCreateProvider'
     | 'hostedReviewCreation'
-    | 'isGitHubReviewContext'
     | 'publishActionHasUncommittedChanges'
     | 'publishActionRemoteStatus'
     | 'sourceControlAiActionsVisible'
@@ -67,8 +61,6 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'prBaseResults'
     | 'prBaseSearchError'
     | 'prBaseSearchPending'
-    | 'prImageUploadPending'
-    | 'onPrImageUploadPending'
     | 'prBody'
     | 'prDraft'
     | 'prGenerateDisabled'
@@ -86,5 +78,4 @@ export type ChecksPanelEmptyContentModel = Pick<
   > &
   Pick<ChecksPanelCreateReviewState, 'handleCreatePullRequest'> &
   Pick<ChecksPanelBranchActionsState, 'handlePublishBranch' | 'handleSyncBranch'> &
-  Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
-  Pick<ChecksPanelCheckAndReviewActionsState, 'handleLinkSuppressedPullRequest'>
+  Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'>

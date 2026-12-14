@@ -56,20 +56,19 @@ it.each([
   }
 ])('preserves stored proof through provisional details: $name', (scenario) => {
   const stored: WorkspaceAttachment = {
-    provider: 'github',
+    provider: 'gitlab',
     type: 'pr',
     number: 7,
     taskSourceContext: scenario.storedHost
       ? {
           kind: 'task-source',
-          provider: 'github',
+          provider: 'gitlab',
           projectId: 'project',
           hostId: LOCAL_EXECUTION_HOST_ID,
           providerIdentity: {
-            provider: 'github',
-            host: scenario.storedHost,
-            owner: 'acme',
-            repo: 'orca'
+            provider: 'gitlab',
+            namespace: 'acme',
+            project: 'orca'
           }
         }
       : undefined
@@ -86,7 +85,7 @@ it.each([
   const live = referenceReview(7, { url: scenario.liveUrl })
   const request = getWorkspaceReferenceRequest(stored, workspace, repo)
 
-  expect(canReadWorkspaceReferenceReview(request, 'github')).toBe(true)
+  expect(canReadWorkspaceReferenceReview(request, 'gitlab')).toBe(true)
   const { result } = renderHook(() => useWorkspaceReferenceDetails(workspace, repo, live, false))
   const detail = result.current[getWorkspaceAttachmentKey(stored)]
   const liveRow = getUnstoredLiveReviewRow([stored], live, result.current)

@@ -1,15 +1,10 @@
 import { getSecretStore, hasSecretStore } from '../../../../shared/secure-storage/secret-store'
 import {
   PROTECTED_SECRET_SLOT,
-  sshPtyOwnerLeaseSecretSlot,
   type ProtectedSecretCiphertext,
   type ProtectedSecretPersistence,
   type ProtectedSecretPlaintext
 } from '../../../credentials/protected-secret-persistence'
-import {
-  ENCRYPTED_SSH_PTY_OWNER_LEASE_MAX_LENGTH,
-  normalizeSshPtyConsumerRecovery
-} from '../../leasing-ssh-ptys/ssh-normalization'
 import {
   isLegacyPlaintextOpenCodeGoApiKey,
   LEGACY_OPENCODE_GO_API_KEY_SLOT
@@ -62,20 +57,6 @@ export function collectProfileSecretsForHydration(rawState: unknown): ProfileSec
       slot: PROTECTED_SECRET_SLOT.browserKagiSessionLink,
       ciphertext: ui.browserKagiSessionLink
     })
-  }
-  if (Array.isArray(rawState.sshPtyConsumerRecoveries)) {
-    for (const entry of rawState.sshPtyConsumerRecoveries) {
-      const normalized = normalizeSshPtyConsumerRecovery(
-        entry,
-        ENCRYPTED_SSH_PTY_OWNER_LEASE_MAX_LENGTH
-      )
-      if (normalized?.ownerLease) {
-        unseals.push({
-          slot: sshPtyOwnerLeaseSecretSlot(normalized.targetId),
-          ciphertext: normalized.ownerLease
-        })
-      }
-    }
   }
   return { unseals, seals }
 }

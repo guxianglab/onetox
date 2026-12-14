@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { useTranslate } from '@/i18n/use-translate'
+import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { structuredChatShownName } from '@/runtime/native-chat/naming/structured-chat-shown-name'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -49,6 +50,7 @@ export function ConnectedNativeChatResumeToast({
   store: NativeChatRestartStore
   toastId: string
 }): React.JSX.Element {
+  const t = useTranslate()
   const { candidates, failed, listedAt } = useNativeChatRestartOffer(true, store)
   const run = useNativeChatRestartRun(store)
   const failureBySession = useMemo(() => resumeRunFailures(run, failed), [run, failed])
@@ -131,14 +133,24 @@ export function ConnectedNativeChatResumeToast({
       return
     }
     // Opening is read-only; the person's own send settles the record.
-    close()
-    const session = {
-      agent: row.candidate.agent,
-      structuredSession: { workspaceId: row.candidate.workspaceId, sessionId }
-    }
-    void (remote
-      ? activateAiVaultStructuredSession(session, undefined, store.target)
-      : activateAiVaultStructuredSession(session))
+    void openExistingStructuredSession(
+      { workspaceId: row.candidate.workspaceId, sessionId },
+      {
+        ...(store.target.kind === 'environment' ? { target: store.target } : {}),
+        present: (outcome) => {
+          if (outcome === 'activated') {
+            close()
+          } else {
+            toast.error(
+              t(
+                'components.native-chat.resumeToast.openUnavailable',
+                "This chat can't be opened right now."
+              )
+            )
+          }
+        }
+      }
+    )
   }
 
   // The wrapper always renders, so its size is observed from the first paint.

@@ -11,7 +11,7 @@ function ComposerState({ phase }: { phase: Phase }): React.JSX.Element {
   const filled = phase === 'creating' || phase === 'done'
   return (
     <CreateHostedReviewComposer
-      provider="github"
+      provider="gitlab"
       branch="feature/sample-cards"
       base="main"
       setBase={() => {}}

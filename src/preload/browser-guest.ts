@@ -1,7 +1,6 @@
 import { installBrowserGuestNativeToolKeys } from './browser/element-grab/browser-guest-native-tool-keys'
 import { installBrowserGuestExecution } from './browser/element-grab/browser-guest-execution'
 import type { ContextBridge, IpcRenderer, WebFrame } from 'electron'
-import { installBrowserPasswordDetector } from './browser/passwords/browser-password-detector'
 import {
   installBrowserWindowCloseGuard,
   PRELOAD_BROWSER_GUEST_WINDOW_CLOSE_CHANNEL
@@ -88,11 +87,3 @@ installBrowserGuestLinkChordClickReport((click) =>
 installBrowserGuestNoOpenerNavigationReport((report) =>
   ipcRenderer.send(BROWSER_GUEST_NOOPENER_NAVIGATION_CHANNEL, report)
 )
-
-// Why no contextBridge exposure: page script must not be able to call into the detector.
-installBrowserPasswordDetector({
-  send: (channel, payload) => ipcRenderer.send(channel, payload),
-  on: (channel, listener) => {
-    ipcRenderer.on(channel, (_event, payload: unknown) => listener(payload))
-  }
-})

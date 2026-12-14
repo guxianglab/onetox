@@ -26,19 +26,10 @@ export function resolveCreatedHostedReviewLink(
   number: number
 ): CreatedHostedReviewLink {
   switch (provider) {
-    case 'github':
-      return { worktree: { linkedPR: number }, lookup: { linkedGitHubPR: number } }
     case 'gitlab':
       return { worktree: { linkedGitLabMR: number }, lookup: { linkedGitLabMR: number } }
-    case 'azure-devops':
-      return {
-        worktree: { linkedAzureDevOpsPR: number },
-        lookup: { linkedAzureDevOpsPR: number }
-      }
     case 'gitea':
       return { worktree: { linkedGiteaPR: number }, lookup: { linkedGiteaPR: number } }
-    case 'bitbucket':
-      return { worktree: { linkedBitbucketPR: number }, lookup: { linkedBitbucketPR: number } }
     case 'unsupported':
       return { worktree: {}, lookup: {} }
   }

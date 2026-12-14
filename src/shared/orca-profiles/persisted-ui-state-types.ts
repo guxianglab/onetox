@@ -1,19 +1,14 @@
 import type { GitHistoryRefs } from '../git/history/git-history-types'
 import type { BotChatFold } from '../bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../bots/bot-item-activity-marks'
-import type { JiraQuickFilterState } from '../jira/jira-quick-filters'
 import type { BrowserDevToolsDockLayout } from '../browser/devtools/browser-devtools-dock'
-import type { JiraSavedFilterState } from '../jira/jira-saved-filters'
-import type { ReleaseChannel } from '../updater/release-channel'
 import type { WorkspaceCleanupUIState } from '../workspace-cleanup/workspace-cleanup'
 import type { FeatureTipSeenId } from '../feature-education/feature-tips'
 import type { ContextualTourId } from '../feature-education/contextual-tours/contextual-tours'
 import type { FeatureInteractionState } from '../feature-education/interactions/feature-interactions'
-import type { UsagePercentageDisplay } from '../agent-usage/display/usage-percentage-display'
 import type { StatusBarUsageMode } from '../status-bar/status-bar-usage-mode'
 import type { StatusBarUsageFormat } from '../status-bar/status-bar-usage-format'
 import type { PersistedTrustedOrcaHooks } from '../workspace-setup/orca-yaml-hook-types'
-import type { CustomPet } from '../pets/pet-types'
 import type {
   AgentActivityDisplayMode,
   ManualRepoOrderEntry,
@@ -43,8 +38,6 @@ export type PersistedUIState = {
   gitGraphFiltersByWorktree?: Record<string, GitHistoryRefs>
   /** Paired-server project removals still owed to their server; optional so older builds ignore it. */
   pendingRuntimeRepoRemovals?: PendingRuntimeRepoRemoval[]
-  jiraSavedFilterState?: JiraSavedFilterState
-  jiraQuickFilterState?: JiraQuickFilterState
   lastActiveRepoId: string | null
   lastActiveWorktreeId: string | null
   /** Active top-level view at save time, restored on relaunch; sanitized to 'terminal' if unknown or now-gated. */
@@ -187,7 +180,6 @@ export type PersistedUIState = {
   statusBarItems: StatusBarItem[]
   statusBarVisible: boolean
   /** Why: this is client-side presentation, not a provider/account or execution-host setting. */
-  usagePercentageDisplay?: UsagePercentageDisplay
   /** Client-side footer presentation; verbose preserves the pre-roster all-window default. */
   statusBarUsageMode?: StatusBarUsageMode
   /** User template for footer usage text; empty template keeps the built-in rendering. */
@@ -197,7 +189,6 @@ export type PersistedUIState = {
   dismissedUnexpectedSignoutVersion?: string | null
   lastUpdateCheckAt: number | null
   /** Dev-only update channel override; absent means the build's own channel. */
-  releaseChannelOverride?: ReleaseChannel | null
   pendingUpdateNudgeId?: string | null
   dismissedUpdateNudgeId?: string | null
   /** Whether Orca already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
@@ -314,19 +305,6 @@ export type PersistedUIState = {
   wslMovedSectionCollapsed?: boolean
   /** Moved-project entries the user hid from that list (`wslMovedProjectKey`); dropped once the project is no longer moved. */
   hiddenWslMovedProjectKeys?: string[]
-  /** Pet overlay visibility, separate from the experimentalPet settings flag so "Hide pet" is a reversible dismiss; absent = true. */
-  petVisible?: boolean
-  /** Active pet id (bundled id or custom UUID); unknown ids fall back to the default on read so a removed custom pet doesn't blank the overlay. */
-  petId?: string
-  /** Metadata index for user-uploaded pet images; bytes live under legacy userData/sidekicks/custom/. */
-  customPets?: CustomPet[]
-  /** Pet overlay size in CSS pixels (square); clamped to [PET_SIZE_MIN, PET_SIZE_MAX] on read. */
-  petSize?: number
-  /** Legacy keys from before the sidekick -> pet rename; read only during migration, new writes use pet* above. */
-  sidekickVisible?: boolean
-  sidekickId?: string
-  customSidekicks?: CustomPet[]
-  sidekickSize?: number
   /** Page-position state for Tasks: only transient tabs/searches (source/repo/team/project selections use their own settings paths). */
   taskResumeState?: TaskResumeState
   workspaceCleanup?: WorkspaceCleanupUIState

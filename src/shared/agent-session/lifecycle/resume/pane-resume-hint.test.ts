@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  isHintResumableAgent,
   paneResumeHintFromRecord,
   paneResumeHintRecord,
   type PaneResumeHint
@@ -17,7 +18,7 @@ const WIDE_SESSION = {
 
 describe('pane resume hints', () => {
   it('build the host record from the agent and session id alone', () => {
-    const hint: PaneResumeHint = { agent: 'claude', providerSession: WIDE_SESSION }
+    const hint: PaneResumeHint = { agent: 'opencode', providerSession: WIDE_SESSION }
     expect(paneResumeHintRecord(hint, PANE, 5)?.providerSession).toEqual({
       key: 'session_id',
       id: 'saved-conversation'
@@ -25,21 +26,16 @@ describe('pane resume hints', () => {
   })
 
   it('offer the host the agent and session id alone', () => {
-    expect(paneResumeHintFromRecord({ agent: 'claude', providerSession: WIDE_SESSION })).toEqual({
-      agent: 'claude',
+    expect(paneResumeHintFromRecord({ agent: 'opencode', providerSession: WIDE_SESSION })).toEqual({
+      agent: 'opencode',
       providerSession: { key: 'session_id', id: 'saved-conversation' }
     })
   })
 
   it('never name an agent that resumes from a path, or an id with a leading dash', () => {
-    for (const agent of ['pi', 'prime-agent', 'omp', 'hermes'] as const) {
-      expect(paneResumeHintFromRecord({ agent, providerSession: WIDE_SESSION })).toBeUndefined()
-      expect(
-        paneResumeHintRecord({ agent, providerSession: { key: 'session_id', id: 'x' } }, PANE, 5)
-      ).toBeNull()
-    }
+    expect(isHintResumableAgent('prime-agent')).toBe(false)
     const dash = { key: 'session_id' as const, id: '-c' }
-    expect(paneResumeHintRecord({ agent: 'claude', providerSession: dash }, PANE, 5)).toBeNull()
+    expect(paneResumeHintRecord({ agent: 'opencode', providerSession: dash }, PANE, 5)).toBeNull()
   })
 
   it('carry only ids shaped like a real provider session id', () => {
@@ -52,13 +48,13 @@ describe('pane resume hints', () => {
     ]
     for (const id of real) {
       expect(
-        paneResumeHintFromRecord({ agent: 'claude', providerSession: { key: 'session_id', id } })
+        paneResumeHintFromRecord({ agent: 'opencode', providerSession: { key: 'session_id', id } })
       ).toBeDefined()
     }
     for (const id of ['_lead', '.hidden', 'a/b', 'a b', 'a$(x)', 'a;b', "a'b", 'x'.repeat(513)]) {
       const providerSession = { key: 'session_id' as const, id }
-      expect(paneResumeHintFromRecord({ agent: 'claude', providerSession })).toBeUndefined()
-      expect(paneResumeHintRecord({ agent: 'claude', providerSession }, PANE, 5)).toBeNull()
+      expect(paneResumeHintFromRecord({ agent: 'opencode', providerSession })).toBeUndefined()
+      expect(paneResumeHintRecord({ agent: 'opencode', providerSession }, PANE, 5)).toBeNull()
     }
   })
 })

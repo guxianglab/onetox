@@ -2,7 +2,6 @@
 // or plain words for a rule saved before names. Never a raw id.
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { AutomationConnectorEventTrigger } from '../../../../shared/automation-event-triggers'
-import type { AutomationGoogleTrigger } from '../../../../shared/automation-google-triggers'
 import { isConnectorWorkspaceRef, isRefOf } from '../../../../shared/connector-place-names'
 
 type Rule = Pick<
@@ -206,40 +205,4 @@ export function exceptPhrase(rule: Rule): string | null {
       })
     )
   })
-}
-
-/** A Gmail or Calendar rule's filters: "from sam@x.com", "subject containing “invoice”", "10 min before". */
-export function googleTriggerPhrases(rule: AutomationGoogleTrigger): string[] {
-  if (rule.source === 'calendar') {
-    return [
-      translate('bots.automations.google.minutesBefore', '{{count}} min before', {
-        count: rule.minutesBefore
-      }),
-      ...(rule.calendar
-        ? [
-            translate('bots.automations.google.calendar', 'on {{calendar}}', {
-              calendar: rule.calendar
-            })
-          ]
-        : [])
-    ]
-  }
-  return [
-    ...(rule.from?.length
-      ? [translate('bots.automations.google.from', 'from {{who}}', { who: rule.from.join(', ') })]
-      : []),
-    ...(rule.to?.length
-      ? [translate('bots.automations.google.to', 'to {{who}}', { who: rule.to.join(', ') })]
-      : []),
-    ...(rule.subjectContains
-      ? [
-          translate('bots.automations.google.subject', 'subject containing “{{text}}”', {
-            text: rule.subjectContains
-          })
-        ]
-      : []),
-    ...(rule.label
-      ? [translate('bots.automations.google.label', 'labelled {{label}}', { label: rule.label })]
-      : [])
-  ]
 }

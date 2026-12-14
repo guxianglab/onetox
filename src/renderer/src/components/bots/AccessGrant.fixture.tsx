@@ -17,15 +17,12 @@ const remote = stampBotHost(HOST, {
   hostId: 'local',
   folder: 'helper',
   folderWorkspaceId: 'access-example-home',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   permissionMode: 'ask',
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: { appId: 'A1', teamId: 'T1' },
-  linear: null,
-  github: null,
   chatSessionId: null,
   createdAt: 1,
   updatedAt: 1
@@ -41,7 +38,6 @@ const service: BotWhoCanAskService = {
   noMatch: () => ({ title: 'No matching people', detail: '' }),
   ownerId: 'U-owner',
   ownerName: 'Alex Morgan',
-  kind: 'slack',
   connector: 'Slack',
   workspace: 'Acme',
   outsiders: 'Ask the owner for access.',
@@ -100,7 +96,7 @@ function OpenConfirm(): React.JSX.Element {
           people: [{ id: 'U-dana', name: 'Dana Kim', identity: '@dana' }],
           connector: 'Slack',
           workspace: 'Acme',
-          details: { bot: remote, connector: 'slack' }
+          details: { bot: remote }
         })
       }
     >

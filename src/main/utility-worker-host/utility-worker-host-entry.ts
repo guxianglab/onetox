@@ -1,7 +1,6 @@
 import { basename } from 'node:path'
 import type { Worker } from 'node:worker_threads'
 import { createBackendChildIpcParent } from '../backend/backend-ipc-port'
-import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal-listener-guard'
 import { stripElectronJsFlagsFromExecArgv } from '../worker-threads/strip-electron-js-flags'
 import { stripInternalCompileCacheEnv } from '../worker-threads/worker-compile-cache-env'
 import { sampleUtilityWorkerHeaps } from './utility-worker-heap-sampler'
@@ -22,7 +21,6 @@ import {
   type UtilityWorkerPortRequest
 } from './utility-worker-host-protocol'
 
-installFatalSignalListenerGuard()
 stripElectronJsFlagsFromExecArgv()
 stripInternalCompileCacheEnv()
 

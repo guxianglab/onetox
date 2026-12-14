@@ -36,16 +36,13 @@ export const makeBot = (chatSessionId: string = HOME): Bot => ({
   hostId: 'local',
   folder: 'finish-bot',
   folderWorkspaceId: HOME_FOLDER_ID,
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   permissionMode: 'ask',
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId,
-  linear: null,
-  github: null,
   createdAt: 1,
   updatedAt: 1
 })

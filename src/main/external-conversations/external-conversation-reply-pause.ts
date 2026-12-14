@@ -1,5 +1,11 @@
 import type { JournalConnectorReplyCut } from '../../shared/agent-session/journal/journal-connector-reply'
-import type { ConnectorReplyCutJournal } from '../connector-cloud/connector-reply-outbox'
+import type { JournalSqlConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
+
+/** The reply journal's cut writes, as the retained store exposes them. */
+type ConnectorReplyCutJournal = Pick<
+  JournalSqlConnectorReplies,
+  'read' | 'readOwed' | 'fillOutcomes' | 'sent' | 'cut' | 'recut' | 'releaseClaim' | 'holdForRetry'
+>
 import type { UsageLimitPause } from './external-conversation-reply-fill'
 
 /** A usage-limit end whose automatic continue is pending (Phase 1 §1.5): its open rows become the

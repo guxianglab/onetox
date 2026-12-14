@@ -6,7 +6,6 @@ import type { RuntimeWorktreePsSummary } from '../../../../shared/worktree/catal
 import { folderWorkspaceToWorktree } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { getWorkspaceAttachments } from '../../../../shared/workspace-attachments/workspace-attachments'
 import { getWorkspaceRowKindFacts } from '../../../../shared/worktree/visibility/workspace-kinds'
-import { readWorkspaceReviewPR } from '../../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import { withOwnerRepos } from '../../../../shared/sidebar-list/feed-facts/workspace-rows'
 import { UNCACHED_LINKED_PR_STATE } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -28,18 +27,6 @@ import {
 import { isLocalOnlyWorktreeMetaId } from '../../../../shared/worktree/metadata/local-only-worktree-meta-ids'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { runtimeWorktreePsRowKey } from './runtime-worktree-summary-paths'
-
-function hasOwnEntries(record: Readonly<Record<string, unknown>> | undefined): boolean {
-  if (!record) {
-    return false
-  }
-  for (const key in record) {
-    if (Object.hasOwn(record, key)) {
-      return true
-    }
-  }
-  return false
-}
 
 export function buildRuntimeWorktreePsSummaries(args: {
   store: RuntimeStore | null
@@ -77,8 +64,6 @@ export function buildRuntimeWorktreePsSummaries(args: {
     }
     return hostMeta[worktree.id]
   }
-  const ghCache = args.store?.getGitHubCache?.()
-  const prCache = ghCache && hasOwnEntries(ghCache.pr) ? ghCache.pr : null
   const crossStoreLineage = args.store?.getAllCrossStoreWorkspaceLineage?.() ?? {}
   const workspaceLineage = args.store?.getAllWorkspaceLineage?.()
   const resolvedWorktrees =
@@ -90,20 +75,8 @@ export function buildRuntimeWorktreePsSummaries(args: {
     args.store?.getRepos() ?? []
   )) {
     const meta = readMeta(worktree)
-    // Why: read the cache entry the desktop's PR lanes read; an uncached link keeps its badge as state 'unknown'.
-    const cachedPR = prCache ? readWorkspaceReviewPR(worktree, repo, prCache) : null
-    const linkedPR: RuntimeWorktreePsSummary['linkedPR'] = cachedPR
-      ? {
-          number: cachedPR.number,
-          state: cachedPR.state,
-          title: cachedPR.title,
-          url: cachedPR.url,
-          checksStatus: cachedPR.checksStatus,
-          ...(cachedPR.checksSummary ? { checksSummary: cachedPR.checksSummary } : {})
-        }
-      : meta?.linkedPR != null
-        ? { number: meta.linkedPR, state: UNCACHED_LINKED_PR_STATE }
-        : null
+    const linkedPR: RuntimeWorktreePsSummary['linkedPR'] =
+      meta?.linkedPR != null ? { number: meta.linkedPR, state: UNCACHED_LINKED_PR_STATE } : null
     const lineage = worktree.lineage
     const recordedCrossStoreParent = crossStoreLineage[worktreeWorkspaceKey(worktree.id)]
     // Lineage keyed by workspace key belongs to the row whose instance recorded it.

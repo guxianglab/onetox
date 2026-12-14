@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   readRuntimeIssueCommand,
   writeRuntimeIssueCommand
 } from '@/runtime/repo-hooks/runtime-hooks-client'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { watchRefusedWslRead } from '@/runtime/hosts/wsl/wsl-refused-read-watch'
 
 export function useRepositoryIssueCommand({
   repoId,
@@ -47,12 +46,12 @@ export function useRepositoryIssueCommand({
     setIssueCommandReadOnly(false)
     setIssueCommandStoppedDistro(null)
     contentUnknownRef.current = true
-    // A refused read is re-asked once its distro runs: main's signal here, a bounded re-poll for a paired host.
-    const stopWatching = watchRefusedWslRead({
-      hostId: selectedHostId,
-      read: () => readRuntimeIssueCommand(selectedHostId, repoId),
-      refusedDistro: (result) => (result.status === 'error' ? result.refusedWslDistro : undefined),
-      onResult: (result) => {
+    let cancelled = false
+    void readRuntimeIssueCommand(selectedHostId, repoId)
+      .then((result) => {
+        if (cancelled) {
+          return
+        }
         if (result.status === 'error') {
           setIssueCommandReadOnly(true)
           setIssueCommandStoppedDistro(result.refusedWslDistro ?? null)
@@ -68,17 +67,19 @@ export function useRepositoryIssueCommand({
         }
         setHasSharedIssueCommand(Boolean(result.sharedContent))
         lastCommittedIssueCommandRef.current = localContent
-      },
-      onError: () => {
+      })
+      .catch(() => {
         // A failed read stays editable, as before; only a refused one is known to hide content.
+        if (cancelled) {
+          return
+        }
         contentUnknownRef.current = false
         setHasSharedIssueCommand(false)
         lastCommittedIssueCommandRef.current = ''
-      }
-    })
+      })
 
     return () => {
-      stopWatching()
+      cancelled = true
       const draft = issueCommandDraftRef.current.trim()
       if (!contentUnknownRef.current && draft !== lastCommittedIssueCommandRef.current) {
         // Saving the user's own edit is a user act: it may start the repo's stopped WSL distro.

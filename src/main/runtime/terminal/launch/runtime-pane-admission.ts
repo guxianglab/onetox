@@ -21,7 +21,6 @@ import {
 } from '../surface/pane-start-statuses'
 import { TERMINAL_PANE_CLOSED } from '../../../../shared/workspace-layout/closed-pane-spawn-refusal'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
-import { noteCallerOpenedTerminal } from '../../rpc/server/pairing/paired-terminal-creators'
 import { tabListOfPty } from '../../session-tabs/person/person-workspace-target'
 
 type Spawn = NonNullable<RuntimePtyController['spawn']>
@@ -213,7 +212,6 @@ export async function spawnInAdmittedPane(
     }
     admittedAs = admitted
     const looked = ORCA_LAYOUT_OWNER_IS_MAIN && afterAdmission ? await afterAdmission() : undefined
-    noteCallerOpenedTerminal(spawnArgs.preAllocatedHandle)
     // SAFETY: Callers require spawn; a lost capability during admission keeps the original failure.
     return controller.spawn!(looked ? { ...spawnArgs, ...looked } : spawnArgs)
   }

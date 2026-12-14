@@ -8,11 +8,6 @@ import {
 import { agentLaunchErrorText } from '../launch-outcome/agent-launch-pane-notice-text'
 import { stripClientEnvironmentFooter } from '../../../../../shared/feedback/client-environment-info'
 import { localizeTerminalSpawnHints } from './terminal-spawn-error-display'
-import { localizeWslDistroHoldText } from '../../../runtime/hosts/wsl/wsl-distro-hold-copy'
-import {
-  localizeWslDistroMissingText,
-  type WslDistroMissingContext
-} from '../../../runtime/hosts/wsl/wsl-distro-missing-copy'
 import {
   describeSshSignInRequiredTerminalError,
   isSshSignInRequiredTerminalError
@@ -155,18 +150,12 @@ export function isFolderWorkspacePathOnlyError(error: string): boolean {
 export function humanizeTerminalError(
   error: string,
   agentId?: string | null,
-  t: Translate = translate,
-  wslDistroMissing: WslDistroMissingContext = {}
+  t: Translate = translate
 ): string {
   if (isSshSignInRequiredTerminalError(error)) {
     return describeSshSignInRequiredTerminalError(error, t)
   }
-  // Hosts send a held start as its code (older) or English sentence (newer); either reads in the user's language.
-  const unwrapped = localizeWslDistroMissingText(
-    localizeWslDistroHoldText(unwrapHostRefusalIpcLines(error, t), t),
-    t,
-    wslDistroMissing
-  )
+  const unwrapped = unwrapHostRefusalIpcLines(error, t)
   let humanized = humanizeFolderWorkspacePathErrors(
     localizeTerminalSpawnHints(agentLaunchErrorText(unwrapped, agentId, t) ?? unwrapped, t)
   )

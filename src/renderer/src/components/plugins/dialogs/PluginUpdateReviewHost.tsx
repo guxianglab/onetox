@@ -12,7 +12,6 @@ import {
   usePluginUpdateReviewNoticesStore
 } from '@/store/plugins/updates/plugin-update-review-toast'
 import type { PluginListEntry } from '../list/plugin-list-entries'
-import { useOrcaVersion } from '../state/use-plugin-page-navigation'
 import type { PluginUpdateReviewToast } from '../review/PluginUpdateReviewToast'
 
 // Why load before issuing: the toaster sizes a toast from its first render, and a Suspense fallback
@@ -107,7 +106,9 @@ function useHeldUpdateToast(): void {
 export function PluginUpdateReviewHost(): React.JSX.Element | null {
   useHeldUpdateToast()
   const request = usePluginUpdateReviewDialogStore((state) => state.request)
-  const orcaVersion = useOrcaVersion()
+  // Why: the auto-updater that exposed the app version was removed, so the host version is unknown
+  // to the renderer and the "Needs Orca X" gates never fire.
+  const orcaVersion = null
   const [loaded, setLoaded] = useState<{ id: number; entries: PluginListEntry[] } | null>(null)
   useEffect(() => {
     if (!request) {

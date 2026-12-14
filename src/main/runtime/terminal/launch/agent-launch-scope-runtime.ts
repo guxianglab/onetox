@@ -8,7 +8,6 @@ import type { AgentStartupShell } from '../../../../shared/agent-launch/startup/
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { getRepoSshConnectionId } from '../../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { isWindowsGitBashShell } from '../../../../shared/shell/launch/windows-terminal-shell'
@@ -148,7 +147,7 @@ export function newWorktreeLaunchScope(
   settings: Pick<GlobalSettings, 'nestWorkspaces' | 'workspaceDir'>
 ): TerminalWorkspaceLaunchScope {
   const base = getWorktreePathSettings(repo, settings).workspaceDir
-  const connectionId = getRepoSshConnectionId(repo)
+  const connectionId = null
   return {
     id: repo.id,
     path: !connectionId && !isFolderRepo(repo) && isWslUncPath(base) ? base : repo.path,

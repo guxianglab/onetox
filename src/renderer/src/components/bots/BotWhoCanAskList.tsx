@@ -7,12 +7,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { refreshAccessRequests, type HostAccessRequest } from '@/lib/bot-access-requests'
 import type { Bot, BotMember } from '../../../../shared/bot-types'
-import type { BotSlackResult } from '../../../../shared/connector-bot-slack-contract'
 import { BOT_ACCESS_COPY } from '../../../../shared/bots/bot-access-copy'
 import { BotConnectorSection, BotPeopleChips } from './bot-connector-people'
 import { BotAccessDetails, BotAccessSummary } from './BotAccessReach'
 import { BotAccessWarningLine } from './BotAccessWarningLine'
-import type { BotAccessConnector } from '../../../../shared/bots/bot-access-reach'
 import { AttentionDot } from './AttentionDot'
 import { BotWhoCanAskPicker } from './BotWhoCanAskPicker'
 import { OrcaCloudSignInLine } from './orca-cloud-sign-in'
@@ -41,7 +39,9 @@ export type BotWhoCanAskService = {
   stamp: Pick<BotMember, 'source' | 'workspaceId'>
   /** How many people this connector takes, within the bot's BOT_MAX_MEMBERS overall. */
   max: number
-  search: (query: string) => Promise<BotSlackResult<BotWhoCanAskFound>>
+  search: (
+    query: string
+  ) => Promise<{ ok: true; value: BotWhoCanAskFound } | { ok: false; error: string }>
   errorMessage: (code: string) => string
   searchPlaceholder: string
   /** The picker's heading over found people, e.g. "People in Globex". */
@@ -62,7 +62,6 @@ export type BotWhoCanAskService = {
   otherOwnerIds?: readonly string[]
   /** Its name there, e.g. "@orca-bots"; null when unknown. */
   ownerName: string | null
-  kind: BotAccessConnector
   /** Named in the access confirmation, e.g. "Slack" and its workspace. */
   connector: string
   workspace: string | null
@@ -295,12 +294,7 @@ export function BotWhoCanAskList({
         <>
           {/* Only you can ask: nothing shows, so its access isn't read. */}
           {listed.length > 0 ? (
-            <BotAccessDetails
-              bot={bot}
-              others={listed.length}
-              connector={service.kind}
-              onKeepOnlyMe={keepOnlyMe}
-            />
+            <BotAccessDetails bot={bot} others={listed.length} onKeepOnlyMe={keepOnlyMe} />
           ) : null}
           <p className="mt-2.5 text-xs text-muted-foreground">
             {service.outsiders ?? service.notYet}

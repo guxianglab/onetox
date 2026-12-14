@@ -1,4 +1,3 @@
-import type { DictationTerm } from '../../speech/dictation/dictation-dictionary'
 import type { SmartTier } from '../../sidebar-list/sorting/sort-stamps'
 import type {
   AgentStatusState,
@@ -11,7 +10,7 @@ import type { AgentListVerdict } from '../../agent-status/presentation/agent-lis
 import type {
   CheckStatus,
   ProviderCheckSummary
-} from '../../github/pull-requests/pull-request-types'
+} from '../../source-control/hosted-review/pull-request-types'
 import type { AgentChildWorkView } from '../../agent-status/child-work/agent-status-child-work-view'
 import type { AgentSubagentSnapshot } from '../../agent-status/contracts/agent-status-subagent-snapshot'
 import type { RuntimeTerminalInteractiveWait } from '../../terminal/runtime/runtime-terminal-contracts'
@@ -173,31 +172,6 @@ export type RuntimeGitLocalBranches = {
   branches: string[]
   committedAt?: Record<string, number>
   worktreePaths?: Record<string, string>
-}
-
-export type RuntimeSpeechModelSummary = {
-  id: string
-  label: string
-  provider: 'local' | 'openai'
-  sizeBytes: number | null
-  recommended: boolean
-  status: 'ready' | 'not-downloaded' | 'downloading' | 'extracting' | 'error'
-  progress: number | null
-}
-
-export type RuntimeSpeechSetupState = {
-  enabled: boolean
-  selectedModelId: string
-  dictationMode: 'toggle' | 'hold'
-  /** Toggle plus hold-to-record is Auto. */
-  dictationHoldToRecord: boolean
-  /** Phones that recognize speech themselves clean their own text by this switch. */
-  removeFillerWords: boolean
-  /** Seconds of silence that end a tap-started dictation; null never. Absent from older hosts (60). */
-  stopAfterSilenceSeconds?: number | null
-  /** ...and spell these terms, repo terms first; absent from older hosts. */
-  dictationTerms?: DictationTerm[]
-  models: RuntimeSpeechModelSummary[]
 }
 
 export type RuntimeGitSwitchResult = { ok: true; branch: string; head?: string; warning?: string }

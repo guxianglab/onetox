@@ -103,14 +103,6 @@ async function ensureAgentAvailable(
   return false
 }
 
-function resolveContinuationPromptDelivery(
-  agent: TuiAgent,
-  route: AgentLaunchRoute
-): NativeChatLaunchPromptDelivery {
-  // An automatic Enter can accept Claude's TUI startup warning and exit it (#21912); native chat has no such screen.
-  return agent === 'claude' && route === 'terminal-tui' ? 'draft' : 'submit-after-ready'
-}
-
 export async function launchAgentSessionContinuation({
   agent,
   prompt,
@@ -128,6 +120,7 @@ export async function launchAgentSessionContinuation({
   const label = getAgentLabel(agent)
   // Blind PTY writes do not prove prompt delivery; claiming success can hide a lost handoff (#22479).
   let deliveryUnconfirmed = false
+  const promptDelivery: NativeChatLaunchPromptDelivery = 'submit-after-ready'
   const delivery = {
     agent,
     worktreeId,
@@ -137,7 +130,7 @@ export async function launchAgentSessionContinuation({
     ...(groupId ? { groupId } : {}),
     prompt,
     // A chat the host declines reopens as a terminal with these arguments, so they keep its delivery.
-    promptDelivery: resolveContinuationPromptDelivery(agent, 'terminal-tui'),
+    promptDelivery,
     launchSource,
     ...(initialCwd ? { initialCwd } : {}),
     onPromptDeliveryUnconfirmed: () => {
@@ -182,7 +175,7 @@ export async function launchAgentSessionContinuation({
     : planAgentSessionLaunch(useAppStore.getState(), request)
   const plan = adoptAgentSessionLaunchVerdict({
     ...planned,
-    promptDelivery: resolveContinuationPromptDelivery(agent, planned.route)
+    promptDelivery: 'submit-after-ready'
   })
   // A dialog closed while detection ran must not start the session the user just left.
   if (!(await ensureAgentAvailable(agent, worktreeId, plan.route, signal)) || signal?.aborted) {

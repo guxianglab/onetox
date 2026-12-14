@@ -28,7 +28,6 @@ function dispatchedRun(): AutomationRun {
     terminalPtyId: 'pty-1',
     outputSnapshot: null,
     precheckResult: null,
-    usage: null,
     error: null,
     startedAt: DISPATCHED_AT,
     dispatchedAt: DISPATCHED_AT,

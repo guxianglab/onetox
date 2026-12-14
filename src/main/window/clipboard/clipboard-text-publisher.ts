@@ -11,7 +11,6 @@ import { isCurrentLinuxWaylandSession } from '../../startup/linux-display/curren
 import { writeClipboardTextAndVerify } from './clipboard-text-write-verify'
 import { stageClipboardPublisher } from './clipboard-publisher-executable'
 import { envWithoutAppImageRuntime } from '../../pty/shell-startup/appimage-terminal-env'
-import { isLegacyAppImageRuntimeIdentity } from '../../updater/linux-package/linux-update-package-type'
 
 const WAYLAND_CLIPBOARD_WRITE_FAILED_ERROR = 'Wayland clipboard write failed'
 const MAX_PENDING_CLIPBOARD_WRITES = 32
@@ -124,15 +123,7 @@ function publisherPath(): string | Promise<string> {
         process.arch,
         'orca-wayland-clipboard'
       )
-  if (
-    !app.isPackaged ||
-    !isLegacyAppImageRuntimeIdentity({
-      appImagePath: process.env.APPIMAGE,
-      appDirPath: process.env.APPDIR,
-      execPath: process.execPath,
-      resourcesPath: process.resourcesPath
-    })
-  ) {
+  if (!app.isPackaged || !process.env.APPIMAGE) {
     return source
   }
   // A detached owner must not execute pages from an AppImage mount after Orca exits.

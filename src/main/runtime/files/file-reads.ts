@@ -27,8 +27,6 @@ import {
   openLocalRegularFile,
   readLocalFilePrefix
 } from '../../filesystem/local-file-io/local-regular-file-read'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
-import { guardWslUncPathAccess } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { resolveLocalFileRequestPath } from '../../ipc/filesystem/access/local-file-access-resolution'
 import type { LocalFileAccess } from '../../../shared/file-access/local-file-access'
 import {
@@ -225,29 +223,23 @@ export class RuntimeFileReads {
   ): Promise<RuntimeFilePreviewResult> {
     requireLocalRuntimeFileRoute(await this.host.resolveRuntimeFileTarget(worktreeSelector))
     const store = this.host.requireStore()
-    // Automatic loads never wake a stopped WSL distro.
-    return guardWslUncPathAccess(filePath, async () => {
-      const imagePath = await resolveLocalFileRequestPath(filePath, CHAT_IMAGE_ACCESS, store)
-      // Paths inside project roots skip the rule's type check.
-      const preview = filePreviewForPath(imagePath)
-      const extensionless = filePreviewExtension(imagePath) === ''
-      if (preview?.kind !== 'image' && !extensionless) {
-        throw new Error('not_an_image')
-      }
-      const buffer = await readPreviewBytes(
-        windowsFsPath(imagePath),
-        binaryPreviewMaxBytes(maxContentBytes)
-      )
-      const mimeType =
-        preview?.kind === 'image' ? preview.mimeType : detectImageFileSignature(buffer)?.mimeType
-      if (!mimeType) {
-        throw new Error('not_an_image')
-      }
-      return assertPreviewWithinTransportBudget(
-        { content: buffer.toString('base64'), isBinary: true, isImage: true, mimeType },
-        maxContentBytes
-      )
-    })
+    const imagePath = await resolveLocalFileRequestPath(filePath, CHAT_IMAGE_ACCESS, store)
+    // Paths inside project roots skip the rule's type check.
+    const preview = filePreviewForPath(imagePath)
+    const extensionless = filePreviewExtension(imagePath) === ''
+    if (preview?.kind !== 'image' && !extensionless) {
+      throw new Error('not_an_image')
+    }
+    const buffer = await readPreviewBytes(imagePath, binaryPreviewMaxBytes(maxContentBytes))
+    const mimeType =
+      preview?.kind === 'image' ? preview.mimeType : detectImageFileSignature(buffer)?.mimeType
+    if (!mimeType) {
+      throw new Error('not_an_image')
+    }
+    return assertPreviewWithinTransportBudget(
+      { content: buffer.toString('base64'), isBinary: true, isImage: true, mimeType },
+      maxContentBytes
+    )
   }
 }
 

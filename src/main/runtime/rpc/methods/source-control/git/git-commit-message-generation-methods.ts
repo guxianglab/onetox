@@ -106,12 +106,14 @@ export const GIT_COMMIT_MESSAGE_GENERATION_METHODS = [
     share: 'not-shared',
     params: GitGeneratePullRequestFields,
     handler: async (params, { runtime }) => {
+      const provider =
+        params.provider === 'gitlab' || params.provider === 'gitea' ? params.provider : undefined
       const input = {
         base: params.base,
         title: params.title,
         body: params.body,
         draft: params.draft,
-        provider: params.provider,
+        provider,
         useTemplate: params.useTemplate
       }
       const override = buildCommitMessageGenerationOverride(params)

@@ -17,13 +17,15 @@ import {
   ROW_ACTION_BUTTON_CLS,
   ResourceRowLead
 } from './resource-usage-metrics'
-import { isResourceSessionActivationKey } from '../session-actions/resource-session-navigation'
 import { ChatRows } from './resource-usage-chat-row'
 import { firstRuntimePaneTitle } from '../workspace-attribution/resource-session-labels'
 import { useAppStore } from '@/store/index'
 import { ConnectorAvatar } from '@/components/ConnectorAvatar'
 import { readLiveRuntimePaneTitles } from '@/store/keyed-subscriptions/live-tab-title-store'
 import { useLiveRuntimePaneTitles } from '@/store/keyed-subscriptions/use-keyed-store-hooks'
+
+/** Row activation keys, so a focused row opens with the keyboard like a button. */
+const isResourceSessionActivationKey = (key: string): boolean => key === 'Enter' || key === ' '
 
 type SessionRowProps = {
   session: UnifiedSessionRow
@@ -228,8 +230,7 @@ export const WorktreeRow = React.memo(function WorktreeRow({
   onNavigate,
   onDelete,
   onKillSession,
-  navigateToTab,
-  onOpenChat
+  navigateToTab
 }: {
   worktree: UnifiedWorktreeRow
   /** 0 when the popover lists one project and shows no project rows. */
@@ -242,7 +243,6 @@ export const WorktreeRow = React.memo(function WorktreeRow({
   onDelete: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
   navigateToTab: (tabId: string, paneKey: string | null) => void
-  onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const hasResources =
@@ -364,16 +364,7 @@ export const WorktreeRow = React.memo(function WorktreeRow({
         />
       </div>
 
-      {!isCollapsed && worktree.chats && (
-        <ChatRows
-          chats={worktree.chats}
-          worktreeId={worktree.worktreeId}
-          runtimeHostId={worktree.runtimeHostId}
-          unplaced={worktree.unplaced}
-          level={level + 1}
-          onOpenChat={onOpenChat}
-        />
-      )}
+      {!isCollapsed && worktree.chats && <ChatRows chats={worktree.chats} level={level + 1} />}
       {!isCollapsed &&
         worktree.sessions.map((session) => (
           <SessionRow

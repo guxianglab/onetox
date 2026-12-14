@@ -35,19 +35,11 @@ export default function NoticeHostGlyph({
     ? t('auto.components.sidebar.NoticeHostGlyph.hostDisconnected', '{{hostName}} disconnected', {
         hostName: hostLabel
       })
-    : host.kind === 'ssh'
-      ? t(
-          'auto.components.sidebar.NoticeHostGlyph.sshHostProject',
-          'Project on SSH host {{hostName}}',
-          { hostName: hostLabel }
-        )
-      : host.kind === 'local'
-        ? t('auto.components.sidebar.NoticeHostGlyph.localHostProject', 'Project on this host')
-        : t(
-            'auto.components.sidebar.NoticeHostGlyph.runtimeHostProject',
-            'Project on {{hostName}}',
-            { hostName: hostLabel }
-          )
+    : host.kind === 'local'
+      ? t('auto.components.sidebar.NoticeHostGlyph.localHostProject', 'Project on this host')
+      : t('auto.components.sidebar.NoticeHostGlyph.runtimeHostProject', 'Project on {{hostName}}', {
+          hostName: hostLabel
+        })
 
   return (
     <Tooltip>

@@ -1,10 +1,6 @@
-import {
-  getRepoDialableSshTargetId,
-  isRepoOnCatalogHost
-} from '../../../shared/execution-host/execution-host'
+import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
 import { scopeHooksToRepoKind } from '../../../shared/folder-workspaces/folder-workspace-hooks'
 import { projectGroupIdFromRepoId } from '../../../shared/folder-workspaces/folder-workspace-worktree'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { readFile } from 'node:fs/promises'
 import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -21,7 +17,6 @@ import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-contain
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { inspectSetupScriptImportCandidates } from '../../../shared/workspace-setup/setup-script-imports'
 import { joinWorktreeRelativePath } from '../files/paths/runtime-relative-paths'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { hashOrcaHookTrustContent } from '../../workspace-hooks/created-worktree-setup-trust'
 import type { SetupHooksCreateSource } from '../../../shared/worktree/setup-hooks-create-source'
 
@@ -70,7 +65,7 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
       source: SetupHooksCreateSource
     ) => Promise<{ hooks: OrcaHooks | null } | undefined>
   ) {
-    const connectionId = getRepoDialableSshTargetId(repo)
+    const connectionId = null
     // Why: an `ssh:` repo is not served here, nor a folder another host owns; neither reports hooks.
     if (connectionId || (isFolderRepo(repo) && !isRepoOnCatalogHost(repo))) {
       return {
@@ -116,7 +111,7 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
     if (isFolderRepo(repo) && !isRepoOnCatalogHost(repo)) {
       return { status: 'ok' as const, hasHooks: false, hooks: null, mayNeedUpdate: false }
     }
-    const connectionId = getRepoDialableSshTargetId(repo)
+    const connectionId = null
     if (connectionId) {
       return { status: 'error' as const, hasHooks: false, hooks: null, mayNeedUpdate: false }
     }
@@ -136,15 +131,11 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
 
   async inspectRepoSetupScriptImports(repoSelector: string) {
     const repo = await this.deps.resolveRepo(repoSelector)
-    // A stopped distro's `\\wsl.localhost` paths would boot it for a background inspection (E9).
-    if (isFolderRepo(repo) || (await blockedWslDistroForPath(repo.path))) {
+    if (isFolderRepo(repo)) {
       return []
     }
     return inspectSetupScriptImportCandidates(async (relativePath) => {
-      const filePath = windowsFsPath(joinWorktreeRelativePath(repo.path, relativePath))
-      if (getRepoDialableSshTargetId(repo)) {
-        return null
-      }
+      const filePath = joinWorktreeRelativePath(repo.path, relativePath)
       try {
         return await readFile(filePath, 'utf-8')
       } catch (error) {

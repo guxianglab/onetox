@@ -14,9 +14,6 @@ import { localProvider } from './provider/registry'
 import { finishPtyShutdown } from './provider/liveness'
 import type { GetSelectedCodexHomePath, PrepareClaudeAuth } from './host-env/types'
 import { installPtyInspectIpcHandlers } from './ipc/inspect'
-import { installPtyCodexSharedServerIpcHandler } from './ipc/codex-shared-server'
-import { installPtyClaudeOldTerminalIpcHandler } from './ipc/claude-old-terminal'
-import { installPtyClaudeDiffPanelNoticeIpcHandler } from './ipc/claude-diff-panel-notice'
 import { installPtyNewerDaemonHoldIpcHandlers } from './ipc/newer-daemon-hold'
 import {
   installPtyKillIpcHandler,
@@ -115,11 +112,6 @@ export function registerPtyHandlers(
   ipcMain.removeHandler('pty:getForegroundProcess')
   ipcMain.removeHandler('pty:inspectProcess')
   ipcMain.removeHandler('pty:confirmForegroundProcess')
-  ipcMain.removeHandler('pty:isCodexOnSharedServer')
-  ipcMain.removeHandler('pty:disableCodexSharedServerAutoStart')
-  ipcMain.removeHandler('pty:stopCodexSharedServer')
-  ipcMain.removeHandler('pty:openedBeforeClaudeAccounts')
-  ipcMain.removeHandler('pty:claudeDiffPanelMayAutoOpen')
   ipcMain.removeHandler('pty:readNewerDaemonHeldScreen')
   ipcMain.removeHandler('pty:reopenNewerDaemonTerminals')
   ipcMain.removeHandler('pty:getCwd')
@@ -306,9 +298,6 @@ export function registerPtyHandlers(
     getLocalPtyProviderStartupPromise,
     ptyRecordOf: (ptyId) => runtime?.ptyRecordOf(ptyId)
   })
-  installPtyCodexSharedServerIpcHandler({ getLocalPtyProviderStartupPromise })
-  installPtyClaudeOldTerminalIpcHandler({ getLocalPtyProviderStartupPromise })
-  installPtyClaudeDiffPanelNoticeIpcHandler({ getLocalPtyProviderStartupPromise })
   installPtyNewerDaemonHoldIpcHandlers()
   installPtyKillIpcHandler(killDeps)
 }

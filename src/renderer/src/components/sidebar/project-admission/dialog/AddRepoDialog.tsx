@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { useAppStore } from '@/store/index'
-import { useRemoteRepo } from './AddRepoSteps'
 import { useCreateRepo } from '../create/useCreateRepo'
 import { AddRepoDialogStepContent } from './AddRepoDialogStepContent'
 import { useAddRepoCloneFlow } from './useAddRepoCloneFlow'
@@ -18,11 +17,9 @@ import {
   type AddRepoDialogProps
 } from '../host-selection/use-add-repo-hosted-controller'
 import { routeAddRepoBrowse } from './add-repo-browse-authority'
-import { useAddRepoWslHostPaths } from '../host-selection/use-add-repo-wsl-host-paths'
 import { useAddRepoDialogModalPaths } from './use-add-repo-dialog-modal-paths'
 import { useAddRepoEntryStepState, useApplyEntryRequest } from './use-add-repo-entry-request-state'
 import { useAddRepoWindowsDriveRefusal } from '../host-selection/use-add-repo-windows-drive-refusal'
-import { useAddRepoWslHostOffer } from '../host-selection/use-add-repo-wsl-host-offer'
 import { useManageHostsSettingsAction } from '@/components/new-workspace/type-ahead/manage-settings-navigation'
 
 export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps) {
@@ -87,27 +84,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     setStep
   })
   const {
-    sshTargets,
-    selectedTargetId,
-    remotePath,
-    remoteError,
-    isAddingRemote,
-    setSelectedTargetId,
-    setRemotePath,
-    setRemoteError,
-    resetRemoteState,
-    handleOpenRemoteStep,
-    handleAddRemoteRepo,
-    handleConnectTarget
-  } = useRemoteRepo(
-    fetchWorktrees,
-    setStep,
-    // Only the non-git confirmation handoff closes this remote flow.
-    closeForFolderHandoff,
-    (repoId, executionHostId) => completeGitRepoAdd(repoId, 'ssh_remote_path', executionHostId),
-    selectedRuntimeEnvironmentId
-  )
-  const {
     createName,
     createParent,
     createError,
@@ -166,7 +142,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     onGitRepoReady: completeGitRepoAdd
   })
 
-  const wslHostOffer = useAddRepoWslHostOffer(isOpen, hostSelection, modalPaths.droppedHostPath)
   const { handleBrowse, resetLocalFolderFlow, handleAddLocalPath } = useAddRepoLocalFolderFlow({
     isOpen,
     droppedLocalPath: modalPaths.droppedLocalPath,
@@ -183,8 +158,7 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     showNestedRepoReview,
     onGitRepoReady: completeGitRepoAdd,
     setIsAdding,
-    setAddProjectBusyLabel,
-    offerWslHost: wslHostOffer.offer
+    setAddProjectBusyLabel
   })
   const {
     serverPath,
@@ -219,7 +193,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     resetCloneFlow,
     resetCreateDefaultState,
     resetCreateState,
-    resetRemoteState,
     resetNestedImportFlow,
     resetNestedRepoReviewState
   })
@@ -240,15 +213,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     setCloneUrl: changeCloneUrl
   })
   // Apply dropped paths after host reset so the switch cannot erase them.
-  const { browseWslHost, prefilledServerPath, clearPrefilledServerPath } = useAddRepoWslHostPaths({
-    isOpen,
-    droppedHostPath: wslHostOffer.hostPath,
-    selectedHostId: hostSelection.selectedHostId,
-    setServerPath,
-    setStep,
-    onWindowsDriveRefusal: windowsDrive.showRefusal
-  })
-
   // Clone and create need a host; each clears its own stale error first.
   const openHostStep = (next: 'clone' | 'create', clearError: (error: null) => void) => () => {
     if (hostSelection.selectedHostId) {
@@ -274,16 +238,16 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     }
   }
 
-  const startStepNotice = windowsDrive.notice ?? wslHostOffer.notice(handleAddLocalPath)
+  const startStepNotice = windowsDrive.notice
   const directEntry = modalPaths.entryRequest !== null
   const suppressStartStep = modalPaths.entryRequest?.kind === 'picked-local-paths'
   const chromeOpen = isOpen && (!suppressStartStep || step !== 'add' || startStepNotice !== null)
 
   const hasUnsavedManageHostsDraft =
-    (Boolean(serverPath.trim()) && prefilledServerPath !== serverPath) ||
-    Boolean(cloneUrl.trim() || remotePath.trim() || createName.trim() || nestedGroupName.trim()) ||
+    Boolean(serverPath.trim()) ||
+    Boolean(cloneUrl.trim() || createName.trim() || nestedGroupName.trim()) ||
     nestedSelectedPaths.size > 0
-  const isBusy = isAdding || isCloning || isAddingServerPath || isAddingRemote || isCreating
+  const isBusy = isAdding || isCloning || isAddingServerPath || isCreating
   const openManageHosts = useManageHostsSettingsAction(hasUnsavedManageHostsDraft, resetState)
   // Refused before the discard question, so an add in flight never asks and then stays.
   const handleManageHosts = (): void => {
@@ -313,7 +277,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
         nestedScanInProgress={nestedScanInProgress}
         nestedScanId={nestedScanId}
         serverPath={serverPath}
-        serverPathPrefilled={prefilledServerPath !== null && prefilledServerPath === serverPath}
         directEntry={directEntry}
         isAddingServerPath={isAddingServerPath}
         cloneUrl={cloneUrl}
@@ -322,12 +285,7 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
         cloneFolder={cloneFolder}
         cloneProgress={cloneProgress}
         isCloning={isCloning}
-        sshTargets={sshTargets}
-        selectedTargetId={selectedTargetId}
         selectedHostLabel={hostSelection.selectedHostLabel}
-        remotePath={remotePath}
-        remoteError={remoteError}
-        isAddingRemote={isAddingRemote}
         nestedScan={nestedScan}
         nestedIsSsh={Boolean(nestedConnectionId)}
         nestedSelectedPaths={nestedSelectedPaths}
@@ -354,28 +312,15 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
           routeAddRepoBrowse(hostSelection.selectedParsedHost, {
             browseLocal: () => void handleBrowse(),
             browseRuntime: () => {
-              clearPrefilledServerPath()
               setStep('server-path')
-            },
-            browseWslHost
+            }
           })
         }
         onOpenCloneStep={openHostStep('clone', setCloneError)}
         onOpenCreateStep={openHostStep('create', setCreateError)}
-        onOpenRemoteStep={handleOpenRemoteStep}
         onStopNestedScan={handleStopNestedScan}
         onServerPathChange={setServerPath}
         onAddServerPath={(kind) => void handleAddServerPath(kind)}
-        onSelectTarget={(id) => {
-          setSelectedTargetId(id)
-          setRemoteError(null)
-        }}
-        onRemotePathChange={(value) => {
-          setRemotePath(value)
-          setRemoteError(null)
-        }}
-        onAddRemoteRepo={handleAddRemoteRepo}
-        onConnectTarget={handleConnectTarget}
         onCloneUrlChange={changeCloneUrl}
         onCloneDestinationChange={changeCloneDestination}
         onCloneFolderNameChange={changeCloneFolderName}

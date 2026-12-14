@@ -1,9 +1,9 @@
 import {
   type ExecutionHostId,
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
-  parseExecutionHostId,
-  toSshExecutionHostId
+  parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { RuntimeTerminalSummary } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
@@ -34,7 +34,8 @@ export abstract class TerminalListHostScope extends RuntimeFederationOperations 
         if (folder.executionHostId) {
           hostIds.add(folder.executionHostId)
         } else if (folder.connectionId) {
-          hostIds.add(toSshExecutionHostId(folder.connectionId))
+          // The removed `ssh:` spelling maps to the unserved sentinel: known but never covered.
+          hostIds.add(getConnectionExecutionHostId(folder.connectionId))
         }
       }
     }
@@ -76,30 +77,6 @@ export abstract class TerminalListHostScope extends RuntimeFederationOperations 
       : null
     if (scoped) {
       known.add(scoped)
-      if (parseExecutionHostId(scoped)?.kind === 'runtime') {
-        for (const folder of this.store?.getFolderWorkspaces?.() ?? []) {
-          if (
-            folder.executionHostId &&
-            parseExecutionHostId(folder.executionHostId)?.kind === 'runtime' &&
-            folder.connectionId
-          ) {
-            known.delete(toSshExecutionHostId(folder.connectionId))
-          }
-        }
-      }
-    }
-    if (targetWorktreeId?.startsWith('folder:')) {
-      const folderId = targetWorktreeId.slice('folder:'.length)
-      const folder = this.store
-        ?.getFolderWorkspaces?.()
-        .find((candidate) => candidate.id === folderId)
-      if (
-        folder?.executionHostId &&
-        parseExecutionHostId(folder.executionHostId)?.kind === 'runtime' &&
-        folder.connectionId
-      ) {
-        known.delete(toSshExecutionHostId(folder.connectionId))
-      }
     }
     const candidates = targetWorktreeId ? (scoped ? [scoped] : []) : [...known]
     const covered = new Set(

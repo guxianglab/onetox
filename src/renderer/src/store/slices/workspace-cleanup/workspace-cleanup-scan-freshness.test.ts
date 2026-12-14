@@ -109,7 +109,7 @@ describe('workspace cleanup scan freshness & invalidation', () => {
     expect(reuse({ worktreesByRepo: { 'repo-1': [{ ...WT, head: 'def' }] } })).toBe(false)
     expect(reuse({ folderWorkspaces: [{ id: 'folder-1', folderPath: '/notes' }] })).toBe(false)
     expect(
-      reuse({ repos: [{ ...REPO, executionHostId: 'ssh:devbox', connectionId: 'devbox' }] })
+      reuse({ repos: [{ ...REPO, executionHostId: 'runtime:devbox', connectionId: 'devbox' }] })
     ).toBe(false)
     expect(reuse({ sshConnectionStates: new Map([['devbox', { status: 'connected' }]]) })).toBe(
       false
@@ -152,7 +152,7 @@ describe('workspace cleanup scan freshness & invalidation', () => {
     })
     const remoteRow = makeCandidate({
       worktreeId: WT.id,
-      executionHostId: 'ssh:devbox',
+      executionHostId: 'runtime:devbox',
       connectionId: 'devbox',
       git: UNCHECKED_GIT
     })
@@ -165,7 +165,7 @@ describe('workspace cleanup scan freshness & invalidation', () => {
 
     const remoteEvidence = makeCandidate({
       worktreeId: WT.id,
-      executionHostId: 'ssh:devbox',
+      executionHostId: 'runtime:devbox',
       connectionId: 'devbox',
       blockers: ['dirty-files'],
       git: { clean: false, upstreamAhead: 1, upstreamBehind: 0, checkedAt: T0 + 500 }

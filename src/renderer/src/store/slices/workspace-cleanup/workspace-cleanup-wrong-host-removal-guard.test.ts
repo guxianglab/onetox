@@ -7,7 +7,7 @@ import type { ExecutionHostId } from '../../../../../shared/execution-host/execu
 
 const NOW = 1_700_000_000_000
 const HOST_A_HOST_ID: ExecutionHostId = 'local'
-const HOST_B_HOST_ID: ExecutionHostId = 'ssh:ssh-1'
+const HOST_B_HOST_ID: ExecutionHostId = 'runtime:ssh-1'
 
 const mockApi = {
   worktrees: {

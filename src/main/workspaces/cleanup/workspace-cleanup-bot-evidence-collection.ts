@@ -1,5 +1,5 @@
 // Pass-level bot evidence preparation for workspace cleanup (orchestration, bot-items, and potential-bot gating).
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import type { WorkspaceCleanupEvaluationInput } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
@@ -35,7 +35,6 @@ import {
   type BotItemsCleanupHolds
 } from './workspace-cleanup-bot-holds'
 import { readLocalWorktreeMeta } from './workspace-cleanup-bot-ownership'
-import { readWorkspaceCleanupPRVerifiedAt } from '../../ipc/workspace-cleanup/workspace-cleanup-pr-backfill'
 import {
   buildHeldFileWorktreeIds,
   collectWorktreePrItemRefs,
@@ -85,7 +84,7 @@ export function applyBotWorkspaceEvidence(args: {
   botCtx: BotCleanupPostGitContext
   isSharedFolderMember: boolean
 }): WorkspaceCleanupEvaluationInput {
-  const { summary, repo, store, runtime, now, hostInput, botCtx, isSharedFolderMember } = args
+  const { summary, repo, store, now, hostInput, botCtx, isSharedFolderMember } = args
   const botEvidence = evaluateBotWorkspaceEvidence({
     summary,
     repo,
@@ -99,9 +98,7 @@ export function applyBotWorkspaceEvidence(args: {
     heldFileWorktreeIds: botCtx.heldFileWorktreeIds,
     isSharedFolderMember,
     ownInstallationId: botCtx.ownInstallationId,
-    now,
-    readPrVerifiedAt: (targetRepo, branch, prNumber) =>
-      readWorkspaceCleanupPRVerifiedAt({ store, runtime, repo: targetRepo, branch, prNumber })
+    now
   })
   const meta = readLocalWorktreeMeta(store, summary.worktreeId)
   const orch =
@@ -227,7 +224,7 @@ export async function collectBotCleanupPostGitContext(args: {
   preGit: BotCleanupPreGitContext
 }): Promise<BotCleanupPostGitContext> {
   const { store, runtime, repos, summaries, anyGeneralRuleEnabled, preGit } = args
-  const prCache = store.getGitHubCache().pr
+  const prCache = {}
   const shouldReadBotItems = anyGeneralRuleEnabled || preGit.potentialBotIds.size > 0
   if (!shouldReadBotItems) {
     return {

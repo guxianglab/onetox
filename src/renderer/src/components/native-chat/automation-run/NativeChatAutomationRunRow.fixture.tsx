@@ -204,13 +204,13 @@ export const couldNotStartAgentTooOld = defineFixture({
     row({
       run: scheduledRun,
       state: 'not-started',
-      error: 'Your Hermes CLI on this computer is 0.20.5. Chats need 0.23.0 or newer.',
+      error: 'Your dsh CLI on this computer is 0.20.5. Chats need 0.23.0 or newer.',
       refusal: {
         code: 'structured_agent_session_unsupported',
         details: {
           reason: 'hostUnsupported',
           agentInstallation: {
-            agent: 'hermes',
+            agent: 'dsh',
             installedVersion: '0.20.5',
             minimumVersion: '0.23.0'
           }
@@ -234,14 +234,11 @@ const OWNER_AGENT: Bot = {
   hostId: 'local',
   folder: 'bot',
   folderWorkspaceId: 'bot',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'chat-1',
   createdAt: 1,
   updatedAt: 1

@@ -19,7 +19,6 @@ import {
   sessionWorkerRestingLabel,
   type SessionWorkerLook
 } from '@/lib/orchestration-session-worker-status'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { useAppStore } from '@/store'
 import { formatNativeChatDuration } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import {
@@ -250,7 +249,7 @@ export function useWorkerStop(
   return { stopping, stop }
 }
 
-/** A worker's hover card: its agent, result, chat, workspace and branch; `title` first where the
+/** A worker's hover card: its agent, result, chat and workspace; `title` first where the
  *  surface that opened it could not show the whole title. */
 export function WorkerActivityDetails({
   title,
@@ -273,9 +272,6 @@ export function WorkerActivityDetails({
   const workspace = useAppStore((state) =>
     workspaceId ? selectOrchestrationWorkerWorkspaceLabel(state, workspaceId) : null
   )
-  const branch = useAppStore((state) =>
-    workspaceId ? (findWorktreeById(state, workspaceId)?.branch ?? null) : null
-  )
   const agent = agentId && isTuiAgent(agentId) ? getAgentLabel(agentId) : null
   return (
     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
@@ -289,7 +285,6 @@ export function WorkerActivityDetails({
       {workspace ? (
         <Detail label={t('bots.activity.workspace', 'Workspace')} value={workspace} />
       ) : null}
-      {branch ? <Detail label={t('bots.activity.branch', 'Branch')} value={branch} /> : null}
       {origin && !chat ? (
         <dd className="col-span-2 truncate text-muted-foreground">{origin}</dd>
       ) : null}

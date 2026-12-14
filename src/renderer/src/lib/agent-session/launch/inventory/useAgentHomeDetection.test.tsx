@@ -21,7 +21,7 @@ it('scans a remote host with a cached agent list exactly once across repeated vi
       [WORKSPACE]: [{ id: 'g1', worktreeId: WORKSPACE, activeTabId: null, tabOrder: [] }]
     },
     activeGroupIdByWorktree: { [WORKSPACE]: 'g1' },
-    runtimeDetectedAgentIds: { [getRuntimeAgentInventoryKey(ENV, WORKSPACE)]: ['claude'] },
+    runtimeDetectedAgentIds: { [getRuntimeAgentInventoryKey(ENV, WORKSPACE)]: ['opencode'] },
     refreshRuntimeDetectedAgents: refresh,
     ensureRuntimeDetectedAgents: ensure
   })

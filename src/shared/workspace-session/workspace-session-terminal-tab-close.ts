@@ -5,7 +5,6 @@ import type {
   WorkspaceVisibleTabType
 } from '../workspace-layout/tab-groups/tab-types'
 import type { WorkspaceSessionState } from './workspace-session-state-types'
-import { forgetDesktopRelayKeys } from './desktop-relay-ownership'
 
 export type WorkspaceSessionTerminalTabCloseResult = {
   session: WorkspaceSessionState
@@ -72,10 +71,6 @@ function collectTabPtyIds(
   }
   for (const ptyId of Object.values(session.terminalLayoutsByTabId[tabId]?.ptyIdsByLeafId ?? {})) {
     ids.add(ptyId)
-  }
-  const remoteSessionId = session.remoteSessionIdsByTabId?.[tabId]
-  if (remoteSessionId) {
-    ids.add(remoteSessionId)
   }
   return ids
 }
@@ -238,8 +233,7 @@ export function closeTerminalTabInWorkspaceSession(
   const nextLayout = pruneGroupLayout(session.tabGroupLayouts?.[worktreeId], validGroupIds)
 
   const next: WorkspaceSessionState = {
-    // A closed tab's relay id stays gone even if a window still sends it.
-    ...forgetDesktopRelayKeys(session, [tabId]),
+    ...session,
     tabsByWorktree: {
       ...session.tabsByWorktree,
       [worktreeId]: (session.tabsByWorktree[worktreeId] ?? []).filter((tab) => tab.id !== tabId)
@@ -252,12 +246,10 @@ export function closeTerminalTabInWorkspaceSession(
     tabGroups: { ...session.tabGroups, [worktreeId]: nextGroups },
     tabGroupLayouts: { ...session.tabGroupLayouts },
     activeGroupIdByWorktree: { ...session.activeGroupIdByWorktree },
-    remoteSessionIdsByTabId: { ...session.remoteSessionIdsByTabId },
     sleepingAgentSessionsByPaneKey: { ...session.sleepingAgentSessionsByPaneKey }
   }
   delete next.terminalLayoutsByTabId[tabId]
   delete next.localOnlyScrollbackByTabId?.[tabId]
-  delete next.remoteSessionIdsByTabId![tabId]
   if (nextLayout) {
     next.tabGroupLayouts![worktreeId] = nextLayout
   } else {

@@ -118,7 +118,7 @@ export async function deleteCheckedWorkspace(args: {
     const queryFor = (orchestrationSnapshot: BotOrchestrationSnapshot) =>
       collectWorktreeBotItemsCleanupQuery({
         store,
-        prCache: store.getGitHubCache().pr,
+        prCache: {},
         worktrees: [workspace.ref],
         repos: new Map([[repoId, workspace.repo]]),
         orchestrationSnapshot

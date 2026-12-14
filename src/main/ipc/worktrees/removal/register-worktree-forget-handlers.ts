@@ -38,11 +38,6 @@ import {
   preservedBranchCleanupByScope
 } from './preserved-branch-cleanup'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'
-import {
-  assertWslMoveProjectWritable,
-  assertWslMoveRepoWritable,
-  isWslMoveSourceHost
-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { teardownStops } from '../../../runtime/workspaces/removal/owned-session-teardown-policy'
 
 export function registerWorktreeForgetHandlers(
@@ -65,11 +60,6 @@ export function registerWorktreeForgetHandlers(
         )
       }
       const repo = repoOwner.kind === 'resolved' ? repoOwner.repo : undefined
-      if (repo) {
-        assertWslMoveRepoWritable(store, repo)
-      } else if (isWslMoveSourceHost(args.hostId)) {
-        assertWslMoveProjectWritable(store, { repoId })
-      }
       // Match removal's repo-first coalescing key; metadata identifies only ownerless forgets.
       const inFlightKey = getWorktreeRemovalInFlightKey(
         args.worktreeId,
@@ -107,12 +97,11 @@ export function registerWorktreeForgetHandlers(
           args.hostId
         )
         const ownerHost = parseExecutionHostId(ownerHostId)
-        const externalHost = ownerHost?.kind === 'ssh' || ownerHost?.kind === 'runtime'
+        const externalHost = ownerHost?.kind === 'runtime'
         // Off-host teardown must never include same-ID local inventory.
         await killAllProcessesForWorktree(args.worktreeId, {
           runtime,
           resolvedWorktreeId: args.worktreeId,
-          ...(ownerHost?.kind === 'ssh' ? { resolvedConnectionId: ownerHost.targetId } : {}),
           ...(ownerHost?.kind === 'runtime'
             ? { resolvedRuntimeEnvironmentId: ownerHost.environmentId }
             : {}),
@@ -182,7 +171,6 @@ export function registerWorktreeForgetHandlers(
       if (!repo) {
         throw new Error(`Repo not found: ${repoId}`)
       }
-      assertWslMoveRepoWritable(store, repo)
       if (isFolderRepo(repo)) {
         throw new Error(FOLDER_WORKSPACE_MESSAGE)
       }

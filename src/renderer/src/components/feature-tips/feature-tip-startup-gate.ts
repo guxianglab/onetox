@@ -5,7 +5,6 @@ import {
   type FeatureTipId,
   type FeatureTipSeenId
 } from '../../../../shared/feature-education/feature-tips'
-import { resolveAiVaultSearchSettings } from '../../../../shared/ai-vault/search/ai-vault-search-settings'
 import { isBotsEnabled } from '../../../../shared/bots-switch'
 import type { CliInstallStatus } from '../../../../shared/cli/cli-install-types'
 import type { FeatureInteractionState } from '../../../../shared/feature-education/interactions/feature-interactions'
@@ -26,18 +25,8 @@ export function isCliFeatureTipCompleted(status: CliInstallStatus): boolean {
 }
 
 export type FeatureTipSettings = {
-  voice?: GlobalSettings['voice']
-  aiVaultSearch?: GlobalSettings['aiVaultSearch']
   botsEnabled?: GlobalSettings['botsEnabled']
   telemetry?: GlobalSettings['telemetry']
-}
-
-export function isSessionSearchFeatureTipCompleted(
-  settings: FeatureTipSettings | null | undefined,
-  webClient: boolean
-): boolean {
-  // Why: the browser client cannot index transcripts, so there is nothing to turn on.
-  return webClient || resolveAiVaultSearchSettings(settings).enabled
 }
 
 /** Bots are on and this client can make one; a paired web client cannot list or create bots. */
@@ -66,8 +55,10 @@ export function getPendingFeatureTips(args: {
     telemetry: args.settings?.telemetry,
     completedTipIds: getCompletedFeatureTipIds({
       cliInstalled: args.cliInstalled,
-      voiceDictationEnabled: args.settings?.voice?.enabled === true,
-      sessionSearchTipCompleted: isSessionSearchFeatureTipCompleted(args.settings, args.webClient),
+      // Why: voice dictation and session search no longer exist, so their tips can never
+      // be completed by use; marking them completed keeps them from surfacing.
+      voiceDictationEnabled: true,
+      sessionSearchTipCompleted: true,
       chatUiLaunchTipCompleted:
         args.webClient ||
         args.chatUiLaunchTipVariant === 'none' ||

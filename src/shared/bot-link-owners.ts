@@ -49,13 +49,10 @@ export function stampBotLinkOwners(
   return {
     ...next,
     ...(next.slackApps ? { slackApps } : {}),
-    slack: slackApps[0] ?? null,
     ...(next.linearWorkspaces ? { linearWorkspaces } : {}),
-    linear: linearWorkspaces[0] ?? null,
     ...(next.discordServers ? { discordServers } : {}),
     ...(next.telegramBots ? { telegramBots } : {}),
-    ...(next.larkApps ? { larkApps } : {}),
-    github: next.github ? stamp(next.github, previous.github ?? undefined) : null
+    ...(next.larkApps ? { larkApps } : {})
   }
 }
 
@@ -66,7 +63,6 @@ export function botLinkOwners(bot: Bot): (string | null)[] {
     ...botLinearWorkspaces(bot),
     ...botDiscordServers(bot),
     ...botTelegramBots(bot),
-    ...botLarkApps(bot),
-    ...(bot.github ? [bot.github] : [])
+    ...botLarkApps(bot)
   ].map((link) => link.ownerUserId ?? null)
 }

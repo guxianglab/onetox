@@ -105,7 +105,7 @@ describe('a linked automation ending', () => {
     const automation = store.createAutomation({
       name: `PR ${PR}`,
       prompt: 'Read the PR fresh.',
-      agentId: 'claude',
+      agentId: 'opencode',
       projectId: 'r1',
       workspaceMode: 'existing',
       workspaceId: 'r1::wt1',
@@ -484,7 +484,7 @@ describe('a linked automation ending', () => {
     const recurring = store.createAutomation({
       name: 'Hourly PR check',
       prompt: 'Check PR state.',
-      agentId: 'claude',
+      agentId: 'opencode',
       projectId: 'r1',
       workspaceMode: 'existing',
       workspaceId: 'r1::wt1',

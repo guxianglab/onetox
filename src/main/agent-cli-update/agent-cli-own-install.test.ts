@@ -42,7 +42,7 @@ describe('a Windows .cmd on PATH', () => {
     ['codex.cmd', /node_modules\\@openai\\codex\\bin\\codex\.js$/]
   ])('%s resolves to the package file its shim runs', async (shim, installed) => {
     resolveCliCommandAsync.mockResolvedValue(join(dir, shim))
-    const cli = await findOwnAgentCli('claude', {})
+    const cli = await findOwnAgentCli('opencode', {})
     expect(cli?.program).toBe(join(dir, shim))
     expect(cli?.realPath).toMatch(installed)
   })
@@ -50,6 +50,6 @@ describe('a Windows .cmd on PATH', () => {
   // A hand-written wrapper around a native claude.exe updates with it.
   it('keeps a wrapper that is not a package shim', async () => {
     resolveCliCommandAsync.mockResolvedValue(join(dir, 'wrapper.cmd'))
-    expect((await findOwnAgentCli('claude', {}))?.realPath).toBe(join(dir, 'wrapper.cmd'))
+    expect((await findOwnAgentCli('opencode', {}))?.realPath).toBe(join(dir, 'wrapper.cmd'))
   })
 })

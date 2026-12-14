@@ -1,8 +1,8 @@
 import type { QualifiedFolderHostState } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import {
+  getConnectionExecutionHostId,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId,
   type ParsedExecutionHost
 } from '../../../../../shared/execution-host/execution-host'
@@ -147,7 +147,6 @@ export function getRuntimeEnvironmentIdForFolderWorkspace(
   }
   if (
     parsed?.kind === 'local' ||
-    parsed?.kind === 'ssh' ||
     folderWorkspace?.connectionId?.trim() ||
     projectGroup?.connectionId?.trim()
   ) {
@@ -242,7 +241,9 @@ export function getExecutionHostIdForFolderWorkspace(
   }
   const connectionId = folderWorkspace?.connectionId?.trim() || projectGroup?.connectionId?.trim()
   if (connectionId) {
-    return toSshExecutionHostId(connectionId)
+    // A legacy connectionId names an SSH target this build no longer serves: the unresolved-owner
+    // sentinel keeps the row unroutable instead of executing it on this machine.
+    return getConnectionExecutionHostId(connectionId)
   }
   if (preferredHostId && folderWorkspace) {
     return preferredHostId

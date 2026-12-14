@@ -18,8 +18,6 @@ type WorktreeJumpPaletteFilterInput = Pick<
   WorktreeJumpPaletteStoreState,
   | 'repos'
   | 'settings'
-  | 'sshTargetLabels'
-  | 'sshConnectionStates'
   | 'runtimeEnvironments'
   | 'runtimeStatusByEnvironmentId'
   | 'workspaces'
@@ -32,8 +30,6 @@ type WorktreeJumpPaletteFilterInput = Pick<
 export function useWorktreeJumpPaletteFilter({
   repos,
   settings,
-  sshTargetLabels,
-  sshConnectionStates,
   runtimeEnvironments,
   runtimeStatusByEnvironmentId,
   workspaces,
@@ -57,8 +53,6 @@ export function useWorktreeJumpPaletteFilter({
             executionHostId: getPaletteWorktreeExecutionHostId(workspace)
           }))
         ],
-        sshTargetLabels,
-        sshConnectionStates,
         settings,
         runtimeEnvironments,
         runtimeStatusByEnvironmentId,
@@ -67,8 +61,6 @@ export function useWorktreeJumpPaletteFilter({
     [
       repos,
       workspaces,
-      sshTargetLabels,
-      sshConnectionStates,
       settings,
       runtimeEnvironments,
       runtimeStatusByEnvironmentId,

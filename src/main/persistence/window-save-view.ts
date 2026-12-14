@@ -158,9 +158,7 @@ export type ReconnectFactsFor = (
 ) => ShutdownReconnectFacts
 
 const RECONNECT_FACT_FIELDS = [
-  'activeWorktreeIdsOnShutdown',
-  'remoteSessionIdsByTabId',
-  'activeConnectionIdsAtShutdown'
+  'activeWorktreeIdsOnShutdown'
 ] as const satisfies readonly (keyof ShutdownReconnectFacts)[]
 
 function withReconnectFacts<T extends WorkspaceSessionPatch>(

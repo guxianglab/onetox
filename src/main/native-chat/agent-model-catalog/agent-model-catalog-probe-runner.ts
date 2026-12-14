@@ -1,4 +1,3 @@
-import type { ClaudeBackgroundFailedExit } from '../../../shared/text-generation/launch/claude-background-run-isolation'
 import type { ProviderProcessSpawner } from '../../provider-process/provider-process-spawn'
 import { StringDecoder } from 'node:string_decoder'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
@@ -28,12 +27,15 @@ export type AgentModelCatalogProbeFailure =
   | 'spawn'
   | 'stopped'
 
+/** A completed non-zero probe exit with its streams, kept for diagnosis copy. */
+type ProbeFailedExit = { exitCode: number | null; stdout: string; stderr: string }
+
 export class AgentModelCatalogProbeError extends Error {
   constructor(
     message: string,
     readonly reason: AgentModelCatalogProbeFailure,
     readonly executableMissing = false,
-    readonly failedExit?: ClaudeBackgroundFailedExit
+    readonly failedExit?: ProbeFailedExit
   ) {
     super(message)
     this.name = 'AgentModelCatalogProbeError'
@@ -120,7 +122,7 @@ async function runAgentModelCatalogListingOnce(
       const fail = (
         message: string,
         reason: AgentModelCatalogProbeFailure,
-        failedExit?: ClaudeBackgroundFailedExit
+        failedExit?: ProbeFailedExit
       ): void =>
         reject(
           withLostProviderOutcome(

@@ -1,7 +1,6 @@
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   parseRoutableExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -13,11 +12,8 @@ import { searchKeywordTranslator } from '../../search/settings-search-keywords'
 export function resolveRepoWorkspaceCleanupOwner(
   repo: Pick<Repo, 'connectionId' | 'executionHostId'>
 ): RuntimeClientTarget | null {
-  const parsed =
-    getRepoSshConnectionId(repo) === null
-      ? parseRoutableExecutionHostId(getRepoExecutionHostId(repo))
-      : null
-  return !parsed || parsed.kind === 'ssh'
+  const parsed = parseRoutableExecutionHostId(getRepoExecutionHostId(repo))
+  return !parsed
     ? null
     : parsed.kind === 'runtime'
       ? { kind: 'environment', environmentId: parsed.environmentId }

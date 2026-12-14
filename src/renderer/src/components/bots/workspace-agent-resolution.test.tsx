@@ -93,7 +93,7 @@ function makeAgent(overrides: Partial<Bot> = {}): Bot {
     hostId: LOCAL_EXECUTION_HOST_ID,
     folder: 'atlas',
     folderWorkspaceId: FOLDER_ID,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -109,9 +109,6 @@ function makeAgent(overrides: Partial<Bot> = {}): Bot {
         homeSessionId: MATE_HOME_SESSION
       }
     ],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: OWNER_HOME_SESSION,
     createdAt: 1,
     updatedAt: 1,
@@ -138,7 +135,7 @@ function makeChatTab(
     sortOrder: 0,
     createdAt: 1,
     executionHostId: LOCAL_EXECUTION_HOST_ID,
-    agentSessionAgent: 'claude',
+    agentSessionAgent: 'opencode',
     ...overrides
   }
 }
@@ -278,7 +275,7 @@ async function enterTeammateViewWithChats(
     id: `agent-session:${sessionId}`,
     sessionId,
     title,
-    agent: 'claude',
+    agent: 'opencode',
     isActive,
     ...(isPinned ? { isPinned: true } : {})
   })
@@ -529,7 +526,7 @@ describe('workspace-scoped agent resolution', () => {
               : ''
           return {
             ok: true,
-            result: { ok: true, sessionId, workspaceId: VIEW, agent: 'claude', readable: true }
+            result: { ok: true, sessionId, workspaceId: VIEW, agent: 'opencode', readable: true }
           }
         }
         return { ok: true, result: {} }
@@ -606,7 +603,10 @@ describe('workspace-scoped agent resolution', () => {
               excludedTabId={null}
               menuOpen
               menuOptions={[]}
-              botHome={{ bot: agentInView, agents: [{ agent: 'claude' }, { agent: 'codex' }] }}
+              botHome={{
+                bot: agentInView,
+                agents: [{ agent: 'opencode' }, { agent: 'opencode2' }]
+              }}
               onOpenDefaultTerminal={() => {}}
               onOpenEntry={async () => {}}
               onSelectMenuOption={() => {}}
@@ -624,13 +624,13 @@ describe('workspace-scoped agent resolution', () => {
         })
       )
       const envCountBeforeSidePicker = envCalls.length
-      fireEvent.change(picker.getByRole('combobox'), { target: { value: 'Codex' } })
+      fireEvent.change(picker.getByRole('combobox'), { target: { value: 'OpenCode 2' } })
       fireEvent.click(await picker.findByRole('option', { name: /New Codex Chat/i }))
       await vi.waitFor(() =>
         expect(envCalls.slice(envCountBeforeSidePicker)).toContainEqual({
           selector: VIEW_ENV_ID,
           method: 'bots.session.start',
-          params: { agent: 'codex', botId: AGENT_ID }
+          params: { agent: 'opencode2', botId: AGENT_ID }
         })
       )
       picker.unmount()
@@ -825,7 +825,7 @@ describe('workspace-scoped agent resolution', () => {
 
     const beforeSideIndex = calls.length
     act(() => {
-      result.current.startSideChat('codex')
+      result.current.startSideChat('opencode2')
     })
     await vi.waitFor(() =>
       expect(calls.slice(beforeSideIndex)).toContainEqual({

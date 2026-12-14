@@ -3,7 +3,6 @@ import type { PullRequestLinkedIssue } from '../../shared/source-control/ai/gene
 import { isLinkedIssueNumber } from '../../shared/source-control/ai/recipes/source-control-ai-action-variables'
 import type { WorkspaceLinkedItem } from '../../shared/worktree/types'
 import type { GitRuntimeOptions } from '../git/command-runner/git-runtime-options'
-import { getIssue as getGitHubIssue } from '../github/issues/issues'
 
 export type PullRequestLinkedIssueMeta = {
   linkedIssue?: number | null
@@ -17,7 +16,7 @@ function inferIssueProvider(
   meta: PullRequestLinkedIssueMeta,
   provider?: HostedReviewProvider | null
 ): 'github' | 'gitlab' | null {
-  if (provider === 'github' || provider === 'gitlab') {
+  if (provider === 'gitlab') {
     return provider
   }
   if (provider) {
@@ -55,22 +54,15 @@ export async function loadPullRequestLinkedIssue(args: {
     return null
   }
   const provider = inferIssueProvider(args.meta, args.provider)
-  const number =
-    provider === 'github'
-      ? args.meta.linkedIssue
-      : provider === 'gitlab'
-        ? args.meta.linkedGitLabIssue
-        : null
-  if (!provider || !isLinkedIssueNumber(number)) {
+  const number = provider === 'gitlab' ? args.meta.linkedGitLabIssue : null
+  // GitHub issues cannot be loaded without the removed forge client; GitLab issues stay available.
+  if (!provider || provider === 'github' || !isLinkedIssueNumber(number)) {
     return null
   }
 
-  const issue =
-    provider === 'github'
-      ? await getGitHubIssue(args.repoPath, number, args.connectionId, args.localGitOptions)
-      : await (
-          await import('../gitlab/issues/gitlab-issue-queries')
-        ).getIssue(args.repoPath, number, args.connectionId, args.localGitOptions)
+  const issue = await (
+    await import('../gitlab/issues/gitlab-issue-queries')
+  ).getIssue(args.repoPath, number, args.connectionId, args.localGitOptions)
 
   return {
     provider,

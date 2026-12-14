@@ -3,7 +3,7 @@ import { Activity, Files, GitBranch, ListChecks, Lock, Plug, SquareStack } from 
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
-import type { CheckStatus } from '../../../../shared/github/pull-requests/pull-request-types'
+import type { CheckStatus } from '../../../../shared/source-control/hosted-review/pull-request-types'
 import type { ActivityBarItem } from './activity-bar/activity-bar-buttons'
 import { getTopActivityBarLayout } from './activity-bar/activity-bar-overflow'
 import { getPluginPanelActivityItems } from './plugin-panels/plugin-panel-activity-items'
@@ -145,7 +145,7 @@ const BOT_PAGE_ITEMS_WITH_PLUGIN = getVisibleRightSidebarActivityItems(
       }
     ]).map((item) => ({ ...item, labeledTab: true }))
   ],
-  { isFolder: true, isFolderWorkspace: true, hasRemoteHost: false, isBot: true }
+  { isFolder: true, isFolderWorkspace: true, isBot: true }
 )
 
 export const withPluginPanel = defineFixture({
@@ -211,7 +211,7 @@ const BOT_PAGE_ITEMS_WITH_SEVEN_PLUGINS = getVisibleRightSidebarActivityItems(
       }))
     ).map((item) => ({ ...item, labeledTab: true }))
   ],
-  { isFolder: true, isFolderWorkspace: true, hasRemoteHost: false, isBot: true }
+  { isFolder: true, isFolderWorkspace: true, isBot: true }
 )
 
 export const pluginPanelOpenFromMore = defineFixture({

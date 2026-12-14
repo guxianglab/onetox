@@ -2,7 +2,6 @@
 // link away. Drawn in place of the saved row, so the URL is never folded away.
 import React, { useId, useState } from 'react'
 import { ChevronRight, Webhook } from 'lucide-react'
-import { GoogleSetupReceipt } from '@/components/bots/google/setup-cards/GoogleSetupCardParts'
 import { useWebhookActions } from '@/components/bots/webhooks/use-webhook-actions'
 import {
   usePendingWebhookSummary,
@@ -129,9 +128,12 @@ export function NativeChatWebhookSetupCard({
         ) : null}
       </NativeChatCardFrame>
       {copied ? (
-        <GoogleSetupReceipt
-          text={t('components.native-chat.webhookSetup.copiedReceipt', '✓ URL copied')}
-        />
+        <p
+          className="mt-2 inline-flex items-center gap-1 rounded-md bg-copy-receipt-surface/10 px-2 py-1 text-xs font-medium text-copy-receipt dark:text-copy-receipt-dark"
+          role="status"
+        >
+          {t('components.native-chat.webhookSetup.copiedReceipt', '✓ URL copied')}
+        </p>
       ) : null}
     </div>
   )

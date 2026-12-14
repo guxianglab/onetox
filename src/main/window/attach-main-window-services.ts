@@ -2,7 +2,6 @@ import { ipcMain, nativeTheme, type BrowserWindow, type IpcMainInvokeEvent } fro
 
 // oxlint-disable-next-line no-restricted-imports -- application handlers installed here move with the IPC registry, not the native window
 import type { Store } from '../persistence/loading-store/store'
-import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
 import {
   acknowledgePendingTccPromptNotice,
   consumePendingTccPromptNotice,
@@ -21,28 +20,19 @@ import type {
   PrepareCodexSessionResume
 } from '../ipc/pty/host-env/types'
 import { registerLazyDaemonManagementHandlers } from '../ipc/pty/ipc/lazy-pty-management-ipc'
-import { registerSshHandlers } from '../ipc/ssh/ssh'
 import { browserManager } from '../browser/guest-lifecycle/manager/browser-manager'
 import {
   hasSystemMediaAccess,
   requestSystemMediaAccess
 } from '../browser/site-settings/permissions/browser-media-access'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { hasWorkingUpdateAgents } from '../updater/lifecycle/update-agent-activity'
 import type { RuntimeWorktreeLifecycleEvent } from '../runtime/workspaces/lifecycle/worktree-lifecycle-event'
-import type {
-  PreQuitCleanupFailureMode,
-  UpdateInstallMode
-} from '../updater/lifecycle/updater-state'
 import { listLiveDaemonPtyIds } from '../daemon/providers/lifecycle/daemon-provider-state'
-import type { ClaudeRuntimeAuthPreparation } from '../claude-accounts/runtime-auth/runtime-auth-types'
-import type { ClaudeAccountSelectionTarget } from '../claude-accounts/selection/runtime-selection'
 import {
   scheduleWorktreeBaseDirectoryWatcherSync,
   setWorktreeBaseDirectoryWatcherSyncContext
 } from '../ipc/worktrees/creation/worktree-base-directory-watcher'
 import { startLazyFolderRepoGitUpgradeWatch } from '../ipc/worktrees/listing/lazy-folder-repo-git-upgrade'
-import { scheduleMainWindowAutoUpdaterSetup } from '../updater/lifecycle/main-window-updater'
 import { registerRuntimeWindowLifecycle } from './runtime-window-lifecycle'
 import { registerDroppedPathPreparation } from './file-drop/dropped-path-preparation-ipc'
 import { isPluginFramePermissionRequest } from './security/host-frame-permission-policy'
@@ -56,14 +46,9 @@ let activeTccPromptHandlerToken: number | null = null
 export async function attachMainWindowServices(
   mainWindow: BrowserWindow,
   store: Store,
-  nativeSettings: NativeSettingsProjection,
   runtime: OrcaRuntimeService,
   getSelectedCodexHomePath?: GetSelectedCodexHomePath,
-  prepareClaudeAuth?: (
-    target?: ClaudeAccountSelectionTarget
-  ) => Promise<ClaudeRuntimeAuthPreparation>,
   options?: {
-    deferSshInitialization?: boolean
     hostInitialization?: Promise<void>
     prepareCodexSessionResume?: PrepareCodexSessionResume
     awaitLocalPtyStartup?: () => Promise<void>
@@ -73,9 +58,6 @@ export async function attachMainWindowServices(
     isRecoveryReloadInFlight?: (webContentsId: number) => boolean
     onCodexHomePtySpawned?: (args: CodexHomePtySpawnedLifecycleArgs) => void
     onPtyExit?: (id: string, exitSequence: number) => void
-    onBeforeUpdateQuit?: () => void | Promise<void>
-    onBeforeUpdateQuitFailure?: PreQuitCleanupFailureMode
-    updateInstallMode?: UpdateInstallMode
     isServeMode?: boolean
     onWorktreeLifecycle?: (event: RuntimeWorktreeLifecycleEvent) => void
   }
@@ -104,7 +86,7 @@ export async function attachMainWindowServices(
     runtime,
     getSelectedCodexHomePath,
     () => store.getSettings(),
-    prepareClaudeAuth,
+    undefined,
     store,
     {
       prepareCodexSessionResume: options?.prepareCodexSessionResume,
@@ -153,19 +135,6 @@ export async function attachMainWindowServices(
   } else {
     void hydrateLocalPty()
   }
-  const sshReady = registerSshHandlers(
-    store,
-    () => mainWindow,
-    runtime,
-    options?.hostInitialization
-  )
-  if (options?.deferSshInitialization) {
-    void sshReady.catch((error: unknown) =>
-      console.warn('[startup] SSH initialization failed:', error)
-    )
-  } else {
-    await sshReady
-  }
   registerDroppedPathPreparation(mainWindow, async () => {
     const [{ ensureStructuredAgentSessionHostUnlessRefused }, { getAgentSessionAttachmentStore }] =
       await Promise.all([
@@ -178,10 +147,6 @@ export async function attachMainWindowServices(
     return getAgentSessionAttachmentStore()
   })
   registerTccPromptNoticeHandlers(mainWindow)
-  scheduleMainWindowAutoUpdaterSetup(mainWindow, nativeSettings, {
-    ...options,
-    hasWorkingAgents: () => hasWorkingUpdateAgents(runtime.getAgentStatusSnapshotFn?.() ?? [])
-  })
   registerRuntimeWindowLifecycle(mainWindow, runtime)
 
   installPluginDesktopFrameServices(mainWindow, store)

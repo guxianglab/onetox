@@ -94,7 +94,7 @@ describe('Task Folder roots in registered worktree authorization', () => {
     worktreeMeta[`anchor::${repo.path}::workspace:11111111-1111-1111-1111-111111111111`] = {
       ...baseMeta,
       taskFolderRoot: remoteRoot,
-      hostId: 'ssh:devbox'
+      hostId: 'runtime:devbox'
     }
     const store = fixture()
 

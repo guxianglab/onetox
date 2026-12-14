@@ -8,8 +8,6 @@ import { applyCommandToSession } from '../persistence/terminal-topology/pane-adm
 import type { PersistedUIState } from '../../shared/orca-profiles/persisted-ui-state-types'
 import type { WorkspaceSessionState } from '../../shared/workspace-session/workspace-session-state-types'
 import type { Store } from '../persistence/loading-store/store'
-import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
-import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { windowViewSaveForMain, type ReconnectFactsFor } from '../persistence/window-save-view'
 import {
   parseWindowViewRecord,
@@ -17,61 +15,12 @@ import {
 } from '../../shared/workspace-layout/persistence/window-view-record'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import { formatShutdownCheckpointFailureReason } from '../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
-import type { DesktopRelayWrite } from '../../shared/workspace-session/desktop-relay-write'
-import { windowSaveKeepingRelayOwnership } from '../persistence/window-save-relay-ownership'
 import { windowSessionWrite, withoutTeammateWindowView } from '../persistence/window-session-write'
-import { applyDesktopRelayWrite } from '../../shared/workspace-session/desktop-relay-ownership'
 
 export type RendererShutdownCapture = {
   /** `view`: on main-owned layouts, the window's view record of the partition (its saves carry no layout fields). */
   sessions: { state: WorkspaceSessionState; hostId?: ExecutionHostId; view?: unknown }[]
   ui: Partial<PersistedUIState>
-  /** A window that sends relay ids by ownership leaves them out of `sessions` and sends them here. */
-  desktopRelays?: DesktopRelayWrite['hosts']
-}
-
-/** Each partition to stage with the window's relay ids applied by ownership, so both commit together. */
-function sessionsWithDesktopRelays(
-  store: Store,
-  capture: RendererShutdownCapture
-): { state: WorkspaceSessionState; hostId?: ExecutionHostId; view?: unknown }[] {
-  if (!capture.desktopRelays) {
-    return capture.sessions.map(({ state, hostId, view }) => ({
-      state: windowSaveKeepingRelayOwnership(store.getWorkspaceSession(hostId), state, 'set'),
-      hostId,
-      view
-    }))
-  }
-  const relaysByHost = new Map(capture.desktopRelays.map((host) => [host.hostId, host]))
-  const staged = capture.sessions.map(({ state, hostId, view }) => ({
-    hostId,
-    view,
-    resolved: normalizeExecutionHostId(hostId) ?? LOCAL_EXECUTION_HOST_ID,
-    state: windowSaveKeepingRelayOwnership(store.getWorkspaceSession(hostId), state, 'set', {
-      relays: 'separate'
-    })
-  }))
-  // No legacy adoption here: the snapshot may move rows the stored partitions still place elsewhere.
-  const withRelays: { state: WorkspaceSessionState; hostId?: ExecutionHostId; view?: unknown }[] =
-    staged.map(({ state, hostId, resolved, view }) => {
-      const relays = relaysByHost.get(resolved)
-      const patch = relays && applyDesktopRelayWrite(state, relays, null).patch
-      return { state: patch ? { ...state, ...patch } : state, hostId, view }
-    })
-  const stagedHosts = new Set(staged.map(({ resolved }) => resolved))
-  const existing = new Set(store.getWorkspaceSessionHostIds())
-  for (const [hostId, relays] of relaysByHost) {
-    if (stagedHosts.has(hostId)) {
-      continue
-    }
-    const stored = store.getWorkspaceSession(hostId)
-    const { patch } = applyDesktopRelayWrite(stored, relays, null)
-    // Never materialize a partition just to record that it holds nothing.
-    if (patch && (existing.has(hostId) || patch.remoteSessionIdsByTabId)) {
-      withRelays.push({ state: { ...stored, ...patch }, hostId })
-    }
-  }
-  return withRelays
 }
 
 export type ShutdownCheckpointResult = { ok: boolean }
@@ -163,13 +112,9 @@ export function createRendererShutdownCheckpointService(
   return {
     stage(capture) {
       try {
-        // A window a WSL move rewrote under is stale; main reloads it and keeps what is on disk.
-        const sessions = isWslMoveWindowWriteHeld() ? [] : sessionsWithDesktopRelays(store, capture)
-        for (const { state: windowState, hostId, view } of sessions) {
+        for (const { state: windowState, hostId, view } of capture.sessions) {
           // The same boundary as every window save: no teammates' partition, no view's entries.
-          const state =
-            !isFrozenOrcadSourceSessionPartition(store, hostId) &&
-            windowSessionWrite(hostId, windowState, store.getWorkspaceSession(hostId))
+          const state = windowSessionWrite(hostId, windowState, store.getWorkspaceSession(hostId))
           if (state) {
             store.stageWorkspaceSessionBeforeUnload(
               ORCA_LAYOUT_OWNER_IS_MAIN
@@ -186,9 +131,7 @@ export function createRendererShutdownCheckpointService(
             )
           }
         }
-        if (!isWslMoveWindowWriteHeld()) {
-          store.updateUI(capture.ui)
-        }
+        store.updateUI(capture.ui)
       } catch (stagingError) {
         console.error('[app] Failed to stage renderer state before unload:', stagingError)
         // Main's console is not persisted in packaged builds; the renderer toast is the only place users see the cause.

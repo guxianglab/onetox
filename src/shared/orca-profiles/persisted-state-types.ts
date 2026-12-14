@@ -11,13 +11,11 @@ import type { Bot } from '../bot-types'
 import type { BotShareStore } from '../bots/bot-share-store'
 import type { MigrationUnsupportedPtyEntry } from '../agent-status/contracts/agent-status-ipc-payload'
 import type { FeatureInteractionTelemetryBucketState } from '../feature-education/interactions/feature-interactions'
-import type { CodexResetCreditAttemptLedger } from '../agent-accounts/codex/codex-reset-credit-attempt-ledger'
 import type { ChatUiLaunchTipAudience } from '../feature-education/chat-ui-launch-tip-audience'
 import type { DiffComment } from '../file-review/diff-comment-types'
 import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
 import type { WorkspaceKey } from '../workspace/identity/workspace-scope'
 import type { GlobalSettings } from '../settings/global-settings-types'
-import type { IssueInfo, PRInfo } from '../github/pull-requests/pull-request-types'
 import type { OnboardingState } from '../onboarding/onboarding-state-types'
 import type { PersistedUIState } from './persisted-ui-state-types'
 import type { ProjectGroup } from '../project/groups/project-group-types'
@@ -93,10 +91,6 @@ export type PersistedState = {
   crossStoreLineageByChildKey?: Record<string, unknown>
   settings: GlobalSettings
   ui: PersistedUIState
-  githubCache: {
-    pr: Record<string, { data: PRInfo | null; fetchedAt: number }>
-    issue: Record<string, { data: IssueInfo | null; fetchedAt: number }>
-  }
   /** Legacy single-blob session, kept as the canonical 'local' host partition so an app downgrade still reads its workspace. */
   workspaceSession: WorkspaceSessionState
   /** Per-execution-host session partitions for non-'local' hosts (ssh:/runtime:); 'local' stays in workspaceSession so pre-partition builds keep working. */
@@ -143,7 +137,6 @@ export type PersistedState = {
   /** Main-owned telemetry de-dupe marker; never exposed through PersistedUIState. */
   featureInteractionTelemetryBuckets?: FeatureInteractionTelemetryBucketState
   /** Main-owned reset mutation journal. Never expose this through renderer settings APIs. */
-  codexResetCreditAttemptLedger?: CodexResetCreditAttemptLedger
   /** Main-owned, decided once on the first load of the upgrade; never derived from live settings. */
   chatUiLaunchTipAudience?: ChatUiLaunchTipAudience
 }

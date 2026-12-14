@@ -19,8 +19,8 @@ export type EnterpriseDefaultConfig = {
     apiBaseUrl: string | null
   }
   lark: {
-    openApiBaseUrl: string
-    accountsBaseUrl: string
+    openApiBaseUrl: string | null
+    accountsBaseUrl: string | null
     defaultAppId: string | null
   }
   pluginMarketplace: {
@@ -56,10 +56,10 @@ export function getEnterpriseDefaultConfig(
       apiBaseUrl: cleanOptionalValue(env?.ONETOX_GITEA_API_BASE_URL)
     },
     lark: {
-      openApiBaseUrl:
-        cleanOptionalValue(env?.ONETOX_LARK_OPEN_API_BASE_URL) ?? 'https://open.feishu.cn',
-      accountsBaseUrl:
-        cleanOptionalValue(env?.ONETOX_LARK_ACCOUNTS_BASE_URL) ?? 'https://accounts.feishu.cn',
+      // No public Feishu/Lark default: an enterprise deployment that has not configured its
+      // intranet mirror must not silently reach the public cloud (endpoints fail closed).
+      openApiBaseUrl: cleanOptionalValue(env?.ONETOX_LARK_OPEN_API_BASE_URL),
+      accountsBaseUrl: cleanOptionalValue(env?.ONETOX_LARK_ACCOUNTS_BASE_URL),
       defaultAppId: cleanOptionalValue(env?.ONETOX_LARK_APP_ID)
     },
     pluginMarketplace: {

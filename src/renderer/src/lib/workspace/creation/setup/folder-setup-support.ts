@@ -20,10 +20,6 @@ function folderSetupHost(repo: WorkspaceHookOwner | null | undefined): FolderSet
     return { kind: 'known', supported: true }
   }
   const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  // An unserved SSH folder runs no hooks; its files aren't on a host Orca runs scripts on.
-  if (host?.kind === 'ssh') {
-    return { kind: 'known', supported: false }
-  }
   return host?.kind === 'runtime'
     ? { kind: 'runtime', environmentId: host.environmentId }
     : { kind: 'known', supported: true }

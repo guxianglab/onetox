@@ -11,15 +11,11 @@ import type {
 import type { AgentJournalCursor } from '../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentSessionContextUsage } from '../../../shared/agent-session/conversation-context/agent-session-context-usage'
 import type { JournalItemLinkageVisitor } from './journal-store-contracts'
-import type {
-  JournalHistoryItem,
-  JournalHistoryReadOptions,
-  JournalHistoryPrompt
-} from './journal-history-items'
+import type { JournalHistoryItem, JournalHistoryReadOptions } from './journal-history-items'
 import type { JournalReducerState } from './projection/journal-reducer'
 import type { JournalItemEcho } from './projection/journal-item-echo'
 import type { JournalThreadGoalSource } from './projection/journal-thread-goal-source'
-import type { ClaudeJournalSnapshot } from '../../claude/subagents/claude-subagent-journaled-identities'
+export type ClaudeJournalSnapshot = Record<string, unknown>
 import type { JournalInputReader } from './journal-input-reads'
 import type { HostUsageLimitCut } from '../agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import type { JournalStatusState } from './journal-status-state'
@@ -151,11 +147,6 @@ export type AgentSessionJournalReads = {
     itemIds: readonly string[],
     options?: JournalHistoryReadOptions
   ): Promise<readonly JournalHistoryItem[]>
-  claudeHistoryPrompts(
-    sessionId: string,
-    uuids: readonly string[],
-    signal?: AbortSignal
-  ): Promise<readonly JournalHistoryPrompt[]>
   submission(clientMessageId: string): Promise<AgentJournalSubmission | undefined>
   /** `family`: when no send has that id, the current send a queued card of that id was handed over
    *  as (its admission family). */

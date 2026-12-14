@@ -33,7 +33,7 @@ describe('cross-machine peer replies for bot group members', () => {
 
   function openSide(name: string, machine: string, transport?: OrchestrationEnvironmentTransport) {
     const db = new OrchestrationDb(join(dir, `${name}.db`))
-    const runtime = new OrcaRuntimeService(null, undefined, {
+    const runtime = new OrcaRuntimeService(null, {
       orchestrationEnvironmentTransport: transport
     })
     vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
@@ -135,7 +135,7 @@ describe('cross-machine peer replies for bot group members', () => {
           botId: sender.bot.id,
           botName: sender.bot.name,
           avatar: null,
-          agent: 'codex',
+          agent: 'opencode2',
           sessionId: groupSessionId
         }
       ]

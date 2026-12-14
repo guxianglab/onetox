@@ -9,7 +9,6 @@ import {
   advanceDroppedSynchronizedOutputLatch
 } from '../../../../shared/terminal/protocol/escape/terminal-synchronized-output-scan'
 import { redactPtyIdForDiagnostics } from '../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
-import { recordCrashBreadcrumb } from '../../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import { terminalOutputBacklogCapChars } from '../../../../shared/terminal/replay/terminal-scrollback-policy'
 import { isHiddenPtyDeliveryGateEnabled } from './pty-hidden-delivery-gate'
 import type { PendingPtyData } from './pty-pending-data-drain-contract'
@@ -86,11 +85,6 @@ export function dropOversizedPendingPtyData(
     console.error(
       `[pty] dropped ${pending.data.length} buffered chars for ${redactPtyIdForDiagnostics(id)}: renderer not receiving and per-PTY pending cap exceeded; pane will restore from the main-owned snapshot`
     )
-    // Report cap pressure without session IDs, which can contain workspace paths (#2836, #7017).
-    recordCrashBreadcrumb('terminal_pending_output_dropped', {
-      droppedChars: pending.data.length,
-      capChars
-    })
   }
   if (
     isHiddenPtyDeliveryGateEnabled(session.getSettings?.()) &&

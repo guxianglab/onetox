@@ -67,12 +67,12 @@ const liveServiceTier: SessionOptionDescriptor = {
 
 describe('buildHarnessSwitcherChatEntries', () => {
   it('populates live choices on a stub active entry, scoping efforts and Fast/Speed metadata to the current model', () => {
-    const result = buildHarnessSwitcherChatEntries([], 'claude', 'claude', 'high', liveModel, [
+    const result = buildHarnessSwitcherChatEntries([], 'opencode', 'opencode', 'high', liveModel, [
       liveEffort,
       liveFastMode,
       liveServiceTier
     ])
-    const active = result.find((entry) => entry.agent === 'claude')
+    const active = result.find((entry) => entry.agent === 'opencode')
     expect(active?.catalogRead).toBe('settled')
     expect(active?.catalog.origin).toBe('live-session')
     const models = active ? agentPickerModels(active, 'chat') : []
@@ -91,8 +91,8 @@ describe('buildHarnessSwitcherChatEntries', () => {
 
   it('keeps an existing settled host catalog untouched', () => {
     const launcherEntry: AgentPickerEntry = {
-      agent: 'claude',
-      label: 'Claude',
+      agent: 'opencode',
+      label: 'OpenCode',
       rows: [],
       surfaces: ['chat'],
       defaultSurface: 'chat',
@@ -104,14 +104,14 @@ describe('buildHarnessSwitcherChatEntries', () => {
         models: [
           {
             id: 'claude-sonnet-4-6',
-            label: 'Claude Sonnet 4.6 (Catalog)',
+            label: 'OpenCode Sonnet 4.6 (Catalog)',
             isDefault: true,
             supportsFastMode: true,
             efforts: [{ value: 'low', label: 'Low' }]
           },
           {
             id: 'claude-opus-4-6',
-            label: 'Claude Opus 4.6',
+            label: 'OpenCode Opus 4.6',
             isDefault: false,
             efforts: []
           }
@@ -122,8 +122,8 @@ describe('buildHarnessSwitcherChatEntries', () => {
 
     const result = buildHarnessSwitcherChatEntries(
       [launcherEntry],
-      'claude',
-      'claude',
+      'opencode',
+      'opencode',
       'high',
       liveModel,
       [liveEffort, liveFastMode, liveServiceTier]

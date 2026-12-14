@@ -102,7 +102,7 @@ describe('Agent-slept window pane wake', () => {
     })
 
     await waitForWorkerAgentReady(runtime, handle, {
-      agent: 'codex',
+      agent: 'opencode',
       reusesTerminal: true,
       timeoutMs: 5_000
     })

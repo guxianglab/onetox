@@ -14,7 +14,7 @@ import {
   AutomationOwnerConflictError
 } from '../../../shared/automations/ownership/automation-owner-conflict'
 import { findAutomationRepo } from '../../../shared/automations/ownership/automation-repo-target'
-import { parseExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { parseSshExecutionHostTargetId } from '../../../shared/execution-host/execution-host'
 import { areTaskSourceContextsEqual } from '../../../shared/work-items/task-source-context'
 
 /** Verify the original physical target in the same transaction that adopts its registration. */
@@ -53,7 +53,8 @@ export function retainAutomationReselectionContexts(
   ) {
     return false
   }
-  const host = parseExecutionHostId(context.hostId)
+  // Legacy `ssh:` run contexts (the removed host variant) still decode their target in place.
+  const legacySshTargetId = parseSshExecutionHostTargetId(context.hostId)
   const repo = findAutomationRepo(state.repos, context.repoId, context)
   const setups = (state.projectHostSetups ?? []).filter(
     (setup) => setup.id === context.projectHostSetupId && setup.hostId === context.hostId
@@ -65,9 +66,9 @@ export function retainAutomationReselectionContexts(
     !setup ||
     setup.repoId !== context.repoId ||
     setup.path !== context.path ||
-    host?.kind !== 'ssh' ||
+    legacySshTargetId === null ||
     destination.selector.kind !== 'ssh' ||
-    destination.selector.targetId !== host.targetId
+    destination.selector.targetId !== legacySshTargetId
   ) {
     throw new AutomationOwnerConflictError(AUTOMATION_OWNER_CONFLICT_CODES.invalidDestination)
   }

@@ -11,7 +11,6 @@ import {
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { fingerprintRuntimeSshTarget } from '../../ssh/runtime-access/runtime-ssh-target-fingerprint'
 
 export type ListRuntimeEnvironments = () => Promise<
   readonly Pick<KnownRuntimeEnvironment, 'id' | 'orcadDeployment' | 'sshAccess'>[]
@@ -52,9 +51,5 @@ export async function isEditorSshHostForOwner(
   if (getOrcadSshDeployment(environment)) {
     return getManagedOrcadFenceEnvironmentId(target) === environment.id
   }
-  // Edits retain generation, so also pin the settings used to verify SSH access.
-  const access = environment.sshAccess
-  return (
-    !!access?.targetFingerprint && fingerprintRuntimeSshTarget(target) === access.targetFingerprint
-  )
+  return false
 }

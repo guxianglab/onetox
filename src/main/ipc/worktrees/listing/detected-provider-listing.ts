@@ -3,10 +3,7 @@ import {
   snapshotPendingWorktreeRemovals,
   withUnregisteredRemovalCheckouts
 } from '../../../workspaces/removal/worktree-removal-listing'
-import {
-  getRepoDialableSshTargetId,
-  getRepoExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { DetectedWorktreeListResult } from '../../../../shared/worktree/types'
@@ -49,13 +46,8 @@ import { readAllWorktreeMetaForRepo } from '../../../persistence/host-qualified-
 import { classifyWorktreeScanFailure } from '../../../../shared/worktree/catalog/worktree-scan-failure'
 import { scanUntilNotOvertaken, SUPERSEDED_SCAN_RESCANS } from './overtaken-scan-rerun'
 import { withoutInFlightWorktreeCreates } from '../../../workspaces/creation/worktree-create-in-flight'
-import { releaseWslStoppedWorktreeRescan } from '../../../wsl/discovery/wsl-stopped-worktree-rescan-registry'
 import { isUnavailableWorktreeCatalogRoot } from '../../../workspaces/catalog/worktree-catalog-scan-availability'
 import { listUnavailableLocalWorktrees } from './unavailable-local-worktree-listing'
-import {
-  rescanWorktreesWhenWslDistroRuns,
-  wslDistroNotRunningForScanFailure
-} from './wsl-stopped-worktree-listing'
 
 // Partial stores (tests, embedders) may not publish workspace metadata; their listings carry no stamp.
 function readWorkspaceMetadataCursor(store: {
@@ -73,7 +65,7 @@ export async function listDetectedWorktreesForCapturedRepo(
 ): Promise<DetectedWorktreeListResult | { providerAbortStatus: 'canceled' | 'timed-out' } | null> {
   // Unserved SSH ownership permits metadata listing only, never local Git.
   const repoKind = getRepoKind(repo)
-  const connectionId = getRepoDialableSshTargetId(repo)
+  const connectionId = null
   const abortedResult = () =>
     providerAbort?.signal.aborted
       ? ({ providerAbortStatus: providerAbort.status() } as const)
@@ -235,7 +227,6 @@ export async function listDetectedWorktreesForCapturedRepo(
       return await rerunIfOvertaken()
     }
     loggedWorktreeListFailures.delete(`${repo.id}:${repo.path}`)
-    releaseWslStoppedWorktreeRescan(repo.id)
     // Rows describe scan-start generation, which clients order against applied create/remove replies.
     return {
       repoId: repo.id,
@@ -262,23 +253,6 @@ export async function listDetectedWorktreesForCapturedRepo(
     // Retained rows need their scan-failure cause to explain why they are unavailable.
     const unavailableReason = describeWorktreeScanFailure(err)
     const failureKind = classifyWorktreeScanFailure(unavailableReason)
-    // A distro the gate would not start (E9) is expected: keep stored rows and re-list once it runs.
-    const wslDistroStopped = wslDistroNotRunningForScanFailure(err)
-    if (wslDistroStopped) {
-      rescanWorktreesWhenWslDistroRuns(repo.id, wslDistroStopped.distro)
-      return {
-        repoId: repo.id,
-        repoKind,
-        authoritative: false,
-        source: 'metadata-fallback',
-        worktrees: listUnavailableLocalWorktrees(store, repo, readRepoAllMeta()),
-        unavailableReason,
-        failureKind,
-        wslDistroStopped,
-        catalogVersion: getLocalWorktreeCatalogVersion(repo.id),
-        ...(workspaceMetadata ? { workspaceMetadata } : {})
-      }
-    }
     warnOnce(
       loggedWorktreeListFailures,
       `${repo.id}:${repo.path}`,

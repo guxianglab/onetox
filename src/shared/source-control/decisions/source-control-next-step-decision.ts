@@ -1,15 +1,15 @@
 import type { GitConflictOperation } from '../../git/status/git-status-types'
-import type { PRInfo } from '../../github/pull-requests/pull-request-types'
+import type { PRInfo } from '../hosted-review/pull-request-types'
 import {
   resolveGitHubPRMergeState,
   type GitHubPRMergeStateKind
-} from '../../github/pull-requests/merge/pull-request-merge-state'
+} from '../hosted-review/merge/pull-request-merge-state'
 import {
   resolveGitLabMRMergeState,
   type GitLabMRMergeStateInput,
   type GitLabMRMergeStateKind
 } from '../../gitlab/gitlab-mr-merge-state'
-import { resolveGitHubPRStackMergeDecision } from '../../github/pull-requests/merge/pull-request-stack-merge'
+import { resolveGitHubPRStackMergeDecision } from '../hosted-review/merge/pull-request-stack-merge'
 import type { SourceControlCommitAreaPrimaryActionDecision } from './source-control-primary-action-decision-types'
 
 // What the branch's hosted review creation offers once nothing local is left to do.

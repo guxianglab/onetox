@@ -13,7 +13,6 @@ export type CoreWriteRequest =
 export type NativeSettingsProjection = {
   getSettings(): Readonly<GlobalSettings>
   getUI(): Readonly<PersistedUIState>
-  getReleaseChannelOverride?(): PersistedUIState['releaseChannelOverride']
   onSettingsChanged(
     listener: (
       updates: Readonly<Partial<GlobalSettings>>,
@@ -30,7 +29,6 @@ export function createStoreNativeSettingsProjection(store: Store): NativeSetting
   return {
     getSettings: () => store.getSettings(),
     getUI: () => store.getUI(),
-    getReleaseChannelOverride: () => store.getReleaseChannelOverride(),
     onSettingsChanged: (listener) => store.onSettingsChanged(listener),
     onUIChanged: (listener) => store.onUIChanged(listener),
     requestCoreWrite: (request) => {
@@ -56,7 +54,6 @@ export function createDetachedNativeSettingsProjection(homeDir: string): NativeS
   return {
     getSettings: () => settings,
     getUI: () => ui,
-    getReleaseChannelOverride: () => ui.releaseChannelOverride,
     onSettingsChanged: (listener) => {
       settingsListeners.add(listener)
       return () => settingsListeners.delete(listener)

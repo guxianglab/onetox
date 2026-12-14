@@ -114,6 +114,10 @@ export function remapSshRemotePtyLeaseLeafIds(
   remapsByHostId: ReadonlyMap<PartitionId, WorkspaceSessionPaneIdentityRemap>,
   hostIdsWithWorkspaceSessions: ReadonlySet<PartitionId> = new Set(remapsByHostId.keys())
 ): { leases: SshRemotePtyLease[]; changed: boolean } {
+  // Persisted partitions can still spell the removed `ssh:` host variant; the maps are read
+  // through string keys so this migration keeps matching legacy spellings byte for byte.
+  const remapsByHostKey: ReadonlyMap<string, WorkspaceSessionPaneIdentityRemap> = remapsByHostId
+  const hostKeysWithSessions: ReadonlySet<string> = hostIdsWithWorkspaceSessions
   let changed = false
   const nextLeases = leases.map((lease) => {
     if (lease.leafId === undefined) {
@@ -122,10 +126,8 @@ export function remapSshRemotePtyLeaseLeafIds(
     const hostId = toSshExecutionHostId(lease.targetId)
     // Legacy SSH panes spill into local only when their host partition is absent.
     const remap =
-      remapsByHostId.get(hostId) ??
-      (hostIdsWithWorkspaceSessions.has(hostId)
-        ? undefined
-        : remapsByHostId.get(LOCAL_EXECUTION_HOST_ID))
+      remapsByHostKey.get(hostId) ??
+      (hostKeysWithSessions.has(hostId) ? undefined : remapsByHostKey.get(LOCAL_EXECUTION_HOST_ID))
     const remappedLeafId = lease.tabId
       ? remap?.leafIdByInputLeafIdByTabId.get(lease.tabId)?.get(lease.leafId)
       : undefined

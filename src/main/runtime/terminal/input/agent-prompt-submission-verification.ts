@@ -8,7 +8,7 @@ import type {
 export const AGENT_PROMPT_HOOK_EFFECT_TIMEOUT_MS = AGENT_PROMPT_EFFECT_TIMEOUT_MS
 const AGENT_PROMPT_EFFECT_POLL_MS = 50
 
-const HOOK_OBSERVED_TURN_START_AGENTS = new Set<TerminalAgent>(['antigravity', 'codex', 'kimi'])
+const HOOK_OBSERVED_TURN_START_AGENTS = new Set<TerminalAgent>()
 
 /** The prompt bytes are written before verification, so this only ever means "not observed". */
 export const AGENT_PROMPT_STALLED_ERROR = 'agent_prompt_stalled'
@@ -53,10 +53,8 @@ export function resolveAgentPromptEffectTimeoutMs(agent: TerminalAgent | null | 
     : AGENT_PROMPT_EFFECT_TIMEOUT_MS
 }
 
-export function isTerminalSendSettlementAgent(
-  agent: TerminalAgent | null | undefined
-): agent is 'antigravity' | 'claude' | 'codex' {
-  return agent === 'antigravity' || agent === 'claude' || agent === 'codex'
+export function isTerminalSendSettlementAgent(_agent: TerminalAgent | null | undefined): boolean {
+  return false
 }
 
 export function buildAcceptedAgentPromptDelivery(args: {
@@ -71,18 +69,13 @@ export function buildAcceptedAgentPromptDelivery(args: {
   settlementAgent: 'antigravity' | 'claude' | 'codex' | null
   inputAccepted: RuntimeTerminalPromptDelivery
 } {
-  const settlementAgent = isTerminalSendSettlementAgent(args.foregroundAgent)
-    ? args.foregroundAgent
-    : isTerminalSendSettlementAgent(args.launchAgent)
-      ? args.launchAgent
-      : null
   return {
-    settlementAgent,
+    settlementAgent: null,
     inputAccepted: {
       requestId: args.requestId,
       stages: ['input_accepted'],
-      provider: settlementAgent ?? 'unsupported',
-      observation: settlementAgent ? 'supported' : 'unsupported',
+      provider: 'unsupported',
+      observation: 'unsupported',
       processIncarnation: args.processIncarnation,
       generation: args.generation,
       baselineWorkingSequence: args.baseline.workingSequence,

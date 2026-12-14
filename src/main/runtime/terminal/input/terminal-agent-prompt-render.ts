@@ -21,10 +21,6 @@ const AGENT_PROMPT_RENDER_DRAFT_SETTLE_MS = 300
 // A native-cursor composer shows its cursor as it finishes a frame; quiet settle counts from it.
 const CLAUDE_AGENT_PROMPT_RENDER_MARKER = '\x1b[?25h'
 
-// Claude wraps its draft 4 columns inside the terminal: the `❯ ` prompt and a 2-column right
-// margin (2.1.316 captures at 40 and 100 columns; 2.1.341 at 111).
-const CLAUDE_COMPOSER_WRAP_INSET_COLUMNS = 4
-
 type AgentPromptRenderWaitEnd = NonNullable<RuntimeTerminalPromptSubmit['renderWait']>
 
 export abstract class OrcaRuntimeWithCreateAgentPromptRenderGate extends OrcaRuntimeWithSubmitTerminalAgentPrompt {
@@ -137,11 +133,9 @@ export abstract class OrcaRuntimeWithCreateAgentPromptRenderGate extends OrcaRun
           if (!composerProof) {
             return
           }
+          // Claude's composer wrap inset is gone: the draft compares unwrapped.
           const typed = screen ? this.readCaughtUpComposerTypedText(ptyId) : null
-          const cols = this.getTerminalSize(ptyId)?.cols
-          const wrapColumns =
-            agent === 'claude' && cols ? cols - CLAUDE_COMPOSER_WRAP_INSET_COLUMNS : undefined
-          if (!isCompleteAgentPromptDraft(typed, prompt, wrapColumns)) {
+          if (!isCompleteAgentPromptDraft(typed, prompt, undefined)) {
             draftMatchedAt = null
             return
           }

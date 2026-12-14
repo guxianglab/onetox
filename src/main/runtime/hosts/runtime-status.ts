@@ -11,14 +11,6 @@ import {
 } from '../../../shared/browser/runtime/browser-runtime-capabilities'
 import { PAGE_HOSTING_RUNTIME_CAPABILITIES } from './runtime-status-page-hosting-capabilities'
 import {
-  hasOrcaServerSignInInstalled,
-  orcaAccountRuntimeCapabilities
-} from '../../orca-profiles/orca-server-sign-in-slot'
-import {
-  googleRuntimeCapabilities,
-  hasGoogleConnectInstalled
-} from '../../google/google-connect-slot'
-import {
   runtimeBrowserCommandsFactoryIsHeadless,
   runtimeBrowserCommandsFactorySupportsEngineCapability,
   runtimeBrowserEngineIdentity,
@@ -33,11 +25,7 @@ import {
 } from '../../orcad/migration/orcad-migration-wsl-destination'
 import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
 import { advertisedOrcadMigrationDestinationCapabilities } from '../../orcad/migration/orcad-migration-destination-capabilities'
-import {
-  MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
-  USAGE_POLLER_REQUIRED_CAPABILITIES
-} from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import { hostAccountSignInRunsOn } from '../agent-session/environment/host-account-sign-in-flows'
+import { USAGE_POLLER_REQUIRED_CAPABILITIES } from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
   RUNTIME_CAPABILITIES,
@@ -66,8 +54,6 @@ import {
   TERMINAL_PERSISTENCE_UNAVAILABLE_CODE,
   TERMINAL_PERSISTENCE_UNAVAILABLE_MESSAGE
 } from '../../../shared/remote-runtime/protocol/runtime-capability-degradation'
-import { MOBILE_WEB_BUNDLE_CAPABILITY } from '../../../shared/mobile-web-bundle/mobile-web-bundle-capability'
-import { hasValidBundledMobileWebBundle } from '../rpc/methods/mobile-delivery/bundled-mobile-web-bundle'
 import { runtimeTerminalDegradation } from '../terminal/launch/native-terminal-availability'
 import { isWindowsProcessStartTimeAvailable } from '../../windows/windows-process-table'
 import { WORKTREE_CREATE_MIN_RETENTION_MS } from '../workspaces/creation/worktree-create-idempotency'
@@ -75,10 +61,6 @@ import { WORKTREE_CREATE_MIN_RETENTION_MS } from '../workspaces/creation/worktre
 import { MACHINE_NAME_PUBLISH_WAIT_MS } from './platform-probe/runtime-machine-name'
 import { getManagedServerActions } from './management/managed-server-actions-registry'
 import { isRemoteServerUpdaterConfigured } from './management/remote-server-updater'
-import {
-  REMOTE_SERVER_UPDATE_CAPABILITY,
-  REMOTE_SERVER_UPDATE_PINNED_CAPABILITY
-} from '../../../shared/remote-runtime/host-catalog/remote-server-update'
 import { getRecipeVmWaker } from '../workspaces/sleep/recipe-vm-waker-registry'
 import { HOST_RECIPE_VM_WAKE_CAPABILITY } from '../../../shared/remote-runtime/recipe-vm-wake'
 import {
@@ -127,19 +109,15 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const durablePromptDelivery = supportsDurableTerminalPromptDelivery()
     const remoteUpdater = isRemoteServerUpdaterConfigured()
     const hasUsageRateLimits = this.getUsageRateLimits() !== null
-    const hostAccountSignIn = hostAccountSignInRunsOn(process.platform)
     const hasBrowserIdentity =
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
     const localWslSource = servesLocalWslMigrationSource()
     const wslMovedPaneHistory =
       localWslSource || process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
-    const hasOrcaAccount = hasOrcaServerSignInInstalled()
-    const hasGoogleConnect = hasGoogleConnectInstalled()
     const hasManagedServer = Boolean(getManagedServerActions())
     const hasRecipeVmWaker = Boolean(getRecipeVmWaker())
     const desktopBrowserBridge = isDesktopBrowserBridgeHostEnabled()
     const olderUnreadHost = process.env.ORCA_E2E_OLDER_UNREAD_HOST === '1'
-    const mobileWebBundle = hasValidBundledMobileWebBundle()
 
     const settings = this.store?.getSettings?.()
     const floatingWorkspaceEnabled = settings?.floatingTerminalEnabled === true
@@ -160,17 +138,13 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (durablePromptDelivery ? 1 << 9 : 0) |
       (remoteUpdater ? 1 << 10 : 0) |
       (hasUsageRateLimits ? 1 << 11 : 0) |
-      (hostAccountSignIn ? 1 << 12 : 0) |
       (hasBrowserIdentity ? 1 << 13 : 0) |
       (localWslSource ? 1 << 14 : 0) |
       (wslMovedPaneHistory ? 1 << 15 : 0) |
-      (hasOrcaAccount ? 1 << 16 : 0) |
-      (hasGoogleConnect ? 1 << 17 : 0) |
       (hasManagedServer ? 1 << 18 : 0) |
       (hasRecipeVmWaker ? 1 << 19 : 0) |
       (desktopBrowserBridge ? 1 << 20 : 0) |
       (olderUnreadHost ? 1 << 21 : 0) |
-      (mobileWebBundle ? 1 << 22 : 0) |
       (clientPagesTakeAnyProfile ? 1 << 23 : 0) |
       (floatingWorkspaceEnabled ? 1 << 24 : 0)
 
@@ -198,11 +172,8 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
           (!disableAuthSessionTabs ||
             capability !== SESSION_TABS_AUTHORITATIVE_INVENTORY_RUNTIME_CAPABILITY) &&
           (capability !== TERMINAL_PROMPT_DELIVERY_RUNTIME_CAPABILITY || durablePromptDelivery) &&
-          (capability !== REMOTE_SERVER_UPDATE_CAPABILITY || remoteUpdater) &&
-          (capability !== REMOTE_SERVER_UPDATE_PINNED_CAPABILITY || remoteUpdater) &&
           // Only hosts running their own usage poller can consume saved keys or spend Claude resets.
-          (hasUsageRateLimits || !USAGE_POLLER_REQUIRED_CAPABILITIES.has(capability)) &&
-          (capability !== MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY || hostAccountSignIn)
+          (hasUsageRateLimits || !USAGE_POLLER_REQUIRED_CAPABILITIES.has(capability))
       )
       capabilities.push(BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY)
       if (hasOffscreen || hasHeadlessCommands) {
@@ -226,16 +197,12 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         capabilities.push(BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY)
       }
       capabilities.push(
-        ...(hasOrcaAccount ? orcaAccountRuntimeCapabilities() : []),
-        ...(hasGoogleConnect ? googleRuntimeCapabilities() : []),
         ...(hasManagedServer
           ? [MANAGED_SERVER_RUNTIME_CAPABILITY, MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY]
           : []),
         ...(hasRecipeVmWaker ? [HOST_RECIPE_VM_WAKE_CAPABILITY] : []),
         ...(desktopBrowserBridge ? [DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY] : []),
-        ...darkSwitchRuntimeCapabilities(),
-        // Dev/serve installs may lack or have a partial out/mobile-web; advertise only when manifest.json validates.
-        ...(mobileWebBundle ? [MOBILE_WEB_BUNDLE_CAPABILITY] : [])
+        ...darkSwitchRuntimeCapabilities()
       )
       Object.freeze(capabilities)
       this.cachedCapabilitiesMask = capabilitiesMask

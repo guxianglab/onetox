@@ -19,7 +19,6 @@ import { BrowserLinkRoutingBackgroundSetting } from './routing/BrowserLinkRoutin
 import { BrowserTerminalLinkActionsSetting } from './routing/BrowserTerminalLinkActionsSetting'
 import { BrowserLocalhostWorktreeLabelsSetting } from './routing/BrowserLocalhostWorktreeLabelsSetting'
 import { BrowserClientHostedRemoteSetting } from './routing/BrowserClientHostedRemoteSetting'
-import { BrowserSshWorkspaceRoutingSetting } from './routing/BrowserSshWorkspaceRoutingSetting'
 import { BrowserProfileScopeSetting } from './profiles/BrowserProfileScopeSetting'
 import { BrowserUserAgentSetting } from './BrowserUserAgentSetting'
 import { BrowserSitePermissionsSetting } from './BrowserSitePermissionsSetting'
@@ -28,8 +27,6 @@ import { BrowserSessionCookiesSection } from './profiles/BrowserSessionCookiesSe
 import { BrowserNewProfileDialog } from './profiles/BrowserNewProfileDialog'
 import { BrowserExtensionsSection } from './extensions/BrowserExtensionsSection'
 import { getBrowserExtensionsSearchEntry } from './extensions/browser-extensions-search'
-import { BrowserPasswordsSection } from './passwords/BrowserPasswordsSection'
-import { getBrowserPasswordsSearchEntry } from './passwords/browser-passwords-copy'
 import {
   createBrowserHomePageDraftState,
   resolveBrowserHomePageDraftState
@@ -82,8 +79,6 @@ export function BrowserPane({
   const setBrowserDefaultZoomLevel = useAppStore((s) => s.setBrowserDefaultZoomLevel)
   const browserSessionProfiles = useAppStore((s) => s.browserSessionProfiles)
   const repos = useUserManagedRepos()
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
-  const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
   const browserSessionHostIdOverride = useAppStore((s) => s.browserSessionHostIdOverride)
@@ -131,12 +126,10 @@ export function BrowserPane({
   const showLocalhostLabels = matchesSettingsSearch(searchQuery, [browserSearchEntries[6]])
   const showCookies = matchesSettingsSearch(searchQuery, [browserSearchEntries[7]])
   const showClientHostedRemote = matchesSettingsSearch(searchQuery, [browserSearchEntries[8]])
-  const showSshWorkspaceRouting = matchesSettingsSearch(searchQuery, [browserSearchEntries[9]])
-  const showUserAgent = matchesSettingsSearch(searchQuery, [browserSearchEntries[10]])
-  const showSitePermissions = matchesSettingsSearch(searchQuery, [browserSearchEntries[11]])
-  const showProfileScope = matchesSettingsSearch(searchQuery, [browserSearchEntries[12]])
-  const showLinkRoutingBackground = matchesSettingsSearch(searchQuery, [browserSearchEntries[13]])
-  const showPasswords = matchesSettingsSearch(searchQuery, [getBrowserPasswordsSearchEntry(t)])
+  const showUserAgent = matchesSettingsSearch(searchQuery, [browserSearchEntries[9]])
+  const showSitePermissions = matchesSettingsSearch(searchQuery, [browserSearchEntries[10]])
+  const showProfileScope = matchesSettingsSearch(searchQuery, [browserSearchEntries[11]])
+  const showLinkRoutingBackground = matchesSettingsSearch(searchQuery, [browserSearchEntries[12]])
   // Browser tabs run in this desktop app; the web client has none to free.
   const showMemorySaver =
     !isWebClientLocation() &&
@@ -154,8 +147,6 @@ export function BrowserPane({
       buildSidebarHostOptions(
         {
           repos,
-          sshTargetLabels,
-          sshConnectionStates,
           settings,
           runtimeEnvironments,
           runtimeStatusByEnvironmentId,
@@ -166,8 +157,6 @@ export function BrowserPane({
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- translate() reads the UI language implicitly.
     [
       repos,
-      sshTargetLabels,
-      sshConnectionStates,
       settings,
       runtimeEnvironments,
       runtimeStatusByEnvironmentId,
@@ -238,10 +227,6 @@ export function BrowserPane({
     })
   }
 
-  const showPasswordsSection =
-    showPasswords &&
-    !isWebClientLocation() &&
-    selectedBrowserSessionHostId === LOCAL_EXECUTION_HOST_ID
   const showExtensions =
     matchesSettingsSearch(searchQuery, [getBrowserExtensionsSearchEntry()]) &&
     selectedBrowserSessionHostId === LOCAL_EXECUTION_HOST_ID
@@ -352,7 +337,7 @@ export function BrowserPane({
         </SettingsGroup>
       ) : null}
 
-      {showClientHostedRemote || showSshWorkspaceRouting ? (
+      {showClientHostedRemote ? (
         <SettingsGroup
           title={t('settings.browser.remoteBrowsing.heading', 'Remote browsing')}
           description={t(
@@ -360,20 +345,11 @@ export function BrowserPane({
             'Where remote workspace pages render, and where their network traffic leaves from.'
           )}
         >
-          {showClientHostedRemote ? (
-            <BrowserClientHostedRemoteSetting settings={settings} updateSettings={updateSettings} />
-          ) : null}
-
-          {showSshWorkspaceRouting ? (
-            <BrowserSshWorkspaceRoutingSetting
-              settings={settings}
-              updateSettings={updateSettings}
-            />
-          ) : null}
+          <BrowserClientHostedRemoteSetting settings={settings} updateSettings={updateSettings} />
         </SettingsGroup>
       ) : null}
 
-      {showCookies || showPasswordsSection || showExtensions ? (
+      {showCookies || showExtensions ? (
         <SettingsGroup>
           {showCookies ? (
             <BrowserSessionCookiesSection
@@ -388,16 +364,6 @@ export function BrowserPane({
               onSelectHost={selectBrowserSessionHost}
               onSelectDefaultProfile={() => setDefaultBrowserSessionProfileId(null)}
               onSelectProfile={setDefaultBrowserSessionProfileId}
-            />
-          ) : null}
-
-          {/* The vault lives on this computer only, so it follows the local host's profiles. */}
-          {showPasswordsSection ? (
-            <BrowserPasswordsSection
-              browserProfileId={activeBrowserSessionProfileId}
-              profileLabel={activeBrowserSessionProfileLabel}
-              settings={settings}
-              updateSettings={updateSettings}
             />
           ) : null}
 

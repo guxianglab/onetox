@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { removeTree } from '../../../shared/file-write/windows-transient-lock-removal'
 import type * as GitExecFile from '../../git/command-runner/git-exec-file'
-import { setLocalGitRuntimeRouter } from '../../git/command-runner/host-routing/local-git-runtime-route'
 import { checkoutRegistrationAfterTrash } from './worktree-registration-after-trash'
 
 type ListingSeam = (options: { signal?: AbortSignal }) => Promise<{ stdout: Buffer }>
@@ -172,24 +171,6 @@ describe('checkoutRegistrationAfterTrash', () => {
     answer(listing(repo, '\\\\?\\UNC\\wsl.localhost\\Ubuntu\\home\\dev\\checkout'))
     expect(await check()).toBe('unknown')
   })
-
-  it.runIf(process.platform === 'win32')(
-    'is unknown without running Git when the project routes Git to WSL',
-    async () => {
-      let listed = false
-      seams.listing = async () => {
-        listed = true
-        return { stdout: listing(repo, other) }
-      }
-      setLocalGitRuntimeRouter(() => 'Ubuntu')
-      try {
-        expect(await check({ repoPath: 'C:\\repo', worktreePath: 'C:\\checkout' })).toBe('unknown')
-      } finally {
-        setLocalGitRuntimeRouter(null)
-      }
-      expect(listed).toBe(false)
-    }
-  )
 })
 
 /** Resolve `path` for real, then swap it for a link to `target` before identity is read with lstat. */

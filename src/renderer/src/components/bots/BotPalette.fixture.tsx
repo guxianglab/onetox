@@ -28,14 +28,11 @@ const waitingBot: Bot = {
   hostId: 'local',
   folder: 'waiting',
   folderWorkspaceId: 'fw-waiting',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'palette-waiting-chat',
   createdAt: Date.now(),
   updatedAt: Date.now()
@@ -58,7 +55,7 @@ const bothLive: BotHostListing = {
 const approval = makeAgentEntry('palette-waiting-chat', 'waiting', Date.now(), {
   paneKey: chatPaneKey('palette-waiting-chat'),
   worktreeId: 'folder:fw-waiting',
-  agentType: 'claude',
+  agentType: 'opencode',
   lastAssistantMessage: 'Waiting for approval'
 })
 

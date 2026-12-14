@@ -12,8 +12,7 @@ import {
   materializeWorktreePushTargetRemote
 } from '../../worktrees/worktree-remote'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 export function registerGitRemoteBranchMutationHandlers(
   context: FilesystemHandlerContext,
@@ -36,7 +35,7 @@ export function registerGitRemoteBranchMutationHandlers(
     ): Promise<void> => {
       // Require literal true so malformed values such as string false cannot enable --set-upstream.
       const publish = args.publish === true
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -78,7 +77,7 @@ export function registerGitRemoteBranchMutationHandlers(
         pushTarget?: GitPushTarget
       }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -119,7 +118,7 @@ export function registerGitRemoteBranchMutationHandlers(
         pushTarget?: GitPushTarget
       }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -155,7 +154,7 @@ export function registerGitRemoteBranchMutationHandlers(
       _event,
       args: { worktreePath: string; baseRef: string; connectionId?: string }
     ): Promise<RebaseFromBaseResult> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,

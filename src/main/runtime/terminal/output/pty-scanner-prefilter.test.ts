@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { OrcaRuntimeService } from '../../orca-runtime'
-import { CODEX_CAPACITY_MESSAGE } from '../../../../shared/agent-status/output/codex-native-notice'
 import {
   createWaitBlockedCheckState,
   matchWaitBlockedKeyword
@@ -13,8 +12,8 @@ vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
 
 const grid = { cols: 80, rows: 24 }
 
-function createRuntime(deps?: ConstructorParameters<typeof OrcaRuntimeService>[2]) {
-  const runtime = new OrcaRuntimeService(null, undefined, deps)
+function createRuntime(deps?: ConstructorParameters<typeof OrcaRuntimeService>[1]) {
+  const runtime = new OrcaRuntimeService(null, deps)
   runtime.setPtyController({
     write: () => true,
     kill: () => true,
@@ -87,43 +86,6 @@ describe('wait-blocked keyword scan and coalesced frame splitting', () => {
         pos += size
         expect(matchWaitBlockedKeyword(state, chunk)).toBe(legacy(chunk))
       }
-    }
-  })
-
-  it('observes a Codex capacity notice painted and replaced inside one coalesced PTY chunk', async () => {
-    const ptyId = 'pty-codex-coalesced'
-    const payloads: { agentType?: string; state: string; lastAssistantMessage?: string }[] = []
-    const runtime = createRuntime({
-      onTerminalAgentStatus: (event) => {
-        payloads.push({
-          agentType: event.payload.agentType,
-          state: event.payload.state,
-          lastAssistantMessage: event.payload.lastAssistantMessage
-        })
-      }
-    })
-    try {
-      runtime.registerPty(ptyId, 'repo::/wt', null, {
-        tabId: 'tab_codex',
-        leafId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
-        incarnationId: 'inc-codex',
-        terminalHandle: 'term_codex',
-        agentLaunchAuthority: { launchToken: 'tok-codex', launchAgent: 'codex' }
-      })
-      const noticeFrame = `\x1b[?2026h\x1b[2J\x1b[H■ ${CODEX_CAPACITY_MESSAGE}\r\n› \x1b[?2026l`
-      const replacementFrame = '\x1b[?2026h\x1b[2J\x1b[Hready for next prompt\r\n› \x1b[?2026l'
-      runtime.onPtyData(ptyId, `${noticeFrame}${replacementFrame}`, 1)
-      await runtime.serializeHiddenOutputRecoveryBuffer(ptyId)
-
-      expect(payloads).toEqual([
-        {
-          agentType: 'codex',
-          state: 'done',
-          lastAssistantMessage: CODEX_CAPACITY_MESSAGE
-        }
-      ])
-    } finally {
-      await runtime.onPtyExit(ptyId, 0)
     }
   })
 

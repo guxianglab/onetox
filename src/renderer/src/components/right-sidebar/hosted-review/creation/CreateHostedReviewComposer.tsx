@@ -1,4 +1,3 @@
-import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import { useState } from 'react'
 import {
   ChevronDown,
@@ -53,8 +52,6 @@ export type CreateHostedReviewComposerPrimaryAction = {
 }
 
 export type CreateHostedReviewComposerProps = {
-  imageUpload?: GitHubImageIntake
-  imageUploadPending?: boolean
   className?: string
   provider: HostedReviewProvider
   branch: string
@@ -92,8 +89,6 @@ export type CreateHostedReviewComposerProps = {
 }
 
 export function CreateHostedReviewComposer({
-  imageUpload,
-  imageUploadPending,
   className,
   provider,
   branch,
@@ -106,7 +101,6 @@ export function CreateHostedReviewComposer({
   setBody,
   draft,
   setDraft,
-  stackedCreationSupported,
   stackParentReview,
   baseQuery,
   setBaseQuery,
@@ -135,7 +129,7 @@ export function CreateHostedReviewComposer({
   const supportsDraft = hostedReviewProviderSupportsDraft(provider)
   const effectiveDraft = supportsDraft && draft
   const ReviewIcon = provider === 'gitlab' ? GitMerge : GitPullRequestArrow
-  const stackedModeAvailable = provider === 'github' && stackedCreationSupported
+  const stackedModeAvailable = false
   const normalizedBase = hostedReviewBaseLabel(base)
   const stackSelectionKey = stackParentReview
     ? `${normalizedBase}:${stackParentReview.number}`
@@ -152,7 +146,6 @@ export function CreateHostedReviewComposer({
   const strippedBranch = normalizeHostedReviewHeadRef(branch)
   const baseSameAsBranch = hostedReviewBaseMatchesHead(base, branch)
   const createDisabled =
-    imageUploadPending ||
     primaryAction.disabled ||
     generating ||
     title.trim().length === 0 ||
@@ -264,7 +257,6 @@ export function CreateHostedReviewComposer({
         </div>
 
         <CreateHostedReviewComposerFields
-          imageUpload={imageUpload}
           copy={copy}
           base={base}
           setBase={setBase}

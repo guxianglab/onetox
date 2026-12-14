@@ -1,4 +1,3 @@
-import { WSL_GIT_READ_ENVIRONMENT_WAIT_MS } from '../../command-runner/host-routing/wsl-git-read-environment'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
@@ -18,12 +17,8 @@ export type RetargetDivergence = 'within' | 'exceeded' | 'unknown'
 // Commit divergence is a cheap proxy for retarget writes; cap it to avoid whole-tree checkout costs.
 export const RETARGET_MAX_COMMIT_DIVERGENCE = 100
 
-// Leave measured walk headroom after WSL setup so a cold environment does not consume the entire budget.
-const RETARGET_DIVERGENCE_WALK_HEADROOM_MS = 500
-
-/** One signal covers staged probes and pre-spawn waits; size it beyond the WSL environment wait. */
-export const RETARGET_DIVERGENCE_BUDGET_MS =
-  WSL_GIT_READ_ENVIRONMENT_WAIT_MS + RETARGET_DIVERGENCE_WALK_HEADROOM_MS
+/** One signal covers staged probes and pre-spawn waits inside this budget. */
+export const RETARGET_DIVERGENCE_BUDGET_MS = 2_000
 
 function probeOptions(
   repoPath: string,

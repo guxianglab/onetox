@@ -1,5 +1,3 @@
-/// <reference types="remark-math" />
-
 import type { Nodes, Root } from 'mdast'
 import type { Extension as FromMarkdownExtension } from 'mdast-util-from-markdown'
 import type { VFile } from 'vfile'
@@ -13,6 +11,21 @@ declare module 'vfile' {
 }
 
 declare module 'mdast' {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers removed remark-math node types.
+  interface InlineMath {
+    type: 'inlineMath'
+    value: string
+    data?: Data
+    position?: Root['position']
+  }
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers removed remark-math node types.
+  interface RootContentMap {
+    inlineMath: InlineMath
+  }
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers removed remark-math node types.
+  interface PhrasingContentMap {
+    inlineMath: InlineMath
+  }
   // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers transient parser metadata.
   interface Data {
     mathLiteral?: boolean

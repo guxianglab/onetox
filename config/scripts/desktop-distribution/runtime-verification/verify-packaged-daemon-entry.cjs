@@ -5,9 +5,15 @@ const { connect } = require('node:net')
 const { tmpdir } = require('node:os')
 const { basename, join, relative } = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
-const {
-  macTerminalHostPaths
-} = require('../../macos/terminal-host-bundle/macos-terminal-host-bundle.cjs')
+// Enterprise hard-slim build: the macos terminal-host bundle was stripped; require it only when
+// present (the mac verification below stays unavailable without it).
+const { macTerminalHostPaths } = (() => {
+  try {
+    return require('../../macos/terminal-host-bundle/macos-terminal-host-bundle.cjs')
+  } catch {
+    return { macTerminalHostPaths: null }
+  }
+})()
 const {
   daemonProtocolVersion
 } = require('../../../../src/shared/remote-runtime/orcad-distribution/local-build-compatibility-contract.json')
@@ -254,6 +260,11 @@ async function runTerminalHostRoundTrip({
 
 // Probe helper’s own Node/node-pty round trip under release hardened runtime to exercise allow-jit and same-team library validation before notarization.
 async function verifyPackagedMacTerminalHostBoots(appPath, { arch, required }) {
+  if (typeof macTerminalHostPaths !== 'function') {
+    throw new Error(
+      '[verify-packaged-daemon-entry] the macos terminal-host bundle is not in this build'
+    )
+  }
   const paths = macTerminalHostPaths(appPath)
   const prefix = macCommandPrefixForArch(arch)
   if (!prefix) {

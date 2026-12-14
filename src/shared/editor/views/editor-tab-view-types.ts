@@ -12,8 +12,10 @@ import type {
   GitStatusEntry
 } from '../../git/status/git-status-types'
 import type { GitLabProjectRef } from '../../gitlab/gitlab-types'
-import type { PRCheckDetail, PRCheckRunDetails } from '../../github/checks/check-types'
-import type { GitHubRepositoryIdentity } from '../../github/repositories/repository-identity'
+import type {
+  PRCheckDetail,
+  PRCheckRunDetails
+} from '../../source-control/hosted-review/check-types'
 
 export type DiffSource =
   | 'unstaged'
@@ -79,7 +81,6 @@ export type OpenCheckRunDetailsState = {
   details: PRCheckRunDetails | null
   loading: boolean
   error: string | null
-  githubRepository?: GitHubRepositoryIdentity | null
   /** Why: fork/cross-project MR jobs live outside the repo's own project, so reloads need the pipeline's project. */
   gitlabProjectRef?: GitLabProjectRef | null
 }

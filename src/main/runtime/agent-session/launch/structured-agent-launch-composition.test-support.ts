@@ -11,24 +11,8 @@ import {
   acpStructuredLaunchPart,
   type AcpStructuredLaunchPartDeps
 } from '../../../acp/launch/acp-structured-launch-resolution'
-import { CLAUDE_STRUCTURED_AGENT } from '../../../claude/structured/claude-structured-agent-definition'
-import type { ClaudeEnvDeps } from '../../../claude/structured/launch/claude-structured-child-env'
-import {
-  claudeStructuredLaunchPart,
-  type ClaudeStructuredLaunchPartDeps
-} from '../../../claude/structured/launch/claude-structured-launch-resolution'
-import { CODEX_STRUCTURED_AGENT } from '../../../codex/structured/launch/codex-structured-agent-definition'
-import {
-  codexStructuredLaunchPart,
-  type CodexStructuredLaunchPartDeps
-} from '../../../codex/structured/launch/codex-structured-launch-resolution'
 import type { PrepareNativeChatVisuals } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { StructuredAgentCommandSettings } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
-import { PI_RPC_AGENT } from '../../../pi/rpc-agent-definition'
-import {
-  piRpcLaunchPart,
-  type PiRpcLaunchPartDeps
-} from '../../../pi/rpc/launch/rpc-launch-resolution'
 import type { StructuredAgentDefinition } from '../../../native-chat/agent-session-wire/providers/structured-agent-definition'
 import {
   composeStructuredLaunch,
@@ -136,20 +120,6 @@ function withTestSpawnToken<L>(
 }
 
 /** Unsealed unless a token is passed: the env an agent part produced, before the seal. */
-export function createCodexStructuredLaunchResolver(
-  deps: LaunchTestSources &
-    Omit<CodexStructuredLaunchPartDeps, 'savedSession'> &
-    Partial<Pick<CodexStructuredLaunchPartDeps, 'savedSession'>>
-) {
-  return withTestSpawnToken(
-    CODEX_STRUCTURED_AGENT,
-    launchSources(deps),
-    codexStructuredLaunchPart({ savedSession: { hasProviderTurn: async () => false }, ...deps }),
-    null
-  )
-}
-
-/** Unsealed unless a token is passed: the env an agent part produced, before the seal. */
 export function createAcpStructuredLaunchResolver(
   spec: AcpLaunchSpec,
   deps: LaunchTestSources &
@@ -161,41 +131,5 @@ export function createAcpStructuredLaunchResolver(
     launchSources(deps),
     acpStructuredLaunchPart(spec, { dataDirectory: '/orca-data', ...deps }),
     null
-  )
-}
-
-/** Unsealed unless a token is passed: the env an agent part produced, before the seal. */
-export function createPiRpcLaunchResolver(
-  deps: LaunchTestSources &
-    Omit<PiRpcLaunchPartDeps, 'dataDirectory'> &
-    Partial<Pick<PiRpcLaunchPartDeps, 'dataDirectory'>>
-) {
-  const resolve = withTestSpawnToken(
-    PI_RPC_AGENT,
-    launchSources(deps),
-    piRpcLaunchPart({ dataDirectory: '/orca-data', ...deps }),
-    null
-  )
-  return (identity: AgentSessionJournalIdentity, spawnToken: string | null = null) =>
-    resolve({ identity, spawnToken })
-}
-
-/** Seal Claude with TEST_SPAWN_TOKEN unless overridden; resolveEnv overlays resolveInheritedEnv, which defaults to process.env. */
-export function createClaudeStructuredLaunchResolver(
-  deps: Omit<LaunchTestSources, 'resolveEnvironment' | 'resolveLaunchEnv'> &
-    Pick<ClaudeEnvDeps, 'resolveInheritedEnv'> & {
-      resolveEnv?: () => Record<string, string> | undefined
-    } & ClaudeStructuredLaunchPartDeps
-) {
-  const { resolveEnv, resolveInheritedEnv } = deps
-  return withTestSpawnToken(
-    CLAUDE_STRUCTURED_AGENT,
-    launchSources({
-      ...deps,
-      resolveEnvironment: resolveInheritedEnv ?? (async () => process.env),
-      ...(resolveEnv ? { resolveLaunchEnv: () => resolveEnv() ?? {} } : {})
-    }),
-    claudeStructuredLaunchPart(deps),
-    TEST_SPAWN_TOKEN
   )
 }

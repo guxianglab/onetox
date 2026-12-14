@@ -45,14 +45,6 @@ export type WorkspaceReferenceRequest = {
   sourceContext: TaskSourceContext | null
 }
 
-export function getWorkspaceReferenceLinearWorkspaceId(
-  workspaceId?: string | null,
-  source?: TaskSourceContext | null
-): string {
-  const identity = source?.providerIdentity
-  return workspaceId ?? (identity?.provider === 'linear' ? identity.workspaceId : null) ?? 'all'
-}
-
 export function getWorkspaceReferenceRequest(
   item: WorkspaceAttachment,
   workspace: Worktree,
@@ -61,16 +53,13 @@ export function getWorkspaceReferenceRequest(
 ): WorkspaceReferenceRequest {
   const sourceContext =
     item.taskSourceContext ??
-    (item.type !== 'issue' && repo && (item.provider === 'github' || item.provider === 'gitlab')
+    (item.type !== 'issue' && repo && item.provider === 'gitlab'
       ? buildTaskSourceContextFromRepo({
           provider: item.provider,
           projectId: workspace.projectId ?? repo.id,
           repo
         })
-      : item.provider === 'github' ||
-          item.provider === 'gitlab' ||
-          item.provider === 'linear' ||
-          item.provider === 'jira'
+      : item.provider === 'gitlab'
         ? getWorkspaceAttachmentSourceContext(item.provider, repo, workspace)
         : null)
   return {
@@ -85,7 +74,6 @@ export function getWorkspaceReferenceRequest(
         : [workspace.hostId, workspace.projectId],
       sourceContext ? getTaskSourceCacheScope(sourceContext) : null,
       sourceContext?.accountLabel ?? null,
-      repo?.ghAccount ?? null,
       runtimeVersion
     ])
   }
@@ -139,12 +127,16 @@ export function workspaceReferenceReview(
   if (item.provider === 'linear' || item.provider === 'jira' || item.type === 'issue') {
     return null
   }
-  return (
-    details?.review ?? {
-      provider: item.provider,
-      number: item.number,
-      title: item.title ?? '',
-      url: item.url
-    }
-  )
+  if (details?.review) {
+    return details.review
+  }
+  if (item.provider !== 'gitlab' && item.provider !== 'gitea') {
+    return null
+  }
+  return {
+    provider: item.provider,
+    number: item.number,
+    title: item.title ?? '',
+    url: item.url
+  }
 }

@@ -18,7 +18,6 @@ import {
   mergeRuntimeFolderWorkspace
 } from './runtime-folder-workspace'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import { isWslMoveRepoBlocked } from '../../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import { hostWorktreeTargetForRepo } from '../../../persistence/host-qualified-worktree-meta'
 import { getIndexedFolderWorkspaceInstanceIds } from '../../../persistence/loading-store/worktree-metadata/worktree-meta-structure-index'
 import { getLocalWorktreeCatalogVersion } from '../../../workspaces/catalog/local-worktree-scan-generation'
@@ -54,8 +53,7 @@ function runtimeFolderWorkspaceRows(
   const rootId = getRuntimeFolderWorkspaceRootId(repo)
   const allMeta = store.getAllWorktreeMeta()
   const expectedHostId = getRepoExecutionHostId(repo)
-  // A project a WSL move is taking still lists, without stamping identities it lacks.
-  const canWrite = stamp && !isWslMoveRepoBlocked(repo)
+  const canWrite = stamp
   const ids: string[] = [rootId]
   const indexed = getIndexedFolderWorkspaceInstanceIds(allMeta, rootId)
   if (indexed) {

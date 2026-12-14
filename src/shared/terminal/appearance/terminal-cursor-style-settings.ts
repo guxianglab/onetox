@@ -16,12 +16,12 @@ export function normalizeTerminalCursorStyleDefault(
   const defaultedToBlock =
     settings?.terminalCursorStyleDefaultedToBlock === true || options.preserveExplicitValue === true
 
+  const cursorStyle = settings?.terminalCursorStyle
+
   return {
     // Migrate the inherited bar default once, preserving later explicit choices.
     terminalCursorStyle:
-      defaultedToBlock && isTerminalCursorStyle(settings?.terminalCursorStyle)
-        ? settings.terminalCursorStyle
-        : 'block',
+      defaultedToBlock && isTerminalCursorStyle(cursorStyle) ? cursorStyle : 'block',
     terminalCursorStyleDefaultedToBlock: true
   }
 }

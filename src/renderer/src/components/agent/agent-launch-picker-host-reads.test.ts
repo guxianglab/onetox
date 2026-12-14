@@ -16,7 +16,7 @@ describe('readAgentPickerLaunchSupport', () => {
   it('returns an empty settled structured choice when createSupport succeeds without seedOptions', async () => {
     callStructuredAgentSession.mockResolvedValueOnce({ supported: true })
 
-    await expect(readAgentPickerLaunchSupport(TARGET, 'id:wt-1', 'pi')).resolves.toEqual({
+    await expect(readAgentPickerLaunchSupport(TARGET, 'id:wt-1', 'opencode')).resolves.toEqual({
       options: {}
     })
   })
@@ -24,7 +24,9 @@ describe('readAgentPickerLaunchSupport', () => {
   it('returns undefined when createSupport reports unsupported', async () => {
     callStructuredAgentSession.mockResolvedValueOnce({ supported: false, reason: 'agent' })
 
-    await expect(readAgentPickerLaunchSupport(TARGET, 'id:wt-1', 'pi')).resolves.toBeUndefined()
+    await expect(
+      readAgentPickerLaunchSupport(TARGET, 'id:wt-1', 'opencode')
+    ).resolves.toBeUndefined()
   })
 
   it('preserves valid seedOptions returned by createSupport', async () => {
@@ -33,7 +35,7 @@ describe('readAgentPickerLaunchSupport', () => {
       seedOptions: { model: 'anthropic/claude-sonnet-4-5', effort: 'high' }
     })
 
-    await expect(readAgentPickerLaunchSupport(TARGET, 'id:wt-1', 'pi')).resolves.toEqual({
+    await expect(readAgentPickerLaunchSupport(TARGET, 'id:wt-1', 'opencode')).resolves.toEqual({
       model: 'anthropic/claude-sonnet-4-5',
       options: { effort: 'high' }
     })

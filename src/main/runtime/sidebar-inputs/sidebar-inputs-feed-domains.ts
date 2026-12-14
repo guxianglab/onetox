@@ -6,7 +6,6 @@ import {
 } from './sidebar-inputs-desktop-facts'
 export { readRuntimeDesktopSidebarFacts } from './sidebar-inputs-desktop-facts'
 
-import { onWslHostStatusesChanged } from '../../wsl/host-lifecycle/wsl-host-service-instance'
 import type { RuntimeClientEvent } from '../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { savedWorkspaceCatalog } from '../../persistence/profile-save-domains'
@@ -188,15 +187,7 @@ export function sidebarInputsFeedDomains(
             if (domains?.includes('settings')) {
               changed()
             }
-          }),
-          sources.onClientEvent(
-            (event) => {
-              if (event.type === 'sshStateChanged') {
-                changed()
-              }
-            },
-            { consumesTerminalSideEffects: false }
-          )
+          })
         ]
         return () => detaches.forEach((detach) => detach?.())
       }
@@ -232,8 +223,7 @@ export function sidebarInputsFeedDomains(
             ) {
               changed(urgent)
             }
-          }),
-          onWslHostStatusesChanged(changed)
+          })
         ]
         let watching = true
         void installationLoaded.then(() => {
@@ -282,7 +272,7 @@ export function sidebarInputsFeedDomains(
           return null
         }
         const store = requireStore()
-        const prCache = store.getGitHubCache().pr
+        const prCache = {}
         return {
           ...buildWorkspaceReviewFacts(worktrees, store.getRepos(), prCache),
           // A paired server's rows by the window's cache too.
@@ -294,8 +284,7 @@ export function sidebarInputsFeedDomains(
           watchCatalog(changed),
           // A branch or link change reaches the facts through the rows' revision.
           workspaceRows.revision.onChange(changed),
-          pairedServerRows.revision.onChange(changed),
-          sources.store()?.onGitHubCacheWritten?.(changed)
+          pairedServerRows.revision.onChange(changed)
         ]
         return () => detaches.forEach((detach) => detach?.())
       },

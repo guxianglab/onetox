@@ -9,7 +9,6 @@ import { deleteSkills, previewSkillDeletion, type SkillDeleteServiceInput } from
 import type { ResolvedSkillDiscoveryTarget } from '../discovery/skill-discovery-target'
 import { nativeSkillInstallFilesystem } from '../filesystem/skill-install-filesystem'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
-import { WslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 
 /** IPC and runtime RPC resolve the same host, roots and filesystem. */
 export type SkillDeleteRequestDependencies = {
@@ -32,13 +31,8 @@ async function serviceInput(
     target,
     repos: dependencies.repos(),
     ...(providerRootOverrides ? { providerRootOverrides } : {}),
-    // Start WSL authorization empty; planning supplies discovery roots beyond installable-provider roots.
-    filesystem:
-      target.kind === 'wsl'
-        ? new WslSkillInstallFilesystem(target.distro, [])
-        : nativeSkillInstallFilesystem,
-    stateDirectory: join(dependencies.userDataPath, 'skill-installs'),
-    wslDistro: target.kind === 'wsl' ? target.distro : null
+    filesystem: nativeSkillInstallFilesystem,
+    stateDirectory: join(dependencies.userDataPath, 'skill-installs')
   }
 }
 

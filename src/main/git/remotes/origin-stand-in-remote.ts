@@ -1,6 +1,5 @@
 import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import { deriveOriginStandInRemoteName } from '../../../shared/git/remotes/git-remote-identity'
-import { routeLocalGitOptions } from '../command-runner/host-routing/local-git-runtime-route'
 import { listCachedRemoteNames, type RemoteNameListingGitOptions } from './remote-name-listing'
 import { readCachedRemoteVerbose } from './remote-verbose-cache'
 
@@ -12,8 +11,7 @@ async function readOriginStandInRemoteName(
   if (connectionId) {
     return null
   }
-  const routed = routeLocalGitOptions({ cwd: repoPath, wslDistro: localGitOptions.wslDistro })
-  const effectiveWslDistro = wslDistroForCommand(repoPath) ?? routed.wslDistro ?? undefined
+  const effectiveWslDistro = wslDistroForCommand(repoPath) ?? localGitOptions.wslDistro ?? undefined
   const routedListingOptions: RemoteNameListingGitOptions = {
     ...localGitOptions,
     ...(effectiveWslDistro ? { wslDistro: effectiveWslDistro } : {})

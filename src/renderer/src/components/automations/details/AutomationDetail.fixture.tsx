@@ -1,13 +1,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { AutomationDetail } from './AutomationDetail'
 import { stubBots } from '../../../component-fixtures/fixture-bots'
-import {
-  makeAutomation,
-  makeBot,
-  makeBotAutomation,
-  makeRun,
-  makeRunUsage
-} from '../automations-page-fixtures'
+import { makeAutomation, makeBot, makeBotAutomation, makeRun } from '../automations-page-fixtures'
 
 const NOW = Date.UTC(2026, 10, 9, 15, 0)
 const HOUR = 60 * 60 * 1000
@@ -64,14 +58,12 @@ export const healthy = defineFixture({
         makeRun({
           id: 'run-2',
           createdAt: NOW - 6 * HOUR,
-          dispatchedAt: NOW - 6 * HOUR,
-          usage: makeRunUsage({ totalTokens: 182_400, estimatedCostUsd: 1.42 })
+          dispatchedAt: NOW - 6 * HOUR
         }),
         makeRun({
           id: 'run-1',
           createdAt: NOW - 30 * HOUR,
-          dispatchedAt: NOW - 30 * HOUR,
-          usage: makeRunUsage({ totalTokens: 96_100, estimatedCostUsd: 0.71 })
+          dispatchedAt: NOW - 30 * HOUR
         })
       ]
     })

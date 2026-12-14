@@ -26,7 +26,6 @@ import {
 import { storePartitionSession } from './teammate-tab-list-stamp'
 import { withRequiredWorkspaceSessionMaps } from './workspace-session-required-maps'
 import { dropClosedTerminalTabs } from '../../closed-terminal-tab-write-fence'
-import { keepWslMoveFrozenSessionsForStore } from '../../moving-wsl-projects/terminal-state/wsl-move-session-freeze'
 import { type WriteSchedulingOperations, scheduleSave } from '../profile-writing/write-scheduling'
 import {
   membershipRewritesFor,
@@ -34,10 +33,8 @@ import {
   type WrittenWorkspaceScope
 } from './workspace-session-write-listeners'
 import { orderTerminalRowsByTabGroups } from '../../../../shared/workspace-layout/terminal-topology/terminal-row-order'
-import { rowShareRef } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-slice'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { noteSlicedSessionPatch } from '../../../../shared/workspace-layout/persistence/workspace-layout-session-refs-cache'
-import { hasWslMoveFrozenSessions } from '../../moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 export class SessionSnapshotOperations {
   readonly [sessionSnapshotOperationsContext]: SessionSnapshotOperationsContext
@@ -62,12 +59,7 @@ export class SessionSnapshotOperations {
     if (runtime.durableMutationPhase === 'rollback') {
       this.assertSnapshotAdmission(true)
       // The fieldwise rollback already preserves newer edits; renderer rebasing would undo it.
-      this.publishSession(
-        resolved === LOCAL_EXECUTION_HOST_ID
-          ? keepWslMoveFrozenSessionsForStore(session, runtime.state.workspaceSession)
-          : session,
-        resolved
-      )
+      this.publishSession(session, resolved)
       return
     }
     if (resolved === LOCAL_EXECUTION_HOST_ID) {
@@ -120,38 +112,11 @@ export class SessionSnapshotOperations {
     if (Object.hasOwn(patch, 'unifiedTabs')) {
       next = dropClosedTerminalTabs(next, undefined, rewrites?.worktreeIds)
     }
-    if (resolved === LOCAL_EXECUTION_HOST_ID) {
-      const { state } = this[sessionSnapshotOperationsContext].runtime
-      next = keepWslMoveFrozenSessionsForStore(next, state.workspaceSession)
-    }
     const topologyChanged =
       Object.hasOwn(patch, 'tabsByWorktree') ||
       Object.hasOwn(patch, 'tabGroups') ||
       Object.hasOwn(patch, 'unifiedTabs')
     this.publishSession(next, resolved, written, rewrites, topologyChanged, previous)
-  }
-
-  /** Relay ids and their ownership only: no rows change, so topology is untouched, and listeners hear
-   *  only about the tabs whose relay ids changed. */
-  patchWorkspaceSessionRelays(
-    patch: Pick<
-      WorkspaceSessionPatch,
-      'remoteSessionIdsByTabId' | 'desktopRelayOwnerByTabId' | 'desktopRelayAdoptionVersion'
-    >,
-    hostId: string | null | undefined,
-    changedTabIds: readonly string[]
-  ): void {
-    const resolved = resolveHostId(hostId)
-    const session = this[sessionSnapshotOperationsContext].sessions.getWorkspaceSession(resolved)
-    let next: WorkspaceSessionState = { ...session, ...patch }
-    if (resolved === LOCAL_EXECUTION_HOST_ID) {
-      next = keepWslMoveFrozenSessionsForStore(next, session)
-    }
-    if (ORCA_LAYOUT_OWNER_IS_MAIN && !hasWslMoveFrozenSessions()) {
-      noteSlicedSessionPatch(session, next, [])
-    }
-    const written = { workspaces: new Set<string>(), refs: new Set(changedTabIds.map(rowShareRef)) }
-    this.publishSession(next, resolved, written, undefined, false)
   }
 
   /** Drops one pane's saved resume when `retire` accepts it. Topology is untouched, so rows keep
@@ -171,9 +136,6 @@ export class SessionSnapshotOperations {
     this.assertSnapshotAdmission()
     const { [paneKey]: _retired, ...kept } = records
     let next: WorkspaceSessionState = { ...session, sleepingAgentSessionsByPaneKey: kept }
-    if (resolved === LOCAL_EXECUTION_HOST_ID) {
-      next = keepWslMoveFrozenSessionsForStore(next, session)
-    }
     this.publishSession(next, resolved, undefined, undefined, false)
     return true
   }
@@ -191,13 +153,7 @@ export class SessionSnapshotOperations {
       session = orderTerminalRowsByTabGroups(session, rewrites?.worktreeIds)
     }
     const scope = withStoreRewrites(written, rewrites)
-    if (
-      ORCA_LAYOUT_OWNER_IS_MAIN &&
-      previous &&
-      scope &&
-      !scope.refs?.size &&
-      !hasWslMoveFrozenSessions()
-    ) {
+    if (ORCA_LAYOUT_OWNER_IS_MAIN && previous && scope && !scope.refs?.size) {
       noteSlicedSessionPatch(previous, session, [...scope.workspaces])
     }
     const { runtime, scheduling } = this[sessionSnapshotOperationsContext]

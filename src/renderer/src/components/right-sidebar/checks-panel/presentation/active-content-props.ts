@@ -2,7 +2,6 @@ import type { ChecksPanelControllerState } from '../panel/use-checks-panel-contr
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelCommentResolutionState } from '../comments/use-checks-panel-comment-resolution'
 import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
-import type { ChecksPanelCommentMutationState } from '../comments/use-checks-panel-comment-mutations'
 import type { ChecksPanelEntryRefreshAndTitleActionsState } from '../refresh/use-checks-panel-entry-refresh-and-title-actions'
 import type { ChecksPanelCheckAndReviewActionsState } from '../review-actions/use-checks-panel-check-and-review-actions'
 import type { ChecksPanelRefreshState } from '../refresh/use-checks-panel-manual-refresh'
@@ -50,7 +49,6 @@ export type ChecksPanelActiveContentModel = Pick<
     | 'activeGitLabReview'
     | 'activeReview'
     | 'linkedGitLabMR'
-    | 'pr'
     | 'setChecksPanelContentRef'
   > &
   Pick<
@@ -64,14 +62,6 @@ export type ChecksPanelActiveContentModel = Pick<
   > &
   Pick<ChecksPanelReviewDataState, 'getGitLabProjectRef' | 'handleLoadCheckDetails'> &
   Pick<
-    ChecksPanelCommentMutationState,
-    | 'handleAddPRComment'
-    | 'handleDeleteComment'
-    | 'handleEditComment'
-    | 'handleReplyToComment'
-    | 'handleSetReaction'
-  > &
-  Pick<
     ChecksPanelEntryRefreshAndTitleActionsState,
     | 'handleCancelEdit'
     | 'handleSaveTitle'
@@ -81,11 +71,7 @@ export type ChecksPanelActiveContentModel = Pick<
   > &
   Pick<
     ChecksPanelCheckAndReviewActionsState,
-    | 'handleFixChecksWithAI'
-    | 'handleLinkAnotherReview'
-    | 'handleOpenPR'
-    | 'handleOpenStackPR'
-    | 'handleUnlinkReview'
+    'handleFixChecksWithAI' | 'handleLinkAnotherReview' | 'handleOpenPR' | 'handleUnlinkReview'
   > &
   Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
   Pick<ChecksPanelAiQueueState, 'handleResolveCommentsWithAI' | 'handleResolveConflictsWithAI'> &

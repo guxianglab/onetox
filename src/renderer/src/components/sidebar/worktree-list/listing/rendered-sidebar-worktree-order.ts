@@ -35,7 +35,6 @@ import { orderHostSectionOptions } from '../../../../../../shared/sidebar-list/h
 import { buildSidebarHostOptions } from '../controls/sidebar-host-options'
 import { getLogicalRepoOrderRankById } from '../../../../../../shared/sidebar-list/sections/project-section-order'
 import { getRenderedWorktreesInSidebarOrder } from '../navigation/worktree-sidebar-row-preference'
-import { selectWorktreeListReviewCacheInputs } from './review-cache-inputs'
 import {
   filterFolderWorkspacesForVisibleHosts,
   filterProjectGroupsForVisibleHosts,
@@ -72,11 +71,6 @@ export function computeRenderedSidebarRows(
     state.workspaceHostScope
   )
   const projectGroups = state.projectGroups ?? []
-  const { prCache } = selectWorktreeListReviewCacheInputs(
-    state,
-    state.groupBy,
-    state.worktreeCardProperties
-  )
 
   const repoMap = getIndexedRepoMap(state.repos)
   const worktreesByRepo = selectWorktreesByRepo(state)
@@ -96,7 +90,7 @@ export function computeRenderedSidebarRows(
     worktrees: [...visibleWorktrees],
     repoMap,
     repos: state.repos,
-    prGroupOf: createSidebarPRGroupReader(repoMap, prCache),
+    prGroupOf: createSidebarPRGroupReader(repoMap, null),
     repoOrder: getLogicalRepoOrderRankById(state.repos.map((repo) => repo.id)),
     workspaceStatuses: selectWorkspaceBoardStatuses(state),
     projectOrderBy: state.projectOrderBy,
@@ -154,8 +148,6 @@ export function computeRenderedSidebarRows(
           orderedHostOptions: orderHostSectionOptions(
             buildSidebarHostOptions({
               repos: state.repos,
-              sshTargetLabels: state.sshTargetLabels,
-              sshConnectionStates: state.sshConnectionStates,
               settings: state.settings,
               runtimeEnvironments: state.runtimeEnvironments,
               runtimeStatusByEnvironmentId: statuses,

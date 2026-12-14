@@ -1,4 +1,4 @@
-import { WS_BIND_HOST_LOOPBACK } from '../../runtime/rpc/server/runtime-rpc-pairing-types'
+import { WS_BIND_HOST_LOOPBACK } from '../../runtime/rpc/server/runtime-rpc-request-admission'
 import type { ServeOptions } from './serve-options'
 
 /** Undefined keeps the runtime's own choice: all interfaces for serve, loopback until pairing for the desktop. */

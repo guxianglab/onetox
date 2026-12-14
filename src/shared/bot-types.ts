@@ -24,7 +24,6 @@ export {
   BotNotificationsSchema,
   BotSlackAppSchema,
   BotLinearSchema,
-  BotGitHubSchema,
   BotDiscordServerSchema,
   BotTelegramBotSchema,
   BotLarkAppSchema,
@@ -40,7 +39,6 @@ export {
   type BotNotifications,
   type BotSlackApp,
   type BotLinear,
-  type BotGitHub,
   type BotDiscordServer,
   type BotTelegramBot,
   type BotLarkApp,
@@ -77,15 +75,13 @@ export function newBotName(requested: string, bots: readonly { name: string }[])
 }
 
 /** Every Slack workspace the bot is in, first one first. */
-export function botSlackApps(bot: Pick<Bot, 'slack' | 'slackApps'>): BotSlackLink[] {
-  return bot.slackApps ?? (bot.slack ? [bot.slack] : [])
+export function botSlackApps(bot: Pick<Bot, 'slackApps'>): BotSlackLink[] {
+  return bot.slackApps ?? []
 }
 
 /** Every Linear workspace the bot takes requests in, first one first. */
-export function botLinearWorkspaces(
-  bot: Pick<Bot, 'linear' | 'linearWorkspaces'>
-): BotLinearLink[] {
-  return bot.linearWorkspaces ?? (bot.linear ? [bot.linear] : [])
+export function botLinearWorkspaces(bot: Pick<Bot, 'linearWorkspaces'>): BotLinearLink[] {
+  return bot.linearWorkspaces ?? []
 }
 
 /** Connected Discord servers, in saved order. */
@@ -103,17 +99,13 @@ export function botLarkApps(bot: Pick<Bot, 'larkApps'>): BotLarkLink[] {
   return bot.larkApps ?? []
 }
 
-/** Whether any cloud connector is attached: Slack, Linear, GitHub, or Discord. */
+/** Whether any cloud connector is attached: Slack, Linear, or Discord. */
 export function botHasConnector(
-  bot: Pick<
-    Bot,
-    'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github' | 'discordServers'
-  >
+  bot: Pick<Bot, 'slackApps' | 'linearWorkspaces' | 'discordServers'>
 ): boolean {
   return (
     botSlackApps(bot).length > 0 ||
     botLinearWorkspaces(bot).length > 0 ||
-    bot.github !== null ||
     botDiscordServers(bot).length > 0
   )
 }
@@ -122,9 +114,7 @@ export function botHasConnector(
  * Slack people saved before workspaces, tagged with the bot's first Slack workspace, the only one
  * there was. Untouched without a Slack workspace (they show on a row of their own).
  */
-export function withSlackMembersTagged<T extends Pick<Bot, 'members' | 'slack' | 'slackApps'>>(
-  bot: T
-): T {
+export function withSlackMembersTagged<T extends Pick<Bot, 'members' | 'slackApps'>>(bot: T): T {
   const first = botSlackApps(bot)[0]?.teamId
   return first === undefined ||
     !bot.members.some((member) => botMemberSource(member) === 'slack' && !member.workspaceId)
@@ -141,7 +131,7 @@ export function withSlackMembersTagged<T extends Pick<Bot, 'members' | 'slack' |
 
 /** The Slack people allowed to ask the bot in one of its Slack workspaces. */
 export function slackMembersOf(
-  bot: Pick<Bot, 'slack' | 'slackApps'> & { members: readonly BotMember[] },
+  bot: Pick<Bot, 'slackApps'> & { members: readonly BotMember[] },
   /** None: every Slack member, as when its app was removed. */
   teamId?: string
 ): BotMember[] {
@@ -184,43 +174,6 @@ export function linearMembersOf(members: readonly BotMember[], workspaceId: stri
 /** Discord people and roles allowed in one Discord server. */
 export function discordMembersOf(members: readonly BotMember[], guildId: string): BotMember[] {
   return botMembersFrom(members, 'discord').filter((member) => member.workspaceId === guildId)
-}
-
-/**
- * GitHub people saved before orgs had rows, put in each org the bot is in now (`installationIds`,
- * less the removed ones), so an org added later starts with nobody and a removal is per org.
- */
-export function withGitHubMembersTagged<T extends Pick<Bot, 'members' | 'github'>>(
-  bot: T,
-  installationIds: readonly string[]
-): T {
-  const removed = bot.github?.removedInstallationIds ?? []
-  const orgs = installationIds.filter((id) => !removed.includes(id))
-  const untagged = (member: BotMember) =>
-    botMemberSource(member) === 'github' && member.workspaceId === undefined
-  if (!bot.github || orgs.length === 0 || !bot.members.some(untagged)) {
-    return bot
-  }
-  return {
-    ...bot,
-    members: bot.members.flatMap((member) =>
-      untagged(member) ? orgs.map((workspaceId) => ({ ...member, workspaceId })) : [member]
-    )
-  }
-}
-
-/** The GitHub people allowed to ask the bot in one installation; one saved with none (not yet tagged), in every one. */
-export function gitHubMembersOf(
-  members: readonly BotMember[],
-  /** None: every GitHub member, GitHub as a whole. */
-  installationId?: string
-): BotMember[] {
-  if (installationId === undefined) {
-    return botMembersFrom(members, 'github')
-  }
-  return botMembersFrom(members, 'github').filter(
-    (member) => member.workspaceId === undefined || member.workspaceId === installationId
-  )
 }
 
 /** Drops unreadable records rather than failing the whole profile load. */

@@ -100,11 +100,11 @@ export function getTaskProviderSetupStatus(
 // Exclude in-flight checks so a cold settings open does not flash a warning.
 export function getIncompleteVisibleTaskProviders(
   providers: readonly TaskProvider[],
-  readinessByProvider: Record<TaskProvider, TaskProviderReadiness>
+  readinessByProvider: Partial<Record<TaskProvider, TaskProviderReadiness>>
 ): TaskProvider[] {
   return providers.filter((provider) => {
     const readiness = readinessByProvider[provider]
-    if (!readiness.visible || isTaskProviderChecking(readiness)) {
+    if (!readiness || !readiness.visible || isTaskProviderChecking(readiness)) {
       return false
     }
     return !isTaskProviderReady(readiness)
@@ -118,17 +118,18 @@ export function hasStartedTaskProviderSetup(readiness: TaskProviderReadiness): b
 
 export function getStalledVisibleTaskProviders(
   providers: readonly TaskProvider[],
-  readinessByProvider: Record<TaskProvider, TaskProviderReadiness>
+  readinessByProvider: Partial<Record<TaskProvider, TaskProviderReadiness>>
 ): TaskProvider[] {
-  return getIncompleteVisibleTaskProviders(providers, readinessByProvider).filter((provider) =>
-    hasStartedTaskProviderSetup(readinessByProvider[provider])
-  )
+  return getIncompleteVisibleTaskProviders(providers, readinessByProvider).filter((provider) => {
+    const readiness = readinessByProvider[provider]
+    return readiness !== undefined && hasStartedTaskProviderSetup(readiness)
+  })
 }
 
 // Expand only one unfinished provider because every provider starts visible.
 export function getAutoExpandedTaskProvider(
   providers: readonly TaskProvider[],
-  readinessByProvider: Record<TaskProvider, TaskProviderReadiness>
+  readinessByProvider: Partial<Record<TaskProvider, TaskProviderReadiness>>
 ): TaskProvider | null {
   return getIncompleteVisibleTaskProviders(providers, readinessByProvider)[0] ?? null
 }
@@ -140,7 +141,7 @@ export function resolveStickyAutoExpandedTaskProvider({
   previousAutoExpanded
 }: {
   providers: readonly TaskProvider[]
-  readinessByProvider: Record<TaskProvider, TaskProviderReadiness>
+  readinessByProvider: Partial<Record<TaskProvider, TaskProviderReadiness>>
   previousAutoExpanded: TaskProvider | null
 }): TaskProvider | null {
   return previousAutoExpanded ?? getAutoExpandedTaskProvider(providers, readinessByProvider)

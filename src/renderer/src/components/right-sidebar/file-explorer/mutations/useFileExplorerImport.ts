@@ -134,8 +134,7 @@ export function useFileExplorerImport({
                 worktreePath: destination.worktreePath,
                 connectionId: guard.route.connectionId,
                 expectedExecutionHostId: guard.route.expectedExecutionHostId,
-                expectedSshTargetId: guard.route.expectedSshTargetId,
-                expectedSshConnectionGeneration: guard.route.expectedSshConnectionGeneration
+                expectedSshTargetId: guard.route.expectedSshTargetId
               },
               prepared.paths,
               destinationDir,

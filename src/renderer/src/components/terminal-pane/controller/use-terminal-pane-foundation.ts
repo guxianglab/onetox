@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { shallow } from 'zustand/shallow'
 import type { IDisposable } from '@xterm/xterm'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreWithHostStatuses } from '../../../store/slices/runtime-status/views/use-runtime-status-view'
-import { hydrateRuntimeEnvironmentSshState } from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -20,7 +19,6 @@ import type { PreparedAgentSessionFork } from '../session-fork/terminal-agent-se
 import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import { createTerminalQuickCommandDraft } from '@/components/terminal-quick-commands/terminal-quick-command-dialog-draft'
 import { useDaemonActions } from '@/components/shared/useDaemonActions'
-import { useMobileOverlayTicks } from '../mobile-driver/use-mobile-overlay-ticks'
 import type { TerminalPaneProps } from './terminal-pane-types'
 import { useVisibleTerminalTabClaim } from '../viewport/visibility/use-visible-terminal-tab-claim'
 import type { VisiblePtyRecoveryState } from '../pty-transport/remote-runtime/recovery/terminal-remote-runtime-recovery-ui-state'
@@ -86,12 +84,6 @@ export function useTerminalPaneFoundation(props: TerminalPaneProps) {
   useLayoutEffect(() => {
     sshReconnectOwnsTerminalErrorsRef.current = sshReconnectOwnsTerminalErrors
   }, [sshReconnectOwnsTerminalErrors])
-  useEffect(() => {
-    if (!sshReconnectEnvironmentId) {
-      return
-    }
-    void hydrateRuntimeEnvironmentSshState(sshReconnectEnvironmentId).catch(() => {})
-  }, [sshReconnectEnvironmentId])
 
   useVisibleTerminalTabClaim({ isVisible, tabId })
   const [expandedPaneId, setExpandedPaneId] = useState<number | null>(null)
@@ -156,10 +148,6 @@ export function useTerminalPaneFoundation(props: TerminalPaneProps) {
     string | null
   >(null)
   const daemonActions = useDaemonActions()
-  const { refreshMobileOverlays } = useMobileOverlayTicks({
-    managerRef,
-    paneTransportsRef
-  })
 
   return {
     ...props,
@@ -241,8 +229,7 @@ export function useTerminalPaneFoundation(props: TerminalPaneProps) {
     setPtyRecoveryStatesByPaneId,
     sessionStateSaveFailureMessage,
     setSessionStateSaveFailureMessage,
-    daemonActions,
-    refreshMobileOverlays
+    daemonActions
   }
 }
 

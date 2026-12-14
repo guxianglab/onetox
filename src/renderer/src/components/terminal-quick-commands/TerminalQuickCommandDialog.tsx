@@ -69,7 +69,7 @@ export function TerminalQuickCommandDialog({
 }: TerminalQuickCommandDialogProps): React.JSX.Element {
   const t = useTranslate()
   const fallbackAgent: TuiAgent =
-    getAgentCatalog().find((entry) => supportsTerminalAgentQuickCommand(entry.id))?.id ?? 'claude'
+    getAgentCatalog().find((entry) => supportsTerminalAgentQuickCommand(entry.id))?.id ?? 'opencode'
   const [draft, setDraft] = useState<TerminalQuickCommand>(command)
   const wasOpenRef = useRef(open)
   const savingRef = useRef(false)

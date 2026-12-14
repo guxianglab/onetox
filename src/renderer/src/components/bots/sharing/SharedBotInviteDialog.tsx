@@ -1,7 +1,8 @@
 // What accepting an agent shared with this account means, in plain lines, with Accept and Decline: the
 // only place a share is answered on this computer.
-import { Eye, Laptop, Moon, Users } from 'lucide-react'
+import { Eye, Laptop, MessageSquare, Moon, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import type { SVGProps } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -16,17 +17,17 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/ex
 import type { SharedBotRequestView } from '../../../../../shared/bots/shared-bot-hosts'
 import type { AgentCardService } from '../../../../../shared/bots/agent-card-contract'
 import { agentCardAvatar, agentCardServices } from '../../../../../shared/bots/shared-agent-card'
-import { GitHubIcon } from '../../icons/GitHubIcon'
 import { GoogleIcon } from '../../icons/GoogleIcon'
 import { LinearIcon } from '../../icons/LinearIcon'
-import { SlackIcon } from '../../icons/SlackIcon'
 import { BotAvatar } from '../BotAvatar'
 import { ownerShortName } from '../../../../../shared/bots/shared-bot-owner-name'
 import { useSharedBotRequestAnswer } from './use-shared-bot-request-answer'
 
-const SERVICES: Record<AgentCardService, { name: string; Icon: typeof GitHubIcon }> = {
-  github: { name: 'GitHub', Icon: GitHubIcon },
-  slack: { name: 'Slack', Icon: SlackIcon },
+const SERVICES: Record<
+  AgentCardService,
+  { name: string; Icon: LucideIcon | ((props: SVGProps<SVGSVGElement>) => React.JSX.Element) }
+> = {
+  slack: { name: 'Slack', Icon: MessageSquare },
   linear: { name: 'Linear', Icon: LinearIcon },
   google: { name: 'Google', Icon: GoogleIcon }
 }

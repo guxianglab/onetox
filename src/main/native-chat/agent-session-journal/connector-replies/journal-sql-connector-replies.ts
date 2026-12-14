@@ -1,4 +1,4 @@
-import type { ConnectorFailure } from '../../../../shared/connectors/connector-cloud-contract'
+import type { ConnectorFailure } from '../../../../shared/connectors/connector-failure-contract'
 import type {
   JournalConnectorAcknowledgement,
   JournalConnectorReplyCut,

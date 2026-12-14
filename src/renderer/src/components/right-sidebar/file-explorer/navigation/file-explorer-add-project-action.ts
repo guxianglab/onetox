@@ -16,7 +16,7 @@ export function canShowAddAsProjectAction(node: TreeNode, activeRepo: Repo | nul
   if (!node.isDirectory || !activeRepo || !isFolderRepo(activeRepo)) {
     return false
   }
-  return parseExecutionHostId(getRepoExecutionHostId(activeRepo))?.kind !== 'ssh'
+  return true
 }
 
 export function buildAddProjectFromFolderModalData(

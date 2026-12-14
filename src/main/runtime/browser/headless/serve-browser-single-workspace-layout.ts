@@ -71,17 +71,11 @@ function minimalSingleWorkspaceSession(
 ): WorkspaceSessionState {
   const rows = session.tabsByWorktree?.[worktreeId]
   const terminalLayoutsByTabId: WorkspaceSessionState['terminalLayoutsByTabId'] = {}
-  let remoteSessionIdsByTabId: Record<string, string> | undefined
   if (rows) {
     for (const row of rows) {
       const layout = session.terminalLayoutsByTabId?.[row.id]
       if (layout) {
         terminalLayoutsByTabId[row.id] = layout
-      }
-      const remoteId = session.remoteSessionIdsByTabId?.[row.id]
-      if (remoteId !== undefined) {
-        remoteSessionIdsByTabId ??= {}
-        remoteSessionIdsByTabId[row.id] = remoteId
       }
     }
   }
@@ -91,7 +85,6 @@ function minimalSingleWorkspaceSession(
     activeTabId: null,
     tabsByWorktree: rows ? { [worktreeId]: rows } : {},
     terminalLayoutsByTabId,
-    ...(remoteSessionIdsByTabId ? { remoteSessionIdsByTabId } : {}),
     ...(session.unifiedTabs?.[worktreeId]
       ? { unifiedTabs: { [worktreeId]: session.unifiedTabs[worktreeId] } }
       : {}),

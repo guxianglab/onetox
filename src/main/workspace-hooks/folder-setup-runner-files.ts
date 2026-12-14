@@ -2,7 +2,6 @@ import { createHash, randomUUID } from 'node:crypto'
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { FOLDER_WORKSPACE_INSTANCE_SEPARATOR } from '../../shared/worktree/id'
-import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 
 const FOLDER_RUNNER_DIR = '.orca'
 
@@ -45,7 +44,7 @@ export async function removeFolderSetupRunnerFiles(
   folderPath: string,
   worktreeId: string
 ): Promise<void> {
-  const dir = windowsFsPath(join(folderPath, FOLDER_RUNNER_DIR, runnerDirName(worktreeId)))
+  const dir = join(folderPath, FOLDER_RUNNER_DIR, runnerDirName(worktreeId))
   await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
     console.warn(`[hooks] could not remove setup runners in ${dir}:`, error)
   })

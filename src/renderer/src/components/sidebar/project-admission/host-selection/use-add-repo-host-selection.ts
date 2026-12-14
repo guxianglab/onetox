@@ -7,7 +7,6 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import type { SshConnectionState } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { isEphemeralVmRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { AddRepoDialogStep } from '../dialog/add-repo-dialog-types'
 import { useSidebarHostScopeOptions } from '../../worktree-list/controls/use-sidebar-host-scope-options'
@@ -17,8 +16,6 @@ import {
   pickerExecutionHosts
 } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
 import { translate } from '@/i18n/i18n'
-import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import { toastSshConnectFailure } from '@/ssh/ssh-connect-failure-toast'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
 import { defaultWslHostForAddProject } from './add-repo-default-wsl-host'
@@ -56,8 +53,6 @@ export function useAddRepoHostSelection({
   handleConnectAddProjectHost: (hostId: ExecutionHostId) => Promise<boolean>
 } {
   const settings = useAppStore((s) => s.settings)
-  const setSshConnectionState = useAppStore((s) => s.setSshConnectionState)
-  const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const { hostOptions } = useSidebarHostScopeOptions()
   const isWebClient = isWebClientLocation()
@@ -164,7 +159,10 @@ export function useAddRepoHostSelection({
     async (hostId: ExecutionHostId): Promise<boolean> => {
       const host = selectableHostOptions.find((candidate) => candidate.id === hostId)
       const parsed = parseExecutionHostId(hostId)
-      if (host?.wslDistro !== undefined && parsed?.kind === 'runtime') {
+      if (!host || parsed?.kind !== 'runtime') {
+        return false
+      }
+      if (host.wslDistro !== undefined) {
         // Main publishes the WSL host's progress; the row turns selectable once its server answers.
         try {
           await window.api.runtimeEnvironments.connect({ selector: parsed.environmentId })
@@ -182,68 +180,9 @@ export function useAddRepoHostSelection({
           return false
         }
       }
-      if (!host || parsed?.kind !== 'ssh') {
-        return false
-      }
-
-      const previousState = sshConnectionStates.get(parsed.targetId)
-      // Optimistically mark connecting because the global SSH state event may arrive after connect returns.
-      setSshConnectionState(parsed.targetId, {
-        targetId: parsed.targetId,
-        status: 'connecting',
-        error: null,
-        reconnectAttempt: previousState?.reconnectAttempt ?? 0,
-        remotePlatform: previousState?.remotePlatform
-      })
-
-      try {
-        const connectResult = (await window.api.ssh.connect({
-          targetId: parsed.targetId
-        })) as SshConnectionState | null | undefined
-        const state =
-          connectResult ??
-          ((await window.api.ssh.getState({
-            targetId: parsed.targetId
-          })) as SshConnectionState | null)
-        if (state) {
-          setSshConnectionState(parsed.targetId, state)
-        }
-        if (state?.status !== 'connected') {
-          return false
-        }
-        setSelectedAddProjectHostId(hostId)
-        setStep('add')
-        setHostSelectorOpen(false)
-        return true
-      } catch (err) {
-        const fallback = translate(
-          'auto.components.sidebar.useAddRepoHostSelection.connectionFailed',
-          'SSH connection failed.'
-        )
-        // Main publishes the failure and its reason; only replace our own optimistic row.
-        if (
-          useAppStore.getState().sshConnectionStates.get(parsed.targetId)?.status === 'connecting'
-        ) {
-          setSshConnectionState(parsed.targetId, {
-            targetId: parsed.targetId,
-            status: 'error',
-            error: extractIpcErrorMessage(err, fallback),
-            reconnectAttempt: previousState?.reconnectAttempt ?? 0,
-            remotePlatform: previousState?.remotePlatform
-          })
-        }
-        toastSshConnectFailure(parsed.targetId, err, fallback)
-        return false
-      }
+      return false
     },
-    [
-      selectableHostOptions,
-      setHostSelectorOpen,
-      setSelectedAddProjectHostId,
-      setSshConnectionState,
-      setStep,
-      sshConnectionStates
-    ]
+    [selectableHostOptions, setSelectedAddProjectHostId]
   )
 
   return {

@@ -30,12 +30,14 @@ import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { smokeProfileStateWorkers } from './profile-state-worker-smoke.mjs'
 import { smokeForeignSqliteReaderWorker } from './foreign-sqlite-reader-worker-smoke.mjs'
-import { smokeSessionScannerService } from './session-scanner-service-smoke.mjs'
+// The session scanner service is trimmed (src/main/ai-vault removed); its smoke went with it.
 import { materializeWatcherPackage } from './orcad-watcher-package.mjs'
 import { stageOrcadWindowsProcessTree } from './orcad-windows-process-tree.mjs'
 import { stageOrcadWindowsCliLauncher } from './orcad-windows-cli-launcher.mjs'
 import { stageOrcadWindowsSecurity } from './orcad-windows-security.mjs'
 import { stageOrcadWindowsRegistry } from './orcad-windows-registry.mjs'
+// The phone page bundle retired with the trimmed mobile surface; ship the placeholder page.
+import { stagePlaceholderMobileWebBundle } from './stage-placeholder-mobile-web-bundle.mjs'
 import { stageOrcadMobileWebBundle } from './orcad-mobile-web-bundle.mjs'
 import {
   ORCAD_EMOJI_SHORTCODE_DATASET,
@@ -232,6 +234,9 @@ for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(OUT_DIR, ...artifact.split('/')))
 }
+// The real phone page retired with the trimmed mobile surface: write the placeholder page into
+// the shared bundle dir, then let the stager assert and copy it into the package as before.
+stagePlaceholderMobileWebBundle(ROOT)
 stageOrcadMobileWebBundle(OUT_DIR)
 
 // Build children individually to land flat beside orcad.js; multi-entry outdir mirrors source directories and breaks runtime resolution.
@@ -404,8 +409,7 @@ if (graphErrors.length > 0) {
 /** @type {{ label: string, smoke: (outDir: string, options?: { runtimePath?: string }) => unknown }[]} */
 const workerSmokes = [
   { label: 'profile state worker', smoke: smokeProfileStateWorkers },
-  { label: 'foreign SQLite reader worker', smoke: smokeForeignSqliteReaderWorker },
-  { label: 'session scanner service', smoke: smokeSessionScannerService }
+  { label: 'foreign SQLite reader worker', smoke: smokeForeignSqliteReaderWorker }
 ]
 // Each shipped child is checked under the build's Node and, when set, the pinned runtime.
 for (const { label, smoke } of workerSmokes) {

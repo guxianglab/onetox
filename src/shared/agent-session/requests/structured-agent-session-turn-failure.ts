@@ -12,7 +12,7 @@ import {
   quotedProviderDetail
 } from '../failures/agent-session-failure-quoted-detail'
 import { isRootAgentJournalItem } from '../journal/agent-session-journal-producer'
-import { sanitizeCrashReportString } from '../../crash-reporting/crash-report-redaction'
+import { sanitizeCrashReportString } from '../../secure-storage/secret-redaction'
 import { stripAnsiControlSequences } from '../../source-control/ai/generation/commit-message-agent-output'
 
 const MAX_FAILURE_LINE_LENGTH = 512

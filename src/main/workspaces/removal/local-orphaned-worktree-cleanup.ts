@@ -3,7 +3,6 @@ import {
   differentCheckoutAtPathError
 } from '../../../shared/worktree/removal/removal'
 import { removeHostTree } from '../../filesystem/host-tree-removal'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import type { LocalWorktreeFilesystemOptions } from './local-worktree-filesystem'
 import {
   getLocalWorktreePathAccess,
@@ -55,10 +54,7 @@ export async function cleanupLocalOrphanedWorktreeDirectory(
     await closeWatchers(path)
     throwIfSignalAborted(signal)
     const canRenameToTrash =
-      !options.wslDistro &&
-      !parseWslPath(path) &&
-      !guard.alreadyAbsent &&
-      guard.expectedMarker !== undefined
+      !options.wslDistro && !guard.alreadyAbsent && guard.expectedMarker !== undefined
     if (canRenameToTrash) {
       const rootAfter = await readCheckoutRootState(path, options)
       throwIfSignalAborted(signal)

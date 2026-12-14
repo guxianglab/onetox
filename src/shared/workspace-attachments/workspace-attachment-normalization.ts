@@ -9,7 +9,6 @@ import {
 } from '../work-items/task-source-context'
 import { normalizeWorkspaceLinkedItem } from './workspace-linked-item'
 import { getProvenWorkspaceReferenceIdentity } from './workspace-reference-identity'
-import { isWorkspaceLinkedItemSourceContextMatch } from './workspace-linked-item-source-context'
 
 function nonEmpty(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
@@ -85,17 +84,7 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
       : {})
   }
   const context = normalizeStoredTaskSourceContext(raw.taskSourceContext)
-  const linkedItem = normalizeWorkspaceLinkedItem({
-    ...item,
-    title: item.title ?? identifier ?? String(item.number),
-    jiraIdentifier: item.jiraIdentifier ?? (provider === 'jira' ? identifier : undefined)
-  })
-  if (
-    context &&
-    context.provider === provider &&
-    (provider !== 'jira' ||
-      (linkedItem && isWorkspaceLinkedItemSourceContextMatch(linkedItem, context)))
-  ) {
+  if (context && context.provider === provider) {
     item.taskSourceContext = context
   }
   return item

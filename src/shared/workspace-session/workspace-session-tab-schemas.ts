@@ -6,7 +6,6 @@ import { parseExecutionHostId, type ExecutionHostId } from '../execution-host/ex
 import { isTuiAgent } from '../agent-launch/catalog/tui-agent-config'
 import { tabContentTypeSchema } from './workspace-session-tab-type-schema'
 import { isStructuredAgentId } from '../agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
-import { AI_VAULT_TITLE_AGENTS } from '../ai-vault/contracts/ai-vault-session-title'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export const executionHostIdSchema = lazyZodSchema(() =>
@@ -25,7 +24,7 @@ export const terminalTabSchema = lazyZodSchema(() =>
     generatedTitle: z.string().nullable().optional(),
     aiVaultTitle: z
       .object({
-        agent: z.enum(AI_VAULT_TITLE_AGENTS),
+        agent: z.string(),
         sessionId: z.string(),
         title: z.string(),
         kind: z.enum(['named', 'fallback']).optional().catch(undefined)
@@ -72,7 +71,7 @@ export const tabSchema = lazyZodSchema(() =>
     generatedLabel: z.string().nullable().optional(),
     aiVaultTitle: z
       .object({
-        agent: z.enum(AI_VAULT_TITLE_AGENTS),
+        agent: z.string(),
         sessionId: z.string(),
         title: z.string(),
         kind: z.enum(['named', 'fallback']).optional().catch(undefined)

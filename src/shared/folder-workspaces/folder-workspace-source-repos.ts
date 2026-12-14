@@ -1,6 +1,6 @@
 import { isPathInsideOrEqual } from '../file-access/cross-platform-path'
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
   normalizeExecutionHostId,
   type ExecutionHostId
@@ -18,7 +18,7 @@ function getProjectGroupExecutionHostId(projectGroup: ProjectGroup): ExecutionHo
   if (executionHostId) {
     return executionHostId
   }
-  return getConnectionExecutionHostId(projectGroup.connectionId)
+  return LOCAL_EXECUTION_HOST_ID
 }
 
 export function getFolderSourceRepos(

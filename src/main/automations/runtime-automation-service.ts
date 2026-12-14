@@ -1,4 +1,3 @@
-import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import { readAutomationRunReceipt } from './launch/automation-run-receipt'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { Store } from '../persistence/loading-store/store'
@@ -37,13 +36,11 @@ type TerminalLaunchDeps = {
 export function createRuntimeAutomationService(input: {
   store: Store
   runtime: OrcaRuntimeService
-  claudeUsage?: AutomationUsageClient
-  codexUsage?: AutomationUsageClient
   /** Only server processes execute remote_host_service schedules. */
   allowRemoteHostScheduling: boolean
   isHostQuitting?: () => boolean
 }): AutomationService {
-  const { store, runtime, claudeUsage, codexUsage } = input
+  const { store, runtime } = input
   // Launch handles remain usable before pane-key lookup resolves.
   const launchedHandles = new Map<string, string>()
   let chatLaunchDeps: ChatLaunchDeps | null = null
@@ -139,8 +136,6 @@ export function createRuntimeAutomationService(input: {
       )
   })
   const service = new AutomationService(store, {
-    claudeUsage,
-    codexUsage,
     terminalObserver: {
       ...observer,
       resolveRunTerminal: (run) => {
@@ -293,7 +288,7 @@ export function createRuntimeAutomationService(input: {
   })
   service.wakeGate.settled = () => automationSystemSettled()
   runtime.setAutomationService(service)
-  bindBotAutomations(service, store, runtime)
+  bindBotAutomations(service, runtime)
   return service
 }
 

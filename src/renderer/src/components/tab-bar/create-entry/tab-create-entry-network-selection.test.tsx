@@ -6,7 +6,7 @@ import { useNetworkSafeTabEntrySelection } from './tab-create-entry-network-sele
 
 const chat = (id: string, label: string): ActiveOption => ({
   kind: 'agent',
-  option: { agent: 'claude', aliases: [], label, id }
+  option: { agent: 'opencode', aliases: [], label, id }
 })
 
 const select = (activeOptions: ActiveOption[], pinnedOptionId: string | null) =>
@@ -24,20 +24,20 @@ const select = (activeOptions: ActiveOption[], pinnedOptionId: string | null) =>
 
 describe('useNetworkSafeTabEntrySelection', () => {
   const home = chat('bot-chat:home', 'New Home Chat')
-  const codex = chat('bot-chat:codex', 'New Codex Chat')
+  const opencode2 = chat('bot-chat:opencode2', 'New OpenCode 2 Chat')
 
   it('keeps the bot chat the user picked', () => {
-    expect(select([home, codex], 'bot-chat:codex').selectedActiveOption).toBe(codex)
+    expect(select([home, opencode2], 'bot-chat:opencode2').selectedActiveOption).toBe(opencode2)
   })
 
   it('hands Enter to nothing when the picked bot chat drops out', () => {
     // Enter must not fall through to the first row, here a Home Chat reset.
-    const selection = select([home], 'bot-chat:codex')
+    const selection = select([home], 'bot-chat:opencode2')
     expect(selection.activeSelectedIndex).toBeNull()
     expect(selection.selectedActiveOption).toBeUndefined()
   })
 
   it('ranks the first row when nothing was picked', () => {
-    expect(select([home, codex], null).selectedActiveOption).toBe(home)
+    expect(select([home, opencode2], null).selectedActiveOption).toBe(home)
   })
 })

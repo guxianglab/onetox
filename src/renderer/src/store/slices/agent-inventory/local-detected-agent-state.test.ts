@@ -33,23 +33,23 @@ describe("this computer's agent inventory", () => {
     })
     useAppStore.setState({
       settings: settingsWith([]),
-      localDetectedAgentIdsByContext: { [COMPLETE_INVENTORY]: ['claude', 'codex'] }
+      localDetectedAgentIdsByContext: { [COMPLETE_INVENTORY]: ['opencode', 'opencode2'] }
     })
     const staleProbe = useAppStore.getState().ensureDetectedAgents()
 
-    useAppStore.setState({ settings: settingsWith(['codex']) })
-    answerStaleProbe(['claude', 'codex'])
+    useAppStore.setState({ settings: settingsWith(['opencode2']) })
+    answerStaleProbe(['opencode', 'opencode2'])
     await staleProbe
 
     expect(useAppStore.getState().localDetectedAgentIdsByContext).toEqual({
-      [COMPLETE_INVENTORY]: ['claude', 'codex']
+      [COMPLETE_INVENTORY]: ['opencode', 'opencode2']
     })
   })
 
   // The dropped enabled list is not the refresh's to fill: a failure must not cache it as a usable [].
   it('leaves the enabled inventory to be re-probed when a complete refresh spanning a toggle fails', async () => {
     let failRefresh: (error: Error) => void = () => {}
-    const detectAgents = vi.fn(async () => ['claude'])
+    const detectAgents = vi.fn(async () => ['opencode'])
     vi.stubGlobal('window', {
       api: {
         preflight: {
@@ -64,20 +64,20 @@ describe("this computer's agent inventory", () => {
     useAppStore.setState({
       settings: settingsWith([]),
       localDetectedAgentIdsByContext: {
-        [COMPLETE_INVENTORY]: ['claude', 'codex'],
-        host: ['claude', 'codex']
+        [COMPLETE_INVENTORY]: ['opencode', 'opencode2'],
+        host: ['opencode', 'opencode2']
       }
     })
     const refresh = useAppStore.getState().refreshAllDetectedAgents()
 
-    useAppStore.setState({ settings: settingsWith(['codex']) })
+    useAppStore.setState({ settings: settingsWith(['opencode2']) })
     failRefresh(new Error('PATH probe failed'))
     await refresh
 
     expect(useAppStore.getState().localDetectedAgentIdsByContext).toEqual({
-      [COMPLETE_INVENTORY]: ['claude', 'codex']
+      [COMPLETE_INVENTORY]: ['opencode', 'opencode2']
     })
-    await expect(useAppStore.getState().ensureDetectedAgents()).resolves.toEqual(['claude'])
+    await expect(useAppStore.getState().ensureDetectedAgents()).resolves.toEqual(['opencode'])
     expect(detectAgents).toHaveBeenCalledTimes(1)
   })
 
@@ -97,9 +97,9 @@ describe("this computer's agent inventory", () => {
     useAppStore.setState({ settings: settingsWith([]) })
     const completeRefresh = useAppStore.getState().refreshAllDetectedAgents()
 
-    useAppStore.setState({ settings: settingsWith(['codex']) })
+    useAppStore.setState({ settings: settingsWith(['opencode2']) })
     void useAppStore.getState().refreshDetectedAgents()
-    answers[0]({ agents: ['claude', 'codex'], pathSource: 'shell_hydrate' })
+    answers[0]({ agents: ['opencode', 'opencode2'], pathSource: 'shell_hydrate' })
     await completeRefresh
 
     expect(useAppStore.getState()).toMatchObject({

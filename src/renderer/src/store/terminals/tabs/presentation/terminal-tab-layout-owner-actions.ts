@@ -17,7 +17,6 @@ type RoutedActions = Pick<
   TerminalSlice,
   | 'setTabCustomTitle'
   | 'setTabColor'
-  | 'setAiVaultTabTitle'
   | 'setGeneratedTabTitleFromAgentPrompt'
   | 'setGeneratedTabTitlesFromAgentPrompts'
   | 'clearTabLaunchAgent'
@@ -124,18 +123,6 @@ export function routeTerminalTabChangesThroughLayoutOwner(
         () => actions.setTabColor(tabId, color, opts),
         opts?.recordInteraction === false ? undefined : recordTabsInteraction
       ),
-    setAiVaultTabTitle: (tabId, title) => {
-      const current = terminalTab(get(), tabId)?.aiVaultTitle ?? null
-      if (JSON.stringify(current) === JSON.stringify(title ?? null)) {
-        actions.setAiVaultTabTitle(tabId, title)
-        return
-      }
-      route(
-        tabId,
-        (id) => ({ type: 'renameTab', tabId: id, kind: 'aiVault', title }),
-        () => actions.setAiVaultTabTitle(tabId, title)
-      )
-    },
     setGeneratedTabTitleFromAgentPrompt: (paneKey, prompt, options) => {
       // Why: called on every agent status; only a tab that would get a title is worth a dry run.
       if (get().settings?.tabAutoGenerateTitle === true && prompt.length > 0) {

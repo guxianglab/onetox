@@ -1,9 +1,7 @@
 import type { NativeChatBlock, NativeChatMessage } from '../../shared/native-chat/native-chat-types'
 import { DSH_MAX_SUPPORTED_SESSION_FORMAT_VERSION } from '../../shared/dsh-session-log'
 import { extractString } from '../../shared/text/trimmed-string'
-import { parseJsonObject } from '../ai-vault/parsing/session-json-object'
-import { asRecord } from '../ai-vault/parsing/session-record-fields'
-import { numberValue } from '../ai-vault/parsing/session-scanner-token-values'
+import { asRecord, numberValue, parseJsonObject } from './dsh-session-json-values'
 
 export type DshSessionHeader = {
   version: number
@@ -125,17 +123,16 @@ function dshTokenUsageTotal(usage: unknown): number {
   if (!record) {
     return 0
   }
-  const total = numberValue(record.totalTokens ?? record.total_tokens)
+  const read = (value: unknown): number => numberValue(value) ?? 0
+  const total = read(record.totalTokens ?? record.total_tokens)
   if (total > 0) {
     return total
   }
   return (
-    numberValue(record.inputTokens ?? record.input_tokens) +
-    numberValue(record.outputTokens ?? record.output_tokens) +
-    numberValue(
-      record.cacheReadTokens ?? record.cachedInputTokens ?? record.cache_read_input_tokens
-    ) +
-    numberValue(record.cacheWriteTokens ?? record.cache_creation_input_tokens)
+    read(record.inputTokens ?? record.input_tokens) +
+    read(record.outputTokens ?? record.output_tokens) +
+    read(record.cacheReadTokens ?? record.cachedInputTokens ?? record.cache_read_input_tokens) +
+    read(record.cacheWriteTokens ?? record.cache_creation_input_tokens)
   )
 }
 

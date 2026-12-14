@@ -1,25 +1,14 @@
 import type { SpawnOptions } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
-import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { withGitSpan } from '../../observability/instrumentation'
 import { createAbortError } from './process-capture/abort-error'
-import { pendingWslDriveCheckoutGitRouting } from './host-routing/wsl-drive-checkout-git-routing'
-import type { ResolvedCommand } from './host-routing/wsl-command-resolution'
+import type { ResolvedCommand } from './host-routing/git-command-resolution'
 import {
   DEFAULT_GIT_MAX_BUFFER,
   type GitExecOptions,
   type GitStreamOptions,
   type GitStreamResult
 } from './git-exec-options'
-
-import {
-  pendingWslDirectGitReadEnvironment,
-  directWslGitExitCode,
-  disableDirectWslGitAfterSuccessfulFallback,
-  invalidateMissingDirectWslGit,
-  resolveGitCommand,
-  resolveGitCommandWithoutProbe
-} from './host-routing/git-command-resolution'
+import { resolveGitCommand } from './host-routing/git-command-resolution'
 import { prepareWindowsHostGitEnvironment } from './host-routing/windows-host-git-environment'
 import {
   gitOptionalLocksDisabledEnv,
@@ -32,51 +21,31 @@ import {
   GitCommandTimeoutError,
   gitCommandTimeoutMs
 } from '../../../shared/git/commands/git-command-timeout'
-import { routeLocalGitOptions, runAdmittedWslGit } from './host-routing/local-git-runtime-route'
-import { throwIfWslStopTripped } from '../../wsl/filesystem/wsl-stop-tripwire-scope'
-import { gitRunsIn } from './host-routing/git-runs-in'
 
 export type { GitStreamResult, GitStreamOptions } from './git-exec-options'
 
 /** Stream bounded stdout so large repositories cannot overflow V8 and parsers can stop early. */
 export async function gitStreamStdout(
   args: string[],
-  callerOptions: GitStreamOptions
+  options: GitStreamOptions
 ): Promise<GitStreamResult> {
-  const options = routeLocalGitOptions(callerOptions)
   const maxBuffer = options.maxBuffer ?? DEFAULT_GIT_MAX_BUFFER
   const timeoutMs = gitCommandTimeoutMs(args, options.timeoutMs, options.timeoutMsForTest)
-  return runAdmittedWslGit(options, () => streamInSpan(args, options, maxBuffer, timeoutMs))
+  return streamGitStdout(args, options, maxBuffer, timeoutMs)
 }
 
-function streamInSpan(
+function streamGitStdout(
   args: string[],
   options: GitStreamOptions,
   maxBuffer: number,
   timeoutMs: number | undefined
 ): Promise<GitStreamResult> {
-  const meta = { args, cwd: options.cwd, admissionTier: options.admissionTier }
-  return withGitSpan(meta, async (span) => {
-    const checkoutRoutingReady = pendingWslDriveCheckoutGitRouting(args, options)
-    if (checkoutRoutingReady) {
-      await checkoutRoutingReady
-    }
-    // WSL command resolution forwards GIT_OPTIONAL_LOCKS from gitOptions.env into the guest command.
-    const initialEnv =
-      options.optionalLocksDisabled && (options.wslDistro || isWslUncPath(options.cwd))
-        ? gitOptionalLocksDisabledEnv(options.env)
-        : options.env
+  return (async () => {
     const gitOptions: GitExecOptions = {
       cwd: options.cwd,
-      ...(initialEnv ? { env: initialEnv } : {}),
-      ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
-      ...(options.preferWslDirectGit ? { preferWslDirectGit: true } : {}),
+      ...(options.env ? { env: options.env } : {}),
       ...(options.signal ? { signal: options.signal } : {}),
       ...(options.admissionTier ? { admissionTier: options.admissionTier } : {})
-    }
-    const readEnvironmentReady = pendingWslDirectGitReadEnvironment(args, gitOptions)
-    if (readEnvironmentReady) {
-      await readEnvironmentReady
     }
     let resolved = resolveGitCommand(args, gitOptions)
     const environmentReady = prepareWindowsHostGitEnvironment(
@@ -95,8 +64,6 @@ function streamInSpan(
       tier: options.admissionTier,
       signal: options.signal
     })
-    span?.setAttribute('git.queue_wait_ms', grant.queueWaitMs)
-    span?.setAttribute('git.runs_in', gitRunsIn(resolved))
     const terminationState: { current: Promise<void> | null } = { current: null }
     const stream = (command: ResolvedCommand): Promise<GitStreamResult> =>
       new Promise<GitStreamResult>((resolve, reject) => {
@@ -123,14 +90,7 @@ function streamInSpan(
           ...(env !== undefined ? { env } : {}),
           ...(gitEnvRecipe ? { gitEnvRecipe } : {}),
           stdio,
-          wslDistro: options.wslDistro,
           windowsHide: true
-        }
-        try {
-          throwIfWslStopTripped()
-        } catch (error) {
-          reject(error)
-          return
         }
         const spawned = spawnGitStreamChild(command, args, spawnOptions)
         const { child } = spawned
@@ -263,27 +223,7 @@ function streamInSpan(
         }
       })
     try {
-      try {
-        return await stream(resolved)
-      } catch (error) {
-        const stdoutBytes =
-          error && typeof error === 'object'
-            ? (error as { stdoutBytes?: unknown }).stdoutBytes
-            : null
-        if (
-          stdoutBytes === 0 &&
-          directWslGitExitCode(error, resolved) !== null &&
-          !options.signal?.aborted
-        ) {
-          await terminationState.current
-          const wasMissing = invalidateMissingDirectWslGit(error, resolved)
-          resolved = resolveGitCommandWithoutProbe(args, gitOptions)
-          const result = await stream(resolved)
-          disableDirectWslGitAfterSuccessfulFallback(wasMissing, resolved)
-          return result
-        }
-        throw error
-      }
+      return await stream(resolved)
     } finally {
       const termination = terminationState.current
       if (termination) {
@@ -292,5 +232,5 @@ function streamInSpan(
         grant.release()
       }
     }
-  })
+  })()
 }

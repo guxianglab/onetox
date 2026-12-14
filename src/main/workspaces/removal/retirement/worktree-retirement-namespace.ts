@@ -1,6 +1,9 @@
 import {
   getRepoExecutionHostId,
-  parseExecutionHostId
+  normalizeHostPart,
+  parseExecutionHostId,
+  parseSshExecutionHostTargetId,
+  toSshExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import {
   mergeRetiredNameRegistries,
@@ -8,7 +11,23 @@ import {
 } from '../../../../shared/worktree/naming/retired-name-registry'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { worktreePathComparisonKey } from '../../catalog/worktree-path-comparison-key'
-import { sshEndpointKey, type SshIdentityFields } from '../../../ssh/targets/ssh-target-identity'
+
+/** Endpoint/account fields retirement namespaces share; see the removed ssh-target-identity rules. */
+export type SshIdentityFields = {
+  configHost?: string
+  host?: string
+  port?: number
+  username?: string
+}
+
+function normalizeSshIdentityPart(value: string | undefined): string {
+  return value?.trim().toLowerCase() ?? ''
+}
+
+/** Host/port/user define the endpoint/account for re-adoption and path ownership. */
+export function sshEndpointKey(fields: SshIdentityFields): string {
+  return `${normalizeSshIdentityPart(fields.host)}|${fields.port}|${normalizeSshIdentityPart(fields.username)}`
+}
 
 /** Repo-id storage survives settings changes; this path-derived copy survives project remove/re-add. */
 
@@ -19,15 +38,36 @@ export type SshTargetLookup = (targetId: string) => SshIdentityFields | undefine
 /** Unknown SSH endpoints share a path-scoped bucket: over-retire rather than reissue a used path. */
 export const UNKNOWN_SSH_HOST_IDENTITY = 'ssh:?'
 
+/**
+ * The legacy `ssh:<target>` owner a pre-removal profile recorded for this repo: an explicit
+ * `ssh:` executionHostId names its decoded target, and otherwise a present connectionId was the
+ * dial target. {@link getRepoExecutionHostId} no longer yields those spellings (the host variant
+ * is removed, fail-closed), so retirement namespaces decode them in place and keep matching.
+ */
+export function resolveLegacySshRepoTargetId(repo: RepoHostFields): string | null {
+  const explicit = normalizeHostPart(repo.executionHostId)
+  if (explicit) {
+    const legacyTargetId = parseSshExecutionHostTargetId(explicit)
+    if (legacyTargetId !== null) {
+      return legacyTargetId
+    }
+    // A parsable `local`/`runtime:` explicit id never fell through to the connectionId mapping;
+    // an unparsable one did, exactly like the removed reader.
+    if (parseExecutionHostId(explicit) !== null) {
+      return null
+    }
+  }
+  return normalizeHostPart(repo.connectionId)
+}
+
 /** Endpoint/account identity survives target-row replacement while still naming the same filesystem. */
 export function retirementHostIdentity(repo: RepoHostFields, lookup?: SshTargetLookup): string {
-  const hostId = getRepoExecutionHostId(repo)
-  const parsed = parseExecutionHostId(hostId)
-  if (parsed?.kind !== 'ssh') {
-    return hostId
+  const legacyTargetId = resolveLegacySshRepoTargetId(repo)
+  if (legacyTargetId !== null) {
+    const target = lookup?.(legacyTargetId)
+    return target ? sshHostIdentity(target) : UNKNOWN_SSH_HOST_IDENTITY
   }
-  const target = lookup?.(parsed.targetId)
-  return target ? sshHostIdentity(target) : UNKNOWN_SSH_HOST_IDENTITY
+  return getRepoExecutionHostId(repo)
 }
 
 export function sshHostIdentity(target: SshIdentityFields): string {
@@ -55,10 +95,15 @@ export function retirementNamespaceKeysToRead(
   namespaceKey: string,
   lookup?: SshTargetLookup
 ): string[] {
+  // The legacy reader swapped the endpoint identity for the repo's own `ssh:<target>` host id;
+  // decode that spelling in place so pre-removal tombstones are still found.
+  const legacyTargetId = resolveLegacySshRepoTargetId(repo)
+  const legacyHostId =
+    legacyTargetId !== null ? toSshExecutionHostId(legacyTargetId) : getRepoExecutionHostId(repo)
   const legacyKey = swapRetirementNamespaceHost(
     namespaceKey,
     retirementHostIdentity(repo, lookup),
-    getRepoExecutionHostId(repo)
+    legacyHostId
   )
   return legacyKey ? [namespaceKey, legacyKey] : [namespaceKey]
 }

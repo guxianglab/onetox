@@ -1,10 +1,7 @@
 /**
- * The store-backed router behind local-git-runtime-route.ts: a folder inside a local project's
- * repo or one of its worktrees runs Git where that project's runtime does.
- *
- * Never stale in the dangerous direction (host Git on a WSL project's checkout): the table is
- * dropped on every store write that can change it, before the writer's next statement, and a
- * folder the table doesn't know is traced through its `.git` link to the repo it belongs to.
+ * The store-backed router behind the former local-git-runtime-route.ts: a folder inside a local
+ * project's repo or one of its worktrees ran Git where that project's runtime did. WSL project
+ * runtimes are gone, so the table only ever resolves to the host's Git now.
  */
 import { win32 } from 'node:path'
 import { readFileSync, realpathSync, statSync } from 'node:fs'
@@ -14,23 +11,6 @@ import {
   type ProjectRuntimeGitRouterStore,
   type Route
 } from './project-runtime-git-routes'
-import {
-  setBackgroundWslGitGate,
-  setLocalGitRuntimeRouter,
-  type LocalGitRuntimeRouter
-} from '../../git/command-runner/host-routing/local-git-runtime-route'
-import { isWslDistroRunningForBackgroundWork } from '../../wsl/discovery/wsl-background-distro-gate'
-import {
-  onWslHostsNewWorkChanged,
-  wslHostsGateOpen,
-  wslHostsOptedIn
-} from '../../wsl/host-lifecycle/wsl-host-gate'
-import {
-  followWslAutomountRoots,
-  knownWslAutomountRoots,
-  onWslAutomountRootsChanged,
-  wslDrivePathUnderRoots
-} from '../../wsl/filesystem/wsl-automount-root'
 
 export type { ProjectRuntimeGitRouterStore }
 
@@ -41,8 +21,14 @@ export type ProjectRuntimeGitRouterFs = {
   readDotGit: DotGitReader
   /** The real folder behind a symlink, junction or `subst` drive; null when it can't be read. */
   realpath: (folder: string) => string | null
-  /** Each WSL project distro's drive mount root (`/mnt/` by default), for links WSL Git wrote. */
+  /** Kept for call-shape compatibility; no guest mount roots exist anymore. */
   automountRoots: () => readonly string[]
+}
+
+/** The distro a local folder's project ran Git in, or undefined for the host's Git. */
+export type LocalGitRuntimeRouter = ((cwd: string) => string | undefined) & {
+  /** True for a known folder of a pre-rollout repo, whose host Git is by design. */
+  isLegacyGitFolder?: (cwd: string) => boolean
 }
 
 export type ProjectRuntimeGitRouter = LocalGitRuntimeRouter & {
@@ -57,7 +43,7 @@ export function createProjectRuntimeGitRouter(
   fs: ProjectRuntimeGitRouterFs = {
     readDotGit: readNearestDotGit,
     realpath: readRealpath,
-    automountRoots: knownWslAutomountRoots
+    automountRoots: () => []
   }
 ): ProjectRuntimeGitRouter {
   let routes: Route[] | null = null
@@ -78,7 +64,7 @@ export function createProjectRuntimeGitRouter(
     }
     if (found.gitdir !== null) {
       // A worktree created a moment ago has no metadata yet: follow its link to its repo.
-      const repos = linkedRepoPaths(found.root, found.gitdir, fs.automountRoots())
+      const repos = linkedRepoPaths(found.root, found.gitdir)
       return repos
         .map((repo) => lookup(normalizeRuntimePathForComparison(repo)))
         .find((route) => route !== undefined)?.wslDistro
@@ -125,18 +111,10 @@ export function createProjectRuntimeGitRouter(
 
 /**
  * The main checkouts a linked worktree's `gitdir` may point into, most likely first. Windows Git
- * writes a drive path; WSL Git writes the distro's view, `<automount root><drive>/…`, and the
- * root differs per distro, so each known root is a candidate the caller checks against its
- * projects. A link into the distro itself (`/home/…`, `//wsl.localhost/…`) names no drive folder.
+ * wrote a drive path; guest-written POSIX-style links name no drive folder (and no guests exist).
  */
-function linkedRepoPaths(
-  root: string,
-  gitdir: string,
-  automountRoots: readonly string[]
-): string[] {
-  const windowsForms = /^[\\/]/.test(gitdir)
-    ? automountRoots.flatMap((mount) => wslDrivePathUnderRoots(gitdir, [mount]) ?? [])
-    : [win32.resolve(root, gitdir)]
+function linkedRepoPaths(root: string, gitdir: string): string[] {
+  const windowsForms = /^[\\/]/.test(gitdir) ? [] : [win32.resolve(root, gitdir)]
   return windowsForms.flatMap((form) => {
     const match = /^(.*)[\\/]worktrees[\\/][^\\/]+[\\/]?$/.exec(form)
     const commonDir = match ? win32.resolve(match[1]) : null
@@ -180,47 +158,9 @@ function readRealpath(folder: string): string | null {
   }
 }
 
-const ROUTE_DOMAINS: ReadonlySet<string> = new Set([
-  'repos',
-  'projects',
-  'settings',
-  'worktreeMeta',
-  'worktreeMetaByIdentity',
-  'worktreeIdentityAliases'
-])
-
-/**
- * Ships with WSL hosts (D1c): until then a WSL-runtime `C:\` project keeps today's mix, because
- * routing all of its Git through WSL is ~300x slower there before it can switch to Git for Windows.
- */
+/** No project runtime routes Git to a guest anymore, so nothing is installed; kept for the startup call site. */
 export function installProjectRuntimeGitRouter(
-  store: ProjectRuntimeGitRouterStore & {
+  _store: ProjectRuntimeGitRouterStore & {
     onStateWritten: (listener: (dirtyDomains: readonly string[] | undefined) => void) => () => void
   }
-): void {
-  if (process.platform !== 'win32' || !wslHostsGateOpen()) {
-    setLocalGitRuntimeRouter(null)
-    setBackgroundWslGitGate(null)
-    return
-  }
-  const router = createProjectRuntimeGitRouter(store)
-  // Stage 1 is opt-in: with the WSL hosts setting off, Git runs exactly as before D1c.
-  const optedIn = (): boolean => wslHostsOptedIn(store.getSettings())
-  const applyOptIn = (): void => {
-    setLocalGitRuntimeRouter(optedIn() ? router : null)
-    setBackgroundWslGitGate(optedIn() ? isWslDistroRunningForBackgroundWork : null)
-  }
-  applyOptIn()
-  // A block learned this run uninstalls both at once, as turning the setting off does.
-  onWslHostsNewWorkChanged(applyOptIn)
-  // Synchronous with the write, so no Git call can run between a change and the table's drop.
-  store.onStateWritten((domains) => {
-    if (!domains || domains.some((domain) => ROUTE_DOMAINS.has(domain))) {
-      router.invalidate()
-      applyOptIn()
-    }
-  })
-  // A distro's mount root changes how links its Git wrote map back to a drive.
-  followWslAutomountRoots(() => (optedIn() ? router.distros() : []))
-  onWslAutomountRootsChanged(router.invalidate)
-}
+): void {}

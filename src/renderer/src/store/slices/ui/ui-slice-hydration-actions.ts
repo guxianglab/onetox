@@ -17,24 +17,16 @@ import {
   clampWorkspaceBoardOpacity,
   normalizeWorkspaceStatuses
 } from '../../../../../shared/workspace/status/workspace-statuses'
-import { PET_SIZE_DEFAULT, PET_SIZE_MAX, PET_SIZE_MIN } from '../../../../../shared/pets/pet-types'
 import { clampMarkdownTocPanelWidth } from '../../../../../shared/editor/markdown/markdown-toc-panel-width'
 import { clampCombinedDiffFileTreeWidth } from '../../../../../shared/source-control/diff/combined-diff-file-tree-width'
-import { normalizeUsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import { normalizeStatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
 import { normalizeBrowserPageZoomLevel } from '../../../../../shared/browser/site-settings/browser-page-zoom'
 import { normalizeKagiSessionLink } from '../../../../../shared/browser/navigation/browser-url'
-import { isReleaseChannel } from '../../../../../shared/updater/release-channel'
 import {
   filterSetupScriptPromptDismissalsToValidRepos,
   sanitizeSetupScriptPromptDismissals
 } from '../../../runtime/repo-hooks/setup-script-prompt'
-import { isBundledPetId, DEFAULT_PET_ID } from '../../../components/pet/pet-model-ids'
 import { getRepoHostIdentity } from '../../../../../shared/repository/repo-host-identity'
-import {
-  withWslMovedRepoIds,
-  withWslMovedSetupScriptDismissals
-} from '../../repos/wsl-moved-repo-ui-retention'
 
 import {
   capturePersistedUIWriteBaseline,
@@ -49,15 +41,13 @@ import {
   sanitizeWorkspaceCleanupDismissals,
   sanitizePersistedSidebarWidth,
   keepUnchangedHydratedFields,
-  hydratedFieldsAreState,
-  clampPetSize
+  hydratedFieldsAreState
 } from './ui-slice-hydration-sanitizers'
 import {
   hydrateOneShotNoticesSeen,
   hydrateReadAndBotState,
   sanitizeTaskResumeState
 } from './ui-slice-bot-sidebar-hydration'
-import { hydrateWslMovedSection } from './ui-slice-wsl-moved-section-actions'
 import { hydrateBrowserPaneLayout } from './browser-pane-layout-hydration'
 import { hydrateStatusBarItems } from './ui-slice-hydration-status-bar-items'
 import { sanitizeActivityBarArrangement } from './ui-slice-hydration-activity-bar'
@@ -77,21 +67,9 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
         const manualRepoOrder = normalizeManualRepoOrder(ui.manualRepoOrder)
         const orderedRepos = applyManualRepoOrder(s.repos, manualRepoOrder)
         const listedRepoIds = new Set(s.repos.map((repo) => repo.id))
-        // An empty catalog keeps everything; otherwise a moved repo whose host has not loaded stays.
-        const validRepoIds =
-          listedRepoIds.size === 0
-            ? listedRepoIds
-            : withWslMovedRepoIds(listedRepoIds, s.wslMovedProjects)
         const validRepoHostIdentities = new Set(s.repos.map(getRepoHostIdentity))
         const persistedFilterRepoIds = sanitizePersistedRepoIds(ui.filterRepoIds)
         const persistedAgentsFilterRepoIds = sanitizePersistedRepoIds(ui.agentsFilterRepoIds)
-        // Why: pre-rename builds used sidekick* keys; read as fallback only so new pet* writes win after upgrade.
-        const customPets = Array.isArray(ui.customPets)
-          ? ui.customPets
-          : Array.isArray(ui.customSidekicks)
-            ? ui.customSidekicks
-            : []
-        const petId = ui.petId ?? ui.sidekickId
         // Migration: one-shot old-'recent'→'smart' runs in main (_sortBySmartMigrated), not here, so a deliberate 'recent' choice survives restart.
         const sortBy = ui.sortBy
         const statusBarItemsWithGrok = hydrateStatusBarItems(ui)
@@ -131,7 +109,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           ...hydrateWorkspaceFilters(
             ui,
             s,
-            validRepoIds,
+            listedRepoIds,
             { persistedFilterRepoIds, persistedAgentsFilterRepoIds },
             manualRepoOrder,
             orderedRepos
@@ -149,39 +127,9 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           syncTaskStatusFromWorkspaceBoard: ui.syncTaskStatusFromWorkspaceBoard === true,
           statusBarItems: statusBarItemsWithGrok,
           statusBarVisible: ui.statusBarVisible ?? true,
-          usagePercentageDisplay: normalizeUsagePercentageDisplay(ui.usagePercentageDisplay),
           statusBarUsageMode: normalizeStatusBarUsageMode(ui.statusBarUsageMode),
           statusBarUsageFormat: normalizeStatusBarUsageFormat(ui.statusBarUsageFormat),
-          // Why: default true so existing users see the pet on first enabling the flag; only an explicit Hide persists false.
-          petVisible: ui.petVisible ?? ui.sidekickVisible ?? true,
-          petSize: clampPetSize(ui.petSize ?? ui.sidekickSize ?? PET_SIZE_DEFAULT, {
-            min: PET_SIZE_MIN,
-            max: PET_SIZE_MAX,
-            fallback: PET_SIZE_DEFAULT
-          }),
-          customPets,
-          // Why: fall back to default when the persisted id is unknown (e.g. custom pet removed elsewhere) so the overlay renders.
-          petId: ((): string => {
-            const id = petId
-            if (typeof id !== 'string') {
-              return DEFAULT_PET_ID
-            }
-            if (isBundledPetId(id)) {
-              return id
-            }
-            if (customPets.some((m) => m.id === id)) {
-              return id
-            }
-            return DEFAULT_PET_ID
-          })(),
-          dismissedUpdateVersion: ui.dismissedUpdateVersion ?? null,
           ...hydrateUnexpectedSignoutDismissal(s, ui.dismissedUnexpectedSignoutVersion),
-          // Reject channels unknown to this build; activeChannel falls back only on null, otherwise leaking invalid values to listBuilds/controls.
-          releaseChannelOverride: isReleaseChannel(ui.releaseChannelOverride)
-            ? ui.releaseChannelOverride
-            : null,
-          updateReassuranceSeen: ui.updateReassuranceSeen ?? false,
-          seenMacosUpdateRequirement: ui.seenMacosUpdateRequirement ?? null,
           osc52ClipboardDefaultOnNoticePending: ui.osc52ClipboardDefaultOnNoticePending === true,
           browserDefaultUrl: ui.browserDefaultUrl ?? null,
           browserDefaultSearchEngine: ui.browserDefaultSearchEngine ?? null,
@@ -196,17 +144,13 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
             typeof ui.contextualToursAutoEligible === 'boolean'
               ? ui.contextualToursAutoEligible
               : null,
-          trustedOrcaHooks: hydrateTrustedOrcaHooks(ui.trustedOrcaHooks, validRepoIds),
+          trustedOrcaHooks: hydrateTrustedOrcaHooks(ui.trustedOrcaHooks, listedRepoIds),
           setupScriptPromptDismissedRepoIds:
             validRepoHostIdentities.size === 0
               ? sanitizeSetupScriptPromptDismissals(ui.setupScriptPromptDismissedRepoIds)
-              : withWslMovedSetupScriptDismissals(
+              : filterSetupScriptPromptDismissalsToValidRepos(
                   ui.setupScriptPromptDismissedRepoIds,
-                  filterSetupScriptPromptDismissalsToValidRepos(
-                    ui.setupScriptPromptDismissedRepoIds,
-                    validRepoHostIdentities
-                  ),
-                  s.wslMovedProjects
+                  validRepoHostIdentities
                 ),
           setupGuideSidebarDismissed: ui.setupGuideSidebarDismissed === true,
           setupGuideBrowserMilestoneMigrated: ui.setupGuideBrowserMilestoneMigrated === true,
@@ -222,7 +166,6 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
             ui.usagePercentageDisplayChangeNoticeDismissed === true,
           statusBarCompactChangeNoticeDismissed: ui.statusBarCompactChangeNoticeDismissed !== false,
           ...hydrateOneShotNoticesSeen(ui),
-          ...hydrateWslMovedSection(ui),
           ...hydrateReadAndBotState(ui, s.botItemActivityMarks, s.activityMarkSeeds),
           workspaceCleanupDismissals: sanitizeWorkspaceCleanupDismissals(
             ui.workspaceCleanup?.dismissals

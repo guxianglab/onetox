@@ -12,7 +12,6 @@ import { isWebTerminalSurfaceTabId } from '../../../../../shared/workspace-layou
 import {
   getRepoExecutionHostId,
   getConnectionExecutionHostId,
-  getRepoSshConnectionId,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
   UNRESOLVED_OWNER_HOST_ID
@@ -69,13 +68,9 @@ export function resolveTerminalPaneOwnerContext(
       : undefined
   const connectionId = folder
     ? folder.connectionId
-    : selectedHost?.kind === 'local'
+    : selectedHost
       ? null
-      : selectedHost?.kind === 'ssh'
-        ? selectedHost.targetId
-        : selectedHost
-          ? repo && getRepoSshConnectionId(repo)
-          : getConnectionIdFromState(state, worktreeId)
+      : getConnectionIdFromState(state, worktreeId)
   const route =
     tabHost && !selectedHost
       ? null

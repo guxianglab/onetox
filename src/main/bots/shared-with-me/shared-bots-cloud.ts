@@ -9,8 +9,27 @@ import {
   type ConnectorShareAcceptRequest,
   type ConnectorShareHoldRequest
 } from '../../../shared/connector-share-contract'
-import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-paths'
-import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
+import type { ZodType } from 'zod'
+
+const CONNECTOR_PATHS = { shares: '/api/v1/shares' } as const
+
+type ConnectorCloudResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; status: number | null; error: string }
+
+type ConnectorCloud = {
+  call: <T>(
+    path: string,
+    body: unknown,
+    schema: ZodType<T>,
+    options?: { method?: string; signal?: AbortSignal; timeoutMs?: number }
+  ) => Promise<ConnectorCloudResult<T>>
+  readShares: <T>(
+    path: string,
+    schema: ZodType<T>,
+    options?: { signal?: AbortSignal; timeoutMs?: number }
+  ) => Promise<ConnectorCloudResult<T>>
+}
 
 /** One accepted share's device, whose offer from the host the next share-list read waits for. */
 export type SharedBotOfferWait = { shareId: string; devicePublicKey: string }

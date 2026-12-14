@@ -61,12 +61,9 @@ function makeBot(
     name: 'Release Helper',
     avatar: null,
     folder: '/srv/bots/release-helper',
-    agent: 'claude',
+    agent: 'opencode',
     paused: false,
     members: [],
-    slack: null,
-    linear: null,
-    github: null,
     createdAt: 1,
     updatedAt: 1,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -255,7 +252,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-owner-home',
               type: 'agent-session',
               sessionId: 'sess-owner-home',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Home',
               isActive: true,
               isPinned: true
@@ -264,7 +261,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-owner-side',
               type: 'agent-session',
               sessionId: 'sess-owner-side',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Owner Side',
               isActive: false
             }
@@ -285,7 +282,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-mate-home',
               type: 'agent-session',
               sessionId: 'sess-teammate-home',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Teammate Home',
               isActive: true,
               isPinned: true
@@ -294,7 +291,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-mate-side',
               type: 'agent-session',
               sessionId: 'sess-teammate-side',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Teammate Side',
               isActive: false
             }
@@ -385,7 +382,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-owner-home',
               type: 'agent-session',
               sessionId: 'sess-owner-home',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Home',
               isActive: true
             }
@@ -406,7 +403,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-mate-home',
               type: 'agent-session',
               sessionId: 'sess-teammate-home',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Teammate Home',
               isActive: true
             }
@@ -444,7 +441,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-owner-home',
               type: 'agent-session',
               sessionId: 'sess-owner-home',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Home',
               isActive: false
             },
@@ -452,7 +449,7 @@ describe('paired + share workspace identity separation', () => {
               id: 'host-paired-side',
               type: 'agent-session',
               sessionId: 'sess-teammate-home',
-              agent: 'claude',
+              agent: 'opencode',
               title: 'Side Chat',
               isActive: true
             }

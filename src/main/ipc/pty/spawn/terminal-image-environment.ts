@@ -9,7 +9,7 @@ import { resolveTerminalInlineImagesEnabled } from '../../../../shared/terminal/
 export function applyTerminalImageEnvironment(
   env: Record<string, string>,
   envToDelete: string[],
-  agent: TuiAgent | undefined,
+  _agent: TuiAgent | undefined,
   inlineImages: boolean | undefined,
   headlessHost: boolean | undefined
 ): boolean {
@@ -27,16 +27,6 @@ export function applyTerminalImageEnvironment(
     if (!envToDelete.includes(ORCA_IMAGE_PROTOCOL_ENV)) {
       envToDelete.push(ORCA_IMAGE_PROTOCOL_ENV)
     }
-  }
-
-  // Managed Claude can bypass the shell function and reads this preference at startup.
-  if (
-    agent === 'claude' &&
-    env.CLAUDE_CODE_FORCE_TERMINAL_IMAGES === undefined &&
-    process.env.CLAUDE_CODE_FORCE_TERMINAL_IMAGES === undefined &&
-    !envToDelete.includes('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')
-  ) {
-    env.CLAUDE_CODE_FORCE_TERMINAL_IMAGES = enabled ? '1' : '0'
   }
   return enabled
 }

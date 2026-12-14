@@ -17,7 +17,6 @@ import {
   getComposerMemberBaseBranches
 } from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
 import { buildQuickCreationRequest, type QuickSubmitOptions } from './quick-creation-request'
-import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
 import { resolveAgentSessionLaunchRoute } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 
 export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
@@ -56,7 +55,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
 
   const executeQuickCreation = useCallback(
     async (
-      smartGitHubResolution: PendingSmartGitHubSubmitResolution,
       requestedAgent: TuiAgent | null,
       workspaceNameSeed: string,
       workspaceRunContext: WorktreeCreationRequest['workspaceRunContext'],
@@ -72,11 +70,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
           : null)
       const memberBaseBranches =
         preSnapshottedMemberBaseBranches ?? getComposerMemberBaseBranches(activeProjectId)
-      const prepared = await prepareQuickSubmit(
-        smartGitHubResolution,
-        requestedAgent,
-        workspaceNameSeed
-      )
+      const prepared = await prepareQuickSubmit(requestedAgent, workspaceNameSeed)
 
       if (!prepared) {
         return
@@ -85,8 +79,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       const {
         submitLinkedWorkItem,
         agent,
-        submitLinkedIssueNumber,
-        submitLinkedPR,
         workspaceName,
         nameWasGenerated,
         nameIsAutoManaged,
@@ -94,9 +86,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         submitPushTarget,
         effectiveSetupDecision,
         hookPreparation,
-        linkedLinearIssue,
-        linkedLinearIssueWorkspaceId,
-        linkedLinearIssueOrganizationUrlKey,
         effectiveBranchNameOverride,
         branchIntent,
         submitBaseBranch,
@@ -207,17 +196,17 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         sparseDirectories: selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,
         sparsePresetId: effectivePresetId,
         telemetrySource,
-        linkedIssue: submitLinkedIssueNumber,
-        linkedPR: submitLinkedPR,
+        linkedIssue: null,
+        linkedPR: null,
         pushTarget: submitPushTarget,
         agent,
         agentLaunchRoute,
         launchInputs: options?.launchInputs,
         legacyLaunchInputs: options?.legacyLaunchInputs,
         creationStartup: quickStartup.creationStartup,
-        linkedLinearIssue,
-        linkedLinearIssueWorkspaceId,
-        linkedLinearIssueOrganizationUrlKey,
+        linkedLinearIssue: undefined,
+        linkedLinearIssueWorkspaceId: undefined,
+        linkedLinearIssueOrganizationUrlKey: undefined,
         branchNameOverride: effectiveBranchNameOverride,
         branchIntent,
         parentWorktreeId,
@@ -237,7 +226,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
             : undefined,
         linkedGitLabMR,
         linkedGitLabIssue,
-        includeGitLabLinks: smartGitHubResolution.kind === 'none',
+        includeGitLabLinks: true,
         startup: structuredLaunch ? undefined : quickStartup.backendStartup,
         hookPreparation: ephemeralVmRecipe
           ? {

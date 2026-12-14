@@ -1,9 +1,4 @@
 import { normalizeCompatibleAgentTitleForOwner } from '../../../../../shared/agent-status/title/agent-title-owner'
-import {
-  isNormalizedAgentTitleStamp,
-  normalizeTerminalTitle
-} from '../../../../../shared/agent-status/title/agent-title-status'
-import { resolveExplicitTerminalTitleAgentType } from '../../../../../shared/agent-status/title/terminal-title-agent-type'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 
 /** Normalize display title using resolved compatible ownership instead of raw wrapper text. */
@@ -33,15 +28,8 @@ export type ResolvePaneTitleDecisionInput = {
 }
 
 export function resolvePaneTitleDecision(input: ResolvePaneTitleDecisionInput): PaneTitleDecision {
-  // Actual raw evidence can disprove an old producer's destructive display stamp.
-  const displayInput =
-    isNormalizedAgentTitleStamp(input.normalizedTitle) &&
-    resolveExplicitTerminalTitleAgentType(input.rawTitle) !==
-      resolveExplicitTerminalTitleAgentType(input.normalizedTitle)
-      ? normalizeTerminalTitle(input.rawTitle)
-      : input.normalizedTitle
   const displayTitle = resolvePaneDisplayTitle(
-    displayInput,
+    input.normalizedTitle,
     input.displayOwnerAgentType,
     input.displayOwnerIsLaunch === true
   )

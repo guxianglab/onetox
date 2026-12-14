@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { ManagedRuntimeInstallObservation } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import type { ManagedRuntimeInstallState } from '../../../../shared/agent-launch/installation/managed-runtime-install'
 import type { Bot } from '../../../../shared/bot-types'
@@ -71,7 +72,7 @@ beforeEach(() => {
 
 afterEach(cleanup)
 
-it('offers one-click managed install for Claude and Codex without closing the menu, excluding disabled agents', async () => {
+it('offers one-click managed install for OpenCode agents without closing the menu, excluding disabled agents', async () => {
   mockUseManagedRuntimeInstall.mockImplementation((_target, agent, shown) =>
     shown ? activeObservation(agent) : { kind: 'inactive' }
   )
@@ -82,7 +83,7 @@ it('offers one-click managed install for Claude and Codex without closing the me
       <DropdownMenuTrigger>Open</DropdownMenuTrigger>
       <DropdownMenuContent>
         <AgentInstallOffers
-          disabledAgents={['codex']}
+          disabledAgents={['opencode2']}
           leadingChoices={[{ id: 'blank', label: 'Blank Terminal', onSelect: vi.fn() }]}
           onOpenAgentSettings={onOpenSettings}
         />
@@ -91,10 +92,10 @@ it('offers one-click managed install for Claude and Codex without closing the me
   )
 
   expect(screen.getByText('Blank Terminal')).toBeTruthy()
-  expect(screen.getByText('Claude')).toBeTruthy()
-  expect(screen.queryByText('Codex')).toBeNull()
+  expect(screen.getByText('OpenCode')).toBeTruthy()
+  expect(screen.queryByText('OpenCode 2')).toBeNull()
   expect(screen.getByText('Agent settings…')).toBeTruthy()
-  expect(screen.getByText('Claude').closest('[role="menuitem"]')).toBeTruthy()
+  expect(screen.getByText('OpenCode').closest('[role="menuitem"]')).toBeTruthy()
 
   const installBtn = screen.getByRole('button', { name: 'Install' })
   await act(async () => {
@@ -113,7 +114,7 @@ it('falls back to chat setup rows when managed runtime is inactive and omits dea
         <AgentInstallOffers
           model={{
             state: 'settled',
-            rows: [{ kind: 'chat', agent: 'claude', setup: true }],
+            rows: [{ kind: 'chat', agent: 'opencode', setup: true }],
             detection: {
               detectedIds: [],
               isLoading: false,
@@ -129,8 +130,8 @@ it('falls back to chat setup rows when managed runtime is inactive and omits dea
     </DropdownMenu>
   )
 
-  expect(screen.getByText('Claude')).toBeTruthy()
-  expect(screen.queryByText('Codex')).toBeNull()
+  expect(screen.getByText('OpenCode')).toBeTruthy()
+  expect(screen.queryByText('OpenCode 2')).toBeNull()
 
   rerender(
     <DropdownMenu open modal={false}>
@@ -157,13 +158,13 @@ it('falls back to chat setup rows when managed runtime is inactive and omits dea
   )
 
   expect(screen.getByText('No agents detected')).toBeTruthy()
-  expect(screen.queryByText('Claude')).toBeNull()
-  expect(screen.queryByText('Codex')).toBeNull()
+  expect(screen.queryByText('OpenCode')).toBeNull()
+  expect(screen.queryByText('OpenCode 2')).toBeNull()
 })
 
 it('hides uninstalled rail tabs, falls back initial pane to first ready agent, and omits extra Agent settings', async () => {
   const makeEntry = (
-    agent: 'claude' | 'codex' | 'cline',
+    agent: TuiAgent,
     label: string,
     row: AgentPickerEntry['rows'][number]
   ): AgentPickerEntry => ({
@@ -178,13 +179,13 @@ it('hides uninstalled rail tabs, falls back initial pane to first ready agent, a
     catalogRead: 'settled'
   })
   const entries = [
-    makeEntry('claude', 'Claude', {
+    makeEntry('opencode', 'OpenCode', {
       kind: 'chat-unavailable',
-      agent: 'claude',
+      agent: 'opencode',
       reason: 'not-installed'
     }),
-    makeEntry('codex', 'Codex', { kind: 'chat', agent: 'codex' }),
-    makeEntry('cline', 'Cline', { kind: 'chat', agent: 'cline', setup: true })
+    makeEntry('opencode2', 'OpenCode 2', { kind: 'chat', agent: 'opencode2' }),
+    makeEntry('dsh', 'DeepSeek Harness', { kind: 'chat', agent: 'dsh', setup: true })
   ]
   const { rerender } = render(
     <TooltipProvider>
@@ -193,7 +194,7 @@ it('hides uninstalled rail tabs, falls back initial pane to first ready agent, a
         <DropdownMenuContent>
           <AgentLaunchPickerDropdown
             entries={entries}
-            agent="claude"
+            agent="opencode"
             draftScope={{}}
             onPaneChange={vi.fn()}
             onPick={vi.fn()}
@@ -205,11 +206,11 @@ it('hides uninstalled rail tabs, falls back initial pane to first ready agent, a
   )
 
   const tabs = screen.getAllByRole('tab')
-  expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual(['Codex'])
+  expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual(['OpenCode 2'])
   expect(tabs[0]?.getAttribute('aria-selected')).toBe('true')
   expect(screen.queryByText('Agent settings…')).toBeNull()
 
-  // Background refresh making the default agent ready keeps the resolved Codex pane stable.
+  // Background refresh making the default agent ready keeps the resolved OpenCode 2 pane stable.
   rerender(
     <TooltipProvider>
       <DropdownMenu open modal={false}>
@@ -217,10 +218,10 @@ it('hides uninstalled rail tabs, falls back initial pane to first ready agent, a
         <DropdownMenuContent>
           <AgentLaunchPickerDropdown
             entries={[
-              makeEntry('claude', 'Claude', { kind: 'chat', agent: 'claude' }),
+              makeEntry('opencode', 'OpenCode', { kind: 'chat', agent: 'opencode' }),
               ...entries.slice(1)
             ]}
-            agent="claude"
+            agent="opencode"
             draftScope={{}}
             onPaneChange={vi.fn()}
             onPick={vi.fn()}
@@ -230,13 +231,13 @@ it('hides uninstalled rail tabs, falls back initial pane to first ready agent, a
       </DropdownMenu>
     </TooltipProvider>
   )
-  expect(screen.getByRole('tab', { name: 'Codex' }).getAttribute('aria-selected')).toBe('true')
+  expect(screen.getByRole('tab', { name: 'OpenCode 2' }).getAttribute('aria-selected')).toBe('true')
 
   const input = document.querySelector<HTMLInputElement>('[cmdk-input]')!
   await act(async () => {
-    fireEvent.change(input, { target: { value: 'Cline' } })
+    fireEvent.change(input, { target: { value: 'DeepSeek' } })
   })
-  expect(screen.getByRole('option', { name: /Cline/ })).toBeTruthy()
+  expect(screen.getByRole('option', { name: /DeepSeek/ })).toBeTruthy()
 })
 
 it('keeps New Home Chat and shows AgentInstallOffers in bot + menu when 0 offered agents are ready', () => {
@@ -249,14 +250,11 @@ it('keeps New Home Chat and shows AgentInstallOffers in bot + menu when 0 offere
     hostId: 'local',
     folder: 'helper',
     folderWorkspaceId: 'fw-helper',
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: 'helper-chat',
     createdAt: 0,
     updatedAt: 0
@@ -268,14 +266,14 @@ it('keeps New Home Chat and shows AgentInstallOffers in bot + menu when 0 offere
         <BotNewChatMenuItems
           bot={bot}
           offers={{
-            agents: [{ agent: 'claude' }],
+            agents: [{ agent: 'opencode' }],
             workspaceTabs: 'all'
           }}
           model={{
             state: 'settled',
             rows: [
-              { kind: 'chat', agent: 'claude', setup: true },
-              { kind: 'chat', agent: 'codex', setup: true }
+              { kind: 'chat', agent: 'opencode', setup: true },
+              { kind: 'chat', agent: 'opencode2', setup: true }
             ],
             detection: {
               detectedIds: [],
@@ -293,8 +291,8 @@ it('keeps New Home Chat and shows AgentInstallOffers in bot + menu when 0 offere
 
   expect(screen.getByText('New Home Chat')).toBeTruthy()
   expect(screen.queryByText('Side chats with Helper')).toBeNull()
-  expect(screen.getByText('Claude')).toBeTruthy()
-  expect(screen.getByText('Codex')).toBeTruthy()
+  expect(screen.getByText('OpenCode')).toBeTruthy()
+  expect(screen.getByText('OpenCode 2')).toBeTruthy()
 })
 
 it('does not render install offers or empty search copy beneath a detection error in the + menu', () => {
@@ -329,7 +327,7 @@ it('does not render install offers or empty search copy beneath a detection erro
   expect(screen.getByText('Couldn’t list terminal agents for this workspace')).toBeTruthy()
   expect(screen.queryByText('No agents detected')).toBeNull()
   expect(screen.queryByText('No agents match your search.')).toBeNull()
-  expect(screen.queryByText('Claude')).toBeNull()
+  expect(screen.queryByText('OpenCode')).toBeNull()
 })
 
 it('says why a relayed WSL host cannot list its agents instead of the generic failure', () => {
@@ -399,7 +397,7 @@ it('omits misleading chat setup Install rows in AgentLaunchPicker when managed r
       <AgentLaunchPicker
         model={{
           state: 'settled',
-          rows: [{ kind: 'chat', agent: 'claude', setup: true }],
+          rows: [{ kind: 'chat', agent: 'opencode', setup: true }],
           detection: {
             detectedIds: [],
             isLoading: false,
@@ -422,7 +420,7 @@ it('omits misleading chat setup Install rows in AgentLaunchPicker when managed r
   })
 
   expect(screen.getByText('No agents detected')).toBeTruthy()
-  expect(screen.queryByText('Claude')).toBeNull()
+  expect(screen.queryByText('OpenCode')).toBeNull()
   expect(screen.queryByText('Install')).toBeNull()
   expect(screen.queryByText('Agent settings…')).toBeNull()
 })
@@ -434,14 +432,11 @@ it('omits install offers for teammate shared bots even when model has a chat set
     hostId: 'local',
     folder: 'shared',
     folderWorkspaceId: 'fw-shared',
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: 'shared-chat',
     createdAt: 0,
     updatedAt: 0
@@ -458,7 +453,7 @@ it('omits install offers for teammate shared bots even when model has a chat set
           }}
           model={{
             state: 'settled',
-            rows: [{ kind: 'chat', agent: 'claude', setup: true }],
+            rows: [{ kind: 'chat', agent: 'opencode', setup: true }],
             detection: {
               detectedIds: [],
               isLoading: false,
@@ -476,5 +471,5 @@ it('omits install offers for teammate shared bots even when model has a chat set
 
   expect(screen.getByText('New Home Chat')).toBeTruthy()
   expect(screen.getByText('No agents detected')).toBeTruthy()
-  expect(screen.queryByText('Claude')).toBeNull()
+  expect(screen.queryByText('OpenCode')).toBeNull()
 })

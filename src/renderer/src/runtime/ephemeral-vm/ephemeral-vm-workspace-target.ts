@@ -1,6 +1,6 @@
 import {
+  getConnectionExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type {
@@ -178,7 +178,8 @@ function recipeWorkspaceHost(provisioned: ProvisionedVm): {
     const { environmentId } = provisioned
     return { hostId: toRuntimeExecutionHostId(environmentId), environmentId }
   }
-  return { hostId: toSshExecutionHostId(provisioned.sshTargetId) }
+  // A raw-target VM has no server this build can route through; the sentinel keeps the workspace unroutable.
+  return { hostId: getConnectionExecutionHostId(provisioned.sshTargetId) }
 }
 
 async function cleanupProvisionedRuntime(runtimeId: string): Promise<void> {

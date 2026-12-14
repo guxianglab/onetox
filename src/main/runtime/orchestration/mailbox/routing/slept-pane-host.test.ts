@@ -29,7 +29,10 @@ it('matches a slept pane to its host however the saved host id is spelled', () =
 })
 
 it('a pane whose partition or saved connection names host A is not on its twin repo host B', () => {
-  const twins = ['ssh:host-b', 'ssh:host-a'] as const
+  // SAFETY: the legacy `ssh:` spellings must keep matching, though the removed host variant is
+  // no longer an ExecutionHostId.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the legacy `ssh:` spellings are deliberately un-admittable; the twin matching must keep accepting them.
+  const twins = ['ssh:host-b', 'ssh:host-a'] as unknown as readonly Registration[]
   const byPartition = hostsFor({ worktreeId: 'twin::/w', connectionId: null }, 'ssh:host-a', twins)
   const byConnection = hostsFor({ worktreeId: 'twin::/w', connectionId: 'host-a' }, 'local', twins)
   const folder = hostsFor({ worktreeId: 'folder:f', connectionId: null }, 'ssh:host-a', [])

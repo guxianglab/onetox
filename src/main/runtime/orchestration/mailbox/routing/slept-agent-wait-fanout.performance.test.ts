@@ -54,7 +54,7 @@ function sleeper(index: number, manual: boolean): SleepingAgentSessionRecord {
     tabId: `tab-${index}`,
     worktreeId: `folder:${index}`,
     terminalHandle: `term_${index}`,
-    agent: 'codex',
+    agent: 'opencode2',
     providerSession: { key: 'session_id', id: `conversation-${index}` },
     prompt: '',
     state: 'done',
@@ -105,7 +105,6 @@ function mount(count: number, manual: boolean, owed = 0) {
       getWorkspaceSessionHostIds: () => ['local'],
       onWorkspaceSessionWritten: () => () => {}
     }),
-    undefined,
     {
       getAgentStatusSnapshotForPane: (pane) => {
         const record = records[pane]

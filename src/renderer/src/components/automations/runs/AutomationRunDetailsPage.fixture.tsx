@@ -8,7 +8,6 @@ import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-
 import { useAppStore } from '@/store/index'
 import { mergeFetchedWorktrees } from '@/store/slices/worktrees/listing/fetched-worktree-merge'
 import { workspaceCatalogConfirmsAbsence } from '@/store/workspaces/catalog/workspace-catalog-absence'
-import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { AutomationRunDetailsPage } from './AutomationRunDetailsPage'
 import { resolveAutomationRunTarget } from './automation-run-open-target'
@@ -16,12 +15,12 @@ import { canRerunAutomationRun, getAutomationRunViewState } from './automation-r
 import { createAutomationRunWorkspaceAction } from './automation-run-workspace-action'
 import { getAutomationRunDetailsWorkspaceName } from './automation-run-workspace-display'
 import type { SelectedAutomationRunHistoryOutcome } from './use-selected-automation-run-history'
-import { makeAutomation, makeRun, makeRunUsage } from '../automations-page-fixtures'
+import { makeAutomation, makeRun } from '../automations-page-fixtures'
 
 const NOW = Date.UTC(2026, 10, 20, 19, 0)
 const HOUR = 60 * 60 * 1000
 
-const automation = makeAutomation({ name: 'Nightly triage', agentId: 'codex' })
+const automation = makeAutomation({ name: 'Nightly triage', agentId: 'opencode2' })
 
 // Newest first, as the page receives them.
 const runs = [24, 23, 22].map((runNumber, index) => {
@@ -157,8 +156,7 @@ const scenarios = {
   longNameUsage: {
     run: {
       workspaceId: 'ws-1',
-      workspaceDisplayName: LONG_NAME,
-      usage: makeRunUsage({ totalTokens: 118_400, estimatedCostUsd: 0.42 })
+      workspaceDisplayName: LONG_NAME
     },
     hostLabel: 'build-box.example.net'
   },
@@ -166,8 +164,7 @@ const scenarios = {
     run: {
       workspaceId: 'ws-2',
       workspaceDisplayName: 'Release notes',
-      trigger: 'manual',
-      usage: makeRunUsage({ totalTokens: 21_000, estimatedCostUsd: 0.08 })
+      trigger: 'manual'
     }
   },
   notLaunched: {
@@ -304,7 +301,7 @@ function applyWorkspaceCatalog(hostId: ExecutionHostId, authoritative: boolean):
     hostId === PAIRED_HOST_ID
       ? {
           environmentId: PAIRED_ENVIRONMENT_ID,
-          connectionGeneration: getEnvironmentSshStateGeneration(PAIRED_ENVIRONMENT_ID),
+          connectionGeneration: 0,
           runtimeConnectionGeneration:
             getRuntimeEnvironmentConnectionGeneration(PAIRED_ENVIRONMENT_ID)
         }

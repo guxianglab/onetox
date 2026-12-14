@@ -1,4 +1,3 @@
-import type { SshConnectionStatus } from '../remote-runtime/ssh/ssh-types'
 import type { RuntimeHostBlockedReason } from '../remote-runtime/host-status/runtime-host-status'
 import type { EphemeralVmRuntimeStatus } from '../remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
 
@@ -22,35 +21,6 @@ export type ExecutionHostVmState =
   | 'resume_failed'
   // Create failed or was interrupted (app quit mid-provision); the VM may still need Destroy.
   | 'provision_failed'
-
-/** One VM runtime record projected onto the host it serves. */
-export type EphemeralVmHostLifecycle = {
-  runtimeEnvironmentId: string
-  status: EphemeralVmRuntimeStatus
-  /** A resume is in flight for this VM (the record only flips once it finishes). */
-  waking: boolean
-}
-
-/** An SSH host's health; a target with no lifecycle state has never connected. */
-export function getSshConnectionHealth(
-  status: SshConnectionStatus | undefined
-): ExecutionHostHealth {
-  switch (status) {
-    case 'connected':
-      return 'available'
-    case 'connecting':
-    case 'deploying-relay':
-    case 'reconnecting':
-      return 'connecting'
-    case 'auth-failed':
-    case 'error':
-    case 'reconnection-failed':
-      return 'error'
-    case 'disconnected':
-    case undefined:
-      return 'disconnected'
-  }
-}
 
 /** A VM record's lifecycle state; running/cleanup states leave health to the server transport. */
 export function getEphemeralVmHostState(

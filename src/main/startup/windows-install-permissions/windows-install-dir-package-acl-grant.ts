@@ -1,6 +1,5 @@
 import { readdirSync, type Dirent } from 'node:fs'
 import { join } from 'node:path'
-import { sanitizeCrashReportString } from '../../../shared/crash-reporting/crash-report-redaction'
 import {
   loadWindowsSecurity,
   WINDOWS_FILE_READ_EXECUTE,
@@ -57,7 +56,7 @@ export async function grantInstallDirPackageRoot(
     await grantPackageRead(security, installDir, true)
     return { ok: true, failedFileCount: 0 }
   } catch (error) {
-    return { ok: false, failedFileCount: 1, reason: sanitizeCrashReportString(String(error), 200) }
+    return { ok: false, failedFileCount: 1, reason: String(error).slice(0, 200) }
   }
 }
 
@@ -76,7 +75,7 @@ export async function grantInstallDirPackageTree(
       await step()
     } catch (error) {
       failedFileCount += 1
-      firstFailure ??= sanitizeCrashReportString(String(error), 200)
+      firstFailure ??= String(error).slice(0, 200)
     }
   }
   const pending = [installDir]

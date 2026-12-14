@@ -1,5 +1,4 @@
 import {
-  getRepoDialableSshTargetId,
   parseExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
@@ -7,14 +6,9 @@ import type { Store } from '../../../persistence/loading-store/store'
 import { PROVIDER_REQUEST_ID_MAX_UTF8_BYTES } from '../../../../shared/worktree/catalog/detected-worktree-provider-contract'
 import type {
   ListDetectedWorktreesArgs,
-  HostQualifiedDetectedWorktreeResult,
-  DirectSshDetectedWorktreeRequest
+  HostQualifiedDetectedWorktreeResult
 } from '../../../../shared/worktree/catalog/detected-worktree-provider-contract'
-import { isCurrentSshProviderAuthority } from '../../../ssh/connection/authority/ssh-provider-authority'
-import {
-  hasValidDirectSshAuthority,
-  listDetectedWorktreesForCapturedRepo
-} from './detected-provider-listing'
+import { listDetectedWorktreesForCapturedRepo } from './detected-provider-listing'
 import {
   findExactRepoOwner,
   isCapturedRepoCurrent,
@@ -43,20 +37,6 @@ export async function listHostQualifiedDetectedWorktrees(
   ) {
     return rejected('rejected')
   }
-  let capturedAuthority: DirectSshDetectedWorktreeRequest['expectedAuthority'] | null = null
-  if (parsedHost.kind === 'ssh') {
-    const directArgs = args as DirectSshDetectedWorktreeRequest
-    if (
-      !hasValidDirectSshAuthority(directArgs) ||
-      directArgs.expectedAuthority.targetId !== parsedHost.targetId
-    ) {
-      return rejected('rejected')
-    }
-    capturedAuthority = { ...directArgs.expectedAuthority }
-    if (!isCurrentSshProviderAuthority(capturedAuthority)) {
-      return rejected('stale')
-    }
-  }
 
   const repoCandidates = store.getRepos().filter((candidate) => candidate.id === args.repoId)
   if (
@@ -68,27 +48,14 @@ export async function listHostQualifiedDetectedWorktrees(
   if (!repo) {
     return rejected('ambiguous-owner')
   }
-  const connectionId = getRepoDialableSshTargetId(repo)
-  if (
-    (parsedHost.kind === 'local' && connectionId) ||
-    (parsedHost.kind === 'ssh' && connectionId !== parsedHost.targetId)
-  ) {
+  if (parsedHost.kind !== 'local') {
     return rejected('rejected')
   }
   const isCurrent = (): boolean => {
     if (!isCapturedRepoCurrent(store, repo, args.executionHostId)) {
       return false
     }
-    if (
-      (parsedHost.kind === 'local' && connectionId) ||
-      (parsedHost.kind === 'ssh' && connectionId !== parsedHost.targetId)
-    ) {
-      return false
-    }
-    if (parsedHost.kind !== 'ssh') {
-      return true
-    }
-    return capturedAuthority !== null && isCurrentSshProviderAuthority(capturedAuthority)
+    return parsedHost.kind === 'local'
   }
   const result = await listDetectedWorktreesForCapturedRepo(store, repo, isCurrent, providerAbort)
   if (ORCA_LAYOUT_OWNER_IS_MAIN) {
@@ -114,18 +81,5 @@ export async function listHostQualifiedDetectedWorktrees(
       result
     }
   }
-  if (!capturedAuthority) {
-    return rejected('rejected')
-  }
-  return {
-    status,
-    providerRequestId: args.providerRequestId,
-    repoId: repo.id,
-    authority: {
-      kind: 'direct-ssh',
-      executionHostId: args.executionHostId as `ssh:${string}`,
-      ...capturedAuthority
-    },
-    result
-  }
+  return rejected('rejected')
 }

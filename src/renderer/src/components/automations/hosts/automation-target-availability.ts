@@ -17,12 +17,10 @@ import {
   RUNTIME_PROTOCOL_VERSION
 } from '../../../../../shared/remote-runtime/protocol/protocol-version'
 import type { AutomationHostTarget } from './automation-host-client'
-import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { RuntimeEnvironmentStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { Worktree } from '../../../../../shared/worktree/types'
-import type { RuntimeEnvironmentSshBucket } from '../../../store/slices/ssh/runtime-environment-ssh'
 
 import type { AutomationTargetAvailability } from './automation-target-availability-types'
 
@@ -32,8 +30,6 @@ type AutomationTargetAvailabilityArgs = {
   repo: Repo | null | undefined
   workspace: Worktree | null | undefined
   projectHostSetups: readonly ProjectHostSetup[]
-  sshConnectionStates: ReadonlyMap<string, Pick<SshConnectionState, 'status'>>
-  sshStateByEnvironment?: ReadonlyMap<string, RuntimeEnvironmentSshBucket>
   runtimeStatusByEnvironmentId?: ReadonlyMap<string, RuntimeEnvironmentStatus>
   automationHostTarget?: AutomationHostTarget | null
 }
@@ -45,8 +41,6 @@ export function getAutomationTargetAvailability(
     repo,
     workspace,
     projectHostSetups,
-    sshConnectionStates,
-    sshStateByEnvironment,
     runtimeStatusByEnvironmentId,
     automationHostTarget
   }: AutomationTargetAvailabilityArgs,
@@ -129,34 +123,7 @@ export function getAutomationTargetAvailability(
     return unavailable('missing-workspace', 'The target workspace is no longer available.')
   }
 
-  const sshTargetId = getAutomationSshTargetId(automation, repo)
-  if (!sshTargetId) {
-    return { canRunNow: true, reason: 'available', message: null }
-  }
-
-  const bucket =
-    automationHostTarget?.kind === 'environment'
-      ? sshStateByEnvironment?.get(automationHostTarget.environmentId)
-      : null
-  const status =
-    automationHostTarget?.kind === 'environment'
-      ? ((bucket?.targetsHydrated ? bucket.connectionStates.get(sshTargetId)?.status : null) ??
-        'disconnected')
-      : (sshConnectionStates.get(sshTargetId)?.status ?? 'disconnected')
-  switch (status) {
-    case 'connected':
-      return { canRunNow: true, reason: 'available', message: null }
-    case 'auth-failed':
-    case 'reconnection-failed':
-      return unavailable('ssh-auth-needed', 'Connect this SSH host before running manually.')
-    case 'connecting':
-    case 'deploying-relay':
-    case 'reconnecting':
-      return unavailable('ssh-connecting', 'This SSH host is still connecting.')
-    case 'disconnected':
-    case 'error':
-      return unavailable('ssh-unavailable', 'Connect this SSH host before running manually.')
-  }
+  return { canRunNow: true, reason: 'available', message: null }
 }
 
 export function getRuntimeAutomationAvailability(
@@ -194,17 +161,6 @@ export function getRuntimeAutomationAvailability(
     return unavailable('runtime-update-required', describeRuntimeCompatBlock(compat, t))
   }
   return { canRunNow: true, reason: 'available', message: null }
-}
-
-function getAutomationSshTargetId(automation: Automation, repo: Repo): string | null {
-  const parsedHost = parseExecutionHostId(automation.runContext?.hostId)
-  if (parsedHost?.kind === 'ssh') {
-    return parsedHost.targetId
-  }
-  if (automation.executionTargetType === 'ssh' && automation.executionTargetId.trim()) {
-    return automation.executionTargetId
-  }
-  return repo.connectionId?.trim() || null
 }
 
 function unavailable(

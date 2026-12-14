@@ -1,4 +1,4 @@
-import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
+import type { PRComment } from '../../../../../../shared/source-control/hosted-review/comment-types'
 import type {
   GitLabDiscussionResolveResult,
   GitLabProjectRef,

@@ -6,11 +6,8 @@ import type { RuntimeHostBlockedReason } from '../../../../../shared/remote-runt
 // Host scoping belongs to the scope strip; this menu manages lifecycle and section collapse.
 export type HostHeaderMenuAction =
   | 'runtime-repair'
-  | 'wsl-start'
   | 'rename'
   | 'manage'
-  | 'ssh-reconnect'
-  | 'ssh-disconnect'
   | 'runtime-check-connection'
   | 'remove'
 
@@ -24,18 +21,10 @@ export type HostHeaderMenuModel = {
 export type HostHeaderMenuInput = {
   kind: ExecutionHostKind
   health: ExecutionHostHealth
-  /** SSH connection status drives Reconnect vs Disconnect. */
-  sshConnected?: boolean
   compatibility?: RuntimeCompatVerdict
   blockedReason?: RuntimeHostBlockedReason
   /** False for a server Orca pairs itself (over SSH), whose repair is Connect, not an access link. */
   repairableWithAccessLink?: boolean
-  /** A WSL host whose distro is stopped; Start is the one act that boots it (E9). */
-  wslDistroStopped?: boolean
-}
-
-function sshActions(connected: boolean): HostHeaderMenuAction[] {
-  return connected ? ['ssh-disconnect'] : ['ssh-reconnect']
 }
 
 export function buildHostHeaderMenuModel(input: HostHeaderMenuInput): HostHeaderMenuModel {
@@ -49,25 +38,15 @@ export function buildHostHeaderMenuModel(input: HostHeaderMenuInput): HostHeader
   ) {
     actions.push('runtime-repair')
   }
-  if (input.kind === 'runtime' && input.wslDistroStopped === true) {
-    actions.push('wsl-start')
-  }
   actions.push('rename')
 
-  switch (input.kind) {
-    case 'ssh':
-      actions.push(...sshActions(input.sshConnected ?? false))
-      break
-    case 'runtime':
-      actions.push('runtime-check-connection')
-      break
-    case 'local':
-      break
+  if (input.kind === 'runtime') {
+    actions.push('runtime-check-connection')
   }
 
   actions.push('manage')
 
-  if (input.kind === 'ssh' || input.kind === 'runtime') {
+  if (input.kind === 'runtime') {
     actions.push('remove')
   }
 

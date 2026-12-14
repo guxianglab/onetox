@@ -121,15 +121,6 @@ export function resolveNativeChatSkillDiscoveryContext(
   }
 
   const parsedHost = parseExecutionHostId(hostId)
-  if (parsedHost?.kind === 'ssh') {
-    return {
-      key: JSON.stringify(['ssh', hostId, cwd]),
-      cwd,
-      executionHostKind: 'ssh',
-      runtimeTarget: { kind: 'local' },
-      discoveryTarget: { cwd, worktreeId }
-    }
-  }
 
   const owner = runtimeEnvironmentIdForWorkspaceOwner(state, { workspaceId: worktreeId })
   // Why: listing one twin's skills under the other's chat would offer skills that host lacks.

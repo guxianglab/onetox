@@ -43,10 +43,19 @@ async function setFlag(flagValue: boolean | null | undefined): Promise<void> {
 
 describe('lark-switch', () => {
   let savedEnv: string | undefined
+  const savedLarkEnv = new Map<string, string | undefined>()
 
   beforeEach(() => {
     savedEnv = process.env.ORCA_TEST_LARK_CONNECTOR
     delete process.env.ORCA_TEST_LARK_CONNECTOR
+    for (const key of [
+      'ONETOX_EDITION',
+      'ONETOX_LARK_OPEN_API_BASE_URL',
+      'ONETOX_LARK_ACCOUNTS_BASE_URL'
+    ] as const) {
+      savedLarkEnv.set(key, process.env[key])
+      delete process.env[key]
+    }
     initializeActiveTeamProfile('/orca', profile)
   })
 
@@ -56,6 +65,13 @@ describe('lark-switch', () => {
       process.env.ORCA_TEST_LARK_CONNECTOR = savedEnv
     } else {
       delete process.env.ORCA_TEST_LARK_CONNECTOR
+    }
+    for (const [key, value] of savedLarkEnv) {
+      if (value === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = value
+      }
     }
   })
 
@@ -113,5 +129,28 @@ describe('lark-switch', () => {
       )
       delete process.env.ORCA_TEST_LARK_CONNECTOR
     }
+  })
+
+  it('enables on configured intranet endpoints in an enterprise build with no cloud session', () => {
+    process.env.ONETOX_EDITION = 'enterprise'
+    expect(larkConnectorOn()).toBe(false)
+    process.env.ONETOX_LARK_OPEN_API_BASE_URL = 'https://open.feishu.internal/'
+    expect(larkConnectorOn()).toBe(true)
+    delete process.env.ONETOX_LARK_OPEN_API_BASE_URL
+    process.env.ONETOX_LARK_ACCOUNTS_BASE_URL = 'https://accounts.feishu.internal/'
+    expect(larkConnectorOn()).toBe(true)
+  })
+
+  it('never falls back to a public endpoint when no intranet endpoint is configured', () => {
+    process.env.ONETOX_EDITION = 'enterprise'
+    expect(process.env.ONETOX_LARK_OPEN_API_BASE_URL).toBeUndefined()
+    expect(larkConnectorOn()).toBe(false)
+    // Not even alongside a cloud allowlist flag: the enterprise edition never loads a session.
+  })
+
+  it('keeps intranet endpoints inert outside the enterprise edition', () => {
+    process.env.ONETOX_EDITION = 'upstream'
+    process.env.ONETOX_LARK_OPEN_API_BASE_URL = 'https://open.feishu.internal/'
+    expect(larkConnectorOn()).toBe(false)
   })
 })

@@ -1,4 +1,3 @@
-import { openNativeChatAccountUsageModal } from '@/components/native-chat/usage/native-chat-account-usage-modal'
 import { useNativeChatMcpTray } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { AGENT_SESSION_MCP_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
@@ -156,16 +155,6 @@ export function useNativeChatStructuredComposerTransport(args: {
             : Promise.resolve('refused')
       : null
     return {
-      accountUsage:
-        controller.accountUsage === true
-          ? {
-              open: () =>
-                openNativeChatAccountUsageModal({
-                  sessionId: props.sessionId,
-                  target: props.target
-                })
-            }
-          : undefined,
       mcpPanel,
       fork: nativeChatForkCommand({ fork, sideChat }, controller.isWorking, props.agent),
       capturePresentation: controller.capturePresentation,
@@ -241,7 +230,6 @@ export function useNativeChatStructuredComposerTransport(args: {
       setCommandsMenuOpen: controller.setCommandsMenuOpen,
       commandsChecking: controller.commandsChecking,
       acceptsImages,
-      contextUsage: controller.contextUsage,
       promptSuggestion: showsPromptSuggestions ? controller.promptSuggestion : null,
       worktreeId,
       onError,

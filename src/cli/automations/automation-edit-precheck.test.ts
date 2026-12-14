@@ -15,7 +15,7 @@ function savedAutomation(precheck: AutomationPrecheck | null): Automation {
     name: 'Nightly',
     prompt: 'Tidy the repo',
     precheck,
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: 'acme/notes',
     executionTargetType: 'local',
     executionTargetId: 'local',

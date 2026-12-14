@@ -42,9 +42,6 @@ export function composerAgentSetupAvailable(args: {
   if (host.kind === 'local') {
     return true
   }
-  if (host.kind === 'ssh') {
-    return args.folderTarget === null
-  }
   const requiredCapability =
     args.folderTarget === 'project-group'
       ? PROJECT_GROUP_FOLDER_SETUP_RUNTIME_CAPABILITY

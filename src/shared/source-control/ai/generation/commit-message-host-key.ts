@@ -45,10 +45,8 @@ export function getRepoCommitMessageModelDiscoveryHostKey(repo: {
 }): string {
   const host = parseRoutableExecutionHostId(getRepoExecutionHostId(repo))
   return getCommitMessageModelDiscoveryHostKeyForScope(
-    host?.kind === 'ssh'
-      ? host.targetId
-      : host?.kind === 'runtime'
-        ? `${RUNTIME_COMMIT_MESSAGE_HOST_KEY_PREFIX}${host.environmentId}`
-        : null
+    host?.kind === 'runtime'
+      ? `${RUNTIME_COMMIT_MESSAGE_HOST_KEY_PREFIX}${host.environmentId}`
+      : null
   )
 }

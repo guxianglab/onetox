@@ -17,7 +17,6 @@ import {
   localGitOptionArgs,
   repoConnectionId
 } from './gitlab-repo-access'
-import { guardWslUncPathAccess } from '../../wsl/filesystem/wsl-unc-access-gate'
 
 export function registerGitLabWorkItemHandlers(store: Store, ipc: IpcHandleRegistrar): void {
   ipc.handle(
@@ -75,9 +74,7 @@ export function registerGitLabWorkItemHandlers(store: Store, ipc: IpcHandleRegis
           // Only the phone reads viewerDidAuthor, so desktop skips the `glab api user` lookup.
           { includeReviewDetails: args.includeReviewDetails, markViewerComments: false }
         )
-      return args.background
-        ? guardWslUncPathAccess(repo.path, read, { wslDistro: localGitOptions.wslDistro })
-        : read()
+      return read()
     }
   )
 

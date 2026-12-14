@@ -159,7 +159,7 @@ describe('readHostBotWorkspacePlace', () => {
         hostId === 'local' ? { instanceId: 'worker#1' } : undefined
     })
     expect(readHostBotWorkspacePlace(foreignHostStore, 'worker', 'local')).toBe('below-home')
-    expect(readHostBotWorkspacePlace(foreignHostStore, 'worker', 'ssh:other')).toBe(null)
+    expect(readHostBotWorkspacePlace(foreignHostStore, 'worker', 'runtime:other')).toBe(null)
 
     const archivedHomeStore = makeStore({
       getFolderWorkspace: (id) =>

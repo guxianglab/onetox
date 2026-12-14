@@ -1,10 +1,11 @@
-import { getRepoExecutionHostId, type ExecutionHostId } from '../../execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../execution-host/execution-host'
 
 type RepoDisplayLabelItem = {
   path: string
   displayName: string
   connectionId?: string | null
-  executionHostId?: ExecutionHostId | null
+  /** Raw persisted spellings; the removed `ssh:` variant fails closed downstream. */
+  executionHostId?: string | null
 }
 
 // Scope labels by execution host: same-path local/SSH/runtime repos must not overwrite one another’s labels.

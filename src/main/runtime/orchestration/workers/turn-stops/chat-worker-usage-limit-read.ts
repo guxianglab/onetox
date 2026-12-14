@@ -24,18 +24,10 @@ export type UsageLimitFacts = Partial<ChatWorkerUsageLimit> & {
 
 /** Wait for an automatic account switch that may take over this usage-limit turn; null when none runs. */
 export async function awaitChatWorkerLimitSwitch(
-  sessionId: string,
-  turnItemId: string
+  _sessionId: string,
+  _turnItemId: string
 ): Promise<'moved' | 'stays' | null> {
-  const host = getStructuredAgentSessionHost()
-  if (!host) {
-    return null
-  }
-  try {
-    return (await host.usageLimitContinue?.awaitLimitSwitch?.(sessionId, turnItemId)) ?? null
-  } catch {
-    return null
-  }
+  return null
 }
 
 /** Awaits any automatic account switch first; returns 'moved' when another account took over. */

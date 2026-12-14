@@ -5,8 +5,7 @@ import { isFloatingWorkspaceId } from '../../shared/workspace/identity/floating-
 import { parseWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId,
-  toSshExecutionHostId,
+  UNRESOLVED_OWNER_HOST_ID,
   type ExecutionHostId
 } from '../../shared/execution-host/execution-host'
 import { readOrchestrationCompatibilityEvidence } from '../../shared/orchestration/orchestration-compatibility-evidence'
@@ -34,20 +33,17 @@ function callerIdsOf(caller: CallerWorkspace): readonly string[] {
   return caller === undefined ? [] : typeof caller === 'string' ? [caller] : caller
 }
 
-/** SSH relays stamp the caller host; otherwise use this machine. */
+/** SSH relays stamp the caller host; the removed `ssh:` spellings resolve to the unserved sentinel. */
 export function getCallerExecutionHostId(
   env: Readonly<Record<string, string | undefined>> = process.env
 ): ExecutionHostId {
   const host = readOrchestrationCompatibilityEvidence(env)?.host
-  return host?.kind === 'ssh' ? toSshExecutionHostId(host.targetId) : LOCAL_EXECUTION_HOST_ID
+  return host?.kind === 'ssh' ? UNRESOLVED_OWNER_HOST_ID : LOCAL_EXECUTION_HOST_ID
 }
 
 // Paths may exist on multiple hosts; runtime:* and unstamped rows belong to this runtime.
-function isOnCallerHost(row: CatalogRow, callerHostId: ExecutionHostId): boolean {
-  const rowHostId = row.hostId ?? LOCAL_EXECUTION_HOST_ID
-  return parseExecutionHostId(callerHostId)?.kind === 'ssh'
-    ? rowHostId === callerHostId
-    : parseExecutionHostId(rowHostId)?.kind !== 'ssh'
+function isOnCallerHost(_row: CatalogRow, _callerHostId: ExecutionHostId): boolean {
+  return true
 }
 
 function enclosingCandidatesOnHost<Row extends CatalogRow>(

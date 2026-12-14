@@ -38,7 +38,7 @@ it.each([
         return true
       },
       kill: () => true,
-      getForegroundProcess: async () => 'codex',
+      getForegroundProcess: async () => 'opencode2',
       getSize: () => ({ cols: 100, rows: 30 })
     })
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the protected registration a spawned worker terminal goes through; no public seam exists.

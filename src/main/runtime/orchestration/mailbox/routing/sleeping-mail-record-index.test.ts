@@ -17,7 +17,7 @@ it('treats a sleeper on a host that was removed and came back as an arrival, so 
   const record: SleepingAgentSessionRecord = {
     paneKey: PANE,
     worktreeId: 'wt',
-    agent: 'claude',
+    agent: 'opencode',
     origin: 'worktree-sleep',
     state: 'done',
     prompt: '',

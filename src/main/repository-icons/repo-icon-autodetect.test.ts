@@ -15,7 +15,7 @@ describe('detectRepoLocalMetadata', () => {
     rmSync(repoPath, { recursive: true, force: true })
   })
 
-  it('uses the homepage favicon from a package.json saved with a UTF-8 BOM', async () => {
+  it('no longer picks a homepage favicon; the repository icon stays on the offline set', async () => {
     writeFileSync(
       join(repoPath, 'package.json'),
       `\uFEFF${JSON.stringify({ name: 'demo', homepage: 'https://demo.example' })}`
@@ -27,6 +27,14 @@ describe('detectRepoLocalMetadata', () => {
       executionHostId: 'local'
     })
 
-    expect(repoIcon).toMatchObject({ type: 'image', source: 'favicon' })
+    // Enterprise hard-slim build: no Google S2 favicon fetch — whatever local mark is chosen,
+    // it is never a remote image.
+    const isRemoteImage =
+      repoIcon !== null &&
+      repoIcon !== undefined &&
+      repoIcon.type === 'image' &&
+      repoIcon.source !== 'upload' &&
+      repoIcon.source !== 'file'
+    expect(isRemoteImage).toBe(false)
   })
 })

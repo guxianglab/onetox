@@ -70,7 +70,8 @@ export function recentTs(offsetMs = 0): number {
 export async function postHookEvent(
   server: AgentHookServer,
   body: Body,
-  path: string = '/hook/claude',
+  // The retained Claude-shaped bridge; the Claude provider (and its path) is gone in this build.
+  path: string = '/hook/dsh',
   headers: Record<string, string> = {}
 ): Promise<Response> {
   const env = server.buildPtyEnv()

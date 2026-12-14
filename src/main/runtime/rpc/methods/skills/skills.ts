@@ -34,13 +34,11 @@ import {
 } from '../../../../skills/discovery/skill-discovery-target'
 import { SKILL_INSTALL_RESULT_V2_CAPABILITY } from '../../../../../shared/skills/capabilities/skill-install-capability'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   SkillsCancelInstallParams,
   SkillsDiscoverParams,
   SkillsGetInstallProgressParams
 } from '../../../../../shared/rpc-contract/skills/skills-params'
-import { unavailableWhileWslDistroStopped } from '../../../../skills/discovery/skill-discovery-stopped-wsl-roots'
 import { resolveReplySnapshot } from '../../workspace-client-views/content-snapshot-id'
 import {
   boundSkillDiscoveryDescriptions,
@@ -56,9 +54,6 @@ async function withWorkspaceCwd(
     return params
   }
   const target = await runtime.resolveRuntimeFileTarget(`id:${params.worktreeId}`)
-  if (parseExecutionHostId(target.executionHostId)?.kind === 'ssh') {
-    throw new Error('Skill discovery is unavailable for SSH hosts.')
-  }
   return { ...params, cwd: target.worktree.path }
 }
 
@@ -89,19 +84,16 @@ export const SKILL_METHODS = [
     share: 'not-shared',
     params: SkillsDiscoverParams,
     handler: async (params, { runtime, clientKind }) => {
-      const result = await unavailableWhileWslDistroStopped(async () => {
-        // Resolve WSL preferences on the executing host; remote clients provide workspace identity, not trusted runtime absence.
-        const resolvedTarget = withBotLinkedSkills(
-          await resolveDiscoveryTarget(await withWorkspaceCwd(params, runtime), runtime, {
-            refuseStoppedWslDistro: true
-          }),
-          runtime.botLinkedSkillsFolderOfHome(params.worktreeId)
-        )
-        return discoverSkillsOnTarget(resolvedTarget, runtime.listRepos(), {
-          providerRootOverrides: await runtime.resolveSkillDiscoveryProviderRoots(resolvedTarget),
-          refresh: params.refresh === true
-        })
-      }, params.sourceKinds)
+      const resolvedTarget = withBotLinkedSkills(
+        await resolveDiscoveryTarget(await withWorkspaceCwd(params, runtime), runtime, {
+          refuseStoppedWslDistro: true
+        }),
+        runtime.botLinkedSkillsFolderOfHome(params.worktreeId)
+      )
+      const result = await discoverSkillsOnTarget(resolvedTarget, runtime.listRepos(), {
+        providerRootOverrides: await runtime.resolveSkillDiscoveryProviderRoots(resolvedTarget),
+        refresh: params.refresh === true
+      })
       if (params.compact === true) {
         return resolveReplySnapshot(
           compactSkillDiscoveryReply(result, params.agent),

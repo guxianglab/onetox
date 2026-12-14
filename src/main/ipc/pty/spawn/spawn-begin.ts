@@ -13,7 +13,6 @@ import { ptyOwnership, ptyIncarnationById } from '../provider/ownership-state'
 import { attachOnlyViewOf } from '../pane/attach-only-view'
 import { pendingRuntimePaneCreatesByOwnerKey } from '../pane/spawn-reservation'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { ensureWslHookRelayForReattach } from '../../../agent-hooks/wsl-relay/wsl-hook-relay-reattach'
 
 export async function beginPtySpawn(
   ctx: PtySpawnOperationState,
@@ -105,7 +104,6 @@ export function reportPtyPaneAdoption(
   if (adopted.outcome?.kind === 'registration-exited') {
     return
   }
-  ensureWslHookRelayForReattach(adopted.result, ctx.args.connectionId)
   ctx.deps.options?.onCodexHomePtySpawned?.({
     id: adopted.result.id,
     codexHomePath: null,

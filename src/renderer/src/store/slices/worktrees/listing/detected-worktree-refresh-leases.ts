@@ -90,16 +90,8 @@ function requestsAreCompatible(
   if (request.repoId !== input.repoId || request.executionHostId !== input.executionHostId) {
     return false
   }
-  const requestAuthority = 'expectedAuthority' in request ? request.expectedAuthority : undefined
-  const inputAuthority = 'expectedAuthority' in input ? input.expectedAuthority : undefined
-  if (!requestAuthority || !inputAuthority) {
-    return requestAuthority === inputAuthority
-  }
-  return (
-    requestAuthority.targetId === inputAuthority.targetId &&
-    requestAuthority.providerEpoch === inputAuthority.providerEpoch &&
-    requestAuthority.connectionGeneration === inputAuthority.connectionGeneration
-  )
+  // The direct-ssh request variant is unconstructable now, so a present authority can never join.
+  return !('expectedAuthority' in request || 'expectedAuthority' in input)
 }
 
 function canceledResult(request: ListDetectedWorktreesArgs): HostQualifiedDetectedWorktreeResult {

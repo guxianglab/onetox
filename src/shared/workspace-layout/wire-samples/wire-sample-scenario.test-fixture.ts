@@ -62,7 +62,7 @@ export function recordWireScenario() {
       workspace: WS,
       tabId: 'tab-agent',
       leafId: '00000000-0000-4000-8000-0000000000a2',
-      creation: { launchAgent: 'claude', startupCwd: '/Users/dev/orca' }
+      creation: { launchAgent: 'opencode', startupCwd: '/Users/dev/orca' }
     },
     {
       type: 'openEditorTab',

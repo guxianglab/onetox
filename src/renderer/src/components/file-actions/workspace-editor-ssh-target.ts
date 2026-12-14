@@ -1,4 +1,3 @@
-import { isRuntimeOwnedSshTargetId } from '../../../../shared/execution-host/execution-host'
 import {
   getRuntimeSshAccess,
   type PublicKnownRuntimeEnvironment
@@ -38,7 +37,5 @@ export function getWorkspaceEditorSshHost(
   const environment = state.runtimeEnvironments?.find((entry) => entry.id === environmentId)
   const targetId = environment ? getRuntimeSshAccess(environment)?.sshTargetId : undefined
   // Why: an ephemeral VM's target is an implementation detail, not a host the user's editor knows.
-  return targetId && !isRuntimeOwnedSshTargetId(targetId)
-    ? { environmentId, sshTargetId: targetId }
-    : null
+  return targetId ? { environmentId, sshTargetId: targetId } : null
 }

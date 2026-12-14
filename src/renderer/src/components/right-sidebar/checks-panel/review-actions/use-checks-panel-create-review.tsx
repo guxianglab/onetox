@@ -47,10 +47,7 @@ type ChecksPanelCreateReviewInput = ChecksPanelCreatedReviewInput &
     | 'setIsCreatingPr'
     | 'updatePullRequestGenerationRecord'
   > &
-  Pick<
-    ChecksPanelComposerState,
-    'prImageUploadPendingRef' | 'prBase' | 'prBody' | 'prDraft' | 'prGenerating' | 'prTitle'
-  > &
+  Pick<ChecksPanelComposerState, 'prBase' | 'prBody' | 'prDraft' | 'prGenerating' | 'prTitle'> &
   Pick<ChecksPanelComposerState, 'handleGeneratePullRequestFields' | 'prAiGenerationEnabled'> &
   Pick<
     ChecksPanelComposerState,
@@ -77,7 +74,6 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
     panelContextKeyRef,
     prAiGenerationEnabled,
     prBase,
-    prImageUploadPendingRef,
     prBody,
     prCreationDefaults,
     prDraft,
@@ -116,9 +112,6 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         if (isCurrentCreateRequest()) {
           setCreatePrError(message)
         }
-      }
-      if (prImageUploadPendingRef.current) {
-        return
       }
       const fields = generated ?? { base: prBase, title: prTitle, body: prBody, draft: prDraft }
       const base = fields.base.trim()
@@ -179,9 +172,6 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
           draft: fields.draft && hostedReviewProviderSupportsDraft(hostedReviewCreateProvider),
           worktreePath,
           useTemplate: prCreationDefaults.useTemplate
-        }
-        if (prImageUploadPendingRef.current) {
-          return
         }
         const result = stacked
           ? await createStackedHostedReview(repo.path, createInput)
@@ -292,7 +282,6 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
       model.mountedRef,
       panelContextKey,
       prBase,
-      prImageUploadPendingRef,
       prBody,
       prCreationDefaults.openAfterCreate,
       prCreationDefaults.useTemplate,

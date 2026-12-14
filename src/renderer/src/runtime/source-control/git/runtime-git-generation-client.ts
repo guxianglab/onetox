@@ -1,7 +1,6 @@
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import { TEXT_GENERATION_CLIENT_TIMEOUT_MS } from '../../../../../shared/text-generation/text-generation-client-timeout'
 import { localizeTextGenerationResult } from '@/lib/text-generation/text-generation-error-copy'
-import { antigravityGenerationCompatibilityError } from './antigravity-generation-compatibility'
 import {
   getRuntimeCommitMessageSettings,
   resolveLocalWorktreePath,
@@ -44,15 +43,6 @@ export async function generateRuntimeCommitMessage(
       : {}),
     ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
     ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
-  }
-  const compatibilityError = await antigravityGenerationCompatibilityError(
-    target.environmentId,
-    'commitMessage',
-    rpcParams,
-    context.repo
-  )
-  if (compatibilityError) {
-    return { success: false, error: compatibilityError }
   }
   const result = await callRuntimeRpc<RuntimeGenerateCommitMessageResult>(
     target,
@@ -139,15 +129,6 @@ export async function generateRuntimePullRequestFields(
       : {}),
     ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
     ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
-  }
-  const compatibilityError = await antigravityGenerationCompatibilityError(
-    target.environmentId,
-    'pullRequest',
-    rpcParams,
-    context.repo
-  )
-  if (compatibilityError) {
-    return { success: false, error: compatibilityError }
   }
   const result = await callRuntimeRpc<RuntimeGeneratePullRequestFieldsResult>(
     target,

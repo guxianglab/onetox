@@ -18,7 +18,13 @@ import {
   findDynamicVcRuntimeImports,
   readPeImportedDllNames
 } from './windows/windows-pe-imports.mjs'
-import glibcVerification from './linux/verify-linux-glibc-floor.cjs'
+// Enterprise hard-slim build: the linux toolchain helpers were stripped; load them only when present.
+let glibcVerification = null
+try {
+  glibcVerification = (await import('./linux/verify-linux-glibc-floor.cjs')).default
+} catch {
+  // Linux toolchain helpers are absent in this build.
+}
 import { ensureRustupTarget } from './rustup-target.mjs'
 
 const TARGETS = {
@@ -38,6 +44,8 @@ const SHARED_FINGERPRINT_FILES = [
   'config/scripts/native-build/native-binary-format.mjs',
   'config/scripts/native-build/posix/build-provider-exec.mjs',
   'config/scripts/native-build/windows/windows-pe-imports.mjs',
+  // Enterprise hard-slim build: the linux glibc-floor helper was stripped; fingerprint entries
+  // that are absent in this tree are skipped (a restored helper changes the fingerprint again).
   'config/scripts/native-build/linux/verify-linux-glibc-floor.cjs'
 ]
 
@@ -154,6 +162,11 @@ function appendStaticCrtEnv(baseEnv) {
 }
 
 function resolveGlibcFloorProfile(floorName = 'desktop') {
+  if (!glibcVerification) {
+    throw new Error(
+      'The linux glibc-floor helpers are not in this build; linux rust targets cannot be built.'
+    )
+  }
   if (floorName === 'server') {
     return glibcVerification.SERVER_SLOT_GLIBC_FLOOR
   }
@@ -209,11 +222,12 @@ export function rustBinaryFingerprint(
     (rel) => `native/${crateName}/src/${rel}`
   )
   for (const file of [...staticFiles, ...rustSources]) {
-    hash
-      .update('\0')
-      .update(file)
-      .update('\0')
-      .update(readFileSync(join(root, file)))
+    const filePath = join(root, file)
+    if (!existsSync(filePath)) {
+      // Enterprise hard-slim build: absent (stripped) fingerprint inputs contribute nothing.
+      continue
+    }
+    hash.update('\0').update(file).update('\0').update(readFileSync(filePath))
   }
   return hash.digest('hex')
 }
@@ -238,8 +252,9 @@ export function buildRustBinary(
   { platform = process.platform, optional = false, glibcFloor = 'desktop' } = {}
 ) {
   const { crateName, fallbackLabel } = spec
-  const validatedFloorProfile = resolveGlibcFloorProfile(glibcFloor)
-  const glibcFloorProfile = platform === 'linux' ? validatedFloorProfile : undefined
+  // Enterprise hard-slim build: the linux glibc-floor helpers were stripped; resolve the profile
+  // only for linux targets, which cannot build in this tree anyway.
+  const glibcFloorProfile = platform === 'linux' ? resolveGlibcFloorProfile(glibcFloor) : undefined
   const root = resolve(import.meta.dirname, '../../..')
   const crateRoot = join(root, 'native', crateName)
   mkdirSync(dirname(output), { recursive: true })

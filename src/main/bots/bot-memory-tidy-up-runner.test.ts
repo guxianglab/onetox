@@ -36,16 +36,13 @@ function rig(count: number) {
     hostId: 'local',
     folder: `bot-${index}`,
     folderWorkspaceId: `fw-${index}`,
-    agent: 'codex',
+    agent: 'opencode2',
     avatar: null,
     paused: false,
     permissionMode: 'ask',
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
     chatSessionId: null,
-    linear: null,
-    github: null,
     createdAt: 0,
     updatedAt: 0
   }))

@@ -1,8 +1,5 @@
 // Export and subtraction must share repo/folder host attribution or migrated rows can remain behind.
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import { parseSshExecutionHostTargetId } from '../../../../../shared/execution-host/execution-host'
 import {
   resolveFolderWorkspaceHost,
   type FolderWorkspaceHostState
@@ -21,12 +18,28 @@ function matchesOrcadTarget(
   return candidate !== null && candidate !== undefined && targets.has(candidate)
 }
 
+/**
+ * The legacy `ssh:<target>` owner a pre-removal profile recorded for this repo: an explicit
+ * `ssh:` executionHostId names its decoded target, and otherwise a present connectionId was the
+ * dial target. getRepoExecutionHostId no longer yields those spellings (the host variant is
+ * removed, fail-closed), so the source-scope matchers decode them in place.
+ */
 function repoMatchesOrcadTargets(repo: Repo, targets: string | ReadonlySet<string>): boolean {
-  if (matchesOrcadTarget(repo.connectionId, targets)) {
+  const rawConnectionId = repo.connectionId
+  if (matchesOrcadTarget(rawConnectionId, targets)) {
     return true
   }
-  const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  return host?.kind === 'ssh' && matchesOrcadTarget(host.targetId, targets)
+  const explicit = repo.executionHostId?.trim()
+  if (!explicit) {
+    return false
+  }
+  const legacyTargetId = parseSshExecutionHostTargetId(explicit)
+  if (legacyTargetId !== null) {
+    return matchesOrcadTarget(legacyTargetId, targets)
+  }
+  // A parsable `local`/`runtime:` explicit id never fell through to the connectionId mapping;
+  // an unparsable one did, and that fall-through is the raw match already tried above.
+  return false
 }
 
 export function repoBelongsToOrcadSource(repo: Repo, targetId: string): boolean {
@@ -44,8 +57,8 @@ export function projectGroupBelongsToOrcadSource(
   if (group.connectionId === targetId) {
     return true
   }
-  const host = parseExecutionHostId(group.executionHostId)
-  return host?.kind === 'ssh' && host.targetId === targetId
+  // Legacy persisted `ssh:<target>` pins keep attributing groups after the host variant's removal.
+  return parseSshExecutionHostTargetId(group.executionHostId) === targetId
 }
 
 export function projectGroupBelongsToAnyOrcadSource(
@@ -55,8 +68,9 @@ export function projectGroupBelongsToAnyOrcadSource(
   if (matchesOrcadTarget(group.connectionId, targetIds)) {
     return true
   }
-  const host = parseExecutionHostId(group.executionHostId)
-  return host?.kind === 'ssh' && targetIds.has(host.targetId)
+  // Legacy persisted `ssh:<target>` pins keep attributing groups after the host variant's removal.
+  const legacyTargetId = parseSshExecutionHostTargetId(group.executionHostId)
+  return legacyTargetId !== null && targetIds.has(legacyTargetId)
 }
 
 /** One row's possible source owners (the predicate `orcadSourceFolderWorkspaceIds` applies per target). */

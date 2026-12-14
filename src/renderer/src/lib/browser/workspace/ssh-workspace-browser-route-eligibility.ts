@@ -1,8 +1,5 @@
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import {
-  isRuntimeOwnedSshTargetId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   getOrcadSshDeployment,
   type PublicKnownRuntimeEnvironment
@@ -31,9 +28,8 @@ export function resolveSshWorkspaceBrowserRouteEligibility(
       : undefined
   // WSL pages use the paired-runtime tunnel over wsl.exe, never SSH/localhost-forwarded routing.
   const deployment = environment && getOrcadSshDeployment(environment)
-  const targetId = parsed?.kind === 'ssh' ? parsed.targetId : deployment?.sshTargetId
-  // Why: a recipe VM's target is never a direct workspace host, but routes pages as its deployment's.
-  if (!targetId || (parsed?.kind === 'ssh' && isRuntimeOwnedSshTargetId(targetId))) {
+  const targetId = deployment?.sshTargetId
+  if (!targetId) {
     return null
   }
   return {

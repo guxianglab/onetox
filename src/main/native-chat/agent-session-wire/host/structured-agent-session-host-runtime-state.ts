@@ -21,7 +21,6 @@ import { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent
 import { StructuredAgentSessionStartFlights } from '../startup/structured-agent-session-start-flight'
 import { StructuredAgentSessionLeaseRenewer } from './structured-agent-session-lease-renewer'
 import { resolveStructuredSessionRecovery } from '../recovery/structured-agent-session-recovery-resolution'
-import { recordAgentSessionStartup } from '../../../observability/agent-session-instrumentation'
 import { StructuredAgentSessionStartupAttempts } from '../startup/structured-agent-session-startup-attempt'
 
 import type { StructuredAgentSessionExpiredStartup } from '../startup/structured-agent-session-startup-tracking'
@@ -57,7 +56,6 @@ export class StructuredAgentSessionHostRuntimeState {
     this.startFlights = new StructuredAgentSessionStartFlights((id) => this.refreshActivity(id))
     this.startupAttempts = new StructuredAgentSessionStartupAttempts({
       ...(deps.startupLimits ? { limits: deps.startupLimits } : {}),
-      settled: recordAgentSessionStartup,
       expire: (expired) => {
         this.acquireAborts.abort(expired.sessionId, new StructuredAgentSessionStartupExpiredError())
         if (expired.child !== null) {

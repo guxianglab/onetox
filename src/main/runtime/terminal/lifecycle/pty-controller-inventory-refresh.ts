@@ -8,8 +8,7 @@ import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/iden
 import {
   type ExecutionHostId,
   getConnectionExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId
+  LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import { getPtyExecutionHost } from '../../../../shared/terminal/pty/lifecycle/terminal-execution-host'
 import {
@@ -78,14 +77,6 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
     }
     const sessions = listing.processes
     const queriedHostIds = new Set<ExecutionHostId>(listing.hostIds)
-    if (connectionId === undefined) {
-      for (const session of sessions) {
-        const hostId = getPtyExecutionHost(session.id)
-        if (hostId && hostId !== 'foreign' && parseExecutionHostId(hostId)?.kind === 'ssh') {
-          queriedHostIds.add(hostId)
-        }
-      }
-    }
     const { controllerIdentityByPtyId } = buildControllerTerminalIdentities(sessions)
     const findResolvedWorktree = createIncrementalResolvedWorktreeLookup(resolvedWorktrees)
     const persistedIndexesByHostId = new Map<string, PersistedPtyBindingIndexes>()
@@ -195,9 +186,6 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
           agentSessionOwners: session.incarnationId ? (session.agentSessionOwners ?? []) : [],
           spawnPaneKey: session.paneKey ?? null,
           ...(worktreeInferredFromCwd ? { worktreeInferredFromCwd: true } : {}),
-          ...(session.wslDistro !== undefined
-            ? { isWsl: Boolean(session.wslDistro), wslDistro: session.wslDistro }
-            : {}),
           ...(restoresExactSurface
             ? { tabId: persistedSurface.tabId, paneKey: persistedSurface.paneKey }
             : {})

@@ -5,7 +5,6 @@ import { PortalContainerContext } from '../ui/portal-container-context'
 import { Button } from '../ui/button'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import type { Bot } from '../../../../shared/bot-types'
-import type { BotAccessConnector } from '../../../../shared/bots/bot-access-reach'
 import { base, stub } from './bot-connectors-host-fixture'
 import { useConfirmBotAccess, type BotAccessConfirm } from './bot-access-confirm'
 
@@ -22,13 +21,8 @@ const longName: Person = {
   identity: '@maximiliana.fernandez-oyelaran'
 }
 
-const PLACES: Record<BotAccessConnector, { connector: string; workspace: string | null }> = {
-  slack: { connector: 'Slack', workspace: 'Acme' },
-  github: { connector: 'GitHub', workspace: null },
-  linear: { connector: 'Linear', workspace: 'Acme' },
-  discord: { connector: 'Discord', workspace: 'Northstar Labs' },
-  telegram: { connector: 'Telegram', workspace: '@scout_a8f29c10fe_bot' }
-}
+// The place words the confirm's line shows.
+const PLACE = { connector: 'Slack', workspace: 'Acme' }
 
 function Open({ grant }: { grant: BotAccessConfirm }): null {
   const confirm = useConfirmBotAccess()
@@ -75,19 +69,17 @@ function accessFixture(options: {
   width: 420 | 360
   people: Person[]
   bot?: Partial<Bot>
-  connector?: BotAccessConnector
   /** The app's new-chat setting is the agent's own, so the starting mode can't be read. */
   unknownMode?: true
   /** Closed, behind a "+ Add people" button that opens it. */
   trigger?: true
 }) {
-  const connector = options.connector ?? 'slack'
   const subject = { ...bot, ...options.bot }
   const grant: BotAccessConfirm = {
     botName: subject.name,
     people: options.people,
-    details: { bot: subject, connector },
-    ...PLACES[connector]
+    details: { bot: subject },
+    ...PLACE
   }
   return defineFixture({
     // The frame's own p-4 padding sits around the stage.
@@ -108,10 +100,9 @@ function accessFixture(options: {
 
 const scenarios = {
   OneAskSlack: { people: [dana] },
-  OneFullGoogleGitHub: {
+  OneFullAccess: {
     people: [dana],
-    bot: { permissionMode: 'full-access', google: true } satisfies Partial<Bot>,
-    connector: 'github' as const
+    bot: { permissionMode: 'full-access' } satisfies Partial<Bot>
   },
   ThreePeople: { people: many },
   LongName: { people: [longName] },
@@ -124,14 +115,8 @@ const scenarios = {
 
 export const oneAskSlack420 = accessFixture({ width: 420, ...scenarios.OneAskSlack })
 export const oneAskSlack360 = accessFixture({ width: 360, ...scenarios.OneAskSlack })
-export const oneFullGoogleGitHub420 = accessFixture({
-  width: 420,
-  ...scenarios.OneFullGoogleGitHub
-})
-export const oneFullGoogleGitHub360 = accessFixture({
-  width: 360,
-  ...scenarios.OneFullGoogleGitHub
-})
+export const oneFullAccess420 = accessFixture({ width: 420, ...scenarios.OneFullAccess })
+export const oneFullAccess360 = accessFixture({ width: 360, ...scenarios.OneFullAccess })
 export const threePeople420 = accessFixture({ width: 420, ...scenarios.ThreePeople })
 export const threePeople360 = accessFixture({ width: 360, ...scenarios.ThreePeople })
 export const longName420 = accessFixture({ width: 420, ...scenarios.LongName })

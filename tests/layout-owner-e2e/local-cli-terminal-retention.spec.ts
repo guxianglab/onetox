@@ -210,9 +210,9 @@ test('keeps a locally created CLI terminal, and never resumes it as a ghost', as
           {
             state: 'working',
             prompt: 'local cli retention',
-            agentType: 'claude'
+            agentType: 'opencode'
           },
-          'Claude',
+          'OpenCode',
           undefined,
           { worktreeId },
           { providerSession: { key: 'session_id', id: sessionId } }
@@ -271,7 +271,7 @@ test('keeps a locally created CLI terminal, and never resumes it as a ghost', as
         const tabs = window.__store?.getState().tabsByWorktree[worktreeId] ?? []
         return {
           tabIds: tabs.map((tab) => tab.id),
-          resumeTabIds: tabs.filter((tab) => tab.launchAgent === 'claude').map((tab) => tab.id)
+          resumeTabIds: tabs.filter((tab) => tab.launchAgent === 'opencode').map((tab) => tab.id)
         }
       }, worktreeId)
     // Require the absent record’s replay before interpreting CLI silence as no ghost.

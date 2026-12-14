@@ -1,5 +1,4 @@
 import type { WindowViewRecord } from '../../../shared/workspace-layout/persistence/window-view-record'
-import type { IssueInfo, PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
 import type {
   WorkspaceSessionPatch,
   WorkspaceSessionState
@@ -10,8 +9,6 @@ import type {
   WorkspaceSessionEntriesPatchResult
 } from '../../../shared/workspace-session/workspace-session-entries-patch'
 import type {
-  DesktopRelayWrite,
-  DesktopRelayWriteResult,
   WorkspaceSessionSetOptions,
   WorkspaceSessionSetResult
 } from '../../../shared/workspace-session/desktop-relay-write'
@@ -23,7 +20,7 @@ export type WorkspaceSessionApi = {
     get: (hostId?: ExecutionHostId) => Promise<WorkspaceSessionState>
     /** Read persisted partitions at boot; the host catalog may omit some. */
     listHostIds: () => Promise<ExecutionHostId[]>
-    /** `relays: 'separate'`: main keeps its relay ids, applying only `carried` by ownership. */
+    // `view`: main-owned layouts' view record of the partition; the patch then carries no layout fields.
     set: (
       args: WorkspaceSessionState,
       hostId?: ExecutionHostId,
@@ -39,16 +36,9 @@ export type WorkspaceSessionApi = {
     patchEntries?: (
       args: WorkspaceSessionEntriesPatch,
       hostId?: ExecutionHostId,
-      /** This partition's relay ids, applied by ownership in the same write (see applyDesktopRelays). */
-      relays?: DesktopRelayWrite['hosts'][number],
       /** Main-owned layouts: the window's view record of the workspaces whose entries changed. */
       view?: WindowViewRecord
     ) => Promise<WorkspaceSessionEntriesPatchResult>
-    /** The relay-write version main supports; rejects on a main without it (and absent on the paired
-     *  web client), which keep relay ids in ordinary saves. */
-    desktopRelaysVersion?: () => Promise<number>
-    /** The window's relay ids per host, applied by main to the keys the window owns. */
-    applyDesktopRelays?: (args: DesktopRelayWrite) => Promise<DesktopRelayWriteResult>
     /** Commits a terminal tab or split-pane close into main's membership. */
     closeTerminalSurface: (args: {
       worktreeId: string
@@ -57,17 +47,5 @@ export type WorkspaceSessionApi = {
     }) => Promise<void>
     flush: () => Promise<void>
     readTerminalScrollback: (args: { ref: string }) => Promise<string | null>
-  }
-  cache: {
-    getGitHub: () => Promise<{
-      pr: Record<string, { data: PRInfo | null; fetchedAt: number }>
-      issue: Record<string, { data: IssueInfo | null; fetchedAt: number }>
-    }>
-    setGitHub: (args: {
-      cache: {
-        pr: Record<string, { data: PRInfo | null; fetchedAt: number }>
-        issue: Record<string, { data: IssueInfo | null; fetchedAt: number }>
-      }
-    }) => Promise<void>
   }
 }

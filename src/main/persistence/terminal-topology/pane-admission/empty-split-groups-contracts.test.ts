@@ -148,7 +148,7 @@ describe('splitting a chooser again and closing the source tab', () => {
         workspace: WS,
         tabId: 'chat-1',
         sessionId: 's1',
-        agent: 'claude'
+        agent: 'opencode'
       }
     ])
     const session = saveWorkspaceLayout(asLoaded(model))
@@ -488,7 +488,7 @@ describe('a reloaded or second window opening into a workspace whose only pane i
         workspace: WS,
         tabId: 'chat-1',
         sessionId: 's1',
-        agent: 'claude'
+        agent: 'opencode'
       }
     ])
     const session = saveWorkspaceLayout(asLoaded(model))
@@ -610,7 +610,7 @@ describe('workspace sleep/wake and workspace delete with a chooser held', () => 
             paneKey,
             tabId: 'tab-0',
             worktreeId: WS,
-            agent: 'claude',
+            agent: 'opencode',
             providerSession: { key: 'session_id', id: 'agent-session-1', cwd: '/workspace' },
             prompt: 'hello',
             state: 'waiting',
@@ -664,7 +664,7 @@ describe('workspace sleep/wake and workspace delete with a chooser held', () => 
         workspace: FIXTURE_GIT_WORKTREE_ID,
         tabId: 'chat-1',
         sessionId: 's1',
-        agent: 'claude'
+        agent: 'opencode'
       },
       [LOCAL_EXECUTION_HOST_ID]
     )

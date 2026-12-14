@@ -7,11 +7,6 @@ import {
   resolveProjectExecutionRuntime,
   type ProjectExecutionRuntimeResolution
 } from '../../../shared/execution-host/project-execution-runtime'
-import {
-  getCachedWslAvailability,
-  hasCachedWslAvailability
-} from '../../wsl/discovery/wsl-availability'
-import { getCachedWslDistros, hasCachedWslDistros } from '../../wsl/discovery/distro-catalog'
 
 type RuntimeSettings = Partial<Pick<GlobalSettings, 'localWindowsRuntimeDefault'>>
 
@@ -19,20 +14,13 @@ export function resolveLocalProjectRuntime(
   store: { getSettings: () => RuntimeSettings },
   project: Pick<Project, 'id' | 'localWindowsRuntimePreference'>,
   settings: RuntimeSettings = store.getSettings(),
-  checkWslCache = true
+  _checkWslCache = true
 ): ProjectExecutionRuntimeResolution {
-  const wslAvailable =
-    checkWslCache && hasCachedWslAvailability()
-      ? (getCachedWslAvailability() ?? undefined)
-      : undefined
-  const availableWslDistros = checkWslCache && hasCachedWslDistros() ? getCachedWslDistros() : null
   return resolveProjectExecutionRuntime({
     appPlatform: process.platform,
     projectId: project.id,
     projectRuntimePreference: project.localWindowsRuntimePreference,
-    globalWindowsRuntimeDefault: settings.localWindowsRuntimeDefault,
-    wslAvailable,
-    availableWslDistros
+    globalWindowsRuntimeDefault: settings.localWindowsRuntimeDefault
   })
 }
 
@@ -62,14 +50,11 @@ export function resolveLocalMultiRepoFolderRuntime(
     folderWorkspaceId,
     selectedFolder
   )
-  // 'local-project' is the renderer's id for a runtime resolved without a project. As for a repo,
-  // a WSL-share distro ignores possibly stale discovery caches.
+  // 'local-project' is the renderer's id for a runtime resolved without a project.
   return folder
     ? resolveLocalProjectRuntime(
         { getSettings: () => store.getSettings?.() ?? {} },
-        { id: 'local-project', localWindowsRuntimePreference: folder.preference },
-        undefined,
-        folder.projectChosen || folder.preference.kind !== 'wsl'
+        { id: 'local-project', localWindowsRuntimePreference: folder.preference }
       )
     : undefined
 }

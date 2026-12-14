@@ -15,7 +15,7 @@ const PANE_KEY = `${TAB_ID}:leaf-1`
 const RECORD: SleepingAgentSessionRecord = {
   paneKey: PANE_KEY,
   worktreeId: 'wt',
-  agent: 'claude',
+  agent: 'opencode',
   providerSession: { key: 'session_id', id: 'saved-conversation' },
   connectionId: 'wsl:Ubuntu',
   prompt: '',
@@ -53,7 +53,7 @@ function userOpenHint(
 describe('a mirrored pane’s user-open resume hint', () => {
   it('reads the pane’s execution host', () => {
     expect(userOpenHint('runtime:wsl%3Aubuntu')).toEqual({
-      agent: 'claude',
+      agent: 'opencode',
       providerSession: { key: 'session_id', id: 'saved-conversation' }
     })
     expect(userOpenHint('runtime:wsl%3Adebian')).toBeUndefined()

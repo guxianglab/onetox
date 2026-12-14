@@ -1,125 +1,38 @@
 import { getDetachedWorkspaceReviewRequest } from '@/components/sidebar/workspace-card/review/workspace-detached-review-request'
-import type { AppState } from '../../../types'
-import { getHostedReviewCacheKey, linkedReviewHintKey } from '../hosted-review-cache-identity'
 import {
   getRepoExecutionHostId,
-  getSettingsFocusedExecutionHostId,
-  parseExecutionHostId
+  normalizeExecutionHostId,
+  parseExecutionHostId,
+  type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { reviewRefreshIntervalMs } from '../../../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
-  buildPRRefreshCandidate,
-  findWorktreeReviewOwner,
-  getWorktreeLookupIndex,
-  findWorktreeById
-} from '../../../github/refresh/worktree-refresh'
-import { findIndexedDetectedWorktrees } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
-import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
-import { worktreeOwnerHostIds } from '@/lib/workspace/ownership/workspace-catalog-owner-index'
-import { findKnownWorktreeById } from '../../worktrees/listing/detected-worktree-meta'
-import {
-  getPRRefreshOwnerRuntimeEnvironmentId,
-  getPRRefreshRuntimeRepoTarget
-} from '../../../github/repositories/repository-routing'
-import { hostPRAutoRefreshCadence } from '../../../github/refresh/remote-host-pr-auto-refresh-cadence'
-import type { VisibleHostedReviewRefreshTarget } from './visible-hosted-review-refresh-scheduler'
-import { shouldCoordinateVisibleGitHubReview } from './visible-hosted-review-refresh-ownership'
+  getPRAutoRefreshCadenceForHost,
+  reviewRefreshIntervalMs
+} from '../../../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
   selectDetectedWorktreesByRepo,
+  selectFolderWorkspaces,
   selectWorktreesByRepo
 } from '../../../workspaces/catalog/workspace-record-fields'
-import { isWslHostOffForForge } from '../../../github/repositories/wsl-host-off-forge'
-import { withBridgeFlag } from './bridge-review-blur-pause'
-import type { PRSnapshotReply } from '../../../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
+import type { AppState } from '../../../types'
+import { getHostedReviewCacheKey, linkedReviewHintKey } from '../hosted-review-cache-identity'
+import type { VisibleHostedReviewRefreshTarget } from './visible-hosted-review-refresh-scheduler'
 
-export function* getVisibleHostedReviewWorkspaces(
-  state: AppState,
-  options?: { selectedOnly?: boolean; worktreeIds?: readonly string[] }
-) {
+function isHostVisible(state: AppState, hostId: ExecutionHostId): boolean {
   const visibleHosts =
     state.visibleWorkspaceHostIds ??
     (state.workspaceHostScope && state.workspaceHostScope !== 'all'
       ? [state.workspaceHostScope]
       : null)
-  // An open item page shows its PRs whatever host the left sidebar is filtered to.
-  const itemPageIds = new Set(state.visibleItemPageReviewWorktreeIds ?? [])
-  for (const id of options?.worktreeIds ?? state.visibleReviewWorktreeIds) {
-    const lookupIndex = getWorktreeLookupIndex(state)
-    const trackedOwners = lookupIndex.byId.get(id)?.owners
-    const owners = new Set(trackedOwners)
-    for (const detected of findIndexedDetectedWorktrees(selectDetectedWorktreesByRepo(state), id)) {
-      const workspace = findKnownWorktreeById(state, id, detected.hostId ?? 'local')
-      if (workspace) {
-        owners.add(workspace)
-      }
-    }
-    const selectedOwner =
-      id === state.activeWorktreeId
-        ? findWorktreeReviewOwner(
-            state,
-            id,
-            state.activeWorkspaceExecutionHostId ??
-              (owners.size === 1 ? undefined : getSettingsFocusedExecutionHostId(state.settings)),
-            owners.size === (trackedOwners?.length ?? 0)
-              ? lookupIndex
-              : {
-                  ...lookupIndex,
-                  byId: new Map([
-                    [id, { owners: [...owners], unique: owners.size === 1 ? [...owners][0] : null }]
-                  ])
-                }
-          )
-        : null
-    for (const worktree of owners) {
-      if (worktree.isArchived || worktree.isBare) {
-        continue
-      }
-      const candidate = buildPRRefreshCandidate(
-        state,
-        worktree,
-        undefined,
-        selectedOwner?.worktree === worktree ? selectedOwner.repo : undefined
-      )
-      if (
-        !candidate ||
-        candidate.repoKind !== 'git' ||
-        (candidate.connectionId && candidate.connectionState !== 'connected')
-      ) {
-        continue
-      }
-      const hostId = getRepoExecutionHostId(candidate)
-      const repo = findIndexedRepoOwnerForHost(state.repos, worktree.repoId, hostId)
-      if (!repo) {
-        continue
-      }
-      const runtimeHost = parseExecutionHostId(hostId)
-      if (
-        runtimeHost?.kind === 'runtime' &&
-        isWslHostOffForForge(state, runtimeHost.environmentId)
-      ) {
-        continue
-      }
-      const hostIds =
-        worktree.hostId || worktree.runtimeOwnerEnvironmentId
-          ? [...new Set([...worktreeOwnerHostIds(worktree), hostId])]
-          : [hostId]
-      const selected =
-        selectedOwner?.worktree === worktree &&
-        getRepoExecutionHostId(selectedOwner.repo) === hostId
-      if (
-        (options?.selectedOnly && !selected) ||
-        (!selected &&
-          !itemPageIds.has(id) &&
-          visibleHosts &&
-          !hostIds.some((hostId) => visibleHosts.includes(hostId)))
-      ) {
-        continue
-      }
-      yield { worktree, repo, candidate: { ...candidate, isSelected: selected }, selected }
-    }
-  }
+  return !visibleHosts || visibleHosts.includes(hostId)
 }
 
+function ownerCadenceHost(hostId: ExecutionHostId): string | null {
+  const parsed = parseExecutionHostId(hostId)
+  return parsed?.kind === 'runtime' ? parsed.environmentId : null
+}
+
+/** Build background auto-refresh targets for visible GitLab/Gitea worktree reviews. */
 export function getVisibleHostedReviewRefreshTargets(
   state: AppState,
   getState: () => AppState,
@@ -127,149 +40,101 @@ export function getVisibleHostedReviewRefreshTargets(
 ): VisibleHostedReviewRefreshTarget[] {
   const targets = new Map<string, VisibleHostedReviewRefreshTarget>()
   const revisions = new Map<string, Map<string, string>>()
-  for (const { worktree, repo, candidate, selected } of getVisibleHostedReviewWorkspaces(
-    state,
-    options
-  )) {
-    const id = worktree.id
-    const exactRequest = getDetachedWorkspaceReviewRequest(worktree, repo)
-    if ((!candidate.branch || candidate.branch === 'HEAD') && !exactRequest) {
-      continue
-    }
-    const key =
-      exactRequest?.key ??
-      getHostedReviewCacheKey(
-        candidate.repoPath,
-        candidate.branch,
-        state.settings,
-        candidate.repoId,
-        candidate.connectionId,
-        candidate.executionHostId,
-        true
-      )
-    const hostedEntry = state.hostedReviewCache[key]
-    const prEntry = state.prCache[candidate.cacheKey]
-    const hints = {
-      linkedGitHubPR: worktree.linkedPR,
-      linkedGitLabMR: worktree.linkedGitLabMR,
-      linkedBitbucketPR: worktree.linkedBitbucketPR,
-      linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR,
-      linkedGiteaPR: worktree.linkedGiteaPR
-    }
-    const nonGitHub =
-      hints.linkedGitLabMR != null ||
-      hints.linkedBitbucketPR != null ||
-      hints.linkedAzureDevOpsPR != null ||
-      hints.linkedGiteaPR != null ||
-      (hostedEntry?.data != null && hostedEntry.data.provider !== 'github')
-    if (
-      !exactRequest &&
-      findWorktreeById(state, worktree.id, getRepoExecutionHostId(repo)) !== worktree
-    ) {
-      continue
-    }
-    const knownGitHub =
-      !exactRequest && shouldCoordinateVisibleGitHubReview(state, worktree, candidate)
-    const runtime = knownGitHub ? getPRRefreshRuntimeRepoTarget(state, candidate) : null
-    if (knownGitHub && !runtime) {
-      continue
-    }
-    const usePR =
-      knownGitHub &&
-      prEntry !== undefined &&
-      prEntry.fetchedAt >= (hostedEntry?.fetchedAt ?? -Infinity)
-    const review = usePR ? prEntry.data : hostedEntry?.data
-    const fetchedAt = usePR ? prEntry.fetchedAt : (hostedEntry?.fetchedAt ?? null)
-    // The host that runs the read owns the cadence: a paired host's setting, else this app's.
-    const cadenceHost = getPRRefreshOwnerRuntimeEnvironmentId(candidate)
-    const cadence = hostPRAutoRefreshCadence(cadenceHost)
-    const intervalInput = {
-      state: review?.state,
-      checksStatus: usePR ? prEntry.data?.checksStatus : hostedEntry?.data?.status,
-      hasReview: review ? true : fetchedAt !== null ? false : null,
-      selected
-    }
-    const target = withBridgeFlag(repo, {
-      key,
-      revision: `${candidate.currentHeadOid ?? ''}|${linkedReviewHintKey(hints)}`,
-      fetchedAt:
-        usePR &&
-        candidate.cachedHeadOid &&
-        candidate.currentHeadOid &&
-        candidate.cachedHeadOid !== candidate.currentHeadOid
-          ? null
-          : fetchedAt,
-      selected,
-      cadence,
-      cadenceHost,
-      refreshOnForeground:
-        !!runtime && knownGitHub && (review?.state === 'open' || review?.state === 'draft'),
-      intervalMs: reviewRefreshIntervalMs(intervalInput, cadence),
-      foregroundIntervalMs: reviewRefreshIntervalMs(intervalInput, 'default'),
-      refresh: async (force = true, signal, intent) => {
-        // A timer's read and a failed read's backoff are polls: no use of an idle WSL host (#46567).
-        const background = intent === 'timer' || intent === 'retry' || undefined
-        let outcome: PRSnapshotReply | undefined
-        const before = getState()
-        const beforeFetchedAt = knownGitHub
-          ? before.prCache[candidate.cacheKey]?.fetchedAt
-          : before.hostedReviewCache[key]?.fetchedAt
-        await (runtime
-          ? before.fetchPRForBranch(candidate.repoPath, candidate.branch, {
-              force: true,
-              signal,
-              reason: (intent ? intent !== 'timer' : force) ? 'active' : 'swr',
-              selected,
-              background,
-              onReadOutcome: (next) => {
-                outcome = next
-              },
-              repoId: candidate.repoId,
-              repoOwnerExecutionHostId: getRepoExecutionHostId(candidate),
-              worktreeId: id,
-              linkedPRNumber: candidate.linkedPRNumber,
-              fallbackPRNumber: candidate.fallbackPRNumber,
-              fallbackPRSource: candidate.fallbackPRSource
-            })
-          : before.fetchHostedReviewForBranch(candidate.repoPath, candidate.branch, {
-              ...hints,
-              ...(exactRequest ? { exactReviewKey: key } : {}),
-              force,
-              repoId: candidate.repoId,
-              repoOwnerExecutionHostId: getRepoExecutionHostId(candidate),
-              fallbackGitHubPR: nonGitHub ? null : candidate.fallbackPRNumber,
-              currentHeadOid: exactRequest ? null : candidate.currentHeadOid,
-              active: selected,
-              admissionTier: selected ? 'interactive' : 'background',
-              background
-            }))
-        const after = getState()
-        if (runtime && outcome) {
-          const failed = 'kind' in outcome && outcome.kind === 'upstream-error' ? outcome : null
-          return {
-            succeeded: !failed,
-            retryAfterMs: outcome.revalidation?.retryAfterMs,
-            // The host's Retry-After for this request: no automatic read or return goes sooner.
-            retryDisabledUntil: failed?.retryDisabledUntil
-          }
-        }
-        const afterFetchedAt = knownGitHub
-          ? after.prCache[candidate.cacheKey]?.fetchedAt
-          : after.hostedReviewCache[key]?.fetchedAt
-        return (
-          afterFetchedAt !== undefined &&
-          (beforeFetchedAt === undefined || afterFetchedAt > beforeFetchedAt)
-        )
+  const hostIdByRepoId = new Map(state.repos.map((repo) => [repo.id, getRepoExecutionHostId(repo)]))
+  const worktreesByRepo = selectWorktreesByRepo(state)
+
+  for (const worktrees of Object.values(worktreesByRepo)) {
+    for (const worktree of worktrees) {
+      if (worktree.isArchived || worktree.isBare) {
+        continue
       }
-    })
-    const branchRevisions = revisions.get(key) ?? new Map<string, string>()
-    branchRevisions.set(id, target.revision)
-    revisions.set(key, branchRevisions)
-    const previous = targets.get(key)
-    if (!previous || (selected && !previous.selected)) {
-      targets.set(key, target)
+      const hostId =
+        normalizeExecutionHostId(worktree.hostId) ?? hostIdByRepoId.get(worktree.repoId)
+      if (!hostId) {
+        continue
+      }
+      const repo = state.repos.find(
+        (entry) => entry.id === worktree.repoId && getRepoExecutionHostId(entry) === hostId
+      )
+      if (!repo || (repo.kind && repo.kind !== 'git')) {
+        continue
+      }
+      const selected = state.activeWorktreeId === worktree.id
+      if ((options?.selectedOnly && !selected) || (!selected && !isHostVisible(state, hostId))) {
+        continue
+      }
+      const branch = worktree.branch.replace(/^refs\/heads\//, '').trim()
+      const exactRequest = getDetachedWorkspaceReviewRequest(worktree, repo)
+      if ((!branch || branch === 'HEAD') && !exactRequest) {
+        continue
+      }
+      const key =
+        exactRequest?.key ??
+        getHostedReviewCacheKey(
+          repo.path,
+          branch,
+          state.settings,
+          repo.id,
+          repo.connectionId,
+          hostId,
+          true
+        )
+      const hostedEntry = state.hostedReviewCache[key]
+      const hints = {
+        linkedGitLabMR: worktree.linkedGitLabMR ?? null,
+        linkedGiteaPR: worktree.linkedGiteaPR ?? null
+      }
+      const review = hostedEntry?.data ?? null
+      const fetchedAt = hostedEntry?.fetchedAt ?? null
+      const cadenceHost = ownerCadenceHost(hostId)
+      const cadence = getPRAutoRefreshCadenceForHost(cadenceHost)
+      const intervalInput = {
+        state: review?.state,
+        checksStatus: review?.status,
+        hasReview: review ? true : fetchedAt !== null ? false : null,
+        selected
+      }
+      const target: VisibleHostedReviewRefreshTarget = {
+        key,
+        revision: `${worktree.head ?? ''}|${linkedReviewHintKey(hints)}`,
+        fetchedAt,
+        selected,
+        cadence,
+        cadenceHost,
+        intervalMs: reviewRefreshIntervalMs(intervalInput, cadence),
+        foregroundIntervalMs: reviewRefreshIntervalMs(intervalInput, 'default'),
+        refresh: async (force = true, _signal, intent) => {
+          const background = intent === 'timer' || intent === 'retry' || undefined
+          const before = getState()
+          const beforeFetchedAt = before.hostedReviewCache[key]?.fetchedAt
+          await before.fetchHostedReviewForBranch(repo.path, branch, {
+            ...hints,
+            ...(exactRequest ? { exactReviewKey: key } : {}),
+            force,
+            repoId: repo.id,
+            repoOwnerExecutionHostId: hostId,
+            currentHeadOid: exactRequest ? null : worktree.head,
+            active: selected,
+            admissionTier: selected ? 'interactive' : 'background',
+            background
+          })
+          const afterFetchedAt = getState().hostedReviewCache[key]?.fetchedAt
+          return (
+            afterFetchedAt !== undefined &&
+            (beforeFetchedAt === undefined || afterFetchedAt > beforeFetchedAt)
+          )
+        }
+      }
+      const branchRevisions = revisions.get(key) ?? new Map<string, string>()
+      branchRevisions.set(worktree.id, target.revision)
+      revisions.set(key, branchRevisions)
+      const previous = targets.get(key)
+      if (!previous || (selected && !previous.selected)) {
+        targets.set(key, target)
+      }
     }
   }
+
   for (const [key, target] of targets) {
     target.aliasRevisions = revisions.get(key)
     target.revision = [...(target.aliasRevisions?.values() ?? [])].sort().join(';')
@@ -282,19 +147,15 @@ export function visibleHostedReviewRefreshInputsChanged(
   previous: AppState
 ): boolean {
   return (
-    state.visibleReviewWorktreeIds !== previous.visibleReviewWorktreeIds ||
     state.activeWorktreeId !== previous.activeWorktreeId ||
-    state.activeWorkspaceExecutionHostId !== previous.activeWorkspaceExecutionHostId ||
     state.visibleWorkspaceHostIds !== previous.visibleWorkspaceHostIds ||
     state.workspaceHostScope !== previous.workspaceHostScope ||
     selectWorktreesByRepo(state) !== selectWorktreesByRepo(previous) ||
     selectDetectedWorktreesByRepo(state) !== selectDetectedWorktreesByRepo(previous) ||
     state.repos !== previous.repos ||
     state.settings !== previous.settings ||
-    state.sshConnectionStates !== previous.sshConnectionStates ||
-    // A WSL host turning ready brings its rows back into the refresh (E9).
-    state.wslHostStatuses !== previous.wslHostStatuses ||
-    state.prCache !== previous.prCache ||
-    state.hostedReviewCache !== previous.hostedReviewCache
+    state.hostedReviewCache !== previous.hostedReviewCache ||
+    selectFolderWorkspaces(state) !== selectFolderWorkspaces(previous) ||
+    state.projectGroups !== previous.projectGroups
   )
 }

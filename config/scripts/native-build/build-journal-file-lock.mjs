@@ -1,8 +1,19 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { linuxNativeToolchainImage } from './linux/build-wayland-clipboard.mjs'
-import glibcVerification from './linux/verify-linux-glibc-floor.cjs'
+// Enterprise hard-slim build: the linux toolchain helpers were stripped; load them only when present.
+let glibcVerification = null
+let linuxNativeToolchainImage = null
+try {
+  const [glibc, wayland] = await Promise.all([
+    import('./linux/verify-linux-glibc-floor.cjs'),
+    import('./linux/build-wayland-clipboard.mjs')
+  ])
+  glibcVerification = glibc.default
+  linuxNativeToolchainImage = wayland.linuxNativeToolchainImage
+} catch {
+  // Linux toolchain helpers are absent in this build.
+}
 import { pathToFileURL } from 'node:url'
 import {
   initializeWindowsNativeToolchain,

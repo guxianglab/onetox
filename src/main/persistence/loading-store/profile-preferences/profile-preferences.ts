@@ -24,7 +24,6 @@ import {
 } from '../../applying-settings/feature-interaction-recording'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
-import { persistGithubCache } from '../github-cache/github-cache-persistence'
 import type { WriteSchedulingOperations } from '../profile-writing/write-scheduling'
 import { scheduleSave } from '../profile-writing/write-scheduling'
 import { bumpLocalWorktreeScanGeneration } from '../../../workspaces/catalog/local-worktree-scan-generation'
@@ -200,10 +199,6 @@ export class ProfilePreferences {
     return (items ?? DEFAULT_STATUS_BAR_ITEMS).includes(item)
   }
 
-  getReleaseChannelOverride(): PersistedState['ui']['releaseChannelOverride'] {
-    return this[profilePreferencesContext].runtime.state.ui?.releaseChannelOverride
-  }
-
   getUI(): PersistedState['ui'] {
     return getPersistedUI(
       this[profilePreferencesContext].runtime.state,
@@ -255,27 +250,6 @@ export class ProfilePreferences {
         this[profilePreferencesContext].runtime.state.chatUiLaunchTipAudience
       )
     )
-  }
-
-  getGitHubCache(): PersistedState['githubCache'] {
-    return this[profilePreferencesContext].runtime.state.githubCache
-  }
-
-  setGitHubCache(cache: PersistedState['githubCache']): void {
-    // Cache polls write a sidecar at flush; scheduling a full profile save here amplifies every poll.
-    this[profilePreferencesContext].runtime.state.githubCache = cache
-    this[profilePreferencesContext].runtime.githubCacheDirty = true
-    persistGithubCache(this[profilePreferencesContext].runtime)
-    for (const listener of this[profilePreferencesContext].runtime.githubCacheWriteListeners) {
-      listener()
-    }
-  }
-
-  onGitHubCacheWritten(listener: () => void): () => void {
-    this[profilePreferencesContext].runtime.githubCacheWriteListeners.add(listener)
-    return () => {
-      this[profilePreferencesContext].runtime.githubCacheWriteListeners.delete(listener)
-    }
   }
 }
 

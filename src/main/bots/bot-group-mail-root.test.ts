@@ -38,7 +38,7 @@ function room(queued: string) {
         botId: 'bot-0',
         botName: 'Scout',
         avatar: null,
-        agent: 'claude',
+        agent: 'opencode',
         sessionId: SESSION
       }
     ]

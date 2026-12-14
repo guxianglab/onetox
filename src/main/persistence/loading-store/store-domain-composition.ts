@@ -28,9 +28,7 @@ import { PairedPortForwardPersistence } from '../../ports/paired-forwards/paired
 import { SparsePresetPersistence } from './project-catalog/sparse-preset-persistence'
 import { PtyBindingPersistenceOperations } from './terminal-bindings/pty-binding-persistence'
 import { LayoutCommandPersistence } from '../terminal-topology/layout-command-persistence'
-import { SshProfileOperations } from './ssh-state/ssh-profile-operations'
 import { RetiredWorktreeNamePersistence } from './project-catalog/retired-worktree-name-persistence'
-import { SshLeaseRecoveryOperations } from './ssh-state/ssh-lease-recovery-operations'
 import { OrcadSourceExportPersistence } from '../migrating-orcad-catalog/source/catalog/orcad-source-export'
 import { OrcadCatalogImportPersistence } from '../migrating-orcad-catalog/orcad-catalog-import'
 import { OrcadMigrationBlobInstallPersistence } from '../migrating-orcad-catalog/blob-transfer/orcad-migration-blob-install-persistence'
@@ -55,9 +53,7 @@ export type StoreDomainOperations = WriteSchedulingOperations &
   SessionSnapshotOperations &
   PtyBindingPersistenceOperations &
   LayoutCommandPersistence &
-  SshProfileOperations &
   RetiredWorktreeNamePersistence &
-  SshLeaseRecoveryOperations &
   OrcadSourceExportPersistence &
   OrcadCatalogImportPersistence &
   OrcadMigrationBlobInstallPersistence &
@@ -90,9 +86,7 @@ export type StoreDomains = {
   sparsePresets: SparsePresetPersistence
   ptyBindings: PtyBindingPersistenceOperations
   layoutCommands: LayoutCommandPersistence
-  sshProfiles: SshProfileOperations
   retiredWorktreeNames: RetiredWorktreeNamePersistence
-  sshLeases: SshLeaseRecoveryOperations
   orcadSourceExport: OrcadSourceExportPersistence
   orcadCatalogImports: OrcadCatalogImportPersistence
   orcadMigrationBlobInstalls: OrcadMigrationBlobInstallPersistence
@@ -119,9 +113,7 @@ export const STORE_DOMAIN_OPERATION_CLASSES = [
   SessionSnapshotOperations,
   PtyBindingPersistenceOperations,
   LayoutCommandPersistence,
-  SshProfileOperations,
   RetiredWorktreeNamePersistence,
-  SshLeaseRecoveryOperations,
   OrcadSourceExportPersistence,
   OrcadCatalogImportPersistence,
   OrcadMigrationBlobInstallPersistence,
@@ -163,16 +155,7 @@ export function createStoreDomains(runtime: StoreRuntimeState): StoreDomains {
   const remoteLayoutSnapshots = new RemoteLayoutSnapshotPersistence(runtime, scheduling)
   const sparsePresets = new SparsePresetPersistence(runtime, scheduling)
   const ptyBindings = new PtyBindingPersistenceOperations(runtime, sessions)
-  const sshProfiles = new SshProfileOperations(runtime, scheduling, repos, () =>
-    serialization.sessionSaveBaseline.clear()
-  )
   const retiredWorktreeNames = new RetiredWorktreeNamePersistence(runtime, scheduling)
-  const sshLeases = new SshLeaseRecoveryOperations(
-    runtime,
-    flushBarriers,
-    bindingRecovery,
-    scheduling
-  )
   const orcadCatalogImports = new OrcadCatalogImportPersistence(runtime, repos, scheduling)
   return {
     adaptation,
@@ -208,9 +191,7 @@ export function createStoreDomains(runtime: StoreRuntimeState): StoreDomains {
         ? () => scheduleSave(scheduling, WORKSPACE_SESSION_DOMAINS)
         : undefined
     ),
-    sshProfiles,
     retiredWorktreeNames,
-    sshLeases,
     orcadSourceExport: new OrcadSourceExportPersistence(runtime),
     orcadCatalogImports,
     orcadMigrationBlobInstalls: new OrcadMigrationBlobInstallPersistence(runtime)

@@ -12,13 +12,10 @@ const idle = { running: false, busy: false }
 const at = (day: number, hour: number) => new Date(2026, 10, day, hour).getTime()
 
 describe('background runs by agent', () => {
-  it.each(BOT_AGENTS)(
-    '%s runs memory upkeep; Look around only on Claude Code and Codex',
-    (agent) => {
-      expect(tidyNowRefusal({ agent, paused: false }, idle)).toBeNull()
-      expect(lookAroundSupported(agent)).toBe(agent === 'claude' || agent === 'codex')
-    }
-  )
+  it.each(BOT_AGENTS)('%s runs memory upkeep; Look around supports no bot agent', (agent) => {
+    expect(tidyNowRefusal({ agent, paused: false }, idle)).toBeNull()
+    expect(lookAroundSupported(agent)).toBe(false)
+  })
 
   it('first runs an existing bot on a newly supported agent at the next night, not at once', () => {
     const bot = { id: 'bot-1', agent: 'opencode' as const, createdAt: at(1, 9) }
@@ -29,13 +26,21 @@ describe('background runs by agent', () => {
     expect(tidyUpOwed(bot, offered!, at(21, 4) + 60_000)).toBe(true)
     // Never stamped again, and never for agents that tidied before or a bot that set it.
     expect(tidyUpOfferedNow(bot, offered!, at(21, 4))).toBeNull()
-    expect(tidyUpOfferedNow({ agent: 'claude' }, { runs: [] }, noon)).toBeNull()
+    expect(
+      tidyUpOfferedNow(
+        { agent: 'opencode' },
+        { runs: [{ sessionId: 'tidied', startedAt: noon }] },
+        noon
+      )
+    ).toBeNull()
     // Offered inside a night's window, it waits for the next night's.
     const night = tidyUpOfferedNow(bot, { runs: [] }, at(20, 4))!
     expect(tidyUpOwed(bot, night, at(20, 4) + 60_000)).toBe(false)
     expect(tidyUpOwed(bot, night, at(20, 7))).toBe(false)
     expect(tidyUpOwed(bot, night, at(21, 4) + 60_000)).toBe(true)
-    expect(tidyUpOfferedNow({ agent: 'grok', tidyUp: { on: true } }, { runs: [] }, noon)).toBeNull()
+    expect(
+      tidyUpOfferedNow({ agent: 'opencode2', tidyUp: { on: true } }, { runs: [] }, noon)
+    ).toBeNull()
   })
 
   it('starts each bot at its own fixed point in the night, before which it is not due', () => {

@@ -9,12 +9,10 @@ import type { WorktreeSliceGet, WorktreeSliceSet } from './worktree-slice-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
-  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { findRepoForHost } from '../../../repos/repo-host-identity'
 import { getRepoKind } from '../../../../../../shared/repository/repo-kind'
-import { getCurrentDirectSshAuthority } from './direct-ssh-authority'
 import { listDetectedWorktreesForRepoCoalesced } from './detected-worktree-refresh'
 import {
   staleDetectedWorktreeProviderResult,
@@ -23,7 +21,6 @@ import {
 } from './detected-worktree-refresh-admission'
 import { getProjectHostSetupForRepoHost, repoHostId } from './worktree-host-ownership'
 import { getKnownWorktreeIdsForPurge } from './worktree-purge-ids'
-import { fetchKnownSshWorktreesForRepo } from './known-ssh-worktree-fetch'
 import { mergeFetchedWorktrees } from './fetched-worktree-merge'
 import { listingMetadataCoverage } from './workspace-metadata-coverage'
 import { notifyRuntimeScopeForbiddenIfNeeded } from './runtime-scope-forbidden-toast'
@@ -89,24 +86,11 @@ export function createFetchWorktrees(
         hostId,
         settings: ownerState.settings
       })
-      const parsedHost = parseExecutionHostId(hostId)
-      const directSshAuthority =
-        parsedHost?.kind === 'ssh'
-          ? (directCallerAuthority ?? getCurrentDirectSshAuthority(ownerState, hostId) ?? undefined)
-          : undefined
-      if (parsedHost?.kind === 'ssh' && !directSshAuthority) {
-        // Authoritative-only callers must not receive non-authoritative store side effects before false returns.
-        if (!options?.requireAuthoritative) {
-          await fetchKnownSshWorktreesForRepo(set, repoId, parsedHost.id)
-        }
-        return false
-      }
       const repoKind = repoOwner ? getRepoKind(repoOwner) : undefined
       const refresh = await listDetectedWorktreesForRepoCoalesced(repoId, {
         executionHostId: hostId,
         repoKind,
         requireAuthoritative: options?.requireAuthoritative,
-        directSshAuthority,
         connectionId: repoOwner?.connectionId,
         knownWorktreeIds: getKnownWorktreeIdsForPurge(ownerState, repoId, hostId),
         isStaleCatalogPublication: (result) =>
@@ -144,8 +128,7 @@ export function createFetchWorktrees(
             refresh,
             repoId,
             hostId,
-            ownerWasMissingAtStart &&
-              (!refresh.directSshAuthority || current.repos === missingOwnerRepos)
+            ownerWasMissingAtStart && current.repos === missingOwnerRepos
           ) ?? 'applied'
       } else {
         const metadata = listingMetadataCoverage(current, repoId, hostId, refresh)
@@ -184,9 +167,8 @@ export function createFetchWorktrees(
             ? (staleDetectedWorktreeProviderResult(refresh) ?? false)
             : false
       }
-      // Direct SSH lineage requires its own qualified authority result.
       // Bulk runtime callers apply one final host-wide snapshot after all repo merges.
-      if (!directSshAuthority && !options?.suppressRemoteLineageRefresh) {
+      if (!options?.suppressRemoteLineageRefresh) {
         await refreshRemoteWorktreeLineageBestEffort(ipcOrRuntimeTargetForHostId(hostId), set, get)
       }
       return directCallerAuthority ? refresh.providerResult! : refresh.result.authoritative

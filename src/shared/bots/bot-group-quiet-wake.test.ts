@@ -11,7 +11,7 @@ const wake: BotGroupTurn = {
   botId: 'release-bot',
   botName: 'Release bot',
   avatar: null,
-  agent: 'claude',
+  agent: 'opencode',
   sessionId: 'bot-group-member-release',
   mailbox: true
 }

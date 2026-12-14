@@ -8,7 +8,6 @@ import {
   type FileWriteResult
 } from '../../../shared/file-write/file-write-disk-precondition'
 import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { isENOENT } from './filesystem-path-containment'
 import { followLocalFileSymlinks, runLocalEditorWrite } from './local-disk-write-precondition'
 import { assertLocalWriteTargetIsRegularFile } from './local-regular-file-read'
@@ -52,7 +51,7 @@ export async function replaceLocalFileBytesIfUnchanged(
   writeTemp: (tempPath: string) => Promise<void>,
   precondition: FileBytesWritePrecondition
 ): Promise<FileWriteResult> {
-  const filePath = windowsFsPath(requestedPath)
+  const filePath = requestedPath
   return runLocalEditorWrite(filePath, async () => {
     const target = await realpath(filePath).catch((error: unknown) => {
       if (isENOENT(error)) {

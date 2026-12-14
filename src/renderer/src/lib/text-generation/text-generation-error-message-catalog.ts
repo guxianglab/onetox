@@ -4,7 +4,6 @@ import {
   type TextGenerationFailureCode
 } from '../../../../shared/text-generation/text-generation-failure-copy'
 import { AGENT_OUTPUT_ERROR_COPY } from './agent-output-error-copy'
-import { DICTATION_CLEANUP_ERROR_COPY } from './dictation-cleanup-error-copy'
 import { TEXT_ACTION_RECIPE_ERROR_COPY } from '../text-action-recipe-error-copy'
 
 export type TextGenerationCopyValues = Record<string, string | number>
@@ -115,18 +114,6 @@ export const TEXT_GENERATION_ERROR_COPY: Record<
       TEXT_GENERATION_FAILURE_COPY.emptyPullRequestDetailsWithDetail,
       values
     ),
-  emptyJiraSummary: (values) =>
-    translate(
-      'sourceControl.textGeneration.errors.emptyJiraSummary',
-      TEXT_GENERATION_FAILURE_COPY.emptyJiraSummary,
-      values
-    ),
-  emptyJiraSummaryWithDetail: (values) =>
-    translate(
-      'sourceControl.textGeneration.errors.emptyJiraSummaryWithDetail',
-      TEXT_GENERATION_FAILURE_COPY.emptyJiraSummaryWithDetail,
-      values
-    ),
   commitMessageUnparseable: (values) =>
     translate(
       'sourceControl.textGeneration.errors.commitMessageUnparseable',
@@ -137,30 +124,6 @@ export const TEXT_GENERATION_ERROR_COPY: Record<
     translate(
       'sourceControl.textGeneration.errors.pullRequestDetailsUnparseable',
       TEXT_GENERATION_FAILURE_COPY.pullRequestDetailsUnparseable,
-      values
-    ),
-  jiraSummaryEmptyAfterSanitization: (values) =>
-    translate(
-      'sourceControl.textGeneration.errors.jiraSummaryEmptyAfterSanitization',
-      TEXT_GENERATION_FAILURE_COPY.jiraSummaryEmptyAfterSanitization,
-      values
-    ),
-  jiraDescriptionRequired: (values) =>
-    translate(
-      'sourceControl.textGeneration.errors.jiraDescriptionRequired',
-      TEXT_GENERATION_FAILURE_COPY.jiraDescriptionRequired,
-      values
-    ),
-  jiraAccountDisconnected: (values) =>
-    translate(
-      'sourceControl.textGeneration.errors.jiraAccountDisconnected',
-      TEXT_GENERATION_FAILURE_COPY.jiraAccountDisconnected,
-      values
-    ),
-  jiraSummaryBusyInOtherDraft: (values) =>
-    translate(
-      'sourceControl.textGeneration.errors.jiraSummaryBusyInOtherDraft',
-      TEXT_GENERATION_FAILURE_COPY.jiraSummaryBusyInOtherDraft,
       values
     ),
   stagedChangesReadFailed: (values) =>
@@ -218,6 +181,5 @@ export const TEXT_GENERATION_ERROR_COPY: Record<
       values
     ),
   ...TEXT_ACTION_RECIPE_ERROR_COPY,
-  ...AGENT_OUTPUT_ERROR_COPY,
-  ...DICTATION_CLEANUP_ERROR_COPY
+  ...AGENT_OUTPUT_ERROR_COPY
 }

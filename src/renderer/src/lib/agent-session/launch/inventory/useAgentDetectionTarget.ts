@@ -54,9 +54,6 @@ export function getAgentDetectionTargetKeyForWorktree(
     return undefined
   }
   const executionHost = parseExecutionHostId(getExecutionHostIdForWorktree(state, worktreeId))
-  if (executionHost?.kind === 'ssh') {
-    return `ssh:${executionHost.targetId}`
-  }
   if (executionHost?.kind === 'runtime') {
     return getRuntimeAgentDetectionTargetKey(executionHost.environmentId, worktreeId)
   }

@@ -79,7 +79,6 @@ const FIELDS: {
       lastVisitedAt: NOW,
       visitCount: 1
     })),
-  activeConnectionIdsAtShutdown: () => [],
   clientHostedBrowserCloseIntentsByEnvironment: (ws) =>
     by(
       ws,
@@ -193,9 +192,6 @@ const FIELDS: {
       expandedLeafId: null
     })),
   localOnlyScrollbackByTabId: (ws) => by(ws, tab, (w) => ({ [leaf(w)]: 'scrollback' })),
-  remoteSessionIdsByTabId: (ws) => by(ws, tab, (w) => `${w.n}-session`),
-  desktopRelayOwnerByTabId: () => ({}),
-  desktopRelayAdoptionVersion: () => undefined,
   browserPagesByWorkspace: (ws) =>
     by(
       ws,
@@ -232,7 +228,7 @@ const FIELDS: {
       paneKey: pane(w),
       tabId: tab(w),
       worktreeId: w.id,
-      agent: 'claude' as const,
+      agent: 'opencode' as const,
       providerSession: { key: 'session_id' as const, id: `${w.n}-provider` },
       prompt: 'fix it',
       state: 'done' as const,
@@ -504,7 +500,6 @@ describe('a window save', () => {
   it('saves and loads a paired-server partition byte-identically', async () => {
     const pairedSave: WorkspaceSessionState = {
       ...ownSave(),
-      desktopRelayOwnerByTabId: undefined,
       terminalSurfaceTombstonesByPaneKey: {},
       terminalTopologyRevisionByRepoId: {}
     }

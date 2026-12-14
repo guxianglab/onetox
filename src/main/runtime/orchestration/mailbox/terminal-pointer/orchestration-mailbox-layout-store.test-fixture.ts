@@ -21,7 +21,6 @@ export function mailboxLayoutStore(): RuntimeStore {
     getWorktreeMeta: () => undefined,
     setWorktreeMeta: vi.fn<RuntimeStore['setWorktreeMeta']>(),
     removeWorktreeMeta: vi.fn<RuntimeStore['removeWorktreeMeta']>(),
-    getGitHubCache: vi.fn<RuntimeStore['getGitHubCache']>(),
     getSettings: () => ({
       workspaceDir: '/workspaces',
       nestWorkspaces: false,

@@ -14,16 +14,13 @@ const BOT: Bot = {
   hostId: 'local',
   folder: 'reviewer',
   folderWorkspaceId: 'w1',
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   permissionMode: 'ask',
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId: null,
-  linear: null,
-  github: null,
   createdAt: 1,
   updatedAt: 1
 }
@@ -32,7 +29,6 @@ vi.mock('./use-bot-items', () => ({
   useBotChatItems: () => ({ read: null, failed: false, retry: vi.fn(), readMore: vi.fn() }),
   readMoreBotItems: vi.fn()
 }))
-vi.mock('../AddConnectorDialog', () => ({ manageConnectors: vi.fn() }))
 vi.mock('../bot-automation-open', () => ({ openBotAutomation: vi.fn() }))
 
 import { BOT_ITEM_NO_FILTER } from '../../../../../shared/bots/bot-item-groups'
@@ -51,11 +47,12 @@ const REQUEST: BotNeedsYouAsks = {
   needs: [
     {
       kind: 'connector',
-      key: 'connector:github',
+      key: 'connector:lark:cli_test',
       connector: {
-        kind: 'github',
-        key: 'github',
-        title: { service: 'GitHub', name: null },
+        kind: 'lark',
+        key: 'lark:cli_test',
+        lark: { appId: 'cli_test', region: 'feishu' },
+        title: { service: 'Lark', name: null },
         needsOwner: true
       }
     }

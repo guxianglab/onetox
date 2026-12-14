@@ -1,21 +1,8 @@
-import {
-  desktopWorkspaceSleepPlatform,
-  installDesktopWorkspaceVmWaker,
-  configureDesktopCloudServices
-} from '../../runtime/construction/desktop-workspace-services'
+import { configureDesktopCloudServices } from '../../runtime/construction/desktop-workspace-services'
 import {
   setAfterRuntimeEnvironmentRemoval,
   setBeforeRuntimeEnvironmentRemoval
 } from '../../ipc/runtime-environments/catalog/runtime-environment-removal-hooks'
-import { wireRecipeWorkspaceRemoval } from '../../ephemeral-vm/recipe-workspace-removal-wiring'
-import { wireGitHubIssueLinkTitleFill } from '../../github/workspace-links/github-issue-link-title-wiring'
-import {
-  applySessionSearchSettingsChange,
-  installChildSessionSearchService
-} from '../../ai-vault-search/session-search-enablement'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { sessionSearchScopeCatalogFromStore } from '../../ai-vault-search/scope/session-search-store-scope-catalog'
-import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { clearProviderPtyState } from '../../ipc/pty/provider/state-cleanup'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
@@ -23,22 +10,16 @@ import { toAgentStatusIpcPayload } from '../../agent-hooks/server/server-status-
 import { loadAgentSessionClaimSigner } from '../../runtime/agent-session/ownership/agent-session-claim-identity'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
-import type { StatsCollector } from '../../stats/collector'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import { getDaemonProvider } from '../../daemon/providers/lifecycle/daemon-provider-state'
-import { resolveTuiAgentLaunchEnv } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { createOrchestrationEnvironmentTransport } from '../../ipc/runtime-environments/requests/orchestration-environment-transport'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../ipc/runtime-environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../ipc/runtime-environments/status/runtime-environment-status-owner'
-import { installWslOrcadAccountShim } from '../wsl-startup/wsl-orcad-account-env-wiring'
-import { codexStructuredLaunchHomeResolvers } from '../agent-accounts/codex-launch-preparation'
 import { recordObservedAgentStatusPaneIdentity } from '../../runtime/terminal/identity/agent-status-observed-pane-identity'
 import { bindTerminalPaneStatusLifecycle } from '../../ipc/pty/pane/terminal-pane-status-lifecycle'
 import { startAgentStateRulesLiveUpdates } from '../../runtime/agent-state-rules/agent-state-rules-live-update'
-import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { installLegacyJournalRetirementReporting } from '../../native-chat/agent-session-journal/journal-legacy-retirement-reporting'
-import { providePairedDesktopComputerName } from '../../ipc/runtime-environments/connections/paired-desktop-account-declaration'
 import type { RuntimeDesktopHostPorts } from '../../backend/runtime-desktop-host-ports'
 import {
   attachSharedRuntimeHostPorts,
@@ -49,7 +30,6 @@ import {
 
 export type DesktopRuntimeServiceDeps = {
   store: Store
-  stats: StatsCollector
   userDataPath: string
   isPackaged: boolean
   servedOrcaProfileId: string | undefined
@@ -61,13 +41,12 @@ export function initializeMainProcessRuntime(
   core: DesktopCore,
   deps: DesktopRuntimeServiceDeps
 ): OrcaRuntimeService {
-  const { store, stats, userDataPath } = deps
+  const { store } = deps
   // Desktop and headless serve alike: whichever runs the profile's cleanup reports through here.
   installLegacyJournalRetirementReporting()
   // Process-scope subscription covers desktop, headless serve and fleet status.
-  const { runtime, observedPaneIdentities } = createSharedOrcaRuntime({
+  const { runtime, observedPaneIdentities, stopLarkHost } = createSharedOrcaRuntime({
     store,
-    stats,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(
       getProfileUserDataPath(),
       getProfileUserDataPath()
@@ -76,77 +55,27 @@ export function initializeMainProcessRuntime(
     attestAgentHookCompatibilityAuthority: true,
     servedOrcaProfileId: deps.servedOrcaProfileId,
     skillTransactionRecovery: core.skillTransactionRecovery,
-    // Paired/local settings writes must reconcile the scanner child through the same path.
-    applySessionSearchSettings: applySessionSearchSettingsChange,
-    workspaceSleepPlatform: desktopWorkspaceSleepPlatform(store, () => userDataPath),
     desktopHost: deps.desktopHost,
     ptyHost: {
       onPtyStopped: clearProviderPtyState,
       canRecoverPersistentLocalPtys: () => getDaemonProvider() !== null
     },
     pairedEnvironments: {
-      // Resolve per call: the RPC server/device registry is constructed later with this runtime.
-      getPairedDeviceName: (pairedDeviceId) =>
-        core.runtimeRpc?.pairedDeviceName(pairedDeviceId) ?? null,
-      getPairedDeviceAccount: (pairedDeviceId, connectionClaim) =>
-        core.runtimeRpc?.pairedDeviceTypist(pairedDeviceId, connectionClaim) ?? null,
+      getPairedDeviceName: () => null,
       orchestrationEnvironmentTransport: {
         ...createOrchestrationEnvironmentTransport(),
         onEnvironmentVerified: (listener) =>
           onRuntimeEnvironmentStatusPublished(trackRuntimeEnvironmentVerifiedTransitions(listener))
       }
-    },
-    accounts: {
-      prepareClaudeAuth: (target) => core.claudeRuntimeAuth!.prepareForClaudeLaunch(target),
-      // Provide managed Codex homes here for desktop and headless session discovery; core IPC registration is window-only.
-      getAdditionalAiVaultCodexHomePaths: () =>
-        core.codexRuntimeHome?.getHostCodexHomePathsForSessionDiscovery() ?? [],
-      // Adoption passes its native system home as a second argument; forward it or the
-      // preparation would silently fall back to the settings-resolved source home.
-      prepareAiVaultSessionResume: async (request, nativeSystemHomePath?: string) => {
-        const [
-          { codexAiVaultSessionResumePreparation },
-          { resolveHostCodexSessionSourceHome },
-          { prepareCodexPinnedLaunchHome }
-        ] = await Promise.all([
-          import('../../codex/history/resume/codex-ai-vault-session-resume'),
-          import('../../codex/history/rollouts/codex-session-source-home'),
-          import('../agent-accounts/codex-session-resume-launch')
-        ])
-        return codexAiVaultSessionResumePreparation(() => ({
-          runtimeHome: core.codexRuntimeHome,
-          systemCodexHomePath: resolveHostCodexSessionSourceHome(store.getSettings()),
-          preparePinnedLaunchHome: (home) => prepareCodexPinnedLaunchHome(home)
-        }))(request, nativeSystemHomePath)
-      },
-      ...codexStructuredLaunchHomeResolvers,
-      prepareCodexCatalogProbeHome: (homePath) =>
-        core.codexRuntimeHome?.prepareHostCodexHomeForReadOnlyAppServer(
-          homePath,
-          resolveTuiAgentLaunchEnv('codex', store.getSettings())
-        )
     }
   })
-  // Both desktop and headless serve own a host-local search service.
-  const sessionSearch = installChildSessionSearchService({
-    dataRoot: getCanonicalUserDataPath(),
-    getSettings: () => store.getSettings(),
-    // Read the host catalog per search so added repos/renamed workspaces are immediately in scope.
-    getScopeCatalog: () => sessionSearchScopeCatalogFromStore(store, LOCAL_EXECUTION_HOST_ID)
-  })
-  deps.registerCleanup(() => sessionSearch?.dispose())
+  // The installed Feishu/Lark host stops with the app: shutdown unwatches its connector switch
+  // and stops its listeners and connections instead of discarding the installer's stop.
+  deps.registerCleanup(stopLarkHost)
   // Desktop and headless hosts each evaluate their own panes' rules.
-  startAgentStateRulesLiveUpdates(store, (rules) =>
-    recordDurableCrashBreadcrumb('agent_state_rules_active', rules)
-  )
-  wireRecipeWorkspaceRemoval(runtime, store, () => userDataPath)
-  // Each host titles its own workspaces' untitled GitHub issue links once, when they are linked.
-  const disposeIssueLinkTitleFill = wireGitHubIssueLinkTitleFill(store, runtime)
-  deps.registerCleanup(disposeIssueLinkTitleFill)
+  startAgentStateRulesLiveUpdates(store, () => {})
   bindTerminalPaneStatusLifecycle(runtime, store)
   core.runtime = runtime
-  providePairedDesktopComputerName(() => runtime.readMachineName())
-  installDesktopWorkspaceVmWaker(runtime, () => userDataPath)
   runtime.attachAgentStatusStore(agentHookServer)
   agentHookServer.subscribeEnrichedStatus((enriched) =>
     recordObservedAgentStatusPaneIdentity(observedPaneIdentities, enriched, runtime)
@@ -178,7 +107,7 @@ export function initializeMainProcessRuntime(
 }
 
 export function configureRuntimeServices(
-  core: DesktopCore,
+  _core: DesktopCore,
   runtime: OrcaRuntimeService,
   {
     store,
@@ -186,24 +115,9 @@ export function configureRuntimeServices(
     isPackaged
   }: Pick<DesktopRuntimeServiceDeps, 'store' | 'userDataPath' | 'isPackaged'>
 ): void {
-  const claudeAccounts = core.claudeAccounts
-  const codexAccounts = core.codexAccounts
-  const rateLimits = core.rateLimits
-  if (!claudeAccounts || !codexAccounts || !rateLimits) {
-    throw new Error('Account services must be initialized before runtime wiring')
-  }
   configureDesktopCloudServices(runtime, () => store.getSettings(), userDataPath)
   configureSharedBotShareClient(runtime, { userDataPath, isPackaged })
-  runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
-  installWslOrcadAccountShim(store)
   runtime.setCommitMessageAgentEnvironmentResolvers({
-    // Resolve every Codex launch through runtime-home, including default-account hooks/auth.
-    prepareForCodexLaunch: async (target) => {
-      const { prepareCodexRuntimeHomeForLaunch } =
-        await import('../agent-accounts/codex-launch-preparation')
-      return prepareCodexRuntimeHomeForLaunch(target)
-    },
-    prepareForClaudeLaunch: (target) => core.claudeRuntimeAuth!.prepareForClaudeLaunch(target),
     resolveBaseEnvironment: async () => {
       const { resolveHostAgentBaseEnvironment } =
         await import('../../runtime/agent-session/environment/structured-agent-shell-environment')

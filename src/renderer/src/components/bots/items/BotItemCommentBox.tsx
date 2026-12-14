@@ -10,8 +10,6 @@ import { useLatestHandler } from '@/lib/use-latest-handler'
 import { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { NativeChatComposerPrimaryButton } from '../../native-chat/composer/controls/NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from '../../native-chat/composer/controls/NativeChatAttachButton'
-import { NativeChatDictationButton } from '../../native-chat/composer/controls/NativeChatDictationButton'
-import { useNativeChatDictation } from '../../native-chat/composer/editor/use-native-chat-dictation'
 import { NativeChatComposerNotices } from '../../native-chat/composer/controls/NativeChatComposerNotices'
 import { useNativeChatComposerNotice } from '../../native-chat/composer/controls/use-native-chat-composer-notice'
 import { NativeChatPromptEditor } from '../../native-chat/composer/editor/NativeChatPromptEditor'
@@ -119,7 +117,6 @@ function BotItemCommentField({
   const input = useRef<NativeChatComposerInput | null>(null)
   const composer = useRef<NativeChatComposerHandle | null>(null)
   useKeepFloatingTerminalTriggerClear(box)
-  const dictation = useNativeChatDictation(input, false)
   const access = useBotItemCommentAttachments(bot, item, attachTo)
   const [activeSuggestion, setActiveSuggestion] = useState(0)
   const { picker, mentions, commentSkills } = useBotItemCommentPickers({
@@ -399,16 +396,6 @@ function BotItemCommentField({
               {nav}
             </div>
           ) : null}
-          <span className="ml-auto flex shrink-0">
-            <NativeChatDictationButton
-              disabled={dictation.dictationDisabled}
-              isDictating={dictation.isDictating}
-              isHoldMode={dictation.isDictationHoldMode}
-              onToggle={dictation.toggleDictation}
-              onHoldStart={dictation.startHoldDictation}
-              onHoldEnd={dictation.stopHoldDictation}
-            />
-          </span>
           <NativeChatComposerPrimaryButton
             aria-label={t('bots.items.comment.submit', 'Comment')}
             disabled={empty || pending || mentions.sendHeld}

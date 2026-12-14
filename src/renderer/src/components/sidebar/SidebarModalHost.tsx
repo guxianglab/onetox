@@ -14,9 +14,6 @@ const SleepTwinWorkspaceDialog = lazyWithRetry(
 const WorktreeVisibilityDialog = lazyWithRetry(
   () => import('./workspace-visibility/dialog/WorktreeVisibilityDialog')
 )
-const ForgetSshWorkspaceDialog = lazyWithRetry(
-  () => import('./workspace-actions/deletion/ForgetSshWorkspaceDialog')
-)
 
 /** Sidebar-owned modal flows mounted outside the clipped sidebar shell only while active. */
 export function SidebarModalHost({
@@ -30,7 +27,6 @@ export function SidebarModalHost({
       {activeModal === 'confirm-remove-folder' ? <RemoveFolderDialog /> : null}
       {activeModal === 'confirm-sleep-twin' ? <SleepTwinWorkspaceDialog /> : null}
       {activeModal === 'worktree-visibility' ? <WorktreeVisibilityDialog /> : null}
-      {activeModal === 'forget-ssh-workspace' ? <ForgetSshWorkspaceDialog /> : null}
     </React.Suspense>
   )
 }

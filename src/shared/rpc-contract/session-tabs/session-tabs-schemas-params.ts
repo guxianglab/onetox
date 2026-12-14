@@ -144,9 +144,13 @@ export const SetTabProps = lazyZodSchema(() =>
 export const CreateTerminalTab = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
     person: SessionTabListPerson.optional(),
+    // Retired chat-fork parameter (chat forks were removed): declaring it with a never schema
+    // turns the default unknown-key strip into an explicit param error, so a caller sending it
+    // can never fall through into a plain terminal create.
     sourceChatFork: z
-      .object({ sessionId: z.string().min(1) })
-      .strict()
+      .never({
+        error: 'sourceChatFork was retired and is no longer accepted'
+      })
       .optional(),
     afterTabId: z.string().optional(),
     targetGroupId: z.string().optional(),
@@ -186,38 +190,6 @@ export const CreateTerminalTab = lazyZodSchema(() =>
     // Retry the same in-flight create on double-tap/reconnect instead of spawning another terminal.
     clientMutationId: z.string().min(1).max(128).optional()
   }).superRefine((value, context) => {
-    if (value.sourceChatFork) {
-      if (!value.clientMutationId) {
-        context.addIssue({
-          code: 'custom',
-          path: ['clientMutationId'],
-          message: 'A fork needs a mutation id'
-        })
-      }
-      for (const field of [
-        'command',
-        'shell',
-        'agent',
-        'agentPrompt',
-        'env',
-        'envToDelete',
-        'cwd',
-        'launchConfig',
-        'launchToken',
-        'resumeProviderSession',
-        'launchAgent',
-        'startupCommandDelivery',
-        'viewMode'
-      ] as const) {
-        if (value[field] !== undefined) {
-          context.addIssue({
-            code: 'custom',
-            path: [field],
-            message: 'A fork uses host launch settings'
-          })
-        }
-      }
-    }
     if (value.agentPrompt !== undefined && value.agent === undefined) {
       context.addIssue({
         code: 'custom',

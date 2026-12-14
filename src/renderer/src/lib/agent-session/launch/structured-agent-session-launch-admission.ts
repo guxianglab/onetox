@@ -129,11 +129,9 @@ export function declinedTerminalCanOpen(
   const parsed = parseExecutionHostId(host)
   const inventory = readAgentInventoryForTarget(
     useAppStore.getState(),
-    parsed?.kind === 'ssh'
-      ? { kind: 'ssh', connectionId: parsed.targetId }
-      : parsed?.kind === 'runtime'
-        ? { kind: 'runtime', environmentId: parsed.environmentId, worktreeId }
-        : { kind: 'local', worktreeId }
+    parsed?.kind === 'runtime'
+      ? { kind: 'runtime', environmentId: parsed.environmentId, worktreeId }
+      : { kind: 'local', worktreeId }
   )
   return inventory.state !== 'successful' || inventory.ids?.includes(agent) !== false
 }

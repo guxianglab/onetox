@@ -31,7 +31,6 @@ import {
   isWorktreePathMissing
 } from './worktree-removal-safety'
 import { removeHostTree } from '../../filesystem/host-tree-removal'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { renameDirectoryToWorktreeTrash } from './worktree-trash'
 import { assertRemainingMarkerBelongsToRepoWorktree } from './local-worktree-leftover-marker-proof'
 import { throwIfSignalAborted } from '../../../shared/concurrency/abort-signal-reason'
@@ -234,7 +233,6 @@ export async function recoverPartialLocalWorktreeRemoval(
       } else {
         const canRenameToTrash =
           !args.localWorktreeGitOptions.wslDistro &&
-          !parseWslPath(args.canonicalWorktreePath) &&
           verifiedMarkerOptions.expectedMarker !== undefined
         if (canRenameToTrash) {
           const trashPath = await renameDirectoryToWorktreeTrash(args.canonicalWorktreePath, {

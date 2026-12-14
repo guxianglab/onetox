@@ -3,7 +3,6 @@ import { getRepositoryGitHooksSearchEntries } from '@/components/settings/reposi
 import { getAdvancedPaneSearchEntries } from '@/components/settings/advanced/advanced-search'
 import { getDeveloperPermissionsPaneSearchEntries } from '@/components/settings/developer-permissions/developer-permissions-search'
 import { getExperimentalPaneSearchEntries } from '@/components/settings/advanced/experimental-search'
-import { getWslHostsSearchEntries } from '@/components/settings/wsl/hosts/wsl-hosts-search'
 import {
   getPluginsPaneSearchEntries,
   getPluginsSectionPresentation
@@ -13,7 +12,6 @@ import { getRepositoryPaneSearchEntries } from '@/components/settings/repository
 import { buildSettingsProjectList } from '@/components/settings/navigation/settings-project-list'
 import { getSettingsGroupSectionId } from '@/components/settings/navigation/settings-project-tree'
 import { groupSettingsCheckoutsByHost } from './settings-checkout-list'
-import { getSshPaneSearchEntries } from '@/components/settings/ssh/ssh-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
@@ -25,11 +23,9 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   Blocks,
   Bug,
-  Cable,
   FlaskConical,
   FolderGit2,
   Lock,
-  Server,
   ShieldCheck,
   SlidersHorizontal,
   Wrench
@@ -37,45 +33,21 @@ import {
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildRemoteSettingsSections(
-  {
-    isMac,
-    isWebClient,
-    isDev,
-    optInOnlyExperiments,
-    accountSelfDeleteAvailable = false
-  }: SettingsNavigationBuildOptions,
-  runtimeEnvironmentsSearchEntry: SettingsNavSection['searchEntries'][number],
+  { isMac, isWebClient, isDev, optInOnlyExperiments }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
   return [
-    ...(showDesktopOnlySettings
-      ? [
-          {
-            id: 'ssh',
-            title: t('auto.hooks.useSettingsNavigationMetadata.94a5afe910', 'SSH Hosts'),
-            description: t(
-              'auto.hooks.useSettingsNavigationMetadata.31e57d1c70',
-              'Use existing machines over SSH for files, terminals, Git, and workspaces.'
-            ),
-            icon: Cable,
-            searchEntries: getSshPaneSearchEntries(),
-            group: 'remote'
-          }
-        ]
-      : []),
     {
-      id: 'servers',
-      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote Orca Servers'),
-      description: isWebClient
-        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
-        : t(
-            'auto.components.settings.Settings.remoteServersDescription',
-            'Work on another machine from here.'
-          ),
-      icon: Server,
-      searchEntries: [runtimeEnvironmentsSearchEntry, ...getWslHostsSearchEntries()],
-      group: 'remote'
+      id: 'privacy',
+      title: t('auto.hooks.useSettingsNavigationMetadata.3618579df6', 'Privacy & Telemetry'),
+      description: t(
+        'auto.hooks.useSettingsNavigationMetadata.8400cfe1c1',
+        'Anonymous usage data and telemetry controls.'
+      ),
+      icon: Lock,
+      searchEntries: getPrivacyPaneSearchEntries(),
+      group: 'security'
     },
     ...(showDesktopOnlySettings && isMac
       ? [
@@ -92,17 +64,6 @@ export function buildRemoteSettingsSections(
           }
         ]
       : []),
-    {
-      id: 'privacy',
-      title: t('auto.hooks.useSettingsNavigationMetadata.3618579df6', 'Privacy & Telemetry'),
-      description: t(
-        'auto.hooks.useSettingsNavigationMetadata.8400cfe1c1',
-        'Anonymous usage data and telemetry controls.'
-      ),
-      icon: Lock,
-      searchEntries: getPrivacyPaneSearchEntries(),
-      group: 'security'
-    },
     ...(showDesktopOnlySettings
       ? [
           {
@@ -113,9 +74,7 @@ export function buildRemoteSettingsSections(
               'Low-level compatibility settings for troubleshooting.'
             ),
             icon: Wrench,
-            searchEntries: getAdvancedPaneSearchEntries({
-              includeDeleteAccount: accountSelfDeleteAvailable
-            }),
+            searchEntries: getAdvancedPaneSearchEntries(),
             group: 'advanced'
           }
         ]

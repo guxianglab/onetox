@@ -48,7 +48,7 @@ describe('baseline-owned worktreeMetaJsonCache', () => {
     const row: WorktreeMeta = {
       displayName: 'alpha',
       comment: 'initial',
-      hostId: 'ssh:old-host',
+      hostId: 'runtime:old-host',
       isArchived: false,
       isPinned: false,
       isUnread: false,
@@ -65,11 +65,11 @@ describe('baseline-owned worktreeMetaJsonCache', () => {
       row,
       false
     )
-    expect(first).toContain('ssh:old-host')
+    expect(first).toContain('runtime:old-host')
     expect(first).not.toContain('isArchived')
 
     // Simulate an in-place edit followed by baseline.clear() (e.g. SSH target reassignment).
-    row.hostId = 'ssh:new-host'
+    row.hostId = 'runtime:new-host'
     baseline.clear()
 
     const afterClear = serializeMemoizedWorktreeMetaEntry(
@@ -78,8 +78,8 @@ describe('baseline-owned worktreeMetaJsonCache', () => {
       row,
       false
     )
-    expect(afterClear).toContain('ssh:new-host')
-    expect(afterClear).not.toContain('ssh:old-host')
+    expect(afterClear).toContain('runtime:new-host')
+    expect(afterClear).not.toContain('runtime:old-host')
 
     // Without baseline.clear(), in-place mutation throws loudly under verification.
     row.comment = 'mutated-without-clear'

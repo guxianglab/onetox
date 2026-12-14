@@ -1,4 +1,3 @@
-import { parseJiraIssueUrl } from '../jira/jira-issue-url'
 import { getWorkspaceSourceProvider } from '../new-workspace/workspace-source'
 import type { TaskSourceContext } from '../work-items/task-source-context'
 import type { WorkspaceLinkedItem } from '../worktree/types'
@@ -16,7 +15,6 @@ function resolveLinkedItemProvider(
     url: item.url,
     title: item.title ?? '',
     ...(item.linearIdentifier ? { linearIdentifier: item.linearIdentifier } : {}),
-    ...(item.jiraIdentifier ? { jiraIdentifier: item.jiraIdentifier } : {}),
     ...(item.repoId ? { repoId: item.repoId } : {})
   })
 }
@@ -33,35 +31,5 @@ export function isWorkspaceLinkedItemSourceContextMatch(
   }
   // Why: TaskPage still seeds some GH/GL items without provider; use the same inference as write paths.
   const itemProvider = resolveLinkedItemProvider(item)
-  if (itemProvider !== context.provider) {
-    return false
-  }
-  if (itemProvider !== 'jira') {
-    return true
-  }
-  const identity = context.providerIdentity
-  const itemUrl = parseJiraIssueUrl(item.url)
-  if (
-    item.type !== 'issue' ||
-    item.number !== 0 ||
-    identity?.provider !== 'jira' ||
-    !identity.siteId ||
-    !identity.siteUrl ||
-    !identity.projectKey ||
-    !item.jiraIdentifier ||
-    !itemUrl
-  ) {
-    return false
-  }
-  const siteUrl = parseJiraIssueUrl(
-    `${identity.siteUrl.replace(/\/+$/g, '')}/browse/${itemUrl.issueKey}`
-  )
-  const projectKey = itemUrl.issueKey.slice(0, itemUrl.issueKey.lastIndexOf('-'))
-  return (
-    item.jiraIdentifier.toUpperCase() === itemUrl.issueKey &&
-    identity.projectKey.toUpperCase() === projectKey &&
-    siteUrl !== null &&
-    itemUrl.origin === siteUrl.origin &&
-    itemUrl.sitePath === siteUrl.sitePath
-  )
+  return itemProvider === context.provider
 }

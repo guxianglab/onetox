@@ -9,7 +9,6 @@ import { createWslWatcherProcessExit, createWslWatcherStartup } from './wsl-watc
 import * as watcherChildRegistry from '../watcher-process/child-lifecycle/parcel-watcher-child-registry'
 import { createDebouncedBatch, type DebouncedBatch } from './filesystem-watcher-batch-control'
 import { buildSnapshotScript, spawnWslWatcherProcess } from './wsl-watcher-spawn'
-import { trackWslDistroSeenRunning } from '../../../wsl/discovery/wsl-distro-seen-running'
 
 export type WatcherSubscription = {
   unsubscribe(): Promise<void>
@@ -164,7 +163,7 @@ export async function createWslWatcher(
       return
     }
     // Each frame proves the distro runs: gated reads (Quick Open, search) skip the running list.
-    seenRunning.note()
+    // A live snapshot proves the distro was already running.
     const nextSnapshot = parseSnapshotFrame(frame, distro)
     if (!prevSnapshot) {
       prevSnapshot = nextSnapshot
@@ -210,20 +209,16 @@ export async function createWslWatcher(
   if (!releaseChildReservation) {
     throw new watcherChildRegistry.WatcherChildCapacityError()
   }
-  // Released on dispose or exit: a disposed watcher no longer holds the distro, so WSL may idle-stop it.
-  const seenRunning = trackWslDistroSeenRunning(distro)
   try {
     child = spawnWslWatcherProcess(distro, linuxPath)
   } catch (error) {
     releaseChildReservation()
-    seenRunning.release()
     throw error instanceof Error ? error : new Error(String(error))
   }
 
   // Release process capacity only on the same physical-exit proof required for destructive cleanup.
   const processExit = createWslWatcherProcessExit(child, worktreePath, () => {
     releaseChildReservation()
-    seenRunning.release()
   })
 
   const onAbort = (): void => {
@@ -315,7 +310,7 @@ export async function createWslWatcher(
   root.subscription = {
     unsubscribe: async () => {
       disposed = true
-      seenRunning.release()
+      // Release the reservation when the subscription is disposed.
       await processExit.stopAndWait()
     }
   }

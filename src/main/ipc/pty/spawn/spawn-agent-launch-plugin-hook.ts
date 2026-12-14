@@ -4,8 +4,6 @@ import { isRestoreSpawnIntent } from '../../../../shared/terminal/pty/admission/
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { workspaceKindForWorktreeId } from '../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import { pluginHookWanted, runPluginHook } from '../../../plugins/hooks/plugin-hook-dispatch'
-import { assertLegacyAiVaultResumeCommandAllowed } from '../../../ai-vault/structured-sessions/structured-session-ownership'
-import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 
 type AgentSpawnArgs = {
   launchAgent?: TuiAgent
@@ -25,7 +23,7 @@ type AgentSpawnArgs = {
  */
 export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
   args: Args,
-  runtime: { ensureStructuredAgentSessionHost(): Promise<void> } | undefined
+  _runtime: { ensureStructuredAgentSessionHost(): Promise<void> } | undefined
 ): Promise<Args> {
   const { launchAgent, command } = args
   if (
@@ -54,18 +52,7 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
       env: {}
     }
   )
-  if (decided.command !== command) {
-    // The caller checked its own command; a plugin's must not resume a chat-owned session either.
-    await assertLegacyAiVaultResumeCommandAllowed(
-      decided.command,
-      () => runtime?.ensureStructuredAgentSessionHost() ?? Promise.resolve()
-    )
-  }
   const addedKeys = Object.keys(decided.env)
   const env = addedKeys.length > 0 ? { ...args.env, ...decided.env } : undefined
-  if (env && process.platform === 'win32') {
-    // wsl.exe imports only the variables WSLENV names.
-    addWslEnvKeys(env, addedKeys)
-  }
   return { ...args, command: decided.command, ...(env ? { env } : {}) }
 }

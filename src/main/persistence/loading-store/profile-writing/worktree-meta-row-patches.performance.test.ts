@@ -26,7 +26,7 @@ it('saves one changed metadata row as one row, and the whole domains only after 
   installFakeAppEnvironment({ getPath: () => appDir })
   const { store, authority } = await fixture()
   const local = hostWorktreeTarget({ id: LOCAL, hostId: 'local' })
-  const twin = hostWorktreeTarget({ id: LOCAL, hostId: 'ssh:twin-host' })
+  const twin = hostWorktreeTarget({ id: LOCAL, hostId: 'runtime:twin-host' })
   store.setWorktreeMeta(local, { comment: 'naïve 修复 ✓' })
   store.setWorktreeMeta(twin, { instanceId: 'instance-twin', comment: 'twin' })
   store.setWorktreeMeta(
@@ -59,7 +59,7 @@ it('saves one changed metadata row as one row, and the whole domains only after 
   store.setWorktreeMeta(twin, { comment: 'twin, edited' })
   expect(await saved()).toEqual({
     whole: [],
-    rows: ['worktreeMetaByIdentity set wt2:ssh%3Atwin-host:instance-twin']
+    rows: ['worktreeMetaByIdentity set wt2:runtime%3Atwin-host:instance-twin']
   })
 
   authority.failNextWrite()

@@ -1,5 +1,5 @@
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
   parseExecutionHostId,
   type ExecutionHostId
@@ -23,7 +23,7 @@ function getProjectGroupExecutionHostIdForFolderPathStatus(
   if (executionHostId) {
     return executionHostId
   }
-  return getConnectionExecutionHostId(group.connectionId)
+  return LOCAL_EXECUTION_HOST_ID
 }
 
 export function getFolderPathStatusRouteOptionsForRows({

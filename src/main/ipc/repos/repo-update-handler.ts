@@ -11,10 +11,6 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { normalizeRepoBadgeColor } from '../../../shared/repository/appearance/repo-badge-color'
 import { sanitizeRepoIcon } from '../../../shared/repository/appearance/repo-icon'
-import {
-  normalizeGhAccountBinding,
-  type GhAccountBinding
-} from '../../../shared/github/accounts/account-binding'
 
 import { normalizeRepoSourceControlAiOverrides } from '../../../shared/source-control/ai/settings/source-control-ai-repo-settings'
 import {
@@ -23,13 +19,8 @@ import {
 } from '../../../shared/worktree/visibility/visibility-sources'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { commitProvenRepoKindChange } from '../../workspaces/catalog/folder-repo-git-conversion'
-import { normalizeDictationTerms } from '../../../shared/speech/dictation/dictation-dictionary'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
 import { notifyReposChanged } from './repos-changed-notification'
-import {
-  assertWslMoveProjectWritable,
-  isWslMoveSourceHost
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 export function registerRepoUpdateHandler(
   mainWindow: BrowserWindow,
@@ -56,7 +47,6 @@ export function registerRepoUpdateHandler(
             | 'worktreeBasePath'
             | 'kind'
             | 'symlinkPaths'
-            | 'dictationTerms'
             | 'issueSourcePreference'
             | 'forkSyncMode'
             | 'agentWorkspaceTrust'
@@ -77,14 +67,10 @@ export function registerRepoUpdateHandler(
             | Repo['externalWorktreeDiscoverySuppressedAt']
             | null
           hiddenAt?: Repo['hiddenAt'] | null
-          ghAccount?: GhAccountBinding | null
           browserProfileId?: string | null
         }
       }
     ): Promise<Repo | null> => {
-      if (isWslMoveSourceHost(args.hostId)) {
-        assertWslMoveProjectWritable(store, { repoId: args.repoId })
-      }
       // Invalid preferences would silently resolve to auto; discard only the malformed field.
       const updates = { ...args.updates }
       if (
@@ -105,32 +91,11 @@ export function registerRepoUpdateHandler(
       ) {
         delete updates.forkSyncMode
       }
-      // Null clears the binding; malformed values must not become account selections.
-      if ('ghAccount' in updates) {
-        if (updates.ghAccount == null) {
-          updates.ghAccount = null
-        } else {
-          const normalized = normalizeGhAccountBinding(updates.ghAccount)
-          if (!normalized) {
-            delete updates.ghAccount
-          } else {
-            updates.ghAccount = normalized
-          }
-        }
-      }
       // Worktree materialization trims each path; reject malformed arrays at the IPC boundary.
       if ('symlinkPaths' in updates && updates.symlinkPaths !== undefined) {
         const v = updates.symlinkPaths as unknown
         if (!Array.isArray(v) || !v.every((e) => typeof e === 'string')) {
           delete updates.symlinkPaths
-        }
-      }
-      if ('dictationTerms' in updates) {
-        const terms = normalizeDictationTerms(updates.dictationTerms)
-        if (terms) {
-          updates.dictationTerms = terms
-        } else {
-          delete updates.dictationTerms
         }
       }
       if ('worktreeBasePath' in updates && updates.worktreeBasePath !== undefined) {
@@ -270,9 +235,6 @@ export function registerRepoUpdateHandler(
         return null
       }
       const write = (proven: Pick<Repo, 'folderUpgradeGitRootPath'>): Repo | null => {
-        if (isWslMoveSourceHost(args.hostId)) {
-          assertWslMoveProjectWritable(store, { repoId: args.repoId })
-        }
         return store.updateRepo(target, { ...updates, ...proven })
       }
       let updated: Repo | null

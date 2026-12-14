@@ -10,20 +10,11 @@ import {
   readAgentSessionErrorRefusal,
   type AgentSessionWriteRefusal
 } from '../../../../../shared/agent-session/failures/agent-session-write-failure'
-import { wslHostsAvailable } from '@/runtime/hosts/wsl/use-wsl-hosts-enabled'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store/index'
-import {
-  isWslHostChatOfferSettingUp,
-  readWslHostChatOffer,
-  wslHostChatOfferAction,
-  wslHostChatOfferText
-} from './structured-chat-wsl-host-offer'
 import {
   StructuredAgentSessionCreateRefusalError,
   StructuredAgentSessionCreateSourceFailedError
 } from './structured-agent-session-launch-errors'
-import { isWslHostsSettingOn } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 
 export type StructuredLaunchFailure = AgentSessionWriteRefusal & {
   /** Words that replace the refusal's generic cause: the host's sign-in guidance, or why this
@@ -35,25 +26,13 @@ export type StructuredLaunchFailure = AgentSessionWriteRefusal & {
   hostReason?: string
 }
 
-/** A WSL distro added as a host runs chat itself, so point there once this desktop can add one. */
-function wslHostChatAvailable(): boolean {
-  const state = useAppStore.getState()
-  // Serve-only hides Add WSL distro, so the hint would point at a missing button.
-  return wslHostsAvailable() && isWslHostsSettingOn(state.settings) && state.wslHostsAcceptNewWork
-}
-
 /** Why a host said it can't run a chat in this workspace, and what to do instead. */
 export function structuredChatUnavailableText(reason?: string): string {
   return reason === 'wsl'
-    ? wslHostChatAvailable()
-      ? translate(
-          'components.native-chat.explicitChatWslAddHost',
-          'Chat is not available in a WSL folder opened from Windows. Add the distro as a WSL host (Add a project → Add remote host → Add WSL distro) to chat there, or open the agent in a terminal.'
-        )
-      : translate(
-          'components.native-chat.explicitChatWsl',
-          'Chat is not available in WSL. Open the agent in a terminal instead.'
-        )
+    ? translate(
+        'components.native-chat.explicitChatWsl',
+        'Chat is not available in WSL. Open the agent in a terminal instead.'
+      )
     : reason === 'remote'
       ? translate(
           'components.native-chat.explicitChatSsh',
@@ -75,21 +54,12 @@ export function structuredChatUnavailableText(reason?: string): string {
             )
 }
 
-/** A toast's words for a declined chat, with the WSL host path for this workspace when it has one. */
+/** A toast's words for a declined chat. */
 export function structuredChatUnavailableToast(
   reason: string | undefined,
-  worktreeId: string | null | undefined
+  _worktreeId: string | null | undefined
 ): { description: string; action?: { label: string; onClick: () => void } } {
-  const offer = reason === 'wsl' ? readWslHostChatOffer(useAppStore.getState(), worktreeId) : null
-  if (!offer) {
-    return { description: structuredChatUnavailableText(reason) }
-  }
-  const { label, onClick } = wslHostChatOfferAction(
-    offer,
-    translate,
-    isWslHostChatOfferSettingUp(offer.distro)
-  )
-  return { description: wslHostChatOfferText(), action: { label, onClick } }
+  return { description: structuredChatUnavailableText(reason) }
 }
 
 /** The host's refusal behind a failed launch; undefined when the failure carried none. */

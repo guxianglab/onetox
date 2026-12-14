@@ -158,7 +158,7 @@ export const sshHostServerMoveSchema = lazyZodSchema(() =>
     .strict()
 )
 
-// COMPAT(legacy-relay-bridge): revisit 2027-01-15; drop with src/main/ssh/legacy-relay/.
+// COMPAT(legacy-relay-bridge): revisit 2027-01-15.
 export const SSH_HOST_SERVER_LEGACY_RELAY_BRIDGE_TERMINAL_VALUES = [
   'none',
   '1',

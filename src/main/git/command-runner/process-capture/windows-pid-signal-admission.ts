@@ -43,8 +43,8 @@ export function processIsLive(pid: number): boolean {
   }
 }
 
-export function admitTreeKillPid(pid: number, site = 'git-command-tree-kill'): boolean {
-  return admitSelfInitiatedTreeKill({ pid, site, scope: 'win-taskkill-tree' })
+export function admitTreeKillPid(pid: number, _site = 'git-command-tree-kill'): boolean {
+  return admitSelfInitiatedTreeKill({ pid, scope: 'win-taskkill-tree' })
 }
 
 /** Lazily binds a live worker child's Windows creation time before worker loss if spawn did not capture it. */

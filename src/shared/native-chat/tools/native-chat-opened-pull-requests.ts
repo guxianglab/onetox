@@ -1,4 +1,7 @@
-import { parseGitHubIssueOrPRLink, type RepoSlug } from '../../github/repositories/links'
+import {
+  parseGitHubIssueOrPRLink,
+  type RepoSlug
+} from '../../source-control/hosted-review/repository-links'
 import { parseGitLabIssueOrMRLink, type ProjectSlug } from '../../new-workspace/gitlab-links'
 import type { NativeChatMessage } from '../native-chat-types'
 import { withoutHeredocBodyLines } from './native-chat-shell-heredocs'

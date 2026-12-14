@@ -11,11 +11,7 @@ import {
   type AgentTransition
 } from '../../../shared/agent-status/lifecycle/agent-transitions'
 import type { TerminalSideEffectBatch } from '../../../shared/terminal/output/terminal-side-effect-facts'
-import {
-  getConnectionExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { AgentHookServer } from '../server/agent-hook-server'
 
 export type AgentTransitionStore = Pick<
@@ -61,10 +57,9 @@ type TitlePane = { ptyId: string; releaseExit: () => void }
 
 export function agentPaneWorkspace(
   worktreeId: string,
-  connectionId: string | null | undefined
+  _connectionId: string | null | undefined
 ): AgentPaneWorkspace {
-  const hostId = getConnectionExecutionHostId(connectionId)
-  return { worktreeId, sshHostId: hostId === LOCAL_EXECUTION_HOST_ID ? null : hostId }
+  return { worktreeId, sshHostId: null }
 }
 
 export function sameAgentPaneWorkspace(

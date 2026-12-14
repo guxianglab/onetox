@@ -186,11 +186,6 @@ export function sliceWorkspaceSession(
     }
   }
   slice.terminalLayoutsByTabId = pick(session.terminalLayoutsByTabId, rowIds) ?? {}
-  // Read per row to resolve which rows a tab-bar terminal subsumes.
-  const remoteSessions = pick(session.remoteSessionIdsByTabId, rowIds)
-  if (remoteSessions) {
-    slice.remoteSessionIdsByTabId = remoteSessions
-  }
   const sleeping = pick(session.sleepingAgentSessionsByPaneKey, paneKeys)
   const incarnations = pick(session.terminalPtyIncarnationsByPaneKey, paneKeys)
   const closed = session.closedTerminalTabTombstonesByTabId

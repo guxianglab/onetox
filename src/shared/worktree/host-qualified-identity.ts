@@ -1,6 +1,5 @@
 import {
-  getConnectionExecutionHostId,
-  normalizeHostPart,
+  LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../execution-host/execution-host'
@@ -31,15 +30,15 @@ export function hostWorktreeTarget(row: {
   return { id: row.id, hostId: row.hostId } as HostWorktreeTarget
 }
 
-/** A PTY spawn's workspace copy: its `connectionId` is what picks the provider that runs it. */
+/** A PTY spawn's workspace copy: legacy `connectionId` no longer selects a provider (SSH is unserved). */
 export function spawnWorktreeTarget(
   worktreeId: string | undefined,
-  connectionId: string | null | undefined
+  _connectionId: string | null | undefined
 ): HostWorktreeTarget | undefined {
   return worktreeId
     ? hostWorktreeTarget({
         id: worktreeId,
-        hostId: getConnectionExecutionHostId(normalizeHostPart(connectionId))
+        hostId: LOCAL_EXECUTION_HOST_ID
       })
     : undefined
 }

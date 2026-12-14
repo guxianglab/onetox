@@ -6,7 +6,6 @@ import {
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { resolveHostPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   hostAuthorityFromOperationRoute,
   type HostAuthority
@@ -53,15 +52,6 @@ export function resolveEditorFileHostPlatform(
   }
   const environmentId =
     authority.endpoint.kind === 'environment' ? authority.endpoint.environmentId : null
-  const sshHost = parseExecutionHostId(authority.at)
-  // Remote facts are read directly: this runs in a store selector, and the shared resolver
-  // builds translated "not reported yet" reasons on every miss.
-  if (sshHost?.kind === 'ssh') {
-    const sshState = environmentId
-      ? state.sshStateByEnvironment.get(environmentId)?.connectionStates.get(sshHost.targetId)
-      : state.sshConnectionStates.get(sshHost.targetId)
-    return sshState?.remotePlatform ?? null
-  }
   if (environmentId) {
     return resolveServerPlatform(state, statuses, environmentId, file.filePath)
   }

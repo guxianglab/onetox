@@ -108,7 +108,6 @@ async function completeSharedSkillInstall(
     scope: input.scope,
     homeDirectory: input.homeDirectory,
     workspaceDirectory: input.workspaceDirectory,
-    wslDistro: input.wslDistro,
     providerRootOverrides: input.providerRootOverrides
   })
 }

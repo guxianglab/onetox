@@ -8,7 +8,7 @@ import { projectHostSetupProjectionFromRepos } from '../../../../shared/project/
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 export function getTaskPageRepoSourceContext(
   repo: Repo | null | undefined,
-  provider: 'github' | 'gitlab',
+  provider: 'gitlab',
   gitlabProjectRef?: GitLabProjectRef | null
 ): TaskSourceContext | null {
   if (!repo) {
@@ -17,12 +17,7 @@ export function getTaskPageRepoSourceContext(
   const projection = projectHostSetupProjectionFromRepos([repo])
   const project = projection.projects[0]
   const setup = projection.setups[0]
-  const providerIdentity =
-    provider === 'github' && project?.providerIdentity?.provider === 'github'
-      ? project.providerIdentity
-      : provider === 'gitlab' && gitlabProjectRef
-        ? buildGitLabProviderIdentity(gitlabProjectRef)
-        : null
+  const providerIdentity = gitlabProjectRef ? buildGitLabProviderIdentity(gitlabProjectRef) : null
   return normalizeTaskSourceContext({
     provider,
     projectId: setup?.projectId ?? project?.id ?? repo.id,

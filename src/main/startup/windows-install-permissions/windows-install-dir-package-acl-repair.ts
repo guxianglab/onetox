@@ -1,8 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { sanitizeCrashReportString } from '../../../shared/crash-reporting/crash-report-redaction'
-import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
-import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import {
   installDirPackageGrants,
   RESTRICTED_APP_PACKAGES_SID,
@@ -32,7 +29,7 @@ export type WindowsInstallDirAclRepairOptions = {
   /** Outstanding poison evidence outranks a completed-repair marker: the tree may be re-poisoned or the grant a silent no-op. Preserve the retry cap. */
   poisonEvidenceOutstanding?: boolean
   grants?: InstallDirPackageGrants
-  recordBreadcrumb?: typeof recordDurableCrashBreadcrumb
+  recordBreadcrumb?: (name: string, data?: Record<string, unknown>, key?: string) => void
   onDone?: (result: WindowsInstallDirAclRepairResult) => void
 }
 
@@ -57,7 +54,7 @@ type RepairMarker = {
 const MAX_REPAIR_ATTEMPTS = 3
 
 /** Only the locale-independent probe poison signature may trigger repair. */
-export function isInstallDirAclPoisonVerdict(data: CrashReportBreadcrumbData): boolean {
+export function isInstallDirAclPoisonVerdict(data: Record<string, unknown>): boolean {
   return data.matchesPoisonSignature === true
 }
 
@@ -119,11 +116,11 @@ function writeMarker(args: WindowsInstallDirAclRepairArgs, outcome: string): voi
 }
 
 async function runRepair(args: WindowsInstallDirAclRepairArgs): Promise<void> {
-  const record = args.recordBreadcrumb ?? recordDurableCrashBreadcrumb
+  const record = args.recordBreadcrumb ?? (() => {})
   const installDir = args.installDir ?? dirname(process.execPath)
   const resolved: WindowsInstallDirAclRepairArgs = { ...args, installDir }
   let result: WindowsInstallDirAclRepairResult
-  let data: CrashReportBreadcrumbData
+  let data: Record<string, unknown>
   try {
     const markerHit = markerHitFor(resolved)
     if (markerHit) {
@@ -148,7 +145,7 @@ async function runRepair(args: WindowsInstallDirAclRepairArgs): Promise<void> {
         result = { mode: 'failed', reason, failedFileCount }
         data = {
           status: 'failed',
-          reason: sanitizeCrashReportString(reason, 200),
+          reason: reason.slice(0, 200),
           failedFileCount
         }
       }
@@ -157,7 +154,7 @@ async function runRepair(args: WindowsInstallDirAclRepairArgs): Promise<void> {
       } catch (error) {
         data = {
           ...data,
-          markerWriteFailed: sanitizeCrashReportString(String(error), 200)
+          markerWriteFailed: String(error).slice(0, 200)
         }
       }
     }
@@ -165,7 +162,7 @@ async function runRepair(args: WindowsInstallDirAclRepairArgs): Promise<void> {
     result = { mode: 'failed', reason: String(error), failedFileCount: null }
     data = {
       status: 'failed',
-      reason: sanitizeCrashReportString(`repair: ${String(error)}`, 200)
+      reason: `repair: ${String(error)}`.slice(0, 200)
     }
   }
   record(WINDOWS_INSTALL_DIR_ACL_REPAIR_BREADCRUMB, data)

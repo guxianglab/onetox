@@ -14,7 +14,7 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'release-helper',
   folderWorkspaceId: 'fw-release-helper',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: {
@@ -23,9 +23,6 @@ const bot: Bot = {
     couldNotFinish: true
   },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'release-helper-chat',
   createdAt: 0,
   updatedAt: 0
@@ -33,7 +30,7 @@ const bot: Bot = {
 const WORKSPACE_ID = folderWorkspaceKey(bot.folderWorkspaceId)
 const GROUP_ID = 'bot-home-group'
 
-const AGENTS = ['claude', 'codex'] as const
+const AGENTS = ['opencode', 'opencode2'] as const
 
 const noop = (): void => {}
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 250))
@@ -157,19 +154,19 @@ export const noQuery = searchCase('', () => {
   const items = [...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)
   expect(
     items.some((text) => text?.includes('New Home Chat')) &&
-      items.some((text) => text?.includes('New Codex Chat')),
+      items.some((text) => text?.includes('New OpenCode 2 Chat')),
     "An empty search lists the bot's chats"
   )
 })
 
-/** "codex": the Codex side chat leads, ahead of file and web rows, no other chat shows, and Enter
- *  starts that side chat with the bot. */
-export const codex = searchCase('codex', async () => {
+/** "opencode 2": the OpenCode 2 side chat leads, ahead of file and web rows, no other chat shows,
+ *  and Enter starts that side chat with the bot. */
+export const opencode2 = searchCase('opencode 2', async () => {
   const labels = resultLabels()
-  expect(labels[0] === 'New Codex Chat', 'The Codex side chat ranks first')
+  expect(labels[0] === 'New OpenCode 2 Chat', 'The OpenCode 2 side chat ranks first')
   expect(
-    !labels.some((label) => label === 'New Home Chat' || label === 'New Claude Code Chat'),
-    'No other chat matches "codex"'
+    !labels.some((label) => label === 'New Home Chat' || label === 'New OpenCode Chat'),
+    'No other chat matches "opencode 2"'
   )
   expect(
     ![...document.querySelectorAll('[role="menuitem"]')].some((item) =>
@@ -182,16 +179,16 @@ export const codex = searchCase('codex', async () => {
   await settle()
   const starts = sentRpcs.slice(before).filter((rpc) => rpc.method === 'bots.session.start')
   const params = starts[0]?.params
-  const startedCodex =
+  const startedOpencode2 =
     typeof params === 'object' &&
     params !== null &&
     'botId' in params &&
     'agent' in params &&
     params.botId === bot.id &&
-    params.agent === 'codex'
+    params.agent === 'opencode2'
   expect(
-    starts.length === 1 && startedCodex,
-    `Enter starts one Codex side chat with ${bot.id} (sent ${JSON.stringify(sentRpcs.slice(before))})`
+    starts.length === 1 && startedOpencode2,
+    `Enter starts one OpenCode 2 side chat with ${bot.id} (sent ${JSON.stringify(sentRpcs.slice(before))})`
   )
 })
 

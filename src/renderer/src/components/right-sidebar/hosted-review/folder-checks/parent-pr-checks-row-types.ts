@@ -1,10 +1,9 @@
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
 import type {
   CheckStatus,
-  ProviderCheckSummary,
-  PRInfo
-} from '../../../../../../shared/github/pull-requests/pull-request-types'
-import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/repositories/repository-identity'
+  ProviderCheckSummary
+} from '../../../../../../shared/source-control/hosted-review/pull-request-types'
+import type { GitHubRepositoryIdentity } from '../../../../../../shared/source-control/hosted-review/repository-identity'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
@@ -102,8 +101,6 @@ export type BuildParentPrChecksRowsArgs = {
   repos: readonly Repo[]
   settings: AppState['settings']
   hostedReviewCache: Record<string, ParentPrChecksCacheEntry<HostedReviewInfo>>
-  prCache: Record<string, ParentPrChecksCacheEntry<PRInfo>>
-  checksCache: Record<string, ParentPrChecksCacheEntry<PRCheckDetail[]>>
   refreshOutcomes?: ReadonlyMap<string, ParentPrChecksRefreshOutcome>
 }
 

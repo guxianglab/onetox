@@ -37,7 +37,6 @@ export async function rePairPairedElectronClient(
   offer: RuntimeDesktopPairingOffer,
   name: string
 ): Promise<void> {
-  await client.captureDirectSshAttempts()
   const environmentId = await client.page.evaluate(
     async ({ currentEnvironmentId, name, pairingUrl }) => {
       const store = window.__store
@@ -84,7 +83,6 @@ export async function rePairPairedElectronClient(
     null,
     { timeout: 30_000, polling: 100 }
   )
-  await client.installDirectSshAttemptProbe()
   const reachable = await client.page.evaluate(async (nextEnvironmentId) => {
     const store = window.__store
     if (!store) {

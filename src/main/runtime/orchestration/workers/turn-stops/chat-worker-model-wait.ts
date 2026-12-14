@@ -1,7 +1,6 @@
 import { isRootAgentJournalItem } from '../../../../../shared/agent-session/journal/agent-session-journal-producer'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { codexCollabRowAgentIds } from '../../../../../shared/agent-hook-listener/providers/codex/codex-collab-agent-tools'
 import { chatWorkerDispatches } from './chat-worker-error-escalation'
 import { hostJournal, type ChatModelWaitJournal } from './chat-model-wait-journal'
 import {
@@ -246,12 +245,7 @@ export class ChatWorkerModelWait {
       return
     }
     if (body.kind === 'tool-call' && body.state === 'running') {
-      if (body.name === 'wait_agent') {
-        watch.tools.set(itemId, {
-          name: body.name,
-          waitingFor: codexCollabRowAgentIds(body.input)
-        })
-      } else if (watch.tools.get(itemId)?.name !== body.name) {
+      if (watch.tools.get(itemId)?.name !== body.name) {
         watch.tools.set(itemId, { name: body.name })
       }
     }

@@ -3,7 +3,6 @@ import type { CreateOrAttachReply } from './daemon-pty-provider-sequence'
 import { takeHistoryRecoveryFreeze } from '../checkpointing/daemon-history-recovery-freeze'
 import type { SpawnIntent } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import type { ColdRestorePayload } from '../../history/restoration/cold-restore-payload-cache'
-import type { DaemonAuditObservation } from '../../observability/daemon-audit-classifier'
 import {
   DaemonPtyRuntimeState,
   type HistoryRecoveryContext,
@@ -86,7 +85,6 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
     sessionIds: Iterable<string>,
     opts?: { final?: boolean; teardown?: boolean }
   ): Promise<Set<string>>
-  protected abstract publishAuditObservation(observation: DaemonAuditObservation): void
   protected abstract isRetiredEndpointTokenMissing(): boolean
   protected abstract withDaemonRetry<T>(fn: () => Promise<T>): Promise<T>
   protected abstract replaceUnhealthyMacResolverDaemonBeforeNewPty(): Promise<void>
@@ -277,19 +275,17 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
       : result
   }
 
-  /** Records a spawn result's WSL distro (and its boot id), or clears it when `clear`. */
+  /** Records a spawn result's WSL distro, or clears it when `clear`. */
   protected noteSpawnWslDistro(
     sessionId: string,
     wslDistro: string | undefined,
     clear: boolean,
-    incarnationId?: string
+    _incarnationId?: string
   ): void {
     if (wslDistro) {
       this.wslDistrosBySessionId.set(sessionId, wslDistro)
-      this.wslBridgeBootIdentity.noteSpawn(sessionId, wslDistro, incarnationId)
     } else if (clear) {
       this.wslDistrosBySessionId.delete(sessionId)
-      this.wslBridgeBootIdentity.forget(sessionId)
     }
   }
 }

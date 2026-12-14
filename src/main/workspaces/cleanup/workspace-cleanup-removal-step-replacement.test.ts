@@ -76,7 +76,7 @@ it('reports replacementCheckoutAtPath as failed instead of removed in automatic 
 
   const results = await removeWorkspacesForCleanup({
     runtime,
-    store: partialRuntimeStore({ getGitHubCache: () => ({ pr: {}, issue: {} }) }),
+    store: partialRuntimeStore(),
     globalRules: () => ({
       ...getDefaultWorkspaceCleanupRules(),
       merged: { enabled: true, afterMinutes: 0 }

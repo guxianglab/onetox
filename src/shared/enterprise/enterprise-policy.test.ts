@@ -53,6 +53,9 @@ describe('enterprise edition and feature flags', () => {
       linearIntegration: false,
       googleIntegration: false,
       telegramIntegration: false,
+      slackIntegration: false,
+      discordIntegration: false,
+      composioIntegration: false,
       larkIntegration: true,
       webhooksAndBots: true,
       automations: true,
@@ -62,8 +65,8 @@ describe('enterprise edition and feature flags', () => {
       plugins: true,
       embeddedBrowser: true,
       computerUse: true,
-      voiceDictation: true,
-      emulator: true,
+      voiceDictation: false,
+      emulator: false,
       upstreamPluginMarketplaces: false
     })
     expect(Object.values(UPSTREAM_FEATURE_FLAGS).every(Boolean)).toBe(true)
@@ -108,14 +111,8 @@ describe('enterprise branding and agent allowlist', () => {
     for (const agent of ENTERPRISE_ALLOWED_TUI_AGENTS) {
       expect(isAgentAllowedByEnterprisePolicy(agent, 'enterprise')).toBe(true)
     }
-    expect(isAgentAllowedByEnterprisePolicy('claude', 'enterprise')).toBe(false)
-    expect(isAgentAllowedByEnterprisePolicy('codex', 'enterprise')).toBe(false)
-    expect(isAgentAllowedByEnterprisePolicy('cursor', 'enterprise')).toBe(false)
-    expect(isAgentAllowedByEnterprisePolicy('gemini', 'enterprise')).toBe(false)
 
     const disabled = getEnterpriseDisabledTuiAgents('enterprise')
-    expect(disabled).toContain('claude')
-    expect(disabled).toContain('codex')
     expect(disabled).not.toContain('opencode')
     expect(disabled).not.toContain('opencode2')
     expect(disabled).not.toContain('dsh')
@@ -126,12 +123,9 @@ describe('enterprise branding and agent allowlist', () => {
 describe('enterprise settings defaults and enforcement', () => {
   it('passes settings through unchanged in upstream mode', () => {
     const base = createGlobalSettingsFixture({
-      defaultTuiAgent: 'claude',
-      defaultTaskSource: 'github',
-      visibleTaskProviders: ['github', 'linear'],
-      automaticUpdateMode: 'auto',
-      automaticUpdates: true,
-      checkAgentCliUpdates: true
+      defaultTuiAgent: 'opencode',
+      defaultTaskSource: 'gitlab',
+      visibleTaskProviders: ['gitlab']
     })
     expect(applyEnterpriseDefaultSettings(base, 'upstream')).toBe(base)
     expect(enforceEnterpriseSettingsPolicy(base, 'upstream')).toBe(base)
@@ -144,12 +138,9 @@ describe('enterprise settings defaults and enforcement', () => {
       ONETOX_GITEA_API_BASE_URL: 'https://gitea.internal.local'
     }
     const base = createGlobalSettingsFixture({
-      defaultTuiAgent: 'claude',
-      defaultTaskSource: 'github',
-      visibleTaskProviders: ['github', 'jira', 'gitlab'],
-      automaticUpdateMode: 'auto',
-      automaticUpdates: true,
-      checkAgentCliUpdates: true,
+      defaultTuiAgent: 'opencode',
+      defaultTaskSource: 'gitlab',
+      visibleTaskProviders: ['gitlab'],
       showMobileButton: true,
       experimentalMobile: true,
       artifactSharingEnabled: true,
@@ -169,9 +160,6 @@ describe('enterprise settings defaults and enforcement', () => {
     expect(defaulted.defaultTaskSource).toBe('gitlab')
     expect(defaulted.visibleTaskProviders).toEqual([...ENTERPRISE_ALLOWED_TASK_PROVIDERS])
     expect(defaulted.giteaApiBaseUrl).toBe('https://gitea.internal.local')
-    expect(defaulted.automaticUpdateMode).toBe('off')
-    expect(defaulted.automaticUpdates).toBe(false)
-    expect(defaulted.checkAgentCliUpdates).toBe(false)
     expect(defaulted.agentDefaultEnv?.opencode).toEqual({
       OPENAI_BASE_URL: 'https://custom-user-override.local/v1',
       OPENAI_API_BASE: 'https://gw.internal.local/v1',
@@ -186,8 +174,6 @@ describe('enterprise settings defaults and enforcement', () => {
 
     const enforced = enforceEnterpriseSettingsPolicy(base, 'enterprise', env)
     expect(enforced.defaultTuiAgent).toBe('opencode')
-    expect(enforced.disabledTuiAgents).toContain('claude')
-    expect(enforced.disabledTuiAgents).toContain('codex')
     expect(enforced.disabledTuiAgents).not.toContain('opencode')
     expect(enforced.visibleTaskProviders).toEqual(['gitlab'])
     expect(enforced.defaultTaskSource).toBe('gitlab')
@@ -203,8 +189,9 @@ describe('enterprise settings defaults and enforcement', () => {
     )
 
     const defaults = getEnterpriseDefaultConfig(env)
-    expect(defaults.lark.openApiBaseUrl).toBe('https://open.feishu.cn')
-    expect(defaults.lark.accountsBaseUrl).toBe('https://accounts.feishu.cn')
+    // No public fallback: unconfigured lark endpoints stay unset so requests fail closed.
+    expect(defaults.lark.openApiBaseUrl).toBeNull()
+    expect(defaults.lark.accountsBaseUrl).toBeNull()
   })
 })
 
@@ -227,7 +214,48 @@ describe('larkEndpoints enterprise integration', () => {
         consoleUrl: 'https://open.feishu.internal/app',
         adminConsoleUrl: 'https://feishu.cn/admin'
       })
-      expect(larkEndpoints('lark').openApiBaseUrl).toBe('https://open.larksuite.com')
+      // Enterprise lark region follows the same configured mirror, never the public domain.
+      expect(larkEndpoints('lark')).toEqual({
+        region: 'lark',
+        openApiBaseUrl: 'https://open.feishu.internal',
+        accountsBaseUrl: 'https://accounts.feishu.internal',
+        consoleUrl: 'https://open.feishu.internal/app',
+        adminConsoleUrl: 'https://www.larksuite.com/admin'
+      })
+    } finally {
+      if (prevEdition === undefined) {
+        delete process.env.ONETOX_EDITION
+      } else {
+        process.env.ONETOX_EDITION = prevEdition
+      }
+      if (prevOpenApi === undefined) {
+        delete process.env.ONETOX_LARK_OPEN_API_BASE_URL
+      } else {
+        process.env.ONETOX_LARK_OPEN_API_BASE_URL = prevOpenApi
+      }
+      if (prevAccounts === undefined) {
+        delete process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+      } else {
+        process.env.ONETOX_LARK_ACCOUNTS_BASE_URL = prevAccounts
+      }
+    }
+  })
+
+  it('fails closed on the reserved invalid host when no intranet mirror is configured', () => {
+    const prevEdition = process.env.ONETOX_EDITION
+    const prevOpenApi = process.env.ONETOX_LARK_OPEN_API_BASE_URL
+    const prevAccounts = process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+    try {
+      process.env.ONETOX_EDITION = 'enterprise'
+      delete process.env.ONETOX_LARK_OPEN_API_BASE_URL
+      delete process.env.ONETOX_LARK_ACCOUNTS_BASE_URL
+
+      for (const region of ['feishu', 'lark'] as const) {
+        const endpoints = larkEndpoints(region)
+        expect(endpoints.openApiBaseUrl).toBe('https://open.feishu.invalid')
+        expect(endpoints.accountsBaseUrl).toBe('https://open.feishu.invalid')
+        expect(endpoints.consoleUrl).toBe('https://open.feishu.invalid/app')
+      }
     } finally {
       if (prevEdition === undefined) {
         delete process.env.ONETOX_EDITION

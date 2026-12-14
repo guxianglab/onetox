@@ -1,4 +1,3 @@
-import { githubCreationImageUploadAddress } from '@/components/github/github-creation-image-upload-address'
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
@@ -9,13 +8,10 @@ import {
   shouldShowChecksPanelPublishBranchAction
 } from './checks-panel-empty-state'
 import { openChecksPanelHostedReviewUrl } from '../review-actions/checks-panel-hosted-review-click-routing'
-import { isRateLimitRefresh } from '../review-state/checks-panel-review-state-model'
 import { isMacPlatform } from '../../../terminal-pane/links/terminal-link-open-hints'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import type { ChecksPanelEmptyContentModel } from './empty-content-props'
-import { useNow } from '@/lib/window-activity/use-now'
 
 export function ChecksPanelEmptyContent({
   model
@@ -23,19 +19,11 @@ export function ChecksPanelEmptyContent({
   model: ChecksPanelEmptyContentModel
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
-  // Tick only for GitHub retry timing; idle/folder composers must not rerender every second.
-  const now = useNow(
-    1000,
-    model.prRefreshState?.nextAutoRetryAt !== undefined ||
-      model.prRefreshState?.retryDisabledUntil !== undefined
-  )
   const {
     activeReview,
     activeWorktree,
     activeWorktreeId,
     branch,
-    checksPanelHasHardRefreshError,
     checksPanelReviewLookup,
     checksPanelReviewLookupResult,
     confirmedReadiness,
@@ -50,25 +38,20 @@ export function ChecksPanelEmptyContent({
     handleCancelGeneratePullRequestFields,
     handleCreatePullRequest,
     handleGeneratePullRequestFields,
-    handleLinkSuppressedPullRequest,
     handlePrBaseChange,
     handlePrTitleChange,
     handlePublishBranch,
     handleRefresh,
     handleSyncBranch,
-    hardRefreshError,
     hostedReviewCreateCopy,
     hostedReviewCreateProvider,
     hostedReviewCreation,
     isCreatingPr,
     isFolder,
-    isGitHubReviewContext,
     isPublishingBranch,
     isRemoteOperationActive,
     isSyncingBranch,
     linkedGitLabMR,
-    linkedPR,
-    linkedReviewNumber,
     manualRefreshError,
     panelContextKey,
     prAiGenerationEnabled,
@@ -83,11 +66,9 @@ export function ChecksPanelEmptyContent({
     prGenerateDisabledReason,
     prGenerateError,
     prGenerating,
-    prNumber,
     prRepoDefaultBaseRef,
     prStackedCreationSupported,
     prTitle,
-    prRefreshState,
     publishActionHasUncommittedChanges,
     publishActionRemoteStatus,
     setEmptyRefreshing,
@@ -96,8 +77,7 @@ export function ChecksPanelEmptyContent({
     setPrBody,
     setPrDraft,
     sourceControlAiActionsVisible,
-    stackParentReview,
-    suppressedGitHubPR
+    stackParentReview
   } = model
   if (!activeWorktree) {
     return (
@@ -130,37 +110,13 @@ export function ChecksPanelEmptyContent({
     )
   }
 
-  const currentGitHubPRIsSuppressed =
-    prNumber !== null && isGitHubPRSuppressed({ linkedPR, suppressedGitHubPR }, prNumber)
-  if (!activeReview && linkedReviewNumber === null && currentGitHubPRIsSuppressed) {
-    return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('checksPanel.unlinked.title', 'Pull request unlinked')}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'checksPanel.unlinked.description',
-            'PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.',
-            { number: suppressedGitHubPR }
-          )}
-        </div>
-        <Button size="xs" className="mt-3" onClick={handleLinkSuppressedPullRequest}>
-          {t('checksPanel.unlinked.relink', 'Link PR #{{number}}', {
-            number: suppressedGitHubPR
-          })}
-        </Button>
-      </div>
-    )
-  }
-
   if (!activeReview) {
     // Detached HEAD during Git operations does not mean the original branch lost its PR.
     const operationInProgress = conflictOperation !== 'unknown'
     const operationLabel = checksPanelOperationLabel(conflictOperation, t)
     const emptyReviewIsGitLab =
       linkedGitLabMR !== null || hostedReviewCreation?.provider === 'gitlab'
-    const emptyReviewCopy = localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'github', t)
+    const emptyReviewCopy = localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'gitea', t)
     const canPushCreate = hostedReviewCreation?.blockedReason === 'needs_push'
     const shouldPushBeforeCreateReview = createPrPushFirst || canPushCreate
     const canPublishBranch =
@@ -171,20 +127,6 @@ export function ChecksPanelEmptyContent({
           hasUpstream: publishActionRemoteStatus?.hasUpstream,
           hasCurrentBranch: Boolean(branch)
         }))
-    // Keep GitHub hard errors sticky so retry state cannot briefly restore the composer.
-    const emptyRefreshInput = !isGitHubReviewContext
-      ? undefined
-      : checksPanelHasHardRefreshError && hardRefreshError
-        ? { status: 'error' as const, errorType: hardRefreshError.errorType }
-        : prRefreshState
-          ? {
-              status: prRefreshState.status,
-              errorType: prRefreshState.errorType,
-              skippedReason: prRefreshState.skippedReason,
-              nextAutoRetryAt: prRefreshState.nextAutoRetryAt,
-              retryDisabledUntil: prRefreshState.retryDisabledUntil
-            }
-          : undefined
     const emptyGitStatusPhase: 'loading' | 'ready' | 'error' =
       gitStatusInputs.hasUncommittedChanges !== undefined
         ? 'ready'
@@ -197,44 +139,29 @@ export function ChecksPanelEmptyContent({
         reviewLabel: emptyReviewCopy.reviewLabel,
         reviewShortLabel: emptyReviewCopy.shortLabel,
         providerName: hostedReviewCreateCopy.providerName,
-        isGitHubProvider: hostedReviewCreateProvider === 'github',
+        isGitHubProvider: false,
         reviewLookup: checksPanelReviewLookup,
         openReviewUrl: checksPanelReviewLookupResult.openReviewUrl,
         eligibilityBlockedReason: hostedReviewCreation?.blockedReason,
         // Preserved-composer mode uses confirmed readiness rather than the live create gate.
         confirmedReadiness: confirmedReadiness.confirmed,
         confirmedNeedsPush: confirmedReadiness.needsPush,
-        refresh: emptyRefreshInput,
+        refresh: undefined,
         gitStatusPhase: emptyGitStatusPhase,
         hasUpstream: publishActionRemoteStatus?.hasUpstream,
         hasCurrentBranch: Boolean(branch)
       },
       t
     )
-    // Classified GitHub states carry the next step (sign in, or wait for the limit), so they win.
-    const refreshFailure =
-      emptyRefreshInput?.status === 'error' || isRateLimitRefresh(emptyRefreshInput)
-        ? null
-        : manualRefreshError
-    const emptyStateCopy = refreshFailure
+    const emptyStateCopy = manualRefreshError
       ? {
           title: t('auto.components.status.bar.tooltip.e740f92596', 'Refresh failed'),
-          description: refreshFailure
+          description: manualRefreshError
         }
       : { title: reviewState.title, description: reviewState.description }
-    const reviewStateAutoRetryText =
-      reviewState.autoRetryAt !== undefined && reviewState.autoRetryAt > now
-        ? t(
-            'auto.components.right.sidebar.ChecksPanel.review.auto_retry',
-            'Orca will retry at {{time}}.',
-            { time: new Date(reviewState.autoRetryAt).toLocaleTimeString(intlLocale) }
-          )
-        : null
-    const reviewRecoveryRetryDisabled =
-      reviewState.retryDisabledUntil !== undefined && now < reviewState.retryDisabledUntil
     const reviewRecoveryLabelIsRefresh = reviewState.recovery.includes('refresh')
     const reviewShowRetryOrRefresh =
-      Boolean(refreshFailure) ||
+      Boolean(manualRefreshError) ||
       reviewState.recovery.includes('retry') ||
       reviewRecoveryLabelIsRefresh
     const reviewShowOpenReview =
@@ -255,24 +182,14 @@ export function ChecksPanelEmptyContent({
         )}
         <div className="text-sm font-medium text-foreground">{emptyStateCopy.title}</div>
         <div className="mt-1 text-xs text-muted-foreground">{emptyStateCopy.description}</div>
-        {!refreshFailure && reviewState.detail ? (
+        {!manualRefreshError && reviewState.detail ? (
           <div className="mt-1 text-xs text-muted-foreground">{reviewState.detail}</div>
-        ) : null}
-        {!refreshFailure && reviewStateAutoRetryText ? (
-          <div className="mt-1 text-xs text-muted-foreground">{reviewStateAutoRetryText}</div>
         ) : null}
         {!operationInProgress && createComposerOpen ? (
           <div className="mt-4 border-t border-border pt-3">
             <CreateHostedReviewComposer
               key={panelContextKey}
               className="p-0"
-              imageUploadPending={model.prImageUploadPending}
-              imageUpload={githubCreationImageUploadAddress(
-                model.repo,
-                model.activeWorktreePath,
-                hostedReviewCreateProvider,
-                model.onPrImageUploadPending
-              )}
               provider={hostedReviewCreateProvider}
               branch={branch}
               base={prBase}
@@ -363,12 +280,7 @@ export function ChecksPanelEmptyContent({
               <Button
                 size="xs"
                 variant="outline"
-                disabled={
-                  emptyRefreshing ||
-                  isPublishingBranch ||
-                  isRemoteOperationActive ||
-                  reviewRecoveryRetryDisabled
-                }
+                disabled={emptyRefreshing || isPublishingBranch || isRemoteOperationActive}
                 onClick={() => {
                   if (!activeWorktreeId) {
                     return

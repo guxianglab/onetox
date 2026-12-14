@@ -4,14 +4,10 @@ import type { BrowserProfileScope } from '../browser/profiles/browser-profile-sc
 import type { GlobalSettingsBase } from './global-settings-base'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { OrcaWorkspaceLayout } from '../worktree/paths/orca-workspace-layout'
-import type { GitHubProjectSettings } from '../github/projects/project-types'
-import type { VoiceSettings } from '../speech/speech-types'
-import type { AiVaultSearchSettings } from '../ai-vault/search/ai-vault-search-settings'
 import type { GitLabProjectSettings } from '../gitlab/gitlab-types'
 import type { TaskProvider } from '../work-items/task-providers'
 import type { AppIconId } from '../app-lifecycle/identity/app-icon'
 import type { SourceControlAiSettings } from '../source-control/ai/settings/source-control-ai-settings-types'
-import type { ClaudeAgentTeamsMode } from '../agent-launch/startup/claude-agent-teams-tmux-compat'
 import type { TerminalCustomTheme } from '../terminal-themes/terminal-custom-themes'
 import type { GlobalWindowsRuntimeDefault } from '../execution-host/project-runtime-preference'
 import type { PersistedNativeChatSessionOptions } from '../native-chat/input/native-chat-session-options'
@@ -29,7 +25,6 @@ import type { NotificationSettings } from '../notifications/notification-setting
 import type { CtrlTabOrderMode } from '../workspace-layout/tab-groups/tab-types'
 import type { TerminalQuickCommand } from '../terminal/quick-commands/terminal-quick-command-types'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
-import type { ZcodePlanSite } from '../agent-accounts/usage-credentials/zcode-plan-sites'
 import type { GitDiffEncoding } from '../git/diff/git-diff-encoding'
 import type {
   AgentDashboardMode,
@@ -43,9 +38,6 @@ import type {
   TaskViewPresetId
 } from '../ui-chrome/ui-chrome-types'
 import type { WorktreeVisibilityDefaults } from '../repository/repo-types'
-
-/** MiniMax account region used to select the quota endpoint. */
-export type MiniMaxEndpoint = 'overseas' | 'cn'
 
 export type GlobalSettings = GlobalSettingsBase & {
   workspaceDir: string
@@ -177,8 +169,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   terminalAllowOsc52Clipboard: boolean
   /** One-shot stamp: profiles saved under the old off default get flipped on once, after which an explicit opt-out sticks. */
   terminalAllowOsc52ClipboardDefaultedOnForAllUsers?: boolean
-  /** Experimental Claude Agent Teams; native panes use a tmux-compatible shim so teammate output stays on the normal PTY path. */
-  claudeAgentTeamsMode?: ClaudeAgentTeamsMode
   terminalScrollbackRows: number
   /** Optional app-level proxy for Electron networking and local PTYs; empty preserves system/inherited proxy env. */
   httpProxyUrl?: string
@@ -362,14 +352,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   opencodeSessionCookie: string
   /** Optional OpenCode Go workspace ID override; when set, skips the workspaces lookup and fetches usage directly. */
   opencodeWorkspaceId: string
-  /** Optional MiniMax group id. When empty, the usage fetcher extracts minimax_group_id_v2 from the cookie. */
-  minimaxGroupId: string
-  /** Comma-separated MiniMax model names to show in the status bar usage window. */
-  minimaxUsageModels: string
-  /** MiniMax account region; defaults to overseas for existing users. */
-  minimaxEndpoint: MiniMaxEndpoint
-  /** GLM Coding Plan site whose API key is saved in AI Provider Accounts; defaults to the international Z.AI console. */
-  zcodePlanSite?: ZcodePlanSite
   /** Poll Claude usage with existing CLI credentials. Off uses live terminal readings only. */
   claudeOAuthUsageEnabled: boolean
   /** Per-agent CLI command overrides. A missing key means use the catalog default binary name. */
@@ -438,10 +420,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   mobilePairingCustomAddresses?: string[]
   /** Name this runtime reports to paired clients; empty uses the host's detected name. */
   machineName: string
-  /** Opt-in animated pet overlay; off unmounts it and renderer toggles apply immediately. */
-  experimentalPet: boolean
-  /** Legacy persisted key from before the sidekick -> pet rename; read only during migration, new writes use experimentalPet. */
-  experimentalSidekick?: boolean
   /** Experimental: left-sidebar Agents view — threaded feed of agent completions, blocking/unread state, worktree creation. */
   experimentalActivity: boolean
   /** Experimental: pop-out Kanban dashboard for monitoring and opening agent terminals across worktrees. */
@@ -488,8 +466,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   experimentalCompactWorktreeCards?: boolean
   /** Active non-local runtime environment for client-routed RPC; null keeps local desktop behavior. */
   activeRuntimeEnvironmentId?: string | null
-  /** GitHub Project pinned/recent/active/last-view state; persistence hydrates defaults for older profiles. */
-  githubProjects?: GitHubProjectSettings
   /** AI commit-message config (agent, model, per-model thinking, prompt suffix). Optional to avoid migrating existing profiles. */
   commitMessageAi?: CommitMessageAiSettings
   /** Source-control AI generation settings for commit messages and hosted-review drafts. */
@@ -498,10 +474,4 @@ export type GlobalSettings = GlobalSettingsBase & {
   gitlabProjects?: GitLabProjectSettings
   /** Anonymous telemetry consent, identity, frozen experiments, and daily usage limits; optional before migration. */
   telemetry?: TelemetrySettings
-  /** Voice/dictation settings; persistence merge hydrates getDefaultSettings() values for older profiles. */
-  voice?: VoiceSettings
-  /** One-shot migration flag for the Auto dictation-mode default; after migration an explicit Toggle sticks. */
-  voiceDictationModeDefaultedToAuto?: boolean
-  /** Transcript full-text search consent + retention. Absent means off; nothing indexes until the user opts in. */
-  aiVaultSearch?: AiVaultSearchSettings
 }

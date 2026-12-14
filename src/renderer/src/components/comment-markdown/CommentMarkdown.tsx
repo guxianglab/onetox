@@ -44,10 +44,6 @@ import {
   useMarkdownBlocks,
   markdownBlockContent
 } from './comment-markdown-block-pipeline'
-import {
-  linkGitHubReferences,
-  type GitHubRepoReference
-} from '../../../../shared/github/markdown/github-reference-links'
 
 type MarkdownPlugins = NonNullable<MarkdownOptions['rehypePlugins']>
 type RemarkPlugins = NonNullable<MarkdownOptions['remarkPlugins']>
@@ -65,12 +61,6 @@ function remarkNativeChatFileLinks(
   windowsHost: boolean
 ): () => (tree: Parameters<typeof linkNativeChatFilePaths>[0]) => void {
   return () => (tree) => linkNativeChatFilePaths(tree, exists, windowsHost)
-}
-
-export function remarkGitHubReferences(
-  defaultRepo: GitHubRepoReference | null
-): () => (tree: Parameters<typeof linkGitHubReferences>[0]) => void {
-  return () => (tree) => linkGitHubReferences(tree, defaultRepo)
 }
 
 const unknownHtmlRendersAsText = (html: string): boolean =>
@@ -112,8 +102,6 @@ type CommentMarkdownProps = React.ComponentPropsWithoutRef<'div'> & {
   bodyImageUrls?: Readonly<Record<string, string>>
   math?: boolean
   variant?: 'compact' | 'document'
-  githubRepo?: GitHubRepoReference | null
-  linkQualifiedGitHubReferences?: boolean
   onLinkClick?: CommentMarkdownLinkClickHandler
   allowFileUriLinks?: boolean
   /** Turns detected file paths into links, keeping only those this confirms exist. */
@@ -151,8 +139,6 @@ const CommentMarkdown = React.memo(
       math = false,
       className,
       variant = 'compact',
-      githubRepo,
-      linkQualifiedGitHubReferences,
       onLinkClick,
       allowFileUriLinks = false,
       fileLinkExists,
@@ -222,15 +208,11 @@ const CommentMarkdown = React.memo(
       const withMath: RemarkPlugins = math ? [...plugins, remarkChatMath] : plugins
       const withFences = trackCodeFences ? [...withMath, remarkMarkdownClosingFence] : withMath
       const withExtension = extension ? [...withFences, ...extension.remarkPlugins] : withFences
-      return githubRepo || linkQualifiedGitHubReferences
-        ? [...withExtension, remarkGitHubReferences(githubRepo ?? null)]
-        : withExtension
+      return withExtension
     }, [
       extension,
       fileLinkExists,
       fileLinkWindowsHost,
-      githubRepo,
-      linkQualifiedGitHubReferences,
       math,
       trackCodeFences,
       singleTildeStrikethrough,

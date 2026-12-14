@@ -6,22 +6,15 @@ import type {
   PRMergeableState,
   PRReviewDecision,
   ProviderCheckSummary
-} from '../../github/pull-requests/pull-request-types'
-import type { GitHubRepositoryIdentity } from '../../github/repositories/repository-identity'
+} from './pull-request-types'
 
-export type HostedReviewProvider =
-  | 'github'
-  | 'gitlab'
-  | 'bitbucket'
-  | 'azure-devops'
-  | 'gitea'
-  | 'unsupported'
+export type HostedReviewProvider = 'gitlab' | 'gitea' | 'unsupported'
 
 export type HostedReviewState = 'open' | 'closed' | 'merged' | 'draft'
 
-// Bitbucket Cloud has no draft API; offering the toggle would publish live or fail.
+// Gitea has no draft state, so the create payload would silently not apply there.
 export function hostedReviewProviderSupportsDraft(provider: string): boolean {
-  return provider !== 'bitbucket'
+  return provider !== 'gitea'
 }
 
 /** A linked review is identified by a positive integer PR/MR number. */
@@ -45,8 +38,6 @@ export type HostedReviewInfo = {
   mergeQueueRequired?: boolean | null
   mergeStateStatus?: string | null
   headSha?: string
-  /** GitHub repository that owns the PR; absent on older runtimes and other providers. */
-  githubRepository?: GitHubRepositoryIdentity
   /** GitLab project the merge request was read from; absent on older runtimes and other providers. */
   gitlabProject?: GitLabProjectRef
   // Mirror PRInfo containment proof so merged-review cache checks retain confirmed worktree heads.

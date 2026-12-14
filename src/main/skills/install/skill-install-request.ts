@@ -10,11 +10,7 @@ import {
 } from './skill-install-destinations'
 import { installSharedSkill } from './skill-installation'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
-import { detectSkillProvidersInWsl } from '../providers/skill-wsl-provider-detection'
-import { selectedOrDetectedSkillProviders } from '../../../shared/skills/installation/skill-install-providers'
-import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
 import { skillInstallFailureFromError } from './skill-install-operation-error'
-import { startSkillInstallOperation } from '../observability/skill-operation-observability'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
 
 type StagedSkillPackage = {
@@ -77,15 +73,7 @@ export async function executeSkillInstallRequest(
   dependencies: SkillInstallRequestDependencies
 ): Promise<SkillInstallResult> {
   const request = SkillInstallRequestSchema.parse(input)
-  const operation = startSkillInstallOperation(request)
-  try {
-    const result = await executeParsedSkillInstallRequest(request, dependencies)
-    operation.complete(result)
-    return result
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await executeParsedSkillInstallRequest(request, dependencies)
 }
 
 async function executeParsedSkillInstallRequest(
@@ -99,21 +87,8 @@ async function executeParsedSkillInstallRequest(
   let ingress: StagedSkillPackage | null = null
   try {
     ingress = await resolveIngress(request, dependencies)
-    const detectedProviders = selectedOrDetectedSkillProviders(
-      destination.wslDistro
-        ? await detectSkillProvidersInWsl(destination.wslDistro)
-        : await dependencies.detectProviders(),
-      request.providers
-    )
+    const detectedProviders = request.providers ?? (await dependencies.detectProviders())
     const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
-    const filesystem = destination.wslDistro
-      ? createWslSkillInstallFilesystem({
-          distro: destination.wslDistro,
-          homeDirectory: destination.homeDirectory,
-          workspaceDirectory: destination.workspaceDirectory,
-          providerRootOverrides
-        })
-      : undefined
     return await installSharedSkill({
       operationId: request.operationId,
       archivePath: ingress.archivePath,
@@ -130,8 +105,6 @@ async function executeParsedSkillInstallRequest(
       expectedPackageId: request.package.packageId,
       expectedVersionId: request.package.versionId,
       conflictResolution: request.conflictResolution,
-      filesystem,
-      wslDistro: destination.wslDistro,
       signal: dependencies.signal
     })
   } catch (error) {

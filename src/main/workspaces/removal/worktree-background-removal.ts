@@ -19,7 +19,6 @@ import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 import { normalizeLocalBranchRef } from '../../git/worktrees/worktree-operation-options'
 import { acquireWatcherRemovalGate, type WatcherRemovalGate } from './watcher-removal-gate'
 import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { readWorktreeRemovalRecords, type WorktreeRemovalRecord } from './worktree-removal-records'
 import { failureLeftByGit } from './worktree-removal-failure'
 import { assertRetryableRegisteredCheckout } from './worktree-removal-leftover'
@@ -90,10 +89,10 @@ export function releaseStartupRemovalFence(worktreeId: string): void {
 }
 
 export function removesInBackground(
-  worktreePath: string,
+  _worktreePath: string,
   options: { wslDistro?: string }
 ): boolean {
-  return !options.wslDistro && !parseWslPath(worktreePath)
+  return !options.wslDistro
 }
 
 /** Detach deletion from the request so client disconnects and request timeouts cannot interrupt it. */

@@ -52,7 +52,7 @@ const agentLink: BundledSkillOp = {
   kind: 'link',
   path: CLAUDE,
   role: 'agent',
-  agents: ['claude'],
+  agents: ['opencode'],
   observed: { kind: 'absent' },
   content: 'link',
   linkTarget: SHARED,
@@ -100,7 +100,7 @@ async function run(
   vi.mocked(localBundledSkillInput).mockImplementation(async ({ selection }) => ({
     destination: { scope: 'global', homeDirectory: HOME },
     stateDirectory: `${PROFILE}/skill-installs`,
-    agents: ['claude'],
+    agents: ['opencode'],
     ...selection
   }))
   vi.mocked(previewBundledSkillInstall).mockResolvedValue(plan)
@@ -108,7 +108,7 @@ async function run(
   const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
   const flags = new Map<string, string | boolean>([
     ['skill', NAME],
-    ['agent', 'claude'],
+    ['agent', 'opencode'],
     ...extraFlags
   ])
 

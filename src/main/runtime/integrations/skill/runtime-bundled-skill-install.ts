@@ -44,7 +44,6 @@ async function appInput(
     destination,
     ...(request.agent ? { agents: [request.agent] } : {}),
     ...(request.includeAgent ? { includeAgent: request.includeAgent } : {}),
-    claudeConfigDirectory: host.getClaudeConfigDirectory?.({ runtime: 'host' }),
     selection: bundledSkillSelection(request)
   })
 }

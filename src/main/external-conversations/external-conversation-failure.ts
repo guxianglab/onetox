@@ -8,7 +8,7 @@ import {
 import type {
   ConnectorFailure,
   ConnectorFailureCategory
-} from '../../shared/connectors/connector-cloud-contract'
+} from '../../shared/connectors/connector-failure-contract'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 import { refused, type Delivery } from './external-conversation-types'
 import type { AgentJournalSubmission } from '../../shared/agent-session/journal/agent-session-journal-types'

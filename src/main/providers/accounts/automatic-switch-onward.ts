@@ -1,4 +1,3 @@
-import type { OrderedAccountProvider } from '../../../shared/agent-accounts/provider-account-order'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   automaticAccountSwitchAfter,
@@ -6,24 +5,12 @@ import {
   type AutomaticAccountSwitchProvider,
   type AutomaticAccountSwitchSettings
 } from '../../../shared/settings/host-owned-settings'
-import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
-import {
-  ANTIGRAVITY_AUTH_ACCOUNT_IDS,
-  normalizeAntigravityHitAccountId
-} from '../../antigravity/agy-usage-limit-accounts'
 import {
   usageLimitContinueIdentity,
   type HostUsageLimitCut
 } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import { usageLimitCutLaunch } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch'
-import { hostSelectionId } from './host-account-mutation-queue'
-import type { AccountSwitchSettings } from './automatic-switch-reason'
 import type { AutomaticSwitchAdapter, AutomaticSwitchProvider } from './automatic-switch-adapter'
-
-const BUSINESS_PREFIX = `${ANTIGRAVITY_AUTH_ACCOUNT_IDS.oauthBusiness}:`
-
-const stripBusinessPrefix = (id: string | undefined): string | undefined =>
-  id?.startsWith(BUSINESS_PREFIX) ? id.slice(BUSINESS_PREFIX.length) : id
 
 export const automaticSwitchOutMarker = (cutId: string, accountId: string): string =>
   `${cutId}:out:${accountId}`
@@ -94,59 +81,6 @@ export function isSignedOutContinueBlockedOnHost(
       !handled.has(automaticSwitchOutMarker(cutId, selectedId))
     )
   )
-}
-
-export function onwardAdapterMethods(
-  provider: OrderedAccountProvider | 'antigravity',
-  settings: () => AccountSwitchSettings,
-  launchAccountId?: (record: AgentSessionRecord) => string | undefined
-): Pick<AutomaticSwitchAdapter, 'holdsAcquire' | 'onwardAccount' | 'isSignedOutContinueBlocked'> {
-  const readSelected = (s: AccountSwitchSettings, record: AgentSessionRecord) => {
-    if (provider === 'antigravity') {
-      const selectedId = launchAccountId?.(record)
-      const rawId = stripBusinessPrefix(selectedId)
-      return {
-        id: selectedId !== undefined ? normalizeAntigravityHitAccountId(selectedId) : undefined,
-        authAt: (rawId ? AGY_HOST_SELECTION.updatedAt(rawId) : undefined) ?? 0
-      }
-    }
-    const id = hostSelectionId(provider, s)
-    const accounts = provider === 'claude' ? s.claudeManagedAccounts : s.codexManagedAccounts
-    return {
-      id,
-      authAt: accounts?.find((a) => a.id === id)?.lastAuthenticatedAt ?? 0,
-      count: accounts?.length ?? 0
-    }
-  }
-  return {
-    ...(provider === 'antigravity' ? { holdsAcquire: true } : {}),
-    onwardAccount: (cutId, record, failedId) => {
-      const s = settings()
-      const target =
-        provider === 'antigravity'
-          ? { id: AGY_HOST_SELECTION.target(), count: undefined }
-          : readSelected(s, record)
-      const normalizedFailed = provider === 'antigravity' ? stripBusinessPrefix(failedId) : failedId
-      return resolveOnwardHostAccount(s, provider, target.id, cutId, normalizedFailed, target.count)
-    },
-    isSignedOutContinueBlocked: (record, signedOutAt, failedId, cutId) => {
-      const s = settings()
-      const { id, authAt } = readSelected(s, record)
-      const normalizedFailed =
-        provider === 'antigravity' && failedId !== undefined
-          ? normalizeAntigravityHitAccountId(failedId)
-          : failedId
-      return isSignedOutContinueBlockedOnHost(
-        s,
-        provider,
-        id,
-        authAt,
-        signedOutAt,
-        normalizedFailed,
-        cutId
-      )
-    }
-  }
 }
 
 export const signedOutCutFence = (

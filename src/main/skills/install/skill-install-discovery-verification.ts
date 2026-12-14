@@ -1,91 +1,57 @@
-import { dirname, posix, resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import type {
   SkillInstallResult,
   SkillPlacementResult
 } from '../../../shared/skills/installation/skill-install-contract'
 import type { DiscoveredSkill, SkillDiscoveryResult } from '../../../shared/skills/discovery/skills'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { discoverSkills } from '../discovery/skill-native-discovery'
-import { discoverSkillsInWsl } from '../discovery/skill-discovery-wsl'
 import type { SkillProviderRootOverrides } from '../providers/skill-provider-destinations'
 
-function toWslDiscoveryPath(path: string, distro: string): string {
-  if (path.includes('\0')) {
-    throw new Error('skill-install-wsl-path-invalid')
-  }
-  const parsed = parseWslUncPath(path)
-  if (parsed) {
-    if (parsed.distro.toLocaleLowerCase('en-US') !== distro.toLocaleLowerCase('en-US')) {
-      throw new Error('skill-install-wsl-distro-mismatch')
-    }
-    return posix.normalize(parsed.linuxPath)
-  }
-  const slashed = path.replace(/\\/g, '/')
-  const drive = slashed.match(/^([A-Za-z]):\/(.*)$/)
-  if (drive) {
-    return posix.join('/mnt', drive[1].toLocaleLowerCase('en-US'), drive[2])
-  }
-  if (!posix.isAbsolute(slashed)) {
-    throw new Error('skill-install-wsl-path-invalid')
-  }
-  return posix.normalize(slashed)
+function normalizedPath(path: string): string {
+  const normalized = resolve(path)
+  return process.platform === 'win32'
+    ? normalized.toLocaleLowerCase('en-US')
+    : normalized.replace(/\/+$/, '')
 }
 
-function normalizedPath(path: string, wslDistro?: string): string {
-  const normalized = wslDistro ? toWslDiscoveryPath(path, wslDistro) : resolve(path)
-  const withoutTrailingSlash =
-    wslDistro && normalized !== '/' ? normalized.replace(/\/+$/, '') : normalized
-  return !wslDistro && process.platform === 'win32'
-    ? withoutTrailingSlash.toLocaleLowerCase('en-US')
-    : withoutTrailingSlash
-}
-
-function unreadableRootPaths(discovery: SkillDiscoveryResult, wslDistro?: string): Set<string> {
+function unreadableRootPaths(discovery: SkillDiscoveryResult): Set<string> {
   return new Set(
     discovery.sources
       .filter((source) => source.skippedReason === 'unavailable')
-      .map((source) => normalizedPath(source.path, wslDistro))
+      .map((source) => normalizedPath(source.path))
   )
 }
 
 /** Verify only roots that answered after install; retained pre-install scans prove no new bytes. Any answered co-owning root still suffices. */
-function isAnsweredSkill(
-  skill: DiscoveredSkill,
-  unreadableRoots: ReadonlySet<string>,
-  wslDistro?: string
-): boolean {
+function isAnsweredSkill(skill: DiscoveredSkill, unreadableRoots: ReadonlySet<string>): boolean {
   if (unreadableRoots.size === 0) {
     return true
   }
   return (skill.rootPaths ?? [skill.rootPath]).some(
-    (rootPath) => !unreadableRoots.has(normalizedPath(rootPath, wslDistro))
+    (rootPath) => !unreadableRoots.has(normalizedPath(rootPath))
   )
 }
 
 function placementIsDiscovered(
   discovery: SkillDiscoveryResult,
   placement: SkillPlacementResult,
-  skillName: string,
-  wslDistro?: string
+  skillName: string
 ): boolean {
-  const placementPath = normalizedPath(placement.path, wslDistro)
-  const placementRoot = normalizedPath(
-    wslDistro ? posix.dirname(placementPath) : dirname(placement.path),
-    wslDistro
-  )
-  const unreadableRoots = unreadableRootPaths(discovery, wslDistro)
+  const placementPath = normalizedPath(placement.path)
+  const placementRoot = normalizedPath(dirname(placement.path))
+  const unreadableRoots = unreadableRootPaths(discovery)
   return discovery.skills.some((skill) => {
     if (skill.name !== skillName) {
       return false
     }
-    if (!isAnsweredSkill(skill, unreadableRoots, wslDistro)) {
+    if (!isAnsweredSkill(skill, unreadableRoots)) {
       return false
     }
-    if (normalizedPath(skill.directoryPath, wslDistro) === placementPath) {
+    if (normalizedPath(skill.directoryPath) === placementPath) {
       return true
     }
     return (skill.rootPaths ?? [skill.rootPath]).some(
-      (root) => normalizedPath(root, wslDistro) === placementRoot
+      (root) => normalizedPath(root) === placementRoot
     )
   })
 }
@@ -95,28 +61,8 @@ async function discoverInstalledSkill(input: {
   scope: 'global' | 'workspace'
   homeDirectory: string
   workspaceDirectory?: string
-  wslDistro?: string
   providerRootOverrides?: SkillProviderRootOverrides
 }): Promise<SkillDiscoveryResult> {
-  if (input.wslDistro) {
-    const wslDistro = input.wslDistro
-    const providerRootOverrides = input.providerRootOverrides
-      ? Object.fromEntries(
-          Object.entries(input.providerRootOverrides).map(([provider, root]) => [
-            provider,
-            toWslDiscoveryPath(root, wslDistro)
-          ])
-        )
-      : undefined
-    return discoverSkillsInWsl({
-      distro: wslDistro,
-      homeDir: toWslDiscoveryPath(input.homeDirectory, wslDistro),
-      cwd: toWslDiscoveryPath(input.workspaceDirectory ?? input.homeDirectory, wslDistro),
-      names: [input.name],
-      sourceKinds: ['home', 'repo'],
-      ...(providerRootOverrides ? { providerRootOverrides } : {})
-    })
-  }
   return discoverSkills({
     homeDir: input.homeDirectory,
     repos: [],
@@ -133,7 +79,6 @@ export async function verifySkillInstallDiscovery(input: {
   scope: 'global' | 'workspace'
   homeDirectory: string
   workspaceDirectory?: string
-  wslDistro?: string
   providerRootOverrides?: SkillProviderRootOverrides
   discover?: () => Promise<SkillDiscoveryResult>
 }): Promise<SkillInstallResult> {
@@ -156,7 +101,7 @@ export async function verifySkillInstallDiscovery(input: {
   const placements = input.result.placements.map((placement) => {
     if (
       (placement.status !== 'installed' && placement.status !== 'unchanged') ||
-      placementIsDiscovered(discovery, placement, input.result.name, input.wslDistro)
+      placementIsDiscovered(discovery, placement, input.result.name)
     ) {
       return placement
     }

@@ -1,18 +1,4 @@
-import {
-  Copy,
-  ExternalLink,
-  FileText,
-  Globe,
-  History,
-  Quote,
-  Reply,
-  Search,
-  Trash2
-} from 'lucide-react'
-import {
-  useNativeChatRewindConfirm,
-  useNativeChatSlackMirrorContext
-} from '../../slack-mirror/native-chat-slack-mirror'
+import { Copy, ExternalLink, FileText, Globe, History, Quote, Reply, Search } from 'lucide-react'
 import { startNativeChatReply } from '../../composer/reply/native-chat-reply-context'
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
@@ -20,6 +6,7 @@ import { useAppStore } from '@/store'
 import type { LinkAction } from '@/components/link-actions/link-action-request'
 import { useTranslate } from '@/i18n/use-translate'
 import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
 import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
 
@@ -39,9 +26,7 @@ export function NativeChatContextMenuTargetItems({
   rewind: NativeChatRewindSurface | undefined
 }): React.JSX.Element {
   const t = useTranslate()
-  const { quoteText, link, codeText, messageText, rewindItemId, slackPostedItemId, replyTo } =
-    target
-  const slackMirror = useNativeChatSlackMirrorContext()
+  const { quoteText, link, codeText, messageText, rewindItemId, replyTo } = target
   const linkRows = link ? [link.primary, link.alternate, ...(link.secondaryActions ?? [])] : []
   return (
     <>
@@ -88,12 +73,6 @@ export function NativeChatContextMenuTargetItems({
       {rewindItemId && rewind ? (
         <NativeChatRewindMenuItem itemId={rewindItemId} rewind={rewind} />
       ) : null}
-      {slackPostedItemId && slackMirror ? (
-        <DropdownMenuItem onSelect={() => void slackMirror.post(slackPostedItemId, 'delete')}>
-          <Trash2 />
-          {t('components.native-chat.slackMirror.delete', 'Delete from Slack')}
-        </DropdownMenuItem>
-      ) : null}
     </>
   )
 }
@@ -120,7 +99,7 @@ function NativeChatRewindMenuItem({
   rewind: NativeChatRewindSurface
 }): React.JSX.Element {
   const t = useTranslate()
-  const confirm = useNativeChatRewindConfirm()
+  const confirm = useConfirmationDialog()
   return (
     <DropdownMenuItem
       disabled={Boolean(rewind.disabledReason)}

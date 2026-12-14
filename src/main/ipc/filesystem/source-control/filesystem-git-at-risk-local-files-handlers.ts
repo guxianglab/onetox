@@ -3,8 +3,7 @@ import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { readWorktreeAtRiskLocalFiles } from '../../../git/worktrees/removal/worktree-at-risk-local-files'
 import type { WorktreeAtRiskLocalFiles } from '../../../../shared/worktree/removal/at-risk-local-files'
 import { getLocalRepoForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
 
@@ -27,7 +26,7 @@ export function registerFilesystemGitAtRiskLocalFilesHandlers(
     ): Promise<WorktreeAtRiskLocalFiles> => {
       const controller = cancellations.begin(event, args.requestToken)
       try {
-        requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+        requireReachableGitRouteForLegacyConnectionId(args.connectionId)
         return await readWorktreeGitUnlessWslStopped(
           store,
           args.worktreePath,

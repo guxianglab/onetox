@@ -9,7 +9,6 @@ import type { Worktree } from '../../../../shared/worktree/types'
 import { invalidateAuthorizedRootsCacheForRepo } from '../../../ipc/worktrees/removal/registered-worktree-roots-scoped-invalidation'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
-import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { findPendingWorktreeRemovalConflict } from '../../../workspaces/removal/worktree-removal-table'
 import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
 import {
@@ -162,7 +161,6 @@ export abstract class RuntimeWorkspaceArchive extends RuntimeNestedWorktreeRemov
     }
     // The owning host restores; a client never recreates another host's checkout.
     resolveWorktreeRemovalRoute(hostId)
-    assertWslMoveRepoWritable(store, repo)
     // A removal still deleting this checkout would purge the row once the mark is cleared.
     if (findPendingWorktreeRemovalConflict(repo.path, { worktreePath: path })) {
       throw new Error('This workspace is still being archived or deleted.')

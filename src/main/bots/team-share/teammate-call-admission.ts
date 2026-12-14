@@ -12,16 +12,14 @@ import {
   writesHostTabList,
   writesNamedTabList
 } from './teammate-rules'
-import { botLinearWorkspaces, botSlackApps } from '../../../shared/bot-types'
+import { botLinearWorkspaces } from '../../../shared/bot-types'
 import { botOfSession } from '../bot-session-tabs'
-import { webhookAgentOf } from '../../runtime/rpc/methods/bots-composio-ingress'
 import {
   admitBotShareCall,
   type BotShareRefusal
 } from '../../runtime/rpc/dispatch/bot-share-call-admission'
 import { withTeammateLists } from './teammate-workspace-lists'
 import { withWireWorkspaces } from './teammate-wire-workspaces'
-import { withTeammateForwards } from './teammate-emulator-forwards'
 
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
@@ -49,7 +47,6 @@ function namedWorktree(params: unknown): { worktree: string } | 'new' | 'none' {
 const NamedAgent = lazyZodSchema(() =>
   z.looseObject({
     botId: z.string().nullable().optional().catch(undefined),
-    hookId: z.string().optional().catch(undefined),
     botToken: z.unknown().optional(),
     callerSessionId: z.string().optional().catch(undefined),
     workspaceId: z.string().optional().catch(undefined),
@@ -88,14 +85,7 @@ function namesAnotherAgent(
       return true
     }
   }
-  // No team names the agent's first Slack workspace, as the cloud reads it.
-  if (methodName === 'bots.slack.members' && named.teamId !== undefined) {
-    const bot = context.runtime.bots.list().find((entry) => entry.id === scope.botId)
-    if (!bot || !botSlackApps(bot).some((app) => app.teamId === named.teamId)) {
-      return true
-    }
-  }
-  return named.hookId !== undefined && webhookAgentOf(context.runtime, named.hookId) !== scope.botId
+  return false
 }
 
 /** Rule 4: in their own Home a teammate's tab writes land in their own workspace; the host's list
@@ -152,6 +142,6 @@ export async function admitTeammateCall<A extends Admitted>(
   if (kind === 'refused' || (await writesHostTabsInOwnHome(context, scope, method.name, params))) {
     return { refusal: 'method_not_found' }
   }
-  const listed = kind === 'filtered' ? withTeammateLists(method) : withTeammateForwards(method)
+  const listed = kind === 'filtered' ? withTeammateLists(method) : method
   return { ...admitted, method: withWireWorkspaces(listed) }
 }

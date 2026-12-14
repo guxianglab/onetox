@@ -4,9 +4,8 @@ import { createHash } from 'node:crypto'
 
 import { getCohortAtEmit } from '../../telemetry/cohort-classifier'
 import { track } from '../../telemetry/client'
-import { isCommandCodeNewTurnWhileWorking } from '../../../shared/agent-status/output/command-code-turn-boundary'
-import { isNewTurnEvent } from '../../../shared/agent-hook-listener/provider-event-routing'
 import { reduceHostTurnEnd } from '../../../shared/agent-hook-listener/state/agent-hook-turn-end-timing'
+import { isNewTurnEvent } from '../../../shared/agent-hook-listener/provider-event-routing'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import type {
   AgentStatusObservation,
@@ -14,7 +13,6 @@ import type {
 } from '../../../shared/agent-status/contracts/agent-status-observation'
 import { AGENT_STATUS_2A_CURRENT_PRODUCER_MODE } from '../../../shared/agent-status/transport/agent-status-legacy-adapter'
 import { mainAgentState } from '../../../shared/agent-status/lifecycle/main-agent-status'
-import { previousCodexTurnContext } from '../../../shared/agent-hook-listener/providers/codex/codex-session-start'
 import { admitLegacyAgentStatus } from '../../../shared/agent-hook-listener/listener-state'
 import type { EnrichedAgentHookEventPayload } from './server-types'
 import { agentTypeToPromptSentAgentKind } from './server-status-identity'
@@ -34,12 +32,7 @@ function resolveTurnStartedAt(
     payload.toolAgentId === undefined &&
     payload.isReplay !== true &&
     payload.providerSessionOnly !== true &&
-    (payload.opensTurn === true || isNewTurnEvent(payload.source, payload.hookEventName)) &&
-    !(
-      payload.source === 'codex' &&
-      payload.hookEventName === 'SessionStart' &&
-      !payload.hasExplicitPrompt
-    )
+    (payload.opensTurn === true || isNewTurnEvent(payload.source, payload.hookEventName))
   ) {
     return payload.payload.sessionBoundary === true ? undefined : at
   }
@@ -149,21 +142,9 @@ export abstract class AgentHookServerStatusApplication extends AgentHookServerSt
     const previous = this.state.lastStatusByPaneKey.get(payload.paneKey) as
       | EnrichedAgentHookEventPayload
       | undefined
-    const previousTurn = previousCodexTurnContext(previous, payload)
-    const commandCodeNewTurn =
-      previous !== undefined &&
-      isCommandCodeNewTurnWhileWorking({
-        agentType: payload.payload.agentType,
-        previousState: previous.payload.state,
-        incomingState: payload.payload.state,
-        previousPrompt: previous.payload.prompt,
-        incomingPrompt: payload.payload.prompt,
-        hasExplicitPrompt: payload.hasExplicitPrompt,
-        previousPromptInteractionKey: previous.promptInteractionKey,
-        incomingPromptInteractionKey: payload.promptInteractionKey
-      })
+    const previousTurn = previous
     const stateStartedAt =
-      previousTurn && previousTurn.payload.state === payload.payload.state && !commandCodeNewTurn
+      previousTurn && previousTurn.payload.state === payload.payload.state
         ? previousTurn.stateStartedAt
         : (observedAt ?? now)
     const turnStartedAt = resolveTurnStartedAt(previousTurn, payload, observedAt ?? now)

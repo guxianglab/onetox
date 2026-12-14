@@ -26,7 +26,6 @@ import {
   readRebasingBranch
 } from '../source-control/mutations/rebase-continue'
 import type { RebaseFromBaseResult } from '../../../shared/git/status/git-status-types'
-import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 import { headMovedOnlyByRebaseRun, newOrcaRebaseReflogAction } from './orca-rebase-reflog'
 
 export async function gitPullRebaseFromBase(
@@ -184,11 +183,7 @@ async function readIntegratedUpstreamOid(
 }
 
 function reflogActionEnv(reflogAction: string): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env, GIT_REFLOG_ACTION: reflogAction }
-  if (process.platform === 'win32') {
-    addWslEnvKeys(env, ['GIT_REFLOG_ACTION'])
-  }
-  return env
+  return { ...process.env, GIT_REFLOG_ACTION: reflogAction }
 }
 
 // A conflict stop keeps the proof with the run this spawn created: no rebase directory before it,

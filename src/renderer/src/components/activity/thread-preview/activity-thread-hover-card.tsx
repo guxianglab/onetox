@@ -121,9 +121,6 @@ function ActivityThreadHoverCardContent({
     newCardStyle: foundation.newCardStyle,
     deleteState: foundation.deleteState,
     branch: review.branch,
-    issueEntry: review.issueEntry,
-    linearIssueEntry: review.linearIssueEntry,
-    linearIssueFallbackEntry: review.linearIssueFallbackEntry,
     prDisplay: review.prDisplay
   })
 
@@ -132,23 +129,13 @@ function ActivityThreadHoverCardContent({
     repo: repo ?? undefined,
     isFolder: review.isFolder,
     hostedReviewCacheKey: review.hostedReviewCacheKey,
-    cachedBranchFallbackGitHubPRNumber: review.cachedBranchFallbackGitHubPRNumber,
     linkedGitLabMR: review.linkedGitLabMR,
-    linkedBitbucketPR: review.linkedBitbucketPR,
-    linkedAzureDevOpsPR: review.linkedAzureDevOpsPR,
     linkedGiteaPR: review.linkedGiteaPR,
     branch: review.branch,
     fetchHostedReviewForBranch: foundation.fetchHostedReviewForBranch,
     shouldRefreshHostedReview: false,
     newCardStyle: true,
-    hoverDetailsOpen: detailsHoverControl.hoverOpen,
-    showIssue: true,
-    issueCacheKey: review.issueCacheKey,
-    fetchIssue: foundation.fetchIssue,
-    showLinearIssue: true,
-    fetchLinearIssue: foundation.fetchLinearIssue,
-    linearSourceContext: review.linearSourceContext,
-    linearWorkspaceId: review.linearWorkspaceId
+    hoverDetailsOpen: detailsHoverControl.hoverOpen
   })
 
   const secondary = useWorktreeCardSecondaryDetails({
@@ -158,20 +145,15 @@ function ActivityThreadHoverCardContent({
     showStatus: true,
     showIssue: true,
     showLinearIssue: true,
-    showJiraIssue: true,
     showPR: true,
     showAutomation: true,
     showCli: true,
     showComment: true,
     showPorts: true,
     issueDisplay: linked.issueDisplay,
-    linearIssue: linked.linearIssue,
     linearIssueDisplay: linked.linearIssueDisplay,
-    jiraIssueDisplay: linked.jiraIssueDisplay,
     prDisplay: review.prDisplay,
     linkedGitLabMR: review.linkedGitLabMR,
-    linkedBitbucketPR: review.linkedBitbucketPR,
-    linkedAzureDevOpsPR: review.linkedAzureDevOpsPR,
     linkedGiteaPR: review.linkedGiteaPR,
     newCardStyle: foundation.newCardStyle,
     newCardStyleV2: foundation.newCardStyleV2,
@@ -186,9 +168,7 @@ function ActivityThreadHoverCardContent({
 
   const taskActions = getWorktreeCardTaskActions(detailsHoverControl.closeHover, {
     onEditIssue: foundation.handleEditIssue,
-    onOpenGitHubIssueInOrca: secondary.handleOpenGitHubIssueInOrca,
-    onOpenIssueInBrowser: secondary.handleOpenIssueInBrowser,
-    onOpenLinearIssueInOrca: secondary.handleOpenLinearIssueInOrca
+    onOpenIssueInBrowser: secondary.handleOpenIssueInBrowser
   })
 
   const dismissAndRun = useCallback(
@@ -225,7 +205,6 @@ function ActivityThreadHoverCardContent({
           onManageLinks={dismissAndRun(foundation.handleManageLinks)}
           reviewMenuOpen={detailsHoverControl.reviewMenuOpen}
           onReviewMenuOpenChange={detailsHoverControl.handleReviewMenuOpenChange}
-          onOpenReviewInOrca={secondary.handleOpenReviewInOrca}
           onOpenLink={onOpenLink}
           onUnlinkReview={secondary.canUnlinkReview ? secondary.handleUnlinkReview : undefined}
           closeHover={detailsHoverControl.closeHover}
@@ -234,7 +213,6 @@ function ActivityThreadHoverCardContent({
         <WorktreeCardTaskDetailSection
           issue={secondary.hoverIssue}
           linearIssue={secondary.hoverLinearIssue}
-          jiraIssue={secondary.hoverJiraIssue}
           actions={taskActions}
           onMenuOpenChange={detailsHoverControl.handleIssueMenuOpenChange}
           onOpenLink={onOpenLink}

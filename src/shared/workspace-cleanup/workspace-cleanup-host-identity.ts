@@ -1,7 +1,7 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
-  toSshExecutionHostId,
+  UNRESOLVED_OWNER_HOST_ID,
   type ExecutionHostId
 } from '../execution-host/execution-host'
 import type { WorkspaceCleanupCandidate } from './workspace-cleanup'
@@ -36,7 +36,9 @@ export function resolveWorkspaceCleanupRemovalHostId(
     return explicitHostId
   }
   const connectionId = candidate.connectionId?.trim()
-  return connectionId ? toSshExecutionHostId(connectionId) : null
+  // A legacy `connectionId` named an SSH target this build no longer serves: the never-matched
+  // unresolved-owner sentinel buckets the row away from local and proves no removal ownership.
+  return connectionId ? UNRESOLVED_OWNER_HOST_ID : null
 }
 
 export function getWorkspaceCleanupHostIdentity(hostId: string, id: string): string {

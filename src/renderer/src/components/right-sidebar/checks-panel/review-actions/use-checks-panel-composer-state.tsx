@@ -3,7 +3,6 @@ import { useCreatePullRequestDialogFields } from '../../hosted-review/creation/u
 import { useHostedReviewStackParent } from '../../hosted-review/provider-actions/useHostedReviewStackParent'
 import { shouldHydratePullRequestGenerationResult } from '@/store/slices/hosted-review/generation/pull-request-generation'
 import {
-  checksPanelAsyncResultKey,
   checksPanelHostedReviewAsyncResultKey,
   shouldCommitChecksPanelAsyncResult
 } from '../refresh/checks-panel-async-result-key'
@@ -18,7 +17,7 @@ import {
 
 type ChecksPanelComposerStateInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+  'activeGitLabReview' | 'hostedReviewCacheKey'
 > &
   Pick<
     ChecksPanelReviewState,
@@ -76,13 +75,9 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     handleGeneratePullRequestFieldsForActive,
     handlePullRequestGenerationSeedRestored,
     hostedReviewCacheKey,
-    hostedReviewCreateProvider,
     hostedReviewCreation,
     isCreatingPr,
-    pr,
-    prCacheKey,
     prCreationDefaults,
-    prNumber,
     repo,
     setAgentComposerState,
     setCreatePrError,
@@ -100,9 +95,6 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     setBase: setPrBase,
     title: prTitle,
     setTitle: setPrTitle,
-    imageUploadPending: prImageUploadPending,
-    imageUploadPendingRef: prImageUploadPendingRef,
-    onImageUploadPending: onPrImageUploadPending,
     body: prBody,
     setBody: setPrBody,
     draft: prDraft,
@@ -159,7 +151,7 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     }
   })
   const stackParentReview = useHostedReviewStackParent({
-    enabled: hostedReviewCreateProvider === 'github' && prStackedCreationSupported,
+    enabled: false,
     repoPath: repo?.path ?? '',
     repoId: repo?.id ?? null,
     base: prBase,
@@ -226,16 +218,14 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
   )
   const stateRequestKey =
     repo && branch
-      ? activeGitLabReview
-        ? checksPanelHostedReviewAsyncResultKey(
-            hostedReviewCacheKey,
-            branch,
-            activeGitLabReview.provider,
-            activeGitLabReview.number,
-            activeGitLabReview.gitlabProject,
-            activeGitLabReview.headSha
-          )
-        : checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
+      ? checksPanelHostedReviewAsyncResultKey(
+          hostedReviewCacheKey,
+          branch,
+          activeGitLabReview?.provider ?? 'none',
+          activeGitLabReview?.number ?? null,
+          activeGitLabReview?.gitlabProject,
+          activeGitLabReview?.headSha
+        )
       : ''
   asyncResultKeyRef.current = stateRequestKey
 
@@ -272,9 +262,6 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     setPrBase,
     prTitle,
     setPrTitle,
-    prImageUploadPending,
-    prImageUploadPendingRef,
-    onPrImageUploadPending,
     prBody,
     setPrBody,
     prDraft,

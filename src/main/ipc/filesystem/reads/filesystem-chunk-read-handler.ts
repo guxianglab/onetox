@@ -6,7 +6,6 @@ import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-er
 import { resolveLocalFileRequestPath } from '../access/local-file-access-resolution'
 import type { LocalFileAccess } from '../../../../shared/file-access/local-file-access'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { guardWslUncPathAccess } from '../../../wsl/filesystem/wsl-unc-access-gate'
 
 export function registerFilesystemChunkReadHandler(
   { store }: FilesystemHandlerContext,
@@ -29,15 +28,10 @@ export function registerFilesystemChunkReadHandler(
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
-      return guardWslUncPathAccess(
-        args.filePath,
-        async () =>
-          readLocalFileRange(
-            await resolveLocalFileRequestPath(args.filePath, args.access, store),
-            args.offset,
-            args.length
-          ),
-        { wake: args.wakeWslDistro === true }
+      return readLocalFileRange(
+        await resolveLocalFileRequestPath(args.filePath, args.access, store),
+        args.offset,
+        args.length
       )
     }
   )

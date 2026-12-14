@@ -1,5 +1,4 @@
 import { defaultSchema, type Options as SanitizeSchema } from 'rehype-sanitize'
-import { GITHUB_CALLOUT_SANITIZE_ATTRIBUTE } from '../github/markdown/github-callouts'
 
 export const commentMarkdownSanitizeSchema: SanitizeSchema = {
   ...defaultSchema,
@@ -7,10 +6,6 @@ export const commentMarkdownSanitizeSchema: SanitizeSchema = {
   attributes: {
     ...defaultSchema.attributes,
     a: [...(defaultSchema.attributes?.a ?? []), 'href', 'title'],
-    blockquote: [
-      ...(defaultSchema.attributes?.blockquote ?? []),
-      GITHUB_CALLOUT_SANITIZE_ATTRIBUTE
-    ],
     details: [...(defaultSchema.attributes?.details ?? []), 'open'],
     img: [...(defaultSchema.attributes?.img ?? []), 'src', 'alt', 'title', 'width', 'height'],
     input: [...(defaultSchema.attributes?.input ?? []), 'type', 'checked', 'disabled'],
@@ -33,7 +28,7 @@ export const commentMarkdownSanitizeSchema: SanitizeSchema = {
     ...defaultSchema.protocols,
     // Allow file links through sanitize for native chat; other surfaces still strip them in URL transformation.
     href: [...(defaultSchema.protocols?.href ?? []), 'file'],
-    src: [...(defaultSchema.protocols?.src ?? []), 'data', 'blob', 'orca-jira-image']
+    src: [...(defaultSchema.protocols?.src ?? []), 'data', 'blob']
   }
 }
 

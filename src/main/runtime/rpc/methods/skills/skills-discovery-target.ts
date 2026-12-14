@@ -7,7 +7,7 @@ import type { OrcaRuntimeService } from '../../../orca-runtime'
 export function resolveDiscoveryTarget(
   params: z.infer<typeof SkillDiscoveryTargetSchema>,
   runtime: Pick<OrcaRuntimeService, 'resolveProjectRuntimeForWorktree'>,
-  options: { refuseStoppedWslDistro?: boolean } = {}
+  _options: { refuseStoppedWslDistro?: boolean } = {}
 ) {
   const target = params.projectRuntime
     ? params
@@ -15,5 +15,5 @@ export function resolveDiscoveryTarget(
         ...params,
         projectRuntime: runtime.resolveProjectRuntimeForWorktree(params.worktreeId)
       }
-  return resolveSkillDiscoveryTarget(target, options)
+  return resolveSkillDiscoveryTarget(target)
 }

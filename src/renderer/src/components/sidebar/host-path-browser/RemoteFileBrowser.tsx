@@ -20,11 +20,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { FilesystemPathFlavor } from '../../../../../shared/file-access/filesystem-path-flavor'
 import { runWithFinally } from '@/lib/run-with-finally'
 
-// Both IDs select an SSH host owned and listed by the paired server.
-type RemoteFileBrowserProps = (
-  | { targetId: string; runtimeEnvironmentId?: string }
-  | { runtimeEnvironmentId: string; targetId?: never }
-) & {
+// The runtime host whose filesystem this picker browses.
+type RemoteFileBrowserProps = {
+  runtimeEnvironmentId: string
   initialPath?: string
   onSelect: (path: string) => void
   onCancel: () => void
@@ -34,7 +32,6 @@ const FILE_HINT_MS = 2000
 const NO_ENTRIES: readonly DirEntry[] = []
 
 export function RemoteFileBrowser({
-  targetId,
   runtimeEnvironmentId,
   initialPath = '~',
   onSelect,
@@ -62,7 +59,7 @@ export function RemoteFileBrowser({
   const fileHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const { fetchListing, homePathRef } = useRemoteFileBrowserListing(targetId, runtimeEnvironmentId)
+  const { fetchListing, homePathRef } = useRemoteFileBrowserListing(runtimeEnvironmentId)
 
   const clearFileHint = useCallback(() => {
     if (fileHintTimerRef.current) {

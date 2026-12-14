@@ -24,12 +24,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   } = model
   const taskSourceManuallyChangedRef = useRef(false)
   const lastPageTaskSourceRef = useRef(pageData.taskSource)
-  const taskResumeAppliedRef = useRef(false)
-  const githubSearchPersistReadyRef = useRef(false)
-  const linearSearchPersistReadyRef = useRef(false)
-  const linearViewPersistReadyRef = useRef(false)
-  const jiraSearchPersistReadyRef = useRef(false)
-  const [taskResumeApplied, setTaskResumeApplied] = useState(false)
 
   // Sidebar source clicks change pageData after mount; synchronize beyond useState’s initial value.
   useEffect(() => {
@@ -48,7 +42,7 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     if (taskSourceManuallyChangedRef.current) {
       return
     }
-    // Why: GitLab/Linear availability hydrates after mount; restore the saved default once its provider check proves it can be shown.
+    // Why: GitLab availability hydrates after mount; restore the saved default once its provider check proves it can be shown.
     if (visibleTaskProviders.includes(preferredTaskSource) && taskSource !== preferredTaskSource) {
       setTaskSource(preferredTaskSource)
     }
@@ -59,10 +53,7 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     }
   }, [settings?.defaultTaskSource, taskSource, visibleTaskProviders, setTaskSource])
 
-  const projectModeVisible = taskSource === 'github'
-  const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
-
-  // Like Linear, fetch GitLab directly for the primary repo without GitHub’s workItemsCache/aggregation path.
+  // GitLab is fetched directly for the primary repo without a workItemsCache/aggregation path.
   const [gitlabFilter, setGitlabFilter] = useState<GitLabTaskFilter | GitLabIssueFilter>('opened')
   const [gitlabMRInvolvement, setGitlabMRInvolvement] = useState<GitLabMRInvolvement | null>(null)
   const [gitlabItems, setGitlabItems] = useState<GitLabWorkItem[]>([])
@@ -78,7 +69,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const gitlabEmptyState = useMemo(
     () =>
       getRepoBackedTaskEmptyState({
-        provider: 'gitlab',
         selectedRepoCount: selectedRepos.length,
         gitlabView
       }),
@@ -108,16 +98,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const nextModel = model as typeof model & {
     taskSourceManuallyChangedRef: typeof taskSourceManuallyChangedRef
     lastPageTaskSourceRef: typeof lastPageTaskSourceRef
-    taskResumeAppliedRef: typeof taskResumeAppliedRef
-    githubSearchPersistReadyRef: typeof githubSearchPersistReadyRef
-    linearSearchPersistReadyRef: typeof linearSearchPersistReadyRef
-    linearViewPersistReadyRef: typeof linearViewPersistReadyRef
-    jiraSearchPersistReadyRef: typeof jiraSearchPersistReadyRef
-    taskResumeApplied: typeof taskResumeApplied
-    setTaskResumeApplied: typeof setTaskResumeApplied
-    projectModeVisible: typeof projectModeVisible
-    githubMode: typeof githubMode
-    setGithubMode: typeof setGithubMode
     gitlabFilter: typeof gitlabFilter
     setGitlabFilter: typeof setGitlabFilter
     gitlabMRInvolvement: typeof gitlabMRInvolvement
@@ -146,16 +126,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   }
   nextModel.taskSourceManuallyChangedRef = taskSourceManuallyChangedRef
   nextModel.lastPageTaskSourceRef = lastPageTaskSourceRef
-  nextModel.taskResumeAppliedRef = taskResumeAppliedRef
-  nextModel.githubSearchPersistReadyRef = githubSearchPersistReadyRef
-  nextModel.linearSearchPersistReadyRef = linearSearchPersistReadyRef
-  nextModel.linearViewPersistReadyRef = linearViewPersistReadyRef
-  nextModel.jiraSearchPersistReadyRef = jiraSearchPersistReadyRef
-  nextModel.taskResumeApplied = taskResumeApplied
-  nextModel.setTaskResumeApplied = setTaskResumeApplied
-  nextModel.projectModeVisible = projectModeVisible
-  nextModel.githubMode = githubMode
-  nextModel.setGithubMode = setGithubMode
   nextModel.gitlabFilter = gitlabFilter
   nextModel.setGitlabFilter = setGitlabFilter
   nextModel.gitlabMRInvolvement = gitlabMRInvolvement

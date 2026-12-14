@@ -11,10 +11,8 @@ import {
   valueAtKeyPath,
   type AgentMcpConfigSource
 } from './agent-mcp-config-read'
-import { removeTomlMcpServers } from './toml-mcp-server-removal'
 import { removeJsonProperty } from './json-property-removal'
 import { readAgentConfigText, writeAgentConfigIfUnchanged } from './agent-config-file-write'
-import { withClaudeGlobalConfigLock } from '../../claude/configuration/claude-global-config-lock'
 
 export class AgentMcpConfigEditError extends Error {
   constructor(
@@ -60,11 +58,7 @@ function withoutRemoved(
   return expected
 }
 
-function editedText(body: string, sources: readonly AgentMcpConfigSource[]): string | null {
-  if (sources[0]?.format === 'toml') {
-    const names = new Set(sources.map((source) => source.keyPath[1] ?? ''))
-    return removeTomlMcpServers(body, sources[0].keyPath[0] ?? '', names)
-  }
+function editedText(body: string, sources: readonly AgentMcpConfigSource[]): string {
   return sources.reduce((text, source) => removeJsonProperty(text, source.keyPath), body)
 }
 
@@ -95,9 +89,6 @@ function removalFrom(
   }
   const removing = present.map((found) => found.source)
   const edited = editedText(body, removing)
-  if (edited === null) {
-    throw new AgentMcpConfigEditError('not-editable', path)
-  }
   // The splice must leave exactly the parsed config minus these entries.
   const format = removing[0]!.format
   const actual = parseAgentMcpConfigText(edited, format)
@@ -140,7 +131,7 @@ async function removeFromFile(
 /**
  * Removes the entries of one discovered server (`mergeKey`, its whole definition) from every file
  * in `sources`, keeping a backup of each file's previous bytes beside it. Entries already gone are
- * skipped. Claude's files are edited under Claude's own lock. Returns the files it changed.
+ * skipped. Returns the files it changed.
  */
 export async function removeAgentMcpServerEntries(
   sources: readonly AgentMcpConfigSource[],
@@ -156,16 +147,7 @@ export async function removeAgentMcpServerEntries(
   }
   const changed: string[] = []
   for (const [path, fileSources] of byFile) {
-    const edit = (): Promise<boolean> =>
-      removeFromFile(path, fileSources, mergeKey, options.differing)
-    const outcome =
-      fileSources[0]!.agent === 'claude'
-        ? await withClaudeGlobalConfigLock(path, edit)
-        : await edit()
-    if (outcome === 'locked') {
-      throw new AgentMcpConfigEditError('locked', path)
-    }
-    if (outcome) {
+    if (await removeFromFile(path, fileSources, mergeKey, options.differing)) {
       changed.push(path)
     }
   }

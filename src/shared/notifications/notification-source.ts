@@ -1,5 +1,4 @@
 import {
-  isRuntimeOwnedSshTargetId,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
@@ -61,12 +60,6 @@ export function notificationSourceForOwner(
     return isEphemeralVmRuntimeEnvironment(environment)
       ? 'local'
       : toRuntimeExecutionHostId(environmentId)
-  }
-  if (host?.kind === 'ssh') {
-    if (isRuntimeOwnedSshTargetId(host.targetId)) {
-      return 'local'
-    }
-    return catalog.sshTargetLabels?.has(host.targetId) ? host.id : undefined
   }
   return host?.kind === 'local' ? host.id : undefined
 }

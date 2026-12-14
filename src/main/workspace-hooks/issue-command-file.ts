@@ -9,11 +9,6 @@ import {
   type GitRuntimeOptions
 } from '../git/command-runner/git-runtime-options'
 import { checkIgnoredPaths } from '../git/source-control/ignores/check-ignored-paths'
-import {
-  guardWslUncPathAccess,
-  WslDistroStoppedError,
-  WslDistroUnverifiableError
-} from '../wsl/filesystem/wsl-unc-access-gate'
 
 type IssueCommandGitOptions = GitRuntimeOptions | (() => GitRuntimeOptions)
 
@@ -99,51 +94,28 @@ export function readIssueCommand(repoPath: string): ResolvedIssueCommand {
 }
 
 /**
- * `readIssueCommand` that never starts a stopped WSL distro for a background read (E9): its
- * `\\wsl.localhost` touch is refused with the unreachable result. `wakeWslDistro` is a launch, a
- * user act that may start it.
+ * The issue-command read for Settings and launches. The stopped-WSL-distro gate is gone with WSL
+ * hosts, so this reads like `readIssueCommand` and never reports a refused distro.
  */
 export async function readIssueCommandUnlessWslStopped(
   repoPath: string,
   options: { wakeWslDistro?: boolean; gitOptions?: IssueCommandGitOptions } = {}
 ): Promise<ResolvedIssueCommand & { status?: 'error'; refusedWslDistro?: string }> {
-  try {
-    return await guardWslUncPathAccess(
-      repoPath,
-      async () => {
-        const result = readIssueCommand(repoPath)
-        // Only launches gate on trust, so Settings renders skip the Git spawn.
-        if (
-          result.source === 'local' &&
-          options.wakeWslDistro &&
-          (await isIssueCommandUntracked(repoPath, options.gitOptions))
-        ) {
-          return { ...result, localUntracked: true as const }
-        }
-        return result
-      },
-      { wake: options.wakeWslDistro === true }
-    )
-  } catch (error) {
-    if (error instanceof WslDistroStoppedError || error instanceof WslDistroUnverifiableError) {
-      return {
-        status: 'error',
-        localContent: null,
-        sharedContent: null,
-        effectiveContent: null,
-        localFilePath: getIssueCommandFilePath(repoPath),
-        source: 'none',
-        // Names the distro so the editor can stay read-only and re-read once it runs.
-        refusedWslDistro: error.distro
-      }
-    }
-    throw error
+  const result = readIssueCommand(repoPath)
+  // Only launches gate on trust, so Settings renders skip the Git spawn.
+  if (
+    result.source === 'local' &&
+    options.wakeWslDistro &&
+    (await isIssueCommandUntracked(repoPath, options.gitOptions))
+  ) {
+    return { ...result, localUntracked: true as const }
   }
+  return result
 }
 
 /**
- * `writeIssueCommand` that refuses a stopped WSL distro's repo unless the user is saving their own
- * edit (`wakeWslDistro`): a write the user never made must not start it or replace a hidden file.
+ * The issue-command save. The stopped-WSL-distro gate is gone with WSL hosts, so this writes
+ * like `writeIssueCommand` whatever the options say.
  */
 export async function writeIssueCommandUnlessWslStopped(
   repoPath: string,
@@ -151,21 +123,8 @@ export async function writeIssueCommandUnlessWslStopped(
   gitOptions: IssueCommandGitOptions,
   options: { wakeWslDistro?: boolean } = {}
 ): Promise<void> {
-  await guardWslUncPathAccess(repoPath, () => writeIssueCommand(repoPath, content, gitOptions), {
-    wake: options.wakeWslDistro === true,
-    // A host-path repo whose Git runs in WSL starts the distro through the ignore check a save
-    // runs; clearing runs no Git, so it leaves the options unresolved.
-    wslDistro: content.trim() ? gitWslDistro(gitOptions) : undefined
-  })
-}
-
-function gitWslDistro(gitOptions: IssueCommandGitOptions): string | undefined {
-  try {
-    return (typeof gitOptions === 'function' ? gitOptions() : gitOptions).wslDistro
-  } catch {
-    // A runtime awaiting repair resolves no Git distro; the path still gates UNC repos.
-    return undefined
-  }
+  void options
+  await writeIssueCommand(repoPath, content, gitOptions)
 }
 
 /** Empty content removes the local override so the shared orca.yaml command applies. */

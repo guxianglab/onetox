@@ -15,8 +15,7 @@ export function terminateWindowsProcessTree(
   if (!Number.isInteger(rootPid) || rootPid <= 0) {
     return Promise.resolve(false)
   }
-  const site = deps.site ?? 'windows-process-tree-kill'
-  if (!admitSelfInitiatedTreeKill({ pid: rootPid, site, scope: 'win-taskkill-tree' })) {
+  if (!admitSelfInitiatedTreeKill({ pid: rootPid, scope: 'win-taskkill-tree' })) {
     return Promise.resolve(false)
   }
   const run = deps.execFileImpl ?? execFile

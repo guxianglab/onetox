@@ -8,25 +8,16 @@ import {
   resolvePositiveTerminalDimensions
 } from '../../snapshots/terminal-snapshot-replay-paint'
 
-import { CURSOR_SHOW_SEQUENCE } from '../../../../../../shared/terminal/protocol/escape/terminal-cursor-restore'
-import {
-  TERMINAL_FOCUS_IN_SEQUENCE,
-  FOCUS_REPORTING_DISABLE_SEQUENCE
-} from '../../../../../../shared/terminal/protocol/input-modes/terminal-focus-reports'
-import {
-  parsedViewportShowsParkedCursorAgentScreen,
-  terminalHasFocusReportingEnabled
-} from '../reattach/cursor-agent-reattach-screen'
+import { TERMINAL_FOCUS_IN_SEQUENCE } from '../../../../../../shared/terminal/protocol/input-modes/terminal-focus-reports'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
 export function bindReplayDataDrain(session: ConnectPanePtySession): void {
   session.sendFocusedReattachFocusInAfterReplay = (
     expectedPtyId: string | null = session.transport.getPtyId(),
-    expectedStreamGeneration = session.transportStreamGeneration
+    expectedStreamGeneration = session.transportStreamGeneration,
+    imageTitle?: string
   ): void => {
-    const scheduledGeneration = session.reattachReplayPayloadSignalGeneration
-    const imageTitle: string | undefined = session.reattachReplayImageTitle
     void waitForTerminalOutputParsed(session.pane.terminal).then(() => {
       const currentPtyId = session.transport.getPtyId()
       if (
@@ -36,24 +27,8 @@ export function bindReplayDataDrain(session: ConnectPanePtySession): void {
       ) {
         return
       }
-      // Only the newest replay’s post-parse callback may judge its viewport.
-      if (scheduledGeneration !== session.reattachReplayPayloadSignalGeneration) {
-        return
-      }
-      // Dead replay screens can remain above shell prompts; require parsed parked-cursor screen or corroborating status/title before retaining agent focus behavior.
-      if (
-        !session.hasLiveAgentReattachStatusOrTitleSignal(imageTitle) &&
-        session.reattachReplayPayloadHasCursorAgentSignal
-      ) {
-        if (parsedViewportShowsParkedCursorAgentScreen(session.pane.terminal) === false) {
-          session.reattachReplayPayloadHasCursorAgentSignal = false
-          // Plain shells never restore cursors hidden by a dead agent’s replay.
-          session.writeReplayData(`${CURSOR_SHOW_SEQUENCE}${FOCUS_REPORTING_DISABLE_SEQUENCE}`)
-          return
-        }
-      }
       // Reattach preserves DOM focus, so live TUIs may miss focus-in needed to unpark their cursor; inject only with ?1004h to spare bare shells.
-      const sendFocusMode = terminalHasFocusReportingEnabled(session.pane.terminal)
+      const sendFocusMode = session.pane.terminal.modes.sendFocusMode === true
       if (!session.shouldSendFocusedAgentReattachFocusIn(imageTitle) || !sendFocusMode) {
         return
       }
@@ -148,13 +123,6 @@ export function bindReplayDataDrain(session: ConnectPanePtySession): void {
         }
         replayedAtSourceGrid = true
       }
-      if (clearBeforeReplay || data.length > 0) {
-        // Authoritative empty clearing frames must also retire prior agent-screen evidence.
-        session.rememberReattachPayloadAgentSignal(data, {
-          fullScreenReplay: clearBeforeReplay,
-          imageTitle: lastTitle
-        })
-      }
       // Re-arm Kitty from application replay using set semantics so repeated windows cannot grow its stack.
       session.applySnapshotKittyKeyboardModes(data, payload)
       await session.writeReplayDataAsync(replayPayload)
@@ -169,7 +137,11 @@ export function bindReplayDataDrain(session: ConnectPanePtySession): void {
         if (!isCurrentPayload()) {
           continue
         }
-        session.sendFocusedReattachFocusInAfterReplay(payload.ptyId, payload.streamGeneration)
+        session.sendFocusedReattachFocusInAfterReplay(
+          payload.ptyId,
+          payload.streamGeneration,
+          lastTitle
+        )
       }
       // Write dangling escapes last, after reset ESCs, so live tails complete them instead of printing literally; guard cancellation (#7329).
       if (pendingEscapeTailAnsi) {

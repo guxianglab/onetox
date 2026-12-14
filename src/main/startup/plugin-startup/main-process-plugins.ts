@@ -4,11 +4,9 @@ import type { CatalogImageLoader } from '../../plugins/catalog/plugin-catalog-im
 import { PLUGIN_IMAGE_SCHEME } from '../../../shared/plugins/images/plugin-image-url'
 import { getPluginDesktopFrameServices } from '../../plugins/panels/desktop-actions/plugin-frame-desktop-services'
 import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
-import { app, BrowserWindow, net, protocol } from 'electron'
+import { app, net, protocol } from 'electron'
 import { performance } from 'node:perf_hooks'
 import { PluginService } from '../../plugins/plugin-service'
-import { PluginKillListService } from '../../plugins/catalog/plugin-kill-list-service'
-import { PluginInstallStatsService } from '../../plugins/catalog/plugin-install-stats-service'
 import { getCatalogManagingTeams } from '../../plugins/catalog/plugin-marketplace-team-policy'
 import { createLazyPluginMarketplaceServicesLoader } from './lazy-plugin-marketplace-services'
 import { LazyPluginAutoUpdater } from './lazy-plugin-auto-updater'
@@ -60,25 +58,9 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   }
   const pluginSystemStartupStartedAt = performance.now()
   const pluginsDataDir = getPluginsDataDir(app.getPath('userData'))
-  core.pluginKillListService = new PluginKillListService({ pluginsDataDir })
-  await core.pluginKillListService.initialize()
-  const getPluginBlock = (key: string) =>
-    core.pluginKillListService?.find(key) ?? findTeamPluginBlock(key)
-  core.pluginInstallStatsService = new PluginInstallStatsService({
-    pluginsDataDir,
-    // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
-    isFetchAllowed: () =>
-      isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
-      store.getSettings().pluginSystemEnabled === true &&
-      (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
-  })
-  core.pluginInstallStatsService.onChanged(() => {
-    for (const window of BrowserWindow.getAllWindows()) {
-      if (!window.isDestroyed()) {
-        window.webContents.send('plugins:installCountsChanged')
-      }
-    }
-  })
+  // Enterprise hard-slim build: the plugin safety-list and install-stats fetchers were removed;
+  // team policy blocks remain the only plugin block source.
+  const getPluginBlock = (key: string) => findTeamPluginBlock(key)
   const pluginImageCache = new PluginImageCache(join(pluginsDataDir, 'image-cache'))
   const ensureMarketplaceServices = createLazyPluginMarketplaceServicesLoader({
     core,
@@ -221,35 +203,10 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     pluginService,
     bundledPluginRoot
   )
-  core.pluginKillListService.onChanged(() => {
-    void core.pluginService
-      ?.reconcileActivationState()
-      .catch((error) =>
-        console.warn('[plugins] failed to apply plugin safety-list refresh:', error)
-      )
-  })
   store.onSettingsChanged((updates) => {
     if (updates.pluginSystemEnabled === true) {
       requestBundledPluginBootstrap()
       requestOfficialMarketplaceSeed()
-    }
-    if (
-      isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
-      app.isPackaged &&
-      updates.pluginSystemEnabled === true
-    ) {
-      void core.pluginKillListService
-        ?.refresh()
-        .catch((error) =>
-          console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
-        )
-    }
-    if (
-      isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
-      app.isPackaged &&
-      updates.pluginSystemEnabled !== undefined
-    ) {
-      core.pluginKillListService?.syncPeriodicRefresh(updates.pluginSystemEnabled === true)
     }
     if (updates.pluginSystemEnabled !== undefined || updates.pluginUpdatePolicy !== undefined) {
       syncPluginAutoUpdate(true)
@@ -277,18 +234,6 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-  if (
-    isEnterpriseFeatureEnabled('upstreamPluginMarketplaces') &&
-    app.isPackaged &&
-    store.getSettings().pluginSystemEnabled === true
-  ) {
-    void core.pluginKillListService
-      .refresh()
-      .catch((error) =>
-        console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
-      )
-    core.pluginKillListService.syncPeriodicRefresh(true)
-  }
   bindDesktopPluginNotices(pluginService, store)
   requestBundledPluginBootstrap()
   setTimeout(() => {

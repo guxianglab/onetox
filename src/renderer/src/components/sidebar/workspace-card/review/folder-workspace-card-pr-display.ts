@@ -14,7 +14,6 @@ type FolderWorkspaceCardPrDisplayArgs = {
   childrenByParentIdentity: ReadonlyMap<string, readonly Worktree[]>
   repoMap: ReadonlyMap<string, Repo>
   hostedReviewCache: AppState['hostedReviewCache'] | null
-  prCache: AppState['prCache'] | null
   settings?: AppState['settings']
 }
 
@@ -31,7 +30,6 @@ export function getFolderWorkspaceCardPrDisplay({
   childrenByParentIdentity,
   repoMap,
   hostedReviewCache,
-  prCache,
   settings
 }: FolderWorkspaceCardPrDisplayArgs): WorktreeCardPrDisplay | null {
   const { childWorktrees, lineageChildrenByParentIdentity } = getFolderWorkspaceChildWorktrees(
@@ -47,10 +45,7 @@ export function getFolderWorkspaceCardPrDisplay({
     worktrees: attachedWorktrees,
     repoById: repoMap,
     settings: settings ?? null,
-    hostedReviewCache: hostedReviewCache ?? {},
-    prCache: prCache ?? {},
-    // Folder cards only need the compact status icon; avoid check-detail cache fanout.
-    checksCache: {}
+    hostedReviewCache: hostedReviewCache ?? {}
   })
     .map(parentPrChecksRowToCardDisplay)
     .filter((review): review is WorktreeCardPrDisplay => review !== null)

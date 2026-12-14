@@ -12,7 +12,6 @@ type AgentStatusRoutingState = {
     | Record<string, { ptyIdsByLeafId?: Record<string, string | undefined> } | undefined>
     | undefined
   ptyIdsByTabId: Record<string, string[] | undefined> | undefined
-  sshConnectionStates: ReadonlyMap<string, { status: string }>
   transientClearedAgentStatusConnectionIds: Record<string, true>
 }
 
@@ -87,8 +86,7 @@ export function resolveLiveAgentStatusConnectionRouting(args: {
   // Relay reconnect clears status before durable PTY bindings; keep old callbacks blocked until reconnection.
   if (
     routing.connectionId !== null &&
-    (args.state.sshConnectionStates.get(routing.connectionId)?.status !== 'connected' ||
-      routing.connectionId in args.state.transientClearedAgentStatusConnectionIds)
+    routing.connectionId in args.state.transientClearedAgentStatusConnectionIds
   ) {
     return undefined
   }

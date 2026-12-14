@@ -1,4 +1,3 @@
-import { warnIfZCodeCannotOpenSession } from '@/components/terminal-pane/provider-notices/zcode-capability/zcode-missing-tui-notice'
 import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
 import { clearWorktreeSleepIntent } from '@/lib/workspace/sleep/worktree-sleep-intent'
 import { singlePaneLayoutSnapshot } from '../../layout/terminal-single-pane-layout'
@@ -97,11 +96,6 @@ export function createTerminalTabCreationActions(
             worktreeId,
             orphanTerminalIds
           )
-          if (options?.launchAgent === 'zcode') {
-            // Why here: this is where a ZCode launch is first known, and it runs before the
-            // pane connects, so the explanation can beat the stack trace to the screen.
-            void warnIfZCodeCannotOpenSession()
-          }
           const validTargetGroupId =
             requestedGroupId && worktreeGroups?.some((group) => group.id === requestedGroupId)
               ? requestedGroupId
@@ -272,9 +266,6 @@ export function createTerminalTabCreationActions(
           options?.viewMode
         )
         if (command) {
-          if (options?.launchAgent === 'zcode') {
-            void warnIfZCodeCannotOpenSession()
-          }
           const reserved = { id: draft.tab.id, initialLeafId: draft.initialLeafId }
           const selectionAtSend = focusedSelectionKey(state, worktreeId)
           if (

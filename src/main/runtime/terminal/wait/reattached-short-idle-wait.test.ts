@@ -28,8 +28,8 @@ describe('short tui-idle waits on a reattached idle agent', () => {
     const db = new OrchestrationDb(':memory:')
     try {
       const { runtime, requestRepaint } = await createRuntime(db, {
-        launchAgent: 'claude',
-        foregroundProcess: 'claude'
+        launchAgent: 'opencode',
+        foregroundProcess: 'opencode'
       })
       await runtime.listTerminals()
       vi.spyOn(agentHookServer, 'readRestoredAgentStatus').mockResolvedValue({ state: 'done' })

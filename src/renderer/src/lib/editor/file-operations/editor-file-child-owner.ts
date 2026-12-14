@@ -3,14 +3,12 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { HostAuthority } from '../../../../../shared/execution-host/host-authority'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { getFolderFileConnectionOwnerFromState } from '../../workspace/ownership/connection-owner-resolution'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import {
   assertEditorFileOperationCurrent,
-  getExpectedSshConnectionGeneration,
   OWNER_CHANGED_MESSAGE,
   type EditorFileOperationProvenance
 } from './editor-file-operation-provenance'
@@ -35,7 +33,6 @@ export function captureEditorFileOperationForOwner(
     generation: {
       ...previous,
       runtimeConnectionGeneration: current.runtimeConnectionGeneration,
-      runtimeSshGeneration: current.runtimeSshGeneration,
       runtimePairingRevision:
         environmentId && previous.runtimePairingRevision !== undefined
           ? resolveContinuedRuntimeEnvironmentRevision(
@@ -70,12 +67,11 @@ export function editorFileChildAuthority(repo: Repo | undefined): HostAuthority 
   if (!route || !repo) {
     return undefined
   }
-  const ssh = getRepoSshConnectionId(repo)
   return {
     endpoint: route.runtimeEnvironmentId
       ? { kind: 'environment', environmentId: route.runtimeEnvironmentId }
       : { kind: 'self' },
-    at: ssh ? `ssh:${encodeURIComponent(ssh)}` : 'local'
+    at: 'local'
   }
 }
 
@@ -104,11 +100,5 @@ export function assertEditorFileOwnerCurrent(
     () => editorFileChildRoute(child),
     () => editorFileChildAuthority(child)
   )
-  if (
-    getExpectedSshConnectionGeneration(state, route, provenance.generation.authority) !==
-    provenance.expectedSshConnectionGeneration
-  ) {
-    throw new Error(OWNER_CHANGED_MESSAGE)
-  }
   return route
 }

@@ -1,14 +1,12 @@
-import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
 import type { OrcaRuntimeWithHydrateHeadlessMobileSessionTabsFromWorkspaceSession } from '../session-tabs/restoration/mobile-session-hydration'
 import type { OrcaRuntimeWithBuildHeadlessMobileSessionBrowserTabs } from '../session-lifecycle/projection/build-headless-mobile-session-browser-tabs'
 import type { OrcaRuntimeWithScheduleMobileSessionTabsChanged } from '../session-tabs/publication/session-tabs-change-publication'
 import type { RuntimeWorkspaceRepoScanRefresh } from './catalog/workspace-repo-scan-refresh'
 import type { SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { getPublicSshState } from '../hosts/platform-probe/public-ssh-state'
-import { splitWorktreeId } from '../../../shared/worktree/id'
-import { RuntimeEmulatorBinding } from '../emulator/runtime-emulator-binding'
+import { RuntimeBrowserHostBindings } from '../browser/installation/runtime-browser-host-bindings'
 
-export abstract class OrcaRuntimeWithNotifySshStateChanged extends RuntimeEmulatorBinding {
+export abstract class OrcaRuntimeWithNotifySshStateChanged extends RuntimeBrowserHostBindings {
   protected abstract hydrateHeadlessMobileSessionTabsFromWorkspaceSession(
     ...args: Parameters<
       OrcaRuntimeWithHydrateHeadlessMobileSessionTabsFromWorkspaceSession['hydrateHeadlessMobileSessionTabsFromWorkspaceSession']
@@ -106,46 +104,9 @@ export abstract class OrcaRuntimeWithNotifySshStateChanged extends RuntimeEmulat
   }
 
   protected async publishRecoveredSshMobileSessionTabs(
-    targetId: string,
-    generation: number
-  ): Promise<void> {
-    const repoIds = new Set(
-      (this.store?.getRepos() ?? [])
-        .filter((repo) => getRepoRoutingConnectionId(repo) === targetId)
-        .map((repo) => repo.id)
-    )
-    if (repoIds.size === 0) {
-      return
-    }
-    const worktreeIds = new Set<string>()
-    for (const worktreeId of [
-      ...this.getKnownWorkspaceSessionWorktreeIds(),
-      ...this.mobileSessionTabsByWorktree.keys()
-    ]) {
-      const parsed = splitWorktreeId(worktreeId)
-      if (parsed && repoIds.has(parsed.repoId)) {
-        worktreeIds.add(worktreeId)
-      }
-    }
-    if (worktreeIds.size === 0) {
-      return
-    }
-
-    // Rebuild hub-owned panes after PTY reattach, before paired clients consume connected.
-    for (const worktreeId of worktreeIds) {
-      this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId, {
-        allowAttachedWindow: true,
-        onlyRuntimeOwnedTerminals: true
-      })
-    }
-    await this.refreshMobileSessionPtyRecords()
-    if (this.sshRelayRecoveryGenerationByTargetId.get(targetId) !== generation) {
-      return
-    }
-    for (const worktreeId of worktreeIds) {
-      this.notifyMobileSessionTabsChangedNow(worktreeId, ++this.mobileSessionTabsChangeSequence)
-    }
-  }
+    _targetId: string,
+    _generation: number
+  ): Promise<void> {}
 
   invalidateSshWorktreeScanCache(targetId: string): void {
     this.invalidateSshWorktreeScanCacheInternal(targetId)

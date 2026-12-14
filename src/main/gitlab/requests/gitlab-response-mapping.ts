@@ -1,5 +1,5 @@
 import { gitLabPipelineJobOutcome } from '../../../shared/source-control/checks/gitlab/gitlab-pipeline-checks'
-import type { CheckStatus } from '../../../shared/github/pull-requests/pull-request-types'
+import type { CheckStatus } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type {
   GitLabIssueInfo,
   GitLabWorkItem,

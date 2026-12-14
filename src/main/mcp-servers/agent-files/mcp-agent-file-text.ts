@@ -13,7 +13,6 @@ import {
   stripManagedTomlRegions,
   type ManagedTomlMarkers
 } from '../../agent-hooks/installation/configuration/managed-toml-ownership'
-import { escapeTomlBasicString } from '../../codex/configuration/toml/config-toml-syntax'
 import { parseAgentMcpConfigText, valueAtKeyPath } from '../agent-configs/agent-mcp-config-read'
 import { insertJsonProperties } from '../agent-configs/json-property-insertion'
 import {
@@ -22,14 +21,37 @@ import {
 } from '../agent-configs/json-property-removal'
 import { mcpHostServerNameOfEntry, type McpAgentFileEntry } from './mcp-agent-file-entry'
 
+/** A TOML basic string literal for `value`, with the spec's escapes. */
+function tomlString(value: string): string {
+  // oxlint-disable-next-line no-control-regex -- TOML basic string escaping requires matching ASCII control chars.
+  const escaped = value.replace(/[\\"\u0000-\u001f\u007f]/g, (character) => {
+    switch (character) {
+      case '\\':
+        return '\\\\'
+      case '"':
+        return '\\"'
+      case '\b':
+        return '\\b'
+      case '\f':
+        return '\\f'
+      case '\n':
+        return '\\n'
+      case '\r':
+        return '\\r'
+      case '\t':
+        return '\\t'
+      default:
+        return `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`
+    }
+  })
+  return `"${escaped}"`
+}
+
 export type McpAgentFileFormat = 'toml' | 'json'
 
 /** The servers' table in each agent's file. */
 const SERVERS_KEY: Record<McpFileAgent, string> = {
-  grok: 'mcp_servers',
-  cursor: 'mcpServers',
-  droid: 'mcpServers',
-  antigravity: 'mcpServers'
+  opencode: 'mcp'
 }
 
 export type McpAgentFileEdit = {
@@ -40,10 +62,10 @@ export type McpAgentFileEdit = {
 
 /** How the entry is spelled in the agent's file: Droid wants its transport named. */
 export function mcpAgentFileValue(
-  agent: McpFileAgent,
+  _agent: McpFileAgent,
   entry: McpAgentFileEntry
 ): Record<string, unknown> {
-  return agent === 'droid' ? { type: 'stdio', ...entry } : { ...entry }
+  return { ...entry }
 }
 
 /** The file's server names; null when the text doesn't parse as its format. */
@@ -153,8 +175,6 @@ export function withoutOrcaEntries(
   const next = removeJsonProperties(text, [key], ours)
   return addedTable ? removeEmptyJsonObjectProperty(next, [key]) : next
 }
-
-const tomlString = (value: string): string => `"${escapeTomlBasicString(value)}"`
 
 function tomlTable(name: string, entry: McpAgentFileEntry, eol: string): string {
   const env = Object.entries(entry.env)

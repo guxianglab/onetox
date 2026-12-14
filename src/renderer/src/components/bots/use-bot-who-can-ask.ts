@@ -12,13 +12,13 @@ import {
   type HostAccessRequest
 } from '@/lib/bot-access-requests'
 import { updateBot } from '@/lib/bot-catalog'
-import { useBotHostOnOwnAccount } from '@/lib/bot-host-orca-account'
 import {
   BOT_MAX_MEMBERS,
   botMemberSource,
   type Bot,
   type BotMember
 } from '../../../../shared/bot-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type { BotUpdateParams } from '../../../../shared/rpc-contract/bots-params'
 import { BOT_ACCESS_COPY } from '../../../../shared/bots/bot-access-copy'
 import { readBotMembersFull } from '../../../../shared/bots/bot-member-capacity'
@@ -84,7 +84,7 @@ export function useBotWhoCanAsk(bot: Bot, service: BotWhoCanAskService) {
   const [save, setSave] = useState<SaveState>({ kind: 'idle' })
   const listed = service.listed(bot.members)
   // The owner is You only when this device runs as the bot's own account; else it is named.
-  const onOwnAccount = useBotHostOnOwnAccount(bot.hostId)
+  const onOwnAccount = bot.hostId === LOCAL_EXECUTION_HOST_ID
   const host = useBotHostLabel(bot.hostId)
   const owner = onOwnAccount
     ? t('bots.whoCanAsk.you', 'You')
@@ -156,7 +156,7 @@ export function useBotWhoCanAsk(bot: Bot, service: BotWhoCanAskService) {
     const confirmed = await confirmAccess(
       {
         botName: bot.name,
-        details: { bot, connector: service.kind },
+        details: { bot },
         people: picked.map((member) => ({
           id: member.id,
           name: member.name || member.id,

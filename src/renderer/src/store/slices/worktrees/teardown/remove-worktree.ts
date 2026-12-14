@@ -1,5 +1,4 @@
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { runtimeTargetForOwnerEnvironment } from '../../../../runtime/rpc/targets/runtime-client-target'
 import { forgetHugeRepoWarningDismissalsForWorktrees } from '@/lib/source-control/warnings/source-control-huge-repo-warning-dismissals'
 import { forgetWorktreeSleepIntent } from '@/lib/workspace/sleep/worktree-sleep-intent'
@@ -26,7 +25,6 @@ import { StructuredSessionTeardownRefusedError } from '../../../../../../shared/
 import '../../../../../../shared/git/branches/preserved-branch-cleanup'
 import { getWorktreeDeleteStateKey, keepReplaced } from './worktree-delete-state'
 import { pruneHostedReviewLinkMutationGenerations } from '../metadata/hosted-review-link-mutation'
-import { rememberAuthoritativelyRemovedWorktrees } from '../listing/authoritative-worktree-removal-memory'
 import { rememberPreservedBranchCleanup } from './preserved-branch-cleanup-target'
 import {
   isRuntimeRepoNotFoundError,
@@ -221,10 +219,8 @@ export function createRemoveWorktree(
       // Why: invalidate stale probes once deletion is authoritative, so an old toast can't mutate a same-path replacement.
       forgetHugeRepoWarningDismissalsForWorktrees([worktreeId])
       forgetWorktreeSleepIntent(worktreeId)
-      // Record unreachable forget-local removal to fence in-flight metadata reads; disconnected polls cannot correct resurrection.
-      if (hostId && parseExecutionHostId(hostId)?.kind === 'ssh') {
-        rememberAuthoritativelyRemovedWorktrees(hostId, [worktreeId])
-      }
+      // Unreachable forget-local removal memory only ever fenced `ssh:` hosts; that variant is
+      // gone, so nothing is remembered here and durable forgetting covers runtime hosts only.
 
       const worktreeDisplayName = worktreeBeforeRemoval?.displayName?.trim()
       if (worktreeDisplayName && hostId) {

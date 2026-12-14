@@ -12,14 +12,12 @@ import {
   getWorktreeExecutionHostId,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { folderWorkspaceToWorktree } from '../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
-import { parseAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
@@ -38,20 +36,12 @@ export type ActiveDashboardWorkspace = {
 
 /** Metadata-free reads use only repos/worktreesByRepo/folderWorkspaces/projectGroups; widen the bucket-count memo key whenever this ungated set grows. */
 export type DashboardWorkspaceState = Pick<AppState, 'repos' | 'worktreesByRepo'> &
-  Partial<
-    Pick<
-      AppState,
-      'folderWorkspaces' | 'projectGroups' | 'runtimeEnvironments' | 'settings' | 'sshTargetLabels'
-    >
-  >
+  Partial<Pick<AppState, 'folderWorkspaces' | 'projectGroups' | 'runtimeEnvironments' | 'settings'>>
 
 function buildHostLabelLookup(
   state: DashboardWorkspaceState
 ): ReadonlyMap<ExecutionHostId, string> {
   const labels = new Map<ExecutionHostId, string>()
-  for (const [targetId, label] of state.sshTargetLabels ?? []) {
-    labels.set(toSshExecutionHostId(targetId), label)
-  }
   for (const environment of state.runtimeEnvironments ?? []) {
     labels.set(toRuntimeExecutionHostId(environment.id), environment.name)
   }
@@ -62,12 +52,9 @@ function buildHostLabelLookup(
 }
 
 function remoteHostKind(
-  connectionId: string | null | undefined,
+  _connectionId: string | null | undefined,
   executionHostId: string | null | undefined
 ): ActiveDashboardWorkspace['remoteHostKind'] {
-  if (connectionId || executionHostId?.startsWith('ssh:')) {
-    return 'ssh'
-  }
   return executionHostId && executionHostId !== 'local' ? 'remote' : null
 }
 
@@ -104,13 +91,11 @@ export function collectActiveDashboardWorkspaces(
   let hostLabels: ReadonlyMap<ExecutionHostId, string> | null = null
   const resolveHostLabel = (executionHostId: ExecutionHostId): string | undefined => {
     const parsed = includeMapMetadata ? parseExecutionHostId(executionHostId) : null
-    if (parsed?.kind !== 'ssh' && parsed?.kind !== 'runtime') {
+    if (parsed?.kind !== 'runtime') {
       return undefined
     }
     hostLabels ??= buildHostLabelLookup(state)
-    const label =
-      hostLabels.get(executionHostId) ??
-      (parsed.kind === 'ssh' ? parsed.targetId : parsed.environmentId)
+    const label = hostLabels.get(executionHostId) ?? parsed.environmentId
     return sliceAtCodeUnitLimit(label, DASHBOARD_MAX_LABEL_LENGTH)
   }
 
@@ -172,19 +157,16 @@ export function collectActiveDashboardWorkspaces(
 export function dashboardCardHostKind(
   workspace: ActiveDashboardWorkspace,
   ptyId: string | null,
-  terminalInput: DashboardCard['terminalInput'],
-  clientPlatform: NodeJS.Platform
+  _terminalInput: DashboardCard['terminalInput'],
+  _clientPlatform: NodeJS.Platform
 ): DashboardCardHostKind {
   if (workspace.remoteHostKind) {
     return workspace.remoteHostKind
   }
-  if (ptyId && parseAppSshPtyId(ptyId)) {
-    return 'ssh'
-  }
   if (ptyId && getRemoteRuntimePtyEnvironmentId(ptyId)) {
     return 'remote'
   }
-  return clientPlatform === 'win32' && terminalInput?.hostPlatform === 'linux' ? 'wsl' : 'local'
+  return 'local'
 }
 
 export function dashboardCardMapWorkspaceMetadata(

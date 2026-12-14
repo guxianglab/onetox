@@ -222,10 +222,7 @@ export abstract class RuntimePtyExitWorkerObservation extends RuntimePtyExitSurf
       return
     }
     entry.tracker.forgetAgentStatus()
-    if (this.applyTrackedPtyTitle(ptyId, raw, title.normalized, undefined, { statusOnly: true })) {
-      this.mobileSessionTabsAgentStatusHeartbeat.observeSemanticTitle(ptyId)
-      this.touchMobileSessionSnapshotsForPty(ptyId)
-    }
+    this.applyTrackedPtyTitle(ptyId, raw, title.normalized, undefined, { statusOnly: true })
   }
 
   /** Settles the one Dispatch the PTY's worker runs, here or at its Run home; the process

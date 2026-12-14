@@ -1,16 +1,11 @@
 import { RuntimePtyExitWorkerObservation } from './pty-exit-worker-observation'
 import type { TerminalModelWait } from '../../../agent-hooks/server/server-model-wait'
 import {
-  claudeCompactingOnScreen,
   claudeReplyScreen,
   claudeToolRunsOnScreen,
   claudeTurnDoneOnScreen
 } from '../wait/claude-model-wait-screen'
-import { readClaudeToolReturnWithoutRequest } from '../../../claude/transcripts/claude-tool-return-without-request'
-import {
-  reportWorkerModelWait,
-  WORKER_MODEL_WAIT_MS
-} from '../../orchestration/workers/turn-stops/worker-model-wait-report'
+import { reportWorkerModelWait } from '../../orchestration/workers/turn-stops/worker-model-wait-report'
 import {
   clearWorkerModelWaitStall,
   readWorkerModelWaitStall
@@ -77,7 +72,8 @@ export abstract class RuntimeTerminalWorkerModelWait extends RuntimePtyExitWorke
       this.clearObservedTerminalStall(handle, paneKey, wait)
       return true
     }
-    const toolReturnedAt = await toolReturnWithoutRequest(wait, after)
+    // Claude transcripts are gone: a tool return without a request can no longer be proven.
+    const toolReturnedAt: number | null = null
     // A hook during the read restarted the stopwatch: this stretch is over.
     if (wait.stillWaiting()) {
       const target = this.modelWaitTarget(handle, paneKey)
@@ -168,21 +164,6 @@ export abstract class RuntimeTerminalWorkerModelWait extends RuntimePtyExitWorke
       ? { kind: 'remote', attachment }
       : null
   }
-}
-
-/** When the last tool returned, only if the transcript shows no request since, for the whole wait. */
-async function toolReturnWithoutRequest(
-  wait: TerminalModelWait,
-  screen: readonly string[]
-): Promise<number | null> {
-  if (!wait.transcriptPath || claudeCompactingOnScreen(screen) || !wait.firstTranscriptLook()) {
-    return null
-  }
-  return readClaudeToolReturnWithoutRequest({
-    transcriptPath: wait.transcriptPath,
-    quietMs: WORKER_MODEL_WAIT_MS,
-    stillWanted: wait.stillWaiting
-  })
 }
 
 function normalizedReplyContent(lines: readonly string[]): string {

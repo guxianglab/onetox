@@ -4,7 +4,7 @@ import type {
   AgentJournalItemBody,
   AgentJournalPlainStatusItem
 } from '../agent-session/journal/agent-session-journal-types'
-import { redactSecretLike } from '../crash-reporting/crash-report-redaction'
+import { redactSecretLike } from '../secure-storage/secret-redaction'
 
 export const BOT_MEMORY_UPDATED_NOTE = 'Memory updated'
 const PRESENTATION = 'bot-memory-updated'

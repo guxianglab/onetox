@@ -18,8 +18,6 @@ import { TerminalStreamPosition } from '../pty-transport/delivery/terminal-strea
 import { writeTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-terminal-output-scheduler'
 import { createTerminalStructuralReplayCoordinator } from '@/lib/pane-manager/terminal-replay/terminal-structural-replay-coordinator'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { resolveExplicitTerminalTitleAgentType } from '../../../../../shared/agent-status/title/terminal-title-agent-type'
 
 import { shouldWritePtyOutputForeground } from './output/foreground-output-visibility'
 import { exposeE2eTerminalPtyOutputDebug } from './instrumentation/e2e-terminal-pty-harness'
@@ -47,7 +45,6 @@ import { installHibernatedPaneWake } from './lifecycle/hibernated-pane-wake'
 
 import { installPaneTitleObservation } from './agent-identity/pane-title-observation'
 import { bindInitialAgentStatus } from './startup/initial-agent-status'
-import { bindCommandCodeOutputStatus } from './agent-identity/command-code-pane-status'
 import { installActivePanePtyBinding } from './lifecycle/active-pane-pty-binding'
 import { installTerminalBellCompletionArbitration } from './notifications/terminal-bell-completion-arbitration'
 import { installAgentTaskCompleteNotify } from './notifications/agent-task-complete-notify'
@@ -56,7 +53,6 @@ import { initializePaneConnectionContext } from './pane-connection-context'
 import { installNativeWindowsPanePolicy } from './emulation/native-windows-pane-policy'
 import { bindPaneProjectRuntime } from './host-ownership/pane-project-runtime'
 import { installRendererOwnedPaneStatus } from './agent-identity/renderer-owned-pane-status'
-import { installCommandCodeOutputStatusDetector } from './agent-identity/command-code-output-status'
 import {
   initializeTerminalInputActivityState,
   installTerminalInputActivity,
@@ -148,15 +144,6 @@ export function connectPanePty(
   session.remoteOutputGatedPtyId = null
   session.remoteOutputFactConsumerPtyId = null
   session.suppressViewportClaimTerminalResize = false
-  session.suppressNativeWindowsIdleCodexFocusReports = false
-  session.setFocusReportSuppressionForAgentCompletion = (
-    title: string | undefined,
-    agentType: AgentType | undefined
-  ): void => {
-    const titleAgentType = resolveExplicitTerminalTitleAgentType(title ?? '')
-    session.suppressNativeWindowsIdleCodexFocusReports =
-      agentType && agentType !== 'unknown' ? agentType === 'codex' : titleAgentType === 'codex'
-  }
   // Idle callbacks precede deferred setup; switch from the shared scheduler to the PTY writer to preserve hidden-byte ordering and recovery.
   session.idleCursorReset = new TerminalIdleCursorReset()
   session.streamPosition = new TerminalStreamPosition()
@@ -214,7 +201,6 @@ export function connectPanePty(
   installSpawnDeferredSleep(session)
   installPaneTitleObservation(session)
   bindInitialAgentStatus(session)
-  bindCommandCodeOutputStatus(session)
 
   installActivePanePtyBinding(session)
   installTerminalBellCompletionArbitration(session)
@@ -287,7 +273,6 @@ export function connectPanePty(
   // Share the structural gate predicate with subscription recording; a fact can outrun the hidden mark set by data delivery.
   session.isHiddenDeliveryGateManagedPty = (ptyId: string | null): ptyId is string =>
     session.hiddenDeliveryGateActive && Boolean(ptyId) && !isRemoteRuntimePtyId(ptyId)
-  installCommandCodeOutputStatusDetector(session)
 
   session.shouldDeliverStartupViaTerminalPaste = session.paneStartup?.delivery === 'terminal-paste'
   session.hadExistingPaneTransportAtConnect = session.deps.paneTransportsRef.current.size > 0

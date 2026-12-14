@@ -1,6 +1,6 @@
 import type { HostedReviewCreationEligibility } from '../hosted-review/hosted-review-contracts'
 import type { GitUpstreamStatus } from '../../git/status/git-status-types'
-import type { PRState } from '../../github/pull-requests/pull-request-types'
+import type { PRState } from '../hosted-review/pull-request-types'
 
 export type SourceControlPrimaryActionKind =
   | 'commit'

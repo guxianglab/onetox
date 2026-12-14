@@ -40,7 +40,6 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
-import { wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { resolveWorktreeScanRuntime } from '../../runtime/workspaces/catalog/runtime-worktree-scan-cache'
 import { readDesktopWorktreeCatalog } from '../worktrees/listing/detected-worktree-scan-cache'
 
@@ -82,11 +81,7 @@ async function readSharedLocalCatalog(
   repo: Repo,
   gitOptions: { wslDistro?: string }
 ): Promise<GitWorktreeInfo[] | null> {
-  // A WSL listing must not boot a stopped distro (E9); keep the existing listing there.
-  if (
-    getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID ||
-    wslDistroForPath(repo.path, gitOptions.wslDistro)
-  ) {
+  if (getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID) {
     return null
   }
   const { observation, superseded } = await readDesktopWorktreeCatalog(

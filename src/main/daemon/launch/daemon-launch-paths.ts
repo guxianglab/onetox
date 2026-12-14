@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { ensurePrivateDir } from '../endpoint/publication/daemon-private-file-modes'
 import { scheduleTerminalHistoryPermissionRepair } from '../history/storage/terminal-history-permission-repair'
-import { getDaemonLogFilePath } from '../../observability/logs-directory'
 import { daemonRuntimeDirFor } from '../endpoint/publication/daemon-runtime-dir'
 import { DaemonClient } from '../transport/client/daemon-client'
 import { daemonRecoveryProbeTimeoutMs } from './daemon-recovery-budget'
@@ -54,7 +53,9 @@ export function resolveStaleDaemonRecycleVersion(): string | null {
 
 export function daemonLogArgs(): string[] {
   const disabled = (process.env.ORCA_DIAGNOSTICS_DISABLED ?? '').trim().toLowerCase()
-  return disabled === '1' || disabled === 'true' ? [] : ['--log-file', getDaemonLogFilePath()]
+  return disabled === '1' || disabled === 'true'
+    ? []
+    : ['--log-file', join(getAppEnvironment().getPath('userData'), 'logs', 'daemon.log')]
 }
 
 // Keep deadline clamps aligned with the default probe budget.

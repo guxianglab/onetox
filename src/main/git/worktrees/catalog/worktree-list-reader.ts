@@ -17,7 +17,6 @@ import {
 } from './worktree-path-comparison'
 import { annotatePrunableByExistence } from './worktree-prunable-probe'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
-import { throwIfWslStopTripped } from '../../../wsl/filesystem/wsl-stop-tripwire-scope'
 
 type RepoLocation = { topLevel: string; commonDir: string; gitDir: string }
 
@@ -225,11 +224,9 @@ export async function readWorktreeList(
             options
           )
           // Git <2.31 omits prunable fields; verify linked paths rather than trusting stale registrations.
-          // Each admin read and stat touches a WSL share: a read whose distro stopped since stops.
           return annotatePrunableByExistence(
             await annotateWorktreeLocksFromAdmin(repoPath, normalized, {
-              ...options,
-              beforeTouch: throwIfWslStopTripped
+              ...options
             }),
             repoPath,
             options

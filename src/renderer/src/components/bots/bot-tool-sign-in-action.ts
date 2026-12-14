@@ -90,13 +90,11 @@ export function botToolSignInBrowserChoices(
   hostId: ExecutionHostId,
   {
     owned,
-    agent,
     windowsDesktop = isWindowsDesktopClient(),
     pairedWebClient = isPairedWebClientWindow()
   }: { owned: boolean; agent?: BotAgent; windowsDesktop?: boolean; pairedWebClient?: boolean }
 ): ConnectorBrowser[] | undefined {
-  // On Windows, `claude mcp login` opens the system browser directly and returns no URL.
-  if (!owned && hostId === LOCAL_EXECUTION_HOST_ID && windowsDesktop && agent !== 'codex') {
+  if (!owned && hostId === LOCAL_EXECUTION_HOST_ID && windowsDesktop) {
     return undefined
   }
   // The paired web client has no Orca browser and always signs in via the regular browser.

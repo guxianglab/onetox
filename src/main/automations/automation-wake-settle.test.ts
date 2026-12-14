@@ -90,7 +90,7 @@ describe('missed-run grace after a wake (daily 09:00 run, 60 min grace)', () => 
     const automation = store.createAutomation({
       name: 'Daily health report',
       prompt: 'Report',
-      agentId: 'claude',
+      agentId: 'opencode',
       projectId: 'r1',
       workspaceMode: 'existing',
       workspaceId: 'r1::wt1',

@@ -1,4 +1,3 @@
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { enterAcpListingGate } from './acp-listing-launch-gate'
@@ -13,16 +12,15 @@ export class AcpListingRefused extends Error {}
 export async function prepareAcpListingAccount(
   spec: Pick<AcpLaunchSpec, 'account' | 'launchAccount'>,
   env: Readonly<Record<string, string>>,
-  antigravityChatAuth: AntigravityChatAuthConfig | undefined,
   assertCurrent: () => void,
   envToDelete?: readonly string[]
 ): Promise<void> {
-  // Saved accounts in one home (agy's): a listing reads the selected account's models too.
-  if (!antigravityChatAuth && !spec.launchAccount) {
+  // Saved accounts in one home: a listing reads the selected account's models too.
+  if (!spec.launchAccount) {
     return
   }
   await spec.account
-    .prepare?.(env, antigravityChatAuth, assertCurrent, 'listing', envToDelete)
+    .prepare?.(env, assertCurrent, 'listing', envToDelete)
     .catch((error: unknown) => {
       if (error instanceof AcpListingRefused) {
         throw error
@@ -40,7 +38,6 @@ export async function enterAcpListingAccount(
     spec: Pick<AcpLaunchSpec, 'account' | 'launchGate' | 'launchAccount'>
     env: Readonly<Record<string, string>>
     envToDelete?: readonly string[]
-    antigravityChatAuth?: AntigravityChatAuthConfig
   },
   signal: AbortSignal,
   check: () => void,
@@ -53,13 +50,7 @@ export async function enterAcpListingAccount(
     check()
   }
   try {
-    await prepareAcpListingAccount(
-      launch.spec,
-      launch.env,
-      launch.antigravityChatAuth,
-      current,
-      launch.envToDelete
-    )
+    await prepareAcpListingAccount(launch.spec, launch.env, current, launch.envToDelete)
     current()
   } catch (error) {
     gate.leave()

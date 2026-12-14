@@ -36,16 +36,17 @@ export function getHostContextLabel(
   return getExecutionHostLabel(hostId)
 }
 
-/** Accept raw SSH target IDs and canonical ssh: IDs emitted by different protocol versions. */
-export function sshTargetSummaryHostId(targetId: string): ExecutionHostId {
+/** Accept raw SSH target IDs and canonical ssh: IDs emitted by different protocol versions.
+ *  Legacy spellings are label keys only (the removed `ssh:` variant is no longer an id). */
+export function sshTargetSummaryHostId(targetId: string): string {
   return normalizeExecutionHostId(targetId) ?? toSshExecutionHostId(targetId)
 }
 
 export function buildHostLabelById(args: {
   sshTargets: readonly { id: string; label: string }[]
   hostSettingOverrides: unknown
-}): Map<ExecutionHostId, string> {
-  const labels = new Map<ExecutionHostId, string>()
+}): Map<string, string> {
+  const labels = new Map<string, string>()
   for (const target of args.sshTargets) {
     const label = target.label.trim()
     if (!target.id.trim() || !label) {

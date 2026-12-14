@@ -226,7 +226,7 @@ function resolveProjectRuntime(
 function resolveTranscriptIsLocalReadable(
   store: AgentLaunchRouteStore,
   workspace: ProspectiveWorkspace,
-  executionHostId: string
+  _executionHostId: string
 ): boolean {
   if (workspace.worktreeId) {
     const connectionId = getConnectionIdFromState(store, workspace.worktreeId)
@@ -237,8 +237,8 @@ function resolveTranscriptIsLocalReadable(
         : connectionId
     )
   }
-  const host = parseExecutionHostId(executionHostId)
-  return host?.kind === 'ssh' ? isNativeChatTranscriptLocalReadable(host.targetId) : true
+  // Non-worktree routes have no SSH transcript owner anymore; transcripts are local-readable.
+  return true
 }
 
 function hostStructuredAgentsInput(

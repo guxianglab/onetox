@@ -32,7 +32,6 @@ export function nativeChatFailureNoticeText({
   hostAgentName,
   hostLabel,
   remoteHost,
-  wslDistro,
   t
 }: {
   text: string
@@ -41,7 +40,6 @@ export function nativeChatFailureNoticeText({
   hostAgentName?: string
   hostLabel: string | null
   remoteHost: boolean
-  wslDistro?: string | null
   t: Translate
 }): string {
   if (failure) {
@@ -58,20 +56,6 @@ export function nativeChatFailureNoticeText({
           failure,
           factSurface,
           { agentName },
-          sayAgentSessionFailureTranslated
-        )
-      }
-    }
-    // The host can't tell it's a WSL host; name the distro only over its plain not-installed words.
-    if (failure.kind === 'cliMissing' && wslDistro) {
-      const wslMissingSurface = FAILURE_SURFACES.find(
-        (surface) => text === agentSessionFailureSentence(failure, surface, { agentName })
-      )
-      if (wslMissingSurface) {
-        return agentSessionFailureSentence(
-          failure,
-          wslMissingSurface,
-          { agentName, wslDistro },
           sayAgentSessionFailureTranslated
         )
       }

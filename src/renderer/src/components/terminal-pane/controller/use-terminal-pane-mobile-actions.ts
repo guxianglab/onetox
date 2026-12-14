@@ -11,7 +11,6 @@ export function useTerminalPaneMobileActions(controller: TerminalPaneContextCont
     managerRef,
     paneCwdRef,
     paneTransportsRef,
-    refreshMobileOverlays,
     setTerminalError,
     settingsRef,
     tabId,
@@ -22,7 +21,6 @@ export function useTerminalPaneMobileActions(controller: TerminalPaneContextCont
     isVisibleRef,
     managerRef,
     paneTransportsRef,
-    refreshMobileOverlays,
     settingsRef
   })
   const {

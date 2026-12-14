@@ -1,5 +1,5 @@
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import type {
   WorkspaceCleanupAutomationRunLookup,
@@ -76,8 +76,7 @@ export async function scanWorkspaceCleanup(
   for (const repo of allRepos) {
     repoOwnerCountById.set(repo.id, (repoOwnerCountById.get(repo.id) ?? 0) + 1)
   }
-  // One snapshot per scan: merged-review evidence reads it without the network.
-  const prCache = store.getGitHubCache().pr
+  const prCache = {}
   const scopedTargetWorktreeIds =
     targetWorktreeIdsByRepo.size > 0
       ? [...targetWorktreeIdsByRepo.values()].flatMap((ids) => [...ids])

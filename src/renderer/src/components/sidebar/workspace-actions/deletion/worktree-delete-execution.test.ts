@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
-import { toSshExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { getWorkspaceDeleteLineage } from './workspace-delete-lineage'
@@ -84,7 +84,7 @@ describe('Delete with Descendants', () => {
   const grandchild = makeTarget('grandchild-with-longest-id', '/ws/grandchild-with-longest-id')
   const sibling = makeTarget('sibling-long-id', '/ws/sibling-long-id')
   const remoteChild = makeTarget('remote-child-long-id', '/ws/remote', {
-    hostId: toSshExecutionHostId('box')
+    hostId: toRuntimeExecutionHostId('box')
   })
   const worktrees = [parent, child, grandchild, sibling, remoteChild]
   const lineage: [Worktree, Worktree][] = [

@@ -38,7 +38,7 @@ it('saves a created and a committed automation run without re-saving the rest of
   const automation = store.createAutomation({
     name: 'Nightly check',
     prompt: 'Check status',
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: 'repo-1',
     workspaceMode: 'existing',
     workspaceId: 'repo-1::/tmp/wt-1',

@@ -4,7 +4,6 @@ import type { ChecksPanelControllerState } from '../panel/use-checks-panel-contr
 export type ChecksPanelReviewStateInput = Pick<
   ChecksPanelContextState,
   | 'activeReview'
-  | 'fallbackGitHubPRNumber'
   | 'hostedReview'
   | 'isFolder'
   | 'linkedAzureDevOpsPR'
@@ -13,11 +12,7 @@ export type ChecksPanelReviewStateInput = Pick<
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'linkedReviewNumber'
-  | 'pr'
-  | 'prCacheKey'
   | 'prRefreshStateNow'
-  | 'prCachedHasPR'
-  | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -28,7 +23,6 @@ export type ChecksPanelReviewStateInput = Pick<
     | 'fetchUpstreamStatus'
     | 'gitStatusInvalidation'
     | 'gitStatusSnapshot'
-    | 'hardRefreshError'
     | 'hostedReviewCreationSnapshot'
     | 'localExecutionScope'
     | 'panelContextKey'

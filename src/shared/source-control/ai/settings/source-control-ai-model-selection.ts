@@ -194,12 +194,6 @@ export function listsAccountModels(agentId: TuiAgent): boolean {
   return discovery !== undefined && 'listing' in discovery
 }
 
-// Dictated text waits on cleanup before it lands, so cleanup starts on each agent's quickest model.
-const DICTATION_CLEANUP_MODEL_BY_AGENT: Partial<Record<TuiAgent, string>> = {
-  claude: 'haiku',
-  codex: 'gpt-5.4-mini'
-}
-
 /** The nearest saved pick the host can run; a pick it can't run falls through to the next level. */
 export function selectPersistedModelId(args: {
   source: SourceControlAiSettings
@@ -224,7 +218,6 @@ export function selectPersistedModelId(args: {
       hostKey,
       agentId
     ),
-    operation === 'dictationCleanup' ? DICTATION_CLEANUP_MODEL_BY_AGENT[agentId] : undefined,
     readSourceControlAiModelChoiceForHost(
       {
         selectedModelByAgent: source.selectedModelByAgent,

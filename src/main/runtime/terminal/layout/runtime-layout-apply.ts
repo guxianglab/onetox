@@ -10,7 +10,6 @@ import type {
 import type { TerminalLeafMoveRequest } from '../../../../shared/workspace-layout/terminal-topology/terminal-leaf-move'
 import { renameTabCommandsOf } from '../../../../shared/workspace-layout/workspace-layout-commands'
 import { markAgentLaunchesClosedByUser } from '../../../agent-launch/agent-launch-pane-attachment'
-import { isWslMoveWorkspaceSessionFrozen } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 /** Route tab commands to their holding partitions; group trees and browser records use the workspace partition. */
@@ -47,13 +46,6 @@ export async function applyWindowLayoutCommand(
 ): Promise<LayoutApplyReply> {
   if (command.type === 'renameTabs') {
     return renameTabs(store, hostIdsFor, command)
-  }
-  if (
-    isWslMoveWorkspaceSessionFrozen(command.workspace) ||
-    // Refuse a dropped target write before source gives up its tab.
-    (command.type === 'moveTabToWorkspace' && isWslMoveWorkspaceSessionFrozen(command.toWorkspace))
-  ) {
-    return { ok: false, code: 'wsl_move_in_progress' }
   }
   if (command.type === 'moveTabToWorkspace') {
     return moveTabToWorkspace(store, hostIdsFor, command, run)
@@ -161,9 +153,7 @@ async function renameTabs(
   for (const rename of renameTabCommandsOf(command)) {
     const { workspace, tabId } = rename
     const [hostId] = hostIdsFor(workspace, tabId)
-    if (isWslMoveWorkspaceSessionFrozen(workspace)) {
-      untitled.push({ workspace, tabId, code: 'wsl_move_in_progress' })
-    } else if (!hostId || parseExecutionHostId(hostId)?.kind === 'runtime') {
+    if (!hostId || parseExecutionHostId(hostId)?.kind === 'runtime') {
       untitled.push({ workspace, tabId, code: 'host_not_owned' })
     } else {
       const renames = byHost.get(hostId) ?? []
@@ -231,9 +221,6 @@ async function renameEditorFilesInWorkspaces(
     { workspace: command.workspace, renames: command.renames },
     ...(command.alsoIn ?? [])
   ]
-  if (parts.some((part) => isWslMoveWorkspaceSessionFrozen(part.workspace))) {
-    return { ok: false, code: 'wsl_move_in_progress' }
-  }
   const batches: {
     hostId: WorkspaceSessionPartitionId
     command: CommandOf<'renameEditorFiles'>

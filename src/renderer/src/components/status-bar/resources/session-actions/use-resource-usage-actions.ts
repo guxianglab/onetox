@@ -13,6 +13,7 @@ import {
   activateAndRevealWorktree
 } from '@/lib/workspace/activation/worktree-activation'
 import { activateTabAndFocusPane } from '@/lib/workspace/tabs/activate-tab-and-focus-pane'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '../../../../store/index'
 import type { AppState } from '../../../../store/types'
@@ -24,13 +25,13 @@ import { physicalWorkspaceOf } from '../../../../../../shared/workspace/identity
 import { UNATTRIBUTED_REPO_ID } from '../workspace-attribution/merge-snapshot-and-sessions'
 import type { UnifiedSessionRow } from '../workspace-attribution/resource-usage-merge-types'
 import type { PtyListedSession as DaemonSession } from '../../../../../../shared/terminal/pty/lifecycle/pty-listed-session'
+import { parsePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
+import { collectLeafIds } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 
 import {
   type ResourceSessionBindingInputs,
   selectUnboundDaemonSessions
 } from '../workspace-attribution/resource-session-bindings'
-import { navigateResourceSessionToTab, openResourceChat } from './resource-session-navigation'
-import { settleChatOpenFocus } from './resource-chat-open-focus'
 import { requiresKillConfirmation } from './resource-session-kill-confirmation'
 import { resolveResourceManagerWorktreeTarget } from './resource-manager-worktree-target'
 
@@ -131,40 +132,30 @@ export function useResourceUsageActions({
 
   const navigateToTab = useCallback(
     (tabId: string, paneKey: string | null) => {
-      navigateResourceSessionToTab(tabId, paneKey, {
-        // Read at click time, so a tab title change doesn't replace this callback and redraw every row.
-        tabsByWorktree: useAppStore.getState().tabsByWorktree,
-        terminalLayoutsByTabId: useAppStore.getState().terminalLayoutsByTabId,
-        setActiveView,
-        activateAndRevealWorktree: navigateToWorktree,
-        activateTabAndFocusPane
+      const state = useAppStore.getState()
+      // A teammate's viewed workspace sits in these maps under a person key; its tabs are theirs.
+      for (const [worktreeId, tabs] of ownWorkspaceEntries(state.tabsByWorktree)) {
+        if (tabs.some((tab) => tab.id === tabId)) {
+          navigateToWorktree(worktreeId)
+          break
+        }
+      }
+      // Always reveal terminal view because stale tab mappings can bypass the workspace navigation that normally switches it.
+      setActiveView('terminal')
+      // Stable leaf UUIDs identify panes; legacy numeric keys, and a pane the tab no longer has, fall back to tab activation.
+      const parsed = paneKey ? parsePaneKey(paneKey) : null
+      const leafId =
+        parsed?.tabId === tabId &&
+        collectLeafIds(state.terminalLayoutsByTabId[tabId]?.root).includes(parsed.leafId)
+          ? parsed.leafId
+          : null
+      activateTabAndFocusPane(tabId, leafId, {
+        flashFocusedPane: true,
+        scrollToBottomIfOutputSinceLastView: true
       })
     },
     [setActiveView, navigateToWorktree]
   )
-
-  // Set while a chat row closes the panel, so the close leaves focus with the chat instead of the trigger.
-  const chatOpenedRef = useRef(false)
-  // The opener activates whatever it opens (a group member opens its room), so nothing is activated first.
-  const openChat = useCallback(
-    (worktreeId: string, agentSessionId: string, runtimeHostId?: string): void => {
-      // Close first: an open panel keeps focus, so the chat's composer couldn't take it.
-      chatOpenedRef.current = true
-      setOpen(false)
-      void openResourceChat(worktreeId, agentSessionId, runtimeHostId).then((settled) => {
-        if (settled) {
-          settleChatOpenFocus(worktreeId, agentSessionId)
-        }
-      })
-    },
-    [setOpen]
-  )
-  /** True once after a chat row closed the panel. */
-  const takeChatOpenedClose = useCallback((): boolean => {
-    const opened = chatOpenedRef.current
-    chatOpenedRef.current = false
-    return opened
-  }, [])
 
   const deleteWorktree = useCallback(
     (worktreeId: string): void => {
@@ -301,8 +292,6 @@ export function useResourceUsageActions({
     toggleWorktree,
     navigateToWorktree,
     navigateToTab,
-    openChat,
-    takeChatOpenedClose,
     deleteWorktree,
     handleOpenWorkspaceCleanup,
     handleKillSession,

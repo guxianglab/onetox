@@ -1,13 +1,8 @@
 import type { SkillInstallProviderId } from '../../../../../shared/skills/installation/skill-install-providers'
 import {
   parseExecutionHostId,
-  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import {
-  getManagedOrcadSshTargetId,
-  type ManagedOrcadEnvironmentSummary
-} from '../../../../../shared/execution-host/managed-orcad-execution-host'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
@@ -36,22 +31,12 @@ export function bundledSkillTargetKey(target: BundledSkillTarget): string {
   }
 }
 
-/** An SSH host's owner id, rewritten to the managed server that serves that host, if any. */
-export function servingExecutionHostId(
-  hostId: ExecutionHostId | null,
-  runtimeEnvironments: readonly ManagedOrcadEnvironmentSummary[] | undefined
-): string | null {
-  const owner = parseExecutionHostId(hostId)
-  if (owner?.kind !== 'ssh') {
-    return hostId
-  }
-  const server = runtimeEnvironments?.find(
-    (environment) => getManagedOrcadSshTargetId(environment) === owner.targetId
-  )
-  return server ? toRuntimeExecutionHostId(server.id.trim()) : hostId
+/** An owner id passes through unchanged: managed servers publish their own runtime host ids, and legacy `ssh:` ids never parse here. */
+export function servingExecutionHostId(hostId: ExecutionHostId | null): string | null {
+  return hostId
 }
 
-/** Plan where agents run; return null for unresolved owners or WSL. servingExecutionHostId routes SSH through its managed server; omitted means no active workspace, null means unresolved. */
+/** Plan where agents run; return null for unresolved owners or WSL. omitted means no active workspace, null means unresolved. */
 export function resolveBundledSkillTarget(
   runtimeTarget: RuntimeClientTarget | null,
   projectRuntime: ProjectExecutionRuntimeResolution | undefined,
@@ -60,9 +45,6 @@ export function resolveBundledSkillTarget(
   const owner = parseExecutionHostId(activeWorkspaceHostId)
   if (activeWorkspaceHostId !== undefined && !owner) {
     return null
-  }
-  if (owner?.kind === 'ssh') {
-    return { kind: 'ssh', targetId: owner.targetId }
   }
   if (owner?.kind === 'runtime') {
     return { kind: 'environment', environmentId: owner.environmentId }

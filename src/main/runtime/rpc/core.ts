@@ -9,7 +9,6 @@ import type { ZodType } from 'zod'
 import type { AgentLaunchResult } from '../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { TerminalStreamFrame } from '../../../shared/terminal/stream/terminal-stream-protocol'
 import type { OrcaRuntimeService } from '../orca-runtime'
-import type { RelayPhoneReader } from '../mobile-desktop-relay/mobile-relay-host-rows-announcer'
 import type { OrchestrationCompatibilityCallerAuthority } from '../orchestration/terminal-authority/orchestration-compatibility-authority'
 import type { StructuredAgentCliSourceEvidence } from '../../native-chat/conversation-adoption/structured-agent-cli-source'
 import type {
@@ -19,17 +18,11 @@ import type {
   PairingProvisionRelayParams
 } from '../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
 import type { RuntimeCapability } from '../../../shared/remote-runtime/protocol/protocol-version'
-import type { PairedServerCatalog } from '../../../shared/sidebar-list/catalog/sidebar-project-catalog'
-import type {
-  MobileRelayHostsListResult,
-  MobileRelayHostWorktreesResult,
-  RelayHostWorktreesOptions
-} from '../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
+import type { OrchestrationCompatibilityEvidence } from '../../../shared/orchestration/orchestration-compatibility-evidence'
 import type {
   DelegatedPhone,
   DelegatedMobileDeviceSyncResult
 } from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
-import type { OrchestrationCompatibilityEvidence } from '../../../shared/orchestration/orchestration-compatibility-evidence'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import type { RpcCallerIdentity } from './callers/rpc-caller-identity'
 import type { OrcadPeerDesktopsResult } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
@@ -215,20 +208,6 @@ export type RpcContext = {
   pairingDirectEndpoints?: () => Promise<string[]>
   pairingAdmin?: PairingAdminRpcContext
   deviceSelf?: DeviceSelfRpcContext
-  // Available only on a desktop relay for its configured servers.
-  mobileRelayHosts?: {
-    list(
-      reader?: RelayPhoneReader
-    ): MobileRelayHostsListResult | Promise<MobileRelayHostsListResult>
-    worktrees(
-      hostId: string,
-      reader?: RelayPhoneReader,
-      options?: RelayHostWorktreesOptions
-    ): Promise<MobileRelayHostWorktreesResult>
-    projectCatalogs(onCatalogsChanged?: () => void): Promise<PairedServerCatalog[]>
-    pauseProjectCatalogs?(): void
-    releaseRowHolds?(connectionId: string): void
-  }
   // Authenticated runtime devices see which other desktops share this server.
   peerDesktops?: {
     list(callerClientInstanceId?: string): OrcadPeerDesktopsResult

@@ -25,9 +25,9 @@ function buildRandomizedCandidates(seed: number): WorkspaceCleanupCandidate[] {
   const rand = createMulberry32(seed)
   const hosts: Partial<Pick<WorkspaceCleanupCandidate, 'executionHostId' | 'connectionId'>>[] = [
     { executionHostId: 'local' },
-    { executionHostId: 'ssh:alpha' },
+    { executionHostId: 'runtime:alpha' },
     { connectionId: 'alpha' },
-    { executionHostId: 'ssh:beta' }
+    { executionHostId: 'runtime:beta' }
   ]
   const roots = [
     '/',
@@ -81,7 +81,7 @@ describe('WorkspaceCleanupBlockerIndex', () => {
       path: '/Users/caf\u00e9/repo/wt'
     })
     const sshSiblingHost = makeCandidate({
-      executionHostId: 'ssh:alpha',
+      executionHostId: 'runtime:alpha',
       worktreeId: 'ssh-child',
       path: '/Users/caf\u00e9/repo/wt'
     })

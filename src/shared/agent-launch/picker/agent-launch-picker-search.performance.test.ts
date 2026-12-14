@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { searchAgentPickerModels } from './agent-launch-picker-search'
 import type { AgentPickerEntry } from './agent-launch-picker'
+import type { TuiAgent } from '../catalog/tui-agent'
 
 // Perf contract from #57083: typing in a 2,000-model picker must stay off the full catalog.
 afterEach(() => vi.restoreAllMocks())
@@ -44,10 +45,10 @@ it('rejects a match that cannot displace a full list in one comparison', () => {
 
 it('normalizes effort labels once, not on every keystroke', () => {
   const efforts = ['low', 'medium', 'high', 'xhigh'].map((value) => ({ value, label: value }))
-  const codex: AgentPickerEntry = {
+  const opencode2: AgentPickerEntry = {
     ...wide,
-    agent: 'codex',
-    label: 'Codex',
+    agent: 'opencode2',
+    label: 'OpenCode2',
     catalog: {
       origin: 'probe',
       fetchedAt: 1,
@@ -59,14 +60,14 @@ it('normalizes effort labels once, not on every keystroke', () => {
       }))
     }
   }
-  searchAgentPickerModels([codex], 'code high')
+  searchAgentPickerModels([opencode2], 'code high')
   const split = vi.spyOn(String.prototype, 'split')
-  searchAgentPickerModels([codex], 'code high')
+  searchAgentPickerModels([opencode2], 'code high')
   // 2,000 models with four levels each reuse their words instead of splitting 8,000 labels.
   expect(split.mock.calls.length).toBeLessThan(20)
 })
 
-const catalog = (agent: 'codex' | 'claude', label: string, ids: (i: number) => string) =>
+const catalog = (agent: TuiAgent, label: string, ids: (i: number) => string) =>
   ({
     ...wide,
     agent,
@@ -84,19 +85,19 @@ const catalog = (agent: 'codex' | 'claude', label: string, ids: (i: number) => s
   }) satisfies AgentPickerEntry
 
 it('looks up only exact model words when every typed word names the agent', () => {
-  const codex = catalog('codex', 'Codex', (i) => `gpt-${i}`)
-  searchAgentPickerModels([codex], 'code')
+  const opencode2 = catalog('opencode2', 'OpenCode2', (i) => `gpt-${i}`)
+  searchAgentPickerModels([opencode2], 'open')
   const scores = vi.spyOn(Array.prototype, 'includes')
-  searchAgentPickerModels([codex], 'code')
-  // `code` names Codex by prefix and no model has the exact word, so no model is visited.
+  searchAgentPickerModels([opencode2], 'open')
+  // `open` names OpenCode2 by prefix and no model has the exact word, so no model is visited.
   expect(scores.mock.calls.length).toBeLessThan(100)
 })
 
 it('skips levels when no level of the agent matches a typed word', () => {
-  const claude = catalog('claude', 'Claude', (i) => `sonnet-${i}`)
-  searchAgentPickerModels([claude], 'son')
+  const dsh = catalog('dsh', 'Dsh', (i) => `sonnet-${i}`)
+  searchAgentPickerModels([dsh], 'ds')
   const scores = vi.spyOn(Array.prototype, 'includes')
-  searchAgentPickerModels([claude], 'son')
+  searchAgentPickerModels([dsh], 'ds')
   // Two checks per model; its four levels match nothing typed, so they are never scored (12,000 before).
   expect(scores.mock.calls.length).toBeLessThan(5000)
 })

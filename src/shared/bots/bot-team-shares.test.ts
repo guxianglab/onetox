@@ -90,12 +90,11 @@ const OLD_BOT_FILE = {
   hostId: 'local',
   folder: 'reviewer',
   folderWorkspaceId: 'w1',
-  agent: 'codex',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId: 'owner-home',
   shares: [
     {
@@ -126,7 +125,7 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
     const bot = BotSchema.parse(OLD_BOT_FILE)
     const saved = {
       ...bot,
-      ...withBotHome(bot, ALICE, { sessionId: 'alice-home', agent: 'codex' })
+      ...withBotHome(bot, ALICE, { sessionId: 'alice-home', agent: 'opencode' })
     }
     const read = BotSchema.parse(JSON.parse(JSON.stringify(saved)))
     expect(botHome(read, ALICE)).toBe('alice-home')
@@ -135,9 +134,9 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
 
   it('trusts a teammate Home’s agent only while it names the current Home', () => {
     const bot = BotSchema.parse(OLD_BOT_FILE)
-    const home = withBotHome(bot, ALICE, { sessionId: 'alice-home', agent: 'codex' })
+    const home = withBotHome(bot, ALICE, { sessionId: 'alice-home', agent: 'opencode' })
     const read = BotSchema.parse(JSON.parse(JSON.stringify({ ...bot, ...home })))
-    expect(botHomeAgent(read, ALICE)).toBe('codex')
+    expect(botHomeAgent(read, ALICE)).toBe('opencode')
     // An older host moves the pointer and keeps the field it doesn't know as stored.
     const moved = {
       ...read,
@@ -162,7 +161,7 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
           addedAt: 1,
           acceptedAt: 2,
           homeSessionId: 'bo-home',
-          homeAgent: { sessionId: 'bo-home', agent: 'claude' }
+          homeAgent: { sessionId: 'bo-home', agent: 'opencode2' }
         },
         {
           kind: 'account',
@@ -176,33 +175,33 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
         }
       ]
     })
-    const stamped = withUnrecordedBotHomeAgents(bot, 'codex')
-    expect(botHomeAgent(stamped, 'owner')).toBe('codex')
-    expect(botHomeAgent(stamped, ALICE)).toBe('codex')
-    expect(botHomeAgent(stamped, { accountId: 'acct-bo' })).toBe('claude')
+    const stamped = withUnrecordedBotHomeAgents(bot, 'opencode')
+    expect(botHomeAgent(stamped, 'owner')).toBe('opencode')
+    expect(botHomeAgent(stamped, ALICE)).toBe('opencode')
+    expect(botHomeAgent(stamped, { accountId: 'acct-bo' })).toBe('opencode2')
     expect(stamped.shares?.[2]).toEqual(bot.shares?.[2])
-    expect(withUnrecordedBotHomeAgents(stamped, 'gemini')).toBe(stamped)
+    expect(withUnrecordedBotHomeAgents(stamped, 'dsh')).toBe(stamped)
     const noOwnerHome = BotSchema.parse({ ...OLD_BOT_FILE, chatSessionId: null })
-    expect(withUnrecordedBotHomeAgents(noOwnerHome, 'codex')).toBe(noOwnerHome)
+    expect(withUnrecordedBotHomeAgents(noOwnerHome, 'opencode')).toBe(noOwnerHome)
   })
 
   it('never writes a Home for a removed or declined share, leaving the list as it was', () => {
     const bot = BotSchema.parse(OLD_BOT_FILE)
     const removed = { ...bot, shares: [] }
-    expect(() => withBotHome(removed, ALICE, { sessionId: 'alice-home', agent: 'codex' })).toThrow(
-      'bot_not_shared'
-    )
+    expect(() =>
+      withBotHome(removed, ALICE, { sessionId: 'alice-home', agent: 'opencode' })
+    ).toThrow('bot_not_shared')
     expect(removed.shares).toEqual([])
     const declined = BotSchema.parse({
       ...OLD_BOT_FILE,
       shares: [{ ...OLD_BOT_FILE.shares[0], acceptedAt: undefined, declinedAt: 3 }]
     })
-    expect(() => withBotHome(declined, ALICE, { sessionId: 'alice-home', agent: 'codex' })).toThrow(
-      'bot_not_shared'
-    )
+    expect(() =>
+      withBotHome(declined, ALICE, { sessionId: 'alice-home', agent: 'opencode' })
+    ).toThrow('bot_not_shared')
     expect(
       botHome(
-        { ...declined, ...withBotHome(declined, 'owner', { sessionId: 'x', agent: 'codex' }) },
+        { ...declined, ...withBotHome(declined, 'owner', { sessionId: 'x', agent: 'opencode' }) },
         ALICE
       )
     ).toBeNull()

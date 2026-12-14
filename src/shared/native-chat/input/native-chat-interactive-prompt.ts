@@ -9,7 +9,6 @@ import type { AgentJournalApprovalSubject } from '../../agent-session/journal/ag
 import { parseAskFromStatus, resolveNativeChatAsk } from './native-chat-ask'
 import type { AskPrompt } from './questions/native-chat-ask-types'
 import type { NativeChatMessage } from '../native-chat-types'
-import { parseOmpPlanReviewPrompt } from './questions/omp-plan-review-prompt'
 
 export type ChatApproval = {
   title: string
@@ -86,15 +85,6 @@ export function parseApprovalFromStatus(
   agent?: string,
   say: NativeChatApprovalSay = sayNativeChatApprovalEnglish
 ): ChatApproval | null {
-  const planReview = parseOmpPlanReviewPrompt(interactivePrompt)
-  if (planReview) {
-    return {
-      title: say('planReviewTitle'),
-      description: say('planRefineHint'),
-      subject: { kind: 'plan', text: planReview.plan },
-      options: planReview.options
-    }
-  }
   const folderTrust = parseNativeChatFolderTrustEnvelope(interactivePrompt)
   if (folderTrust) {
     return {

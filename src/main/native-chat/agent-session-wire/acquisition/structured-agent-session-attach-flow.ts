@@ -43,10 +43,6 @@ import {
   importAdoptedTranscript,
   prepareAdoptedTranscript
 } from './structured-agent-session-adopted-import'
-import {
-  withAgentSessionCreatePhase,
-  type AgentSessionCreatePhaseRecorder
-} from '../../../observability/agent-session-instrumentation'
 import type { StructuredAgentSessionStartupAttempt } from '../startup/structured-agent-session-startup-attempt-contract'
 import type { StructuredAgentSessionStartupProgress } from '../startup/structured-agent-session-startup-tracking'
 import type { JournalReplacementItem } from '../../agent-session-journal/context-epochs/journal-epoch-replacement'
@@ -70,7 +66,6 @@ export type AttachFlowInput = {
   telemetryCaller?: () => string | undefined
   params: AgentSessionAttachParams
   now: () => number
-  recordPhase?: AgentSessionCreatePhaseRecorder
   /** Stop/close cancellation must not wait behind acquisition. */
   acquireSignal?: AbortSignal
   /** Absent means the caller already holds serialization. */
@@ -164,19 +159,17 @@ export async function performAttach(
     let unsupportedReservationSettlementAttempted = false
     let replayed = false
     try {
-      const reserved = await withAgentSessionCreatePhase('reserve_owner', input.recordPhase, () =>
-        lock.commit(() =>
-          store.reserveOwner(
-            reserveRequestFor({
-              sessionId,
-              params,
-              authority: input.authority,
-              callerKey: input.callerKey,
-              fingerprint,
-              now: input.now(),
-              models: input.models
-            })
-          )
+      const reserved = await lock.commit(() =>
+        store.reserveOwner(
+          reserveRequestFor({
+            sessionId,
+            params,
+            authority: input.authority,
+            callerKey: input.callerKey,
+            fingerprint,
+            now: input.now(),
+            models: input.models
+          })
         )
       )
       record = reserved.record
@@ -214,9 +207,7 @@ export async function performAttach(
         // Successful creates replay at rest after their child ends; next send starts another.
         owner = 'none'
       } else {
-        const acquired = await withAgentSessionCreatePhase('acquire_owner', input.recordPhase, () =>
-          acquireOwner(input, record)
-        )
+        const acquired = await acquireOwner(input, record)
         record = acquired.record
         acquisitionGeneration = acquired.acquisitionGeneration
         launched = {

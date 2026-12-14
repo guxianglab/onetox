@@ -32,10 +32,7 @@ export function useAutomationsPagePresentationState({
   const t = useTranslate()
   const {
     projectHostSetups,
-    sshConnectionStates,
-    sshStateByEnvironment,
     runtimeStatusByEnvironmentId,
-    sshTargetLabels,
     runtimeEnvironments,
     settings,
     repoForRow,
@@ -57,8 +54,6 @@ export function useAutomationsPagePresentationState({
           repo: selectedRepo,
           workspace: selectedWorktree,
           projectHostSetups,
-          sshConnectionStates,
-          sshStateByEnvironment,
           runtimeStatusByEnvironmentId,
           automationHostTarget: automationHostTargetFor(selectedRow)
         },
@@ -76,9 +71,6 @@ export function useAutomationsPagePresentationState({
     (repo: Repo): string => {
       const hostId = getRepoExecutionHostId(repo)
       const parsed = parseExecutionHostId(hostId)
-      if (parsed?.kind === 'ssh') {
-        return sshTargetLabels.get(parsed.targetId) ?? parsed.targetId
-      }
       if (parsed?.kind === 'runtime') {
         return (
           runtimeEnvironments.find((environment) => environment.id === parsed.environmentId)
@@ -87,16 +79,13 @@ export function useAutomationsPagePresentationState({
       }
       return translateLocalExecutionHostLabel(undefined, t)
     },
-    [runtimeEnvironments, sshTargetLabels, t]
+    [runtimeEnvironments, t]
   )
   const hostLabelOverrides = useMemo(() => getHostDisplayLabelOverrides(settings), [settings])
   const hostLabelById = useMemo(() => {
     const labels = new Map<string, string>([
       ['local', translateLocalExecutionHostLabel(undefined, t)]
     ])
-    for (const [targetId, label] of sshTargetLabels) {
-      labels.set(`ssh:${encodeURIComponent(targetId)}`, label)
-    }
     for (const environment of runtimeEnvironments) {
       labels.set(`runtime:${encodeURIComponent(environment.id)}`, environment.name)
     }
@@ -104,7 +93,7 @@ export function useAutomationsPagePresentationState({
       labels.set(hostId, label)
     }
     return labels
-  }, [hostLabelOverrides, runtimeEnvironments, sshTargetLabels, t])
+  }, [hostLabelOverrides, runtimeEnvironments, t])
   useEffect(() => {
     if ((!selected || list.selectedExternal) && activePaneTab === 'runs') {
       setActivePaneTab('overview')

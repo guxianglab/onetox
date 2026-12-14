@@ -5,30 +5,7 @@ import type { NativeChatAgent } from '../agent-launch/permissions/agent-chat-per
 export const BOT_HELD_BACK_AGENTS = [] as const
 
 /** Bots run in a native chat; every native-chat agent but the held-back ones. */
-export const BOT_AGENTS = [
-  'claude',
-  'codex',
-  'antigravity',
-  'grok',
-  'opencode',
-  'omp',
-  'pi',
-  'cursor',
-  'hermes',
-  'copilot',
-  'opencode2',
-  'kimi',
-  'kiro',
-  'aug',
-  'goose',
-  'kilo',
-  'mimo-code',
-  'gemini',
-  'droid',
-  'qwen-code',
-  'cline',
-  'devin',
-  'codebuddy',
-  'dsh',
-  'qoder-cn'
-] as const satisfies readonly Exclude<NativeChatAgent, (typeof BOT_HELD_BACK_AGENTS)[number]>[]
+export const BOT_AGENTS = ['opencode', 'opencode2', 'dsh'] as const satisfies readonly Exclude<
+  NativeChatAgent,
+  (typeof BOT_HELD_BACK_AGENTS)[number]
+>[]

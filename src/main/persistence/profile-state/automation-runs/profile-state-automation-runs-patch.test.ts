@@ -109,7 +109,6 @@ function makeRun(
       truncated: false
     },
     precheckResult: null,
-    usage: null,
     error: null,
     startedAt: 1_700_000_000_000 + runNumber * 1000,
     dispatchedAt: 1_700_000_000_000 + runNumber * 1000,
@@ -625,29 +624,10 @@ describe('automation runs keyed row patches', () => {
     await store.flushPendingOrThrowAsync()
 
     // Subsequent updates now commit directly to normalized rows.
-    const usage = {
-      status: 'known' as const,
-      provider: 'codex' as const,
-      model: 'gpt-5',
-      inputTokens: 10,
-      outputTokens: 20,
-      cacheReadTokens: 0,
-      cacheWriteTokens: 0,
-      reasoningOutputTokens: 0,
-      totalTokens: 30,
-      estimatedCostUsd: 0.001,
-      estimatedCostSource: 'api_equivalent' as const,
-      providerSessionId: 'sess-1',
-      attribution: 'provider_session_time_window' as const,
-      collectedAt: 1_700_000_009_000,
-      unavailableReason: null,
-      unavailableMessage: null
-    }
     store.updateAutomationRun({
       runId: 'unique-id',
       status: 'dispatch_failed',
-      error: 'cancelled',
-      usage
+      error: 'cancelled'
     })
     await store.flushPendingOrThrowAsync()
 
@@ -668,8 +648,8 @@ describe('automation runs keyed row patches', () => {
         readProfileStateRevision(verifyAfter.db),
         'parsed'
       )
-      expect(readRunRecords(doc?.value).map((r) => [r.id, r.error, r.usage])).toEqual([
-        ['unique-id', 'cancelled', usage]
+      expect(readRunRecords(doc?.value).map((r) => [r.id, r.error])).toEqual([
+        ['unique-id', 'cancelled']
       ])
     } finally {
       verifyAfter.db.close()

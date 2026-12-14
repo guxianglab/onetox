@@ -34,7 +34,7 @@ export function getManagedOrcadSshTargetId(
 
 /** Pair SSH hosts with managed servers in place. Show the serving route’s row: the server unless main reports SSH on its relay. */
 export function annotateManagedOrcadExecutionHosts(args: {
-  hosts: Map<ExecutionHostId, ExecutionHostRegistryEntry>
+  hosts: Map<string, ExecutionHostRegistryEntry>
   runtimeEnvironments: readonly ManagedOrcadEnvironmentSummary[]
   sshConnectionStates?: ReadonlyMap<string, Pick<SshConnectionState, 'managedServer'>>
 }): void {

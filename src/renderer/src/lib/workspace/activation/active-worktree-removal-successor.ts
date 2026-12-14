@@ -1,6 +1,5 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import {
   isAutomaticDeselection,
@@ -16,12 +15,7 @@ import { createWorkspaceAsleepCheck } from '@/components/sidebar/worktree-list/l
 import { getSidebarSleepingSweepRetainedIds } from '@/components/sidebar/worktree-list/listing/use-sleeping-sweep-retention'
 import { hasWorktreeSleepIntent } from '@/lib/workspace/sleep/worktree-sleep-intent'
 import { isSleepingSweepExempt } from '../../../../../shared/workspace-view/workspace-row-filters'
-import {
-  isRuntimeOwnedSshTargetId,
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { isWorktreeRetiredByRemoval } from '../../../../../shared/worktree/removal/removal-visibility'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -46,36 +40,12 @@ function findListedRow(
   return findIndexedWorktreeOwnerForHost(selectWorktreesByRepo(state), worktreeId, hostId)
 }
 
-// Per-workspace runtimes die with their workspace; choosing a sibling on that host would spawn a terminal on a dead runtime.
-function isHostedOnRuntimeOwnedSshTarget(
-  worktree: Pick<Worktree, 'hostId' | 'repoId'>,
-  repoById: Map<string, Repo>
-): boolean {
-  const hostIds = [
-    worktree.hostId,
-    repoById.get(worktree.repoId)?.executionHostId,
-    repoById.get(worktree.repoId)?.connectionId
-  ]
-  return hostIds.some((value) => {
-    if (!value) {
-      return false
-    }
-    // connectionId is a raw target id; executionHostId/hostId are `ssh:<targetId>`.
-    if (isRuntimeOwnedSshTargetId(value)) {
-      return true
-    }
-    const parsed = parseExecutionHostId(value)
-    return parsed?.kind === 'ssh' && isRuntimeOwnedSshTargetId(parsed.targetId)
-  })
-}
-
 // Like closing a tab: the most recently visited other workspace of the project, else its main one.
 export function pickActiveWorktreeSuccessor(
   state: AppState,
   removed: RemovedActiveRow,
   sleepingSweepRetainedIds: ReadonlySet<string>
 ): Worktree | null {
-  const repoById = getIndexedRepoMap(state.repos)
   // Activating clears sleep intent and seeds a terminal, so a slept row or one "Hide sleeping" hides would be woken.
   const isAsleep = createWorkspaceAsleepCheck(state, sleepingSweepRetainedIds)
   const hidesSleeping =
@@ -89,7 +59,6 @@ export function pickActiveWorktreeSuccessor(
     (worktree) =>
       !getDeleteStateForWorktreeHost(worktree, state.deleteStateByWorktreeId)?.isDeleting &&
       !isWorktreeRetiredByRemoval(worktree) &&
-      !isHostedOnRuntimeOwnedSshTarget(worktree, repoById) &&
       !wouldWake(worktree)
   )
   const others = siblings.filter((worktree) => !worktree.isMainWorktree)

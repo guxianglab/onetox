@@ -24,9 +24,6 @@ import { createTerminalStartupQueueActions } from './tabs/creation/terminal-star
 import { createWorkspaceTerminalHydrationActions } from './hydration/workspace-terminal-hydration'
 import { createWorkspaceTerminalReconnectActions } from './hydration/workspace-terminal-reconnect'
 import { createPairedTerminalTabCloseIntentSlice } from './retirement/paired-terminal-tab-close-intent-actions'
-import { recordTerminalTabRename } from '@/lib/agent-session/history/session-names/terminal-session-name-recording'
-import { isPersonWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
-import { getTerminalTabOwnerWorktreeIds } from './ownership/terminal-tab-owner-index'
 
 export const createTerminalSlice: (
   ...args: [
@@ -42,8 +39,6 @@ export const createTerminalSlice: (
   runtimePaneTitleAuthoritativeRevisionByTabId: {},
   suppressedPtyExitIds: {},
   pendingPtyShutdownIds: {},
-  pendingPaneAccountRestarts: {},
-  codexRestartNoticeByPtyId: {},
   expandedPaneByTabId: {},
   canExpandPaneByTabId: {},
   terminalLayoutsByTabId: {},
@@ -89,14 +84,11 @@ export const createTerminalSlice: (
   ...createActiveWorkspaceTerminalActions(set, get),
   ...createTerminalTabCloseActions(set, get),
   ...createTerminalTabNavigationActions(set, get),
-  ...withTerminalSessionNameRecording(
-    withLayoutOwnerTerminalTabChanges(
-      {
-        ...createTerminalTabPresentationActions(set, get, api),
-        ...createTerminalTabAppearanceActions(set, get)
-      },
-      get
-    ),
+  ...withLayoutOwnerTerminalTabChanges(
+    {
+      ...createTerminalTabPresentationActions(set, get, api),
+      ...createTerminalTabAppearanceActions(set, get)
+    },
     get
   ),
   ...createTerminalPtyBindingActions(set, get),
@@ -120,31 +112,4 @@ function withLayoutOwnerTerminalTabChanges<
   return ORCA_LAYOUT_OWNER_IS_MAIN
     ? { ...actions, ...routeTerminalTabChangesThroughLayoutOwner(actions, get) }
     : actions
-}
-
-/** Every rename, routed or not, names the tab's agent session before it lands, so a close right
- *  after keeps the name in Session History. */
-export function withTerminalSessionNameRecording<
-  T extends Pick<TerminalSlice, 'setTabCustomTitle'>
->(actions: T, get: TerminalStoreGet): T {
-  return {
-    ...actions,
-    setTabCustomTitle: (tabId, title, opts) => {
-      const state = get()
-      const isTeammateTab = [...getTerminalTabOwnerWorktreeIds(state.tabsByWorktree, tabId)].some(
-        isPersonWorkspaceKey
-      )
-      if (!isTeammateTab) {
-        try {
-          recordTerminalTabRename(state, tabId, title, {
-            interactive: opts?.recordInteraction !== false
-          })
-        } catch (error) {
-          // Remembering the name for Session History must never block the rename itself.
-          console.warn('[terminal-session-names] could not record tab rename:', error)
-        }
-      }
-      actions.setTabCustomTitle(tabId, title, opts)
-    }
-  }
 }

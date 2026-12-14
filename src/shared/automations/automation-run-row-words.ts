@@ -24,9 +24,7 @@ const SOURCE_LABELS = {
   github: 'github',
   slack: 'slack',
   linear: 'linear',
-  webhook: 'webhook',
-  gmail: 'gmail',
-  calendar: 'calendar'
+  webhook: 'webhook'
 } as const satisfies Record<AutomationRunMessageEvent['source'], AutomationRunCopyKey>
 
 function isLabeledSource(source: string): source is keyof typeof SOURCE_LABELS {

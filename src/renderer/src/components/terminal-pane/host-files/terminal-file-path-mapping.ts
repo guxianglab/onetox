@@ -7,7 +7,6 @@ import {
 } from '@/runtime/files/workspace-file-host-routing'
 import { getRuntimeTargetForWorktreeOwner } from '@/lib/files/access/file-owner-runtime-target'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { parseWslUncPath, toWindowsWslPath } from '../../../../../shared/file-access/wsl-paths'
 import { msysDrivePathToWindows } from '../../../../../shared/file-access/cross-platform-path'
 import { terminalFileSourceHost } from '../links/files/terminal-worktree-path-link'
@@ -54,11 +53,8 @@ export function getTerminalFileContext(
       sourceHostResolved: !ambiguous && getConnectionId(worktreeId || null) === null
     }
   }
-  // Shared IDs can hide connectionId; use the resolved SSH owner while paired runtimes keep their transport.
-  const sshHost = context.target.kind === 'environment' ? null : parseExecutionHostId(sourceHost)
-  return sshHost?.kind === 'ssh' && !context.connectionId
-    ? { ...context, connectionId: sshHost.targetId, sourceHostResolved: true }
-    : { ...context, sourceHostResolved: true }
+  // Shared IDs can hide connectionId, but the resolved host never names an ssh target in this build.
+  return { ...context, sourceHostResolved: true }
 }
 
 /** The WSL distro a workspace's paths live in; `null` from the pane runtime means none. */

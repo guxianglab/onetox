@@ -8,16 +8,13 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'example',
   folderWorkspaceId: 'fixture',
-  agent: 'codex',
+  agent: 'opencode2',
   avatar: null,
   paused: false,
   permissionMode: 'ask',
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
   chatSessionId: null,
-  linear: null,
-  github: null,
   createdAt: 1,
   updatedAt: 1
 }

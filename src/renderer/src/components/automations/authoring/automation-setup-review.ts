@@ -9,7 +9,7 @@ import {
 } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
 import type { AutomationSaveContext } from './automation-save-context'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
-import type { AutomationUsageSummary } from '../../../../../shared/automations/history/automation-usage-summary'
+import type { AutomationUsageSummary } from '../runs/automation-usage-model'
 import { getAutomationRunRepoId } from '../../../../../shared/automations/history/automation-run-identity'
 import type { SetupDecision, SetupTrustMismatch } from '../../../../../shared/worktree/create-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'

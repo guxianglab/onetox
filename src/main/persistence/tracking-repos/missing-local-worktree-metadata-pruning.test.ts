@@ -144,12 +144,12 @@ describe('pruneSessionlessMissingLocalWorktreeMetadataForRepo', () => {
     const foreignState = makeState()
     const foreignId = `${REPO_ID}::/workspace/foreign-alias`
     const localMeta = makeMeta(foreignId)
-    const remoteMeta = { ...localMeta, hostId: 'ssh:builder' as const }
+    const remoteMeta = { ...localMeta, hostId: 'runtime:builder' as const }
     foreignState.worktreeMeta[foreignId] = localMeta
     foreignState.worktreeMetaByIdentity = { local: localMeta, remote: remoteMeta }
     foreignState.worktreeIdentityAliases = {
       [`local|${foreignId}`]: ['local'],
-      [`ssh:builder|${foreignId}`]: ['remote']
+      [`runtime:builder|${foreignId}`]: ['remote']
     }
     const foreignScan = capture(foreignState)
 

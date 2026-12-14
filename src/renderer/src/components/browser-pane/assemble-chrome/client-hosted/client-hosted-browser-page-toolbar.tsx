@@ -15,7 +15,6 @@ import { convertBrowserPageToWorkspaceDoc } from '@/lib/browser/documents/file-p
 import BrowserAddressBar from '../address-bar/BrowserAddressBar'
 import type { BrowserAddressBarEditSessionBinding } from '../address-bar/use-browser-address-bar-edit-session'
 import { BrowserPageStateChips } from '../address-bar/browser-address-chips'
-import { BrowserPasswordSaveButton } from '../../passwords/BrowserPasswordSaveButton'
 import { RemoteRuntimeEgressIndicator } from '../feedback/browser-egress-indicator'
 import { BrowserPagePasskeyBanner } from '../feedback/BrowserPasskeyRequestBanner'
 import { BrowserChromeToolbar } from '../toolbar/browser-chrome-toolbar'
@@ -125,17 +124,14 @@ export function ClientHostedBrowserPageToolbar({
               />
             }
             trailing={
-              <>
-                <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
-                <BrowserPageStateChips
-                  browserPageId={browserPageId}
-                  siteDisplaySource={siteDisplaySource}
-                  url={toDisplayUrl(browserTab.url)}
-                  viewportPresetId={viewportPresetId}
-                  onApplyViewportPreset={applyViewportPreset}
-                  isActive={isActive}
-                />
-              </>
+              <BrowserPageStateChips
+                browserPageId={browserPageId}
+                siteDisplaySource={siteDisplaySource}
+                url={toDisplayUrl(browserTab.url)}
+                viewportPresetId={viewportPresetId}
+                onApplyViewportPreset={applyViewportPreset}
+                isActive={isActive}
+              />
             }
             loading={loading}
             loadFailed={browserTab.loadError !== null}

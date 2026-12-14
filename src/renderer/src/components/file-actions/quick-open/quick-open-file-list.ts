@@ -56,7 +56,7 @@ const NO_LISTING: RuntimeFileListing = { requestKey: '', files: [], truncated: f
 
 export function cleanRuntimeFileListError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error)
-  // Main's typed refusals (WslDistroStoppedError: …) arrive with their class name; drop it too.
+  // Main's typed refusals arrive with their class name; drop it too.
   return unwrapIpcErrorMessage(raw) ?? raw
 }
 
@@ -101,13 +101,6 @@ export function useRuntimeFileListForWorktree({
   const connectionId = operationRoute?.connectionId
   const runtimeEnvironmentId =
     operationOwner.kind === 'runtime' ? operationOwner.environmentId : null
-  const activeTargetStatus = useAppStore((state) =>
-    connectionId ? state.sshConnectionStates.get(connectionId)?.status : undefined
-  )
-  const connectionPending =
-    activeTargetStatus === 'connecting' ||
-    activeTargetStatus === 'deploying-relay' ||
-    activeTargetStatus === 'reconnecting'
   const usesRuntimePathSearch =
     (runtimeEnvironmentId !== null || connectionId !== undefined) && query !== undefined
   const remoteQuery = usesRuntimePathSearch ? query.trim() : ''
@@ -115,7 +108,7 @@ export function useRuntimeFileListForWorktree({
   const includeIgnored = useAppStore((state) => state.settings?.showGitIgnoredFiles ?? true)
   const followSymlinks = useAppStore((state) => state.settings?.followSymlinkedDirectories ?? false)
   const recentKey = JSON.stringify(recentPaths ?? [])
-  const listingKey = `${worktreePath ?? ''}\n${operationOwnerKey}\n${excludeRequest.key}\n${includeIgnored}\n${followSymlinks}\n${activeTargetStatus ?? ''}`
+  const listingKey = `${worktreePath ?? ''}\n${operationOwnerKey}\n${excludeRequest.key}\n${includeIgnored}\n${followSymlinks}`
   // Why: a capped listing can omit matches, so only then pay for a host scan per query.
   const hostNameFilter =
     hostFilterWhenCapped &&
@@ -300,7 +293,7 @@ export function useRuntimeFileListForWorktree({
 
   return {
     files: currentListing.files,
-    loading: loading || connectionPending,
+    loading,
     loadError,
     truncated: currentListing.truncated,
     recentError: currentListing.recentError,

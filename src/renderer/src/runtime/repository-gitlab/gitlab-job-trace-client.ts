@@ -4,7 +4,10 @@ import {
   gitLabJobTraceToCheckRunDetails
 } from '../../../../shared/source-control/checks/gitlab/gitlab-job-trace-check-details'
 import type { GitLabProjectRef } from '../../../../shared/gitlab/gitlab-types'
-import type { PRCheckDetail, PRCheckRunDetails } from '../../../../shared/github/checks/check-types'
+import type {
+  PRCheckDetail,
+  PRCheckRunDetails
+} from '../../../../shared/source-control/hosted-review/check-types'
 import { gitLabApiFor, JOB_TRACE_TIMEOUT_MS } from './gitlab-owner-api'
 import { withGitLabIpcTimeout } from './gitlab-ipc-timeout'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'

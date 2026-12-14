@@ -41,8 +41,7 @@ export function bindTabTerminalPanesInSession(
     for (const row of rows) {
       const layout = (layouts ?? session.terminalLayoutsByTabId)?.[row.id]
       const leafId = soleUnboundLeafId(layout)
-      const relayId = session.remoteSessionIdsByTabId?.[row.id]
-      const named = [relayId, isSshWorkspace(key) ? undefined : row.ptyId].filter(
+      const named = [isSshWorkspace(key) ? undefined : row.ptyId].filter(
         (ptyId): ptyId is string => typeof ptyId === 'string' && ptyId !== '' && !bound.has(ptyId)
       )
       if (!layout || !leafId || named.length === 0) {
@@ -80,9 +79,7 @@ function repairRestoredSessions(state: PersistedState, repair: SessionRepair): P
         Object.entries(state.workspaceSessionsByHostId).map(([hostId, session]) => {
           const kind = parseExecutionHostId(hostId)?.kind
           const repaired =
-            session && kind !== 'runtime'
-              ? repair(session, kind === 'ssh' ? () => true : sshRepoWorkspace)
-              : session
+            session && kind !== 'runtime' ? repair(session, sshRepoWorkspace) : session
           hostSessionsChanged ||= repaired !== session
           return [hostId, repaired]
         })

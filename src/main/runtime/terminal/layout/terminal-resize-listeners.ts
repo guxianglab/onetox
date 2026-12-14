@@ -25,7 +25,7 @@ import { parseWorkerTerminalHostScope } from '../../../../shared/orchestration/w
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId,
+  UNRESOLVED_OWNER_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
@@ -84,8 +84,9 @@ export abstract class OrcaRuntimeWithSubscribeToTerminalResize extends OrcaRunti
     if (!hostScope) {
       return 'unverifiable'
     }
-    const hostId =
-      hostScope.kind === 'ssh' ? toSshExecutionHostId(hostScope.targetId) : LOCAL_EXECUTION_HOST_ID
+    // The removed `ssh:` scope names no served host here; the unresolved-owner sentinel matches
+    // no inventory, so exit proof stays unverifiable instead of reading local PTYs.
+    const hostId = hostScope.kind === 'ssh' ? UNRESOLVED_OWNER_HOST_ID : LOCAL_EXECUTION_HOST_ID
     let listing = inventories?.get(hostId) ?? null
     if (!listing) {
       listing = this.listHostInventoryForExitProof(hostId)

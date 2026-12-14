@@ -1,7 +1,6 @@
 /** Scope hosts inside the answering IPC/RPC authority, never a caller-selected authority. Omitted selectors retain the full legacy list. Keep automations for old readers and qualify rows by ID in items without duplicating payloads. */
 
 import type { Automation } from '../automation-definition'
-import type { AutomationUsageSummary } from '../history/automation-usage-summary'
 import type { FolderWorkspaceHost } from '../../folder-workspaces/folder-workspace-execution-host'
 import { getAutomationRunRepoId } from '../history/automation-run-identity'
 import { parseExecutionHostId } from '../../execution-host/execution-host'
@@ -26,7 +25,6 @@ export type AutomationListItemSelector =
 export type AutomationListItem = {
   automationId: string
   selector: AutomationListItemSelector
-  usageSummary?: AutomationUsageSummary | null
 }
 
 export type AutomationListResult = {
@@ -68,7 +66,6 @@ export type AutomationProjectionContext = {
   workspaceHost?: (automation: Automation) => AutomationWorkspaceHost
   /** Registration a generation was allocated to; omitted leaves a re-pin unproven. */
   sshTargetIdForGeneration?: (generation: number) => string | undefined
-  usageSummary?: (automationId: string) => AutomationUsageSummary | null
 }
 
 function orphan(issue: string): AutomationListItemSelector {
@@ -246,12 +243,6 @@ export function projectAutomationList(
       automationId: automation.id,
       selector
     })
-  }
-  // Keep usage lookups after projection, matching the previous staged pipeline's ordering.
-  if (context.usageSummary) {
-    for (const item of items) {
-      item.usageSummary = context.usageSummary(item.automationId)
-    }
   }
   return {
     automations: scopedAutomations,

@@ -161,10 +161,6 @@ test('keeps every host-created CLI terminal on a windowless serve host', async (
     expect((await readClientTerminalStrip(client.page, worktreeId)).sort()).toEqual(
       [toWebTerminalSurfaceTabId(first.tabId), toWebTerminalSurfaceTabId(second.tabId)].sort()
     )
-    expect(
-      await client.getDirectSshAttemptTargetIds(),
-      'the paired client must reach the serve host through the pairing, never a local connection'
-    ).toEqual([])
     expect(clientPageErrors, 'paired client renderer raised an uncaught error').toEqual([])
   } finally {
     await client.dispose()

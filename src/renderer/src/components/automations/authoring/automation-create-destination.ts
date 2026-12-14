@@ -9,10 +9,7 @@ import {
   hostStableKey,
   isSameAutomationOwner
 } from '../../../../../shared/automations/ownership/automation-owner-key'
-import {
-  getRepoSshConnectionId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type {
   AutomationCatalogHydrationEvidence,
@@ -154,10 +151,7 @@ export function automationCreateHostStableKey(hostId: string | null | undefined)
     })
   }
   // A desktop SSH workspace is still desktop-stored; only the selector differs.
-  return hostStableKey({
-    authority: { kind: 'desktop' },
-    selector: host.kind === 'ssh' ? { kind: 'ssh', targetId: host.targetId } : { kind: 'self' }
-  })
+  return hostStableKey({ authority: { kind: 'desktop' }, selector: { kind: 'self' } })
 }
 
 /** Validate new projects against the destination authority’s repo table and fail closed on misses (repo_not_found). Stored rows use the more permissive automationAuthorityPartitionContext because their mirrors may lag. */
@@ -192,8 +186,7 @@ export function automationCreateEligibleProjects<
   const connectionId = selector.kind === 'ssh' ? selector.targetId : null
   return projects.filter(
     (project) =>
-      getRepoSshConnectionId(project) === connectionId &&
-      !automationCreateProjectMismatch(tables, destination, project.id)
+      null === connectionId && !automationCreateProjectMismatch(tables, destination, project.id)
   )
 }
 

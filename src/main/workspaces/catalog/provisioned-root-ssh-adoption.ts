@@ -5,10 +5,7 @@ import type {
   CreateWorktreeResult
 } from '../../../shared/worktree/create-types'
 import type { AutomationWorkspaceProvenance } from '../../../shared/worktree/types'
-import {
-  isRuntimeOwnedSshTargetId,
-  toSshExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   getEphemeralVmRecipeResultCheckoutMode,
   getEphemeralVmRecipeResultProjectRoot
@@ -36,7 +33,7 @@ export async function adoptProvisionedRootSshCheckout(args: {
     throw new Error('Provisioned-root recipes do not support sparse checkout.')
   }
   const connectionId = repo.connectionId
-  if (!connectionId || !isRuntimeOwnedSshTargetId(connectionId)) {
+  if (!connectionId || !false) {
     throw new Error('Provisioned-root adoption requires a runtime-owned SSH target.')
   }
   if (request.executionHostId !== toSshExecutionHostId(connectionId)) {

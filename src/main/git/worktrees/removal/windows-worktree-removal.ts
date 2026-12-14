@@ -3,7 +3,6 @@ import { join, resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { lstat, readdir } from '../../../filesystem/asar-transparent-fs'
 import { removeHostCheckout } from '../../../filesystem/host-tree-removal'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import { CLIENT_REMOVAL_HOME } from '../../../workspaces/removal/worktree-removal-home-guard'
 import {
   assertWorktreeUnlockedForRemoval,
@@ -22,8 +21,8 @@ import { listWorktreeGraphSharedStrict } from '../catalog/worktree-scan-cache'
 import { assertWorktreeCleanForRemoval } from './worktree-removal-preflight'
 import { getErrorCode, type RemoveWorktreeOptions } from '../worktree-operation-options'
 
-export function usesNativeWindowsRemoval(path: string, options: { wslDistro?: string }): boolean {
-  return process.platform === 'win32' && !options.wslDistro && !parseWslPath(path)
+export function usesNativeWindowsRemoval(_path: string, options: { wslDistro?: string }): boolean {
+  return process.platform === 'win32' && !options.wslDistro
 }
 
 export async function nativeWindowsMarkerMissing(

@@ -1,10 +1,7 @@
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { getTerminalTabOwnerWorktreeId } from '@/store/terminals/ownership/terminal-tab-owner-index'
 import type { AppState } from '@/store/types'
-import {
-  aiVaultTitleRequestInputs,
-  type AiVaultTitleRequestInputs
-} from '../history/title-sync/ai-vault-tab-title-request-inputs'
+import { paneConversationInputs, type PaneConversationInputs } from './pane-conversation-inputs'
 import {
   collectDirtyConversationTabs,
   computeWorkspaceOwnerFact,
@@ -96,7 +93,7 @@ export function createAgentPaneConversationIndex<Agent extends AgentType>(
       )
     : null
 
-  let previousInputs: AiVaultTitleRequestInputs | null = null
+  let previousInputs: PaneConversationInputs | null = null
   const byTabId = new Map<string, AgentPaneConversation<Agent>>()
   const tabIdsByWorktreeId = new Map<string, Set<string>>()
   const candidateTabIdsByWorktreeId = new Map<string, Set<string>>()
@@ -222,7 +219,7 @@ export function createAgentPaneConversationIndex<Agent extends AgentType>(
     for (const tabId of candidateTabIds) {
       reconcileTab(state, tabId, sources)
     }
-    previousInputs = aiVaultTitleRequestInputs(state)
+    previousInputs = paneConversationInputs(state)
     if (isColdStart || !previousResolved) {
       return { changed: true, changedTabIds: null }
     }
@@ -259,7 +256,7 @@ export function createAgentPaneConversationIndex<Agent extends AgentType>(
       if (dirty === null) {
         return fullResync(state, false)
       }
-      previousInputs = aiVaultTitleRequestInputs(state)
+      previousInputs = paneConversationInputs(state)
       if (dirty.size === 0) {
         return { changed: false, changedTabIds: EMPTY_STRING_SET }
       }

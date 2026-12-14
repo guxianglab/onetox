@@ -6,7 +6,6 @@ import {
   withoutJoiningLaunchHolder,
   type LaunchHeld
 } from './cli-chat-resume-close-admission'
-import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
 
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
@@ -16,7 +15,6 @@ import { beginStructuredAgentSessionProvisionalLaunch } from '@/lib/agent-sessio
 import { supportsStructuredAgentSessionCliSource } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { waitForPromiseWithSignal } from '../../../../../shared/concurrency/abort-signal-reason'
-import { CLI_CONVERSATION_ADOPTING_AGENTS } from '../../../../../shared/agent-session/view/structured-agent-cli-conversation-adoption'
 import { toHostSessionPaneKey } from '../../../../../shared/workspace-layout/terminal-surface-id'
 import {
   isCliChatResumePaneSettling,
@@ -30,29 +28,10 @@ import {
   reportCliChatResumeFailureInChat,
   reportCliChatResumeTerminalChanged
 } from './cli-chat-resume-feedback'
-import { adoptingAgentOnHost } from '../../right-sidebar/ai-vault/session-actions/ai-vault-session-resume-in-chat-launch'
+import { adoptingAgentOnHost } from './cli-chat-resume-adopting-agent'
+import { changed, keyFor, pending } from './cli-chat-resume-pending'
 
-const pending = new Map<string, { controller: AbortController; source: CliChatResumeSource }>()
-const listeners = new Set<() => void>()
-const changed = () => listeners.forEach((listener) => listener())
-const keyFor = (source: CliChatResumeSource) =>
-  [
-    source.executionHostId,
-    CLI_CONVERSATION_ADOPTING_AGENTS[source.agent],
-    source.providerSessionId
-  ].join('\0')
-const subscribe = (listener: () => void) => {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-export function useCliChatResumePending(source: CliChatResumeSource | null): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => !!source && (pending.has(keyFor(source)) || isCliChatResumePaneSettling(source)),
-    () => false
-  )
-}
+export { useCliChatResumePending } from './cli-chat-resume-pending'
 
 export async function runCliChatResume(
   source: CliChatResumeSource,
@@ -277,7 +256,7 @@ export async function runCliChatResume(
       return
     }
     if (closed) {
-      if (await recoverMissingConversation(result.error, source, chatTabId, target, dropChat)) {
+      if (await recoverMissingConversation(result.error, source, chatTabId)) {
         return
       }
       await reportCliChatResumeFailureInChat(result.error, target, dropChat)

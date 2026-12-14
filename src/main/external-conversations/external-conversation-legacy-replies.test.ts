@@ -8,7 +8,7 @@ it('posts a legacy Slack answer only for the owner’s confirmed DM', () => {
   const link: ExternalConversationLink = {
     ...conversation,
     sessionId: 'chat-1',
-    agent: 'claude',
+    agent: 'opencode',
     paneKey: 'pane',
     bot: { kind: 'bot-chat', botId: 'bot-1' },
     createdAt: 0

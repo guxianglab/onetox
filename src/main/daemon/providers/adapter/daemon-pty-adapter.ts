@@ -10,9 +10,6 @@ import {
 } from '../../protocol/daemon-fenced-kill-request'
 import { emitPtyListeners, createPtyExitPayload } from './daemon-pty-listener-emission'
 import type { DaemonPtyRouterExitEvent } from '../../protocol/daemon-pty-router-events'
-import { logWslPaneDiagnostic } from '../wsl/daemon-wsl-diagnostic-log'
-import { classifyWslBridgeExit, WSL_DISTRO_LOSS_EXIT_CODE } from '../wsl/daemon-wsl-bridge-exit'
-import { isProvenProcessExit } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import { DaemonPtyPreservedHostLoss } from './daemon-pty-preserved-host-loss'
 import type { DaemonPtyAdapterOptions } from './daemon-pty-adapter-options'
 
@@ -28,12 +25,7 @@ import {
 } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import { isUnknownRequestTypeError } from '../../endpoint/identity/daemon-endpoint-errors'
 import type { AutomaticWorkRequestType } from '../../admission/daemon-automatic-work-protocol'
-import type {
-  DaemonAsyncIoHealth,
-  DaemonAsyncIoStatus
-} from '../../../../shared/terminal/daemon/daemon-async-io-health'
-import { observeDaemonAsyncIoHealth } from '../../observability/daemon-async-io-telemetry-event'
-import { sameEndpointIdentity } from '../../endpoint/identity/daemon-endpoint-incarnation'
+import type { DaemonAsyncIoStatus } from '../../../../shared/terminal/daemon/daemon-async-io-health'
 
 export class DaemonPtyAdapter extends DaemonPtyPreservedHostLoss implements IPtyProvider {
   constructor(opts: DaemonPtyAdapterOptions) {
@@ -82,7 +74,6 @@ export class DaemonPtyAdapter extends DaemonPtyPreservedHostLoss implements IPty
     if (!this.client.isConnected()) {
       return { state: 'unverifiable' }
     }
-    const identity = this.client.getDaemonIdentity()
     try {
       const health = await this.client.request<unknown>('asyncIoHealth', undefined, 7_000)
       if (
@@ -95,13 +86,7 @@ export class DaemonPtyAdapter extends DaemonPtyPreservedHostLoss implements IPty
         Number.isFinite(health.pendingMs) &&
         health.pendingMs >= 0
       ) {
-        const result: DaemonAsyncIoHealth = { state: health.state, pendingMs: health.pendingMs }
-        // A reply that crossed a reconnect cannot be attributed to either incarnation.
-        const current = this.client.getDaemonIdentity()
-        if (identity && current && sameEndpointIdentity(identity, current)) {
-          observeDaemonAsyncIoHealth(identity, this.protocolVersion, result)
-        }
-        return result
+        return { state: health.state, pendingMs: health.pendingMs }
       }
     } catch (error) {
       if (isUnknownRequestTypeError(error)) {
@@ -215,27 +200,11 @@ export class DaemonPtyAdapter extends DaemonPtyPreservedHostLoss implements IPty
           })
           operation.exitsBySessionId.set(event.sessionId, exits)
         }
-        const wslDistro = this.wslDistrosBySessionId.get(event.sessionId)
         // Retain raced exits for pending spawns; only this adapter's published incarnation may clear state or notify.
         if (
           currentIncarnationId !== undefined &&
           event.payload.incarnationId !== currentIncarnationId
         ) {
-          // A stale exit may still be a reboot's; the respawn that beat it re-reads its boot id.
-          if (wslDistro) {
-            this.wslBridgeBootIdentity.noteStaleExit(event.sessionId, wslDistro)
-          }
-          return
-        }
-        // Every bridge exit marks a possible stop (unseen to the user; covers poweroff or --shutdown).
-        if (wslDistro) {
-          this.wslBridgeBootIdentity.noteExit(wslDistro)
-        }
-        // A terminate never exits 0 (awin: -1 per bridge pane; `exit`/`exit 0` gave 0): a clean exit is
-        // the user's own, so it closes at once, without the settle wait or classification.
-        if (wslDistro && event.payload.code !== 0 && isProvenProcessExit(event.payload.code)) {
-          const exitAt = performance.now()
-          void this.finishWslBridgeExit(event.sessionId, event.payload, wslDistro, exitAt)
           return
         }
         this.finishExit(event.sessionId, event.payload)
@@ -259,43 +228,6 @@ export class DaemonPtyAdapter extends DaemonPtyPreservedHostLoss implements IPty
     emitPtyListeners(this.exitListeners, (listener) =>
       listener(createPtyExitPayload(sessionId, isHostLoss ? { ...exit, hostLost: true } : exit))
     )
-  }
-
-  /** A bridge pane whose distro went away is host loss: it keeps its tab and restorable history. */
-  private async finishWslBridgeExit(
-    sessionId: string,
-    exit: Omit<DaemonPtyRouterExitEvent, 'id'>,
-    wslDistro: string,
-    exitAt: number
-  ): Promise<void> {
-    const verdict = await classifyWslBridgeExit(wslDistro, exitAt, this.readRunningWslDistros, () =>
-      this.wslBridgeBootIdentity.rebootedSinceSpawn(sessionId, wslDistro)
-    )
-    // Lost, or booted again since the spawn, keeps the tab; an unanswered check reads as an exit.
-    // The code shows a verify run which codes a terminate yields.
-    const probeMs = Math.round(performance.now() - exitAt)
-    logWslPaneDiagnostic(
-      'wsl.bridge-exit',
-      {
-        console: `[pty] WSL bridge exit: ${verdict} (distro ${wslDistro}, code ${exit.code}, probe ${probeMs}ms)`,
-        trace: `[pty] WSL bridge exit: ${verdict} (code ${exit.code}, probe ${probeMs}ms)`
-      },
-      { verdict, code: exit.code, probeMs }
-    )
-    // A spawn that replaced this incarnation meanwhile owns the session now.
-    const current = this.sessionIncarnations.get(sessionId)
-    if (current !== undefined && current !== exit.incarnationId) {
-      return
-    }
-    if (verdict !== 'lost' && verdict !== 'rebooted') {
-      this.finishExit(sessionId, exit)
-      return
-    }
-    this.finishExit(sessionId, {
-      code: WSL_DISTRO_LOSS_EXIT_CODE,
-      incarnationId: exit.incarnationId,
-      hostLost: true
-    })
   }
 
   async getAutomaticWorkStatus(): Promise<AutomaticWorkStatus | null> {

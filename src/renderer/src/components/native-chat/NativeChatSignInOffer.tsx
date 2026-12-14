@@ -1,6 +1,5 @@
 // The Sign in card a bot asks for with `orca bot connectors --offer <source> --sign-in` (and a webhook
-// offer): this computer's own sign-in, or a paired server's, and Continue once the bot's events can
-// reach it.
+// offer): this computer's own sign-in, and Continue once the bot's events can reach it.
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store'
@@ -13,12 +12,6 @@ import {
   botHostLinkReadSince,
   useBotHostLinkReadSinceOpen
 } from '@/lib/bot-host-link-read'
-import { useBotHostVerified } from '@/lib/bot-host-status'
-import {
-  useBotHostOrcaAccountReading,
-  useBotHostOrcaAccountSettled
-} from '@/lib/bot-host-orca-account'
-import { useBotHostOffline } from '@/lib/bot-host-views'
 import type { Bot } from '../../../../shared/bot-types'
 import {
   CONNECTOR_OFFER_NAMES,
@@ -28,8 +21,6 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 import { OrcaCloudSignInLine } from '../bots/orca-cloud-sign-in'
 import { readOrcaCloudSignedOut, useOrcaCloudNeedsSignIn } from '../bots/orca-cloud-signed-out'
 import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
-import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
-import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { useNativeChatOffer } from './NativeChatOfferActions'
 
 type SignInOfferProps = { bot: Bot; offer: ConnectorOffer; messageId: string }
@@ -157,67 +148,5 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
 }
 
 export function notReaching(name: string, t: Translate): string {
-  return t('bots.host.notice.notReaching', 'Slack, Linear and GitHub aren’t reaching {{name}}.', {
-    name
-  })
-}
-
-// Why the bot asks, for a server: its own sign-in, which the owner starts from here.
-function serverSignInReason(offer: ConnectorOffer, host: string, t: Translate): string {
-  return offer.source === 'webhook'
-    ? t(
-        'bots.cloudSignIn.webhooksHostChat',
-        'Webhooks need {{host}} signed in to Orca Cloud. I’ll make it once it is.',
-        { host }
-      )
-    : t(
-        'bots.cloudSignIn.eventsHostChat',
-        '{{source}} events need {{host}} signed in to Orca Cloud. I’ll save this rule once it is.',
-        { source: CONNECTOR_OFFER_NAMES[offer.source], host }
-      )
-}
-
-/**
- * A server bot's Sign in card: the server's own sign-in, never this desktop's. Signed in only once the
- * verified server says so and its link to Orca Cloud takes it; a server whose state isn't known yet
- * keeps its own line.
- */
-export function ServerSignInOffer({
-  bot,
-  offer,
-  messageId,
-  fallback
-}: SignInOfferProps & { fallback: string }): React.JSX.Element {
-  const t = useTranslate()
-  const host = useBotHostLabel(bot.hostId)
-  const verified = useBotHostVerified(bot.hostId)
-  const settled = useBotHostOrcaAccountSettled(bot.hostId)
-  const { state, account, connector } = useServerNoticeState(bot.hostId, bot)
-  const answering = useNativeChatOffer(bot.id, messageId)
-  const offline = useBotHostOffline(bot.hostId)
-  const reading = useBotHostOrcaAccountReading(bot.hostId)
-  const linkRead = useBotHostLinkReadSinceOpen(bot.hostId, refreshBotHost).fresh
-  // Only positive proof, read now: a live, verified server signed in, and its link to Orca Cloud read
-  // since this card opened and saying ok. Having told the bot once proves nothing about it since.
-  const ready =
-    verified &&
-    settled &&
-    !reading &&
-    linkRead &&
-    !offline &&
-    state === null &&
-    account?.state === 'signed-in' &&
-    connector === 'ok'
-  if (host && ready) {
-    return <SignedInRow answering={answering} />
-  }
-  if (host && state) {
-    return (
-      <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-        <p>{serverSignInReason(offer, host, t)}</p>
-        <BotConnectorsHostNotice bot={bot} />
-      </div>
-    )
-  }
-  return <p className="text-sm text-chat-foreground-faint">{fallback}</p>
+  return t('bots.host.notice.notReaching', 'Orca Cloud isn’t reaching {{name}}.', { name })
 }

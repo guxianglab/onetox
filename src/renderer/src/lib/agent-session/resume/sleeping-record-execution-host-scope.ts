@@ -3,8 +3,7 @@ import {
   getRepoExecutionHostId,
   parseExecutionHostId,
   toSshExecutionHostId,
-  toRuntimeExecutionHostId,
-  type ExecutionHostId
+  toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 
@@ -27,7 +26,7 @@ import type { WorktreeRuntimeOwnerState } from '../../workspace/ownership/worktr
 /** Session locators are machine-scoped, while merged records/current-catalog routes can disagree with capture ownership. Block only known host disagreement; unknown legacy evidence must not strand resumes. Preserve four unknowns: undefined means unstamped (#9030); null means local or paired runtime and only excludes SSH; runtime:* relabels host/nested-SSH workspaces and proves no machine; null current owner means unhydrated catalog, never authoritative local. Wrong-host resume can fork irrecoverably, so preserve records and avoid guessing from routing defaults. This decision differs from workspace-session-terminal-buffers, where refusing unknown capture would lose the only scrollback copy. */
 export function agentResumeOriginNamesAnotherExecutionHost(
   originConnectionId: string | null | undefined,
-  currentExecutionHostId: ExecutionHostId | null | undefined
+  currentExecutionHostId: string | null | undefined
 ): boolean {
   if (originConnectionId === undefined) {
     return false
@@ -39,9 +38,6 @@ export function agentResumeOriginNamesAnotherExecutionHost(
   const currentHost = parseExecutionHostId(currentExecutionHostId)
   if (!currentHost || currentHost.kind === 'runtime') {
     return false
-  }
-  if (currentHost.kind === 'ssh') {
-    return originTargetId === null || toSshExecutionHostId(originTargetId) !== currentHost.id
   }
   return originTargetId !== null
 }
@@ -63,7 +59,7 @@ type SleepingRecordOwnerState = WorktreeRuntimeOwnerState & FolderWorkspaceRunti
 function currentExecutionHostIdForRecord(
   record: SleepingAgentSessionRecord,
   state: SleepingRecordOwnerState
-): ExecutionHostId | null {
+): string | null {
   const worktreeId = record.worktreeId
   if (worktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
     return 'local'
@@ -122,10 +118,11 @@ function currentExecutionHostIdForRecord(
 }
 
 // Compare records’ own workspace owners, never focus/routing defaults; unknown ownership stays unknown.
+// Legacy connection stamps keep their `ssh:` spelling as comparison keys only (never dialable).
 function ownerExecutionHostIdForRecord(
   record: SleepingAgentSessionRecord,
   state: SleepingRecordOwnerState
-): ExecutionHostId | null {
+): string | null {
   const workspaceScope = parseWorkspaceKey(record.worktreeId)
   if (workspaceScope?.type === 'folder') {
     const folder = findFolderWorkspaceOwner(state, workspaceScope.folderWorkspaceId)
@@ -154,7 +151,7 @@ function ownerExecutionHostIdForRecord(
 function resolveSleepingRecordMachine(
   record: SleepingAgentSessionRecord,
   state: SleepingRecordOwnerState
-): ExecutionHostId | null {
+): string | null {
   const host = ownerExecutionHostIdForRecord(record, state)
   if (host && parseExecutionHostId(host)?.kind !== 'runtime') {
     return host

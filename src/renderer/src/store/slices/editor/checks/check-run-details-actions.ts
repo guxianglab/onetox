@@ -5,7 +5,6 @@ import {
   buildCheckRunDetailsTabId,
   createCheckRunDetailsRequestId,
   getCheckRunDetailsTabLabel,
-  isSameGitHubRepository,
   type CheckRunDetailsTabPatch
 } from '@/components/editor/check-details/actions/check-run-details-tab'
 import { isSameGitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-project-ref'
@@ -56,7 +55,6 @@ export function createCheckRunDetailsActions(
         return s
       }
       // Async sidebar project lookup must not clear a previously known MR ref.
-      const githubRepository = state.githubRepository ?? current.githubRepository ?? null
       const gitlabProjectRef = state.gitlabProjectRef ?? current.gitlabProjectRef ?? null
       const nextCheckRunDetails: OpenCheckRunDetailsState = {
         contextKey,
@@ -65,7 +63,6 @@ export function createCheckRunDetailsActions(
         details: state.details,
         loading: state.loading,
         error: state.error,
-        githubRepository,
         gitlabProjectRef
       }
       if (
@@ -76,7 +73,6 @@ export function createCheckRunDetailsActions(
         current.loading === nextCheckRunDetails.loading &&
         current.error === nextCheckRunDetails.error &&
         current.details === nextCheckRunDetails.details &&
-        isSameGitHubRepository(current.githubRepository ?? null, githubRepository) &&
         isSameGitLabProjectRef(current.gitlabProjectRef ?? null, gitlabProjectRef)
       ) {
         return s
@@ -114,7 +110,6 @@ export function createCheckRunDetailsActions(
         details: state.details,
         loading: state.loading,
         error: state.error,
-        githubRepository: state.githubRepository ?? null,
         gitlabProjectRef: state.gitlabProjectRef ?? null
       }
       let accepted:
@@ -276,17 +271,7 @@ export function createCheckRunDetailsActions(
               // Why: a fork MR's job lives in the source project, not the repo's own.
               projectRef: checkRunDetails.gitlabProjectRef ?? null
             })
-          : await get().fetchPRCheckDetails(
-              repo.path,
-              {
-                checkRunId: check.checkRunId,
-                workflowRunId: check.workflowRunId,
-                checkName: check.name,
-                url: check.url,
-                prRepo: checkRunDetails.githubRepository ?? null
-              },
-              { repoId: repo.id, repoOwnerExecutionHostId }
-            )
+          : null
         patch({
           details,
           loading: false,

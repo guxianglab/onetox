@@ -11,8 +11,8 @@ import type {
 import type { AgentDedicatedChoices } from '../../../../../../../shared/agent-launch/choices/agent-launch-choices'
 import type { AgentSessionModelCatalogResult } from '../../../../../../../shared/agent-session/agent-session-wire'
 
-// Grok's ACP listing reports its levels highest-first; the fixtures feed that order as-is.
-const GROK_EFFORTS = [
+// OPENCODE's ACP listing reports its levels highest-first; the fixtures feed that order as-is.
+const OPENCODE_EFFORTS = [
   { value: 'xhigh', label: 'Extra High', description: 'Maximum reasoning for the hardest tasks.' },
   { value: 'high', label: 'High', description: 'Thorough reasoning and quality. Recommended.' },
   { value: 'medium', label: 'Medium', description: 'Strong quality with a faster turnaround.' },
@@ -29,10 +29,10 @@ const SNAPSHOT: SessionOptionDescriptor[] = [
     valueSource: 'applied',
     kind: {
       type: 'select',
-      currentValue: 'grok-4.7',
+      currentValue: 'OPENCODE-4.7',
       choices: [
-        { value: 'grok-4.7', label: 'Grok 4.7' },
-        { value: 'grok-4.6', label: 'Grok 4.6' }
+        { value: 'OPENCODE-4.7', label: 'OPENCODE 4.7' },
+        { value: 'OPENCODE-4.6', label: 'OPENCODE 4.6' }
       ]
     }
   },
@@ -43,13 +43,13 @@ const SNAPSHOT: SessionOptionDescriptor[] = [
     transport: 'agent-session',
     settable: true,
     valueSource: 'applied',
-    kind: { type: 'select', currentValue: 'high', choices: GROK_EFFORTS }
+    kind: { type: 'select', currentValue: 'high', choices: OPENCODE_EFFORTS }
   }
 ]
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 250))
 
-export const grokComposerPicker = defineFixture({
+export const OPENCODEComposerPicker = defineFixture({
   width: 420,
   render: () => (
     <div className="flex min-h-[360px] items-end bg-background p-4">
@@ -74,20 +74,20 @@ export const grokComposerPicker = defineFixture({
   }
 })
 
-const GROK_MODELS = [
+const OPENCODE_MODELS = [
   {
-    id: 'grok-4.7',
-    label: 'Grok 4.7',
+    id: 'OPENCODE-4.7',
+    label: 'OPENCODE 4.7',
     isDefault: true,
-    efforts: GROK_EFFORTS,
+    efforts: OPENCODE_EFFORTS,
     defaultEffort: 'high'
   }
 ]
 
-const GROK_ENTRY: AgentPickerEntry = {
-  agent: 'grok',
-  label: 'Grok',
-  rows: [{ kind: 'cli', agent: 'grok', chat: true }],
+const OPENCODE_ENTRY: AgentPickerEntry = {
+  agent: 'opencode',
+  label: 'opencode',
+  rows: [{ kind: 'cli', agent: 'opencode', chat: true }],
   surfaces: ['chat', 'terminal'],
   defaultSurface: 'chat',
   terminal: {},
@@ -96,16 +96,16 @@ const GROK_ENTRY: AgentPickerEntry = {
     origin: 'probe',
     fetchedAt: 1,
     listingNamesConfiguredModel: true,
-    models: GROK_MODELS
+    models: OPENCODE_MODELS
   },
   catalogRead: 'settled'
 }
 
-function GrokLaunchField(): React.JSX.Element {
+function OPENCODELaunchField(): React.JSX.Element {
   const [draft, setDraft] = useState<AgentPickerDraft>({
-    agent: 'grok',
+    agent: 'opencode',
     surface: 'chat',
-    choices: { model: 'grok-4.7', options: { effort: 'high' } }
+    choices: { model: 'OPENCODE-4.7', options: { effort: 'high' } }
   })
   return (
     <div className="min-h-[420px] bg-background p-4">
@@ -113,18 +113,18 @@ function GrokLaunchField(): React.JSX.Element {
         <AgentLaunchPicker
           model={{
             state: 'settled',
-            rows: GROK_ENTRY.rows,
+            rows: OPENCODE_ENTRY.rows,
             detection: {
-              detectedIds: ['grok'],
+              detectedIds: ['opencode'],
               isLoading: false,
               isRefreshing: false,
               detectionFailed: false,
               needsServerUpdate: false,
-              refresh: async () => ['grok']
+              refresh: async () => ['opencode']
             }
           }}
-          entries={[GROK_ENTRY]}
-          agent="grok"
+          entries={[OPENCODE_ENTRY]}
+          agent="opencode"
           value={draft}
           onPick={(_agent, next) => next && setDraft(next)}
         />
@@ -140,28 +140,28 @@ const openLaunchPicker = async () => {
   await settle()
 }
 
-export const grokLaunchPicker = defineFixture({
+export const OPENCODELaunchPicker = defineFixture({
   width: 460,
-  render: () => <GrokLaunchField />,
+  render: () => <OPENCODELaunchField />,
   interact: openLaunchPicker
 })
 
-const GROK_LIVE: AgentSessionModelCatalogResult = {
+const OPENCODE_LIVE: AgentSessionModelCatalogResult = {
   origin: 'probe',
   fetchedAt: 1,
-  models: GROK_MODELS
+  models: OPENCODE_MODELS
 }
 
 // A saved level the listing omits (Medium here) is appended to the menu.
-const GROK_LIVE_WITHOUT_MEDIUM: AgentSessionModelCatalogResult = {
-  ...GROK_LIVE,
-  models: GROK_MODELS.map((model) => ({
+const OPENCODE_LIVE_WITHOUT_MEDIUM: AgentSessionModelCatalogResult = {
+  ...OPENCODE_LIVE,
+  models: OPENCODE_MODELS.map((model) => ({
     ...model,
     efforts: model.efforts.filter((effort) => effort.value !== 'medium')
   }))
 }
 
-function GrokSettingsEffort(props: {
+function OPENCODESettingsEffort(props: {
   initial: AgentDedicatedChoices
   live: AgentSessionModelCatalogResult
 }): React.JSX.Element {
@@ -169,7 +169,7 @@ function GrokSettingsEffort(props: {
   return (
     <div className="min-h-[300px] w-[360px] bg-background p-4">
       <AgentChoiceControls
-        agent="grok"
+        agent="opencode"
         value={value}
         liveCatalog={props.live}
         layout="rows"
@@ -189,18 +189,18 @@ const openLastMenu = async () => {
   await settle()
 }
 
-export const grokSettingsEffortMenu = defineFixture({
+export const OPENCODESettingsEffortMenu = defineFixture({
   width: 400,
-  render: () => <GrokSettingsEffort initial={{ model: 'grok-4.7' }} live={GROK_LIVE} />,
+  render: () => <OPENCODESettingsEffort initial={{ model: 'OPENCODE-4.7' }} live={OPENCODE_LIVE} />,
   interact: openLastMenu
 })
 
-export const grokSettingsSavedEffortMenu = defineFixture({
+export const OPENCODESettingsSavedEffortMenu = defineFixture({
   width: 400,
   render: () => (
-    <GrokSettingsEffort
+    <OPENCODESettingsEffort
       initial={{ options: { effort: 'medium' } }}
-      live={GROK_LIVE_WITHOUT_MEDIUM}
+      live={OPENCODE_LIVE_WITHOUT_MEDIUM}
     />
   ),
   interact: openLastMenu

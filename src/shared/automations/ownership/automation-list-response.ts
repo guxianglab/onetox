@@ -1,7 +1,6 @@
 /** Validate scoped ownership instead of casting legacy authority-wide rows into one host. Drop/count malformed rows individually; duplicate IDs and mismatched selectors cannot establish ownership or become Self. */
 
 import type { Automation } from '../automation-definition'
-import type { AutomationUsageSummary } from '../history/automation-usage-summary'
 import {
   automationSelectorMatchesScope,
   type AutomationListItem,
@@ -31,27 +30,6 @@ function parseAutomation(value: unknown): Automation | null {
   return isRecord(value) && typeof value.id === 'string' && value.id.length > 0
     ? (value as Automation)
     : null
-}
-
-const USAGE_SUMMARY_FIELDS = [
-  'knownRuns',
-  'unavailableRuns',
-  'inputTokens',
-  'outputTokens',
-  'cacheTokens',
-  'reasoningOutputTokens',
-  'totalTokens'
-] as const
-
-function parseUsageSummary(value: unknown): AutomationUsageSummary | null {
-  if (!isRecord(value)) {
-    return null
-  }
-  if (!USAGE_SUMMARY_FIELDS.every((field) => typeof value[field] === 'number')) {
-    return null
-  }
-  const cost = value.estimatedCostUsd
-  return cost === null || typeof cost === 'number' ? (value as AutomationUsageSummary) : null
 }
 
 function parseSelector(value: unknown): AutomationListItemSelector | null {
@@ -104,8 +82,7 @@ function parseItems(raw: readonly unknown[]): ParsedItems {
     }
     byId.set(automationId, {
       automationId,
-      selector,
-      usageSummary: parseUsageSummary((entry as { usageSummary?: unknown }).usageSummary)
+      selector
     })
   }
   return { byId, invalidRows }

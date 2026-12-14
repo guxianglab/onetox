@@ -6,7 +6,6 @@ import {
 } from '../../../../shared/worktree/hosted-review/hosted-review-links'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
-import { isWslMoveWorktreeBlocked } from '../../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import { worktreeRowTarget } from '../../../persistence/host-qualified-worktree-meta'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { findAgentSwitchBlocker, type AgentSwitchRow } from './branch-switch-agent-blocker'
@@ -137,7 +136,7 @@ export function createBranchSwitchHost<P extends ConnectedPty>(
       const store = sources.getStore()
       try {
         const target = store ? worktreeRowTarget(store, worktree) : undefined
-        if (!store || !target || isWslMoveWorktreeBlocked(target.id, target.hostId)) {
+        if (!store || !target) {
           throw new Error('no metadata owner')
         }
         // Read the row this write targets; the unqualified getter may return a same-id twin's.

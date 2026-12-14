@@ -1,10 +1,7 @@
 import { useAppStore } from '@/store/index'
 import { getKnownExecutionHostIdForWorktree } from '../../workspace/ownership/worktree-runtime-owner'
 import { runtimeEnvironmentIdForWorkspaceOwner } from '../../workspace/ownership/resolve-owner'
-import {
-  parseExecutionHostId,
-  toRuntimeExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { writeWorkspaceFileDragSourceIfResolved } from './workspace-file-drag'
 
 /** Source-control rows list the live workspace, so the owner is resolved now
@@ -29,6 +26,6 @@ export function writeWorkspaceFileDragSourceForWorkspace(
     dataTransfer,
     workspaceId,
     sourceExecutionHostId,
-    parseExecutionHostId(executionHostId)?.kind === 'ssh' ? runtimeEnvironmentId : undefined
+    undefined
   )
 }

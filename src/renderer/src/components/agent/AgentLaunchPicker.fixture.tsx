@@ -17,14 +17,13 @@ import type { AgentSessionModelOption } from '../../../../shared/agent-session/o
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 
 const level = (value: string, label: string) => ({ value, label })
-const CLAUDE_EFFORTS = [
+const DSH_EFFORTS = [
   level('low', 'Low'),
   level('medium', 'Medium'),
   level('high', 'High'),
   level('xhigh', 'Extra high'),
   level('max', 'Max')
 ]
-const CODEX_EFFORTS = CLAUDE_EFFORTS.slice(0, 4)
 
 function model(
   id: string,
@@ -60,37 +59,15 @@ function entry(
   }
 }
 
-const claudeModels = [
-  model('claude-opus-5-5', 'Opus 5.5', CLAUDE_EFFORTS, {
-    isDefault: true,
-    supportsFastMode: true
-  }),
-  model('claude-sonnet-5-5', 'Sonnet 5.5', CLAUDE_EFFORTS, { supportsFastMode: true }),
-  model('claude-fable-5', 'Fable 5', CLAUDE_EFFORTS),
-  model('claude-haiku-5-5', 'Haiku 5.5', CLAUDE_EFFORTS.slice(0, 3))
+const dshModels = [
+  model('deepseek-chat', 'DeepSeek Chat', DSH_EFFORTS, { isDefault: true }),
+  model('deepseek-reasoner', 'DeepSeek Reasoner', DSH_EFFORTS)
 ]
-const fastTier = [{ value: 'fast', label: 'Fast' }]
-const codexModels = [
-  ['gpt-6.1-sol', 'GPT-6.1-Sol'],
-  ['gpt-6.1-terra', 'GPT-6.1-Terra'],
-  ['gpt-6-astra', 'GPT-6-Astra'],
-  ['gpt-6-luna', 'GPT-6-Luna'],
-  ['gpt-6-sol', 'GPT-6-Sol'],
-  ['gpt-5.6-sol', 'GPT-5.6-Sol'],
-  ['gpt-5.6-terra', 'GPT-5.6-Terra'],
-  ['gpt-5.6-luna', 'GPT-5.6-Luna'],
-  ['gpt-5.5', 'GPT-5.5']
-].map(([id, label], index) =>
-  model(id, label, CODEX_EFFORTS, { isDefault: index === 0, serviceTiers: fastTier })
-)
 
 const ENTRIES: AgentPickerEntry[] = [
-  entry('claude', 'Claude', ['chat', 'terminal'], claudeModels),
-  entry('claude-agent-teams', 'Claude agent teams', ['terminal'], claudeModels),
-  entry('codex', 'Codex', ['chat', 'terminal'], codexModels),
-  entry('grok', 'Grok', ['terminal']),
+  entry('opencode2', 'OpenCode 2', ['chat', 'terminal']),
   entry('opencode', 'OpenCode', []),
-  entry('gemini', 'Gemini', ['terminal'])
+  entry('dsh', 'DeepSeek Harness', ['chat', 'terminal'], dshModels)
 ]
 
 function menuModel(entries: AgentPickerEntry[]): NewTabAgentMenuModel {
@@ -114,7 +91,7 @@ const MODEL = menuModel(ENTRIES)
 const FAILED_ENTRIES: AgentPickerEntry[] = [
   ENTRIES[0],
   {
-    ...entry('antigravity', 'Antigravity', ['chat', 'terminal']),
+    ...entry('opencode', 'OpenCode', ['chat', 'terminal']),
     catalogRead: 'failed',
     ownerKey: 'fixture'
   }
@@ -122,11 +99,11 @@ const FAILED_ENTRIES: AgentPickerEntry[] = [
 
 function HandOffField({ entries = ENTRIES }: { entries?: AgentPickerEntry[] }): React.JSX.Element {
   const [pick, setPick] = useState<{ agent: TuiAgent; draft?: AgentPickerDraft }>({
-    agent: 'claude',
+    agent: 'dsh',
     draft: {
-      agent: 'claude',
+      agent: 'dsh',
       surface: 'terminal',
-      choices: { model: 'claude-opus-5-5', options: { effort: 'medium' } }
+      choices: { model: 'deepseek-chat', options: { effort: 'medium' } }
     }
   })
   return (
@@ -164,22 +141,10 @@ const openDropdown = async () => {
   await settle()
 }
 
-export const dropdownClaude = defineFixture({
+export const dropdownDsh = defineFixture({
   width: 460,
   render: () => <HandOffField />,
   interact: openDropdown
-})
-
-export const dropdownCodexMoreModels = defineFixture({
-  width: 460,
-  render: () => <HandOffField />,
-  interact: async () => {
-    await openDropdown()
-    click('[role="tab"][aria-label="Codex"]')
-    await settle()
-    click('[cmdk-item][data-value="__legacy__"]')
-    await settle()
-  }
 })
 
 export const dropdownNotInstalled = defineFixture({
@@ -197,40 +162,35 @@ export const dropdownModelsFailed = defineFixture({
   render: () => <HandOffField entries={FAILED_ENTRIES} />,
   interact: async () => {
     await openDropdown()
-    click('[role="tab"][aria-label="Antigravity"]')
+    click('[role="tab"][aria-label="OpenCode"]')
     await settle()
   }
 })
 
-const AGY_LEVELS = [level('low', 'low'), level('medium', 'medium'), level('high', 'high')]
-// Rows a live agy chat reported, kept beside a shorter `agy models` run; Refresh lists again.
-const AGY_ENTRIES: AgentPickerEntry[] = [
+// Rows a live DSH chat reported, kept beside a shorter CLI listing; Refresh lists again.
+const DSH_REFRESH_ENTRIES: AgentPickerEntry[] = [
   ENTRIES[0],
   {
     ...entry(
-      'antigravity',
-      'Antigravity',
+      'dsh',
+      'DeepSeek Harness',
       ['chat', 'terminal'],
       [
-        ['gemini-4-neon', 'Gemini 4 Neon'],
-        ['gemini-4-argon', 'Gemini 4 Argon'],
-        ['gemini-4-hydrogen', 'Gemini 4 Hydrogen'],
-        ['gemini-3.8-flash', 'Gemini 3.8 Flash'],
-        ['claude-opus-5-5', 'Claude Opus 5.5'],
-        ['claude-sonnet-5-5', 'Claude Sonnet 5.5'],
-        ['gpt-oss-120b-medium', 'GPT-OSS 120B (Medium)']
-      ].map(([id, label]) => model(id, label, id.startsWith('gpt') ? [] : AGY_LEVELS))
+        ['deepseek-chat', 'DeepSeek Chat'],
+        ['deepseek-reasoner', 'DeepSeek Reasoner'],
+        ['deepseek-lite', 'DeepSeek Lite']
+      ].map(([id, label]) => model(id, label, DSH_EFFORTS))
     ),
     ownerKey: 'fixture'
   }
 ]
 
-export const dropdownAntigravityRefresh = defineFixture({
+export const dropdownDshRefresh = defineFixture({
   width: 460,
-  render: () => <HandOffField entries={AGY_ENTRIES} />,
+  render: () => <HandOffField entries={DSH_REFRESH_ENTRIES} />,
   interact: async () => {
     await openDropdown()
-    click('[role="tab"][aria-label="Antigravity"]')
+    click('[role="tab"][aria-label="DeepSeek Harness"]')
     await settle()
   }
 })
@@ -250,8 +210,8 @@ export const dropdownChatInSubfolder = defineFixture({
   render: () => (
     <HandOffField
       entries={[
-        chatInSubfolder('claude', 'Claude', claudeModels),
-        chatInSubfolder('codex', 'Codex', codexModels)
+        chatInSubfolder('dsh', 'DeepSeek Harness', dshModels),
+        chatInSubfolder('opencode2', 'OpenCode 2', [])
       ]}
     />
   ),
@@ -267,7 +227,7 @@ export const dropdownSearch = defineFixture({
     if (input) {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(
         input,
-        'gpt 6'
+        'reasoner'
       )
       input.dispatchEvent(new Event('input', { bubbles: true }))
     }
@@ -283,7 +243,7 @@ export const dropdownWithBlankTerminal = defineFixture({
         <AgentLaunchPicker
           model={MODEL}
           entries={ENTRIES}
-          agent="codex"
+          agent="dsh"
           emptyLabel="Blank Terminal"
           onSelectBlankTerminal={() => {}}
           onPick={() => {}}
@@ -341,26 +301,26 @@ export const newTabSubmenu = defineFixture({
   width: 760,
   render: () => <NewTabMenu />,
   interact: async () => {
-    click('[aria-label="Configure Claude"]')
+    click('[aria-label="Configure DeepSeek Harness"]')
     await settle()
   }
 })
 
-export const newTabSubmenuCodex = defineFixture({
+export const newTabSubmenuOpencode2 = defineFixture({
   width: 760,
   render: () => <NewTabMenu />,
   interact: async () => {
-    click('[aria-label="Configure Codex"]')
+    click('[aria-label="Configure OpenCode 2"]')
     await settle()
   }
 })
 
-/** Antigravity's card at full height: models, effort, prompt and both Launch buttons. */
-export const newTabSubmenuAntigravity = defineFixture({
+/** DeepSeek Harness's card at full height: models, effort, prompt and both Launch buttons. */
+export const newTabSubmenuDsh = defineFixture({
   width: 760,
-  render: () => <NewTabMenu entries={[...ENTRIES.slice(0, 3), AGY_ENTRIES[1]]} />,
+  render: () => <NewTabMenu entries={[...ENTRIES.slice(0, 2), DSH_REFRESH_ENTRIES[1]]} />,
   interact: async () => {
-    click('[aria-label="Configure Antigravity"]')
+    click('[aria-label="Configure DeepSeek Harness"]')
     await composerLoaded()
   }
 })
@@ -368,9 +328,9 @@ export const newTabSubmenuAntigravity = defineFixture({
 /** A short window caps the card: the model list gives up room, the Launch row keeps its padding. */
 export const newTabSubmenuShortWindow = defineFixture({
   width: 760,
-  render: () => <NewTabMenu entries={[...ENTRIES.slice(0, 3), AGY_ENTRIES[1]]} />,
+  render: () => <NewTabMenu entries={[...ENTRIES.slice(0, 2), DSH_REFRESH_ENTRIES[1]]} />,
   interact: async () => {
-    click('[aria-label="Configure Antigravity"]')
+    click('[aria-label="Configure DeepSeek Harness"]')
     await composerLoaded()
     const card = document.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
     card?.style.setProperty('max-height', '320px')
@@ -378,15 +338,15 @@ export const newTabSubmenuShortWindow = defineFixture({
   }
 })
 
-/** No agent is ready, so the list holds the ones to install: Antigravity's chat offers to. */
+/** No agent is ready, so the list holds the ones to install: OpenCode 2's chat offers to. */
 export const newTabSetupChat = defineFixture({
   width: 320,
   render: () => (
     <NewTabMenu
       entries={[
         {
-          ...entry('antigravity', 'Antigravity', ['chat']),
-          rows: [{ kind: 'chat', agent: 'antigravity', setup: true }],
+          ...entry('opencode2', 'OpenCode 2', ['chat']),
+          rows: [{ kind: 'chat', agent: 'opencode2', setup: true }],
           defaultSurface: 'chat'
         }
       ]}
@@ -394,38 +354,20 @@ export const newTabSetupChat = defineFixture({
   )
 })
 
-// Codex's widest effort row: every level it can advertise, then Fast.
-const CODEX_ALL_EFFORTS = [level('minimal', 'Minimal'), ...CLAUDE_EFFORTS, level('ultra', 'Ultra')]
-const WIDEST_ENTRIES = ENTRIES.map((row) =>
-  row.agent === 'codex'
-    ? entry(
-        'codex',
-        'Codex',
-        ['chat', 'terminal'],
-        [
-          model('gpt-6.1-sol', 'GPT-6.1-Sol', CODEX_ALL_EFFORTS, {
-            isDefault: true,
-            serviceTiers: fastTier
-          })
-        ]
-      )
-    : row
-)
-
 /** The Settings › Source control recipe column: a 220px trigger. */
-export const dropdownSettingsRecipeCodex = defineFixture({
+export const dropdownSettingsRecipeDsh = defineFixture({
   width: 460,
   render: () => (
     <div className="min-h-[360px] bg-background p-4">
       <div className="w-[220px]">
         <AgentLaunchPicker
           model={MODEL}
-          entries={WIDEST_ENTRIES}
-          agent="codex"
+          entries={ENTRIES}
+          agent="dsh"
           value={{
-            agent: 'codex',
+            agent: 'dsh',
             surface: 'terminal',
-            choices: { model: 'gpt-6.1-sol', options: { effort: 'xhigh' } }
+            choices: { model: 'deepseek-chat', options: { effort: 'xhigh' } }
           }}
           onPick={() => {}}
         />

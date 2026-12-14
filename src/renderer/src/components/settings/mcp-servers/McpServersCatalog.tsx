@@ -15,7 +15,6 @@ import { ManageButton } from '@/components/bots/apps/BotAppsRows'
 import { BotToolLogo } from '@/components/bots/apps/BotToolAppRow'
 import { matchesAppQuery } from '@/components/bots/apps/bot-app-catalog'
 import type { AppsView } from '@/components/bots/apps/BotAppsChips'
-import { botMcpAppLine } from '../../../../../shared/bots/bot-app-lines'
 import { botMcpAppUrlPlace } from '../../../../../shared/bots/bot-mcp-apps'
 import {
   MCP_SERVER_CATALOG_CATEGORIES,
@@ -27,16 +26,8 @@ import { mcpServerLine, mcpServerTitle } from './mcp-server-words'
 
 export type McpCatalogView = AppsView<McpServerCatalogCategory>
 
-// GitHub and Linear are connectors on bots, with other lines there, so theirs are keyed apart.
 export function mcpCatalogLine(entry: McpServerCatalogEntry, t: Translate): string {
-  switch (entry.id) {
-    case 'github':
-      return t('settings.mcpServers.catalogLine.github', 'Issues, pull requests and code search')
-    case 'linear':
-      return t('settings.mcpServers.catalogLine.linear', 'Read and update issues and projects')
-    default:
-      return botMcpAppLine(entry, t)
-  }
+  return t(`bots.apps.line.${entry.id}`, entry.line)
 }
 
 export function mcpCategoryName(category: McpServerCatalogCategory, t: Translate): string {

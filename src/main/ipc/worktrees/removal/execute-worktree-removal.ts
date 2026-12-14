@@ -41,7 +41,6 @@ import type {
   ArchiveHookSkipped
 } from '../../../../shared/worktree/removal/archive-hook-removal-gate'
 import { gateWorktreeRemovalOnArchiveHook } from '../../../workspaces/removal/worktree-archive-hook-gate'
-import { withWorktreeRemoveStageSpan } from '../../../observability/instrumentation'
 import { cleanupUnusedWorktreePushTargetRemote, notifyWorktreesChanged } from '../worktree-remote'
 import { invalidateAuthorizedRootsCache } from './registered-worktree-roots-cache'
 import { formatWorktreeRemovalError } from '../paths/worktree-logic'
@@ -257,7 +256,7 @@ export async function executeWorktreeRemoval(
     ) {
       archiveHookSkipped = { reason: 'checkout-missing' }
     } else {
-      await withWorktreeRemoveStageSpan('archive_hook', 'local', async () => {
+      await (async () => {
         const result = await runHook(
           'archive',
           canonicalWorktreePath,
@@ -274,7 +273,7 @@ export async function executeWorktreeRemoval(
         if (!archiveHookOverride) {
           archiveHookRan = true
         }
-      })
+      })()
     }
   }
 

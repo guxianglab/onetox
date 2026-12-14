@@ -18,11 +18,6 @@ import {
   computerAwakeSettingsForMode,
   normalizeComputerAwakeMode
 } from '../../../shared/app-lifecycle/computer-awake-mode'
-import {
-  automaticUpdateSettingsForMode,
-  normalizeAutomaticUpdateMode
-} from '../../../shared/updater/automatic-update-mode'
-import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../shared/source-control/gitea-settings'
 import { normalizeDefaultWorktreeHostId } from '../../../shared/execution-host/default-worktree-host'
 import { applySettingsUpdateSideEffects } from './settings-update-side-effects'
@@ -49,22 +44,6 @@ export async function handleSettingsSet(
   delete sanitizedArgs.automaticAccountSwitchHandledCuts
   delete sanitizedArgs.automaticAccountSwitchFloors
   delete sanitizedArgs.automaticAccountSwitchHistory
-  if ('automaticUpdateMode' in sanitizedArgs) {
-    Object.assign(
-      sanitizedArgs,
-      automaticUpdateSettingsForMode(
-        normalizeAutomaticUpdateMode(
-          sanitizedArgs.automaticUpdateMode,
-          sanitizedArgs.automaticUpdates
-        )
-      )
-    )
-  } else if ('automaticUpdates' in sanitizedArgs) {
-    Object.assign(
-      sanitizedArgs,
-      automaticUpdateSettingsForMode(sanitizedArgs.automaticUpdates ? 'auto' : 'notify')
-    )
-  }
   if ('computerAwakeMode' in sanitizedArgs) {
     Object.assign(
       sanitizedArgs,
@@ -90,9 +69,6 @@ export async function handleSettingsSet(
   sanitizeNetworkSettings(args, sanitizedArgs)
   if ('appIcon' in args) {
     sanitizedArgs.appIcon = normalizeAppIconId(args.appIcon)
-  }
-  if ('aiVaultSearch' in args) {
-    sanitizedArgs.aiVaultSearch = resolveAiVaultSearchSettings(args)
   }
   if ('terminalCustomThemes' in args) {
     sanitizedArgs.terminalCustomThemes = normalizeTerminalCustomThemes(args.terminalCustomThemes)
@@ -126,18 +102,6 @@ export async function handleSettingsSet(
   }
   if (args.theme) {
     nativeTheme.themeSource = args.theme
-  }
-  if (sanitizedArgs.browserPasswordsFillRequiresReauth === false) {
-    const { confirmBrowserPasswordOwner } =
-      await import('../../browser-passwords/browser-password-reauth')
-    if (
-      store.getSettings().browserPasswordsFillRequiresReauth !== true ||
-      !(await confirmBrowserPasswordOwner('turn off saved password fill authentication', {
-        always: true
-      }))
-    ) {
-      delete sanitizedArgs.browserPasswordsFillRequiresReauth
-    }
   }
   // No-op UI saves must not inflate settings_changed adoption telemetry.
   const before = store.getSettings()

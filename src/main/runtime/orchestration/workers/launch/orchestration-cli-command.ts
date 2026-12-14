@@ -57,9 +57,7 @@ export function resolveTerminalOrchestrationCliCommand(args: {
 export type OrchestrationCliTarget = {
   cliCommand: OrchestrationCliCommand
   runsOnNativeWindows: boolean
-  /** Present when the target agent is known; absent when unresolved so launch callers can fall back. */
-  runsInAntigravity?: boolean
-  /** Resolved terminal/session agent when known, used to gate Windows pointer sandbox hints. */
+  /** Resolved terminal/session agent when known; absent when unresolved so launch callers can fall back. */
   agent?: string
 }
 
@@ -70,14 +68,9 @@ export function resolveDispatchCliTarget(
   fallbackAgent?: string | null
 ): OrchestrationCliTarget {
   const agent = observedAgent ?? target.agent ?? fallbackAgent ?? undefined
-  const runsInAntigravity =
-    observedAgent != null
-      ? observedAgent === 'antigravity'
-      : (target.runsInAntigravity ?? (fallbackAgent ? fallbackAgent === 'antigravity' : undefined))
   return {
     ...target,
-    ...(agent ? { agent } : {}),
-    ...(runsInAntigravity !== undefined ? { runsInAntigravity } : {})
+    ...(agent ? { agent } : {})
   }
 }
 
@@ -151,7 +144,7 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
     return {
       cliCommand: localOrchestrationCliCommand(),
       runsOnNativeWindows: process.platform === 'win32',
-      ...(agent ? { agent, runsInAntigravity: agent === 'antigravity' } : {})
+      ...(agent ? { agent } : {})
     }
   }
   let pty: RuntimePtyWorktreeRecord | null = null
@@ -184,8 +177,6 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
       (cliCommand === 'orca-dev'
         ? resolveTerminalOrchestrationCliCommand(terminal)
         : cliCommand) === 'orca',
-    ...(terminalAgent
-      ? { agent: terminalAgent, runsInAntigravity: terminalAgent === 'antigravity' }
-      : {})
+    ...(terminalAgent ? { agent: terminalAgent } : {})
   }
 }

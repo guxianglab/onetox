@@ -5,7 +5,6 @@ import type {
   HostOwnedSettings,
   ReportedHostOwnedSettings
 } from '../../../../shared/settings/host-owned-settings'
-import type { VoiceSettings } from '../../../../shared/speech/speech-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   mergeWorkspaceCleanupRulesInput,
@@ -31,7 +30,6 @@ export type RuntimeClientSettings = Pick<
   | 'agentDefaultArgs'
   | 'agentDefaultEnv'
   | 'agentStatusHooksEnabled'
-  | 'claudeSubagentNavigationEnabled'
   | 'terminalCopyTrimsGutter'
   | 'terminalScrollbackRows'
   | 'terminalWordSeparator'
@@ -40,16 +38,12 @@ export type RuntimeClientSettings = Pick<
   | 'visibleTaskProviders'
   | 'defaultRepoSelection'
   | 'defaultLinearTeamSelection'
-  | 'githubProjects'
+  | 'gitlabProjects'
   | 'experimentalNewWorktreeCardStyle'
   | 'experimentalWorktreeCardV2'
   | 'worktreeCardStyleInSettings'
   | 'worktreeCardDetailsRow'
   | 'compactWorktreeCards'
-  | 'minimaxGroupId'
-  | 'minimaxUsageModels'
-  | 'minimaxEndpoint'
-  | 'zcodePlanSite'
   | 'prBotAuthorOverrides'
   | 'worktreeVisibilityDefaults'
   | 'machineName'
@@ -71,8 +65,6 @@ export type RuntimeClientSettings = Pick<
   sourceControlAi: RuntimeClientSourceControlAi
   /** This host's Chat or CLI choice for new agents; null on a headless host nobody set one on. Absent on older hosts. */
   nativeChatDefaults: NativeChatDefaultSettings | null
-  /** Models directory and microphone stay host-private. */
-  voice: Pick<VoiceSettings, 'enabled' | 'sttModel'>
   /** Not `notifications`: older paired browsers merge that key over their own switches. */
   hostNotifications: HostNotificationSettings
   /** Where a phone's Linear account setup goes (the "New projects open on" host); the phone reads it once
@@ -129,7 +121,6 @@ export type RuntimeHostDisplayLabelOverrides = Partial<
 export type RuntimeClientSettingsUpdate = Pick<
   Partial<GlobalSettings>,
   | 'agentStatusHooksEnabled'
-  | 'claudeSubagentNavigationEnabled'
   | 'botsEnabled'
   | 'defaultTuiAgent'
   | 'disabledTuiAgents'
@@ -140,15 +131,11 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'visibleTaskProviders'
   | 'defaultRepoSelection'
   | 'defaultLinearTeamSelection'
-  | 'githubProjects'
+  | 'gitlabProjects'
   | 'experimentalNewWorktreeCardStyle'
   | 'experimentalWorktreeCardV2'
   | 'worktreeCardDetailsRow'
   | 'compactWorktreeCards'
-  | 'minimaxGroupId'
-  | 'minimaxUsageModels'
-  | 'minimaxEndpoint'
-  | 'zcodePlanSite'
   | 'prBotAuthorOverrides'
   | 'worktreeVisibilityDefaults'
   | 'machineName'
@@ -156,7 +143,6 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'nativeChatResumeWorkOnRestart'
   | 'nativeChatQueueFollowUps'
   | 'nativeChatCiResultLines'
-  | 'antigravityChatNaming'
   | 'prAutoRefresh'
   | 'newTabMenuLayout'
   | 'floatingTerminalNewTabMenuLayout'

@@ -1,11 +1,10 @@
 import type { ConversationReplyFill } from './external-conversation-reply-fill'
 import type { AgentPaneChange } from '../agent-hooks/observations/agent-transition-detector'
 import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { ConnectorActsFor } from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorActsFor } from '../../shared/connectors/external-conversation-turn-types'
 import type { DeliveryReceipts } from './external-conversation-delivery-receipts'
 import type { ExternalConversationLinkStore } from './external-conversation-links'
 import type { ConversationPlaceNamer } from './external-conversation-place'
-import type { SlackMirror } from './slack-mirror'
 // What the conversation seam reaches on the host it runs for, and the host's clock.
 import type { ConversationBots } from './external-conversation-bots'
 import type { AskerImages } from './connector-asker-images'
@@ -57,8 +56,6 @@ export type ExternalConversationSeamDeps = {
   replyFill?: () => ConversationReplyFill | null
   /** A delivery was admitted to this chat through the reply outbox. */
   replyAdmitted?: (sessionId: string) => void
-  slackMirror?: () => SlackMirror | null
-  /** A watch began, after its snapshot: turn ends held while none watched (the Slack mirror's
-   *  among them) are told now. */
+  /** A watch began, after its snapshot: turn ends held while none watched are told now. */
   watched?: () => void
 }

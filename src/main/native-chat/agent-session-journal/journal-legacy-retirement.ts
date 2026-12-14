@@ -25,7 +25,6 @@ import {
   LegacyJournalRetirementLaunchReport,
   type LegacyJournalRetirementOutcome
 } from './journal-legacy-retirement-outcome'
-import { legacyJournalRetirementDeletes } from './journal-legacy-retirement-rollout'
 import type { JournalSqlReaderPool } from './journal-sql-reader-pool'
 import type { JournalSqlConversions } from './journal-sql-conversions'
 import { JournalLegacyProof, type LegacyProofObservation } from './journal-legacy-proof'
@@ -81,7 +80,8 @@ export class JournalLegacyRetirement {
     rest: (started: number) => Promise<void> = async () => {},
     private readonly eligibility = createJournalLegacyFileEligibility(),
     private readonly version = journalRunningOrcaVersion(),
-    deletes: boolean | (() => boolean) = legacyJournalRetirementDeletes
+    /** Off: the rollout that admitted installs is gone, so no install deletes the original file. */
+    deletes: boolean | (() => boolean) = false
   ) {
     this.filename = journalDatabasePath(directory)
     this.resolveDeletes = typeof deletes === 'function' ? deletes : () => deletes

@@ -18,9 +18,10 @@ vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
   ORCA_LAYOUT_OWNER_IS_MAIN: true
 }))
 
-const SSH_BOX: ExecutionHostId = 'ssh:box'
 const RUNTIME_OLD: ExecutionHostId = 'runtime:env-old'
 const RUNTIME_NEW: ExecutionHostId = 'runtime:env-new'
+/** The second host a twin repo sits on; runtime spelling, since the `ssh:` variant is removed. */
+const TWIN_HOST: ExecutionHostId = 'runtime:twin-host'
 
 function makeRepo(
   id: string,
@@ -76,7 +77,6 @@ function createTestRuntimeStore(overrides: Partial<RuntimeStore>): RuntimeStore 
       lastActivityAt: 0
     }),
     removeWorktreeMeta: () => {},
-    getGitHubCache: () => ({ pr: {}, issue: {} }),
     getSettings: () => ({
       workspaceDir: '',
       nestWorkspaces: false,
@@ -92,7 +92,6 @@ describe('RuntimeWorkspaceSessionController host-id routing', () => {
   it('returns non-runtime preferred hosts in tryGetHostId without scanning session host ids while preserving runtime fallback', () => {
     const repos: Repo[] = [
       makeRepo('repo-local', LOCAL_EXECUTION_HOST_ID),
-      makeRepo('repo-ssh', SSH_BOX, 'box'),
       makeRepo('repo-runtime', RUNTIME_NEW)
     ]
     const lookup = createRepoRowExecutionHostLookup(repos)
@@ -113,7 +112,6 @@ describe('RuntimeWorkspaceSessionController host-id routing', () => {
     })
 
     expect(nonRuntimeController.tryGetHostId('repo-local::/w1')).toBe(LOCAL_EXECUTION_HOST_ID)
-    expect(nonRuntimeController.tryGetHostId('repo-ssh::/w1')).toBe(SSH_BOX)
 
     const rotatedSession = makeSessionWithTab('repo-runtime::/w1')
     const runtimeHostIds: ExecutionHostId[] = [LOCAL_EXECUTION_HOST_ID, RUNTIME_OLD, RUNTIME_NEW]
@@ -136,12 +134,12 @@ describe('RuntimeWorkspaceSessionController host-id routing', () => {
     const repos: Repo[] = [
       makeRepo('repo-local', LOCAL_EXECUTION_HOST_ID),
       makeRepo('repo-twin', LOCAL_EXECUTION_HOST_ID),
-      makeRepo('repo-twin', SSH_BOX, 'box')
+      makeRepo('repo-twin', TWIN_HOST)
     ]
     const lookup = createRepoRowExecutionHostLookup(repos)
     const localSession = makeSessionWithTab('repo-local::/w1')
-    const sshSession = makeSessionWithTab('repo-twin::/w1')
-    const hostIds: ExecutionHostId[] = [LOCAL_EXECUTION_HOST_ID, SSH_BOX]
+    const twinSession = makeSessionWithTab('repo-twin::/w1')
+    const hostIds: ExecutionHostId[] = [LOCAL_EXECUTION_HOST_ID, TWIN_HOST]
     const queriedRegistrationRepoIds: string[] = []
 
     const storeWithRegistrations = createTestRuntimeStore({
@@ -151,7 +149,7 @@ describe('RuntimeWorkspaceSessionController host-id routing', () => {
         queriedRegistrationRepoIds.push(id)
         return lookup.rowsFor(id)
       },
-      getWorkspaceSession: (hostId) => (hostId === SSH_BOX ? sshSession : localSession),
+      getWorkspaceSession: (hostId) => (hostId === TWIN_HOST ? twinSession : localSession),
       getWorkspaceSessionHostIds: (): ExecutionHostId[] => hostIds
     })
     const controller = new RuntimeWorkspaceSessionController({
@@ -162,14 +160,14 @@ describe('RuntimeWorkspaceSessionController host-id routing', () => {
 
     const targets = controller.getHydrationTargets(true)
     expect(targets.get('repo-local::/w1')).toBe(localSession)
-    expect(targets.get('repo-twin::/w1')).toBe(sshSession)
+    expect(targets.get('repo-twin::/w1')).toBe(twinSession)
     expect(queriedRegistrationRepoIds).toEqual(['repo-twin'])
 
     // Stores without getRepoRegistrations still resolve twin worktrees via the fetched repos list.
     const fallbackStore = createTestRuntimeStore({
       getRepos: () => repos,
       getRepo: (id) => lookup.rowsFor(id)[0],
-      getWorkspaceSession: (hostId) => (hostId === SSH_BOX ? sshSession : localSession),
+      getWorkspaceSession: (hostId) => (hostId === TWIN_HOST ? twinSession : localSession),
       getWorkspaceSessionHostIds: (): ExecutionHostId[] => hostIds
     })
     const fallbackController = new RuntimeWorkspaceSessionController({
@@ -180,6 +178,6 @@ describe('RuntimeWorkspaceSessionController host-id routing', () => {
 
     const fallbackTargets = fallbackController.getHydrationTargets(true)
     expect(fallbackTargets.get('repo-local::/w1')).toBe(localSession)
-    expect(fallbackTargets.get('repo-twin::/w1')).toBe(sshSession)
+    expect(fallbackTargets.get('repo-twin::/w1')).toBe(twinSession)
   })
 })

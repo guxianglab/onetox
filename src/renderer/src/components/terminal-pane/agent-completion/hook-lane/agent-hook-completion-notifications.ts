@@ -20,7 +20,6 @@ import {
   discardHookLaneCompletionRequests,
   submitHookLaneCompletion
 } from './agent-hook-completion-revision-hold'
-import * as finishDrops from '@/attention/agent-finish-drop-breadcrumb'
 
 import type {
   CoordinatorEntry,
@@ -62,9 +61,8 @@ function pruneClosedPaneCoordinators(): void {
     return
   }
   lastPrunedLivenessSnapshot = livenessSnapshot
-  for (const [paneKey, entry] of coordinatorsByPaneKey) {
+  for (const paneKey of coordinatorsByPaneKey.keys()) {
     if (!paneIsPlaced(paneKey)) {
-      finishDrops.recordPrunedPendingFinish(entry.worktreeId, paneKey, entry.coordinator)
       disposeCoordinatorForPaneKey(paneKey)
     }
   }
@@ -148,7 +146,6 @@ function createCoordinator(paneKey: string, worktreeId: string): AgentCompletion
     },
     dispatchCompletion: (title, meta) => {
       if (!hookLaneDispatchEnabled(paneKey)) {
-        finishDrops.recordHookLaneDisabled(worktreeId, paneKey)
         return
       }
       const snapshot = meta?.agentStatus
@@ -201,7 +198,6 @@ export function observeAgentHookCompletionForNotification({
   if (seedOnly !== true) {
     pruneClosedPaneCoordinators()
     if (!paneCanReceiveHookCompletion(paneKey)) {
-      finishDrops.recordFinishOnPaneNotLive(worktreeId, paneKey, payload.state)
       return
     }
   }

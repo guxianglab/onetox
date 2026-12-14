@@ -1,4 +1,3 @@
-import type { RetainedUpdateTarget } from './retained-update-target'
 import type { StatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type { BrowserDevToolsDockLayout } from '../../../../../shared/browser/devtools/browser-devtools-dock'
@@ -13,21 +12,18 @@ import type {
   ProjectOrderBy,
   StatusBarItem,
   WorktreeCardMode,
-  WorktreeCardProperty,
-  WorkspaceHostOrder,
-  WorkspaceHostScope,
-  VisibleWorkspaceHostIds
+  WorktreeCardProperty
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
-import type { UsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import type { AutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
 import type { WorkspaceStatusDefinition } from '../../../../../shared/worktree/types'
 import type { WorkspacePortScanResult } from '../../../../../shared/workspace/ports/workspace-ports'
-import type { CustomPet } from '../../../../../shared/pets/pet-types'
-import type { ReleaseChannel } from '../../../../../shared/updater/release-channel'
-import type { ChangelogData, UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
 import type { PersistedUIWriteBaseline } from './persisted-ui-write-baseline'
 import type { UISliceCore } from './ui-slice-contract-core'
+import type {
+  ExecutionHostId,
+  ExecutionHostScope
+} from '../../../../../shared/execution-host/execution-host'
 import type { BotSidebarView } from '../../../../../shared/bots/bot-sidebar-view'
 import type { BotChatFold } from '../../../../../shared/bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../../../../../shared/bots/bot-item-activity-marks'
@@ -47,12 +43,12 @@ export type UISlicePreferences = {
   setShowActiveOnly: (v: boolean) => void
   showSleepingWorkspaces: boolean
   setShowSleepingWorkspaces: (v: boolean) => void
-  workspaceHostScope: WorkspaceHostScope
-  setWorkspaceHostScope: (scope: WorkspaceHostScope) => void
-  visibleWorkspaceHostIds: VisibleWorkspaceHostIds
-  setVisibleWorkspaceHostIds: (ids: VisibleWorkspaceHostIds) => void
-  workspaceHostOrder: WorkspaceHostOrder
-  setWorkspaceHostOrder: (ids: WorkspaceHostOrder) => void
+  workspaceHostScope: ExecutionHostScope
+  setWorkspaceHostScope: (scope: ExecutionHostScope) => void
+  visibleWorkspaceHostIds: readonly ExecutionHostId[] | null
+  setVisibleWorkspaceHostIds: (ids: readonly ExecutionHostId[] | null) => void
+  workspaceHostOrder: ExecutionHostId[]
+  setWorkspaceHostOrder: (ids: readonly ExecutionHostId[]) => void
   /** Automations page host filter, in stable form. Never written from an unhydrated catalog. */
   automationHostFilter: AutomationHostFilter
   setAutomationHostFilter: (filter: AutomationHostFilter) => void
@@ -68,8 +64,8 @@ export type UISlicePreferences = {
   botSidebarView: BotSidebarView
   setBotSidebarView: (patch: Partial<BotSidebarView>) => void
   /** The Bots section's host filter, this client's own; null lists every host's bots. */
-  botsVisibleHostIds: VisibleWorkspaceHostIds
-  setBotsVisibleHostIds: (ids: VisibleWorkspaceHostIds) => void
+  botsVisibleHostIds: readonly ExecutionHostId[] | null
+  setBotsVisibleHostIds: (ids: readonly ExecutionHostId[] | null) => void
   botChatFolds: Record<string, BotChatFold>
   /** A chat's manual fold, shared by Activity and the sidebar; undefined while it folds by default. */
   botChatFold: (hostId: string, botId: string, chatId: string) => BotChatFold | undefined
@@ -99,8 +95,8 @@ export type UISlicePreferences = {
   filterRepoIds: readonly string[]
   setFilterRepoIds: (ids: readonly string[]) => void
   /** Agents-view scope filters, independent from workspace navigation filters. */
-  agentsVisibleHostIds: VisibleWorkspaceHostIds
-  setAgentsVisibleHostIds: (ids: VisibleWorkspaceHostIds) => void
+  agentsVisibleHostIds: readonly ExecutionHostId[] | null
+  setAgentsVisibleHostIds: (ids: readonly ExecutionHostId[] | null) => void
   agentsFilterRepoIds: readonly string[]
   setAgentsFilterRepoIds: (ids: readonly string[]) => void
   agentsHideWorkspacesFromOtherDevices: boolean
@@ -157,8 +153,6 @@ export type UISlicePreferences = {
   toggleStatusBarItem: (item: StatusBarItem) => void
   statusBarVisible: boolean
   setStatusBarVisible: (v: boolean) => void
-  usagePercentageDisplay: UsagePercentageDisplay
-  setUsagePercentageDisplay: (display: UsagePercentageDisplay) => void
   statusBarUsageMode: StatusBarUsageMode
   setStatusBarUsageMode: (mode: StatusBarUsageMode) => void
   statusBarUsageFormat: StatusBarUsageFormat
@@ -179,19 +173,6 @@ export type UISliceSurfaces = {
   ) => void
   setWorkspacePortScanForKey: (key: string, result: WorkspacePortScanResult | null) => void
   setWorkspacePortScanRefreshing: (refreshing: boolean) => void
-  /** Persisted pet visibility, independent of the experimentalPet render gate. */
-  petVisible: boolean
-  setPetVisible: (v: boolean) => void
-  /** Which pet is active — a bundled id or a custom UUID. Persisted via PersistedUIState. */
-  petId: string
-  setPetId: (id: string) => void
-  /** User-uploaded pet images. Metadata only — bytes live in main's userData. */
-  customPets: CustomPet[]
-  addCustomPet: (model: CustomPet) => void
-  removeCustomPet: (id: string) => void
-  /** Square CSS-pixel size so imported sprites can be resized. */
-  petSize: number
-  setPetSize: (size: number) => void
   pendingRevealWorktree: UISliceCore['pendingRevealWorktree']
   pendingRevealSidebarRow: UISliceCore['pendingRevealSidebarRow']
   revealWorktreeInSidebar: UISliceCore['revealWorktreeInSidebar']
@@ -235,30 +216,11 @@ export type UISlicePersistence = {
     ui: PersistedUIState,
     source?: 'startup' | 'startup-fallback' | 'sync'
   ) => void
-  updateStatus: UpdateStatus
-  retainedUpdateTarget: RetainedUpdateTarget | null
-  setUpdateStatus: (status: UpdateStatus) => void
   // Why: cache last-'available' changelog so the card keeps rich content while downloading; cleared on idle/checking to avoid staleness.
-  updateChangelog: ChangelogData | null
-  // Why: UpdateCard is lazy-loaded and may miss the transient checking status; hold manual-check intent until a terminal state consumes it.
-  updateUserInitiatedCycle: boolean
-  dismissedUpdateVersion: string | null
-  dismissUpdate: (versionOverride?: string) => void
-  clearDismissedUpdateVersion: () => void
   /** Version when the sign-out notice was seen or dismissed; null = unseen. */
   dismissedUnexpectedSignoutVersion: string | null
   unexpectedSignoutDismissedVersions: string[]
   dismissUnexpectedSignoutCard: (version: string) => void
-  /** Dev-only channel override; null follows the running build's own channel. */
-  releaseChannelOverride: ReleaseChannel | null
-  setReleaseChannelOverride: (channel: ReleaseChannel | null) => void
-  // Ephemeral disclosure state; setUpdateStatus initializes it when the phase or error actionability changes.
-  updateCardCollapsed: boolean
-  setUpdateCardCollapsed: (collapsed: boolean) => void
-  updateReassuranceSeen: boolean
-  markUpdateReassuranceSeen: () => void
-  seenMacosUpdateRequirement: string | null
-  markMacosUpdateRequirementSeen: (minimumMacosVersion: string) => void
   /** True on the launch where the OSC 52 default-on migration overrode a persisted `false`. */
   osc52ClipboardDefaultOnNoticePending: boolean
   clearOsc52ClipboardDefaultOnNotice: () => void

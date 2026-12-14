@@ -3,7 +3,6 @@
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { splitWorktreeId } from '../../shared/worktree/id'
 import { findLink, findLinkForSession } from '../external-conversations/external-conversation-links'
-import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
@@ -13,7 +12,6 @@ import {
   type BotWorkWorker,
   type BotWorkWorkspace
 } from './bot-work-record'
-import type { BotWorkWorkspaceReadOptions } from './bot-work-types'
 import type { BotWorkHost } from './bot-work-store'
 import { botWorkStoreFile, type BotWorkRemote } from './bot-work-ops'
 import type { BotsDbWorkerClient } from './db-worker/bots-db-worker-client'
@@ -26,12 +24,8 @@ import { getRemoteDispatch } from '../runtime/orchestration/db/remote-owned/remo
 import {
   isLocalWorkspaceGone,
   readLocalWorkspaceMeta,
-  readLocalWorkspacePr,
-  repoMatchesPrCacheKeys,
   type BotWorkLinkStore,
-  type BotWorkRepo,
-  type PrMetaIndexByRepo,
-  type RepoCommonDirCache
+  type BotWorkRepo
 } from './bot-work-local-workspace'
 
 type TurnMessage = Pick<AgentJournalMessageItem, 'origin'>
@@ -64,23 +58,12 @@ export function workspaceReader(
   runtime: BotWorkRuntime,
   reads: ScopedWorktreeReads = new Map(),
   exists = new Map<string, Promise<boolean>>()
-): (
-  worker: BotWorkWorker,
-  options?: BotWorkWorkspaceReadOptions & { skipGoneCheck?: boolean; prOnly?: boolean }
-) => Promise<BotWorkWorkspace | 'gone' | null> {
+): (worker: BotWorkWorker) => Promise<BotWorkWorkspace | 'gone' | null> {
   const localCache = new Map<string, Promise<BotWorkWorkspace>>()
-  const prOnlyCache = new Map<string, Promise<BotWorkWorkspace | null>>()
   const goneCache = new Map<string, Promise<boolean>>()
   const remoteCache = new Map<string, Promise<BotWorkWorkspace | null>>()
-  const prMetaIndexByRepo: PrMetaIndexByRepo = new Map()
-  const repoCommonDirCache: RepoCommonDirCache = new Map()
   let cachedRepos: readonly BotWorkRepo[] | null = null
   const reposById = new Map<string, BotWorkRepo>()
-  let cachedPrCache: object | null = null
-  let openKeys: string[] = []
-  let anyKeys: string[] = []
-  const openPrByRepo = new Map<string, boolean>()
-  const anyPrByRepo = new Map<string, boolean>()
 
   const findRepo = (repos: readonly BotWorkRepo[], repoId: string): BotWorkRepo | undefined => {
     if (repos !== cachedRepos) {
@@ -93,52 +76,6 @@ export function workspaceReader(
       }
     }
     return reposById.get(repoId)
-  }
-
-  const syncPrCache = (prCache: ReturnType<RuntimeStore['getGitHubCache']>['pr']): void => {
-    if (prCache !== cachedPrCache) {
-      cachedPrCache = prCache
-      openKeys = []
-      anyKeys = []
-      for (const [key, entry] of Object.entries(prCache)) {
-        if (entry?.data == null) {
-          continue
-        }
-        anyKeys.push(key)
-        const state = entry.data.state
-        if (state === 'open' || state === 'draft') {
-          openKeys.push(key)
-        }
-      }
-      openPrByRepo.clear()
-      anyPrByRepo.clear()
-    }
-  }
-
-  const hasOpenPr = (
-    repo: BotWorkRepo,
-    prCache: ReturnType<RuntimeStore['getGitHubCache']>['pr']
-  ): boolean => {
-    syncPrCache(prCache)
-    let answer = openPrByRepo.get(repo.id)
-    if (answer === undefined) {
-      answer = repoMatchesPrCacheKeys(repo, openKeys)
-      openPrByRepo.set(repo.id, answer)
-    }
-    return answer
-  }
-
-  const hasAnyPr = (
-    repo: BotWorkRepo,
-    prCache: ReturnType<RuntimeStore['getGitHubCache']>['pr']
-  ): boolean => {
-    syncPrCache(prCache)
-    let answer = anyPrByRepo.get(repo.id)
-    if (answer === undefined) {
-      answer = repoMatchesPrCacheKeys(repo, anyKeys)
-      anyPrByRepo.set(repo.id, answer)
-    }
-    return answer
   }
 
   const checkGone = (
@@ -154,11 +91,9 @@ export function workspaceReader(
     return pending
   }
 
-  return async (worker, options) => {
+  return async (worker) => {
     if (worker.host !== 'local') {
-      return options?.openPrOnly || options?.prOnly
-        ? null
-        : readRemoteWorkspace(runtime, worker, remoteCache)
+      return readRemoteWorkspace(runtime, worker, remoteCache)
     }
     if (!worker.worktreeId) {
       return null
@@ -166,12 +101,6 @@ export function workspaceReader(
     const existingFull = localCache.get(worker.worktreeId)
     if (existingFull) {
       return existingFull
-    }
-    if (options?.prOnly && options.skipGoneCheck) {
-      const existingPr = prOnlyCache.get(worker.worktreeId)
-      if (existingPr) {
-        return existingPr
-      }
     }
     const store = runtime.linkStore()
     const parsed = splitWorktreeId(worker.worktreeId)
@@ -182,52 +111,12 @@ export function workspaceReader(
     if (!repo) {
       return null
     }
-    if (options?.skipGoneCheck) {
-      if (options.openPrOnly && !hasOpenPr(repo, store.getGitHubCache().pr)) {
-        return null
-      }
-      if (options.prOnly && !options.openPrOnly && !hasAnyPr(repo, store.getGitHubCache().pr)) {
-        return null
-      }
-    } else if (await checkGone(worker.worktreeId, repo, parsed)) {
+    if (await checkGone(worker.worktreeId, repo, parsed)) {
       return 'gone'
-    }
-    if (options?.openPrOnly && !hasOpenPr(repo, store.getGitHubCache().pr)) {
-      return null
-    }
-    if (options?.prOnly) {
-      if (!options.openPrOnly && !hasAnyPr(repo, store.getGitHubCache().pr)) {
-        return null
-      }
-      const fullAfterAwait = localCache.get(worker.worktreeId)
-      if (fullAfterAwait) {
-        return fullAfterAwait
-      }
-      let prRead = prOnlyCache.get(worker.worktreeId)
-      if (!prRead) {
-        prRead = readLocalWorkspacePr(
-          runtime.showManagedTerminalWorkspace,
-          store,
-          repo,
-          worker.worktreeId,
-          parsed,
-          reads,
-          prMetaIndexByRepo,
-          repoCommonDirCache
-        )
-        prOnlyCache.set(worker.worktreeId, prRead)
-      }
-      return prRead
     }
     let read = localCache.get(worker.worktreeId)
     if (!read) {
-      read = readLocalWorkspaceMeta(
-        runtime.showManagedTerminalWorkspace,
-        store,
-        repo,
-        worker.worktreeId,
-        reads
-      )
+      read = readLocalWorkspaceMeta(runtime.showManagedTerminalWorkspace, worker.worktreeId, reads)
       localCache.set(worker.worktreeId, read)
     }
     return read

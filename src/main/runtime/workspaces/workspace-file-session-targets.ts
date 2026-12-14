@@ -3,7 +3,6 @@ import type { OrcaRuntimeWithTransitionGraphReloadToTerminalState } from '../ses
 import type { ResolvedWorktree } from './catalog/runtime-worktree-path-identity'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
-  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -49,7 +48,7 @@ export abstract class RuntimeWorkspaceFileTargets extends RuntimeMarkdownTabOper
     if (folderScope?.folderWorkspace) {
       return {
         worktree: this.folderWorkspaceToResolvedWorktree(folderScope.folderWorkspace),
-        executionHostId: getConnectionExecutionHostId(folderScope.connectionId)
+        executionHostId: LOCAL_EXECUTION_HOST_ID
       }
     }
     const worktree = await this.resolveGitWorktreeSelector(worktreeSelector)
@@ -87,7 +86,7 @@ export abstract class RuntimeWorkspaceFileTargets extends RuntimeMarkdownTabOper
       // Folder inference already rejects ambiguity; no repo row or runtime-environment owner can override it.
       return {
         worktree: this.folderWorkspaceToResolvedWorktree(folderScope.folderWorkspace),
-        executionHostId: getConnectionExecutionHostId(folderScope.connectionId)
+        executionHostId: LOCAL_EXECUTION_HOST_ID
       }
     }
 

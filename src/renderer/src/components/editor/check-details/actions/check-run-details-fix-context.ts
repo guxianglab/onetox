@@ -3,21 +3,18 @@ import {
   getBrokenChecks,
   getCheckDetailsPromptKey
 } from '../../../../../../shared/source-control/checks/pr-checks-fix-prompt'
-import { hostedReviewInfoFromGitHubPRInfo as gitHubPRToChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-github'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { useAppStore } from '@/store/index'
-import { getGitHubPRCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
 import { getHostedReviewCacheKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
 import { findFirstIndexedWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type {
   PRCheckDetail,
   PRCheckRunDetails
-} from '../../../../../../shared/github/checks/check-types'
+} from '../../../../../../shared/source-control/hosted-review/check-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 export function resolveCheckRunDetailsFixCheck(
@@ -59,15 +56,6 @@ export function resolveHostedReviewForCheckRunDetailsFix(
     return null
   }
   const settings = store.settings
-  const prCacheKey = getGitHubPRCacheKey(
-    repo.path,
-    repo.id,
-    branch,
-    settings,
-    repo.connectionId,
-    repo.executionHostId,
-    true
-  )
   const hostedReviewCacheKey = getHostedReviewCacheKey(
     repo.path,
     branch,
@@ -77,19 +65,10 @@ export function resolveHostedReviewForCheckRunDetailsFix(
     repo.executionHostId,
     true
   )
-  const pr = prCacheKey ? (store.prCache[prCacheKey]?.data ?? null) : null
   const hostedReview = hostedReviewCacheKey
     ? (store.hostedReviewCache[hostedReviewCacheKey]?.data ?? null)
     : null
-  const gitLabHostedReview = hostedReview?.provider === 'gitlab' ? hostedReview : null
-  const linkedGitLabMR = worktree.linkedGitLabMR ?? null
-  if (gitLabHostedReview) {
-    return gitLabHostedReview
-  }
-  if (linkedGitLabMR !== null) {
-    return null
-  }
-  return pr && !isGitHubPRSuppressed(worktree, pr.number) ? gitHubPRToChecksPanelReview(pr) : null
+  return hostedReview?.provider === 'gitlab' ? hostedReview : null
 }
 
 export function buildCheckRunDetailsFixBasePrompt(args: {

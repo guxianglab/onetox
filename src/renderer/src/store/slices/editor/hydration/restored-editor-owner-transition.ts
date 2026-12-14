@@ -2,7 +2,6 @@ import type { ActiveWorktreeStateTransition } from '../../worktrees/session/work
 import type { TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import type { AppState } from '../../../types'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { sanitizeRecentTabIds } from '../../tabs/tab-selection-history'
 import {
@@ -55,11 +54,7 @@ export function buildRestoredEditorOwnerTransition(
       ? writeEditorBuffer(s, source.id, { pendingOwnerMigration: undefined })
       : null
     const baseOpenFiles = settled ? settled.openFiles : s.openFiles
-    const parsedHost = parseExecutionHostId(args.targetExecutionHostId)
-    const externalSshTargetId =
-      parsedHost?.kind === 'ssh' && args.targetRuntimeEnvironmentId === null
-        ? parsedHost.targetId
-        : undefined
+    const externalSshTargetId = undefined
     const migrations = new Map([[source.id, newFileId], ...previewIdMigrations])
     const movedFileIds = new Set(migrations.keys())
     const sourceWorktreeId = source.worktreeId

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BotLinkActivateTab } from './session-tabs-schemas-params'
 
 const OPEN = { worktree: 'wt', tabId: 'web-terminal-x', intent: 'user' }
-const HINT = { agent: 'claude', providerSession: { key: 'session_id', id: 'saved-conversation' } }
+const HINT = { agent: 'opencode', providerSession: { key: 'session_id', id: 'saved-conversation' } }
 
 function hintOf(resumeHint: unknown): unknown {
   return BotLinkActivateTab.parse({ ...OPEN, resumeHint }).resumeHint
@@ -14,10 +14,10 @@ describe('session.tabs.activate resume hint params', () => {
   })
 
   it('drops a malformed hint without failing the open', () => {
-    const parsed = BotLinkActivateTab.parse({ ...OPEN, resumeHint: { agent: 'claude' } })
+    const parsed = BotLinkActivateTab.parse({ ...OPEN, resumeHint: { agent: 'opencode' } })
     expect(parsed.tabId).toBe('web-terminal-x')
     expect(parsed.resumeHint).toBeUndefined()
-    expect(hintOf('claude')).toBeUndefined()
+    expect(hintOf('opencode')).toBeUndefined()
   })
 
   it('rejects an unknown agent, and agents that resume from a path', () => {

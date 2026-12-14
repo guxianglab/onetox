@@ -7,11 +7,7 @@ export type ComposerProviderRuntimeSyncInput = Pick<
   | 'selectedRepo'
   | 'selectedRepoExecutionHostId'
   | 'selectedRepoHookContextKey'
-  | 'selectedRepoIsGit'
-  | 'selectedRepoPath'
-  | 'selectedRepoTarget'
   | 'setCheckedHooksContextKey'
-  | 'setSelectedRepoSlug'
   | 'setSetupAgentStartupPolicy'
   | 'setYamlHooks'
   | 'setupAgentStartupPolicyDraftRef'
@@ -30,8 +26,6 @@ import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { type HookCheckResult, checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { GitHubRepositoryIdentity } from '../../../../../shared/github/repositories/repository-identity'
 import {
   getRepoSetupAgentStartupPolicy,
   buildSetupAgentStartupHookSettings
@@ -44,11 +38,7 @@ export function useComposerProviderRuntimeSync(input: ComposerProviderRuntimeSyn
     selectedRepo,
     selectedRepoExecutionHostId,
     selectedRepoHookContextKey,
-    selectedRepoIsGit,
-    selectedRepoPath,
-    selectedRepoTarget,
     setCheckedHooksContextKey,
-    setSelectedRepoSlug,
     setSetupAgentStartupPolicy,
     setYamlHooks,
     setupAgentStartupPolicyDraftRef,
@@ -228,53 +218,6 @@ export function useComposerProviderRuntimeSync(input: ComposerProviderRuntimeSyn
     },
     [selectedRepoHookContextKey, setCheckedHooksContextKey, setYamlHooks]
   )
-
-  useEffect(() => {
-    if (!selectedRepo || !selectedRepoPath || !selectedRepoIsGit) {
-      setSelectedRepoSlug(null)
-      return
-    }
-    let cancelled = false
-    const target = selectedRepoTarget
-    if (!target) {
-      setSelectedRepoSlug(null)
-      return
-    }
-    const slugRequest =
-      target.kind === 'environment'
-        ? callRuntimeRpc<GitHubRepositoryIdentity | null>(
-            target,
-            'github.repoSlug',
-            { repo: repoId },
-            { timeoutMs: 30_000 }
-          )
-        : (window.api.gh.repoSlug({ repoPath: selectedRepoPath, repoId }) as Promise<{
-            owner: string
-            repo: string
-          } | null>)
-    void slugRequest
-      .then((result) => {
-        if (cancelled) {
-          return
-        }
-        setSelectedRepoSlug(result)
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setSelectedRepoSlug(null)
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [
-    repoId,
-    selectedRepo,
-    selectedRepoIsGit,
-    selectedRepoPath,
-    selectedRepoTarget,
-    setSelectedRepoSlug
-  ])
 
   return {
     persistedSetupAgentStartupPolicy,

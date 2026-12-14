@@ -17,7 +17,6 @@ export function useAddRepoHostScopedReset({
   resetCloneFlow,
   resetCreateDefaultState,
   resetCreateState,
-  resetRemoteState,
   resetNestedImportFlow,
   resetNestedRepoReviewState
 }: {
@@ -31,7 +30,6 @@ export function useAddRepoHostScopedReset({
   resetCloneFlow: Reset
   resetCreateDefaultState: Reset
   resetCreateState: Reset
-  resetRemoteState: Reset
   resetNestedImportFlow: Reset
   resetNestedRepoReviewState: Reset
 }): Reset {
@@ -47,14 +45,12 @@ export function useAddRepoHostScopedReset({
       resetCloneFlow()
       resetCreateDefaultState()
       resetCreateState()
-      resetRemoteState()
     },
     [
       resetCloneFlow,
       resetCreateDefaultState,
       resetCreateState,
       resetLocalFolderFlow,
-      resetRemoteState,
       resetServerPathFlow,
       setAddProjectBusyLabel,
       setIsAdding

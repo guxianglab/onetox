@@ -8,19 +8,10 @@ import { AgentCliUpdateToast, type AgentCliUpdateToastView } from './AgentCliUpd
 import type { AgentCliUpdateToastItem } from './AgentCliUpdateToastList'
 
 const AUTO: [AgentCliUpdateAgent, string, string][] = [
-  ['codex', '0.169.1', '0.172.0'],
   ['opencode', '2.0.16', '2.4.1'],
-  ['opencode2', '2.0.16', '2.4.1'],
-  ['omp', '18.12.6', '19.1.1'],
-  ['copilot', '1.0.114', '1.0.115'],
-  ['cursor', '2026.11.19', '2026.11.22'],
-  ['kilo', '7.8.17', '7.8.32'],
-  ['codebuddy', '2.159.0', '2.186.0']
+  ['opencode2', '2.0.16', '2.4.1']
 ]
 const MANUAL: [AgentCliUpdateAgent, string, string, AgentCliManualUpdate][] = [
-  ['kimi', '0.18.0', '2.7.3', { command: 'brew upgrade kimi-code' }],
-  ['hermes', '0.23.3', '0.23.4', { command: 'hermes update' }],
-  ['aug', '0.24.0', '1.2.3', { command: 'npm install -g @augmentcode/auggie@latest' }],
   [
     'dsh',
     '0.2.2-rc.1',

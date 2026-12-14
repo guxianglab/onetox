@@ -16,7 +16,6 @@ import type { ProjectRuntimeResolutionStore } from '../../../workspaces/executio
 import { resolveRuntimeGitLabForkMrBase } from './runtime-gitlab-fork-mr-base'
 import { resolveRuntimeGitLabIssueSourceRemote } from './runtime-gitlab-issue-source-remote'
 import { reviewStartPointFailure } from '../../../../shared/worktree/hosted-review/review-start-point-failure-copy'
-import { resolvePrStartPointUnlessWslStopped } from '../../../github/pull-requests/start-points/pr-start-point-wsl-gate'
 
 export type RuntimeGitLabWorktreeBaseArgs = {
   repoSelector: string
@@ -55,12 +54,7 @@ export async function resolveRuntimeGitLabWorktreeBase(
   requireRepoLocalGitRoute(repo)
   const localGitExecOptions = getLocalProjectGitExecOptions(deps.store, repo)
   const localWorktreeGitOptions = getLocalProjectWorktreeGitOptions(deps.store, repo)
-  // Source Control's push-target ensure asks unprompted; it must not start a stopped distro (E9).
-  return resolvePrStartPointUnlessWslStopped(
-    { path: repo.path, wslDistro: localGitExecOptions.wslDistro },
-    { wakeWslDistro: args.wakeWslDistro },
-    () => resolveGitLabMrBaseInRepo(repo, args, localGitExecOptions, localWorktreeGitOptions)
-  )
+  return resolveGitLabMrBaseInRepo(repo, args, localGitExecOptions, localWorktreeGitOptions)
 }
 
 async function resolveGitLabMrBaseInRepo(

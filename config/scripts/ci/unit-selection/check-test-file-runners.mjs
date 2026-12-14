@@ -10,8 +10,6 @@ import ts from 'typescript-api'
 import { defaultExclude } from 'vitest/config'
 import { UNIT_EXCLUDE, UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
 
-const VITEST_DEFAULT_INCLUDE = '**/*.{test,spec}.?(c|m)[jt]s?(x)'
-
 const TEST_FILE_NAME = /\.(?:test|spec|e2e|bench)\.[cm]?[jt]sx?$/
 
 // Mirror literals must appear in runner sources; list manual rows each run so their lack of CI remains visible.
@@ -41,60 +39,12 @@ const NON_UNIT_TEST_RUNNERS = [
     mirrors: ["'tests/e2e/desktop/computer-use/computer-*.e2e.ts'"]
   },
   {
-    name: 'bot automation eval (pnpm eval:bot-automations)',
-    manual: true,
-    include: ['src/cli/bot-automation-eval/*.eval.ts'],
-    sources: ['config/vitest.bot-automation-eval.config.ts'],
-    mirrors: ["'src/cli/bot-automation-eval/*.eval.ts'"]
-  },
-  {
-    name: 'bot orchestration eval (pnpm eval:bot-orchestration)',
-    manual: true,
-    include: ['src/cli/bot-orchestration-eval/*.eval.ts'],
-    sources: ['config/vitest.bot-orchestration-eval.config.ts'],
-    mirrors: ["'src/cli/bot-orchestration-eval/*.eval.ts'"]
-  },
-  {
     name: 'bots chat-tree bench (node tests/tools/benchmarks/bot-chat-tree/bot-chat-tree-bench.mjs)',
     manual: true,
     include: ['tests/tools/benchmarks/bot-chat-tree/*-benchmark.ts'],
     sources: ['tests/tools/benchmarks/bot-chat-tree/vitest.bot-chat-tree-bench.config.ts'],
     mirrors: ["'tests/tools/benchmarks/bot-chat-tree/bot-chat-tree-notices-benchmark.ts'"]
-  },
-  {
-    name: 'mobile',
-    include: ['mobile/src/**/*.test.ts', 'mobile/src/**/*.test.tsx', 'mobile/scripts/**/*.test.ts'],
-    sources: ['mobile/vitest.config.ts'],
-    mirrors: [
-      'root: import.meta.dirname',
-      "'src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'"
-    ]
-  },
-  ...['push', 'relay'].map((app) => ({
-    name: `cloud ${app}`,
-    include: [`cloud/apps/${app}/src/**/*.test.ts`],
-    sources: [`cloud/apps/${app}/vitest.config.ts`],
-    mirrors: ["include: ['src/**/*.test.ts']"]
-  })),
-  ...['relay-edge', 'connector-wake'].map((app) => ({
-    name: `cloud ${app}`,
-    include: [`cloud/apps/${app}/test/**/*.test.ts`],
-    sources: [`cloud/apps/${app}/vitest.config.ts`],
-    mirrors: ["include: ['test/**/*.test.ts']"]
-  })),
-  ...[
-    'cloud/apps/relay-ingress',
-    'cloud/packages/cloud-database',
-    'cloud/packages/connector-contract',
-    'cloud/packages/postgres-schema',
-    'cloud/packages/push-contract',
-    'cloud/packages/relay-contract'
-  ].map((dir) => ({
-    name: dir,
-    include: [`${dir}/${VITEST_DEFAULT_INCLUDE}`],
-    sources: [`${dir}/package.json`],
-    mirrors: ['vitest run']
-  }))
+  }
 ]
 
 const DEDICATED_UNIT_FILES = UNIT_EXCLUDE.filter((glob) => !defaultExclude.includes(glob))

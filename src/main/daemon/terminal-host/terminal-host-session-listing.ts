@@ -1,7 +1,6 @@
 import type { ClaimedAgentPtyOwnerRegistry } from '../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner'
 import type { Session } from '../sessions/session'
 import type { SessionInfo } from '../protocol/daemon-session-info'
-import type { WslGuestRoot } from '../../../shared/shell/wsl/wsl-guest-root-marker'
 
 // Why a side table: only the listing reads it, and Session is at its max-lines cap.
 const spawnPaneKeys = new WeakMap<Session, string>()
@@ -15,13 +14,6 @@ export function recordSessionSpawnPaneKey(session: Session, paneKey: string | un
 
 export function getSessionSpawnPaneKey(session: Session): string | null {
   return spawnPaneKeys.get(session) ?? null
-}
-
-const wslGuestRoots = new WeakMap<Session, WslGuestRoot>()
-
-/** A WSL session's guest root shell, as its own launch output reported it. */
-export function recordSessionWslGuestRoot(session: Session, root: WslGuestRoot): void {
-  wslGuestRoots.set(session, root)
 }
 
 export function listLiveTerminalHostSessions(
@@ -40,7 +32,6 @@ export function listLiveTerminalHostSessions(
     }
     const size = session.getAppliedSize()
     const paneKey = spawnPaneKeys.get(session)
-    const wslGuestRoot = wslGuestRoots.get(session)
     const foregroundProcess = session.getForegroundProcess({ cachedOnly: true })
     const diagnostics = session.getEmulatorDiagnostics()
     result.push({
@@ -54,7 +45,6 @@ export function listLiveTerminalHostSessions(
       ...(session.terminalHandle ? { terminalHandle: session.terminalHandle } : {}),
       ...(paneKey ? { paneKey } : {}),
       wslDistro: session.wslDistro,
-      ...(wslGuestRoot ? { wslGuestRoot } : {}),
       pid: session.pid,
       cwd: session.getCwd(),
       cols: size?.cols ?? 0,

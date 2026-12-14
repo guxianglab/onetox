@@ -34,6 +34,6 @@ describe('hosted review branch cache head sensitivity', () => {
   })
 
   it('keeps serving a closed review whose visibility does not depend on head', async () => {
-    await expect(lookupsAcrossHeadMove('github', '/repo/github-closed')).resolves.toBe(1)
+    await expect(lookupsAcrossHeadMove('gitea', '/repo/gitea-closed')).resolves.toBe(1)
   })
 })

@@ -100,35 +100,18 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
   'cdp-screenshot-stitch-worker-entry': 256 * 1024
 }
 
-const WATCHDOG_WORKER_CLOSURE_BUDGETS: Readonly<
-  Record<(typeof WATCHDOG_WORKER_ENTRY_NAMES)[number], number>
-> = {
-  'main-thread-hang-watchdog-entry': 96 * 1024
-}
-
 const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
-  Record<
-    | (typeof SESSION_SCANNER_WORKER_ENTRY_NAMES)[number]
-    | (typeof ZOD_FREE_WORKER_ENTRY_NAMES)[number],
-    number
-  >
+  // The session scanner workers are trimmed (empty entry list); only the Zod-free workers remain.
+  Record<(typeof ZOD_FREE_WORKER_ENTRY_NAMES)[number], number>
 > = {
-  'session-scanner-service-entry': 1024 * 1024,
-  'session-search-worker-entry': 1024 * 1024,
   'agent-identity-worker-entry': 1024 * 1024,
   'orchestration-reader-entry': 1024 * 1024,
   'worktree-catalog-worker-entry': 1024 * 1024,
-  // Carries the shared packed-worker-zodfree bucket, which grew ~15 KB with the GitHub cache writer
-  // (#60825: 2.86 s of sync SQLite off main); splitting that bucket per consumer is the real lever.
+  // Carries shared packed-worker-zodfree + enterprise policy (~3.7 KB); keep aligned at 1040 KiB.
   'profile-state-writer-worker-entry': 1040 * 1024,
-  'codex-project-trust-worker-entry': 1024 * 1024,
-  'codex-history-disk-usage-worker-entry': 1024 * 1024,
-  'codex-rollout-history-references-worker-entry': 1024 * 1024,
   'computer-sidecar': 1024 * 1024,
-  'github-cache-writer-worker-entry': 1024 * 1024,
   'parcel-watcher-process-entry': 1024 * 1024,
-  'wsl-transcript-fs-process-entry': 1024 * 1024,
-  'stt-worker': 1024 * 1024
+  'wsl-transcript-fs-process-entry': 1024 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
@@ -148,11 +131,7 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
 }
 
 const PACKED_WORKER_CLOSURE_BUDGETS: Readonly<Record<string, number>> = {
-  'backend-entry': 3.5 * 1024 * 1024,
-  'usage-scan-worker-entry': 5 * 1024 * 1024,
-  'codex-account-copies-worker-entry': 5 * 1024 * 1024,
-  'claude-conversation-fork-worker-entry': 5 * 1024 * 1024,
-  'claude-profile-setup-worker-entry': 5 * 1024 * 1024
+  'backend-entry': 3.5 * 1024 * 1024
 }
 
 /**
@@ -283,7 +262,6 @@ export function createMainChunkBudgetGuardPlugin(): Plugin {
       if (options.minify !== 'dce-only') {
         for (const [workerName, budgetBytes] of [
           ...Object.entries(LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS),
-          ...Object.entries(WATCHDOG_WORKER_CLOSURE_BUDGETS),
           ...Object.entries(SESSION_SCANNER_CLOSURE_BUDGETS),
           ...Object.entries(ZOD_ISOLATED_CLOSURE_BUDGETS),
           ...Object.entries(PACKED_WORKER_CLOSURE_BUDGETS)

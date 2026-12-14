@@ -269,7 +269,7 @@ export function AutomationRunHistory({
                 },
                 t
               )
-              const usageLabel = getAutomationUsageStatusLabel(run.usage, t, intlLocale)
+              const usageLabel = getAutomationUsageStatusLabel(null, t)
               const occurrenceLabel = automationRunOccurrenceLabel(run, t, intlLocale)
               return (
                 <div
@@ -314,8 +314,8 @@ export function AutomationRunHistory({
                     <AutomationRunResultCell status={run.status} />
                     <AutomationRunWorkspaceCell display={workspaceLabel} />
                     <AutomationRunSpendCell
-                      estimatedCostUsd={run.usage?.estimatedCostUsd}
-                      usageKnown={run.usage?.status === 'known'}
+                      estimatedCostUsd={null}
+                      usageKnown={false}
                       title={usageLabel}
                     />
                   </button>

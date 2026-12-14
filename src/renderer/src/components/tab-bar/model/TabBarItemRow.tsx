@@ -2,7 +2,6 @@ import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shallow } from 'zustand/shallow'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
-import type { OpenFile } from '../../../store/slices/editor/types/open-file'
 import SortableTab from '../terminal-tabs/SortableTab'
 import TerminalSortableTab from '../terminal-tabs/TerminalSortableTab'
 import EditorFileTab from '../editor-tabs/EditorFileTab'
@@ -42,7 +41,6 @@ import { useBotHomeRuleApplies } from '@/lib/bot-host-status'
 import { hostlessChatsAreLocal } from '@/lib/workspace/ownership/recorded-workspace-owner'
 import { BotAvatar } from '../../bots/BotAvatar'
 import { BotGroupTabIcon, useBotGroupTabMembers } from '../../bots/BotGroupTabIcon'
-import { formatSimulatorTabLabel } from '@/lib/simulator/tabs/simulator-tab-label'
 import { botGroupRoomSessions } from '@/lib/bot-group-room-sessions'
 import { renameBotGroupRoom } from '@/lib/bot-group-room-rename'
 import { botGroupRenameErrorMessage } from '../../bots/bot-presentation'
@@ -100,7 +98,7 @@ function TabBarItemRow({
   canDuplicate,
   canCloseSplitPane,
   gitStatus
-}: TabBarItemRowProps): React.JSX.Element {
+}: TabBarItemRowProps): React.JSX.Element | null {
   const t = useTranslate()
   // Why: the tabs' labels come from `translate()`, which a skipped render would leave in the old language.
   useTranslation()
@@ -109,12 +107,8 @@ function TabBarItemRow({
     item.type === 'terminal' ? item.data.title : ''
   )
   const liveTabLabel = useLiveTabLabel(
-    item.type === 'agent-session' || item.type === 'room' || item.type === 'simulator'
-      ? item.unifiedTabId
-      : null,
-    item.type === 'agent-session' || item.type === 'room' || item.type === 'simulator'
-      ? item.data.label
-      : ''
+    item.type === 'agent-session' || item.type === 'room' ? item.unifiedTabId : null,
+    item.type === 'agent-session' || item.type === 'room' ? item.data.label : ''
   )
   const effectiveItem: TabBarItem =
     item.type === 'terminal' && liveTerminalTitle !== item.data.title
@@ -123,9 +117,7 @@ function TabBarItemRow({
         ? { ...item, data: { ...item.data, label: liveTabLabel } }
         : item.type === 'room' && liveTabLabel !== item.data.label
           ? { ...item, data: { ...item.data, label: liveTabLabel } }
-          : item.type === 'simulator' && liveTabLabel !== item.data.label
-            ? { ...item, data: { ...item.data, label: liveTabLabel } }
-            : item
+          : item
   const chatNaming = useStructuredChatTabNaming(
     item.type === 'agent-session' ? item.data : undefined
   )
@@ -366,6 +358,10 @@ function TabBarItemRow({
       />
     )
   }
+  if (effectiveItem.type !== 'editor') {
+    // Legacy simulator records render nothing; the feature is gone.
+    return null
+  }
   const fileTabProps = {
     ...shared,
     ...closeScope,
@@ -373,21 +369,6 @@ function TabBarItemRow({
     onActivate: () => actions.activateFile(effectiveItem.id),
     onClose: () => actions.closeFile(effectiveItem.id),
     onCloseAll: actions.closeAllFiles
-  }
-  if (effectiveItem.type === 'simulator') {
-    const simulatorLabel = formatSimulatorTabLabel(effectiveItem.data.label, t)
-    const simulatorFile: OpenFile & { tabId: string } = {
-      id: item.id,
-      tabId: item.id,
-      filePath: simulatorLabel,
-      relativePath: simulatorLabel,
-      worktreeId,
-      language: 'simulator',
-      isPreview: false,
-      isDirty: false,
-      mode: 'edit'
-    }
-    return <EditorFileTab {...fileTabProps} file={simulatorFile} onMakePermanent={() => {}} />
   }
   return (
     <EditorFileTab

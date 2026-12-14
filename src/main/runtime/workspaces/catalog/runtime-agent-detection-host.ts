@@ -1,5 +1,5 @@
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import {
@@ -36,7 +36,7 @@ export async function resolveRuntimeAgentDetectionHost(
       current.length !== 1 ||
       current[0].path !== repo.path ||
       current[0].executionHostId !== repo.executionHostId ||
-      getRepoRoutingConnectionId(current[0]) !== getRepoRoutingConnectionId(repo)
+      getRepoExecutionHostId(current[0]) !== getRepoExecutionHostId(repo)
     ) {
       throw new Error('repo_target_changed')
     }

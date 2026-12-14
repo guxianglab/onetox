@@ -2,7 +2,6 @@ import { spawnProcess } from '@orca/process-host'
 import { dirname } from 'node:path'
 import process from 'node:process'
 import { utilityProcess, type MessagePortMain, type UtilityProcess } from 'electron'
-import type { CrashReportBreadcrumbData } from '../../shared/crash-reporting/crash-reporting'
 import { resolveDesktopBunAotRuntimePath } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
 import { buildOrcaInternalChildArgs } from '../../shared/runtime/orcad-internal-child'
@@ -28,8 +27,6 @@ export type Host = {
   retired: boolean
   /** Its loss is counted once, by whichever of port close or process exit main hears first. */
   lossCounted: boolean
-  /** The owner's context, taken at the first port close, before any worker fails. */
-  exitContext?: CrashReportBreadcrumbData
   heap?: UtilityWorkerHeapReport
   /** Highest sampled total heap in this host process; triggers faster idle exit after bursts. */
   peakHeapBytes: number

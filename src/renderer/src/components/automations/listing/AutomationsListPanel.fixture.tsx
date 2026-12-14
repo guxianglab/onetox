@@ -150,7 +150,6 @@ function Page({
           repoMap={new Map()}
           worktreeMap={new Map()}
           projectHostSetups={[]}
-          sshConnectionStates={new Map()}
           runtimeStatusByEnvironmentId={new Map()}
           hostTargetFor={() => null}
           isActionEnabled={() => true}

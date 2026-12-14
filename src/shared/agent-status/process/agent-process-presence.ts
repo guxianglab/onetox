@@ -1,6 +1,5 @@
 import { AGENT_TYPE_MAX_LENGTH } from '../contracts/agent-status-field-normalization'
 import type { AgentType } from '../contracts/agent-status-types'
-import { extractAgentProviderSession } from '../../agent-session/lifecycle/agent-session-resume'
 
 export type AgentProcessIdentity = {
   pid: number
@@ -61,12 +60,13 @@ export function readAgentProcessIdentity(value: unknown): AgentProcessIdentity |
   return { pid, platform, startTime }
 }
 
-// Only installed Claude and Antigravity commands capture the agent process before the managed shell.
+// The retained agents' hook commands capture the agent process before their managed shell
+// (Windows' native hook exe posts it as windowsAgentProcess; POSIX hooks post agentProcess).
 export function readHookAgentProcess(
   source: string,
   value: unknown
 ): AgentProcessIdentity | undefined {
-  return source === 'claude' || source === 'antigravity'
+  return source === 'opencode' || source === 'opencode2' || source === 'dsh'
     ? readAgentProcessIdentity(value)
     : undefined
 }
@@ -84,14 +84,9 @@ export function readAgentProcessPresence(value: unknown): AgentProcessPresence |
   }
   const process = 'process' in value ? readAgentProcessIdentity(value.process) : undefined
   const session =
-    value.agent === 'hermes' || value.agent === 'antigravity'
-      ? extractAgentProviderSession(value.agent, {
-          session_id: 'session' in value ? value.session : undefined,
-          conversationId: 'session' in value ? value.session : undefined
-        })?.id
-      : 'session' in value && typeof value.session === 'string' && value.session.length <= 256
-        ? value.session
-        : undefined
+    'session' in value && typeof value.session === 'string' && value.session.length <= 256
+      ? value.session
+      : undefined
   return {
     agent: value.agent,
     ...(process ? { process } : {}),

@@ -16,9 +16,6 @@ export async function withSpawnTerminalMcpServers(
     cwd: string | undefined
     preAdoptedStablePane: boolean
     launchCommand: string | undefined
-    codexRuntime: 'host' | 'wsl' | undefined
-    expectedWslDistro: string | null
-    selectedCodexHomePath: string | null
   },
   launch: {
     launchAgent: TuiAgent | undefined
@@ -38,9 +35,7 @@ export async function withSpawnTerminalMcpServers(
     cwd: spawn.cwd,
     worktreeId: spawn.args.worktreeId,
     connectionId: launch.connectionId,
-    isFreshLaunch: !spawn.preAdoptedStablePane && spawn.launchCommand !== undefined,
-    ...(spawn.codexRuntime === 'wsl' ? { wsl: { distro: spawn.expectedWslDistro } } : {}),
-    codexHome: spawn.selectedCodexHomePath
+    isFreshLaunch: !spawn.preAdoptedStablePane && spawn.launchCommand !== undefined
   })
   if (sequenced === undefined) {
     return result

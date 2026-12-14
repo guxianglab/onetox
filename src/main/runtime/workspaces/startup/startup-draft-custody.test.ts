@@ -97,7 +97,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     })
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'echo should-not-run'
     })
 
@@ -122,7 +122,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     const { host, writes, emitData } = createHost({ readForeground })
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'echo should-not-run'
     })
 
@@ -143,7 +143,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     })
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'echo timed-out'
     })
 
@@ -162,7 +162,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     const { host, writes, emitData } = createHost()
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'echo no-reader'
     })
 
@@ -183,7 +183,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     })
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'draft'
     })
 
@@ -199,8 +199,8 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     registerEnterEnablingHook()
     // Legacy SSH relay: no foregroundObservation, no foregroundProcessEvidence, no confirmForegroundProcess, only cached name.
     const legacySshController = {
-      getForegroundProcess: async () => 'claude',
-      inspectProcess: async () => ({ foregroundProcess: 'claude', hasChildProcesses: true }),
+      getForegroundProcess: async () => 'opencode',
+      inspectProcess: async () => ({ foregroundProcess: 'opencode', hasChildProcesses: true }),
       confirmForegroundProcess: undefined
     }
     const { host, writes, emitData } = createHost({
@@ -224,7 +224,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     })
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'echo stale-ssh-cache'
     })
 
@@ -244,7 +244,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     const { host, writes, emitData } = createHost({ readForeground })
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'fix the bug'
     })
 
@@ -252,7 +252,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
-    expect(readForeground).toHaveBeenCalledWith('pty-1', 'claude')
+    expect(readForeground).toHaveBeenCalledWith('pty-1', 'opencode')
     expect(writes).toEqual([
       { ptyId: 'pty-1', data: '\x1b[200~fix the bug\x1b[201~\r', inputKind: 'launch' }
     ])
@@ -264,7 +264,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
     const { host, writes, emitData } = createHost({ readForeground })
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'draft only'
     })
 

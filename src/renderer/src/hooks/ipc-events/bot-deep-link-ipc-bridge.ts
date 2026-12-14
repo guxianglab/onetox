@@ -2,21 +2,12 @@ import { targetBotLinkItem } from '@/lib/agent-session/open/bot-link-item-target
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '../../store'
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import type { BotDeepLinkOutcome } from '../../../../shared/bot-deep-link'
 import { watchAccessRequests } from '@/lib/bot-access-requests'
-import { openAccessRequestLink, openBotLinkHome, openBotLinkItem } from '@/lib/bot-link-open'
+import { openBotLinkHome, openBotLinkItem } from '@/lib/bot-link-open'
+import { openAccessRequestLink } from '@/lib/bot-access-request-open'
 import { openBotShareLink } from '@/components/bots/sharing/bot-share-receive-open'
-import {
-  CONNECTOR_SETTINGS_PANE,
-  connectorConnectedMessage,
-  connectorTripErrorMessage
-} from '@/components/bots/connector-trip-copy'
-import { redeemConnectorLink } from '@/lib/connector-connect-state'
-import { isConnectorSetupOpen } from '@/lib/connector-setup-open'
-import { botHostTarget } from '@/lib/bot-hosts'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { readTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 
 function openBotLink(outcome: BotDeepLinkOutcome): void {
   if (outcome.kind === 'chat') {
@@ -24,10 +15,17 @@ function openBotLink(outcome: BotDeepLinkOutcome): void {
     // Main found the link in this app's own store, so the chat is this app's, whatever is selected.
     const { workspaceId, sessionId } = outcome
     targetBotLinkItem(sessionId, outcome.itemId)
-    void activateAiVaultStructuredSession(
-      { structuredSession: { workspaceId, sessionId } },
-      undefined,
-      botHostTarget(LOCAL_EXECUTION_HOST_ID)
+    void openExistingStructuredSession(
+      { workspaceId, sessionId },
+      {
+        present: (result) => {
+          if (result !== 'activated') {
+            toast.info(
+              translate('bots.deepLink.missing', "That conversation isn't open on this computer.")
+            )
+          }
+        }
+      }
     )
   } else if (outcome.kind === 'home') {
     void openBotLinkHome(outcome.botId, outcome.conversation ?? null)
@@ -40,25 +38,6 @@ function openBotLink(outcome: BotDeepLinkOutcome): void {
     openBotShareLink(outcome.shareId)
   } else if (outcome.kind === 'access-request') {
     void openAccessRequestLink(outcome.token)
-  } else if (outcome.kind === 'connector-link') {
-    // The "Open Orca" fallback of a connect trip: redeemed at once; an open setup dialog carries on.
-    const { source, token } = outcome
-    if (source === 'slack' && !readTeamSharingOffered()) {
-      return
-    }
-    void redeemConnectorLink(source, token).then((result) => {
-      if (isConnectorSetupOpen()) {
-        return
-      }
-      if (!result.ok) {
-        toast.error(connectorTripErrorMessage(source, result.error, null))
-        return
-      }
-      toast.success(connectorConnectedMessage(source))
-      const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
-      openSettingsTarget({ pane: CONNECTOR_SETTINGS_PANE[source], repoId: null })
-      openSettingsPage()
-    })
   }
 }
 

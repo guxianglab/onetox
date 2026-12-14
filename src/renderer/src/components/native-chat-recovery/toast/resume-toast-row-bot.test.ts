@@ -9,7 +9,7 @@ const COPY_EDITOR: Bot = {
   hostId: 'local',
   folder: 'ux',
   folderWorkspaceId: 'home-1',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: {
@@ -18,9 +18,6 @@ const COPY_EDITOR: Bot = {
     couldNotFinish: true
   },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: null,
   createdAt: 1,
   updatedAt: 1
@@ -33,7 +30,7 @@ describe('resumeRowBot', () => {
     expect(resumeRowBot([COPY_EDITOR], chat, 'runtime:server-1')).toBeNull()
     expect(resumeRowBot([COPY_EDITOR], { ...chat, surface: 'terminal' }, 'local')).toBeNull()
     expect(
-      resumeRowBot([COPY_EDITOR], { ...chat, executionHostId: 'ssh:box-1' }, 'local')
+      resumeRowBot([COPY_EDITOR], { ...chat, executionHostId: 'runtime:box-1' }, 'local')
     ).toBeNull()
     const onServer = stampBotHost('runtime:server-1', COPY_EDITOR)
     expect(

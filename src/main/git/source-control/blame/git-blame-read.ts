@@ -11,7 +11,6 @@ import { isMaxBufferOverflowError } from '../../command-runner/process-capture/m
 import { readGitBlobAtOidPath } from '../diffs/git-blob-read'
 import { readGitCommandFailureStderr } from '../../../../shared/git/commands/git-command-failure-text'
 import { GitBlameResultCache } from './git-blame-result-cache'
-import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 
 const UNAVAILABLE: GitBlameResult = { kind: 'unavailable' }
 
@@ -97,10 +96,7 @@ async function resolveHead(
 }
 
 function withoutGlobalGitConfig(): NodeJS.ProcessEnv {
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' }
-  // WSL git only sees variables listed in WSLENV.
-  addWslEnvKeys(env, ['GIT_CONFIG_GLOBAL'])
-  return env
+  return { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' }
 }
 
 async function runBlame(

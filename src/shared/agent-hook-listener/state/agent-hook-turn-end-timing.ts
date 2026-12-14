@@ -1,6 +1,5 @@
 import type { AgentHookEventPayload, HostTurnRecord } from '../listener-event'
 import { isNewTurnEvent, isTurnEndEvent } from '../provider-event-routing'
-import { readString } from '../tool-input-preview'
 import type { AgentHookSource } from '../transport/agent-hook-relay'
 import { agentMainAgentVerdict } from '../../agent-status/lifecycle/agent-main-agent-verdict'
 import { agentReportsStopHookContinuation } from '../../agent-status/lifecycle/agent-stop-hook-continuation'
@@ -23,21 +22,11 @@ const UNOPENED_TURN = 'seed'
 export function readHostTurnSignals(
   source: AgentHookSource,
   hookPayload: Record<string, unknown>,
-  promptInteractionKey: string | undefined
+  _promptInteractionKey: string | undefined
 ): Pick<AgentHookEventPayload, 'stopHookActive' | 'nativeTurnKey'> {
-  // Native keys distinguish new turns from redelivery when no prompt hook ran (Codex mail/Command Code).
-  const nativeTurnKey =
-    source === 'codex'
-      ? readString(hookPayload, 'turn_id')
-      : source === 'command-code'
-        ? promptInteractionKey
-        : undefined
-  return {
-    ...(hookPayload.stop_hook_active === true && agentReportsStopHookContinuation(source)
-      ? { stopHookActive: true }
-      : {}),
-    ...(nativeTurnKey ? { nativeTurnKey } : {})
-  }
+  return hookPayload.stop_hook_active === true && agentReportsStopHookContinuation(source)
+    ? { stopHookActive: true }
+    : {}
 }
 
 // Why: a settled cancellation ends the open turn, so that turn's late end is a repeat, not an end.

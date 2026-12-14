@@ -1,7 +1,4 @@
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type {
   AgentPhase,
@@ -83,9 +80,8 @@ export class SortStampsProducer {
   }
 
   /** A terminal started by something other than a person opening it. */
-  noteTerminalStarted(worktreeId: string, hostId: ExecutionHostId | undefined): void {
-    const sshHostId = parseExecutionHostId(hostId)?.kind === 'ssh' ? (hostId ?? null) : null
-    this.stamp({ worktreeId, sshHostId }, { kind: 'terminal-started' })
+  noteTerminalStarted(worktreeId: string, _hostId: ExecutionHostId | undefined): void {
+    this.stamp({ worktreeId, sshHostId: null }, { kind: 'terminal-started' })
   }
 
   /** News outside any pane, as a member's reply in a group room: stamped and raised as a bell is. */

@@ -4,12 +4,12 @@ import type { PublicKnownRuntimeEnvironment } from '../../../../shared/remote-ru
 import AgentCliUpdateFailedDialog from './AgentCliUpdateFailedDialog'
 
 const OUTPUT = [
-  'Updating Codex via `npm install -g @openai/codex`...',
+  'Updating OpenCode via `npm install -g opencode-ai`...',
   'npm error code EACCES',
   'npm error syscall rename',
-  'npm error path /usr/local/lib/node_modules/@openai/codex',
+  'npm error path /usr/local/lib/node_modules/opencode-ai',
   'npm error errno -13',
-  "npm error Error: EACCES: permission denied, rename '/usr/local/lib/node_modules/@openai/codex' -> '/usr/local/lib/node_modules/@openai/.codex-x8Fq2'",
+  "npm error Error: EACCES: permission denied, rename '/usr/local/lib/node_modules/opencode-ai' -> '/usr/local/lib/node_modules/opencode-ai-x8Fq2'",
   'npm error The operation was rejected by your operating system.'
 ].join('\n')
 
@@ -28,15 +28,15 @@ function failedOn(hostKey: string, command?: string) {
   const host: AgentCliUpdateHost = {
     updates: [
       {
-        agent: 'codex',
-        installedVersion: '0.140.0',
-        latestVersion: '0.170.0',
-        command: 'codex update',
+        agent: 'opencode',
+        installedVersion: '2.0.16',
+        latestVersion: '2.4.1',
+        command: 'opencode update',
         runnable: true
       }
     ],
     runs: {
-      codex: {
+      opencode: {
         phase: 'failed',
         output: OUTPUT,
         ...(command ? { command } : {}),
@@ -50,12 +50,12 @@ function failedOn(hostKey: string, command?: string) {
       runtimeEnvironments: [buildServer],
       agentCliUpdates: new Map([[hostKey, host]]),
       activeModal: 'agent-cli-update-failed',
-      modalData: { hostKey, agent: 'codex', tryAgain: () => {} }
+      modalData: { hostKey, agent: 'opencode', tryAgain: () => {} }
     },
     render: () => <AgentCliUpdateFailedDialog />
   })
 }
 
-export const thisComputer = failedOn('', 'codex update')
-export const pairedServer = failedOn('server-1', 'codex update')
+export const thisComputer = failedOn('', 'opencode update')
+export const pairedServer = failedOn('server-1', 'opencode update')
 export const nothingRan = failedOn('')

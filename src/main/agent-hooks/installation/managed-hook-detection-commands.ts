@@ -7,16 +7,9 @@ import { MANAGED_AGENT_HOOK_TARGETS } from '../../../shared/agent-hook-listener/
 import { normalizeDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { TuiAgentDetectionCommand } from '../../../shared/agent-launch/catalog/tui-agent-detection-commands'
-import { parseClaudeCliVersionOutput } from '../../claude/cli-capabilities/claude-hook-event-versions'
 
 export type ManagedHookDetectionSettings = Partial<
-  Pick<
-    GlobalSettings,
-    | 'agentCmdOverrides'
-    | 'disabledTuiAgents'
-    | 'agentStatusHooksEnabled'
-    | 'claudeSubagentNavigationEnabled'
-  >
+  Pick<GlobalSettings, 'agentCmdOverrides' | 'disabledTuiAgents' | 'agentStatusHooksEnabled'>
 > | null
 
 export function buildManagedHookDetectionCommands(
@@ -35,8 +28,7 @@ export function buildManagedHookDetectionCommands(
       }
       return [...commands].map((cmd) => ({
         id: target.tuiAgent,
-        cmd,
-        ...(target.agent === 'claude' ? { reportVersion: true as const } : {})
+        cmd
       }))
     }
   )
@@ -50,25 +42,4 @@ export function detectedManagedHookAgents(values: unknown): AgentHookTarget[] {
   return MANAGED_AGENT_HOOK_TARGETS.filter((target) => detected.has(target.tuiAgent)).map(
     (target) => target.agent
   )
-}
-
-export function readManagedHookDetectionResult(value: unknown): {
-  agents: AgentHookTarget[]
-  claudeVersion: string | null
-} {
-  if (value === null || typeof value !== 'object') {
-    return { agents: [], claudeVersion: null }
-  }
-  const agents = detectedManagedHookAgents('agents' in value ? value.agents : null)
-  const versions = 'versions' in value ? value.versions : null
-  const rawClaudeVersion =
-    versions !== null && typeof versions === 'object' && 'claude' in versions
-      ? versions.claude
-      : null
-  return {
-    agents,
-    claudeVersion: parseClaudeCliVersionOutput(
-      typeof rawClaudeVersion === 'string' ? rawClaudeVersion : null
-    )
-  }
 }

@@ -19,7 +19,6 @@ import {
   type TerminalPaneAdmission,
   type TerminalPaneAdmissionOutcome
 } from './pane-admission/terminal-pane-admission'
-import { startSpan } from '../../observability/tracer'
 import {
   terminalSurfaceCloseMutation,
   type TerminalSurfaceCloseCommit
@@ -179,35 +178,13 @@ export function applyEditorFileRenamesInPartitions(
   )
 }
 
-/** Trace admission through mutation with fixed refusal codes; exclude pane/PTY IDs and paths. */
+/** Runs the mutation; the commit-kind/refusal trace labels remain part of the call sites' contract. */
 export function traced<T>(
-  kind: TerminalTopologyCommitKind,
+  _kind: TerminalTopologyCommitKind,
   mutate: () => DurableProfileStateMutation<T>,
-  refusalOf: (value: T) => string | undefined
+  _refusalOf: (value: T) => string | undefined
 ): () => DurableProfileStateMutation<T> {
-  return () => {
-    const span = startSpan('persistence.terminal-topology', {
-      attributes: { kind: 'persistence', 'topology.kind': kind }
-    })
-    let result: DurableProfileStateMutation<T>
-    // Trace failures must not be classified as mutation failures.
-    try {
-      result = mutate()
-    } catch (error) {
-      span.setAttribute('topology.outcome', 'threw')
-      span.fail(error instanceof Error ? error : String(error))
-      throw error
-    }
-    const refusal = refusalOf(result.value)
-    if (refusal !== undefined) {
-      span.setAttribute('topology.outcome', 'refused')
-      span.setAttribute('topology.refusal', refusal)
-    } else {
-      span.setAttribute('topology.outcome', result.persist === false ? 'noop' : 'committed')
-    }
-    span.end()
-    return result
-  }
+  return () => mutate()
 }
 
 type TopologyState = Pick<

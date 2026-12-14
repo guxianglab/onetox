@@ -1,4 +1,3 @@
-import { selectWslHostsServing } from '../../../../runtime/hosts/wsl/use-wsl-hosts-enabled'
 import { useCallback, useMemo, useState } from 'react'
 import { persistedUIValuesEqual } from '../../../../../../shared/collections/persisted-ui-equality'
 import { useShallow } from 'zustand/react/shallow'
@@ -44,7 +43,6 @@ import {
   selectPendingWorktreeCreationKeys,
   toPendingCreationRefs
 } from './pending-worktree-creation-keys'
-import { selectEphemeralVmHostLifecycles } from '@/store/slices/ephemeral-vm/ephemeral-vm-lifecycle'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 const EMPTY_WORKSPACE_STATUSES: SectionRowsArgs['workspaceStatuses'] = []
@@ -59,37 +57,22 @@ function createSidebarHostOptionsSelector() {
     settings: AppState['settings'],
     hostLabelOverrides: Parameters<typeof buildSidebarHostOptions>[0]['hostLabelOverrides']
   ): SidebarHostOption[] => {
-    const wslHostsEnabled = selectWslHostsServing(state)
-    const wslHostServerFilesMissing = state.wslHostServerFiles === 'missing'
-    const ephemeralVmHosts = selectEphemeralVmHostLifecycles(state)
     if (
       prev &&
       prev.repos === repos &&
-      prev.sshTargetLabels === state.sshTargetLabels &&
-      prev.sshConnectionStates === state.sshConnectionStates &&
       prev.settings === settings &&
       prev.runtimeStatusByEnvironmentId === statuses &&
       prev.runtimeEnvironments === state.runtimeEnvironments &&
-      prev.hostLabelOverrides === hostLabelOverrides &&
-      prev.wslHostStatuses === state.wslHostStatuses &&
-      prev.wslHostsEnabled === wslHostsEnabled &&
-      prev.wslHostServerFilesMissing === wslHostServerFilesMissing &&
-      prev.ephemeralVmHosts === ephemeralVmHosts
+      prev.hostLabelOverrides === hostLabelOverrides
     ) {
       return result
     }
     prev = {
       repos,
-      sshTargetLabels: state.sshTargetLabels,
-      sshConnectionStates: state.sshConnectionStates,
       settings,
       runtimeEnvironments: state.runtimeEnvironments,
       runtimeStatusByEnvironmentId: statuses,
-      hostLabelOverrides,
-      wslHostStatuses: state.wslHostStatuses,
-      wslHostsEnabled,
-      wslHostServerFilesMissing,
-      ephemeralVmHosts
+      hostLabelOverrides
     }
     const next = buildSidebarHostOptions(prev)
     if (!persistedUIValuesEqual(result.map(sidebarHostSemantics), next.map(sidebarHostSemantics))) {
@@ -141,8 +124,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
     args.workspaceHostScope !== 'all' || args.visibleWorkspaceHostIds !== null
   // Same-id registrations on two hosts: each row and project header needs its own host's.
   const repoOfWorktree = useMemo(() => createHostScopedRepoOf(repos, repoMap), [repos, repoMap])
-  // PR cache and workspace statuses only affect grouping in their respective modes.
-  const prCacheForPlan = args.groupBy === 'pr-status' ? args.prCache : null
+  // Workspace statuses only affect grouping in their respective mode.
   const workspaceStatusesForPlan =
     args.groupBy === 'workspace-status' ? args.workspaceStatuses : EMPTY_WORKSPACE_STATUSES
   const rowPlan = useMemo(
@@ -154,7 +136,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
         repoMap,
         repos,
         repoOfWorktree,
-        prGroupOf: createSidebarPRGroupReader(repoMap, prCacheForPlan),
+        prGroupOf: createSidebarPRGroupReader(repoMap, null),
         repoOrder,
         workspaceStatuses: workspaceStatusesForPlan,
         projectOrderBy: args.projectOrderBy,
@@ -182,7 +164,6 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
       repos,
       repoMap,
       repoOfWorktree,
-      prCacheForPlan,
       defaultHostId,
       repoOrder,
       workspaceStatusesForPlan,
@@ -215,7 +196,6 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
     repoMap,
     worktreeMap: args.worktreeMap,
     worktreeLineageById: args.worktreeLineageById,
-    prCache: prCacheForPlan,
     workspaceStatuses: workspaceStatusesForPlan,
     projectGroups: args.visibleProjectGroupsForRows,
     projectGrouping: args.projectGrouping,

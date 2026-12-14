@@ -9,7 +9,6 @@ export function cliWriterTopology(row: AgentHookEventPayload): CliWriterTopology
     ? 'shared'
     : row.source !== 'opencode' &&
         row.source !== 'opencode2' &&
-        row.source !== 'mimo-code' &&
         row.payload.agentType !== 'opencode' &&
         row.payload.agentType !== 'opencode2'
       ? 'pane-owned'

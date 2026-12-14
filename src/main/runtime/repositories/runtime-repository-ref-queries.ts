@@ -11,8 +11,6 @@ import {
   isRepoSearchRefsRequestLimit
 } from '../../../shared/git/refs/repo-search-limits'
 import type { RepoSearchRefSelectorForm } from '../../git/refs/resolution/legacy-ref-selectors'
-import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 
 type RuntimeRepositoryRefQueryDependencies = {
   resolveRepo: (selector: string) => Promise<Repo>
@@ -49,21 +47,15 @@ export class RuntimeRepositoryRefQueries {
           )
         : rows
     if (namespace === 'remote') {
-      if (getRepoRoutingConnectionId(repo)) {
-        throw new Error('This project is not served by this host.')
-      }
       const { searchRemoteRefPage } =
         await import('../../git/refs/resolution/repo-remote-ref-search')
       const page = await searchRemoteRefPage(repo.path, query, effectiveLimit, includeQualifiedRefs)
       const refDetails = await forClient(page.refDetails)
       return { ...page, refDetails, refs: refDetails.map((row) => row.refName), namespace }
     }
-    // Unserved SSH hosts report no refs; never search local files for them.
-    const refDetails = getRepoRoutingConnectionId(repo)
-      ? []
-      : await (
-          await import('../../git/refs/resolution/repo-base-ref-search')
-        ).searchBaseRefDetails(repo.path, query, probeLimit, includeQualifiedRefs)
+    const refDetails = await (
+      await import('../../git/refs/resolution/repo-base-ref-search')
+    ).searchBaseRefDetails(repo.path, query, probeLimit, includeQualifiedRefs)
     const page = await forClient(refDetails.slice(0, effectiveLimit))
     return {
       refs: page.map((entry) => entry.refName),
@@ -77,19 +69,6 @@ export class RuntimeRepositoryRefQueries {
     const repo = await this.deps.resolveRepo(repoSelector)
     if (isFolderRepo(repo)) {
       return { defaultBaseRef: null, remoteCount: 0 }
-    }
-    if (getRepoRoutingConnectionId(repo)) {
-      return { defaultBaseRef: null, remoteCount: 0 }
-    }
-    // A client's Settings pane must not start this host's stopped distro over `\\wsl.localhost` (E9).
-    const blocked = await blockedWslDistroForPath(repo.path)
-    if (blocked?.state === 'offline') {
-      // An offline bridge project (slice 10): unknown for good this run, so nothing re-asks.
-      return { defaultBaseRef: null, remoteCount: 0 }
-    }
-    if (blocked) {
-      // Optional, so older clients read plain unknown; newer ones re-ask while it is set.
-      return { defaultBaseRef: null, remoteCount: 0, refusedWslDistro: blocked.distro }
     }
     const [{ getDefaultBaseRefAsync: getBaseRefDefault }, { getRemoteCount }] = await Promise.all([
       import('../../git/refs/resolution/repo-default-base-ref'),

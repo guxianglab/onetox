@@ -7,7 +7,6 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import { DROP_STAGING_RELATIVE_DIR } from '../../../../../shared/file-import/drop-staging-ignore'
 import type { ImportSkipReason } from '../../../../../shared/file-import/filesystem-import-result'
-import { resolveExactWorktreeRoute } from '@/lib/workspace/ownership/worktree-owner-route'
 import { isTerminalDropWindowsPathLike } from '../../../../../shared/terminal/input/image-path-paste'
 import { runtimeTargetForOwnerEnvironment } from '../../rpc/targets/runtime-client-target'
 import { importExternalPathsToRuntime } from './runtime-file-import-client'
@@ -29,18 +28,8 @@ export function resolveAgentStagingWorktreePath(
   const catalogHostId = environmentId ? toRuntimeExecutionHostId(environmentId) : host.id
   const state = useAppStore.getState()
   const worktree = findKnownWorktreeById(state, worktreeId, catalogHostId)
-  if (host.kind === 'ssh' && environmentId) {
-    const resolution = worktree && resolveExactWorktreeRoute(state, worktree)
-    if (
-      resolution?.kind !== 'resolved' ||
-      resolution.route.runtimeEnvironmentId !== environmentId ||
-      resolution.route.executionHostId !== host.id
-    ) {
-      return null
-    }
-  } else if (environmentId && parseExecutionHostId(worktree?.hostId)?.kind === 'ssh') {
-    return null
-  }
+  // Legacy `ssh:` worktree owners are gone with the `ssh:` variant: a runtime staging target
+  // resolves only against its runtime catalog namespace, never an SSH-hosted worktree.
   return worktree?.path ?? (catalogHostId === 'local' ? fallbackCwd : null) ?? null
 }
 

@@ -1,42 +1,17 @@
-import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import {
-  isRuntimeOwnedSshTargetId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
 import type { WorkspaceCleanupCandidate } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
-import { resolveWorkspaceCleanupRemovalHostId } from '../../../../../shared/workspace-cleanup/workspace-cleanup-host-identity'
-import {
-  resolveWorktreeOperationRouteForHost,
-  type WorktreeOperationRouteState
-} from '@/lib/workspace/ownership/worktree-operation-route'
-import { resolveSshWorkspaceForget } from '@/components/sidebar/workspace-actions/deletion/ssh-workspace-forget-resolution'
+import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 
 export type WorkspaceCleanupForgetEligibilityState = WorktreeOperationRouteState & {
   sshTargetLabels: ReadonlyMap<string, string>
 }
 
-/** Only desktop-owned, non-hub SSH workspaces support local metadata forgetting; paired servers own their own catalog. */
+/** Only desktop-owned, non-hub SSH workspaces supported local metadata forgetting; the `ssh:` execution-host variant is gone, so no candidate forgets locally and every removal deletes normally. */
 export function canForgetWorkspaceCleanupCandidateLocally(
-  candidate: Pick<
+  _candidate: Pick<
     WorkspaceCleanupCandidate,
     'worktreeId' | 'blockers' | 'connectionId' | 'executionHostId'
   >,
-  state?: WorkspaceCleanupForgetEligibilityState
+  _state?: WorkspaceCleanupForgetEligibilityState
 ): boolean {
-  if (!candidate.blockers.includes('ssh-disconnected') || isPairedWebClientWindow()) {
-    return false
-  }
-  const host = parseExecutionHostId(resolveWorkspaceCleanupRemovalHostId(candidate))
-  if (host?.kind !== 'ssh' || isRuntimeOwnedSshTargetId(host.targetId)) {
-    return false
-  }
-  if (!state) {
-    return true
-  }
-  return (
-    resolveSshWorkspaceForget({
-      route: resolveWorktreeOperationRouteForHost(state, candidate.worktreeId, host.id),
-      sshTargetLabels: state.sshTargetLabels
-    }).kind !== 'not-ssh'
-  )
+  return false
 }

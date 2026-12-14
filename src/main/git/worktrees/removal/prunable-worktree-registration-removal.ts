@@ -12,7 +12,6 @@ import {
   isSubmoduleWorktreeRemovalRefusal
 } from '../../../../shared/worktree/removal/removal'
 import { removeHostEmptyDirectory } from '../../../filesystem/host-tree-removal'
-import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import {
   isCheckoutMissingGitLink,
   readCheckoutMarkerState
@@ -45,7 +44,7 @@ export async function captureHostPreGitRemoveState(
   targetPath: string,
   options: GitWorktreeExecOptions = {}
 ): Promise<{ hadMarker: boolean; expectedRoot?: string }> {
-  if (options.wslDistro || parseWslPath(targetPath)) {
+  if (options.wslDistro) {
     return { hadMarker: false }
   }
   const [hadMarker, expectedRoot] = await Promise.all([
@@ -99,7 +98,7 @@ export async function tryRemoveEmptyHostDirectory(
   options: GitWorktreeExecOptions = {}
 ): Promise<EmptyHostDirectoryRemovalResult> {
   throwIfSignalAborted(options.signal)
-  if (options.wslDistro || parseWslPath(worktreePath)) {
+  if (options.wslDistro) {
     return 'skipped'
   }
   let entry

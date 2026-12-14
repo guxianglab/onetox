@@ -14,15 +14,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { BotConnectorRowFrame } from '@/components/bots/BotConnectorRow'
 import { searchRepos } from '@/lib/workspace/catalog/repo-search'
-import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { namesLine } from '@/components/bots/bot-settings-row-states'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
 import { BOT_MAX_SKILL_PROJECTS, type Bot } from '../../../../../shared/bot-types'
 import {
   BOT_AGENTS_LISTING_LINKED_SKILLS,
@@ -50,25 +45,12 @@ function RemoveButton({ onRemove }: { onRemove: () => void }): React.JSX.Element
   )
 }
 
-/** The SSH host a project is on, by the name the owner gave it; null for any other host. */
-function useSshHostLabel(repo: Repo | undefined): string | null {
-  const labels = useAppStore((state) => state.sshTargetLabels)
-  const parsed = repo ? parseExecutionHostId(getRepoExecutionHostId(repo)) : null
-  return parsed?.kind === 'ssh' ? (labels.get(parsed.targetId) ?? parsed.targetId) : null
-}
-
-function remoteDescription(bot: Bot, host: string | null): string {
-  return host
-    ? translate(
-        'settings.bots.skills.remoteSsh',
-        'On {{host}} over SSH. {{bot}} runs on this computer, so it can’t load these yet.',
-        { host, bot: bot.name }
-      )
-    : translate(
-        'settings.bots.skills.remote',
-        'On another host. {{bot}} runs on this computer, so it can’t load these yet.',
-        { bot: bot.name }
-      )
+function remoteDescription(bot: Bot): string {
+  return translate(
+    'settings.bots.skills.remote',
+    'On another host. {{bot}} runs on this computer, so it can’t load these yet.',
+    { bot: bot.name }
+  )
 }
 
 function ProjectRow(props: {
@@ -80,7 +62,6 @@ function ProjectRow(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { bot, name, view, onRemove } = props
-  const host = useSshHostLabel(props.repo)
   const folderIcon = <Folder className="size-4 text-muted-foreground" />
   if (!view) {
     return (
@@ -99,7 +80,7 @@ function ProjectRow(props: {
         name={view.name}
         description={
           view.status === 'remote'
-            ? remoteDescription(bot, host)
+            ? remoteDescription(bot)
             : t('settings.bots.skills.missing', 'This project is no longer in Orca.')
         }
         trailing={

@@ -13,7 +13,6 @@ import {
   SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { RuntimeClient } from './client'
-import { resolveHermesActiveProfileHome } from '../../shared/hermes/hermes-active-profile-home'
 import { RuntimeClientError } from './connection/types'
 
 const SESSION_ID_RE = new RegExp(`^${SHARED_TOOL_PROCESS_SESSION_ID_PATTERN}$`)
@@ -50,10 +49,7 @@ async function readPluginPublishedSessions(
     }
     const given = env[place.homeEnv]?.trim() || join(homedir(), ...place.defaultHome.split('/'))
     // Hermes root homes run their active profile, where Orca published the session.
-    const homes =
-      place.homeEnv === 'HERMES_HOME'
-        ? [...new Set([given, await resolveHermesActiveProfileHome(given)])]
-        : [given]
+    const homes = [given]
     for (const name of place.sessionIdEnvs) {
       const sessionId = env[name]?.trim()
       if (!sessionId || !SESSION_ID_RE.test(sessionId)) {

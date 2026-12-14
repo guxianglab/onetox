@@ -10,8 +10,7 @@ import {
 import { makePaneSpawnReservationKey } from '../pane/spawn-reservation'
 import { assemblePtySpawnLaunchOptions, seedPtySpawnSize } from '../spawn/spawn-options-assembly'
 import { assemblePtySpawnEnvDeletions } from '../spawn/spawn-env-deletions'
-import { isRuntimeWslBackgroundStart, type RuntimePtySpawnState } from './spawn-state'
-import { prepareAntigravityAccountForSpawnOptions } from '../../../antigravity/native-account-launch'
+import type { RuntimePtySpawnState } from './spawn-state'
 
 export async function buildRuntimePtySpawnOptions(
   ctx: RuntimePtySpawnState
@@ -19,7 +18,6 @@ export async function buildRuntimePtySpawnOptions(
   (PtySpawnResult & { stablePaneOwner?: { handle: string; tabId: string; leafId: string } }) | null
 > {
   const args = ctx.args
-  const settings = ctx.deps.getSettings?.()
   // Host history is sampled before preparation; the window samples it afterwards.
   const historyIsolationEnabled = ctx.deps.getSettings?.()?.terminalScopeHistoryByWorktree ?? true
   let ptySpawnCommitReported = false
@@ -35,11 +33,7 @@ export async function buildRuntimePtySpawnOptions(
     callerEnvToDelete: args.envToDelete,
     agentTeamsEnvToDelete: [],
     isDaemonHostSpawn: ctx.isDaemonHostSpawn,
-    connectionId: args.connectionId,
-    skipCodexHomeEnv: ctx.skipCodexHomeEnv,
-    stripInheritedOrcaCodexHome: ctx.stripInheritedOrcaCodexHome,
-    codexResumeHomeSelected: ctx.codexResumeHomeSelected,
-    settings
+    connectionId: args.connectionId
   })
   ctx.env = deletions.env
   ctx.materializedPaneKey = ctx.hostSessionBinding
@@ -87,26 +81,6 @@ export async function buildRuntimePtySpawnOptions(
   }
   ctx.launchCommand = launch.launchCommand
   ctx.terminalMcp = launch.terminalMcp
-  ctx.antigravityAccountNotice = ctx.preAdoptedStablePane
-    ? undefined
-    : await prepareAntigravityAccountForSpawnOptions({
-        launchAgent: args.launchAgent,
-        command:
-          launch.spawnOptions.command ??
-          args.command ??
-          launch.launchCommand ??
-          args.launchConfig?.agentCommand,
-        connectionId: args.connectionId,
-        isWsl: ctx.codexSelectionTarget.runtime === 'wsl',
-        env: launch.env,
-        envToDelete: deletions.envToDelete,
-        isDaemonHostSpawn: ctx.isDaemonHostSpawn,
-        spawnOptions: launch.spawnOptions,
-        onAccountPrepared: (accountId, selectionRevision) => {
-          ctx.antigravityLaunchAccountId = accountId
-          ctx.antigravityLaunchSelectionRevision = selectionRevision
-        }
-      })
   ctx.provisionalPtySize = seedPtySpawnSize({
     sessionId: ctx.sessionId,
     sessionAppId: ctx.effectiveSessionAppId,
@@ -143,12 +117,6 @@ export async function buildRuntimePtySpawnOptions(
   }
   if (args.signal) {
     ctx.spawnOptions.signal = args.signal
-  }
-  if (isRuntimeWslBackgroundStart(ctx)) {
-    ctx.spawnOptions.wslBackgroundStart = true
-  }
-  if (ctx.wslHoldReadAnchor !== undefined) {
-    ctx.spawnOptions.wslHoldReadAnchor = ctx.wslHoldReadAnchor
   }
   if (
     args.onPtySpawnCommitted &&

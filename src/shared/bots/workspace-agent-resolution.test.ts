@@ -31,7 +31,7 @@ function makeAgent(overrides: Partial<Bot> = {}): Bot {
     hostId: LOCAL_EXECUTION_HOST_ID,
     folder: 'atlas',
     folderWorkspaceId: FOLDER_ID,
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -47,9 +47,6 @@ function makeAgent(overrides: Partial<Bot> = {}): Bot {
         homeSessionId: MATE_HOME_SESSION
       }
     ],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: OWNER_HOME_SESSION,
     createdAt: 1,
     updatedAt: 1,
@@ -70,7 +67,7 @@ function makeChatTab(worktreeId: string, sessionId: string, overrides: Partial<T
     sortOrder: 0,
     createdAt: 1,
     executionHostId: LOCAL_EXECUTION_HOST_ID,
-    agentSessionAgent: 'claude',
+    agentSessionAgent: 'opencode',
     ...overrides
   }
 }

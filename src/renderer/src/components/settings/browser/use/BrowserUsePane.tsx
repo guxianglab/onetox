@@ -70,11 +70,9 @@ function BrowserUseSetupContent({
   const hostLabel = useAppStore((s) => selectExecutionHostDisplayLabel(s, hostId))
   const parsedHostId = parseExecutionHostId(hostId)
   const importDestinationRoute =
-    parsedHostId?.kind === 'ssh'
-      ? ({ kind: 'ssh', sshTargetId: parsedHostId.targetId, hostLabel } as const)
-      : parsedHostId?.kind === 'runtime'
-        ? ({ kind: 'remote-runtime', hostLabel } as const)
-        : ({ kind: 'local' } as const)
+    parsedHostId?.kind === 'runtime'
+      ? ({ kind: 'remote-runtime', hostLabel } as const)
+      : ({ kind: 'local' } as const)
 
   const skillRuntime = useActiveProjectSkillRuntime(hostId)
 

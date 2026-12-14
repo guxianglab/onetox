@@ -9,11 +9,7 @@ const checklist = defineFixture({
     runtimeEnvironmentCatalogSettled: true,
     setupGuideSidebarDismissed: false,
     preflightStatusChecked: true,
-    preflightStatusContextKey: 'host',
-    linearStatusChecked: true,
-    linearStatusContextKey: 'local#0',
-    jiraStatusChecked: true,
-    jiraStatusContextKey: 'local#0'
+    preflightStatusContextKey: 'host'
   },
   setup: () => {
     window.api.skills.discover = async () => ({ skills: [], sources: [], scannedAt: 0 })

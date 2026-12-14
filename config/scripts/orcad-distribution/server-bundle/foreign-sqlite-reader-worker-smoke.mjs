@@ -9,7 +9,7 @@ import { ORCAD_FOREIGN_SQLITE_READER_ENTRY } from '../../../../src/shared/remote
 const PROBE = `
 const { Worker } = require('node:worker_threads')
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite')
-const [entry, dbPath, missingPath] = process.argv.slice(2)
+const [entry, dbPath] = process.argv.slice(2)
 const db = new DatabaseSync(dbPath)
 db.exec('CREATE TABLE session (id TEXT PRIMARY KEY, directory TEXT NOT NULL, time_created INTEGER NOT NULL, parent_id TEXT)')
 db.prepare('INSERT INTO session VALUES (?, ?, ?, ?)').run('ses_smoke', '/smoke', 100, null)
@@ -19,9 +19,6 @@ const steps = [
     request: { id: 1, kind: 'openCodeBinderSessions', dbPath, cursor: { ms: 0, id: '' } },
     expected: [{ id: 'ses_smoke', directory: '/smoke', createdAtMs: 100, parentId: null }]
   },
-  { request: { id: 2, kind: 'cursorProfile', dbPath: missingPath }, expected: { status: 'missing' } },
-  // The OpenCode history scanner's kinds share this entry.
-  { request: { id: 3, kind: 'list', dbPaths: [], limit: null }, expected: { candidates: [], issues: [] } }
 ]
 const worker = new Worker(entry, { execArgv: [] })
 const fail = (code, message) => {
@@ -62,8 +59,7 @@ export function smokeForeignSqliteReaderWorker(outDir, { runtimePath, timeoutMs 
       args: [
         probe,
         resolve(outDir, ORCAD_FOREIGN_SQLITE_READER_ENTRY),
-        join(directory, 'opencode.db'),
-        join(directory, 'missing.vscdb')
+        join(directory, 'opencode.db')
       ],
       env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' },
       timeoutMs,

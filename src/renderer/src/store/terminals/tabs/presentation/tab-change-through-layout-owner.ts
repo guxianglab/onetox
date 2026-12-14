@@ -4,7 +4,7 @@ import {
   type WindowLayoutCommand
 } from '@/runtime/workspace-layout/commands/layout-apply-send'
 import { runtimeEnvironmentIdForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
-import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 import { findRenamableUnifiedTab } from './renamable-unified-tab'
 
 /** The change, for the tab-bar tab main knows it by. */
@@ -12,7 +12,9 @@ export type TabChange = (
   tabBarTabId: string
 ) => Extract<WindowLayoutCommand, { type: 'renameTab' | 'setTabProps' }>
 
-type TabOwnerState = WorktreeRuntimeOwnerState & { unifiedTabsByWorktree: Record<string, Tab[]> }
+type TabOwnerState = WorktreeOperationRouteState & {
+  unifiedTabsByWorktree: Record<string, Tab[]>
+}
 
 /** What the caller does once main answers: `shown` once main changed its copy, which its frame
  *  draws (the change's own effects, never the change), `refused` when main refuses it.

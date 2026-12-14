@@ -3,7 +3,6 @@ import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import {
   BACKEND_PORT_REQUEST,
   BACKEND_STALL_REPORT,
-  type AutomationUsageClient,
   type BackendConnectionState,
   type BackendSupervisorRole
 } from '../../shared/backend/backend-service-contract'
@@ -23,7 +22,6 @@ import {
   createConnectionStateTracker,
   type BackendSupervisorOptions
 } from './backend-supervisor-state'
-import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
 
 export { captureBackendBootstrap } from './backend-bootstrap'
 export type { BackendSupervisorOptions } from './backend-supervisor-state'
@@ -61,7 +59,8 @@ export class BackendSupervisor {
   }
 
   constructor(
-    private readonly store: UsageWorktreeSource | null,
+    /** Legacy callers still pass the removed usage store first; ignored. */
+    _store?: unknown,
     private readonly options?: BackendSupervisorOptions
   ) {
     if (!capturedBootstrap) {
@@ -110,16 +109,6 @@ export class BackendSupervisor {
   onConnectionStateChanged = (listener: (state: BackendConnectionState) => void): (() => void) =>
     this.connectionTracker.onChange(listener)
   restart = (): Promise<void> => this.ensureReady(true)
-
-  automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
-    return {
-      getAutomationRunUsage: async (input) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
-        (await this.callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
-          ReturnType<AutomationUsageClient['getAutomationRunUsage']>
-        >
-    }
-  }
 
   /** Forwards a runtime call without resetting crash backoff or bypassing the give-up cap. */
   callRuntimeControl = (
@@ -252,7 +241,6 @@ export class BackendSupervisor {
     }
     const spawned = spawnBackendChild({
       role: this.role,
-      store: this.store,
       options: this.options,
       stallTimeoutMs: this.options?.stallTimeoutMs ?? BACKEND_RPC_STALL_TIMEOUT_MS,
       startupTimeoutMs: this.options?.startupProgressTimeoutMs ?? ORCAD_SHUTDOWN_DEADLINE_MS * 2,

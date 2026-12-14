@@ -6,9 +6,8 @@ import type {
 } from '../../../shared/browser/import/browser-data-import-types'
 import { isTrustedBrowserRenderer } from './browser-renderer-trust'
 
-async function isRegisteredSshTarget(targetId: string): Promise<boolean> {
-  const { getSshConnectionStore } = await import('../ssh/ssh')
-  return getSshConnectionStore()?.getTarget(targetId) !== undefined
+async function isRegisteredSshTarget(_targetId: string): Promise<boolean> {
+  return false
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {

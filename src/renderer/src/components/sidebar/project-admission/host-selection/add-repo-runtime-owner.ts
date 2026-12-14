@@ -1,7 +1,7 @@
 import {
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
@@ -13,8 +13,9 @@ export function capturedAddRepoExecutionHostId(
   owner: CapturedRuntimeOwner,
   sshConnectionId?: string | null
 ): ExecutionHostId | undefined {
+  // A legacy connection names an undialable target; the sentinel never matches a served host.
   return sshConnectionId
-    ? toSshExecutionHostId(sshConnectionId)
+    ? getConnectionExecutionHostId(sshConnectionId)
     : owner !== undefined
       ? owner
         ? toRuntimeExecutionHostId(owner)

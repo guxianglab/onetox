@@ -3,10 +3,8 @@ import { normalizeExplorerDisplayRootByWorktree } from '../../../../../shared/fi
 import type { AppState } from '../../types'
 import type { PersistedTrustedOrcaHooks } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
-import type {
-  TopLevelView,
-  VisibleWorkspaceHostIds
-} from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { TopLevelView } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 import {
   type WorkspaceCleanupDismissal,
@@ -171,18 +169,8 @@ export function hydratedFieldsAreState(state: AppState, hydrated: Partial<UISlic
 
 export function normalizeHydratedVisibleWorkspaceHostIds(
   ui: PersistedUIState
-): VisibleWorkspaceHostIds {
+): ExecutionHostId[] | null {
   return resolveVisibleWorkspaceHostIds(ui.visibleWorkspaceHostIds, ui.workspaceHostScope)
-}
-
-export function clampPetSize(
-  size: number,
-  defaults: { min: number; max: number; fallback: number }
-): number {
-  if (!Number.isFinite(size)) {
-    return defaults.fallback
-  }
-  return Math.max(defaults.min, Math.min(defaults.max, Math.round(size)))
 }
 
 export function hydrateUnexpectedSignoutDismissal(

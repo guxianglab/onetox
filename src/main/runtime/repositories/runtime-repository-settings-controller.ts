@@ -4,10 +4,8 @@ import type { Repo } from '../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { SetupAgentStartupPolicy } from '../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { RuntimeRepoSelector } from '../workspaces/catalog/runtime-repo-selector'
-import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
 import { invalidateAuthorizedRootsCache } from '../../ipc/worktrees/removal/registered-worktree-roots-cache'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
-import { assertWslMoveRepoWritable } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { teardownStops } from '../workspaces/removal/owned-session-teardown-policy'
 import { assertNoProjectWorktreeCreate } from '../../workspaces/creation/worktree-create-in-flight'
 import { releaseWorktreeCreatePreparationsForRepo } from '../../workspaces/creation/preparation/worktree-create-preparation-project-removal'
@@ -42,9 +40,7 @@ type RepositoryUpdates = Partial<
     | 'worktreeBasePath'
     | 'kind'
     | 'symlinkPaths'
-    | 'dictationTerms'
     | 'issueSourcePreference'
-    | 'defaultJiraProject'
     | 'externalWorktreeVisibility'
     | 'externalWorktreeVisibilityPromptDismissedAt'
     | 'externalWorktreeInboxBaselinePaths'
@@ -60,8 +56,6 @@ type RepositoryUpdates = Partial<
   workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
   externalWorktreeDiscoverySuppressedAt?: Repo['externalWorktreeDiscoverySuppressedAt'] | null
   hiddenAt?: Repo['hiddenAt'] | null
-  /** Only `null` clears; `omitUndefined` drops a stripped (undefined) field so it never unbinds. */
-  ghAccount?: GhAccountBinding | null
   browserProfileId?: string | null
   /** Changes this one hook setting, keeping the rest of the saved row's. */
   setupAgentStartupPolicy?: SetupAgentStartupPolicy
@@ -93,7 +87,6 @@ export class RuntimeRepositorySettingsController {
   async setBaseRef(repoSelector: string, baseRef: string): Promise<Repo> {
     const store = this.requireStore()
     const repo = await this.deps.resolveRepo(repoSelector)
-    assertWslMoveRepoWritable(store, repo)
     if (isFolderRepo(repo)) {
       throw new Error('Folder mode does not support base refs.')
     }
@@ -113,7 +106,6 @@ export class RuntimeRepositorySettingsController {
     if (isRepoHidden(repo) === hidden) {
       return repo
     }
-    assertWslMoveRepoWritable(store, repo)
     const updated = store.updateRepo(repo, { hiddenAt: hidden ? Date.now() : null })
     if (!updated) {
       throw new Error('repo_not_found')
@@ -125,7 +117,6 @@ export class RuntimeRepositorySettingsController {
   async update(repoSelector: string, updates: RepositoryUpdates): Promise<Repo> {
     const store = this.requireStore()
     const repo = await this.deps.resolveRepo(repoSelector)
-    assertWslMoveRepoWritable(store, repo)
     const { setupAgentStartupPolicy, ...rowUpdates } = updates
     const sanitizedUpdates = omitUndefined(rowUpdates)
     if ('worktreeBasePath' in updates && updates.worktreeBasePath === undefined) {
@@ -148,7 +139,6 @@ export class RuntimeRepositorySettingsController {
           .buildSetupAgentStartupHookSettings
       : null
     const write = (proven: Pick<Repo, 'folderUpgradeGitRootPath'>): Repo | null => {
-      assertWslMoveRepoWritable(store, repo)
       // Why read here: the caller's copy of the row may predate a script another device just saved.
       const saved = store.getRepoForHost?.(repo.id, getRepoExecutionHostId(repo)) ?? repo
       const hookSettings =
@@ -195,7 +185,6 @@ export class RuntimeRepositorySettingsController {
       throw new Error('runtime_unavailable')
     }
     const repo = typeof target === 'string' ? await this.deps.resolveRepo(target) : target
-    assertWslMoveRepoWritable(store, repo)
     assertNoProjectWorktreeCreate(repo)
     // Host owns all shells; clients may stop only loaded workspaces or none. Bound teardown inside repo.rm timeout.
     const deadline = Date.now() + PROJECT_TERMINAL_STOP_BUDGET_MS
@@ -207,8 +196,7 @@ export class RuntimeRepositorySettingsController {
         })
     }
     await stopProjectTerminals(false)
-    // Recheck both fences after stop awaits.
-    assertWslMoveRepoWritable(store, repo)
+    // Recheck after stop awaits.
     assertNoProjectWorktreeCreate(repo)
     releaseWorktreeCreatePreparationsForRepo(store, repo)
     store.removeProjectForHost(repo)

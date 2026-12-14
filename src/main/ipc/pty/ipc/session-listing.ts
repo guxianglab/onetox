@@ -14,8 +14,8 @@ import { isTeammatePty } from '../../../runtime/terminal/records/pty-audience'
 import { ptyOwnership } from '../provider/ownership-state'
 import { getProvider, registeredPtyProviders, type ResolvedPtyHost } from '../provider/registry'
 import {
-  getConnectionExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
 export function installPtySessionListingIpcHandler(deps: {
@@ -55,13 +55,15 @@ export function installPtySessionListingIpcHandler(deps: {
       const deduped = new Map<string, PtyListedSession>()
       const admission = new PtyProcessListAdmission()
       const diagnostic = scope?.includeUnrouted === true
+      // Annotated, not cast: the const is `"local"`, but an unannotated literal property widens to string.
+      const localHostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
       await visitPtyProcessListingsInBatches(
         scope === undefined
           ? registeredPtyProviders()
           : [
               {
-                provider: getProvider(getConnectionExecutionHostId(scope.connectionId)),
-                hostId: getConnectionExecutionHostId(scope.connectionId)
+                provider: getProvider(LOCAL_EXECUTION_HOST_ID),
+                hostId: localHostId
               }
             ],
         ({ provider, hostId }) => {

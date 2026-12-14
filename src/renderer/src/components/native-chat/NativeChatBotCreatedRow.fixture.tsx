@@ -17,14 +17,11 @@ function botNamed(name: string): Bot {
     hostId: 'local',
     folder: 'reviewer',
     folderWorkspaceId: 'fw-reviewer',
-    agent: 'claude',
+    agent: 'opencode',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
-    linear: null,
-    github: null,
     chatSessionId: 'fixture',
     createdAt: 1,
     updatedAt: 1
@@ -44,7 +41,7 @@ const tab: Tab = {
   executionHostId: 'local',
   groupId: 'fixture-group',
   contentType: 'agent-session',
-  agentSessionAgent: 'claude',
+  agentSessionAgent: 'opencode',
   label: 'Home',
   customLabel: null,
   color: null,
@@ -142,7 +139,7 @@ function Chat({
       : olderHistory
         ? laterMessages()
         : messages(intro),
-    agent: 'claude',
+    agent: 'opencode',
     sessionId: chatTab.entityId,
     status: 'ready',
     readPhase: 'ready',
@@ -168,7 +165,7 @@ function Chat({
           tabId={chatTab.id}
           worktreeId={OWNER.worktreeId}
           groupId={chatTab.groupId}
-          nativeChat={{ sessionId: chatTab.entityId, agent: 'claude' }}
+          nativeChat={{ sessionId: chatTab.entityId, agent: 'opencode' }}
           focused
           colorScheme={undefined}
         />

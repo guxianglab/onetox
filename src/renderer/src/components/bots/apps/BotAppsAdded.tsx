@@ -5,19 +5,15 @@ import { ChevronRight, Globe, Webhook } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { botToolSubtitle, botToolTitle } from '../../../../../shared/bots/bot-tool-labels'
-import { BotAppBrandLogo } from './BotAppBrandLogo'
 import { BotAppCaption, BotAppGrid, BotAppLogo, BotAppRow } from './BotAppRow'
-import { ManageButton, type DirectRow } from './BotAppsRows'
-import { directAppLine, matchesAppQuery } from './bot-app-catalog'
+import { ManageButton } from './BotAppsRows'
+import { matchesAppQuery } from './bot-app-catalog'
 import type { BotToolApp } from './bot-tool-apps'
 
 export type BotAddedSources = {
-  direct: readonly DirectRow[]
   /** The apps the bot has that were added by URL. */
   byUrl: readonly BotToolApp[]
   webhooks: boolean
-  /** The bot's Composio sign-ins: the app and who it signed in as. */
-  composio: readonly { slug: string; name: string; line: string }[]
 }
 
 type AddedApp = {
@@ -25,24 +21,13 @@ type AddedApp = {
   name: string
   line: string
   logo: (size: 'sm' | 'catalog') => React.ReactNode
-  direct?: DirectRow
-  viaComposio?: boolean
 }
 
 /** Every route the bot has, in name order. */
-function useAddedApps({ direct, byUrl, webhooks, composio }: BotAddedSources): AddedApp[] {
+function useAddedApps({ byUrl, webhooks }: BotAddedSources): AddedApp[] {
   const t = useTranslate()
   const webhooksName = t('bots.webhooks.name', 'Webhooks')
   return [
-    ...direct.map((row): AddedApp => ({
-      key: `direct:${row.name}`,
-      name: row.name,
-      line: directAppLine(row.app),
-      logo: (size) => (
-        <BotAppBrandLogo app={'connector' in row ? row.connector : row.app} size={size} />
-      ),
-      direct: row
-    })),
     ...byUrl.map(({ tool }): AddedApp => {
       const name = botToolTitle(tool.name)
       const initial = Array.from(name.trim())[0]?.toLocaleUpperCase()
@@ -79,14 +64,7 @@ function useAddedApps({ direct, byUrl, webhooks, composio }: BotAddedSources): A
             )
           }
         ]
-      : []),
-    ...composio.map((app): AddedApp => ({
-      key: `composio:${app.slug}`,
-      name: app.name,
-      line: app.line,
-      logo: (size) => <BotAppLogo slug={app.slug} size={size} />,
-      viaComposio: true
-    }))
+      : [])
   ].sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -160,13 +138,11 @@ export function AppsAddedButton({
 export function BotAppsAddedList({
   sources,
   query,
-  renderDirect,
   onManage,
   empty
 }: {
   sources: BotAddedSources
   query: string
-  renderDirect: (row: DirectRow) => React.ReactNode
   onManage: () => void
   empty: React.ReactNode
 }): React.JSX.Element {
@@ -180,21 +156,16 @@ export function BotAppsAddedList({
     <section aria-label={title}>
       <BotAppCaption title={title} count={apps.length} />
       <BotAppGrid>
-        {apps.map((app) =>
-          app.direct ? (
-            <React.Fragment key={app.key}>{renderDirect(app.direct)}</React.Fragment>
-          ) : (
-            <BotAppRow
-              key={app.key}
-              logo={app.logo('catalog')}
-              added
-              name={app.name}
-              tag={app.viaComposio ? t('bots.apps.viaComposio', 'via Composio') : undefined}
-              line={app.line}
-              action={<ManageButton name={app.name} onClick={onManage} />}
-            />
-          )
-        )}
+        {apps.map((app) => (
+          <BotAppRow
+            key={app.key}
+            logo={app.logo('catalog')}
+            added
+            name={app.name}
+            line={app.line}
+            action={<ManageButton name={app.name} onClick={onManage} />}
+          />
+        ))}
       </BotAppGrid>
     </section>
   )

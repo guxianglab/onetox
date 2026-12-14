@@ -1,6 +1,50 @@
-import { buildGitHubRepoUrl, parseGitHubIssueOrPRLink } from '../github/repositories/links'
-import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../github/repositories/repository-identity'
+import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../source-control/hosted-review/repository-identity'
 import type { Worktree } from './types'
+
+const GH_ITEM_PATH_RE = /^\/([^/]+)\/([^/]+)\/(issues|pull)\/(\d+)(?:\/.*)?$/i
+
+type GitHubIssueOrPRLink = {
+  slug: GitHubOwnerRepo
+  number: number
+  type: 'issue' | 'pr'
+}
+
+function buildGitHubRepoUrl(slug: GitHubOwnerRepo | null | undefined): string | null {
+  if (!slug?.owner || !slug.repo) {
+    return null
+  }
+  const host = slug.host ?? 'github.com'
+  return `https://${host}/${encodeURIComponent(slug.owner)}/${encodeURIComponent(slug.repo)}`
+}
+
+function parseGitHubIssueOrPRLink(input: string): GitHubIssueOrPRLink | null {
+  const trimmed = input.trim()
+  if (!trimmed) {
+    return null
+  }
+  let url: URL
+  try {
+    url = new URL(trimmed)
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    return null
+  }
+  const match = GH_ITEM_PATH_RE.exec(url.pathname.replace(/\/+$/, ''))
+  if (!match) {
+    return null
+  }
+  const number = Number.parseInt(match[4], 10)
+  if (!Number.isSafeInteger(number) || number <= 0) {
+    return null
+  }
+  return {
+    slug: { owner: match[1], repo: match[2], host: url.host },
+    type: match[3].toLowerCase() === 'pull' ? 'pr' : 'issue',
+    number
+  }
+}
 
 type GitHubLinkedItemType = 'issue' | 'pr'
 

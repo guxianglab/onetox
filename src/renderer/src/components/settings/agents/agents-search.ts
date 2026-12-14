@@ -1,9 +1,4 @@
 import { getAgentSettingsRowId } from './agent-settings-navigation'
-import {
-  getClaudeSubagentNavigationTitle,
-  getClaudeSubagentNavigationDescription,
-  getClaudeSubagentNavigationSearchKeywords
-} from './behavior/claude-subagent-navigation-copy'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import {
   getAgentAwakeDescription,
@@ -21,26 +16,11 @@ import {
   getAgentStatusHooksTitle
 } from './behavior/agent-status-hooks-copy'
 import {
-  getAgentCliUpdateCheckDescription,
-  getAgentCliUpdateCheckSearchKeywords,
-  getAgentCliUpdateCheckTitle
-} from './behavior/agent-cli-update-check-copy'
-import {
   getAgentWorkspaceTrustDescription,
   getAgentWorkspaceTrustSearchKeywords,
   getAgentWorkspaceTrustTitle
 } from './behavior/agent-workspace-trust-copy'
 import { getAgentCacheTimerSearchEntries } from './behavior/agent-cache-timer-search'
-import {
-  getCodexTerminalServerIsolationDescription,
-  getCodexTerminalServerIsolationSearchKeywords,
-  getCodexTerminalServerIsolationTitle
-} from './runtime/codex-terminal-server-isolation-copy'
-import {
-  getCodexHistorySharingDescription,
-  getCodexHistorySharingSearchKeywords,
-  getCodexHistorySharingTitle
-} from './behavior/codex-history-sharing-copy'
 import {
   getDeleteAgentHistorySearchEntry,
   getDeleteOrcaChatsSearchEntry
@@ -104,7 +84,6 @@ type AgentsPaneSearchOptions = {
   includeAgentChatChoice?: boolean
   includeAgentRuntime?: boolean
   includeAgentWorkspaceTrust?: boolean
-  includeCodexTerminalServerIsolation?: boolean
 }
 
 const AGENT_AWAKE_SEARCH_ENTRY_ID = 'agent-awake'
@@ -119,7 +98,6 @@ export const AGENT_DEFAULT_SURFACE_SECTION_ID = 'agents-default-surface'
 export const AGENT_PERMISSIONS_SECTION_ID = 'agents-permissions'
 const AGENT_WORKSPACE_TRUST_SEARCH_ENTRY_ID = 'agent-workspace-trust'
 const AGENT_RUNTIME_SEARCH_ENTRY_ID = 'agent-runtime'
-const CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID = 'codex-terminal-server-isolation'
 
 const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   {
@@ -200,35 +178,13 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     keywords: getAgentStatusHooksSearchKeywords()
   },
   {
-    title: getAgentCliUpdateCheckTitle(),
-    description: getAgentCliUpdateCheckDescription(),
-    keywords: getAgentCliUpdateCheckSearchKeywords()
-  },
-  {
-    id: 'claude-subagent-navigation',
-    title: getClaudeSubagentNavigationTitle(),
-    description: getClaudeSubagentNavigationDescription(),
-    keywords: getClaudeSubagentNavigationSearchKeywords()
-  },
-  {
     title: getAgentWorkspaceTrustTitle(),
     id: AGENT_WORKSPACE_TRUST_SEARCH_ENTRY_ID,
     description: getAgentWorkspaceTrustDescription(),
     keywords: getAgentWorkspaceTrustSearchKeywords()
   },
-  {
-    title: getCodexHistorySharingTitle(),
-    description: getCodexHistorySharingDescription(),
-    keywords: getCodexHistorySharingSearchKeywords()
-  },
   { ...getDeleteOrcaChatsSearchEntry(), id: DELETE_ORCA_CHATS_SEARCH_ENTRY_ID },
   { ...getDeleteAgentHistorySearchEntry(), id: DELETE_AGENT_HISTORY_SEARCH_ENTRY_ID },
-  {
-    title: getCodexTerminalServerIsolationTitle(),
-    id: CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID,
-    description: getCodexTerminalServerIsolationDescription(),
-    keywords: getCodexTerminalServerIsolationSearchKeywords()
-  },
   {
     title: getAgentGeneratedTabTitlesTitle(),
     description: getAgentGeneratedTabTitlesDescription(),
@@ -274,8 +230,7 @@ export function getAgentsPaneSearchEntries({
   includeDeleteAgentHistory = true,
   includeAgentChatChoice = false,
   includeAgentRuntime = true,
-  includeAgentWorkspaceTrust = true,
-  includeCodexTerminalServerIsolation = true
+  includeAgentWorkspaceTrust = true
 }: AgentsPaneSearchOptions = {}) {
   const hiddenIds = new Set<string>()
   if (!includeAgentAwake) {
@@ -293,9 +248,6 @@ export function getAgentsPaneSearchEntries({
   }
   if (!includeAgentWorkspaceTrust) {
     hiddenIds.add(AGENT_WORKSPACE_TRUST_SEARCH_ENTRY_ID)
-  }
-  if (!includeCodexTerminalServerIsolation) {
-    hiddenIds.add(CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID)
   }
   return getAllAgentsPaneSearchEntries().filter(
     (entry) => !('id' in entry) || typeof entry.id !== 'string' || !hiddenIds.has(entry.id)

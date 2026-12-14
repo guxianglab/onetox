@@ -2,22 +2,13 @@ import { BrowserWindow, ipcMain, webContents, type WebContents } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
 import type { PersistedUIState } from '../../shared/orca-profiles/persisted-ui-state-types'
 import { isFeatureInteractionId } from '../../shared/feature-education/interactions/feature-interactions'
-import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import {
   isTrustedMainRendererSender,
   type MainRendererSender
 } from './renderer-requests/main-renderer-sender-trust'
-import { registerLazyIpcHandleGroup } from './lazy-ipc-handle-group'
 import { consumePendingNativePaste } from '../window/editing/app-menu-paste-request'
 import { activityMarkRegistryFor } from '../runtime/client/activity-marks/activity-mark-registry'
 import type { ActivityMarkPatch } from '../../shared/agent-status/activity-marks/activity-mark-patch'
-
-const UI_JIRA_FILTER_IPC_CHANNELS = [
-  'ui:getJiraQuickFilters',
-  'ui:setJiraQuickFilters',
-  'ui:getJiraSavedFilters',
-  'ui:mutateJiraSavedFilters'
-] as const
 
 let trustedUIRendererWebContentsId: number | null = null
 
@@ -66,28 +57,19 @@ export function registerUIHandlers(
 ): void {
   store.onUIChanged((ui) => sendToTrustedUIRenderer('ui:stateChanged', ui))
 
-  registerLazyIpcHandleGroup(UI_JIRA_FILTER_IPC_CHANNELS, async (ipc) => {
-    const { registerUiJiraFilterHandlers } = await import('./ui-jira-filters-ipc')
-    registerUiJiraFilterHandlers(store, ipc)
-  })
   ipcMain.handle('ui:get', () => {
     return store.getUI()
   })
 
   ipcMain.handle('ui:set', (_event, args: Partial<PersistedUIState>) => {
-    // A window a WSL move rewrote under is stale until main reloads it.
-    if (!isWslMoveWindowWriteHeld()) {
-      store.updateUI(args)
-    }
+    store.updateUI(args)
   })
 
   // The window's Activity marks go per key, so a paired device's change to another key is never overwritten.
   ipcMain.handle('ui:patchActivityMarks', (_event, patch: ActivityMarkPatch, live?: unknown) => {
-    if (!isWslMoveWindowWriteHeld()) {
-      const liveKeys =
-        Array.isArray(live) && live.every((key) => typeof key === 'string') ? live : undefined
-      activityMarkRegistryFor(store).apply(patch, liveKeys)
-    }
+    const liveKeys =
+      Array.isArray(live) && live.every((key) => typeof key === 'string') ? live : undefined
+    activityMarkRegistryFor(store).apply(patch, liveKeys)
   })
 
   ipcMain.handle('ui:recordFeatureInteraction', (_event, id: unknown) => {

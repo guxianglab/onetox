@@ -1,18 +1,9 @@
 import { stat } from 'node:fs/promises'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
-import { droidVerdictFields } from '../../../shared/agent-hook-listener/providers/droid/droid-turn-outcome'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
-import { retainClaudeLeadModel } from '../../../shared/agent-hook-listener/providers/claude/lifecycle/claude-roster-state'
-import { claudeReplyModelChange } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-transcript-reply-model'
-import {
-  areAllAntigravityReadSlotsAbandoned,
-  isAntigravityTranscriptPathStalled
-} from '../../../shared/agent-hook-listener/providers/antigravity/antigravity-transcript-async-reads'
 import { normalizeAgentStatusPayload } from '../../../shared/agent-status/contracts/agent-status-types'
 import {
-  replyModelRead,
   replyRead,
-  verdictRead,
   type StopTranscriptFind,
   type StopTranscriptRead
 } from './server-stop-transcript-reads'
@@ -33,12 +24,9 @@ type StopReplyClaim = {
   row: EnrichedAgentHookEventPayload
   pendingReads: number
   readonly timers: Set<ReturnType<typeof setTimeout>>
-  /** A statusline report since the Stop is newer than the reply's model. */
-  replyModelSuperseded?: boolean
 }
 
-/** A Stop that came without its reply gets it from the transcript, and a Droid Stop its turn
- *  verdict, read off the event loop. */
+/** A Stop that came without its reply gets it from the transcript, read off the event loop. */
 export abstract class AgentHookServerStopTranscriptReply extends AgentHookServerStatusRetries {
   /** One per pane with a read in flight; any later hook that changes the row ends it. */
   private readonly stopReplyClaims = new Map<string, StopReplyClaim>()
@@ -71,7 +59,7 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
     normalized: NormalizedLocalHook
   ): EnrichedAgentHookEventPayload | undefined {
     const rowBefore = this.state.lastStatusByPaneKey.get(event.paneKey)
-    const enriched = this.applyObservedLocalHook(event, normalized.onAccepted)
+    const enriched = this.applyNormalizedStatus(event, normalized.onAccepted)
     if (!enriched) {
       return undefined
     }
@@ -90,7 +78,7 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
     receivedAt: number
   ): EnrichedAgentHookEventPayload | undefined {
     const rowBefore = this.state.lastStatusByPaneKey.get(event.paneKey)
-    const enriched = this.applyObservedLocalHook(event, normalized.onAccepted, receivedAt)
+    const enriched = this.applyNormalizedStatus(event, normalized.onAccepted, 'hook', receivedAt)
     if (enriched) {
       this.followStopReply(rowBefore, enriched, normalized)
     }
@@ -101,7 +89,7 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
   protected followStopReply(
     rowBefore: AgentHookEventPayload | undefined,
     enriched: EnrichedAgentHookEventPayload,
-    { stopTranscriptPath, droidVerdictTranscriptPath }: NormalizedLocalHook
+    { stopTranscriptPath }: NormalizedLocalHook
   ): void {
     // A refused hook leaves the row it lost to: it neither ends that row's reads nor starts any.
     if (enriched === rowBefore) {
@@ -116,27 +104,8 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
       return
     }
     const reads: [string, StopTranscriptRead][] = []
-    if (
-      stopTranscriptPath &&
-      !(
-        enriched.payload.agentType === 'antigravity' &&
-        (isAntigravityTranscriptPathStalled(stopTranscriptPath) ||
-          areAllAntigravityReadSlotsAbandoned())
-      )
-    ) {
-      const format = enriched.payload.agentType === 'copilot' ? 'copilot' : 'shared'
-      reads.push([stopTranscriptPath, replyRead(stopTranscriptPath, format)])
-    }
-    if (droidVerdictTranscriptPath) {
-      reads.push([droidVerdictTranscriptPath, verdictRead(droidVerdictTranscriptPath)])
-    }
-    // Claude hooks name the model only at SessionStart; each Stop's reply names the one /model set.
-    const replyModelPath =
-      enriched.payload.agentType === 'claude' && enriched.hookEventName === 'Stop'
-        ? enriched.providerSession?.transcriptPath
-        : undefined
-    if (replyModelPath) {
-      reads.push([replyModelPath, replyModelRead(replyModelPath)])
+    if (stopTranscriptPath) {
+      reads.push([stopTranscriptPath, replyRead(stopTranscriptPath, 'shared')])
     }
     if (reads.length === 0) {
       return
@@ -153,15 +122,6 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
     // A slow or stalled read never holds back the other's find.
     for (const [transcriptPath, read] of reads) {
       this.readStopTranscript(claim, transcriptPath, read)
-    }
-  }
-
-  /** Claude's statusline names the live model, even an unchanged one, so it wins over a pending
-   *  Stop read of the model that wrote the reply. */
-  protected supersedeStopReplyModel(paneKey: string): void {
-    const claim = this.stopReplyClaims.get(paneKey)
-    if (claim) {
-      claim.replyModelSuperseded = true
     }
   }
 
@@ -257,20 +217,14 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
   private restateStopRow(
     claim: StopReplyClaim,
     row: AgentHookEventPayload,
-    { text, verdict, model }: StopTranscriptFind
+    { text }: StopTranscriptFind
   ): void {
-    const newModel =
-      model && !claim.replyModelSuperseded
-        ? claudeReplyModelChange(row.payload.model, model)
-        : undefined
-    if (!text && !verdict && !newModel) {
+    if (!text) {
       return
     }
     const payload = normalizeAgentStatusPayload({
       ...row.payload,
-      ...(newModel ? { model: newModel } : {}),
-      ...(text ? { lastAssistantMessage: text, lastAssistantMessageIsToolOutput: undefined } : {}),
-      ...(verdict ? droidVerdictFields(verdict, claim.row.stateStartedAt) : {})
+      ...(text ? { lastAssistantMessage: text, lastAssistantMessageIsToolOutput: undefined } : {})
     })
     if (!payload) {
       return
@@ -294,10 +248,6 @@ export abstract class AgentHookServerStopTranscriptReply extends AgentHookServer
       hookEventName: undefined,
       hasExplicitPrompt: undefined
     })
-    if (restated && newModel) {
-      // Later lead events rebuild the row from this record.
-      retainClaudeLeadModel(this.state, claim.paneKey, newModel)
-    }
     claim.row = restated ?? claim.row
     this.stopReplyClaims.set(claim.paneKey, claim)
   }

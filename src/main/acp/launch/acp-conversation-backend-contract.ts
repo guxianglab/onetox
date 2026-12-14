@@ -3,11 +3,7 @@ import type { AcpStructuredLaunch } from './acp-structured-launch-resolution'
 
 export type AcpConversationBackendLaunch = Pick<
   AcpStructuredLaunch,
-  | 'antigravityChatAuth'
-  | 'mcpServers'
-  | 'orcaMcpServerNames'
-  | 'botScopedMcp'
-  | 'hostMcpConfigAbsent'
+  'mcpServers' | 'orcaMcpServerNames' | 'botScopedMcp' | 'hostMcpConfigAbsent'
 > & {
   /** True only when resuming an adopted external conversation (`origin === 'adopted'`). */
   adopted?: true

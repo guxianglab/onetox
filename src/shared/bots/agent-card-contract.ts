@@ -22,5 +22,5 @@ export const AgentCardSchema = lazyZodSchema(() =>
 export type AgentCard = NonNullable<z.infer<typeof AgentCardSchema>>
 
 /** The services a card names, in the order the invite lists them. */
-export const AGENT_CARD_SERVICES = ['github', 'slack', 'linear', 'google'] as const
+export const AGENT_CARD_SERVICES = ['slack', 'linear', 'google'] as const
 export type AgentCardService = (typeof AGENT_CARD_SERVICES)[number]

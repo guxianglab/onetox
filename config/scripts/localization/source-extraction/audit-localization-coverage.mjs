@@ -67,11 +67,11 @@ const USER_VISIBLE_OBJECT_METHODS = new Set([
 ])
 const USER_VISIBLE_OBJECT_NAMES = new Set(['toast'])
 // Shared copy the desktop draws besides the renderer; its agent- and CLI-facing files are
-// allowlisted by path.
+// allowlisted by path. (The trimmed enterprise tree drops src/shared/composio; roots that do
+// not exist are skipped by the scan.)
 const DEFAULT_SOURCE_ROOTS = [
   path.join('src', 'renderer', 'src'),
-  path.join('src', 'shared', 'bots'),
-  path.join('src', 'shared', 'composio')
+  path.join('src', 'shared', 'bots')
 ]
 
 function normalizePath(root, filePath) {

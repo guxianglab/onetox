@@ -56,8 +56,6 @@ import {
 import { toHostFilesystemPath } from '../../../filesystem/host-tree-removal'
 import type { ConsumePreparedWorktreeArgs } from './worktree-preparation-consumption'
 
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
-
 export function hasPendingWorktreeCreatePreparations(): boolean {
   return hasPendingPreparations()
 }
@@ -112,7 +110,7 @@ async function prepareWorktreeCreateInBackground(
   baseBranch: string,
   beforeMaterialization?: Promise<void>
 ): Promise<void> {
-  if (getRepoRoutingConnectionId(repo) || isFolderRepo(repo)) {
+  if (isFolderRepo(repo)) {
     return
   }
   const options = getLocalProjectWorktreeGitOptions(store, repo)

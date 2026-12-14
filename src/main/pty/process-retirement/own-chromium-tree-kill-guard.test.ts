@@ -61,9 +61,7 @@ describe('own-Chromium tree-kill guard fail-closed admission', () => {
     })
 
     expect(readOrcaChromiumProcessPids()).toBeNull()
-    expect(
-      admitSelfInitiatedTreeKill({ pid: 42_424, site: 'test-site', scope: 'win-taskkill-tree' })
-    ).toBe(false)
+    expect(admitSelfInitiatedTreeKill({ pid: 42_424, scope: 'win-taskkill-tree' })).toBe(false)
   })
 
   it('fails closed in Electron browser main when AppEnvironment is absent or metrics are empty', () => {
@@ -71,15 +69,11 @@ describe('own-Chromium tree-kill guard fail-closed admission', () => {
     clearAppEnvironment()
 
     expect(readOrcaChromiumProcessPids()).toBeNull()
-    expect(
-      admitSelfInitiatedTreeKill({ pid: 42_424, site: 'test-site', scope: 'win-taskkill-tree' })
-    ).toBe(false)
+    expect(admitSelfInitiatedTreeKill({ pid: 42_424, scope: 'win-taskkill-tree' })).toBe(false)
 
     installMetricsEnvironment(() => [])
     expect(readOrcaChromiumProcessPids()).toBeNull()
-    expect(
-      admitSelfInitiatedTreeKill({ pid: 42_424, site: 'test-site', scope: 'win-taskkill-tree' })
-    ).toBe(false)
+    expect(admitSelfInitiatedTreeKill({ pid: 42_424, scope: 'win-taskkill-tree' })).toBe(false)
   })
 
   it('does not fail closed under ELECTRON_RUN_AS_NODE or utilityProcess when process.type is not browser', () => {
@@ -93,16 +87,12 @@ describe('own-Chromium tree-kill guard fail-closed admission', () => {
       setProcessType(nonBrowserType)
       clearAppEnvironment()
       expect(readOrcaChromiumProcessPids()).toEqual(new Set())
-      expect(
-        admitSelfInitiatedTreeKill({ pid: 42_424, site: 'test-site', scope: 'win-taskkill-tree' })
-      ).toBe(true)
+      expect(admitSelfInitiatedTreeKill({ pid: 42_424, scope: 'win-taskkill-tree' })).toBe(true)
       expect(classifyWindowsTreeKillTarget(4242, rows, 5000)).toBe('own')
 
       installMetricsEnvironment(() => [])
       expect(readOrcaChromiumProcessPids()).toEqual(new Set())
-      expect(
-        admitSelfInitiatedTreeKill({ pid: 42_424, site: 'test-site', scope: 'win-taskkill-tree' })
-      ).toBe(true)
+      expect(admitSelfInitiatedTreeKill({ pid: 42_424, scope: 'win-taskkill-tree' })).toBe(true)
       expect(classifyWindowsTreeKillTarget(4242, rows, 5000)).toBe('own')
     }
   })
@@ -113,13 +103,10 @@ describe('own-Chromium tree-kill guard fail-closed admission', () => {
     installMetricsEnvironment(() => [])
 
     expect(readOrcaChromiumProcessPids()).toEqual(new Set())
-    expect(
-      admitSelfInitiatedTreeKill({ pid: 42_424, site: 'test-site', scope: 'win-taskkill-tree' })
-    ).toBe(true)
+    expect(admitSelfInitiatedTreeKill({ pid: 42_424, scope: 'win-taskkill-tree' })).toBe(true)
     expect(
       admitSelfInitiatedTreeKill({
         pid: process.pid,
-        site: 'test-site',
         scope: 'win-taskkill-tree'
       })
     ).toBe(false)

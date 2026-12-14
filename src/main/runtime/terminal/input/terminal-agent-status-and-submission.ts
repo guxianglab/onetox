@@ -200,12 +200,8 @@ export abstract class OrcaRuntimeWithSerializeAgentPromptSubmission extends Orca
         result.available &&
         recognizeAgentProcess(result.process) !== null
       ) {
-        // Codex's final native spinner can arrive after its done hook, then clear to the cwd.
-        const confirmedStatus =
-          recoverCompletedHook && recognizeAgentProcess(result.process)?.agent === 'codex'
-            ? 'idle'
-            : undefined
-        this.restoreDisprovedAgentExit(ptyId, confirmedStatus)
+        // Codex's native-spinner recovery is gone with the agent; no hook restart can be inferred here.
+        this.restoreDisprovedAgentExit(ptyId, undefined)
         return
       }
       const answered =

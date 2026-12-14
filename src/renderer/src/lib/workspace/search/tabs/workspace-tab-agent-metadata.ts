@@ -4,8 +4,8 @@ import type { SleepingAgentSessionRecord } from '../../../../../../shared/agent-
 import { agentStatusEvidenceObservedAt } from '../../../../../../shared/agent-status/contracts/agent-status-freshness'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import {
-  LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId
+  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
 } from '../../../../../../shared/execution-host/execution-host'
 import { isExecutionHostAliasForWorktree } from '../../ownership/worktree-execution-host-alias'
 
@@ -248,7 +248,11 @@ export function collectAgentMetadataFromIndex(
         return false
       }
       if (entry.connectionId) {
-        return isExecutionHostAliasForWorktree(toSshExecutionHostId(entry.connectionId), worktree)
+        // A legacy connection id names an undialable target; the sentinel never matches a served host.
+        return isExecutionHostAliasForWorktree(
+          getConnectionExecutionHostId(entry.connectionId),
+          worktree
+        )
       }
       if (entry.connectionId === undefined && ambiguousWorktreeIds.has(worktree.id)) {
         return false

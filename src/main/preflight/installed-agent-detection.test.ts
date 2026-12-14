@@ -3,7 +3,7 @@ import { detectAgentCommandsOnHost } from './agent-command-detection'
 import { detectInstalledAgents } from './installed-agent-detection'
 
 vi.mock('./agent-command-detection', () => ({
-  detectAgentCommandsOnHost: vi.fn(async () => new Set(['claude', 'codex', 'gemini']))
+  detectAgentCommandsOnHost: vi.fn(async () => new Set(['opencode', 'opencode2', 'gemini']))
 }))
 vi.mock('./managed-agent-detection', () => ({
   readInstalledManagedAgents: vi.fn(async () => [])
@@ -18,18 +18,18 @@ afterEach(() => {
 const probed = () => vi.mocked(detectAgentCommandsOnHost).mock.calls[0]?.[0]
 
 it("checks one agent by probing only that agent's commands", async () => {
-  await expect(detectInstalledAgents(undefined, { onlyTuiAgent: 'codex' })).resolves.toEqual([
-    'codex'
+  await expect(detectInstalledAgents(undefined, { onlyTuiAgent: 'opencode2' })).resolves.toEqual([
+    'opencode2'
   ])
-  expect(probed()).toEqual(['codex'])
+  expect(probed()).toEqual(['opencode2'])
 })
 
 it("checks one agent in a WSL project by probing only that agent's commands in the guest", async () => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
   await expect(
-    detectInstalledAgents({ wslDistro: 'Ubuntu' }, { onlyTuiAgent: 'claude' })
-  ).resolves.toEqual(['claude'])
-  expect(probed()).toEqual(['claude'])
+    detectInstalledAgents({ wslDistro: 'Ubuntu' }, { onlyTuiAgent: 'opencode' })
+  ).resolves.toEqual(['opencode'])
+  expect(probed()).toEqual(['opencode'])
   expect(vi.mocked(detectAgentCommandsOnHost).mock.calls[0]?.[1]).toEqual({
     context: { wslDistro: 'Ubuntu' }
   })

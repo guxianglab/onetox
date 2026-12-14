@@ -14,7 +14,6 @@ import type { LocalFileAccess } from '../../../../shared/file-access/local-file-
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { resolveLocalDroppedPathsForAgent } from './dropped-path-resolution'
 import type { SshMutationExpectation } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { assertSshMutationExpectation } from '../../../ssh/connection/authority/ssh-connection-generation'
 import { renameLocalPathSerializedByDestination } from '../../../filesystem/destination-serialized-local-rename'
 import {
   createLocalDir,
@@ -37,7 +36,6 @@ import { streamExternalFileToRuntime } from '../../runtime-transfers/runtime-upl
 import { abortWhenRendererGone } from '../../renderer-requests/renderer-lifetime-abort'
 import { sweepAbandonedRuntimeUploadTempPath } from '../../runtime-transfers/runtime-upload-temp-sweep'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 
 export function registerFilesystemMutationHandlers(
   store: Store,
@@ -49,16 +47,10 @@ export function registerFilesystemMutationHandlers(
       _event,
       args: { filePath: string; connectionId?: string } & SshMutationExpectation
     ): Promise<void> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
-      const filePath = windowsFsPath(await resolveDesktopAuthorizedPath(args.filePath, store))
+      const filePath = await resolveDesktopAuthorizedPath(args.filePath, store)
       await createLocalFile(filePath)
     }
   )
@@ -69,16 +61,10 @@ export function registerFilesystemMutationHandlers(
       _event,
       args: { dirPath: string; connectionId?: string } & SshMutationExpectation
     ): Promise<void> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
-      const dirPath = windowsFsPath(await resolveDesktopAuthorizedPath(args.dirPath, store))
+      const dirPath = await resolveDesktopAuthorizedPath(args.dirPath, store)
       await createLocalDir(dirPath)
     }
   )
@@ -95,12 +81,6 @@ export function registerFilesystemMutationHandlers(
         access?: LocalFileAccess
       } & SshMutationExpectation
     ): Promise<void> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
@@ -125,12 +105,6 @@ export function registerFilesystemMutationHandlers(
         connectionId?: string
       } & SshMutationExpectation
     ): Promise<void> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
@@ -139,13 +113,9 @@ export function registerFilesystemMutationHandlers(
       const destinationPath = await resolveDesktopAuthorizedPath(args.destinationPath, store, {
         preserveSymlink: true
       })
-      await mkdir(dirname(windowsFsPath(destinationPath)), { recursive: true })
+      await mkdir(dirname(destinationPath), { recursive: true })
       // Keep deconflicted copy destinations exclusive against late collisions.
-      await copyFile(
-        windowsFsPath(sourcePath),
-        windowsFsPath(destinationPath),
-        constants.COPYFILE_EXCL
-      )
+      await copyFile(sourcePath, destinationPath, constants.COPYFILE_EXCL)
     }
   )
 
@@ -161,12 +131,6 @@ export function registerFilesystemMutationHandlers(
         access?: LocalFileAccess
       } & SshMutationExpectation
     ): Promise<{ results: ImportItemResult[] }> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       if (args.connectionId) {
         throw new SshHostNotServedError(args.connectionId)
       }
@@ -255,12 +219,6 @@ export function registerFilesystemMutationHandlers(
         connectionId?: string
       } & SshMutationExpectation
     ): Promise<ResolveDroppedPathsResult> => {
-      assertSshMutationExpectation(
-        args.connectionId,
-        args.expectedSshTargetId,
-        args.expectedSshConnectionGeneration,
-        args.expectedExecutionHostId
-      )
       // Empty connection IDs are errors; only null/undefined selects local routing.
       if (args.connectionId == null) {
         return {

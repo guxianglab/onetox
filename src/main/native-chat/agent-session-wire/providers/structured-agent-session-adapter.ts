@@ -7,10 +7,8 @@ import type { PrepareStructuredRewind } from './structured-agent-session-rewind-
 import type { ProviderProcessCloseOptions } from '../../../provider-process/provider-process-close'
 import type { NativeCopyCoverage } from '../../agent-session-journal/context-epochs/journal-history-origin'
 import type { StructuredAgentSessionConversationCopyInput } from './structured-agent-session-conversation-copy-input'
-import type { CodexAccountUsageRead } from '../../../rate-limits/providers/codex/codex-rpc-rate-limit-mapper'
 import type { ClaudeAccountRecipe } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
 import type { StructuredAgentSessionDispatchInput } from './structured-agent-session-dispatch-input'
-import type { AiVaultConversationCopy } from '../../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import type { StructuredAgentSessionAdapterControls as AdapterControls } from './structured-agent-session-adapter-account'
 import type {
   AgentSessionRewindFork,
@@ -47,7 +45,6 @@ import type {
   StructuredAgentSessionStartupAttempt,
   StructuredAgentSessionAcquisitionReceipt as AcquisitionReceipt
 } from '../startup/structured-agent-session-startup-attempt-contract'
-import type { AgentSessionCreatePhaseRecorder } from '../../../observability/agent-session-instrumentation'
 import type { AgentSessionStartFailure } from '../startup/structured-agent-session-start-failure'
 import type {
   StructuredAgentSessionProviderOpen,
@@ -176,7 +173,6 @@ export type StructuredAgentSessionAcquireInput = Pick<
   'identity' | 'fence' | 'spawnToken'
 > &
   Partial<Omit<StructuredAgentSessionStartupAttempt, 'identity' | 'fence' | 'spawnToken'>> & {
-    recordPhase?: AgentSessionCreatePhaseRecorder
     /** Persist process identity before handshake so mid-start crashes leave a recoverable owner; returned process must match. */
     onSpawned?: (process: AgentSessionProcessIdentity) => Promise<void>
   }
@@ -190,8 +186,13 @@ export type StructuredAgentSessionSetOptionInput = {
   signal?: AbortSignal
 }
 
+/** Where the provider's own copy of the conversation now lives (the vault copy's shape). */
+type ProviderConversationCopy = {
+  sessionId: string
+  filePath?: string
+}
+
 export type StructuredAgentSessionAdapter = AdapterControls & {
-  readAccountUsage?(record: AgentSessionRecord, signal: AbortSignal): Promise<CodexAccountUsageRead>
   /** The `/mcp` panel's read or action on the chat's MCP servers; never enters the mutation queue. */
   manageMcp?(
     record: AgentSessionRecord,
@@ -340,7 +341,7 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   /** Copy the provider conversation without changing the chat’s ID; omit for CLI-based forks. */
   copyConversation?(
     input: StructuredAgentSessionConversationCopyInput
-  ): Promise<AiVaultConversationCopy & { resumeCursor?: string; coverage?: NativeCopyCoverage }>
+  ): Promise<ProviderConversationCopy & { resumeCursor?: string; coverage?: NativeCopyCoverage }>
   /** Before a gone run is settled: import its agent's own history (no child), ending a turn it finished. */
   catchUpGoneRun?(input: StructuredAgentSessionGoneRun): Promise<void>
   /** Give the agent's own conversation the user's chat name, as the agent's own rename would:

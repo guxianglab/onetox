@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { resolveHostedReviewCreationProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import { isStaleMergedGitHubReviewForHead } from '@/store/slices/hosted-review/hosted-review-cache-state'
 import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
@@ -14,17 +13,13 @@ import { useTranslate } from '@/i18n/use-translate'
 
 /** Scope both cached reviews and eligibility so previous-target responses are ignored. */
 export function useSourceControlHostedReviewState({
-  activePrFromQueue,
   activeRepoId,
   activeWorktreeId,
   branchName,
   currentHeadOid,
   hostedReviewCacheKey,
-  hostedReviewEntryData,
-  linkedPR,
-  suppressedGitHubPR
+  hostedReviewEntryData
 }: {
-  activePrFromQueue: SourceControlWorktreeContext['activePrFromQueue']
   activeRepoId: string | null
   activeWorktreeId: string | null
   branchName: string
@@ -43,7 +38,7 @@ export function useSourceControlHostedReviewState({
     repoId: null,
     worktreeId: null,
     branch: '',
-    provider: 'github'
+    provider: 'gitlab'
   })
 
   const scopedHostedReviewCreation =
@@ -53,49 +48,22 @@ export function useSourceControlHostedReviewState({
     branchName === hostedReviewCreationState.branch
       ? hostedReviewCreationState.data
       : null
-  const currentPrFromQueue = isStaleMergedGitHubReviewForHead(
-    { data: activePrFromQueue },
-    currentHeadOid
-  )
-    ? null
-    : activePrFromQueue
   const currentHostedReview = isStaleMergedGitHubReviewForHead(
     { data: hostedReviewEntryData },
     currentHeadOid
   )
     ? null
     : hostedReviewEntryData
-  const rawHostedReview: HostedReviewInfo | null = useMemo(() => {
-    if (!hostedReviewCacheKey) {
-      return null
-    }
-    if (currentPrFromQueue) {
-      return { provider: 'github', ...currentPrFromQueue, status: currentPrFromQueue.checksStatus }
-    }
-    return currentHostedReview
-  }, [currentPrFromQueue, hostedReviewCacheKey, currentHostedReview])
-  const hasSuppressedGitHubPR =
-    rawHostedReview?.provider === 'github' &&
-    isGitHubPRSuppressed({ linkedPR, suppressedGitHubPR }, rawHostedReview.number)
-  const hostedReview = hasSuppressedGitHubPR ? null : rawHostedReview
-  const hostedReviewCreation =
-    hasSuppressedGitHubPR && rawHostedReview
-      ? {
-          provider: 'github' as const,
-          review: { number: rawHostedReview.number, url: rawHostedReview.url },
-          canCreate: false,
-          blockedReason: 'existing_review' as const,
-          nextAction: 'open_existing_review' as const,
-          reviewLookupOutcome: 'found' as const
-        }
-      : scopedHostedReviewCreation
+  const rawHostedReview: HostedReviewInfo | null = hostedReviewCacheKey ? currentHostedReview : null
+  const hasSuppressedGitHubPR = false
+  const hostedReview = rawHostedReview
+  const hostedReviewCreation = scopedHostedReviewCreation
   const hostedReviewCreateProvider = resolveHostedReviewCreationProvider(
     hostedReviewCreation?.provider
   )
   const hostedReviewCreateCopy = localizedHostedReviewCopy(hostedReviewCreateProvider, t)
 
   return {
-    currentPrFromQueue,
     hasSuppressedGitHubPR,
     hostedReview,
     hostedReviewCreateCopy,

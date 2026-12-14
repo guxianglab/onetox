@@ -17,17 +17,15 @@ import {
   botItemActivityMarksSchema
 } from './bot-team-shares'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { DISCORD_SNOWFLAKE_PATTERN } from '../connector-bot-discord-contract'
 import { BOT_AGENTS } from './bot-agents'
-import { TELEGRAM_NUMERIC_ID_PATTERN } from '../connector-bot-telegram-contract'
 import { LarkRegionSchema } from '../connector-bot-lark-contract'
+
+const DISCORD_SNOWFLAKE_PATTERN = /^\d{17,22}$/
+const TELEGRAM_NUMERIC_ID_PATTERN = /^\d{5,15}$/
 
 export { BOT_AGENTS, BOT_HELD_BACK_AGENTS } from './bot-agents'
 
-/** A new bot's automatic agent, by priority: Antigravity is listed right after Codex for display only. */
-export const BOT_NEW_AGENT_PRIORITY: readonly BotAgent[] = BOT_AGENTS.flatMap((agent) =>
-  agent === 'antigravity' ? [] : agent === 'pi' ? [agent, 'antigravity' as const] : [agent]
-)
+export const BOT_NEW_AGENT_PRIORITY: readonly BotAgent[] = BOT_AGENTS
 
 export const BOT_NAME_MAX_LENGTH = 64
 export const BOT_HANDED_PAIRED_WORKSPACES_MAX = 50
@@ -85,13 +83,6 @@ export const BotLinearSchema = lazyZodSchema(() =>
     workspaceName: z.string(),
     /** linear.app/<urlKey>, which tells apart workspaces that share a name. */
     urlKey: z.string().optional()
-  })
-)
-
-/** The bot answers on GitHub, in every installation of Orca's one shared GitHub app the owner's link can see but the removed ones. */
-export const BotGitHubSchema = lazyZodSchema(() =>
-  z.object({
-    removedInstallationIds: z.array(z.string().min(1)).max(100).optional()
   })
 )
 
@@ -183,14 +174,9 @@ export const BotSchema = lazyZodSchema(() =>
     notifications: BotNotificationsSchema,
     members: z.array(BotMemberSchema).max(BOT_MAX_MEMBERS),
     shares: BotSharesSchema.optional().catch(undefined), // Orca accounts and invites; members: Slack/GitHub/Linear-only
-    /** The first of slackApps, kept for readers that know one workspace (older Orcas, the phone). */
-    slack: BotSlackLinkSchema.nullable(),
     /** Every Slack workspace the bot is in, first one first; absent on bots saved before several. */
     slackApps: z.array(BotSlackLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-    /** The first of linearWorkspaces, as `slack` is of slackApps. */
-    linear: BotLinearLinkSchema.nullable().default(null),
     linearWorkspaces: z.array(BotLinearLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-    github: BotGitHubSchema.extend(createBotLinkOwner()).nullable().default(null),
     /** Connected Discord servers; absent on older records, dropped cleanly if malformed. */
     discordServers: z
       .array(BotDiscordLinkSchema)
@@ -296,7 +282,6 @@ export type BotMember = z.infer<typeof BotMemberSchema>
 export type BotNotifications = z.infer<typeof BotNotificationsSchema>
 export type BotSlackApp = z.infer<typeof BotSlackAppSchema>
 export type BotLinear = z.infer<typeof BotLinearSchema>
-export type BotGitHub = z.infer<typeof BotGitHubSchema>
 export type BotDiscordServer = z.infer<typeof BotDiscordServerSchema>
 export type BotTelegramBot = z.infer<typeof BotTelegramBotSchema>
 export type BotLarkApp = z.infer<typeof BotLarkAppSchema>

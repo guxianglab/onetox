@@ -3,8 +3,7 @@ import type { SshRepoReadoption } from '../../../../../shared/remote-runtime/ssh
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import {
   parseExecutionHostId,
-  toSshExecutionHostId,
-  type ExecutionHostId
+  toSshExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { AgentPickerDraft } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { NativeChatComposerDraftOwner } from './native-chat-composer-draft-storage'
@@ -21,10 +20,11 @@ export type LaunchDraftSource = NativeChatComposerDraftOwner & {
 }
 const handles = new Map<string, LaunchDraftSource>()
 const setups = new Map<string, LaunchDraftSource>()
-const pendingHosts = new Map<string, ExecutionHostId>()
+const pendingHosts = new Map<string, string>()
 /** Derived from the existing accepted pending catalog application, never a request-start inventory. */
 export function setPendingLaunchReadoptions(events: readonly SshRepoReadoption[]): void {
-  const routes = new Map<string, ExecutionHostId>()
+  // Readoption chains compare legacy `ssh:` spellings, so the route keys stay plain strings.
+  const routes = new Map<string, string>()
   for (const event of events) {
     for (const repo of event.repoIds) {
       routes.set(
@@ -55,7 +55,7 @@ export function setPendingLaunchReadoptions(events: readonly SshRepoReadoption[]
 let sequence = 0
 const prefix = 'agent-setup:'
 const referencePrefix = 'agent-setup-reference:'
-const scopeOf = (owner: NativeChatComposerDraftOwner, agent: string): string =>
+const scopeOf = (owner: { workspaceId: string; executionHostId: string }, agent: string): string =>
   prefix + JSON.stringify([owner.executionHostId, owner.workspaceId, agent])
 function setupOf(scope: string): (NativeChatComposerDraftOwner & { agent: string }) | undefined {
   if (!scope.startsWith(prefix)) {
@@ -170,7 +170,7 @@ export function retainLaunchDraftSource(scope: string): LaunchDraftSource | unde
 /** Keep each accepted context as a direct captured reference, never a redirect chain. */
 export function associateLaunchDraftContext(
   source: LaunchDraftSource,
-  executionHostId: ExecutionHostId
+  executionHostId: string
 ): void {
   const key = scopeOf({ workspaceId: source.workspaceId, executionHostId }, source.agent)
   if (source.references.has(key)) {

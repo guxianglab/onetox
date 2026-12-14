@@ -1,7 +1,4 @@
 import { useCallback, useMemo, useRef } from 'react'
-import { useAppStore } from '@/store/index'
-import { prChecksCacheSuffix, prCommentsCacheSuffix } from '@/store/github/cache/cache-identity'
-import { getGitHubRepoCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
 import {
   buildChecksPanelEligibilityGitFingerprint,
   readChecksPanelGitStatusSnapshot,
@@ -12,7 +9,6 @@ import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { resolveChecksPanelReviewLookup } from './checks-panel-review-lookup-authority'
 import {
   computeChecksPanelConfirmedReadiness,
-  isChecksPanelHardErrorCleared,
   type ChecksPanelConfirmedReadinessInput
 } from '../review-actions/checks-panel-review-creation'
 import {
@@ -35,15 +31,12 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
   const t = useTranslate()
   const {
     activeReview,
-    activeWorktree,
     activeWorktreeId,
     activeWorktreePath,
     branch,
-    fallbackGitHubPRNumber,
     fetchUpstreamStatus,
     gitStatusInvalidation,
     gitStatusSnapshot,
-    hardRefreshError,
     hostedReview,
     hostedReviewCreationSnapshot,
     isFolder,
@@ -56,12 +49,8 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     localExecutionScope,
     ownerTarget,
     panelContextKey,
-    pr,
-    prCacheKey,
     prRefreshStateNow,
-    prCachedHasPR,
     prGenerationRecords,
-    prNumber,
     remoteStatusInvalidation,
     repo,
     repoConnectionId,
@@ -69,41 +58,6 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     settings,
     updatePullRequestGenerationRecord
   } = model
-  // Select timestamps only to avoid rerunning entry-refresh on unrelated cache mutations; see docs/refresh-on-checks-tab.md.
-  const prFetchedAt = useAppStore((s) =>
-    prCacheKey ? s.prCache[prCacheKey]?.fetchedAt : undefined
-  )
-  const checksCacheKey =
-    repo && prNumber
-      ? getGitHubRepoCacheKey(
-          repo.path,
-          repo.id,
-          prChecksCacheSuffix(prNumber, pr?.prRepo),
-          settings,
-          repo.connectionId,
-          repo.executionHostId,
-          true
-        )
-      : ''
-  const commentsCacheKey =
-    repo && prNumber
-      ? getGitHubRepoCacheKey(
-          repo.path,
-          repo.id,
-          prCommentsCacheSuffix(prNumber, pr?.prRepo),
-          settings,
-          repo.connectionId,
-          repo.executionHostId,
-          true
-        )
-      : ''
-  const checksFetchedAt = useAppStore((s) =>
-    checksCacheKey ? s.checksCache[checksCacheKey]?.fetchedAt : undefined
-  )
-  const commentsFetchedAt = useAppStore((s) =>
-    commentsCacheKey ? s.commentsCache[commentsCacheKey]?.fetchedAt : undefined
-  )
-
   const hostedReviewCreationRequestKey =
     repo && branch
       ? JSON.stringify({
@@ -132,7 +86,6 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
               ? (gitStatusSnapshot.remoteStatus?.behind ?? null)
               : null,
           linkedGitHubPR: linkedPR,
-          fallbackGitHubPR: fallbackGitHubPRNumber,
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
@@ -180,51 +133,26 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
   const hostedReviewCreateProvider = resolveHostedReviewCreationProvider(
     hostedReviewCreation?.provider
   )
-  // Only GitHub uses its refresh coordinator; linked reviews disambiguate the provider resolver's null-to-GitHub default.
-  const hasNonGitHubLinkedReview =
-    activeWorktree?.linkedGitLabMR != null ||
-    activeWorktree?.linkedBitbucketPR != null ||
-    activeWorktree?.linkedAzureDevOpsPR != null ||
-    activeWorktree?.linkedGiteaPR != null
-  const isGitHubReviewContext = hostedReviewCreation
-    ? hostedReviewCreation.provider === 'github'
-    : !hasNonGitHubLinkedReview
   const hostedReviewCreateCopy = localizedHostedReviewCopy(hostedReviewCreateProvider, t)
-  // Demote cached absence to unknown across eligibility contexts; PR cache keys omit push targets.
-  const prCachedHasPRForContext =
-    hostedReviewCreationSnapshot && hostedReviewCreationSnapshot.contextKey !== panelContextKey
-      ? null
-      : prCachedHasPR
   const checksPanelReviewLookupResult = resolveChecksPanelReviewLookup({
-    pr,
-    prCachedHasPR: prCachedHasPRForContext,
     hostedReview,
     linkedReviewNumber,
     eligibilityReviewLookupOutcome: hostedReviewCreation?.reviewLookupOutcome ?? null,
     eligibilityReview: hostedReviewCreation?.review ?? null
   })
   const checksPanelReviewLookup = checksPanelReviewLookupResult.state
-  // Use the last eligibility snapshot; live canCreate would be circular and flap during transient failures.
-  const hardErrorObservedAt =
-    isGitHubReviewContext && hardRefreshError && hardRefreshError.contextKey === panelContextKey
-      ? hardRefreshError.observedAt
-      : undefined
   const confirmedReadinessInput: ChecksPanelConfirmedReadinessInput = {
     contextKeyMatches: hostedReviewCreationSnapshot?.contextKey === panelContextKey,
     eligibility: hostedReviewCreationSnapshot?.data ?? null,
     eligibilityCompletedAt: hostedReviewCreationSnapshot?.completedAt,
     eligibilityRequestStartedAt: hostedReviewCreationSnapshot?.requestStartedAt,
     reviewLookup: checksPanelReviewLookup,
-    hardErrorObservedAt,
     gitSnapshotMatches:
       eligibilityGitFingerprint !== null &&
       hostedReviewCreationSnapshot?.gitFingerprint === eligibilityGitFingerprint,
     now: prRefreshStateNow
   }
   const confirmedReadiness = computeChecksPanelConfirmedReadiness(confirmedReadinessInput)
-  // Retries cannot clear sticky hard errors without a qualifying eligibility result.
-  const checksPanelHasHardRefreshError =
-    hardErrorObservedAt !== undefined && !isChecksPanelHardErrorCleared(confirmedReadinessInput)
   const activePullRequestGenerationKey = getPullRequestGenerationRecordKey({
     worktreeId: activeWorktreeId,
     worktreePath: activeWorktreePath,
@@ -305,11 +233,6 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
   const createComposerOpen =
     !isFolder && !activeReview && Boolean(branch) && confirmedReadiness.confirmed
   return {
-    prFetchedAt,
-    checksCacheKey,
-    commentsCacheKey,
-    checksFetchedAt,
-    commentsFetchedAt,
     hostedReviewCreationRequestKey,
     gitStatusInputs,
     gitStatusReadyForPanelContext,
@@ -323,16 +246,11 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     publishActionRemoteStatus,
     hostedReviewCreation,
     hostedReviewCreateProvider,
-    hasNonGitHubLinkedReview,
-    isGitHubReviewContext,
     hostedReviewCreateCopy,
-    prCachedHasPRForContext,
     checksPanelReviewLookupResult,
     checksPanelReviewLookup,
-    hardErrorObservedAt,
     confirmedReadinessInput,
     confirmedReadiness,
-    checksPanelHasHardRefreshError,
     activePullRequestGenerationKey,
     activePullRequestGenerationRecordCandidate,
     activePullRequestGenerationRecord,

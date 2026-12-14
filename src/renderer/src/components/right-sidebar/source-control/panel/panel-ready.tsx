@@ -44,7 +44,6 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     handleCopyDiffComments,
     handleCreatePrHeaderClick,
     handleOpenComment,
-    handleRelinkSuppressedGitHubPR,
     handleSourceControlKeyDown,
     handleToggleSourceControlViewMode,
     hostedReview,
@@ -63,7 +62,6 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     setSourceControlRoot,
     settings,
     sourceControlViewMode,
-    suppressedGitHubPRState,
     visibleCreatePrHeaderAction
   } = model
   // One probe per panel: the header Graph button and the scope menu's Graph item share it.
@@ -147,10 +145,6 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
           hostedReview={hostedReview}
           onCreatePrHeaderClick={handleCreatePrHeaderClick}
           onOpenHostedReviewInChecks={openHostedReviewInChecks}
-          suppressedGitHubPRNumber={
-            suppressedGitHubPRState?.status === 'matched' ? suppressedGitHubPRState.number : null
-          }
-          onRelinkSuppressedGitHubPR={handleRelinkSuppressedGitHubPR}
           panelActions={panelActions}
           onRefreshBranchCompare={panelActions.onRefreshBranchCompare}
           branchSummary={branchSummary}

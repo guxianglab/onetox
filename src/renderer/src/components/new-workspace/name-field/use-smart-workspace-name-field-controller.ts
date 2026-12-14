@@ -16,7 +16,6 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
   const t = useTranslate()
   const search = useWorkItemSourceSearch({
     ...props,
-    defaultLinearWorkspaceId: 'all',
     typedTextEnabled: true,
     sourceSelected: props.selectedSource !== null,
     gitlabEnabled: Boolean(props.onGitLabItemSelect)
@@ -100,7 +99,7 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
     emojiMenuOpen,
     resolvedEmojiCommandValue,
     selectedEmojiSuggestion,
-    open: focus.open && !search.crossRepoPrompt && !search.disabled && search.mode !== 'text'
+    open: focus.open && !search.disabled && search.mode !== 'text'
   }
 }
 export type SmartWorkspaceNameFieldController = ReturnType<

@@ -10,7 +10,6 @@ import {
   SparsePresetValidationError,
   type SparsePresetFailure
 } from '../../../shared/worktree/creation/sparse-preset-failure'
-import { assertWslMoveProjectWritable } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 export function registerSparsePresetHandlers(
   mainWindow: BrowserWindow,
@@ -31,7 +30,6 @@ export function registerSparsePresetHandlers(
       if (!repo) {
         throw new Error(`Repo "${args.repoId}" not found`)
       }
-      assertWslMoveProjectWritable(store, { repoId: args.repoId })
       let name: string
       let directories: string[]
       try {
@@ -66,7 +64,6 @@ export function registerSparsePresetHandlers(
     if (!repo) {
       throw new Error(`Repo "${args.repoId}" not found`)
     }
-    assertWslMoveProjectWritable(store, { repoId: args.repoId })
     store.removeSparsePreset(args.repoId, args.presetId)
     notifySparsePresetsChanged(mainWindow, args.repoId)
   })

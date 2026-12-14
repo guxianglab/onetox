@@ -1,8 +1,3 @@
-import { useGitHubTextareaImages } from '@/components/github/use-github-textarea-images'
-import {
-  useGitHubImagePending,
-  type GitHubImageIntake
-} from '@/components/github/use-github-image-uploads'
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Bold, Code2, Italic, List, Quote } from 'lucide-react'
@@ -29,7 +24,6 @@ export type RightPanelCommentSubmitResult = { ok: true } | { ok: false; error: s
 type MarkdownAction = 'bold' | 'italic' | 'code' | 'quote' | 'list'
 
 type RightPanelCommentComposerProps = {
-  imageUploadAddress?: GitHubImageIntake['address']
   placeholder: string
   submitLabel: string
   onSubmit: (body: string) => Promise<RightPanelCommentSubmitResult>
@@ -81,7 +75,6 @@ function applyMarkdownAction(value: string, start: number, end: number, action: 
 }
 
 export function RightPanelCommentComposer({
-  imageUploadAddress,
   placeholder,
   submitLabel,
   onSubmit,
@@ -93,15 +86,9 @@ export function RightPanelCommentComposer({
 }: RightPanelCommentComposerProps): React.JSX.Element {
   const t = useTranslate()
   const [body, setBody] = useState('')
-  const imagePending = useGitHubImagePending()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const images = useGitHubTextareaImages(textareaRef, body, setBody, {
-    address: imageUploadAddress,
-    onPending: imagePending.onPending,
-    enabled: !!imageUploadAddress && !disabled && !submitting
-  })
   const autoFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const selectionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isMac = navigator.userAgent.includes('Mac')
@@ -124,23 +111,13 @@ export function RightPanelCommentComposer({
     return () => clearRightPanelCommentFocusTimer(autoFocusTimerRef)
   }, [autoFocus])
 
-  const { attachDrop, change: changeImageBody, value: imageDisplayValue } = images
-  const { pendingRef: imagePendingRef } = imagePending
-  const hasImageUpload = !!imageUploadAddress
-  const setTextareaRef = useCallback(
-    (node: HTMLTextAreaElement | null) => {
-      if (hasImageUpload) {
-        attachDrop(node)
-      } else {
-        textareaRef.current = node
-      }
-      if (node === null) {
-        // Cancel selection restoration on unmount so toolbar callbacks cannot focus a stale textarea.
-        clearRightPanelCommentFocusTimer(selectionTimerRef)
-      }
-    },
-    [attachDrop, hasImageUpload]
-  )
+  const setTextareaRef = useCallback((node: HTMLTextAreaElement | null) => {
+    textareaRef.current = node
+    if (node === null) {
+      // Cancel selection restoration on unmount so toolbar callbacks cannot focus a stale textarea.
+      clearRightPanelCommentFocusTimer(selectionTimerRef)
+    }
+  }, [])
 
   const stopPropagation = useCallback((event: React.SyntheticEvent) => {
     event.stopPropagation()
@@ -152,13 +129,8 @@ export function RightPanelCommentComposer({
       if (!textarea) {
         return
       }
-      const next = applyMarkdownAction(
-        imageDisplayValue,
-        textarea.selectionStart,
-        textarea.selectionEnd,
-        action
-      )
-      changeImageBody(next.value)
+      const next = applyMarkdownAction(body, textarea.selectionStart, textarea.selectionEnd, action)
+      setBody(next.value)
       scheduleRightPanelCommentFocusTimer(selectionTimerRef, () => {
         if (!textarea.isConnected) {
           return
@@ -167,12 +139,12 @@ export function RightPanelCommentComposer({
         textarea.setSelectionRange(next.selectionStart, next.selectionEnd)
       })
     },
-    [imageDisplayValue, changeImageBody]
+    [body]
   )
 
   const submit = useCallback(async () => {
     const bodyState = getCommentBodySubmitState(body)
-    if (bodyState.status === 'empty' || submitting || disabled || imagePendingRef.current) {
+    if (bodyState.status === 'empty' || submitting || disabled) {
       return
     }
     if (bodyState.status === 'too-large-leading-whitespace') {
@@ -202,7 +174,7 @@ export function RightPanelCommentComposer({
       },
       () => setSubmitting(false)
     )
-  }, [body, disabled, onCancel, onSubmit, submitting, imagePendingRef])
+  }, [body, disabled, onCancel, onSubmit, submitting])
   const canSubmitComment = hasBoundedCommentBodyText(body)
 
   const handleKeyDown = useCallback(
@@ -259,16 +231,14 @@ export function RightPanelCommentComposer({
     >
       <ImeTextarea
         ref={setTextareaRef}
-        value={imageDisplayValue}
-        onPaste={images.onPaste}
-        onBeforeInput={images.onBeforeInput}
+        value={body}
         rows={3}
         className="block max-h-44 min-h-20 w-full min-w-0 resize-none bg-transparent px-2.5 py-2 text-[12px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
         placeholder={placeholder}
         disabled={disabled || submitting}
         aria-invalid={Boolean(error)}
         title={disabled ? disabledReason : undefined}
-        onChange={(event) => changeImageBody(event.target.value)}
+        onChange={(event) => setBody(event.target.value)}
         onKeyDown={handleKeyDown}
         onClick={stopPropagation}
       />
@@ -310,7 +280,7 @@ export function RightPanelCommentComposer({
               type="button"
               size="xs"
               aria-label={submitLabel}
-              disabled={disabled || submitting || imagePending.pending || !canSubmitComment}
+              disabled={disabled || submitting || !canSubmitComment}
               onClick={() => void submit()}
             >
               {submitting

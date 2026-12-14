@@ -9,7 +9,6 @@ import {
 import { scanGitMarkerSync } from './repo-git-marker-scan'
 import { resolveRealPathSync } from '../../../../shared/file-access/real-path-sync'
 import { extractExecError } from '../../command-runner/process-capture/exec-error'
-import { localGitRuntimeDistro } from '../../command-runner/host-routing/local-git-runtime-route'
 import {
   gitRepoOutput,
   readGitPathOutput,
@@ -107,7 +106,7 @@ function* probeGitRepo(path: string, includeLocation = false): GitRepoCommands<G
 
 function readGitOwnershipError(path: string, error: unknown): string | undefined {
   // Why: detection runs host Git, but a folder whose Git runs in WSL may be trusted by that distro.
-  if (isWslUncPath(path) || localGitRuntimeDistro(path)) {
+  if (isWslUncPath(path)) {
     return undefined
   }
   const { stderr } = extractExecError(error)

@@ -1,9 +1,9 @@
-import { sshRemotePtyLeaseAllowsReattach } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import {
+  sshRemotePtyLeaseAllowsReattach,
+  type SshRemotePtyLease
+} from '../../../../shared/remote-runtime/ssh/ssh-types'
 
-export type SshRemotePtyLeaseRecord = ReturnType<
-  NonNullable<RuntimeStore['getSshRemotePtyLeases']>
->[number]
+export type SshRemotePtyLeaseRecord = SshRemotePtyLease
 
 export const EMPTY_EXPIRED_LEASE_TAB_IDS: ReadonlySet<string | undefined> = new Set()
 export const EMPTY_EXPIRED_LEASE_TAB_IDS_BY_WORKTREE: ReadonlyMap<

@@ -23,16 +23,12 @@ import { NativeChatComposerPermissionPicker } from '../../session/options/contro
 import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
-import { NativeChatDictationButton } from './NativeChatDictationButton'
-import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
-import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
 import type { NativeChatSteerChordPreview } from '../../../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void; saveBlockedReason?: string }
   attachDisabled: boolean
-  dictationDisabled: boolean
   sendDisabled: boolean
   /** The id of the line saying why Save is disabled, which the message box also points to. */
   saveReasonId?: string
@@ -49,12 +45,7 @@ export type NativeChatComposerActionsProps = {
   alternateSend?: NativeChatFollowUpBehavior
   /** This client's Stop request is in flight: the Stop control is disabled and says so. */
   isStopping?: boolean
-  isDictating: boolean
-  isDictationHoldMode: boolean
   onAttach: () => void
-  onDictationToggle: () => void
-  onDictationHoldStart: () => void
-  onDictationHoldEnd: () => void
   onSend: () => void
   /** Cmd/Ctrl is held: Send names, and a click runs, what Cmd/Ctrl+Enter would do. */
   steerPreview?: NativeChatSteerChordPreview | null
@@ -69,11 +60,9 @@ export type NativeChatComposerActionsProps = {
   focusComposer?: () => void
   /** Present while the composer is in goal mode; the chip calls it to leave. */
   onExitGoalMode?: () => void
-  /** Absent until the session has reported or the transcript can estimate. */
-  contextUsage?: NativeChatContextUsageSummary | null
   /** The chat's agent, whose permission modes the picker describes. */
   agent?: string
-  /** A launch prompt: Attach and dictation are its only controls; launching is the panel's. */
+  /** A launch prompt: Attach is its only control; launching is the panel's. */
   launchPrompt?: boolean
 }
 
@@ -81,7 +70,6 @@ export type NativeChatComposerActionsProps = {
 export const NativeChatComposerActions = memo(function NativeChatComposerActions({
   editSession,
   attachDisabled,
-  dictationDisabled,
   sendDisabled,
   saveReasonId,
   sendBlockedReason,
@@ -91,12 +79,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   hasDraft = false,
   alternateSend,
   isStopping = false,
-  isDictating,
-  isDictationHoldMode,
   onAttach,
-  onDictationToggle,
-  onDictationHoldStart,
-  onDictationHoldEnd,
   onSend,
   steerPreview = null,
   steerInterrupts = false,
@@ -107,7 +90,6 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   sessionOptionsPickerRequest,
   harnessSwitch,
   onExitGoalMode,
-  contextUsage,
   focusComposer,
   agent,
   launchPrompt = false
@@ -210,22 +192,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   )
 
   const attach = <NativeChatAttachButton disabled={attachDisabled} onAttach={onAttach} />
-  const dictation = (
-    <NativeChatDictationButton
-      disabled={dictationDisabled}
-      isDictating={isDictating}
-      isHoldMode={isDictationHoldMode}
-      onToggle={onDictationToggle}
-      onHoldStart={onDictationHoldStart}
-      onHoldEnd={onDictationHoldEnd}
-    />
-  )
   if (launchPrompt) {
     return (
-      <div className="flex w-full items-center justify-between text-muted-foreground">
-        {attach}
-        {dictation}
-      </div>
+      <div className="flex w-full items-center justify-between text-muted-foreground">{attach}</div>
     )
   }
 
@@ -288,16 +257,6 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         />
       )
     },
-    ...(contextUsage
-      ? [
-          {
-            id: 'context',
-            priority: 0,
-            content: <NativeChatContextUsageRing usage={contextUsage} />
-          }
-        ]
-      : []),
-    { id: 'dictation', priority: 2, content: dictation },
     ...(draftNotSaved
       ? [{ id: 'draft', priority: 1, content: <NativeChatComposerDraftNotSavedIcon shown /> }]
       : []),

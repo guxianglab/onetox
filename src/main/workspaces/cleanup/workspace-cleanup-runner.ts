@@ -34,7 +34,6 @@ import {
 } from './workspace-cleanup-bot-automation-index'
 import { ChatHistorySweepSchedule } from './chat-history/chat-history-sweep-schedule'
 import { OldOrcaChats } from './chat-history/old-orca-chats'
-import { runWithGitCause } from '../../observability/git-operation-cause'
 import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
 import { WorkspaceCleanupScanCancelledError } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
 import { WorkspaceCleanupProgress } from './workspace-cleanup-progress'
@@ -46,7 +45,6 @@ import {
   STARTUP_DELAY_MS
 } from './workspace-cleanup-run-schedule'
 
-const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
 export type WorkspaceCleanupRunnerDeps = {
   runtime: OrcaRuntimeService
   store: RuntimeStore
@@ -243,20 +241,18 @@ export class WorkspaceCleanupRunner {
     gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass,
     repoOverride?: WorkspaceCleanupRepoOverride
   ): Promise<DecidedCleanupWorkspace[]> {
-    return runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
-      evaluateWorkspaceCleanupPass({
-        store: this.deps.store,
-        runtime: this.deps.runtime,
-        historyDirectory: this.deps.historyDirectory,
-        globalRules,
-        now,
-        reviewNow: () => Date.now(),
-        readAutomationIndex,
-        gitEvidenceReuse,
-        repoOverride,
-        signal: this.abort.signal
-      })
-    )
+    return evaluateWorkspaceCleanupPass({
+      store: this.deps.store,
+      runtime: this.deps.runtime,
+      historyDirectory: this.deps.historyDirectory,
+      globalRules,
+      now,
+      reviewNow: () => Date.now(),
+      readAutomationIndex,
+      gitEvidenceReuse,
+      repoOverride,
+      signal: this.abort.signal
+    })
   }
 
   private async execute(trigger: WorkspaceCleanupRunTrigger): Promise<WorkspaceCleanupRun> {
@@ -277,17 +273,15 @@ export class WorkspaceCleanupRunner {
       await measureRemovalSizes(removals, this.abort.signal)
       // Nested checkouts first, so a parent's removal never sweeps a child it did not re-check.
       removals.sort((a, b) => b.ref.path.length - a.ref.path.length)
-      const removalResults = await runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
-        removeWorkspacesForCleanup({
-          runtime: this.deps.runtime,
-          store: this.deps.store,
-          globalRules: () => this.globalRules(),
-          removals,
-          now: () => Date.now(),
-          readAutomationIndex: passAutomationIndex.read,
-          signal: this.abort.signal
-        })
-      )
+      const removalResults = await removeWorkspacesForCleanup({
+        runtime: this.deps.runtime,
+        store: this.deps.store,
+        globalRules: () => this.globalRules(),
+        removals,
+        now: () => Date.now(),
+        readAutomationIndex: passAutomationIndex.read,
+        signal: this.abort.signal
+      })
       for (const { ref, reason, outcome } of removalResults) {
         rows.push({ ...ref, reason, ...outcome })
       }

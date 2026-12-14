@@ -13,7 +13,6 @@ export function terminalPreviewUnavailableMessage(
   t: Translate = translate
 ): string {
   const isRemote =
-    source.hostKind === 'ssh' ||
     source.hostKind === 'remote' ||
     isRemoteRuntimePtyId(source.ptyId) ||
     (typeof source.ptyId === 'string' && parseAppSshPtyId(source.ptyId) !== null)

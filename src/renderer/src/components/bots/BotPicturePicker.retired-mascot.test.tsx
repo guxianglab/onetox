@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { BotPicturePicker } from './BotPicturePicker'
-import { readAvatarCapability, refreshAvatarCapability } from './avatar-generation-capability-store'
 
 afterEach(() => {
   cleanup()
@@ -12,14 +11,6 @@ afterEach(() => {
 
 describe('BotPicturePicker on a retired mascot', () => {
   it('keeps the bot on S2 and lets it wear an outfit', async () => {
-    // A ready agent: Generate never takes the retired mascot's tile.
-    Reflect.set(window, 'api', {
-      avatarGeneration: {
-        capability: async () => ({ agents: [{ agent: 'codex', status: 'ready' }] })
-      }
-    })
-    refreshAvatarCapability()
-    await waitFor(() => expect(readAvatarCapability()).toHaveLength(1))
     const onChange = vi.fn()
     const onOutfitChange = vi.fn()
     render(
@@ -50,34 +41,5 @@ describe('BotPicturePicker on a retired mascot', () => {
 
     expect(onOutfitChange).toHaveBeenCalledWith('tie')
     expect(onChange).not.toHaveBeenCalled()
-  })
-})
-
-describe('BotPicturePicker with no image agent found', () => {
-  it('still offers Generate, and Esc puts the colors back', async () => {
-    Reflect.set(window, 'api', { avatarGeneration: { capability: async () => ({ agents: [] }) } })
-    render(
-      <TooltipProvider>
-        <BotPicturePicker
-          value={{ kind: 'mascot', index: 0 }}
-          custom={null}
-          onChange={() => {}}
-          onUpload={() => {}}
-          color={null}
-          onColorChange={() => {}}
-        />
-      </TooltipProvider>
-    )
-    const generate = screen.getByRole('button', { name: 'Generate', pressed: false })
-    fireEvent.click(generate)
-    const field = screen.getByRole('textbox', { name: 'Picture description' })
-    fireEvent.change(field, { target: { value: 'a fox' } })
-
-    await waitFor(() => expect(readAvatarCapability()).toEqual([]))
-    expect(screen.getByText('Needs Codex or Grok signed in.')).toBeTruthy()
-    const send = screen.getAllByRole('button', { name: 'Generate' }).find((b) => b !== generate)
-    expect(send?.hasAttribute('disabled')).toBe(true)
-    fireEvent.keyDown(field, { key: 'Escape' })
-    expect(generate.getAttribute('aria-pressed')).toBe('false')
   })
 })

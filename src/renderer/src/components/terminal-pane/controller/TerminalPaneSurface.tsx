@@ -13,10 +13,8 @@ import { SessionRestoredBannerPortals } from '../session-restore/SessionRestored
 import { handleInternalTerminalFileDrop } from '../input/file-drop/terminal-drop-handler'
 import { TerminalPaneNativeChatPortal } from '../chat/TerminalPaneNativeChatPortal'
 import { TerminalPaneSleepingPortals } from '../session-restore/spawn-deferral/TerminalPaneSleepingPortals'
-import { TerminalPaneCodexRestartPortals } from './TerminalPaneCodexRestartPortals'
-import { TerminalPaneMobileDriverPortals } from '../mobile-driver/TerminalPaneMobileDriverPortals'
+import { TerminalPaneHoldBannerPortals } from './TerminalPaneHoldBannerPortals'
 import { TerminalPaneProcessExitPortals } from '../process-exit/TerminalPaneProcessExitPortals'
-import { TerminalPaneSshReconnectPortals } from '../pty-transport/recovery/ssh/TerminalPaneSshReconnectPortals'
 import { TerminalPaneRecoveryPortals } from '../pty-transport/remote-runtime/recovery/TerminalPaneRecoveryPortals'
 import { TerminalPaneLazyOverlays } from './TerminalPaneLazyOverlays'
 import type { TerminalPaneController } from './use-terminal-pane-controller'
@@ -25,7 +23,6 @@ import { canCloseTerminalPane, terminalPaneCloseLabel } from '../layout/close/te
 import { useAppStore } from '@/store/index'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { useWslHostStartCardReplacesPaneError } from '../pty-transport/recovery/wsl/use-wsl-host-stopped-pane'
 import { terminalPaneMenuAddToChat } from '../clipboard/terminal-pane-menu-copy-actions'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { useTranslate } from '@/i18n/use-translate'
@@ -41,7 +38,6 @@ export function TerminalPaneSurface({
   const {
     activeAgentId,
     activePane,
-    activePaneRuntimeEnvironmentId,
     activePaneCanContinueInNewSession,
     activePaneCanResumeInChat,
     activePaneIsChatLeaf,
@@ -114,10 +110,6 @@ export function TerminalPaneSurface({
   // Why: an SSH, runtime, or not-yet-known host must not be described with this client's OS/shell.
   const paneOnClient = useAppStore(
     (state) => getKnownExecutionHostIdForWorktree(state, worktreeId) === LOCAL_EXECUTION_HOST_ID
-  )
-  const errorReplacedByStartCard = useWslHostStartCardReplacesPaneError(
-    worktreeId,
-    activePaneRuntimeEnvironmentId
   )
   const isSplit = showsSplitPaneHeaders({ paneCount, expandedPaneId, isolatedPaneKey })
   const chatMatchesTerminal = useAppStore(
@@ -194,7 +186,7 @@ export function TerminalPaneSurface({
       />
       {terminalMountPhase === 'host' && <TerminalRestoringPlaceholder />}
       <TerminalPaneFileDropOwners controller={controller} />
-      <TerminalPaneCodexRestartPortals controller={controller} />
+      <TerminalPaneHoldBannerPortals controller={controller} />
       <AgentLaunchPaneNoticePortal
         refusal={visibleLaunchRefusal}
         agentId={activeAgentId}
@@ -203,12 +195,10 @@ export function TerminalPaneSurface({
         tabId={tabId}
       />
       <TerminalPaneProcessExitPortals controller={controller} />
-      <TerminalPaneSshReconnectPortals controller={controller} />
       {daemonActions.pending && <DaemonActionDialog api={daemonActions} />}
       <TerminalPaneLazyOverlays
         controller={controller}
         paneOnClient={paneOnClient}
-        errorReplacedByStartCard={errorReplacedByStartCard}
         hasOpenedSearch={hasOpenedSearch}
       />
       {/* Split headers carry the restore notice themselves. */}
@@ -326,7 +316,6 @@ export function TerminalPaneSurface({
       )}
       <TerminalPaneRecoveryPortals controller={controller} />
       <TerminalPaneSleepingPortals controller={controller} />
-      <TerminalPaneMobileDriverPortals controller={controller} />
       <CloseTerminalDialog
         open={pendingCloseConfirmation !== null}
         copyKind={pendingCloseConfirmation?.copyKind}

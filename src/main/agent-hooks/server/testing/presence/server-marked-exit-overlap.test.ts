@@ -32,9 +32,11 @@ describe("overlapping command marks in a local agent's pane", () => {
       isPlaced: () => true,
       agentExited: (paneKey) => exits.push(paneKey)
     })
+    // The pane's agent hooks report a Linux PTY's process (the probe is mocked, so the fixture's
+    // platform never touches this host); a win32 identity would need pane-root evidence to record.
     const agentProcess = JSON.stringify({
       pid: 4001,
-      platform: process.platform,
+      platform: 'linux',
       startTime: 'birth-4001'
     })
     for (const event of ['SessionStart', 'UserPromptSubmit']) {

@@ -8,8 +8,6 @@ import {
 } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { MAX_CLAIMED_AGENT_PTY_OWNER_ENTRIES } from '../../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner'
 import { cloneAgentSessionOwnerBinding } from '../../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner-snapshot'
-import { recordAuthenticatedInventory } from '../../observability/daemon-audit-classifier'
-import { isMissingWindowsNamedPipeError } from '../../endpoint/identity/daemon-endpoint-errors'
 import { DaemonPtyProcessInspection } from './daemon-pty-process-inspection'
 import { remainingDaemonRequestTimeoutMs } from '../../launch/daemon-request-deadline'
 import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
@@ -35,98 +33,64 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
     ptyIds?: readonly string[]
     targetOwnerOnly?: boolean
   }): Promise<PtyProcessInfo[]> {
-    try {
-      // Retry connect and inventory together; reconcile only once after both succeed.
-      // Share the teardown deadline so handshake cannot consume a fresh budget before inventory.
-      return await this.withDaemonRetry(async () => {
-        await this.ensureConnected(opts?.deadlineMs)
-        // A target read skips unrelated rows and never reconciles them as absent,
-        // so it takes no snapshot of every terminal this adapter owns.
-        const requested = opts?.targetOwnerOnly && opts.ptyIds ? new Set(opts.ptyIds) : undefined
-        const inventory = requested ? null : this.ptyInventory.begin()
-        try {
-          const target = requested && [...requested]
-          const result = await this.client.request<ListSessionsResult>(
-            'listSessions',
-            // Daemons from earlier builds ignore the target and send every row, filtered below.
-            // A target too long to send is not sent: the read costs what it did before.
-            target && target.join('').length <= MAX_TARGET_ID_CHARS
-              ? { sessionIds: target }
-              : undefined,
-            remainingDaemonRequestTimeoutMs(opts?.deadlineMs)
-          )
-          const admission = new PtyProcessListAdmission()
-          const processes: PtyProcessInfo[] = []
-          const aliveSessionIds = new Map<string, string | undefined>()
-          const wslIncarnations =
-            inventory && process.platform === 'win32' ? new Map<string, string>() : undefined
-          for (const session of result.sessions) {
-            if (requested && !requested.has(session.sessionId)) {
-              continue
-            }
-            if (!session.isAlive) {
-              continue
-            }
-            const duplicate = wslIncarnations && aliveSessionIds.has(session.sessionId)
-            aliveSessionIds.set(session.sessionId, session.incarnationId)
-            const { worktreeId } = parsePtySessionId(session.sessionId)
-            const process = admission.admit({
-              id: session.sessionId,
-              ...(session.incarnationId ? { incarnationId: session.incarnationId } : {}),
-              ...(session.pid ? { rootProcessId: session.pid } : {}),
-              // Spawn cwd remains authoritative until the daemon reports live cwd.
-              cwd: session.cwd ?? this.initialCwds.get(session.sessionId) ?? '',
-              // The listing carries no title; attach seeds the live one from the daemon snapshot.
-              title: '',
-              ...(session.foregroundProcess
-                ? { foregroundProcess: session.foregroundProcess }
-                : {}),
-              ...(worktreeId ? { worktreeId } : {}),
-              ...(session.terminalHandle ? { terminalHandle: session.terminalHandle } : {}),
-              ...(session.paneKey ? { paneKey: session.paneKey } : {}),
-              ...(session.wslDistro !== undefined ? { wslDistro: session.wslDistro } : {}),
-              ...(session.wslGuestRoot ? { wslGuestRoot: session.wslGuestRoot } : {}),
-              ...(session.state === 'exiting' ? { exiting: true as const } : {}),
-              ...this.validatedAgentSessionOwners(session.agentSessionOwners)
-            })
-            processes.push(process)
-            if (wslIncarnations) {
-              if (duplicate) {
-                wslIncarnations.delete(process.id)
-              } else if (process.incarnationId && process.wslDistro?.trim() && !process.exiting) {
-                wslIncarnations.set(process.id, process.incarnationId)
-              }
-            }
+    // Retry connect and inventory together; reconcile only once after both succeed.
+    // Share the teardown deadline so handshake cannot consume a fresh budget before inventory.
+    return await this.withDaemonRetry(async () => {
+      await this.ensureConnected(opts?.deadlineMs)
+      // A target read skips unrelated rows and never reconciles them as absent,
+      // so it takes no snapshot of every terminal this adapter owns.
+      const requested = opts?.targetOwnerOnly && opts.ptyIds ? new Set(opts.ptyIds) : undefined
+      const inventory = requested ? null : this.ptyInventory.begin()
+      try {
+        const target = requested && [...requested]
+        const result = await this.client.request<ListSessionsResult>(
+          'listSessions',
+          // Daemons from earlier builds ignore the target and send every row, filtered below.
+          // A target too long to send is not sent: the read costs what it did before.
+          target && target.join('').length <= MAX_TARGET_ID_CHARS
+            ? { sessionIds: target }
+            : undefined,
+          remainingDaemonRequestTimeoutMs(opts?.deadlineMs)
+        )
+        const admission = new PtyProcessListAdmission()
+        const processes: PtyProcessInfo[] = []
+        const aliveSessionIds = new Map<string, string | undefined>()
+        for (const session of result.sessions) {
+          if (requested && !requested.has(session.sessionId)) {
+            continue
           }
-          if (inventory) {
-            this.ptyInventory.commit(inventory, aliveSessionIds, wslIncarnations)
-            this.publishAuditObservation(
-              recordAuthenticatedInventory(this.auditContext, this.exactDaemonIncarnation)
-            )
+          if (!session.isAlive) {
+            continue
           }
-          return processes
-        } finally {
-          if (inventory) {
-            this.ptyInventory.end(inventory)
-          }
+          aliveSessionIds.set(session.sessionId, session.incarnationId)
+          const { worktreeId } = parsePtySessionId(session.sessionId)
+          const process = admission.admit({
+            id: session.sessionId,
+            ...(session.incarnationId ? { incarnationId: session.incarnationId } : {}),
+            ...(session.pid ? { rootProcessId: session.pid } : {}),
+            // Spawn cwd remains authoritative until the daemon reports live cwd.
+            cwd: session.cwd ?? this.initialCwds.get(session.sessionId) ?? '',
+            // The listing carries no title; attach seeds the live one from the daemon snapshot.
+            title: '',
+            ...(session.foregroundProcess ? { foregroundProcess: session.foregroundProcess } : {}),
+            ...(worktreeId ? { worktreeId } : {}),
+            ...(session.terminalHandle ? { terminalHandle: session.terminalHandle } : {}),
+            ...(session.paneKey ? { paneKey: session.paneKey } : {}),
+            ...(session.state === 'exiting' ? { exiting: true as const } : {}),
+            ...this.validatedAgentSessionOwners(session.agentSessionOwners)
+          })
+          processes.push(process)
         }
-      })
-    } catch (error) {
-      const missingAuthenticatedToken = this.isRetiredEndpointTokenMissing()
-      const missingNamedPipe = isMissingWindowsNamedPipeError(error)
-      this.observeAuditFailure(
-        missingAuthenticatedToken
-          ? 'token_missing_after_authenticated_disconnect'
-          : 'inventory_failed',
-        this.exactDaemonIncarnation,
-        [
-          ...(missingAuthenticatedToken ? (['token_file'] as const) : []),
-          ...(missingNamedPipe ? (['windows_named_pipe'] as const) : [])
-        ],
-        missingNamedPipe ? 'windows_named_pipe_missing' : undefined
-      )
-      throw error
-    }
+        if (inventory) {
+          this.ptyInventory.commit(inventory, aliveSessionIds)
+        }
+        return processes
+      } finally {
+        if (inventory) {
+          this.ptyInventory.end(inventory)
+        }
+      }
+    })
   }
 
   protected validatedAgentSessionOwners(

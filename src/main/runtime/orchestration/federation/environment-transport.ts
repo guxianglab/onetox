@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import { fingerprintAuthenticatedPairingCredential } from '../../rpc/server/pairing/device-principal'
 import type {
   RuntimeRequestGuard,
   RuntimeRequestPreparation,
@@ -77,7 +76,10 @@ export function pairedOrchestrationPeers(
   { share = false }: { share?: boolean } = {}
 ) {
   const host = fingerprintOrchestrationPeer(hostPublicKeyB64)
-  const homePeerFingerprint = fingerprintAuthenticatedPairingCredential(deviceToken)
+  // The pairing-credential registry is gone; the token hashes as the home's own fingerprint.
+  const homePeerFingerprint = createHash('sha256')
+    .update(`credential\0${deviceToken}`)
+    .digest('base64url')
   return {
     // A share is a pairing of its own: two agents shared from one computer are two servers here.
     peerFingerprint: share

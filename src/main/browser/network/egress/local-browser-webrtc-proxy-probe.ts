@@ -1,7 +1,6 @@
 import type { Session } from 'electron'
 import { PROXY_PROBE_URL } from '../../../network/proxy-policy-resolution'
 import { isProxySessionDirect } from '../../../network/proxy-settings'
-import { localSshBrowserPartitionForSession } from '../../routing/local-host-partitions/local-ssh-browser-partitions'
 import { browserRouteSessionRegistry } from '../../routing/sessions/browser-route-session-runtime'
 import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
 import {
@@ -41,7 +40,6 @@ type UrlResolveResult = {
 export function isLocalBrowserProfileSession(candidate: Session): boolean {
   return (
     browserRouteSessionRegistry.getPartitionForSession(candidate) === null &&
-    localSshBrowserPartitionForSession(candidate) === null &&
     browserSessionRegistry.profileIdForSession(candidate) !== null
   )
 }

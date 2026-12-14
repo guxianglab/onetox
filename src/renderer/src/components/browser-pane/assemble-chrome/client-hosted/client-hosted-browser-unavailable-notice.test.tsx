@@ -20,7 +20,7 @@ const agent: Bot = {
   hostId: LOCAL_EXECUTION_HOST_ID,
   folder: 'atlas',
   folderWorkspaceId: 'home-1',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
@@ -35,9 +35,6 @@ const agent: Bot = {
       addedAt: 1
     }
   ],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'owner-home',
   createdAt: 1,
   updatedAt: 1

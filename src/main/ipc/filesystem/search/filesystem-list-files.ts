@@ -7,8 +7,6 @@ import { RipgrepFilenameDecoder } from '../../../../shared/ripgrep/ripgrep-filen
 import { sep } from 'node:path'
 import type { RuntimeStore as Store } from '../../../runtime/construction/runtime-store-contract'
 import { resolveAuthorizedPath } from '../access/filesystem-auth'
-import { resolveBundledRipgrepWslRouting } from '../../../ripgrep/bundled-ripgrep-wsl-routing'
-import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import { buildRgArgsForQuickOpen } from '../../../../shared/quick-open/quick-open-filter'
 import {
   limitQuickOpenFilesBySerializedBytes,
@@ -21,7 +19,6 @@ import {
   quickOpenListingExcludePrefixes,
   runQuickOpenListingPasses
 } from './quick-open-listing-plan'
-import { assertBundledRipgrepRootDistroRunning } from '../../../ripgrep/bundled-ripgrep-wsl-distro-gate'
 import {
   absorbPendingRipgrepSpawnError,
   isRipgrepUnavailableExit,
@@ -56,13 +53,9 @@ export async function listQuickOpenFiles(
   options: { includeIgnored?: boolean; followSymlinks?: boolean; candidatePaths?: string[] } = {}
 ): Promise<string[]> {
   listingCancellation.throwIfFileListingCancelled(signal)
-  await assertBundledRipgrepRootDistroRunning(rootPath, store, options)
   const authorizedRootPath = await resolveAuthorizedPath(rootPath, store)
-  const { wslDistro, wslDistroForOutput } = resolveBundledRipgrepWslRouting(
-    authorizedRootPath,
-    getLocalGitOptionsForRegisteredWorktree(store, rootPath, authorizedRootPath).wslDistro,
-    { followSymlinks: options.followSymlinks }
-  )
+  const wslDistro: string | undefined = undefined
+  const wslDistroForOutput: string | undefined = undefined
 
   // Exclude nested linked worktrees so listing the main repo root cannot traverse every checkout.
   const excludePathPrefixes = quickOpenListingExcludePrefixes(

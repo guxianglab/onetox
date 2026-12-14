@@ -1,5 +1,4 @@
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
-import { resolveTerminalTitlePolicyAgentType } from '../../../../shared/agent-status/title/terminal-title-agent-type'
 import type { TrustedTerminalScreen } from '../output/restored-agent-dialog-screen'
 import { hasAntigravityPermissionDialog } from './antigravity-permission-prompt'
 import { hasAntigravityFeedbackSurvey } from './antigravity-readiness-screen'
@@ -11,19 +10,14 @@ export type AntigravityDeliveryScreenHold =
   | 'unsettled'
   | null
 
-/** True when a PTY runs Antigravity via launch authority, live foreground, or title before discovery. */
-export function isAntigravityMailGuardTarget(args: {
+/** True when a PTY runs Antigravity via launch authority, live foreground, or title before discovery.
+ *  Antigravity is deleted, so no pane is a guard target any more; kept for the remaining callers. */
+export function isAntigravityMailGuardTarget(_args: {
   paneAgent: TerminalAgent | null
   foregroundAgent: TerminalAgent | null | undefined
   title: string | null | undefined
 }): boolean {
-  if (args.paneAgent === 'antigravity' || args.foregroundAgent === 'antigravity') {
-    return true
-  }
-  if (args.paneAgent !== null) {
-    return false
-  }
-  return Boolean(args.title && resolveTerminalTitlePolicyAgentType(args.title) === 'antigravity')
+  return false
 }
 
 /** Affirmative check: true only when a caught-up trusted screen visibly shows an agy permission prompt. */

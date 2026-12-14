@@ -1,13 +1,9 @@
 import { useTranslate } from '@/i18n/use-translate'
-import { useGitHubTaskItems } from '@/lib/work-items/github/useGitHubTaskItems'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
-import { useAppStore } from '@/store/index'
-import { useShallow } from 'zustand/react/shallow'
 import { forEachWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import { createCmdJTaskSearchRequests } from '../../cmd-j/task-search-requests'
 import {
   isCmdJTaskSearchQuery,
-  makeCmdJTaskSearchResult,
   mergeCmdJTaskSearchResults,
   type CmdJTaskSearchResult
 } from '../../cmd-j/task-search-results'
@@ -48,13 +44,6 @@ export function useWorktreeJumpPaletteTaskSearch({
   defaultHostId
 }: Input) {
   const t = useTranslate()
-  const connectionScope = useAppStore(
-    useShallow((state) => ({
-      jira: state.jiraConnectionRevisions,
-      linear: state.linearStatus,
-      linearContext: state.linearStatusContextKey
-    }))
-  )
   const [snapshot, setSnapshot] = useState<SearchSnapshot | null>(null)
   const [retryNonce, setRetryNonce] = useState(0)
   const hostLabels = useMemo(
@@ -81,11 +70,9 @@ export function useWorktreeJumpPaletteTaskSearch({
       repo.path,
       getRepoExecutionHostId(repo),
       repo.gitRemoteIdentity,
-      repo.ghAccount,
       repo.issueSourcePreference,
       repo.kind
     ]),
-    connectionScope,
     retryNonce
   ])
   const buildRequests = useEffectEvent((signal: AbortSignal) =>
@@ -93,7 +80,6 @@ export function useWorktreeJumpPaletteTaskSearch({
       query: query.trim(),
       repos,
       settings,
-      accountBackedTaskSourceHostId: defaultHostId,
       filter: effectiveFilter,
       hostLabels,
       signal
@@ -140,12 +126,6 @@ export function useWorktreeJumpPaletteTaskSearch({
       publish()
     }, TASK_SEARCH_DEBOUNCE_MS + 200)
     const debounce = setTimeout(() => {
-      // Account sources go first so many repositories cannot hold their results behind a long queue.
-      requests.sort(
-        (a, b) =>
-          Number(a.provider === 'github' || a.provider === 'gitlab') -
-          Number(b.provider === 'github' || b.provider === 'gitlab')
-      )
       void forEachWithConcurrency(requests, 4, async (request) => {
         if (controller.signal.aborted) {
           return
@@ -178,42 +158,18 @@ export function useWorktreeJumpPaletteTaskSearch({
   }, [searchEnabled, session, requestKey])
   const sessionSnapshot = snapshot?.session === session ? snapshot : null
   const current = searchEnabled && sessionSnapshot?.key === requestKey ? sessionSnapshot : null
-  const githubItems = useMemo(
+  const taskItems = useMemo(
     () =>
-      (current?.results ?? EMPTY_RESULTS).flatMap((r) =>
-        r.task.provider === 'github' ? [r.task.issue] : []
-      ),
-    [current?.results]
-  )
-  const projected = useGitHubTaskItems(githubItems)
-  const taskItems = useMemo(() => {
-    let index = 0
-    return (current?.results ?? EMPTY_RESULTS).flatMap((raw) => {
-      const issue = raw.task.provider === 'github' ? projected[index++] : undefined
-      if (issue && issue.state !== 'open') {
-        return []
-      }
-      const result =
-        raw.task.provider === 'github' && issue && issue !== raw.task.issue
-          ? makeCmdJTaskSearchResult(
-              { provider: 'github', issue },
-              raw.sourceContext,
-              raw.initialRepoId,
-              raw.hostLabel
-            )
-          : raw
-      return [
-        {
-          id: result.id,
-          type: 'task' as const,
-          result: {
-            ...result,
-            hostLabel: hostLabels.get(result.sourceContext.hostId) ?? result.hostLabel
-          }
+      (current?.results ?? EMPTY_RESULTS).map((result) => ({
+        id: result.id,
+        type: 'task' as const,
+        result: {
+          ...result,
+          hostLabel: hostLabels.get(result.sourceContext.hostId) ?? result.hostLabel
         }
-      ]
-    })
-  }, [current?.results, projected, hostLabels])
+      })),
+    [current?.results, hostLabels]
+  )
   const taskSearchFailures = useMemo(
     () =>
       current?.failures.map(

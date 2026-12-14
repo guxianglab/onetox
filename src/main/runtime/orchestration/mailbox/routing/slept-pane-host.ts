@@ -2,12 +2,11 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   canonicalExecutionHostId,
   getRepoExecutionHostId,
-  getRepoRoutingConnectionId,
   isRemoteExecutionHostId,
   isUnresolvedOwnerHostId,
   normalizeHostPart,
   parseExecutionHostId,
-  toSshExecutionHostId
+  parseSshExecutionHostTargetId
 } from '../../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import type { SleptMailRecord } from './mail-wake-obligation'
@@ -35,7 +34,8 @@ export class SleptPaneHost {
     const onHost = (saved: string | null) =>
       saved !== null && canonicalExecutionHostId(saved) === canonical
     const ssh = parseExecutionHostId(host)
-    const sshTarget = ssh?.kind === 'ssh' ? ssh.targetId : undefined
+    // The removed `ssh:` host spelling keeps matching through the legacy decode; never an id.
+    const sshTarget = parseSshExecutionHostTargetId(host) ?? undefined
     return (paneKey) => {
       const record = this.index.records.get(paneKey)
       if (!record) {
@@ -50,9 +50,6 @@ export class SleptPaneHost {
       }
       const repos = this.repos(getRepoIdFromWorktreeId(record.worktreeId)) ?? NO_REPOS
       const repoOnHost = (repo: RepoHost) => onHost(getRepoExecutionHostId(repo))
-      // A pane's saved nested SSH target must match the registration that admits it.
-      const repoDialsSaved = (repo: RepoHost) =>
-        !savedTarget || getRepoRoutingConnectionId(repo) === savedTarget
       // A record whose host was unresolved when saved lands in the local partition.
       if (remotePartition) {
         // A rotated runtime id keeps the old partition while the repo moves to the new runtime.
@@ -60,19 +57,15 @@ export class SleptPaneHost {
         return (
           ssh?.kind === 'runtime' &&
           parseExecutionHostId(partition)?.kind === 'runtime' &&
-          repos.some((repo) => repoOnHost(repo) && repoDialsSaved(repo)) &&
+          repos.some((repo) => repoOnHost(repo) && !savedTarget) &&
           !repos.some(
             (repo) => canonicalExecutionHostId(getRepoExecutionHostId(repo)) === savedCanonical
           )
         )
       }
       if (savedTarget) {
-        // A runtime's pane names the nested SSH target it dials through that runtime's registration.
-        return (
-          onHost(toSshExecutionHostId(savedTarget)) ||
-          (ssh?.kind === 'runtime' &&
-            repos.some((repo) => repoDialsSaved(repo) && repoOnHost(repo)))
-        )
+        // A saved connectionId named a nested SSH target; no registration serves those any more.
+        return false
       }
       if (onHost(partition)) {
         return true

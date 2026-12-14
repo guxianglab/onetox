@@ -1,7 +1,6 @@
 import type { Worktree, WorkspaceAttachment } from '../../../../../../shared/worktree/types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import type { LinearIssue } from '../../../../../../shared/linear/issue-types'
 
 export const referenceRepo: Repo = {
   id: 'repo',
@@ -36,7 +35,7 @@ export const referenceWorkspace: Worktree = {
 }
 export function referenceAttachment(number = 7): WorkspaceAttachment {
   return {
-    provider: 'github',
+    provider: 'gitlab',
     type: 'pr',
     number,
     url: `https://github.com/acme/orca/pull/${number}`
@@ -48,30 +47,13 @@ export function referenceReview(
 ): HostedReviewInfo {
   const reviewNumber = overrides.number ?? number
   return {
-    provider: 'github',
+    provider: 'gitlab',
     number: reviewNumber,
     title: `Review ${reviewNumber}`,
     url: `https://github.com/acme/orca/pull/${reviewNumber}`,
     state: 'open',
     status: 'success',
     mergeable: 'MERGEABLE',
-    updatedAt: '2026-10-07',
-    ...overrides
-  }
-}
-export function referenceLinearIssue(overrides: Partial<LinearIssue> = {}): LinearIssue {
-  const identifier = overrides.identifier ?? 'ENG-1'
-  return {
-    id: 'id',
-    identifier,
-    title: 'Task',
-    url: `https://linear.app/acme/issue/${identifier}/title`,
-    workspaceId: 'workspace',
-    state: { name: 'In Progress', type: 'started', color: '' },
-    team: { id: 'team', name: 'Engineering', key: 'ENG' },
-    labels: [],
-    labelIds: [],
-    priority: 0,
     updatedAt: '2026-10-07',
     ...overrides
   }

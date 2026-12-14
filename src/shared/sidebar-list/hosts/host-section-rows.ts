@@ -82,7 +82,7 @@ function getFallbackHost(hostId: ExecutionHostId, localHostLabel: string): HostS
   const isLocal = hostId === LOCAL_EXECUTION_HOST_ID
   return {
     id: hostId,
-    kind: isLocal ? 'local' : hostId.startsWith('ssh:') ? 'ssh' : 'runtime',
+    kind: isLocal ? 'local' : 'runtime',
     label: isLocal ? localHostLabel : hostId,
     isDefaultLocalLabel: isLocal,
     detail: isLocal ? 'This computer' : 'Host',

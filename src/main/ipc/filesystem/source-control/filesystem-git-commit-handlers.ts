@@ -8,8 +8,7 @@ import { commitChanges, completeMerge } from '../../../git/source-control/mutati
 import { resolveRegisteredWorktreePath } from '../../worktrees/removal/registered-worktree-roots-cache'
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 export function registerFilesystemGitCommitHandlers(
   context: FilesystemHandlerContext,
@@ -22,7 +21,7 @@ export function registerFilesystemGitCommitHandlers(
       _event,
       args: { worktreePath: string; name: string; startPoint: string; connectionId?: string }
     ) => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       return createBranch(worktreePath, args.name, args.startPoint, {
         ...getLocalGitOptionsForRegisteredWorktree(store, args.worktreePath, worktreePath),
@@ -42,7 +41,7 @@ export function registerFilesystemGitCommitHandlers(
           connectionId?: string
         } & GitAbortOperationRequest
       ) => {
-        requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+        requireReachableGitRouteForLegacyConnectionId(args.connectionId)
         const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
         const gitOptions = getLocalGitOptionsForRegisteredWorktree(
           store,
@@ -66,7 +65,7 @@ export function registerFilesystemGitCommitHandlers(
     ipc.handle(
       `git:${method}`,
       async (_event, args: { worktreePath: string; commitId: string; connectionId?: string }) => {
-        requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+        requireReachableGitRouteForLegacyConnectionId(args.connectionId)
         const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
         const gitOptions = getLocalGitOptionsForRegisteredWorktree(
           store,
@@ -90,7 +89,7 @@ export function registerFilesystemGitCommitHandlers(
       if (typeof args.message !== 'string' || args.message.trim().length === 0) {
         throw new Error('Commit message is required')
       }
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -109,7 +108,7 @@ export function registerFilesystemGitCommitHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string }
     ): Promise<{ success: boolean; error?: string }> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,

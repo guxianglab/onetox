@@ -58,14 +58,14 @@ type Source = {
 }
 
 async function homeSources(
-  bot: Pick<Bot, 'agent'>,
+  _bot: Pick<Bot, 'agent'>,
   home: Home,
   leftOut: BotShareLeftOut[],
   signal?: AbortSignal
 ): Promise<Source[]> {
   const own = await readBotOwnSkills(home.path, signal)
-  const agentFirst: BotAgentSkillsFolder[] =
-    bot.agent === 'claude' ? ['claude', 'agents'] : ['agents', 'claude']
+  // No retained agent reads its own agent folder first any more; a legacy Claude folder reads after.
+  const agentFirst: BotAgentSkillsFolder[] = ['agents', 'claude']
   const folders: { folder: string; skills: ScannedSkill[] }[] = [
     { folder: BOT_OWN_SKILLS_FOLDER, skills: own.skills },
     ...agentFirst.map((found) => ({

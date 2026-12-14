@@ -9,10 +9,7 @@ export type TuiAgentRestSignal = 'hook-done' | 'synthetic-title' | 'title' | 're
 
 /** Lanes keyed on agent identity in tui-idle-evidence.ts, which no title table records. */
 const IDENTITY_REST_SIGNALS: Partial<Record<TuiAgent, TuiAgentRestSignal>> = {
-  dsh: 'hook-done',
-  muse: 'ready-body',
-  qoder: 'ready-body',
-  'qoder-cn': 'ready-body'
+  dsh: 'hook-done'
 }
 
 // Derive from title evidence instead of a duplicate agent table; unsupported identities fall to none.

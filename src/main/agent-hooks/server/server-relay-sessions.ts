@@ -1,7 +1,4 @@
-import { hasShedSubagentsField } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
 import { readAgentPaneRootBinding } from '../../../shared/agent-status/process/agent-process-presence'
-import type { CodexRemoteRosterAuthority } from '../../../shared/agent-hook-listener/providers/codex/codex-state'
-import type { ParsedAgentStatusPayload } from '../../../shared/agent-status/contracts/agent-status-types'
 
 // One binding per pane a relay asked about; a link restart drops them all.
 const MAX_PANE_ROOT_BINDINGS = 512
@@ -59,20 +56,5 @@ export class RelaySessionGenerations {
         ? this.paneRootsByConnectionId.get(connectionId.trim())?.get(paneKey)
         : undefined
     return issued && issued.binding === binding && issued.isCurrent() ? { rooted: true } : {}
-  }
-
-  codexRosterAuthority(
-    connectionId: string | null,
-    payload: ParsedAgentStatusPayload,
-    shedFields: unknown
-  ): CodexRemoteRosterAuthority | undefined {
-    if (payload.agentType !== 'codex') {
-      return undefined
-    }
-    const key = connectionId ?? ''
-    return {
-      relaySession: `${key}#${this.generationByConnectionId.get(key) ?? 0}`,
-      rosterShed: hasShedSubagentsField(shedFields)
-    }
   }
 }

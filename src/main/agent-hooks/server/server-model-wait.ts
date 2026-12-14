@@ -63,44 +63,16 @@ export abstract class AgentHookServerModelWait extends AgentHookServerIngestNorm
     body: unknown,
     isReplay = false
   ): NormalizedLocalHook {
-    const normalized = super.normalizeLocalHookPayload(source, body, isReplay)
-    const { event } = normalized
-    if (source !== 'claude' || !event?.hookEventName) {
-      return normalized
-    }
-    const name = event.hookEventName
-    // Only a hook the pane's status took: a nested CLI's refused Stop must not end the lead's turn.
-    // A replay after a restart counts too: a request stalled across it sends no hook of its own.
-    return {
-      ...normalized,
-      onAccepted: () => {
-        normalized.onAccepted?.()
-        this.observeModelWaitHook(event, name)
-      }
-    }
+    return super.normalizeLocalHookPayload(source, body, isReplay)
   }
 
   protected observeRemoteModelWaitHook(
-    event: ModelWaitHookEvent & {
+    _event: ModelWaitHookEvent & {
       source?: AgentHookSource
       hookEventName?: string
       isReplay?: boolean
     }
-  ): void {
-    if (event.source !== 'claude' || !event.hookEventName) {
-      return
-    }
-    const paneKey = this.resolvePaneKeyAlias(event.paneKey)
-    // A cached replay after relay reconnect must not clear an active stall or reset `since`.
-    if (
-      event.isReplay === true &&
-      !TURN_ENDS.has(event.hookEventName) &&
-      this.modelWaits.has(paneKey)
-    ) {
-      return
-    }
-    this.observeModelWaitHook(event, event.hookEventName)
-  }
+  ): void {}
 
   protected observeModelWaitHook(event: ModelWaitHookEvent, name: string): void {
     const paneKey = this.resolvePaneKeyAlias(event.paneKey)

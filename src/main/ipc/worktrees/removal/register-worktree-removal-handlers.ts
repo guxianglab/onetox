@@ -10,7 +10,6 @@ import {
   type WorktreeRemovalRefusedReply
 } from '../../../../shared/worktree/removal/structured-session-teardown-refusal'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { withWorktreeSpan } from '../../../observability/instrumentation'
 import { areWorktreePathsEqual } from '../../../git/worktrees/catalog/worktree-path-comparison'
 import { parseWorktreeId } from '../paths/worktree-logic'
 import type { RemoveWorktreeArgs } from '../ipc-context-schemas'
@@ -32,7 +31,6 @@ import {
   waitForWorktreeRemovalAcceptance
 } from '../../../workspaces/removal/worktree-background-removal'
 import { runSerializedWorktreeRemovalAcceptance } from '../../../workspaces/removal/worktree-removal-acceptance-queue'
-import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import {
   deleteLostContact,
   observeTerminals,
@@ -62,7 +60,6 @@ export function registerWorktreeRemovalHandlers(
     if (!repo) {
       throw new Error(`Repo not found: ${repoId}`)
     }
-    assertWslMoveRepoWritable(store, repo)
     // Legacy callers omit hostId; the resolved repo supplies removal ownership.
     const removalHostId = getRepoExecutionHostId(repo)
     if (!args.approvedNestedWorktrees) {
@@ -83,7 +80,7 @@ export function registerWorktreeRemovalHandlers(
     }
 
     // Coalesce concurrent UI requests so only one operation touches Git and disk.
-    const removal = withWorktreeSpan({ stage: 'remove', path: worktreePath }, async () => {
+    const removal = (async () => {
       const nested = args.approvedNestedWorktrees
         ? await removeApprovedNestedWorktrees({
             context,
@@ -147,7 +144,7 @@ export function registerWorktreeRemovalHandlers(
         ...(nestedPreservedBranches.length > 0 ? { nestedPreservedBranches } : {}),
         catalogVersion: getLocalWorktreeCatalogVersion(repoId)
       }
-    })
+    })()
     worktreeRemovalsInFlight.set(inFlightKey, { optionsKey, promise: removal })
     try {
       return await removal

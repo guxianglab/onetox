@@ -1,7 +1,7 @@
 // The one place that reads bot text for risk: secret lines left out on import, and flags on what a shared
 // bot carries (secrets, risky setup commands, hidden characters). A flag is a reason to look; no flag
 // never means the text is safe.
-import { redactString } from '../observability/redactor'
+import { redactSecretLike } from '../secure-storage/secret-redaction'
 import { getCommandTokenPathBasename } from '../shell/command-resolution/command-token-scanner'
 
 // "password: x", "API key is x", "Authorization: Bearer x": a secret word, then a value. Matched against
@@ -23,8 +23,9 @@ function wordsOf(line: string): string {
 }
 
 function looksSecret(line: string): boolean {
-  // redactString is the log redactor; anything it would rewrite is a line to leave out.
-  return SECRET_LINE.test(wordsOf(line)) || SECRET_SHAPE.test(line) || redactString(line) !== line
+  return (
+    SECRET_LINE.test(wordsOf(line)) || SECRET_SHAPE.test(line) || redactSecretLike(line) !== line
+  )
 }
 
 type SecretRead = {

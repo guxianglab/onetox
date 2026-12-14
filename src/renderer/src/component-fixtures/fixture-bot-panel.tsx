@@ -35,14 +35,11 @@ export const fixtureCos: Bot = {
   hostId: 'local',
   folder: 'cos',
   folderWorkspaceId: 'fw-cos',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: mascotAvatar('G1'),
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'chat-cos',
   createdAt: 1,
   updatedAt: 1
@@ -175,7 +172,7 @@ function chatStatus(state: AgentStatusState): AgentStatusEntry {
     paneKey: CHAT_PANE_KEY,
     terminalTitle: '',
     stateHistory: [],
-    agentType: 'claude'
+    agentType: 'opencode'
   }
 }
 

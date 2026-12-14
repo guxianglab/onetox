@@ -6,7 +6,6 @@ import {
   notPendingMessage
 } from '../../../shared/git/branches/preserved-branch-force-delete-refusal'
 import {
-  getRepoRoutingConnectionId,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -15,7 +14,6 @@ import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { getLocalProjectWorktreeGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import { SshHostNotServedError } from '../../providers/ssh-host-not-served-error'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
-import { assertWslMoveRepoWritable } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { resolveWorktreeRemovalRepoOwner } from '../../workspaces/removal/worktree-removal-repo-owner'
 import { parseExactWorktreeIdSelector } from '../workspaces/catalog/runtime-worktree-selection'
 
@@ -74,12 +72,11 @@ export async function forceDeletePreservedBranch(
   if (!repo) {
     throw new Error('repo_not_found')
   }
-  assertWslMoveRepoWritable(store, repo)
   if (isFolderRepo(repo)) {
     throw new Error(FOLDER_WORKSPACE_MESSAGE)
   }
 
-  const sshTargetId = getRepoRoutingConnectionId(repo)
+  const sshTargetId = null
   if (sshTargetId) {
     throw new SshHostNotServedError(sshTargetId)
   }

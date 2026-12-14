@@ -5,7 +5,7 @@ import type { ProjectGroup } from '../../../../shared/project/groups/project-gro
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
-  toSshExecutionHostId,
+  getConnectionExecutionHostId,
   type ExecutionHostId,
   getRepoExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
@@ -78,7 +78,8 @@ function createFolderWorkspaceHostResolver(
       return explicitHostId
     }
     if (workspace.connectionId) {
-      return toSshExecutionHostId(workspace.connectionId)
+      // A legacy connection-named folder has no served host; the sentinel keeps it unroutable.
+      return getConnectionExecutionHostId(workspace.connectionId)
     }
     hostByGroupId ??= createFolderWorkspaceHostIndex(projectGroups)
     return getFolderWorkspaceHostIdFromIndex(workspace, hostByGroupId)

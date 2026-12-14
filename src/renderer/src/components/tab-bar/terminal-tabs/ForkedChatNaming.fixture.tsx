@@ -4,10 +4,8 @@ import TabBarItemRow from '../model/TabBarItemRow'
 import { TabStripTooltipProvider } from '../strip/TabStripTooltipProvider'
 import type { TabBarItem } from '../model/tab-bar-item-model'
 import type { TabBarItemActions } from '../model/use-tab-bar-item-actions'
-import { VaultSessionRow } from '../../right-sidebar/ai-vault/session-list/AiVaultSessionRow'
 import { CompactAgentRow } from '../../sidebar/workspace-card/activity/worktree-card-compact-agent-row'
 import type { DashboardAgentRow } from '../../dashboard/rows/dashboard-agent-row'
-import type { AiVaultSession } from '../../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 
 const WORKTREE = 'repo-1::/repos/orca'
@@ -82,12 +80,12 @@ function chatTab(chat: Chat): Tab & { contentType: 'agent-session' } {
     worktreeId: WORKTREE,
     executionHostId: 'local',
     contentType: 'agent-session',
-    label: 'Claude Chat',
+    label: 'OpenCode Chat',
     customLabel: null,
     color: null,
     sortOrder: 0,
     createdAt: 0,
-    agentSessionAgent: 'claude'
+    agentSessionAgent: 'opencode'
   }
 }
 
@@ -183,70 +181,6 @@ function hoverCard(id: string) {
 export const hoverForkOfFork = hoverCard('fork-of-fork')
 export const hoverUnknownSource = hoverCard('orphan')
 
-function vaultSession(chat: Chat, index: number): AiVaultSession {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the collapsed row reads only these fields.
-  return {
-    id: `local:claude:${chat.id}`,
-    executionHostId: 'local',
-    agent: 'claude',
-    sessionId: chat.id,
-    title: chat.name ?? 'Claude Chat',
-    cwd: '/repos/orca',
-    branch: 'main',
-    model: null,
-    filePath: `/tmp/${chat.id}.jsonl`,
-    codexHome: null,
-    createdAt: null,
-    updatedAt: new Date(Date.UTC(2026, 10, 14, 9, index)).toISOString(),
-    modifiedAt: 0,
-    messageCount: 4,
-    totalTokens: 0,
-    previewMessages: [{ role: 'assistant', text: 'Grouped the table by owner.' }],
-    queuedMessageCount: 0,
-    subagentTranscriptCount: 0,
-    resumeCommand: '',
-    subagent: null,
-    structuredSession: { sessionId: chat.id, workspaceId: WORKTREE }
-  } as unknown as AiVaultSession
-}
-
-export const sessionHistoryRows = defineFixture({
-  width: 360,
-  store,
-  setup: stubNamingFeed,
-  render: () => (
-    <div className="divide-y divide-border bg-sidebar">
-      {['fork', 'fork-of-fork', 'unnamed-fork', 'legacy-fork', 'user-named'].map((id, index) => (
-        <VaultSessionRow
-          key={id}
-          session={vaultSession(
-            CHATS.find((chat) => chat.id === id)!,
-            index
-          )}
-          liveState={null}
-          resumeStartup={{ command: '' }}
-          realHomeResumeStartup={{ command: '' }}
-          worktreeInfo={null}
-          vaultScope="all"
-          detailsExpanded={false}
-          resumeDisabled
-          onToggleDetails={noop}
-          showJumpToWorktree={false}
-          onResume={noop}
-          resumeLabel="Resume"
-          resumeActions={{
-            worktree: { worktreeId: null, disabled: true },
-            newTab: { worktreeId: null, disabled: true }
-          }}
-          onResumeInWorktree={noop}
-          onResumeInNewTab={noop}
-          onCopyId={noop}
-        />
-      ))}
-    </div>
-  )
-})
-
 function agentRow(chat: Chat, index: number): DashboardAgentRow {
   const tab = chatTab(chat)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the compact row reads only these fields.
@@ -259,10 +193,10 @@ function agentRow(chat: Chat, index: number): DashboardAgentRow {
       stateStartedAt: Date.UTC(2026, 10, 14, 9, index),
       lastAssistantMessage: 'Grouped the table by owner.',
       stateHistory: [],
-      agentType: 'claude'
+      agentType: 'opencode'
     },
-    tab: { id: tab.id, worktreeId: WORKTREE, title: 'Claude Chat', customTitle: null },
-    agentType: 'claude',
+    tab: { id: tab.id, worktreeId: WORKTREE, title: 'OpenCode Chat', customTitle: null },
+    agentType: 'opencode',
     rowSource: 'live',
     state: 'done',
     startedAt: 0

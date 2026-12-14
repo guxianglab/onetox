@@ -19,7 +19,6 @@ export type ReattachPayloadSession = Pick<
   | 'pane'
   | 'pendingReattachFit'
   | 'recordRendererOrderedSeq'
-  | 'rememberReattachPayloadAgentSignal'
   | 'schedulePendingStartupCommandDelivery'
   | 'cancelSavedResumeStartup'
   | 'sendFocusedReattachFocusInAfterReplay'

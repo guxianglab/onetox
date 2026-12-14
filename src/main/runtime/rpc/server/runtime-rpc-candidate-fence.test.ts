@@ -1,26 +1,14 @@
 import '../dispatch/testing/unused-default-rpc-methods.test-fixture'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import WebSocket from 'ws'
 import { OrcaRuntimeService } from '../../orca-runtime'
 import { STATUS_METHODS } from '../methods/host-management/status'
 import { readRuntimeMetadata } from './runtime-metadata'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 import { createRuntimeTransportMetadata } from './runtime-rpc-socket-metadata'
 import { sendRequest } from './runtime-rpc-test-harness'
-
-function connects(endpoint: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = new WebSocket(endpoint)
-    socket.once('open', () => {
-      socket.close()
-      resolve(true)
-    })
-    socket.once('error', () => resolve(false))
-  })
-}
 
 describe('update candidate admission fence', () => {
   it('names no runtime and accepts no client until the cutover commits', async () => {
@@ -30,8 +18,6 @@ describe('update candidate admission fence', () => {
       runtime,
       methods: STATUS_METHODS,
       userDataPath,
-      enableWebSocket: true,
-      wsPort: 0,
       fenceUntilCommitted: true
     })
     await server.start()
@@ -42,11 +28,8 @@ describe('update candidate admission fence', () => {
         process.platform,
         runtime.getRuntimeId()
       ).endpoint
-      const direct = server.getWebSocketEndpoint()
-      // Bound, so the supervisor can judge a real endpoint, yet undiscoverable.
-      expect(direct).toMatch(/^ws:\/\//u)
+      // Fenced, so nothing was published: there is nothing to reclaim or to report reclaimed.
       expect(readRuntimeMetadata(userDataPath)).toBeNull()
-      // Nothing was published, so there is nothing to reclaim or to report reclaimed.
       const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
       await server.checkRuntimeMetadataOwnership()
       expect(warned).not.toHaveBeenCalled()
@@ -63,7 +46,6 @@ describe('update candidate admission fence', () => {
         })
         expect(JSON.stringify(fenced)).not.toContain(runtime.getRuntimeId())
       }
-      expect(await connects(direct!)).toBe(false)
 
       server.openCommittedAdmission()
       const metadata = readRuntimeMetadata(userDataPath)
@@ -74,9 +56,9 @@ describe('update candidate admission fence', () => {
         method: 'status.get'
       })
       expect(served).toMatchObject({ ok: true, _meta: { runtimeId: runtime.getRuntimeId() } })
-      expect(await connects(direct!)).toBe(true)
     } finally {
       await server.stop()
+      rmSync(userDataPath, { recursive: true, force: true })
     }
   })
 })

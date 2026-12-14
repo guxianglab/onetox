@@ -30,7 +30,6 @@ import {
 } from '../automation-page-parts'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
 import { AutomationRunRerunButton } from './AutomationRunRerunButton'
-import { formatAutomationCost, formatAutomationTokens } from './automation-usage-model'
 import {
   RUN_START_DRIFT_LABEL_MS,
   getAutomationRunLaunchedAt,
@@ -151,11 +150,6 @@ export function AutomationRunDetailsPage({
     return () => removeAppKeyListener('keydown', onKeyDown)
   }, [])
 
-  const usage = run.usage?.status === 'known' ? run.usage : null
-  const cost = usage?.estimatedCostUsd
-  const tokens = usage?.totalTokens
-  const hasCost = cost != null
-  const hasTokens = tokens != null
   const triggerLabel =
     run.trigger === 'manual'
       ? t('auto.components.automations.runIdentity.triggerManual', 'Run now')
@@ -294,31 +288,7 @@ export function AutomationRunDetailsPage({
               <Monitor aria-hidden="true" className="mr-1 inline size-3.5 align-[-0.15em]" />
               {'\u2060'}
               {hostLabel}
-              {hasCost || hasTokens ? (
-                <span aria-hidden="true" className="whitespace-pre">
-                  {'\u00a0· '}
-                </span>
-              ) : null}
             </span>
-            {hasCost ? (
-              <>
-                <span className="whitespace-nowrap">
-                  {t('auto.components.automations.usage.spent', '{{spend}} spent', {
-                    spend: formatAutomationCost(cost, t)
-                  })}
-                </span>
-                {hasTokens ? dot : null}
-              </>
-            ) : null}
-            {hasTokens ? (
-              <span className="whitespace-nowrap">
-                {t('auto.components.automations.usage.tokens', '{{tokens}} tokens', {
-                  count: tokens,
-                  tokens: formatAutomationTokens(tokens, intlLocale),
-                  defaultValue_one: '{{tokens}} token'
-                })}
-              </span>
-            ) : null}
           </p>
         </header>
 

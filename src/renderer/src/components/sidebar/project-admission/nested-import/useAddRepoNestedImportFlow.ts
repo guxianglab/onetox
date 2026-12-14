@@ -219,7 +219,7 @@ export function useAddRepoNestedImportFlow({
                       : undefined
                   ),
                 // Every imported repo starts checked, so a new group is not split across hosts.
-                { repo, imported: importedRepoIds.map((id) => ({ kind: 'repo', id })) }
+                { repo }
               )
             }
           } catch (err) {

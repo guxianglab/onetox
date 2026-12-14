@@ -1,5 +1,4 @@
 import { translate } from '@/i18n/i18n'
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { browserCreateFailureCode } from '@/runtime/browser/creation/web-runtime-browser-create-failure-code'
 import type { WebRuntimeBrowserCreationFailureInfo } from '@/runtime/browser/creation/web-runtime-browser-creation-context'
 import { SEARCH_ENGINE_LABELS } from '../../../../../shared/browser/navigation/browser-url'
@@ -73,7 +72,6 @@ export function openFailure(
   display: OpenFailureDisplay | null = null
 ): Error {
   console.warn(`[workspace-browser-tab-open] ${reason}`)
-  recordRendererCrashBreadcrumb('workspace_browser_tab_open_failed', { reason })
   return new WorkspaceBrowserOpenError(message, reason, display, cause)
 }
 

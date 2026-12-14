@@ -95,7 +95,6 @@ describe('hook-command-delayed-delivery executionHostId isolation', () => {
 
   it.each([
     ['stamped with only the server environment', { runtimeOwnerEnvironmentId: 'env1' }],
-    ['an SSH host the server proxies', { hostId: 'ssh:t1', runtimeOwnerEnvironmentId: 'env1' }],
     ['stamped with the server host', { hostId: 'runtime:env1' }]
   ] as const)(
     'delivers a paired server delivery to an unfocused worktree %s (real route resolver)',

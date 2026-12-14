@@ -3,6 +3,7 @@ import type { ProjectGroup } from '../../../../../shared/project/groups/project-
 import { setProjectsHiddenHosts } from '../../../../../shared/project/catalog/hidden-projects'
 import { NO_ACTIVITY_STAMPS } from '@/store/slices/worktrees/session/workspace-activity-stamps'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { walkProjectGroupTree } from '../../../../../shared/sidebar-list/sections/project-group-tree'
 import { getLogicalRepoOrderRankById } from '../../../../../shared/sidebar-list/sections/project-section-order'
 import { projectGroupHookOwner } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
@@ -233,7 +234,7 @@ describe('Settings project group tree', () => {
         { id: 'wt-local', hostId: 'local' as const, isArchived: false, lastActivityAt: 100 },
         {
           id: 'wt-hidden',
-          hostId: 'ssh:hidden-peer' as const,
+          hostId: 'runtime:hidden-peer' as const,
           isArchived: false,
           lastActivityAt: 9_999
         }
@@ -241,7 +242,7 @@ describe('Settings project group tree', () => {
       b: [{ id: 'wt-b', hostId: 'local' as const, isArchived: false, lastActivityAt: 500 }]
     }
 
-    setProjectsHiddenHosts(new Set(['ssh:hidden-peer']))
+    setProjectsHiddenHosts(new Set(['runtime:hidden-peer']))
     let repoLastActivityAt: Map<string, number>
     try {
       repoLastActivityAt = collectRepoLastActivityAt(repos, worktreesByRepo, NO_ACTIVITY_STAMPS)
@@ -268,7 +269,14 @@ describe('Settings project group tree', () => {
           {
             label: repo.displayName,
             items: [{ lastActivityAt: repoLastActivityAt.get(repo.id) }],
-            repo,
+            repo: {
+              id: repo.id,
+              displayName: repo.displayName,
+              path: repo.path,
+              addedAt: repo.addedAt,
+              connectionId: repo.connectionId,
+              executionHostId: getRepoExecutionHostId(repo)
+            },
             repoIds: new Set([repo.id])
           }
         ]),

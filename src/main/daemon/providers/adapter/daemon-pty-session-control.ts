@@ -10,12 +10,9 @@ import { DaemonPtySessionInput } from './daemon-pty-session-input'
 import { remainingDaemonRequestTimeoutMs } from '../../launch/daemon-request-deadline'
 import { readDaemonLiveSleepCwd } from './daemon-live-sleep-cwd'
 import type { ColdRestoreInfo } from '../../history/restoration/terminal-history-cold-restore-info'
-import { normalizeWslColdRestoreCwd } from '../wsl/wsl-cold-restore-cwd'
-import { logSleepFolderRead, readDaemonWslSleepCwdWithFacts } from '../wsl/daemon-wsl-sleep-cwd'
 import * as unlistedSession from '../routing/daemon-unlisted-session'
 import { SessionNotFoundError } from '../../protocol/daemon-errors'
 import type { ListSessionsResult } from '../../protocol/daemon-rpc-contract'
-import { resolveSafePtyDefaultCwd } from '../../../providers/working-directory/default-cwd'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 
 export const LIVENESS_PROBE_TIMEOUT_MS = 2_000
@@ -138,27 +135,8 @@ export abstract class DaemonPtySessionControl extends DaemonPtySessionInput {
     await this.ensureConnected(opts.deadlineMs)
     // Sleep may precede the first periodic checkpoint; persist the screen before killing.
     if (opts.keepHistory) {
-      const sleepWslDistro = this.wslDistrosBySessionId.get(id)
-      const sleepPaneKey = this.wslPaneKeysBySessionId.get(id)
       const live = this.activeSessionIds.has(id)
-      const startedAt = Date.now()
-      const read =
-        sleepWslDistro && sleepPaneKey
-          ? // A live pane's own wsl.exe keeps its distro running.
-            await readDaemonWslSleepCwdWithFacts(
-              { paneKey: sleepPaneKey, wslDistro: sleepWslDistro, live },
-              opts.deadlineMs
-            )
-          : { cwd: live ? await readDaemonLiveSleepCwd(this.client, id, opts.deadlineMs) : null }
-      const sleepCwd = read.cwd
-      // Device runs need to see why a WSL pane woke at its spawn folder (awin 5e).
-      const sleepFolder = {
-        wslDistro: sleepWslDistro,
-        paneKey: sleepPaneKey,
-        live,
-        elapsedMs: Date.now() - startedAt
-      }
-      logSleepFolderRead(id, read, sleepFolder)
+      const sleepCwd = live ? await readDaemonLiveSleepCwd(this.client, id, opts.deadlineMs) : null
       const committed = await this.runExclusiveCheckpoint(
         async () => {
           // Set inside: a caller past its deadline leaves this checkpoint running without it.
@@ -177,20 +155,9 @@ export abstract class DaemonPtySessionControl extends DaemonPtySessionInput {
       if (!committed) {
         throw new FinalCheckpointWaitExpiredError(id)
       }
-      const wslDistro = this.wslDistrosBySessionId.get(id)
-      const detection = await this.historyReader?.detectColdRestoreState(id, { wslDistro })
+      const detection = await this.historyReader?.detectColdRestoreState(id, {})
       const detected = detection?.status === 'restored' ? detection.restoreInfo : null
-      const restoreInfo = detected
-        ? {
-            ...detected,
-            cwd:
-              normalizeWslColdRestoreCwd({
-                recoveredCwd: detected.cwd,
-                requestedCwd: this.initialCwds.get(id) ?? resolveSafePtyDefaultCwd(),
-                wslDistro
-              }) ?? ''
-          }
-        : null
+      const restoreInfo = detected ? { ...detected } : null
       const coldRestore = restoreInfo ? this.buildColdRestorePayload(restoreInfo) : null
       if (coldRestore) {
         this.coldRestoreCache.set(id, coldRestore)

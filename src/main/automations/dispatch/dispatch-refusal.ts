@@ -7,11 +7,7 @@ import {
   type AutomationRunTargetResult
 } from '../ownership/run-target-resolution'
 import type { AutomationRunWriter } from '../run-history/run-writer'
-import { wslMoveRepoBackoff } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
-import { isOrcadFencedAutomation } from '../ownership/orcad-fenced-automation'
 import type { AutomationRunEvent } from '../../../shared/automation-event-triggers'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
-import { getLocalProjectWorktreeGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import {
   AUTOMATION_RUN_FAILURE_COPY,
   automationRunFailure,
@@ -19,8 +15,6 @@ import {
 } from '../../../shared/automations/history/automation-run-failure-copy'
 
 export const NO_DISPATCH_HOST = AUTOMATION_RUN_FAILURE_COPY.noDispatchHost
-export const WSL_MOVE_IN_PROGRESS = AUTOMATION_RUN_FAILURE_COPY.wslMoveInProgress
-export const WSL_MOVE_OWNED_BY_HOST = AUTOMATION_RUN_FAILURE_COPY.wslMoveOwnedByHost
 export const MISSED_RUN = AUTOMATION_RUN_FAILURE_COPY.missedGraceWindow
 
 function targetFailure({
@@ -46,46 +40,7 @@ export function describeScheduledRefusal(input: {
   if (!input.target.ok) {
     return targetFailure(input.target)
   }
-  const backoff = 'repo' in input.target ? wslMoveRepoBackoff(input.target.repo) : null
-  if (backoff) {
-    return automationRunFailure(backoff === 'moving' ? 'wslMoveInProgress' : 'wslMoveOwnedByHost')
-  }
   return input.canDispatch ? null : automationRunFailure('noDispatchHost')
-}
-
-/**
- * E9: a scheduled run never starts a stopped (or unverifiable) WSL distro; Run now is the user's
- * act. A host-path project whose Git runs in WSL names its distro through the project runtime.
- */
-export async function describeStoppedWslDistroRefusal(
-  store: Store,
-  target: Extract<AutomationRunTargetResult, { ok: true }>
-): Promise<AutomationRunFailure | null> {
-  let wslDistro: string | undefined
-  try {
-    // A bot target has no project runtime; its folder path alone names a UNC distro.
-    wslDistro =
-      'repo' in target ? getLocalProjectWorktreeGitOptions(store, target.repo).wslDistro : undefined
-  } catch {
-    // A runtime needing repair fails its own dispatch; the path alone still names a UNC distro.
-  }
-  const blocked = await blockedWslDistroForPath(target.cwd, wslDistro)
-  if (blocked?.state === 'offline') {
-    // An offline bridge project (slice 10): no start lifts it, so the copy names Move or Remove.
-    return automationRunFailure('wslBridgeOffline', { distro: blocked.distro })
-  }
-  return blocked ? automationRunFailure('wslDistroStopped', { distro: blocked.distro }) : null
-}
-
-/** A tick's refusal: the synchronous reasons, then a stopped WSL distro (an async read). */
-export async function describeScheduledTickRefusal(
-  store: Store,
-  input: Parameters<typeof describeScheduledRefusal>[0]
-): Promise<AutomationRunFailure | null> {
-  return (
-    describeScheduledRefusal(input) ??
-    (input.target.ok ? await describeStoppedWslDistroRefusal(store, input.target) : null)
-  )
 }
 
 /** Record refused manual attempts so run history agrees with the caller’s typed conflict. */
@@ -95,9 +50,6 @@ export async function recordRefusedAutomationRun(input: {
   automation: Automation
   allowRemoteHostScheduling: boolean
 }): Promise<void> {
-  if (isOrcadFencedAutomation(input.store, input.automation)) {
-    return
-  }
   const target = resolveAutomationRunTarget(input.store, input.automation, {
     allowRemoteHostScheduling: input.allowRemoteHostScheduling
   })

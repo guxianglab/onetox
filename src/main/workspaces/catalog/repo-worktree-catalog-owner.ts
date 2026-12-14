@@ -22,7 +22,6 @@ import {
 } from './local-worktree-scan-generation'
 import { isLiveWorktreeCatalogRoute } from './repo-worktree-catalog-route'
 import { acceptable, recertify, verify } from './repo-worktree-catalog-verification'
-import { onWslDiscoveryChanged } from '../../wsl/discovery/wsl-discovery-change'
 import { isUnavailableWorktreeCatalogRoot } from './worktree-catalog-scan-availability'
 
 type Flight = {
@@ -45,9 +44,8 @@ type Entry = {
 const entries = new Map<string, Entry>()
 
 onWorktreeScanGenerationBump((repoPath) => invalidateWorktreeCatalogForRepoPath(repoPath))
-// Route-changing writes and WSL discovery answers retire obsolete owners even when no reader follows.
+// Route-changing writes retire obsolete owners even when no reader follows.
 onWorktreeRouteInputsChanged(() => retireObsoleteWorktreeCatalogs())
-onWslDiscoveryChanged(() => retireObsoleteWorktreeCatalogs())
 const entryByObservation = new WeakMap<WorktreeCatalogObservation, Entry>()
 
 /** Owner identity: repo, host and the project runtime that runs Git (distro, selected Git, repair state). */

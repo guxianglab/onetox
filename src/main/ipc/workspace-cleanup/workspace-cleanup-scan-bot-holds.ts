@@ -4,7 +4,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
@@ -40,13 +40,9 @@ import {
   collectWorktreePrItemRefs,
   toWorktreeReviewView
 } from '../../workspaces/cleanup/workspace-cleanup-bot-review-holds'
-import {
-  readWorkspaceCleanupPRVerifiedAt,
-  type WorkspaceCleanupPRBackfillRuntime
-} from './workspace-cleanup-pr-backfill'
 import { throwIfWorkspaceCleanupScanAborted } from './workspace-cleanup-scan-primitives'
 
-export type WorkspaceCleanupBotHoldsRuntime = WorkspaceCleanupPRBackfillRuntime & {
+export type WorkspaceCleanupBotHoldsRuntime = {
   botItems?: OrcaRuntimeService['botItems']
   readStoreInstallationId?: OrcaRuntimeService['readStoreInstallationId']
   getExistingOrchestrationDb?: OrcaRuntimeService['getExistingOrchestrationDb']
@@ -204,11 +200,6 @@ export async function collectManualScanBotHoldsSnapshot(args: {
         ]
       : []
   )
-  const readPrVerifiedAt = (
-    targetRepo: Pick<Repo, 'id' | 'path' | 'connectionId' | 'executionHostId'>,
-    branch: string,
-    prNumber: number
-  ) => readWorkspaceCleanupPRVerifiedAt({ store, runtime, repo: targetRepo, branch, prNumber })
   const resolveDeltaPrHolds = async (repo: Repo, summary: RuntimeWorktreePsSummary) => {
     if (sharedHolds.status !== 'ok') {
       return sharedHolds
@@ -300,8 +291,7 @@ export async function collectManualScanBotHoldsSnapshot(args: {
         heldFileWorktreeIds,
         isSharedFolderMember: false,
         ownInstallationId,
-        now: scannedAt,
-        readPrVerifiedAt
+        now: scannedAt
       })
       const effective =
         isFolderRepo(repo) || summary.isMainWorktree

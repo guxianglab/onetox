@@ -4,7 +4,6 @@ import { useAppStore } from '@/store'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import {
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import {
@@ -22,7 +21,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn(), info: vi.fn() } }))
 
 const repoId = 'repo'
 const runtimeHost = toRuntimeExecutionHostId('runtime')
-const sshHost = toSshExecutionHostId('build-box')
+const secondHost = toRuntimeExecutionHostId('build-box')
 
 function makeTarget(path: string, id: number, hostId: ExecutionHostId = runtimeHost): Worktree {
   return makeWorktree({
@@ -60,7 +59,7 @@ describe('sidebar batch worktree deletion', () => {
       paths.push(pick(3) === 0 ? `${path}/` : path)
     }
 
-    const worktrees = [runtimeHost, sshHost].flatMap((hostId) =>
+    const worktrees = [runtimeHost, secondHost].flatMap((hostId) =>
       paths.map((path, index) => makeTarget(path, index, hostId))
     )
     const failures = new Set(
@@ -74,7 +73,7 @@ describe('sidebar batch worktree deletion', () => {
     )
     const expectDeleted = new Set<string>()
     const expectToasts = new Set<string>()
-    for (const hostId of [runtimeHost, sshHost]) {
+    for (const hostId of [runtimeHost, secondHost]) {
       const priorFailures: string[] = []
       const ordered = worktrees
         .filter((worktree) => worktree.hostId === hostId)

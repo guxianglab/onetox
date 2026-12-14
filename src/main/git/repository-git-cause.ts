@@ -1,20 +1,33 @@
-import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
-import { hasActiveTraceSink } from '../observability/tracer'
-import { runWithGitCause, type GitOperationCause } from '../observability/git-operation-cause'
-import { peekGitCommonDir } from './repositories/canonical-repo-key'
+/** Why a Git command runs; diagnostics-only context left after observability tracing was removed. */
+export type GitOperationCause = {
+  family: 'catalog' | 'refs' | 'status' | 'fetch' | 'setup' | 'cleanup'
+  reason:
+    | 'desktop-catalog'
+    | 'runtime-catalog'
+    | 'worktree-scan'
+    | 'creation-base-refresh'
+    | 'branch-search'
+    | 'branch-snapshot'
+    | 'tracked-upstream'
+    | 'remote-probe'
+    | 'status-read'
+    | 'remote-fetch'
+    | 'base-refresh'
+    | 'conflict-preview'
+    | 'setup-runner'
+    | 'cleanup-scan'
+    | 'cleanup-runner'
+    | 'branch-merged-check'
+    | 'at-risk-files'
+  cache: 'miss' | 'expired' | 'refresh' | 'bypass-signal' | 'uncached'
+}
 
-/** Diagnostics only reuse identity already resolved by a repository owner. */
+/** Runs the command; the cause stays part of the call sites' contract. */
 export function withRepositoryGitCause<T>(
-  repoPath: string,
-  options: { wslDistro?: string },
-  cause: GitOperationCause,
+  _repoPath: string,
+  _options: { wslDistro?: string },
+  _cause: GitOperationCause,
   run: () => Promise<T>
 ): Promise<T> {
-  if (!hasActiveTraceSink()) {
-    return run()
-  }
-  const commonDir = peekGitCommonDir(repoPath, options)
-  const distro = process.platform === 'win32' ? parseWslUncPath(repoPath)?.distro : undefined
-  const namespace = process.platform !== 'win32' ? 'local' : distro ? `wsl:${distro}` : undefined
-  return runWithGitCause(cause, commonDir && namespace ? { namespace, commonDir } : undefined, run)
+  return run()
 }

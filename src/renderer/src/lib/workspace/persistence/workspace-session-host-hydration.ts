@@ -27,7 +27,6 @@ import {
   sshPartitionCatalogAttribution,
   workspacesHeldByManagedServers
 } from './workspace-session-ssh-partition-attribution'
-import { noteUnreadSessionHost } from './desktop-relay-writes'
 
 type SessionReadApi = {
   get: (hostId?: ExecutionHostId) => Promise<WorkspaceSessionState>
@@ -157,15 +156,14 @@ export async function fetchWorkspaceSessionWithRuntimeHostOwners(
   api: SessionReadApi,
   repos: readonly Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>[],
   additionalRuntimeHostIds: readonly ExecutionHostId[] = [],
-  /** Managed or SSH-tunnelled servers mapped to the SSH host they run on. */
-  sshHostIdByRuntimeHostId: ReadonlyMap<ExecutionHostId, ExecutionHostId> = new Map()
+  /** Managed or SSH-tunnelled servers mapped to the legacy `ssh:` partition key they run on. */
+  sshHostIdByRuntimeHostId: ReadonlyMap<ExecutionHostId, string> = new Map()
 ): Promise<WorkspaceSessionHostRead> {
   const readPartition = async (hostId: ExecutionHostId): Promise<WorkspaceSessionState | null> => {
     try {
       return await api.get(hostId)
     } catch (err) {
       console.warn(`[session] skipping unreadable host partition ${hostId}:`, err)
-      noteUnreadSessionHost(hostId)
       return null
     }
   }
@@ -259,18 +257,9 @@ export async function fetchWorkspaceSessionWithRuntimeHostOwners(
 }
 
 /** Include every stored SSH partition even without a repo; older mains lacking census fall back to catalog hosts. */
-async function listPersistedSshPartitionHostIds(api: SessionReadApi): Promise<ExecutionHostId[]> {
-  if (!api.listHostIds) {
-    return []
-  }
-  try {
-    return (await api.listHostIds()).filter(
-      (hostId) => parseExecutionHostId(hostId)?.kind === 'ssh'
-    )
-  } catch (err) {
-    console.warn('[session] skipping the persisted partition census:', err)
-    return []
-  }
+async function listPersistedSshPartitionHostIds(_api: SessionReadApi): Promise<ExecutionHostId[]> {
+  // The `ssh:` execution-host variant is gone, so no stored partition id qualifies anymore.
+  return []
 }
 
 /** Exclude foreign keys and contested keys absent from assembled state. Without an existing read source, write would default unknown contested rows to local and re-split storage. Existing contested rows may gap-fill because their partition is retained. One-boot invisibility is preferable to moving/deleting persisted rows. */

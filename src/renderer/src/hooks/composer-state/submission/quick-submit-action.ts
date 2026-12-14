@@ -10,7 +10,6 @@ import type { QuickSubmitOptions } from './quick-creation-request'
 import { findPendingLinkedWorkItemCreationId } from '@/lib/workspace/creation/pending-worktree-creation'
 import { useAppStore } from '@/store/index'
 import { getWorkspaceSeedName } from '@/lib/workspace/creation/new-workspace'
-import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
 import {
   formatWorkspaceCreateError,
   getWorkspaceCreateErrorToastMessage
@@ -23,7 +22,6 @@ import type { ComposerModel } from '../composer-model'
 
 type QuickSubmitActionInput = Pick<
   ComposerModel,
-  | 'effectiveLinkedPR'
   | 'executeQuickCreation'
   | 'fallbackCreatureName'
   | 'isProjectGroupTarget'
@@ -32,10 +30,8 @@ type QuickSubmitActionInput = Pick<
   | 'linkedWorkItem'
   | 'name'
   | 'onCreated'
-  | 'parsedLinkedIssueNumber'
   | 'repoId'
   | 'requiresExplicitSetupChoice'
-  | 'resolvePendingSmartGitHubSubmit'
   | 'selectedRepo'
   | 'selectedRepoRequiresConnection'
   | 'selectedTargetNeedsVisibleHost'
@@ -54,7 +50,6 @@ type QuickSubmitActionInput = Pick<
 
 export function useQuickSubmitAction(input: QuickSubmitActionInput) {
   const {
-    effectiveLinkedPR,
     executeQuickCreation,
     fallbackCreatureName,
     isProjectGroupTarget,
@@ -63,10 +58,8 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
     linkedWorkItem,
     name,
     onCreated,
-    parsedLinkedIssueNumber,
     repoId,
     requiresExplicitSetupChoice,
-    resolvePendingSmartGitHubSubmit,
     selectedRepo,
     selectedRepoRequiresConnection,
     selectedTargetNeedsVisibleHost,
@@ -93,7 +86,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
       const workspaceNameSeed = getWorkspaceSeedName({
         explicitName: name,
         prompt: '',
-        linkedIssueNumber: parsedLinkedIssueNumber,
+        linkedIssueNumber: null,
         linkedPR,
         fallbackName: fallbackCreatureName
       })
@@ -131,8 +124,6 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
         liveStore.pendingWorktreeCreations,
         {
           repoId,
-          ...(parsedLinkedIssueNumber != null ? { linkedIssue: parsedLinkedIssueNumber } : {}),
-          ...(effectiveLinkedPR != null ? { linkedPR: effectiveLinkedPR } : {}),
           workspaceRunContext
         }
       )
@@ -155,7 +146,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
       setCreateError(null)
 
       // Snapshot per-member base-branch overrides synchronously before scheduling the 1.5s handoff,
-      // which can close & unmount the composer while resolvePendingSmartGitHubSubmit() is still in flight.
+      // which can close & unmount the composer while creation is still in flight.
       const activeProjectId =
         workspaceRunContext?.projectId ??
         (selectedWorkspaceTarget.status === 'ready'
@@ -172,8 +163,6 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
           repoId,
           workspaceRunContext,
           name: workspaceNameSeed,
-          ...(parsedLinkedIssueNumber != null ? { linkedIssue: parsedLinkedIssueNumber } : {}),
-          ...(effectiveLinkedPR != null ? { linkedPR: effectiveLinkedPR } : {}),
           setupDecision: setupDecision ?? 'inherit',
           agent: requestedAgent,
           pendingFirstAgentMessageRename: false,
@@ -219,15 +208,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
         }
       })
       try {
-        const smartGitHubSettlement = await settleComposerSubmit(
-          resolvePendingSmartGitHubSubmit(),
-          isSubmissionCancelled
-        )
-        if (smartGitHubSettlement.status === 'cancelled') {
-          return
-        }
         await executeQuickCreation(
-          smartGitHubSettlement.value,
           requestedAgent,
           workspaceNameSeed,
           workspaceRunContext,
@@ -252,7 +233,6 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
       }
     },
     [
-      effectiveLinkedPR,
       executeQuickCreation,
       fallbackCreatureName,
       isProjectGroupTarget,
@@ -261,10 +241,8 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
       linkedWorkItem,
       name,
       onCreated,
-      parsedLinkedIssueNumber,
       repoId,
       requiresExplicitSetupChoice,
-      resolvePendingSmartGitHubSubmit,
       selectedRepo,
       selectedRepoRequiresConnection,
       selectedTargetNeedsVisibleHost,

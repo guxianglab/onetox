@@ -1,17 +1,15 @@
-import { wslAwareSpawn } from '../git/command-runner/host-routing/wsl-aware-spawn'
-import { bundledRipgrepCommand, bundledRipgrepWslSpawnOptions } from './bundled-ripgrep-path'
-import { RIPGREP_MISSING_CWD_EXIT_CODE } from '../../shared/ripgrep/ripgrep-process-availability'
+import { spawnProcess } from '@orca/process-host'
+import { bundledRipgrepCommand } from './bundled-ripgrep-path'
 
-type WslAwareSpawnOptions = Parameters<typeof wslAwareSpawn>[2]
-
-export type BundledRipgrepSpawnOptions = Omit<
-  WslAwareSpawnOptions,
-  'wslDistro' | 'wslShellCommand' | 'useWslLoginShell'
-> & {
+export type BundledRipgrepSpawnOptions = {
   cwd: string
-  /** Distro whose git options own this workspace; routes the spawn through wsl.exe. */
+  env?: NodeJS.ProcessEnv
+  uid?: number
+  gid?: number
+  signal?: AbortSignal
+  stdio?: ['ignore', 'pipe', 'pipe']
+  /** WSL routing is gone; callers still pass the fields until their shared git options drop them. */
   wslDistro?: string
-  /** Set when rg runs inside WSL, so it emits Linux paths the caller translates back. */
   wslDistroForOutput?: string
 }
 
@@ -19,16 +17,15 @@ export type BundledRipgrepSpawnOptions = Omit<
 export function spawnBundledRipgrep(
   args: string[],
   options: BundledRipgrepSpawnOptions
-): ReturnType<typeof wslAwareSpawn> {
-  const { wslDistro, wslDistroForOutput, ...spawnOptions } = options
-  const command = bundledRipgrepCommand({ wsl: Boolean(wslDistroForOutput) })
-  return wslAwareSpawn(command, args, {
-    ...spawnOptions,
-    ...(wslDistro ? { wslDistro } : {}),
-    // Shell cd failure is exit 1 like rg no-match; WSL needs a distinct cwd verdict.
-    ...(wslDistro || wslDistroForOutput
-      ? { cwdFailureExitCode: RIPGREP_MISSING_CWD_EXIT_CODE }
-      : {}),
-    ...(wslDistroForOutput ? bundledRipgrepWslSpawnOptions(command) : {})
-  })
+): ReturnType<typeof spawnProcess> {
+  // wslDistro fields are dead options callers still pass; uid/gid were a darwin sandbox drop the
+  // Windows-only enterprise desktop never exercises and the process host does not expose.
+  const {
+    wslDistro: _wslDistro,
+    wslDistroForOutput: _wslDistroForOutput,
+    uid: _uid,
+    gid: _gid,
+    ...spec
+  } = options
+  return spawnProcess({ program: bundledRipgrepCommand(), args, ...spec })
 }

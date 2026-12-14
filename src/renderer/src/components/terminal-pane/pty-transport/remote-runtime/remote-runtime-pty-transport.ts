@@ -79,7 +79,6 @@ import type {
   PtyTransportRecoveryState
 } from '../pty-transport-types'
 import { createPtyOutputProcessor } from '../output/pty-output-processor'
-import { localizeWslDistroHoldText } from '@/runtime/hosts/wsl/wsl-distro-hold-copy'
 import { isSshSessionGoneError } from '../host-ownership/ssh-session-gone-verdict'
 import {
   RuntimeRpcCallError,
@@ -770,7 +769,7 @@ export function createRemoteRuntimePtyTransport(
       surfacedErrorMessages.delete(oldest)
     }
     surfacedErrorMessages.add(message)
-    storedCallbacks.onError?.(localizeWslDistroHoldText(message))
+    storedCallbacks.onError?.(message)
   }
 
   function markRecoveryHealthy(result?: PtyConnectResult): void {

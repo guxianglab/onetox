@@ -22,17 +22,28 @@ const noop = (): void => {}
 // Lets an interaction check see that Retry fired.
 const logRetry = (): void => console.info('[fixture] retry')
 
-const sshHost = (label: string, reason: string): ExternalAutomationUncheckedHost => ({
-  key: `ssh:${label}`,
+const runtimeHost = (
+  label: string,
+  environmentId: string,
+  reason: string
+): ExternalAutomationUncheckedHost => ({
+  key: `runtime:${environmentId}`,
   label,
   reasons: [reason],
   entry: null,
-  removal: { hostId: `ssh:${label}`, target: { kind: 'ssh', targetId: label } }
+  removal: {
+    hostId: `runtime:${encodeURIComponent(environmentId)}`,
+    target: { kind: 'runtime', environmentId }
+  }
 })
 
-const devbox = sshHost('devbox', 'ssh: connect to host devbox port 22: Connection refused')
-const longHost = sshHost('build-server-west-2.internal', 'Timed out after 10s')
-const laptop = sshHost('laptop', 'Host key verification failed')
+const devbox = runtimeHost('devbox', 'env-devbox', 'Connection to the server was refused')
+const longHost = runtimeHost(
+  'build-server-west-2.internal',
+  'env-build-west',
+  'Timed out after 10s'
+)
+const laptop = runtimeHost('laptop', 'env-laptop', 'Host probe failed')
 const thisComputer: ExternalAutomationUncheckedHost = {
   key: 'self',
   label: 'This computer',
@@ -78,7 +89,6 @@ function Rows(): React.JSX.Element {
           repoMap={new Map()}
           worktreeMap={new Map()}
           projectHostSetups={[]}
-          sshConnectionStates={new Map()}
           runtimeStatusByEnvironmentId={new Map()}
           hostTargetFor={() => null}
           showHost

@@ -55,8 +55,7 @@ export async function renameFileOnDisk(args: RenameFileArgs): Promise<void> {
       worktreePath,
       connectionId: operationRoute.connectionId,
       expectedExecutionHostId: operationRoute.expectedExecutionHostId,
-      expectedSshTargetId: operationRoute.expectedSshTargetId,
-      expectedSshConnectionGeneration: operationRoute.expectedSshConnectionGeneration
+      expectedSshTargetId: operationRoute.expectedSshTargetId
     }
     operationGuard.assertCurrent()
     await executeOpenEditorPathMove({

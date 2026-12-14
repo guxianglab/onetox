@@ -29,14 +29,10 @@ export function isSameOwnedDocument(candidate: OpenFile, closedFile: OpenFile): 
     !closedFile.externalSshTargetId &&
     !candidate.externalSshTargetId &&
     actual?.ownershipProjection === expected?.ownershipProjection &&
-    actual?.expectedSshConnectionGeneration === expected?.expectedSshConnectionGeneration &&
     (actualAuthority ? authorityKey(actualAuthority) : undefined) ===
       (expectedAuthority ? authorityKey(expectedAuthority) : undefined) &&
     actualGeneration?.runtimeConnectionGeneration ===
       expectedGeneration?.runtimeConnectionGeneration &&
-    actualGeneration?.runtimePairingRevision === expectedGeneration?.runtimePairingRevision &&
-    actualGeneration?.runtimeSshGeneration === expectedGeneration?.runtimeSshGeneration &&
-    actualGeneration?.nestedSshGeneration === expectedGeneration?.nestedSshGeneration &&
-    actualGeneration?.directSshGeneration === expectedGeneration?.directSshGeneration
+    actualGeneration?.runtimePairingRevision === expectedGeneration?.runtimePairingRevision
   )
 }

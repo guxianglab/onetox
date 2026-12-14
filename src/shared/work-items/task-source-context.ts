@@ -133,16 +133,10 @@ export function areTaskSourceContextsEqual(
   )
 }
 
-/** Jira identity is siteId (site + login); its label is display-only. Callers match providers first. */
 export function haveConflictingTaskSourceAccounts(
   a: Pick<TaskSourceContext, 'provider' | 'providerIdentity' | 'accountLabel'>,
   b: Pick<TaskSourceContext, 'provider' | 'providerIdentity' | 'accountLabel'>
 ): boolean {
-  if (a.provider === 'jira') {
-    const left = a.providerIdentity?.provider === 'jira' ? a.providerIdentity.siteId : null
-    const right = b.providerIdentity?.provider === 'jira' ? b.providerIdentity.siteId : null
-    return Boolean(left && right && left !== right)
-  }
   const left = a.accountLabel?.trim()
   const right = b.accountLabel?.trim()
   return Boolean(left && right && left !== right)
@@ -224,10 +218,7 @@ export function buildWorkspaceRunContext(args: {
 
 function normalizeTaskProvider(value: unknown): TaskProvider | null {
   switch (value) {
-    case 'github':
     case 'gitlab':
-    case 'linear':
-    case 'jira':
       return value
     default:
       return null

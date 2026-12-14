@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   evaluateTuiIdle,
   PROGRAM_SIGN_IN_BLOCK_PERSIST_MS,
@@ -15,9 +15,8 @@ function baseInput(overrides: Partial<TuiIdleEvaluationInput> = {}): TuiIdleEval
     readQuietReadyBodyEvidence: () => false,
     readAgentRuleVerdict: () => null,
     readScreenInputVeto: () => null,
-    readProgramSignInWaitScreen: () => false,
     titleObservedAtEpochMs: null,
-    agent: 'claude',
+    agent: 'opencode',
     firstPartyStatus: {
       state: 'blocked',
       updatedAt: FIXED_NOW,
@@ -34,27 +33,14 @@ describe('programSignInRequiredSince scoping', () => {
     vi.setSystemTime(FIXED_NOW)
   })
 
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  it('fails fast with agent-sign-in-prompt for non-Antigravity agents without agy screen markers', () => {
-    expect(evaluateTuiIdle(baseInput({ agent: 'claude' }))).toEqual({
+  it('fails fast with agent-sign-in-prompt once the sign-in block outlasts the persist window', () => {
+    expect(evaluateTuiIdle(baseInput({ agent: 'opencode' }))).toEqual({
       kind: 'blocked',
       reason: 'agent-sign-in-prompt'
     })
-    expect(evaluateTuiIdle(baseInput({ agent: 'pi' }))).toEqual({
+    expect(evaluateTuiIdle(baseInput({ agent: 'dsh' }))).toEqual({
       kind: 'blocked',
       reason: 'agent-sign-in-prompt'
     })
-  })
-
-  it('holds Antigravity until its login menu screen is visible', () => {
-    expect(
-      evaluateTuiIdle(baseInput({ agent: 'antigravity', readProgramSignInWaitScreen: () => false }))
-    ).toEqual({ kind: 'pending', quietForeground: 'closed' })
-    expect(
-      evaluateTuiIdle(baseInput({ agent: 'antigravity', readProgramSignInWaitScreen: () => true }))
-    ).toEqual({ kind: 'blocked', reason: 'agent-sign-in-prompt' })
   })
 })

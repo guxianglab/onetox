@@ -1,5 +1,5 @@
 import { readdir } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
 import {
   acquireSkillInstallLock,
@@ -16,8 +16,7 @@ import {
   readSkillRemovalRecoveryJournal,
   recoverSkillRemovalTransaction
 } from '../managed-remove/skill-remove-recovery'
-import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
-import { WslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
+import { nativeSkillInstallFilesystem } from '../filesystem/skill-install-filesystem'
 import { readSkillPlacementRecoveryJournal } from '../provider-placement/skill-placement-recovery-journal'
 import {
   readSkillDeleteRecoveryJournal,
@@ -212,28 +211,19 @@ async function recoverPendingSkillTransactionsUnobserved(
       const deleteJournal = pendingTransaction.delete
         ? await readSkillDeleteRecoveryJournal(stateDirectory, pendingTransaction.canonicalPath)
         : null
-      const distros = new Set(
-        [
-          installJournal?.receipt.wslDistro,
-          removalJournal?.receipt.wslDistro,
-          placementJournal?.wslDistro,
-          deleteJournal?.wslDistro
-        ].filter((distro): distro is string => Boolean(distro))
-      )
-      if (distros.size > 1 || (distros.size && process.platform !== 'win32')) {
+      // WSL install transactions cannot exist anymore; a journal claiming one is unrecoverable.
+      const legacyWslReceipt =
+        installJournal?.receipt.wslDistro !== undefined ||
+        removalJournal?.receipt.wslDistro !== undefined ||
+        placementJournal?.wslDistro !== undefined ||
+        deleteJournal?.wslDistro !== undefined
+      if (legacyWslReceipt) {
         throw new Error('skill-transaction-wsl-recovery-unavailable')
       }
-      const distro = [...distros][0]
-      const filesystem = distro
-        ? new WslSkillInstallFilesystem(distro, [
-            dirname(pendingTransaction.canonicalPath),
-            ...(removalJournal?.allowedProviderRoots ?? []),
-            ...(placementJournal?.actions.map((action) => action.rootPath) ?? [])
-          ])
-        : undefined
+      const filesystem = nativeSkillInstallFilesystem
       // Authorize replay from journal roots before touching disk; they are its sole containment evidence.
       if (deleteJournal) {
-        filesystem?.authorizeRoots(deleteJournal.allowedRoots)
+        filesystem.authorizeRoots?.(deleteJournal.allowedRoots)
       }
       if (removalJournal) {
         await recoverSkillRemovalTransaction(
@@ -287,20 +277,5 @@ async function recoverPendingSkillTransactionsUnobserved(
 export async function recoverPendingSkillTransactions(
   stateDirectory: string
 ): Promise<SkillTransactionStartupRecoveryReport> {
-  const operation = startSkillPhaseOperation({ phase: 'recovery', destination: 'startup' })
-  try {
-    const report = await recoverPendingSkillTransactionsUnobserved(stateDirectory)
-    operation.complete({
-      status: report.failures.length || report.truncated ? 'partial' : 'complete',
-      scannedCount: report.scanned,
-      recoveredCount: report.recovered,
-      failureCount: report.failures.length,
-      orphanCount: report.orphanedExtractionsRecovered + report.orphanedLocksReclaimed,
-      truncated: report.truncated
-    })
-    return report
-  } catch (error) {
-    operation.fail(error)
-    throw error
-  }
+  return await recoverPendingSkillTransactionsUnobserved(stateDirectory)
 }

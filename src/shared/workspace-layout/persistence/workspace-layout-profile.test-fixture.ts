@@ -1,15 +1,13 @@
-// Real-shaped stored partitions: the desktop's own, a relay-fallback SSH host's, a remote server's.
+// Real-shaped stored partitions: the desktop's own and a remote server's.
 
 import type { SleepingAgentSessionRecord } from '../../agent-session/lifecycle/agent-session-resume'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../workspace/identity/floating-workspace-id'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../execution-host/execution-host'
 import { toRemoteRuntimePtyId } from '../../remote-runtime/remote-runtime-pty-id'
-import { toAppSshPtyId } from '../../remote-runtime/ssh/ssh-pty-id'
 import type { WorkspaceSessionState } from '../../workspace-session/workspace-session-state-types'
 import {
   addWorkspace,
@@ -17,8 +15,7 @@ import {
   FOLDER_KEY,
   GIT_KEY,
   leaf,
-  SERVER_KEY,
-  SSH_KEY
+  SERVER_KEY
 } from './workspace-layout-session.test-fixture'
 
 export function sleepingRecord(
@@ -30,7 +27,7 @@ export function sleepingRecord(
     paneKey: `${tabId}:${leafId}`,
     tabId,
     worktreeId,
-    agent: 'claude',
+    agent: 'opencode',
     providerSession: { key: 'session_id', id: `session-${tabId}` },
     prompt: 'fix the flaky test',
     state: 'done',
@@ -72,7 +69,7 @@ export function localDesktopSession(): WorkspaceSessionState {
             color: '#7c3aed',
             isPinned: true,
             viewMode: 'chat',
-            launchAgent: 'claude',
+            launchAgent: 'opencode',
             generatedTitle: 'Fix flaky test',
             generation: 2
           },
@@ -207,39 +204,6 @@ export function localDesktopSession(): WorkspaceSessionState {
   }
 }
 
-/** A relay-fallback SSH host's partition, written by the window with remote session ids. */
-export function relaySshSession(targetId: string): WorkspaceSessionState {
-  const pty = (n: number) => toAppSshPtyId(targetId, `pty-${n}`)
-  const session = addWorkspace(
-    emptySession(),
-    SSH_KEY,
-    [
-      {
-        id: 'group-ssh',
-        tabs: [
-          {
-            id: 'tab-ssh-1',
-            leaves: [
-              [leaf(6), pty(1)],
-              [leaf(7), pty(2)]
-            ]
-          },
-          { id: 'tab-ssh-2', leaves: [[leaf(8), pty(3)]] }
-        ]
-      }
-    ],
-    toSshExecutionHostId(targetId)
-  )
-  return {
-    ...session,
-    remoteSessionIdsByTabId: { 'tab-ssh-1': pty(1), 'tab-ssh-2': pty(3) },
-    terminalPtyIncarnationsByPaneKey: { [`tab-ssh-1:${leaf(6)}`]: 'relay-inc-1' },
-    // Today's writers keep an empty revision map once created.
-    terminalTopologyRevisionByRepoId: {},
-    activeConnectionIdsAtShutdown: [targetId]
-  }
-}
-
 /** A remote Orca server's partition (`runtime:<env>`), mirrored by the desktop. */
 export function serverRuntimeSession(environmentId: string): WorkspaceSessionState {
   return addWorkspace(
@@ -277,11 +241,6 @@ export const WORKSPACE_LAYOUT_PROFILES: readonly WorkspaceLayoutProfile[] = [
       addWorkspace(emptySession(), FLOATING_TERMINAL_WORKTREE_ID, [
         { id: 'group-floating', tabs: [{ id: 'tab-floating', leaves: [[leaf(1), 'floating@@1']] }] }
       ])
-  },
-  {
-    name: 'relay SSH host partition',
-    hostId: toSshExecutionHostId('target-1'),
-    build: () => relaySshSession('target-1')
   },
   {
     name: 'remote server partition',

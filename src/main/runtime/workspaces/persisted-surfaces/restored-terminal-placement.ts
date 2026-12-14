@@ -5,7 +5,6 @@ import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id
 import { worktreeIdentityKey, worktreeIdsEqual } from '../../../../shared/worktree/id'
 import type { LayoutApplyReply } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { getSshConnectionManager } from '../../../ssh/targets/ssh-target-registry'
 import {
   recordPtySurface,
   SURFACE_CLAIM_WITHOUT_STANDING
@@ -223,27 +222,13 @@ export abstract class OrcaRuntimeWithRestoredTerminalPlacement extends LegacyWor
 
   shutdownReconnectFactsFor(
     session: WorkspaceSessionState,
-    partition: ExecutionHostId
+    _partition: ExecutionHostId
   ): ShutdownReconnectFacts {
-    const store = this.store
     return deriveShutdownReconnectFacts(session, {
       isLiveLocalPty: (ptyId) => {
         const pty = this.ptysById.get(ptyId)
         return pty?.connected === true && pty.connectionId === null
-      },
-      isKnownExited: (ptyId) => this.isPtyKnownExited(ptyId),
-      sshStatusByTargetId: new Map(
-        [...(getSshConnectionManager()?.getAllStates() ?? [])].map(([id, state]) => [
-          id,
-          state.status
-        ])
-      ),
-      // The connection list is global: relay sessions in every partition name its targets.
-      otherPartitions: () =>
-        (store?.getWorkspaceSessionHostIds?.() ?? []).flatMap((hostId) => {
-          const other = hostId === partition ? null : store?.getWorkspaceSession?.(hostId)
-          return other ? [other] : []
-        })
+      }
     })
   }
 }

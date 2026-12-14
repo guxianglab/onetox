@@ -1,7 +1,5 @@
-import { open, readdir, stat } from 'node:fs/promises'
-import { basename, dirname, extname, join } from 'node:path'
+import { open, stat } from 'node:fs/promises'
 import { WORKSPACE_CLEANUP_RULE_GRACE_MS } from '../../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
-import { wslMappedDriveAnswers } from '../../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { isSafeCleanupPath } from './folder-presence'
 import { goneFolderKey, goneFolderOf } from './gone-folder-identity'
 
@@ -74,17 +72,17 @@ export async function checkStillIdleInGoneFolder(
   now: number,
   readLastCwd: (filePath: string) => Promise<string | null> = readLastRecordedCwd
 ): Promise<IdleInGoneFolderVerdict> {
-  // Rechecked at deletion time: the drive may have been remapped since the sweep listed it.
-  if (!isSafeCleanupPath(filePath, wslMappedDriveAnswers())) {
+  // Rechecked at deletion time: the file may have changed since the sweep listed it.
+  if (!isSafeCleanupPath(filePath)) {
     return 'unreadable'
   }
   try {
     if (now - (await stat(filePath)).mtimeMs < WORKSPACE_CLEANUP_RULE_GRACE_MS) {
       return 'idleGrace'
     }
-    // No recorded location, or one on an unverified drive, is no proof the chat stayed: keep it.
+    // No recorded location is no proof the chat stayed: keep it.
     const lastCwd = await readLastCwd(filePath)
-    if (lastCwd === null || !isSafeCleanupPath(lastCwd, wslMappedDriveAnswers())) {
+    if (lastCwd === null || !isSafeCleanupPath(lastCwd)) {
       return 'unreadable'
     }
     const lastFolder = await goneFolderOf(lastCwd)
@@ -103,86 +101,4 @@ export async function isStillIdleInGoneFolder(
   readLastCwd: (filePath: string) => Promise<string | null> = readLastRecordedCwd
 ): Promise<boolean> {
   return (await checkStillIdleInGoneFolder(filePath, folderKey, now, readLastCwd)) === 'eligible'
-}
-
-const COMPANION_FILE_LIMIT = 2000
-
-/** Files the chat's removal also deletes: Claude keeps subagent transcripts in `<dir>/<session id>/`. Null when unreadable. */
-async function companionFiles(filePath: string): Promise<string[] | null> {
-  const files: string[] = []
-  const pending = [join(dirname(filePath), basename(filePath, extname(filePath)))]
-  for (let directory = pending.pop(); directory !== undefined; directory = pending.pop()) {
-    const entries = await readdir(directory, { withFileTypes: true }).catch(
-      (error: NodeJS.ErrnoException) => (error.code === 'ENOENT' ? [] : null)
-    )
-    // An unreadable folder may hold a live subagent's transcript: keep the chat.
-    if (entries === null) {
-      return null
-    }
-    for (const entry of entries) {
-      const path = join(directory, entry.name)
-      if (entry.isDirectory()) {
-        pending.push(path)
-      } else {
-        files.push(path)
-      }
-    }
-    if (files.length > COMPANION_FILE_LIMIT) {
-      return null
-    }
-  }
-  return files
-}
-
-/** The chat and every companion it deletes with it: all idle, all last written in the gone folder. */
-export async function isChatStillIdleInGoneFolder(
-  filePath: string,
-  folderKey: string,
-  now: number
-): Promise<boolean> {
-  if (!isSafeCleanupPath(filePath, wslMappedDriveAnswers())) {
-    return false
-  }
-  const before = await fileVersion(filePath)
-  if (before === null || !(await isStillIdleInGoneFolder(filePath, folderKey, now))) {
-    return false
-  }
-  const companions = await companionFiles(filePath)
-  if (companions === null) {
-    return false
-  }
-  const versions = new Map<string, string | null>()
-  for (const companion of companions) {
-    versions.set(companion, await fileVersion(companion))
-    const idle = companion.endsWith('.jsonl')
-      ? await isStillIdleInGoneFolder(companion, folderKey, now)
-      : await stat(companion).then(
-          (stats) => now - stats.mtimeMs >= WORKSPACE_CLEANUP_RULE_GRACE_MS,
-          () => false
-        )
-    if (!idle) {
-      return false
-    }
-  }
-  // Checking takes a while: the chat or a subagent may have been resumed meanwhile, or a new one added.
-  if ((await fileVersion(filePath)) !== before) {
-    return false
-  }
-  const after = await companionFiles(filePath)
-  if (after === null || after.length !== companions.length) {
-    return false
-  }
-  for (const companion of after) {
-    if (!versions.has(companion) || (await fileVersion(companion)) !== versions.get(companion)) {
-      return false
-    }
-  }
-  return true
-}
-
-async function fileVersion(filePath: string): Promise<string | null> {
-  return stat(filePath, { bigint: true }).then(
-    (stats) => `${stats.size}:${stats.mtimeNs}`,
-    () => null
-  )
 }

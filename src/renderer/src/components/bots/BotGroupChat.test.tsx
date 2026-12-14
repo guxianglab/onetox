@@ -34,16 +34,13 @@ const bots: readonly Bot[] = [
     hostId: 'local',
     folder: 'release-bot',
     folderWorkspaceId: 'w-a',
-    agent: 'codex',
+    agent: 'opencode2',
     avatar: null,
     paused: false,
     permissionMode: 'ask',
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
-    slack: null,
     chatSessionId: null,
-    linear: null,
-    github: null,
     createdAt: 1,
     updatedAt: 1
   }

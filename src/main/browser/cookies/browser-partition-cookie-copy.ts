@@ -4,10 +4,6 @@
  * the partition key, which would turn a partitioned cookie into a cross-site one.
  */
 import { session, type Session } from 'electron'
-import {
-  emptyWslMoveBrowserCookieCopyCounts,
-  type WslMoveBrowserCookieCopyCounts
-} from '../../../shared/wsl-move/wsl-move-browser-cookie-copy'
 import { isValidCdpCookie, type CdpCookie } from './browser-cdp-cookie'
 import {
   cdpCookieScopeKey,
@@ -23,10 +19,32 @@ import {
 import { normalizeCookieDomain } from './policy/cookie-domain-normalization'
 import { readJsonCookiePartition } from './sources/browser-cookie-source-partition'
 
+export type BrowserCookieCopyCounts = {
+  rejected: number
+  skippedSourceBound: number
+  skippedOpaquePartition: number
+  skippedPresent: number
+  copied: number
+  copiedHttpOnly: number
+  copiedPartitioned: number
+  copiedSessionOnly: number
+}
+
+const emptyCounts = (): BrowserCookieCopyCounts => ({
+  rejected: 0,
+  skippedSourceBound: 0,
+  skippedOpaquePartition: 0,
+  skippedPresent: 0,
+  copied: 0,
+  copiedHttpOnly: 0,
+  copiedPartitioned: 0,
+  copiedSessionOnly: 0
+})
+
 export type BrowserPartitionCookieCopyPlan = {
   writes: CookieClearIdentity[]
   /** Skip and reject counts; the copy adds the write results. */
-  counts: WslMoveBrowserCookieCopyCounts
+  counts: BrowserCookieCopyCounts
 }
 
 /** Pure: what to write from `source` into a jar that already holds `destination`. */
@@ -36,7 +54,7 @@ export function planBrowserPartitionCookieCopy(
   // A jar taking back its own saved cookies is not a transplant.
   options: { sameJar?: boolean } = {}
 ): BrowserPartitionCookieCopyPlan {
-  const counts = emptyWslMoveBrowserCookieCopyCounts()
+  const counts = emptyCounts()
   const present = new Set<string>()
   for (const cookie of destination) {
     if (!isValidCdpCookie(cookie)) {
@@ -94,7 +112,7 @@ export function planBrowserPartitionCookieCopy(
 export async function copyBrowserPartitionCookies(
   sourcePartition: string,
   destinationPartition: string
-): Promise<WslMoveBrowserCookieCopyCounts> {
+): Promise<BrowserCookieCopyCounts> {
   if (sourcePartition === destinationPartition) {
     throw new Error('browser_partition_cookie_copy_same_partition')
   }
@@ -114,7 +132,7 @@ export async function mergeCdpCookiesIntoSession(
   cookies: readonly CdpCookie[],
   destinationSession: Session,
   options: { sameJar?: boolean } = {}
-): Promise<WslMoveBrowserCookieCopyCounts> {
+): Promise<BrowserCookieCopyCounts> {
   const destination = openCookieClearStore(destinationSession)
   try {
     return await withCookieMutationLock(destinationSession, async () => {

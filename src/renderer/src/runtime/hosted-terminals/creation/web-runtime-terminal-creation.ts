@@ -11,12 +11,7 @@ import type {
 import { notifyWebRuntimeTerminalCreateFailure } from './web-runtime-terminal-create-failure-notice'
 import { webTerminalMirroredTabId } from '../placement/web-session-terminal-placement'
 import { relayedWslHostUnavailable } from '../../hosts/platform/relayed-wsl-host-platform-fact'
-import { relistRelayedWslHostAfterRefusal } from '../../hosts/relayed-wsl-hosts/relayed-wsl-host-catalog'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import {
-  startStoppedWslHostForUserAct,
-  stoppedWslHostMessage
-} from '../../hosts/wsl/wsl-host-user-start'
 
 type TerminalCreateOptions = { notifyFailure?: boolean; userAct?: boolean }
 
@@ -56,10 +51,6 @@ async function createWebRuntimeTerminal(
   if (options.userAct && args.activate !== false) {
     cancelPendingBotThreadOpen()
   }
-  if (options.userAct && !(await startStoppedWslHostForUserAct(args.environmentId))) {
-    // The start already told the user why; the host is still stopped.
-    return { status: 'failed', message: stoppedWslHostMessage(args.environmentId) }
-  }
   const notify = (message: string): void => {
     if (options.notifyFailure !== false) {
       notifyWebRuntimeTerminalCreateFailure(message, {
@@ -77,9 +68,6 @@ async function createWebRuntimeTerminal(
     return { status: 'failed', message: relayed.reason }
   }
   const created = await create()
-  if (created.hostFailed && environmentId) {
-    void relistRelayedWslHostAfterRefusal(environmentId)
-  }
   // A New Terminal the user asked for always says why it failed, even before reaching the host.
   if (created.outcome.status === 'failed' && (created.hostFailed || options.userAct)) {
     notify(created.outcome.message)

@@ -251,7 +251,7 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
           this.ptysById.get(ptyId)?.connectionId
             ? this.readCommandMarkForeground(ptyId, agent)
             : this.readLaunchedAgentForeground(ptyId, agent),
-        assertRewrittenAllowed: (text) => this.assertRewrittenTerminalTextAllowed(text)
+        assertRewrittenAllowed: async () => {}
       },
       handle,
       draft,

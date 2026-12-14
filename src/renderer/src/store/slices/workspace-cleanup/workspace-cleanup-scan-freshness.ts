@@ -25,14 +25,15 @@ export type WorkspaceCleanupFreshnessState = Pick<
       path: string
       kind?: 'git' | 'folder'
       connectionId?: string | null
-      executionHostId?: ExecutionHostId | null
+      /** Raw row value: the signature normalizes it, so legacy spellings read through unchanged. */
+      executionHostId?: string | null
     }[]
     worktreesByRepo?: Record<
       string,
       readonly {
         id: string
         path: string
-        hostId?: ExecutionHostId
+        hostId?: string
         isPinned?: boolean
         branch?: string
         head?: string
@@ -44,7 +45,7 @@ export type WorkspaceCleanupFreshnessState = Pick<
         worktrees?: readonly {
           id: string
           path: string
-          hostId?: ExecutionHostId
+          hostId?: string
           isPinned?: boolean
           branch?: string
           head?: string
@@ -55,7 +56,7 @@ export type WorkspaceCleanupFreshnessState = Pick<
       id: string
       folderPath: string
       connectionId?: string | null
-      executionHostId?: ExecutionHostId | null
+      executionHostId?: string | null
       isPinned?: boolean
     }[]
     runtimeEnvironments?: readonly { id: string; pairingRevision?: number }[]

@@ -10,10 +10,7 @@ import type {
   ProjectHostSetupUpdateArgs,
   ProjectHostSetupUpdateResult
 } from '../../shared/project/project-types'
-import {
-  getSshTargetIdForExecutionHost,
-  type ExecutionHostId
-} from '../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { PROJECT_HOST_SETUP_HOST_TARGET_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
@@ -97,11 +94,11 @@ function resolveSetupPathArgument(
   rawPath: string,
   cwd: string,
   client: HandlerContext['client'],
-  hostId: ExecutionHostId | undefined,
+  _hostId: ExecutionHostId | undefined,
   subject: string
 ): string {
   // SSH paths belong to the target filesystem, even when the runtime connection itself is local.
-  const pathIsOffClient = client.isRemote || getSshTargetIdForExecutionHost(hostId) !== null
+  const pathIsOffClient = client.isRemote
   return resolveRepoPathArgument(rawPath, cwd, pathIsOffClient, subject)
 }
 

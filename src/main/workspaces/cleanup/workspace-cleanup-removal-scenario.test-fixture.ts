@@ -7,7 +7,7 @@ import { removeWorktree } from '../../git/worktrees/removal/worktree-removal'
 import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-queue'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RemoveManagedWorktreeOptions } from '../../runtime/workspaces/catalog/runtime-worktree-selection'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { RuntimeTerminalSummary } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
@@ -169,14 +169,9 @@ export async function runCleanupScenario(args: {
     unverifiableTerminalCount: 0,
     agents: []
   } as unknown as RuntimeWorktreePsSummary
-  const prData = { ...args.pr, headSha: args.pr.headSha ?? prHead }
   const store = partialRuntimeStore({
     getRepos: () => [repo],
-    getWorktreeMeta: () => undefined,
-    getGitHubCache: () => ({
-      pr: { [`${repo.id}::${args.branch}`]: { data: prData, fetchedAt: NOW - 1_000 } },
-      issue: {}
-    })
+    getWorktreeMeta: () => undefined
   })
   const scenarioTerminals = args.terminals ?? []
   const terminalsByPtyId = new Map(

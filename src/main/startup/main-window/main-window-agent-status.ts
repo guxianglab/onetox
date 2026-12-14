@@ -15,7 +15,8 @@ import {
 
 export type MainWindowAgentStatusOptions = {
   window: BrowserWindow
-  onRecordAgentState: (agentType: string, status: string) => void
+  /** Diagnostic breadcrumb hook; removed with crash reporting. */
+  onRecordAgentState?: (agentType: string, status: string) => void
 }
 
 /** Through the window guard's surface; each pane is classified above, at this one source. */
@@ -134,7 +135,7 @@ export function installMainWindowAgentStatusListeners(options: MainWindowAgentSt
     sendAgentStatus('agentStatus:set', statusEvent, { popout: true })
     // A facet-only republish (progress tick) or a settled id is not a state the agent entered.
     if (programStatusOnly !== true && identityOnly !== true) {
-      options.onRecordAgentState(payload.agentType ?? 'unknown', payload.state)
+      options.onRecordAgentState?.(payload.agentType ?? 'unknown', payload.state)
     }
   })
   agentHookServer.setPaneStatusClearListener((clear) => {

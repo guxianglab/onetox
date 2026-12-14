@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { RuntimeRpcResponse } from '../remote-runtime/rpc/runtime-rpc-envelope'
-import type { AutomationRunUsage } from '../automations/history/automation-run'
 
 export const BACKEND_PORT_REQUEST = 'backend:connect'
 export const BACKEND_PORT_DELIVERY = 'backend:port'
@@ -151,15 +150,3 @@ export const BackendRequestSchema = lazyZodSchema(() =>
     })
     .strip()
 )
-
-export type AutomationUsageInput = {
-  worktreeId: string | null
-  terminalSessionId: string | null
-  /** The chat's provider-native session id (Claude's session id, Codex's thread id), when the run has a structured chat. */
-  providerSessionId?: string | null
-  startedAt: number | null
-  completedAt: number | null
-}
-export type AutomationUsageClient = {
-  getAutomationRunUsage(input: AutomationUsageInput): Promise<AutomationRunUsage>
-}

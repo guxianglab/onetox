@@ -11,7 +11,7 @@ import type { AppState } from '@/store/types'
 import {
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
+  UNRESOLVED_OWNER_HOST_ID,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { HostAuthority } from '../../../../../../shared/execution-host/host-authority'
@@ -36,7 +36,6 @@ export type FileExplorerOperationRoute = {
   connectionId?: string
   expectedExecutionHostId?: 'local' | `ssh:${string}`
   expectedSshTargetId?: string
-  expectedSshConnectionGeneration?: number
 }
 
 export type FileExplorerOperationGuard = {
@@ -119,20 +118,22 @@ function thisAppFolderOwner(
   if (connectionId === undefined) {
     return { kind: 'unresolved' }
   }
+  // A legacy connectionId names an SSH target this build no longer serves: the sentinel fails closed.
   return connectionId ? { kind: 'ssh', connectionId } : { kind: 'local' }
 }
 
-/** Preserve endpoint and nested SSH target so writes reach the owning host. */
+/** Preserve the endpoint; rows can no longer name a nested SSH target, so ssh places fail closed. */
 function operationOwnerFromAuthority({ endpoint, at }: HostAuthority): FileExplorerOperationOwner {
   if (endpoint.kind === 'environment') {
     return {
       kind: 'runtime',
       environmentId: endpoint.environmentId,
-      executionHostId: at === 'local' ? toRuntimeExecutionHostId(endpoint.environmentId) : at
+      executionHostId:
+        at === 'local' ? toRuntimeExecutionHostId(endpoint.environmentId) : UNRESOLVED_OWNER_HOST_ID
     }
   }
-  const host = parseExecutionHostId(at)
-  return host?.kind === 'ssh' ? { kind: 'ssh', connectionId: host.targetId } : { kind: 'local' }
+  // `at` names a physical host and the `ssh:` variant is gone, so a non-environment endpoint is local.
+  return { kind: 'local' }
 }
 
 export function getFileExplorerOperationOwner(
@@ -151,18 +152,13 @@ export function getFileExplorerOperationRoute(
         expectedExecutionHostId: 'local'
       }
     case 'ssh':
-      return {
-        target: { kind: 'local' },
-        connectionId: owner.connectionId,
-        expectedExecutionHostId: toSshExecutionHostId(owner.connectionId)
-      }
+      // A legacy connection-named owner has no dialable route in this build; refuse rather than
+      // let the write land on this machine.
+      return null
     case 'runtime': {
-      const host = parseExecutionHostId(owner.executionHostId)
       return {
         target: { kind: 'environment', environmentId: owner.environmentId },
-        ...(host?.kind === 'ssh'
-          ? { expectedExecutionHostId: host.id }
-          : { expectedExecutionHostId: 'local' as const })
+        expectedExecutionHostId: 'local'
       }
     }
     case 'unresolved':
@@ -207,51 +203,21 @@ export function captureFileExplorerOperationGuard(
     ownerUnresolved,
     () => getFileExplorerGenerationRoute(getFileExplorerOperationOwner(worktreeId))
   )
-  const expectedSshConnectionGeneration = getExpectedSshConnectionGeneration(
-    useAppStore.getState(),
-    operationRoute
-  )
   const operationHost = parseExecutionHostId(operationRoute.executionHostId)
   if (!operationHost) {
     throw ownerUnresolved()
   }
-  if (operationHost.kind === 'ssh' && expectedSshConnectionGeneration === undefined) {
-    throw ownerUnresolved()
-  }
   const guardedRoute: FileExplorerOperationRoute = {
     ...route,
-    expectedExecutionHostId: operationHost.kind === 'ssh' ? operationHost.id : 'local',
-    ...(operationHost.kind === 'ssh' ? { expectedSshTargetId: operationHost.targetId } : {}),
-    ...(expectedSshConnectionGeneration === undefined ? {} : { expectedSshConnectionGeneration })
+    expectedExecutionHostId: 'local'
   }
   return {
     route: guardedRoute,
     assertCurrent: () => {
       generationGuard.assertCurrent()
-      if (
-        getExpectedSshConnectionGeneration(useAppStore.getState(), operationRoute) !==
-        expectedSshConnectionGeneration
-      ) {
-        throw ownerUnresolved()
-      }
       return guardedRoute
     }
   }
-}
-
-function getExpectedSshConnectionGeneration(
-  state: Pick<AppState, 'sshConnectionStates' | 'sshStateByEnvironment'>,
-  route: WorktreeOperationRoute
-): number | undefined {
-  const host = parseExecutionHostId(route.executionHostId)
-  if (host?.kind !== 'ssh') {
-    return undefined
-  }
-  return route.runtimeEnvironmentId
-    ? state.sshStateByEnvironment
-        .get(route.runtimeEnvironmentId)
-        ?.connectionStates.get(host.targetId)?.connectionGeneration
-    : state.sshConnectionStates.get(host.targetId)?.connectionGeneration
 }
 
 function getFileExplorerGenerationRoute(
@@ -261,10 +227,8 @@ function getFileExplorerGenerationRoute(
     case 'local':
       return { executionHostId: 'local', runtimeEnvironmentId: null }
     case 'ssh':
-      return {
-        executionHostId: toSshExecutionHostId(owner.connectionId),
-        runtimeEnvironmentId: null
-      }
+      // Legacy connection-named owners have no dialable route in this build; the caller refuses.
+      return null
     case 'runtime':
       return {
         executionHostId: owner.executionHostId,

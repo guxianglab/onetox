@@ -1,5 +1,5 @@
 import type { Root } from 'mdast'
-import { forEachGitHubCallout } from '../github/markdown/github-callouts'
+import { forEachGitHubCallout } from './github-callouts'
 
 export function remarkGitHubCallouts(): (tree: Root) => void {
   return (tree) =>

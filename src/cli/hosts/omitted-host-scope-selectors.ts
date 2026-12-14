@@ -84,7 +84,7 @@ export function formatListingHostScope(scope: ListingHostScopeWithSelectors | un
       return `${hostId} (${selector})`
     }
     const kind = parseExecutionHostId(hostId)?.kind
-    return kind === 'local' || kind === 'ssh'
+    return kind === 'local'
       ? `${hostId} (reached through this runtime; no flag selects it)`
       : `${hostId} (not selectable from this machine)`
   })

@@ -34,7 +34,7 @@ const TAB: RuntimeMobileSessionTerminalTab = {
 class HostRuntime extends OrcaRuntimeService {
   constructor(server: AgentHookServer) {
     const deps = agentHookRuntimeDeps(server, { read: () => ({ kind: 'unobserved' }) }, () => ({}))
-    super(null, undefined, {
+    super(null, {
       checkHookAgentPresence: deps.checkHookAgentPresence,
       retireAgentHookCompatibilityAuthority: deps.retireAgentHookCompatibilityAuthority,
       getPaneAgentIdentity: deps.getPaneAgentIdentity,

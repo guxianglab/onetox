@@ -163,7 +163,6 @@ function makeRestartHarness(transportPtyId: string | null) {
   const panePtyBindingsRef = { current: new Map<number, { dispose: () => void }>() }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: harness provides the exact controller callbacks handleRestartPane invokes.
   const { handleRestartPane } = createPaneProcessRestart({
-    clearCodexRestartNotice: () => {},
     clearExitedPanePtyLayoutBinding: () => {},
     clearRuntimePaneTitle: () => {},
     clearTabPtyId: () => {},
@@ -232,7 +231,7 @@ describe('main-started pane attach and in-place restart', () => {
     settlePaneStartOwner(PANE_KEY, 'main')
 
     const { handleRestartPane } = makeRestartHarness('pty-old')
-    handleRestartPane(1, { command: 'codex --resume', launchAgent: 'codex' }, { focus: true })
+    handleRestartPane(1, { command: 'opencode --resume', launchAgent: 'opencode' }, { focus: true })
 
     expect(mocks.connectDepsCalls).toHaveLength(1)
     const deps = mocks.connectDepsCalls[0]!

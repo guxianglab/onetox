@@ -14,7 +14,6 @@ import {
   sendRemoteRuntimeSharedControlRequest
 } from '../../ipc/runtime-environments/connections/runtime-environment-request-connections'
 import { onRuntimeEnvironmentDiagnostics } from '../../ipc/runtime-environments/status/runtime-environment-diagnostics-broadcast'
-import { clearRelayDialHolds } from '../../ipc/runtime-environments/connections/runtime-environment-relay-link'
 
 type Settled = Exclude<SharedHostLink, 'connecting'>
 
@@ -163,8 +162,6 @@ export function sharedBotHostLink(deps: {
         return joined
       }
       const settledDial = awaitDial()
-      // Asked for now (the host is back, or a phone needs it): no stale host-offline hold delays it.
-      clearRelayDialHolds(environmentId)
       ensureRemoteRuntimeSharedControlConnection(environmentId, paired)
       reconnectRemoteRuntimeSharedControlConnection(environmentId)
       if (getRemoteRuntimeSharedControlDiagnostics(environmentId)?.state === 'ready') {

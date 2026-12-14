@@ -1,9 +1,6 @@
-import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import type {
-  ClaudeAccountSelectedHandler,
   ClaudeAccountSelectResult,
   ClaudeAccountSignIn,
   ClaudeRateLimitAccountsState,
@@ -12,9 +9,6 @@ import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../../../shared/agent-accounts/managed-account-types'
-import type { CodexResetCreditRejectedBeforeProviderReason } from '../../../codex-accounts/account-management/codex-account-service-types'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
-import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type {
   HostAccountSignInChannel,
   HostAccountSignInProvider,
@@ -24,13 +18,7 @@ import type {
   CodexRateLimitResetOutcome,
   RuntimeTargetUsageProvider
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { CodexResetCreditExpectedScope } from '../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../../text-generation/execution/commit-message-agent-environment'
-import {
-  getClaudeSelectionTargetForAccount,
-  getSelectedClaudeAccountIdInState,
-  type ClaudeAccountSelectionTarget
-} from '../../../claude-accounts/selection/runtime-selection'
 import {
   ACCOUNTS_MANAGED_BY_DESKTOP_ERROR_CODE,
   hostAccountsManagedByDesktopMessage,
@@ -39,7 +27,6 @@ import {
 import type { HostClaudeProfileRefresh } from './host-claude-profile-refresh'
 import { HostAccountLaunchEnvState } from './host-account-launch-env-state'
 import { subscribeRuntimeAccountChanges } from './runtime-account-change-subscription'
-import type { AccountUsageUpdate } from '../../../../shared/agent-usage/rate-limits/rate-limit-usage-updates'
 import {
   readRuntimeAccountsSnapshot,
   readStreamDataAccountsSnapshot,
@@ -49,14 +36,14 @@ import type { ManagedAccountNameProvider } from '../../../../shared/agent-accoun
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-services'
 
 export type CodexRateLimitResetRpcResult = {
-  scope: CodexResetCreditExpectedScope
+  scope: unknown
   snapshot: AccountsSnapshot
 } & (
   | { outcome: CodexRateLimitResetOutcome }
   | {
       status: 'rejectedBeforeProvider'
       retryDisposition: 'discardAttempt'
-      reason: CodexResetCreditRejectedBeforeProviderReason
+      reason: string
     }
 )
 
@@ -64,10 +51,6 @@ export class RuntimeAccountController {
   private services: RuntimeAccountServices | null = null
   private commitMessageAgentEnvironment: CommitMessageAgentEnvironmentResolvers | null = null
   private readonly hostAccounts = new HostAccountLaunchEnvState(() => this.services !== null)
-
-  constructor(
-    private readonly onClaudeAccountSelected: ClaudeAccountSelectedHandler = async () => undefined
-  ) {}
 
   setServices(services: RuntimeAccountServices): void {
     this.services = services
@@ -95,7 +78,7 @@ export class RuntimeAccountController {
     this.hostAccounts.restoreHostLaunchEnv(saved, persist, options)
   }
 
-  /** Before a launch for `agent` this host starts: the first account push, then a Claude refresh. */
+  /** Before a launch for `agent` this host starts: the first account push. */
   prepareHostAgentLaunch(agent: string | null | undefined): Promise<void> {
     return this.hostAccounts.prepareHostAgentLaunch(agent)
   }
@@ -105,27 +88,24 @@ export class RuntimeAccountController {
     return this.hostAccounts.hostLaunchEnvFor(agent)
   }
 
-  /** Null where the desktop that owns this host's accounts polls usage instead (a WSL host). */
-  usageRateLimits(): RateLimitService | null {
-    return this.services?.rateLimits ?? null
+  usageRateLimits(): null {
+    return null
   }
 
-  /** Refuses where no poller would read a saved key, so a save is never reported for nothing. */
-  requireUsageRateLimits(): RateLimitService {
-    return this.requireServices().rateLimits
+  requireUsageRateLimits(): never {
+    throw new Error('Usage rate limits are not available in this build')
   }
 
-  getClaudeConfigDirectory(target: ClaudeAccountSelectionTarget): string | null {
-    return this.services?.claudeAccounts.getRuntimeConfigDir(target) ?? null
+  getClaudeConfigDirectory(_target?: unknown): string | null {
+    return null
   }
 
   getClaudeAccountsSnapshot(): ClaudeRateLimitAccountsState {
-    return this.requireServices().claudeAccounts.listAccounts()
+    throw new Error('Claude accounts are not supported in this build')
   }
 
-  /** Undefined on a host whose desktop manages its Claude accounts. */
-  async readClaudeAccountsAsync() {
-    return this.services?.claudeAccounts.listAccountsAsync()
+  async readClaudeAccountsAsync(): Promise<ClaudeRateLimitAccountsState | undefined> {
+    return undefined
   }
 
   async getSnapshot(): Promise<AccountsSnapshot> {
@@ -139,12 +119,12 @@ export class RuntimeAccountController {
     return readRuntimeAccountsSnapshot(this.requireServices(), readStreamDataAccountsSnapshot)
   }
 
-  dataAccountsSnapshot(): Pick<AccountsSnapshot, 'opencode' | 'devin'> {
+  dataAccountsSnapshot(): Pick<AccountsSnapshot, 'opencode'> {
     if (!hasAppEnvironment()) {
       return {}
     }
     const service = getManagedDataAccountService()
-    return { opencode: service.list('opencode'), devin: service.list('devin') }
+    return { opencode: service.list('opencode') }
   }
 
   addDataFromHome(
@@ -169,160 +149,90 @@ export class RuntimeAccountController {
     return getManagedDataAccountService().remove(provider, accountId)
   }
 
-  async refreshForMobile(displayedAccounts?: readonly RuntimeTargetUsageProvider[]): Promise<void> {
-    const { rateLimits } = this.requireServices()
-    await Promise.allSettled([
-      rateLimits.refresh(displayedAccounts),
-      // Keep the RPC within the mobile 30s timeout while the forced pass finishes and streams results.
-      withTimeout(rateLimits.fetchInactiveClaudeAccountsOnOpen(false, true), 10_000, undefined),
-      rateLimits.fetchInactiveCodexAccountsOnOpen()
-    ])
-    void rateLimits.fetchInactiveAntigravityAccountsOnOpen().catch(() => {})
-  }
+  async refreshForMobile(
+    _displayedAccounts?: readonly RuntimeTargetUsageProvider[]
+  ): Promise<void> {}
 
-  async refreshForMobileSubscriber(): Promise<void> {
-    const { rateLimits } = this.requireServices()
-    await Promise.allSettled([
-      rateLimits.refreshIfStale(),
-      rateLimits.fetchInactiveClaudeAccountsOnOpen(),
-      rateLimits.fetchInactiveCodexAccountsOnOpen()
-    ])
-  }
+  async refreshForMobileSubscriber(): Promise<void> {}
 
-  /** Desktop switches go through IPC and handle their own sessions; this path moves the others. */
   async selectClaude(
-    accountId: string | null,
-    options: {
-      movesRunningSessions?: true
-      runningSessions?: ClaudeAccountSwitchRunningSessions
-      answersAsk?: true
-      answersAskId?: string
-    } = {}
+    _accountId: string | null,
+    _options: Record<string, unknown> = {}
   ): Promise<ClaudeAccountSelectResult> {
-    const { claudeAccounts } = this.requireServices()
-    if (options.movesRunningSessions) {
-      return claudeAccounts.selectAccount(accountId)
-    }
-    const before = claudeAccounts.listAccounts()
-    // An answer to Ask selects nothing, so it can never undo a later switch.
-    const after = options.answersAsk ? before : await claudeAccounts.selectAccount(accountId)
-    const account = before.accounts.find((candidate) => candidate.id === accountId)
-    const target: ClaudeAccountSelectionTarget = account
-      ? getClaudeSelectionTargetForAccount(account)
-      : { runtime: 'host' }
-    const runningSessions = await this.onClaudeAccountSelected({
-      target,
-      before: { state: before, accountId: getSelectedClaudeAccountIdInState(before, target) },
-      after: { state: after, accountId: getSelectedClaudeAccountIdInState(after, target) },
-      ...(options.runningSessions ? { runningSessions: options.runningSessions } : {}),
-      ...(options.answersAsk ? { answersAskFor: accountId } : {}),
-      ...(options.answersAsk && options.answersAskId ? { answersAskId: options.answersAskId } : {})
-    })
-    return runningSessions ? { ...after, runningSessions } : after
+    throw new Error('Claude accounts are not supported in this build')
   }
 
-  selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccount(accountId)
+  selectCodex(_accountId: string | null): Promise<CodexRateLimitAccountsState> {
+    return Promise.reject(new Error('Codex accounts are not supported in this build'))
   }
 
-  hostAccountSelection(provider: 'claude' | 'codex') {
-    return provider === 'claude' ? this.services?.claudeAccounts : this.services?.codexAccounts
+  hostAccountSelection(_provider: 'claude' | 'codex'): undefined {
+    return undefined
   }
 
   selectCodexForTarget(
-    accountId: string | null,
-    target: CodexAccountSelectionTarget
+    _accountId: string | null,
+    _target: unknown
   ): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
+    return Promise.reject(new Error('Codex accounts are not supported in this build'))
   }
 
   async consumeCodexResetCredit(
-    idempotencyKey: string,
-    expectedScope: CodexResetCreditExpectedScope
+    _idempotencyKey: string,
+    _expectedScope: unknown
   ): Promise<CodexRateLimitResetRpcResult> {
-    const { claudeAccounts, codexAccounts } = this.requireServices()
-    const result = await codexAccounts.consumeRateLimitResetCredit(idempotencyKey, expectedScope)
-    // A phone replaces its whole snapshot with this one, so it keeps the OpenCode and Devin profiles.
-    const snapshot = {
-      ...readStreamDataAccountsSnapshot(),
-      claude: claudeAccounts.listAccounts(),
-      codex: result.codex,
-      rateLimits: result.rateLimits
-    }
-    if ('status' in result) {
-      return {
-        status: result.status,
-        retryDisposition: result.retryDisposition,
-        reason: result.reason,
-        scope: result.scope,
-        snapshot
-      }
-    }
-    return { outcome: result.outcome, scope: result.scope, snapshot }
+    throw new Error('Codex accounts are not supported in this build')
   }
 
-  removeClaude(accountId: string): Promise<ClaudeRateLimitAccountsState> {
-    return this.requireServices().claudeAccounts.removeAccount(accountId)
+  removeClaude(_accountId: string): Promise<ClaudeRateLimitAccountsState> {
+    return Promise.reject(new Error('Claude accounts are not supported in this build'))
   }
 
-  beginClaudeSignIn(request: ClaudeSignInRequest): Promise<ClaudeAccountSignIn> {
-    return this.requireServices().claudeAccounts.beginSignIn(request)
+  beginClaudeSignIn(_request: ClaudeSignInRequest): Promise<ClaudeAccountSignIn> {
+    return Promise.reject(new Error('Claude accounts are not supported in this build'))
   }
 
   finishClaudeSignIn(
-    signIn: Omit<ClaudeAccountSignIn, 'configDir'>
+    _signIn: Omit<ClaudeAccountSignIn, 'configDir'>
   ): Promise<ClaudeRateLimitAccountsState> {
-    return this.requireServices().claudeAccounts.finishSignIn(signIn)
+    return Promise.reject(new Error('Claude accounts are not supported in this build'))
   }
 
-  cancelClaudeSignIn(signIn: Omit<ClaudeAccountSignIn, 'configDir'>): Promise<void> {
-    return this.requireServices().claudeAccounts.cancelSignIn(signIn)
+  cancelClaudeSignIn(_signIn: Omit<ClaudeAccountSignIn, 'configDir'>): Promise<void> {
+    return Promise.resolve()
   }
 
-  /** Adds, or re-authenticates `accountId`, a host account whose login a client on another device finishes. */
   async runHostSignIn(
-    provider: HostAccountSignInProvider,
-    channel: HostAccountSignInChannel,
-    accountId?: string
+    _provider: HostAccountSignInProvider,
+    _channel: HostAccountSignInChannel,
+    _accountId?: string
   ): Promise<Pick<HostAccountSignInStatus, 'claude' | 'codex'>> {
-    const { claudeAccounts, codexAccounts } = this.requireServices()
-    return provider === 'claude'
-      ? { claude: await claudeAccounts.signInWithPastedCode(channel, accountId) }
-      : { codex: await codexAccounts.signInWithDeviceCode(channel, accountId) }
+    throw new Error('Host account sign-in is not supported in this build')
   }
 
-  removeCodex(accountId: string): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.removeAccount(accountId)
+  removeCodex(_accountId: string): Promise<CodexRateLimitAccountsState> {
+    return Promise.reject(new Error('Codex accounts are not supported in this build'))
   }
 
-  renameAccount(provider: ManagedAccountNameProvider, id: string, name: string | null) {
-    const { claudeAccounts, codexAccounts } = this.requireServices()
-    return (provider === 'claude' ? claudeAccounts : codexAccounts).renameAccount(id, name)
+  renameAccount(_provider: ManagedAccountNameProvider, _id: string, _name: string | null): never {
+    throw new Error('Account renaming is not supported in this build')
   }
 
   addCodexFromHome(
-    sourceHome: string,
-    target?: { runtime?: 'host' | 'wsl'; wslDistro?: string | null }
+    _sourceHome: string,
+    _target?: { runtime?: 'host' | 'wsl'; wslDistro?: string | null }
   ): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.addAccountFromHome(sourceHome, target)
+    return Promise.reject(new Error('Codex accounts are not supported in this build'))
   }
 
-  onChanged(
-    listener: (snapshot: RuntimeAccountsStreamSnapshot) => void,
-    onUsage?: (
-      updates: AccountUsageUpdate[],
-      legacy: AccountUsageUpdate[],
-      revision: number
-    ) => void
-  ): () => void {
+  onChanged(listener: (snapshot: RuntimeAccountsStreamSnapshot) => void): () => void {
     return subscribeRuntimeAccountChanges(
       this.requireServices(),
       {
         stream: () => this.getStreamSnapshot(),
         dataAccounts: readStreamDataAccountsSnapshot
       },
-      listener,
-      onUsage
+      listener
     )
   }
 

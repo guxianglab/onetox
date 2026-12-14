@@ -2,7 +2,6 @@ import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catal
 import type { AgentLaunchModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import { executionRuntimePlatform } from '../../../../../../../../shared/agent-launch/startup/agent-launch-runtime'
 import { agentPromptRidesLaunchCommand } from '../../../../../../../../shared/agent-launch/startup/tui-agent-startup'
-import { getRepoSshConnectionId } from '../../../../../../../../shared/execution-host/execution-host'
 import { buildWindowsDispatchBriefPointer } from '../../../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
 import {
   isWslShellName,
@@ -41,7 +40,7 @@ export async function resolveWorkerPlacementStartupPrompt(args: {
   })
 }
 
-/** Resolve the single-line brief pointer for fresh native-Windows terminal starts of argv/flag-capable agents other than Codex. */
+/** Resolve the single-line brief pointer for fresh native-Windows terminal starts of argv/flag-capable agents. */
 export async function resolveWindowsWorkerStartupPrompt(args: {
   runtime: Pick<OrcaRuntimeService, 'requireStore' | 'showManagedWorktree' | 'showRepo'>
   dispatchId: string
@@ -61,9 +60,7 @@ export async function resolveWindowsWorkerStartupPrompt(args: {
     args.reusesTerminal ||
     args.retainedChat ||
     !args.agent ||
-    !agentPromptRidesLaunchCommand(args.agent) ||
-    // Why: Windows Codex reads a late reply to its startup color query as Esc, interrupting an argv-started turn.
-    args.agent === 'codex'
+    !agentPromptRidesLaunchCommand(args.agent)
   ) {
     return undefined
   }
@@ -132,8 +129,7 @@ async function isNativeWindowsTerminalLaunchTarget(args: {
       .showManagedWorktree?.(`id:${args.resolvedWorktree.id}`)
       .then((worktree) => worktree.path)
       .catch(() => undefined))
-  const connectionId =
-    folderWorkspace?.connectionId ?? (repo ? getRepoSshConnectionId(repo) : null) ?? null
+  const connectionId = folderWorkspace?.connectionId ?? null
   if (!worktreePath || connectionId) {
     return false
   }

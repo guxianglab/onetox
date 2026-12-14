@@ -20,7 +20,7 @@ it('quotes a long remote answer from a whole character when its 16,000-unit tail
         joinedAfter: 0,
         name: 'Atlas',
         avatar: null,
-        agent: 'claude',
+        agent: 'opencode',
         requestId: 'request',
         state: 'sent',
         reply: { kind: 'answer', text: `🟢${'a'.repeat(15_999)}` }

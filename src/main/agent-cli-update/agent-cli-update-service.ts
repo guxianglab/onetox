@@ -19,7 +19,7 @@ import {
   type AgentCliUpdateSettings,
   type OwnAgentCli
 } from './agent-cli-own-install'
-import { latestAgentCliRelease } from './agent-cli-latest-release'
+import { latestAgentCliRelease, npmMirrorRegistryEnv } from './agent-cli-latest-release'
 import { readModelsNeedingCliUpdate } from './agent-cli-model-requirements'
 import {
   agentCliUpdateDefinition,
@@ -30,7 +30,6 @@ import { checkThroughGate, updateThroughGate } from './agent-cli-update-gate'
 import { runAgentCliUpdater, type UpdaterRun } from './agent-cli-updater-process'
 import { PrioritySemaphore } from '../../shared/concurrency/priority-semaphore'
 import { plainUpdaterOutput } from './agent-cli-updater-output'
-import { agentCliUpdaterEnvironment } from './agent-cli-updater-environment'
 import { AGENT_CLI_UPDATES_AT_ONCE } from '../../shared/agent-launch/installation/agent-cli-update-runs'
 import { AGENT_CLI_PRODUCT_NAMES } from '../../shared/agent-launch/installation/agent-cli-product-names'
 import { notifyAgentCliUpdateFinished } from './agent-cli-update-events'
@@ -168,9 +167,6 @@ export async function checkAgentCliUpdates(
   settings: AgentCliUpdateSettings,
   requested: readonly string[] = LEGACY_AGENT_CLI_UPDATE_AGENTS
 ): Promise<Required<AgentCliUpdateCheckResult>> {
-  if (settings.checkAgentCliUpdates === false) {
-    return { updates: [], current: [] }
-  }
   const agents = [...new Set(requested)].filter(
     (agent): agent is AgentCliUpdateAgent =>
       isAgentCliUpdateAgent(agent) && isTuiAgentEnabled(agent, settings.disabledTuiAgents)
@@ -255,7 +251,8 @@ async function updateAgentCli(
       program: cli.program,
       args: plan.args,
       cwd: homedir(),
-      env: agentCliUpdaterEnvironment(agent, cli.env),
+      // A mirror deployment's npm-based update downloads from the registry its version check read.
+      env: npmMirrorRegistryEnv(cli.env),
       // npm prints nothing while it downloads, and its install can outlast the idle stop; killing it
       // mid-install leaves the CLI it replaced without the binary it needs.
       idleStop: !isNpmInstall(cli.realPath)

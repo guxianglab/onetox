@@ -1,20 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import {
-  classifyDaemonAuditFailure,
-  type DaemonAuditObservation
-} from '../../observability/daemon-audit-classifier'
-import type {
-  DaemonAuditTrigger,
-  DaemonEvidenceSource
-} from '../../../../shared/terminal/daemon/daemon-audit-eligibility'
-import {
   exactDaemonIncarnationForPidRecord,
   sameEndpointIdentity
 } from '../../endpoint/identity/daemon-endpoint-incarnation'
 import type { DaemonEndpointIdentity } from '../../protocol/daemon-hello-protocol'
 
 import type { ExactDaemonIncarnation } from '../../endpoint/identity/daemon-incarnation-evidence-types'
-import { notifyDaemonAuditListeners } from '../../observability/daemon-listener-registry'
 import { DaemonPtyEventSubscriptions } from './daemon-pty-event-subscriptions'
 import {
   parseDaemonPidFile,
@@ -80,7 +71,13 @@ export abstract class DaemonPtyConnectionLifecycle extends DaemonPtyEventSubscri
       return
     }
     const event = { previous: { ...previous }, current: { ...current } }
-    notifyDaemonAuditListeners(this.identityChangeListeners, event)
+    for (const listener of this.identityChangeListeners.slice()) {
+      try {
+        listener(event)
+      } catch {
+        // Identity observers cannot affect daemon operations.
+      }
+    }
   }
 
   protected async resolveExactDaemonIncarnation(
@@ -143,30 +140,6 @@ export abstract class DaemonPtyConnectionLifecycle extends DaemonPtyEventSubscri
     } catch {
       return null
     }
-  }
-
-  protected observeAuditFailure(
-    trigger: Exclude<DaemonAuditTrigger, 'inventory_answered'>,
-    exactIncarnation = this.exactDaemonIncarnation,
-    additionalEvidenceSources: readonly DaemonEvidenceSource[] = [],
-    endpointGoneProof?: 'windows_named_pipe_missing'
-  ): void {
-    void this.resolveExactDaemonIncarnation(exactIncarnation)
-      .then((resolvedIncarnation) => {
-        this.cacheExactDaemonIncarnation(resolvedIncarnation)
-        return classifyDaemonAuditFailure(this.auditContext, trigger, resolvedIncarnation, {
-          additionalEvidenceSources,
-          endpointGoneProof
-        })
-      })
-      .then((observation) => this.publishAuditObservation(observation))
-      .catch(() => {})
-  }
-
-  protected publishAuditObservation(observation: DaemonAuditObservation): void {
-    this.lastAuditObservation = observation
-    this.trackAuditEligibility(observation)
-    notifyDaemonAuditListeners(this.auditObservationListeners, observation)
   }
 
   protected resyncBackgroundedSessions(): void {

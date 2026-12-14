@@ -1,14 +1,12 @@
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store'
-import { getVisibleHostedReviewWorkspaces } from '@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-targets'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { getHostedReviewCacheKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
 import type { VisibleHostedReviewRefreshTarget } from '@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-scheduler'
 import { reviewRefreshIntervalMs } from '../../../../../../shared/source-control/hosted-review/review-refresh-policy'
-import { getPRRefreshOwnerRuntimeEnvironmentId } from '@/store/github/repositories/repository-routing'
-import { isBridgeReviewRepo } from '@/store/slices/hosted-review/refresh/bridge-review-blur-pause'
-import { hostPRAutoRefreshCadence } from '@/store/github/refresh/remote-host-pr-auto-refresh-cadence'
 import { withTimeout } from '../../../../../../shared/concurrency/promise-timeout-fallback'
 import { getReadonlyWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   getWorkspaceReferenceRequest,
   getWorkspaceReferenceRuntimeVersion,
@@ -22,20 +20,53 @@ import {
   selectWorktreeIdsWithLiveAgent
 } from '../../workspace-actions/sleep/use-worktree-sleep-state'
 
-type VisibleHostedReviewWorkspace =
-  ReturnType<typeof getVisibleHostedReviewWorkspaces> extends Iterable<infer T> ? T : never
+type ReferenceWorkspace = {
+  worktree: AppState['worktreesByRepo'][string][number]
+  repo: AppState['repos'][number]
+  selected: boolean
+}
 
+function isHostVisible(state: AppState, hostId: string): boolean {
+  const visibleHosts =
+    state.visibleWorkspaceHostIds ??
+    (state.workspaceHostScope && state.workspaceHostScope !== 'all'
+      ? [state.workspaceHostScope]
+      : null)
+  return !visibleHosts || visibleHosts.some((entry) => entry === hostId)
+}
+
+/** Workspaces the window owns whose reviews this process keeps fresh (hosted review only). */
 function workspaceReferenceWorkspaces(
   state: AppState,
   options?: { selectedOnly?: boolean }
-): VisibleHostedReviewWorkspace[] {
-  const matched: VisibleHostedReviewWorkspace[] = []
-  for (const entry of getVisibleHostedReviewWorkspaces(state, options)) {
-    const attachments = getReadonlyWorkspaceAttachments(entry.worktree)
-    for (let i = 0; i < attachments.length; i += 1) {
-      if (attachments[i].type !== 'issue') {
-        matched.push(entry)
-        break
+): ReferenceWorkspace[] {
+  const matched: ReferenceWorkspace[] = []
+  const hostIdByRepoId = new Map(state.repos.map((repo) => [repo.id, getRepoExecutionHostId(repo)]))
+  for (const worktrees of Object.values(selectWorktreesByRepo(state))) {
+    for (const worktree of worktrees) {
+      if (worktree.isArchived || worktree.isBare) {
+        continue
+      }
+      const hostId = worktree.hostId ?? hostIdByRepoId.get(worktree.repoId)
+      if (!hostId || !isHostVisible(state, hostId)) {
+        continue
+      }
+      const repo = state.repos.find(
+        (entry) => entry.id === worktree.repoId && getRepoExecutionHostId(entry) === hostId
+      )
+      if (!repo) {
+        continue
+      }
+      const selected = state.activeWorktreeId === worktree.id
+      if (options?.selectedOnly && !selected) {
+        continue
+      }
+      const attachments = getReadonlyWorkspaceAttachments(worktree)
+      for (let i = 0; i < attachments.length; i += 1) {
+        if (attachments[i].type !== 'issue') {
+          matched.push({ worktree, repo, selected })
+          break
+        }
       }
     }
   }
@@ -45,7 +76,7 @@ function workspaceReferenceWorkspaces(
 export function createWorkspaceReferenceRefreshTargetsSelector(options?: {
   selectedOnly?: boolean
 }) {
-  let workspaces: ReturnType<typeof workspaceReferenceWorkspaces> = []
+  let workspaces: ReferenceWorkspace[] = []
   let initialized = false
   let prevTabsByWorktree: AppState['tabsByWorktree'] | undefined
   let prevPtyIdsByTabId: AppState['ptyIdsByTabId'] | undefined
@@ -121,30 +152,26 @@ export function createWorkspaceReferenceRefreshTargetsSelector(options?: {
 
 function referenceRefreshTargets(
   state: AppState,
-  workspaces: ReturnType<typeof workspaceReferenceWorkspaces>,
+  workspaces: ReferenceWorkspace[],
   sleeping: ReadonlyMap<string, boolean>
 ): VisibleHostedReviewRefreshTarget[] {
   const targets = new Map<string, VisibleHostedReviewRefreshTarget>()
-  for (const { worktree, repo, candidate, selected } of workspaces) {
+  for (const { worktree, repo, selected } of workspaces) {
     if (sleeping.get(worktree.id)) {
       continue
     }
     const branchKey = getHostedReviewCacheKey(
       repo.path,
-      candidate.branch,
+      worktree.branch.replace(/^refs\/heads\//, ''),
       state.settings,
       repo.id,
       repo.connectionId,
       repo.executionHostId,
       true
     )
-    const knownProvider =
-      state.hostedReviewCache[branchKey]?.data?.provider ??
-      (state.prCache[candidate.cacheKey]?.data ? 'github' : undefined)
+    const knownProvider = state.hostedReviewCache[branchKey]?.data?.provider
     const primaryExactKey = getDetachedWorkspaceReviewRequest(worktree, repo)?.key
     const runtimeVersion = getWorkspaceReferenceRuntimeVersion(worktree, repo)
-    const cadenceHost = getPRRefreshOwnerRuntimeEnvironmentId(candidate)
-    const cadence = hostPRAutoRefreshCadence(cadenceHost)
     for (const item of getReadonlyWorkspaceAttachments(worktree)) {
       if (item.type === 'issue') {
         continue
@@ -177,10 +204,7 @@ function referenceRefreshTargets(
         revision: key,
         selected,
         fetchedAt: entry?.fetchedAt ?? null,
-        cadence,
-        cadenceHost,
-        bridge: isBridgeReviewRepo(repo),
-        intervalMs: reviewRefreshIntervalMs(intervalInput, cadence),
+        intervalMs: reviewRefreshIntervalMs(intervalInput, 'default'),
         foregroundIntervalMs: reviewRefreshIntervalMs(intervalInput, 'default'),
         refresh: (_force, signal, intent) =>
           withTimeout(

@@ -13,9 +13,9 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { requireRuntimeTargetForFileOwner } from '@/lib/files/access/file-owner-runtime-target'
 import type { RuntimeWorkspaceFileRoute } from '@/lib/files/access/runtime-workspace-file-route'
 import {
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
+  toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
   WORKTREE_OWNER_NOT_READY_ERROR,
@@ -161,7 +161,8 @@ export function useEditorPanelFileContentLoader({
             readConnectionId = undefined
           } else {
             const executionHostId = externalSshOwnerId
-              ? toSshExecutionHostId(externalSshOwnerId)
+              ? // A legacy external ssh pin has no served host; the sentinel keeps placement fail-closed.
+                getConnectionExecutionHostId(externalSshOwnerId)
               : runtimeEnvironmentId
                 ? toRuntimeExecutionHostId(runtimeEnvironmentId)
                 : LOCAL_EXECUTION_HOST_ID

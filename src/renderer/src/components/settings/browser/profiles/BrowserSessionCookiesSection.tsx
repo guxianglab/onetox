@@ -9,6 +9,7 @@ import { Label } from '../../../ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { BrowserProfileRow, type BrowserProfileRowProps } from './BrowserProfileRow'
+import type { BrowserSshPageCookieImportRoute } from '@/store/slices/browser/browser-slice-contract'
 import {
   parseExecutionHostId,
   type ExecutionHostId
@@ -54,20 +55,12 @@ export function BrowserSessionCookiesSection({
   )
   const selectedHost = hostOptions.find((host) => host.id === selectedHostId) ?? hostOptions[0]
   const parsedSelectedHost = parseExecutionHostId(selectedHost?.id)
-  const sshRoute =
-    parsedSelectedHost?.kind === 'ssh' && selectedHost
-      ? { sshTargetId: parsedSelectedHost.targetId, hostLabel: selectedHost.label }
-      : null
+  // Host pickers no longer offer ssh rows, so the ssh import route never arms; the prop stays for the row contract.
+  const sshRoute: BrowserSshPageCookieImportRoute | null = null
   const importDestinationRoute =
-    parsedSelectedHost?.kind === 'ssh' && selectedHost
-      ? ({
-          kind: 'ssh',
-          sshTargetId: parsedSelectedHost.targetId,
-          hostLabel: selectedHost.label
-        } as const)
-      : parsedSelectedHost?.kind === 'runtime' && selectedHost
-        ? ({ kind: 'remote-runtime', hostLabel: selectedHost.label } as const)
-        : ({ kind: 'local' } as const)
+    parsedSelectedHost?.kind === 'runtime' && selectedHost
+      ? ({ kind: 'remote-runtime', hostLabel: selectedHost.label } as const)
+      : ({ kind: 'local' } as const)
   const profileCookieClear = useProfileCookieClear(
     selectedHost ?? { id: selectedHostId, kind: 'local', label: '' },
     activeProfileId,

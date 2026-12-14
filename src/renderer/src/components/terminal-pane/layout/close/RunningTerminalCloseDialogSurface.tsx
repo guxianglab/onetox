@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { useRunningTerminalCloseConfirmStore } from '@/store/slices/tabs/closing/running-terminal-close-confirm'
 import CloseTerminalDialog from './CloseTerminalDialog'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import { runSleepWorktree } from '@/components/sidebar/workspace-actions/sleep/sleep-worktree-flow'
 import { revalidateTerminalCloseSleep } from '@/components/terminal/tab-lifecycle/terminal-close-sleep'
@@ -94,7 +93,9 @@ export default function RunningTerminalCloseDialogSurface(): React.JSX.Element {
   }, [blockedByPinned, recheckOffer])
   const worktreeId = request?.worktreeId
   const workspaceName = useAppStore((state) => {
-    const worktree = worktreeId ? findWorktreeById(state, worktreeId) : null
+    const worktree = worktreeId
+      ? (state.allWorktrees?.() ?? []).find((entry) => entry.id === worktreeId)
+      : null
     return worktree ? resolveWorktreeDisplayName(worktree) : undefined
   })
 

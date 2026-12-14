@@ -1,6 +1,4 @@
-import { useCallback } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useMobilePageEscape } from '@/components/mobile/use-mobile-page-escape'
 import { RailPage, RailPageScroll } from '@/components/rail-page/RailPage'
 import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { SettingsSection } from '../../settings/section-layout/SettingsSection'
@@ -19,7 +17,7 @@ export function PluginsSectionFrame({
   children
 }: {
   railPage: { onClose: () => void } | undefined
-  page: Pick<PluginPageNavigation, 'openKey' | 'back'>
+  page: Pick<PluginPageNavigation, 'openKey'>
   featureEnabled: boolean
   count: number | null
   headerAction: React.ReactNode
@@ -30,10 +28,6 @@ export function PluginsSectionFrame({
   const onClose = railPage?.onClose
   // A plugin's own page is showing instead of the catalog.
   const pageOpen = featureEnabled && page.openKey !== null
-  const onBack = page.back
-  // Why: on the rail page Esc steps back from a plugin's page before it leaves Plugins.
-  const escape = useCallback(() => (pageOpen ? onBack() : onClose?.()), [pageOpen, onBack, onClose])
-  useMobilePageEscape(onClose ? escape : null)
   if (!onClose) {
     return (
       <SettingsSection

@@ -34,7 +34,6 @@ describe('standalone orcad artifact identity without mobile-web/manifest.json', 
     expect(filenames).toContain('out/cli/index.js')
     expect(filenames).toContain('out/package.json')
     expect(filenames).toContain('daemon-entry.js')
-    expect(filenames).toContain('session-scanner-service-entry.js')
     expect(filenames).toContain('bin/orca-terminal-host')
     expect(filenames).toContain('bin/orca-sidecar')
     expect(filenames).toContain('bin/journal-file-lock')

@@ -1,9 +1,5 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { isAgentScratchRepoRootPath } from '../../../../shared/worktree/visibility/agent-scratch-worktrees'
-import {
-  getRepoRoutingConnectionId,
-  getRepoSshConnectionId
-} from '../../../../shared/execution-host/execution-host'
 import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execution-host/project-execution-runtime'
 import {
   resolveLocalProjectRuntimeForRepo,
@@ -50,26 +46,26 @@ export function resolveWorktreeScanRuntime(
   repo: Repo,
   projectRuntimeByRepoId?: ReadonlyMap<string, ProjectExecutionRuntimeResolution>
 ) {
-  const sshConnectionId = getRepoSshConnectionId(repo)
+  const sshConnectionId = null
   const projectRuntime = projectRuntimeByRepoId
     ? projectRuntimeByRepoId.get(repo.id)
     : !sshConnectionId
       ? resolveLocalProjectRuntimeForRepo(store, repo)
       : undefined
+  // Why sshConnectionId is null: the enterprise tree ships no SSH workspace scanning, so the
+  // runtime key folds every non-project scan into the local default.
   const runtimeKey = projectRuntime
     ? projectRuntime.status === 'resolved'
       ? projectRuntime.runtime.cacheKey
       : projectRuntime.repair.cacheKey
-    : sshConnectionId
-      ? `ssh:${sshConnectionId}`
-      : 'local:default'
+    : 'local:default'
   return { projectRuntime, runtimeKey, sshConnectionId }
 }
 
 export function resolveWorktreeScanCacheTtlMs(
   repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>
 ): number {
-  return !getRepoRoutingConnectionId(repo) && isAgentScratchRepoRootPath(repo.path)
+  return isAgentScratchRepoRootPath(repo.path)
     ? WORKTREE_SCAN_AGENT_SCRATCH_TTL_MS
     : WORKTREE_SCAN_CACHE_TTL_MS
 }

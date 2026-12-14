@@ -33,7 +33,7 @@ const sleeper: SleepingAgentSessionRecord = {
   paneKey: pane,
   tabId: 'tab',
   worktreeId: 'folder:projection',
-  agent: 'codex',
+  agent: 'opencode2',
   providerSession: { key: 'session_id', id: 'conversation' },
   prompt: '',
   state: 'done',

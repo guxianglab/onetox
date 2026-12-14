@@ -1,85 +1,9 @@
 import React from 'react'
 import { Link2, Plus, Webhook } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  BOT_MAX_CONNECTOR_WORKSPACES,
-  botTelegramBots,
-  type Bot
-} from '../../../../../shared/bot-types'
-import type { BotConnector } from '../bot-connectors'
-import { RemovedGitHubOrgs } from '../github/RemovedGitHubOrgs'
-import { BotAppBrandLogo } from './BotAppBrandLogo'
 import { BotAppLogo, BotAppRow, BotAppRowButton } from './BotAppRow'
-import {
-  botAppCategoryName,
-  directAppLine,
-  type BotAppCategory,
-  type BotDirectApp
-} from './bot-app-catalog'
-
-/** A direct app as the dialog lists it, under the name it shows, and whether the bot has it. */
-export type DirectRow = { name: string; added: boolean } & (
-  | { app: Extract<BotDirectApp, { route: 'connector' }>; connector: BotConnector }
-  | {
-      app: Extract<BotDirectApp, { route: 'mcp' }>
-      /** The site or host it was added at, when not the default. */
-      tag?: string
-    }
-)
-
-function AddAnotherButton({
-  label,
-  ariaLabel,
-  onClick
-}: {
-  label: string
-  ariaLabel: string
-  onClick: () => void
-}): React.JSX.Element {
-  const labelRef = React.useRef<HTMLSpanElement>(null)
-  const [tooltipOpen, setTooltipOpen] = React.useState(false)
-  React.useLayoutEffect(() => {
-    const labelElement = labelRef.current
-    if (!tooltipOpen || !labelElement || typeof ResizeObserver === 'undefined') {
-      return
-    }
-    const observer = new ResizeObserver(() => {
-      if (labelElement.getClientRects().length > 0) {
-        setTooltipOpen(false)
-      }
-    })
-    observer.observe(labelElement)
-    return () => observer.disconnect()
-  }, [tooltipOpen])
-  return (
-    <Tooltip
-      open={tooltipOpen}
-      onOpenChange={(open) =>
-        setTooltipOpen(open && labelRef.current?.getClientRects().length === 0)
-      }
-    >
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-label={ariaLabel}
-          className="min-w-0 shrink @max-[380px]/app-row:w-6 @max-[380px]/app-row:shrink-0"
-          onClick={onClick}
-        >
-          <Plus aria-hidden className="hidden @max-[380px]/app-row:block" />
-          <span ref={labelRef} title={label} className="truncate @max-[380px]/app-row:hidden">
-            {label}
-          </span>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
-  )
-}
+import { botAppCategoryName, type BotAppCategory } from './bot-app-catalog'
 
 /** A connected row's action: the bot's Connectors tab. */
 export function ManageButton({
@@ -98,74 +22,6 @@ export function ManageButton({
     >
       <span className="truncate">{t('bots.connectors.manage', 'Manage')}</span>
     </BotAppRowButton>
-  )
-}
-
-/** A direct app: Add opens its setup; once on the bot, Manage (and, for a connector, another workspace). */
-export function DirectAppRow({
-  bot,
-  row,
-  onAdd,
-  onAnother,
-  onManage
-}: {
-  bot: Bot
-  row: DirectRow
-  onAdd: (row: DirectRow) => void
-  /** Another workspace or org for a connector the bot has. */
-  onAnother: (connector: BotConnector['id']) => void
-  onManage: (row: DirectRow) => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const connector = 'connector' in row ? row.connector : null
-  // A bot on Slack, Linear or GitHub can join another workspace or org; Google is once per bot.
-  // Telegram stops at the bots a record keeps, as the host refuses another.
-  const full =
-    connector?.id === 'telegram' && botTelegramBots(bot).length >= BOT_MAX_CONNECTOR_WORKSPACES
-  const another =
-    row.added && connector && connector.id !== 'google' && !full
-      ? connector.id === 'github'
-        ? {
-            label: t('bots.connectors.addOrg', 'Add org'),
-            aria: t('bots.connectors.addAnotherOrg', 'Add another org')
-          }
-        : {
-            label: t('bots.connectors.addWorkspace', 'Add workspace'),
-            aria: t('bots.connectors.addAnotherWorkspace', 'Add another workspace')
-          }
-      : null
-  return (
-    <>
-      <BotAppRow
-        logo={<BotAppBrandLogo app={'connector' in row ? row.connector : row.app} size="catalog" />}
-        added={row.added}
-        name={row.name}
-        tag={'tag' in row ? row.tag : undefined}
-        line={directAppLine(row.app)}
-        action={
-          row.added ? (
-            <span className="flex min-w-0 max-w-1/2 shrink items-center gap-1">
-              {another && connector ? (
-                <AddAnotherButton
-                  label={another.label}
-                  ariaLabel={another.aria}
-                  onClick={() => onAnother(connector.id)}
-                />
-              ) : null}
-              <ManageButton name={row.name} onClick={() => onManage(row)} />
-            </span>
-          ) : (
-            <BotAppRowButton
-              aria-label={t('bots.connectors.addNamed', 'Add {{name}}', { name: row.name })}
-              onClick={() => onAdd(row)}
-            >
-              {t('bots.apps.add', 'Add')}
-            </BotAppRowButton>
-          )
-        }
-      />
-      {row.added && connector?.id === 'github' ? <RemovedGitHubOrgs bot={bot} /> : null}
-    </>
   )
 }
 

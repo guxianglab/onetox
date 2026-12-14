@@ -94,8 +94,8 @@ describe('claiming a Home restored without a host', () => {
     )
   })
 
-  it("is never a paired or SSH bot's, even in a workspace this app owns", () => {
-    for (const hostId of ['runtime:env-1', 'ssh:box'] as const) {
+  it("is never a paired bot's, even in a workspace this app owns", () => {
+    for (const hostId of ['runtime:env-1', 'runtime:box'] as const) {
       expect(claims(own, hostId)).toBe(false)
     }
   })

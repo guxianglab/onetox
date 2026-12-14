@@ -1,8 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab'
-
 export type RepoBackedTaskEmptyState = {
   title: string
   description: string
@@ -10,7 +8,6 @@ export type RepoBackedTaskEmptyState = {
 
 export function getRepoBackedTaskEmptyState(
   args: {
-    provider: RepoBackedTaskEmptyStateProvider
     selectedRepoCount: number
     gitlabView?: 'issues' | 'mrs' | 'todos'
   },
@@ -25,18 +22,6 @@ export function getRepoBackedTaskEmptyState(
       description: t(
         'auto.components.taskPageEmptyState.noProjectSourcesDescription',
         'Select at least one project source so Orca knows which host/account to fetch tasks from.'
-      )
-    }
-  }
-  if (args.provider === 'github') {
-    return {
-      title: t(
-        'auto.components.taskPageEmptyState.noMatchingGitHubWorkTitle',
-        'No matching GitHub work'
-      ),
-      description: t(
-        'auto.components.taskPageEmptyState.changeQueryDescription',
-        'Change the query or clear it.'
       )
     }
   }

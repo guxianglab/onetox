@@ -6,7 +6,6 @@ import {
   createNativeChatTabOwnerSelector,
   findNativeChatTabOwnerWorktreeId
 } from '../../pane/ownership/native-chat-tab-owner'
-import { captureDirectSshMutationExpectation } from '@/runtime/hosts/ssh/ssh-mutation-expectation'
 import {
   parseExecutionHostId,
   toRuntimeExecutionHostId
@@ -42,8 +41,6 @@ type OwnerState = Pick<
   | 'runtimeEnvironments'
   | 'runtimeEnvironmentCatalogHydrated'
   | 'removedRuntimeEnvironmentIds'
-  | 'sshConnectionStates'
-  | 'sshStateByEnvironment'
   | 'activeWorktreeId'
   | 'activeWorkspaceExecutionHostId'
   | 'restoredRuntimeHostIdByWorkspaceSessionKey'
@@ -75,8 +72,6 @@ function selectNativeChatImageRouteState(state: AppState) {
 export function selectNativeChatImageOwnerState(state: AppState): OwnerState {
   return {
     ...selectNativeChatImageRouteState(state),
-    sshConnectionStates: state.sshConnectionStates,
-    sshStateByEnvironment: state.sshStateByEnvironment,
     structuredSessionLaunchDirectoryByTabId: state.structuredSessionLaunchDirectoryByTabId,
     tabsByWorktree: state.tabsByWorktree,
     unifiedTabsByWorktree: state.unifiedTabsByWorktree
@@ -121,12 +116,11 @@ export function resolveNativeChatImageRuntimeContextForOwner(
   tabId: string,
   owner: string | null
 ): NativeChatImageRuntimeContext {
-  return withSshExpectation(state, resolveNativeChatImageRouteContext(state, tabId, owner))
+  return resolveNativeChatImageRouteContext(state, tabId, owner)
 }
 
 function resolveNativeChatImageRouteContext(
-  state: Omit<RouteState, 'sshConnectionStates' | 'sshStateByEnvironment'> &
-    Pick<OwnerState, 'unifiedTabsByWorktree'>,
+  state: RouteState & Pick<OwnerState, 'unifiedTabsByWorktree'>,
   tabId: string,
   owner: string | null
 ): NativeChatImageRuntimeContext {
@@ -163,15 +157,15 @@ function resolveNativeChatImageRouteContext(
     return null
   }
   const host = parseExecutionHostId(authority?.at ?? executionHostId)
-  // Why: an `ssh:` host is served only through its paired server; without one there is no route.
-  if (!host || (host.kind === 'ssh' && !route.runtimeEnvironmentId)) {
+  if (!host) {
     return null
   }
   const context: RuntimeFileOperationArgs = {
     target: stableTargetForRoute(route.runtimeEnvironmentId),
     worktreeId: owner,
     worktreePath,
-    expectedExecutionHostId: host.kind === 'ssh' ? host.id : 'local'
+    // Paired-server hosts no longer exist; only this machine's and SSH ids are expected here.
+    expectedExecutionHostId: host.kind === 'runtime' ? undefined : host.id
   }
   if (route.runtimeEnvironmentId) {
     const environment = state.runtimeEnvironments.find(
@@ -179,26 +173,6 @@ function resolveNativeChatImageRouteContext(
     )
     context.expectedEnvironmentPairingRevision =
       environment?.pairingRevision ?? environment?.createdAt
-  }
-  return context
-}
-
-function withSshExpectation(
-  state: Pick<OwnerState, 'sshConnectionStates' | 'sshStateByEnvironment'>,
-  context: NativeChatImageRuntimeContext
-): NativeChatImageRuntimeContext {
-  const host = parseExecutionHostId(context?.expectedExecutionHostId)
-  if (context && host?.kind === 'ssh') {
-    try {
-      const expectation = captureDirectSshMutationExpectation(
-        state,
-        host.targetId,
-        context.target.kind === 'environment' ? context.target.environmentId : null
-      )
-      return { ...context, ...expectation }
-    } catch {
-      return null
-    }
   }
   return context
 }
@@ -245,8 +219,7 @@ export function createNativeChatImageRuntimeContextSelector(tabId: string) {
         ownerState.owner
       )
     }
-    const resolved = withSshExpectation(state, baseRoute)
-    context = shallow(context, resolved) ? context : resolved
+    context = shallow(context, baseRoute) ? context : baseRoute
     return context
   }
 }

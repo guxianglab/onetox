@@ -1,7 +1,6 @@
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import type { NotificationSettings } from '../notifications/notification-settings-types'
-import type { VoiceSettings } from '../speech/speech-types'
 import { DEFAULT_TERMINAL_FONT_WEIGHT_BOLD } from '../terminal/appearance/terminal-fonts'
 import { getDefaultTerminalQuickCommands } from '../terminal/quick-commands/terminal-quick-commands'
 import { TASK_PROVIDERS } from '../work-items/task-providers'
@@ -36,7 +35,6 @@ export function buildDefaultSettings(args: {
   terminalInactivePaneOpacity: number
   terminalRightClickToPaste: boolean
   notifications: NotificationSettings
-  voice: VoiceSettings
 }): GlobalSettings {
   return {
     workspaceDir: args.workspaceDir,
@@ -143,7 +141,6 @@ export function buildDefaultSettings(args: {
     // Default OSC52 supports Zellij/tmux/nvim with queries disabled and capped writes; the stamp migrates persisted false once in both Electron and web localStorage stores.
     terminalAllowOsc52Clipboard: true,
     terminalAllowOsc52ClipboardDefaultedOnForAllUsers: true,
-    claudeAgentTeamsMode: 'off',
     terminalScrollbackRows: DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT,
     httpProxyUrl: '',
     httpProxyBypassRules: '',
@@ -260,18 +257,13 @@ export function buildDefaultSettings(args: {
     skipCodexRateLimitResetConfirm: false,
     skipClaudeRateLimitResetConfirm: false,
     defaultTaskViewPreset: 'all',
-    defaultTaskSource: 'github',
+    defaultTaskSource: 'gitlab',
     visibleTaskProviders: [...TASK_PROVIDERS],
     visibleTaskProvidersDefaultedForJira: true,
     defaultRepoSelection: null,
     defaultLinearTeamSelection: null,
     opencodeSessionCookie: '',
     opencodeWorkspaceId: '',
-    minimaxGroupId: '',
-    minimaxUsageModels: 'general',
-    minimaxEndpoint: 'overseas',
-    zcodePlanSite: 'zai',
-    geminiCliOAuthEnabled: false,
     claudeOAuthUsageEnabled: true,
     agentCmdOverrides: {},
     // Arguments hold only the user's own text; the permission flag comes from the choice below.
@@ -282,7 +274,6 @@ export function buildDefaultSettings(args: {
     agentPermissionDefault: 'full-access',
     agentPermissionOverrides: {},
     agentStatusHooksEnabled: true,
-    claudeSubagentNavigationEnabled: true,
     agentWorkspaceTrustEnabled: true,
     agentWorkspaceTrustExistingReposMigrated: true,
     codexTerminalServerIsolation: true,
@@ -314,11 +305,8 @@ export function buildDefaultSettings(args: {
     // Why: null keeps Automatic host selection (follow active workspace) until the user pins a default host.
     defaultWorktreeHostId: null,
     // Why: hydrate a stable empty shape so renderer optional-chained reads never hit undefined.
-    githubProjects: { pinned: [], recent: [], lastViewByProject: {}, activeProject: null },
     // Why: keep agent/model maps empty so first use follows the default agent's model, not a frozen stale choice.
     commitMessageAi: getDefaultCommitMessageAiSettings(),
-    sourceControlAi: getDefaultSourceControlAiSettings(),
-    voice: args.voice,
-    voiceDictationModeDefaultedToAuto: true
+    sourceControlAi: getDefaultSourceControlAiSettings()
   }
 }

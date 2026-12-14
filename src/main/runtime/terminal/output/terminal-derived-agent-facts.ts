@@ -1,4 +1,4 @@
-import { RuntimeCommandCodeCompletion } from './terminal-command-code-completion'
+import { OrcaRuntimeWithApplyObservedPtyTitle } from './terminal-title-application'
 
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 
@@ -29,7 +29,7 @@ const PROGRAM_STATUS_CHILD_HOLD_LAPSE_MS =
   AGENT_STATUS_STALE_AFTER_MS - PROGRAM_STATUS_LEASE_RENEWAL_MS
 const findOsc7PrefixCarry = createTrailingMarkerPrefixFinder(OSC7_PREFIX)
 
-export abstract class OrcaRuntimeWithCreateTerminalSideEffectCommandCodeDetector extends RuntimeCommandCodeCompletion {
+export abstract class OrcaRuntimeWithCreateTerminalSideEffectCommandCodeDetector extends OrcaRuntimeWithApplyObservedPtyTitle {
   /** Each live OSC 7501 program's latest row payload; renewed while its PTY keeps a live facet. */
   private readonly liveProgramStatusPayloadByPtyId = new Map<
     string,

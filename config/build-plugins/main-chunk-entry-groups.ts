@@ -5,13 +5,11 @@ import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
 export const UNPACKED_MAIN_WORKER_ENTRY_NAMES = [
   'daemon-entry',
   'daemon-relay-entry',
-  'session-scanner-service-entry',
   'wsl-transcript-fs-process-entry',
   'foreign-sqlite-reader-entry',
   'agent-identity-worker-entry',
   'bots-db-worker-entry',
   'orchestration-reader-entry',
-  'session-search-worker-entry',
   'journal-sql-worker-entry',
   'journal-sql-reader-entry',
   'plugin-host-entry',
@@ -48,14 +46,11 @@ export const LIGHTWEIGHT_WORKER_ENTRY_NAMES = [
   'cdp-screenshot-stitch-worker-entry'
 ] as const
 
-export const WATCHDOG_WORKER_ENTRY_NAMES = ['main-thread-hang-watchdog-entry'] as const
+export const WATCHDOG_WORKER_ENTRY_NAMES = [] as const
 
 // Isolate session-scanner and session-search workers from mega CLI/daemon/worker startup bundles
 // so each V8 isolate loads only transcript/search code instead of ~4.5 MB of unrelated modules.
-export const SESSION_SCANNER_WORKER_ENTRY_NAMES = [
-  'session-scanner-service-entry',
-  'session-search-worker-entry'
-] as const
+export const SESSION_SCANNER_WORKER_ENTRY_NAMES = [] as const
 
 // Isolate Zod-free unpacked/packed workers from mega CLI/daemon/worker startup bundles
 // so each V8 isolate stays small instead of loading ~4.5 MB of unrelated modules (~35 MB V8 heap).
@@ -64,14 +59,9 @@ export const ZOD_FREE_WORKER_ENTRY_NAMES = [
   'orchestration-reader-entry',
   'worktree-catalog-worker-entry',
   'profile-state-writer-worker-entry',
-  'codex-project-trust-worker-entry',
-  'codex-history-disk-usage-worker-entry',
-  'codex-rollout-history-references-worker-entry',
   'computer-sidecar',
-  'github-cache-writer-worker-entry',
   'parcel-watcher-process-entry',
-  'wsl-transcript-fs-process-entry',
-  'stt-worker'
+  'wsl-transcript-fs-process-entry'
 ] as const
 
 // Small Zod-using workers isolated from journal/markdown/CLI/daemon startup bundles.
@@ -84,11 +74,10 @@ export const ZOD_LIGHT_WORKER_ENTRY_NAMES = [
 export const PACKED_LAZY_CHUNK_PREFIX = 'main-lazy-'
 
 export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }[] = [
-  { chunk: `${PACKED_LAZY_CHUNK_PREFIX}pdf`, pattern: /\/node_modules\/pdfjs-dist\// },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}agents`,
     pattern:
-      /\/src\/(?:main|shared)\/(?:native-chat|claude|claude-accounts|codex|antigravity|copilot|cursor|droid|grok|hermes|opencode|pi|agent-session|agent-accounts|agent-hooks|agent-launch|agent-status)\//
+      /\/src\/(?:main|shared)\/(?:native-chat|opencode|opencode2|dsh|agent-session|agent-accounts|agent-hooks|agent-launch|agent-status)\//
   },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}bots`,
@@ -96,8 +85,7 @@ export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }
   },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}integrations`,
-    pattern:
-      /\/src\/(?:main|shared)\/(?:linear|jira|github|gitlab|google|slack|mcp-servers|connectors)\//
+    pattern: /\/src\/(?:main|shared)\/(?:gitlab|mcp-servers|connectors|lark)\//
   },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}browser`,
@@ -108,13 +96,8 @@ export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }
     pattern: /\/src\/(?:main|shared)\/(?:plugins|skills)\//
   },
   {
-    chunk: `${PACKED_LAZY_CHUNK_PREFIX}vault-usage`,
-    pattern: /\/src\/(?:main|shared)\/(?:ai-vault|ai-vault-search|usage|speech|rate-limits)\//
-  },
-  {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}remote`,
-    pattern:
-      /\/src\/(?:main|shared)\/(?:ssh|wsl|orcad|managed-server|remote-runtime|mobile|ports|serve)\//
+    pattern: /\/src\/(?:main|shared)\/(?:orcad|remote-runtime|ports|serve)\//
   },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}workspace`,
@@ -154,7 +137,6 @@ export const MAIN_CHUNK_TIERS: readonly { name: string; priority: number }[] = [
   { name: 'packed-worker-light', priority: 32 },
   { name: 'packed-worker-watchdog', priority: 31.5 },
   { name: 'packed-worker-zodfree', priority: 31 },
-  { name: 'packed-workers-pdf', priority: 30 },
   { name: 'packed-workers-startup', priority: 28 },
   { name: 'packed-workers', priority: 25 },
   { name: 'packed-backend-bootstrap', priority: 24.6 },

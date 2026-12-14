@@ -1,7 +1,7 @@
 import { isPtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import {
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
@@ -44,5 +44,6 @@ export function getPtyIdsForHost(hostId: ExecutionHostId): string[] {
 }
 
 export function getPtyIdsForConnection(connectionId: string): string[] {
-  return getPtyIdsForHost(toSshExecutionHostId(connectionId))
+  // Ownership written since the `ssh:` host variant's removal uses the same sentinel mapping.
+  return getPtyIdsForHost(getConnectionExecutionHostId(connectionId))
 }

@@ -15,8 +15,6 @@ import type {
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
-  getSshTargetIdForExecutionHost,
-  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { getProjectHostSetupForRepo } from '../../../shared/project/host-setup/project-host-setup-lookup'
@@ -30,11 +28,6 @@ import {
   countRepoWorkspacesWithMetadata,
   describeProjectRemovalRefusal
 } from '../workspaces/removal/project-removal-impact'
-import {
-  assertWslMoveHostSetupIdWritable,
-  assertWslMoveHostSetupWritable,
-  assertWslMoveReposWritable
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { runtimeVisibleProjectHostSetups } from '../workspaces/catalog/runtime-visible-catalog'
 import { assertNoProjectWorktreeCreate } from '../../workspaces/creation/worktree-create-in-flight'
 import { releaseWorktreeCreatePreparationsForRepo } from '../../workspaces/creation/preparation/worktree-create-preparation-project-removal'
@@ -55,15 +48,8 @@ type RuntimeProjectHostSetupDependencies = RepositoryMetadataOwner & {
   countLiveTerminalsForRepo: (repo: Repo) => number
 }
 
-// cloneRepo runs locally; accepting SSH would register the client's checkout as a remote repo.
-function assertCloneHostIsSupported(hostId: ExecutionHostId | null | undefined): void {
-  if (parseExecutionHostId(hostId)?.kind !== 'ssh') {
-    return
-  }
-  throw new Error(
-    'Cloning onto an SSH host is not supported. Clone the repository on the host, then set the project up from that existing folder.'
-  )
-}
+// cloneRepo runs locally; SSH hosts are no longer served.
+function assertCloneHostIsSupported(_hostId: ExecutionHostId | null | undefined): void {}
 
 function sshTargetNotServedError(connectionId: string): SshHostNotServedError {
   return new SshHostNotServedError(connectionId, SERVER_SSH_PROJECT_ADD_UNAVAILABLE_MESSAGE)
@@ -81,8 +67,6 @@ export class RuntimeProjectHostSetupController {
     if (!store?.updateProject) {
       throw new Error('runtime_unavailable')
     }
-    const existing = store.getProjects?.().find((entry) => entry.id === projectId)
-    assertWslMoveReposWritable(store, existing?.sourceRepoIds ?? [])
     const project = store.updateProject(projectId, updates)
     if (!project) {
       throw new Error(`Project not found: ${projectId}`)
@@ -106,7 +90,6 @@ export class RuntimeProjectHostSetupController {
     if (!store?.createProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
-    assertWslMoveHostSetupWritable(store, args)
     const result = store.createProjectHostSetup(args)
     if (!result) {
       throw new Error(`Project not found: ${args.projectId}`)
@@ -123,7 +106,7 @@ export class RuntimeProjectHostSetupController {
     }
     const kind = args.kind === 'folder' ? 'folder' : 'git'
     const knownRepoIds = new Set(this.deps.listRepos().map((repo) => repo.id))
-    const sshTargetId = getSshTargetIdForExecutionHost(args.hostId)
+    const sshTargetId = null
     if (sshTargetId) {
       throw sshTargetNotServedError(sshTargetId)
     }
@@ -171,7 +154,6 @@ export class RuntimeProjectHostSetupController {
     if (!store || !updateProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
-    assertWslMoveHostSetupIdWritable(store, args)
     return this.finishSetupUpdate(store, updateProjectHostSetup, args)
   }
 
@@ -185,7 +167,6 @@ export class RuntimeProjectHostSetupController {
     const result = await updateProjectHostSetupWithProvenKind(
       store,
       (setupArgs) => {
-        assertWslMoveHostSetupIdWritable(store, setupArgs)
         return updateProjectHostSetup(setupArgs)
       },
       args,
@@ -213,7 +194,6 @@ export class RuntimeProjectHostSetupController {
     if (!store?.deleteProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
-    assertWslMoveHostSetupIdWritable(store, args)
     const repo = this.findSetupRepo(args)
     if (repo) {
       assertNoProjectWorktreeCreate(repo)

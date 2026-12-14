@@ -3,13 +3,11 @@ import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owne
 import { getRemoteRuntimePtyEnvironmentId } from '@/runtime/hosted-terminals/identity/remote-runtime-pty-owner'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import {
-  getConnectionExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import { parseAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import {
@@ -245,10 +243,10 @@ export function resolveActivityExecutionHostId(
     return toRuntimeExecutionHostId(runtimeEnvironmentId)
   }
   if (entry.connectionId !== undefined) {
-    return getConnectionExecutionHostId(entry.connectionId)
+    return LOCAL_EXECUTION_HOST_ID
   }
-  const connectionId = parseAppSshPtyId(terminalPtyId ?? '')?.connectionId
-  return connectionId ? toSshExecutionHostId(connectionId) : undefined
+  // Legacy `app-ssh:` ptys name targets this build no longer serves; no host evidence is the fail-closed answer.
+  return undefined
 }
 
 export function resolveActivityEventOwner(

@@ -6,20 +6,14 @@ import {
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type * as ids from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import { resolveNativeChatTranscriptAgent } from '../../../../shared/native-chat/native-chat-agent-support'
-import { resolveSessionFilePath, type ResolveSessionFileOptions } from '../../session-file-resolver'
+import type { ResolveSessionFileOptions } from '../../session-file-resolver'
 import { readOpenCodeNativeChatTranscriptFull } from '../../transcript-history/opencode/transcript-opencode'
-import { prepareHermesImport } from './journal-hermes-import'
-import { prepareAntigravityImport } from './journal-antigravity-import'
-import { prepareDroidImport } from './journal-droid-import'
-import { prepareKimiImport } from './journal-kimi-import'
 import { prepareDshImport } from './journal-dsh-import'
 import { replacementItems } from './journal-replacement-items'
-import { decodeJsonlReplacementItems } from './journal-jsonl-import'
 import {
   LEGACY_IMPORT_BLOCK_LIMITS,
   MAX_LEGACY_IMPORT_RETAINED_BYTES
 } from './journal-transcript-import-limits'
-import { createPiTranscriptCollector } from './journal-pi-active-branch'
 import type { JournalReplacementItem } from '../context-epochs/journal-epoch-replacement'
 import type { JournalPayloadLimits } from '../item-lifecycle/journal-payload-bounds'
 import type { AgentSessionJournal } from '../journal-store'
@@ -89,60 +83,14 @@ export async function prepareLegacyTranscriptImport(input: {
 }): Promise<PreparedLegacyImport> {
   const options = input.options ?? {}
   const limits = options.limits ?? LEGACY_IMPORT_BLOCK_LIMITS
-  // OMP retained Pi's format, so its decoder also reads Pi sessions.
-  if (input.agent === 'hermes') {
-    return prepareHermesImport(input.sessionId, options, limits, MAX_LEGACY_IMPORT_RETAINED_BYTES)
-  }
-  if (input.agent === 'antigravity') {
-    return prepareAntigravityImport(
-      input.sessionId,
-      options,
-      limits,
-      MAX_LEGACY_IMPORT_RETAINED_BYTES
-    )
-  }
-  if (input.agent === 'kimi') {
-    return prepareKimiImport(input.sessionId, options, limits, MAX_LEGACY_IMPORT_RETAINED_BYTES)
-  }
-  if (input.agent === 'droid') {
-    return prepareDroidImport(input.sessionId, options, limits, MAX_LEGACY_IMPORT_RETAINED_BYTES)
-  }
   if (input.agent === 'dsh') {
     return prepareDshImport(input.sessionId, options, limits, MAX_LEGACY_IMPORT_RETAINED_BYTES)
   }
-  const transcriptAgent =
-    input.agent === 'pi' ? 'omp' : resolveNativeChatTranscriptAgent(input.agent)
+  const transcriptAgent = resolveNativeChatTranscriptAgent(input.agent)
   if (!transcriptAgent) {
     return { ok: false, error: `Unsupported agent for journal import: ${input.agent}` }
   }
-  if (transcriptAgent === 'opencode') {
-    return prepareOpenCodeImport({ ...input, limits })
-  }
-  const filePath =
-    options.filePath ?? (await resolveSessionFilePath(input.agent, input.sessionId, options))
-  if (!filePath) {
-    return { ok: false, error: `No transcript found for ${input.agent} session ${input.sessionId}` }
-  }
-
-  try {
-    const { items, sourceEmpty, forkTipItemIds } = await decodeJsonlReplacementItems({
-      filePath,
-      transcriptAgent,
-      agent: input.agent,
-      sessionId: input.sessionId,
-      source: options.source,
-      codexSessionsDirs: options.source?.conversationStore
-        ? [options.source.conversationStore]
-        : options.codexSessionsDirs,
-      signal: options.signal,
-      decodedMessageIdentities: options.decodedMessageIdentities,
-      limits,
-      createCollector: input.agent === 'pi' ? createPiTranscriptCollector : undefined
-    })
-    return { ok: true, items, sourceEmpty, forkTipItemIds }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err), cause: err }
-  }
+  return prepareOpenCodeImport({ ...input, limits })
 }
 
 // OpenCode database message IDs are stable; reuse the existing transcript reader.

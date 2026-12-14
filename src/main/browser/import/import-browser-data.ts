@@ -11,11 +11,7 @@ import {
   selectBrowserProfile
 } from '../cookies/sources/browser-cookie-detection'
 import { isSafeBrowserProfileDirectory } from '../cookies/sources/browser-cookie-source-profiles'
-import {
-  importCookiesCategory,
-  importHistoryCategory,
-  importPasswordsCategory
-} from './browser-data-import-categories'
+import { importCookiesCategory, importHistoryCategory } from './browser-data-import-categories'
 
 const inFlightImports = new Set<string>()
 
@@ -39,8 +35,8 @@ export async function importBrowserDataFromBrowser(
     signal?: AbortSignal
   }
 ): Promise<BrowserDataImportResult> {
-  const { passwords, cookies, history, extensions } = request.categories
-  if (!passwords && !cookies && !history && !extensions) {
+  const { cookies, history, extensions } = request.categories
+  if (!cookies && !history && !extensions) {
     return { ok: false, reason: 'Select at least one data category to import.' }
   }
   if (request.browserProfile && !isSafeBrowserProfileDirectory(request.browserProfile)) {
@@ -96,32 +92,10 @@ export async function importBrowserDataFromBrowser(
 
     const categories: BrowserDataImportCategoryResults = {}
 
-    const passwordsAndCookies = (async () => {
-      if (passwords) {
-        categories.passwords = await runIsolated(
-          () => importPasswordsCategory(browser, request.profileId, getSharedKey, deps.signal),
-          (error) => ({
-            status: 'error',
-            imported: 0,
-            duplicates: 0,
-            conflicts: 0,
-            invalid: 0,
-            undecryptable: 0,
-            error
-          })
-        )
-      }
+    const cookiesTask = (async () => {
       if (cookies) {
         categories.cookies = await runIsolated(
-          () =>
-            importCookiesCategory(
-              browser,
-              request.profileId,
-              request.sshTargetId,
-              deps.isRegisteredSshTarget,
-              getSharedKey,
-              deps.signal
-            ),
+          () => importCookiesCategory(browser, request.profileId, getSharedKey, deps.signal),
           (error) => ({ status: 'error', importedCookies: 0, skippedCookies: 0, error })
         )
       }
@@ -144,7 +118,7 @@ export async function importBrowserDataFromBrowser(
             return importBrowserExtensionsFromProfile(browser, request.profileId, {
               renderer: deps.renderer,
               signal: deps.signal,
-              waitBeforePrompt: passwordsAndCookies
+              waitBeforePrompt: cookiesTask
             })
           },
           (error) => ({
@@ -160,7 +134,7 @@ export async function importBrowserDataFromBrowser(
         })
       : Promise.resolve()
 
-    await Promise.all([passwordsAndCookies, historyTask, extensionsTask])
+    await Promise.all([cookiesTask, historyTask, extensionsTask])
 
     return {
       ok: true,

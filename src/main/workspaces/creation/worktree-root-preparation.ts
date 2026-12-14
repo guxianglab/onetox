@@ -12,7 +12,6 @@ import {
 } from '../../ipc/worktrees/paths/worktree-logic'
 import { getWorktreeMirrorDistro } from '../execution-host/project-runtime-git-options'
 import type { ProjectRuntimeResolutionStore } from '../execution-host/local-project-runtime-resolution'
-import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 
 // Match create's mirror-distro resolution so root preparation cannot target a different directory.
 type WorktreeRootPreparationSettings = Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'> &
@@ -43,15 +42,12 @@ export async function prepareLocalWorktreeRootForRepo(
   }
 }
 
-/** A settings edit is no act on every repo's WSL distro: stopped ones are skipped (E9). */
+/** A settings edit prepares every local repo's worktree root. */
 export async function prepareLocalWorktreeRootsForRepos(
   store: WorktreeRootPreparationStore
 ): Promise<void> {
   await Promise.all(
     store.getRepos().map(async (repo) => {
-      if (await blockedWslDistroForPath(repo.path, getWorktreeMirrorDistro(store, repo))) {
-        return
-      }
       await prepareLocalWorktreeRootForRepo(store, repo)
     })
   )

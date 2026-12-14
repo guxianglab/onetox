@@ -5,8 +5,6 @@
  */
 import { readFile, realpath, stat } from 'node:fs/promises'
 import { join, resolve, win32 } from 'node:path'
-import { parseWslUncPath, toWindowsWslUncPath } from '../../../../shared/file-access/wsl-paths'
-import { wslDrivePathUnderRoots } from '../../../wsl/filesystem/wsl-automount-roots'
 
 // Git keeps these per worktree; everything else under the git dir (`hooks/`, `info/`, `objects/`,
 // `refs/`, `config`, `packed-refs`, …) lives in the common dir, which only real Git resolves.
@@ -23,12 +21,12 @@ const PER_WORKTREE_ENTRIES: ReadonlySet<string> = new Set([
 export async function readWorktreeGitPath(
   worktreePath: string,
   relativePath: string,
-  automountRoots: readonly string[]
+  _automountRoots: readonly string[]
 ): Promise<string | null> {
   if (!PER_WORKTREE_ENTRIES.has(relativePath.split('/')[0] ?? '')) {
     return null
   }
-  const gitdir = await readGitDir(worktreePath, automountRoots)
+  const gitdir = await readGitDir(worktreePath)
   // A stale or pruned link: real Git reports it, where a write here would recreate half of it.
   if (!gitdir || !(await directoryExists(gitdir))) {
     return null
@@ -38,10 +36,7 @@ export async function readWorktreeGitPath(
   return joinPath(gitdir, ...relativePath.split('/'))
 }
 
-async function readGitDir(
-  worktreePath: string,
-  automountRoots: readonly string[]
-): Promise<string | null> {
+async function readGitDir(worktreePath: string): Promise<string | null> {
   const dotGit = join(worktreePath, '.git')
   let link: string
   try {
@@ -61,21 +56,15 @@ async function readGitDir(
   if (/^[\\/]{2}/.test(link)) {
     return resolve(worktreePath, link)
   }
-  if (!/^[\\/]/.test(link)) {
-    // Git resolves a relative link from the physical checkout, so `..` leaves a symlink's target.
-    // Try the path as opened first so a subst or mapped drive keeps its letter.
-    const logical = resolve(worktreePath, link)
-    return (await directoryExists(logical))
-      ? logical
-      : resolve(await realpath(worktreePath).catch(() => worktreePath), link)
+  if (/^[\\/]/.test(link)) {
+    return null
   }
-  // WSL Git wrote the distro's view: a drive under its mount root, or a folder inside the distro.
-  const drive = wslDrivePathUnderRoots(link, automountRoots)
-  if (drive) {
-    return drive
-  }
-  const distro = parseWslUncPath(worktreePath)?.distro
-  return distro ? toWindowsWslUncPath(link, distro) : null
+  // Git resolves a relative link from the physical checkout, so `..` leaves a symlink's target.
+  // Try the path as opened first so a subst or mapped drive keeps its letter.
+  const logical = resolve(worktreePath, link)
+  return (await directoryExists(logical))
+    ? logical
+    : resolve(await realpath(worktreePath).catch(() => worktreePath), link)
 }
 
 async function directoryExists(path: string): Promise<boolean> {

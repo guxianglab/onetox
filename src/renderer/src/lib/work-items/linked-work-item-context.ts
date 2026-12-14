@@ -57,7 +57,7 @@ function formatDraftContextBlock(value: string): string {
 }
 
 export type LinearLaunchContextArgs = {
-  provider?: TaskProvider
+  provider?: string
   identifier: string | undefined
   title?: string
   url?: string
@@ -66,18 +66,14 @@ export type LinearLaunchContextArgs = {
 function isLinearWorkItemReference(
   args:
     | {
-        provider?: TaskProvider
+        provider?: string
         linearIdentifier?: string
         linkedContext?: LinkedWorkItemContext
       }
     | null
     | undefined
 ): boolean {
-  return (
-    args?.provider === 'linear' ||
-    Boolean(args?.linearIdentifier?.trim()) ||
-    args?.linkedContext?.provider === 'linear'
-  )
+  return Boolean(args?.linearIdentifier?.trim())
 }
 
 // Linear prose is untrusted; terminal drafts carry only the selected issue’s stable identity/link fields.
@@ -173,7 +169,7 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
   linkedWorkItem:
     | (Pick<
         {
-          provider?: TaskProvider
+          provider?: string
           number: number
           url: string
           title?: string

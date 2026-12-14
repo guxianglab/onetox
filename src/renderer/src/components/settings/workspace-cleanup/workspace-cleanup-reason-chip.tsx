@@ -8,7 +8,6 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { getReviewStateTone } from '@/components/github/review-state-presentation'
 import {
   WorkspaceCleanupMetadataChip,
   WorkspaceCleanupMetadataText
@@ -24,6 +23,10 @@ const REASON_ICONS: Record<WorkspaceCleanupRuleReason, LucideIcon> = {
   'automation-run': CalendarClock,
   'orchestration-worker': Network
 }
+
+// Merged keeps its review tone; the shared review-state presentation went with the GitHub integration.
+const MERGED_TONE_CLASS_NAME =
+  'border-review-merged-surface/30 bg-review-merged-surface/10 text-review-merged dark:text-review-merged-dark'
 
 /** The rule that removes, or would remove, a workspace. */
 export function WorkspaceCleanupReasonChip({
@@ -62,7 +65,7 @@ export function WorkspaceCleanupReasonChip({
       icon={REASON_ICONS[reason] ?? Clock}
       label={label}
       value={label}
-      toneClassName={reason === 'merged' ? getReviewStateTone('merged') : undefined}
+      toneClassName={reason === 'merged' ? MERGED_TONE_CLASS_NAME : undefined}
       wrap={wrap}
     />
   )

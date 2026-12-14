@@ -54,7 +54,14 @@ const after = {
 }
 const paired = { kind: 'runtime-paired', grants: [] } as const
 const person = [ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY]
-// What each transport stamps; none of it comes from request params.
+const phone: RpcDispatchStreamingOptions = {
+  callerScope: { kind: 'mobile' },
+  pairedDeviceId: 'phone-1',
+  clientKind: 'mobile'
+}
+// What each transport stamps; none of it comes from request params. A phone is refused at the
+// transport stage (`forbidden`) before any setting handler runs; the rest reach the handler,
+// which answers `invalid_argument`.
 const refused: Record<string, RpcDispatchStreamingOptions> = {
   "this host's own orca CLI": {},
   'the orca CLI over a desktop pairing': {
@@ -75,8 +82,7 @@ const refused: Record<string, RpcDispatchStreamingOptions> = {
     callerScope: { ...paired, browser: true },
     pairedDeviceId: 'browser-1',
     clientCapabilities: person
-  },
-  'a phone': { callerScope: { kind: 'mobile' }, pairedDeviceId: 'phone-1', clientKind: 'mobile' }
+  }
 }
 
 it('lets only a person at a paired desktop app change the settings that limit agents', async () => {
@@ -110,6 +116,13 @@ it('lets only a person at a paired desktop app change the settings that limit ag
         `${who} writing ${key}`
       ).resolves.toMatchObject({ ok: false, error: { code: 'invalid_argument' } })
     }
+  }
+  // A phone is refused at the transport stage before any setting handler runs.
+  for (const [key, value] of Object.entries(after)) {
+    await expect(update(phone, { [key]: value }), `a phone writing ${key}`).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'forbidden' }
+    })
   }
   expect(persisted()).toEqual(before)
 
@@ -146,6 +159,11 @@ it('lets an agent approve worker prompts only after a person at a paired desktop
       error: { code: 'invalid_argument' }
     })
   }
+  // A phone is refused at the transport stage before any setting handler runs.
+  await expect(update(phone), 'a phone').resolves.toMatchObject({
+    ok: false,
+    error: { code: 'forbidden' }
+  })
   expect(runtime.coordinatorApprovalsEnabled()).toBe(false)
 
   await expect(
@@ -177,18 +195,19 @@ it('withholds skill publishing on a host with no skill service', async () => {
 it('blocks mobile, plugin, and agent RPC callers from writing pausedAccounts while allowing desktop', async () => {
   const store = createSqliteTestStore(Store, { dataFile: join(directory, 'state.json') })
   const runtime = new OrcaRuntimeService(store)
+  // `antigravity` is the retained automatic-switch provider in this build.
   const update = (options: RpcDispatchStreamingOptions) =>
     new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS }).dispatch(
       {
         id: 'settings',
         authToken: 'test',
         method: 'settings.update',
-        params: { pausedAccounts: { claude: ['c1'] } }
+        params: { pausedAccounts: { antigravity: ['a1'] } }
       },
       options
     )
   const blocked: Record<string, RpcDispatchStreamingOptions> = {
-    mobile: { callerScope: { kind: 'mobile' }, pairedDeviceId: 'phone-1', clientKind: 'mobile' },
+    mobile: phone,
     agent: {
       callerScope: paired,
       pairedDeviceId: 'desktop-1',
@@ -209,9 +228,9 @@ it('blocks mobile, plugin, and agent RPC callers from writing pausedAccounts whi
     update({ callerScope: paired, pairedDeviceId: 'desktop-1', clientCapabilities: person })
   ).resolves.toMatchObject({
     ok: true,
-    result: { settings: { pausedAccounts: { claude: ['c1'] } } }
+    result: { settings: { pausedAccounts: { antigravity: ['a1'] } } }
   })
-  expect(store.getSettings().pausedAccounts).toEqual({ claude: ['c1'] })
+  expect(store.getSettings().pausedAccounts).toEqual({ antigravity: ['a1'] })
 })
 
 it('lets a person, but no agent or plugin, change which server receives the Gitea token', async () => {

@@ -76,10 +76,10 @@ const repoBase = {
 let main: TabsDrawnFromMain | undefined
 
 // The same worktree id on this computer and on an SSH host, each with a note.
-async function createStore(activeHostId: 'local' | 'ssh:box') {
+async function createStore(activeHostId: 'local' | 'runtime:box') {
   const repos: Repo[] = [
     { ...repoBase, executionHostId: 'local' },
-    { ...repoBase, connectionId: 'box', executionHostId: 'ssh:box' }
+    { ...repoBase, connectionId: 'box', executionHostId: 'runtime:box' }
   ]
   const store = createTestStore()
   store.setState({
@@ -87,7 +87,7 @@ async function createStore(activeHostId: 'local' | 'ssh:box') {
     activeWorkspaceExecutionHostId: activeHostId,
     repos,
     worktreesByRepo: {
-      [REPO]: [worktree('local', [note('l1')]), worktree('ssh:box', [note('s1')])]
+      [REPO]: [worktree('local', [note('l1')]), worktree('runtime:box', [note('s1')])]
     }
   })
   main = await drawTabsFromMain(store)
@@ -155,7 +155,7 @@ describe('Send review notes shortcut', () => {
     await press(store)
     const [local] = changesFiles(store)
 
-    store.setState({ activeWorkspaceExecutionHostId: 'ssh:box' })
+    store.setState({ activeWorkspaceExecutionHostId: 'runtime:box' })
     await press(store)
 
     const files = changesFiles(store)

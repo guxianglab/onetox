@@ -6,7 +6,17 @@ import { getMainHttpClient } from '../../network/http-client'
 import { hourlyLookup } from '../../node-runtime/managed-runtime-latest-release'
 import { isMuslHost } from '../../node-runtime/linux-libc-probe'
 
-const REGISTRY_URL = 'https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json'
+// Enterprise hard-slim build: the registry comes only from an explicitly configured intranet
+// mirror. ONETOX_ACP_REGISTRY_URL holds the registry.json URL; unset, managed ACP installs
+// fail with an honest error telling deployments to configure their mirror or ship preinstalled
+// runtimes, and the public CDN is never contacted.
+function registryUrl(): string {
+  const configured = process.env.ONETOX_ACP_REGISTRY_URL?.trim() ?? ''
+  if (!configured) {
+    throw new Error('no ACP registry configured (ONETOX_ACP_REGISTRY_URL)')
+  }
+  return configured
+}
 
 const binaryTargetSchema = lazyZodSchema(() =>
   z.object({
@@ -35,7 +45,7 @@ export type AcpRegistryBinaryTarget = z.infer<typeof binaryTargetSchema>
 const registrySchema = lazyZodSchema(() => z.object({ agents: z.array(z.unknown()) }))
 
 async function fetchRegistry(signal?: AbortSignal): Promise<ReadonlyMap<string, AcpRegistryAgent>> {
-  const response = await getMainHttpClient().fetch(REGISTRY_URL, { signal })
+  const response = await getMainHttpClient().fetch(registryUrl(), { signal })
   if (!response.ok) {
     await response.body?.cancel().catch(() => undefined)
     throw new Error(`ACP Registry lookup failed (${response.status})`)

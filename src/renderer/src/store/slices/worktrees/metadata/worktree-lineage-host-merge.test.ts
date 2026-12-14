@@ -18,7 +18,7 @@ function makeRepo(id: string, hostId?: 'local'): Repo {
 function makeWorktree(
   id: string,
   repoId: string,
-  hostId?: 'local' | 'ssh:remote'
+  hostId?: 'local' | 'runtime:remote'
 ): DetectedWorktree {
   return {
     id,
@@ -79,14 +79,14 @@ describe('worktree-lineage-host-merge', () => {
           source: 'git' as const,
           worktrees: [
             makeWorktree('repo-1::/tmp/dup', 'repo-1'),
-            makeWorktree('repo-1::/tmp/dup', 'repo-1', 'ssh:remote')
+            makeWorktree('repo-1::/tmp/dup', 'repo-1', 'runtime:remote')
           ]
         },
         'repo-remote': {
           repoId: 'repo-remote',
           authoritative: true,
           source: 'git' as const,
-          worktrees: [makeWorktree('repo-remote::/tmp/wt-remote', 'repo-remote', 'ssh:remote')]
+          worktrees: [makeWorktree('repo-remote::/tmp/wt-remote', 'repo-remote', 'runtime:remote')]
         }
       },
       worktreeLineageById: lineage

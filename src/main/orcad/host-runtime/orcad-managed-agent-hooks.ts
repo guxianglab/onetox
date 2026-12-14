@@ -1,12 +1,6 @@
-import { getClaudeAgentViewService } from '../../claude/agent-view/agent-view-service'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { startCodexHooks } from '../../codex/hooks/reconciliation/codex-hook-reconcile'
 import { adoptLoginShellAgentHomes } from '../../agent-hooks/installation/agent-home-login-shell'
-import { hydrateAgentCliShellPath } from '../../agent-hooks/installation/local-agent-cli-presence'
-import {
-  isAgentStatusHooksEnabled,
-  isAgentStatusHooksEnabledForAgent
-} from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
+import { isAgentStatusHooksEnabled } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { reconcileStartupManagedAgentHooks } from '../../agent-hooks/installation/managed-agent-hook-startup'
 import { refreshInstalledOpenCodeStatusPlugins } from '../../opencode/status-hooks/opencode-status-plugin-startup-refresh'
 import type { ProfilePreferences } from '../../persistence/loading-store/profile-preferences/profile-preferences'
@@ -16,7 +10,7 @@ import { installLocalHookRootEvidence } from '../../agent-hooks/observations/loc
 import { botToolRelay } from '../../bots/tool-relay/bot-tool-relay'
 import { startMcpAgentFileSync } from '../../mcp-servers/agent-files/mcp-agent-file-sync'
 
-/** SSH and WSL-host panes run beside this host, so it proves which agent owns each pane, from the
+/** Host-run panes run beside this process, so it proves which agent owns each pane, from the
  *  first record its startup replay reads. */
 export function startOrcadAgentHookServer(
   server: AgentHookServer,
@@ -43,10 +37,7 @@ export function startOrcadManagedAgentHooks(
 ): { readinessPublished: () => void } {
   const published = Promise.withResolvers<void>()
   let stopping = false
-  const agentView = getClaudeAgentViewService()
-  void agentView.reconcile(store.getSettings())
   const removeSettingsListener = store.onSettingsChanged((updates, settings) => {
-    void agentView.reconcile(settings)
     if ('agentStatusHooksEnabled' in updates) {
       setStatusHooksEnabled(isAgentStatusHooksEnabled(settings))
     }
@@ -57,13 +48,6 @@ export function startOrcadManagedAgentHooks(
   })
   const getSettings = () => store.getSettings()
   const shouldHydrateShellPath = getAppEnvironment().isPackaged()
-  startCodexHooks({
-    pathReady: shouldHydrateShellPath ? hydrateAgentCliShellPath() : Promise.resolve(),
-    // Every orcad host defers this; it pays off on WSL, where finding codex stats Windows-drive PATH.
-    startAfter: published.promise,
-    isEnabled: () => isAgentStatusHooksEnabledForAgent(getSettings(), 'codex'),
-    resolveLaunchHome: () => null
-  })
   void adoptLoginShellAgentHomes().then(() =>
     reconcileStartupManagedAgentHooks({
       getSettings,
@@ -71,7 +55,7 @@ export function startOrcadManagedAgentHooks(
       shouldHydrateShellPath
     })
   )
-  // Grok's, Cursor's and Droid's own MCP files follow this host's list.
+  // Retained agents' own MCP files follow this host's list.
   void published.promise.then(() => registerCleanup(startMcpAgentFileSync()))
   try {
     refreshInstalledOpenCodeStatusPlugins(getSettings())

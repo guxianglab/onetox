@@ -8,11 +8,7 @@ import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/add
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { BotItemsHost, type BotItemsHostDeps } from './bot-items-runtime'
 import { BotItemNumbers } from './bot-item-numbers'
-import {
-  disposePrRefreshPool,
-  fetchLiveBotItemPrState,
-  type LivePrCheckResult
-} from './bot-item-close-guard'
+import { disposePrRefreshPool, type LivePrCheckResult } from './bot-item-close-guard'
 import { botItemsStoreFile } from './bot-items-input'
 import { access } from 'node:fs/promises'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
@@ -42,7 +38,7 @@ export function runtimeBotItems(runtime: {
     workRuntime: runtime.workRuntime,
     db: runtime.db,
     bots: runtime.bots,
-    githubCache: () => runtime.store()?.getGitHubCache() ?? { pr: {}, issue: {} },
+    githubCache: () => ({ pr: {}, issue: {} }),
     automations: () => runtime.store()?.listAutomations?.() ?? [],
     chatTitle: (chatId) =>
       readAgentSessionRecordStore()?.getRecord(chatId)?.conversationName ?? null,
@@ -75,8 +71,10 @@ export function runtimeBotItems(runtime: {
     )
     return opened ? await host.store(false).newestNumber() : 0
   })
-  const refreshPrState = (ref: string, signal?: AbortSignal) =>
-    fetchLiveBotItemPrState(ref, runtime.store(), Date.now, signal)
+  // Enterprise hard-slim build: no live PR network lookup answers the close guard, so it
+  // decides from the cached link state — a cached open/draft PR still blocks the close.
+  const refreshPrState = (_ref: string, _signal?: AbortSignal): Promise<LivePrCheckResult | null> =>
+    Promise.resolve(null)
   const disposeHost = host.dispose.bind(host)
   host.dispose = () => {
     disposePrRefreshPool(refreshPrState)

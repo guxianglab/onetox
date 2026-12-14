@@ -1,7 +1,7 @@
 import type {
   CheckStatus,
   PRMergeableState
-} from '../../shared/github/pull-requests/pull-request-types'
+} from '../../shared/source-control/hosted-review/pull-request-types'
 
 export type RawGiteaPullRequest = {
   number?: number

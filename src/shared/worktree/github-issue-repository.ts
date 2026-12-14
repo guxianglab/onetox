@@ -1,4 +1,4 @@
-import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../github/repositories/repository-identity'
+import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../source-control/hosted-review/repository-identity'
 import { getGitHubItemUrlRepository, getWorktreeGitHubItemUrl } from './github-linked-item-url'
 import type { Worktree } from './types'
 

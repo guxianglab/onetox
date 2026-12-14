@@ -44,8 +44,6 @@ export type SkillHome = {
   root: string
   home: string
   shared: string
-  claude: string
-  cursor: string
   state: string
   lock: string
 }
@@ -61,8 +59,6 @@ export async function makeSkillHome(): Promise<SkillHome> {
     root,
     home,
     shared: join(home, '.agents', 'skills', NAME),
-    claude: join(home, '.claude', 'skills', NAME),
-    cursor: join(home, '.cursor', 'skills', NAME),
     state: join(root, 'state'),
     lock: join(home, '.agents', '.skill-lock.json')
   }
@@ -113,7 +109,7 @@ export function serviceInput(
           workspaceDirectory: options.workspaceDirectory
         }
       : { scope: 'global', homeDirectory: home.home },
-    agents: options.agents ?? ['claude'],
+    agents: options.agents ?? ['opencode'],
     stateDirectory: home.state,
     sources: [NEW_SOURCE],
     lockTimeoutMs: 200,

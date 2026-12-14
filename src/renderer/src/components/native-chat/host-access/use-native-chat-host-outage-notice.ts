@@ -1,7 +1,6 @@
 import { connectRuntimeHostAndReloadProjects } from '@/components/status-bar/host-connections/runtime-environment-explicit-connect'
 import { useNativeChatViewGuard } from '../pane/ownership/native-chat-view-memory'
 import { useTranslate } from '@/i18n/use-translate'
-import { startWslHostAndReloadProjects } from '@/runtime/hosts/wsl/wsl-host-user-start'
 import type { NativeChatComposerNotice } from '../composer/controls/native-chat-composer-notice'
 import type { NativeChatHostOutage } from './use-native-chat-host-outage'
 
@@ -11,31 +10,12 @@ export function useNativeChatHostOutageNotice(
   const t = useTranslate()
   // Kept with the chat tab: a view released mid-reconnect returns still connecting.
   const [connecting, setConnecting] = useNativeChatViewGuard('host-reconnect', false)
-  const reconnect = (environmentId: string, start: boolean): void => {
+  const reconnect = (environmentId: string): void => {
     setConnecting(true)
-    void (
-      start
-        ? startWslHostAndReloadProjects(environmentId)
-        : connectRuntimeHostAndReloadProjects(environmentId)
-    ).finally(() => setConnecting(false))
+    void connectRuntimeHostAndReloadProjects(environmentId).finally(() => setConnecting(false))
   }
   if (!outage) {
     return null
-  }
-  if (outage.kind === 'stopped') {
-    return {
-      key: 'host-outage',
-      kind: 'host',
-      tone: 'warning',
-      text: t('components.native-chat.hostOutage.stopped', '{{distro}} is stopped', {
-        distro: outage.hostLabel
-      }),
-      action: {
-        label: t('components.native-chat.hostOutage.start', 'Start'),
-        onClick: () => reconnect(outage.environmentId, true),
-        disabled: connecting
-      }
-    }
   }
   const offline = outage.kind === 'offline'
   return {
@@ -53,7 +33,7 @@ export function useNativeChatHostOutageNotice(
       ? {
           action: {
             label: t('components.native-chat.hostOutage.reconnect', 'Reconnect'),
-            onClick: () => reconnect(outage.environmentId, false),
+            onClick: () => reconnect(outage.environmentId),
             disabled: connecting
           }
         }

@@ -9,9 +9,8 @@ import { ptyOwnership } from './ownership-state'
 import type { TerminalOscColorQueryReplyColors } from '../../../../shared/terminal/protocol/queries/terminal-osc-color-reply'
 import { colorQueryReplyColorsEqual } from '../../../../shared/terminal/pty/ingress/pty-owner-color-query-colors'
 import {
-  getSshTargetIdForExecutionHost,
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { getPtyExecutionHost } from '../../../../shared/terminal/pty/lifecycle/terminal-execution-host'
@@ -51,15 +50,8 @@ export function registeredPtyProviders(): RegisteredPtyProvider[] {
 }
 
 function ptyHostNotDispatchableMessage(hostId: ResolvedPtyHost): string {
-  const connectionId = hostId === 'foreign' ? null : getSshTargetIdForExecutionHost(hostId)
-  if (connectionId === null) {
-    return `PTY host "${hostId}" is not dispatchable from this process`
-  }
-  // Preserve this renderer-matched reconnect error prefix.
-  return (
-    `No PTY provider for connection "${connectionId}": the SSH relay for this host is not attached ` +
-    '(reconnecting or disconnected). Wait for the host to reconnect, or use Reconnect on the SSH target.'
-  )
+  // Why: the enterprise tree attaches no SSH PTY relay, so no host is dispatchable here.
+  return `PTY host "${hostId}" is not dispatchable from this process`
 }
 
 /** Only this machine's PTYs are driven here; a paired runtime drives its own over runtime RPC. */
@@ -86,10 +78,11 @@ export function resolvePtyExecutionHost(ptyId: string): ResolvedPtyHost {
   if (owner !== undefined) {
     return owner
   }
-  // Disconnected SSH IDs retain their host and must never reach local fallback.
+  // Disconnected SSH IDs retain their host and must never reach local fallback; the removed
+  // `ssh:` spelling maps to the unserved sentinel, so getProvider keeps refusing them.
   const ssh = parseAppSshPtyId(ptyId)
   if (ssh) {
-    return toSshExecutionHostId(ssh.connectionId)
+    return getConnectionExecutionHostId(ssh.connectionId)
   }
   // Bare restored IDs may be local before ownership hydration; encoded remote/malformed SSH IDs may not.
   return getPtyExecutionHost(ptyId) ?? LOCAL_EXECUTION_HOST_ID
@@ -97,15 +90,12 @@ export function resolvePtyExecutionHost(ptyId: string): ResolvedPtyHost {
 
 export function getPtySshConnectionId(ptyId: string): string | null {
   const hostId = resolvePtyExecutionHost(ptyId)
-  return hostId === 'foreign' ? null : getSshTargetIdForExecutionHost(hostId)
+  return hostId === 'foreign' ? null : null
 }
 
 /** This machine, or an SSH host whose PTYs read as retryable rather than definitively foreign. */
 export function isDispatchablePtyHost(hostId: ResolvedPtyHost): boolean {
-  return (
-    hostId === LOCAL_EXECUTION_HOST_ID ||
-    (hostId !== 'foreign' && getSshTargetIdForExecutionHost(hostId) !== null)
-  )
+  return hostId === LOCAL_EXECUTION_HOST_ID
 }
 
 export function getProviderForPty(ptyId: string): IPtyProvider {

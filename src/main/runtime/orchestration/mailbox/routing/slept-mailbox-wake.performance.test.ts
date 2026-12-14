@@ -6,13 +6,14 @@ import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/
 import type { RuntimeNotifier } from '../../../client/events/runtime-notifier-contract'
 import { scopedCrewChange } from '../../crew/crew-changes'
 import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { SleptMailboxWake } from './slept-mailbox-wake'
 
 const sleeper = (index: number, worktreeId: string): SleepingAgentSessionRecord => ({
   paneKey: `tab:${String(index).padStart(8, '0')}-1111-4111-8111-111111111111`,
   tabId: 'tab',
   worktreeId,
-  agent: 'codex',
+  agent: 'opencode2',
   providerSession: { key: 'session_id', id: `conversation-${index}` },
   prompt: '',
   state: 'done',
@@ -506,7 +507,11 @@ it.each([100, 500])(
       partialRuntimeStore({
         getWorkspaceSession: (host) =>
           sessions.get(host === hostA ? hostA : 'local') ?? getDefaultWorkspaceSession(),
-        getWorkspaceSessionHostIds: () => [...sessions.keys()],
+        getWorkspaceSessionHostIds: () =>
+          // SAFETY: the scenario deliberately spells legacy `ssh:` host partitions, which this
+          // build's type no longer admits; the routing must keep matching them.
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the legacy `ssh:` keys are deliberately un-admittable spellings the routing must keep matching.
+          [...sessions.keys()] as ExecutionHostId[],
         onWorkspaceSessionWritten: () => () => {},
         // B registered the twin first, so a first-registration lookup names B.
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: host checks read only the repo's host fields.

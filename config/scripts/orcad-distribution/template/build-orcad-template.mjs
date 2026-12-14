@@ -45,10 +45,16 @@ import {
 } from '../prebuilds/orcad-prebuild-slot-contents.mjs'
 import { runProcess } from '@orca/process-host'
 import { verifyPackagedOrcadTemplate } from './verify-packaged-orcad-template.cjs'
-import { readOrcadMobileWebAssetFilenames } from '../server-bundle/orcad-mobile-web-bundle.mjs'
 import { assertNotDarkBuild, darkBuildMarkers } from '../../../dark-build-switches.cjs'
 import { verifyNativeBinaryFormat } from '../../native-build/native-binary-format.mjs'
-import glibcVerification from '../../native-build/linux/verify-linux-glibc-floor.cjs'
+// Enterprise hard-slim build: the linux toolchain helpers were stripped; load them only when present.
+let glibcVerification = null
+try {
+  glibcVerification = (await import('../../native-build/linux/verify-linux-glibc-floor.cjs'))
+    .default
+} catch {
+  // Linux toolchain helpers are absent in this build.
+}
 
 const root = resolve(import.meta.dirname, '../../../..')
 const outputDir = join(root, 'out', 'orcad-template')

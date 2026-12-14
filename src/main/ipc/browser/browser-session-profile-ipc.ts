@@ -15,10 +15,6 @@ import {
   browserCookieImportSource,
   cookieFileImportSource
 } from '../../browser/cookies/route-partition/browser-route-partition-cookie-import'
-import {
-  importCookieFileIntoSshRoutePartition,
-  importCookiesIntoSshRoutePartition
-} from '../../browser/cookies/route-partition/browser-ssh-route-cookie-import'
 import type {
   BrowserCookieImportResult,
   BrowserSessionProfile,
@@ -127,17 +123,6 @@ export function registerBrowserSessionProfileHandlers(ipc: IpcHandleRegistrar = 
         return browserCookieImportFailure('notAuthorized')
       }
       const parent = BrowserWindow.fromWebContents(event.sender)
-      const sshTargetId = sshRouteTargetId(args)
-      if (sshTargetId) {
-        return importCookieFileIntoSshRoutePartition(
-          {
-            sshTargetId,
-            browserProfileId: args.profileId,
-            targetRegistered: await isRegisteredSshTarget(sshTargetId)
-          },
-          () => pickCookieFile(parent)
-        )
-      }
       const profile = browserSessionRegistry.getProfile(args.profileId)
       if (!profile) {
         return browserCookieImportFailure('profileNotFound')
@@ -257,16 +242,6 @@ export function registerBrowserSessionProfileHandlers(ipc: IpcHandleRegistrar = 
       if (!isTrustedBrowserRenderer(event.sender)) {
         return browserCookieImportFailure('notAuthorized')
       }
-      const sshTargetId = sshRouteTargetId(args)
-      if (sshTargetId) {
-        return importCookiesIntoSshRoutePartition({
-          sshTargetId,
-          browserProfileId: args.profileId,
-          targetRegistered: await isRegisteredSshTarget(sshTargetId),
-          browserFamily: args.browserFamily,
-          browserProfile: args.browserProfile
-        })
-      }
       const profile = browserSessionRegistry.getProfile(args.profileId)
       if (!profile) {
         return browserCookieImportFailure('profileNotFound')
@@ -289,18 +264,6 @@ export function registerBrowserSessionProfileHandlers(ipc: IpcHandleRegistrar = 
       return result
     }
   )
-}
-
-async function isRegisteredSshTarget(targetId: string): Promise<boolean> {
-  const { getSshConnectionStore } = await import('../ssh/ssh')
-  return getSshConnectionStore()?.getTarget(targetId) !== undefined
-}
-
-/** A page routed through an SSH host names its host, so the import lands in that host's jar. */
-function sshRouteTargetId(args: { sshTargetId?: unknown }): string | null {
-  return typeof args.sshTargetId === 'string' && args.sshTargetId.length > 0
-    ? args.sshTargetId
-    : null
 }
 
 type DetectedBrowserPickerEntry = {

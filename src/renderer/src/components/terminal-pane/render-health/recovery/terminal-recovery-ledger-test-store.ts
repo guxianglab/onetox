@@ -20,7 +20,6 @@ type RecoveryLedgerMocks = {
   }
   remountTerminalTabForRecovery: Mock<(tabId: string) => void>
   getTab: Mock<() => { viewMode?: 'terminal' | 'chat' } | null>
-  recordRendererCrashBreadcrumb: Mock<(...args: unknown[]) => void>
   hasPty: Mock<(id: string) => Promise<boolean | null>>
 }
 
@@ -33,7 +32,6 @@ export const recoveryLedgerMocks: RecoveryLedgerMocks = {
   // Record completed remounts, not merely requests, so assertions reflect actual admission.
   remountTerminalTabForRecovery: vi.fn<(tabId: string) => void>(),
   getTab: vi.fn<() => { viewMode?: 'terminal' | 'chat' } | null>(() => ({})),
-  recordRendererCrashBreadcrumb: vi.fn(),
   hasPty: vi.fn<(id: string) => Promise<boolean | null>>(async () => true)
 }
 
@@ -81,7 +79,6 @@ export function resetRecoveryLedgerStore(): void {
   recoveryLedgerMocks.getTab.mockReturnValue({})
   recoveryLedgerMocks.state.terminalLayoutsByTabId = {}
   recoveryLedgerMocks.state.pendingStartupByTabId = {}
-  recoveryLedgerMocks.recordRendererCrashBreadcrumb.mockClear()
   recoveryLedgerMocks.hasPty.mockClear()
   recoveryLedgerMocks.hasPty.mockResolvedValue(true)
 }

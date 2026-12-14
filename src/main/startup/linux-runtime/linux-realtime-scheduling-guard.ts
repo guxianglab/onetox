@@ -1,6 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { runProcess } from '@orca/process-host'
-import { recordCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import {
   allowsRealtimePriority,
   readZeroRtTimeLimit,
@@ -85,5 +84,4 @@ export async function refuseRealtimeSchedulingUnderZeroRtTime(
     }
   }
   setStartupRtPrioOutcome(rtPrio)
-  recordCrashBreadcrumb('linux_rttime_limit', { ...rtTime, rtPrio })
 }

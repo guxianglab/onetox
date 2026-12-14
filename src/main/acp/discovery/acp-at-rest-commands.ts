@@ -190,7 +190,6 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
             check()
             // Like a model listing: no scan while the sign-in method changes, and the files a
             // start writes for the method saved now.
-            const auth = invocation.antigravityChatAuth
             gate = await enterAcpListingAccount(launch, signal, check, accountHome)
             const gated = gate.signal
             discardSessions = acpListingSessionDiscard(
@@ -210,9 +209,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
                   join(deps.dataDirectory, 'acp-command-sessions', spec.agent),
                   deps.logger
                 ))
-              args = await listing.argsInSessionFolder(folder.path, args, launch.env, {
-                antigravityChatAuth: auth
-              })
+              args = await listing.argsInSessionFolder(folder.path, args, launch.env)
               gated.throwIfAborted()
               check()
             }
@@ -241,7 +238,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
                 },
                 disposableStorage: folder !== undefined || discardSessions !== null,
                 onSession: gate?.onSession(started),
-                auth: { spec: launchSpec, env: launch.env, antigravityChatAuth: auth },
+                auth: { spec: launchSpec, env: launch.env },
                 logger: deps.logger
               })
             )

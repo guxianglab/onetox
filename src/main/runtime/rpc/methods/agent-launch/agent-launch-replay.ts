@@ -176,7 +176,14 @@ export async function admitAgentLaunchOperation(
   }
   const callerKey = agentLaunchOperationCallerKey(context)
   // The ledger alone: admitting a terminal launch has no use for the chat host.
-  const store = await context.runtime.openAgentSessionRecordStore()
+  const store = context.runtime.openedAgentSessionRecordStore()
+  if (!store) {
+    return refusal(
+      operationId,
+      'agent_session_operation_unknown',
+      'cannot access the session record store'
+    )
+  }
   const { decision: admitted, claim } = await store.admitAndClaimOperation({
     callerKey,
     operationId,

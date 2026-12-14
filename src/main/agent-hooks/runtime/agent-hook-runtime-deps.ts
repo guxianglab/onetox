@@ -1,9 +1,6 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { AgentStatusObservedPaneIdentities } from '../../runtime/terminal/identity/agent-status-observed-pane-identity'
 import type { AgentHookServer } from '../server/agent-hook-server'
 import { isAgentStatusHooksEnabled } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-
-type RuntimeDeps = NonNullable<ConstructorParameters<typeof OrcaRuntimeService>[2]>
 
 export function agentHookRuntimeDeps(
   server: AgentHookServer,
@@ -14,8 +11,6 @@ export function agentHookRuntimeDeps(
     // OSC-derived PTY status feeds the store read by worktree.ps and mobile projections.
     onTerminalAgentStatus: (event) => server.ingestTerminalStatus(event),
     onTerminalProgramStatusFacet: (event) => server.ingestProgramStatusFacet(event),
-    onClaudeTerminalEvidence: (paneKey, evidence) =>
-      server.observeClaudeTerminalEvidence(paneKey, evidence),
     getPaneAgentIdentity: (paneKey, savedRecord) => server.paneAgentIdentity(paneKey, savedRecord),
     getAgentStatusSnapshot: () =>
       server.getStatusSnapshot().flatMap((row) => {
@@ -114,5 +109,5 @@ export function agentHookRuntimeDeps(
       server.dropStatusEntriesForRemovedWorktree(worktreeId, host),
     buildAgentHookPtyEnv: () =>
       isAgentStatusHooksEnabled(getSettings()) ? server.buildPtyEnv() : {}
-  } satisfies RuntimeDeps
+  }
 }

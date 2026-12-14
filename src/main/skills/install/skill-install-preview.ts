@@ -20,9 +20,6 @@ import {
   type SkillProviderRootOverrides
 } from '../providers/skill-provider-destinations'
 
-import { detectSkillProvidersInWsl } from '../providers/skill-wsl-provider-detection'
-import { createWslSkillInstallFilesystem } from '../filesystem/skill-wsl-install-filesystem'
-
 export type ManagementDependencies = {
   authority: SkillInstallDestinationAuthority
   stateDirectory: string
@@ -34,7 +31,6 @@ export type ManagementDependencies = {
 
 type PreviewContext = {
   destination: Awaited<ReturnType<typeof resolveSkillInstallDestination>>
-  filesystem: ReturnType<typeof createWslSkillInstallFilesystem> | undefined
   installStateDirectory: string
   detectedProviders: readonly string[]
   providerRootOverrides?: SkillProviderRootOverrides
@@ -53,18 +49,8 @@ async function preparePreviewContext(
   const providerRootOverrides = await dependencies.resolveProviderRootOverrides?.(destination)
   return {
     destination,
-    filesystem: destination.wslDistro
-      ? createWslSkillInstallFilesystem({
-          distro: destination.wslDistro,
-          homeDirectory: destination.homeDirectory,
-          workspaceDirectory: destination.workspaceDirectory,
-          providerRootOverrides
-        })
-      : undefined,
     installStateDirectory: join(dependencies.stateDirectory, 'skill-installs'),
-    detectedProviders: destination.wslDistro
-      ? await detectSkillProvidersInWsl(destination.wslDistro)
-      : await dependencies.detectProviders(),
+    detectedProviders: await dependencies.detectProviders(),
     providerRootOverrides
   }
 }
@@ -87,8 +73,7 @@ async function previewWithContext(
       createdAt: new Date(0).toISOString(),
       files: [],
       packageDigest: request.package.packageDigest
-    },
-    filesystem: context.filesystem
+    }
   })
   const providers = resolveSkillProviderDestinations({
     scope: context.destination.scope,

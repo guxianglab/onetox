@@ -26,7 +26,7 @@ const KEY = { source: 'slack' as const, externalId: 'T1:C1:1.2:UBOT' }
 const CHAT: LinkableChat = {
   worktreeId: 'home',
   sessionId: SESSION,
-  agent: 'codex',
+  agent: 'opencode2',
   bot: { kind: 'bot', botId: 'bot-1' }
 }
 // Later than any send here: 2100-01-01.

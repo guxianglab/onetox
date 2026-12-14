@@ -136,9 +136,6 @@ function composerChat(expanded: boolean, footer?: ReactNode) {
         isWorking={false}
         hasDraft
         attachDisabled={false}
-        dictationDisabled={false}
-        isDictating={false}
-        isDictationHoldMode={false}
         imeEnterGesture={ime}
         onDraftChange={noop}
         onTextareaSelect={noop}
@@ -151,9 +148,6 @@ function composerChat(expanded: boolean, footer?: ReactNode) {
         onChooseMentionFile={noop}
         onRemoveImageAttachment={noop}
         onAttach={noop}
-        onDictationToggle={noop}
-        onDictationHoldStart={noop}
-        onDictationHoldEnd={noop}
         onSend={noop}
         sessionOptionsSurface={null}
         sessionOptionsSnapshot={[]}

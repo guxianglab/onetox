@@ -121,17 +121,11 @@ export const ORCAD_SERVER_ENTRY_FILENAME = 'orcad-server.js'
 export const ORCAD_FOREIGN_SQLITE_READER_ENTRY = 'foreign-sqlite-reader-entry.js'
 /** Worker thread that runs workspace port detection's probe commands off the event loop. */
 export const ORCAD_PORT_SCAN_COMMAND_WORKER_ENTRY = 'port-scan-command-worker-entry.js'
-// Equals AI_VAULT_SERVICE_ENTRY_FILENAME: the forked child that lists agent sessions.
-export const ORCAD_SESSION_SCANNER_SERVICE_ENTRY = 'session-scanner-service-entry.js'
-/** Worker thread SessionSearchWorkerClient loads; without it remote session search is unavailable. */
-export const ORCAD_SESSION_SEARCH_WORKER_ENTRY = 'session-search-worker-entry.js'
 // Equals COMPUTER_SIDECAR_ENTRY_FILENAME, and the desktop's out/main entry name.
 export const ORCAD_COMPUTER_SIDECAR_ENTRY = 'computer-sidecar.js'
-/** Plain scripts, one copy for every target: each platform's sidecar runs only its own. */
-export const ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS = [
-  'computer-use-linux/runtime.py',
-  'computer-use-windows/runtime.ps1'
-] as const
+/** Plain scripts, one copy for every target: each platform's sidecar runs only its own.
+ * The Linux runtime.py is trimmed (enterprise ships Windows computerUse only). */
+export const ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS = ['computer-use-windows/runtime.ps1'] as const
 
 // Kept here because build-orcad.mjs imports this manifest directly under Node type stripping.
 export const ORCAD_RIPGREP_ARTIFACTS = [
@@ -268,32 +262,11 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: 'agent-identity-worker-entry.js' },
   // Bot stores' SQL (items) runs in this worker thread, off the event loop.
   { filename: 'bots-db-worker-entry.js' },
-  // Codex launch trust grants edit configs and the ownership ledger in this worker thread.
-  { filename: 'codex-project-trust-worker-entry.js' },
-  { filename: 'codex-history-disk-usage-worker-entry.js' },
-  { filename: 'codex-account-copies-worker-entry.js' },
-  // Routine GitHub cache saves commit in this worker thread, off the event loop.
-  { filename: 'github-cache-writer-worker-entry.js' },
-  { filename: 'codex-rollout-history-references-worker-entry.js' },
   // Orchestration read queries (connector worker activity) run in this worker thread, off the event loop.
   { filename: 'orchestration-reader-entry.js' },
   { filename: ORCAD_PORT_SCAN_COMMAND_WORKER_ENTRY },
-  // Forked so transcript parsing stays off the server's event loop.
-  { filename: ORCAD_SESSION_SCANNER_SERVICE_ENTRY },
-  // Session search queries run in a worker thread, also off the event loop.
-  { filename: ORCAD_SESSION_SEARCH_WORKER_ENTRY },
-  // Account worker threads keep CLI probes and Claude setup off the event loop.
   { filename: 'worker-thread-child-process-entry.js' },
-  { filename: 'claude-profile-setup-worker-entry.js' },
-  // Claude fork and rewind copy a transcript in a worker thread, off the event loop.
-  { filename: 'claude-conversation-fork-worker-entry.js' },
-  // Stats & Usage scans this host's agent transcripts in a worker thread, off the event loop.
-  { filename: 'usage-scan-worker-entry.js' },
   { filename: 'workspace-space-scan-worker-entry.js' },
-  // Dictation loads the recognizer named by orca serve (#31174).
-  { filename: 'stt-worker.js' },
-  // Reads a Drive PDF's text off the event loop for `orca drive read`.
-  { filename: 'google-pdf-text-worker-entry.js' },
   // The forked computer sidecar finds platform runtimes beside itself (#31777).
   { filename: ORCAD_COMPUTER_SIDECAR_ENTRY },
   ...ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS.map((filename) => ({ filename })),
@@ -307,7 +280,7 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   ...ORCAD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
-  // Missing page suppresses mobileWeb.bundle.v1, leaving paired phones without a page.
+  // Staged as the placeholder page (see stage-placeholder-mobile-web-bundle.mjs).
   { filename: ORCAD_MOBILE_WEB_MANIFEST }
 ]
 
@@ -354,7 +327,7 @@ export const ORCAD_INSTALL_COMPLETE_FILENAME = '.install-complete'
 /** Slot files in hash order for <os>-<arch>[-<libc>]; mobileWebAssets comes from the slot’s own page manifest. */
 export function orcadArtifactFilenames(
   target: string,
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: readonly string[] | null
 ): string[] {
   const filenames = ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional).map(
     (artifact) => artifact.filename
@@ -370,12 +343,12 @@ export function orcadArtifactFilenames(
   } else {
     filenames.push(ORCAD_PROVIDER_EXEC_FILENAME)
   }
-  filenames.push(...mobileWebAssets)
+  filenames.push(...(mobileWebAssets ?? []))
   return filenames
 }
 
 /** Files shared by every template target; the rest live under `targets/<target>/`. */
-export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[]): string[] {
+export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[] | null): string[] {
   const filenames = ORCAD_ARTIFACTS.filter(
     (artifact) =>
       !artifact.optional &&
@@ -383,7 +356,7 @@ export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[])
       artifact.filename !== ORCAD_NODE_RUNTIME_MARKER_FILENAME &&
       artifact.filename !== ORCAD_PARCEL_WATCHER_NATIVE
   ).map((artifact) => artifact.filename)
-  filenames.push(...mobileWebAssets)
+  filenames.push(...(mobileWebAssets ?? []))
   return filenames
 }
 

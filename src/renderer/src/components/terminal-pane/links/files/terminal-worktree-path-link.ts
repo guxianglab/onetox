@@ -11,7 +11,6 @@ import { getFixedWorkspaceOperationRoute } from '@/lib/workspace/ownership/fixed
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import {
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 
@@ -122,7 +121,8 @@ export function terminalFileSourceHost(
     return toRuntimeExecutionHostId(target.environmentId)
   }
   if (context?.connectionId) {
-    return toSshExecutionHostId(context.connectionId)
+    // A legacy connection-named context names no served host; unknown keeps routing fail-closed.
+    return null
   }
   if (!context?.worktreeId) {
     return 'local'

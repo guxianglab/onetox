@@ -1,6 +1,5 @@
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import { writeForegroundTerminalChunk } from '@/lib/pane-manager/terminal-output/pane-terminal-foreground-render-settle'
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { ensureArabicShapingJoinerForText } from '@/lib/pane-manager/terminal-rendering/terminal-arabic-shaping-joiner'
 import { isXtermInstanceDisposed } from '@/lib/pane-manager/terminal-output/xterm-instance-disposed'
 import {
@@ -11,7 +10,6 @@ import {
   recordTerminalParseProgress
 } from '@/lib/pane-manager/terminal-output/terminal-write-pipeline-health'
 import { writeXtermParseBarrier } from '@/lib/pane-manager/terminal-output/xterm-parse-barrier'
-import { redactPtyIdForDiagnostics } from '../../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
 
 // Guard replay auto-replies from shell stdin while xterm’s provenance keeps real typing flowing.
 
@@ -21,51 +19,9 @@ export type ReplayingPanesRef = React.RefObject<Map<number, number>>
 const REPLAY_GUARD_STALL_CHECK_MS = 10_000
 
 type ReplayTerminalOptions = {
-  breadcrumbIdentity?: {
-    tabId?: string
-    worktreeId?: string
-    ptyId?: string | null
-  }
   shouldRefreshViewportSynchronously?: () => boolean
   shouldReleaseRenderPause?: () => boolean
   stallCheckMs?: number
-}
-
-type ReplayGuardBreadcrumbData = {
-  paneId: number
-  tabIdHash?: string
-  worktreeIdHash?: string
-  leafIdHash?: string
-  ptyId?: string
-}
-
-function hashReplayIdentity(value: string): string {
-  let hash = 0x811c9dc5
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return (hash >>> 0).toString(16).padStart(8, '0')
-}
-
-function replayGuardBreadcrumbData(
-  pane: ManagedPane,
-  identity: ReplayTerminalOptions['breadcrumbIdentity']
-): ReplayGuardBreadcrumbData {
-  const data: ReplayGuardBreadcrumbData = { paneId: pane.id }
-  if (pane.leafId) {
-    data.leafIdHash = hashReplayIdentity(pane.leafId)
-  }
-  if (identity?.tabId) {
-    data.tabIdHash = hashReplayIdentity(identity.tabId)
-  }
-  if (identity?.worktreeId) {
-    data.worktreeIdHash = hashReplayIdentity(identity.worktreeId)
-  }
-  if (identity?.ptyId) {
-    data.ptyId = redactPtyIdForDiagnostics(identity.ptyId)
-  }
-  return data
 }
 
 export function isPaneReplaying(ref: ReplayingPanesRef, paneId: number): boolean {
@@ -100,7 +56,6 @@ function engageReplayGuard(
   paneId: number,
   terminal: ReplayGuardWriteTarget,
   stallCheckMs: number,
-  breadcrumbData: ReplayGuardBreadcrumbData,
   onRelease?: () => void
 ): ReplayGuardWriteCallbacks {
   map.set(paneId, (map.get(paneId) ?? 0) + 1)
@@ -126,12 +81,10 @@ function engageReplayGuard(
       console.error(
         `[terminal] replay guard released for pane ${paneId} — the probe write parsed but the replay completion never arrived (lost write callback)`
       )
-      recordRendererCrashBreadcrumb('terminal_replay_guard_lost_completion', breadcrumbData)
     } else if (reason === 'wedged') {
       console.error(
         `[terminal] replay guard released for pane ${paneId} — xterm rejected the replay write or its probe never parsed (undeliverable write pipeline; pane likely needs recovery)`
       )
-      recordRendererCrashBreadcrumb('terminal_replay_guard_wedged_release', breadcrumbData)
       // Why: a rejected replay or silent probe makes the pipeline undeliverable; recover instead of a fossil that eats input.
       notifyUndeliverableWrite(terminal, 'replay-wedged')
     }
@@ -206,8 +159,7 @@ export function replayIntoTerminal(
     replayingPanesRef.current,
     pane.id,
     pane.terminal,
-    options.stallCheckMs ?? REPLAY_GUARD_STALL_CHECK_MS,
-    replayGuardBreadcrumbData(pane, options.breadcrumbIdentity)
+    options.stallCheckMs ?? REPLAY_GUARD_STALL_CHECK_MS
   )
   // Why: hidden/snapshot replay skips the foreground path; WebGL/canvas still need a post-parse repaint to drop stale cells.
   writeForegroundTerminalChunk(pane.terminal, data, {
@@ -241,7 +193,6 @@ export function replayIntoTerminalAsync(
       pane.id,
       pane.terminal,
       options.stallCheckMs ?? REPLAY_GUARD_STALL_CHECK_MS,
-      replayGuardBreadcrumbData(pane, options.breadcrumbIdentity),
       resolve
     )
     writeForegroundTerminalChunk(pane.terminal, data, {

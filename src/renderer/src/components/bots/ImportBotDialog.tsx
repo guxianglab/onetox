@@ -2,7 +2,6 @@
 // old bot made, and create the Orca bot whose first turn brings it over. One row: picture and name.
 import React, { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { useConfirmDiscardDraftAction } from '@/components/new-workspace/type-ahead/manage-settings-navigation'
 import { useBotDialogLeaveGuards } from './use-bot-dialog-leave-guards'
 import { Button } from '@/components/ui/button'
 import {
@@ -42,7 +41,7 @@ import { useBotCreateHost } from './bot-create-hosts'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { useBotAgentSetup } from './use-bot-agent-setup'
 import { useNewBotHostLooks, useNewBotPicture } from './use-new-bot-picture'
-import { followedByPicture, useNewBotDialogPicture } from './use-new-bot-generate-face'
+import { useBotAvatarIntakeState } from './use-bot-avatar-intake'
 
 export type ImportPick = { source: BotImportSource; bot: BotImportCandidate }
 
@@ -73,9 +72,12 @@ export function ImportBotDialog({
   const picture = useNewBotPicture(useNewBotHostLooks(hostId))
   const [creating, setCreating] = useState(false)
   const createInFlight = useRef(false)
-  // Kept by the dialog, not its picture button, so a run outlives the popover; only dismissing the dialog
-  // ends it.
-  const { intake, face } = useNewBotDialogPicture(picture, creating)
+  // Kept by the dialog, not its picture button, so a decode outlives the popover.
+  const intake = useBotAvatarIntakeState({
+    onPicture: picture.placeUpload,
+    undoable: false,
+    disabled: creating
+  })
 
   const picks =
     read.status === 'ready'
@@ -125,8 +127,6 @@ export function ImportBotDialog({
     setTypedName(null)
     intake.dismiss()
     picture.reset()
-    // A run handed to the bot made goes on; any other ends here.
-    face.reset()
     agentSetup.reset()
     hostChoice.reset()
     onOpenChange(false)
@@ -150,18 +150,6 @@ export function ImportBotDialog({
     hasUnsavedInDialogDraft: hasTypedNameDraft,
     close
   })
-  const confirmDiscardForSettings = useConfirmDiscardDraftAction(hasUnsavedDraft)
-  const leaveForSettings = (afterClose: () => void): void => {
-    if (createInFlight.current) {
-      return
-    }
-    confirmDiscardForSettings(() => {
-      if (!createInFlight.current) {
-        close()
-        afterClose()
-      }
-    })
-  }
 
   const create = async (): Promise<void> => {
     const importFrom = exporting
@@ -183,19 +171,16 @@ export function ImportBotDialog({
     }
     createInFlight.current = true
     setCreating(true)
-    const follow = followedByPicture(face, { hostId, name: trimmedName })
     try {
       // The bot exists once this resolves, whatever opening it does.
-      const bot = await follow(
-        createBot(hostId, {
-          name: trimmedName,
-          ...agentSetup.setup,
-          avatar: picture.avatar,
-          avatarColor: picture.avatarColor,
-          avatarOutfit: picture.avatarOutfit,
-          importFrom
-        }).then(picture.saveUpload)
-      )
+      const bot = await createBot(hostId, {
+        name: trimmedName,
+        ...agentSetup.setup,
+        avatar: picture.avatar,
+        avatarColor: picture.avatarColor,
+        avatarOutfit: picture.avatarOutfit,
+        importFrom
+      }).then(picture.saveUpload)
       const opened = await openCreatedBot(bot)
       close()
       if (opened) {
@@ -259,10 +244,8 @@ export function ImportBotDialog({
           picture={picture}
           intake={intake}
           submitted
-          generate={face}
           disabled={creating}
           pencil="hover"
-          onLeaveForSettings={leaveForSettings}
           readOnly={
             existing ? (
               <BotAvatar bot={existing} size="large" className="size-16 shrink-0 rounded-[18px]" />

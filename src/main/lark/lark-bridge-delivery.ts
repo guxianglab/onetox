@@ -1,8 +1,6 @@
 // Outbound Card JSON 2.0 and file delivery helpers for LarkBridge.
-import type {
-  ConnectorAsker,
-  ConnectorPrompt
-} from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorAsker } from '../../shared/connector-asker-contract'
+import type { ConnectorPrompt } from '../../shared/connector-prompt-contract'
 import { buildPromptCard, buildStatusCard, prepareAnswerDelivery } from './lark-cards'
 import { LarkApiError } from './lark-http-transport'
 import { larkConversationExternalId } from './lark-message-text'

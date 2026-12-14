@@ -367,7 +367,7 @@ describe('saved-partition-layout-cache equivalence with full loadWorkspaceLayout
     )
 
     // Another host partition using the same session object is keyed independently by hostId.
-    const sshHost = parseExecutionHostId('ssh:host-1')!.id
+    const sshHost = parseExecutionHostId('runtime:host-1')!.id
     const sshLoaded = readSavedPartitionLayout(sshHost, deleted, owner)
     expect(sshLoaded.layout.hostId).toBe(sshHost)
     expect(readSavedPartitionLayout(LOCAL_EXECUTION_HOST_ID, deleted, owner).layout.hostId).toBe(
@@ -497,7 +497,7 @@ describe('saved-partition-layout-cache equivalence with full loadWorkspaceLayout
   it('releases cached host partitions when a host is forgotten or pruned', () => {
     const { session: base } = buildFleetWithChats()
     const owner = {}
-    const sshHost = parseExecutionHostId('ssh:gone-host')!.id
+    const sshHost = parseExecutionHostId('runtime:gone-host')!.id
     const first = readSavedPartitionLayout(sshHost, base, owner)
 
     // While retained, a single-workspace edit incrementally shares untouched workspaces.

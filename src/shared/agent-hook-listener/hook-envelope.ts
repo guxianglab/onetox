@@ -8,7 +8,6 @@ import type { HookListenerState } from './listener-state'
 import { parseAgentHookJson } from './request-body'
 import { readFirstString } from './interactive-tool'
 import { readString } from './tool-input-preview'
-import { ANTIGRAVITY_TUI_CONVERSATION_EVENT } from './providers/antigravity/antigravity-event-rules'
 
 // Known process-exit reasons end the agent's presence; /clear, /resume and unknown reasons do not.
 // 'other' is a signal's end (a host power-off's SIGTERM, #9827) and `claude -p` finishing alike.
@@ -175,10 +174,10 @@ function takeHookPayload(body: Record<string, unknown>, raw: string): unknown {
 /** Validates the transport envelope while preserving warning-before-tab-rejection order. */
 export function parseHookEnvelope(
   state: HookListenerState,
-  source: AgentHookSource,
+  _source: AgentHookSource,
   body: unknown,
   expectedEnv: string,
-  isReplay = false
+  _isReplay = false
 ): ParsedHookEnvelope | null {
   if (typeof body !== 'object' || body === null) {
     return null
@@ -187,31 +186,14 @@ export function parseHookEnvelope(
   const paneKey = typeof record.paneKey === 'string' ? record.paneKey.trim() : ''
   const parsedPaneKey = parsePaneKey(paneKey)
   const rawPayload = record.payload
-  // Antigravity may carry a transition with absent stdin; every other provider requires payload.
-  const antigravityPayloadAbsent =
-    source === 'antigravity' &&
-    (rawPayload === undefined || (typeof rawPayload === 'string' && rawPayload.trim() === ''))
-  const hookPayload = antigravityPayloadAbsent
-    ? {}
-    : typeof rawPayload === 'string'
-      ? takeHookPayload(record, rawPayload)
-      : rawPayload
+  const hookPayload =
+    typeof rawPayload === 'string' ? takeHookPayload(record, rawPayload) : rawPayload
   if (
     !paneKey ||
     paneKey.length > MAX_PANE_KEY_LEN ||
     !parsedPaneKey ||
     typeof hookPayload !== 'object' ||
     hookPayload === null
-  ) {
-    return null
-  }
-  // OpenCode plugins such as oh-my-opencode run ~/.claude hooks, Orca's included, for OpenCode's
-  // own turns; Orca's OpenCode plugin already reports those. Claude session ids are UUIDs (#26189).
-  if (
-    source === 'claude' &&
-    'session_id' in hookPayload &&
-    typeof hookPayload.session_id === 'string' &&
-    hookPayload.session_id.startsWith('ses_')
   ) {
     return null
   }
@@ -227,13 +209,7 @@ export function parseHookEnvelope(
   const eventName =
     readFirstString(record, ['hook_event_name', 'hookEventName', 'hook_type', 'hookType']) ??
     ('hook_event_name' in hookPayload ? hookPayload.hook_event_name : undefined) ??
-    ('hookEventName' in hookPayload ? hookPayload.hookEventName : undefined) ??
-    // Only jcode uses event for lifecycle; other providers may use it for unrelated data.
-    (source === 'jcode' && 'event' in hookPayload ? hookPayload.event : undefined)
-  // A replayed TUI callback carries stale active-conversation state and must never displace live state.
-  if (source === 'antigravity' && eventName === ANTIGRAVITY_TUI_CONVERSATION_EVENT && isReplay) {
-    return null
-  }
+    ('hookEventName' in hookPayload ? hookPayload.hookEventName : undefined)
   return {
     record,
     paneKey,

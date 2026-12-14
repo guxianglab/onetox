@@ -1,10 +1,4 @@
 import {
-  getRepoExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID
-} from '../../../../../../shared/execution-host/execution-host'
-import { issueCacheKey as getIssueCacheKey } from '@/store/github/cache/cache-identity'
-import { getWorktreeGitHubIssueRepository } from '../../../../../../shared/worktree/github-issue-repository'
-import {
   buildPaletteDocument,
   type PaletteDocument
 } from '../../../../../../shared/palette-match/palette-document'
@@ -28,7 +22,6 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import {
   getPaletteWorktreeIdentity,
   resolvePaletteRepoForWorktree
@@ -40,7 +33,6 @@ export const WORKTREE_PALETTE_REPO_FIELD_ID = 'repo'
 export const WORKTREE_PALETTE_HOST_FIELD_ID = 'host'
 
 export type PRCacheEntry = { data?: { number: number; title: string } | null } | undefined
-export type IssueCacheEntry = { data?: { number: number; title: string } | null } | undefined
 
 /**
  * `board` is the Kanban profile: cards may only be filtered by text printed on
@@ -52,7 +44,6 @@ export type WorktreePaletteDocumentSources = {
   repoMap: ReadonlyMap<string, Repo>
   repoMapByHostIdentity?: ReadonlyMap<string, Repo>
   prCache?: Record<string, PRCacheEntry> | null
-  issueCache?: Record<string, IssueCacheEntry> | null
   workspacePortsByWorktreeId?: ReadonlyMap<
     string,
     readonly { port: number; processName?: string }[]
@@ -64,7 +55,7 @@ export type WorktreePaletteDocumentSources = {
 
 function resolveReviewSource(
   worktree: Worktree,
-  repo: Repo | undefined,
+  _repo: Repo | undefined,
   sources: WorktreePaletteDocumentSources
 ): WorktreePaletteReviewSource | null {
   const checksReview = sources.checksReviewByWorktree?.get(worktree)
@@ -76,47 +67,10 @@ function resolveReviewSource(
     return null
   }
 
-  const branch = resolveWorktreeBranchLabel(worktree)
-  // Legacy hostless caches are safe only for local owners; remote rows would borrow another host’s review.
-  const cached =
-    repo && sources.prCache && getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
-      ? sources.prCache[`${repo.path}::${branch}`]?.data
-      : null
-  if (
-    cached &&
-    (worktree.linkedPR === null || cached.number === worktree.linkedPR) &&
-    !isGitHubPRSuppressed(worktree, cached.number)
-  ) {
-    return { provider: 'github', number: cached.number, title: cached.title }
-  }
-  if (worktree.linkedPR != null) {
-    return { provider: 'github', number: worktree.linkedPR }
-  }
   if (worktree.linkedGitLabMR != null) {
     return { provider: 'gitlab', number: worktree.linkedGitLabMR }
   }
   return null
-}
-
-function resolveIssueTitle(
-  worktree: Worktree,
-  repo: Repo | undefined,
-  sources: WorktreePaletteDocumentSources
-): string {
-  if (worktree.linkedIssue == null || !repo || !sources.issueCache) {
-    return ''
-  }
-  const key = getIssueCacheKey(
-    repo.path,
-    repo.id,
-    worktree.linkedIssue,
-    undefined,
-    repo.connectionId,
-    repo.executionHostId,
-    false,
-    getWorktreeGitHubIssueRepository(worktree)
-  )
-  return sources.issueCache[key]?.data?.title ?? ''
 }
 
 // Each saved link is its own unit: same-number links (another repo, or the legacy issue field) must not
@@ -149,7 +103,7 @@ function buildEvidence(
     buildWorktreeReviewEvidence(resolveReviewSource(worktree, repo, sources)),
     buildWorktreeIssueEvidence({
       number: worktree.linkedIssue,
-      title: resolveIssueTitle(worktree, repo, sources)
+      title: ''
     }),
     ...getWorkspaceAttachments({ linkedItems: worktree.linkedItems }).map((item) => {
       const evidence = buildWorktreeAttachmentEvidence(item)

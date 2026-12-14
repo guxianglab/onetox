@@ -123,8 +123,7 @@ function SetProjectLocationDialogBody({
     }
   }, [])
   const parsedHost = parseExecutionHostId(option.hostId)
-  const remoteHost =
-    parsedHost?.kind === 'ssh' || parsedHost?.kind === 'runtime' ? parsedHost : null
+  const remoteHost = parsedHost?.kind === 'runtime' ? parsedHost : null
   const canClone = projectKind === 'git'
   const pathFields: Record<BrowseField, { value: string; set: (path: string) => void }> = {
     existing: { value: setupPath, set: setSetupPath },
@@ -200,7 +199,6 @@ function SetProjectLocationDialogBody({
   if (browsing && remoteHost) {
     return (
       <CreateProjectParentBrowser
-        sshTargetId={remoteHost.kind === 'ssh' ? remoteHost.targetId : null}
         runtimeEnvironmentId={remoteHost.kind === 'runtime' ? remoteHost.environmentId : null}
         createParent={pathFields[browseField].value}
         onParentChange={pathFields[browseField].set}

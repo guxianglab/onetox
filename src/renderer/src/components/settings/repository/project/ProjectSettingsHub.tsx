@@ -3,7 +3,6 @@ import {
   GitBranch,
   GitFork,
   KeyRound,
-  Laptop,
   Plug,
   Settings2,
   ShieldCheck,
@@ -23,7 +22,6 @@ export type ProjectSettingsSubpage =
   | 'secrets'
   | 'hooks'
   | 'worktrees'
-  | 'hosts'
   | 'agents'
   | 'mcp'
   | 'source-control'
@@ -64,14 +62,12 @@ export function getProjectSubPageTitle(subpage: ProjectSettingsSubpage, t: Trans
       return t('settings.project.hub.hooks', 'Hooks & cleanup')
     case 'worktrees':
       return t('settings.project.hub.worktrees', 'Worktrees & files')
-    case 'hosts':
-      return t('settings.project.hub.hosts', 'Hosts & runtime')
     case 'agents':
       return t('settings.project.hub.agents', 'Agent trust & browser')
     case 'mcp':
       return t('settings.project.hub.mcp', 'MCP servers')
     case 'source-control':
-      return t('settings.project.hub.sourceControl', 'Source Control & GitHub')
+      return t('settings.project.hub.sourceControl', 'Source Control')
   }
 }
 
@@ -80,7 +76,6 @@ type ProjectSettingsHubProps = {
   project: Project | null
   yamlHooks: OrcaHooks | null
   hooksSupported: boolean
-  isLocalWindowsProject: boolean
   onOpenSubpage: (page: ProjectSettingsSubpage) => void
   removeSection: React.ReactNode
 }
@@ -90,7 +85,6 @@ export function ProjectSettingsHub({
   project,
   yamlHooks,
   hooksSupported,
-  isLocalWindowsProject,
   onOpenSubpage,
   removeSection
 }: ProjectSettingsHubProps): React.JSX.Element {
@@ -132,7 +126,7 @@ export function ProjectSettingsHub({
           title={t('settings.project.hub.general', 'General')}
           description={t(
             'settings.project.hub.generalDesc',
-            'Display name, icon, Jira project, and sidebar visibility'
+            'Display name, icon, and sidebar visibility'
           )}
           onClick={() => onOpenSubpage('general')}
         />
@@ -209,17 +203,6 @@ export function ProjectSettingsHub({
           )}
           onClick={() => onOpenSubpage('worktrees')}
         />
-        {isLocalWindowsProject ? (
-          <SettingsNavigationRow
-            icon={<Laptop className="size-4" />}
-            title={t('settings.project.hub.hosts', 'Hosts & runtime')}
-            description={t(
-              'settings.project.hub.hostsDesc',
-              'Host setups and local runtime preferences'
-            )}
-            onClick={() => onOpenSubpage('hosts')}
-          />
-        ) : null}
         <SettingsNavigationRow
           icon={<ShieldCheck className="size-4" />}
           title={t('settings.project.hub.agents', 'Agent trust & browser')}
@@ -232,10 +215,10 @@ export function ProjectSettingsHub({
         {!isFolder ? (
           <SettingsNavigationRow
             icon={<GitBranch className="size-4" />}
-            title={t('settings.project.hub.sourceControl', 'Source Control & GitHub')}
+            title={t('settings.project.hub.sourceControl', 'Source Control')}
             description={t(
               'settings.project.hub.sourceControlDesc',
-              'Fork sync, GitHub account, and AI commit settings'
+              'Fork sync and AI commit settings'
             )}
             onClick={() => onOpenSubpage('source-control')}
           />

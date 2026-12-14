@@ -120,7 +120,7 @@ describe('worker release once the exact process is proven exited', () => {
       archive: { source: 'transcript', status: 'captured' }
     })
     expect(JSON.parse(db.getWorkerTerminalArchive(dispatchId)!.content)).toMatchObject({
-      agent: 'claude',
+      agent: 'opencode',
       sessionId: 'claude-session-b',
       transcriptPath
     })
@@ -660,7 +660,7 @@ describe('worker release once the exact process is proven exited', () => {
           archive_status: 'captured'
         })
         expect(JSON.parse(db.getWorkerTerminalArchive(dispatchId)!.content)).toMatchObject({
-          agent: 'claude',
+          agent: 'opencode',
           transcriptPath
         })
         expect(
@@ -674,7 +674,7 @@ describe('worker release once the exact process is proven exited', () => {
     it('keeps the archive a stopped worker already had, byte for byte, when the sweep releases it', async () => {
       setup()
       serveLocalDaemon(twoGenerationDaemon(otherGeneration, otherGeneration, false))
-      const content = '{"version":3,"agent":"claude","sessionId":"kept-session"}'
+      const content = '{"version":3,"agent":"opencode","sessionId":"kept-session"}'
       const dispatchId = await stoppedWorkerFromBeforeTheSweep((resourceId, owner) => {
         saveSession(resourceId, 'newer-session')
         db.storeWorkerTerminalArchiveBeforeStop({

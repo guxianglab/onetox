@@ -20,11 +20,14 @@ import {
   legacyResultPlaceOf,
   legacySubjectOf
 } from '../../shared/connector-place-names'
-import {
-  ConnectorRefNotFoundError,
-  type ConnectorRefResolver,
-  type ConnectorRefRole
-} from '../connector-cloud/connector-ref-resolution'
+class ConnectorRefNotFoundError extends Error {}
+type ConnectorRefRole = 'place' | 'project' | 'subject'
+type ConnectorRefResolver = (
+  botId: string,
+  source: string,
+  role: ConnectorRefRole,
+  value: string
+) => Promise<{ ref: string; label?: string }>
 
 export type BotPlaces = { on?: AutomationEventTrigger[]; resultsTo?: AutomationBotResultsTo }
 type ResultPlace = Extract<AutomationBotResultsTo, object>
@@ -222,7 +225,7 @@ export async function resolvedResultPlace(
   const found = channel
     ? await resolve(botId, 'slack', 'place', value)
     : await resolve(botId, 'linear', 'subject', value)
-  const legacy = found.key ?? value
+  const legacy = value
   const located = { ref: found.ref, label: found.label }
   return channel ? { channel: legacy, ...located } : { linearIssue: legacy, ...located }
 }

@@ -12,7 +12,7 @@ describe('taskFolderSourceControlTarget', () => {
       kind: 'environment',
       environmentId: 'wsl-env'
     })
-    expect(taskFolderSourceControlTarget('ssh:box')).toBeNull()
+    expect(taskFolderSourceControlTarget('runtime:box')).toBeNull()
     expect(taskFolderSourceControlTarget('runtime:unresolved-owner')).toBeNull()
   })
 })

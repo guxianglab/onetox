@@ -1,24 +1,19 @@
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { hostedReviewInfoFromGitHubPRInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-github'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { getWorktreeCardPrDisplay } from '@/components/sidebar/workspace-card/review/worktree-card-pr-display'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
-import { getGitHubRepoCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
 import {
   getHostedReviewCacheKey,
   linkedReviewHintKey
 } from '@/store/slices/hosted-review/hosted-review-cache-identity'
-import { prChecksCacheSuffix } from '@/store/github/cache/cache-identity'
 import { isStaleMergedGitHubReviewForHead } from '@/store/slices/hosted-review/hosted-review-cache-state'
 import {
   PARENT_PR_CHECKS_GROUP_LABELS,
   PARENT_PR_CHECKS_GROUP_ORDER,
   type BuildParentPrChecksRowsArgs,
-  type ParentPrChecksCacheEntry,
   type ParentPrChecksProjection,
   type ParentPrChecksRefreshOutcome,
   type ParentPrChecksRow,
@@ -31,10 +26,6 @@ import {
   getRowSummary,
   groupForRowStatus
 } from './parent-pr-checks-row-status'
-import {
-  canUseParentPrChecksGitHubPRCacheEntry,
-  getParentPrChecksGitHubPRCacheEntry
-} from './parent-pr-checks-github-pr-cache'
 import { canUseParentPrChecksHostedReviewCacheEntry } from './parent-pr-checks-hosted-review-cache'
 
 type ParentPrChecksRowSourceArgs = Omit<BuildParentPrChecksRowsArgs, 'repos'>
@@ -125,7 +116,7 @@ function buildParentPrChecksRow(
     outcome,
     hasFallbackReview: fallbackDisplay !== null
   })
-  const checkDetails = getCheckDetails(args, review, branch)
+  const checkDetails = getCheckDetails()
   const detailNames = getCheckDetailNames(checkDetails, status)
 
   return {
@@ -145,7 +136,7 @@ function buildParentPrChecksRow(
     reviewState: review?.state ?? fallbackDisplay?.state ?? null,
     reviewStatus: review?.status ?? fallbackDisplay?.status ?? null,
     provider: review?.provider ?? fallbackDisplay?.provider ?? null,
-    githubRepository: review?.provider === 'github' ? (review.githubRepository ?? null) : null,
+    githubRepository: null,
     summary: getRowSummary(status, review, detailNames),
     detailNames,
     checks: checkDetails,
@@ -161,9 +152,7 @@ function getReviewSnapshot(
 ): { review: HostedReviewInfo | null | undefined; hasCacheEntry: boolean } {
   if (
     outcome?.kind === 'found' &&
-    !isStaleMergedGitHubReviewForHead({ data: outcome.review }, args.worktree.head) &&
-    (outcome.review.provider !== 'github' ||
-      !isGitHubPRSuppressed(args.worktree, outcome.review.number))
+    !isStaleMergedGitHubReviewForHead({ data: outcome.review }, args.worktree.head)
   ) {
     return { review: outcome.review, hasCacheEntry: true }
   }
@@ -181,18 +170,6 @@ function getReviewSnapshot(
     )
   ) {
     return { review: hostedReviewEntry.data, hasCacheEntry: true }
-  }
-  const prEntry = getParentPrChecksGitHubPRCacheEntry({
-    prCache: args.prCache,
-    repo: args.repo,
-    branch,
-    settings: args.settings
-  })
-  if (canUseParentPrChecksGitHubPRCacheEntry(args.worktree, prEntry, hostedReviewEntry)) {
-    return {
-      review: hostedReviewInfoFromGitHubPRInfo(prEntry.data),
-      hasCacheEntry: true
-    }
   }
   return {
     review: hostedReviewEntry?.data === null ? null : undefined,
@@ -212,15 +189,9 @@ function getReviewLabel(
   return provider === 'gitlab' ? `!${number}` : `#${number}`
 }
 
-function getCheckDetails(
-  args: ParentPrChecksRowSourceArgs & { repo: Repo | null },
-  review: HostedReviewInfo | null | undefined,
-  branch: string | null
-): PRCheckDetail[] {
-  if (!args.repo || !branch || review?.provider !== 'github') {
-    return []
-  }
-  return getGitHubChecksEntry({ ...args, repo: args.repo }, review)?.data ?? []
+function getCheckDetails(): PRCheckDetail[] {
+  // Per-run check details were a GitHub checks-cache feature; retained providers surface checksSummary only.
+  return []
 }
 
 function getCheckDetailNames(
@@ -243,32 +214,6 @@ function getCheckDetailNames(
     ...interesting.filter((check) => check.conclusion !== 'action_required')
   ]
   return ordered.slice(0, 2).map((check) => check.name)
-}
-
-function getGitHubChecksEntry(
-  args: ParentPrChecksRowSourceArgs & { repo: Repo },
-  review: HostedReviewInfo
-): ParentPrChecksCacheEntry<PRCheckDetail[]> | undefined {
-  const prRepo = review.githubRepository ?? null
-  const withHead = getGitHubRepoCacheKey(
-    args.repo.path,
-    args.repo.id,
-    prChecksCacheSuffix(review.number, prRepo, review.headSha),
-    args.settings,
-    args.repo.connectionId,
-    args.repo.executionHostId,
-    true
-  )
-  const withoutHead = getGitHubRepoCacheKey(
-    args.repo.path,
-    args.repo.id,
-    prChecksCacheSuffix(review.number, prRepo),
-    args.settings,
-    args.repo.connectionId,
-    args.repo.executionHostId,
-    true
-  )
-  return args.checksCache[withHead] ?? args.checksCache[withoutHead]
 }
 
 function getHostedReviewKey(

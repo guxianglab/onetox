@@ -1,16 +1,10 @@
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import {
-  normalizeAgentProviderSession,
-  type AgentProviderSessionMetadata
-} from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV } from '../../../../shared/agent-launch/startup/setup-agent-sequencing'
-import { dropAgentResumeArgvFromCommand } from '../../../../shared/agent-launch/startup/agent-resume-argv-drop'
-import { POWERSHELL_PROGRAM_CALL_OPERATOR } from '../../../../shared/agent-launch/startup/powershell-call-operator'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
-import { dropUnverifiedCodexResumeArgv } from '../../../codex/history/resume/codex-unverified-resume-launch'
-import type { CodexSessionResumePreparation } from '../../../codex/history/resume/codex-session-resume-home'
-import { CODEX_RESUME_AUTH_UNAVAILABLE_MESSAGE, codexHomePathsEqual } from './codex-home'
-import type { PrepareCodexSessionResume } from './types'
+import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type {
+  CodexAccountSelectionTarget,
+  CodexSessionResumePreparation,
+  PrepareCodexSessionResume
+} from './types'
 
 export const CODEX_WINDOWS_RESTART_UNAVAILABLE = 'codex_windows_shared_history_restart_unavailable'
 export const CODEX_WINDOWS_RESTART_KEPT_RUNNING = `${CODEX_WINDOWS_RESTART_UNAVAILABLE}:kept`
@@ -39,26 +33,10 @@ export type PrepareCodexResumeHomeArgs = {
 }
 
 export function prepareCodexResumeHome(
-  prepareCodexSessionResume: PrepareCodexSessionResume | undefined,
-  args: PrepareCodexResumeHomeArgs
+  _prepareCodexSessionResume: PrepareCodexSessionResume | undefined,
+  _args: PrepareCodexResumeHomeArgs
 ): PreparedCodexResumeHome | null {
-  if (args.connectionId || args.launchAgent !== 'codex' || !prepareCodexSessionResume) {
-    return null
-  }
-  const providerSession = normalizeAgentProviderSession(args.providerSession)
-  if (!providerSession) {
-    return null
-  }
-  return {
-    providerSession,
-    preparation: prepareCodexSessionResume({
-      providerSession,
-      target: args.target,
-      launchEnv: args.launchEnv,
-      accountRestart: args.accountRestart,
-      ...(args.useSelectedAccount ? { useSelectedAccount: true } : {})
-    })
-  }
+  return null
 }
 
 /** Keep non-Codex preparation synchronous: an extra await changes pane-reservation race ordering. */
@@ -72,73 +50,27 @@ export function noCodexResumeLaunch(command: string | undefined): CodexResumeLau
   }
 }
 
-export function resolveCodexResumeLaunch(
+export async function resolveCodexResumeLaunch(
   command: string | undefined,
-  preparation: PreparedCodexResumeHome
+  _preparation: PreparedCodexResumeHome
 ): Promise<CodexResumeLaunch> {
-  return preparation.preparation.then((prepared) => {
-    const providerSession = preparation.providerSession
-    if (prepared?.outcome !== 'fresh') {
-      return {
-        codexResumeHome: prepared ?? null,
-        command,
-        notifyResumeUnavailable: false,
-        droppedResumeArgv: false,
-        providerSession
-      }
-    }
-    const dropped = dropUnverifiedCodexResumeArgv({
-      command,
-      providerSession,
-      claimedCodexProvenance: prepared.claimedCodexProvenance
-    })
-    return {
-      codexResumeHome: null,
-      command: dropped.command,
-      // Notify missing provenance too; only positively other-agent metadata can fail silently.
-      notifyResumeUnavailable:
-        dropped.droppedResumeArgv &&
-        (prepared.claimedCodexProvenance || !providerSession.transcriptPath),
-      droppedResumeArgv: dropped.droppedResumeArgv,
-      providerSession
-    }
-  })
+  return noCodexResumeLaunch(command)
 }
 
-/** The fresh line a dropped resume runs, minus PowerShell's `&`, so any shell resumes the record. */
 export function droppedCodexResumeAgentCommand(launch: CodexResumeLaunch): string | undefined {
-  return launch.command?.replace(POWERSHELL_PROGRAM_CALL_OPERATOR, '')
+  return launch.droppedResumeArgv ? launch.command : undefined
 }
 
 export async function reconcileSharedRuntimeResumeHome(
   resumeHome: Extract<CodexSessionResumePreparation, { outcome: 'resume' }>,
-  resolveCurrentHome: () => string | null | Promise<string | null>
+  _resolveCurrent: () => string | null | Promise<string | null>
 ): Promise<string> {
-  if (!resumeHome.reconcileSharedRuntimeAuth) {
-    return resumeHome.codexHomePath
-  }
-  const currentHome = await resolveCurrentHome()
-  if (!codexHomePathsEqual(currentHome, resumeHome.codexHomePath)) {
-    throw new Error(CODEX_RESUME_AUTH_UNAVAILABLE_MESSAGE)
-  }
   return resumeHome.codexHomePath
 }
 
-/** Sequenced startup overrides the launch command and is evaluated by the wrapper; strip its resume arguments too. */
 export function stripSequencedStartupResumeArgv<T extends Record<string, string> | undefined>(
   env: T,
-  launch: CodexResumeLaunch
+  _launch: CodexResumeLaunch
 ): T {
-  const sequenced = env?.[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]
-  if (!env || !sequenced || !launch.droppedResumeArgv || !launch.providerSession) {
-    return env
-  }
-  const drop = dropAgentResumeArgvFromCommand({
-    command: sequenced,
-    agent: 'codex',
-    providerSession: launch.providerSession
-  })
-  return drop.status === 'dropped'
-    ? { ...env, [SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]: drop.command }
-    : env
+  return env
 }

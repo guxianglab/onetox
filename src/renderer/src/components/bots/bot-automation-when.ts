@@ -112,10 +112,6 @@ export function eventLabel(trigger: AutomationEventKind): string {
       return linearLabel(trigger.event)
     case 'webhook':
       return translate('bots.automations.on.webhookCall', 'When its webhook is called')
-    case 'gmail':
-      return translate('bots.automations.on.gmailNewEmail', 'On a new email')
-    case 'calendar':
-      return translate('bots.automations.on.calendarStartingSoon', 'Before a meeting starts')
   }
 }
 

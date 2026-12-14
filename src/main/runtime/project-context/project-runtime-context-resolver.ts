@@ -7,7 +7,6 @@ import type {
   ProjectSecretConnectorsConfig,
   ProjectSecretDeclaration
 } from '../../../shared/project/project-config-types'
-import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
 import { parseOrcaYaml } from '../../../shared/workspace-setup/orca-yaml'
 import { getHostProjectSecretBindingStore } from '../../credentials/project-secrets/host-project-secret-binding-store'
 import {
@@ -116,7 +115,7 @@ async function readLocalOrcaYamlSecrets(
     return undefined
   }
   const repo = store.getRepo(repoId)
-  if (!repo?.path || getRepoRoutingConnectionId(repo)) {
+  if (!repo?.path || null) {
     return undefined
   }
   try {

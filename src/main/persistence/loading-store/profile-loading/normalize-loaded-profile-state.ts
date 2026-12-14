@@ -1,6 +1,5 @@
 import { decodeSavedLocalPtyReference } from '../../restoring-sessions/saved-local-terminal-ids'
 import { normalizePersistedMobileClientTabSelections } from '../../../runtime/client/navigation/client-session-tab-selection-persistence'
-import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { normalizeFeatureInteractionTelemetryBuckets } from '../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeFolderWorkspaceDiffComments } from '../../../workspaces/catalog/folder-workspace-diff-comments'
 import { normalizeFolderWorkspaces } from '../../../../shared/folder-workspaces/folder-workspaces'
@@ -22,12 +21,6 @@ import {
   orderBotsBySavedOrder
 } from '../../../../shared/bots/bot-lookup-index'
 import { withBotAutomationAgents } from '../../../bots/bot-automation-agent-sync'
-import {
-  normalizeSshRemotePtyLease,
-  normalizeSshTarget
-} from '../../leasing-ssh-ptys/ssh-normalization'
-import { migrateExistingHostsRemoteCliControl } from '../../leasing-ssh-ptys/ssh-remote-cli-control-migration'
-import { migrateBitbucketSshProjectIds } from './bitbucket-ssh-project-id-migration'
 import { migrateExistingReposAgentWorkspaceTrust } from '../../tracking-repos/agent-workspace-trust-existing-repos-migration'
 import {
   normalizeLegacyPaneKeyAliasEntries,
@@ -38,7 +31,6 @@ import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-s
 import type { PreparedLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeLoadedGlobalSettings } from './normalize-loaded-global-settings'
 import { normalizeLoadedUiState } from './normalize-loaded-ui-state'
-import { recordWslDriveLegacyGitProjects } from '../../../wsl/filesystem/wsl-drive-legacy-git-projects'
 import {
   normalizeLoadedAutomationRuns,
   normalizeLoadedHostSessions,
@@ -47,6 +39,15 @@ import {
 } from './normalize-loaded-state-collections'
 import { normalizeRetiredNameRegistryMap } from '../project-catalog/retired-name-registry-normalization'
 import { hydrateWorktreeMetaAliasProjection } from '../worktree-metadata/worktree-meta-alias-projection'
+
+/**
+ * Legacy `ssh:` execution hosts and legacy `connectionId` pins have no served target in this
+ * build, and a profile load deliberately KEEPS that ownership instead of stripping it: the host
+ * derivations (`getRepoExecutionHostId`, the folder/group row hosts) map every legacy spelling
+ * to the never-routable unresolved-owner sentinel, and the provider dispatch refuses the dial —
+ * so an old remote repo or workspace can never load as a local one. `sshTargets` itself still
+ * clears below: the dial targets are gone, only their ownership survives.
+ */
 
 export function normalizeLoadedProfileState(
   parsed: PersistedState,
@@ -59,6 +60,12 @@ export function normalizeLoadedProfileState(
   const projectCatalog = normalizeLoadedProjectCatalog(parsed, markNeedsSave)
   // Normalize local first; host partitions drop global fields already owned here.
   const workspaceSession = normalizeLoadedLocalSession(parsed, defaults, markNeedsSave)
+  const normalizedFolderWorkspaces = normalizeFolderWorkspaces(
+    parsed.folderWorkspaces,
+    normalizedProjectGroups
+  )
+  // Legacy `ssh:`/`connectionId` ownership is kept (see above): the host derivations map it to
+  // the unresolved-owner sentinel and every dial is refused, so nothing loads as a local repo.
   const parsedBotOrder = Array.isArray(parsed.botOrder)
     ? parsed.botOrder.filter((id): id is string => typeof id === 'string')
     : undefined
@@ -152,7 +159,7 @@ export function normalizeLoadedProfileState(
     ),
     projects: projectCatalog.projects,
     projectHostSetups: projectCatalog.projectHostSetups,
-    folderWorkspaces: normalizeFolderWorkspaces(parsed.folderWorkspaces, normalizedProjectGroups),
+    folderWorkspaces: normalizedFolderWorkspaces,
     folderWorkspaceDiffComments: normalizeFolderWorkspaceDiffComments(
       parsed.folderWorkspaceDiffComments
     ),
@@ -185,11 +192,8 @@ export function normalizeLoadedProfileState(
       workspaceSession,
       markNeedsSave
     ),
-    sshTargets: migrateExistingHostsRemoteCliControl(
-      (parsed.sshTargets ?? []).map(normalizeSshTarget),
-      parsed.settings?.sshRemoteCliControlExistingHostsMigrated === true,
-      markNeedsSave
-    ),
+    // Legacy SSH targets have no served host in this build (fail-closed); a load clears them.
+    sshTargets: [],
     deletedSshConfigAliases: Array.isArray(parsed.deletedSshConfigAliases)
       ? parsed.deletedSshConfigAliases.filter((alias): alias is string => typeof alias === 'string')
       : [],
@@ -197,9 +201,7 @@ export function normalizeLoadedProfileState(
     retiredWorktreeNamesByNamespace: normalizeRetiredNameRegistryMap(
       parsed.retiredWorktreeNamesByNamespace
     ),
-    sshRemotePtyLeases: (parsed.sshRemotePtyLeases ?? [])
-      .map(normalizeSshRemotePtyLease)
-      .filter((lease): lease is SshRemotePtyLease => lease !== null),
+    sshRemotePtyLeases: parsed.sshRemotePtyLeases ?? [],
     sshPtyConsumerRecoveries: parsed.sshPtyConsumerRecoveries,
     migrationUnsupportedPtyEntries,
     legacyPaneKeyAliasEntries,
@@ -235,13 +237,6 @@ export function normalizeLoadedProfileState(
       parsed.orcadMigrationStagedCatalogs
     ),
     onboarding: normalizedOnboarding
-  }
-  // Before the Git router installs, and from the saved profile: only it shows a pre-rollout opt-in.
-  if (recordWslDriveLegacyGitProjects(state, parsed.settings)) {
-    markNeedsSave()
-  }
-  if (migrateBitbucketSshProjectIds(state)) {
-    markNeedsSave()
   }
   return state
 }

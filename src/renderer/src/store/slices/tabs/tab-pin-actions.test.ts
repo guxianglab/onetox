@@ -50,12 +50,12 @@ async function twinWithEditorTab() {
     activeWorktreeId: WT,
     repos: [
       { ...repoBase, executionHostId: 'local' },
-      { ...repoBase, connectionId: 'box', executionHostId: 'ssh:box' }
+      { ...repoBase, connectionId: 'box', executionHostId: 'runtime:box' }
     ],
     worktreesByRepo: {
       [REPO]: [
         makeWorktree({ id: WT, repoId: REPO, path: '/work/feature', hostId: 'local' }),
-        makeWorktree({ id: WT, repoId: REPO, path: '/work/feature', hostId: 'ssh:box' })
+        makeWorktree({ id: WT, repoId: REPO, path: '/work/feature', hostId: 'runtime:box' })
       ]
     }
   })

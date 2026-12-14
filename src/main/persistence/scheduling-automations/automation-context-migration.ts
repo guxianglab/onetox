@@ -18,7 +18,6 @@ import { getAutomationLegacyRepoId } from '../../../shared/automations/history/a
 import { projectHostSetupProjectionFromRepos } from '../../../shared/project/host-setup/project-host-setup-projection'
 import {
   type WorkspaceRunContext,
-  buildTaskSourceContextFromRepo,
   buildWorkspaceRunContext
 } from '../../../shared/work-items/task-source-context'
 import {
@@ -158,7 +157,6 @@ export function getAutomationContextsForRepo(
     }
   }
   const projection = projectHostSetupProjectionFromRepos([repo])
-  const projectedProject = projection.projects[0]
   const projectedSetup = projection.setups[0]
   // Shared repo IDs require host-scoped context lookup.
   const repoHostId = getRepoExecutionHostId(repo)
@@ -175,16 +173,7 @@ export function getAutomationContextsForRepo(
         path: setup.path
       })
     : null
-  const providerIdentity = projectedProject?.providerIdentity
-  const sourceContext = providerIdentity
-    ? buildTaskSourceContextFromRepo({
-        provider: providerIdentity.provider,
-        projectId: providerIdentity.provider === 'github' ? (setup?.projectId ?? repo.id) : repo.id,
-        repo,
-        projectHostSetupId: setup?.id,
-        providerIdentity
-      })
-    : null
+  const sourceContext = null
   return {
     runContext,
     sourceContext
@@ -196,9 +185,6 @@ export function getAutomationSchedulerOwner(repo: Repo | undefined): AutomationS
     return 'local_host_service'
   }
   const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  if (host?.kind === 'ssh') {
-    return 'ssh_bridge'
-  }
   if (host?.kind === 'runtime') {
     return 'remote_host_service'
   }

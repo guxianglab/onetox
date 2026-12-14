@@ -1,4 +1,3 @@
-import { isCompletePRCheckOwner } from '../../../../../../shared/github/checks/complete-pr-check-owner'
 import React from 'react'
 import {
   AlertTriangle,
@@ -10,7 +9,7 @@ import {
   Sparkles
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
 import type { ConflictReview } from './conflict-summary'
 import {
   summarizeProviderChecks,
@@ -56,9 +55,7 @@ export function PRTriageStrip({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const resolvedReview = review ?? pr
-  // Share the pill's classifier so completed checks without conclusions remain unresolved rather than spinning.
-  const complete = reviewKind === 'PR' && resolvedReview && isCompletePRCheckOwner(resolvedReview)
-  const summary = complete ? resolvedReview.checksSummary : summarizeProviderChecks(checks)
+  const summary = summarizeProviderChecks(checks)
   const brokenCheckCount = getBrokenChecks(checks).length
   if (!summary && brokenCheckCount === 0) {
     return resolvedReview?.mergeable === 'CONFLICTING' ? (
@@ -89,11 +86,7 @@ export function PRTriageStrip({
       />
     ) : null
 
-  if (
-    ((!complete || !summary) && brokenCheckCount > 0) ||
-    (complete && (summary?.failed ?? 0) > 0) ||
-    pipelineFailed
-  ) {
+  if (brokenCheckCount > 0 || pipelineFailed) {
     return (
       <>
         {conflictStrip}

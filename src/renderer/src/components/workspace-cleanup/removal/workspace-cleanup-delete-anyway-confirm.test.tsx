@@ -37,7 +37,7 @@ const candidate = makeCandidate({
   worktreeId: 'repo-1::/repo/flaky',
   path: '/repo/flaky',
   displayName: 'flaky-login',
-  executionHostId: 'ssh:workbench-lab'
+  executionHostId: 'runtime:workbench-lab'
 })
 const identity = getWorkspaceCleanupCandidateIdentity(candidate)
 const failure = {
@@ -132,7 +132,6 @@ describe('Delete anyway confirmation', () => {
           onIgnore={noop}
           onRestore={noop}
           onRemove={noop}
-          onForgetLocally={noop}
           onDeleteAnyway={onDeleteAnyway}
           onToggleExpanded={noop}
           onToggleSelected={noop}

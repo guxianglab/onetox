@@ -22,13 +22,11 @@ export function isRemotePredictiveEchoHost(params: {
     return true
   }
   const parsed = parseRoutableExecutionHostId(params.executionHostId)
-  if (parsed?.kind === 'ssh') {
-    return true
-  }
   if (params.runtimeEnvironmentId) {
     return !isLocalWslRuntimeEnvironment(params.runtimeEnvironmentId)
   }
-  if (!parsed || parsed.kind === 'local') {
+  // Only a runtime host is remote now; the `ssh:` variant is gone.
+  if (parsed?.kind !== 'runtime') {
     return false
   }
   return !isLocalWslRuntimeEnvironment(parsed.environmentId)

@@ -84,29 +84,6 @@ export const AutomationEventTriggers = lazyZodSchema(() => {
             project: z.array(FilterText).optional()
           })
           .strict(),
-        // Checked on this host only; the store checks sizes and minutes.
-        z
-          .object({
-            id: FilterText,
-            source: z.literal('gmail'),
-            event: z.enum(AUTOMATION_EVENT_KINDS.gmail),
-            account: FilterText.optional(),
-            from: z.array(FilterText).optional(),
-            to: z.array(FilterText).optional(),
-            subjectContains: FilterText.optional(),
-            label: FilterText.optional()
-          })
-          .strict(),
-        z
-          .object({
-            id: FilterText,
-            source: z.literal('calendar'),
-            event: z.enum(AUTOMATION_EVENT_KINDS.calendar),
-            account: FilterText.optional(),
-            calendar: FilterText.optional(),
-            minutesBefore: z.number().int().nonnegative()
-          })
-          .strict(),
         // id '' and rev 0 ask the host to make the hook; the store checks paths and sizes.
         z
           .object({

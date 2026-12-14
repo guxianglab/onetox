@@ -3,6 +3,7 @@ import { AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY } from '../../../../../shar
 import type { AutomationOwnerPrecondition } from '../../../../../shared/automations/ownership/automation-owner-precondition'
 import { remoteRpcContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { defineMethod, type RpcContext, InvalidArgumentError } from '../../core'
+import { normalizeStoredTaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { previewAutomationRunsPage } from './automation-runs-preview-page'
 import {
   attachAutomationRunsWaiting,
@@ -19,7 +20,6 @@ import {
 import { recordAutomationSavedCard } from '../../../automation-saved-card'
 import { deleteAutomationRecordingCancelledWait } from '../../../../bots/bot-wait-cancel'
 import { LOOK_AROUND_REFUSAL } from '../../../../bots/bot-look-around-policy'
-import { automationForClient, readsGoogleRules } from '../../google-rules-for-client'
 import { targetInCallerChat, withCallerHome } from './runs-in-caller-chat'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import { onceClaimed } from '../../../../../shared/automation-once'
@@ -86,11 +86,6 @@ export const AUTOMATION_METHODS = [
       const fired = firedWaits(context.runtime, listed.automations)
       return {
         ...listed,
-        ...(readsGoogleRules(context)
-          ? {}
-          : {
-              automations: listed.automations.map((entry) => automationForClient(entry, context))
-            }),
         ...(fired.length > 0 ? { firedWaits: fired } : {})
       }
     }
@@ -103,10 +98,7 @@ export const AUTOMATION_METHODS = [
     // Return optional owner metadata for CLI mutations; older hosts omit it and older clients ignore it.
     handler: (params, context) => {
       const { runtime } = context
-      const automation = automationForClient(
-        runtime.showAutomation(params.id, params.expectedOwner),
-        context
-      )
+      const automation = runtime.showAutomation(params.id, params.expectedOwner)
       const owner = runtime.automationOwnerPrecondition(params.id)
       return owner ? { automation, owner } : { automation }
     }
@@ -127,7 +119,14 @@ export const AUTOMATION_METHODS = [
           : params.bot
       const bot = inChat && withCallerHome(context.runtime, caller, inChat)
       const { plugin } = context
-      const input = { ...params, bot }
+      const input = {
+        ...params,
+        sourceContext:
+          params.sourceContext === undefined
+            ? undefined
+            : normalizeStoredTaskSourceContext(params.sourceContext),
+        bot
+      }
       const automation = plugin
         ? await context.runtime.createAutomation(
             // Provenance comes from the in-process caller only; params cannot claim it.
@@ -138,7 +137,7 @@ export const AUTOMATION_METHODS = [
           )
         : await context.runtime.createAutomation(input)
       recordAutomationSavedCard(caller, 'created', automation)
-      return { automation: automationForClient(automation, context) }
+      return { automation }
     }
   }),
   defineMethod({
@@ -148,14 +147,20 @@ export const AUTOMATION_METHODS = [
     params: AutomationUpdate,
     handler: async (params, context) => {
       refuseFromLookAround(params.callerSessionId, context)
-      const automation = await context.runtime.updateAutomation(params.id, params.updates, {
+      const updates = {
+        ...params.updates,
+        ...(params.updates.sourceContext !== undefined
+          ? { sourceContext: normalizeStoredTaskSourceContext(params.updates.sourceContext) }
+          : {})
+      }
+      const automation = await context.runtime.updateAutomation(params.id, updates, {
         expectedOwner: mutationOwner(params.id, params.expectedOwner, context),
         destination: params.destination,
         expectedWorkspaceMode: params.expectedWorkspaceMode
       })
       const caller = chatOfCaller(params.callerSessionId, context)
       recordAutomationSavedCard(caller, 'updated', automation)
-      return { automation: automationForClient(automation, context) }
+      return { automation }
     }
   }),
   defineMethod({

@@ -82,7 +82,7 @@ async function storeWithAutomation(bot?: AutomationBotTarget) {
   const automation = store.createAutomation({
     name: 'Every half hour',
     prompt: 'Check',
-    agentId: 'claude',
+    agentId: 'opencode',
     projectId: 'r1',
     workspaceMode: 'existing',
     workspaceId: 'r1::wt1',
@@ -370,7 +370,7 @@ describe('a run that never launches', () => {
     const healthy = store.createAutomation({
       name: 'Also every half hour',
       prompt: 'Check too',
-      agentId: 'claude',
+      agentId: 'opencode',
       projectId: 'r1',
       workspaceMode: 'existing',
       workspaceId: 'r1::wt1',

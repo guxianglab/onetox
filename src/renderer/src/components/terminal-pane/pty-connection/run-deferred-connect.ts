@@ -8,7 +8,6 @@ import {
   subscribeWindowParkVisibility
 } from '@/lib/window-activity/window-park-visibility'
 import { useAppStore } from '@/store/index'
-import { createCodexBackfillErrorDetector } from '../provider-notices/codex-backfill/codex-backfill-error-detector'
 import {
   hasWorktreeSleepIntent,
   onWorktreeSleepIntentCleared
@@ -212,10 +211,6 @@ export function installRunDeferredConnect(session: ConnectPanePtySession): void 
       }
       session.deps.onPtyErrorRef?.current?.(session.pane.id, message)
     }
-    session.codexBackfillErrorDetector =
-      session.paneStartup?.launchAgent === 'codex' || session.tab?.launchAgent === 'codex'
-        ? createCodexBackfillErrorDetector()
-        : null
 
     // Share serializer/title registration across spawn and reattach, wiring one disposal path for mobile parity (docs/mobile-prefer-renderer-scrollback.md).
     bindRegisterPaneSerializer(session)

@@ -17,9 +17,7 @@ export function recoverStrandedEditorDrafts(): void {
     unsubscribe = useAppStore.subscribe((state, prev) => {
       if (
         state.activeWorktreeId !== prev.activeWorktreeId ||
-        state.activeWorkspaceExecutionHostId !== prev.activeWorkspaceExecutionHostId ||
-        state.sshConnectionStates !== prev.sshConnectionStates ||
-        state.sshStateByEnvironment !== prev.sshStateByEnvironment
+        state.activeWorkspaceExecutionHostId !== prev.activeWorkspaceExecutionHostId
       ) {
         void moveStrandedDrafts()
       }

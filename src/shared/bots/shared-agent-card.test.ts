@@ -5,10 +5,7 @@ import { agentCardAvatar, agentCardOf } from './shared-agent-card'
 const agent = {
   avatar: 'mascot:H1',
   avatarColor: '#f4c4cf',
-  avatarOutfit: 'tie',
-  slack: null,
-  linear: null,
-  github: null
+  avatarOutfit: 'tie'
 }
 
 describe('an agent card', () => {

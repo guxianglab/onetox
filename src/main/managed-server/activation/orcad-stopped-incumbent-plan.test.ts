@@ -4,7 +4,6 @@ import {
   type OrcadTerminalCensus
 } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import { emptyOrcadActivationRecord } from './orcad-activation-record'
-import { asksCandidateForLiveDaemons, awaitsCandidateDaemonProbe } from './orcad-activation-census'
 import { planOrcadUpdate, type OrcadUpdateForce } from './orcad-update-plan'
 
 const record = {
@@ -67,14 +66,5 @@ describe('planning an update past a stopped incumbent', () => {
       action: 'defer',
       code: 'orcad_update_strands_live_terminals'
     })
-  })
-
-  it('asks the candidate for live daemons and lets that probe clear the first deferral', () => {
-    const asks = asksCandidateForLiveDaemons(stopped, undefined)
-    expect(asks).toBe(true)
-    expect(awaitsCandidateDaemonProbe(stopped, plan(undefined), asks)).toBe(true)
-    // An unanswered census that is not a proven-stopped incumbent still defers before any probe.
-    const unanswered = { ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS }
-    expect(asksCandidateForLiveDaemons(unanswered, undefined)).toBe(false)
   })
 })

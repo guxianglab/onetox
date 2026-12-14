@@ -6,7 +6,6 @@ import { withRepoRefMaintenancePaused } from '../../refs/maintenance/local-repo-
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { gitConfigWrite } from './worktree-config-write'
 import { runWithGitReadCacheInvalidation } from '../../source-control/git-read-cache-invalidation'
-import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
 import {
   fastForwardCheckedOutLocalBaseAfterCreate,
   getLocalBaseRefUpdateSuggestionForWorktreeCreate,
@@ -293,8 +292,6 @@ async function performAddWorktree(
     throw error
   } finally {
     checkoutProgress?.close()
-    // Even late failures can rewrite .git; invalidate pre-create routing before follow-up commands.
-    invalidateWslLinkedWorktreeGitRouting(worktreePath)
   }
 
   if (options.checkoutExistingBranch) {

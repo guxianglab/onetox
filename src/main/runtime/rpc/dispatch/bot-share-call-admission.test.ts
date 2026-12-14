@@ -32,10 +32,6 @@ import {
 import { FileDirRead, FileTreePath } from '../../../../shared/rpc-contract/filesystem/files-params'
 import { confinedFolderRead, confinedFolderWatch } from '../methods/files/files-bot-folder-read'
 import { FileOpen } from '../../../../shared/rpc-contract/filesystem/files-target-params'
-import {
-  BotSlackBot,
-  BotSlackSetUp
-} from '../../../../shared/rpc-contract/bots-connector-setup-params'
 import { botShareMethodNames } from '../methods/rpc-method-share'
 import { defineMethod } from '../core'
 import { AgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store'
@@ -122,7 +118,7 @@ beforeEach(() => {
   const linkedBot = (bot: typeof SHARED): Bot =>
     makeTestBot({
       ...bot,
-      slack: { appId: 'A-SECRET', teamId: 'T-SECRET', ownerUserId: 'U-OWNER' },
+      slackApps: [{ appId: 'A-SECRET', teamId: 'T-SECRET', ownerUserId: 'U-OWNER' }],
       chatSessionId: ids.ownersChat,
       // Alice's share row: the name a teammate's actions are recorded by.
       ...(bot.id === SHARED.id
@@ -169,7 +165,7 @@ beforeEach(() => {
     [SHARED, OTHER].map((bot) => ({
       id: bot.id,
       name: bot.id,
-      agent: 'claude',
+      agent: 'opencode',
       paused: false,
       specialty: 'SECRET specialty',
       linked: ['Slack workspace T-SECRET']
@@ -279,14 +275,14 @@ beforeEach(() => {
         name: 'bots.slack.state',
         permission: 'accounts-admin',
         share: SHARE_BY_BOT,
-        params: BotSlackBot,
+        params: z.object({ botId: z.string().min(1) }),
         handler: ran
       }),
       defineMethod({
         name: 'bots.slack.setUpApp',
         permission: 'accounts-admin',
         share: 'not-shared',
-        params: BotSlackSetUp,
+        params: z.object({ botId: z.string().min(1), teamId: z.string().min(1) }),
         handler: ran
       }),
       defineMethod({

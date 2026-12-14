@@ -3,7 +3,6 @@
 import { readdir, readFile, realpath } from 'node:fs/promises'
 import { basename, relative, sep } from 'node:path'
 import { isConnectorTrigger } from '../../../shared/automation-event-triggers'
-import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import {
   BOT_AVATAR_FILE,
@@ -115,7 +114,7 @@ function readAutomations(
       continue
     }
     for (const trigger of automation.on) {
-      if (!isConnectorTrigger(trigger) && !isGoogleTrigger(trigger)) {
+      if (!isConnectorTrigger(trigger)) {
         leftOut.push({ kind: 'automation', name: automation.name, why: 'webhook' })
         continue
       }
@@ -221,9 +220,7 @@ export function deriveConnectors(
   const kinds = new Set<BotPackageConnector>()
   const connected: [boolean, BotPackageConnector][] = [
     [botSlackApps(bot).length > 0, 'slack'],
-    [botLinearWorkspaces(bot).length > 0, 'linear'],
-    [bot.github !== null, 'github'],
-    [bot.google === true, 'google']
+    [botLinearWorkspaces(bot).length > 0, 'linear']
   ]
   for (const [on, kind] of connected) {
     if (on) {
@@ -236,7 +233,7 @@ export function deriveConnectors(
     }
   }
   for (const { source } of parts.eventSuggestions) {
-    kinds.add(source === 'gmail' || source === 'calendar' ? 'google' : source)
+    kinds.add(source)
   }
   return [...kinds].sort()
 }

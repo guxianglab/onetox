@@ -44,41 +44,28 @@ function makeEntry(
 
 const sampleEntries: AgentPickerEntry[] = [
   makeEntry(
-    'claude',
-    'Claude',
-    [
-      { id: 'claude-sonnet-4-6', name: 'Sonnet 4.6' },
-      { id: 'claude-opus-4-6', name: 'Opus 4.6' },
-      { id: 'claude-haiku-4-5', name: 'Haiku 4.5' }
-    ],
-    'claude-sonnet-4-6'
-  ),
-  makeEntry(
-    'codex',
-    'Codex',
-    [
-      { id: 'gpt-6.2-sol', name: 'GPT-6.2-Sol' },
-      { id: 'gpt-6.1-sol', name: 'GPT-6.1-Sol' },
-      { id: 'gpt-6.1-terra', name: 'GPT-6.1-Terra' }
-    ],
-    'gpt-6.2-sol'
-  ),
-  makeEntry(
-    'antigravity',
-    'Antigravity',
-    [{ id: 'gemini-4-neon-medium', name: 'Gemini 4 Neon' }],
-    'gemini-4-neon-medium'
-  ),
-  makeEntry(
     'opencode',
     'OpenCode',
-    [{ id: 'opencode-default', name: 'Default' }],
-    'opencode-default'
+    [
+      { id: 'opencode-sonnet-4-6', name: 'Sonnet 4.6' },
+      { id: 'opencode-opus-4-6', name: 'Opus 4.6' },
+      { id: 'opencode-haiku-4-5', name: 'Haiku 4.5' }
+    ],
+    'opencode-sonnet-4-6'
   ),
-  makeEntry('cursor', 'Cursor', [{ id: 'cursor-default', name: 'Default' }], 'cursor-default')
+  makeEntry(
+    'opencode2',
+    'OpenCode 2',
+    [
+      { id: 'opencode2-sol', name: 'Sol 6.2' },
+      { id: 'opencode2-terra', name: 'Terra 6.1' }
+    ],
+    'opencode2-sol'
+  ),
+  makeEntry('dsh', 'DeepSeek Harness', [{ id: 'dsh-default', name: 'Default' }], 'dsh-default')
 ]
 
-const claudeSnapshot: SessionOptionDescriptor[] = [
+const opencodeSnapshot: SessionOptionDescriptor[] = [
   {
     id: 'model',
     category: 'model',
@@ -88,11 +75,11 @@ const claudeSnapshot: SessionOptionDescriptor[] = [
     valueSource: 'reported',
     kind: {
       type: 'select',
-      currentValue: 'claude-sonnet-4-6',
+      currentValue: 'opencode-sonnet-4-6',
       choices: [
-        { value: 'claude-sonnet-4-6', label: 'Sonnet 4.6', shortLabel: 'Sonnet' },
-        { value: 'claude-opus-4-6', label: 'Opus 4.6', shortLabel: 'Opus' },
-        { value: 'claude-haiku-4-5', label: 'Haiku 4.5', shortLabel: 'Haiku' }
+        { value: 'opencode-sonnet-4-6', label: 'Sonnet 4.6', shortLabel: 'Sonnet' },
+        { value: 'opencode-opus-4-6', label: 'Opus 4.6', shortLabel: 'Opus' },
+        { value: 'opencode-haiku-4-5', label: 'Haiku 4.5', shortLabel: 'Haiku' }
       ]
     }
   },
@@ -118,10 +105,10 @@ const claudeSnapshot: SessionOptionDescriptor[] = [
   }
 ]
 
-const noopOption = async () => ({ ok: true as const, snapshot: claudeSnapshot })
+const noopOption = async () => ({ ok: true as const, snapshot: opencodeSnapshot })
 
 const surface: SessionOptionsSurface = {
-  getSnapshot: () => claudeSnapshot,
+  getSnapshot: () => opencodeSnapshot,
   subscribe: () => () => {},
   setOption: noopOption,
   invokeAction: noopOption
@@ -137,7 +124,7 @@ function SwitcherFrame({
       <div className="flex items-center justify-end rounded-xl border border-chat-composer-border bg-chat-composer-surface px-2.5 py-2 shadow-xs">
         <NativeChatSessionOptionPickers
           surface={surface}
-          snapshot={claudeSnapshot}
+          snapshot={opencodeSnapshot}
           isWorking={Boolean(harnessSwitch.pendingSwitch)}
           harnessSwitch={harnessSwitch}
           defaultOpen
@@ -152,9 +139,9 @@ export const open = defineFixture({
   render: () => (
     <SwitcherFrame
       harnessSwitch={{
-        activeAgent: 'claude',
+        activeAgent: 'opencode',
         pendingSwitch: null,
-        selectedAgent: 'claude',
+        selectedAgent: 'opencode',
         switching: false,
         entries: sampleEntries,
         switchTo: noopSwitch
@@ -168,13 +155,13 @@ export const pendingNextTurn = defineFixture({
   render: () => (
     <SwitcherFrame
       harnessSwitch={{
-        activeAgent: 'claude',
-        pendingSwitch: { agent: 'codex', model: 'gpt-6.2-sol', effort: 'high' },
+        activeAgent: 'opencode',
+        pendingSwitch: { agent: 'opencode2', model: 'opencode2-sol', effort: 'high' },
         pickedTargetSelection: {
-          agent: 'codex',
-          options: { model: 'gpt-6.2-sol', effort: 'high' }
+          agent: 'opencode2',
+          options: { model: 'opencode2-sol', effort: 'high' }
         },
-        selectedAgent: 'codex',
+        selectedAgent: 'opencode2',
         switching: false,
         entries: sampleEntries,
         switchTo: noopSwitch

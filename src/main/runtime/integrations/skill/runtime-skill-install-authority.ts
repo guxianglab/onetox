@@ -1,22 +1,15 @@
 import { homedir } from 'node:os'
-import { getWslHome } from '../../../wsl/discovery/distro-catalog'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import {
   getConnectionExecutionHostId,
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
-  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { SkillInstallDestinationAuthority } from '../../../skills/install/skill-install-destinations'
-import {
-  resolveEnvironmentSkillProviderRoots,
-  resolveWslSkillProviderRoots,
-  withClaudeSkillProviderRoot
-} from '../../../skills/providers/skill-provider-runtime-roots'
 import type { SkillInstallRequest } from '../../../../shared/skills/installation/skill-install-contract'
 import type { SkillProviderRootOverrides } from '../../../skills/providers/skill-provider-destinations'
 import type { RuntimeSkillCommandHost } from './runtime-skill-command-contract'
@@ -37,28 +30,9 @@ export async function isSkillSshDestination(
     if (hostIds.size > 1) {
       throw new Error('skill-install-workspace-host-ambiguous')
     }
-    const executionHost = parseExecutionHostId([...hostIds][0])
-    if (!executionHost || executionHost.kind === 'local') {
-      return false
-    }
-    // Non-SSH hosts retain local-path fallthrough; runtime-owned repos must not fail SSH classification.
-    if (executionHost.kind !== 'ssh') {
-      return false
-    }
-    // Resolve host-qualified inventory: worktree ids collide and showManagedWorktree lacks the SSH row's hostId.
-    const worktrees = (await host.listResolvedWorktrees()).filter(
-      (candidate) =>
-        candidate.id === destination.worktreeId &&
-        (!candidate.hostId || candidate.hostId === executionHost.id)
-    )
-    if (worktrees.length !== 1) {
-      throw new Error(
-        worktrees.length > 1
-          ? 'skill-install-workspace-host-ambiguous'
-          : 'skill-install-workspace-not-found'
-      )
-    }
-    return true
+    // The removed `ssh:` host variant is gone, so no repo host is SSH-served any more; workspace
+    // installs take the local-path fallthrough like local and runtime hosts did.
+    return false
   }
   const folders = host
     .listFolderWorkspaces()
@@ -68,35 +42,24 @@ export async function isSkillSshDestination(
     throw new Error('skill-install-workspace-host-ambiguous')
   }
   // Only SSH connectionId selected this branch historically; other hosts retain local fallback.
-  return Boolean(folders[0]) && parseExecutionHostId([...folderHosts][0])?.kind === 'ssh'
+  return Boolean(folders[0]) && false
 }
 
 export async function resolveSkillProviderRoots(
-  host: RuntimeSkillCommandHost,
-  destination: {
+  _host: RuntimeSkillCommandHost,
+  _destination: {
     scope: 'global' | 'workspace'
     homeDirectory: string
     workspaceDirectory?: string
     wslDistro?: string
   }
 ): Promise<SkillProviderRootOverrides> {
-  if (destination.scope !== 'global') {
-    return {}
-  }
-  const roots = destination.wslDistro
-    ? await resolveWslSkillProviderRoots(destination.wslDistro)
-    : resolveEnvironmentSkillProviderRoots()
-  const config = host.getClaudeConfigDirectory?.(
-    destination.wslDistro
-      ? { runtime: 'wsl', wslDistro: destination.wslDistro }
-      : { runtime: 'host' }
-  )
-  return withClaudeSkillProviderRoot(roots, config)
+  return {}
 }
 
 export function folderExecutionHostId(folder: {
   connectionId?: string | null
-  executionHostId?: ExecutionHostId | null
+  executionHostId?: string | null
 }): ExecutionHostId {
   return (
     normalizeExecutionHostId(folder.executionHostId) ??
@@ -156,9 +119,6 @@ export function createSkillInstallAuthority(
       const wsl = parseWslUncPath(workspace.folderPath)
       return { id, path: workspace.folderPath, ...(wsl ? { wslDistro: wsl.distro } : {}) }
     },
-    resolveWsl: async (distro) =>
-      process.platform === 'win32'
-        ? ((homeDirectory) => (homeDirectory ? { homeDirectory } : null))(getWslHome(distro))
-        : null
+    resolveWsl: async () => null
   }
 }

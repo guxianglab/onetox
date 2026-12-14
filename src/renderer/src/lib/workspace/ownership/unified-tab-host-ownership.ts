@@ -2,9 +2,9 @@ import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import {
+  getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { isExecutionHostAliasForWorktree } from './worktree-execution-host-alias'
@@ -100,7 +100,8 @@ export function getOpenFileExecutionHostId(
     return operationHost
   }
   if (file.externalSshTargetId) {
-    return toSshExecutionHostId(file.externalSshTargetId)
+    // An external SSH pin has no serving host in this build; the sentinel never matches any row.
+    return getConnectionExecutionHostId(file.externalSshTargetId)
   }
   if (file.runtimeEnvironmentId) {
     return toRuntimeExecutionHostId(file.runtimeEnvironmentId)

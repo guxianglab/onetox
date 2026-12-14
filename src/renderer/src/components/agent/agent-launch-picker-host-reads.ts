@@ -1,14 +1,9 @@
-import type { AgentSessionModelCatalogResult } from '../../../../shared/agent-session/agent-session-wire'
 import type { RuntimeGitContext } from '@/runtime/source-control/git/runtime-git-client-context'
 import {
   agentPickerListsCliModels,
   readAgentPickerCliModelCatalog
 } from './agent-launch-picker-cli-model-catalog'
-import { structuredAgentSessionHostSupports } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
-import {
-  AGENT_SESSION_MODEL_CATALOG_RELIST_RUNTIME_CAPABILITY,
-  AGENT_SESSION_MODEL_EFFORT_DISCOVERY_CAPABILITY
-} from '../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
+import { AGENT_SESSION_MODEL_EFFORT_DISCOVERY_CAPABILITY } from '../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import { usesModelSpecificAcpEfforts } from '../../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import {
@@ -37,50 +32,28 @@ export function agentPickerModelCatalogReads(
       entry: AgentPickerEntry,
       waitForListing: boolean,
       signal: AbortSignal,
-      relist = false,
+      _relist = false,
       selectedModel?: string
     ) =>
       cliDiscoveryRuntime && agentPickerListsCliModels(entry)
         ? readAgentPickerCliModelCatalog(entry.agent, cliDiscoveryRuntime)
         : !target
           ? undefined
-          : entry.agent === 'antigravity'
-            ? callStructuredAgentSession<AgentSessionModelCatalogResult>(
+          : readModelMenuCatalog(
+              {
+                ...input,
                 target,
-                'agentSession.modelCatalog',
-                {
-                  ...(input.worktree ? { worktree: input.worktree } : {}),
-                  agent: entry.agent,
-                  ...(waitForListing ? { waitForListing } : {}),
-                  // The catalog this read answers from, on its host, lists again.
-                  ...(relist &&
-                  (await structuredAgentSessionHostSupports(
-                    target,
-                    AGENT_SESSION_MODEL_CATALOG_RELIST_RUNTIME_CAPABILITY
-                  ))
-                    ? { relist: true }
-                    : {})
-                }
-              )
-            : readModelMenuCatalog(
-                {
-                  ...input,
-                  target,
-                  agent: entry.agent,
-                  ...(canDiscoverEfforts &&
-                  selectedModel &&
-                  usesModelSpecificAcpEfforts(entry.agent)
-                    ? { selectedModel }
-                    : {})
-                },
-                waitForListing,
-                signal
-              ),
+                agent: entry.agent,
+                ...(canDiscoverEfforts && selectedModel && usesModelSpecificAcpEfforts(entry.agent)
+                  ? { selectedModel }
+                  : {})
+              },
+              waitForListing,
+              signal
+            ),
     canDiscoverEfforts,
     refreshOnInvalidation: (entry: Pick<AgentPickerEntry, 'agent'>) =>
-      !!target &&
-      !(cliDiscoveryRuntime && agentPickerListsCliModels(entry)) &&
-      entry.agent !== 'antigravity',
+      !!target && !(cliDiscoveryRuntime && agentPickerListsCliModels(entry)),
     subscribeInvalidation: target
       ? (listener: () => void) => subscribeModelMenuInvalidation(target, listener)
       : undefined

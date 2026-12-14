@@ -99,14 +99,8 @@ export function getWorkspaceCleanupReviewStateLabel(state: WorkspaceCleanupRevie
 /** Provider-general: GitLab MRs and Azure DevOps PRs are first-class here. */
 export function getWorkspaceCleanupReviewProviderLabel(provider: HostedReviewProvider): string {
   switch (provider) {
-    case 'github':
-      return 'GitHub'
     case 'gitlab':
       return 'GitLab'
-    case 'bitbucket':
-      return 'Bitbucket'
-    case 'azure-devops':
-      return 'Azure DevOps'
     case 'gitea':
       return 'Gitea'
     case 'unsupported':

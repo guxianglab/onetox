@@ -8,9 +8,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ALL_EXECUTION_HOSTS_SCOPE } from '../../../../../../shared/execution-host/execution-host'
 import type {
-  VisibleWorkspaceHostIds,
-  WorkspaceHostScope
-} from '../../../../../../shared/ui-chrome/ui-chrome-types'
+  ExecutionHostId,
+  ExecutionHostScope
+} from '../../../../../../shared/execution-host/execution-host'
 import { pickerExecutionHosts } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
 import {
   getCheckedHostRows,
@@ -32,25 +32,15 @@ type SidebarHostScopeMenuSectionProps = {
   hostVisibilityLabel: string
   hostOptions: readonly SidebarHostOption[]
   preserveWorkspaceBoardOpen: boolean
-  setWorkspaceHostScope: (scope: WorkspaceHostScope) => void
-  visibleWorkspaceHostIds: VisibleWorkspaceHostIds
-  setVisibleWorkspaceHostIds: (ids: VisibleWorkspaceHostIds) => void
+  setWorkspaceHostScope: (scope: ExecutionHostScope) => void
+  visibleWorkspaceHostIds: readonly ExecutionHostId[] | null
+  setVisibleWorkspaceHostIds: (ids: readonly ExecutionHostId[] | null) => void
 }
 
 function getHostMetadata(host: SidebarHostOption, t: Translate = translate): string {
   const healthLabel = getSidebarHostHealthLabel(host.health, host.blockedReason, t, host.vmState)
   if (host.kind === 'local') {
     return translateExecutionHostDetail(host.detail)
-  }
-  if (host.kind === 'ssh') {
-    const presenceLabel =
-      host.presence === 'configured'
-        ? t(
-            'auto.components.sidebar.SidebarWorkspaceOptionsMenu.configuredSshHost',
-            'Configured SSH'
-          )
-        : t('auto.components.sidebar.SidebarWorkspaceOptionsMenu.projectSshHost', 'Project SSH')
-    return `${presenceLabel} · ${healthLabel}`
   }
   const relayed = relayedWslHostOf(host.id)
   if (relayed?.needsUpdate) {

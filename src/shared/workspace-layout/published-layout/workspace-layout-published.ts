@@ -6,7 +6,7 @@ import {
   executionHostOfPartition,
   type WorkspaceSessionPartitionId
 } from '../../workspace-session/teammate-homes-session-partition'
-import type { AiVaultSessionTitle } from '../../ai-vault/contracts/ai-vault-session-title'
+import type { AiVaultSessionTitle } from '../session-provider-title'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { TabContentType, TabGroupLayoutNode } from '../tab-groups/tab-types'
 import type { TerminalPaneLayoutNode } from '../terminal-tab-types'
@@ -87,13 +87,7 @@ export type PublishedTab = {
 
 export type PublishedEditorFile = Pick<
   LayoutEditorFile,
-  | 'filePath'
-  | 'relativePath'
-  | 'language'
-  | 'readOnly'
-  | 'liveTail'
-  | 'runtimeEnvironmentId'
-  | 'externalSshTargetId'
+  'filePath' | 'relativePath' | 'language' | 'readOnly' | 'liveTail' | 'runtimeEnvironmentId'
 >
 
 /** `createdAt` is optional on the wire: a host from before it was published omits it. */
@@ -119,12 +113,7 @@ export function publishEditorView(editorView: LayoutEditorView): LayoutEditorVie
       filePath: file.filePath,
       relativePath: file.relativePath,
       language: file.language,
-      ...pickStoredFields(file, [
-        'worktreeId',
-        'runtimeEnvironmentId',
-        'externalSshTargetId',
-        'readOnly'
-      ])
+      ...pickStoredFields(file, ['worktreeId', 'runtimeEnvironmentId', 'readOnly'])
     }
   }
 }
@@ -134,12 +123,7 @@ export function publishEditorFile(file: LayoutEditorFile): PublishedEditorFile {
     filePath: file.filePath,
     relativePath: file.relativePath,
     language: file.language,
-    ...pickStoredFields(file, [
-      'readOnly',
-      'liveTail',
-      'runtimeEnvironmentId',
-      'externalSshTargetId'
-    ])
+    ...pickStoredFields(file, ['readOnly', 'liveTail', 'runtimeEnvironmentId'])
   }
 }
 

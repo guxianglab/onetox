@@ -9,11 +9,6 @@ import {
   botMentionTokens
 } from '../../../../shared/bots/bot-mention-context'
 import { BOT_ADDRESS_PREFIX } from '../../../../shared/bot-roster'
-import {
-  SLACK_MENTION_HREF,
-  type SlackPeople
-} from '../../../../shared/connectors/slack-message-markup'
-import { showSlackMentionTokens } from '../../../../shared/connectors/slack-mention-tokens'
 
 /** Room member names whose `@Name` mentions render as chips in this chat's messages. */
 export const NativeChatMentionNamesContext = createContext<readonly string[] | null>(null)
@@ -39,9 +34,6 @@ export function withBoundBotMentions(
 export const NativeChatBotChatTitleContext = createContext<
   ((botId: string, chatId: string) => ReactNode) | null
 >(null)
-
-/** The Slack people this chat knows; with them, Slack's `<@U…>` tokens in its text draw as names. */
-export const NativeChatSlackPeopleContext = createContext<SlackPeople | null>(null)
 
 /** Whether `@everyone` is a chip too: a group's, never a bot's own chat. */
 export const NativeChatMentionEveryoneContext = createContext(true)
@@ -100,23 +92,11 @@ function pickedBot(node: MarkdownNode, source: string): MarkdownNode | null {
     : mentionNode(botMentionLabel(token))
 }
 
-function plainText(node: MarkdownNode): string {
-  return node.value ?? node.children?.map(plainText).join('') ?? ''
-}
-
-// A Slack message's drawn form writes each mention as a link to the marker; its text is the label.
-function slackMention(node: MarkdownNode & { url?: string }): MarkdownNode | null {
-  return node.type === 'link' && node.url === SLACK_MENTION_HREF
-    ? mentionNode(plainText(node))
-    : null
-}
-
 function splitMentions(
   node: MarkdownNode,
   names: readonly string[],
   everyone: boolean,
-  source: string,
-  slackMentions: boolean
+  source: string
 ): void {
   if (SKIPPED.has(node.type) || !node.children) {
     return
@@ -125,11 +105,11 @@ function splitMentions(
     if (child.type === 'text' && child.value !== undefined && !child.data) {
       return mentionNodes(child.value, names, everyone)
     }
-    const bot = (slackMentions ? slackMention(child) : null) ?? pickedBot(child, source)
+    const bot = pickedBot(child, source)
     if (bot) {
       return [bot]
     }
-    splitMentions(child, names, everyone, source, slackMentions)
+    splitMentions(child, names, everyone, source)
     return [child]
   })
 }
@@ -177,21 +157,15 @@ function BotChatMentionChip({
   )
 }
 
-/** Chips room members' `@Name`s; with `slackMentions`, a Slack message's drawn mentions too; with
- *  `slackPeople`, Slack's mention tokens. */
+/** Chips room members' `@Name`s; a picked bot's token chips wherever it parses as a link. */
 export function createNativeChatMentionExtension(
   names: readonly string[],
-  everyone = true,
-  slackMentions = false,
-  slackPeople: SlackPeople | null = null
+  everyone = true
 ): Pick<CommentMarkdownExtension, 'remarkPlugins' | 'sanitizeAttributes' | 'components'> {
   return {
     remarkPlugins: [
       () => (tree: MarkdownNode, file: { value: unknown }) => {
-        if (slackPeople) {
-          showSlackMentionTokens(tree, slackPeople, mentionNode)
-        }
-        splitMentions(tree, names, everyone, String(file.value), slackMentions)
+        splitMentions(tree, names, everyone, String(file.value))
       }
     ],
     sanitizeAttributes: { span: [MENTION_PROPERTY, BOT_CHAT_PROPERTY] },

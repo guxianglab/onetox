@@ -1,12 +1,6 @@
-import { defineMethod, type RpcContext, notShared } from '../../core'
-import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
+import { defineMethod, notShared } from '../../core'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
-import { CLAUDE_RESET_GRANT_METHOD } from './claude-reset-grant-method'
 import type { OrcadFeature } from '../../startup/orcad-readiness'
-import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
-import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
-import type { RateLimitService } from '../../../../rate-limits/service/rate-limit-service'
 import {
   AddDataAccountParams,
   SelectDataAccountParams,
@@ -17,83 +11,17 @@ import {
   AddClaudeFromConfigDirParams,
   AddCodexFromHomeParams,
   ConsumeCodexResetCreditParams,
-  type ExplicitUsageRefreshProvider,
   ListAccountsParams,
   RemoveAccountParams,
   SelectAccountParams,
   SelectClaudeAccountParams,
-  SelectCodexAccountForTargetParams,
-  HostAccountSignInStartParams,
-  HostAccountSignInWaitParams,
-  HostAccountSignInFlowParams,
-  HostAccountSignInCodeParams
+  SelectCodexAccountForTargetParams
 } from '../../../../../shared/rpc-contract/accounts/accounts-params'
 import { HostAccountLaunchEnvParams } from '../../../../../shared/agent-launch/startup/host-account-launch-env'
 import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
 
 // Why 10s: well under the CLI's 60s request timeout even when several Codex homes probe slowly.
 const STALE_USAGE_WAIT_MS = 10_000
-
-const hostSignIns = new WeakMap<OrcaRuntimeService, HostAccountSignInFlows>()
-function hostSignInFlows(runtime: OrcaRuntimeService): HostAccountSignInFlows {
-  let flows = hostSignIns.get(runtime)
-  if (!flows) {
-    flows = new HostAccountSignInFlows((provider, channel, accountId) =>
-      runtime.runHostAccountSignIn(provider, channel, accountId)
-    )
-    hostSignIns.set(runtime, flows)
-  }
-  return flows
-}
-
-/** The caller a sign-in belongs to, as its transport proved it; one it can't name gets none. */
-function signInOwner({ caller }: Pick<RpcContext, 'caller'>): string {
-  if (!caller) {
-    throw new Error('This client cannot add accounts on this host.')
-  }
-  return rpcCallerOperationKey(caller)
-}
-
-async function refreshExplicitProviderUsage(
-  rateLimits: RateLimitService | null,
-  provider: ExplicitUsageRefreshProvider
-): Promise<void> {
-  if (!rateLimits) {
-    return
-  }
-  if (provider === 'claude' || provider === 'codex') {
-    const state = await rateLimits.getState()
-    await Promise.all(
-      provider === 'claude'
-        ? [
-            rateLimits.refreshClaudeForTarget(state.claudeTarget, true),
-            rateLimits.fetchInactiveClaudeAccountsOnOpen(false, true)
-          ]
-        : [
-            rateLimits.refreshCodexForTarget(state.codexTarget, true),
-            rateLimits.fetchInactiveCodexAccountsOnOpen()
-          ]
-    )
-    return
-  }
-  const byProvider: Record<
-    Exclude<ExplicitUsageRefreshProvider, 'claude' | 'codex'>,
-    () => Promise<unknown>
-  > = {
-    antigravity: async () => {
-      await rateLimits.refreshAntigravity({ allowDisabled: false })
-      void rateLimits.fetchInactiveAntigravityAccountsOnOpen(true).catch(() => {})
-    },
-    kimi: () => rateLimits.refreshKimi(),
-    grok: () => rateLimits.refreshGrok(),
-    cursor: () => rateLimits.refreshCursor(),
-    copilot: () => rateLimits.refreshCopilot(),
-    'opencode-go': () => rateLimits.refreshOpenCodeGo(),
-    zcode: () => rateLimits.refreshZcode(),
-    deepseek: () => rateLimits.refreshDeepSeek()
-  }
-  await byProvider[provider]()
-}
 
 const ACCOUNT_METHOD_DEFINITIONS = [
   // Only the owning desktop pushes this host's account launch environment, including WSL.
@@ -158,6 +86,9 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       if (clientKind !== undefined) {
         throw new Error('Adding accounts is only available on the Orca host runtime.')
       }
+      if (params.provider !== 'opencode') {
+        throw new Error(`Account provider "${params.provider}" is not supported in this build.`)
+      }
       return runtime.addDataAccountFromHome(params.provider, params.sourceDataHome, params.label)
     }
   }),
@@ -165,15 +96,23 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     name: 'accounts.selectData',
     ...notShared('accounts-admin'),
     params: SelectDataAccountParams,
-    handler: async (params, { runtime }) =>
-      runtime.selectDataAccount(params.provider, params.accountId)
+    handler: async (params, { runtime }) => {
+      if (params.provider !== 'opencode') {
+        throw new Error(`Account provider "${params.provider}" is not supported in this build.`)
+      }
+      return runtime.selectDataAccount(params.provider, params.accountId)
+    }
   }),
   defineMethod({
     name: 'accounts.removeData',
     ...notShared('accounts-admin'),
     params: RemoveDataAccountParams,
-    handler: async (params, { runtime }) =>
-      runtime.removeDataAccount(params.provider, params.accountId)
+    handler: async (params, { runtime }) => {
+      if (params.provider !== 'opencode') {
+        throw new Error(`Account provider "${params.provider}" is not supported in this build.`)
+      }
+      return runtime.removeDataAccount(params.provider, params.accountId)
+    }
   }),
   defineMethod({
     name: 'accounts.list',
@@ -181,9 +120,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: ListAccountsParams,
     handler: async (params, { runtime }) => {
       // Refresh before replying: unfocused desktop polling and unopened account caches can leave mobile usage stale.
-      if (params.refreshProvider) {
-        await refreshExplicitProviderUsage(runtime.getUsageRateLimits(), params.refreshProvider)
-      } else if (params.refreshUsage) {
+      if (params.refreshUsage) {
         await runtime.refreshAccountsForMobile(params.displayedAccounts)
       } else if (params.refreshStaleUsage) {
         // Slow inactive-account probes keep running; the caller gets what settled in time.
@@ -224,7 +161,6 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     handler: async (params, { runtime }) =>
       runtime.consumeCodexRateLimitResetCredit(params.idempotencyKey, params.expectedScope)
   }),
-  CLAUDE_RESET_GRANT_METHOD,
   defineMethod({
     name: 'accounts.removeClaude',
     ...notShared('accounts-admin'),
@@ -262,36 +198,6 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       })
     }
   }),
-  // Credentials stay on this host; the caller opens the page and relays its code (#20009).
-  defineMethod({
-    name: 'accounts.hostSignInStart',
-    ...notShared('accounts-admin'),
-    params: HostAccountSignInStartParams,
-    handler: async ({ provider, accountId }, ctx) =>
-      hostSignInFlows(ctx.runtime).start(signInOwner(ctx), provider, accountId)
-  }),
-  defineMethod({
-    name: 'accounts.hostSignInWait',
-    ...notShared('accounts-admin'),
-    params: HostAccountSignInWaitParams,
-    handler: async ({ flowId, afterRevision }, ctx) =>
-      hostSignInFlows(ctx.runtime).wait(signInOwner(ctx), flowId, afterRevision, ctx.signal)
-  }),
-  defineMethod({
-    name: 'accounts.hostSignInSubmitCode',
-    ...notShared('accounts-admin'),
-    params: HostAccountSignInCodeParams,
-    handler: async ({ flowId, code }, ctx) =>
-      hostSignInFlows(ctx.runtime).submitCode(signInOwner(ctx), flowId, code)
-  }),
-  defineMethod({
-    name: 'accounts.hostSignInCancel',
-    ...notShared('accounts-admin'),
-    params: HostAccountSignInFlowParams,
-    handler: async ({ flowId }, ctx) =>
-      hostSignInFlows(ctx.runtime).cancel(signInOwner(ctx), flowId)
-  }),
-  ACCOUNT_SUBSCRIPTION_METHOD,
   defineMethod({
     name: 'accounts.unsubscribe',
     ...notShared('workspace'),

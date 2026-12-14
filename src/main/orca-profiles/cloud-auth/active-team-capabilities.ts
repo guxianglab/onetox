@@ -5,15 +5,29 @@ import {
 } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { OrcaManagedAuthGateState } from '../../../shared/orca-profiles/orca-managed-policy'
 import { evaluateManagedAuthGate } from '../../../shared/orca-profiles/orca-managed-auth-gate'
-import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-profiles'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
-import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
+import type {
+  OrcaCloudOrgSummary,
+  OrcaProfileSummary
+} from '../../../shared/orca-profiles/orca-profiles'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
+
+// Enterprise hard-slim build: cloud sessions were removed (Wave 3). The gate keeps the session
+// shape it read so team/managed policy plumbing still typechecks; no session is ever stored, so
+// every read below resolves to "no cloud session", as an offline enterprise install always saw.
+type ActiveTeamSession = {
+  identity?: { userId: string; cloudProfileId: string }
+  capabilities: OrcaCloudCapabilities
+  organizations?: OrcaCloudOrgSummary[]
+  /** Present in stored sessions; retained in the shape for readers that still name them. */
+  accessToken?: string
+  refreshToken?: string
+  expiresAt?: number
+}
 
 type ActiveTeamProfile = {
   root: string
   profile: OrcaProfileSummary
-  session: Pick<OrcaCloudSession, 'identity' | 'capabilities' | 'organizations'> | undefined
+  session: ActiveTeamSession | undefined
   sessionRevision: number
 }
 
@@ -21,7 +35,15 @@ let active: ActiveTeamProfile | undefined
 let queued = false
 const listeners = new Set<() => void>()
 
-function getActiveCloudSession(): ActiveTeamProfile['session'] {
+/** Sessions stamped with another user's identity are never used for this profile's account. */
+function sessionBelongsToProfile(
+  session: Pick<ActiveTeamSession, 'identity'>,
+  cloud: { userId: string } | undefined
+): boolean {
+  return !session.identity || !cloud || session.identity.userId === cloud.userId
+}
+
+function getActiveCloudSession(): ActiveTeamSession | undefined {
   const cloud = active?.profile.cloud
   const session = active?.session
   return cloud && session && sessionBelongsToProfile(session, cloud) ? session : undefined
@@ -71,7 +93,7 @@ export function getActiveTeamProfileScope():
 export function initializeActiveTeamProfile(
   root: string,
   profile: OrcaProfileSummary
-): (session: OrcaCloudSession | undefined) => void {
+): (session: ActiveTeamSession | undefined) => void {
   const candidate: ActiveTeamProfile = { root, profile, session: undefined, sessionRevision: 0 }
   active = candidate
   return (session) => {
@@ -96,7 +118,7 @@ export function observeActiveTeamProfile(root: string, profile: OrcaProfileSumma
 export function observeActiveTeamSession(
   root: string,
   profileId: string,
-  session: OrcaCloudSession | undefined
+  session: ActiveTeamSession | undefined
 ): void {
   if (active?.root !== root || active.profile.id !== profileId) {
     return

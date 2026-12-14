@@ -1,4 +1,3 @@
-import { relayedWslHostOf } from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
 import {
   isUnresolvedOwnerHostId,
   parseExecutionHostId,
@@ -9,21 +8,17 @@ import { getTranslatedExecutionHostLabel } from '@/runtime/hosts/display/executi
 import type { Translate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
-import { selectRuntimeAwareSshTargetLabel } from '@/store/slices/ssh/runtime-environment-ssh-selectors'
 import type { AppState } from '@/store/types'
 import { sharedBotHostFor } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-host-status-entry'
 import { runtimeEnvironmentById } from '@/runtime/hosts/runtime-environment-catalog-index'
 import type { SharedBotHostView } from '../../../../../shared/bots/shared-bot-hosts'
 
-/** Prefer the user rename, then published machine/SSH label, then raw host ID. */
+/** Prefer the user rename, then published machine label, then raw host ID. */
 export function selectExecutionHostDisplayLabel(
   state: AppState,
   hostId: ExecutionHostId,
-  // SSH labels are published per runtime environment when the target is reached through one.
   options: {
-    sshEnvironmentId?: string | null
     t?: Translate
     /** A caller that already follows the share catalog can pass its match, including null. */
     sharedHost?: SharedBotHostView | null
@@ -42,18 +37,6 @@ export function selectExecutionHostDisplayLabel(
     if (name) {
       return name
     }
-    const relayed = relayedWslHostOf(hostId)
-    if (relayed) {
-      const machine =
-        runtimeEnvironmentById(
-          state.runtimeEnvironments,
-          relayed.pairedEnvironmentId
-        )?.name.trim() || relayed.pairedName
-      return (options.t ?? translate)('hosts.relayedWsl.label', '{{distro}} on {{machine}}', {
-        distro: relayed.distro,
-        machine
-      })
-    }
     const shared =
       options.sharedHost === undefined
         ? sharedBotHostFor({ kind: 'environment', environmentId: parsed.environmentId })
@@ -71,13 +54,6 @@ export function selectExecutionHostDisplayLabel(
       return machineName
     }
   }
-  if (parsed?.kind === 'ssh') {
-    return selectRuntimeAwareSshTargetLabel(
-      state,
-      options.sshEnvironmentId ?? null,
-      parsed.targetId
-    )
-  }
   // Why: the unrenamed local label is English ("Local Mac"); renames above show as typed.
   return getTranslatedExecutionHostLabel(hostId, options.t)
 }
@@ -88,10 +64,5 @@ export function selectWorktreeHostDisplayLabel(state: AppState, worktreeId: stri
   if (isUnresolvedOwnerHostId(hostId)) {
     return null
   }
-  const parsed = parseExecutionHostId(hostId)
-  return selectExecutionHostDisplayLabel(state, hostId, {
-    // Why: a label only reads; a twin names the direct SSH target.
-    sshEnvironmentId:
-      parsed?.kind === 'ssh' ? runtimeEnvironmentIdUnlessTwin(state, worktreeId) : null
-  })
+  return selectExecutionHostDisplayLabel(state, hostId)
 }

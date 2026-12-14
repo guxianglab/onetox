@@ -10,7 +10,7 @@ import type { WorkspaceCleanupReviewInfo } from '../candidate-evidence/workspace
 
 const NOW = 1_700_000_000_000
 const LOCAL: ExecutionHostId = 'local'
-const DEVBOX: ExecutionHostId = 'ssh:devbox'
+const DEVBOX: ExecutionHostId = 'runtime:devbox'
 const CLOUD: ExecutionHostId = 'runtime:cloud-env'
 
 const NO_REVIEW: WorkspaceCleanupReviewInfo = {
@@ -112,7 +112,6 @@ function Rows({ scenarios }: { scenarios: Scenario[] }): React.JSX.Element {
             onIgnore={noop}
             onRestore={noop}
             onRemove={noop}
-            onForgetLocally={noop}
             onDeleteAnyway={noop}
             onToggleExpanded={noop}
             onToggleSelected={noop}
@@ -183,7 +182,7 @@ const MULTI_HOST: Scenario[] = [
     candidate: ws('fix-login', 'orca', { executionHostId: DEVBOX }),
     activity: '40d ago',
     size: '88 MB',
-    review: { hasReview: true, label: 'PR #812', state: 'merged', provider: 'github' }
+    review: { hasReview: true, label: 'PR #812', state: 'merged', provider: 'gitlab' }
   },
   {
     candidate: ws('fix-login', 'orca', { executionHostId: CLOUD }),
@@ -232,13 +231,13 @@ const VARIETY: Scenario[] = [
     candidate: ws('feature/payments-v2', 'orca'),
     activity: '5d ago',
     size: '120 MB',
-    review: { hasReview: true, label: 'PR #904', state: 'open', provider: 'github' }
+    review: { hasReview: true, label: 'PR #904', state: 'open', provider: 'gitlab' }
   },
   {
     candidate: ws('draft-experiment', 'orca', { git: { ...GIT_CLEAN, clean: false } }),
     activity: '7d ago',
     size: '64 MB',
-    review: { hasReview: true, label: 'PR #911', state: 'draft', provider: 'github' }
+    review: { hasReview: true, label: 'PR #911', state: 'draft', provider: 'gitlab' }
   },
   {
     candidate: ws('abandoned', 'halibut', { reasons: ['archived'] }),
@@ -368,7 +367,7 @@ export const optionOneRowStates = defineFixture({
           candidate: ws('cleanup-stale-cache', 'orca', { reasons: ['merged'] }),
           activity: '4d ago',
           size: '120 MB',
-          review: { hasReview: true, label: 'PR #812', state: 'merged', provider: 'github' },
+          review: { hasReview: true, label: 'PR #812', state: 'merged', provider: 'gitlab' },
           selected: true
         },
         {

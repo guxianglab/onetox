@@ -12,7 +12,6 @@ export const INTEGRATION_SETTING_TARGET_IDS = {
   github: 'integrations-github',
   gitlab: 'integrations-gitlab',
   bitbucket: 'integrations-bitbucket',
-  azuredevops: 'integrations-azure-devops',
   gitea: 'integrations-gitea',
   jira: JIRA_INTEGRATION_SECTION_ID,
   linear: LINEAR_INTEGRATION_SECTION_ID
@@ -26,8 +25,6 @@ function isIntegrationSearchTargetEnabled(targetSectionId: string): boolean {
       return isEnterpriseFeatureEnabled('gitlabIntegration')
     case INTEGRATION_SETTING_TARGET_IDS.bitbucket:
       return isEnterpriseFeatureEnabled('bitbucketIntegration')
-    case INTEGRATION_SETTING_TARGET_IDS.azuredevops:
-      return isEnterpriseFeatureEnabled('azureDevOpsIntegration')
     case INTEGRATION_SETTING_TARGET_IDS.gitea:
       return isEnterpriseFeatureEnabled('giteaIntegration')
     case INTEGRATION_SETTING_TARGET_IDS.jira:
@@ -135,40 +132,6 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() =>
         ...translateSearchKeyword(
           'auto.components.settings.integrations.search.af5ae87847',
           'access token'
-        )
-      ]
-    },
-    {
-      targetSectionId: INTEGRATION_SETTING_TARGET_IDS.azuredevops,
-      title: translate(
-        'auto.components.settings.integrations.search.b3efe7ab71',
-        'Azure DevOps integration'
-      ),
-      description: translate(
-        'auto.components.settings.integrations.search.7b1f3984bb',
-        'Azure DevOps Repos authentication via token environment variables.'
-      ),
-      keywords: [
-        ...translateSearchKeyword(
-          'auto.components.settings.integrations.search.b38b5d27f1',
-          'azure devops'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.integrations.search.ed63380247',
-          'azure repos'
-        ),
-        ...translateSearchKeyword('auto.components.settings.integrations.search.03a7b275be', 'ado'),
-        ...translateSearchKeyword(
-          'auto.components.settings.integrations.search.c450244ad7',
-          'integration'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.integrations.search.8c568d761c',
-          'pull request'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.integrations.search.2ec2bd328c',
-          'api token'
         )
       ]
     },

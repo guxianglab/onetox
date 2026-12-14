@@ -1,5 +1,5 @@
-import type { SessionWriteOutcome } from './desktop-relay-write-plan'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { SessionRelevantField } from './workspace-session'
 import {
   titleWriteHosts,
   TITLE_OUTPUT_FIELDS,
@@ -11,6 +11,9 @@ import { isWorkspaceSessionRecord } from '../../../../../shared/workspace-sessio
 import type { WorkspaceSessionEntriesPatch } from '../../../../../shared/workspace-session/workspace-session-entries-patch'
 import type { WorkspaceSessionPatch } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import type { HostSessionRouting } from './workspace-session-host-persistence'
+
+/** A write main accepted but could not fully apply: resend these fields later. */
+export type SessionWriteOutcome = { pendingFields?: readonly SessionRelevantField[] }
 
 export type WorkspaceSessionEntriesDiff = {
   patch: WorkspaceSessionEntriesPatch

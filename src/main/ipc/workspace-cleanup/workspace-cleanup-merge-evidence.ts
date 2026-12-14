@@ -2,7 +2,7 @@ import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { offlineGitEnv } from '../../git/command-runner/git-environment/git-process-env'
 import { resolveDefaultBaseRefViaExec } from '../../../shared/git/refs/git-default-base-ref'
 import { localBranchHasNoUnmergedChanges } from '../../git/refs/resolution/local-branch-merge-proof'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
   readWorkspaceReviewPR,
@@ -164,7 +164,7 @@ async function readMergeEvidence(
     review?.state === 'merged'
       ? {
           number: review.number,
-          provider: 'github' as const,
+          provider: 'gitlab' as const,
           containsHead: reviewContainsHead,
           // aheadOfDefault === 0 already lands via Git ancestry; skip extra branch ref reads on already-merged rows.
           ...(reviewContainsHead && aheadOfDefault > 0 && (await isBranchAtHead())
@@ -176,7 +176,7 @@ async function readMergeEvidence(
     review?.state === 'closed'
       ? {
           number: review.number,
-          provider: 'github' as const
+          provider: 'gitlab' as const
         }
       : undefined
   // Only worth proving when HEAD has not already landed another way.

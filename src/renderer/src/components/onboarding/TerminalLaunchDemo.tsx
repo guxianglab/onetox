@@ -1,11 +1,12 @@
 import { MessagesSquare, SquareTerminal } from 'lucide-react'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { useTranslate } from '@/i18n/use-translate'
 
 // Shell text, not prose: what a terminal shows when the agent's CLI starts.
 const DEMO_PROMPT = '~/uploader ❯'
-const DEMO_COMMAND = 'agy'
+const DEMO_COMMAND = 'dsh'
 
 // Pixel positions here are the keyframe targets in main.css (.onboarding-launch-demo).
 export function TerminalLaunchDemo(): React.JSX.Element {
@@ -19,14 +20,14 @@ export function TerminalLaunchDemo(): React.JSX.Element {
       <div className="absolute inset-x-0 top-0 flex h-7 items-center gap-1 border-b border-border bg-muted px-1.5">
         <span className="inline-flex h-5 w-16 items-center gap-1 rounded border border-border bg-background px-1.5 font-medium">
           <MessagesSquare className="size-3" />
-          {getAgentLabel('claude')}
+          {getAgentLabel('opencode')}
         </span>
         <span
           data-demo="new-tab"
           className="inline-flex h-5 items-center gap-1 overflow-hidden whitespace-nowrap rounded border border-border bg-background font-medium"
         >
           <SquareTerminal className="size-3 shrink-0" />
-          {getAgentLabel('antigravity')}
+          {getAgentLabel('dsh')}
         </span>
         <span
           data-demo="plus"
@@ -55,7 +56,7 @@ export function TerminalLaunchDemo(): React.JSX.Element {
         </div>
         <div className="text-muted-foreground">
           {t('components.onboarding.launchDemo.cliReady', '{{agent}} CLI ready.', {
-            agent: getAgentLabel('antigravity')
+            agent: getAgentLabel('dsh')
           })}
         </div>
         <div>
@@ -67,11 +68,10 @@ export function TerminalLaunchDemo(): React.JSX.Element {
         data-demo="menu"
         className="absolute left-[74px] top-[30px] w-44 rounded-md border border-border bg-popover p-1 shadow-md"
       >
-        <DemoRow agent="claude" label={getAgentLabel('claude')} alt />
-        <DemoRow agent="codex" label={getAgentLabel('codex')} />
+        <DemoRow agent="opencode" label={getAgentLabel('opencode')} alt />
+        <DemoRow agent="opencode2" label={getAgentLabel('opencode2')} />
         <div className="my-[3px] h-px bg-border" />
-        <DemoRow agent="copilot" label={`${getAgentLabel('copilot')} ${cli}`} />
-        <DemoRow agent="antigravity" label={`${getAgentLabel('antigravity')} ${cli}`} picked />
+        <DemoRow agent="dsh" label={`${getAgentLabel('dsh')} ${cli}`} picked />
       </div>
       <svg
         data-demo="cursor"
@@ -90,7 +90,7 @@ function DemoRow({
   alt,
   picked
 }: {
-  agent: 'claude' | 'codex' | 'copilot' | 'antigravity'
+  agent: TuiAgent
   label: string
   alt?: boolean
   picked?: boolean

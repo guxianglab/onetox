@@ -7,7 +7,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   PRCheckDetail,
   PRCheckRunDetails
-} from '../../../../../../shared/github/checks/check-types'
+} from '../../../../../../shared/source-control/hosted-review/check-types'
 import {
   CHECK_COLOR,
   CHECK_ICON,

@@ -61,10 +61,10 @@ export type TerminalSessionPartition = {
   session: WorkspaceSessionState
 }
 
-/** Runtime partitions mirror another host; local and SSH ones, and the teammates' local one, own their panes. */
+/** Runtime partitions mirror another host; local ones, and the teammates' local one, own their panes. */
 export function isTerminalOwnerPartition(hostId: WorkspaceSessionPartitionId): boolean {
   const kind = parseExecutionHostId(executionHostOfPartition(hostId))?.kind
-  return kind === 'local' || kind === 'ssh'
+  return kind === 'local'
 }
 
 export function assignWorkspaceSessionPartition(

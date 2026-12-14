@@ -21,9 +21,6 @@ import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-clie
 vi.mock('@/components/editor/document-images/local-image-src-reader', () => ({
   readLocalImagePreview: vi.fn()
 }))
-vi.mock('@/diagnostics/crash-reporting/crash-breadcrumb-recorder', () => ({
-  recordRendererCrashBreadcrumb: vi.fn()
-}))
 
 const LOCAL: RuntimeFileOperationArgs = {
   target: { kind: 'local' },

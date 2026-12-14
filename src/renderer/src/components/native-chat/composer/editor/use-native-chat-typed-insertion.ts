@@ -5,7 +5,6 @@ import {
 } from './native-chat-composer-input'
 import { useCallback, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { withQuoteAppended } from '../../drafts/native-chat-selection-quote-draft'
-import { dictationSeparators } from '../../../../../../shared/speech/dictation/dictation-transcript-spacing'
 
 /** Insert/focus through the composer input for paste and imperative callers. */
 export function useNativeChatTypedInsertion(args: {
@@ -15,7 +14,7 @@ export function useNativeChatTypedInsertion(args: {
   setCaret: Dispatch<SetStateAction<number>>
   setActiveSuggestion: Dispatch<SetStateAction<number>>
 }): {
-  insertTypedText: (text: string, options?: { dictated?: boolean }) => boolean
+  insertTypedText: (text: string) => boolean
   appendText: (text: string) => void
   acceptsText: () => boolean
   insertPastedText: (text: string) => boolean
@@ -44,7 +43,7 @@ export function useNativeChatTypedInsertion(args: {
   )
 
   const insertTypedText = useCallback(
-    (text: string, options?: { dictated?: boolean }): boolean => {
+    (text: string): boolean => {
       const textarea = usableInput()
       if (!textarea) {
         return false
@@ -54,14 +53,7 @@ export function useNativeChatTypedInsertion(args: {
       const selectionEnd = textarea.selectionEnd ?? selectionStart
       const before = value.slice(0, selectionStart)
       const after = value.slice(selectionEnd)
-      const { leading, trailing } = options?.dictated
-        ? dictationSeparators(before, text, after)
-        : { leading: '', trailing: '' }
-      showDraft(
-        textarea,
-        `${before}${leading}${text}${trailing}${after}`,
-        before.length + leading.length + text.length
-      )
+      showDraft(textarea, `${before}${text}${after}`, before.length + text.length)
       return true
     },
     [showDraft, usableInput]

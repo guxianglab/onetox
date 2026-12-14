@@ -11,10 +11,7 @@ import type { JournalSqlActivity } from './journal-sql-activity'
  * (`legacySource` is its state directory) between units, at the same idle boundary and pacing.
  */
 export function createJournalSqlMaintenance(
-  writer: Pick<
-    JournalSqlOwner,
-    'maintain' | 'onStoredOutputWrites' | 'startDeferredIndexes' | 'mutationGeneration'
-  >,
+  writer: Pick<JournalSqlOwner, 'maintain' | 'startDeferredIndexes' | 'mutationGeneration'>,
   readers: JournalSqlReaderPool,
   conversions: JournalBackgroundConversions,
   activity: JournalSqlActivity,
@@ -35,8 +32,6 @@ export function createJournalSqlMaintenance(
       options.onMaintenanceTick?.()
     }
   )
-  // Writes turned back on: the saved-output pass resumes from its cursor.
-  writer.onStoredOutputWrites = (enabled) => enabled && maintenance.storedOutput.resume()
   if (legacySource !== null) {
     const retirement = new JournalLegacyRetirement(
       legacySource,

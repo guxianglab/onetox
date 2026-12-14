@@ -15,7 +15,7 @@ import {
   type BotMemoryHistoryRow,
   BotMemoryHistoryRowSchema
 } from '../../shared/bots/bot-memory-history'
-import { redactSecretLike } from '../../shared/crash-reporting/crash-report-redaction'
+import { redactSecretLike } from '../../shared/secure-storage/secret-redaction'
 import {
   removeStaleOwnerOnlyStaging,
   writeOwnerOnlyFileDurable

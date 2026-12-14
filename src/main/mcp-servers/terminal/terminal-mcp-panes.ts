@@ -17,8 +17,6 @@ const PaneSchema = lazyZodSchema(() =>
     agent: z.string().max(64),
     workspaceKey: z.string().max(1024).nullable(),
     workspaceId: z.string().max(4096).nullable(),
-    wsl: z.boolean(),
-    wslDistro: z.string().max(256).nullable().optional(),
     fingerprint: z.string().max(128).nullable(),
     launchFile: z.string().max(256).optional()
   })

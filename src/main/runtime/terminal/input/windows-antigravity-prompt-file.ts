@@ -85,10 +85,7 @@ export function shouldOffloadWindowsAntigravityPrompt(args: {
   if (args.pty.connectionId || isWslTerminalPty(args.pty)) {
     return false
   }
-  const agent = args.pty.foregroundAgent ?? args.pty.launchAgent ?? args.pty.launchCommandAgent
-  return (
-    agent === 'antigravity' && args.pastePayload.length > WINDOWS_ANTIGRAVITY_PASTE_MAX_UTF16_UNITS
-  )
+  return false
 }
 
 export function buildWindowsAntigravityPromptFilePointer(filePath: string): string {

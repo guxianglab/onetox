@@ -7,11 +7,6 @@ export type LayoutEditorView = {
   view: EditorTabView
   file: { worktreeId?: string } & Pick<
     LayoutEditorFile,
-    | 'filePath'
-    | 'relativePath'
-    | 'language'
-    | 'runtimeEnvironmentId'
-    | 'externalSshTargetId'
-    | 'readOnly'
+    'filePath' | 'relativePath' | 'language' | 'runtimeEnvironmentId' | 'readOnly'
   >
 }

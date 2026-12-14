@@ -15,11 +15,6 @@ import { scanLocalRepoWorktreesForResolution } from './repo-worktree-resolution-
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
 import { listStoredWorktreeRowsForRepo } from './repo-worktree-row-resolution'
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
-import { getRepoSshConnectionId } from '../../../../shared/execution-host/execution-host'
-import {
-  blockedWslDistroForPath,
-  wslDistroForPath
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
 import {
   invalidateWorktreeCatalogForRepo,
   peekWorktreeCatalog,
@@ -62,17 +57,6 @@ export abstract class RuntimeWorkspaceRepoScanRefresh extends RuntimeWorkspaceCa
     claimsHygiene: boolean
   ): Promise<RuntimeWorktreeScanResult> {
     const gitOptions = getLocalProjectWorktreeGitOptionsForRuntime(repo, projectRuntime)
-    // E9: the admin reads below and the Git scan both boot a stopped distro; keep known rows until it runs.
-    if (
-      wslDistroForPath(repo.path, gitOptions.wslDistro) &&
-      (await blockedWslDistroForPath(repo.path, gitOptions.wslDistro))
-    ) {
-      // Known rows only while nothing has invalidated them; otherwise last stored rows, as non-authoritative.
-      const known = peekWorktreeCatalog(repo, runtimeKey)
-      return known?.current
-        ? runtimeResultForObservation(known.observation)
-        : { ok: false, worktrees: this.listStoredWorktreesForResolution(repo), storedRows: true }
-    }
     // Admission and the owner route must agree: a route replaced while the distro check ran is not read.
     const live = this.store
       ? resolveWorktreeScanRuntime(this.requireStore(), repo)
@@ -246,12 +230,8 @@ export abstract class RuntimeWorkspaceRepoScanRefresh extends RuntimeWorkspaceCa
     this.invalidateWorktreeScanCacheForRepo(repoId)
   }
 
-  protected invalidateSshWorktreeScanCacheInternal(targetId: string): void {
+  protected invalidateSshWorktreeScanCacheInternal(_targetId: string): void {
     // SSH repos answer from stored rows and own no Git observation here; only projections go stale.
-    const repos = this.store?.getRepos() ?? []
-    if (repos.some((repo) => getRepoSshConnectionId(repo) === targetId)) {
-      this.resolvedWorktrees.invalidateResolved()
-    }
   }
 
   /** Invalidate the worktree cache and tell the renderer to re-list after an out-of-band branch change so the new name surfaces immediately. */

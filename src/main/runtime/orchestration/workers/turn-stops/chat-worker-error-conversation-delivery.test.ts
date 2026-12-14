@@ -26,7 +26,7 @@ const THREAD: ExternalConversationLink = {
   source: 'slack',
   externalId: 'T0TEAM:C0CHANNEL:1.0:U0BOT',
   sessionId: 'bot-thread-chat',
-  agent: 'claude',
+  agent: 'opencode',
   paneKey: 'pane-thread',
   bot: { kind: 'bot', botId: 'bot-1' },
   place: '#eng',
@@ -36,7 +36,7 @@ const DM: ExternalConversationLink = {
   source: 'slack',
   externalId: 'T0TEAM:D0OWNER:D0OWNER:U0BOT',
   sessionId: 'bot-dm-chat',
-  agent: 'claude',
+  agent: 'opencode',
   paneKey: 'pane-dm',
   bot: { kind: 'bot', botId: 'bot-1' },
   opener: { role: 'owner', dm: true },
@@ -83,7 +83,7 @@ async function workerErrorMail(
   const deps = { getDb: () => database, notify: () => {}, isWaitingForMail: () => false }
   const failure = {
     sessionId: WORKER,
-    agent: 'claude',
+    agent: 'opencode',
     kind: 'turn' as const,
     id: 'turn-1',
     outcome: 'failure' as const,

@@ -51,7 +51,7 @@ function MiniWindow({
           )}
         >
           <span className="mr-1.5 flex shrink-0">
-            <AgentIcon agent="claude" size={12} />
+            <AgentIcon agent="opencode" size={12} />
           </span>
           <span className="mr-1.5 min-w-0 truncate">{title}</span>
           <X className="size-2.5 shrink-0 text-muted-foreground" />

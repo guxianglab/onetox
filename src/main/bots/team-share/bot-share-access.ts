@@ -10,11 +10,14 @@ import type {
 } from '../../../shared/bots/bot-share-phone'
 import type { BotHostUpdates } from '../../../shared/rpc-contract/bots-params'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
-import type { BotShareOfferMint } from '../bot-team-share-deliveries'
-import type {
-  ConnectorDelivery,
-  ConnectorDeliveryResult
-} from '../../../shared/connectors/connector-cloud-contract'
+import type { BotTeamShareOffer } from '../../../shared/bots/bot-team-share-seal'
+
+/** Mints the invite a teammate's device connects with (one row per device key and share). */
+type BotShareOfferMint = (input: {
+  botId: string
+  accountId: string
+  devicePublicKey: string
+}) => Promise<BotTeamShareOffer>
 
 /** The RPC server's teammate devices; null until it starts, and on a host without one. */
 export type BotShareDevices = {
@@ -37,9 +40,6 @@ export type BotShareDevices = {
   teammateOfDevice: (deviceId: string) => { botId: string; accountId: string } | null
   /** Each bot's teammates (accounts) with a share device on it. */
   reachedAccounts: () => ReadonlyMap<string, ReadonlySet<string>>
-  deliverBotShareHeldMessage: (
-    delivery: Extract<ConnectorDelivery, { kind: 'share_send' }>
-  ) => Promise<ConnectorDeliveryResult>
 }
 
 /** Whether the bot is still shared with the account: every teammate device stands on this alone. */
@@ -114,15 +114,7 @@ function botShareConnectorFields(
   bot: Bot
 ): Pick<
   Bot,
-  | 'members'
-  | 'slack'
-  | 'slackApps'
-  | 'linear'
-  | 'linearWorkspaces'
-  | 'github'
-  | 'discordServers'
-  | 'google'
-  | 'googleAccounts'
+  'members' | 'slackApps' | 'linearWorkspaces' | 'discordServers' | 'google' | 'googleAccounts'
 > {
   const slackLink = (link: BotSlackLink) => ({ appId: link.appId, teamId: link.teamId })
   const linearLink = (link: BotLinearLink) => ({
@@ -143,15 +135,8 @@ function botShareConnectorFields(
       ...(member.avatarUrl !== undefined ? { avatarUrl: member.avatarUrl } : {}),
       ...(member.kind !== undefined ? { kind: member.kind } : {})
     })),
-    slack: bot.slack ? slackLink(bot.slack) : null,
     ...(bot.slackApps ? { slackApps: bot.slackApps.map(slackLink) } : {}),
-    linear: bot.linear ? linearLink(bot.linear) : null,
     ...(bot.linearWorkspaces ? { linearWorkspaces: bot.linearWorkspaces.map(linearLink) } : {}),
-    github: bot.github
-      ? bot.github.removedInstallationIds
-        ? { removedInstallationIds: [...bot.github.removedInstallationIds] }
-        : {}
-      : null,
     ...(bot.discordServers ? { discordServers: bot.discordServers.map(discordLink) } : {}),
     ...(bot.google !== undefined ? { google: bot.google } : {}),
     ...(bot.googleAccounts ? { googleAccounts: [...bot.googleAccounts] } : {})

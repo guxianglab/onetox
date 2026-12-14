@@ -2,7 +2,7 @@
 // their own seen mark: one place for every bots.items.owner.* method.
 import { botItemEventId, parseBotItemEventId } from '../../../../shared/bots/bot-items'
 import type { BotChatPerson } from '../../../../shared/bots/bot-chat-tree'
-import { BOT_TEAMMATE_FALLBACK_NAME, botShareGivenName } from '../../../../shared/bots/bot-home-of'
+import { botShareGivenName } from '../../../../shared/bots/bot-home-of'
 import type { Bot } from '../../../../shared/bot-types'
 import {
   sameBotItemActivityMarks,
@@ -12,28 +12,13 @@ import { BotItemError } from '../../../bots/bot-item-error'
 import { BOT_ITEM_OWNER_VIEWER } from '../../../bots/bot-item-author'
 import type { BotItemOwnerActor } from '../../../bots/bot-items-input'
 import { actingTeammateOf } from '../../../bots/team-share/bot-share-chats'
-import { isOwnersView } from '../../../bots/team-share/teammate-view-caller'
 import type { RpcContext } from '../core'
 import { ownerOnly } from './bots-caller-gates'
 
 const REFUSAL = 'Only your owner changes items this way, in Orca.'
 
-function pairedPersonOf(context: RpcContext): BotChatPerson | null {
-  const { caller } = context
-  if (caller?.kind !== 'paired-device' || isOwnersView(context.callerScope)) {
-    return null
-  }
-  const connectionClaim =
-    context.clientKind === 'mobile' ? undefined : (context.deviceSelf?.orcaAccount() ?? null)
-  const claim = context.runtime.pairedDeviceAccount?.(caller.deviceId, connectionClaim)
-  if (!claim?.id) {
-    return null
-  }
-  const hostAccountId = context.runtime.getConnectorCloud?.()?.signedInAccount() ?? null
-  if (hostAccountId && claim.id === hostAccountId) {
-    return null
-  }
-  return { accountId: claim.id, name: claim.name?.trim() || BOT_TEAMMATE_FALLBACK_NAME }
+function pairedPersonOf(_context: RpcContext): BotChatPerson | null {
+  return null
 }
 
 /** The panel's person: the owner, or the teammate / paired account acting on the item. */

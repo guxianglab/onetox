@@ -7,11 +7,11 @@ import type { SleepingAgentSessionRecord } from '../../../../../../shared/agent-
 const RECORD: SleepingAgentSessionRecord = {
   paneKey: 'web-terminal-x:leaf-1',
   worktreeId: 'wt',
-  agent: 'claude',
+  agent: 'opencode',
   providerSession: {
     key: 'session_id',
     id: 'saved-conversation',
-    transcriptPath: '/home/u/.claude/t.jsonl',
+    transcriptPath: '/home/u/.opencode/t.jsonl',
     cwd: '/home/u/repo',
     permissionMode: 'bypassPermissions'
   },
@@ -33,7 +33,7 @@ const PANE: MirroredPane = {
 describe('the hint a mirrored pane offers its host', () => {
   it('names only the agent and session id of the saved conversation', () => {
     expect(mirroredPaneResumeHint(SAVED, PANE, {})).toEqual({
-      agent: 'claude',
+      agent: 'opencode',
       providerSession: { key: 'session_id', id: 'saved-conversation' }
     })
   })
@@ -41,7 +41,9 @@ describe('the hint a mirrored pane offers its host', () => {
   it('offers nothing once this client saw the agent exit to the shell', () => {
     const exited = { [RECORD.paneKey]: { agent: null, shellForeground: true } }
     expect(mirroredPaneResumeHint(SAVED, PANE, exited)).toBeUndefined()
-    const runningAgent = { [RECORD.paneKey]: { agent: 'claude' as const, shellForeground: false } }
+    const runningAgent = {
+      [RECORD.paneKey]: { agent: 'opencode' as const, shellForeground: false }
+    }
     expect(mirroredPaneResumeHint(SAVED, PANE, runningAgent)).toBeDefined()
   })
 

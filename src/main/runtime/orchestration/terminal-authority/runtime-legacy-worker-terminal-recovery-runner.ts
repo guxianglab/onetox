@@ -1,5 +1,5 @@
 import { parseAppSshPtyId } from '../../../../shared/remote-runtime/ssh/ssh-pty-id'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { getPtyExecutionHost } from '../../../../shared/terminal/pty/lifecycle/terminal-execution-host'
 import type { RuntimeLegacyWorkerTerminalRecoveryController } from './runtime-legacy-worker-terminal-recovery-controller'
 import {
@@ -108,7 +108,7 @@ export async function runLegacyWorkerTerminalRecovery(
       ).values()
     ]
     const inventory = await ports.refreshInventory(resolvedWorktrees, provider.connectionId)
-    const hostId = getConnectionExecutionHostId(provider.connectionId)
+    const hostId = LOCAL_EXECUTION_HOST_ID
     if (!inventory || !inventory.queriedHostIds.has(hostId)) {
       provider.entries.forEach(({ candidate }) => deferredDispatchIds.add(candidate.dispatchId))
       continue

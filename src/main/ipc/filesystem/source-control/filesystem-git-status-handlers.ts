@@ -33,19 +33,8 @@ import {
 import { getWorktreeSharedLinkPaths } from '../../../git/worktrees/content-paths/worktree-shared-directories'
 import { applyGitStatusUpstreamRefWatchRequest } from '../../worktrees/git/git-status-upstream-ref-watch-request'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import {
-  readWorktreeGitUnlessWslStopped,
-  wslWakeDistrosForWorktree
-} from './wsl-gated-worktree-git-read'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { broadcastWhenRefusedWslDistroRuns } from '../../preflight/preflight-wsl-refusal-retry'
-import { wslDistrosInUseBy } from '../wsl-distro-still-used'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import {
-  assertWslUncPathRunning,
-  noteWslDistroWokenForPath,
-  runAsWslUserAct
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
+import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 export async function registerFilesystemGitStatusHandlers(
   context: FilesystemHandlerContext,
@@ -87,38 +76,17 @@ export async function registerFilesystemGitStatusHandlers(
         ...(controller ? { signal: controller.signal } : {})
       }
       try {
-        requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
-        // The active workspace's first status is a user act: it may start its stopped WSL distro.
-        const wakeDistros = args.wakeWslDistro
-          ? await wslWakeDistrosForWorktree(store, args.worktreePath)
-          : []
-        const actStartedAt = performance.now()
-        const status = await runAsWslUserAct(wakeDistros, async () => {
-          // Background poll: its Git or UNC read would boot a stopped WSL distro (E9).
-          await assertWslUncPathRunning(args.worktreePath)
-          const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
-          // Reuse one registered-worktree lookup for frequent status polls and repo metadata reads.
-          const repo = getLocalRepoForRegisteredWorktree(store, args.worktreePath, worktreePath)
-          const gitOptions = getLocalGitOptionsForRepo(store, repo)
-          await assertWslUncPathRunning(worktreePath, gitOptions.wslDistro)
-          const sharedLinkPaths = repo ? getWorktreeSharedLinkPaths(repo) : []
-          return getStatus(worktreePath, {
-            ...options,
-            ...gitOptions,
-            ...(sharedLinkPaths.length > 0 ? { sharedLinkPaths } : {})
-          })
+        requireReachableGitRouteForLegacyConnectionId(args.connectionId)
+        const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
+        // Reuse one registered-worktree lookup for frequent status polls and repo metadata reads.
+        const repo = getLocalRepoForRegisteredWorktree(store, args.worktreePath, worktreePath)
+        const gitOptions = getLocalGitOptionsForRepo(store, repo)
+        const sharedLinkPaths = repo ? getWorktreeSharedLinkPaths(repo) : []
+        return await getStatus(worktreePath, {
+          ...options,
+          ...gitOptions,
+          ...(sharedLinkPaths.length > 0 ? { sharedLinkPaths } : {})
         })
-        for (const distro of wakeDistros) {
-          noteWslDistroWokenForPath(args.worktreePath, distro, actStartedAt)
-        }
-        return status
-      } catch (error) {
-        // Polls may be paused (hidden window); the running signal re-asks once the distro runs.
-        void broadcastWhenRefusedWslDistroRuns(error, {
-          key: 'git-status',
-          inUse: wslDistrosInUseBy(store)
-        })
-        throw error
       } finally {
         gitStatusCancellations.finish(event, args.requestToken, controller)
       }
@@ -147,7 +115,7 @@ export async function registerFilesystemGitStatusHandlers(
         area?: GitStagingArea
       }
     ): Promise<GitStatusResult> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       // Re-read on every status change: a background poll (E9).
       return readWorktreeGitUnlessWslStopped(
         store,
@@ -168,7 +136,7 @@ export async function registerFilesystemGitStatusHandlers(
       _event,
       args: { worktreePath: string; paths: string[]; connectionId?: string }
     ): Promise<string[]> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       return readWorktreeGitUnlessWslStopped(
         store,
         args.worktreePath,
@@ -206,9 +174,7 @@ export async function registerFilesystemGitStatusHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string }
     ): Promise<GitConflictOperation> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
-      // A 3 s poll for inactive worktrees: its UNC reads would boot a stopped WSL distro (E9).
-      await assertWslUncPathRunning(args.worktreePath)
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -225,7 +191,7 @@ export async function registerFilesystemGitStatusHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string }
     ): Promise<GitMutationInFlight> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -253,7 +219,7 @@ export async function registerFilesystemGitStatusHandlers(
         taskFolderWorktreeId?: string
       }
     ): Promise<GitDiffResult> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       return readWorktreeGitUnlessWslStopped(
         store,
         args.worktreePath,

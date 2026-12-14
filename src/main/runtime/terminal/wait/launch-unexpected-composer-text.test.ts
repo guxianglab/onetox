@@ -1,35 +1,17 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
-import { visibleNonBlankTerminalLines } from '../output/tail/terminal-tail-read'
-import {
-  hasAntigravityUnexpectedComposerText,
-  hasCachedUnexpectedLaunchComposerText
-} from './launch-unexpected-composer-text'
+import { hasCachedUnexpectedLaunchComposerText } from './launch-unexpected-composer-text'
 import { evaluateTuiIdle, type TuiIdleEvaluationInput } from './tui-idle-evidence'
 
-const FIXTURES_DIR = join(__dirname, '../../__fixtures__')
 const NOW = 1_700_000_000_000
 
 afterEach(() => {
   vi.useRealTimers()
 })
 
-async function replayFixtureLines(name: string): Promise<string[]> {
-  const emulator = new HeadlessEmulator({ cols: 120, rows: 40, scrollback: 0 })
-  try {
-    await emulator.write(readFileSync(join(FIXTURES_DIR, name), 'utf8'))
-    return visibleNonBlankTerminalLines(emulator.getVisibleLines())
-  } finally {
-    emulator.dispose()
-  }
-}
-
 const recordAt = (agoMs: number) => ({
   lastAgentStatus: null,
   lastOutputAt: NOW - agoMs,
-  lastOscTitle: 'Antigravity'
+  lastOscTitle: null
 })
 
 const evalLaunch = (overrides: Partial<TuiIdleEvaluationInput> = {}) =>
@@ -40,10 +22,9 @@ const evalLaunch = (overrides: Partial<TuiIdleEvaluationInput> = {}) =>
     readQuietReadyBodyEvidence: () => false,
     readAgentRuleVerdict: () => ({ ruleId: 'composer_not_shown', state: 'hold' }),
     readScreenInputVeto: () => false,
-    readProgramSignInWaitScreen: () => false,
     readLaunchUnexpectedComposerText: () => true,
     titleObservedAtEpochMs: NOW - 10_000,
-    agent: 'antigravity',
+    agent: null,
     firstPartyStatus: null,
     quiescenceMs: 1_500,
     launchReadiness: true,
@@ -51,27 +32,6 @@ const evalLaunch = (overrides: Partial<TuiIdleEvaluationInput> = {}) =>
   })
 
 describe('launch unexpected composer text detection', () => {
-  it('flags leaked OSC 11 text and unsent drafts while ignoring empty, mode-hint, dialog, and busy screens', async () => {
-    const r = '─'.repeat(80)
-    const inline: [string[], boolean][] = [
-      [[r, '> ]11;rgb:0a0a/0e0e/1414', r, 'Gemini'], true],
-      [[r, '>', r, '? for shortcuts'], false],
-      [[r, '> Accept-edits mode: edit files directly', r], false]
-    ]
-    for (const [lines, expected] of inline) {
-      expect(hasAntigravityUnexpectedComposerText(lines)).toBe(expected)
-    }
-    // Every captured antigravity fixture except the explicit unsent-draft capture must read false.
-    const draftFixtures = new Set(['antigravity-1-4-11-draft-with-background-task.txt'])
-    for (const name of readdirSync(FIXTURES_DIR)
-      .filter((file) => file.startsWith('antigravity-') && file.endsWith('.txt'))
-      .sort()) {
-      expect(hasAntigravityUnexpectedComposerText(await replayFixtureLines(name)), name).toBe(
-        draftFixtures.has(name)
-      )
-    }
-  })
-
   it('blocks only quiet launch-readiness waits and clears once the composer is empty', () => {
     vi.useFakeTimers()
     vi.setSystemTime(NOW)
@@ -100,7 +60,7 @@ describe('launch unexpected composer text detection', () => {
     const state = { outputSequence: 42 }
     let screenReads = 0
     let typedReads = 0
-    const check = (agent: 'antigravity' | 'claude', cols = 120) =>
+    const check = (agent: 'opencode' | null, cols = 120) =>
       hasCachedUnexpectedLaunchComposerText({
         state,
         appliedSize: { cols, rows: 40 },
@@ -109,15 +69,15 @@ describe('launch unexpected composer text detection', () => {
         agent,
         readScreenLines: () => {
           screenReads += 1
-          return ['Antigravity CLI']
+          return ['opencode']
         },
         readTypedText: () => {
           typedReads += 1
           return ''
         }
       })
-    expect([check('antigravity'), check('antigravity'), screenReads]).toEqual([false, false, 1])
-    expect([check('antigravity', 80), screenReads]).toEqual([false, 2])
-    expect([check('claude'), check('claude'), typedReads]).toEqual([false, false, 1])
+    expect([check('opencode'), check('opencode'), screenReads]).toEqual([false, false, 1])
+    expect([check('opencode', 80), screenReads]).toEqual([false, 2])
+    expect([check(null), check(null), typedReads]).toEqual([false, false, 1])
   })
 })

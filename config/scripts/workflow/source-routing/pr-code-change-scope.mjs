@@ -121,7 +121,6 @@ function changesMobileWebApp(changedFiles) {
 const CROSS_VERSION_WIRE_PREFIXES = [
   'tests/e2e/cross-version-wire/',
   // COMPAT(legacy-relay-bridge): the bridge is proven against a real 1.4.224 relay here.
-  'src/main/ssh/legacy-relay/',
   'config/scripts/stable-release-tags',
   'config/scripts/release/versioning/stable-release-tags',
   // The R1 daemon protocol crossing gate runs in this job.
@@ -165,7 +164,6 @@ const CROSS_VERSION_WIRE_PREFIXES = [
   'src/shared/agent-session-record',
   'src/shared/agent-session-provider-handle',
   'src/shared/agent-session/journal/',
-  'src/main/ai-vault/structured-sessions/structured-session-ownership.ts',
   'src/main/native-chat/agent-session-journal/',
   'src/main/native-chat/agent-session-wire/',
   // The released phone contract runs the current discovery owner and Claude producer.
@@ -175,7 +173,6 @@ const CROSS_VERSION_WIRE_PREFIXES = [
   'src/main/native-chat/agent-model-catalog/agent-model-catalog-lister.ts',
   'src/main/native-chat/agent-model-catalog/agent-model-catalog-listing-waiters.ts',
   'src/main/native-chat/agent-model-catalog/agent-model-catalog-probe-runner.ts',
-  'src/main/claude/model-catalog/claude-model-catalog-probe.ts',
   'src/main/runtime/agent-session/records/agent-session-record-store',
   'src/main/runtime/agent-session/records/agent-session-recovery-capsule',
   'src/shared/agent-session-resume-marker',
@@ -190,7 +187,6 @@ const CROSS_VERSION_WIRE_PREFIXES = [
   'src/main/runtime/rpc/orchestration/mutations/orchestration-mutation-executor.ts',
   'src/shared/orchestration/orchestration-rpc-contract.ts',
   'src/main/runtime/rpc/methods/agent-launch/agent-launch',
-  'src/main/runtime/rpc/methods/history/ai-vault.ts',
   'src/shared/rpc-contract/browser/browser-tab-create-params',
   'src/main/runtime/rpc/methods/session-tabs/session-tabs.ts',
   'src/main/runtime/rpc/methods/structured-sessions/',
@@ -234,7 +230,6 @@ const MANAGED_HOOK_PREFIXES = [
   'src/packages/process-host/',
   'config/scripts/build-wsl-guest',
   'config/scripts/remote-host-build/wsl-guest/build-wsl-guest',
-  'src/wsl-guest/',
   'src/shared/agent-hook',
   'src/main/agent-hooks/'
 ]
@@ -461,7 +456,6 @@ export function isUnitTestSupportSource(file) {
   return (
     file === 'src/renderer/src/store/slices/editor/editor-slice-test-harness.ts' ||
     file === 'src/renderer/src/store/slices/browser/browser-slice-test-harness.ts' ||
-    file === 'src/renderer/src/store/slices/linear/linear-slice-test-harness.ts' ||
     file ===
       'src/renderer/src/runtime/hosted-terminals/creation/testing/web-runtime-terminal-create.test-fixture.ts' ||
     file ===

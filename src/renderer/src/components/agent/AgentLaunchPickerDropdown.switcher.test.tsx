@@ -9,9 +9,9 @@ import { TooltipProvider } from '../ui/tooltip'
 
 afterEach(cleanup)
 
-const MODELS = { claude: ['Opus 5.5', 'Sonnet 5.5'], codex: ['GPT-6.2-Sol', 'GPT-6.1 Terra'] }
+const MODELS = { opencode: ['Opus 5.5', 'Sonnet 5.5'], dsh: ['GPT-6.2-Sol', 'GPT-6.1 Terra'] }
 const entry = (
-  agent: 'claude' | 'codex' | 'opencode',
+  agent: 'opencode' | 'opencode2' | 'dsh',
   label: string,
   extra?: Partial<AgentPickerEntry>
 ): AgentPickerEntry => ({
@@ -26,8 +26,8 @@ const entry = (
     origin: 'probe',
     fetchedAt: 1,
     models:
-      agent === 'opencode'
-        ? [{ id: 'opencode-default', label: 'Default', isDefault: true, efforts: [] }]
+      agent === 'opencode2'
+        ? [{ id: 'opencode2-default', label: 'Default', isDefault: true, efforts: [] }]
         : MODELS[agent].map((id) => ({
             id,
             label: id,
@@ -40,7 +40,7 @@ const entry = (
   ...extra
 })
 
-const ENTRIES = [entry('claude', 'Claude'), entry('codex', 'Codex')]
+const ENTRIES = [entry('opencode', 'OpenCode'), entry('dsh', 'DSH')]
 const search = () => document.querySelector<HTMLInputElement>('[cmdk-input]')!
 
 function renderDropdown(props: {
@@ -55,7 +55,7 @@ function renderDropdown(props: {
     <TooltipProvider>
       <AgentLaunchPickerDropdown
         entries={props.entries ?? ENTRIES}
-        agent="claude"
+        agent="opencode"
         draftScope={{}}
         variant={props.variant}
         selectAgentOnTab={props.variant === 'switcher'}
@@ -74,8 +74,8 @@ it('keeps the launch picker identical to main when variant is omitted', async ()
   expect(document.querySelector<HTMLElement>('[data-agent-launch-picker]')?.style.height).toContain(
     'calc(17rem +'
   )
-  const selected = screen.getByRole('tab', { name: 'Claude' })
-  const other = screen.getByRole('tab', { name: 'Codex' })
+  const selected = screen.getByRole('tab', { name: 'OpenCode' })
+  const other = screen.getByRole('tab', { name: 'DSH' })
   for (const tab of [selected, other]) {
     expect(tab.className).toContain('size-[30px]')
     expect(tab.className).toContain('rounded-[8px]')
@@ -112,10 +112,10 @@ it('keeps cmdk fuzzy subsequence matching with constant score in local setup sea
 it('draws 30px rounded rail tiles centered in the 40px rail in switcher variant', () => {
   renderDropdown({
     variant: 'switcher',
-    entries: [...ENTRIES, entry('opencode', 'OpenCode', { surfaces: [] })]
+    entries: [...ENTRIES, entry('opencode2', 'OpenCode 2', { surfaces: [] })]
   })
-  const selected = screen.getByRole('tab', { name: 'Claude' })
-  const other = screen.getByRole('tab', { name: 'Codex' })
+  const selected = screen.getByRole('tab', { name: 'OpenCode' })
+  const other = screen.getByRole('tab', { name: 'DSH' })
   for (const tab of [selected, other]) {
     expect(tab.className).toContain('size-[30px]')
     expect(tab.className).toContain('rounded-[8px]')
@@ -173,23 +173,22 @@ it('renders the 38px full-width search bar, clear button, and Legacy badge in sw
 })
 
 it('shows agent icon and model label on search rows without repeating the agent name', async () => {
-  const antigravity = entry('claude', 'Antigravity', {
-    agent: 'antigravity',
+  const extraEntry = entry('opencode2', 'OpenCode 2', {
     catalog: {
       origin: 'probe',
       fetchedAt: 1,
       models: [{ id: 'gemini-4-neon', label: 'Gemini 4 Neon', isDefault: false, efforts: [] }]
     }
   })
-  renderDropdown({ variant: 'switcher', entries: [...ENTRIES, antigravity] })
+  renderDropdown({ variant: 'switcher', entries: [...ENTRIES, extraEntry] })
   const input = search()
 
-  await act(async () => fireEvent.change(input, { target: { value: 'agy neon' } }))
+  await act(async () => fireEvent.change(input, { target: { value: 'neon' } }))
   const neonRow = screen.getByRole('option', { name: /Gemini 4 Neon/ })
   expect(neonRow.querySelector('svg, img')).not.toBeNull()
   expect(neonRow.textContent).toBe('Gemini 4 Neon')
 
-  await act(async () => fireEvent.change(input, { target: { value: 'codex' } }))
+  await act(async () => fireEvent.change(input, { target: { value: 'DSH' } }))
   const codexModelRow = screen.getByRole('option', { name: /GPT-6\.2-Sol/ })
   expect(codexModelRow.querySelector('svg, img')).not.toBeNull()
   expect(codexModelRow.textContent).toBe('GPT-6.2-Sol')
@@ -199,7 +198,7 @@ it('disables locked rail agents with aria-disabled, blocks switching, and scopes
   const onPaneChange = vi.fn()
   const onPick = vi.fn()
   const reason = (item: AgentPickerEntry) =>
-    item.agent === 'claude' ? null : 'Switching needs a newer version on Prod Box'
+    item.agent === 'opencode' ? null : 'Switching needs a newer version on Prod Box'
   renderDropdown({
     variant: 'switcher',
     agentDisabledReason: reason,
@@ -207,8 +206,8 @@ it('disables locked rail agents with aria-disabled, blocks switching, and scopes
     onPick
   })
 
-  const activeTab = screen.getByRole('tab', { name: 'Claude' })
-  const lockedTab = screen.getByRole('tab', { name: 'Codex' })
+  const activeTab = screen.getByRole('tab', { name: 'OpenCode' })
+  const lockedTab = screen.getByRole('tab', { name: 'DSH' })
   expect(activeTab.getAttribute('aria-disabled')).toBeNull()
   expect(activeTab.getAttribute('aria-description')).toBeNull()
   expect(lockedTab.getAttribute('aria-disabled')).toBe('true')
@@ -239,17 +238,17 @@ it('disables locked rail agents with aria-disabled, blocks switching, and scopes
 it('commits on rail click for switcher variant without browseOnTab, and only browses when browseOnTab is set', async () => {
   const onPick = vi.fn()
   renderDropdown({ variant: 'switcher', onPick })
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
-  expect(onPick).toHaveBeenCalledWith('codex')
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'DSH' })))
+  expect(onPick).toHaveBeenCalledWith('dsh')
 
   cleanup()
   const onBrowsePick = vi.fn()
   renderDropdown({ variant: 'switcher', browseOnTab: true, onPick: onBrowsePick })
-  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'Codex' })))
+  await act(async () => fireEvent.click(screen.getByRole('tab', { name: 'DSH' })))
   expect(onBrowsePick).not.toHaveBeenCalled()
   expect(document.querySelector('[data-agent-launch-setup] [data-current="true"]')).toBeNull()
 
-  await act(async () => fireEvent.change(search(), { target: { value: 'Codex' } }))
+  await act(async () => fireEvent.change(search(), { target: { value: 'DSH' } }))
   await act(async () => fireEvent.keyDown(search(), { key: 'Enter' }))
   expect(onBrowsePick).not.toHaveBeenCalled()
   expect(search().value).toBe('')

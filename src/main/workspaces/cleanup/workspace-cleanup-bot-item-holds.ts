@@ -1,4 +1,4 @@
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import {
   getRepoExecutionHostId,
   type ExecutionHostId

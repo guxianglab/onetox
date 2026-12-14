@@ -32,7 +32,6 @@ import { TerminalSplitOutcomeError } from '../../../../shared/workspace-layout/t
 import { WslHostWindowsDriveRefusalError } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import { StructuredSessionTeardownRefusedError } from '../../../../shared/worktree/removal/structured-session-teardown-refusal'
 import { wslDistroHoldRpcFailure } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
-import { LINEAR_ERROR_CODES } from '../../../../shared/linear/agent-access'
 import { ARTIFACT_SHARING_DISABLED_CODE } from '../../../../shared/artifacts/artifact-sharing-gate'
 import { ARTIFACT_RATE_LIMITED_CODE } from '../../../../shared/artifacts/artifacts'
 import { AGENT_SKILL_SHARING_DISABLED_CODE } from '../../../../shared/skills/sharing/agent-skill-sharing-gate'
@@ -85,7 +84,6 @@ export function errorResponse(
 }
 
 const COMPUTER_PASSTHROUGH_CODES: ReadonlySet<string> = new Set(Object.values(COMPUTER_ERROR_CODES))
-const LINEAR_PASSTHROUGH_CODES: ReadonlySet<string> = new Set(LINEAR_ERROR_CODES)
 const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   ...CONNECTOR_ACT_ERROR_CODES,
   ...RECIPE_VM_REFUSAL_CODES,
@@ -249,8 +247,7 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     error instanceof Error &&
     'code' in error &&
     typeof (error as { code: unknown }).code === 'string' &&
-    (LINEAR_PASSTHROUGH_CODES.has((error as { code: string }).code) ||
-      STRUCTURED_RUNTIME_PASSTHROUGH_CODES.has((error as { code: string }).code))
+    STRUCTURED_RUNTIME_PASSTHROUGH_CODES.has((error as { code: string }).code)
   ) {
     return errorResponse(
       id,

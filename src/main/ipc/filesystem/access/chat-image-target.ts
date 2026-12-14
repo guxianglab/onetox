@@ -7,7 +7,6 @@ import {
   openLocalRegularFile,
   readImageFileSignature
 } from '../../../filesystem/local-file-io/local-regular-file-read'
-import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 
 /** Chat draws images only (PDFs need another surface); Telegram's `.jpg` links lead to extensionless files, so those count by their bytes. */
 export async function isChatImageTarget(filePath: string): Promise<boolean> {
@@ -18,7 +17,7 @@ export async function isChatImageTarget(filePath: string): Promise<boolean> {
     return false
   }
   // Devices are extensionless, and opening one (a serial port) can act on it.
-  if (!(await stat(windowsFsPath(filePath))).isFile()) {
+  if (!(await stat(filePath)).isFile()) {
     return false
   }
   const { handle } = await openLocalRegularFile(filePath)

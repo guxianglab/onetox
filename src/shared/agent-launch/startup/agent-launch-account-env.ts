@@ -2,10 +2,9 @@
 
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import {
-  CLAUDE_INJECTED_CONFIG_DIR_ENV,
-  CLAUDE_PROFILE_POINTER_ENV
-} from '../../agent-accounts/claude/claude-profile-routing'
+
+const CLAUDE_INJECTED_CONFIG_DIR_ENV = 'ORCA_CLAUDE_INJECTED_CONFIG_DIR'
+const CLAUDE_PROFILE_POINTER_ENV = 'ORCA_CLAUDE_PROFILE_POINTER'
 
 export const AGENT_LAUNCH_ACCOUNT_ENV_KEYS = [
   'CLAUDE_CONFIG_DIR',

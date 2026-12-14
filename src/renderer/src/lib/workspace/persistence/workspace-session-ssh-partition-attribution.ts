@@ -13,7 +13,7 @@ export function sshPartitionCatalogAttribution(
   repos: readonly Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>[],
   sshPartitions: readonly (readonly [ExecutionHostId, WorkspaceSessionState | null])[],
   mergedContested: ReadonlySet<string>,
-  managedServerWorkspaces: ReadonlyMap<ExecutionHostId, ReadonlySet<string>>
+  managedServerWorkspaces: ReadonlyMap<string, ReadonlySet<string>>
 ) {
   const contestedSessionKeys = new Set(mergedContested)
   const foreignSessionKeysByHostId = new Map<ExecutionHostId, Set<string>>()
@@ -65,9 +65,9 @@ export function sshPartitionCatalogAttribution(
 /** Workspaces each SSH host's own server partition holds. That server succeeded the SSH host, so SSH rows for them are residue from before it, not a legacy local/SSH split (#34376, #34416). */
 export function workspacesHeldByManagedServers(
   slices: Readonly<Partial<Record<ExecutionHostId, WorkspaceSessionState>>>,
-  sshHostIdByRuntimeHostId: ReadonlyMap<ExecutionHostId, ExecutionHostId>
-): Map<ExecutionHostId, Set<string>> {
-  const held = new Map<ExecutionHostId, Set<string>>()
+  sshHostIdByRuntimeHostId: ReadonlyMap<ExecutionHostId, string>
+): Map<string, Set<string>> {
+  const held = new Map<string, Set<string>>()
   for (const [runtimeHostId, sshHostId] of sshHostIdByRuntimeHostId) {
     const slice = slices[runtimeHostId]
     if (slice) {

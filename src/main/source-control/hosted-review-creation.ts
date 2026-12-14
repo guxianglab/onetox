@@ -8,8 +8,6 @@ import type {
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { supportsHostedReviewCreation } from '../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import { normalizeHostedReviewBaseRef } from '../../shared/source-control/hosted-review/hosted-review-refs'
-import { getRepoSlug } from '../github/client/fetch/repo-slug-upstream'
-import { isDefaultGitHubHost } from '../../shared/github/repositories/repository-identity-key'
 import {
   detectHostedReviewProvider,
   getForgeProviderForRepository
@@ -28,7 +26,6 @@ import {
   type HostedReviewBaseProbe
 } from './hosted-review-creation-git-state'
 import { isProviderAuthenticated, reviewCopy } from './hosted-review-creation-provider'
-import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
 import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
@@ -175,23 +172,12 @@ export async function getHostedReviewCreationEligibility(
     : lookupFailed
       ? 'unavailable'
       : 'not_found'
-  const githubRepository =
-    provider === 'github'
-      ? await getRepoSlug(
-          args.repoPath,
-          hostedReviewSshConnectionId(args.executionHostId),
-          args
-        ).catch(() => null)
-      : null
   const baseResult = {
     provider,
     review: review ? { number: review.number, url: review.url } : null,
     reviewLookupOutcome,
     defaultBaseRef,
-    head: branch || null,
-    ...(githubRepository && isDefaultGitHubHost(githubRepository.host)
-      ? { stackedCreationSupported: true }
-      : {})
+    head: branch || null
   }
 
   if (!branch || branch === 'HEAD') {

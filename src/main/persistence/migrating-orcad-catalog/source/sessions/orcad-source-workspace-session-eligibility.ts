@@ -65,9 +65,7 @@ export function collectUnsupportedSessionItems(
   // Client-hosted pages stay behind; the server rebuilds presentation state.
   for (const [ownerKey, files] of Object.entries(session.openFilesByWorktree ?? {})) {
     if (owns(ownerKey)) {
-      const hostBound = files.filter(
-        (file) => file.externalSshTargetId !== undefined || Boolean(file.runtimeEnvironmentId)
-      )
+      const hostBound = files.filter((file) => Boolean(file.runtimeEnvironmentId))
       items.push(
         ...unsavedDraftItems(hostBound, ownerKey),
         ...hostBound

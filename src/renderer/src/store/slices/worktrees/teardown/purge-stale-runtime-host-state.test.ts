@@ -718,7 +718,7 @@ describe('purgeStaleRuntimeHostState', () => {
   })
 
   it('keeps surviving ssh-stamped tabs on a shared SSH worktree when removing a paired server', () => {
-    const sshHost: ExecutionHostId = 'ssh:box-1'
+    const sshHost: ExecutionHostId = 'runtime:box-1'
     const sshWt = 'repo-ssh::/srv/app'
 
     const runScenario = (survivorRow: Worktree) => {

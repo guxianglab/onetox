@@ -166,7 +166,7 @@ describe('useWorkspaceCleanupRemoval Browse failures', () => {
       worktreeId: 'repo-1::/repo/busy-twin',
       path: '/repo/busy-twin'
     })
-    const remote = { ...local, executionHostId: 'ssh:workbench' } as const
+    const remote = { ...local, executionHostId: 'runtime:workbench' } as const
     useAppStore
       .getState()
       .markWorktreesQueuedForDeletion([{ id: remote.worktreeId, hostId: remote.executionHostId }])

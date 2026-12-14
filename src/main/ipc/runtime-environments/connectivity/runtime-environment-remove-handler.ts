@@ -7,11 +7,9 @@ import {
   redactRuntimeEnvironment,
   type RuntimeEnvironmentRemoval
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { removeThroughOwningService } from './runtime-environment-host-service-ops'
 import { retireRemovedRuntimeEnvironment } from '../catalog/runtime-environment-removal-cleanup'
 import { runBeforeRuntimeEnvironmentRemoval } from '../catalog/runtime-environment-removal-hooks'
 import { removeRedundantManagedPairing } from '../catalog/runtime-environment-redundant-managed-removal'
-import { assertWslHostReachable } from '../../../wsl/host-lifecycle/wsl-host-gate'
 import { closeRemoteRuntimeRequestConnection } from '../connections/runtime-environment-request-connections'
 import type { Store } from '../../../persistence/loading-store/store'
 
@@ -45,16 +43,6 @@ export function registerRuntimeEnvironmentRemoveHandler({
         throw new Error(
           'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before removing it.'
         )
-      }
-      // A closed gate leaves persisted WSL hosts untouched on disk.
-      assertWslHostReachable(environment)
-      const ownedRemoval = removeThroughOwningService(environment)
-      if (ownedRemoval) {
-        // A WSL host whose server Remove couldn't prove stopped stays listed; say so (E11).
-        return ownedRemoval.then((serverStop) => ({
-          removed: redactRuntimeEnvironment(environment),
-          serverStop
-        }))
       }
       const redundantManagedRemoval = await removeRedundantManagedPairing(
         getUserDataPath(),

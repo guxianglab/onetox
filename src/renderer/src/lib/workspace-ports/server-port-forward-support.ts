@@ -2,16 +2,9 @@ import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../../shared/remo
 import { readCachedRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/runtime-compatibility-cache'
 import { resolveOwnerOrLocal } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
-import {
-  getOrcadSshDeployment,
-  isWslHostRuntimeEnvironment,
-  type OrcadDeploymentLink
-} from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 
 type ServerPortForwardState = Omit<WorktreeRuntimeOwnerState, 'runtimeEnvironments'> & {
-  runtimeEnvironments?: readonly { id: string; orcadDeployment?: OrcadDeploymentLink }[]
-  /** This desktop's own SSH targets; a paired server's targets live on that server. */
-  sshTargetLabels?: ReadonlyMap<string, string>
+  runtimeEnvironments?: readonly { id: string }[]
 }
 
 // The store registers itself so link routing need not import it.
@@ -21,38 +14,8 @@ export function registerServerPortForwardStateAccessor(fn: () => ServerPortForwa
   readOwnerState = fn
 }
 
-/** A server Orca deployed over SSH forwards through that SSH connection, as its Ports panel does. */
-export function serverSshForwardTargetId(environmentId: string): string | null {
-  const environment = readOwnerState?.()?.runtimeEnvironments?.find(
-    (candidate) => candidate.id === environmentId
-  )
-  return (environment && getOrcadSshDeployment(environment)?.sshTargetId) || null
-}
-
-/** A WSL distro of this computer added as a host; its loopback can be Windows' own. */
-export function serverIsWslHost(environmentId: string): boolean {
-  const environment = readOwnerState?.()?.runtimeEnvironments?.find(
-    (candidate) => candidate.id === environmentId
-  )
-  return environment ? isWslHostRuntimeEnvironment(environment) : false
-}
-
-/** Whether this desktop can forward an SSH host's localhost ports over its own connection to it. */
-export function sshForwardsPorts(targetId: string): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.api?.ssh?.ensurePortForward !== undefined &&
-    readOwnerState?.()?.sshTargetLabels?.has(targetId) === true
-  )
-}
-
-/** Whether this desktop can forward the paired server's localhost ports: over SSH for a server
- *  deployed that way, else over its own connection, from its last probed status. */
+/** Whether this desktop can forward the paired server's localhost ports, from its last probed status. */
 export function serverForwardsPorts(environmentId: string): boolean {
-  const sshTargetId = serverSshForwardTargetId(environmentId)
-  if (sshTargetId !== null) {
-    return sshForwardsPorts(sshTargetId)
-  }
   return (
     typeof window !== 'undefined' &&
     window.api?.runtimeEnvironments?.portForwards !== undefined &&

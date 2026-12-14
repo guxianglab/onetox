@@ -3,6 +3,9 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStore } from '../../store/index'
 import { shouldShowUnexpectedSignoutCard } from './unexpected-signout-visibility'
 
+// The auto-updater owned the renderer's app-version read; nothing exposes it since it was removed.
+const APP_VERSION = 'unknown'
+
 const LazyUnexpectedSignoutCardBody = lazyWithRetry(
   () =>
     import('./UnexpectedSignoutCardBody').then((module) => ({
@@ -31,7 +34,6 @@ export function UnexpectedSignoutCard(): React.JSX.Element | null {
   const persistedDismissedVersion = useAppStore((s) => s.dismissedUnexpectedSignoutVersion)
   const dismissedVersions = useAppStore((s) => s.unexpectedSignoutDismissedVersions)
   const dismissForVersion = useAppStore((s) => s.dismissUnexpectedSignoutCard)
-  const [appVersion, setAppVersion] = useState<string | null>(null)
   const [authRefreshReady, setAuthRefreshReady] = useState(false)
   const [preview] = useState(readPreviewFlag)
   const [previewDismissed, setPreviewDismissed] = useState(false)
@@ -69,30 +71,11 @@ export function UnexpectedSignoutCard(): React.JSX.Element | null {
     }
   }, [])
 
-  useEffect(() => {
-    let cancelled = false
-    void window.api.updater
-      .getVersion()
-      .then((version) => {
-        if (!cancelled) {
-          setAppVersion(version)
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setAppVersion(null)
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
   const dismissedVersion = dismissedVersions[0] ?? persistedDismissedVersion
   const eligible = shouldShowUnexpectedSignoutCard({
     authStatus,
     persistedUIReady,
-    appVersion,
+    appVersion: APP_VERSION,
     dismissedVersion: appearance === 'visible' ? null : dismissedVersion
   })
   const visible = preview
@@ -104,13 +87,13 @@ export function UnexpectedSignoutCard(): React.JSX.Element | null {
     if (preview) {
       return
     }
-    if (visible && appearance === 'unseen' && appVersion) {
+    if (visible && appearance === 'unseen') {
       setAppearance('visible')
-      dismissForVersion(appVersion)
+      dismissForVersion(APP_VERSION)
     } else if (!visible && appearance === 'visible') {
       setAppearance('closed')
     }
-  }, [preview, visible, appearance, appVersion, dismissForVersion])
+  }, [preview, visible, appearance, dismissForVersion])
 
   if (!visible) {
     return null

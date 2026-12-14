@@ -2,8 +2,8 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { ProjectHostSetupOption } from '@/lib/workspace/creation/project-host-setup-options'
 import WorkspaceRunTargetCombobox from './WorkspaceRunTargetCombobox'
 
-// Shape produced by buildProjectHostSetupOptions with local + ephemeral VM setups and SSH hosts:
-// the VM is dropped entirely, SSH hosts become needs-setup rows.
+// Shape produced by buildProjectHostSetupOptions with local and runtime setups:
+// unready hosts become needs-setup rows.
 const options: ProjectHostSetupOption[] = [
   {
     id: 'mac',
@@ -15,19 +15,17 @@ const options: ProjectHostSetupOption[] = [
     detail: 'desktop-app',
     path: '/private/tmp/orca-38669/desktop-app'
   },
-  ...['devbox', 'gpu-box', 'staging', 'bastion', 'build-01', 'build-02', 'pi'].map(
-    (name): ProjectHostSetupOption => ({
-      id: `needs-setup:ssh:${name}`,
-      kind: 'needs-setup',
-      projectId: 'p',
-      hostId: `ssh:${name}`,
-      label: name,
-      detail: 'Project location not set',
-      isAvailable: true,
-      attention: false,
-      canSetLocation: true
-    })
-  )
+  ...['preview-box', 'build-01', 'build-02'].map((name): ProjectHostSetupOption => ({
+    id: `needs-setup:runtime:${name}`,
+    kind: 'needs-setup',
+    projectId: 'p',
+    hostId: `runtime:${name}`,
+    label: name,
+    detail: 'Project location not set',
+    isAvailable: true,
+    attention: false,
+    canSetLocation: true
+  }))
 ]
 
 function Preview({ vmSelected }: { vmSelected: boolean }): React.JSX.Element {
@@ -40,8 +38,6 @@ function Preview({ vmSelected }: { vmSelected: boolean }): React.JSX.Element {
         onHostChange={() => {}}
         recipes={[]}
         recipeValue={null}
-        onAddSshHost={() => {}}
-        onAddRemoteServer={() => {}}
         onConnectHost={async () => {}}
         onSetLocation={() => {}}
       />

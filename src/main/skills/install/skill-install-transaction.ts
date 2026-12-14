@@ -47,7 +47,6 @@ import {
   skillInstallReplacementAllowed,
   skillInstallUnchangedResult
 } from './skill-install-transaction-result'
-import { settleObservedSkillTransactionRecovery } from '../transaction-state/skill-transaction-recovery-observability'
 import { recoverSkillPlacementTransaction } from '../provider-placement/skill-placement-transaction'
 import { historicalSuccessfulProviderRoots } from '../provider-placement/skill-install-historical-provider-roots'
 
@@ -95,11 +94,7 @@ export async function previewLocalSkillPackage(
   input: LocalSkillInstallInput
 ): Promise<LocalSkillInstallPreview> {
   const filesystem = input.filesystem ?? nativeSkillInstallFilesystem
-  const recovery = await beginSkillExtractionRecovery(
-    input.stateDirectory,
-    input.destinationRoot,
-    input.wslDistro
-  )
+  const recovery = await beginSkillExtractionRecovery(input.stateDirectory, input.destinationRoot)
   try {
     const extracted = await inspectExtractedPackage(input, recovery.extractionPath)
     return await previewLocalExtractedSkillPackage(input, extracted)
@@ -131,11 +126,7 @@ export async function installLocalSkillPackage(
   dependencies: SkillInstallTransactionDependencies = {}
 ): Promise<SkillInstallResult> {
   const filesystem = input.filesystem ?? nativeSkillInstallFilesystem
-  const recovery = await beginSkillExtractionRecovery(
-    input.stateDirectory,
-    input.destinationRoot,
-    input.wslDistro
-  )
+  const recovery = await beginSkillExtractionRecovery(input.stateDirectory, input.destinationRoot)
   try {
     const extracted = await inspectExtractedPackage(input, recovery.extractionPath)
     return await installLocalExtractedSkillPackage(input, extracted, dependencies)
@@ -279,11 +270,7 @@ export async function installLocalExtractedSkillPackage(
     }
   } catch (error) {
     if (journal) {
-      await settleObservedSkillTransactionRecovery({
-        rollback: journal.phase === 'backup-created',
-        recover: () =>
-          recoverSkillInstallTransaction(input.stateDirectory, canonicalPath, filesystem)
-      })
+      await recoverSkillInstallTransaction(input.stateDirectory, canonicalPath, filesystem)
     }
     const result = skillInstallFailureResult(input, extracted.manifest, canonicalPath, error)
     if (result) {

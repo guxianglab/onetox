@@ -390,7 +390,7 @@ describe('getConnectionIdFromState', () => {
           makeWorktree({
             id: 'repo-shared::/srv/repo',
             repoId: 'repo-shared',
-            hostId: 'ssh:m4air'
+            hostId: 'runtime:m4air'
           })
         ]
       }

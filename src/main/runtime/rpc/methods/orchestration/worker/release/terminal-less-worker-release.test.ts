@@ -332,7 +332,7 @@ describe('terminal-less settled worker release and created-worktree cleanup', ()
         requestedWorktree: 'new-top-level',
         target: { repoSelector: 'repo' },
         params: { name: 'post-spawn-fail', from: 'term_coord' },
-        agent: 'codex',
+        agent: 'opencode2',
         withAgentTerminal: true,
         effects: []
       })

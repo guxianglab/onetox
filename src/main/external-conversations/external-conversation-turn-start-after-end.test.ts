@@ -14,7 +14,7 @@ const link: ExternalConversationLink = {
   source: 'slack',
   externalId: 'T0TEAM:C0CHANNEL:1.0:U0BOT',
   sessionId,
-  agent: 'claude',
+  agent: 'opencode',
   paneKey,
   bot: { kind: 'bot', botId: 'bot-1' },
   createdAt: 0

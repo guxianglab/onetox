@@ -12,7 +12,6 @@ import { readCommitPairScope } from '../../source-control/comparisons/commit-pai
 import { withLocalGitCapabilityCacheForExecution } from '../../command-runner/host-routing/git-capability-state'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { offlineGitEnv } from '../../command-runner/git-environment/git-process-env'
-import { routeLocalGitOptions } from '../../command-runner/host-routing/local-git-runtime-route'
 import { createLocalGitObjectQuarantine } from '../../objects/local-git-object-quarantine'
 import { withRepositoryGitCause } from '../../repository-git-cause'
 import {
@@ -35,8 +34,7 @@ export async function localBranchHasNoUnmergedChanges(args: {
   options?: GitWorktreeExecOptions
 }): Promise<boolean> {
   const { cwd, branchName, refreshRemoteTargets } = args
-  // Settle the project's WSL route first so quarantine and capability caches match the Git that runs.
-  const options = routeLocalGitOptions({ ...args.options, cwd })
+  const options = { ...args.options, cwd }
   const quarantine = createLocalGitObjectQuarantine(cwd, options)
   const runGit = (argv: string[], execOptions?: GitBranchCleanupExecOptions) => {
     // Quarantined runs are always offline; only unquarantined runs (the target refresh) may reach a remote.

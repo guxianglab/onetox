@@ -97,8 +97,7 @@ export function buildPosixAgentHookPostCommand(
   const rawCurlCommand = options.curlCommand ?? 'curl'
   const curlCommand = posixCurlCommand(rawCurlCommand)
   const indent = options.indent ?? '  '
-  // Only Claude's and Codex's scripts capture this; the host checks the attachment before trusting it.
-  const tmux = source === 'claude' || source === 'codex'
+  const tmux = false
   // Names the decision format the script prints; absent, Orca never waits on plugins.
   const decisionLine = options.decisionHeaderVar
     ? `-H "X-Orca-Hook-Decision: \${${options.decisionHeaderVar}:-}" \\`

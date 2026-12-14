@@ -14,5 +14,5 @@ export function hasRemoteFilesystemOwner(scope: {
     return false
   }
   const host = parseExecutionHostId(stampedHostId)
-  return host === null || host.kind === 'ssh'
+  return host === null || false
 }

@@ -1,14 +1,19 @@
-import { isAbsolute } from 'node:path'
+import { basename, extname, isAbsolute } from 'node:path'
 import { admitTranscriptPath } from '../transcript-discovery/transcript-path-admission'
 import {
   isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionProviderHandleLink } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import type { AiVaultAgent } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { TUI_AGENT_CONFIG } from '../../../shared/agent-launch/catalog/tui-agent-config'
-import { sessionIdFromFileName } from '../../ai-vault/parsing/session-scanner-accumulator'
+
+/** A session-file transcript names its conversation by a trailing UUID, else its file stem. */
+function sessionIdFromFileName(filePath: string): string {
+  const fileName = basename(filePath, extname(filePath))
+  const match = fileName.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
+  return match?.[0] ?? fileName
+}
 
 export type StructuredAgentTranscriptImportSettings = {
   codexManagedAccounts?: readonly { managedHomePath: string }[]
@@ -92,7 +97,7 @@ export type StructuredAgentResumeInvocation = { target: string | null }
 
 export type StructuredAgentSessionHistory = {
   /** One CLI may own rows under several names; these also identify terminal-resume binaries. */
-  rowAgents: readonly AiVaultAgent[]
+  rowAgents: readonly TuiAgent[]
   /** Terminal-resume agents when this CLI has no Session History scanner row agent yet. */
   resumeAgents?: readonly TuiAgent[]
   rowSessionId: (link: AgentSessionProviderHandleLink) => string

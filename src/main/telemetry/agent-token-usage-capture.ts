@@ -1,11 +1,7 @@
+// Enterprise hard-slim build: telemetry transport removed; daily rows are acknowledged
+// (retired by the reporter) instead of queued for transmission.
 import type { AgentTokenUsageDaily } from '../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
-import { telemetrySettings, track } from './client'
-import { isBeforeSharingResumed } from './consent'
 
-export function captureAgentTokenUsageDaily(row: AgentTokenUsageDaily): boolean {
-  if (isBeforeSharingResumed(telemetrySettings(), row.usage_day)) {
-    // Accepted, so the reporter retires the day instead of retrying it.
-    return true
-  }
-  return track('agent_token_usage_daily', row)
+export function captureAgentTokenUsageDaily(_row: AgentTokenUsageDaily): boolean {
+  return true
 }

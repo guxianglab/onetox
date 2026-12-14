@@ -8,7 +8,6 @@ import {
   resolveFishHistoryDir
 } from './fish-history-session'
 import { dropInheritedOrcaHistFile } from './worktree-history-file-path'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { toLinuxPath } from '../../../shared/file-access/wsl-paths'
 import { getHistoryRoot, getHistoryRootWsl } from './terminal-history-paths'
 import { hashWorktreeId } from './terminal-history-id'
@@ -202,7 +201,7 @@ export function injectHistoryEnv(
   spawnEnv: Record<string, string>,
   worktreeId: string,
   shellPath: string,
-  cwd: string,
+  _cwd: string,
   options: { wslDistro?: string | null } = {}
 ): HistoryInjectionResult {
   // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
@@ -230,8 +229,7 @@ export function injectHistoryEnv(
 
   const worktreeHash = hashWorktreeId(worktreeId)
 
-  const wslInfo = process.platform === 'win32' ? parseWslPath(cwd) : null
-  const wslDistro = wslInfo?.distro ?? options.wslDistro?.trim()
+  const wslDistro = options.wslDistro?.trim()
   const histDir = ensureHistoryDir(worktreeHash, wslDistro)
   if (!histDir) {
     return result

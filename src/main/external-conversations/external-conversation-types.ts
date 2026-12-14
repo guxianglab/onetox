@@ -7,10 +7,8 @@ import {
   type ExternalConversationBot,
   type ExternalConversationLink
 } from '../../shared/connectors/external-conversation-link'
-import type {
-  ConnectorAsker,
-  ConnectorFailure
-} from '../../shared/connectors/connector-cloud-contract'
+import type { ConnectorAsker } from '../../shared/connector-asker-contract'
+import type { ConnectorFailure } from '../../shared/connectors/connector-failure-contract'
 
 export type ConversationKey = { source: ConnectorSource; externalId: string }
 

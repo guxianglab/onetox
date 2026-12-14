@@ -40,7 +40,6 @@ export function useLiveDashboardSnapshot(): DashboardSnapshot {
   )
   const acknowledgedAgentsByPaneKey = useAppStore((s) => s.acknowledgedAgentsByPaneKey)
   const hostedReviewCache = useAppStore((s) => s.hostedReviewCache)
-  const prCache = useAppStore((s) => s.prCache)
   // Why: controls idle visibility and gates generated conversation names.
   const settings = useAppStore((s) => s.settings)
   const workspaceStatuses = useAppStore((s) => s.workspaceStatuses)
@@ -49,9 +48,6 @@ export function useLiveDashboardSnapshot(): DashboardSnapshot {
   // Folder workspace host resolution uses these slices instead of git-worktree rows.
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const projectGroups = useAppStore((s) => s.projectGroups)
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
-  const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
-  const sshStateByEnvironment = useAppStore((s) => s.sshStateByEnvironment)
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
   const restoredRuntimeHostIdByWorkspaceSessionKey = useAppStore(
     (s) => s.restoredRuntimeHostIdByWorkspaceSessionKey
@@ -90,15 +86,11 @@ export function useLiveDashboardSnapshot(): DashboardSnapshot {
           runtimePaneTitlesByTabId,
           acknowledgedAgentsByPaneKey,
           hostedReviewCache,
-          prCache,
           settings,
           workspaceStatuses,
           detectedWorktreesByRepo,
           folderWorkspaces,
           projectGroups,
-          sshTargetLabels,
-          sshConnectionStates,
-          sshStateByEnvironment,
           runtimeStatusByEnvironmentId,
           restoredRuntimeHostIdByWorkspaceSessionKey,
           runtimeEnvironments,
@@ -127,15 +119,11 @@ export function useLiveDashboardSnapshot(): DashboardSnapshot {
       runtimePaneTitlesByTabId,
       acknowledgedAgentsByPaneKey,
       hostedReviewCache,
-      prCache,
       settings,
       workspaceStatuses,
       detectedWorktreesByRepo,
       folderWorkspaces,
       projectGroups,
-      sshTargetLabels,
-      sshConnectionStates,
-      sshStateByEnvironment,
       runtimeStatusByEnvironmentId,
       restoredRuntimeHostIdByWorkspaceSessionKey,
       runtimeEnvironments,

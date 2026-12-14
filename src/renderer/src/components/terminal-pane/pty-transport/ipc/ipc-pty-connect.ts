@@ -1,7 +1,6 @@
 import { admitTerminalNoticeLifetime } from '../../provider-notices/terminal-notice-lifetime'
 import { terminalLaunchFacts } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { readTerminalSpawnDeferral } from '../../../../../../shared/terminal/pty/admission/spawn-admission-contract'
-import { isRuntimeOwnedSshTargetId } from '../../../../../../shared/execution-host/execution-host'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { ensurePtyDispatcher } from '../delivery/pty-dispatcher'
 import {
@@ -20,7 +19,6 @@ import { isSshSessionGoneError } from '../host-ownership/ssh-session-gone-verdic
 import { PaneAttachMissError, spawnIpcPty } from './ipc-pty-spawn-request'
 import { rememberLocalPtyEffectiveShell } from './local-pty-effective-shell'
 import { settleAgentLaunchPaneStart } from '@/lib/agent-session/launch/pane/agent-launch-pane-start'
-import { isWindowsCodexRestartKeptRunning } from '@/lib/agent-session/accounts/agent-account-restart-startup'
 import type { IpcPtyTransportOptions, PtyConnectResult, PtyTransport } from '../pty-transport-types'
 
 const SSH_PTY_CONNECTION_MISMATCH_MARKER = 'belongs to SSH connection'
@@ -199,13 +197,6 @@ export async function connectIpcPty(
     if (error instanceof PaneAttachMissError) {
       return
     }
-    const message =
-      readIpcErrorDetail(error) ?? (error instanceof Error ? error.message : String(error))
-    // The previous PTY was never stopped, so the restart caller must reconnect it instead of
-    // treating this as a terminal error.
-    if (isWindowsCodexRestartKeptRunning(message)) {
-      throw error
-    }
     if (context.isDestroyed()) {
       return
     }
@@ -242,7 +233,7 @@ function handleConnectError(
     return undefined
   }
   if (connectionId && message.includes('No PTY provider for connection')) {
-    if (!isRuntimeOwnedSshTargetId(connectionId)) {
+    {
       context
         .getCallbacks()
         .onError?.('SSH connection is not active. Use the reconnect dialog or Settings to connect.')

@@ -13,8 +13,6 @@ import {
 } from './comment-markdown-github-attachment-media'
 import { DocumentMarkdownImage } from './comment-markdown-document-image'
 import { ExpandableMarkdownImage } from './MarkdownImageLightbox'
-import { MarkdownGitHubCallout } from '@/components/comment-markdown/markdown-github-callout'
-import { readGitHubCalloutKind } from '../../../../shared/github/markdown/github-callouts'
 import {
   MARKDOWN_TABLE_CELL_COMPONENTS,
   MarkdownList,
@@ -166,22 +164,14 @@ export function createCompactCommentMarkdownComponents(
     // Preserve compact span flow while heading roles retain navigable hierarchy.
     ...COMPACT_HEADING_COMPONENTS,
     hr: () => <hr className="my-1 border-border/50" />,
-    blockquote: ({ node, children }) => {
-      const calloutKind = readGitHubCalloutKind(node?.properties.dataCallout)
-      const dir = markdownNodeDirection(node)
-      return calloutKind ? (
-        <MarkdownGitHubCallout dir={dir} kind={calloutKind} className="my-0.5 border-s-2 ps-2">
-          {children}
-        </MarkdownGitHubCallout>
-      ) : (
-        <blockquote
-          dir={dir}
-          className="my-0.5 border-s-2 border-border/60 ps-2 text-muted-foreground/80"
-        >
-          {children}
-        </blockquote>
-      )
-    },
+    blockquote: ({ node, children }) => (
+      <blockquote
+        dir={markdownNodeDirection(node)}
+        className="my-0.5 border-s-2 border-border/60 ps-2 text-muted-foreground/80"
+      >
+        {children}
+      </blockquote>
+    ),
     // Inline only app-managed screenshots; avoid fetching arbitrary remote images in compact cards.
     img: ({ alt, src }) => {
       if (!isTrustedCompactImageSrc(src)) {
@@ -308,22 +298,14 @@ export function createDocumentCommentMarkdownComponents(
     ),
     ...DOCUMENT_HEADING_COMPONENTS,
     hr: () => <hr className="my-4 border-border/60" />,
-    blockquote: ({ node, children }) => {
-      const calloutKind = readGitHubCalloutKind(node?.properties.dataCallout)
-      const dir = markdownNodeDirection(node)
-      return calloutKind ? (
-        <MarkdownGitHubCallout dir={dir} kind={calloutKind} className="my-3 border-s-2 ps-3">
-          {children}
-        </MarkdownGitHubCallout>
-      ) : (
-        <blockquote
-          dir={dir}
-          className="my-3 border-s-2 border-border/70 ps-3 text-muted-foreground"
-        >
-          {children}
-        </blockquote>
-      )
-    },
+    blockquote: ({ node, children }) => (
+      <blockquote
+        dir={markdownNodeDirection(node)}
+        className="my-3 border-s-2 border-border/70 ps-3 text-muted-foreground"
+      >
+        {children}
+      </blockquote>
+    ),
     img: ({ alt, src }) => <DocumentMarkdownImage alt={alt} src={src} onLinkClick={onLinkClick} />,
     // Contain document GFM tables even in wider dashboard dialogs.
     table: ({ node, children }) => (

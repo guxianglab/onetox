@@ -21,7 +21,7 @@ export function deleteAutomation(
       automation,
       expectedOwner: options?.expectedOwner,
       operation: 'mutate',
-      context: automationProjectionContext(operations.state, operations.storageAuthority, false)
+      context: automationProjectionContext(operations.state, operations.storageAuthority)
     })
   }
   operations.state.automations = (operations.state.automations ?? []).filter(

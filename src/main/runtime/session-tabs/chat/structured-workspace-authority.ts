@@ -3,7 +3,6 @@ import type { AgentSessionExecutionLocation } from '../../../../shared/agent-ses
 import type { StructuredSessionRemovedWorkspaceKind } from '../../../../shared/agent-session/view/open-structured-agent-session'
 import {
   getRepoExecutionHostId,
-  getRepoSshConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import { resolveQualifiedFolderWorkspaceResult } from '../../../../shared/folder-workspaces/folder-workspace-execution-host'
@@ -31,7 +30,6 @@ import {
 } from '../../workspaces/catalog/runtime-folder-workspace'
 import { scanRuntimeWorktreesUntilNotOvertaken } from '../../workspaces/catalog/runtime-witnessed-worktree-scan'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import { rowlessWslMovedProjectForWorkspace } from '../../../persistence/moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import type { RuntimeWorktreeScanResult } from '../../workspaces/catalog/repo-worktree-resolution-scan'
 
 export class StructuredWorkspaceUnavailable extends Error {
@@ -62,27 +60,6 @@ function workspacePathsMatch(
   )
 }
 
-/** A moved project's workspace, resolved from the moved-chat record once its retained row is gone. */
-function rowlessMovedWorkspace(
-  store: RuntimeStore,
-  { executionHostId, workspaceId }: AgentSessionExecutionLocation
-): { path: string; registered: () => boolean } | null {
-  const project =
-    executionHostId === LOCAL_EXECUTION_HOST_ID
-      ? rowlessWslMovedProjectForWorkspace(store, workspaceId)
-      : null
-  if (!project) {
-    return null
-  }
-  return {
-    path:
-      project.kind === 'folder'
-        ? project.path
-        : (splitWorktreeIdForFilesystem(workspaceId)?.worktreePath ?? project.path),
-    registered: () => rowlessWslMovedProjectForWorkspace(store, workspaceId) !== null
-  }
-}
-
 // A retained record addresses a resource; only that resource's owner can admit publication.
 export async function prepareStructuredWorkspaceAuthority(
   store: RuntimeStore,
@@ -96,11 +73,7 @@ export async function prepareStructuredWorkspaceAuthority(
   let registered: () => boolean
   let repo: Repo | undefined
   let affirmative = false
-  const moved = rowlessMovedWorkspace(store, location)
-  if (moved) {
-    // Its chats stay here once the retained row is gone; the host, not a scan here, owns its files.
-    ;({ path, registered } = moved)
-  } else if (folder?.type === 'folder') {
+  if (folder?.type === 'folder') {
     if (!store.getFolderWorkspaces || !store.getProjectGroups) {
       throw new StructuredWorkspaceUnavailable('unknown')
     }
@@ -164,7 +137,7 @@ export async function prepareStructuredWorkspaceAuthority(
     repo = owners[0]
     const owner = repo
     path = isFolderRepo(owner) ? owner.path : parsed.worktreePath
-    connectionId = getRepoSshConnectionId(owner) ?? undefined
+    connectionId = undefined
     const runtimeNow = () => {
       const value = resolveLocalProjectRuntimeForRepo(store, owner)
       return value?.status === 'resolved' ? value.runtime.cacheKey : value?.repair.cacheKey
@@ -204,7 +177,7 @@ export async function prepareStructuredWorkspaceAuthority(
         current.length === 1 &&
         workspacePathsMatch(current[0].path, owner.path, executionHostId, location.wslDistro) &&
         isFolderRepo(current[0]) === isFolderRepo(owner) &&
-        (getRepoSshConnectionId(current[0]) ?? undefined) === connectionId &&
+        undefined === connectionId &&
         runtimeNow() === runtimeKey &&
         meta?.instanceId === occupant?.instanceId &&
         !!meta === !!occupant

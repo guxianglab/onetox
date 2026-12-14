@@ -3,30 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { wslGuestDrivePath } from './terminal-mcp-launch-files'
 
 const dirs: string[] = []
 afterEach(() => {
   for (const dir of dirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true })
   }
-})
-
-describe('a Windows path as a WSL guest opens it', () => {
-  it('goes through the drive mount, lowercase letter, forward slashes, spaces kept', () => {
-    expect(
-      wslGuestDrivePath(
-        null,
-        'C:\\Users\\Ada B\\AppData\\Roaming\\orca\\wsl-managed-cli\\ab12\\orca-ide'
-      )
-    ).toBe('/mnt/c/Users/Ada B/AppData/Roaming/orca/wsl-managed-cli/ab12/orca-ide')
-    expect(wslGuestDrivePath('Ubuntu', 'D:/data/claude-1.json')).toBe('/mnt/d/data/claude-1.json')
-  })
-
-  it('has no guest path for a path off every drive', () => {
-    expect(wslGuestDrivePath(null, '\\\\server\\share\\x.json')).toBeNull()
-    expect(wslGuestDrivePath(null, '/home/ada/x.json')).toBeNull()
-  })
 })
 
 describe('launch file sweep and live pane retention', () => {
@@ -47,8 +29,8 @@ describe('launch file sweep and live pane retention', () => {
     const panesFile = join(userData, 'mcp-terminal-panes.json')
     const { mkdirSync } = await import('node:fs')
     mkdirSync(launchDir, { recursive: true })
-    const keptFile = join(launchDir, 'claude-live.json')
-    const orphanFile = join(launchDir, 'claude-orphan.json')
+    const keptFile = join(launchDir, 'opencode-live.json')
+    const orphanFile = join(launchDir, 'opencode-orphan.json')
     writeFileSync(keptFile, '{}')
     writeFileSync(orphanFile, '{}')
     const oldTime = new Date('2024-01-01T00:00:00Z')
@@ -60,12 +42,11 @@ describe('launch file sweep and live pane retention', () => {
         version: 1,
         panes: {
           'pty-live-sweep': {
-            agent: 'claude',
+            agent: 'opencode',
             workspaceKey: null,
             workspaceId: null,
-            wsl: false,
             fingerprint: 'fp-1',
-            launchFile: 'claude-live.json'
+            launchFile: 'opencode-live.json'
           }
         }
       })
@@ -81,7 +62,7 @@ describe('launch file sweep and live pane retention', () => {
     })
     try {
       const { writeTerminalMcpLaunchFile } = await import('./terminal-mcp-launch-files')
-      const fresh = await writeTerminalMcpLaunchFile('claude', '{"fresh":true}')
+      const fresh = await writeTerminalMcpLaunchFile('opencode', '{"fresh":true}')
       expect(existsSync(keptFile)).toBe(true)
       expect(existsSync(orphanFile)).toBe(false)
       expect(existsSync(fresh)).toBe(true)
@@ -115,10 +96,9 @@ describe('launch file sweep and live pane retention', () => {
     try {
       const { terminalMcpPanes } = await import('./terminal-mcp-panes')
       const pane = {
-        agent: 'claude',
+        agent: 'opencode',
         workspaceKey: null,
         workspaceId: null,
-        wsl: false,
         fingerprint: 'fp-old'
       }
       terminalMcpPanes.record('pty-long-lived', pane)

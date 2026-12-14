@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto'
 import { leaveEligibleBatch } from './external-conversation-leave-eligibility'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { connectorAskerPrompt, connectorPlainMessages } from '../../shared/connector-asker-prompt'
-import { CHAT_GONE_REFUSAL } from '../../shared/connectors/connector-cloud-contract'
 import { createStructuredAgentSessionOperationId } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { sendAgentTurn } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { refusalOf } from './external-conversation-chain'
@@ -40,7 +39,7 @@ export async function deliverToChat(
   }
   // Its chat was deleted: the conversation may start a new one.
   if (!chat.deps.store.getConversation(link.sessionId)) {
-    return refused(CHAT_GONE_REFUSAL)
+    return refused('chat_gone')
   }
   let admitted = false
   // What takes back an admission the writer then refused.

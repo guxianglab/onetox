@@ -2,7 +2,7 @@
 import type {
   ConnectorAsker,
   ConnectorTurnOrigin
-} from '../../shared/connectors/connector-cloud-contract'
+} from '../../shared/connectors/external-conversation-turn-types'
 import type { NativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type {
   ExternalConversationBot,

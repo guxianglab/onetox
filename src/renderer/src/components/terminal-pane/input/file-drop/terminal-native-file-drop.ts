@@ -76,36 +76,19 @@ export async function deliverNativeTerminalFileDrop(
   const targetShell = resolveTerminalDropTargetShell({
     activeRuntimeEnvironmentId: null,
     worktreePath,
-    connectionId
+    connectionId: null
   })
-  const isRemote = connectionId !== null
 
-  if (!isRemote) {
-    await pasteLocalDropPaths({
-      dataPaths,
-      dropTarget,
-      localWslDrop,
-      manager,
-      paneTransports,
-      pane,
-      assertCurrent: owner?.assertCurrent,
-      tabId,
-      targetShell: localWslDrop ? 'posix' : targetShell,
-      worktreePath
-    })
-    return
-  }
-
-  await uploadRemoteDropPaths({
-    ...owner,
-    connectionId,
+  await pasteLocalDropPaths({
     dataPaths,
     dropTarget,
+    localWslDrop,
     manager,
     paneTransports,
     pane,
+    assertCurrent: owner?.assertCurrent,
     tabId,
-    targetShell,
+    targetShell: localWslDrop ? 'posix' : targetShell,
     worktreePath
   })
 }
@@ -203,42 +186,6 @@ async function pasteLocalDropPaths(
     targetShell: args.targetShell,
     previewPaths: args.dataPaths
   })
-}
-
-async function uploadRemoteDropPaths(
-  args: NativeDropFlowArgs & {
-    connectionId: string
-    targetShell: 'posix' | 'windows'
-  }
-): Promise<void> {
-  const pending = toast.loading(
-    translate(
-      'auto.components.terminal.pane.terminal.drop.handler.uploadingFilesToRemote',
-      'Uploading {{count}} files to remote…',
-      { count: args.dataPaths.length, defaultValue_one: 'Uploading {{count}} file to remote…' }
-    )
-  )
-  try {
-    const { resolvedPaths, skipped, failed } = await window.api.fs.resolveDroppedPathsForAgent({
-      paths: args.dataPaths,
-      worktreePath: args.worktreePath,
-      connectionId: args.connectionId,
-      expectedExecutionHostId: args.expectedExecutionHostId,
-      expectedSshTargetId: args.expectedSshTargetId,
-      expectedSshConnectionGeneration: args.expectedSshConnectionGeneration
-    })
-    await pasteResolvedDropPaths({
-      ...args,
-      paths: resolvedPaths,
-      uploaded: true,
-      targetShell: args.targetShell
-    })
-    reportTerminalDropUploadSkipsAndFailures(skipped, failed)
-  } catch (err) {
-    toast.error(terminalFileDropErrorMessage(err, 'upload'))
-  } finally {
-    toast.dismiss(pending)
-  }
 }
 
 async function pasteResolvedDropPaths(

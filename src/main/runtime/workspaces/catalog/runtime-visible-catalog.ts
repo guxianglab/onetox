@@ -1,8 +1,8 @@
 /** Client listings hide retained SSH/WSL source rows kept for downgrades; internal routing, selectors and migration use the full store. */
 import {
   LOCAL_EXECUTION_HOST_ID,
+  getConnectionExecutionHostId,
   getRepoExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
@@ -15,7 +15,6 @@ import {
 import type { ProjectHostSetup } from '../../../../shared/project/project-types'
 import {
   appUserDataPath,
-  hiddenRetainedSourceTargetIds,
   visibleFolderWorkspace,
   visibleFolderWorkspaces,
   visibleProjectCatalog,
@@ -33,7 +32,6 @@ type CatalogSource = Pick<
   | 'getProjectGroup'
   | 'getFolderWorkspace'
   | 'getFolderWorkspaces'
-  | 'getSshTargets'
   | 'getProjectHostSetups'
 >
 
@@ -48,7 +46,6 @@ function catalogStore(store: CatalogSource) {
         ? store.getProjectGroup(id)
         : store.getProjectGroups?.().findLast((group) => group.id === id),
     getFolderWorkspaces: () => store.getFolderWorkspaces?.() ?? [],
-    getSshTargets: () => store.getSshTargets?.() ?? [],
     getProjectHostSetups: () => store.getProjectHostSetups?.() ?? []
   }
 }
@@ -71,8 +68,9 @@ export function runtimeVisibleProjectHostSetups(store: CatalogSource | null): Pr
   return store ? visibleProjectHostSetups(catalogStore(store)) : []
 }
 
-export function runtimeHiddenRetainedSourceTargetIds(store: CatalogSource | null): string[] {
-  return store ? hiddenRetainedSourceTargetIds(appUserDataPath, store.getSshTargets?.() ?? []) : []
+/** No SSH/WSL source rows are retained for downgrades anymore; nothing is hidden. */
+export function runtimeHiddenRetainedSourceTargetIds(_store: CatalogSource | null): string[] {
+  return []
 }
 
 export function runtimeVisibleProjectCatalog(
@@ -159,7 +157,8 @@ function folderHostId(folder: FolderWorkspace): ExecutionHostId | null {
   if (folder.executionHostId) {
     return folder.executionHostId
   }
-  return folder.connectionId ? toSshExecutionHostId(folder.connectionId) : null
+  // The removed `ssh:` spelling maps a present connectionId to the unserved sentinel.
+  return folder.connectionId ? getConnectionExecutionHostId(folder.connectionId) : null
 }
 
 /** Exclude hosts known only through hidden rows from not-covered listings, or clients would be directed to intentionally hidden sources. */

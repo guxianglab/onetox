@@ -82,7 +82,6 @@ function SpaceWindowRoot(): React.JSX.Element {
   return (
     <RecoverableRenderErrorBoundary
       boundaryId="space-window.root"
-      surface="app-root"
       title={t('workspaceSpace.window.errorTitle', 'Space hit an error.')}
       description={t(
         'workspaceSpace.window.errorDescription',

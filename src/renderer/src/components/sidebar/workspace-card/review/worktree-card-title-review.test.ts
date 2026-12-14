@@ -30,7 +30,7 @@ describe('getWorktreeCardTitleReview', () => {
   })
 
   it('keeps the stored link while the card review is a linked placeholder without a URL', () => {
-    const placeholder = { provider: 'github' as const, number: 7, title: 'Loading PR...' }
+    const placeholder = { provider: 'gitlab' as const, number: 7, title: 'Loading PR...' }
     expect(getWorktreeCardTitleReview([oldLink], details, placeholder)).toBe(oldMerged)
   })
 
@@ -50,7 +50,7 @@ describe('getWorktreeCardTitleReview', () => {
   })
 
   it('compares a link saved without a URL by the review it loaded', () => {
-    const bare = { provider: 'github' as const, type: 'pr' as const, number: 7 }
+    const bare = { provider: 'gitlab' as const, type: 'pr' as const, number: 7 }
     const loaded = {
       [getWorkspaceAttachmentKey(bare)]: { ...details[getWorkspaceAttachmentKey(oldLink)] }
     }

@@ -1,14 +1,10 @@
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 import { createHash } from 'node:crypto'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { SleepingAgentLaunchConfig } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import type { ClaudeAgentTeamsMode } from '../../../../shared/agent-launch/startup/claude-agent-teams-tmux-compat'
+import type { ClaudeAgentTeamsMode } from './agent-teams-launch-plan'
 import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execution-host/project-execution-runtime'
-import {
-  executionRuntimePlatform,
-  remoteExecutionPlatform
-} from '../../../../shared/agent-launch/startup/agent-launch-runtime'
+import { executionRuntimePlatform } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
 import {
   getTuiAgentLaunchCommand,
   isTuiAgent,
@@ -114,30 +110,16 @@ export function resolveLaunchedAgent(
 }
 
 export function inferCapturedClaudeAgentTeamsMode(
-  launchConfig: SleepingAgentLaunchConfig | undefined,
-  command: string | undefined,
+  _launchConfig: SleepingAgentLaunchConfig | undefined,
+  _command: string | undefined,
   currentMode: ClaudeAgentTeamsMode | undefined
 ): ClaudeAgentTeamsMode | undefined {
-  const capturedCommand = launchConfig?.agentCommand?.trim() || command?.trim() || ''
-  const capturedArgs = launchConfig?.agentArgs?.trim() ?? ''
-  const capturedLaunch = `${capturedCommand} ${capturedArgs}`.trim()
-  if (/(^|\s)--teammate-mode(?:=|\s+)auto(?:\s|$)/.test(capturedLaunch)) {
-    return 'native-panes-shim'
-  }
-  if (/(^|\s)--teammate-mode(?:=|\s+)in-process(?:\s|$)/.test(capturedLaunch)) {
-    return 'in-process'
-  }
-  if (launchConfig && /(^|\s)--resume(?:\s|=|$)/.test(command?.trim() ?? '')) {
-    return 'off'
-  }
   return currentMode
 }
 
 export function getAgentLaunchPlatformForRepo(
-  repo: Pick<Repo, 'connectionId' | 'executionHostId' | 'path'>,
+  _repo: Pick<Repo, 'connectionId' | 'executionHostId' | 'path'>,
   projectRuntime?: ProjectExecutionRuntimeResolution
 ): NodeJS.Platform {
-  return getRepoRoutingConnectionId(repo)
-    ? remoteExecutionPlatform(repo.path)
-    : executionRuntimePlatform(projectRuntime, undefined, process.platform)
+  return executionRuntimePlatform(projectRuntime, undefined, process.platform)
 }

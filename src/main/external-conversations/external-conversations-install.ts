@@ -8,15 +8,11 @@ import { setConnectorClaimSource } from '../native-chat/agent-session-wire/recov
 import type { AgentTransitionDetector } from '../agent-hooks/observations/agent-transition-detector'
 import type { RuntimeWorktreeLifecycleEvent } from '../runtime/workspaces/lifecycle/worktree-lifecycle-event'
 import { isRefOf } from '../../shared/connector-place-names'
-import type { ConnectorRefResolver } from '../connector-cloud/connector-ref-resolution'
 import type { Bot } from '../../shared/bot-types'
 import {
   getStructuredAgentSessionHost,
   onStructuredAgentSessionHostChanged
 } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { SlackMirror } from './slack-mirror'
-import { connectorTurnImages } from './connector-turn-images'
-import type { SlackMirrorCloud } from './slack-mirror-cloud'
 import { DeliveryReceipts, type DeliveryReceiptDb } from './external-conversation-delivery-receipts'
 import {
   findLinkForSession,
@@ -43,12 +39,25 @@ import {
   type BotConversationActsForSources
 } from '../bots/bot-conversation-acts-for'
 import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import {
-  CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE,
-  type ConnectorCloudFeature
-} from '../../shared/connector-cloud-features'
 import { ownsHostReadMarks } from '../bots/team-share/teammate-rules'
 import type { RpcCallerScope } from '../runtime/rpc/callers/rpc-caller-scope'
+
+const CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE = 'prompts.audience'
+type ConnectorCloudFeature = string
+type ConnectorRefResolver = (
+  botId: string,
+  source: string,
+  role: string,
+  value: string
+) => Promise<{ ref: string; label?: string }>
+type ConnectorTransport = {
+  call: <T>(
+    path: string,
+    body: unknown,
+    schema: unknown,
+    options?: { signal?: AbortSignal }
+  ) => Promise<{ ok: true; value: T } | { ok: false; error?: string; status?: number }>
+}
 
 /** The seam is local and subscribes to nothing until watched, so it lives for the process, built on first use. */
 export function installExternalConversations(
@@ -71,50 +80,28 @@ export function installExternalConversations(
       continued: Promise<{ cutByLastRun: ReadonlySet<string> }>
     }
     getConnectorCloud?: () =>
-      | (SlackMirrorCloud & {
-          refResolver(): ConnectorRefResolver | null
-          orcaAccountName(): string
-          repliesFilled(): void
-          reply: LeaveLinesCloud['reply']
-        })
+      | (LeaveLinesCloud &
+          ConnectorTransport & {
+            refResolver(): ConnectorRefResolver | null
+            orcaAccountName(): string
+            repliesFilled(): void
+          })
       | null
-    telegramHost?: {
-      repliesFilled(): void
-    } | null
     larkHost?: { repliesFilled(): void } | null
   }
 ): {
   current(): ExternalConversationSeam | null
-  /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; lives with the seam. */
-  slackMirror(): SlackMirror | null
   /** A bot thread in this chat is no longer new, on every client; a teammate's read leaves it (rule 6). */
   threadSeen(sessionId: string, reader: RpcCallerScope | undefined): void
 } {
   if (!store) {
-    return { current: () => null, slackMirror: () => null, threadSeen: () => {} }
+    return { current: () => null, threadSeen: () => {} }
   }
   let seam: ExternalConversationSeam | null = null
-  let mirror: SlackMirror | null = null
-  const linked = () => runtime.onConversationLinked?.()
   const current = (): ExternalConversationSeam => {
     if (seam) {
       return seam
     }
-    const made = (signal: AbortSignal) =>
-      new SlackMirror({
-        store,
-        cloud: () => runtime.getConnectorCloud?.() ?? null,
-        orcaName: () => runtime.getConnectorCloud?.()?.orcaAccountName() ?? '',
-        botSetting: (botId) => store.getBots?.().find((bot) => bot.id === botId)?.slackMirror,
-        readMessage: async (sessionId, itemId) => {
-          const reads = await getStructuredAgentSessionHost()?.journalReads(sessionId)
-          const item = await reads?.item(itemId)
-          return item?.body.kind === 'message' ? item.body : null
-        },
-        emitTurnEnd: (event) => seam?.tellTurnEnd(event) ?? false,
-        onLinked: linked,
-        signal
-      })
     let replyOutbox: ReturnType<typeof connectorReplyOutbox> | null = null
     const lines = leaveLines({
       store,
@@ -135,9 +122,7 @@ export function installExternalConversations(
     installLeaveLines(lines)
     const restartCuts = heldTurnEnds(() => seam)
     seam = new ExternalConversationSeam({
-      slackMirror: () => mirror,
       watched: () => {
-        mirror?.flushHeld()
         restartCuts.flush()
         // Lines a quit or a reset cut short; a turn still running posts its own as it ends.
         lines.resume((link) => seam?.replyTarget(link.paneKey)?.turnId ?? null)
@@ -155,9 +140,6 @@ export function installExternalConversations(
       readHookRow: (paneKey) => runtime.agentTransitions.latestRow(paneKey),
       onAgentPaneChange: (listener) => runtime.agentTransitions.subscribe(listener),
       onLinked: () => runtime.onConversationLinked?.(),
-      askerImages: connectorTurnImages({
-        cloud: () => runtime.getConnectorCloud?.() ?? null
-      }),
       // An older cloud without refs names no channel; the row then shows Slack's name.
       nameChannel: async (botId, channelId) => {
         const resolve = runtime.getConnectorCloud?.()?.refResolver()
@@ -183,7 +165,6 @@ export function installExternalConversations(
           ?.cloudFeatures()
           ?.has(CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE) === true
     })
-    mirror = made(seam.signal)
     replyOutbox = connectorReplyOutbox(store, runtime, seam.signal)
     endRestartCutTurns(
       store,
@@ -195,7 +176,6 @@ export function installExternalConversations(
   }
   return {
     current,
-    slackMirror: () => (current(), mirror),
     threadSeen: (sessionId, reader) => {
       if (ownsHostReadMarks(reader) && markThreadSeen(store, sessionId)) {
         runtime.onConversationLinked?.()
@@ -209,7 +189,6 @@ function connectorReplyOutbox(
   store: ExternalConversationLinkStore,
   runtime: {
     getConnectorCloud?: () => { repliesFilled(): void } | null
-    telegramHost?: { repliesFilled(): void } | null
     larkHost?: { repliesFilled(): void } | null
     structuredAgentSessionLaunchContinuation?: { continued: Promise<unknown> }
   },
@@ -217,9 +196,7 @@ function connectorReplyOutbox(
 ): { fill: ConversationReplyFill; admitted: (sessionId: string) => void } {
   const journal = () => getStructuredAgentSessionHost()?.deps.store.connectorReplies() ?? null
   const filled = () =>
-    [runtime.getConnectorCloud?.(), runtime.telegramHost, runtime.larkHost].forEach((c) =>
-      c?.repliesFilled()
-    )
+    [runtime.getConnectorCloud?.(), runtime.larkHost].forEach((c) => c?.repliesFilled())
   const usageLimitDisposition = async (sessionId: string, turnItemId: string) =>
     getStructuredAgentSessionHost()?.usageLimitContinue.disposition(sessionId, turnItemId)
   const { retry, settleWith } = liveEmptyTurnRetry(journal, getStructuredAgentSessionHost, signal)

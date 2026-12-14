@@ -22,8 +22,25 @@ const SOURCE_COLUMNS = new Map(
  * - queued_message_pauses: v1.4.219's Stop pauses (#23726); #24072 stopped creating it.
  */
 const RETIRED_SOURCE_COLUMNS = new Map([['queued_messages', 'source_json']])
+// Hosted-review tracking an enterprise build never ships: older (pre-trim) desktops kept these in
+// the original store, and this build neither copies nor reads them, so their rows may stay behind.
 const RETIRED_SOURCE_TABLES = new Map([
-  ['queued_message_pauses', 'session_id reason epoch sequence recorded_at']
+  ['queued_message_pauses', 'session_id reason epoch sequence recorded_at'],
+  [
+    'pr_chat_actions',
+    'chat_id anchor_item_id anchor_revision forge_host owner repo number kind head_sha observed_at'
+  ],
+  [
+    'pr_check_events',
+    'id pr_key head_sha occurrence verdict completed_at observed_at is_current_head'
+  ],
+  ['pr_event_deliveries', 'chat_id event_id state item_id'],
+  ['pr_pending_heads', 'pr_key head_sha first_seen_at moved_at expires_at'],
+  [
+    'pr_pending_actions',
+    'chat_id anchor_item_id anchor_revision evidence_json finished_at resolve_deadline_at verify_deadline_at next_attempt_at attempts'
+  ],
+  ['pr_check_contexts', 'pr_key head_sha context last_state last_run_id pending_seen']
 ])
 const PROFILE_COLUMNS = new Map(
   JOURNAL_DOMAIN_PROFILE_TABLES.map(({ name, columns }) => [name, new Set<string>(columns)])

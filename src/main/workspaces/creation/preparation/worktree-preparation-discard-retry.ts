@@ -1,6 +1,5 @@
 import { worktreePreparationGit } from '../../../git/worktrees/creation/worktree-create-git-executor'
 import { trackPreparationWork } from '../worktree-create-concurrency'
-import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import type { PreparationEntry } from './worktree-create-preparation-pool'
 
 const obligations = new Map<string, PreparationEntry>()
@@ -23,7 +22,7 @@ export function registerPreparationObligation(entry: PreparationEntry): void {
   obligations.set(key, entry)
   entry.operation.setDisposalOwner({
     current: () => obligations.get(key) === entry,
-    before: async () => !(await blockedWslDistroForPath(entry.repoPath, entry.options.wslDistro)),
+    before: async () => true,
     schedule: (run) => {
       const work = trackPreparationWork(worktreePreparationGit.run(run))
       trackPreparationDiscard(work)

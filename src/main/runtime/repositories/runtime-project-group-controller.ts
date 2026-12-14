@@ -8,7 +8,6 @@ import { getEffectiveSetupRunPolicy } from '../../workspace-hooks/effective-hook
 import { getSetupConfig } from '../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 import type { FolderWorkspaceCreateResult } from '../../../shared/folder-workspaces/folder-workspace-create'
 import type { RuntimeGroupFolderCreateInput } from '../workspaces/creation/runtime-group-folder-setup'
-import { refuseWslHostWindowsDrivePath } from '../terminal/launch/wsl-host-windows-drive-guard'
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
 import type {
   ProjectGroup,
@@ -40,11 +39,6 @@ import type {
   deleteFolderWorkspaceRow,
   FolderWorkspaceDeleteOptions
 } from './folder-workspace-deletion'
-import {
-  assertWslMoveRepoWritable,
-  isLocalWslMoveRow,
-  shouldDropWslMoveProjectUpdate
-} from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 export class RuntimeProjectGroupController {
   constructor(private readonly deps: RuntimeProjectGroupDependencies) {}
@@ -158,7 +152,6 @@ export class RuntimeProjectGroupController {
       throw new Error('runtime_unavailable')
     }
     const repo = await this.deps.resolveRepo(repoSelector, connectionId)
-    assertWslMoveRepoWritable(store, repo)
     const moved = store.moveProjectToGroup(repo, groupId, order)
     if (!moved) {
       throw new Error('repo_not_found')
@@ -184,10 +177,6 @@ export class RuntimeProjectGroupController {
         : group?.parentPath
     if (!group || !folderPath) {
       throw new FolderWorkspaceCreateRefusedError('folder_workspace_project_group_not_found')
-    }
-    if (folderPath === input.folderPath) {
-      // An explicit folder on a WSL host must not be a Windows drive; refused before any store write.
-      await refuseWslHostWindowsDrivePath(folderPath)
     }
     const status = await getFolderWorkspacePathStatusForPath({
       folderPath,
@@ -246,14 +235,6 @@ export class RuntimeProjectGroupController {
       throw new Error('runtime_unavailable')
     }
     assertUniqueIdWhenRequired(store, folderWorkspaceId, options)
-    const existing = store.getFolderWorkspaces?.().find((entry) => entry.id === folderWorkspaceId)
-    if (
-      existing &&
-      isLocalWslMoveRow(existing) &&
-      shouldDropWslMoveProjectUpdate(store, { folderWorkspaceId }, updates)
-    ) {
-      return existing
-    }
     if (typeof updates.folderPath === 'string' && updates.folderPath.trim().length > 0) {
       const workspace = store
         .getFolderWorkspaces?.()

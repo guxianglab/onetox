@@ -28,10 +28,7 @@ export function useTabBarCreateMenuController({
   newTabMenuOpen,
   terminalOnly,
   showAgentLaunchItems = true,
-  mobileEmulatorEnabled,
   managedBrowserCreationEnabled,
-  mobileEmulatorCreationEnabled,
-  workspaceHasSimulatorTab,
   showWindowsShellMenu,
   projectRuntimeShellMenuMode,
   defaultWindowsShell,
@@ -41,7 +38,6 @@ export function useTabBarCreateMenuController({
   onNewTerminalTab,
   onNewTerminalWithShell,
   onNewBrowserTab,
-  onNewSimulatorTab,
   onNewFileTab,
   onOpenFileTab,
   queueNewActiveTerminalFocusAfterNewTabMenuClose,
@@ -53,10 +49,7 @@ export function useTabBarCreateMenuController({
   newTabMenuOpen: boolean
   terminalOnly: boolean
   showAgentLaunchItems?: boolean
-  mobileEmulatorEnabled: boolean
   managedBrowserCreationEnabled: boolean
-  mobileEmulatorCreationEnabled: boolean
-  workspaceHasSimulatorTab: boolean
   showWindowsShellMenu: boolean
   projectRuntimeShellMenuMode: ReturnType<typeof getProjectRuntimeShellMenuMode>
   defaultWindowsShell: string
@@ -69,7 +62,6 @@ export function useTabBarCreateMenuController({
   onNewTerminalTab: () => void
   onNewTerminalWithShell?: (shell: string) => void
   onNewBrowserTab: () => void
-  onNewSimulatorTab?: () => void
   onNewFileTab?: () => void
   onOpenFileTab?: () => void
 } & Pick<
@@ -136,24 +128,10 @@ export function useTabBarCreateMenuController({
         hasNewBrowser: !terminalOnly && managedBrowserCreationEnabled,
         hasNewMarkdown: !terminalOnly && Boolean(onNewFileTab),
         hasOpenMarkdown: !terminalOnly && Boolean(onOpenFileTab),
-        hasSimulator:
-          !terminalOnly &&
-          mobileEmulatorEnabled &&
-          mobileEmulatorCreationEnabled &&
-          Boolean(onNewSimulatorTab),
-        simulatorIsGoTo: workspaceHasSimulatorTab
+        hasSimulator: false,
+        simulatorIsGoTo: false
       }),
-    [
-      mobileEmulatorEnabled,
-      managedBrowserCreationEnabled,
-      mobileEmulatorCreationEnabled,
-      onNewFileTab,
-      onNewSimulatorTab,
-      onOpenFileTab,
-      terminalOnly,
-      windowsShellEntries,
-      workspaceHasSimulatorTab
-    ]
+    [managedBrowserCreationEnabled, onNewFileTab, onOpenFileTab, terminalOnly, windowsShellEntries]
   )
   // Why: menu models shell categories not executables; preserve the user's chosen PowerShell 7+ over
   // inbox powershell.exe. The host's own shells go as categories: it applies its owner's choice at spawn.
@@ -187,9 +165,8 @@ export function useTabBarCreateMenuController({
       case 'open-markdown':
         onOpenFileTab?.()
         break
-      case 'new-simulator':
       case 'go-to-simulator':
-        onNewSimulatorTab?.()
+      case 'new-simulator': // Why: simulator is trimmed away; the menu model never offers it.
         break
       case 'new-plugin-file': // usePluginNewFileMenuOptions handles these first.
     }

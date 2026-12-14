@@ -1,5 +1,9 @@
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type { ActivityBarPosition } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type {
+  ExecutionHostId,
+  ExecutionHostScope
+} from '../../../../../shared/execution-host/execution-host'
 import { persistedUIValuesEqual } from '../../../../../shared/collections/persisted-ui-equality'
 
 /** Capture hydrated baseline and persist only locally changed fields: shared desktop/web/mobile UI snapshots otherwise overwrite peers’ disjoint updates (STA-5781). */
@@ -21,8 +25,8 @@ export type PersistedUIWriteBaseline = {
   sortBy: PersistedUIState['sortBy']
   projectOrderBy: PersistedUIState['projectOrderBy']
   showSleepingWorkspaces: boolean
-  workspaceHostScope: PersistedUIState['workspaceHostScope']
-  visibleWorkspaceHostIds: PersistedUIState['visibleWorkspaceHostIds']
+  workspaceHostScope: ExecutionHostScope
+  visibleWorkspaceHostIds: readonly ExecutionHostId[] | null
   hideDefaultBranchWorkspace: boolean
   hideAutomationGeneratedWorkspaces: boolean
   hideCliCreatedWorkspaces: boolean
@@ -180,6 +184,11 @@ export function persistedUIWriteFieldsToWireUpdate(
     } else if (field === 'filterRepoIds') {
       // Copy readonly store arrays at mutable main wire boundary; keep selector identity guarantees local.
       update.filterRepoIds = [...(fields.filterRepoIds ?? [])]
+    } else if (field === 'visibleWorkspaceHostIds') {
+      // Same as filterRepoIds: the store keeps a readonly array; the wire takes a mutable one.
+      update.visibleWorkspaceHostIds = fields.visibleWorkspaceHostIds
+        ? [...fields.visibleWorkspaceHostIds]
+        : null
     } else {
       assignSameNameWireField(
         update,
@@ -193,7 +202,7 @@ export function persistedUIWriteFieldsToWireUpdate(
 
 type SameNameWriteField = Exclude<
   keyof PersistedUIWriteBaseline,
-  'showSleepingWorkspaces' | 'filterRepoIds'
+  'showSleepingWorkspaces' | 'filterRepoIds' | 'visibleWorkspaceHostIds'
 >
 
 // Compile-check nonspecial mirror fields against wire names/types so renames or drift cannot silently break persistence.

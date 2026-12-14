@@ -1,9 +1,8 @@
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { posix, resolve } from 'node:path'
+import { resolve } from 'node:path'
 
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { Store } from '../../persistence/loading-store/store'
-import type { StatsCollector } from '../../stats/collector'
 import {
   createHostedReview,
   getHostedReviewCreationEligibility
@@ -27,12 +26,8 @@ import {
   getLocalProjectWorktreeGitOptions
 } from '../../workspaces/execution-host/project-runtime-git-options'
 import { getWorktreeSharedLinkPaths } from '../../git/worktrees/content-paths/worktree-shared-directories'
-import {
-  getRepoExecutionHostId,
-  getRepoSshConnectionId
-} from '../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { getStoredRepoExecutionHostId } from '../../workspaces/execution-host/repo-execution-host'
-import { guardWslUncPathAccess } from '../../wsl/filesystem/wsl-unc-access-gate'
 
 function assertRegisteredRepo(repoPath: string, store: Store, repoId?: string): Repo {
   if (repoId) {
@@ -59,10 +54,7 @@ function assertRegisteredRepoForBranch(
   }
   const matches = store.getRepos().filter((candidate) => {
     // Check filesystem ownership, not dialability, before applying local path rules.
-    const samePath = getRepoSshConnectionId(candidate)
-      ? normalizeRemoteHostedReviewPath(candidate.path) ===
-        normalizeRemoteHostedReviewPath(args.repoPath)
-      : resolve(candidate.path) === resolve(args.repoPath)
+    const samePath = resolve(candidate.path) === resolve(args.repoPath)
     return (
       candidate.id === args.repoId &&
       samePath &&
@@ -84,18 +76,6 @@ async function resolveHostedReviewWorktreePath(
 ): Promise<string> {
   if (!worktreePath) {
     return repo.path
-  }
-  if (getRepoSshConnectionId(repo)) {
-    const remoteWorktreePath = normalizeRemoteHostedReviewPath(worktreePath)
-    const repoWorktrees = await listRepoWorktreeGraph(repo)
-    if (
-      !repoWorktrees.some(
-        (worktree) => normalizeRemoteHostedReviewPath(worktree.path) === remoteWorktreePath
-      )
-    ) {
-      throw new Error('Access denied: worktree does not belong to repository')
-    }
-    return remoteWorktreePath
   }
   const resolvedWorktreePath = await resolveRegisteredWorktreePath(worktreePath, store)
   if (
@@ -122,20 +102,7 @@ async function resolveHostedReviewWorktreePath(
   return resolvedWorktreePath
 }
 
-function normalizeRemoteHostedReviewPath(remotePath: string): string {
-  if (!remotePath || remotePath.includes('\0')) {
-    throw new Error('Access denied: invalid worktree path')
-  }
-  // Remote paths use POSIX rules; Windows resolve would rewrite their identity.
-  const normalized = posix.normalize(remotePath)
-  return normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized
-}
-
-export function registerHostedReviewHandlers(
-  store: Store,
-  stats: StatsCollector,
-  ipc: IpcHandleRegistrar
-): void {
+export function registerHostedReviewHandlers(store: Store, ipc: IpcHandleRegistrar): void {
   ipc.handle('hostedReview:forBranch', async (_event, args: HostedReviewForBranchArgs) => {
     const repo = assertRegisteredRepoForBranch(args, store)
     const localGitOptions = {
@@ -143,38 +110,22 @@ export function registerHostedReviewHandlers(
       admissionTier: args.admissionTier ?? ('background' as const)
     }
     // Sidebar cards and the checks panel poll this for every provider; gh/glab in WSL boot it (E9).
-    // Only an explicit Refresh may start a stopped distro; admissionTier is priority only, and
-    // the visible scheduler sends 'interactive' for the selected card on a timer.
-    const read = await guardWslUncPathAccess(
-      repo.path,
-      () =>
-        readHostedReviewForBranch({
-          repoPath: repo.path,
-          executionHostId: getStoredRepoExecutionHostId(repo),
-          branch: args.branch,
-          linkedGitHubPR: args.linkedGitHubPR ?? null,
-          fallbackGitHubPR: args.linkedGitHubPR == null ? (args.fallbackGitHubPR ?? null) : null,
-          linkedGitLabMR: args.linkedGitLabMR ?? null,
-          linkedBitbucketPR: args.linkedBitbucketPR ?? null,
-          linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
-          linkedGiteaPR: args.linkedGiteaPR ?? null,
-          currentHeadOid: args.currentHeadOid ?? null,
-          ...(args.active === true ? { active: true } : {}),
-          ...(args.force === true ? { force: true } : {}),
-          ...(args.userRefresh === true ? { userRefresh: true } : {}),
-          localGitExecOptions: localGitOptions
-        }),
-      { wake: args.wakeWslDistro === true, wslDistro: localGitOptions.wslDistro }
-    )
-    const review = read.review
-    if (review?.provider === 'github' && !stats.hasCountedPR(review.url)) {
-      stats.record({
-        type: 'pr_created',
-        at: Date.now(),
-        repoId: repo.id,
-        meta: { prNumber: review.number, prUrl: review.url }
-      })
-    }
+    const read = await readHostedReviewForBranch({
+      repoPath: repo.path,
+      executionHostId: getStoredRepoExecutionHostId(repo),
+      branch: args.branch,
+      linkedGitHubPR: args.linkedGitHubPR ?? null,
+      fallbackGitHubPR: args.linkedGitHubPR == null ? (args.fallbackGitHubPR ?? null) : null,
+      linkedGitLabMR: args.linkedGitLabMR ?? null,
+      linkedBitbucketPR: args.linkedBitbucketPR ?? null,
+      linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
+      linkedGiteaPR: args.linkedGiteaPR ?? null,
+      currentHeadOid: args.currentHeadOid ?? null,
+      ...(args.active === true ? { active: true } : {}),
+      ...(args.force === true ? { force: true } : {}),
+      ...(args.userRefresh === true ? { userRefresh: true } : {}),
+      localGitExecOptions: localGitOptions
+    })
     return hostedReviewForBranchReply(read, args.reportReadOutcome)
   })
 
@@ -184,24 +135,18 @@ export function registerHostedReviewHandlers(
       const repo = assertRegisteredRepoForBranch(args, store)
       const localGitOptions = getLocalProjectGhExecOptions(store, repo)
       // Source Control asks on mount; only the user's Create PR may start a stopped distro (E9).
-      return guardWslUncPathAccess(
-        repo.path,
-        async () => {
-          const worktreePath = await resolveHostedReviewWorktreePath(
-            repo,
-            store,
-            args.worktreePath,
-            'cached-ok'
-          )
-          return getHostedReviewCreationEligibility({
-            ...args,
-            repoPath: worktreePath,
-            executionHostId: getStoredRepoExecutionHostId(repo),
-            localGitExecOptions: { ...localGitOptions, admissionTier: 'interactive' as const }
-          })
-        },
-        { wake: args.wakeWslDistro === true, wslDistro: localGitOptions.wslDistro }
+      const worktreePath = await resolveHostedReviewWorktreePath(
+        repo,
+        store,
+        args.worktreePath,
+        'cached-ok'
       )
+      return getHostedReviewCreationEligibility({
+        ...args,
+        repoPath: worktreePath,
+        executionHostId: getStoredRepoExecutionHostId(repo),
+        localGitExecOptions: { ...localGitOptions, admissionTier: 'interactive' as const }
+      })
     }
   )
 
@@ -218,7 +163,7 @@ export function registerHostedReviewHandlers(
       admissionTier: 'interactive' as const
     }
     // Exclude Orca-owned symlinks from local dirty checks; remote paths must never read or cache unrelated local orca.yaml files (#10451).
-    const sharedLinkPaths = getRepoSshConnectionId(repo) ? [] : getWorktreeSharedLinkPaths(repo)
+    const sharedLinkPaths = getWorktreeSharedLinkPaths(repo)
     const executionOptions =
       Object.keys(localGitOptions).length > 0 || sharedLinkPaths.length > 0
         ? {
@@ -241,14 +186,6 @@ export function registerHostedReviewHandlers(
     const result = executionOptions
       ? await createHostedReview(worktreePath, input, executionHostId, executionOptions)
       : await createHostedReview(worktreePath, input, executionHostId)
-    if (result.ok && !stats.hasCountedPR(result.url)) {
-      stats.record({
-        type: 'pr_created',
-        at: Date.now(),
-        repoId: repo.id,
-        meta: { prNumber: result.number, prUrl: result.url }
-      })
-    }
     return result
   })
 
@@ -264,7 +201,7 @@ export function registerHostedReviewHandlers(
       ...getLocalProjectGhExecOptions(store, repo),
       admissionTier: 'interactive' as const
     }
-    const sharedLinkPaths = getRepoSshConnectionId(repo) ? [] : getWorktreeSharedLinkPaths(repo)
+    const sharedLinkPaths = getWorktreeSharedLinkPaths(repo)
     const executionOptions = {
       ...(Object.keys(localGitOptions).length > 0 ? { localGitExecOptions: localGitOptions } : {}),
       ...(sharedLinkPaths.length > 0 ? { sharedLinkPaths } : {})
@@ -284,14 +221,6 @@ export function registerHostedReviewHandlers(
       getStoredRepoExecutionHostId(repo),
       executionOptions
     )
-    if (result.ok && !stats.hasCountedPR(result.url)) {
-      stats.record({
-        type: 'pr_created',
-        at: Date.now(),
-        repoId: repo.id,
-        meta: { prNumber: result.number, prUrl: result.url }
-      })
-    }
     return result
   })
 }

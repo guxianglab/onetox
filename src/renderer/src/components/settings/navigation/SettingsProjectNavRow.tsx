@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { ChevronRight, Laptop, Server, Terminal } from 'lucide-react'
+import { ChevronRight, Laptop, Server } from 'lucide-react'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GitHubRepositoryIdentity } from '../../../../../shared/github/repositories/repository-identity'
+import type { GitHubRepositoryIdentity } from '../../../../../shared/source-control/hosted-review/repository-identity'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
 import { cn } from '@/lib/class-names'
@@ -35,7 +35,7 @@ export function SettingsCheckoutHostIcon({
   setup: ProjectHostSetup
 }): React.JSX.Element {
   const kind = parseExecutionHostId(getSettingsCheckoutHostId(setup))?.kind
-  const Icon = kind === 'local' ? Laptop : kind === 'ssh' ? Terminal : Server
+  const Icon = kind === 'local' ? Laptop : Server
   return <Icon className="size-4 shrink-0" aria-hidden />
 }
 
@@ -46,15 +46,9 @@ export function selectSettingsCheckoutHostLabel(
 ): string {
   const hostId = getSettingsCheckoutHostId(setup)
   const label = selectExecutionHostDisplayLabel(state, hostId, {
-    sshEnvironmentId: setup.runtimeOwnerEnvironmentId,
     t
   })
-  return parseExecutionHostId(hostId)?.kind === 'ssh' && hostId !== setup.hostId
-    ? t('auto.components.settings.RepositoryPane.nestedHostLabel', '{{value0}} via {{value1}}', {
-        value0: label,
-        value1: selectExecutionHostDisplayLabel(state, setup.hostId, { t })
-      })
-    : label
+  return label
 }
 export type SettingsProjectNavSection = {
   id: string
@@ -149,14 +143,6 @@ export function SettingsProjectNavRow({
             {suffix ? <span className="text-muted-foreground"> {suffix}</span> : null}
           </span>
           <RepoForkIndicator upstream={section.upstream} />
-          {!expandable &&
-          project &&
-          parseExecutionHostId(getSettingsCheckoutHostId(project.setups[0]))?.kind === 'ssh' ? (
-            <span className="ms-auto inline-flex shrink-0 items-center gap-1 text-3xs text-muted-foreground">
-              <Server className="size-3" />
-              {t('auto.components.settings.SettingsSidebar.e0900f83e7', 'SSH')}
-            </span>
-          ) : null}
         </button>
         {expandable ? (
           <CollapsibleTrigger asChild>

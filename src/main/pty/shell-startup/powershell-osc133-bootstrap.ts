@@ -1,4 +1,3 @@
-import { getPowerShellOmpShellWrapper } from './omp-shell-wrapper'
 import { MANAGED_DATA_ACCOUNT_POWERSHELL_RESTORE } from '../../../shared/shell/launch/agents/managed-data-account-shell'
 import { getPowerShellAgentWrappers } from '../../../shared/shell/launch/agents/powershell-agent-wrappers'
 
@@ -25,7 +24,6 @@ if ($ExecutionContext.SessionState.LanguageMode -eq "FullLanguage" -and
         $OutputEncoding = [Console]::OutputEncoding
     } catch { Write-Error $_ -ErrorAction Continue }
 
-${getPowerShellOmpShellWrapper()}
 ${getPowerShellAgentWrappers()}
 
     $Global:__OrcaOsc133State = @{

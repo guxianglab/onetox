@@ -2,8 +2,7 @@ import { useAppStore } from '@/store/index'
 import {
   parseRoutableExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
-  type ExecutionHostId
+  toSshExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { getManagedOrcadSshTargetId } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
@@ -109,19 +108,16 @@ export function readPanePredictiveEchoConfig(params: {
   runtimeEnvironmentId?: string | null
 }): { mode: PredictiveEchoMode; style: PredictiveEchoStyle } {
   const state = useAppStore.getState()
-  const candidates: ExecutionHostId[] = []
-  const push = (id: ExecutionHostId): void => {
+  // Host override keys are plain strings; legacy `ssh:` spellings stay valid lookup keys.
+  const candidates: string[] = []
+  const push = (id: string): void => {
     if (!candidates.includes(id)) {
       candidates.push(id)
     }
   }
   const parsed = parseRoutableExecutionHostId(params.executionHostId)
-  if (parsed && parsed.kind !== 'local') {
-    push(
-      parsed.kind === 'ssh'
-        ? toSshExecutionHostId(parsed.targetId)
-        : toRuntimeExecutionHostId(parsed.environmentId)
-    )
+  if (parsed?.kind === 'runtime') {
+    push(toRuntimeExecutionHostId(parsed.environmentId))
   }
   if (params.connectionId) {
     push(toSshExecutionHostId(params.connectionId))

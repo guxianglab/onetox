@@ -148,7 +148,11 @@ function forkCreationHostId(
     return undefined
   }
   const { endpoint, at } = owner.owner
-  return endpoint.kind === 'environment' ? toRuntimeExecutionHostId(endpoint.environmentId) : at
+  if (endpoint.kind === 'environment') {
+    return toRuntimeExecutionHostId(endpoint.environmentId)
+  }
+  // A legacy self+ssh authority names no served host; unresolved keeps fork routing fail-closed.
+  return at === 'local' ? at : undefined
 }
 
 export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Promise<boolean> {

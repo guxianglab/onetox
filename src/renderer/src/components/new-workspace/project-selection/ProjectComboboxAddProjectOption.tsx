@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, Plus, Settings } from 'lucide-react'
-import type { AddRemoteHostMode } from '@/components/sidebar/host-admission/ssh/AddRemoteHostDialog'
 import type { AddRepoDialogEntryRequest } from '@/components/sidebar/project-admission/dialog/add-repo-dialog-types'
 import { ADD_PROJECT_MENU_ATTRIBUTE } from '@/components/sidebar/project-admission/menu/add-project-menu-dom'
 import { AddProjectMenu } from '@/components/sidebar/project-admission/menu/AddProjectMenu'
@@ -12,7 +11,6 @@ import { COMBOBOX_MENU_ROW } from '../type-ahead/type-ahead-combobox-styles'
 export type ProjectComboboxAddProjectMenu = {
   defaultHostId?: ExecutionHostId | null
   onOpenEntryRequest: (request: AddRepoDialogEntryRequest) => void
-  onOpenRemoteHostDialog: (mode: AddRemoteHostMode) => void
 }
 
 export function focusCascadedAddProjectMenuFirstItem(): void {
@@ -107,7 +105,6 @@ export function ProjectComboboxAddProjectOption({
           defaultHostId={addProjectMenu.defaultHostId}
           onOpenEntryRequest={addProjectMenu.onOpenEntryRequest}
           onBeforeLaunchAction={onCloseCombobox}
-          onOpenRemoteHostDialog={addProjectMenu.onOpenRemoteHostDialog}
           onNavigateBack={() => {
             onCascadeOpenChange(false)
             onFocusSearchInput()

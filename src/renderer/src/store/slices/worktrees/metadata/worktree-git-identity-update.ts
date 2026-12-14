@@ -33,10 +33,7 @@ import { persistWorktreeMeta } from './worktree-meta-persist'
 import { withRepoHostOwnership } from '../listing/worktree-host-ownership'
 import { getRepoRegistrationHostIds } from '../../../../../../shared/repository/repo-host-identity'
 import { isRuntimeSelectorNotFoundError } from '../listing/runtime-worktree-rpc-errors'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { hostWorktreeTarget } from '../../../../../../shared/worktree/host-qualified-identity'
 import {
   selectWorkspaceByHostTarget,
@@ -136,14 +133,9 @@ export function createUpdateWorktreeGitIdentity(
         const stampHostId = soleRegistrationHostId(s.repos, worktree.repoId) ?? ownerHostId
         const listingStamp = stampHostId ? withRepoHostOwnership(worktree, stampHostId) : worktree
         const stampedHostId = worktree.hostId ?? listingStamp.hostId
-        // Provenance only distinguishes SSH copies; local listings never carry it.
         const stamped = {
           hostId: stampedHostId,
-          runtimeOwnerEnvironmentId:
-            worktree.runtimeOwnerEnvironmentId ??
-            (parseExecutionHostId(stampedHostId)?.kind === 'ssh'
-              ? listingStamp.runtimeOwnerEnvironmentId
-              : undefined)
+          runtimeOwnerEnvironmentId: worktree.runtimeOwnerEnvironmentId
         }
         const copy = {
           owner: worktreeCopyOwnerKey(stamped),

@@ -2,26 +2,15 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   getLocalExecutionHostLabel,
   getSettingsFocusedExecutionHostId,
-  getRepoDialableSshTargetId,
-  isOwnedSshTargetId,
   normalizeHostPart,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from './execution-host'
-import type { SshConnectionState } from '../remote-runtime/ssh/ssh-types'
 import type { RuntimeEnvironmentSource } from '../remote-runtime/host-catalog/runtime-environments'
 import type { GlobalSettings } from '../settings/global-settings-types'
 import type { Repo } from '../repository/repo-types'
 import { isRepoOnProjectsHiddenHost } from '../project/catalog/hidden-projects'
-import { annotateManagedOrcadExecutionHosts } from './managed-orcad-execution-host'
-import {
-  annotateRelayedWslHosts,
-  readRelayedWslHosts
-} from '../remote-runtime/relay/relayed-wsl-hosts'
-import { getSshConnectionHealth, type EphemeralVmHostLifecycle } from './execution-host-health'
-import { applyEphemeralVmHostLifecycles } from './execution-host-vm-lifecycle'
 import type {
   ExecutionHostRegistryEntry,
   RuntimeStatusByEnvironmentId,
@@ -111,8 +100,6 @@ export function buildExecutionHostRegistry(args: {
   repos: readonly Pick<Repo, 'connectionId' | 'executionHostId'>[]
   settings: Pick<GlobalSettings, 'activeRuntimeEnvironmentId'> | null | undefined
   hostSource?: ExecutionHostSource
-  sshTargetLabels?: ReadonlyMap<string, string>
-  sshConnectionStates?: ReadonlyMap<string, SshConnectionState>
   runtimeEnvironments?: readonly RuntimeEnvironmentSummary[]
   runtimeStatusByEnvironmentId?: RuntimeStatusByEnvironmentId
   // Per-host user labels must appear wherever this registry feeds.
@@ -120,8 +107,6 @@ export function buildExecutionHostRegistry(args: {
   /** Defaults to this process's platform, which only the host itself may use. */
   localHostLabel?: string
   localHostLabelIsDefault?: boolean
-  /** VM runtime records by the server they host; their lifecycle outranks transport health. */
-  ephemeralVmHosts?: readonly EphemeralVmHostLifecycle[]
 }): ExecutionHostRegistryEntry[] {
   const hosts = new Map<ExecutionHostId, ExecutionHostRegistryEntry>()
   hosts.set(LOCAL_EXECUTION_HOST_ID, {
@@ -172,7 +157,6 @@ export function buildExecutionHostRegistry(args: {
     )
   }
 
-  const sshTargetIds = new Set<string>()
   if (args.hostSource !== 'configured-only') {
     for (const repo of args.repos) {
       const parsedHost = parseExecutionHostId(repo.executionHostId)
@@ -185,51 +169,8 @@ export function buildExecutionHostRegistry(args: {
           args.runtimeStatusByEnvironmentId
         )
       }
-      // VM-owned SSH targets are plumbing and must stay out of visible run targets.
-      if (parsedHost?.kind === 'ssh' && !isOwnedSshTargetId(parsedHost.targetId)) {
-        sshTargetIds.add(parsedHost.targetId)
-      }
     }
   }
-  for (const targetId of args.sshTargetLabels?.keys() ?? []) {
-    const normalized = normalizeHostPart(targetId)
-    if (normalized && !isOwnedSshTargetId(normalized)) {
-      sshTargetIds.add(normalized)
-    }
-  }
-  if (args.hostSource !== 'configured-only') {
-    for (const repo of args.repos) {
-      // A paired-server repo’s raw connectionId belongs to that server and is not client-dialable.
-      const targetId = getRepoDialableSshTargetId(repo)
-      if (targetId && !isOwnedSshTargetId(targetId)) {
-        sshTargetIds.add(targetId)
-      }
-    }
-  }
-
-  for (const targetId of sshTargetIds) {
-    const state = args.sshConnectionStates?.get(targetId)
-    setHost(hosts, {
-      id: toSshExecutionHostId(targetId),
-      kind: 'ssh',
-      label: args.sshTargetLabels?.get(targetId) || targetId,
-      detail: 'SSH',
-      health: getSshConnectionHealth(state?.status),
-      connectionStatus: state?.status
-    })
-  }
-
-  // Paired machines' own WSL hosts, listed whether or not their projects have loaded yet.
-  for (const view of readRelayedWslHosts()) {
-    addRuntimeHost(hosts, view.environmentId, view.label, undefined, undefined)
-  }
-  annotateRelayedWslHosts(hosts)
-  annotateManagedOrcadExecutionHosts({
-    hosts,
-    runtimeEnvironments: args.runtimeEnvironments ?? [],
-    sshConnectionStates: args.sshConnectionStates
-  })
-  applyEphemeralVmHostLifecycles(hosts, args.ephemeralVmHosts, args.runtimeStatusByEnvironmentId)
 
   const overrides = args.hostLabelOverrides
   if (!overrides || overrides.size === 0) {

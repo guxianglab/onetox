@@ -1,5 +1,4 @@
 import { join } from 'node:path'
-import type { StatsCollector } from '../stats/collector'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { agentHookRuntimeDeps } from '../agent-hooks/runtime/agent-hook-runtime-deps'
 import { getLocalPtyProvider } from '../ipc/pty/provider/registry'
@@ -8,6 +7,11 @@ import type { RuntimeConstructionDependencies } from '../runtime/construction/ru
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { AgentStatusObservedPaneIdentities } from '../runtime/terminal/identity/agent-status-observed-pane-identity'
+import { installLarkHost } from '../lark/lark-host-install'
+import type { InstalledLarkHost } from '../lark/lark-host-install'
+import type { LarkHostService, LarkHostServiceDeps } from '../lark/lark-host-service'
+import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
+import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { skillPackageDownloadOrigins } from '../skills/runtime-transfer/skill-client-mediated-transfer'
 import type {
   RuntimeAccountsHostPort,
@@ -18,7 +22,6 @@ import type {
 
 export type SharedRuntimeConstructionOptions = {
   store: RuntimeStore
-  stats: StatsCollector
   agentSessionClaimSigner?: RuntimeConstructionDependencies['agentSessionClaimSigner']
   agentHookServer: AgentHookServer
   /** Callers that buffer hook status before construction pass the same instance here. */
@@ -27,7 +30,6 @@ export type SharedRuntimeConstructionOptions = {
   legacyStructuredSessionTabIds?: readonly string[]
   servedOrcaProfileId?: string
   skillTransactionRecovery?: Promise<unknown>
-  applySessionSearchSettings?: RuntimeConstructionDependencies['applySessionSearchSettings']
   workspaceSleepPlatform?: RuntimeConstructionDependencies['workspaceSleepPlatform']
   desktopHost?: RuntimeDesktopHostPorts
   accounts?: RuntimeAccountsHostPort
@@ -38,6 +40,9 @@ export type SharedRuntimeConstructionOptions = {
 export type SharedRuntimeConstructionResult = {
   runtime: OrcaRuntimeService
   observedPaneIdentities: AgentStatusObservedPaneIdentities
+  /** Stops the installed Feishu/Lark host on host shutdown; every host must register this on its
+   *  cleanup chain so the instance, its switch listener and its connections do not outlive it. */
+  stopLarkHost: () => void
 }
 
 export type SharedRuntimeHostAttachmentOptions = {
@@ -95,9 +100,6 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
     ...(options.workspaceSleepPlatform
       ? { workspaceSleepPlatform: options.workspaceSleepPlatform }
       : {}),
-    ...(options.applySessionSearchSettings
-      ? { applySessionSearchSettings: options.applySessionSearchSettings }
-      : {}),
     ...(options.skillTransactionRecovery !== undefined
       ? { skillTransactionRecovery: options.skillTransactionRecovery }
       : {})
@@ -110,8 +112,51 @@ export function createSharedOrcaRuntime(
   options: SharedRuntimeConstructionOptions
 ): SharedRuntimeConstructionResult {
   const { deps, observedPaneIdentities } = buildSharedRuntimeConstructionDeps(options)
-  const runtime = new OrcaRuntimeService(options.store, options.stats, deps)
-  return { runtime, observedPaneIdentities }
+  const runtime = new OrcaRuntimeService(options.store, deps)
+  const larkHost = installSharedRuntimeLarkHost(runtime)
+  return { runtime, observedPaneIdentities, stopLarkHost: () => larkHost.stop() }
+}
+
+/** Optional installLarkHost overrides. Production always gates on the real connector switch and
+ *  loads the real service; tests pass doubles here so they can walk the installation function. */
+export type SharedRuntimeLarkHostSeams = {
+  isEnabled?: () => boolean
+  loadService?: () => Promise<{
+    LarkHostService: new (deps: LarkHostServiceDeps) => LarkHostService
+  }>
+}
+
+/** The runtime's local Feishu/Lark host, installed on every host kind and dark until the cloud
+ *  allowlist switch turns it on; `bots.lark.*` RPC answers through `runtime.larkHost`. The
+ *  caller owns the returned installer's `stop`: it unwatches the switch subscription, clears
+ *  `runtime.larkHost` and stops the service (listeners, WS, retries, state store), and both
+ *  production hosts register it on their shutdown cleanup chains. */
+export function installSharedRuntimeLarkHost(
+  runtime: OrcaRuntimeService,
+  seams?: SharedRuntimeLarkHostSeams
+): InstalledLarkHost {
+  return installLarkHost({
+    deps: {
+      userDataPath: getProfileUserDataPath(),
+      getBots: () => runtime.bots.list(),
+      seam: () => runtime.getExternalConversationSeam(),
+      host: () => runtimeConversationHost(runtime),
+      onOwnerPaired: async (botId, appId, ownerOpenId) => {
+        await runtime.bots
+          .update(botId, (saved) => ({
+            larkApps: (saved.larkApps ?? []).map((entry) =>
+              entry.appId === appId ? { ...entry, ownerOpenId } : entry
+            )
+          }))
+          .catch(() => undefined)
+      }
+    },
+    onInstance: (service) => {
+      runtime.larkHost = service
+    },
+    ...(seams?.isEnabled ? { isEnabled: seams.isEnabled } : {}),
+    ...(seams?.loadService ? { loadService: seams.loadService } : {})
+  })
 }
 
 export function bindSharedRuntimeAgentHooks(

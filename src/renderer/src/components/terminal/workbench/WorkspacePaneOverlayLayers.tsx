@@ -5,16 +5,12 @@ import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/cli
 import { isStructuredTab } from '../../../../../shared/agent-session/view/structured-agent-session-tab'
 import type { ActivityTerminalPortalTarget } from '../../activity/terminal-portal/activity-terminal-portal'
 import TerminalPaneOverlayLayer from '../../terminal-pane/mounting/TerminalPaneOverlayLayer'
-import AiVaultSessionDropLayer from '../../tab-group/drag/AiVaultSessionDropLayer'
 import type { HiddenTerminalPrewarm } from '../../terminal-pane/controller/terminal-pane-types'
 
 const LazyRetainedBrowserPaneOverlayLayer = lazy(() =>
   import('../../browser-pane/assemble-chrome/BrowserPaneOverlayLayer').then((module) => ({
     default: module.RetainedBrowserPaneOverlayLayer
   }))
-)
-const LazyEmulatorPaneOverlayLayer = lazy(
-  () => import('../../emulator-pane/EmulatorPaneOverlayLayer')
 )
 const LazyStructuredAgentSessionPaneOverlayLayer = lazy(
   () => import('../../native-chat/pane/routing/StructuredAgentSessionPaneOverlayLayer')
@@ -33,8 +29,6 @@ export function WorkspacePaneOverlayLayers({
   backgroundMountTabIds,
   activationDeferredMountTabIds,
   mountRetainedBrowserOverlay,
-  mountEmulatorOverlay,
-  surfaceReleased = false,
   ownsNativeChatToggleShortcut = true,
   useWindowChatSurface = false
 }: {
@@ -49,9 +43,6 @@ export function WorkspacePaneOverlayLayers({
   backgroundMountTabIds: ReadonlySet<string> | null
   activationDeferredMountTabIds: ReadonlySet<string> | null
   mountRetainedBrowserOverlay: boolean
-  mountEmulatorOverlay: boolean
-  /** Parked hidden workspace: its drop target remounts on return. */
-  surfaceReleased?: boolean
   /** Floating overlays leave the toggle chord to the active workspace; duplicate listeners would both toggle. */
   ownsNativeChatToggleShortcut?: boolean
   /** Main window workspaces delegate structured chat surfaces to the window-level NativeChatSurfaceHost. */
@@ -61,11 +52,6 @@ export function WorkspacePaneOverlayLayers({
     (state) => (state.browserTabsByWorktree[worktreeId]?.length ?? 0) > 0
   )
   const hasClientHostedBrowserRows = useClientHostedBrowserRows(worktreeId).length > 0
-  const hasEmulatorTabs = useAppStore(
-    (state) =>
-      state.unifiedTabsByWorktree[worktreeId]?.some((tab) => tab.contentType === 'simulator') ??
-      false
-  )
   const hasStructuredOrRoomTabs = useAppStore(
     (state) =>
       state.unifiedTabsByWorktree[worktreeId]?.some(
@@ -97,11 +83,6 @@ export function WorkspacePaneOverlayLayers({
           />
         </Suspense>
       ) : null}
-      {mountEmulatorOverlay && hasEmulatorTabs ? (
-        <Suspense fallback={null}>
-          <LazyEmulatorPaneOverlayLayer worktreeId={worktreeId} isWorktreeActive={isVisible} />
-        </Suspense>
-      ) : null}
       {/* Chat retention bounds itself; its reader position lives only in the mounted view. */}
       {hasStructuredOrRoomTabs ? (
         <Suspense fallback={null}>
@@ -112,9 +93,6 @@ export function WorkspacePaneOverlayLayers({
           />
         </Suspense>
       ) : null}
-      {surfaceReleased ? null : (
-        <AiVaultSessionDropLayer worktreeId={worktreeId} enabled={isVisible} />
-      )}
     </>
   )
 }

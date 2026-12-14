@@ -75,7 +75,7 @@ function stubHost(): void {
       id: 'auto-triage',
       name: 'Slack triage',
       prompt: 'Read the message, label it, reply in thread.',
-      agentId: 'claude',
+      agentId: 'opencode',
       ...EVENT_ONLY_SCHEDULE,
       on: [SLACK],
       bot: { botId: 'bot-1', runsIn: 'new', resultsTo: 'chat' }
@@ -84,7 +84,7 @@ function stubHost(): void {
       id: 'auto-digest',
       name: 'Morning digest',
       prompt: 'Summarize what changed overnight in #eng and open PRs.',
-      agentId: 'claude',
+      agentId: 'opencode',
       ...DAILY,
       bot: { botId: 'bot-1', runsIn: 'new', resultsTo: 'chat' }
     }),
@@ -92,7 +92,7 @@ function stubHost(): void {
       id: 'auto-in-chat',
       name: 'Chat digest',
       prompt: 'Summarize what changed overnight in #eng and open PRs.',
-      agentId: 'claude',
+      agentId: 'opencode',
       ...DAILY,
       bot: { botId: 'bot-1', runsIn: 'chat', resultsTo: 'chat' }
     }),
@@ -100,7 +100,7 @@ function stubHost(): void {
       id: 'auto-in-named',
       name: 'Release follow-up',
       prompt: 'Check the release checklist and post what is still open.',
-      agentId: 'claude',
+      agentId: 'opencode',
       ...DAILY,
       bot: {
         botId: 'bot-1',

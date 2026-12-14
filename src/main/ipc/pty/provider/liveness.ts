@@ -4,7 +4,7 @@ import { addNodePtyRecoveryHint } from '../../../daemon/pty-subprocess/node-pty-
 import type { Store } from '../../../persistence/loading-store/store'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import { isCurrentPtyExit, ptyIncarnationById, ptyOwnership } from './ownership-state'
-import { getRelayPtyId, tryGetProviderForPty } from './registry'
+import { tryGetProviderForPty } from './registry'
 import {
   KEEP_HISTORY_STOP_POLL_MS,
   KEEP_HISTORY_STOP_SETTLE_MS
@@ -110,8 +110,8 @@ export async function verifyPtyStopped(
  *  retires: owner reconciliation can stamp the same process's incarnation mid-stop. */
 export function finishPtyShutdown(
   id: string,
-  connectionId: string | null | undefined,
-  store: Store | undefined,
+  _connectionId: string | null | undefined,
+  _store: Store | undefined,
   evidence: PtyRetirementEvidence
 ): string | undefined | null {
   if (
@@ -123,10 +123,6 @@ export function finishPtyShutdown(
   }
   const incarnationId = ptyIncarnationById.get(id)
   clearProviderPtyState(id, evidence instanceof PtyExitProof ? { exitProven: true } : {})
-  if (connectionId) {
-    // Keeps any relay-era undelivered stop on the lease: only host evidence may retire it.
-    store?.markSshRemotePtyLease(connectionId, getRelayPtyId(connectionId, id), evidence)
-  }
   ptyOwnership.delete(id)
   return incarnationId
 }

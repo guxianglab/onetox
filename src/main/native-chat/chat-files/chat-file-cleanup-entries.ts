@@ -1,4 +1,4 @@
-// Orca-data storage entries for per-chat file cleanup: chat-scratch, agy-sessions, acp-instructions,
+// Orca-data storage entries for per-chat file cleanup: chat-scratch, acp-instructions,
 // hand-off snapshots, and rewind checkpoints.
 
 import type { Dirent } from 'node:fs'
@@ -6,12 +6,6 @@ import { lstat, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
-import { antigravitySessionSlotsRoot } from '../../antigravity/antigravity-session-store'
-import {
-  deleteAntigravitySessionSlot,
-  deleteAntigravitySessionSlotDir,
-  stripAntigravitySessionSlot
-} from '../../antigravity/antigravity-session-slot-cleanup'
 import { removeAgentSessionContextSnapshot } from '../conversation-context/agent-session-context-snapshots'
 import {
   isNativeChatScratchFolderName,
@@ -23,7 +17,6 @@ import type { ChatFileCleanupCandidate, ChatFileCleanupEntry } from './chat-file
 
 // Legacy visuals cleanup renamed folders before removal; interrupted removals leave these behind.
 const EXPIRED_SUFFIX = '.expired'
-const AGY_UNOWNED_GRACE_MS = 15 * 60_000
 const YIELD_EVERY = 32
 
 const defaultRemove = (path: string): Promise<void> =>
@@ -69,7 +62,6 @@ export function createOrcaDataChatFileEntries(deps: {
   const remove = deps.remove ?? defaultRemove
   const { stateDirectory } = deps
   const scratchRoot = nativeChatScratchRootFor(stateDirectory)
-  const agyRoot = antigravitySessionSlotsRoot(stateDirectory)
   const instructionsRoot = join(stateDirectory, 'acp-instructions')
 
   return [
@@ -88,31 +80,6 @@ export function createOrcaDataChatFileEntries(deps: {
           return entry.isDirectory() && isNativeChatScratchFolderName(folderName)
             ? { path: join(scratchRoot, entry.name), folderName }
             : null
-        })
-    },
-    {
-      name: 'agy-sessions',
-      appliesToStrip: (record) => record.provider === 'antigravity',
-      stripAtRest: (record) =>
-        record.provider === 'antigravity'
-          ? stripAntigravitySessionSlot(stateDirectory, record.sessionId)
-          : Promise.resolve(false),
-      removeForChat: (record) =>
-        record.provider === 'antigravity'
-          ? deleteAntigravitySessionSlot(stateDirectory, record.sessionId)
-          : Promise.resolve(),
-      listCandidates: () =>
-        mapDirentsYielding(agyRoot, (entry) => {
-          if (!entry.isDirectory() || !isNativeChatScratchFolderName(entry.name)) {
-            return null
-          }
-          const path = join(agyRoot, entry.name)
-          return {
-            path,
-            folderName: entry.name,
-            minAgeMs: AGY_UNOWNED_GRACE_MS,
-            remove: () => deleteAntigravitySessionSlotDir(path)
-          }
         })
     },
     {

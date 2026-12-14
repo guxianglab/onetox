@@ -97,7 +97,7 @@ export function createReportContinuationRig() {
     chat: { current: () => chat, ensure: async () => chat, onChanged: () => () => {} },
     bots: {
       refusal: () => null,
-      open: async () => ({ worktreeId: WORKTREE_ID, sessionId: SESSION_ID, agent: 'antigravity' }),
+      open: async () => ({ worktreeId: WORKTREE_ID, sessionId: SESSION_ID, agent: 'opencode' }),
       workLinks: async () => []
     },
     workers: {
@@ -137,7 +137,7 @@ export function createReportContinuationRig() {
       chat: () => chat as never,
       hasSession: () => true,
       isBot: () => true,
-      agentOf: () => 'antigravity',
+      agentOf: () => 'opencode',
       fillTurn: fill,
       filled: () => {},
       usageLimitDisposition,

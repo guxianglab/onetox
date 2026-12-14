@@ -46,7 +46,7 @@ export function guardAutomationRunUpdate(
   return { previous }
 }
 
-/** Rewrites of the same error (e.g. usage writes) keep its code; a different error drops a stale one. */
+/** Rewrites of the same error keep its code; a different error drops a stale one. */
 export function resultErrorCodeFields(
   result: AutomationDispatchResult,
   previous: AutomationRun

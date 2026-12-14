@@ -21,7 +21,6 @@ import {
   useIsWorktreePickingSendTarget,
   useWorktreeAgentSendTargets
 } from './use-worktree-agent-send-targets'
-import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/claude-agent-row-view'
 import { IdleChildAgentGroupRow } from './worktree-card-idle-child-agents'
 import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
@@ -315,15 +314,7 @@ const AgentBranch = React.memo(function AgentBranch({
   return (
     <div className={compact ? cn('min-w-0', root && 'ms-2') : undefined}>
       {compact ? (
-        <CompactAgentRow
-          {...common}
-          parentConversationDescription={
-            opensClaudeParentConversation(row)
-              ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')
-              : undefined
-          }
-          cacheTimerActive={timerActive}
-        />
+        <CompactAgentRow {...common} cacheTimerActive={timerActive} />
       ) : (
         <DashboardAgentRow
           {...common}

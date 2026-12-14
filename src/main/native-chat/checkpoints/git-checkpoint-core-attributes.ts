@@ -1,10 +1,5 @@
 import { realpath } from 'node:fs/promises'
 import path from 'node:path'
-import { runProcess } from '@orca/process-host'
-import {
-  buildWslCapturedLoginShellCommand,
-  buildWslExecArgs
-} from '../../../shared/shell/wsl/wsl-login-shell-command'
 import {
   assertSafeWslPosixPath,
   guardGitInfoAttributes,
@@ -14,38 +9,15 @@ import {
 } from './git-checkpoint-attributes-guard'
 import { copyBoundedCoreAttributes } from './git-checkpoint-core-attributes-snapshot'
 import { runCheckpointGit, type CheckpointGitTarget } from './git-checkpoint-env'
-import { isSafeWslHostPosixPath, toHostFsPath } from './git-checkpoint-path-containment'
+import { toHostFsPath } from './git-checkpoint-path-containment'
 export {
   prepareCheckpointCoreAttributesArgs,
   type CheckpointCoreAttributesResult
 } from './git-checkpoint-commit-attributes'
 
-const WSL_XDG_PROBE_TIMEOUT_MS = 5_000
-
 function readNulValue(stdout: string): string {
   const nul = stdout.indexOf('\0')
   return nul === -1 ? stdout : stdout.slice(0, nul)
-}
-
-async function resolveWslGuestXdgConfigHome(distro: string): Promise<string | null> {
-  if (process.platform !== 'win32') {
-    return process.env.XDG_CONFIG_HOME || null
-  }
-  const systemRoot = process.env.SystemRoot || 'C:\\Windows'
-  const captured = buildWslCapturedLoginShellCommand('printf "%s" "${XDG_CONFIG_HOME:-}"')
-  const result = await runProcess({
-    program: path.join(systemRoot, 'System32', 'wsl.exe'),
-    args: buildWslExecArgs(distro, ['sh', '-lc', captured.command]),
-    env: { ...process.env, WSL_UTF8: '1' },
-    cwd: systemRoot,
-    timeoutMs: WSL_XDG_PROBE_TIMEOUT_MS,
-    maxOutputBytes: 8 * 1024
-  })
-  if (result.timedOut || result.code !== 0) {
-    return null
-  }
-  const value = captured.readStdout(result.stdout)
-  return value && !/[\0\r\n]/.test(value) ? value : null
 }
 
 async function resolveCoreAttributesCandidate(input: {
@@ -77,40 +49,6 @@ async function resolveCoreAttributesCandidate(input: {
       hostPath: path.isAbsolute(raw) ? raw : `${input.topLevel}${path.sep}${raw}`,
       isExplicit: true
     }
-  }
-  if (input.wslDistro) {
-    const guestXdg = await resolveWslGuestXdgConfigHome(input.wslDistro)
-    let resolvedPosix = guestXdg
-      ? path.posix.resolve(input.topLevel, guestXdg, 'git', 'attributes')
-      : ''
-    if (!resolvedPosix) {
-      const defaultResult = await runCheckpointGit(
-        input.topTarget,
-        [
-          'config',
-          '--null',
-          '--type=path',
-          '--default',
-          '~/.config/git/attributes',
-          '--get',
-          'core.attributesFile'
-        ],
-        { allowNonZeroExit: true }
-      )
-      const raw = defaultResult.exitCode === 0 ? readNulValue(defaultResult.stdout) : ''
-      resolvedPosix = raw ? path.posix.resolve(input.topLevel, raw) : ''
-    }
-    if (!resolvedPosix) {
-      return null
-    }
-    if (!isSafeWslHostPosixPath(resolvedPosix)) {
-      const rel = path.posix.relative(path.posix.resolve(input.topLevel), resolvedPosix)
-      if (rel === '' || (!rel.startsWith('../') && rel !== '..' && !path.posix.isAbsolute(rel))) {
-        assertSafeWslPosixPath(resolvedPosix, input.wslDistro, 'default attributes file')
-      }
-      return null
-    }
-    return { hostPath: toHostFsPath(resolvedPosix, input.wslDistro), isExplicit: false }
   }
   const xdg = process.env.XDG_CONFIG_HOME
   const home = process.env.HOME || (process.platform === 'win32' ? process.env.USERPROFILE : '')

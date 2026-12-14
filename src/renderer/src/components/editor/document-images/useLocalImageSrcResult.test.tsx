@@ -14,9 +14,6 @@ import { localImagePathToSrc } from './local-image-src-path'
 import { resolveImageAbsolutePath } from '../markdown/link-routing/markdown-preview-links'
 
 vi.mock('./local-image-src-reader', () => ({ readLocalImagePreview: vi.fn() }))
-vi.mock('@/diagnostics/crash-reporting/crash-breadcrumb-recorder', () => ({
-  recordRendererCrashBreadcrumb: vi.fn()
-}))
 
 type Read = Awaited<ReturnType<typeof readLocalImagePreview>>
 

@@ -12,11 +12,7 @@ export abstract class OrcaRuntimeWithWorkspaceReviewFacts extends OrcaRuntimeWit
     }
     const { worktrees } = await this.listResolvedWorktreeSnapshot()
     return {
-      facts: buildWorkspaceReviewFacts(
-        worktrees,
-        this.store.getRepos(),
-        this.store.getGitHubCache().pr
-      )
+      facts: buildWorkspaceReviewFacts(worktrees, this.store.getRepos(), {})
     }
   }
 }

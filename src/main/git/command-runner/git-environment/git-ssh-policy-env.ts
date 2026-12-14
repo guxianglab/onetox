@@ -1,4 +1,3 @@
-import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 import {
   buildGitSshPolicyEnv,
   GIT_SSH_CONFIG_ARGS,
@@ -13,7 +12,7 @@ import { promptGuardGitEnv } from './git-process-env'
 import { acquireGitAdmission } from '../admission/git-subprocess-admission'
 
 const CORE_SSH_COMMAND_PROBE_TIMEOUT_MS = 2500
-// Windows process creation (cold WSL, AV hooks) can eat the deadline; a timeout must not drop core.sshCommand.
+// Windows process creation (AV hooks) can eat the deadline; a timeout must not drop core.sshCommand.
 const WINDOWS_CORE_SSH_COMMAND_PROBE_TIMEOUT_MS = 10_000
 
 export async function buildNetworkSshPolicyEnv(
@@ -28,10 +27,9 @@ export async function buildNetworkSshPolicyEnv(
     return { env: promptEnv, mode: 'explicit-env' }
   }
 
-  // A login-shell banner must not become a configured SSH command.
   const subcommandIndex = findGitSubcommandIndex(args)
   const probeArgs = [...args.slice(0, Math.max(0, subcommandIndex)), ...GIT_SSH_CONFIG_ARGS]
-  const resolved = resolveGitCommand(probeArgs, options, true, true)
+  const resolved = resolveGitCommand(probeArgs, options)
   const grant = await acquireGitAdmission({
     args: probeArgs,
     cwd: options.cwd,
@@ -47,7 +45,7 @@ export async function buildNetworkSshPolicyEnv(
   try {
     const { stdout } = await execFileCapture(resolved.binary, resolved.args, {
       cwd: resolved.cwd,
-      ownedPosixGroup: process.platform !== 'win32' && !resolved.wsl,
+      ownedPosixGroup: process.platform !== 'win32',
       encoding: 'utf-8',
       maxBuffer: DEFAULT_GIT_MAX_BUFFER,
       timeout: Math.min(
@@ -62,7 +60,7 @@ export async function buildNetworkSshPolicyEnv(
       // A read-only probe holds only admission, which a lost worker returns.
       workerLossEndsLifetime: true
     })
-    const payload = resolved.captured?.readStdout(String(stdout)) ?? String(stdout)
+    const payload = String(stdout)
     configured = parseGitSshConfig(payload)
   } catch (error) {
     if (!error || typeof error !== 'object' || !('code' in error) || error.code !== 1) {
@@ -72,9 +70,5 @@ export async function buildNetworkSshPolicyEnv(
     void terminated.then(grant.release)
   }
 
-  const policy = buildGitSshPolicyEnv(promptEnv, configured.command, configured.variant)
-  if (resolved.wsl && policy.env.GIT_SSH_COMMAND && policy.env !== promptEnv) {
-    addWslEnvKeys(policy.env, ['GIT_SSH_COMMAND'])
-  }
-  return policy
+  return buildGitSshPolicyEnv(promptEnv, configured.command, configured.variant)
 }

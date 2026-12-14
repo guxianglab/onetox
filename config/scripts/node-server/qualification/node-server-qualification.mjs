@@ -1,11 +1,4 @@
-export const NODE_SERVER_RUNNERS = [
-  'ubuntu-22.04',
-  'ubuntu-24.04-arm',
-  'macos-15',
-  'macos-15-intel',
-  'windows-2022',
-  'windows-11-arm'
-]
+export const NODE_SERVER_RUNNERS = ['windows-2022', 'windows-11-arm']
 
 // Shared execution and storage changes need every host; explicit platform paths need their family.
 const BUILD_PREFIXES = [
@@ -18,20 +11,17 @@ const BUILD_PREFIXES = [
 ]
 // A remote target's OS does not identify the client platform that builds its commands.
 const CROSS_HOST_PREFIXES = [
-  'src/main/ssh/',
   'src/main/managed-server/',
   'src/main/node-runtime/',
   'src/main/orcad/artifact-slots/orcad-artifact-materializer.ts',
   'src/main/orcad/diagnostics/orcad-host-unavailable.ts',
-  'src/main/providers/',
-  'src/wsl-guest/'
+  'src/main/providers/'
 ]
 const PLATFORM_PREFIXES = [
   'src/main/persistence/',
   'src/main/sqlite/',
   'src/main/orcad/',
   'src/main/daemon/',
-  'src/main/wsl/',
   'src/packages/process-host/'
 ]
 
@@ -42,7 +32,7 @@ const PLATFORM_FAMILIES = [
 ]
 
 export function nodeServerQualification(changedFiles, scope, { fullQualification = false } = {}) {
-  const selected = new Set(['ubuntu-22.04'])
+  const selected = new Set(['windows-2022'])
   let qualification = false
   let full = fullQualification || changedFiles.length === 0 || scope.graphUnavailable === true
   const matched = scope.matchedFiles
@@ -87,7 +77,7 @@ export function nodeServerQualification(changedFiles, scope, { fullQualification
         for (const runner of NODE_SERVER_RUNNERS.filter((runner) => runner.startsWith(prefix))) {
           selected.add(runner)
         }
-        qualification ||= prefix === 'ubuntu-'
+        qualification ||= prefix === 'windows-'
       }
     } else if (PLATFORM_PREFIXES.some((prefix) => file.startsWith(prefix))) {
       full = true

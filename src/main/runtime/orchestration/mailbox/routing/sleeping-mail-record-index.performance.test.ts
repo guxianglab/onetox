@@ -32,7 +32,7 @@ it.each([100, 1_000])(
       records[paneKey] = {
         paneKey,
         worktreeId: `wt-${entry}`,
-        agent: 'claude',
+        agent: 'opencode',
         origin: 'worktree-sleep',
         state: 'done',
         prompt: '',
@@ -124,7 +124,7 @@ it.each([100, 1_000])(
       records[paneKey] = {
         paneKey,
         worktreeId: `wt-${entry}`,
-        agent: 'claude',
+        agent: 'opencode',
         origin: 'worktree-sleep',
         state: 'done',
         prompt: '',

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SmartWorkspaceNameFieldProps } from './smart-workspace-name-field-model'
 import type { SmartNameMode } from '../../../../../shared/new-workspace/smart-workspace-source-results'
 
-type FieldState = { mode: SmartNameMode; crossRepoPrompt?: unknown }
+type FieldState = { mode: SmartNameMode }
 
 export function useSmartWorkspaceFieldFocusControls({
   props,
@@ -12,7 +12,7 @@ export function useSmartWorkspaceFieldFocusControls({
   state: FieldState
 }) {
   const { disabled, selectedSource, inputRef } = props
-  const { mode, crossRepoPrompt } = state
+  const { mode } = state
   const [open, setOpen] = useState(false)
   const [emojiCommandValue, setEmojiCommandValue] = useState('')
   const [emojiCursor, setEmojiCursor] = useState<number | null>(null)
@@ -22,10 +22,10 @@ export function useSmartWorkspaceFieldFocusControls({
   const localInputFocusFrameRef = useRef<number | null>(null)
   const deferSourcePopoverUntilInteractionRef = useRef(true)
   useEffect(() => {
-    if (disabled || mode === 'text' || crossRepoPrompt) {
+    if (disabled || mode === 'text') {
       setOpen(false)
     }
-  }, [disabled, mode, crossRepoPrompt])
+  }, [disabled, mode])
   const selectedSourceFocusKey = selectedSource
     ? `${selectedSource.kind}:${selectedSource.label}:${selectedSource.url ?? ''}`
     : null

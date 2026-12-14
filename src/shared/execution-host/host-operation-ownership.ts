@@ -71,7 +71,6 @@ export const HOST_OPERATION_OWNERSHIP = {
   sidebarSession: 'host',
   skills: 'host',
   speech: 'host',
-  ssh: 'host',
   stats: 'host',
   status: 'host',
   terminal: 'host',

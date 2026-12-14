@@ -1,7 +1,6 @@
 import { expect, vi } from 'vitest'
 import * as shell from '../agent-launch/startup/tui-agent-startup-shell'
 import type { GlobalSettings } from './global-settings-types'
-import { getDefaultVoiceSettings } from '../orca-profiles/constants'
 import { getDefaultNotificationSettings } from '../notifications/notification-settings-defaults'
 import { buildDefaultSettings } from './default-global-settings'
 
@@ -21,8 +20,7 @@ export function createGlobalSettingsFixture(
       terminalFontWeight: 500,
       terminalInactivePaneOpacity: 0.5,
       terminalRightClickToPaste: false,
-      notifications: getDefaultNotificationSettings(),
-      voice: getDefaultVoiceSettings()
+      notifications: getDefaultNotificationSettings()
     }),
     ...overrides
   }

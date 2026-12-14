@@ -1,20 +1,15 @@
 // Guards bot item closes against dropping open PRs, live workers, or active waits.
-import { z } from 'zod'
-import {
-  botItemPrUrl,
-  parseBotItemPrRef,
-  type BotItemLinkView,
-  type BotItemPullRequest
-} from '../../shared/bots/bot-items'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+// Enterprise hard-slim build: there is no live PR network lookup; the guard decides from the
+// cached link state, so a cached open/draft PR still blocks the close (fail closed) and no
+// request ever reaches a fixed GitHub host. A directly linked PR whose state cannot be
+// verified (no cache and no refresh result) stays pending verification and blocks a plain
+// close the same way; `--force` closes with a reason remain the deliberate way past it.
+import type { BotItemLinkView, BotItemPullRequest } from '../../shared/bots/bot-items'
 import {
   botItemOpenWork,
   hasBotItemOpenWork,
   type BotItemOpenWork
 } from '../../shared/bots/bot-item-open-work'
-import { ghExecFileAsync } from '../git/command-runner/hosted-cli/gh-exec-file'
-import type { HostPRCacheStore } from '../github/pull-requests/refresh/host-pr-cache-recording'
-import { noteMainRecordedPREntry } from '../github/pull-requests/refresh/main-recorded-pr-entries'
 import { BotItemError } from './bot-item-error'
 import {
   disposePrRefreshPool,
@@ -26,105 +21,7 @@ import type { BotItemRecord } from './bot-items-schema'
 
 export { disposePrRefreshPool, type LivePrCheckResult, type LivePrRefresher }
 
-const PR_TIMEOUT_MS = 8_000
 const PR_MAX_REFRESHES = 10
-
-const GitHubPullSchema = lazyZodSchema(() =>
-  z.object({
-    merged: z.boolean().nullish(),
-    merged_at: z.string().nullish(),
-    state: z.string().nullish(),
-    draft: z.boolean().nullish(),
-    html_url: z.string().nullish(),
-    title: z.string().nullish()
-  })
-)
-
-export type OptionalGitHubCacheStore = Pick<HostPRCacheStore, 'getGitHubCache'> &
-  Partial<Pick<HostPRCacheStore, 'setGitHubCache'>>
-
-const isWritableCacheStore = (
-  s: OptionalGitHubCacheStore | null | undefined
-): s is HostPRCacheStore => Boolean(s && typeof s.setGitHubCache === 'function')
-
-function updateCachedPrState(
-  store: OptionalGitHubCacheStore | null | undefined,
-  result: LivePrCheckResult,
-  now: number
-): void {
-  if (!isWritableCacheStore(store)) {
-    return
-  }
-  const cache = store.getGitHubCache()
-  const targetUrl = result.url.toLowerCase()
-  const updatedKeys: string[] = []
-  const nextPr = { ...cache.pr }
-  for (const [key, entry] of Object.entries(cache.pr)) {
-    if (!entry?.data || entry.data.url.toLowerCase() !== targetUrl) {
-      continue
-    }
-    const title = result.title ?? entry.data.title
-    if (entry.data.state !== result.state || entry.data.title !== title) {
-      nextPr[key] = { data: { ...entry.data, state: result.state, title }, fetchedAt: now }
-      updatedKeys.push(key)
-    }
-  }
-  if (updatedKeys.length > 0) {
-    store.setGitHubCache({ ...cache, pr: nextPr })
-    updatedKeys.forEach((key) => noteMainRecordedPREntry(store, key, now))
-  }
-}
-
-/** Reads one GitHub PR's live state via `gh api` and updates matching local cache entries.
- *  Returns null on any error (including 404 on private repos) so cached open/draft PRs fail closed. */
-export async function fetchLiveBotItemPrState(
-  ref: string,
-  cacheStore?: OptionalGitHubCacheStore | null,
-  now: () => number = Date.now,
-  signal?: AbortSignal
-): Promise<LivePrCheckResult | null> {
-  const parsed = signal?.aborted ? null : parseBotItemPrRef(ref)
-  const [owner, repo] = parsed?.repo.split('/') ?? []
-  if (!parsed || !owner || !repo) {
-    return null
-  }
-  try {
-    const opts = {
-      host: 'github.com',
-      timeout: PR_TIMEOUT_MS,
-      idempotent: true,
-      ...(signal ? { signal } : {})
-    }
-    const { stdout } = await ghExecFileAsync(
-      ['api', `repos/${owner}/${repo}/pulls/${parsed.number}`],
-      opts
-    )
-    const parsedBody = GitHubPullSchema.safeParse(JSON.parse(stdout))
-    if (!parsedBody.success) {
-      return null
-    }
-    const d = parsedBody.data
-    const state =
-      d.merged === true || d.merged_at
-        ? 'merged'
-        : d.state?.toLowerCase() === 'closed'
-          ? 'closed'
-          : d.draft === true
-            ? 'draft'
-            : 'open'
-    const found: LivePrCheckResult = {
-      ref,
-      number: parsed.number,
-      url: d.html_url || botItemPrUrl(ref) || ref,
-      state,
-      title: d.title || null
-    }
-    updateCachedPrState(cacheStore, found, now())
-    return found
-  } catch {
-    return null
-  }
-}
 
 const isOpenPr = (pr: BotItemPullRequest | null): boolean =>
   Boolean(pr?.shown && (pr.state === 'open' || pr.state === 'draft'))
@@ -197,6 +94,9 @@ export function assertBotItemCloseAllowed(
     return
   }
   const blockers = [
+    ...openWork.pendingPullRequests.map(
+      (pr) => `- Unverified PR link: ${pr.ref} (state unknown; not cached or refreshed)`
+    ),
     ...openWork.pullRequests.map((pr) => `- Open PR: ${pr.ref} (${pr.state}) ${pr.url}`),
     ...openWork.workers.map(
       (w) =>

@@ -39,8 +39,6 @@ const HEALTH_SETTINGS = [
   'agentDefaultEnv',
   'nativeChatInheritShellEnvironment',
   'nativeChatShellEnvironmentVariables',
-  // Why: the saved method picks the home new Antigravity chats run agy in (hostAlternative).
-  'antigravityChatAuth',
   ...SHELL_SETTINGS
 ] as const satisfies readonly (keyof GlobalSettings)[]
 

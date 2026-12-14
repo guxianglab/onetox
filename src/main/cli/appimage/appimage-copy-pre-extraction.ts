@@ -2,7 +2,13 @@
 import { existsSync } from 'node:fs'
 import { lstat, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join } from 'node:path'
-import { resolveAppImageRuntimeIdentity } from '../../updater/linux-package/appimage-runtime-identity'
+export {
+  hasAppImagePathEnvironment,
+  resolveAppImageRuntimeIdentity,
+  type AppImageRuntimeIdentity,
+  type AppImageRuntimeIdentityInput
+} from './appimage-runtime-identity'
+import { resolveAppImageRuntimeIdentity } from './appimage-runtime-identity'
 import {
   isAppImageExtractionComplete,
   resolveAppImageCacheRootPath,

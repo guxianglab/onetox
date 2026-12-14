@@ -54,8 +54,6 @@ export function describePairedServerHosts(inputs: PairedServerHostInputs): Paire
       repos: [],
       settings: null,
       hostSource: 'configured-only',
-      sshTargetLabels: inputs.sshTargetLabels,
-      sshConnectionStates: inputs.sshConnectionStates,
       runtimeEnvironments: inputs.environments,
       runtimeStatusByEnvironmentId: inputs.statusByEnvironmentId,
       hostLabelOverrides: inputs.hostLabelOverrides

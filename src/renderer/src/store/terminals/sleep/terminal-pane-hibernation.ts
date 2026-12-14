@@ -223,10 +223,6 @@ export function createTerminalPaneHibernationActions(
             }
             replacements.push([worktreeId, nextTabs])
           }
-          const nextCodexRestartNoticeByPtyId = { ...s.codexRestartNoticeByPtyId }
-          for (const ptyId of exitGuardPtyIds) {
-            delete nextCodexRestartNoticeByPtyId[ptyId]
-          }
           const nextLastKnownRelay =
             remainingPtyIds.length === 0
               ? replaceRecordEntries<string>(s.lastKnownRelayPtyIdByTabId, [[opts.tabId, null]])
@@ -262,7 +258,6 @@ export function createTerminalPaneHibernationActions(
               ...s.suppressedPtyExitIds,
               ...Object.fromEntries(exitGuardPtyIds.map((ptyId) => [ptyId, true] as const))
             },
-            codexRestartNoticeByPtyId: nextCodexRestartNoticeByPtyId,
             ...(nextRuntimePaneTitlesByTabId !== s.runtimePaneTitlesByTabId
               ? {
                   runtimePaneTitlesByTabId: nextRuntimePaneTitlesByTabId

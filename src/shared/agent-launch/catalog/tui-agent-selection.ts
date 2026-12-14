@@ -22,56 +22,12 @@ export function installedAgentRefusal(
 
 // Single source for launcher order everywhere; also the fallback priority without a selected default.
 export const TUI_AGENT_AUTO_PICK_ORDER = [
-  'claude',
-  'claude-agent-teams',
-  'openclaude',
-  'codex',
-  'antigravity',
-  'grok',
-  'copilot',
   'opencode2',
   'opencode',
-  'mimo-code',
-  'minimax-code',
-  'ante',
-  'trae',
-  'muse',
-  'dsh',
-  'reasonix',
-  'qoder',
-  'qoder-cn',
-  'zcode',
-  'pi',
-  'omp',
-  'prime-agent',
-  'gemini',
-  'aider',
-  'goose',
-  'amp',
-  'kilo',
-  'kiro',
-  'crush',
-  'aug',
-  'autohand',
-  'cline',
-  'codebuff',
-  'freebuff',
-  'command-code',
-  'continue',
-  'cursor',
-  'droid',
-  'kimi',
-  'mistral-vibe',
-  'qwen-code',
-  'rovo',
-  'hermes',
-  'devin',
-  'openclaw',
-  'codebuddy',
-  'jcode'
+  'dsh'
 ] as const satisfies readonly TuiAgent[]
 
-// Fresh installs show Agent Teams; the migration separately preserves legacy hidden defaults.
+// Fresh installs enable every retained terminal agent.
 export const DEFAULT_DISABLED_TUI_AGENTS = [] as const satisfies readonly TuiAgent[]
 
 export function pickTuiAgent(

@@ -22,7 +22,6 @@ import {
   type HookRootCompletion
 } from './hook-root-attempts'
 import { readTmuxHookPane, readTmuxHookPaneHint } from './tmux-client-attachment'
-import { prefetchJcodeHelperSession } from '../providers/jcode/jcode-helper-sessions'
 
 function recordedOwner(
   previous: AgentHookEventPayload | undefined
@@ -223,16 +222,7 @@ export function checkHookOwnerPresence(
   if (!hook) {
     return undefined
   }
-  const { envelope } = hook
-  // Off the hook path: normalization reads the cached verdict synchronously.
-  const helperRead =
-    source === 'jcode'
-      ? prefetchJcodeHelperSession(envelope.hookPayloadRecord.session_id)
-      : undefined
-  const ownerCheck = checkHookOwner(state, source, hook, check, acquisition)
-  return helperRead && ownerCheck
-    ? Promise.all([helperRead, ownerCheck])
-    : (ownerCheck ?? helperRead)
+  return checkHookOwner(state, source, hook, check, acquisition)
 }
 
 function checkHookOwner(

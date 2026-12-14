@@ -1,6 +1,5 @@
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { PATHSPEC_MODE_RESET_GIT_ENV } from '../../git/command-runner/git-environment/git-process-env'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 
 export const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
 export const GIT_INDEX_LOCKED_DETAIL =
@@ -43,8 +42,9 @@ export function checkpointLongPathsArgs(wslDistro?: string | null): readonly str
   return process.platform === 'win32' && !wslDistro ? ['-c', 'core.longpaths=true'] : []
 }
 
-export function checkpointWslDistro(cwd: string, wslDistro?: string | null): string | undefined {
-  return parseWslPath(cwd)?.distro ?? wslDistro ?? undefined
+/** WSL guests are gone; only an explicit distro from legacy call sites is honored. */
+export function checkpointWslDistro(_cwd: string, wslDistro?: string | null): string | undefined {
+  return wslDistro ?? undefined
 }
 
 export function isGitIndexLockedError(error: unknown): boolean {

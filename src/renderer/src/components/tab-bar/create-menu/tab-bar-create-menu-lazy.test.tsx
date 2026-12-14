@@ -69,9 +69,9 @@ function seedWorkspace(initialTitle = 'Initial terminal') {
     groupsByWorktree: { [worktree.id]: [group] },
     tabsByWorktree: { [worktree.id]: [terminalTab] },
     unifiedTabsByWorktree: { [worktree.id]: [unifiedTab] },
-    detectedAgentIds: ['claude', 'codex'],
+    detectedAgentIds: ['opencode', 'opencode2'],
     isDetectingAgents: false,
-    ensureDetectedAgents: async () => ['claude', 'codex']
+    ensureDetectedAgents: async () => ['opencode', 'opencode2']
   })
   return { worktree, groupId, terminalId, tabId, terminalTab }
 }
@@ -185,8 +185,8 @@ describe('TabBar lazy create-menu and hidden tab-bar isolation', () => {
     await waitFor(
       () => {
         expect(within(menu).getByRole('button', { name: 'New Terminal' })).toBeTruthy()
-        expect(within(menu).getByText('Claude')).toBeTruthy()
-        expect(within(menu).getByText('Codex')).toBeTruthy()
+        expect(within(menu).getByText('OpenCode')).toBeTruthy()
+        expect(within(menu).getByText('OpenCode 2')).toBeTruthy()
       },
       { timeout: 5_000 }
     )
@@ -363,10 +363,10 @@ describe('TabBar lazy create-menu and hidden tab-bar isolation', () => {
       id: chatTabId,
       entityId: 'session-1',
       contentType: 'agent-session',
-      agentSessionAgent: 'claude',
+      agentSessionAgent: 'opencode',
       worktreeId: worktree.id,
       groupId,
-      label: 'Claude',
+      label: 'OpenCode',
       customLabel: null,
       color: null,
       sortOrder: 1,

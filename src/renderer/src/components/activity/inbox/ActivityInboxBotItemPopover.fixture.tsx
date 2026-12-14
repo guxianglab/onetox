@@ -8,13 +8,7 @@ import type { BotItem, BotItemEvent } from '../../../../../shared/bots/bot-items
 import { BotAvatar } from '@/components/bots/BotAvatar'
 import { BotItemBody } from '@/components/bots/items/BotItemView'
 import { ActivityInboxRow } from './ActivityInboxRow'
-import {
-  hover,
-  LINKS,
-  signedIn,
-  store,
-  wait
-} from '@/components/bots/items/bot-item-link-chips-fixtures'
+import { hover, LINKS, store, wait } from '@/components/bots/items/bot-item-link-chips-fixtures'
 import { ActivityInboxBotItemPopoverFrame } from './ActivityInboxBotItemPopover'
 
 const NOW = Date.now()
@@ -183,7 +177,6 @@ export const openSidePopover = defineFixture({
 export const hoverPrChipCard = defineFixture({
   width: 720,
   store,
-  setup: signedIn(),
   render: () => <SidePopover item={{ ...item, links: LINKS }} />,
   // The popover portals to <body>, outside the fixture frame.
   interact: () => hover(document.body, '#41230')

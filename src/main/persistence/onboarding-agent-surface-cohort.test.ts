@@ -9,8 +9,6 @@ import { profileStateDatabaseFile } from '../../shared/orca-profiles/profile-sta
 import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
 import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
-import { experimentCohortProps } from '../telemetry/experiment-cohort-props'
-import { commonPropsSchema, validate } from '../telemetry/validator'
 import type { Store } from './loading-store/store'
 import { initDataPath } from './loading-store/user-data-path'
 import { readPersistedState } from './persistence-test-harness'
@@ -230,42 +228,4 @@ it('keeps a valid arm during consent migration and clears it when its ID is repl
     }
     await close(store)
   }
-})
-
-it('validates the arm as common metadata and keeps outcome payload schemas intact', async () => {
-  const store = await start(profile())
-  const original = store.getSettings().telemetry!
-  const common = {
-    app_version: '1.0.0',
-    install_id: original.installId,
-    session_id: 'session-1',
-    platform: 'darwin',
-    arch: 'arm64',
-    os_release: 'test',
-    orca_channel: 'rc'
-  }
-  for (const arm of ['control', 'treatment', undefined, 'invalid']) {
-    const telemetry = { ...original }
-    Reflect.set(telemetry, 'onboardingAgentSurfaceCohort', arm)
-    store.updateSettings({ telemetry })
-    const props = experimentCohortProps(store)
-    expect(commonPropsSchema.safeParse({ ...common, ...props }).success).toBe(true)
-    if (arm === 'control' || arm === 'treatment') {
-      expect(props.onboarding_agent_surface_v1).toBe(arm)
-    } else {
-      expect(props).not.toHaveProperty('onboarding_agent_surface_v1')
-    }
-  }
-  expect(validate('onboarding_completed', { path: 'workspace', total_duration_ms: 10 }).ok).toBe(
-    true
-  )
-  expect(
-    validate('agent_started', {
-      agent_kind: 'claude-code',
-      backend: 'structured',
-      launch_source: 'unknown',
-      request_kind: 'new',
-      nth_repo_added: 0
-    }).ok
-  ).toBe(true)
 })

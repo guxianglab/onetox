@@ -4,7 +4,6 @@ import {
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
 import type { z } from 'zod'
-import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import {
   AcpAuthRequiredError,
   AcpRpcError,
@@ -56,23 +55,20 @@ export function acpSessionAuthOptions(
   spec: {
     authMethod?: (input: {
       advertised: readonly string[]
-      antigravityChatAuth?: AntigravityChatAuthConfig
       env: Readonly<Record<string, string>>
     }) => string | undefined
     authMethodBeforeSession?: true
     authMethodUnavailableMessage?: string
   },
   initialized: InitializeResponse,
-  env: Readonly<Record<string, string>>,
-  antigravityChatAuth?: AntigravityChatAuthConfig
+  env: Readonly<Record<string, string>>
 ): Pick<
   AcpSessionStartOptions,
   'authMethodId' | 'authenticateBeforeSession' | 'authMethodUnavailableMessage'
 > {
   const authMethodId = spec.authMethod?.({
     advertised: (initialized.authMethods ?? []).map((method) => method.id),
-    env,
-    antigravityChatAuth
+    env
   })
   return {
     authMethodId,

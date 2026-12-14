@@ -33,6 +33,7 @@ it('applies the global WSL default to a local folder workspace that spans severa
   const state = {
     activeRepoId: null,
     activeWorktreeId: worktreeId,
+    activeWorkspaceExecutionHostId: null,
     projects: [],
     repos: [repo('a'), repo('b')],
     worktreesByRepo: {},
@@ -59,11 +60,12 @@ it('leaves a folder that is not a resolved local folder unresolved, whatever rep
     id: 'fs',
     folderPath: '/srv/mono',
     connectionId: 'ssh-1',
-    executionHostId: 'ssh:ssh-1'
+    executionHostId: 'runtime:ssh-1'
   })
   const state = {
     activeRepoId: 'a',
     activeWorktreeId: 'a::C:\\dev\\mono\\a',
+    activeWorkspaceExecutionHostId: null,
     projects: [],
     repos: [repo('a')],
     worktreesByRepo: {},

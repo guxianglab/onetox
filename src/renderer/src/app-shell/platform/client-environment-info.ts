@@ -39,13 +39,6 @@ export async function resolveClientEnvironmentFooter(
 }
 
 async function resolveAppVersion(): Promise<string> {
-  try {
-    const version = await window.api?.updater?.getVersion?.()
-    if (typeof version === 'string' && version.trim()) {
-      return version.trim()
-    }
-  } catch {
-    // Best-effort: feedback/error copy should still show OS details.
-  }
+  // The auto-updater owned the renderer's app-version read; nothing exposes it since it was removed.
   return 'unknown'
 }

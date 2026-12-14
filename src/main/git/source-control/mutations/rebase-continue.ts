@@ -6,7 +6,6 @@ import type {
   ContinueRebaseResult,
   RebaseStopToken
 } from '../../../../shared/git/status/git-status-types'
-import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 import { runWithGitWorktreeOperationLock } from '../../../../shared/git/worktrees/git-worktree-operation-lock'
 import {
   type GitRuntimeOptions,
@@ -84,9 +83,6 @@ async function continueRebaseUnlocked(
   }
   // Why: picks open the commit-message editor and Orca has no TTY; this keeps Git's prepared message.
   const env: NodeJS.ProcessEnv = { ...process.env, GIT_EDITOR: 'true' }
-  if (process.platform === 'win32') {
-    addWslEnvKeys(env, ['GIT_EDITOR'])
-  }
   const branch = await readRebasingBranch(worktreePath, options)
   // Contract: the token is re-read under the worktree lock immediately before the spawn, so no Orca
   // action can move the rebase in between. A Git process outside Orca acting inside that window is

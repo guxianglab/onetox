@@ -1,7 +1,6 @@
 // Mirror of cloud/packages/connector-contract/src/action-messages.ts for the machine side.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
-import { SlackCardSchema } from './connector-slack-card'
 
 // POST {v:1, botId, verb, ref?, args}: a bot reacts, reads, posts, edits, deletes, finds, checks or sets in a source.
 export const CONNECTOR_ACTIONS_PATH = '/v1/connector/actions'
@@ -121,8 +120,7 @@ export const ConnectorActionArgs = lazyZodSchema(() =>
         .min(1)
         .max(CONNECTOR_REPLY_MAX_CHOICES)
         .optional(),
-      // reply and post: a structured Slack card, gated by `reply.card` or `post.card` respectively.
-      card: SlackCardSchema.optional(),
+      // reply and post: a card-file option was removed with Slack.
       // read, with download: answer a link the CLI streams the bytes from. Sent only to a cloud listing
       // `files.direct`.
       stream: z.literal(true).optional(),

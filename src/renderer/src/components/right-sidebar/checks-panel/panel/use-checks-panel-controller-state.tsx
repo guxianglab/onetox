@@ -21,9 +21,8 @@ import type {
   SourceControlActionRecipe,
   SourceControlLaunchActionId
 } from '../../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
-import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
-import type { PRRefreshErrorType } from '../../../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
+import type { PRCheckDetail } from '../../../../../../shared/source-control/hosted-review/check-types'
+import type { PRComment } from '../../../../../../shared/source-control/hosted-review/comment-types'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
 import type { PRCommentsListSelectionClearRequest } from '../comments/pr-comments-list-selection'
 import {
@@ -56,15 +55,12 @@ export function useChecksPanelControllerState() {
   const updateSettings = useAppStore((s) => s.updateSettings)
   const updateSettingsOrThrow = useAppStore((s) => s.updateSettingsOrThrow)
   const updateRepo = useAppStore((s) => s.updateRepo)
-  const fetchPRForBranch = useAppStore((s) => s.fetchPRForBranch)
   const fetchHostedReviewForBranch = useAppStore((s) => s.fetchHostedReviewForBranch)
-  const expireGitHubPRRefreshState = useAppStore((s) => s.expireGitHubPRRefreshState)
   const getHostedReviewCreationEligibility = useAppStore(
     (s) => s.getHostedReviewCreationEligibility
   )
   const createHostedReview = useAppStore((s) => s.createHostedReview)
   const createStackedHostedReview = useAppStore((s) => s.createStackedHostedReview)
-  const enqueueGitHubPRRefresh = useAppStore((s) => s.enqueueGitHubPRRefresh)
   const conflictOperation = useAppStore((s) =>
     activeWorktreeId ? (s.gitConflictOperationByWorktree[activeWorktreeId] ?? 'unknown') : 'unknown'
   )
@@ -84,13 +80,6 @@ export function useChecksPanelControllerState() {
   const updateWorktreeGitIdentity = useAppStore((s) => s.updateWorktreeGitIdentity)
   const openModal = useAppStore((s) => s.openModal)
 
-  const fetchPRChecks = useAppStore((s) => s.fetchPRChecks)
-  const fetchPRCheckDetails = useAppStore((s) => s.fetchPRCheckDetails)
-  const fetchPRComments = useAppStore((s) => s.readPRComments)
-  const addPRConversationComment = useAppStore((s) => s.addPRConversationComment)
-  const addPRReviewCommentReply = useAppStore((s) => s.addPRReviewCommentReply)
-  const setPRCommentReaction = useAppStore((s) => s.setPRCommentReaction)
-  const resolveReviewThread = useAppStore((s) => s.resolveReviewThread)
   const detectedAgentIds = useAppStore((s) =>
     activeWorktreeId ? readDetectedAgentsForWorktree(s, activeWorktreeId) : s.detectedAgentIds
   )
@@ -164,12 +153,6 @@ export function useChecksPanelControllerState() {
   }, [])
   const [hostedReviewCreationSnapshot, setHostedReviewCreationSnapshot] =
     useState<HostedReviewCreationSnapshot | null>(null)
-  // Retain hard errors until qualifying eligibility clears them so retries cannot reenable Create.
-  const [hardRefreshError, setHardRefreshError] = useState<{
-    observedAt: number
-    errorType: PRRefreshErrorType
-    contextKey: string
-  } | null>(null)
   const [gitStatusSnapshot, setGitStatusSnapshot] = useState<ChecksPanelGitStatusSnapshot | null>(
     null
   )
@@ -260,9 +243,6 @@ export function useChecksPanelControllerState() {
     const localRuntime = normalizeGlobalWindowsRuntimeDefault(settings?.localWindowsRuntimeDefault)
     return localRuntime.kind === 'wsl' ? `wsl:${localRuntime.distro ?? ''}` : 'host'
   }, [runtimeEnvironmentId, repoConnectionId, settings?.localWindowsRuntimeDefault])
-  const sshConnectionStatus = useAppStore((s) =>
-    repoConnectionId ? s.sshConnectionStates.get(repoConnectionId)?.status : undefined
-  )
   const panelContextKey = buildChecksPanelGitStatusContextKey({
     repoId: repo?.id,
     worktreeId: activeWorktreeId,
@@ -291,13 +271,10 @@ export function useChecksPanelControllerState() {
     settings,
     updateSettings,
     updateRepo,
-    fetchPRForBranch,
     fetchHostedReviewForBranch,
-    expireGitHubPRRefreshState,
     getHostedReviewCreationEligibility,
     createHostedReview,
     createStackedHostedReview,
-    enqueueGitHubPRRefresh,
     conflictOperation,
     gitStatusInvalidation,
     remoteStatusInvalidation,
@@ -310,13 +287,6 @@ export function useChecksPanelControllerState() {
     updateWorktreeMeta,
     updateWorktreeGitIdentity,
     openModal,
-    fetchPRChecks,
-    fetchPRCheckDetails,
-    fetchPRComments,
-    addPRConversationComment,
-    addPRReviewCommentReply,
-    setPRCommentReaction,
-    resolveReviewThread,
     detectedAgentIds,
     checks,
     checksLoaded: checksState !== null,
@@ -367,8 +337,6 @@ export function useChecksPanelControllerState() {
     setCommentResolutionAckBusyNow,
     hostedReviewCreationSnapshot,
     setHostedReviewCreationSnapshot,
-    hardRefreshError,
-    setHardRefreshError,
     gitStatusSnapshot,
     setGitStatusSnapshot,
     gitStatusProbeErrorContextKey,
@@ -412,7 +380,6 @@ export function useChecksPanelControllerState() {
     ownerCopyHostId,
     repoConnectionId,
     localExecutionScope,
-    sshConnectionStatus,
     panelContextKey,
     panelContextKeyRef
   }

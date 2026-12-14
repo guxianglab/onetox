@@ -160,8 +160,8 @@ export function makeRecentTabState(overrides: Partial<AppState> = {}): Partial<A
 
 /** Two host-qualified worktrees intentionally publish the same unified tab id. */
 export function makeDuplicateRecentTabState(): Partial<AppState> {
-  const alpha = makeWorktree('wt-alpha', 'Alpha workspace', { hostId: 'ssh:alpha' })
-  const beta = makeWorktree('wt-beta', 'Beta workspace', { hostId: 'ssh:beta' })
+  const alpha = makeWorktree('wt-alpha', 'Alpha workspace', { hostId: 'runtime:alpha' })
+  const beta = makeWorktree('wt-beta', 'Beta workspace', { hostId: 'runtime:beta' })
   return {
     worktreesByRepo: { 'repo-1': [alpha, beta] },
     showSleepingWorkspaces: true,

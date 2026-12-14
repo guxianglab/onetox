@@ -5,10 +5,8 @@ import {
   isStaleWorktreeCatalogPublication
 } from './worktree-catalog-version-state'
 import type { WorktreeSliceGet, WorktreeSliceSet } from './worktree-slice-types'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { findRepoForHost } from '../../../repos/repo-host-identity'
 import { getRepoKind } from '../../../../../../shared/repository/repo-kind'
-import { getCurrentDirectSshAuthority } from './direct-ssh-authority'
 import { listDetectedWorktreesForRepoCoalesced } from './detected-worktree-refresh'
 import { worktreeListingRefusal } from './detected-worktree-refresh-admission'
 import { mergeDetectedWorktreesForHost } from './detected-worktree-host-merge'
@@ -19,7 +17,6 @@ import {
   worktreeHostMatchOptions
 } from './worktree-host-ownership'
 import { getKnownWorktreeIdsForPurge } from './worktree-purge-ids'
-import { fetchKnownSshWorktreesForRepo } from './known-ssh-worktree-fetch'
 import { notifyRuntimeScopeForbiddenIfNeeded } from './runtime-scope-forbidden-toast'
 
 export function createFetchDetectedWorktrees(
@@ -38,21 +35,10 @@ export function createFetchDetectedWorktrees(
         hostId,
         settings: ownerState.settings
       })
-      const parsedHost = parseExecutionHostId(hostId)
-      const directSshAuthority =
-        parsedHost?.kind === 'ssh'
-          ? (getCurrentDirectSshAuthority(ownerState, hostId) ?? undefined)
-          : undefined
-      if (parsedHost?.kind === 'ssh' && !directSshAuthority) {
-        // Fallback hydrates store only; detected-only callers retain the existing null return contract.
-        await fetchKnownSshWorktreesForRepo(set, repoId, parsedHost.id)
-        return null
-      }
       const repoKind = repoOwner ? getRepoKind(repoOwner) : undefined
       const refresh = await listDetectedWorktreesForRepoCoalesced(repoId, {
         executionHostId: hostId,
         repoKind,
-        directSshAuthority,
         connectionId: repoOwner?.connectionId,
         knownWorktreeIds: getKnownWorktreeIdsForPurge(ownerState, repoId, hostId),
         isStaleCatalogPublication: (result) =>
@@ -70,15 +56,7 @@ export function createFetchDetectedWorktrees(
       }
       let admitted = false
       set((s) => {
-        if (
-          worktreeListingRefusal(
-            s,
-            refresh,
-            repoId,
-            hostId,
-            ownerWasMissingAtStart && !refresh.directSshAuthority
-          )
-        ) {
+        if (worktreeListingRefusal(s, refresh, repoId, hostId, ownerWasMissingAtStart)) {
           return s
         }
         admitted = true

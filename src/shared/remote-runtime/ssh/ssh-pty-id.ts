@@ -1,12 +1,13 @@
-import { parseExecutionHostId } from '../../execution-host/execution-host'
+import { parseSshExecutionHostTargetId } from '../../execution-host/execution-host'
 
 const SSH_PTY_ID_PREFIX = 'ssh:'
 const SSH_PTY_ID_SEPARATOR = '@@'
 
-// Restore callers may supply ssh:<targetId> host IDs; normalize before comparisons to avoid false ownership errors.
+// Restore callers may supply legacy `ssh:<targetId>` host IDs (parseExecutionHostId no longer
+// reads the removed variant); decode in place with the original parser's rules so comparisons
+// still normalize to the bare target.
 function normalizeConnectionId(connectionId: string): string {
-  const parsed = parseExecutionHostId(connectionId)
-  return parsed?.kind === 'ssh' ? parsed.targetId : connectionId
+  return parseSshExecutionHostTargetId(connectionId) ?? connectionId
 }
 
 // Embed target identity because relay-local PTY IDs collide across hosts.

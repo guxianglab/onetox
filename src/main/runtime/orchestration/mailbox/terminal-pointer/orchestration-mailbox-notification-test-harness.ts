@@ -153,7 +153,6 @@ export async function createRuntime(
   const restartedStore: RuntimeStore | null = options.restartOf?.['store'] ?? null
   const runtime = new MailboxRuntime(
     restartedStore ?? (ORCA_LAYOUT_OWNER_IS_MAIN ? mailboxLayoutStore() : null),
-    undefined,
     {
       getAgentStatusSnapshot: options.getAgentStatusSnapshot,
       getAgentStatusSnapshotForPane: options.getAgentStatusSnapshotForPane,
@@ -199,7 +198,7 @@ export async function createRuntime(
         : {
             agentLaunchAuthority: {
               launchToken: LAUNCH_TOKEN,
-              launchAgent: options.launchAgent ?? 'codex'
+              launchAgent: options.launchAgent ?? 'opencode'
             }
           })
     },

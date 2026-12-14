@@ -1,5 +1,4 @@
 import { automationCreateIdentity } from './automation-create-identity'
-import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { findAutomationRepoForWrite } from '../../../shared/automations/ownership/automation-repo-target'
 import {
@@ -93,17 +92,13 @@ export function createAutomation(
         repo,
         sshTargetGeneration: sshTargetGenerationForConnection(
           operations.state,
-          repo ? getRepoSshConnectionId(repo) : undefined
+          repo ? null : undefined
         ),
         workspaceSshPin
       })
   refuseManagedOrcadHost(operations.state, executionTarget, workspaceSshPin)
   if (options?.destination) {
-    const context = automationProjectionContext(
-      operations.state,
-      operations.storageAuthority,
-      false
-    )
+    const context = automationProjectionContext(operations.state, operations.storageAuthority)
     assertAutomationDestination(options.destination, context)
     assertExecutionTargetMatchesDestination(executionTarget, options.destination, workspaceSshPin)
   }

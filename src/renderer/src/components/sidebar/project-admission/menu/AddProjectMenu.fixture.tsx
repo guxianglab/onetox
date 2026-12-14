@@ -31,18 +31,6 @@ const multiHostStore = {
     experimentalWslHosts: true
   },
   hostLabelOverrides: new Map([['local', 'Local Mac']] as const),
-  sshTargetLabels: new Map([['devbox', 'dev-server']]),
-  sshConnectionStates: new Map([
-    [
-      'devbox',
-      {
-        targetId: 'devbox',
-        status: 'disconnected' as const,
-        error: null,
-        reconnectAttempt: 0
-      }
-    ]
-  ]),
   runtimeEnvironments: [ubuntuRuntime],
   runtimeStatusByEnvironmentId: new Map([
     [
@@ -143,7 +131,6 @@ function ComposerRunOnUbuntuFrame({
         projectDescriptionId="fixture-composer-project-desc"
         onAddProject={() => {}}
         onAddProjectEntryRequest={() => {}}
-        handleOpenRemoteHostDialog={() => {}}
         focusNameInput={() => {}}
         shouldShowRunTargetPicker
         projectHostSetupOptions={composerHosts}
@@ -151,12 +138,9 @@ function ComposerRunOnUbuntuFrame({
         selectedRepoExecutionHostId="runtime:wsl-ubuntu"
         handleProjectHostSetupChange={() => {}}
         ephemeralVmRecipes={[]}
-        handleAddSshHost={() => {}}
-        handleAddRemoteServer={() => {}}
         handleConnectRunTargetHost={async () => {}}
         handleSetLocation={() => {}}
         onConnectSelectedRepo={async () => {}}
-        sshStatusLabel="Connected"
         connectButtonLabel="Connect"
         selectedProjectName={selectedProjectId ?? ''}
       />

@@ -95,7 +95,8 @@ export type StoredWorkspaceContextStore = {
     id: string
     displayName: string
     connectionId?: string | null
-    executionHostId?: ExecutionHostId | null
+    /** Raw persisted spellings; the removed `ssh:` variant fails closed downstream. */
+    executionHostId?: string | null
   }[]
 }
 

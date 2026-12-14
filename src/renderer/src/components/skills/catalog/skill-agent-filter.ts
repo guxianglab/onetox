@@ -2,7 +2,7 @@ import type {
   DiscoveredSkill,
   SkillDiscoveryResult
 } from '../../../../../shared/skills/discovery/skills'
-import { AI_VAULT_AGENT_LABELS } from '../../../../../shared/ai-vault/contracts/ai-vault-types'
+import { AGENT_CATALOG } from '@/lib/agent-catalog/agent-catalog'
 import { translate } from '@/i18n/i18n'
 
 /** Roots like `.agents/skills` that every agent reads, so no single one owns them. */
@@ -14,7 +14,7 @@ export function skillAgentLabel(agentId: string): string {
   if (agentId === SHARED_SKILL_AGENT) {
     return translate('auto.components.skills.filter.sharedAgent', 'Shared (.agents)')
   }
-  return (AI_VAULT_AGENT_LABELS as Record<string, string>)[agentId] ?? agentId
+  return AGENT_CATALOG.find((entry) => entry.id === agentId)?.label ?? agentId
 }
 
 /** Resolve agent ownership from discovery roots; provider tags collapse most agents into agent-skills. */

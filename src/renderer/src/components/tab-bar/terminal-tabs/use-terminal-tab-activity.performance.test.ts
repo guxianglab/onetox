@@ -22,7 +22,7 @@ afterEach(cleanup)
 
 const TAB_COUNT = 200
 // A hand-started agent's providerless spinner title; only process-read evidence attributes it.
-const SPINNER_TITLE = '◐ Install cursor plugins'
+const SPINNER_TITLE = '◐ Install opencode plugins'
 let foreground: Record<string, PaneForegroundAgentEntry> = {}
 
 function leafIdFor(index: number): string {
@@ -58,7 +58,7 @@ function setProcessReadAgent(tabIndex: number): void {
   foreground = {
     ...foreground,
     [`tab-${tabIndex}:${leafIdFor(tabIndex)}`]: {
-      agent: 'claude',
+      agent: 'opencode',
       agentEvidence: 'process-read',
       shellForeground: false
     }

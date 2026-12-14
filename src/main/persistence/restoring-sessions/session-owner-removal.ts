@@ -10,7 +10,6 @@ import {
   getWorktreeIdFromHostIdentity,
   isWorktreeHostIdentity
 } from '../../../shared/worktree/host-qualified-identity'
-import { isWslMoveWorkspaceSessionFrozen } from '../moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import {
   cloneWorkspaceSessionState,
   deleteOwnerKeyedSessionFields,
@@ -24,10 +23,9 @@ import { noteSlicedSessionPatch } from '../../../shared/workspace-layout/persist
 const OWNER_PANE_KEYED_FIELDS = sessionFieldsRemovedWithWorkspace('ownerPaneKey')
 const OWNER_ROW_FIELDS = sessionFieldsRemovedWithWorkspace('ownerRow')
 
-/** Frozen WSL sessions must survive pruning for downgrade. */
+/** Owner keys to prune; nothing is frozen for a downgrade copy now that WSL moves are gone. */
 export function withoutWslMoveFrozenOwners(ownerKeys: ReadonlySet<string>): ReadonlySet<string> {
-  const kept = [...ownerKeys].filter((ownerKey) => !isWslMoveWorkspaceSessionFrozen(ownerKey))
-  return kept.length === ownerKeys.size ? ownerKeys : new Set(kept)
+  return ownerKeys
 }
 
 // Batch owners into one scan per collection; per-owner scans multiply work across hosts.
@@ -106,9 +104,6 @@ export function removeWorkspaceSessionOwnerEverywhere(
   ownerKey: string,
   options: { advanceTerminalTopologyRevision?: boolean } = {}
 ): void {
-  if (isWslMoveWorkspaceSessionFrozen(ownerKey)) {
-    return
-  }
   state.workspaceSession = removeWorkspaceSessionOwner(state.workspaceSession, ownerKey, options)!
   const partitions = state.workspaceSessionsByHostId
   if (!partitions) {

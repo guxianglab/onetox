@@ -3,24 +3,17 @@
 import {
   EXTERNAL_AUTOMATION_SCOPE_CODES,
   ExternalAutomationScopeError,
-  externalAutomationHostChangedError,
   externalAutomationManagerId,
   externalAutomationTargetForOwner,
-  externalAutomationTargetRemovedError,
   isExternalAutomationProvider,
   type ScopedExternalAutomationRequest
 } from '../../../shared/automations/external/external-automation-scope'
 import { ownerKey } from '../../../shared/automations/ownership/automation-owner-key'
-import { sanitizeSshTargetGeneration } from '../../../shared/remote-runtime/ssh/ssh-target-generation'
 import type {
   ExternalAutomationProvider,
   ExternalAutomationTarget
 } from '../../../shared/automations/external/external-automation'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import {
-  isManagedOrcadSshTarget,
-  isRuntimeOwnedSshTarget
-} from '../../ssh/targets/ssh-target-runtime-ownership'
 
 /** Include hidden registrations so the guard can reject them before comparing generations. */
 export type DesktopSshTargetRegistry = {
@@ -35,30 +28,11 @@ export type ResolvedExternalAutomationScope = {
   ownerKey: string
 }
 
-function resolveSshScope(
-  targetId: string,
-  capturedGeneration: number,
-  registry: DesktopSshTargetRegistry
-): SshTarget {
-  const target = registry.getSshTargets().find((entry) => entry.id === targetId)
-  if (!target) {
-    throw externalAutomationTargetRemovedError()
-  }
-  // Hide registration details before reporting generation mismatches.
-  if (isRuntimeOwnedSshTarget(target) || isManagedOrcadSshTarget(target)) {
-    throw new ExternalAutomationScopeError(EXTERNAL_AUTOMATION_SCOPE_CODES.targetHidden)
-  }
-  const current = sanitizeSshTargetGeneration(target.generation)
-  if (current === undefined || current !== capturedGeneration) {
-    throw externalAutomationHostChangedError()
-  }
-  return target
-}
-
 export function resolveExternalAutomationScope(
   request: ScopedExternalAutomationRequest,
   registry: DesktopSshTargetRegistry
 ): ResolvedExternalAutomationScope {
+  void registry
   if (!isExternalAutomationProvider(request.provider)) {
     throw new ExternalAutomationScopeError(EXTERNAL_AUTOMATION_SCOPE_CODES.providerNotAllowed)
   }
@@ -66,17 +40,14 @@ export function resolveExternalAutomationScope(
   if (owner.authority.kind !== 'desktop') {
     throw new ExternalAutomationScopeError(EXTERNAL_AUTOMATION_SCOPE_CODES.authorityNotSupported)
   }
-  if (owner.selector.kind !== 'self' && owner.selector.kind !== 'ssh') {
+  // SSH-host managers are gone with SSH hosts; only the desktop itself may own one.
+  if (owner.selector.kind !== 'self') {
     throw new ExternalAutomationScopeError(EXTERNAL_AUTOMATION_SCOPE_CODES.authorityNotSupported)
   }
-  const sshTarget =
-    owner.selector.kind === 'ssh'
-      ? resolveSshScope(owner.selector.targetId, owner.selector.targetGeneration, registry)
-      : null
   return {
     provider: request.provider,
     target: externalAutomationTargetForOwner(owner),
-    sshTarget,
+    sshTarget: null,
     managerId: externalAutomationManagerId(owner, request.provider),
     ownerKey: ownerKey(owner)
   }

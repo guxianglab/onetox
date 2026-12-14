@@ -102,35 +102,16 @@ describe('findTerminalBindingConflict', () => {
     expect(conflict?.owner.tab.id).toBe('tab-a')
   })
 
-  it('checks the local and ssh partitions together', () => {
-    const ptyId = 'ssh:ssh-1@@relay-1'
-    const conflict = findTerminalBindingConflict(bind('tab-local', TEST_LEAF_2, ptyId), 'local', [
-      partition('local', []),
-      partition('ssh:ssh-1', [['tab-ssh', TEST_LEAF_1, ptyId]])
-    ])
-    expect(conflict?.owner).toMatchObject({ hostId: 'ssh:ssh-1', leafId: TEST_LEAF_1 })
-  })
-
-  it('treats the same tab:leaf in two partitions as one surface', () => {
-    const ptyId = 'ssh:ssh-1@@relay-1'
-    expect(
-      findTerminalBindingConflict(bind('tab-ssh', TEST_LEAF_1, ptyId), 'local', [
-        partition('local', [['tab-ssh', TEST_LEAF_1, ptyId]]),
-        partition('ssh:ssh-1', [['tab-ssh', TEST_LEAF_1, ptyId]])
-      ])
-    ).toBeNull()
-  })
-
   // Relay IDs repeat after restart; equality needs incarnation proof too.
   it('does not match a repeating relay id without both incarnations', () => {
     const ptyId = 'ssh:ssh-1@@pty-1'
-    const saved = [partition('ssh:ssh-1', [['tab-a', TEST_LEAF_1, ptyId]])]
+    const saved = [partition('local', [['tab-a', TEST_LEAF_1, ptyId]])]
     expect(
-      findTerminalBindingConflict(bind('tab-b', TEST_LEAF_2, ptyId, 'i2'), 'ssh:ssh-1', saved)
+      findTerminalBindingConflict(bind('tab-b', TEST_LEAF_2, ptyId, 'i2'), 'local', saved)
     ).toBeNull()
-    const incarnated = [partition('ssh:ssh-1', [['tab-a', TEST_LEAF_1, ptyId, 'i1']])]
+    const incarnated = [partition('local', [['tab-a', TEST_LEAF_1, ptyId, 'i1']])]
     expect(
-      findTerminalBindingConflict(bind('tab-b', TEST_LEAF_2, ptyId, 'i1'), 'ssh:ssh-1', incarnated)
+      findTerminalBindingConflict(bind('tab-b', TEST_LEAF_2, ptyId, 'i1'), 'local', incarnated)
         ?.reason
     ).toBe('pty_bound_to_other_leaf')
   })

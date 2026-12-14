@@ -5,7 +5,6 @@ import type { GitPushTarget } from '../../../../shared/worktree/types'
 import type { GitUpstreamStatus } from '../../../../shared/git/status/git-status-types'
 import { gitFetch } from '../../../git/remotes/remote'
 import { gitSyncForkDefaultBranch } from '../../../git/remotes/fork-sync'
-import { fetchGitHubForkParent } from '../../../github/client/fetch/repo-slug-upstream'
 import { getUpstreamStatus } from '../../../git/source-control/upstream/upstream'
 import { validateGitPushTarget } from '../../../git/remotes/push-target-validation'
 import { resolveRegisteredWorktreePath } from '../../worktrees/removal/registered-worktree-roots-cache'
@@ -20,9 +19,7 @@ import {
   materializeWorktreePushTargetRemote
 } from '../../worktrees/worktree-remote'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { requireReachableGitRoute } from '../../../providers/execution-host-provider-dispatch'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { assertWslUncPathRunning } from '../../../wsl/filesystem/wsl-unc-access-gate'
+import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 export function registerGitRemoteSyncHandlers(
   context: FilesystemHandlerContext,
@@ -36,16 +33,13 @@ export function registerGitRemoteSyncHandlers(
       _event,
       args: { worktreePath: string; connectionId?: string; pushTarget?: GitPushTarget }
     ): Promise<GitUpstreamStatus> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
-      // Background poll: its Git or UNC read would boot a stopped WSL distro (E9).
-      await assertWslUncPathRunning(args.worktreePath)
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
         args.worktreePath,
         worktreePath
       )
-      await assertWslUncPathRunning(worktreePath, gitOptions.wslDistro)
       return getUpstreamStatus(worktreePath, args.pushTarget, gitOptions)
     }
   )
@@ -61,7 +55,7 @@ export function registerGitRemoteSyncHandlers(
         pushTarget?: GitPushTarget
       }
     ): Promise<void> => {
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -104,7 +98,7 @@ export function registerGitRemoteSyncHandlers(
       const expectedUpstream = validateGitForkSyncExpectedUpstream(args.expectedUpstream, {
         required: true
       })
-      requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
+      requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(
         store,
@@ -115,14 +109,7 @@ export function registerGitRemoteSyncHandlers(
         ...gitOptions,
         admissionTier: 'interactive' as const
       }
-      return gitSyncForkDefaultBranch(worktreePath, expectedUpstream, {
-        ...syncGitOptions,
-        resolveForkParent: (_originPath, signal) =>
-          fetchGitHubForkParent(worktreePath, null, {
-            localGitExecOptions: syncGitOptions,
-            signal
-          })
-      })
+      return gitSyncForkDefaultBranch(worktreePath, expectedUpstream, syncGitOptions)
     }
   )
 }

@@ -184,9 +184,7 @@ describe('bot_work open-row storm performance contract', () => {
     fsAccessSpy.mockClear()
     const activeResults = await Promise.all(
       Array.from({ length: 100 }, (_, i) =>
-        activeRead(makeWorker(`d-${i}`, { state: 'completed', worktreeId: worktreeFor(i) }), {
-          openPrOnly: true
-        })
+        activeRead(makeWorker(`d-${i}`, { state: 'completed', worktreeId: worktreeFor(i) }))
       )
     )
     expect(activeResults.filter((entry) => entry === 'gone')).toHaveLength(10)
@@ -199,10 +197,7 @@ describe('bot_work open-row storm performance contract', () => {
     fsAccessSpy.mockClear()
     const guardResults = await Promise.all(
       Array.from({ length: 100 }, (_, i) =>
-        guardRead(makeWorker(`g-${i}`, { state: 'completed', worktreeId: worktreeFor(i) }), {
-          openPrOnly: true,
-          skipGoneCheck: true
-        })
+        guardRead(makeWorker(`g-${i}`, { state: 'completed', worktreeId: worktreeFor(i) }))
       )
     )
     expect(guardResults.every((entry) => entry === null)).toBe(true)
@@ -214,10 +209,7 @@ describe('bot_work open-row storm performance contract', () => {
     fsAccessSpy.mockClear()
     const prOnlyEmptyResults = await Promise.all(
       Array.from({ length: 100 }, (_, i) =>
-        prOnlyEmptyRead(makeWorker(`p-${i}`, { state: 'completed', worktreeId: worktreeFor(i) }), {
-          prOnly: true,
-          skipGoneCheck: true
-        })
+        prOnlyEmptyRead(makeWorker(`p-${i}`, { state: 'completed', worktreeId: worktreeFor(i) }))
       )
     )
     expect(prOnlyEmptyResults.every((entry) => entry === null)).toBe(true)
@@ -327,49 +319,35 @@ describe('bot_work open-row storm performance contract', () => {
     fsAccessSpy.mockClear()
 
     // Linked worktree reads branch directly from .git -> gitdir/HEAD with zero showManagedTerminalWorkspace calls.
-    const linked = await reader(makeWorker('w-linked', { worktreeId: `repo-main::${linkedWt}` }), {
-      prOnly: true,
-      skipGoneCheck: true
-    })
+    const linked = await reader(makeWorker('w-linked', { worktreeId: `repo-main::${linkedWt}` }))
     expect(linked).toMatchObject({
       branch: 'feat-pr',
       pullRequest: { number: 42, state: 'merged', headSha: 'sha-42' }
     })
 
     // Main worktree (.git directory) respects suppressedGitHubPR parity (including canonical path spelling drift).
-    const suppressed = await reader(
-      makeWorker('w-main', { worktreeId: `repo-main::${mainRepo}` }),
-      { prOnly: true, skipGoneCheck: true }
-    )
+    const suppressed = await reader(makeWorker('w-main', { worktreeId: `repo-main::${mainRepo}` }))
     expect(suppressed).toBeNull()
     const suppressedVariant = await reader(
-      makeWorker('w-main-variant', { worktreeId: `repo-main::${mainRepo}/.` }),
-      { prOnly: true, skipGoneCheck: true }
+      makeWorker('w-main-variant', { worktreeId: `repo-main::${mainRepo}/.` })
     )
     expect(suppressedVariant).toBeNull()
 
     // Detached HEAD returns null without invoking showManagedTerminalWorkspace.
     const detached = await reader(
-      makeWorker('w-detached', { worktreeId: `repo-main::${detachedWt}` }),
-      { prOnly: true, skipGoneCheck: true }
+      makeWorker('w-detached', { worktreeId: `repo-main::${detachedWt}` })
     )
     expect(detached).toBeNull()
 
     // Symbolic-ref chain resolves `refs/heads/alias-pr` -> `refs/heads/feat-pr`.
-    const alias = await reader(makeWorker('w-alias', { worktreeId: `repo-main::${aliasWt}` }), {
-      prOnly: true,
-      skipGoneCheck: true
-    })
+    const alias = await reader(makeWorker('w-alias', { worktreeId: `repo-main::${aliasWt}` }))
     expect(alias).toMatchObject({
       branch: 'feat-pr',
       pullRequest: { number: 42, state: 'merged', headSha: 'sha-42' }
     })
 
     // Replacement checkout from another repository at an old worktree path never borrows repo-main's PR cache.
-    const foreign = await reader(makeWorker('w-foreign', { worktreeId: `repo-main::${otherWt}` }), {
-      prOnly: true,
-      skipGoneCheck: true
-    })
+    const foreign = await reader(makeWorker('w-foreign', { worktreeId: `repo-main::${otherWt}` }))
     expect(foreign).toBeNull()
 
     // Symlinked HEAD (`core.preferSymlinkRefs`) resolves its target branch on POSIX.
@@ -382,8 +360,7 @@ describe('bot_work open-row storm performance contract', () => {
       writeFileSync(join(symlinkGitDir, 'commondir'), '../..\n')
       symlinkSync('refs/heads/feat-pr', join(symlinkGitDir, 'HEAD'))
       const symlinked = await reader(
-        makeWorker('w-symlink-head', { worktreeId: `repo-main::${symlinkWt}` }),
-        { prOnly: true, skipGoneCheck: true }
+        makeWorker('w-symlink-head', { worktreeId: `repo-main::${symlinkWt}` })
       )
       expect(symlinked).toMatchObject({
         branch: 'feat-pr',

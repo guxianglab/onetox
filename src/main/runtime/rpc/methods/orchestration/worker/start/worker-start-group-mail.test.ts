@@ -92,7 +92,7 @@ const leadTurn = (operationId: string): BotGroupTurn => ({
   botId: 'lead',
   botName: 'Lead',
   avatar: null,
-  agent: 'codex',
+  agent: 'opencode2',
   sessionId: COORD
 })
 

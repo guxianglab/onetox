@@ -24,7 +24,6 @@ import {
   type GitLabIssueListState
 } from '../../../gitlab/requests/gitlab-preload-args'
 import { getWorkItemDetails } from '../../../gitlab/work-items/work-item-details'
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 
 type LocalGitArgs = [] | [{ wslDistro?: string }]
 
@@ -52,7 +51,7 @@ export class RuntimeGitLabQueryCommands {
       perPage ?? 20,
       repo.issueSourcePreference,
       query,
-      getRepoRoutingConnectionId(repo),
+      null,
       ...this.deps.getLocalGitArgs(repo)
     )
   }
@@ -73,7 +72,7 @@ export class RuntimeGitLabQueryCommands {
       normalizeGitLabPositiveInteger(perPage, 20, 100),
       repo.issueSourcePreference,
       query,
-      getRepoRoutingConnectionId(repo),
+      null,
       this.deps.getLocalGitArgs(repo)[0] ?? {},
       { involvement }
     )
@@ -99,7 +98,7 @@ export class RuntimeGitLabQueryCommands {
       repo.issueSourcePreference,
       normalized.state,
       normalized.assignee,
-      getRepoRoutingConnectionId(repo),
+      null,
       this.deps.getLocalGitArgs(repo)[0] ?? {},
       normalized.page
     )
@@ -125,11 +124,7 @@ export class RuntimeGitLabQueryCommands {
 
   async listGitLabRepoTodos(repoSelector: string): Promise<Awaited<ReturnType<typeof listTodos>>> {
     const repo = await this.deps.resolveRepo(repoSelector)
-    return listTodos(
-      repo.path,
-      getRepoRoutingConnectionId(repo),
-      ...this.deps.getLocalGitArgs(repo)
-    )
+    return listTodos(repo.path, null, ...this.deps.getLocalGitArgs(repo))
   }
 
   diagnoseGitLabAuth(): Promise<Awaited<ReturnType<typeof diagnoseAuth>>> {
@@ -150,7 +145,7 @@ export class RuntimeGitLabQueryCommands {
     return listLabels(
       repo.path,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       ...this.deps.getLocalGitArgs(repo)
     )
   }
@@ -162,7 +157,7 @@ export class RuntimeGitLabQueryCommands {
     return listAssignableUsers(
       repo.path,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       ...this.deps.getLocalGitArgs(repo)
     )
   }
@@ -181,7 +176,7 @@ export class RuntimeGitLabQueryCommands {
       iid,
       type,
       repo.issueSourcePreference,
-      getRepoRoutingConnectionId(repo),
+      null,
       projectRef,
       this.deps.getLocalGitArgs(repo)[0] ?? {},
       { includeReviewDetails, markViewerComments }
@@ -200,7 +195,7 @@ export class RuntimeGitLabQueryCommands {
       projectRef,
       iid,
       type,
-      getRepoRoutingConnectionId(repo),
+      null,
       ...this.deps.getLocalGitArgs(repo)
     )
     // Successful pasted-URL lookups must update recents as desktop IPC does.

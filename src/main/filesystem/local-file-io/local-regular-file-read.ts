@@ -2,7 +2,6 @@ import { constants, type Stats } from 'node:fs'
 import { open, type FileHandle } from 'node:fs/promises'
 import { openWithoutArchiveLock } from '../asar-transparent-fs'
 import { isENOENT } from './filesystem-path-containment'
-import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import {
   IMAGE_SIGNATURE_BYTES,
   detectImageFileSignature,
@@ -29,7 +28,7 @@ export async function openLocalRegularFile(
 ): Promise<{ handle: FileHandle; stats: Stats }> {
   // A UNC drive-mount file opens only through its drive path. Reading a *.asar must not pin it
   // open on Windows, or deleting it fails with EBUSY until Orca exits.
-  const handle = await openWithoutArchiveLock(windowsFsPath(filePath), LOCAL_READ_OPEN_FLAGS)
+  const handle = await openWithoutArchiveLock(filePath, LOCAL_READ_OPEN_FLAGS)
   try {
     const stats = await handle.stat()
     if (!stats.isFile()) {
@@ -82,7 +81,7 @@ export async function readImageFileSignature(
 export async function assertLocalWriteTargetIsRegularFile(filePath: string): Promise<void> {
   let handle: FileHandle
   try {
-    handle = await open(windowsFsPath(filePath), LOCAL_WRITE_PROBE_FLAGS)
+    handle = await open(filePath, LOCAL_WRITE_PROBE_FLAGS)
   } catch (error) {
     if (isENOENT(error)) {
       return

@@ -15,7 +15,6 @@ import {
   getDaemonHistoryDir as getHistoryDir,
   getDaemonRuntimeDir as getRuntimeDir
 } from '../../launch/daemon-launch-paths'
-import { trackDaemonRetired } from '../../observability/daemon-lifecycle-event'
 import { attributeNextDaemonReplacement } from '../../launch/daemon-out-of-process-launcher'
 import {
   disposeProviderSubscriptionsOnly,
@@ -34,11 +33,7 @@ import type { DaemonRespawnReason } from '../adapter/daemon-pty-adapter-options'
 import { DaemonPtyRouter } from '../routing/daemon-pty-router'
 import { isHoldingForNewerProtocolDaemon } from '../routing/daemon-newer-protocol-hold'
 import { cleanupDaemonForProtocol } from '../../launch/daemon-protocol-cleanup'
-import {
-  isDaemonRestartInFlight,
-  runCoalescedDaemonRestart,
-  type RestartDaemonResult
-} from './daemon-restart-state'
+import { runCoalescedDaemonRestart, type RestartDaemonResult } from './daemon-restart-state'
 import {
   getDaemonPidPath,
   getDaemonSocketPath,
@@ -181,10 +176,6 @@ async function runRestartDaemon(
       // A wedged daemon can look dead here; launch reports the proven replacement cause after recovery.
       if (reason === 'daemon_died') {
         console.warn(daemonDiedRespawnMessage())
-        // Synthetic exits during manual restart must not enter the crash bucket.
-        if (!isDaemonRestartInFlight()) {
-          trackDaemonRetired('died_respawn')
-        }
       } else {
         // Must reach the launcher below without an await in between; see the consume site.
         attributeNextDaemonReplacement(reason)

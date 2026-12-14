@@ -18,7 +18,6 @@ import type { EditorConflictNavigation } from '../conflict-review/useEditorConfl
 import { EditorFileLoadErrorView } from '../loading/EditorFileLoadErrorView'
 import { RecoverableRenderErrorBoundary } from '../../error-boundaries/RecoverableRenderErrorBoundary'
 import {
-  HOST_STARTED,
   USER_RETRY,
   type FileContent,
   type ReloadContentOptions
@@ -143,9 +142,7 @@ export function EditorEditFileSurface({
       <EditorFileLoadErrorView
         message={fileContent.loadError}
         code={fileContent.loadErrorCode}
-        worktreeId={activeFile.worktreeId}
         onRetry={() => reloadContent(activeFile, USER_RETRY)}
-        onHostStarted={() => reloadContent(activeFile, HOST_STARTED)}
       />
     )
   }
@@ -256,11 +253,7 @@ export function EditorEditFileSurface({
   const monacoRemountKey = `${viewStateScopeId}\u0000${activeFile.filePath}`
   const monacoEditor = (
     // Contain Monaco initialization errors to this pane; retry remounts the editor.
-    <RecoverableRenderErrorBoundary
-      boundaryId="editor.monaco"
-      surface="code-editor"
-      resetKey={monacoRemountKey}
-    >
+    <RecoverableRenderErrorBoundary boundaryId="editor.monaco" resetKey={monacoRemountKey}>
       <MonacoEditor
         key={monacoRemountKey}
         fileId={activeFile.id}

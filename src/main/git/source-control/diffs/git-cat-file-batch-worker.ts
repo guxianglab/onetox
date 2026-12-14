@@ -1,4 +1,4 @@
-import type { ResolvedCommand } from '../../command-runner/host-routing/wsl-command-resolution'
+import type { ResolvedCommand } from '../../command-runner/host-routing/git-command-resolution'
 import { endAbandonedWorkerChild } from '../../command-runner/process-capture/spawned-command-tree-kill'
 import { isAbandonedWorkerChildError } from '../../../worker-thread-child-process/worker-thread-child-process'
 import { GitCatFileBatchParser, type BatchBlobOutcome } from './git-cat-file-batch-framing'

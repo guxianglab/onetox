@@ -4,10 +4,7 @@ import {
   type ExecutionHostOwnerRow,
   type ExecutionHostOwnerLookup
 } from '../../../../shared/execution-host/worktree-execution-host-resolution'
-import {
-  getSshTargetIdForExecutionHost,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 
 export type LaunchHostRepo = Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>
@@ -53,6 +50,6 @@ export function resolveWorktreeLaunchHost<T extends LaunchHostRepo & ExecutionHo
   return {
     kind: 'resolved',
     repo: routing.repo,
-    connectionId: getSshTargetIdForExecutionHost(routing.hostId)
+    connectionId: null
   }
 }

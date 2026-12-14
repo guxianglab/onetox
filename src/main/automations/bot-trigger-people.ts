@@ -11,8 +11,17 @@ import {
   needsGitHub2,
   needsWorkflows
 } from '../../shared/automation-github-triggers'
-import { botLinearWorkspaces, botSlackApps, type Bot } from '../../shared/bot-types'
-import type { BotsCloudClient } from '../connector-cloud/bots-cloud-client'
+import { botLinearWorkspaces, type Bot } from '../../shared/bot-types'
+
+type TriggerPeopleCloudClient = {
+  linearMembers: (
+    workspaceId: string,
+    query: string
+  ) => Promise<{ ok: true; value: { members: Person[] } } | { ok: false }>
+  githubUsers: (
+    query: string
+  ) => Promise<{ ok: true; value: { members: Person[] } } | { ok: false }>
+}
 
 type Person = { id: string; name: string }
 /** The people a source lists for the query; null when Orca Cloud can't say now. */
@@ -239,18 +248,16 @@ async function person(
  * name under two ids is two people. Null only when no workspace could say.
  */
 export function cloudTriggerPeopleSearch(
-  client: BotsCloudClient,
-  bot: Pick<Bot, 'id' | 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces'>
+  client: TriggerPeopleCloudClient,
+  bot: Pick<Bot, 'id' | 'slackApps' | 'linearWorkspaces'>
 ): TriggerPeopleSearch {
   return async (source, query) => {
     const lookups =
-      source === 'slack'
-        ? botSlackApps(bot).map((app) => client.slackMembers(bot.id, query, app.teamId))
-        : source === 'linear'
-          ? botLinearWorkspaces(bot).map((linear) =>
-              client.linearMembers(linear.workspaceId, query)
-            )
-          : [client.githubUsers(query)]
+      source === 'linear'
+        ? botLinearWorkspaces(bot).map((linear) => client.linearMembers(linear.workspaceId, query))
+        : source === 'github'
+          ? [client.githubUsers(query)]
+          : []
     const listed = await Promise.all(lookups)
     return listed.some((result) => result.ok)
       ? listed.flatMap((result) => (result.ok ? result.value.members : []))

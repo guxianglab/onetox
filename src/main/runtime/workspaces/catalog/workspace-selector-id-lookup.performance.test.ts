@@ -37,7 +37,7 @@ const REPO: Repo = {
   kind: 'git'
 }
 
-const SSH_HOST: ExecutionHostId = 'ssh:remote-box'
+const REMOTE_HOST: ExecutionHostId = 'runtime:remote-box'
 
 function makeCheckouts(count: number): GitWorktreeInfo[] {
   return Array.from({ length: count }, (_, index) => ({
@@ -174,11 +174,11 @@ describe('warm-catalog explicit id selector performance contract', () => {
       // Duplicate exact id on a second host plus a host-scoped normalized alias.
       const sharedId = `${REPO.id}::/repos/app/wt-${count - 1}`
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal row shape for host-scoped ambiguity test.
-      const sshDuplicate = { id: sharedId, hostId: SSH_HOST } as unknown as ResolvedWorktree
+      const sshDuplicate = { id: sharedId, hostId: REMOTE_HOST } as unknown as ResolvedWorktree
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal row shape for host-scoped normalized alias test.
       const sshAlias = {
         id: `${REPO.id}::/repos/app/wt-0/`,
-        hostId: SSH_HOST
+        hostId: REMOTE_HOST
       } as unknown as ResolvedWorktree
       worktrees.push(sshDuplicate, sshAlias)
 
@@ -204,12 +204,12 @@ describe('warm-catalog explicit id selector performance contract', () => {
 
       // Unscoped duplicate id returns both hosts (triggering selector_ambiguous); host-scoped picks one.
       expect(cache.matchById(snapshot.worktrees, sharedId)).toHaveLength(2)
-      expect(cache.matchById(snapshot.worktrees, sharedId, SSH_HOST)).toEqual([sshDuplicate])
+      expect(cache.matchById(snapshot.worktrees, sharedId, REMOTE_HOST)).toEqual([sshDuplicate])
 
       // Exact match on local host must not hide a normalized alias on the required SSH host.
-      expect(cache.matchById(snapshot.worktrees, `${REPO.id}::/repos/app/wt-0`, SSH_HOST)).toEqual([
-        sshAlias
-      ])
+      expect(
+        cache.matchById(snapshot.worktrees, `${REPO.id}::/repos/app/wt-0`, REMOTE_HOST)
+      ).toEqual([sshAlias])
 
       // Unrelated array reference returns null so callers safely fall back.
       expect(cache.matchById([...snapshot.worktrees], sharedId)).toBeNull()
@@ -220,7 +220,7 @@ describe('warm-catalog explicit id selector performance contract', () => {
     const localRepo = REPO
     const sshRepo: Repo = {
       ...REPO,
-      executionHostId: SSH_HOST,
+      executionHostId: REMOTE_HOST,
       connectionId: 'remote-box'
     }
     const sharedPath = '/repos/app/wt-shared'
@@ -245,7 +245,7 @@ describe('warm-catalog explicit id selector performance contract', () => {
         getRepo: (id) => (id === REPO.id ? localRepo : undefined),
         setWorktreeMeta: (_id, patch) => makeWorktreeMeta(patch),
         getAllWorktreeMeta: () => ({
-          [sharedId]: makeWorktreeMeta({ displayName: 'shared', hostId: SSH_HOST })
+          [sharedId]: makeWorktreeMeta({ displayName: 'shared', hostId: REMOTE_HOST })
         }),
         getWorktreeMeta: () => undefined
       })
@@ -274,7 +274,7 @@ describe('warm-catalog explicit id selector performance contract', () => {
           getAllWorktreeMeta: () => ({}),
           getWorktreeMeta: (id) =>
             id === offlineSshId
-              ? makeWorktreeMeta({ displayName: 'offline-ssh', hostId: SSH_HOST })
+              ? makeWorktreeMeta({ displayName: 'offline-remote', hostId: REMOTE_HOST })
               : undefined
         })
       )

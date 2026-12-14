@@ -10,7 +10,6 @@ import {
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { isQuietGitControlFlowExit } from '../../command-runner/host-routing/git-command-resolution'
-import { routeLocalGitOptions } from '../../command-runner/host-routing/local-git-runtime-route'
 import { gitOptionalLocksDisabledEnv } from '../../command-runner/git-environment/git-process-env'
 import { gitRuntimeOptionsKey } from '../git-runtime-options-cache-key'
 import { iterateNulDelimitedFields } from '../../../../shared/git/commands/nul-delimited-fields'
@@ -180,7 +179,7 @@ export async function listSubmodulePaths(
     const cacheGeneration = submodulePathsCacheGeneration
     let paths: string[] = []
     let shouldCache = false
-    const routed = routeLocalGitOptions(gitOptionsForWorktree(worktreePath, sharedOptions))
+    const routed = gitOptionsForWorktree(worktreePath, sharedOptions)
     const usesWsl = Boolean(routed.wslDistro || wslDistroForCommand(worktreePath))
     const hostWorktreePath = usesWsl ? null : resolveWorktreeHostPath(worktreePath, sharedOptions)
     let missingGitmodules = false

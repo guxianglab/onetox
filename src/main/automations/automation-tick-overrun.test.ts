@@ -51,7 +51,7 @@ describe('a scheduler pass that outlasts the tick', () => {
       const automation = store.createAutomation({
         name: 'Every minute',
         prompt: 'Check',
-        agentId: 'claude',
+        agentId: 'opencode',
         projectId: 'r1',
         workspaceMode: 'existing',
         workspaceId: 'r1::wt1',

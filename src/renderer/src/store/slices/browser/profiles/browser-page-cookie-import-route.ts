@@ -3,12 +3,11 @@ import type { BrowserClientHostCookieImportArgs } from '../../../../../../shared
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { BrowserPageCookieImportRoute } from '../browser-slice-contract'
 
-/** The host a page's own import fills; null for a Settings import, which follows the Settings host. */
+/** The host a page's own import fills; null for a Settings import, which follows the Settings host. Ssh page routes are refused by callers before this runs. */
 export function pageCookieImportHostId(
   pageRoute: BrowserPageCookieImportRoute | null | undefined
 ): ExecutionHostId | null {
@@ -18,9 +17,7 @@ export function pageCookieImportHostId(
   if (pageRoute.kind === 'client-host') {
     return toRuntimeExecutionHostId(pageRoute.environmentId)
   }
-  return pageRoute.kind === 'ssh'
-    ? toSshExecutionHostId(pageRoute.sshTargetId)
-    : LOCAL_EXECUTION_HOST_ID
+  return LOCAL_EXECUTION_HOST_ID
 }
 
 /** Main finds a page's jar from the page; a server profile's id names no profile here, so its metadata rides along. */

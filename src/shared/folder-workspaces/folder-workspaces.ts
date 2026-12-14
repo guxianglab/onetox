@@ -8,6 +8,10 @@ import { normalizeWorkspaceCreatorProvenance } from '../workspace/identity/works
 import { getWorkspaceAttachments } from '../workspace-attachments/workspace-attachments'
 import { isSmartTier } from '../sidebar-list/sorting/sort-stamps'
 import { normalizeOrcadRetainedMarker } from '../remote-runtime/orcad-lifecycle/orcad-retained-marker'
+import {
+  parseSshExecutionHostTargetId,
+  UNRESOLVED_OWNER_HOST_ID
+} from '../execution-host/execution-host'
 import type { WorkspaceBotOwner } from '../worktree/types'
 
 function normalizeWorkspaceBotOwner(value: unknown): WorkspaceBotOwner | undefined {
@@ -89,7 +93,15 @@ export function normalizeFolderWorkspaces(
     const orcadRetained = normalizeOrcadRetainedMarker(raw.orcadRetained)
     seen.add(raw.id)
     // Do not persist fetch-time executionHostId: it may name an unowned runtime authority and lacks a generation fence.
-    // connectionId is the durable pin main projects from.
+    // connectionId is the durable pin main projects from. A legacy `ssh:<target>` host spelling is different: this
+    // build never serves it, so the ownership survives only pinned to the never-routable unresolved-owner sentinel —
+    // dropping it instead would load an SSH-only folder workspace as local and let a same-named local directory
+    // pass its path checks. The sentinel itself is kept idempotently: it is what a legacy row is rewritten to on
+    // first load, and re-normalization (save → reload, repeated loads) must keep that unrouteable ownership instead
+    // of degrading it back to a local directory.
+    const storedHostId = typeof raw.executionHostId === 'string' ? raw.executionHostId : null
+    const legacySshHostId = parseSshExecutionHostTargetId(storedHostId)
+    const persistedUnresolvedOwner = storedHostId === UNRESOLVED_OWNER_HOST_ID
     workspaces.push({
       id: raw.id,
       projectGroupId: raw.projectGroupId,
@@ -106,6 +118,9 @@ export function normalizeFolderWorkspaces(
           : raw.connectionId === null
             ? null
             : (group?.connectionId ?? null),
+      ...(legacySshHostId || persistedUnresolvedOwner
+        ? { executionHostId: UNRESOLVED_OWNER_HOST_ID }
+        : {}),
       ...(creatorProvenance ? { creatorProvenance } : {}),
       ...(botOwner ? { botOwner } : {}),
       linkedTask,

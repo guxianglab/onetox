@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
-import { assertWslMoveRepoWritable } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 type RuntimeRepositorySparsePresetDependencies = {
   getStore: () => RuntimeStore | null
@@ -26,7 +25,6 @@ export class RuntimeRepositorySparsePresets {
       throw new Error('runtime_unavailable')
     }
     const repo = await this.deps.resolveRepo(repoSelector)
-    assertWslMoveRepoWritable(store, repo)
     const { normalizeSparsePresetDirectories, normalizeSparsePresetName } =
       await import('../../ipc/repos/sparse-preset-validation')
     const name = normalizeSparsePresetName(args.name)
@@ -51,7 +49,6 @@ export class RuntimeRepositorySparsePresets {
       throw new Error('runtime_unavailable')
     }
     const repo = await this.deps.resolveRepo(repoSelector)
-    assertWslMoveRepoWritable(store, repo)
     store.removeSparsePreset(repo.id, presetId)
   }
 }

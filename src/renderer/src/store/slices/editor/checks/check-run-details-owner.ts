@@ -209,12 +209,7 @@ export function findCheckRunDetailsOwner(
   const runtime = tabRoute && runtimeOf(tabRoute)
   for (const row of rows) {
     const selectedRepo = runtime
-      ? findIndexedReviewRepository(
-          state.repos,
-          row.repoId,
-          toRuntimeExecutionHostId(runtime),
-          parseExecutionHostId(row.hostId)?.kind === 'ssh' ? row.hostId : undefined
-        )
+      ? findIndexedReviewRepository(state.repos, row.repoId, toRuntimeExecutionHostId(runtime))
       : undefined
     if (runtime && !selectedRepo) {
       continue

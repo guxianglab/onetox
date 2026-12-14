@@ -87,33 +87,11 @@ export function applyAgentWorkspaceTrustToSpawn(
   }
   return applyAgentWorkspaceTrust(preset, workspacePath, {
     env: args.env,
-    claudeAuth: args.claudeAuth,
     wslDistro: args.wslDistro,
-    connectionId: args.connectionId,
-    codexHome: args.codexHome
+    connectionId: args.connectionId
   }).then((fields) => {
     if (fields.agentWorkspaceTrust) {
       args.spawnOptions.agentWorkspaceTrust = fields.agentWorkspaceTrust
     }
-  })
-}
-
-/** Read-only Codex chats need explicit folder trust to load .codex config. */
-export async function applyStructuredCodexWorkspaceTrust(args: {
-  workspacePath: string
-  launchEnv: Record<string, string | undefined>
-  codexHome: string
-  settings: AgentWorkspaceTrustSetting
-  repoDecision: AgentWorkspaceTrustDecision | undefined
-}): Promise<void> {
-  if (!shouldPreTrustAgentWorkspace(args.settings?.agentWorkspaceTrustEnabled, args.repoDecision)) {
-    return
-  }
-  await applyAgentWorkspaceTrust('codex', args.workspacePath, {
-    env: args.launchEnv,
-    claudeAuth: null,
-    wslDistro: null,
-    connectionId: null,
-    codexHome: args.codexHome
   })
 }

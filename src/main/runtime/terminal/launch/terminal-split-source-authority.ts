@@ -3,15 +3,6 @@ import { OrcaRuntimeWithSplitPaneInMain } from './terminal-split-in-main'
 import { resolveTerminalSessionWorktreeId } from '../../workspaces/catalog/runtime-worktree-path-identity'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { terminalLayoutContainsLeaf } from '../../../../shared/workspace-session/workspace-session-pane-ownership'
-import type {
-  AgentTeamsTmuxCompatRequest,
-  AgentTeamsTmuxCompatResponse
-} from '../agent-teams/claude-agent-teams-types'
-import {
-  ensureClaudeAgentTeamsShimDir,
-  resolveClaudeAgentTeamsShimBin
-} from './claude-agent-teams-shim-env'
-import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/environment'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { splitPanePendingError } from './terminal-split-retry'
 import {
@@ -124,70 +115,25 @@ export abstract class OrcaRuntimeWithResolveTerminalSplitSourceAuthority extends
     }
   }
 
-  async handleAgentTeamsTmuxCompat(
-    request: AgentTeamsTmuxCompatRequest
-  ): Promise<AgentTeamsTmuxCompatResponse> {
-    return await this.claudeAgentTeams.handleTmuxCompat(request, {
-      splitTerminal: (handle, opts) => this.splitTerminal(handle, opts),
-      allocateTerminalHandle: () => this.createPreAllocatedTerminalHandle(),
-      readTerminal: (handle, opts) => this.readTerminal(handle, opts),
-      sendTerminal: (handle, action, options) => this.sendTerminal(handle, action, options),
-      focusTerminal: (handle) => this.focusTerminal(handle),
-      closeTerminal: (handle) => this.closeTerminal(handle),
-      showTerminal: (handle) => this.showTerminal(handle)
-    })
-  }
-
-  async prepareClaudeAgentTeamsLeader(args: {
+  async prepareClaudeAgentTeamsLeader(_args: {
     paneKey: string
     baseEnv?: Record<string, string>
     prepareAuth?: boolean
   }): Promise<{ env: Record<string, string> }> {
-    const handle = this.getTerminalHandleForPaneKey(args.paneKey)
-    if (!handle) {
-      throw new Error('claude_agent_teams_requires_orca_terminal')
-    }
-    return await this.prepareClaudeAgentTeamsLeaderForHandle({
-      handle,
-      baseEnv: args.baseEnv,
-      prepareAuth: args.prepareAuth
-    })
+    return { env: {} }
   }
 
-  async prepareClaudeAgentTeamsLeaderForHandle(args: {
+  async prepareClaudeAgentTeamsLeaderForHandle(_args: {
     handle: string
     baseEnv?: Record<string, string>
     prepareAuth?: boolean
   }): Promise<{ env: Record<string, string>; envToDelete?: string[] }> {
-    const baseEnv = {
-      ...process.env,
-      ...args.baseEnv
-    }
-    const auth = args.prepareAuth && this.prepareClaudeAuth ? await this.prepareClaudeAuth() : null
-    if (auth) {
-      applyClaudeEnvPatch(baseEnv, auth.envPatch)
-    }
-    const shimDir = await ensureClaudeAgentTeamsShimDir()
-    const shimBin = resolveClaudeAgentTeamsShimBin(baseEnv)
-    const launch = this.claudeAgentTeams.createLaunchEnv({
-      leaderHandle: args.handle,
-      baseEnv,
-      shimDir,
-      shimBin
-    })
-    const env = auth ? { ...auth.envPatch, ...launch.env } : launch.env
-    return { env }
+    return { env: {} }
   }
 
-  shareClaudeAgentTeamsLeadMcpEnv(leadEnv: Readonly<Record<string, string>>): void {
-    this.claudeAgentTeams.shareLeadMcpRelayEnv(leadEnv)
-  }
+  shareClaudeAgentTeamsLeadMcpEnv(_leadEnv: Readonly<Record<string, string>>): void {}
 
-  // Why: a leader handle that never binds to a PTY (lost pane race) has no exit
-  // or close path to evict its team, so the abandoning caller must release it.
-  releaseClaudeAgentTeamsLeaderForHandle(handle: string): void {
-    this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
-  }
+  releaseClaudeAgentTeamsLeaderForHandle(_handle: string): void {}
 
   /** Give panes one deadline to appear and a longer deadline to bind once starting; never infer closure from absence. */
   protected waitForLeafInTab(

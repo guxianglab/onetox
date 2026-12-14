@@ -7,7 +7,6 @@ import {
   takePendingPRCommentAiAck
 } from '../comments/pr-comments-ai-launch-ack'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
-import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
 import type { ChecksPanelPollingState } from '../refresh/use-checks-panel-polling'
 import { buildSnapshottedThreadResolver } from '../comments/pr-comment-snapshotted-thread-resolver'
 import { markPRCommentThreadResolved } from '@/lib/source-control/review/comments/pr-comment-thread-resolution'
@@ -16,7 +15,6 @@ import { clearPRCommentsListSelection } from '../comments/pr-comments-list-selec
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ChecksAgentComposerState } from '../panel/panel-state-types'
-import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 type ChecksPanelAiAcknowledgementInput = Pick<
   ChecksPanelControllerState,
@@ -24,13 +22,11 @@ type ChecksPanelAiAcknowledgementInput = Pick<
   | 'claimedCommentResolutionRef'
   | 'commentsSelectionClearTokenRef'
   | 'pendingCommentResolutionRef'
-  | 'resolveReviewThread'
   | 'setCommentResolutionAckBusyNow'
   | 'setComments'
   | 'setCommentsSelectionClearRequest'
   | 'commentResolutionLaunchAcceptedRef'
 > &
-  Pick<ChecksPanelReviewDataState, 'fetchComments'> &
   Pick<ChecksPanelPollingState, 'fetchGitLabDetails'>
 
 export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgementInput) {
@@ -39,10 +35,8 @@ export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgem
     asyncResultKeyRef,
     claimedCommentResolutionRef,
     commentsSelectionClearTokenRef,
-    fetchComments,
     fetchGitLabDetails,
     pendingCommentResolutionRef,
-    resolveReviewThread,
     setCommentResolutionAckBusyNow,
     setComments,
     setCommentsSelectionClearRequest,
@@ -60,16 +54,9 @@ export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgem
     [commentsSelectionClearTokenRef, setCommentsSelectionClearRequest]
   )
 
-  const refreshCommentsAfterBulkResolve = useCallback(
-    async (provider: ChecksPanelReview['provider']): Promise<void> => {
-      if (provider === 'gitlab') {
-        await fetchGitLabDetails({ commitAsCurrent: true })
-        return
-      }
-      await fetchComments({ force: true, userRefresh: true })
-    },
-    [fetchComments, fetchGitLabDetails]
-  )
+  const refreshCommentsAfterBulkResolve = useCallback(async (): Promise<void> => {
+    await fetchGitLabDetails({ commitAsCurrent: true })
+  }, [fetchGitLabDetails])
 
   const refreshCommentsRef = useRef(refreshCommentsAfterBulkResolve)
   useLayoutEffect(() => {
@@ -87,9 +74,7 @@ export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgem
       let lastHostError: string | undefined
       const resolveSnapshottedThread = buildSnapshottedThreadResolver({
         provider: resolution.provider,
-        githubResolveTarget: resolution.githubResolveTarget,
         gitlabTarget: resolution.gitlabTarget,
-        resolveReviewThread,
         resolveGitLabDiscussion: resolveGitLabMRDiscussionForChecks,
         isPanelStillOnLaunchReview,
         onResolvedOptimistically: (threadId) => {
@@ -111,7 +96,7 @@ export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgem
       })
 
       if (isPanelStillOnLaunchReview()) {
-        await refreshCommentsRef.current(resolution.provider)
+        await refreshCommentsRef.current()
       }
 
       if (counts.failed > 0) {
@@ -138,7 +123,7 @@ export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgem
           : translate('auto.components.right.sidebar.ChecksPanel.6f2a8d13b4', 'Started the agent.')
       )
     },
-    [clearSentCommentSelection, resolveReviewThread, setComments, asyncResultKeyRef]
+    [clearSentCommentSelection, setComments, asyncResultKeyRef]
   )
 
   const commentLaunchCallbacks = (

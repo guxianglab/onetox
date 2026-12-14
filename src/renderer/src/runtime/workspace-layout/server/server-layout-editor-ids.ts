@@ -47,9 +47,7 @@ export function desktopEditorFile(
   if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
     return file
   }
-  // The server's SSH target names a host of the server's, never one of this desktop's.
-  const { externalSshTargetId: _serverTarget, ...rest } = file
-  return { ...rest, runtimeEnvironmentId: environmentId }
+  return { ...file, runtimeEnvironmentId: environmentId }
 }
 
 export function desktopEditorViewFile(
@@ -59,8 +57,7 @@ export function desktopEditorViewFile(
   if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
     return file
   }
-  const { externalSshTargetId: _serverTarget, ...rest } = file
-  return { ...rest, runtimeEnvironmentId: environmentId }
+  return { ...file, runtimeEnvironmentId: environmentId }
 }
 
 /** A desktop editor file id as the server knows it: its own file, owned by no environment; unchanged

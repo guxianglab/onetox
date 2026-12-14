@@ -5,7 +5,7 @@ import type {
   ConnectorActsFor,
   ConnectorTurnFor,
   ConnectorTurnOrigin
-} from '../../shared/connectors/connector-cloud-contract'
+} from '../../shared/connectors/external-conversation-turn-types'
 import type { EndedChatTurn } from './external-conversation-ended-turn'
 import { typedOnAnotherDevice } from '../bots/bot-typed-in-orca'
 import { promptRaisedBy } from './external-conversation-prompt-audience'

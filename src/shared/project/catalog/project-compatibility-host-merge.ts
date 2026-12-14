@@ -4,7 +4,7 @@ import { reconcileCatalogRows } from '../../collections/catalog-row-reconcile'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId
+  parseSshExecutionHostTargetId
 } from '../../execution-host/execution-host'
 import {
   type ProjectCatalogRows,
@@ -143,9 +143,11 @@ export function mergeFetchedProjectCompatibilityForHost({
     if (hostId !== LOCAL_EXECUTION_HOST_ID) {
       return setup.hostId === hostId
     }
-    const owner = parseExecutionHostId(setup.hostId)
-    // Why: desktop persistence owns local and direct-SSH setups; runtime setups stay authoritative on their remote Orca server.
-    return setup.hostId === LOCAL_EXECUTION_HOST_ID || owner?.kind === 'ssh'
+    // Legacy `ssh:` host spellings (the removed host variant) stay desktop-owned like local rows.
+    return (
+      setup.hostId === LOCAL_EXECUTION_HOST_ID ||
+      parseSshExecutionHostTargetId(setup.hostId) !== null
+    )
   }
   const fetchedSetupsForHost = fetched.projectHostSetups.filter(setupBelongsToFetchedCatalog)
   const preservedSetups = previous.projectHostSetups.filter(

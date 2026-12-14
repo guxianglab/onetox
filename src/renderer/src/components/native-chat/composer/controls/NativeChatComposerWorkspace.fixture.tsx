@@ -21,7 +21,7 @@ function workspaceFixture({
 }: {
   branch?: string
   width?: number
-  hostId?: 'local' | `runtime:${string}` | `ssh:${string}`
+  hostId?: 'local' | `runtime:${string}`
   folder?: boolean
   checkout?: string
   expectedCheckout?: string
@@ -278,7 +278,7 @@ export const largeTextLongBranch = workspaceFixture({
   machineName: 'Brennans-development-machine-with-a-long-name'
 })
 export const remoteBranch = workspaceFixture({ hostId: 'runtime:preview-server' })
-export const sshBranch = workspaceFixture({ hostId: 'ssh:preview-server' })
+export const sshBranch = workspaceFixture({ hostId: 'runtime:preview-ssh-server' })
 export const detachedCommit = workspaceFixture({ branch: '' })
 export const folderWorkspace = workspaceFixture({ folder: true, width: 320 })
 export const narrowLongFolder = workspaceFixture({

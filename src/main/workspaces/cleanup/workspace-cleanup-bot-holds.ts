@@ -1,6 +1,6 @@
 // Fail-closed bot workspace provenance, safety holds, and lossless qualification.
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+import type { PRInfo } from '../../../shared/source-control/hosted-review/pull-request-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import {

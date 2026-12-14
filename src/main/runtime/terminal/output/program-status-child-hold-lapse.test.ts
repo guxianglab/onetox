@@ -13,7 +13,7 @@ afterEach(() => {
 it('marks the done a lease tick settles from an unrefreshed child hold as a lapse', async () => {
   vi.useFakeTimers()
   const events: RuntimeTerminalAgentStatusEvent[] = []
-  const runtime = new OrcaRuntimeService(null, undefined, {
+  const runtime = new OrcaRuntimeService(null, {
     onTerminalAgentStatus: (event) => events.push(event)
   })
   runtime.setPtyController({

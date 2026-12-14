@@ -40,7 +40,7 @@ import {
   type PluginListFilter
 } from './plugin-list-filter'
 import { PluginDetailPage } from '../page/PluginDetailPage'
-import { useOrcaVersion, type PluginPageNavigation } from '../state/use-plugin-page-navigation'
+import type { PluginPageNavigation } from '../state/use-plugin-page-navigation'
 import type { PluginLogsState } from '../state/use-plugin-logs'
 import { visibleWithOverflow } from '../../../../../shared/list-overflow'
 
@@ -134,7 +134,9 @@ export function PluginManager({
     isFromInstallLink
   })
   const prefetch = usePluginHoverPrefetch(catalog.fetchPreview)
-  const orcaVersion = useOrcaVersion()
+  // Why: the auto-updater that exposed the app version was removed, so the host version is unknown
+  // to the renderer and the "Needs Orca X" gates never fire.
+  const orcaVersion = null
   const entries = usePluginManagerEntries(
     plugins,
     catalog.listings,

@@ -1,6 +1,5 @@
 import { useCallback, useRef, type RefObject } from 'react'
 import { browseRuntimeServerDirectory } from '@/runtime/files/reads/runtime-server-directory-browser'
-import { browseRuntimeSshDirectory } from '@/runtime/hosts/ssh/runtime-ssh-target-management'
 import type { DirEntry } from './remote-file-browser-entry-actions'
 import type { FilesystemPathFlavor } from '../../../../../shared/file-access/filesystem-path-flavor'
 
@@ -18,7 +17,6 @@ export type RemoteFileBrowserListing = {
 }
 
 export function useRemoteFileBrowserListing(
-  targetId: string | undefined,
   runtimeEnvironmentId: string | undefined
 ): RemoteFileBrowserListing {
   // Cache listings per picker so repeated segment resolution can reuse successful remote reads.
@@ -32,16 +30,10 @@ export function useRemoteFileBrowserListing(
       if (cached) {
         return cached
       }
-      // Why: with both set, the target is the server's own SSH host and only the server dials it.
-      const result =
-        targetId && runtimeEnvironmentId
-          ? await browseRuntimeSshDirectory(runtimeEnvironmentId, targetId, dirPath)
-          : targetId
-            ? await window.api.ssh.browseDir({ targetId, dirPath })
-            : await browseRuntimeServerDirectory(
-                requireRuntimeEnvironmentId(runtimeEnvironmentId),
-                dirPath
-              )
+      const result = await browseRuntimeServerDirectory(
+        requireRuntimeEnvironmentId(runtimeEnvironmentId),
+        dirPath
+      )
       listingCacheRef.current.set(result.resolvedPath, result)
       // Cache requested aliases too so repeated home/relative requests reuse the resolved listing.
       if (dirPath !== result.resolvedPath) {
@@ -49,7 +41,7 @@ export function useRemoteFileBrowserListing(
       }
       return result
     },
-    [runtimeEnvironmentId, targetId]
+    [runtimeEnvironmentId]
   )
 
   return { fetchListing, homePathRef }

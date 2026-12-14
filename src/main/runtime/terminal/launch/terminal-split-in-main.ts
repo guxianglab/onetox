@@ -20,7 +20,6 @@ import type { TerminalCreateOptions } from './terminal-create-options'
 import { applyRemoteViewerLaunchEnv } from './remote-viewer-launch-env'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { teammateTerminalStart } from '../../session-tabs/person/teammate-workspace-surfaces'
-import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 
 // Allows a cold macOS lsof; past it the split starts in its fallback cwd.
@@ -144,10 +143,8 @@ export abstract class OrcaRuntimeWithSplitPaneInMain extends OrcaRuntimeWithSpli
       return this.keepSplitThatCannotStart(source, opts, new Error('runtime_unavailable'))
     }
     // Written into its parent's partition; the terminal runs where the workspace launches, as before.
-    const tabHost = parseExecutionHostId(
-      this.getWorkspaceSessionHostIdsForTab(source.worktreeId, source.tabId)[0]
-    )
-    const connectionId = tabHost?.kind === 'ssh' ? tabHost.targetId : null
+    // The removed `ssh:` host spelling no longer names a relayed connection, so splits spawn local.
+    const connectionId: string | null = null
     const preAllocatedHandle = opts.preAllocatedHandle ?? this.createPreAllocatedTerminalHandle()
     const launch: { workspace?: TerminalWorkspaceLaunchScope } = {}
     // Main writes the pane, and its frame draws it starting, before the slow launch and cwd lookups.

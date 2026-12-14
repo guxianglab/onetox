@@ -1,4 +1,3 @@
-import { resolveTerminalTitlePolicyAgentType } from '../../../../shared/agent-status/title/terminal-title-agent-type'
 import { isAntigravityIdleComposerBody } from '../../../../shared/terminal/input/antigravity-composer'
 import { hasAntigravityPermissionDialog } from './antigravity-permission-prompt'
 import type { RuledScreen } from './screen-input-veto'
@@ -177,12 +176,11 @@ export function detectAntigravityAnnouncementBlockedReason(
  *  pane pays the screen read only once its title or tail points at agy, never per streamed chunk. */
 export function detectPaneAntigravityAnnouncement(
   agent: 'antigravity' | null,
-  title: string | null | undefined,
+  _title: string | null | undefined,
   readScreen: () => readonly string[] | null,
   tail: string
 ): 'agent-startup-menu-prompt' | null {
-  const identified =
-    agent !== null || (!!title && resolveTerminalTitlePolicyAgentType(title) === 'antigravity')
+  const identified = agent !== null
   if (!identified && findAntigravityAnnouncementBannerIndex(tail.toLowerCase()) === null) {
     return null
   }

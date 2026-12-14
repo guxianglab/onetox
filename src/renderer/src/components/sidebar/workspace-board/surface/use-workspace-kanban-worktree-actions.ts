@@ -26,8 +26,6 @@ export function useWorkspaceKanbanWorktreeActions(args: {
   boardDragGroups: readonly WorktreeDragGroup[]
   laneFullWorktreeIds: ReadonlyMap<string, readonly string[]>
   laneViews: ReadonlyMap<string, LaneView>
-  /** Host identities of the cards whose status changed. */
-  maybeSyncTaskStatuses: (worktreeKeys: readonly string[], status: WorkspaceStatus) => void
   sortBy: ReturnType<typeof useAppStore.getState>['sortBy']
   updateWorktreeMeta: ReturnType<typeof useAppStore.getState>['updateWorktreeMeta']
   updateWorktreesMeta: ReturnType<typeof useAppStore.getState>['updateWorktreesMeta']
@@ -70,7 +68,6 @@ export function useWorkspaceKanbanWorktreeActions(args: {
         { workspaceStatus: status },
         { executionHostId: current.hostId ?? 'local' }
       )
-      args.maybeSyncTaskStatuses([getWorktreeHostIdentity(current)], status)
     },
     [args]
   )
@@ -95,7 +92,6 @@ export function useWorkspaceKanbanWorktreeActions(args: {
       }
       recordInteraction()
       void args.updateWorktreesMeta(updates)
-      args.maybeSyncTaskStatuses(changedKeys, status)
     },
     [args]
   )
@@ -169,7 +165,6 @@ export function useWorkspaceKanbanWorktreeActions(args: {
       }
       recordInteraction()
       void args.updateWorktreesMeta(changed)
-      args.maybeSyncTaskStatuses(worktreeKeys, drop.status)
     },
     [args, shouldWriteDropManualOrder]
   )

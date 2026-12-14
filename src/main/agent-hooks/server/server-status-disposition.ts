@@ -1,9 +1,5 @@
 import { createHash } from 'node:crypto'
 
-import {
-  needsHookRootEvidence,
-  readHookProcessVerdict
-} from '../../../shared/agent-hook-listener/presence/agent-hook-owner-presence'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
 import type { AgentType } from '../../../shared/agent-status/contracts/agent-status-types'
@@ -23,9 +19,9 @@ import type {
   RetiredPaneAlias,
   RetiredPaneFence
 } from './server-types'
-import { AgentHookServerCodexQuestionSkip } from './server-codex-question-skip'
+import { AgentHookServerStatusInference } from './server-status-inference'
 
-export abstract class AgentHookServerStatusDisposition extends AgentHookServerCodexQuestionSkip {
+export abstract class AgentHookServerStatusDisposition extends AgentHookServerStatusInference {
   protected markTabClosedForAgentStatus(tabId: string): void {
     // Refresh insertion order so only the oldest closed tabs are evicted.
     this.closedAgentStatusTabIds.delete(tabId)
@@ -75,21 +71,11 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerCo
     }
   ): { disposition: 'accept' | 'restart' | 'suppress'; liftRestartTokenFence?: () => void } {
     let liftRestartTokenFence: (() => void) | undefined
-    const claudeLive =
-      event.source === 'claude' &&
-      event.payloadAgentType === 'claude' &&
-      event.agentPresence?.ended !== true
-    const processRooted =
-      claudeLive &&
-      event.remoteRooted === true &&
-      event.agentPresence?.agent === 'claude' &&
-      needsHookRootEvidence(event.shownRow, event.agentPresence.process)
     const disposition = this.getAgentStatusDisposition(paneKey, {
       ...event,
-      localProcess: claudeLive && event.isLocal === true ? event.agentPresence?.process : undefined,
-      processRooted,
-      rootEvidenceUnavailable:
-        claudeLive && event.isLocal === true && event.rootEvidenceUnavailable === true,
+      localProcess: undefined,
+      processRooted: false,
+      rootEvidenceUnavailable: false,
       onDeferTokenlessFenceLift: (lift) => {
         liftRestartTokenFence = lift
       }
@@ -132,35 +118,10 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerCo
     ) {
       return 'suppress'
     }
-    const retirementFence = this.retiredPaneFencesByKey.get(ownerPaneKey)
-    if (
-      paneRetired &&
-      event?.source === 'omp' &&
-      retirementFence?.aliases.some(
-        ({ physicalPaneKey, entry }) =>
-          this.retiredPaneFencesByKey.get(physicalPaneKey) !== retirementFence ||
-          this.retiredPaneFencesByKey.get(entry.stablePaneKey) !== retirementFence
-      )
-    ) {
-      return 'suppress'
-    }
     if (!paneRetired) {
       const tokenFence = this.restartedStatusLaunchTokenHashByPaneKey.get(ownerPaneKey)
-      const canLiftTokenlessFence =
-        tokenFence !== undefined &&
-        !tokenFence.allowRetainedOwner &&
-        event?.source === 'claude' &&
-        event.isReplay !== true &&
-        !event.launchToken?.trim() &&
-        event.onDeferTokenlessFenceLift !== undefined
-      const processRooted =
-        canLiftTokenlessFence &&
-        (event.processRooted === true ||
-          (event.localProcess !== undefined &&
-            readHookProcessVerdict(this.state, this.state.lastStatusByPaneKey.get(ownerPaneKey), {
-              paneKey: ownerPaneKey,
-              process: event.localProcess
-            }) === 'root'))
+      const canLiftTokenlessFence = false
+      const processRooted = false
       // Live SessionStart re-fences a deferred retirement; recurring prompts could revive a stale owner.
       if (
         event?.hookEventName === 'SessionStart' &&
@@ -216,9 +177,9 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerCo
             ? // Older relays omit source; retain their literal boundary fallback.
               event?.hookEventName === 'UserPromptSubmit' || event?.hookEventName === 'SessionStart'
             : false
-    // OpenCode MessagePart carries mid-session prompts; mimo-code has no SessionStart.
+    // OpenCode MessagePart carries mid-session prompts.
     const freshOpenCodeFamilyPrompt =
-      (event?.source === 'opencode' || event?.source === 'mimo-code') &&
+      event?.source === 'opencode' &&
       event.hookEventName === 'MessagePart' &&
       event.hasExplicitPrompt === true
     // Fence the revived status by launch token without restoring retired orchestration authority.

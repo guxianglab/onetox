@@ -1,11 +1,9 @@
 import React from 'react'
 import { Loader2, Lock } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
-import { useAppStore } from '@/store'
 import {
   canQueueWorkspaceCleanupCandidate,
   type WorkspaceCleanupCandidate
@@ -33,7 +31,6 @@ import {
 import { getReviewTooltip } from './workspace-cleanup-review-labels'
 import type { WorkspaceCleanupFailure } from '@/store/slices/workspace-cleanup/workspace-cleanup-removal'
 import { WorkspaceCleanupRetryButton } from '../removal/workspace-cleanup-retry-button'
-import { canForgetWorkspaceCleanupCandidateLocally } from '../removal/workspace-cleanup-forget-eligibility'
 
 export type WorkspaceCleanupDeletionPhase = 'deleting' | 'queued'
 
@@ -62,7 +59,6 @@ type CandidateRowProps = {
   onIgnore: (candidate: WorkspaceCleanupCandidate) => void
   onRestore: (candidate: WorkspaceCleanupCandidate) => void
   onRemove: (candidate: WorkspaceCleanupCandidate) => void
-  onForgetLocally?: (candidate: WorkspaceCleanupCandidate) => void
   onDeleteAnyway?: (candidate: WorkspaceCleanupCandidate) => void
   onToggleExpanded: (identity: string) => void
   onToggleSelected: (identity: string) => void
@@ -89,7 +85,6 @@ export const CandidateRow = React.memo(function CandidateRow({
   onIgnore,
   onRestore,
   onRemove,
-  onForgetLocally,
   onDeleteAnyway,
   onToggleExpanded,
   onToggleSelected,
@@ -110,26 +105,16 @@ export const CandidateRow = React.memo(function CandidateRow({
   const candidateAccessibleName = getWorkspaceCleanupCandidateAccessibleName(candidate, t)
   const hostLabel = getWorkspaceCleanupCandidateHostLabel(candidate, t)
   const isLocalHost = getWorkspaceCleanupCandidateHostId(candidate) === LOCAL_EXECUTION_HOST_ID
-  const isSshDisconnected = candidate.blockers.includes('ssh-disconnected')
-  const forgettable = useAppStore((s) =>
-    isSshDisconnected ? canForgetWorkspaceCleanupCandidateLocally(candidate, s) : false
-  )
-  const notice = getWorkspaceCleanupRowNotice(candidate, group, t, forgettable)
+  const notice = getWorkspaceCleanupRowNotice(candidate, group, t)
   const ignored = candidate.blockers.includes('dismissed')
   const lastActiveDetail =
     candidate.lastActivityAt === 0
-      ? candidate.blockers.includes('ssh-disconnected')
+      ? candidate.blockers.includes('git-status-error')
         ? t(
-            'components.workspace.cleanup.row.lastActiveUnknownUnreachable',
-            'Unknown · Remote host {{host}} unreachable',
-            { host: hostLabel }
+            'components.workspace.cleanup.row.lastActiveUnknownGitError',
+            'Unknown · Git status unavailable'
           )
-        : candidate.blockers.includes('git-status-error')
-          ? t(
-              'components.workspace.cleanup.row.lastActiveUnknownGitError',
-              'Unknown · Git status unavailable'
-            )
-          : t('components.workspace.cleanup.row.activityUnknownShort', 'Unknown')
+        : t('components.workspace.cleanup.row.activityUnknownShort', 'Unknown')
       : lastActivityLabel
   const extraFacts = [
     ...(reviewInfo.label && reviewInfo.title
@@ -165,7 +150,6 @@ export const CandidateRow = React.memo(function CandidateRow({
     branchSafetyDetails.length > 0 ||
     extraFacts.length > 0
   const lockReason = group === 'cannot-delete' && notice ? notice.text : null
-  const canForget = forgettable && onForgetLocally
 
   return (
     <div
@@ -289,16 +273,6 @@ export const CandidateRow = React.memo(function CandidateRow({
                   {notice.text}
                 </span>
               ) : null}
-              {canForget && group === 'cannot-delete' ? (
-                <Button variant="link" size="inline" onClick={() => onForgetLocally(candidate)}>
-                  <span className="text-xs">
-                    {t(
-                      'auto.components.sidebar.ForgetSshWorkspaceDialog.forget',
-                      'Remove from Orca'
-                    )}
-                  </span>
-                </Button>
-              ) : null}
               {ignored && !deleting ? (
                 <span className="shrink-0 text-muted-foreground">
                   {t(
@@ -350,7 +324,6 @@ export const CandidateRow = React.memo(function CandidateRow({
           lastActiveDetail={lastActiveDetail}
           extraFacts={extraFacts}
           onView={onView}
-          onForgetLocally={canForget ? onForgetLocally : undefined}
         />
       ) : null}
     </div>

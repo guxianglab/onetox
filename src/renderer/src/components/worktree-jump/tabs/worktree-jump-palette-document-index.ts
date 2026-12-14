@@ -8,7 +8,6 @@ import {
   resolvePaletteRepoForWorktree
 } from '@/lib/workspace/search/palette-repo-resolution'
 import type { PaletteDocument } from '../../../../../shared/palette-match/palette-document'
-import type { AppState } from '@/store/types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorkspacePortScanResult } from '../../../../../shared/workspace/ports/workspace-ports'
@@ -21,8 +20,6 @@ export function buildWorktreeJumpPaletteDocumentIndex({
   repoByHostIdentity,
   hostOptions,
   hostFilterActive,
-  prCache,
-  issueCache,
   workspacePortScan,
   checksReviewByWorktree
 }: {
@@ -31,8 +28,6 @@ export function buildWorktreeJumpPaletteDocumentIndex({
   repoByHostIdentity: ReadonlyMap<string, Repo>
   hostOptions: readonly SidebarHostOption[]
   hostFilterActive: boolean
-  prCache: AppState['prCache'] | null
-  issueCache: AppState['issueCache'] | null
   workspacePortScan: WorkspacePortScanResult | null
   checksReviewByWorktree: ReadonlyMap<Worktree, HostedReviewInfo | null>
 }): Map<string, PaletteDocument> {
@@ -53,8 +48,6 @@ export function buildWorktreeJumpPaletteDocumentIndex({
     {
       repoMap,
       repoMapByHostIdentity: repoByHostIdentity,
-      prCache,
-      issueCache,
       workspacePortsByWorktreeId: getWorkspacePortsByWorktreeId(workspacePortScan),
       checksReviewByWorktree,
       hostLabelByWorktreeId

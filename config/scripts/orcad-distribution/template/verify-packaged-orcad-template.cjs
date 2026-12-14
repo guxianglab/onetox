@@ -14,10 +14,15 @@ const {
   orcadTemplateTargetFilenames
 } = require('../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
 const { verifyNativeBinaryFormat } = require('../../native-build/native-binary-format.mjs')
-const {
-  COMPAT_SLOT_GLIBC_FLOOR,
-  verifyLinuxGlibcFloor
-} = require('../../native-build/linux/verify-linux-glibc-floor.cjs')
+// Enterprise hard-slim build: the linux toolchain helpers were stripped; load them only when
+// present (the linux template verification below stays unbuildable without them).
+const { COMPAT_SLOT_GLIBC_FLOOR, verifyLinuxGlibcFloor } = (() => {
+  try {
+    return require('../../native-build/linux/verify-linux-glibc-floor.cjs')
+  } catch {
+    return { COMPAT_SLOT_GLIBC_FLOOR: null, verifyLinuxGlibcFloor: null }
+  }
+})()
 const {
   isOrcadNativeBinaryArtifact,
   orcadStandaloneTemplateCommonFilenames,

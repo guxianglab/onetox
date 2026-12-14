@@ -20,10 +20,7 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { resolveQualifiedIndexedFolderWorkspace } from '@/store/folder-workspaces/folder-workspace-record-index'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import {
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 
 export function useMarkdownPreviewSourceFoundation({
   content,
@@ -108,10 +105,8 @@ export function useMarkdownPreviewSourceFoundation({
     }
     const hostId = runtimeOwnerId
       ? toRuntimeExecutionHostId(runtimeOwnerId)
-      : sourceOpenFile?.externalSshTargetId
-        ? toSshExecutionHostId(sourceOpenFile.externalSshTargetId)
-        : (sourceOpenFile?.operationProvenance?.generation.route.executionHostId ??
-          getResolvedExecutionHostIdForWorktree(s, sourceRoutingWorktreeId))
+      : (sourceOpenFile?.operationProvenance?.generation.route.executionHostId ??
+        getResolvedExecutionHostIdForWorktree(s, sourceRoutingWorktreeId))
     if (!hostId) {
       return null
     }

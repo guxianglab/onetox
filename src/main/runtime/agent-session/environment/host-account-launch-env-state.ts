@@ -37,14 +37,7 @@ export class HostAccountLaunchEnvState {
     return {
       prepareForCodexLaunch: async () =>
         (await currentHostLaunchEnv('codex'))?.terminal.CODEX_HOME ?? null,
-      prepareForClaudeLaunch: async () => {
-        const claude = (await currentHostLaunchEnv('claude'))?.claude ?? {}
-        return {
-          configDir: claude.CLAUDE_CONFIG_DIR ?? '',
-          envPatch: { ...claude },
-          provenance: 'desktop-host-launch-env'
-        }
-      }
+      prepareForClaudeLaunch: async () => ({ ...(await currentHostLaunchEnv('claude'))?.claude })
     }
   }
 

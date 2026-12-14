@@ -1,5 +1,4 @@
 import type { DaemonPtyRouterDataEvent } from '../../protocol/daemon-pty-router-events'
-import { removeDaemonListener } from '../../observability/daemon-listener-registry'
 import { emitPtyListeners } from './daemon-pty-listener-emission'
 import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import { DaemonPtySessionInventory } from './daemon-pty-session-inventory'
@@ -10,8 +9,14 @@ import type {
   PtyBackgroundStreamEvent,
   PtyWriteUnavailableEvent
 } from '../../../providers/pty/events'
-import { readDaemonWslQuitCwds } from '../wsl/daemon-wsl-sleep-cwd'
 import { settleRetiredProviderRelayStart } from '../../../provider-relay/provider-relay-ownership'
+
+function removeListener<T>(listeners: T[], listener: T): void {
+  const index = listeners.indexOf(listener)
+  if (index !== -1) {
+    listeners.splice(index, 1)
+  }
+}
 
 export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInventory {
   private retiredInstance: string | undefined
@@ -27,12 +32,12 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
 
   onData(callback: (payload: DaemonPtyRouterDataEvent) => void): () => void {
     this.dataListeners.push(callback)
-    return () => removeDaemonListener(this.dataListeners, callback)
+    return () => removeListener(this.dataListeners, callback)
   }
 
   onBackgroundStreamEvent(callback: (payload: PtyBackgroundStreamEvent) => void): () => void {
     this.backgroundStreamListeners.push(callback)
-    return () => removeDaemonListener(this.backgroundStreamListeners, callback)
+    return () => removeListener(this.backgroundStreamListeners, callback)
   }
 
   onReplay(_callback: (payload: { id: string; data: string }) => void): () => void {
@@ -43,12 +48,12 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
     callback: (payload: { id: string; code: number; incarnationId?: PtyIncarnationId }) => void
   ): () => void {
     this.exitListeners.push(callback)
-    return () => removeDaemonListener(this.exitListeners, callback)
+    return () => removeListener(this.exitListeners, callback)
   }
 
   onWriteUnavailable(callback: (payload: PtyWriteUnavailableEvent) => void): () => void {
     this.writeUnavailableListeners.push(callback)
-    return () => removeDaemonListener(this.writeUnavailableListeners, callback)
+    return () => removeListener(this.writeUnavailableListeners, callback)
   }
 
   protected emitWriteUnavailable(id: string, lostConnection?: number): void {
@@ -81,11 +86,8 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
     this.periodicDeadlineWarnedSessionIds.clear()
     this.nonFinalAdmissionDeniedSessionIds.clear()
     this.coldRestoreCache.clear()
-    this.wslDistrosBySessionId.clear()
-    this.wslPaneKeysBySessionId.clear()
     this.pausedProducerSessionIds.clear()
     this.producerResumesOwedOnReconnect.clear()
-    this.auditObservationListeners.length = 0
     this.identityChangeListeners.length = 0
     this.removeEventListener?.()
     this.removeEventListener = null
@@ -230,14 +232,6 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
     }
   }
 
-  private wslBridgePanesForQuit(): { sessionId: string; paneKey: string; wslDistro: string }[] {
-    return [...this.activeSessionIds].flatMap((sessionId) => {
-      const wslDistro = this.wslDistrosBySessionId.get(sessionId)
-      const paneKey = this.wslPaneKeysBySessionId.get(sessionId)
-      return wslDistro && paneKey ? [{ sessionId, paneKey, wslDistro }] : []
-    })
-  }
-
   private reopenAfterRefusedIdleRetirement(): void {
     this.idleRetirementState = 'open'
     this.retiredInstance = undefined
@@ -264,24 +258,10 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
     // Let admitted sleep shutdowns finish recovery and kill RPCs before disconnecting their client.
     await Promise.allSettled(keepHistoryShutdowns)
     this.respawnAdoptionClosed = true
-    // Bridge bash reports no folder and the daemon outlives quit; a distro stopped before relaunch leaves only this read.
-    const shellCwds = await readDaemonWslQuitCwds(
-      this.wslBridgePanesForQuit(),
-      this.quitWslCwdBudgetMs
-    )
     // Await final checkpoints, including new sessions, before disconnect can reject their snapshot RPCs.
     await this.runExclusiveCheckpoint(
       async () => {
-        for (const [id, cwd] of shellCwds) {
-          this.probedShellCwds.set(id, cwd)
-        }
-        try {
-          await this.checkpointAllSessions()
-        } finally {
-          for (const id of shellCwds.keys()) {
-            this.probedShellCwds.delete(id)
-          }
-        }
+        await this.checkpointAllSessions()
       },
       { rescheduleDirty: false }
     )

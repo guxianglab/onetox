@@ -46,7 +46,8 @@ export abstract class OrcaRuntimeWithStopTerminalsForWorktree extends OrcaRuntim
     const parsedHost = parseExecutionHostId(getWorktreeExecutionHostId(worktree, repo))
     return parsedHost?.kind === 'runtime'
       ? { resolvedRuntimeEnvironmentId: parsedHost.environmentId }
-      : { resolvedConnectionId: parsedHost?.kind === 'ssh' ? parsedHost.targetId : null }
+      : // The removed `ssh:` host spelling no longer names a connection fence.
+        { resolvedConnectionId: null }
   }
 
   /** `list`: whose terminals. Closes that list's tabs (a teammate's own workspace's for theirs), then

@@ -695,7 +695,6 @@ test('retains a verified mirrored PTY binding through a serve restart pending sn
     await expect
       .poll(() => readHostSurface(host, worktreeId, terminal!), { timeout: 30_000 })
       .toBeNull()
-    expect(await client.getDirectSshAttemptTargetIds()).toEqual([])
     expect(pageErrors, 'Paired renderer raised an uncaught error').toEqual([])
   } finally {
     if (client) {

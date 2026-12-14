@@ -1,4 +1,4 @@
-import { getRepoRoutingConnectionId, type ExecutionHostId } from '../execution-host/execution-host'
+import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { Repo } from '../repository/repo-types'
 import {
   createWorkspaceCleanupFingerprint,
@@ -45,7 +45,7 @@ export function createUnreachableHostCleanupCandidate(
     worktreeId: workspace.worktreeId,
     repoId: repo.id,
     repoName: repo.displayName,
-    connectionId: getRepoRoutingConnectionId(repo),
+    connectionId: null,
     executionHostId,
     displayName: workspace.displayName,
     branch: workspace.branch,

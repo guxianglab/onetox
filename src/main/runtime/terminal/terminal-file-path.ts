@@ -10,8 +10,6 @@ import {
   parseWindowsDriveRelativePath,
   resolveWindowsDriveRelativePath
 } from '../../../shared/file-links/file-link-path-normalization'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
-import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 
 export function resolveTerminalAbsolutePath(args: {
   base: string
@@ -40,10 +38,6 @@ export function resolveTerminalAbsolutePath(args: {
     : resolveRuntimePath(args.base, expanded)
   if (args.connectionId) {
     return normalizeLeadingSlashDrivePath(absolutePath, args.worktreePath)
-  }
-  const wsl = parseWslPath(args.worktreePath)
-  if (wsl && absolutePath.startsWith('/') && !absolutePath.startsWith('//')) {
-    return toWindowsWslPath(absolutePath, wsl.distro)
   }
   return absolutePath
 }

@@ -1,5 +1,4 @@
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { filterPathsToRunningWslDistrosAsync } from '../../wsl/filesystem/wsl-running-path-filter'
 import {
   createTranscriptNativeWatcher,
   type TranscriptNativeWatcher
@@ -11,10 +10,7 @@ export function isWslTranscriptWatcherPath(filePath: string): boolean {
 }
 
 export async function transcriptWatcherPathIsRunning(filePath: string): Promise<boolean> {
-  return (
-    !isWslTranscriptWatcherPath(filePath) ||
-    (await filterPathsToRunningWslDistrosAsync([filePath])).length > 0
-  )
+  return !isWslTranscriptWatcherPath(filePath)
 }
 
 export function createRunningGuardedTranscriptNativeWatcher(

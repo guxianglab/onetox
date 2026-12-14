@@ -35,14 +35,11 @@ const releaseBot: Bot = {
   hostId: 'local',
   folder: 'bot-release-manager',
   folderWorkspaceId: 'fw-release',
-  agent: 'claude',
+  agent: 'opencode',
   avatar: mascotAvatar('M1'),
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: 'chat-release',
   createdAt: 1,
   updatedAt: 1
@@ -114,7 +111,7 @@ const worktreeOf = (line: Line) => worktrees[LINES.indexOf(line)]!
 const workerAgents: AgentStatusEntry[] = LINES.map((line) => ({
   paneKey: `pane-${line.name}`,
   worktreeId: worktreeOf(line).id,
-  agentType: 'claude',
+  agentType: 'opencode',
   state: line.state,
   prompt: line.title,
   updatedAt: now - 2 * MIN,
@@ -125,7 +122,7 @@ const workerAgents: AgentStatusEntry[] = LINES.map((line) => ({
 const homeChat: AgentStatusEntry = {
   paneKey: chatPaneKey(releaseBot.chatSessionId!),
   worktreeId: folderWorkspaceKey(home.id),
-  agentType: 'claude',
+  agentType: 'opencode',
   state: 'working',
   prompt: '',
   updatedAt: now - 4 * MIN,

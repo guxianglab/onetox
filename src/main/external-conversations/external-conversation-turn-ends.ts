@@ -5,7 +5,6 @@ import type { NativeChatAgent } from '../../shared/agent-launch/permissions/agen
 import type { ChatNews } from './external-conversation-chat'
 import type { ConversationEvent } from './external-conversation-events'
 import { connectorFailure } from './external-conversation-failure'
-import type { SlackMirrorTurn } from './slack-mirror'
 import type { EndedChatTurn } from './external-conversation-ended-turn'
 import type {
   ConversationReplyFill,
@@ -16,9 +15,7 @@ import type { AgentJournalItemBody } from '../../shared/agent-session/journal/ag
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import type { ConnectorWorkLink } from '../../shared/connector-work-link-contract'
 import { connectorReplyWords } from '../../shared/agent-session/journal/journal-connector-reply-turn'
-import { isSlackDirectMessage } from '../../shared/connectors/slack-direct-message'
 import type { TurnLeave } from './external-conversation-thread-leaves'
-export type { SlackMirrorTurn } from './slack-mirror'
 
 export type ChatTurnEnd = {
   ended: Omit<Extract<ConversationEvent, { kind: 'turn-ended' }>, 'origin'>
@@ -63,37 +60,6 @@ export function endAdoptedTurn(
       origin: 'local',
       ...(failed ? { failure: connectorFailure(turn.failure, end.agent) } : {})
     })
-  })
-}
-
-/** Its reply posts after the owner's words: held while their post failed, until Retry or Dismiss,
- *  across a restart too. A quiet result still ends the turn, with no words. */
-export function endMirroredTurn(
-  end: ChatTurnEnd,
-  mirrored: SlackMirrorTurn,
-  link: ExternalConversationLink
-): void {
-  void end.news.readTurn().then(async (read) => {
-    if (!end.current()) {
-      return
-    }
-    await end.workersChecked()
-    if (!end.current()) {
-      return
-    }
-    const message = turnReply(link, read)
-    mirrored.release({
-      ...end.ended,
-      ...end.turnFor(read),
-      origin: 'local',
-      mirror: true,
-      ...(message ? { lastAssistantMessage: message } : {}),
-      ...(end.news.outcome === 'failure'
-        ? { failure: connectorFailure(read.failure, end.agent) }
-        : {})
-    })
-    // Its line posts on its own once its end is let go and taken, kept owed until it posts.
-    end.leave.settle('held')
   })
 }
 
@@ -272,19 +238,8 @@ function stampsName(
 }
 
 /** The legacy delivery records the owner on its opener even when no outbox stamp was written. */
-function ownerDmAnswer(link: ExternalConversationLink, turn: EndedChatTurn): boolean {
-  if (!isSlackDirectMessage(link)) {
-    return false
-  }
-  const opener = turn.opener?.body
-  return (
-    stampsName(turn, link, true) ||
-    (opener?.kind === 'message' &&
-      opener.origin === 'connector' &&
-      opener.asker?.role === 'owner' &&
-      opener.connectorConversation?.source === link.source &&
-      opener.connectorConversation.externalId === link.externalId)
-  )
+function ownerDmAnswer(_link: ExternalConversationLink, _turn: EndedChatTurn): boolean {
+  return false
 }
 
 /** The words a turn's end carries: a bot's quiet marker carries none, however many turns it ended. */

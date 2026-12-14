@@ -2,7 +2,6 @@ import { homedir } from 'node:os'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/orca-workspace-layout'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
-import { parseAgentCommand } from '../../../shared/agent-launch/startup/agent-command-plan'
 import {
   legacyTerminalScrollbackBytesToRows,
   normalizeDesktopTerminalScrollbackRows
@@ -127,29 +126,6 @@ type RetiredGlobalSettings = {
 }
 
 // Orca's own agy and its retired ACP server lived here; users install agy themselves now.
-const RETIRED_AGY_COPY = /[\\/]agent-runtimes[\\/](?:agy|antigravity)[\\/]/i
-
-/** Whether the program `command` runs (never an argument) is in Orca's retired agy folders. */
-function runsRetiredAgyCopy(command: string): boolean {
-  // PowerShell needs `&` before a quoted path; the path after it is the program.
-  const input = command.trim().replace(/^&\s*/, '')
-  const windowsPath = /^["']?(?:[A-Za-z]:[\\/]|\\\\)/.test(input)
-  const parsed = parseAgentCommand('', input, windowsPath ? 'literal' : 'escape')
-  return parsed.ok && RETIRED_AGY_COPY.test(parsed.binary)
-}
-
-/** An Antigravity Command naming Orca's deleted copy would leave terminals launching nothing. */
-function withoutRetiredAgyCommand(
-  overrides: GlobalSettings['agentCmdOverrides'] | undefined
-): GlobalSettings['agentCmdOverrides'] | undefined {
-  const command = overrides?.antigravity
-  if (typeof command !== 'string' || !runsRetiredAgyCopy(command)) {
-    return overrides
-  }
-  const { antigravity: _retiredCopy, ...rest } = overrides ?? {}
-  void _retiredCopy
-  return rest
-}
 
 export function stripRetiredGlobalSettings(
   settings: Partial<GlobalSettings> | undefined
@@ -221,8 +197,7 @@ export function stripRetiredGlobalSettings(
       delete rest.automaticAccountSwitching
     }
   }
-  const agentCmdOverrides = withoutRetiredAgyCommand(rest.agentCmdOverrides)
-  return agentCmdOverrides === rest.agentCmdOverrides ? rest : { ...rest, agentCmdOverrides }
+  return rest
 }
 
 /** A profile saved before the default-view switch retired, with Chat UI on and new tabs opening in the terminal. */
@@ -286,9 +261,6 @@ export function migrateAgentYoloDefaults(
 ): Pick<GlobalSettings, 'agentDefaultArgs' | 'agentDefaultEnv' | 'agentYoloDefaultsMigrated'> {
   const existingArgs = normalizeTuiAgentArgsRecord(settings?.agentDefaultArgs)
   const existingEnv = normalizeTuiAgentEnvRecord(settings?.agentDefaultEnv)
-  if (existingArgs.devin === '--permission-mode bypass') {
-    existingArgs.devin = DEFAULT_TUI_AGENT_ARGS.devin
-  }
   if (settings?.agentYoloDefaultsMigrated === true) {
     // Pin newly added agents to manual; missing keys otherwise inherit current yolo defaults.
     for (const agent of Object.keys(DEFAULT_TUI_AGENT_ARGS)) {

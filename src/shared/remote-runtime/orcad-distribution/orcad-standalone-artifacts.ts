@@ -22,24 +22,11 @@ const STANDALONE_COMMON_FILES: readonly string[] = [
   'journal-sql-reader-entry.js',
   'agent-identity-worker-entry.js',
   'bots-db-worker-entry.js',
-  'codex-project-trust-worker-entry.js',
-  'codex-history-disk-usage-worker-entry.js',
-  'codex-account-copies-worker-entry.js',
-  'github-cache-writer-worker-entry.js',
-  'codex-rollout-history-references-worker-entry.js',
   'orchestration-reader-entry.js',
   'port-scan-command-worker-entry.js',
-  'session-scanner-service-entry.js',
-  'session-search-worker-entry.js',
   'worker-thread-child-process-entry.js',
-  'claude-profile-setup-worker-entry.js',
-  'claude-conversation-fork-worker-entry.js',
-  'usage-scan-worker-entry.js',
   'workspace-space-scan-worker-entry.js',
-  'stt-worker.js',
-  'google-pdf-text-worker-entry.js',
   'computer-sidecar.js',
-  'computer-use-linux/runtime.py',
   'computer-use-windows/runtime.ps1',
   'node_modules/emojibase-data/en/shortcodes/emojibase.json',
   'ripgrep/licenses/JEMALLOC-COPYING',
@@ -114,9 +101,9 @@ export function orcadStandaloneArtifactFilenames(
 
 /** Files shared by every standalone Bun template target; the rest live under `targets/<target>/`. */
 export function orcadStandaloneTemplateCommonFilenames(
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: readonly string[] | null
 ): string[] {
-  return [...STANDALONE_COMMON_FILES, ...mobileWebAssets]
+  return [...STANDALONE_COMMON_FILES, ...(mobileWebAssets ?? [])]
 }
 
 /** Files stored under a standalone Bun template's `targets/<target>/`. */

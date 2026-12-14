@@ -14,7 +14,6 @@ import {
 } from '../../../telemetry/deleted-chats-telemetry'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
-import { withSpan } from '../../../observability/tracer'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import type { OldOrcaChatsDeletion } from '../../../../shared/workspace-cleanup/old-orca-chats'
 import { deleteOldOrcaChats, type OldOrcaChatSelection } from './old-orca-chats'
@@ -158,10 +157,7 @@ export class ChatHistorySweepSchedule {
         chatHistory: {
           deleted: transcripts.deleted + orcaChats.deleted,
           failed: transcripts.failed + orcaChats.failed,
-          freedBytes: transcripts.freedBytes + orcaChats.freedBytes,
-          ...(transcripts.codexReconciliation
-            ? { codexReconciliation: transcripts.codexReconciliation }
-            : {})
+          freedBytes: transcripts.freedBytes + orcaChats.freedBytes
         }
       }
     } catch (error) {
@@ -187,7 +183,7 @@ export class ChatHistorySweepSchedule {
   }
 
   private runSweep(onlyOrcaChats?: ReadonlySet<string>, options?: ChatHistorySweepOptions) {
-    return withSpan('workspaceCleanup.chatHistory', async () => {
+    return (async () => {
       if (this.draining.size > 0) {
         throw new Error('Previous chat history sweep is still stopping.')
       }
@@ -211,7 +207,7 @@ export class ChatHistorySweepSchedule {
           void work.then(settled, settled)
         }
       }
-    })
+    })()
   }
 
   private armCopiedRetry(): void {

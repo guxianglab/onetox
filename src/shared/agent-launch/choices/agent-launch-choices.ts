@@ -13,14 +13,10 @@ export type AgentChoicePatch = {
   permissionMode?: AgentPermissionChoice | 'default'
 }
 export function terminalAgentChoices(
-  agent: TuiAgent,
+  _agent: TuiAgent,
   choices: AgentDedicatedChoices
 ): AgentDedicatedChoices {
-  if (agent !== 'claude' || choices.options?.effort !== 'ultracode') {
-    return choices
-  }
-  const { effort: _chatEffort, ...options } = choices.options
-  return { ...choices, options }
+  return choices
 }
 
 export type AgentLaunchChoices = Partial<Record<TuiAgent, AgentModelOptionChoices>>

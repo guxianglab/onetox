@@ -35,11 +35,11 @@ export function assertRemovalHostMatchesRepoRow(
   }
 }
 
-/** Decode equivalent SSH spellings; runtime and malformed IDs name no host this removal path can serve. */
+/** Runtime and malformed IDs name no host this removal path can serve. */
 function removalHostName(hostId: ExecutionHostId): string | null {
   const parsed = parseExecutionHostId(hostId)
   if (parsed?.kind === 'local') {
     return 'local'
   }
-  return parsed?.kind === 'ssh' ? `ssh:${parsed.targetId}` : null
+  return null
 }

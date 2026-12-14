@@ -19,7 +19,10 @@ import {
   withStoreCrossStoreLineage,
   type HostLineageList
 } from './cross-store-lineage-state'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
 import { replaceWorktreeInRepoLists } from '../listing/worktree-owner-settings'
 import {
   withRepoHostOwnership,
@@ -83,6 +86,10 @@ export async function setWorktreeLineageForRuntime(
 ): Promise<WorktreeLineageUpdateResult> {
   const { target } = route
   if (target.kind === 'local') {
+    if (route.at !== LOCAL_EXECUTION_HOST_ID) {
+      // A legacy self+ssh route names no served host in this build; refuse rather than write here.
+      throw new Error('This workspace has no serving host to set lineage on.')
+    }
     return {
       target,
       hostId: route.at,

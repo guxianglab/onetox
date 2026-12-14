@@ -170,7 +170,6 @@ export const VERIFY_CHECKS = [
     inputs: [
       'src/renderer/src/',
       'src/shared/bots/',
-      'src/shared/composio/',
       'config/localization-coverage-allowlist.json',
       LOCALES,
       'config/scripts/localization/source-extraction/audit-localization-coverage',
@@ -375,25 +374,13 @@ function translationEvidence(readVersions) {
 const TYPECHECK_INPUTS = [
   {
     config: 'config/tsconfig.node.json',
-    inputs: [
-      'src/main/',
-      'src/preload/',
-      'src/shared/',
-      'src/renderer/',
-      'src/cli/',
-      'src/wsl-guest/',
-      'config/'
-    ]
+    inputs: ['src/main/', 'src/preload/', 'src/shared/', 'src/renderer/', 'src/cli/', 'config/']
   },
   {
     config: 'config/tsconfig.tc.web.json',
     inputs: ['src/renderer/', 'src/preload/', 'src/shared/', 'src/main/']
   },
   { config: 'config/tsconfig.cli.json', inputs: ['src/cli/', 'src/shared/', 'src/main/'] },
-  {
-    config: 'config/tsconfig.tc.bot-evals.json',
-    inputs: ['src/cli/', 'src/shared/', 'src/main/', 'cloud/packages/connector-contract/']
-  },
   {
     config: 'src/packages/process-host/tsconfig.test.json',
     inputs: ['src/packages/process-host/']

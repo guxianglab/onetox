@@ -11,7 +11,6 @@ import { bumpWorktreeScanGeneration as notifyPreparedWorktreeMutation } from '..
 import type { WorktreePreparationOperation } from './worktree-preparation-operation'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { runWithGitReadCacheInvalidation } from '../../source-control/git-read-cache-invalidation'
-import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
 import {
   unlockWorktreePreparationAtPath,
   verifyWorktreePreparationLock,
@@ -96,23 +95,17 @@ export async function performPreparedWorktreeFinalization(
       }
 
       try {
-        try {
-          await verifyOwnership()
-          // Git >= 2.25 needs two force flags to move a locked preparation without losing its lock reason.
-          await gitExecFileAsync(['worktree', 'move', '-f', '-f', preparedPath, worktreePath], {
-            ...gitExecOptions(repoPath, finalizeGitOptions),
-            observeChildTermination: (terminated, writes) => {
-              if (writes) {
-                captured.targetWriter = true
-              }
-              finalizeGitOptions.observeChildTermination?.(terminated, writes)
+        await verifyOwnership()
+        // Git >= 2.25 needs two force flags to move a locked preparation without losing its lock reason.
+        await gitExecFileAsync(['worktree', 'move', '-f', '-f', preparedPath, worktreePath], {
+          ...gitExecOptions(repoPath, finalizeGitOptions),
+          observeChildTermination: (terminated, writes) => {
+            if (writes) {
+              captured.targetWriter = true
             }
-          })
-        } finally {
-          // The move rewrites both `.git` markers, and a failure can have rewritten one.
-          invalidateWslLinkedWorktreeGitRouting(preparedPath)
-          invalidateWslLinkedWorktreeGitRouting(worktreePath)
-        }
+            finalizeGitOptions.observeChildTermination?.(terminated, writes)
+          }
+        })
         await verifyOwnership()
         await gitExecFileAsync(
           ['checkout', '--no-track', '-b', branch, targetHead],

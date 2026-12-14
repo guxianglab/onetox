@@ -20,11 +20,6 @@ import { resolveAliasedBranch, resolveBranchCheckouts } from './branch-checkout-
 import { readOwnerCheckoutPath } from './checkout-dir-from-files'
 import { checkWithDeadline, waitAtMost } from './file-check-deadline'
 import { parseRemoteTrackingLocalBaseRef } from './remote-tracking-local-base-ref'
-import {
-  translateWslOutputPath,
-  translateWslOutputPaths
-} from '../../command-runner/host-routing/wsl-path-translation'
-import { routeLocalGitOptions } from '../../command-runner/host-routing/local-git-runtime-route'
 import type { GitExecOptions } from '../../command-runner/git-exec-options'
 import { runWithGitReadCacheInvalidation } from '../../source-control/git-read-cache-invalidation'
 import type { AddWorktreeOptions, GitWorktreeExecOptions } from '../worktree-operation-options'
@@ -126,19 +121,13 @@ export async function getLocalBaseRefUpdateSuggestionForWorktreeCreate(
     : undefined
 }
 
-/** `git rev-parse --git-common-dir` output as a path this process can open; WSL-routed Git prints Linux paths. */
+/** `git rev-parse --git-common-dir` output as a path this process can open. */
 export function gitCommonDirPath(
   raw: string,
   repoPath: string,
-  options: Pick<GitWorktreeExecOptions, 'wslDistro'>
+  _options: Pick<GitWorktreeExecOptions, 'wslDistro'>
 ): string {
-  return isAbsolute(raw)
-    ? translateWslOutputPath(
-        raw,
-        repoPath,
-        routeLocalGitOptions({ cwd: repoPath, wslDistro: options.wslDistro })
-      )
-    : join(repoPath, raw)
+  return isAbsolute(raw) ? raw : join(repoPath, raw)
 }
 
 export function localBaseBranchGit(
@@ -159,8 +148,7 @@ export function localBaseBranchGit(
     abandoned()
       ? Promise.reject(new Error('Inspection abandoned'))
       : gitExecFileAsync(args, abandonSignal ? { ...opts, signal: abandonSignal } : opts)
-  // The runner may route a Windows drive repo into WSL; its Linux output paths need the same distro.
-  const routed = (cwd: string) => routeLocalGitOptions({ cwd, wslDistro: options.wslDistro })
+  // The runner may not assume any further routing; output paths are read as printed.
   const listWorktrees = async (repoPath: string) => {
     const { stdout } = await withRepositoryGitCause(
       repoPath,
@@ -168,7 +156,7 @@ export function localBaseBranchGit(
       { family: 'catalog', reason: 'creation-base-refresh', cache: 'uncached' },
       () => runGit(['worktree', 'list', '--porcelain'], execOptions(repoPath))
     )
-    return parseWorktreeList(translateWslOutputPaths(stdout, repoPath, routed(repoPath)))
+    return parseWorktreeList(stdout)
   }
   const commonDirOf = async (repoPath: string) => {
     const { stdout } = await runGit(['rev-parse', '--git-common-dir'], execOptions(repoPath))
@@ -194,9 +182,7 @@ export function localBaseBranchGit(
   const bareDirOf = async (repoPath: string, commonDir: { raw: string; path: string }) =>
     (await isBareRepo(repoPath, commonDir)) ? commonDir.path : undefined
   const ownerPathOf = (repoPath: string, gitDir: string, commonDir: string) =>
-    readOwnerCheckoutPath(repoPath, gitDir, commonDir, (path) =>
-      translateWslOutputPath(path, repoPath, routed(repoPath))
-    )
+    readOwnerCheckoutPath(repoPath, gitDir, commonDir, (path) => path)
   return {
     exec: (args, cwd) => runGit(args, execOptions(cwd)),
     // HEAD files answer the common cases; listing every worktree costs seconds at thousands of them.

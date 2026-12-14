@@ -1,4 +1,3 @@
-import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { Project, ProjectHostSetup } from '../../project/project-types'
 import type { Repo } from '../../repository/repo-types'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
@@ -50,14 +49,15 @@ export type ProjectGroupingIndex = {
   legacySplitSurfaceKeys: Set<string>
 }
 
-/** The repo fields section grouping, labelling and ordering read. */
+/** The repo fields section grouping, labelling and ordering read. Raw persisted spellings: the
+ *  removed `ssh:` variant can still arrive from another version's rows and fails closed downstream. */
 export type ProjectSectionRepo = {
   id: string
   displayName: string
   path: string
   addedAt?: number
   connectionId?: string | null
-  executionHostId?: ExecutionHostId | null
+  executionHostId?: string | null
 }
 
 /** One project section: its rows, the repo that anchors its header, and every repo it holds. */

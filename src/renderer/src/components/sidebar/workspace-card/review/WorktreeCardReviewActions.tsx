@@ -67,9 +67,7 @@ export function WorktreeCardReviewActions({
 
 export function WorktreeCardLinkedReviewActions({
   item,
-  review,
   onOpenChange,
-  onOpenInOrca,
   onUnlink,
   closeHover
 }: {
@@ -80,7 +78,6 @@ export function WorktreeCardLinkedReviewActions({
   onUnlink?: () => void
   closeHover: () => void
 }): React.JSX.Element {
-  const url = item.url ?? review?.url
   const label = item.type === 'mr' ? 'MR' : 'PR'
   return (
     <WorktreeCardReviewActions
@@ -88,20 +85,7 @@ export function WorktreeCardLinkedReviewActions({
       number={item.number}
       provider={workspaceAttachmentProviderLabel(item)}
       onOpenChange={onOpenChange}
-      onOpenInOrca={
-        url && item.provider === 'github' && onOpenInOrca
-          ? (event) =>
-              onOpenInOrca(
-                event,
-                review ?? {
-                  provider: 'github',
-                  number: item.number,
-                  title: item.title ?? '',
-                  url
-                }
-              )
-          : undefined
-      }
+      onOpenInOrca={undefined}
       onUnlink={onUnlink}
       closeHover={closeHover}
     />

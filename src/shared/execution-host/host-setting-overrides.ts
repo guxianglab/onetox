@@ -125,10 +125,11 @@ export function getHostDisplayLabelOverrides(
   }
   let result: Map<ExecutionHostId, string> | undefined
   // Not Object.hasOwn: this module reaches the phone page's startup scripts, held to iOS 15.1.
-  for (const [hostId, override] of Object.entries(hostOverrides)) {
-    const label = normalize(override?.displayLabel)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: settings type this record by ExecutionHostId, but Object.keys widens the keys to string and no runtime guard exists for the open `runtime:${string}` union arm; normalize() below still drops empty labels.
+  for (const hostId of Object.keys(hostOverrides) as ExecutionHostId[]) {
+    const label = normalize(hostOverrides[hostId]?.displayLabel)
     if (label) {
-      ;(result ??= new Map<ExecutionHostId, string>()).set(hostId as ExecutionHostId, label)
+      ;(result ??= new Map<ExecutionHostId, string>()).set(hostId, label)
     }
   }
   return result ?? EMPTY_HOST_DISPLAY_LABEL_OVERRIDES

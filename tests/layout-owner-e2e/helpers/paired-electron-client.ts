@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
@@ -36,13 +36,10 @@ export type PairedElectronClient = {
   app: ElectronApplication
   page: Page
   environmentId: string
-  captureDirectSshAttempts: () => Promise<void>
   /** Closes the app AND deletes the profile. For a restart, use `quitPreservingProfile`. */
   dispose: () => Promise<void>
   // Keep the profile and bounded shutdown path for restart; dispose deletes persistence and bare app.close can hang.
   quitPreservingProfile: () => Promise<void>
-  getDirectSshAttemptTargetIds: () => Promise<string[]>
-  installDirectSshAttemptProbe: () => Promise<void>
   replacePairingInPlace: (offer: RuntimeDesktopPairingOffer) => Promise<SameIdPairingReplacement>
   /** Profile directory backing this client. Pass it to `reuseUserDataDir` to relaunch the same device. */
   userDataDir: string
@@ -58,22 +55,6 @@ export type PairedWebClient = {
   dispose: () => Promise<void>
 }
 
-const DIRECT_SSH_PROBE_CANARY_TARGET_ID = '__orca_e2e_direct_ssh_probe_canary__'
-
-function readDirectSshAttemptTargetIds(probePath: string): string[] {
-  try {
-    return (
-      readFileSync(probePath, 'utf8')
-        .split(/\r?\n/)
-        .filter(Boolean)
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: restored layout-owner e2e; the value is read from the app under test and the assertion that follows checks its shape.
-        .map((line) => JSON.parse(line) as string)
-    )
-  } catch {
-    return []
-  }
-}
-
 async function removeProfile(userDataDir: string): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
@@ -86,40 +67,6 @@ async function removeProfile(userDataDir: string): Promise<void> {
       await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)))
     }
   }
-}
-
-export async function createRuntimeDesktopPairingOffer(
-  hubPage: Page
-): Promise<RuntimeDesktopPairingOffer> {
-  return hubPage.evaluate(async () => {
-    const offer = await window.api.mobile.getRuntimePairingUrl({
-      address: '127.0.0.1',
-      rotate: true
-    })
-    if (!offer.available || !offer.pairingUrl) {
-      throw new Error('HUB runtime did not provide a desktop pairing URL')
-    }
-    return {
-      pairingUrl: offer.pairingUrl,
-      ...(offer.webClientUrl ? { webClientUrl: offer.webClientUrl } : {})
-    }
-  })
-}
-
-/** The phone QR a desktop shows in Settings, minted LAN-only so no Relay is involved. */
-export async function createDesktopMobilePairingOffer(
-  desktopPage: Page
-): Promise<RuntimeDesktopPairingOffer> {
-  return desktopPage.evaluate(async () => {
-    const offer = await window.api.mobile.getPairingQR({
-      address: '127.0.0.1',
-      connectionMode: 'local-only'
-    })
-    if (!offer.available) {
-      throw new Error(`Desktop did not mint a mobile pairing offer: ${JSON.stringify(offer)}`)
-    }
-    return { pairingUrl: offer.pairingUrl }
-  })
 }
 
 export async function launchPairedWebClient(
@@ -185,7 +132,6 @@ export async function launchPairedElectronClient(
   const reusedProfile = options.reuseUserDataDir !== undefined
   const userDataDir =
     options.reuseUserDataDir ?? mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-paired-desktop-'))
-  const directSshProbePath = path.join(userDataDir, 'forbidden-local-ssh-connects.jsonl')
   if (!reusedProfile) {
     const completed = getE2ECompletedOnboardingProfile()
     const seenContextualTourIds: readonly ContextualTourId[] = [
@@ -219,8 +165,7 @@ export async function launchPairedElectronClient(
     env: {
       ...homeIsolation.env,
       NODE_ENV: 'development',
-      ORCA_E2E_HEADLESS: '1',
-      ORCA_E2E_FORBID_LOCAL_SSH_CONNECT_PROBE: directSshProbePath
+      ORCA_E2E_HEADLESS: '1'
     }
   })
 
@@ -243,27 +188,12 @@ export async function launchPairedElectronClient(
       null,
       { timeout: 30_000 }
     )
-    const canaryBlocked = await page.evaluate(async (targetId) => {
-      try {
-        await window.api.ssh.connect({ targetId })
-        return false
-      } catch (error) {
-        return String(error).includes('e2e_forbidden_local_ssh_connect')
-      }
-    }, DIRECT_SSH_PROBE_CANARY_TARGET_ID)
-    if (
-      !canaryBlocked ||
-      !readDirectSshAttemptTargetIds(directSshProbePath).includes(DIRECT_SSH_PROBE_CANARY_TARGET_ID)
-    ) {
-      throw new Error('Paired-client direct SSH probe did not intercept its canary attempt')
-    }
 
     const environmentId = await selectPairedRuntimeEnvironment(page, {
       name,
       pairingUrl: offer.pairingUrl,
       reusedProfile
     })
-    const captureDirectSshAttempts = async (): Promise<void> => {}
     const replacePairingInPlace = async (
       replacementOffer: RuntimeDesktopPairingOffer
     ): Promise<SameIdPairingReplacement> =>
@@ -278,7 +208,6 @@ export async function launchPairedElectronClient(
       app,
       page,
       environmentId,
-      captureDirectSshAttempts,
       dispose: async () =>
         runWithOracleCleanCheck(oracleWatcher, async () => {
           await closeElectronAppForE2E(app)
@@ -290,12 +219,6 @@ export async function launchPairedElectronClient(
           await closeElectronAppForE2E(app)
           await cleanupE2EDaemons(userDataDir)
         }),
-      getDirectSshAttemptTargetIds: async () => {
-        return readDirectSshAttemptTargetIds(directSshProbePath).filter(
-          (targetId) => targetId !== DIRECT_SSH_PROBE_CANARY_TARGET_ID
-        )
-      },
-      installDirectSshAttemptProbe: async () => {},
       replacePairingInPlace,
       userDataDir
     }

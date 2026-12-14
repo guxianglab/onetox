@@ -8,11 +8,9 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
-import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import type { Store } from '../../../persistence/loading-store/store'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import {
   resolveTerminalStartupCwdForWorkspace,
   type TerminalStartupCwdMissingDirFallback
@@ -22,85 +20,26 @@ import {
   getFolderWorkspacePathStatus,
   getResolvedFolderWorkspacePathStatus
 } from '../../../project-groups/folder-workspace-path-status'
-import {
-  isWslMoveCwdFenced,
-  isWslMoveWorkspaceBlocked,
-  isWslMoveWorkspaceHostOwned,
-  wslMoveHostDistro,
-  wslMoveProjectRefForWorkspace,
-  WslMoveProjectFencedError
-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
-import { isDaemonSessionProvenLive } from '../../../runtime/terminal/stop/terminal-update-admission'
-import { wslDistroHoldMessage } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
-import {
-  assertWslBridgePathOnline,
-  blockedWslDistroForPath,
-  runAsWslUserAct,
-  wslDistroForPath,
-  WslBridgeOfflineError
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
-import { wslBridgeOfflineDistroOfPath } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
 
 /**
- * A new PTY needs a workspace no WSL move is taking, and a folder that still exists. Reattaching to
- * a session the daemon still runs is not a new PTY: a reload mid-move must not orphan a live pane.
- * The requested folder counts too: a terminal from anywhere that starts inside a moving project
- * would outlive the move there (a floating terminal, a Windows project's WSL tab, `--cwd`).
+ * A new PTY needs a folder workspace whose folder still exists. Reattaching to a session the daemon
+ * still runs is not a new PTY; the requested folder counts too: a terminal from anywhere that starts
+ * there (a floating terminal, a `--cwd`).
  */
 export function assertWorkspaceAcceptsNewPty(
   store: Store | undefined,
   worktreeId: string | undefined,
-  sessionId?: string,
-  cwd?: string,
+  _sessionId?: string,
+  _cwd?: string,
   passiveWslRestore?: boolean,
   connectionId?: string | null
 ): Promise<void> | void {
   // A teammate's own workspace runs in its Home's folder.
   worktreeId = worktreeId && physicalWorkspaceOf(worktreeId)
-  // A moved project's terminals run on its host now. A session that outlived its move here (one
-  // restored after the move's gate looked) must not come back through the bridge on the old copy.
-  if (!connectionId && worktreeId && isWslMoveWorkspaceHostOwned(worktreeId)) {
-    return Promise.reject(
-      new WslMoveProjectFencedError(wslMoveHostDistro(wslMoveProjectRefForWorkspace(worktreeId)))
-    )
-  }
-  // An offline bridge project starts no terminal or agent here; only a live session reattaches.
-  const offlineDistro = connectionId ? null : wslBridgeOfflineDistroOfPty(store, worktreeId, cwd)
-  if (offlineDistro) {
-    return isDaemonSessionProvenLive(sessionId).then((live) => {
-      if (!live) {
-        throw new WslBridgeOfflineError(offlineDistro)
-      }
-    })
-  }
-  const fencedByCwd = !!cwd && isWslMoveCwdFenced(cwd)
-  if (fencedByCwd || isWslMoveWorkspaceBlocked(store, worktreeId)) {
-    return assertReattachesLiveSession(sessionId, worktreeId).then(() =>
-      assertFolderWorkspacePtyPathUsable(store, worktreeId, passiveWslRestore, connectionId)
-    )
-  }
   return assertFolderWorkspacePtyPathUsable(store, worktreeId, passiveWslRestore, connectionId)
 }
 
 /** The cwd, a repo worktree's path, or a folder workspace's folder: a reattach may carry no cwd. */
-function wslBridgeOfflineDistroOfPty(
-  store: Store | undefined,
-  worktreeId: string | undefined,
-  cwd: string | undefined
-): string | null {
-  const scope = worktreeId ? parseWorkspaceKey(worktreeId) : null
-  const selected =
-    store && scope?.type === 'folder' ? resolveSpawnFolder(store, scope.folderWorkspaceId) : null
-  const workspacePath =
-    selected?.kind === 'selected'
-      ? selected.value.workspace.folderPath
-      : worktreeId
-        ? splitWorktreeIdForFilesystem(worktreeId)?.worktreePath
-        : null
-  return wslBridgeOfflineDistroOfPath(cwd) ?? wslBridgeOfflineDistroOfPath(workspacePath)
-}
-
-/** Only a spawn on this machine starts in a folder a WSL move can be taking. */
 export function localPtySpawnCwd(args: {
   connectionId?: string | null
   cwd?: string
@@ -108,22 +47,10 @@ export function localPtySpawnCwd(args: {
   return args.connectionId ? undefined : args.cwd
 }
 
-async function assertReattachesLiveSession(
-  sessionId: string | undefined,
-  worktreeId: string | undefined
-): Promise<void> {
-  if (!(await isDaemonSessionProvenLive(sessionId))) {
-    // A committed move's project names its host: "try again when the move finishes" never comes true.
-    throw new WslMoveProjectFencedError(
-      worktreeId ? wslMoveHostDistro(wslMoveProjectRefForWorkspace(worktreeId)) : null
-    )
-  }
-}
-
 export function assertFolderWorkspacePtyPathUsable(
   store: Store | undefined,
   worktreeId: string | undefined,
-  passiveWslRestore = false,
+  _passiveWslRestore = false,
   connectionId?: string | null
 ): Promise<void> | void {
   const workspaceScope = typeof worktreeId === 'string' ? parseWorkspaceKey(worktreeId) : null
@@ -140,40 +67,14 @@ export function assertFolderWorkspacePtyPathUsable(
       folderWorkspaceId: workspaceScope.folderWorkspaceId
     }).then(assertFolderWorkspacePathUsable)
   }
-  return checkFolderWorkspacePtyPath(
-    selected.value.workspace,
-    selected.value.hostId,
-    passiveWslRestore
-  )
+  return checkFolderWorkspacePtyPath(selected.value.workspace, selected.value.hostId)
 }
 
-/** A passive check holds before touching a stopped distro; only the user's spawn may start it. */
 async function checkFolderWorkspacePtyPath(
   workspace: Pick<FolderWorkspace, 'folderPath'>,
-  hostId: ExecutionHostId,
-  passiveWslRestore: boolean
+  hostId: ExecutionHostId
 ): Promise<void> {
-  const checkPath = () => getResolvedFolderWorkspacePathStatus(workspace, hostId)
-  if (hostId !== 'local') {
-    assertFolderWorkspacePathUsable(await checkPath())
-    return
-  }
-  // Before the stat below, which would boot the distro.
-  assertWslBridgePathOnline(workspace.folderPath)
-  if (passiveWslRestore) {
-    const blocked = await blockedWslDistroForPath(workspace.folderPath)
-    if (blocked?.state === 'offline') {
-      throw new WslBridgeOfflineError(blocked.distro)
-    }
-    if (blocked) {
-      throw new Error(wslDistroHoldMessage(blocked.distro, blocked.state))
-    }
-    assertFolderWorkspacePathUsable(await checkPath())
-    return
-  }
-  assertFolderWorkspacePathUsable(
-    await runAsWslUserAct(wslDistroForPath(workspace.folderPath), checkPath)
-  )
+  assertFolderWorkspacePathUsable(await getResolvedFolderWorkspacePathStatus(workspace, hostId))
 }
 
 export function resolvePtySpawnStartupCwd(
@@ -228,17 +129,4 @@ function resolveSpawnFolder(store: Store, id: string, connectionId?: string | nu
     id,
     getConnectionExecutionHostId(connectionId)
   )
-}
-
-export async function localStartupCwdDirectoryExists(path: string): Promise<boolean> {
-  // Win32 9P stat can falsely report WSL-share absence; defer to WSL-aware provider validation.
-  if (isWslUncPath(path)) {
-    return true
-  }
-  // A dead network mount must not block main's event loop.
-  try {
-    return (await stat(path)).isDirectory()
-  } catch {
-    return false
-  }
 }

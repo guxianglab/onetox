@@ -10,15 +10,12 @@ const bot: Bot = {
   hostId: 'local',
   folder: 'performance',
   folderWorkspaceId: 'fw-performance',
-  agent: 'claude',
+  agent: 'opencode',
   launch: { model: 'opus' },
   avatar: null,
   paused: false,
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
-  slack: null,
-  linear: null,
-  github: null,
   chatSessionId: null,
   createdAt: 1,
   updatedAt: 1
@@ -56,7 +53,10 @@ export const ownAgent = defineFixture({
     <Form
       target={{
         ...base,
-        agentSetup: { agent: 'codex', launch: { model: 'gpt-5.5', options: { effort: 'high' } } }
+        agentSetup: {
+          agent: 'opencode2',
+          launch: { model: 'deepseek-chat', options: { effort: 'high' } }
+        }
       }}
     />
   )

@@ -1,6 +1,5 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { WorktreeCreateCollisionError } from '../../../../shared/new-workspace/worktree-create-collision'
-import type { getPRForBranch } from '../../../github/client/lookup/get-pr-for-branch'
 import {
   computeWorktreePath,
   ensurePathWithinWorkspace,
@@ -26,11 +25,9 @@ import type {
 } from './runtime-managed-worktree-create-types'
 import {
   getSelectedReviewBranch,
-  isAllowedPushTargetRemoteConflict,
-  isMatchingSelectedGitHubPr
+  isAllowedPushTargetRemoteConflict
 } from '../../integrations/reviews/selected-review-branch'
 import {
-  getLocalGitHubPrForBranch,
   getSelectedHostedReviewForBranch,
   resolveCandidateBranchConflict,
   resolveCreateBranchName
@@ -192,24 +189,10 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
       !exactName &&
       branchConflictKind &&
       isAllowedPushTargetRemoteConflict(branchConflictKind, branchName, args.request)
-    let selectedReviewConflictMatched = false
     if (branchConflictKind) {
       if (allowedPushTargetRemoteConflict) {
-        let existingPR: Awaited<ReturnType<typeof getPRForBranch>> | null = null
         const selectedReview = getSelectedReviewBranch(args.request)
-        if (selectedReview?.provider === 'github') {
-          try {
-            existingPR = await getLocalGitHubPrForBranch(
-              args.repo.path,
-              branchName,
-              args.localWorktreeGitOptions
-            )
-          } catch {}
-          if (isMatchingSelectedGitHubPr(existingPR, args.request, branchName)) {
-            branchConflictKind = null
-            selectedReviewConflictMatched = true
-          }
-        } else if (selectedReview) {
+        if (selectedReview) {
           const review = await getSelectedHostedReviewForBranch(
             args.repo,
             branchName,
@@ -218,24 +201,10 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
           ).catch(() => null)
           if (review?.matchesSelected) {
             branchConflictKind = null
-            selectedReviewConflictMatched = true
           }
         }
       }
       if (branchConflictKind) {
-        continue
-      }
-    }
-    if (!checkoutExistingBranch && !selectedReviewConflictMatched) {
-      let existingPR: Awaited<ReturnType<typeof getPRForBranch>> | null = null
-      try {
-        existingPR = await getLocalGitHubPrForBranch(
-          args.repo.path,
-          branchName,
-          args.localWorktreeGitOptions
-        )
-      } catch {}
-      if (existingPR && !isMatchingSelectedGitHubPr(existingPR, args.request, branchName)) {
         continue
       }
     }

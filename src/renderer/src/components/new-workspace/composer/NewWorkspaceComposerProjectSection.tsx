@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react'
 import { FolderPlus, LoaderCircle, PlugZap } from 'lucide-react'
-import type { AddRemoteHostMode } from '@/components/sidebar/host-admission/ssh/AddRemoteHostDialog'
 import type { AddRepoDialogEntryRequest } from '@/components/sidebar/project-admission/dialog/add-repo-dialog-types'
 import { AddProjectMenu } from '@/components/sidebar/project-admission/menu/AddProjectMenu'
 import { Button } from '@/components/ui/button'
@@ -47,19 +46,13 @@ type NewWorkspaceComposerProjectSectionProps = Pick<
   projectDescriptionId: string
   onAddProject: () => void
   onAddProjectEntryRequest?: (request: AddRepoDialogEntryRequest) => void
-  handleOpenRemoteHostDialog?: (mode: AddRemoteHostMode) => void
   focusNameInput: () => void
   shouldShowRunTargetPicker: boolean
   projectHostSetupOptions: NewWorkspaceComposerCardProps['projectHostSetupOptions']
   ephemeralVmRecipes: EphemeralVmRecipeOption[]
   handleProjectHostSetupChange: (setupId: string) => void
-  handleAddSshHost: () => void
-  handleAddRemoteServer: () => void
-  /** A distro picked under Add host › WSL distro; the Add WSL distro dialog sets it up. */
-  handleAddWslDistro?: (distro: string) => void
   handleConnectRunTargetHost: (option: NeedsSetupProjectHostOption) => Promise<void>
   handleSetLocation: (option: NeedsSetupProjectHostOption) => void
-  sshStatusLabel: string
   connectButtonLabel: string
   selectedProjectName: string
 }
@@ -77,7 +70,6 @@ export function NewWorkspaceComposerProjectSection({
   projectDescriptionId,
   onAddProject,
   onAddProjectEntryRequest,
-  handleOpenRemoteHostDialog,
   focusNameInput,
   shouldShowRunTargetPicker,
   projectHostSetupOptions,
@@ -87,9 +79,6 @@ export function NewWorkspaceComposerProjectSection({
   ephemeralVmRecipes,
   selectedEphemeralVmRecipeId = null,
   onEphemeralVmRecipeChange,
-  handleAddSshHost,
-  handleAddRemoteServer,
-  handleAddWslDistro,
   handleConnectRunTargetHost,
   handleSetLocation,
   ephemeralVmRecipeError,
@@ -97,7 +86,6 @@ export function NewWorkspaceComposerProjectSection({
   selectedRepoConnectionId,
   selectedRepoConnectInProgress,
   onConnectSelectedRepo,
-  sshStatusLabel,
   connectButtonLabel,
   selectedProjectName,
   onManageProjects = openManageProjectsSettings,
@@ -120,18 +108,15 @@ export function NewWorkspaceComposerProjectSection({
       selectedRepoExecutionHostId
     ]
   )
-  // Why: the combobox cascade lives inside a popover that closes before a remote-host dialog
-  // could open, so it needs the caller-owned dialog; otherwise fall back to the plain row.
   const comboboxAddProjectMenu = useMemo<ProjectComboboxAddProjectMenu | undefined>(
     () =>
-      onAddProjectEntryRequest && handleOpenRemoteHostDialog
+      onAddProjectEntryRequest
         ? {
             defaultHostId: defaultAddProjectHostId,
-            onOpenEntryRequest: onAddProjectEntryRequest,
-            onOpenRemoteHostDialog: handleOpenRemoteHostDialog
+            onOpenEntryRequest: onAddProjectEntryRequest
           }
         : undefined,
-    [defaultAddProjectHostId, handleOpenRemoteHostDialog, onAddProjectEntryRequest]
+    [defaultAddProjectHostId, onAddProjectEntryRequest]
   )
   return (
     <fieldset disabled={disabled} className="space-y-1">
@@ -150,7 +135,6 @@ export function NewWorkspaceComposerProjectSection({
                   tooltipSide="top"
                   defaultHostId={defaultAddProjectHostId}
                   onOpenEntryRequest={onAddProjectEntryRequest}
-                  onOpenRemoteHostDialog={handleOpenRemoteHostDialog}
                 >
                   <Button
                     type="button"
@@ -247,11 +231,6 @@ export function NewWorkspaceComposerProjectSection({
               recipes={ephemeralVmRecipes}
               recipeValue={selectedEphemeralVmRecipeId}
               onRecipeChange={onEphemeralVmRecipeChange}
-              onAddSshHost={handleAddSshHost}
-              onAddRemoteServer={handleAddRemoteServer}
-              onAddWslDistro={
-                handleAddWslDistro ? (distro) => handleAddWslDistro(distro.name) : undefined
-              }
               onManageHosts={onManageHosts}
               onConnectHost={handleConnectRunTargetHost}
               onSetLocation={handleSetLocation}
@@ -267,7 +246,7 @@ export function NewWorkspaceComposerProjectSection({
       {!shouldShowRunTargetPicker && ephemeralVmRecipeError ? (
         <p className="whitespace-pre-line text-2xs text-destructive">{ephemeralVmRecipeError}</p>
       ) : null}
-      {selectedRepoRequiresConnection && selectedRepoConnectionId ? (
+      {selectedRepoRequiresConnection && selectedRepoConnectionId && onConnectSelectedRepo ? (
         <div
           role="status"
           aria-live="polite"
@@ -279,7 +258,6 @@ export function NewWorkspaceComposerProjectSection({
                 name: selectedProjectName
               })}
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">{sshStatusLabel}</div>
           </div>
           <Button
             type="button"

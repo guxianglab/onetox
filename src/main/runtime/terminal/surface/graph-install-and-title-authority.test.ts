@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  toSshExecutionHostId,
+  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { WorkspaceLayoutStream } from './workspace-layout-stream'
@@ -507,7 +507,7 @@ describe('switch-on graph installs and title authority', () => {
       expect(movedBack.worktreeIds.has(WORKTREE_ID)).toBe(true)
 
       // Host list change invalidates routing on scoped check.
-      hostIds = [LOCAL_EXECUTION_HOST_ID, toSshExecutionHostId('target-1')]
+      hostIds = [LOCAL_EXECUTION_HOST_ID, toRuntimeExecutionHostId('target-1')]
       expect(index.invalidateRouting([WORKTREE_ID])).toBe(true)
       hostIds = [LOCAL_EXECUTION_HOST_ID]
       expect(index.surfaces().worktreeIds.has(WORKTREE_ID)).toBe(true)

@@ -60,7 +60,7 @@ describe('switch-off parity: pasteStartupDraftInCustody', () => {
     const draftContent = `${'a'.repeat(16 * 1024 - 2)}🚀tail`
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: draftContent
     })
 
@@ -106,7 +106,7 @@ describe('switch-off parity: pasteStartupDraftInCustody', () => {
     }
 
     pasteStartupDraftInCustody(host, 'term-1', {
-      agent: 'claude',
+      agent: 'opencode',
       content: 'hello world'
     })
 

@@ -6,21 +6,12 @@ import type { WorkspaceIntentName } from '../../../../../shared/workspace/naming
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import type { ComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
-import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
-
-type SmartCreateNames = {
-  workspaceName: string
-  displayName: string | undefined
-}
 
 export type QuickSubmitSource = {
   submitLinkedWorkItem: LinkedWorkItemSummary | null
   agent: TuiAgent | null
-  submitLinkedIssueNumber: number | null
-  submitLinkedPR: number | null
   submitTitleName: WorkspaceIntentName | null
   nameIsAutoManaged: boolean
-  smartGitHubCreateNames: SmartCreateNames
   workspaceName: string
   nameWasGenerated: boolean
   smartSubmitBaseBranch: string | undefined
@@ -33,9 +24,6 @@ export type PreparedQuickSubmit = QuickSubmitSource & {
   branchIntent?: WorktreeCreationRequest['branchIntent']
   effectiveSetupDecision: SetupDecision
   hookPreparation: WorktreeCreationRequest['hookPreparation']
-  linkedLinearIssue: string | undefined
-  linkedLinearIssueWorkspaceId: string | undefined
-  linkedLinearIssueOrganizationUrlKey: string | undefined
   effectiveBranchNameOverride: string | undefined
   submitBaseBranch: string | undefined
   createDisplayName: string | undefined
@@ -45,7 +33,6 @@ export type PreparedQuickSubmit = QuickSubmitSource & {
 
 export type ComposerSubmitModel = {
   executeQuickCreation: (
-    resolution: PendingSmartGitHubSubmitResolution,
     requestedAgent: TuiAgent | null,
     workspaceNameSeed: string,
     workspaceRunContext: WorktreeCreationRequest['workspaceRunContext'],
@@ -55,12 +42,10 @@ export type ComposerSubmitModel = {
     memberBaseBranches?: Record<string, string>
   ) => Promise<void>
   prepareQuickSubmit: (
-    resolution: PendingSmartGitHubSubmitResolution,
     requestedAgent: TuiAgent | null,
     workspaceNameSeed: string
   ) => Promise<PreparedQuickSubmit | null>
   prepareQuickSubmitSource: (
-    resolution: PendingSmartGitHubSubmitResolution,
     requestedAgent: TuiAgent | null,
     workspaceNameSeed: string
   ) => QuickSubmitSource | null

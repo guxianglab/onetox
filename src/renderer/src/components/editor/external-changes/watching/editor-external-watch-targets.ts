@@ -8,8 +8,7 @@ import { findRepoForHost } from '@/store/repos/repo-host-identity'
 import { isLocalWindowsDesktopClient } from '@/app-shell/chrome/desktop-window-chrome'
 import {
   parseExecutionHostId,
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId
+  toRuntimeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
 import {
@@ -46,7 +45,6 @@ export type EditorExternalWatchTargetState = Pick<
   | 'rightSidebarTab'
   | 'rightSidebarExplorerView'
   | 'gitStatusHugeByWorktree'
-  | 'sshConnectionStates'
   | 'folderWorkspaces'
   | 'projectGroups'
 > &
@@ -81,7 +79,6 @@ let cachedRightSidebarTab: AppState['rightSidebarTab'] | null = null
 let cachedRightSidebarEffectiveTab: AppState['rightSidebarEffectiveTab'] | undefined
 let cachedRightSidebarExplorerView: AppState['rightSidebarExplorerView'] | null = null
 let cachedGitStatusHugeByWorktree: AppState['gitStatusHugeByWorktree'] | null = null
-let cachedSshConnectionStates: AppState['sshConnectionStates'] | null = null
 let cachedFolderWorkspaces: AppState['folderWorkspaces'] | null = null
 let cachedProjectGroups: AppState['projectGroups'] | null = null
 let cachedLastVisitedAtByWorktreeId: AppState['lastVisitedAtByWorktreeId'] | undefined
@@ -113,19 +110,13 @@ export function getLocalWindowsWslAliasOption(
 
 /** The host an open file was opened on; never the current selection, which may name another host's same-id workspace. */
 function getOpenFileWatchConsumer(
-  file: Pick<OpenFile, 'externalSshTargetId' | 'operationProvenance' | 'runtimeEnvironmentId'>
+  file: Pick<OpenFile, 'operationProvenance' | 'runtimeEnvironmentId'>
 ): WatchConsumer {
   const owner = getOpenFileRuntimeOwner(file)
   const capturedHostId = file.operationProvenance?.generation.route.executionHostId
   return {
     owner,
-    hostId:
-      capturedHostId ??
-      (file.externalSshTargetId
-        ? toSshExecutionHostId(file.externalSshTargetId)
-        : owner
-          ? toRuntimeExecutionHostId(owner)
-          : null)
+    hostId: capturedHostId ?? (owner ? toRuntimeExecutionHostId(owner) : null)
   }
 }
 
@@ -162,7 +153,6 @@ export function selectEditorExternalWatchTargets(
     cachedRightSidebarEffectiveTab === state.rightSidebarEffectiveTab &&
     cachedRightSidebarExplorerView === explorerWatchView &&
     cachedGitStatusHugeByWorktree === state.gitStatusHugeByWorktree &&
-    cachedSshConnectionStates === state.sshConnectionStates &&
     cachedFolderWorkspaces === selectFolderWorkspaces(state) &&
     cachedProjectGroups === state.projectGroups &&
     cachedLastVisitedAtByWorktreeId === state.lastVisitedAtByWorktreeId
@@ -209,9 +199,7 @@ export function selectEditorExternalWatchTargets(
     !!activeWorktreeId &&
     !!activeRepo &&
     isGitRepoKind(activeRepo) &&
-    !state.gitStatusHugeByWorktree[activeWorktreeId] &&
-    (!activeRepo.connectionId ||
-      state.sshConnectionStates.get(activeRepo.connectionId)?.status === 'connected')
+    !state.gitStatusHugeByWorktree[activeWorktreeId]
   // Why: the stored tab can be hidden for this workspace (Source Control on a folder) while Explorer renders as the fallback.
   const shownRightSidebarTab = state.rightSidebarEffectiveTab ?? state.rightSidebarTab
   const activeWorktreeNeedsSidebarWatch =
@@ -257,7 +245,6 @@ export function selectEditorExternalWatchTargets(
   cachedRightSidebarEffectiveTab = state.rightSidebarEffectiveTab
   cachedRightSidebarExplorerView = explorerWatchView
   cachedGitStatusHugeByWorktree = state.gitStatusHugeByWorktree
-  cachedSshConnectionStates = state.sshConnectionStates
   cachedFolderWorkspaces = selectFolderWorkspaces(state)
   cachedProjectGroups = state.projectGroups
   cachedLastVisitedAtByWorktreeId = state.lastVisitedAtByWorktreeId

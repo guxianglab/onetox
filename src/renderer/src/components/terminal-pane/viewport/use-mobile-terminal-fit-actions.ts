@@ -32,11 +32,10 @@ export function useMobileTerminalFitActions({
   isVisibleRef,
   managerRef,
   paneTransportsRef,
-  refreshMobileOverlays,
   settingsRef
 }: Pick<
   TerminalPaneContextController,
-  'isVisibleRef' | 'managerRef' | 'paneTransportsRef' | 'refreshMobileOverlays' | 'settingsRef'
+  'isVisibleRef' | 'managerRef' | 'paneTransportsRef' | 'settingsRef'
 >) {
   useEffect(
     () =>
@@ -58,7 +57,6 @@ export function useMobileTerminalFitActions({
     async (pane: ManagedPane, ptyId: string): Promise<void> => {
       const currentPtyId = paneTransportsRef.current.get(pane.id)?.getPtyId() ?? null
       if (currentPtyId !== ptyId) {
-        refreshMobileOverlays()
         return
       }
       const restored = await restoreTerminalFitToDesktop(ptyId, settingsRef.current ?? undefined)
@@ -72,7 +70,7 @@ export function useMobileTerminalFitActions({
         pane.terminal.focus()
       }
     },
-    [refreshMobileOverlays, paneTransportsRef, settingsRef]
+    [paneTransportsRef, settingsRef]
   )
   const restoreAllTerminalFits = useCallback(
     async (focusPane: ManagedPane, phoneIsDriving: boolean): Promise<void> => {

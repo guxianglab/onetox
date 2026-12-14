@@ -35,7 +35,7 @@ const NATIVE: AgentSessionExecutionLocation = {
   workspaceKind: 'git-worktree'
 }
 const WSL: AgentSessionExecutionLocation = { ...NATIVE, wslDistro: 'Ubuntu-22.04' }
-const SSH: AgentSessionExecutionLocation = { ...NATIVE, executionHostId: 'ssh:build-box' }
+const REMOTE: AgentSessionExecutionLocation = { ...NATIVE, executionHostId: 'runtime:build-box' }
 const FOLDER: AgentSessionExecutionLocation = {
   ...NATIVE,
   workspaceId: 'workspace-2',
@@ -432,7 +432,7 @@ describe('restart reconciliation', () => {
 describe('host and workspace isolation', () => {
   it.each([
     ['WSL', WSL],
-    ['SSH', SSH],
+    ['another host', REMOTE],
     ['another workspace', FOLDER],
     ['another workspace kind', { ...NATIVE, workspaceKind: 'folder' }]
   ] as const)('refuses to move one session id to %s', async (_name, location) => {

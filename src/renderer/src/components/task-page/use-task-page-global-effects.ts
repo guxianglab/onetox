@@ -1,4 +1,4 @@
-import type { TaskPageJiraSummaryGenerationModel } from './jira/creation/use-task-page-jira-summary-generation'
+import type { TaskPageWorkspaceActionsModel } from './use-task-page-workspace-actions'
 import { useEffect } from 'react'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
@@ -23,46 +23,11 @@ function isTaskPageEscapeTarget(target: HTMLElement): boolean {
   )
 }
 
-export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationModel) {
-  const {
-    closeTaskPage,
-    closeTaskDetailPage,
-    taskSource,
-    activeModal,
-    linearStatusContextKey,
-    checkLinearConnection,
-    refreshPreflightStatus,
-    preflightStatusLoading,
-    expectedPreflightContextKey,
-    jiraStatusContextKey,
-    checkJiraConnection,
-    providerRuntimeContextKey,
-    linearStatusReady,
-    jiraStatusReady,
-    githubListPending,
-    tasksRefreshing,
-    tasksFiltering,
-    dialogWorkItem,
-    newIssueOpen,
-    selectedLinearIssue,
-    selectedJiraIssue,
-    newLinearIssueOpen,
-    newJiraIssueOpen
-  } = model
-  const githubTasksBusy = githubListPending || tasksRefreshing || tasksFiltering
-  // GitHub and Linear details replace the list in-page; the Jira detail is a Sheet that owns Esc.
-  const detailPageOpen =
-    (taskSource === 'github' && Boolean(dialogWorkItem)) ||
-    (taskSource === 'linear' && Boolean(selectedLinearIssue))
+export function useTaskPageGlobalEffects(model: TaskPageWorkspaceActionsModel) {
+  const { closeTaskPage, activeModal, refreshPreflightStatus, preflightStatusLoading } = model
   useEffect(() => {
     // Why: when a modal is open, let it own Esc dismissal.
-    if (
-      selectedJiraIssue ||
-      newIssueOpen ||
-      newLinearIssueOpen ||
-      newJiraIssueOpen ||
-      activeModal !== 'none'
-    ) {
+    if (activeModal !== 'none') {
       return
     }
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -71,17 +36,6 @@ export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationMod
       }
       const target = event.target
       if (!(target instanceof HTMLElement) || !isTaskPageEscapeTarget(target)) {
-        return
-      }
-
-      if (detailPageOpen) {
-        // Why: fields (reply, description, mentions) and overlays on the detail own Esc; the
-        // router runs first in capture, so blurring here would also trigger their cancel.
-        if (event.defaultPrevented || isTextEntryTarget(target) || hasVisibleOverlay()) {
-          return
-        }
-        event.preventDefault()
-        closeTaskDetailPage()
         return
       }
 
@@ -101,20 +55,11 @@ export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationMod
     }
     addAppKeyListener('keydown', onKeyDown)
     return () => removeAppKeyListener('keydown', onKeyDown)
-  }, [
-    activeModal,
-    closeTaskDetailPage,
-    closeTaskPage,
-    detailPageOpen,
-    newIssueOpen,
-    newLinearIssueOpen,
-    newJiraIssueOpen,
-    selectedJiraIssue
-  ])
+  }, [activeModal, closeTaskPage])
   useEffect(() => {
     // The host owns freshness. Reopening Tasks can pick up an external install or sign-in.
     void refreshPreflightStatus()
-  }, [expectedPreflightContextKey, refreshPreflightStatus])
+  }, [model.expectedPreflightContextKey, refreshPreflightStatus])
   useTaskPagePreflightRetry(
     model.taskSourceHostAvailability,
     model.runtimeTaskSourceHostIds,
@@ -122,27 +67,6 @@ export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationMod
     refreshPreflightStatus,
     model.retryRuntimePreflight
   )
-  useEffect(() => {
-    if (!linearStatusReady) {
-      void checkLinearConnection()
-    }
-    if (!jiraStatusReady) {
-      void checkJiraConnection()
-    }
-  }, [
-    checkJiraConnection,
-    checkLinearConnection,
-    jiraStatusContextKey,
-    jiraStatusReady,
-    linearStatusContextKey,
-    linearStatusReady,
-    providerRuntimeContextKey
-  ])
-
-  const nextModel = model as typeof model & {
-    githubTasksBusy: typeof githubTasksBusy
-  }
-  nextModel.githubTasksBusy = githubTasksBusy
-  return nextModel
+  return model
 }
 export type TaskPageGlobalEffectsModel = ReturnType<typeof useTaskPageGlobalEffects>

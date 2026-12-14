@@ -5,18 +5,8 @@ import {
   type HostTurnEndFacts,
   type ParsedAgentStatusPayload
 } from '../../../shared/agent-status/contracts/agent-status-types'
-import { sameAgentStatusSessionOwner } from '../../../shared/agent-status/identity/agent-status-terminal-owner'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
-import {
-  isPiRowRestatement,
-  restatePiRow
-} from '../../../shared/agent-hook-listener/providers/pi-family/pi-row-restatement'
 import { isTurnEndedAt } from '../../../shared/agent-hook-listener/state/agent-hook-turn-end-timing'
-import { isWslHookRelayConnectionId } from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
-import {
-  normalizeClaudePromptId,
-  normalizeGrokPromptId
-} from '../../../shared/agent-hook-listener/listener-limits'
 import {
   readAgentProcessPresence,
   type AgentProcessPresence
@@ -25,10 +15,7 @@ import {
   isAgentHookSource,
   type AgentHookSource
 } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
-import {
-  readClaudeSettledRequests,
-  type ClaudeSettledRequest
-} from '../../../shared/agent-hook-listener/claude-settled-permission-requests'
+import type { ClaudeSettledRequest } from '../../../shared/agent-hook-listener/claude-settled-permission-requests'
 
 export type RemoteAgentStatusEnvelope = {
   paneKey: string
@@ -93,29 +80,12 @@ export type RemoteEnvelopeFields = {
 /** The turn an envelope states; a relay without the row sends only the change, so this host's own row supplies it. */
 export function resolveStatedPayload(
   envelope: RemoteAgentStatusEnvelope,
-  { source, hookEventName, worktreeId, providerSession }: RemoteEnvelopeFields,
-  shownRow: AgentHookEventPayload | undefined,
-  connectionId: string | null
+  _fields: RemoteEnvelopeFields,
+  _shownRow: AgentHookEventPayload | undefined,
+  _connectionId: string | null
 ): ParsedAgentStatusPayload | null {
   const payload = normalizeAgentStatusPayload(envelope.payload)
-  if (!payload || envelope.restatesClientRow !== true) {
-    return payload
-  }
-  // Pi's curl fallback posts straight to this host while its WSL relay is down, unstamping the row it still owns.
-  const unstampedByFallback =
-    shownRow?.connectionId === null &&
-    isWslHookRelayConnectionId(connectionId) &&
-    providerSession !== undefined &&
-    shownRow.providerSession?.id === providerSession.id
-  return shownRow &&
-    isPiRowRestatement(source, hookEventName) &&
-    sameAgentStatusSessionOwner(unstampedByFallback ? { ...shownRow, connectionId } : shownRow, {
-      connectionId,
-      worktreeId,
-      providerSession
-    })
-    ? restatePiRow(shownRow, hookEventName, payload)
-    : null
+  return !payload || envelope.restatesClientRow !== true ? payload : null
 }
 
 export function normalizeRemoteEnvelopeFields(envelope: {
@@ -146,29 +116,15 @@ export function normalizeRemoteEnvelopeFields(envelope: {
         ? envelope.hookEventName.trim()
         : undefined,
     source,
-    providerPromptId:
-      source === 'claude'
-        ? normalizeClaudePromptId(envelope.providerPromptId)
-        : source === 'grok'
-          ? normalizeGrokPromptId(envelope.providerPromptId)
-          : undefined,
-    grokPromptBoundary:
-      source === 'grok' && envelope.grokPromptBoundary === true ? true : undefined,
-    opensTurn:
-      source === 'claude' && envelope.opensTurn === true && envelope.isReplay !== true
-        ? true
-        : undefined,
+    providerPromptId: undefined,
+    opensTurn: undefined,
     hostTurnEnd: {
       ...(isTurnEndedAt(envelope.turnEndedAt) ? { turnEndedAt: envelope.turnEndedAt } : {}),
       ...(isTurnEndDisposition(envelope.turnEndDisposition)
         ? { turnEndDisposition: envelope.turnEndDisposition }
         : {})
     },
-    compactTrigger:
-      source === 'claude' &&
-      (envelope.compactTrigger === 'manual' || envelope.compactTrigger === 'auto')
-        ? envelope.compactTrigger
-        : undefined,
+    compactTrigger: undefined,
     worktreeId:
       envelope.worktreeId !== undefined && envelope.worktreeId.trim().length > 0
         ? envelope.worktreeId.trim()
@@ -182,15 +138,7 @@ export function normalizeRemoteEnvelopeFields(envelope: {
       typeof envelope.toolUseId === 'string' && envelope.toolUseId.trim().length > 0
         ? envelope.toolUseId.trim()
         : undefined,
-    // Live hooks settle their own requests, except a batch end, which lists the requests it resolved; retained settlements repair replay gaps.
-    claudeSettledRequests:
-      source !== 'claude'
-        ? undefined
-        : envelope.isReplay === true
-          ? readClaudeSettledRequests(envelope.claudeSettledRequests)
-          : envelope.hookEventName === 'PostToolBatch'
-            ? readClaudeSettledRequests(envelope.claudeSettledRequests, Number.POSITIVE_INFINITY)
-            : undefined,
+    claudeSettledRequests: undefined,
     toolAgentId:
       typeof envelope.toolAgentId === 'string' && envelope.toolAgentId.trim().length > 0
         ? envelope.toolAgentId.trim()

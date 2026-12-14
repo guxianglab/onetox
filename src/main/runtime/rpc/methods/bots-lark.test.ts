@@ -42,9 +42,6 @@ function makeBot(larkApps: Bot['larkApps'] = []): Bot {
       { source: 'lark', id: 'ou_daniel', workspaceId: APP_ID, label: 'Daniel Cho' },
       { source: 'lark', id: 'ou_priya', workspaceId: APP_ID_QR, label: 'Priya Nair' }
     ],
-    slack: null,
-    linear: null,
-    github: null,
     larkApps,
     chatSessionId: null,
     createdAt: 1_700_000_000_000

@@ -1,11 +1,9 @@
 // Keep bounded delivery/visibility/restore history so freeze reports explain the transitions preceding the snapshot.
-import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import {
   type PtyDeliveryBreadcrumb,
   createPtyDeliveryBreadcrumbRing
 } from '../../../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
 import {
-  TERMINAL_WEBGL_DIAGNOSTIC_BREADCRUMB,
   recordTerminalWebglDiagnostic,
   setTerminalWebglDiagnosticRecorder
 } from '../../../../../../shared/terminal/diagnostics/terminal-webgl-diagnostics'
@@ -13,9 +11,6 @@ import { maybeStartTerminalRenderDesyncSentinel } from '../terminal-render-desyn
 
 const rendererDeliveryBreadcrumbs = createPtyDeliveryBreadcrumbRing()
 const ATLAS_FONT_PROBE_MISMATCH = 'atlas-font-probe-mismatch'
-const ATLAS_CRASH_MIRROR_INTERVAL_MS = 30_000
-let lastAtlasCrashMirrorAt = Number.NEGATIVE_INFINITY
-let suppressedAtlasCrashMirrors = 0
 
 export function recordTerminalFreezeBreadcrumb(
   kind: string,
@@ -31,28 +26,9 @@ export function recordTerminalFreezeGateBreadcrumb(hidden: boolean, ptyId: strin
   )
 }
 
-// Lib WebGL code reports through a shared sink to avoid a components-layer import; mirror into crash breadcrumbs because renderer death loses the DevTools ring.
+// Lib WebGL code reports through a shared sink to avoid a components-layer import.
 setTerminalWebglDiagnosticRecorder((kind, detail) => {
   rendererDeliveryBreadcrumbs.record(kind, detail)
-  if (kind === ATLAS_FONT_PROBE_MISMATCH) {
-    const now = Date.now()
-    if (now - lastAtlasCrashMirrorAt < ATLAS_CRASH_MIRROR_INTERVAL_MS) {
-      suppressedAtlasCrashMirrors++
-      return
-    }
-    lastAtlasCrashMirrorAt = now
-  }
-  // Write kind last so details cannot override the coalescing discriminator.
-  recordRendererCrashBreadcrumb(TERMINAL_WEBGL_DIAGNOSTIC_BREADCRUMB, {
-    ...detail,
-    ...(kind === ATLAS_FONT_PROBE_MISMATCH && suppressedAtlasCrashMirrors > 0
-      ? { rendererSuppressedSinceLast: suppressedAtlasCrashMirrors }
-      : {}),
-    kind
-  })
-  if (kind === ATLAS_FONT_PROBE_MISMATCH) {
-    suppressedAtlasCrashMirrors = 0
-  }
 })
 
 // Bootstrap the opt-in production sentinel independently of pane mounting; disabled unless localStorage enables it.

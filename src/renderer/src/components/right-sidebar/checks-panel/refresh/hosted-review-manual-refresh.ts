@@ -15,13 +15,9 @@ export function checksPanelManualRefreshProvider(
     model.hostedReview?.provider ??
     (model.isGitLabReviewContext
       ? 'gitlab'
-      : model.linkedBitbucketPR != null
-        ? 'bitbucket'
-        : model.linkedAzureDevOpsPR != null
-          ? 'azure-devops'
-          : model.linkedGiteaPR != null
-            ? 'gitea'
-            : model.hostedReviewCreateProvider)
+      : model.linkedGiteaPR != null
+        ? 'gitea'
+        : model.hostedReviewCreateProvider)
   )
 }
 
@@ -67,8 +63,7 @@ export function useChecksPanelManualRefreshFailure(
 export function refreshHostedReviewForClick(
   model: ChecksPanelManualRefreshInput,
   repo: NonNullable<ChecksPanelManualRefreshInput['repo']>,
-  branch: string,
-  fallbackGitHubPR: number | null
+  branch: string
 ) {
   return refreshHostedReviewCard(model.fetchHostedReviewForBranch, {
     repoPath: repo.path,
@@ -79,7 +74,6 @@ export function refreshHostedReviewForClick(
     admissionTier: 'interactive',
     userRefresh: true,
     linkedGitHubPR: model.linkedPR,
-    fallbackGitHubPR,
     linkedGitLabMR: model.linkedGitLabMR,
     linkedBitbucketPR: model.linkedBitbucketPR,
     linkedAzureDevOpsPR: model.linkedAzureDevOpsPR,
@@ -96,12 +90,7 @@ export async function refreshChecksPanelHostedReview(
   if (!repo || !branch) {
     return 'superseded'
   }
-  const refreshedReview = await refreshHostedReviewForClick(
-    model,
-    repo,
-    branch,
-    model.fallbackGitHubPRNumber
-  )
+  const refreshedReview = await refreshHostedReviewForClick(model, repo, branch)
   if (!isCurrentRequest()) {
     return 'superseded'
   }

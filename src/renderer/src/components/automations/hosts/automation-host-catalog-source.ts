@@ -52,6 +52,9 @@ const EMPTY_SSH: AutomationCatalogSshSource = {
   connectionStates: new Map()
 }
 
+/** SSH remote hosts are gone; desktop and runtime authorities expose no SSH targets. */
+export const EMPTY_AUTOMATION_SSH_SOURCE: AutomationCatalogSshSource = EMPTY_SSH
+
 function toSshTargets(source: AutomationCatalogSshSource): AutomationCatalogSshTargetInput[] {
   const targets: AutomationCatalogSshTargetInput[] = []
   for (const [targetId, label] of source.targetLabels) {

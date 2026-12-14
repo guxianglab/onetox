@@ -9,7 +9,6 @@ import {
   type AutomationCapturedOwner,
   type AutomationRowAction
 } from '../hosts/automation-captured-owner'
-import type { RuntimeEnvironmentSshBucket } from '../../../store/slices/ssh/runtime-environment-ssh'
 import React from 'react'
 import {
   Link,
@@ -39,7 +38,6 @@ import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import { getAutomationRunRepoId } from '../../../../../shared/automations/history/automation-run-identity'
-import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
@@ -67,8 +65,6 @@ import {
 } from '@/lib/list-interaction/list-row-interaction'
 import { AutomationListNextRunCell } from './AutomationListNextRunCell'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
-import { wslMovedProjectForAutomation } from '@/store/repos/wsl-moved-projects'
 
 export type AutomationListLocalRowProps = {
   row: AutomationListRow
@@ -82,8 +78,6 @@ export type AutomationListLocalRowProps = {
   repoForRow?: (row: AutomationListRow) => Repo | undefined
   worktreeForRow?: (row: AutomationListRow, repo: Repo | undefined) => Worktree | undefined
   projectHostSetups: readonly ProjectHostSetup[]
-  sshConnectionStates: ReadonlyMap<string, Pick<SshConnectionState, 'status'>>
-  sshStateByEnvironment?: ReadonlyMap<string, RuntimeEnvironmentSshBucket>
   runtimeStatusByEnvironmentId: ReadonlyMap<string, RuntimeEnvironmentStatus>
   hostTargetFor: (row: AutomationListRow) => AutomationHostTarget | null
   hostLabelById?: ReadonlyMap<string, string>
@@ -113,8 +107,6 @@ export function AutomationListLocalRow({
   repoForRow,
   worktreeForRow,
   projectHostSetups,
-  sshConnectionStates,
-  sshStateByEnvironment,
   runtimeStatusByEnvironmentId,
   hostTargetFor,
   hostLabelById = EMPTY_HOST_LABELS,
@@ -149,8 +141,6 @@ export function AutomationListLocalRow({
       repo: automationRepo,
       workspace: automationWorktree,
       projectHostSetups,
-      sshConnectionStates,
-      sshStateByEnvironment,
       runtimeStatusByEnvironmentId,
       automationHostTarget: hostTargetFor(row)
     },
@@ -166,9 +156,6 @@ export function AutomationListLocalRow({
     ? formatAutomationDateTime(nextRun.scheduledAt, t, intlLocale)
     : undefined
   const isSelected = isSelectedLocal && selectedRowKey === row.key
-  const movedToDistro = useAppStore(
-    (state) => wslMovedProjectForAutomation(state.wslMovedProjects, automation)?.distro ?? null
-  )
   const onChatAgent = runsOnChatAgent(automation)
   const agentLabel = automationAgentLabel(automation)
   const hostLabel = automationRowHostLabel(row, automationRepo, hostLabelById)
@@ -323,7 +310,6 @@ export function AutomationListLocalRow({
             enabled={automation.enabled}
             nextRunLabel={nextRun.label}
             nextRunTitle={nextRunTitle}
-            movedToDistro={movedToDistro}
             needsMigration={needsMigration?.(row)}
             setupSkipped={Boolean(setupReview)}
           />

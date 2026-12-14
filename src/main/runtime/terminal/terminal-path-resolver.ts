@@ -1,6 +1,5 @@
 import type { RuntimeNativeChatFileContext } from '../../../shared/native-chat/file-access/native-chat-file-context'
 import type { RuntimeTerminalPathResolution } from '../../../shared/terminal/runtime-terminal-file-path'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import {
   relativePathInsideRoot,
   resolveRuntimePath
@@ -79,9 +78,9 @@ export class RuntimeTerminalPathResolver {
       return empty
     }
 
-    // Never expand SSH/WSL home-relative grants using this machine's home.
+    // Never expand SSH home-relative grants using this machine's home.
     const isTilde = pathText.startsWith('~/') || pathText.startsWith('~\\')
-    if (isTilde && (connectionId || parseWslPath(worktree.path))) {
+    if (isTilde && connectionId) {
       return empty
     }
     const expanded =

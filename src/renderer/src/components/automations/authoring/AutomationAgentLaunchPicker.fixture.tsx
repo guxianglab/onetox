@@ -8,7 +8,7 @@ import type { AutomationDraft } from './AutomationEditorDialog'
 const DRAFT: AutomationDraft = {
   name: 'Nightly triage',
   prompt: 'Triage new issues',
-  agentId: 'claude',
+  agentId: 'opencode',
   surface: 'terminal',
   extraAgentArgs: '',
   projectId: 'repo-1',
@@ -37,7 +37,9 @@ function AgentField(): React.JSX.Element {
         draft={draft}
         workspace={{ kind: 'git-worktree', repoId: 'repo-1' }}
         authority={{ kind: 'desktop' }}
-        visibleAgents={AGENT_CATALOG.filter((agent) => ['claude', 'codex'].includes(agent.id))}
+        visibleAgents={AGENT_CATALOG.filter((agent) =>
+          ['opencode', 'opencode2'].includes(agent.id)
+        )}
         settings={getDefaultSettings('/tmp')}
         surface="terminal"
         chatSupported
@@ -50,7 +52,7 @@ function AgentField(): React.JSX.Element {
 /** Launch setup hosts: Permissions and Arguments sit under the agent picker. */
 export const launchSetupFields = defineFixture({
   width: 420,
-  store: { localDetectedAgentIdsByContext: { host: ['claude', 'codex'] } },
+  store: { localDetectedAgentIdsByContext: { host: ['opencode', 'opencode2'] } },
   render: () => <AgentField />,
   interact: () => new Promise((resolve) => setTimeout(resolve, 300))
 })

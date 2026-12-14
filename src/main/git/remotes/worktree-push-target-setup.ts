@@ -5,7 +5,7 @@ import {
 } from '../../../shared/git/remotes/git-remote-url-index'
 import { getGitCurrentBranchName } from '../../../shared/git/refs/git-current-branch'
 import { sameGitHubRemoteUrl, type GitRemoteExec } from './worktree-push-target-cleanup'
-import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
+import { parseRemoteIdentity } from '../../../shared/git/remotes/remote-identity-parsing'
 import {
   buildNarrowForkFetchRefspec,
   ensureRemoteTracksBranchNarrowly
@@ -26,7 +26,7 @@ async function isKnownPushTargetHost(
   remoteUrl: string,
   isAuthenticatedGitHubHost: (host: string) => Promise<boolean>
 ): Promise<boolean> {
-  const host = parseGitHubRemoteIdentity(remoteUrl)?.host
+  const host = parseRemoteIdentity(remoteUrl)?.host
   if (!host) {
     return false
   }
@@ -34,7 +34,7 @@ async function isKnownPushTargetHost(
     return true
   }
   for (const url of parseGitRemoteFetchUrls(remotesVerbose).values()) {
-    const knownHost = parseGitHubRemoteIdentity(url)?.host
+    const knownHost = parseRemoteIdentity(url)?.host
     // Enterprise SSH-over-443 remotes use ssh.<host> while the API reports <host>.
     if (knownHost === host || knownHost === `ssh.${host}`) {
       return true

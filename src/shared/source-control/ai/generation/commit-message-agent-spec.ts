@@ -1,8 +1,4 @@
 import type { GenerationArgument } from './generation-argument'
-import {
-  OMP_MODEL_LIST_ARGS,
-  parseOmpModelList
-} from '../../../agent-session/options/model-catalog/omp-model-list-probe'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
 import { isTuiAgentEnabled } from '../../../agent-launch/catalog/tui-agent-selection'
 import { labelFromModelId } from '../../../agent-session/options/model-catalog/model-id-label'
@@ -62,10 +58,6 @@ export type CommitMessageAgentSpec = {
     prompt: T
     model: string
     thinkingLevel?: string
-    strictMcp?: boolean
-    /** Claude only: the tool-policy syntax older CLIs accept. */
-    legacyToolPolicy?: boolean
-    toolFree?: boolean
     userArgs?: readonly string[]
   }) => (string | T)[]
   /** User recipe args replace generated singleton alias groups; repeats make yargs parse arrays and crash. Default: model flag only. */
@@ -115,32 +107,6 @@ export type CommitMessageAgentCapability = {
 }
 
 export const COMMIT_MESSAGE_AGENT_SPECS: Partial<Record<TuiAgent, CommitMessageAgentSpec>> = {
-  omp: {
-    id: 'omp',
-    label: 'OMP',
-    binary: 'omp',
-    promptDelivery: 'file',
-    buildArgs: ({ prompt, model, thinkingLevel }) => [
-      '--print',
-      '--no-session',
-      '--no-tools',
-      '--no-extensions',
-      '--no-skills',
-      '--no-rules',
-      '--mode',
-      'text',
-      ...(model && model !== 'default' ? ['--model', model] : []),
-      ...(thinkingLevel ? ['--thinking', thinkingLevel] : []),
-      prompt
-    ],
-    singletonOptions: [['--model'], ['--thinking']],
-    modelFlag: [{ aliases: ['--model'] }],
-    effortFlag: [{ aliases: ['--thinking'] }],
-    modelSource: 'dynamic',
-    modelDiscovery: { binary: 'omp', args: OMP_MODEL_LIST_ARGS, parse: parseOmpModelList },
-    models: [{ id: 'default', label: 'Config default' }],
-    defaultModelId: 'default'
-  },
   ...buildPrimaryCommitMessageAgentSpecs({
     CLAUDE_THINKING_LEVELS,
     OPENAI_THINKING_LEVELS,
@@ -158,10 +124,10 @@ export const COMMIT_MESSAGE_AGENT_SPECS: Partial<Record<TuiAgent, CommitMessageA
   })
 }
 
-export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'claude'
+export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'opencode'
 
 // Their CLIs can't take the read-only tool policy, so they run only chat naming (source-control-read-only-policy.ts).
-const NAMING_ONLY_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>(['amp', 'muse'])
+const NAMING_ONLY_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>([])
 
 export function isNamingOnlyTextAgent(agentId: string): boolean {
   return NAMING_ONLY_AGENT_IDS.has(agentId)

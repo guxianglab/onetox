@@ -10,7 +10,7 @@ const angstromRepo = repo('r-angstrom', 'ångström', { projectGroupId: 'pg-angs
 const sshRepo = repo('r-ssh', 'eclair', { connectionId: 'gpu-vm' })
 
 const recentTie = { lastActivityAt: GOLDEN_NOW - 1_000 }
-const onSsh = { hostId: 'ssh:gpu-vm' } as const
+const onSsh = { hostId: 'runtime:gpu-vm' } as const
 
 const eclairWorktrees = [
   wt(eclairRepo, 'éclair'),
@@ -64,7 +64,6 @@ export function goldenNameOrderState(): Partial<AppState> {
       folder('fw-angstrom-accent', 'pg-eclair', { name: 'Ångström' }),
       folder('fw-eclair', 'pg-angstrom', { name: 'eclair' })
     ],
-    prCache: {},
     detectedWorktreesByRepo: {},
     pendingWorktreeCreations: {}
   }

@@ -1,6 +1,5 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatAwaitingInputRow } from './NativeChatAwaitingInputRow'
-import { NativeChatContextUsageRing } from '../usage/NativeChatContextUsageRing'
 import { NativeChatQuestionCard } from './NativeChatQuestionCard'
 import { nativeChatAppearanceStyle } from '../appearance/native-chat-appearance-style'
 import { useState } from 'react'
@@ -33,15 +32,6 @@ function QuestionControls({
           : {})
       }}
     >
-      <NativeChatContextUsageRing
-        usage={{
-          usedTokens: 42_000,
-          windowTokens: 200_000,
-          percentage: 21,
-          estimated: false,
-          rows: []
-        }}
-      />
       <NativeChatQuestionCard
         prompt={{
           questions: [

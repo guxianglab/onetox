@@ -39,7 +39,6 @@ const projectDir = resolve(__dirname, '..')
 const requireFromProject = createRequire(join(projectDir, 'package.json'))
 
 const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
-  '@anthropic-ai/claude-agent-sdk',
   '@larksuiteoapi/node-sdk',
   '@orca/process-host',
   '@parcel/watcher',
@@ -47,14 +46,12 @@ const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
   'jsonc-parser',
   'node-pty',
   'smol-toml',
-  'ssh2',
   'tweetnacl',
   'ws',
   'yaml',
   'zod'
 ]
-// serve-sim drives iOS Simulator; its Mach-O addon fails Windows PE signing.
-const DARWIN_PACKAGED_RUNTIME_PACKAGE_ROOTS = ['serve-sim']
+const DARWIN_PACKAGED_RUNTIME_PACKAGE_ROOTS = []
 /** The compiled binary each workspace Windows addon loads, relative to its package. */
 const WORKSPACE_WINDOWS_ADDON_BINARIES = [
   ['@orca/windows-notifications', 'build/Release/orca_windows_notifications.node'],
@@ -95,12 +92,7 @@ const PACKAGED_MAIN_SOURCE_RE = /^out\/main\/.+\.js$/
 const TYPE_DECLARATION_ARTIFACT_RE = /\.d\.(?:c|m)?ts(?:\.map)?$/
 const JS_SOURCE_MAP_ARTIFACT_RE = /\.(?:c|m)?js\.map$/
 const NATIVE_DEBUG_AND_LINK_ARTIFACT_RE = /\.(?:pdb|lib|exp|iobj|ipdb|obj)$/i
-const CLAUDE_AGENT_SDK_UNUSED_ENTRIES = [
-  join('@anthropic-ai', 'claude-agent-sdk', 'browser-sdk.js'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'bridge.mjs'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'core.mjs'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'extractFromBunfs.js')
-]
+const CLAUDE_AGENT_SDK_UNUSED_ENTRIES = []
 // Package entry points prunePackagedBuildOnlyArtifacts deletes on purpose; the import guard skips them.
 const PRUNED_UNUSED_RUNTIME_ENTRIES = [...CLAUDE_AGENT_SDK_UNUSED_ENTRIES]
 
@@ -132,13 +124,6 @@ function resolvePackageJsonPath(packageName, fromDir = projectDir) {
   if (existsSync(nested)) {
     return nested
   }
-  // serve-sim exports middleware/state but no root; resolve package.json directly instead of require.resolve("serve-sim").
-  if (packageName === 'serve-sim') {
-    const direct = join(projectDir, 'node_modules', 'serve-sim', 'package.json')
-    if (existsSync(direct)) {
-      return direct
-    }
-  }
   let startDir
   try {
     startDir = dirname(
@@ -169,21 +154,6 @@ function readPackage(packageName, fromDir = projectDir) {
   }
 }
 
-function isKnownOmittedServeSimDependency(packageName, fromDir) {
-  if (packageName !== 'inspect-webkit') {
-    return false
-  }
-  const serveSimPackageJsonPath = join(projectDir, 'node_modules', 'serve-sim', 'package.json')
-  if (!existsSync(serveSimPackageJsonPath)) {
-    return false
-  }
-  try {
-    return realpathSync(fromDir) === realpathSync(dirname(serveSimPackageJsonPath))
-  } catch {
-    return false
-  }
-}
-
 function collectPackagedRuntimePackages(electronPlatformName = process.platform) {
   const packages = new Map()
   const visit = (packageName, fromDir = projectDir) => {
@@ -191,16 +161,7 @@ function collectPackagedRuntimePackages(electronPlatformName = process.platform)
       return
     }
 
-    let packageInfo
-    try {
-      packageInfo = readPackage(packageName, fromDir)
-    } catch (error) {
-      // Allow only known omitted serve-sim inspect-webkit dependency; other broken closures still fail packaging.
-      if (isKnownOmittedServeSimDependency(packageName, fromDir)) {
-        return
-      }
-      throw error
-    }
+    const packageInfo = readPackage(packageName, fromDir)
     if (packages.has(packageInfo.name)) {
       return
     }
@@ -654,37 +615,11 @@ function prunePackagedBuildOnlyArtifacts(resourcesDir) {
   rmSync(join(nodeModulesDir, 'sonner'), { recursive: true, force: true })
   // yaml/browser is browser-only.
   rmSync(join(nodeModulesDir, 'yaml', 'browser'), { recursive: true, force: true })
-  // ssh2 native crypto C++ source, tests, and README are compile-only/docs.
-  rmSync(join(nodeModulesDir, 'ssh2', 'lib', 'protocol', 'crypto', 'src'), {
-    recursive: true,
-    force: true
-  })
-  rmSync(join(nodeModulesDir, 'ssh2', 'test'), { recursive: true, force: true })
-  rmSync(join(nodeModulesDir, 'ssh2', 'README.md'), { force: true })
-  // Desktop runtime only imports the root sdk.mjs export; browser/bridge/core/extract subpaths and core-*.mjs chunks are unused.
-  for (const unusedEntry of CLAUDE_AGENT_SDK_UNUSED_ENTRIES) {
-    rmSync(join(nodeModulesDir, unusedEntry), { force: true })
-  }
-  const claudeSdkDir = join(nodeModulesDir, '@anthropic-ai', 'claude-agent-sdk')
-  if (existsSync(claudeSdkDir)) {
-    for (const entry of readdirSync(claudeSdkDir)) {
-      if (/^core-.*\.mjs$/.test(entry)) {
-        rmSync(join(claudeSdkDir, entry), { force: true })
-      }
-    }
-  }
   // i18next Node exports resolve to dist/cjs and dist/esm; UMD and root bundles are browser-only.
   const i18nextDir = join(nodeModulesDir, 'i18next')
   if (existsSync(i18nextDir)) {
     for (const entry of [join('dist', 'umd'), 'i18next.js', 'i18next.min.js', 'typescript']) {
       rmSync(join(i18nextDir, entry), { recursive: true, force: true })
-    }
-  }
-  // serve-sim Swift/Obj-C build sources and tests are compile-only (keep src/ for ./state export).
-  const serveSimDir = join(nodeModulesDir, 'serve-sim')
-  if (existsSync(serveSimDir)) {
-    for (const entry of ['Sources', 'Tests', 'scripts', 'Package.swift']) {
-      rmSync(join(serveSimDir, entry), { recursive: true, force: true })
     }
   }
 }

@@ -4,6 +4,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   isUnresolvedOwnerHostId,
   parseRoutableExecutionHostId,
+  parseSshExecutionHostTargetId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from './execution-host'
@@ -23,8 +24,12 @@ export type HostRef = { authority: HostAuthority; id: string }
 
 const NESTED_PREFIX = 'nested:'
 
-/** In-memory only; nested keys deliberately fail ExecutionHostId parsing rather than collapsing to runtime:E if leaked. */
-export type HostAuthorityKey = ExecutionHostId | `${typeof NESTED_PREFIX}${string}`
+/** In-memory only; nested keys deliberately fail ExecutionHostId parsing rather than collapsing to runtime:E if leaked.
+ * The legacy `ssh:` spelling stays representable because ownership evidence can still carry it; no host serves it (fail-closed downstream). */
+export type HostAuthorityKey =
+  | ExecutionHostId
+  | `ssh:${string}`
+  | `${typeof NESTED_PREFIX}${string}`
 
 export const SELF_LOCAL_AUTHORITY: HostAuthority = {
   endpoint: { kind: 'self' },
@@ -56,9 +61,11 @@ export function parseHostAuthorityKey(key: string | null | undefined): HostAutho
       return null
     }
     const runtime = parseRoutableExecutionHostId(`runtime:${parts[0]}`)
-    const ssh = parseRoutableExecutionHostId(`ssh:${parts[1]}`)
+    // The nested `ssh:<target>` part decodes through the legacy spelling reader; the removed
+    // host variant is no longer an ExecutionHostId, but nested keys must keep round-tripping.
+    const sshTargetId = parseSshExecutionHostTargetId(`ssh:${parts[1]}`)
     const endpoint = runtime?.kind === 'runtime' ? environmentEndpoint(runtime.environmentId) : null
-    return endpoint && ssh?.kind === 'ssh' ? { endpoint, at: ssh.id } : null
+    return endpoint && sshTargetId !== null ? { endpoint, at: `ssh:${parts[1]}` } : null
   }
   const authority = hostAuthorityFromOperationRoute({
     executionHostId: key ?? null,
@@ -91,9 +98,6 @@ export function hostAuthorityFromOperationRoute(route: {
   const endpoint = environmentEndpoint(transportId)
   if (!endpoint) {
     return null
-  }
-  if (host?.kind === 'ssh') {
-    return { endpoint, at: host.id }
   }
   if (host?.kind === 'runtime' && host.environmentId !== transportId) {
     return 'contradictory'

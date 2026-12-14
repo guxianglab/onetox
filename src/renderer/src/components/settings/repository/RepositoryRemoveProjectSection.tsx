@@ -51,16 +51,10 @@ function getRemoveProjectDescription(
 
 function selectSetupHostLabel(state: AppState, setup: ProjectHostSetup, t: Translate): string {
   const label = selectExecutionHostDisplayLabel(state, setup.hostId, {
-    sshEnvironmentId: setup.runtimeOwnerEnvironmentId ?? null,
     t
   })
   const parsed = parseExecutionHostId(setup.hostId)
-  const rawId =
-    parsed?.kind === 'runtime'
-      ? parsed.environmentId
-      : parsed?.kind === 'ssh'
-        ? parsed.targetId
-        : null
+  const rawId = parsed?.kind === 'runtime' ? parsed.environmentId : null
   // An unlabeled host falls back to its raw id, which users can't recognize.
   return label === rawId
     ? t('auto.components.settings.RepositoryRemoveProjectSection.unknownHost', 'Unknown host')

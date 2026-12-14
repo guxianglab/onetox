@@ -401,7 +401,7 @@ describe('worktree-catalog-host-transport', () => {
                     source: 'slack' as const,
                     externalId: `C${i}:1700000000.000100`,
                     sessionId: `sess-${i}`,
-                    agent: 'codex' as const,
+                    agent: 'opencode' as const,
                     paneKey: `pane-${i}`,
                     createdAt: 100,
                     mirrorHeld: [
@@ -722,7 +722,13 @@ describe('worktree-catalog-host-transport', () => {
       multiHostWorkers.push(next)
       return next
     })
-    const remoteTwin: Repo = { ...sampleRepo, executionHostId: 'ssh:box-a', connectionId: 'box-a' }
+    // Legacy ssh spellings no longer type-check (removed variant); a distinct runtime host
+    // preserves the test's purpose: unstamped metadata must not leak across different hosts.
+    const remoteTwin: Repo = {
+      ...sampleRepo,
+      executionHostId: 'runtime:box-a',
+      connectionId: 'box-a'
+    }
     const { store } = makeFakeStore({
       repos: [sampleRepo, remoteTwin],
       allMeta: {

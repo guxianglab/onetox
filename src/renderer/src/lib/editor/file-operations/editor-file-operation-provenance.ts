@@ -1,10 +1,8 @@
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { findFolderWorkspaceOwner } from '../../workspace/ownership/folder-workspace-runtime-owner'
 import { resolveOwner } from '../../workspace/ownership/resolve-owner'
-import { captureDirectSshMutationExpectation } from '../../../runtime/hosts/ssh/ssh-mutation-expectation'
 import {
   assertWorktreeOperationGenerationSnapshotCurrent,
   captureWorktreeOperationGenerationSnapshot
@@ -34,7 +32,6 @@ export type EditorFileOperationProvenance = {
   generation: WorktreeOperationGenerationSnapshot
   ownershipProjection: 'explicit' | 'qualified' | 'legacy'
   childRepo?: { id: string; path: string }
-  expectedSshConnectionGeneration?: number
 }
 
 type EditorOwnerState = Pick<
@@ -51,8 +48,6 @@ type EditorOwnerState = Pick<
   | 'runtimeEnvironments'
   | 'runtimeEnvironmentCatalogHydrated'
   | 'removedRuntimeEnvironmentIds'
-  | 'sshConnectionStates'
-  | 'sshStateByEnvironment'
 >
 
 export const OWNER_CHANGED_MESSAGE =
@@ -92,15 +87,9 @@ export function captureEditorFileOperationProvenance(
     throw new Error(OWNER_CHANGED_MESSAGE)
   }
   const authority = resolveEditorOperationAuthority(state, worktreeId, route)
-  const expectedSshConnectionGeneration = getExpectedSshConnectionGeneration(
-    state,
-    route,
-    authority
-  )
   return {
     generation: captureWorktreeOperationGenerationSnapshot(route, authority),
-    ownershipProjection,
-    ...(expectedSshConnectionGeneration === undefined ? {} : { expectedSshConnectionGeneration })
+    ownershipProjection
   }
 }
 
@@ -231,14 +220,6 @@ export function assertEditorFileOperationCurrent(
     () => resolveCurrentEditorRoute(state, worktreeId, provenance),
     () => resolveEditorOperationAuthority(state, worktreeId, provenance.generation.route)
   )
-  const currentGeneration = getExpectedSshConnectionGeneration(
-    state,
-    route,
-    provenance.generation.authority
-  )
-  if (currentGeneration !== provenance.expectedSshConnectionGeneration) {
-    throw new Error(OWNER_CHANGED_MESSAGE)
-  }
   return route
 }
 
@@ -277,21 +258,4 @@ function isWorktreePublished(state: EditorOwnerState, worktreeId: string): boole
       result.worktrees.some((worktree) => worktree.id === worktreeId)
     )
   )
-}
-
-export function getExpectedSshConnectionGeneration(
-  state: Pick<AppState, 'sshConnectionStates' | 'sshStateByEnvironment'>,
-  route: WorktreeOperationRoute,
-  authority?: HostAuthority
-): number | undefined {
-  const host = parseExecutionHostId(authority?.at ?? route.executionHostId)
-  if (host?.kind !== 'ssh') {
-    return undefined
-  }
-  try {
-    return captureDirectSshMutationExpectation(state, host.targetId, route.runtimeEnvironmentId)
-      .expectedSshConnectionGeneration
-  } catch {
-    return undefined
-  }
 }

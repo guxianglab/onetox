@@ -6,8 +6,6 @@ import { NativeChatLinkPeek } from './NativeChatLinkPeek'
 import { NativeChatLinkPeekContext } from './native-chat-link-peek-context'
 
 const previewContext = {
-  githubRepo: null,
-  githubRoutingAuthorityKey: null,
   webPreviews: { runtimeEnvironmentId: null }
 }
 

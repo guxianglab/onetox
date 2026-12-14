@@ -35,7 +35,6 @@ import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generati
 import type { AgentGenerationFailureOutput } from '../../text-generation/failures/agent-failure-output'
 import { resolveGenerationTarget } from './first-work-generation-target'
 import { runFolderWorkspaceTitleAutoRename } from './first-work-workspace-title-rename'
-import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import { isFirstWorkGenerationBackingOff } from './first-work-generation-backoff'
 import {
   isFirstWorkRenameSettled,
@@ -164,10 +163,6 @@ async function runAutoRename(
     return stop('unavailable', 'folder project has no branch to rename', true)
   }
   const worktreePath = parsed.worktreePath
-  // Defer Git work while a WSL move holds the project.
-  if (isWslMoveRepoBlocked(repo)) {
-    return defer('project-moving', 'a WSL move is taking the project')
-  }
 
   // Runtime-host branches belong to that host, regardless of the client's SSH connection.
   const route = resolveGitRouteForHost(getRepoExecutionHostId(repo))
@@ -230,10 +225,6 @@ async function runAutoRename(
   // Target preparation awaits; a replaced workspace must not launch generation.
   attempt.assertIncarnation()
   const generated = await generateBranchNameFromContext(resolved.context, params, target)
-  // Generation can outlive the start of a WSL move.
-  if (isWslMoveRepoBlocked(repo)) {
-    return defer('project-moving', 'a WSL move started during generation')
-  }
   if (!generated.success) {
     return failedGenerationVerdict(worktreeId, generated, deps, verdicts)
   }
@@ -301,8 +292,7 @@ async function runAutoRename(
 
   // Update display before migrating folder identity; folder failures must preserve the landed branch rename.
   let folderRenamed = false
-  const folderBlocked = isWslMoveRepoBlocked(repo)
-  if (deps.renameWorktreeFolder && !folderBlocked) {
+  if (deps.renameWorktreeFolder) {
     try {
       folderRenamed = await deps.renameWorktreeFolder(worktreeId, newBranchLeaf)
     } catch (error) {
@@ -317,11 +307,7 @@ async function runAutoRename(
   const displayLog = updateDisplay
     ? `display "${currentDisplayName ?? ''}" -> "${newDisplayName}"`
     : `display kept ("${currentDisplayName}")`
-  const folderLog = folderRenamed
-    ? '; folder renamed'
-    : folderBlocked
-      ? '; folder kept (a WSL move started)'
-      : ''
+  const folderLog = folderRenamed ? '; folder renamed' : ''
   console.info(
     `[auto-branch-rename] renamed ${currentBranch} -> ${newBranch}; ${displayLog}${folderLog}`
   )

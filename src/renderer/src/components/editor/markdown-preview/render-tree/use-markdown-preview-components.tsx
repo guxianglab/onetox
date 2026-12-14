@@ -37,9 +37,7 @@ import {
   parseMarkdownImageCarousel
 } from '../../../../../../shared/markdown/markdown-carousel'
 import { getMarkdownPreviewTreeText } from './markdown-preview-tree-content'
-import { MarkdownGitHubCallout } from '@/components/comment-markdown/markdown-github-callout'
 import { useLatestHandler } from '@/lib/use-latest-handler'
-import { readGitHubCalloutKind } from '../../../../../../shared/github/markdown/github-callouts'
 import { useTranslate } from '@/i18n/use-translate'
 
 function hasMermaidCodeClass(value: unknown): boolean {
@@ -111,15 +109,10 @@ const annotatedBlockComponents = {
   },
   blockquote: function MarkdownPreviewBlockquote({ node, children, ...props }) {
     const { wrapAnnotatedBlock } = useMarkdownPreviewAnnotations()
-    const calloutKind = readGitHubCalloutKind(node?.properties.dataCallout)
     return wrapAnnotatedBlock(
       'blockquote',
       node as MarkdownPreviewPositionNode,
-      calloutKind ? (
-        <MarkdownGitHubCallout kind={calloutKind}>{children}</MarkdownGitHubCallout>
-      ) : (
-        <blockquote {...props}>{children}</blockquote>
-      )
+      <blockquote {...props}>{children}</blockquote>
     )
   },
   table: function MarkdownPreviewTable({ node, children, ...props }) {

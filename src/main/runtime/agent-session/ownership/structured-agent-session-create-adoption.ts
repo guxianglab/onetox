@@ -2,9 +2,6 @@ import {
   agentSessionRefusalError,
   isAgentSessionRefusalError
 } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { prepareCodexAdoption } from '../../../native-chat/conversation-adoption/codex-adoption-preparation'
-import { isAiVaultTitleAgent } from '../../../../shared/ai-vault/contracts/ai-vault-session-title'
-import { resolveLocalAiVaultSessionTitles } from '../../../ai-vault/session-titles/session-title-resolver'
 import type { StructuredAgentSessionResumeSource } from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import type { StructuredAgentCliSourceEvidence } from '../../../native-chat/conversation-adoption/structured-agent-cli-source'
 import type {
@@ -117,23 +114,9 @@ export async function resolveStructuredAgentSessionAdoptionForCreate(
   input: StructuredAgentSessionAdoptionInput
 ) {
   try {
-    const { adoption, candidates } = await findStructuredAgentSessionAdoptionTranscript(input)
-    // Title from where History found the transcript: Codex preparation may copy it to another home.
-    const [prepared, conversationName, folder] = await Promise.all([
-      input.agent === 'codex'
-        ? prepareCodexAdoption(
-            adoption,
-            input.providerSessionId,
-            input.prepareCodexResume,
-            candidates
-          )
-        : adoption,
-      input.conversationName ??
-        resolveAdoptedConversationName({
-          agent: input.agent,
-          providerSessionId: input.providerSessionId,
-          transcriptPath: adoption.transcriptPath
-        }),
+    const { adoption } = await findStructuredAgentSessionAdoptionTranscript(input)
+    const [conversationName, folder] = await Promise.all([
+      Promise.resolve(input.conversationName),
       // A conversation saved in a sub-folder of the workspace resumes in that folder.
       resolveAdoptedTranscriptFolder({
         agent: input.agent,
@@ -141,7 +124,7 @@ export async function resolveStructuredAgentSessionAdoptionForCreate(
         source: { providerSessionId: input.providerSessionId, workspaceCwd: input.workspaceCwd }
       })
     ])
-    return { ...prepared, conversationName, folder }
+    return { ...adoption, conversationName, folder }
   } catch (error) {
     if (isAgentSessionRefusalError(error)) {
       throw error
@@ -152,31 +135,6 @@ export async function resolveStructuredAgentSessionAdoptionForCreate(
       error instanceof Error ? error.message : String(error)
     )
   }
-}
-
-const ADOPTED_CONVERSATION_NAME_TIMEOUT_MS = 2_000
-
-/** The title Session History shows for the adopted conversation, so the chat opens under it. */
-async function resolveAdoptedConversationName(input: {
-  agent: StructuredAgentId
-  providerSessionId: string
-  transcriptPath: string
-}): Promise<string | undefined> {
-  if (!isAiVaultTitleAgent(input.agent)) {
-    return undefined
-  }
-  // Naming is cosmetic: a failed lookup, or one queued behind a History scan, must not hold up the resume.
-  const { titles } = await resolveLocalAiVaultSessionTitles(
-    [
-      {
-        agent: input.agent,
-        sessionId: input.providerSessionId,
-        transcriptPath: input.transcriptPath
-      }
-    ],
-    AbortSignal.timeout(ADOPTED_CONVERSATION_NAME_TIMEOUT_MS)
-  ).catch(() => ({ titles: [] }))
-  return titles[0]?.title || undefined
 }
 
 /** Only adopt seeds the handle chain; ensure already passes providerHandle without adopting. */
