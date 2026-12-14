@@ -279,7 +279,7 @@ export function planBotFromPackage(
 
 // ---- The candidate a Share dialog shows ----
 
-/** A part that never goes out, and why: a command tool, a webhook, an imported note. */
+/** A part that never goes out, and why: a command tool, an imported note. */
 export type BotShareLeftOut = {
   kind: 'skill' | 'tool' | 'automation' | 'memory' | 'avatar'
   name: string

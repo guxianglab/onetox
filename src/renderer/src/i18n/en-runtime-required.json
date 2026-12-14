@@ -1175,6 +1175,7 @@
         "slackWorkspace_other": "{{count}} Slack workspaces"
       }
     },
+    "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
     "extraAgentArgs": {
       "errors": {
         "controlCharacters": "Extra arguments cannot contain control characters or line breaks.",
@@ -1191,6 +1192,7 @@
       },
       "hostUpdateRequired": "Update Orca on this host to use extra arguments."
     },
+    "openConnectors": "Open connectors",
     "runFailures": {
       "agentInterrupted": "The agent was interrupted before it finished this run.",
       "agentNeverStarted": "Automation agent never started after the prompt was submitted.",
@@ -1230,7 +1232,8 @@
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
       "wslMoveInProgress": "This automation's project is moving to its WSL host, so Orca skipped this run. Runs resume when the move finishes.",
       "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Orca no longer runs this local copy."
-    }
+    },
+    "wontFire": "Won’t run: needs the {{connectors}} connector"
   },
   "bots": {
     "access": {
@@ -1349,7 +1352,9 @@
         "todoist": "Add, sort and complete tasks",
         "vercel": "Check deployments and read their logs",
         "zapier": "Run actions in the apps you set up in Zapier"
-      }
+      },
+      "setUp": "Set up",
+      "setUpNamed": "Set up {{name}}"
     },
     "chats": {
       "moreMatches_one": "{{count}} more match. Search for more of a name to narrow it.",
@@ -1367,6 +1372,7 @@
       "cancel": "Cancel"
     },
     "connectors": {
+      "emptyNote": "Connect {{name}} to the world around it: webhook links and the apps it signs in to.",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
     },
@@ -1541,10 +1547,7 @@
       "couldNotFinish": "{{bot}} couldn't finish",
       "folderMissing": "\"{{automation}}\" couldn't start because the bot's folder is missing.",
       "sessionRefused": "\"{{automation}}\" couldn't start.",
-      "turnEnded": "\"{{automation}}\" ended before it finished.",
-      "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.",
-      "webhookNeedsLook": "{{bot}}'s webhook needs a look",
-      "webhookRefusals": "\"{{automation}}\" refused {{refused}} calls in the last 10 minutes. If you don't expect them, pause it."
+      "turnEnded": "\"{{automation}}\" ended before it finished."
     },
     "options": {
       "activeFilters_one": "Bot options ({{count}} filter active)",
@@ -1713,23 +1716,6 @@
           }
         },
         "watches": "Packages in the repos you pick"
-      },
-      "deploy-watch": {
-        "does": "Summarizes each deploy from the pull requests it shipped, and flags failed ones.",
-        "events": {
-          "deploy-called": {
-            "action": "Summarize the deploy",
-            "trigger": "When your deploy tool calls"
-          }
-        },
-        "example1": "Production deploy 14:02: 5 pull requests, including the relay retry fix.",
-        "example2": "Staging deploy failed at migrate: column already exists.",
-        "firstChat": "Gives you an automation address for your deploy tool to call, then summarizes each deploy from the pull requests it shipped.",
-        "line": "Posts what changed in each deploy and flags failed ones.",
-        "name": "Deploy watch",
-        "needsSetup": "No deploy-tool connector: you add the automation’s address to your deploy tool by hand.",
-        "reports": "Here, after each deploy",
-        "watches": "Calls from your deploy tool"
       },
       "docs-upkeep": {
         "does": "Lists docs pages that no longer match what merged, with the line that is now wrong.",
@@ -2008,28 +1994,6 @@
       "newSuggestions_one": "{{count}} new suggestion · click to see",
       "newSuggestions_other": "{{count}} new suggestions · click to see"
     },
-    "webhooks": {
-      "card": {
-        "starts": "Webhook · starts “{{automation}}”",
-        "title": "Webhook"
-      },
-      "hookCount": "{{count}} hooks",
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hooks",
-      "rotate": {
-        "stopCancels": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
-        "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled."
-      },
-      "sample": {
-        "note": "A sample starts a real run.",
-        "send": "Send a sample call"
-      },
-      "secret": {
-        "add": "Add signing secret…",
-        "change": "Signing secret: {{sender}} · Change…"
-      }
-    },
     "workspaces": {
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
@@ -2285,8 +2249,6 @@
         "updatedAutomation": "Updated automation",
         "waitOver": "Wait over",
         "waiting": "Waiting",
-        "webhook": "Webhook",
-        "webhookCall": "Webhook call",
         "what": {
           "calendar": {
             "starting_soon": "Meeting starting soon"
@@ -2333,6 +2295,9 @@
         "whatAt": "{{what}} · {{where}}",
         "whatIn": "{{what}} in {{where}}",
         "whatOn": "{{what}} on {{where}}"
+      },
+      "automationSaved": {
+        "gettingUrl": "Getting the URL…"
       },
       "backgroundTasks": {
         "agent": "Background agent",

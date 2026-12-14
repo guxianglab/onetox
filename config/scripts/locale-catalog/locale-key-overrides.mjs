@@ -544,12 +544,10 @@ const BASE_LOCALE_KEY_OVERRIDES = {
   'components.native-chat.offerCard.dismiss': { zh: '忽略' },
   // Bot statuses read as states (已完成), not the imperative button word 完成.
   'bots.items.status.done': { zh: '已完成' },
-  'bots.webhooks.calls.completed': { zh: '已完成' },
   'bots.googleSetup.progress.done': { zh: '已完成' },
   'featureTips.botsTeammate.agentDone': { zh: '已完成' },
-  // Dismissing an Up next suggestion ignores it; the webhook's Checks are its signature checks.
-  'bots.upNext.dismiss': { zh: '忽略' },
-  'bots.webhooks.checksLabel': { zh: '验证' }
+  // Dismissing an Up next suggestion ignores it.
+  'bots.upNext.dismiss': { zh: '忽略' }
 }
 
 export const LOCALE_KEY_OVERRIDES = mergeLocaleKeyOverrides(BASE_LOCALE_KEY_OVERRIDES)

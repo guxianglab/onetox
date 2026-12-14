@@ -150,7 +150,7 @@ const STORE = {
 }
 
 const setup = (): void => {
-  publishBots([bot], { threadReplies: false, webhooks: false })
+  publishBots([bot], { threadReplies: false })
 }
 
 export const homeOnly = defineFixture({

@@ -23,8 +23,7 @@ export type AutomationRunResend = 'offer' | 'sent' | 'none'
 const SOURCE_LABELS = {
   github: 'github',
   slack: 'slack',
-  linear: 'linear',
-  webhook: 'webhook'
+  linear: 'linear'
 } as const satisfies Record<AutomationRunMessageEvent['source'], AutomationRunCopyKey>
 
 function isLabeledSource(source: string): source is keyof typeof SOURCE_LABELS {
@@ -82,10 +81,7 @@ export function eventWhat(event: { source: string; event: string }, say: SayAuto
 // A reused event reads mid-sentence ("Reused comment on #41812"), so its word drops the capital;
 // the place keeps it, as some languages put it first ("ENG-123 の …").
 function eventWord(event: AutomationRunMessageEvent, say: SayAutomationRun): string {
-  const word =
-    event.source === 'webhook'
-      ? say(event.webhook?.sample ? 'sampleCall' : 'webhookCall')
-      : eventWhat(event, say)
+  const word = eventWhat(event, say)
   return event.replayed ? lowerFirst(word) : word
 }
 
@@ -101,7 +97,7 @@ function eventPhrase(
   joined: 'reason' | 'facts'
 ): string {
   const what = eventWord(event, say)
-  if (event.source === 'webhook' || !where) {
+  if (!where) {
     return what
   }
   if (event.source === 'slack') {
@@ -217,14 +213,11 @@ export function automationRunEventLink(
   return { url: url.toString(), label }
 }
 
-/** Who wrote the quoted text: the person, the caller of a webhook, or someone Orca can't name. */
+/** Who wrote the quoted text: the person, or someone Orca can't name. */
 export function automationRunQuoteAuthor(
   event: AutomationRunMessageEvent,
   say: SayAutomationRun
 ): string {
-  if (event.source === 'webhook') {
-    return say('callerSent')
-  }
   return event.actor ? say('personWrote', { name: event.actor }) : say('someoneWrote')
 }
 

@@ -193,7 +193,7 @@ function remoteFixture(
           'bots.offer.reservation': state === 'created' ? remoteReceipt : null
         }
       })
-      publishBots(createdBots, { threadReplies: false, webhooks: undefined }, serverHostId)
+      publishBots(createdBots, { threadReplies: false }, serverHostId)
       stubServerBots({ [serverId]: createdBots })
       const call = window.api.runtimeEnvironments.call
       window.api.runtimeEnvironments.call = async (request) => {

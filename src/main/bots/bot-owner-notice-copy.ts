@@ -9,12 +9,7 @@ export const BOT_OWNER_NOTICE_COPY = {
   folderMissing: '"{{automation}}" couldn\'t start because the bot\'s folder is missing.',
   sessionRefused: '"{{automation}}" couldn\'t start.',
   askedYou: '{{bot}} asked you',
-  accessAsked: '{{person}} asked to use {{bot}}',
-  webhookNeedsLook: "{{bot}}'s webhook needs a look",
-  webhookRefusals:
-    '"{{automation}}" refused {{refused}} calls in the last 10 minutes. If you don\'t expect them, pause it.',
-  webhookHourlyCap:
-    '"{{automation}}" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.'
+  accessAsked: '{{person}} asked to use {{bot}}'
 } as const
 
 export type BotOwnerNoticeCode = keyof typeof BOT_OWNER_NOTICE_COPY

@@ -95,7 +95,7 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
   if (withRules.length === 0) {
     return listed
   }
-  const { bots, webhooks, connectorStatus, signInServer } = await callBots<BotsListResult>(
+  const { bots, connectorStatus, signInServer } = await callBots<BotsListResult>(
     client,
     'bots.list'
   ).then(
@@ -110,7 +110,6 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
       wontFireNote(
         {
           ...bot,
-          webhooks,
           cloudSignedOut: orcaCloudNeedsSignIn(connectorStatus),
           ...(signInServer !== undefined ? { signInServer } : {})
         },

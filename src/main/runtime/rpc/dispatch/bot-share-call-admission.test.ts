@@ -768,7 +768,7 @@ describe('the share guard', () => {
   // The whole share surface, read off each method's own decision: a change here is a security review.
   it('shares exactly these methods, each scoped one with its view', () => {
     // The shared agent's connectors are teammate-connectors.test.ts's.
-    const connectors = /^(bots\.(composio|googleSetup|slack|tools)|google|webhooks)\./
+    const connectors = /^(bots\.(composio|googleSetup|slack|tools)|google)\./
     const shared = botShareMethodNames().filter((name) => !connectors.test(name))
     expect(shared.sort()).toEqual(
       [

@@ -2,11 +2,7 @@ import { MessageSquare, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  isConnectorTrigger,
-  isWebhookTrigger,
-  type AutomationEventTrigger
-} from '../../../../../shared/automation-event-triggers'
+import type { AutomationEventTrigger } from '../../../../../shared/automation-event-triggers'
 import { eventLabel } from '../../bots/bot-automation-when'
 import {
   exceptPhrase,
@@ -19,27 +15,17 @@ import { AUTOMATION_EDITOR_SECTION_LABEL_CLASS, Field } from '../automation-page
 
 /** "On a Slack message · in a thread in #orca · from Nora · containing “deploy”": one event, by name. */
 export function eventTriggerLine(trigger: AutomationEventTrigger): string {
-  const rule = isConnectorTrigger(trigger) ? trigger : null
-  const webhook = isWebhookTrigger(trigger) ? trigger : null
-  const contains = rule?.textContains ?? webhook?.textContains
+  const contains = trigger.textContains
   return [
     eventLabel(trigger),
-    ...(rule
-      ? [
-          placesPhrase(rule),
-          projectPhrase(rule),
-          subjectPhrase(rule),
-          peoplePhrase(rule),
-          exceptPhrase(rule)
-        ].flatMap((part) => part ?? [])
-      : webhook?.subject
-        ? [
-            translate('automations.botEvents.subject', 'on {{subject}}', {
-              subject: webhook.subject
-            })
-          ]
-        : []),
-    ...(rule?.onOwnerMessage
+    [
+      placesPhrase(trigger),
+      projectPhrase(trigger),
+      subjectPhrase(trigger),
+      peoplePhrase(trigger),
+      exceptPhrase(trigger)
+    ].flatMap((part) => part ?? []),
+    ...(trigger.onOwnerMessage
       ? [translate('automations.botEvents.onOwnerMessage', 'on your messages')]
       : []),
     ...(contains

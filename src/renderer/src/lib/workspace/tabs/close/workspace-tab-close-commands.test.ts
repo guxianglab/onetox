@@ -35,7 +35,7 @@ describe('closing a hostless Home', () => {
 
   beforeEach(() => {
     setBotHostListing({ hosts: [{ hostId: 'local', state: 'live' }], updateNeeded: [] })
-    publishBots([bot], { threadReplies: false, webhooks: false }, 'local')
+    publishBots([bot], { threadReplies: false }, 'local')
     useAppStore.setState({
       unifiedTabsByWorktree: { [HOME]: [home] },
       groupsByWorktree: {

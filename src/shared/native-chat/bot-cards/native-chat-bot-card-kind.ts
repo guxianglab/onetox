@@ -1,7 +1,6 @@
-// The one table of bot chat cards. Status-line fields, message fields and chat directives each map
-// to a kind here, and every kind records whether the phone draws it or shows the host's line, so a
-// new card can't reach one platform silently.
-import { parseNativeChatWebhookDirectiveLine } from '../visuals/native-chat-visual-directive'
+// The one table of bot chat cards. Status-line fields and message fields map to a kind here, and
+// every kind records whether the phone draws it or shows the host's line, so a new card can't reach
+// one platform silently.
 import {
   BOT_CREATE_OFFER_DESTINATION_FRAME_KIND,
   BotCreateOfferSchema,
@@ -77,12 +76,10 @@ const MESSAGE_CARDS = {
 }
 
 /** Each card a whole line of an agent's reply names, by the directive that names it. */
-const DIRECTIVE_CARDS = {
-  webhook: (line: string) => {
-    const value = parseNativeChatWebhookDirectiveLine(line)
-    return value ? ({ kind: 'webhook', value } as const) : null
-  }
-} satisfies Record<string, (line: string) => { kind: string; value: object } | null>
+const DIRECTIVE_CARDS = {} satisfies Record<
+  string,
+  (line: string) => { kind: string; value: object } | null
+>
 
 type CardOf<Readers extends Record<string, (input: never) => object | null>> = NonNullable<
   ReturnType<Readers[keyof Readers]>

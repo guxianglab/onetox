@@ -97,7 +97,7 @@ function menuCase(hostId: ExecutionHostId) {
       })
       installSharedBotHostCatalog()
       setBotHostListing({ hosts: [{ hostId, state: 'live' }], updateNeeded: [] })
-      publishBots([bot], { threadReplies: false, webhooks: undefined }, hostId)
+      publishBots([bot], { threadReplies: false }, hostId)
     },
     render: () => (
       <ConfirmationDialogProvider>

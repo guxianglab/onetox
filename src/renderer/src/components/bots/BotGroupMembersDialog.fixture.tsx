@@ -163,7 +163,7 @@ function scene(pick?: string, opts: { createWithoutHome?: boolean } = {}) {
         updateNeeded: []
       })
       stubBots(here, PURPOSES)
-      publishBots(away, { threadReplies: false, webhooks: undefined }, WORKSTATION)
+      publishBots(away, { threadReplies: false }, WORKSTATION)
       stubServerBots({ workstation: away }, {}, PURPOSES)
       if (opts.createWithoutHome) {
         stubCreateWithoutHome()

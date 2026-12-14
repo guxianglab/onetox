@@ -65,7 +65,7 @@ export function listAutomations(state: PersistedState): Automation[] {
 export function createAutomation(
   operations: AutomationDefinitionOperations,
   input: AutomationCreateInput,
-  // id: chosen by a caller that registered it elsewhere first (a webhook's mint).
+  // id: chosen by a caller that registered the automation elsewhere first.
   options?: { destination?: AutomationDestination; id?: string; resolvedRepo?: Repo }
 ): Automation {
   if (input.creationKey) {

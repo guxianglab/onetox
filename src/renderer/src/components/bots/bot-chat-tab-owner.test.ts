@@ -91,8 +91,8 @@ describe('the close gate', () => {
       ],
       updateNeeded: []
     })
-    publishBots([local], { threadReplies: false, webhooks: false }, 'local')
-    publishBots([paired], { threadReplies: false, webhooks: false }, PAIRED)
+    publishBots([local], { threadReplies: false }, 'local')
+    publishBots([paired], { threadReplies: false }, PAIRED)
   }
 
   const ownRecords = {

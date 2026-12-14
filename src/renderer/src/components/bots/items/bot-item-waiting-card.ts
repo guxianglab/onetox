@@ -86,8 +86,6 @@ export function waitingTriggerSubject(trigger: AutomationLabelTrigger, t: Transl
       return t('bots.items.row.waitingOn.email', 'email')
     case 'calendar':
       return t('bots.items.row.waitingOn.calendarEvent', 'calendar event')
-    case 'webhook':
-      return t('bots.items.row.waitingOn.webhook', 'webhook')
     default:
       return t('bots.items.row.waitingOn.event', 'event')
   }

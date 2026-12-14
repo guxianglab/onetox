@@ -83,7 +83,7 @@ export function teammateMethodClass(methodName: string): TeammateMethodClass {
 }
 
 /** Every agent method a teammate reaches, in one of two kinds, decided once at admission. Shared-agent
- *  only: held to the shared agent (any agent, webhook or chat it names must be that agent's, and no
+ *  only: held to the shared agent (any agent or chat it names must be that agent's, and no
  *  agent's token is taken). Account-wide: it would also change the owner's other agents (the Composio
  *  key, the Google app, an integration's default agent or link), so a teammate is refused. */
 export const TEAMMATE_SHARED_AGENT_ONLY: ReadonlySet<string> = new Set(classes.sharedAgentOnly)

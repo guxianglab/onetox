@@ -17338,7 +17338,6 @@
       "automationSaved": {
         "resultsInRuns": "results in each run",
         "paused": "paused",
-        "webhookHint": "Point your service at this URL",
         "gettingUrl": "Getting the URL…",
         "editDraft": "Change “{{name}}” so that ",
         "resultsInEachRun": "In each run",
@@ -17624,7 +17623,6 @@
         "github": "GitHub",
         "slack": "Slack",
         "linear": "Linear",
-        "webhook": "Webhook",
         "gmail": "Gmail",
         "calendar": "Calendar",
         "instructions": "Instructions",
@@ -17652,7 +17650,6 @@
         "ownerAccess": "From the bot's owner.",
         "sampleCall": "Sample call",
         "firstCall": "First call",
-        "webhookCall": "Webhook call",
         "openOnGitHub": "Open on GitHub",
         "openInSlack": "Open in Slack",
         "openInLinear": "Open in Linear",
@@ -17854,17 +17851,6 @@
         "elsewhereSpoken_other": "{{count}} workers running in other chats",
         "otherChats": "Other chats",
         "untitledChat": "Untitled chat"
-      },
-      "webhookSetup": {
-        "heading": "Set up a webhook",
-        "keyAndSecret": "Key and signing secret",
-        "copiedReceipt": "✓ URL copied",
-        "signingSecret": "Signing secret",
-        "addSecret": "Add…",
-        "noSecret": "None",
-        "sampleCall": "Sample call",
-        "sampleNote": "Starts a real run",
-        "send": "Send"
       },
       "reply": {
         "showOriginal": "Show the original message",
@@ -21338,8 +21324,6 @@
     },
     "wontFire": "Won’t run: needs the {{connectors}} connector",
     "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
-    "webhooksOff": "Won’t run: Orca Cloud doesn’t support webhooks yet",
-    "webhooksOffScheduled": "Runs on its schedule only: Orca Cloud doesn’t support webhooks yet",
     "openConnectors": "Open connectors",
     "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
   },
@@ -21701,7 +21685,6 @@
       "manage": "Manage",
       "manageNamed": "Manage {{name}}",
       "clearSearch": "Clear search",
-      "webhooks": "Let any tool or script start the bot with a web request. Set up in chat.",
       "finishInBrowser": "Finish in your browser",
       "tab": "Connectors",
       "emptyNote": "Connect {{name}} to the world around it: webhook links and the apps it signs in to.",
@@ -21810,7 +21793,6 @@
         "linearMentioned": "When mentioned in Linear",
         "linearIssueCreated": "When a Linear issue is created",
         "linearIssueMoved": "When a Linear issue moves",
-        "webhookCall": "When its webhook is called",
         "githubReviewRequested": "When a review is requested"
       },
       "title": "Automations",
@@ -21931,181 +21913,7 @@
       "actions": "{{name}} actions"
     },
     "webhooks": {
-      "hookCount": "{{count}} hooks",
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hooks",
-      "lastCallLower": "last call {{ago}}",
-      "noCallsLower": "no calls yet",
-      "status": {
-        "paused": "Paused",
-        "receiving": "Receiving",
-        "noCalls": "No calls yet",
-        "on": "On",
-        "orphaned": "Not connected",
-        "pending": "Setting up",
-        "lastCall": "Last call {{ago}}",
-        "signatureValid": "{{sender}} signature valid"
-      },
-      "setUpDraft": "Set up a webhook that ",
-      "name": "Webhooks",
-      "howToCall": "How to call",
-      "howToCallText": "Any tool or script can POST to a hook’s URL. Each hook starts one automation, and its results go wherever that automation sends them. To add one, tell {{bot}} <code>Set up a webhook that…</code>",
-      "hooks": "Hooks",
-      "addInChat": "Add in chat",
-      "editDraft": "Change when “{{automation}}” runs: ",
-      "orphanedNote": "{{bot}}’s Orca no longer lists this automation, so calls aren’t run.",
-      "checksLabel": "Checks",
-      "checks": {
-        "change": "Change…",
-        "add": "Add a signature…",
-        "key": "The key in the URL or header",
-        "generated": "{{sender}} signature, with its signing secret",
-        "pasted": "{{sender}} signature, with your {{sender}} secret"
-      },
-      "starts": "Starts",
-      "onlyWhen": "Only when",
-      "editInChat": "Edit in chat",
-      "everyCall": "Every call",
-      "quotes": "Quotes",
-      "sample": {
-        "send": "Send a sample call",
-        "sent": "Sample call sent",
-        "note": "A sample starts a real run."
-      },
-      "rotate": {
-        "open": "Rotate key…",
-        "done": "Key rotated. Copy the new URL.",
-        "title": "Rotate the key for “{{automation}}”?",
-        "note": "The URL gets a new key. Update every sender with it.",
-        "overlap": "Keep the old key working for 24 hours",
-        "overlapNote": "Senders keep working while you update them.",
-        "stop": "Stop the old key now",
-        "stopCancels": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
-        "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopNote": "For a leaked key.",
-        "confirm": "Rotate key"
-      },
-      "resume": "Resume",
-      "pause": "Pause",
-      "delete": {
-        "open": "Delete hook…",
-        "title": "Delete the webhook for “{{automation}}”?",
-        "note": "Its URL stops working, and calls still waiting are cancelled. A new webhook gets a new URL.",
-        "confirm": "Delete webhook",
-        "done": "Webhook deleted",
-        "withAutomation": {
-          "title": "Delete “{{automation}}” and its webhook?",
-          "note": "Nothing else starts this automation, so it's deleted with its run history. The webhook's URL stops working, and calls still waiting are cancelled.",
-          "confirm": "Delete both"
-        }
-      },
-      "recentCalls": "Recent calls",
-      "showFewer": "Show fewer",
-      "showAll": "Show all",
-      "noCalls": "No calls yet.",
-      "cancel": "Cancel",
-      "secret": {
-        "saved": "Signing secret saved",
-        "generatedTitle": "Signing secret ready",
-        "generatedNote": "Copy it into {{sender}}’s webhook settings. From now on, calls must carry its signature.",
-        "done": "Done",
-        "copied": "Secret copied",
-        "copy": "Copy secret",
-        "changeTitle": "Change signing secret",
-        "addTitle": "Add signing secret",
-        "note": "Orca then accepts only calls signed with this secret, so a leaked URL alone can’t start “{{automation}}”.",
-        "sender": "Sender",
-        "generateNote": "Orca makes this secret. You copy it into {{sender}} next.",
-        "mode": "Where the secret comes from",
-        "modeGenerate": "Orca makes one",
-        "modePaste": "Paste the sender’s",
-        "pasteNote": "Use this when the sender gives you its own secret.",
-        "paste": "{{sender}} secret",
-        "generate": "Generate secret",
-        "save": "Save",
-        "change": "Signing secret: {{sender}} · Change…",
-        "add": "Add signing secret…"
-      },
-      "paused": "Webhook paused",
-      "resumed": "Webhook resumed",
-      "copiedUrl": "URL copied",
-      "copiedKey": "Key copied",
-      "copyFailed": "Couldn’t copy. Try again.",
-      "resultsToChat": "results to Chat",
-      "resultsToThread": "results to the event's thread",
-      "resultsNowhere": "results not sent",
-      "resultsToPlace": "results to {{place}}",
-      "startsAutomation": "“{{automation}}” · {{results}}",
-      "hostOffline": "{{bot}}’s computer is offline",
-      "hostNeedsUpdate": "Your Orca needs an update before {{bot}} can do this.",
-      "errors": {
-        "notFound": "This webhook was deleted.",
-        "unavailable": "Webhooks aren’t available right now.",
-        "signedOut": "Paused while signed out of Orca."
-      },
-      "calls": {
-        "refused": "Refused ×{{count}}",
-        "refusedDetail": "wrong key or signature · nothing kept",
-        "overBudget": "Over budget ×{{count}}",
-        "overBudgetDetail": "too many calls · nothing kept",
-        "duplicate": "Duplicate ×{{count}}",
-        "duplicateDetail": "already received",
-        "sample": "sample",
-        "queued": "Queued",
-        "queuedDetail": "waiting for {{bot}}’s computer",
-        "delivered": "Delivered",
-        "deliveredDetail": "on {{bot}}’s computer",
-        "ignored": "Ignored",
-        "ignoredDetail": "didn’t match Only when",
-        "paused": "Paused",
-        "pausedDetail": "nothing started",
-        "cancelled": "Cancelled",
-        "cancelledDetail": "paused, rotated or deleted first",
-        "waiting": "Waiting",
-        "waitingDetail": "for the hourly run limit",
-        "started": "Started",
-        "folded": "Folded",
-        "foldedDetail": "counted, not shown to the run",
-        "refusedOne": "Refused",
-        "missed": "Skipped",
-        "missedDetail": "past the automation’s missed-run grace",
-        "unavailable": "Unavailable",
-        "completed": "Done",
-        "failed": "Failed",
-        "unverifiable": "Unverifiable",
-        "unverifiableDetail": "{{bot}}’s computer can’t be reached",
-        "run": "run #{{number}}",
-        "chat": "Chat",
-        "runIn": "run #{{number}} in {{place}}"
-      },
-      "where": {
-        "is": "is {{values}}",
-        "isNot": "isn’t {{values}}",
-        "contains": "contains {{values}}",
-        "exists": "is present",
-        "missing": "is missing",
-        "text": "the body contains “{{text}}”",
-        "subject": "it’s about {{subject}}",
-        "and": ", and "
-      },
-      "copy": "Copy",
-      "url": "URL",
-      "hide": "Hide",
-      "reveal": "Reveal",
-      "copyUrl": "Copy URL",
-      "headerKey": "Header key",
-      "copyKey": "Copy key",
-      "card": {
-        "title": "Webhook",
-        "starts": "Webhook · starts “{{automation}}”"
-      },
-      "theBot": "the bot",
-      "fallbackNamed": "Webhook “{{automation}}” is live. Copy its URL from Orca on a computer: Settings › Bots › {{bot}} › Webhooks. To pause or delete it, ask {{bot}} here.",
-      "fallback": "This webhook is live. Copy its URL from Orca on a computer, in the bot’s settings under Webhooks. To pause or delete it, ask the bot here.",
-      "copiedNoClear": "Clear your clipboard when you’re done; this browser can’t promise to clear it for you.",
-      "pausedSignedOut": "{{hooks}} · paused while signed out",
-      "copied": "Copied"
+      "name": "Webhooks"
     },
     "upNext": {
       "looked": "Looked {{time}}",
@@ -22514,23 +22322,6 @@
           }
         }
       },
-      "deploy-watch": {
-        "name": "Deploy watch",
-        "line": "Posts what changed in each deploy and flags failed ones.",
-        "firstChat": "Gives you an automation address for your deploy tool to call, then summarizes each deploy from the pull requests it shipped.",
-        "watches": "Calls from your deploy tool",
-        "does": "Summarizes each deploy from the pull requests it shipped, and flags failed ones.",
-        "reports": "Here, after each deploy",
-        "needsSetup": "No deploy-tool connector: you add the automation’s address to your deploy tool by hand.",
-        "example1": "Production deploy 14:02: 5 pull requests, including the relay retry fix.",
-        "example2": "Staging deploy failed at migrate: column already exists.",
-        "events": {
-          "deploy-called": {
-            "trigger": "When your deploy tool calls",
-            "action": "Summarize the deploy"
-          }
-        }
-      },
       "support": {
         "name": "Support triage",
         "line": "Keeps a list of questions nobody has answered.",
@@ -22814,7 +22605,6 @@
       "memoryLimit": "Up to {{count}} files",
       "linkCopied": "Link copied",
       "stopped": "Stopped sharing {{name}}",
-      "webhookNotShared": "Webhook · not shared",
       "commandNotShared": "Command · not shared",
       "fileLinkNotShared": "Has a symlink or hard link · not shared",
       "outsideSkill": "From outside {{project}}",
@@ -22942,9 +22732,6 @@
       "add": "Add",
       "closeKeepsSigningIn": "Sign-in continues in your browser",
       "openPageAgain": "Open page again",
-      "webhooks": {
-        "line": "Events from any tool or script"
-      },
       "custom": {
         "title": "Add an app by URL",
         "name": "Custom",
@@ -23300,9 +23087,7 @@
       "toldBot": "I’m signed in to Orca Cloud now.",
       "signedIn": "Signed in to Orca",
       "continue": "Continue",
-      "webhooksChat": "Webhooks need Orca Cloud sign-in. I’ll make it once you’re in.",
       "eventsChat": "{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.",
-      "webhooksNotReaching": "Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.",
       "discord": "Discord connects through Orca Cloud. Sign in to Orca to continue."
     },
     "tabs": {
@@ -23548,7 +23333,6 @@
           "linearIssue": "Linear issue",
           "email": "email",
           "calendarEvent": "calendar event",
-          "webhook": "webhook",
           "event": "event",
           "automation": "automation"
         },
@@ -23837,10 +23621,7 @@
       "folderMissing": "\"{{automation}}\" couldn't start because the bot's folder is missing.",
       "sessionRefused": "\"{{automation}}\" couldn't start.",
       "askedYou": "{{bot}} asked you",
-      "accessAsked": "{{person}} asked to use {{bot}}",
-      "webhookNeedsLook": "{{bot}}'s webhook needs a look",
-      "webhookRefusals": "\"{{automation}}\" refused {{refused}} calls in the last 10 minutes. If you don't expect them, pause it.",
-      "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it."
+      "accessAsked": "{{person}} asked to use {{bot}}"
     },
     "tools": {
       "pasteInvalid": "The paste is invalid.",

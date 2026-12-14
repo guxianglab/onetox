@@ -52,8 +52,7 @@ export const EVENT_WORDS: EventWords = {
     mentioned: 'your owner is mentioned in a Linear comment',
     issue_created: 'a Linear issue is created',
     issue_moved: 'a Linear issue moves to another status'
-  },
-  webhook: { call: "the automation's webhook URL is called" }
+  }
 }
 
 // What a source never starts on, so the bot can say so when it confirms a trigger.

@@ -1,9 +1,8 @@
 import { translate } from '@/i18n/i18n'
 import { formatUiAutomationScheduleDescriptor } from '../automations/details/automation-schedule-label'
-import {
-  isConnectorSource,
-  type AutomationEventKind,
-  type AutomationEventTrigger
+import type {
+  AutomationEventKind,
+  AutomationEventTrigger
 } from '../../../../shared/automation-event-triggers'
 import { botAutomationWhenParts } from '../../../../shared/bots/bot-automation-when'
 import { placesPhrase, subjectPhrase } from './bot-automation-event-places'
@@ -11,15 +10,6 @@ import type {
   BotAutomationFacts,
   BotAutomationTrigger
 } from '../../../../shared/bots/bot-automation-rows'
-
-type ConnectorTriggerFacts = Extract<
-  BotAutomationTrigger,
-  { source: 'slack' | 'github' | 'linear' }
->
-
-function isConnectorTriggerFacts(trigger: BotAutomationTrigger): trigger is ConnectorTriggerFacts {
-  return isConnectorSource(trigger.source)
-}
 
 type SlackTrigger = Extract<AutomationEventTrigger, { source: 'slack' }>
 type GitHubTrigger = Extract<AutomationEventTrigger, { source: 'github' }>
@@ -110,16 +100,12 @@ export function eventLabel(trigger: AutomationEventKind): string {
       return githubLabel(trigger.event)
     case 'linear':
       return linearLabel(trigger.event)
-    case 'webhook':
-      return translate('bots.automations.on.webhookCall', 'When its webhook is called')
   }
 }
 
 /** "On a Slack message in a thread in #orca": an event and where, so two events read apart. */
 function eventWithPlace(trigger: BotAutomationTrigger): string {
-  const place = isConnectorTriggerFacts(trigger)
-    ? (subjectPhrase(trigger) ?? placesPhrase(trigger))
-    : null
+  const place = subjectPhrase(trigger) ?? placesPhrase(trigger)
   return place ? `${eventLabel(trigger)} ${place}` : eventLabel(trigger)
 }
 

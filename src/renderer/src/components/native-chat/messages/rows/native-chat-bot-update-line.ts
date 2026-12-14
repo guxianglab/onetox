@@ -65,7 +65,6 @@ function cardMark(kind: NativeChatBotCardKind): NativeChatBotUpdateMark {
     case 'createOffer':
     case 'importDone':
     case 'importPlan':
-    case 'webhook':
       return 'item'
   }
 }

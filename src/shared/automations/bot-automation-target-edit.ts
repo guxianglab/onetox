@@ -5,12 +5,7 @@ import type {
   AutomationBotTarget,
   AutomationUpdateInput
 } from './automation-definition'
-import {
-  EVENT_ONLY_SCHEDULE,
-  hasAutomationSchedule,
-  isConnectorSource,
-  type AutomationEventSource
-} from '../automation-event-triggers'
+import { EVENT_ONLY_SCHEDULE, hasAutomationSchedule } from '../automation-event-triggers'
 import { sameBotAgentSetup } from '../bots/bot-agent-setup'
 import { botResultsPlace } from '../automation-bot-target'
 
@@ -46,17 +41,10 @@ export function botResultsToOf(choice: BotResultsToChoice): AutomationBotResults
   }
 }
 
-/** Events alone start it, and each has a thread to answer in (no webhook, Gmail or Calendar), as
- *  the host's check for results to the event's thread asks. */
-export function botEventsHaveThreads(
-  eventsOnly: boolean,
-  triggers: readonly { source: AutomationEventSource }[]
-): boolean {
-  return (
-    eventsOnly &&
-    triggers.length > 0 &&
-    triggers.every((trigger) => isConnectorSource(trigger.source))
-  )
+/** Events alone start it, and each has a thread to answer in, as the host's check for results to
+ *  the event's thread asks. */
+export function botEventsHaveThreads(eventsOnly: boolean, triggers: readonly unknown[]): boolean {
+  return eventsOnly && triggers.length > 0
 }
 
 /** The place a channel or Linear result still needs before it can be saved, or null. */

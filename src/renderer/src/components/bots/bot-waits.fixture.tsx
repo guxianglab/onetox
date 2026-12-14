@@ -78,7 +78,7 @@ const activity: BotActivity = {
       facts({
         id: 'a-langsmith',
         name: 'Auto-resolve LangSmith alerts',
-        on: [{ id: 'webhook:h1', source: 'webhook', event: 'call' }]
+        on: [{ id: 't3', source: 'slack', event: 'message' }]
       })
     ),
     row(

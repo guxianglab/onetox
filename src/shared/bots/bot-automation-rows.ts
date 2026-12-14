@@ -21,8 +21,8 @@ type TriggerFacts<T> = T extends unknown
   : never
 
 /**
- * What a client words of an event: where it listens, by name where saved. Its filter text, people and
- * webhook settings stay on the host.
+ * What a client words of an event: where it listens, by name where saved. Its filter text and
+ * people stay on the host.
  */
 export type BotAutomationTrigger = TriggerFacts<AutomationEventTrigger>
 
@@ -74,8 +74,6 @@ function triggerFacts(trigger: AutomationEventTrigger): BotAutomationTrigger {
         event: trigger.event,
         ...placeFacts(trigger)
       }
-    case 'webhook':
-      return { id: trigger.id, source: trigger.source, event: trigger.event }
   }
 }
 

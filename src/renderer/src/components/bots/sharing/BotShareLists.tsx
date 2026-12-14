@@ -15,8 +15,6 @@ import { BotShareItem } from './BotShareRows'
 
 function notShared(why: string): string {
   switch (why) {
-    case 'webhook':
-      return translate('bots.share.webhookNotShared', 'Webhook · not shared')
     case 'command':
       return translate('bots.share.commandNotShared', 'Command · not shared')
     case 'link':
@@ -137,7 +135,6 @@ function AutomationsList({ ctx }: { ctx: BotShareContext }): React.JSX.Element {
     ctx.selection.eventSuggestions,
     events.map((e) => e.automationId)
   )
-  const webhooks = ctx.candidate.leftOut.filter((entry) => entry.kind === 'automation')
   return (
     <>
       {schedules.map((schedule) => (
@@ -186,15 +183,6 @@ function AutomationsList({ ctx }: { ctx: BotShareContext }): React.JSX.Element {
               detail: eventWhen(event.source, event.event)
             })
           }
-        />
-      ))}
-      {webhooks.map((entry) => (
-        <BotShareItem
-          key={`left:${entry.name}`}
-          off
-          lead={<Tick checked={false} label={entry.name} />}
-          title={entry.name}
-          detail={notShared(entry.why)}
         />
       ))}
     </>

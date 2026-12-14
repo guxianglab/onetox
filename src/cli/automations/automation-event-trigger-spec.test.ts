@@ -284,13 +284,13 @@ describe('--on trigger specs', () => {
       signInServer: null
     })
     expect(desktop).toContain(
-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
+      "This computer isn't signed in to Orca Cloud, and Slack, GitHub and Linear events reach Scout through Orca Cloud"
     )
     expect(desktop).not.toContain('orca auth login')
     // An older host doesn't say whether it has a window: its terminal sign-in stays in view.
     const older = formatAutomationTriggerOptions(undefined, { name: 'Scout', cloudSignedOut: true })
     expect(older).toContain(
-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
+      "This computer isn't signed in to Orca Cloud, and Slack, GitHub and Linear events reach Scout through Orca Cloud"
     )
     expect(older).toContain('On a server with no Orca window, `orca auth login` on it signs it in.')
     const server = formatAutomationTriggerOptions(undefined, {

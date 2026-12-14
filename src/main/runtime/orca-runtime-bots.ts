@@ -57,8 +57,8 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
   private lastProjectBoundBotMcpScopes: ProjectBoundBotMcpScopesSnapshot | null = null
   readonly unsettledBotSessions = new UnsettledBotSessions()
 
-  /** Every bot record save or removal on this host, for its own readers (webhooks, avatars, the
-   *  connector's hello); clients hear `botsChanged`. */
+  /** Every bot record save or removal on this host, for its own readers (avatars, the connector's
+   *  hello); clients hear `botsChanged`. */
   onBotsWritten(listener: () => void): () => void {
     this.botWriteListeners.add(listener)
     return () => this.botWriteListeners.delete(listener)

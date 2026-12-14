@@ -200,15 +200,7 @@ export const storedAutomationRun = lazyZodSchema(() =>
         replayed: z.literal(true).optional(),
         text,
         textShortened: z.literal(true).optional(),
-        asker: text,
-        webhook: z
-          .object({
-            hookId: z.string(),
-            callId: z.string(),
-            sample: z.literal(true).optional(),
-            firstCall: z.literal(true).optional()
-          })
-          .optional()
+        asker: text
       })
       .optional(),
     instructionsLength: z.number(),

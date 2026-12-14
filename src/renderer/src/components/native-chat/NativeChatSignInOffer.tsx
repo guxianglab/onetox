@@ -1,5 +1,5 @@
-// The Sign in card a bot asks for with `orca bot connectors --offer <source> --sign-in` (and a webhook
-// offer): this computer's own sign-in, and Continue once the bot's events can reach it.
+// The Sign in card a bot asks for with `orca bot connectors --offer <source> --sign-in`: this
+// computer's own sign-in, and Continue once the bot's events can reach it.
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store'
@@ -27,16 +27,13 @@ type SignInOfferProps = { bot: Bot; offer: ConnectorOffer; messageId: string }
 
 // Why the bot asks: what waits on this computer's sign-in.
 function signInReason(offer: ConnectorOffer, t: Translate): string {
-  return offer.source === 'webhook'
-    ? t(
-        'bots.cloudSignIn.webhooksChat',
-        'Webhooks need Orca Cloud sign-in. I’ll make it once you’re in.'
-      )
-    : t(
-        'bots.cloudSignIn.eventsChat',
-        '{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.',
-        { source: CONNECTOR_OFFER_NAMES[offer.source] }
-      )
+  return t(
+    'bots.cloudSignIn.eventsChat',
+    '{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.',
+    {
+      source: CONNECTOR_OFFER_NAMES[offer.source]
+    }
+  )
 }
 
 /** The bot's host is signed in: Continue tells the bot, which then saves what it held. */
@@ -131,17 +128,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
   }
   // Signed in, but the link is down (refused, or can't reach Orca Cloud): nothing to tell the bot yet.
   if (link.fresh && (connector === 'refused' || connector === 'unreachable')) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        {offer.source === 'webhook'
-          ? t(
-              'bots.cloudSignIn.webhooksNotReaching',
-              'Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.',
-              { name: bot.name }
-            )
-          : notReaching(bot.name, t)}
-      </p>
-    )
+    return <p className="text-xs text-muted-foreground">{notReaching(bot.name, t)}</p>
   }
   // Not read since the card opened, or no link at all: why the bot asked, with nothing to press.
   return <p className="text-xs text-muted-foreground">{signInReason(offer, t)}</p>

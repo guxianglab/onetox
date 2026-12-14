@@ -79,11 +79,10 @@ function purposeCase(statuses: boolean) {
       setBotHostListing(statuses ? bothLive : { hosts: [bothLive.hosts[0]], updateNeeded: [] })
       publishBots([waitingBot], {
         threadReplies: false,
-        webhooks: false,
         waits: statuses ? { waiting: [{ label: 'approval' }] } : {}
       })
       if (statuses) {
-        publishBots([offlineBot], { threadReplies: false, webhooks: false }, OFFLINE_HOST)
+        publishBots([offlineBot], { threadReplies: false }, OFFLINE_HOST)
       }
       const answer = (hostId: string, method: string) => {
         if (method === 'status.get') {

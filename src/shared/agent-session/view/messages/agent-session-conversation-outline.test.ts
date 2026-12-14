@@ -17,12 +17,11 @@ describe('assistantReplyProse', () => {
     expect(assistantReplyProse([{ type: 'text', text }])).toBe('Example: Then restart.')
   })
 
-  it('drops inline visual and webhook directive lines from the preview', () => {
+  it('drops inline visual directive lines from the preview', () => {
     const text = [
       'Here is the breakdown:',
       '',
       '  ::orca-visual{file="latency.html" title="Latency"}',
-      '::orca-webhook{hook="wh_0123456789abcdef"}',
       '',
       'P99 dropped by 40%.'
     ].join('\n')
@@ -52,13 +51,9 @@ describe('nativeChatTurnReplyPreviews', () => {
         {
           role: 'assistant',
           blocks: [{ type: 'text', text: '::orca-visual{file="latency.html" title="Latency"}' }]
-        },
-        {
-          role: 'assistant',
-          blocks: [{ type: 'text', text: '::orca-webhook{hook="wh_0123456789abcdef"}' }]
         }
       ],
-      ['turn-1', 'turn-1', 'turn-1', 'turn-1']
+      ['turn-1', 'turn-1', 'turn-1']
     )
 
     expect(previews.get('turn-1')).toBe('P99 dropped by 40%.')

@@ -16,7 +16,7 @@ export const movedBot = stampBotHost(
   makeTestBot({ id: 'bot', name: 'Bot', folderWorkspaceId: 'home' })
 )
 
-const FLAGS = { threadReplies: false, webhooks: false }
+const FLAGS = { threadReplies: false }
 
 /** Lists the local backup on this app and `pairedBots` on the paired host. */
 export function listTwinBots(pairedBots: readonly Bot[]): void {

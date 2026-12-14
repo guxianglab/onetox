@@ -30,7 +30,6 @@ const keptListSchema = z.object({
   pairing: z.string().optional(),
   bots: z.array(z.custom<Bot>(someObject)),
   threadReplies: z.boolean().catch(false),
-  webhooks: z.boolean().optional().catch(undefined),
   connectorNeedsSignIn: z.boolean().catch(false),
   connectorStatus: z
     .custom<BotHostConnectorStatus>((value) => typeof value === 'string')
@@ -53,7 +52,6 @@ export type KeptBotHostRead = Partial<Omit<KeptBotHostList, 'pairing' | 'homes'>
 const EMPTY: KeptBotHostList = {
   bots: [],
   threadReplies: false,
-  webhooks: undefined,
   connectorNeedsSignIn: false,
   connectorStatus: undefined,
   waits: {},

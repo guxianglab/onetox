@@ -18,7 +18,7 @@ const OFFERS: ConnectorOffer[] = [
   { botId: 'bot-1', source: 'slack', workspace: 'A very long workspace name '.repeat(7).trim() },
   { botId: 'bot-1', source: 'linear', addAccess: true },
   { botId: 'bot-1', source: 'slack', signIn: true },
-  { botId: 'bot-1', source: 'webhook', signIn: true }
+  { botId: 'bot-1', source: 'linear', signIn: true }
 ]
 
 describe('connectorOfferOpenLine', () => {

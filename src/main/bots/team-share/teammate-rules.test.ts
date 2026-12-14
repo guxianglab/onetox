@@ -88,7 +88,7 @@ describe('the workspace tier’s method table', () => {
   it('marks every agent method a teammate can reach shared-agent-only or account-wide, once', () => {
     const reachable = ALL_RPC_METHODS.filter(
       (method) =>
-        /^(bots|google|webhooks)\./.test(method.name) &&
+        /^(bots|google)\./.test(method.name) &&
         (classOf.get(method.name) !== 'refused' || method.share !== 'not-shared')
     ).map((method) => method.name)
     const marked = (name: string) =>

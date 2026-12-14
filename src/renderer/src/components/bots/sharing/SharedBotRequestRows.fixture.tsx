@@ -141,7 +141,7 @@ function drawAlignmentGuides(frame: HTMLElement): void {
 /** An invite above an agent's row, folded and unfolded, with guides at the agent's picture and name. */
 export const besideAgentRow = defineFixture({
   width: 340,
-  setup: () => publishBots([AGENT], { threadReplies: false, webhooks: undefined }),
+  setup: () => publishBots([AGENT], { threadReplies: false }),
   render: () => (
     <ConfirmationDialogProvider>
       <div className="flex flex-col gap-3 bg-background p-2">

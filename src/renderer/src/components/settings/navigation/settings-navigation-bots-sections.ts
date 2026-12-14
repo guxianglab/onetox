@@ -64,7 +64,6 @@ export function buildBotSettingsSections({
           translate('settings.bots.permissions', 'Permissions'),
           translate('settings.bots.notifications', 'Notifications'),
           translate('settings.bots.connectors', 'Connectors'),
-          // Not Webhooks: only the host/cloud knows whether it's offered.
           ...ACCOUNT_CONNECTORS.filter((connector) => connector.available).map(
             (connector) => connector.label
           ),

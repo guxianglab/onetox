@@ -60,9 +60,6 @@ describe('bot failure codes', () => {
     expect(botOwnerNoticeText('folderMissing', { automation: 'Triage' })).toBe(
       '"Triage" couldn\'t start because the bot\'s folder is missing.'
     )
-    expect(botOwnerNoticeText('webhookRefusals', { automation: 'Deploys', refused: 12 })).toBe(
-      '"Deploys" refused 12 calls in the last 10 minutes. If you don\'t expect them, pause it.'
-    )
     expect(botOwnerNoticeText('accessAsked', { person: 'Sam', bot: 'Ada' })).toBe(
       'Sam asked to use Ada'
     )
