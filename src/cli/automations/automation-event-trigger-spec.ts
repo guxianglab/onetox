@@ -1,9 +1,8 @@
 // `--on "<source>.<event> in=... contains=... subject=..."`: one event trigger, written by a bot or a person.
 import { createHash } from 'node:crypto'
-import {
-  AUTOMATION_EVENT_KINDS,
-  type AutomationConnectorEventTrigger,
-  type AutomationEventTrigger
+import type {
+  AutomationConnectorEventTrigger,
+  AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
 import { legacyPlaceOf, legacySubjectOf } from '../../shared/connector-place-names'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -14,17 +13,7 @@ export { offeredEvents }
 import { parseRunFilter } from './automation-workflow-run-spec'
 import { EVENT_WORDS } from './automation-event-words'
 
-const FILTER_KEYS = [
-  'in',
-  'project',
-  'contains',
-  'subject',
-  'from',
-  'except',
-  'on',
-  'label',
-  'run'
-] as const
+const FILTER_KEYS = ['in', 'contains', 'subject', 'from', 'except', 'label', 'run'] as const
 type FilterKey = (typeof FILTER_KEYS)[number]
 
 // A word, or key="quoted value" where \" and \\ stand for themselves.
@@ -34,11 +23,10 @@ function invalid(message: string): RuntimeClientError {
   return new RuntimeClientError('invalid_argument', message)
 }
 
-const EVENTS: Pick<AutomationConnectorEventTrigger, 'source' | 'event'>[] = [
-  ...AUTOMATION_EVENT_KINDS.slack.map((event) => ({ source: 'slack' as const, event })),
-  ...AUTOMATION_EVENT_KINDS.github.map((event) => ({ source: 'github' as const, event })),
-  ...AUTOMATION_EVENT_KINDS.linear.map((event) => ({ source: 'linear' as const, event }))
-]
+// No event sources survive the enterprise trim: the connector relays (Slack, GitHub, Linear) and
+// their event delivery are gone, and no local producer makes automation events. The table stays
+// for the parser's shape; every --on event spec is refused until a real source returns.
+const EVENTS: Pick<AutomationConnectorEventTrigger, 'source' | 'event'>[] = []
 
 function eventOf(head: string): Pick<AutomationConnectorEventTrigger, 'source' | 'event'> {
   const known = EVENTS.find(({ source, event }) => `${source}.${event}` === head)
@@ -72,7 +60,7 @@ function filtersOf(spec: string, tokens: RegExpMatchArray[]): Map<FilterKey, str
     const known = FILTER_KEYS.find((entry) => entry === key)
     if (!known) {
       throw invalid(
-        `Unknown filter "${written}" in --on "${spec}". Use in=, project=, contains=, subject=, from=, except=, on=mine, label= or run=.`
+        `Unknown filter "${written}" in --on "${spec}". Use in=, contains=, subject=, from=, except=, label= or run=.`
       )
     }
     if (filters.has(known) || !value) {
@@ -105,7 +93,7 @@ export function formatAutomationEventTrigger(trigger: AutomationEventTrigger): s
 export function parseAutomationEventTrigger(spec: string): AutomationEventTrigger {
   const [head, ...rest] = [...spec.matchAll(TOKEN)]
   if (!head || head[3] === undefined) {
-    throw invalid(`--on needs an event such as github.labeled, not "${spec}".`)
+    throw invalid(`--on needs an event as "<source>.<event>", not "${spec}".`)
   }
   const filters = filtersOf(spec, rest)
   const sourceEvent = eventOf(head[3])
@@ -123,25 +111,8 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
   if (ids?.some((place) => !place)) {
     throw invalid(`--on "${spec}" needs in= to list places, separated by commas.`)
   }
-  const projects = filters
-    .get('project')
-    ?.split(',')
-    .map((project) => project.trim())
-  if (projects && sourceEvent.source !== 'linear') {
-    throw invalid(`--on "${spec}": project= is for Linear events only.`)
-  }
-  // A blank project would silently widen the rule to every project.
-  if (projects?.some((project) => !project)) {
-    throw invalid(`--on "${spec}" needs project= to list projects, separated by commas.`)
-  }
   const { others, fromOwner } = own.parseFromPeople(spec, sourceEvent, filters.get('from'))
   const except = own.parseExceptPeople(spec, filters.get('except'))
-  const onMine = filters.get('on')
-  if (onMine !== undefined && (onMine !== 'mine' || head[3] !== 'slack.reaction')) {
-    throw invalid(
-      `--on "${spec}": on=mine is for slack.reaction only, for reactions on your own messages.`
-    )
-  }
   const label = filters.get('label')?.trim()
   if (label !== undefined && head[3] !== 'github.labeled') {
     throw invalid(`--on "${spec}": label= is for github.labeled only.`)
@@ -156,14 +127,12 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
     { id: '' },
     sourceEvent,
     (waited.in ?? ids)?.length ? { in: [...new Set(waited.in ?? ids)].sort() } : {},
-    projects ? { project: [...new Set(projects)].sort() } : {},
     filters.has('contains') ? { textContains: filters.get('contains') } : {},
     label ? { label } : {},
     waited.run ? { run: waited.run } : {},
     onSubject ? { subject: legacySubjectOf(sourceEvent.source, onSubject) ?? onSubject } : {},
     others?.length ? { from: [...new Set(others)].sort() } : {},
     except ? { exceptFrom: except } : {},
-    onMine ? { onOwnerMessage: true as const } : {},
     fromOwner ? { fromOwner: true as const } : {}
   )
   // The same rule keeps its id, so run history and the cloud's copy still name it after an edit; the
