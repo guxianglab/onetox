@@ -62,11 +62,11 @@ export function TerminalPredictiveEchoSetting({
     const labelOverrides = getHostDisplayLabelOverrides({ hostSettingOverrides: hostOverrides })
     return [
       { id: CLIENT_DEFAULT_SCOPE, label: defaultScopeLabel, aliasHostIds: [] },
-      ...runtimeEnvironments.map((env) => {
+      ...runtimeEnvironments.map((env): RemoteHostChoice => {
         const runtimeHostId = toRuntimeExecutionHostId(env.id)
         return {
           id: runtimeHostId,
-          aliasHostIds: [] as readonly ExecutionHostId[],
+          aliasHostIds: [],
           label: labelOverrides.get(runtimeHostId) ?? (env.name || env.id)
         }
       })

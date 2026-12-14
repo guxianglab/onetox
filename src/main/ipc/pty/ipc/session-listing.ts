@@ -55,13 +55,15 @@ export function installPtySessionListingIpcHandler(deps: {
       const deduped = new Map<string, PtyListedSession>()
       const admission = new PtyProcessListAdmission()
       const diagnostic = scope?.includeUnrouted === true
+      // Annotated, not cast: the const is `"local"`, but an unannotated literal property widens to string.
+      const localHostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
       await visitPtyProcessListingsInBatches(
         scope === undefined
           ? registeredPtyProviders()
           : [
               {
                 provider: getProvider(LOCAL_EXECUTION_HOST_ID),
-                hostId: LOCAL_EXECUTION_HOST_ID as ExecutionHostId
+                hostId: localHostId
               }
             ],
         ({ provider, hostId }) => {

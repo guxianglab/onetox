@@ -26,7 +26,7 @@ const REASON_ICONS: Record<WorkspaceCleanupRuleReason, LucideIcon> = {
 
 // Merged keeps its review tone; the shared review-state presentation went with the GitHub integration.
 const MERGED_TONE_CLASS_NAME =
-  'border-purple-500/30 bg-purple-500/10 text-purple-600 dark:text-purple-300'
+  'border-review-merged-surface/30 bg-review-merged-surface/10 text-review-merged dark:text-review-merged-dark'
 
 /** The rule that removes, or would remove, a workspace. */
 export function WorkspaceCleanupReasonChip({

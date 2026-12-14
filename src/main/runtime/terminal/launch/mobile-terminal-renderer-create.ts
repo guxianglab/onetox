@@ -65,10 +65,12 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
   protected abstract hasLiveShellForRendererTab(worktreeId: string, tabId: string): boolean
 
   /** The Windows shells a client may offer for a new terminal here; empty off Windows and over SSH. */
-  async listMobileSessionTerminalShellChoices(worktreeSelector: string) {
+  async listMobileSessionTerminalShellChoices(
+    worktreeSelector: string
+  ): Promise<BuiltInWindowsTerminalShell[]> {
     const settings = this.store?.getSettings()
     if (process.platform !== 'win32') {
-      return [] as BuiltInWindowsTerminalShell[]
+      return []
     }
     const workspace: TerminalWorkspaceLaunchScope = isFloatingWorkspaceSelector(worktreeSelector)
       ? {
@@ -82,7 +84,7 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
           readOnly: true
         })
     if (workspace.connectionId) {
-      return [] as BuiltInWindowsTerminalShell[]
+      return []
     }
     const store = this.store
     const runtime = store ? resolveLocalLaunchScopeRuntime(store, workspace) : undefined

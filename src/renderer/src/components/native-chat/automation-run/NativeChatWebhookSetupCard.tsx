@@ -129,7 +129,7 @@ export function NativeChatWebhookSetupCard({
       </NativeChatCardFrame>
       {copied ? (
         <p
-          className="mt-2 inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+          className="mt-2 inline-flex items-center gap-1 rounded-md bg-copy-receipt-surface/10 px-2 py-1 text-xs font-medium text-copy-receipt dark:text-copy-receipt-dark"
           role="status"
         >
           {t('components.native-chat.webhookSetup.copiedReceipt', '✓ URL copied')}

@@ -9,11 +9,6 @@ import {
   type PausedAccounts
 } from '../../../shared/settings/paused-accounts'
 
-const MANAGED_ROSTER_KEYS = {
-  claude: 'claudeManagedAccounts',
-  codex: 'codexManagedAccounts'
-} as const
-
 export function applyAutomaticAccountSwitchSettingsUpdate(
   current: GlobalSettings,
   requested: Partial<GlobalSettings> & { experimentalAccountSwitching?: boolean },
@@ -37,19 +32,8 @@ export function applyAutomaticAccountSwitchSettingsUpdate(
         ids = normalizePausedAccounts({ [provider]: requestedPaused[provider] })[provider]
         touched = true
       }
-      if (provider !== 'antigravity') {
-        const nextAccounts = updates[MANAGED_ROSTER_KEYS[provider]] as
-          | readonly { id: string }[]
-          | undefined
-        if (nextAccounts && ids?.length) {
-          const liveIds = new Set(nextAccounts.map((account) => account.id))
-          const filtered = ids.filter((id) => liveIds.has(id))
-          if (filtered.length !== ids.length) {
-            ids = filtered.length > 0 ? filtered : undefined
-            touched = true
-          }
-        }
-      }
+      // The managed-roster filter below ran for claude/codex; both rosters retired with the trim,
+      // so the retained provider list no longer reaches it.
       if (touched && !samePausedAccountIds(current.pausedAccounts?.[provider], ids)) {
         if (ids) {
           next[provider] = ids

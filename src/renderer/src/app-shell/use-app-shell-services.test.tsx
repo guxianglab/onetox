@@ -4,9 +4,10 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { refreshArgs } = vi.hoisted(() => ({
-  refreshArgs: [] as { enabled: boolean }[]
-}))
+const { refreshArgs } = vi.hoisted(() => {
+  const refreshArgs: { enabled: boolean }[] = []
+  return { refreshArgs }
+})
 
 vi.mock('../store/slices/hosted-review/refresh/use-visible-hosted-review-refresh', () => ({
   useVisibleHostedReviewRefresh: (args: { enabled: boolean }) => {

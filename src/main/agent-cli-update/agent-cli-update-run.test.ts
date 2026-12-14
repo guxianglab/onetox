@@ -141,8 +141,7 @@ describe('runAgentCliUpdate', () => {
     }
     const cli = { ...cliAt('/bin/opencode'), env: registryEnv }
     findOwnAgentCli.mockImplementation(async () => cli)
-    const childEnv = (): Record<string, string> =>
-      (runProcess.mock.lastCall as unknown as [{ env: Record<string, string> }])[0].env
+    const childEnv = (): Record<string, string> => runProcess.mock.lastCall?.[0]?.env
 
     process.env.ONETOX_NPM_REGISTRY_BASE_URL = 'https://npm.intranet.example/data/'
     try {

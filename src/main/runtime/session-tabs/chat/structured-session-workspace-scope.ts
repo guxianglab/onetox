@@ -164,9 +164,11 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithStr
   private structuredAgentCatalogTarget(selector: string) {
     const folder = this.resolveFolderWorkspaceSelector(selector)
     if (folder) {
+      // Annotated, not cast: the const is `"local"`, but an unannotated literal property widens to string.
+      const executionHostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
       return {
         worktree: this.folderWorkspaceToResolvedWorktree(folder),
-        executionHostId: LOCAL_EXECUTION_HOST_ID as ExecutionHostId
+        executionHostId
       }
     }
     let worktreeId = this.getValidatedExplicitWorktreeIdSelector(selector)

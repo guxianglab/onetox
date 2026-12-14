@@ -152,7 +152,8 @@ describe('the shared runtime lark host shutdown stop', () => {
     // The stop both production shutdown chains register: the instance's listeners and
     // connections tear down exactly once and the RPC-visible host is cleared.
     installed.stop()
-    expect((host as RecordingLarkHostService).stoppedCalls).toBe(1)
+    const recording = host instanceof RecordingLarkHostService ? host : null
+    expect(recording?.stoppedCalls).toBe(1)
     expect(runtime.larkHost).toBeNull()
   })
 

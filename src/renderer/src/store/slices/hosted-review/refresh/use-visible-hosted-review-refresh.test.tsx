@@ -4,13 +4,14 @@
 import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { schedulers } = vi.hoisted(() => ({
-  schedulers: [] as {
+const { schedulers } = vi.hoisted(() => {
+  const schedulers: {
     update: ReturnType<typeof vi.fn>
     setVisible: ReturnType<typeof vi.fn>
     dispose: ReturnType<typeof vi.fn>
-  }[]
-}))
+  }[] = []
+  return { schedulers }
+})
 
 vi.mock('@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-scheduler', () => ({
   createVisibleHostedReviewRefreshScheduler: () => {

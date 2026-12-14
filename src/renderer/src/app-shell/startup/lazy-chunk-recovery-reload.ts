@@ -77,7 +77,7 @@ export async function requestLazyChunkRecoveryReload(
     const refused = waitForRefusedNavigation(win)
     cancelRefusalWait = refused.cancel
     win.location.reload()
-    return (await refused.outcome) as LazyChunkRecoveryReloadOutcome
+    return await refused.outcome
   } catch {
     return 'request-failed'
   } finally {

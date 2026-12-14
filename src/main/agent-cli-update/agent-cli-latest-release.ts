@@ -85,11 +85,13 @@ async function npmDistTagVersion(pkg: string, tag = 'latest'): Promise<string> {
     throw new Error('no npm registry configured (ONETOX_NPM_REGISTRY_BASE_URL)')
   }
   const url = `${base}/${pkg.replace('/', '%2f')}/${tag}`
-  const body = (await fetchJson(url)) as { version?: unknown }
-  if (typeof body.version !== 'string' || !VERSION.test(body.version)) {
+  const body: unknown = await fetchJson(url)
+  const version =
+    typeof body === 'object' && body !== null && 'version' in body ? body.version : undefined
+  if (typeof version !== 'string' || !VERSION.test(version)) {
     throw new Error(`${url} answered an unexpected version shape`)
   }
-  return body.version
+  return version
 }
 
 export async function latestAgentCliRelease(source: AgentCliReleaseSource): Promise<string | null> {

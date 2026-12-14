@@ -19,6 +19,7 @@ const LEGACY_SSH_HOST = toSshExecutionHostId('prod-box')
 function loadProfileWithLegacySshOwnership(): ReturnType<typeof normalizeLoadedProfileState> {
   const defaults = getDefaultPersistedState(homedir())
   // The load boundary sees unvalidated JSON, so the legacy spellings arrive as plain parsed data.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture feeds the loader deliberately unvalidated legacy JSON whose removed `ssh:` spellings the default-state type no longer admits.
   const parsed = JSON.parse(
     JSON.stringify({
       ...defaults,

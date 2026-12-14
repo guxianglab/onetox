@@ -14,6 +14,7 @@ function makeGuard() {
     log: (message) => logs.push(message)
   })
   // Persisted crash details arrive as plain renderer-reported data; only `reason` is read here.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture stores only the fields the guard reads, while the handler's parameter carries the full persisted shape.
   const crashDetails = {
     reason: 'render-process-gone'
   } as unknown as Parameters<typeof guard.onCrash>[0]

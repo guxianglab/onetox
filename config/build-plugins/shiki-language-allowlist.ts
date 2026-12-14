@@ -79,10 +79,18 @@ function readAllowedShikiLanguages(): AllowedLanguageMeta[] {
     if (!allowed.has(id)) {
       continue
     }
-    const aliases = match[3] ? (JSON.parse(match[3]) as string[]) : undefined
+    const aliases = match[3] ? parseAliases(match[3]) : undefined
     collected.push({ id, name: match[2], ...(aliases ? { aliases } : {}) })
   }
   return collected
+}
+
+/** The bundled-language source spells aliases as a JSON string array; tolerate nothing else. */
+function parseAliases(raw: string): string[] | undefined {
+  const parsed: unknown = JSON.parse(raw)
+  return Array.isArray(parsed) && parsed.every((alias) => typeof alias === 'string')
+    ? parsed
+    : undefined
 }
 
 function generateSubsetShikiLangsModule(): string {

@@ -510,6 +510,7 @@ it.each([100, 500])(
         getWorkspaceSessionHostIds: () =>
           // SAFETY: the scenario deliberately spells legacy `ssh:` host partitions, which this
           // build's type no longer admits; the routing must keep matching them.
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the legacy `ssh:` keys are deliberately un-admittable spellings the routing must keep matching.
           [...sessions.keys()] as ExecutionHostId[],
         onWorkspaceSessionWritten: () => () => {},
         // B registered the twin first, so a first-registration lookup names B.

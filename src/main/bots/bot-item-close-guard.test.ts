@@ -52,7 +52,9 @@ describe('the bot item close guard over the production join', () => {
     try {
       assertBotItemCloseAllowed({ number: 7 }, 'done', openWork)
     } catch (error) {
-      expect((error as { code?: string }).code).toBe('item_has_open_work')
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+      expect(code).toBe('item_has_open_work')
     }
   })
 

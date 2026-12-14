@@ -37,6 +37,7 @@ async function makeLocalCheckout(): Promise<string> {
 
 /** Persisted rows can still carry the legacy `ssh:` spelling this build's type no longer names. */
 function legacySshRepo(path: string): Repo {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture deliberately stores the removed `ssh:` host spelling, which the current Repo type no longer admits; asserting it is the scenario.
   return {
     id: 'legacy-ssh-repo',
     path,

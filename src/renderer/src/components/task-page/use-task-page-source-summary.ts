@@ -112,14 +112,12 @@ export function useTaskPageSourceSummary(model: TaskPageSourceAvailabilityPrelud
       taskSourceRepoContexts
     ]
   )
-  const nextModel = model as typeof model & {
-    taskSourceAvailabilityNoticeByProvider: typeof taskSourceAvailabilityNoticeByProvider
-    taskSourceAvailabilityNotice: typeof taskSourceAvailabilityNotice
-    taskSourceContextSummary: typeof taskSourceContextSummary
-  }
-  nextModel.taskSourceAvailabilityNoticeByProvider = taskSourceAvailabilityNoticeByProvider
-  nextModel.taskSourceAvailabilityNotice = taskSourceAvailabilityNotice
-  nextModel.taskSourceContextSummary = taskSourceContextSummary
-  return nextModel
+  // Object.assign, like the prelude hook above: the model gains fields in place, and the
+  // inferred T & U return type names the augmentation without a cast.
+  return Object.assign(model, {
+    taskSourceAvailabilityNoticeByProvider,
+    taskSourceAvailabilityNotice,
+    taskSourceContextSummary
+  })
 }
 export type TaskPageSourceSummaryModel = ReturnType<typeof useTaskPageSourceSummary>

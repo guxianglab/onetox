@@ -9,6 +9,7 @@ import {
 
 const DEFAULT_HOST = 'local' as const
 // A legacy `ssh:` spelling arrives as unvalidated persisted data, not a current host id.
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the legacy `ssh:` spelling is deliberately un-admittable by FolderWorkspace's host union; the filtering must keep accepting it.
 const legacySshFolderPin = toSshExecutionHostId('prod-box') as FolderWorkspace['executionHostId']
 
 describe('legacy SSH folder and group row hosts', () => {

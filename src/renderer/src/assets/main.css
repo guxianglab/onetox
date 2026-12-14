@@ -186,6 +186,14 @@
   --color-status-success: var(--status-success);
   --color-status-success-background: var(--status-success-background);
   --color-status-success-border: var(--status-success-border);
+  /* The webhook copy receipt and the merged-review chip keep the exact raw-palette shades they
+     shipped with, spelled as declared tokens so raw Tailwind palette classes stay out. */
+  --color-copy-receipt: oklch(50.8% 0.118 165.612);
+  --color-copy-receipt-dark: oklch(84.5% 0.143 164.978);
+  --color-copy-receipt-surface: oklch(69.6% 0.17 162.48);
+  --color-review-merged: oklch(55.8% 0.288 302.321);
+  --color-review-merged-dark: oklch(82.7% 0.119 306.383);
+  --color-review-merged-surface: oklch(62.7% 0.265 303.9);
   --color-status-warning: var(--status-warning);
   --color-status-warning-text: var(--status-warning-text);
   --color-jira-priority-high: var(--jira-priority-high);

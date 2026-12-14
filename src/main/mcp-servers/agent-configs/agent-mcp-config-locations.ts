@@ -93,6 +93,11 @@ export type AgentMcpServerBlock = {
   dialect: AgentMcpConfigDialect
 }
 
+/** `typeof x === 'object'` alone admits arrays and null, so spell the record check once. */
+function isRecordValue(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 /** Where in a parsed file the servers sit. */
 export function agentMcpServerBlocks(
   location: AgentMcpConfigLocation,
@@ -104,14 +109,8 @@ export function agentMcpServerBlocks(
     case 'opencode': {
       // 2.x nests servers under `mcp.servers`; 1.x keys them straight under `mcp`, where a 1.x
       // server named "servers" still carries its own `type`.
-      const servers =
-        typeof parsed.mcp === 'object' && parsed.mcp !== null && !Array.isArray(parsed.mcp)
-          ? (parsed.mcp as Record<string, unknown>).servers
-          : undefined
-      const nested =
-        typeof servers === 'object' && servers !== null && !Array.isArray(servers)
-          ? (servers as Record<string, unknown>)
-          : undefined
+      const servers = isRecordValue(parsed.mcp) ? parsed.mcp.servers : undefined
+      const nested = isRecordValue(servers) ? servers : undefined
       return nested && typeof nested.type !== 'string'
         ? [{ path: ['mcp', 'servers'], dialect: 'opencode-v2' }]
         : [{ path: ['mcp'], dialect: 'opencode-v1' }]
