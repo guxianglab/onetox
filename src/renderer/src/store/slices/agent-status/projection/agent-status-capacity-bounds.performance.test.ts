@@ -136,7 +136,7 @@ it('materializes sleepingAgentSessionsByPaneKey once per eviction frame across R
     try {
       useAppStore.getState().setAgentStatus(
         incomingKey,
-        { state: 'working', prompt: 'working', agentType: 'claude' },
+        { state: 'working', prompt: 'working', agentType: 'opencode' },
         undefined,
         { updatedAt: FIXED_TIME + 10_000 },
         { worktreeId: 'wt-incoming' },

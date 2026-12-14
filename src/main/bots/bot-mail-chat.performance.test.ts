@@ -33,6 +33,7 @@ function makeRig(extraTabs: number, retired = false) {
     agentSessionConversationView(
       agentSessionRecordFixture({
         sessionId: HOME,
+        provider: 'opencode',
         location: { workspaceId: folderWorkspaceKey(bot.folderWorkspaceId) }
       })
     )
@@ -44,6 +45,7 @@ function makeRig(extraTabs: number, retired = false) {
       agentSessionConversationView(
         agentSessionRecordFixture({
           sessionId: id,
+          provider: 'opencode',
           location: { workspaceId: folderWorkspaceKey('other-workspace') }
         })
       )

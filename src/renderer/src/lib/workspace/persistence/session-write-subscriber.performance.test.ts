@@ -247,7 +247,9 @@ it('a title change compares and routes only its workspace’s entries at N and 1
     ],
     ownerTabs: ['tab-1-a', 'tab-1-b', 'file-of-wt-1'],
     ownerLabel: 'Claude Code — Owner renamed',
-    movedEditorHost: 'ssh:target-1',
+    // The retained build saves an external SSH pin as the unresolved-owner sentinel: the moved
+    // editor's tab still follows, and that sentinel never matches a serving row.
+    movedEditorHost: 'runtime:unresolved-owner',
     fallbackSlotReads: 4,
     fenceStayedPending: true,
     recoveredTitles: [
