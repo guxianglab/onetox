@@ -7,13 +7,7 @@ import { NativeChatHostSetupContext } from '../../host-access/native-chat-host-s
 
 const signInView = { signIn: { signingIn: false, signIn: () => {} }, install: null }
 
-function RecordedSteer({
-  state,
-  unread
-}: {
-  state: AgentJournalSubmission['dispatchState']
-  unread?: true
-}) {
+function RecordedSteer({ state }: { state: AgentJournalSubmission['dispatchState'] }) {
   const notices = useStructuredAgentSessionDeliveryNotices({
     pending: [],
     submissions: [
@@ -41,8 +35,7 @@ function RecordedSteer({
         role: 'user',
         timestamp: 0,
         source: 'transcript',
-        blocks: [{ type: 'text', text: 'Ignore failures outside this branch.' }],
-        ...(unread ? { unreadSteer: true as const } : {})
+        blocks: [{ type: 'text', text: 'Ignore failures outside this branch.' }]
       }}
       expandSignal={false}
       onScrollMessageToTop={() => {}}
@@ -54,10 +47,6 @@ function RecordedSteer({
 export const pending = defineFixture({
   width: 480,
   render: () => <RecordedSteer state="pending" />
-})
-export const unread = defineFixture({
-  width: 480,
-  render: () => <RecordedSteer state="pending" unread />
 })
 export const accepted = defineFixture({
   width: 480,
