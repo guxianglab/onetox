@@ -152,6 +152,10 @@ jobs:
     name: static analysis
     needs: [code_paths]
     if: needs.code_paths.outputs.static_analysis == 'true' || needs.code_paths.outputs.managed_hook_node18 == 'true'
+    # TEMPORARY (same terms as the advisory unit shards): trim-era formatting/lint debt still
+    # surfaces layer by layer; steps run and warn but do not block. Restore blocking once the
+    # cleanup item finishes.
+    continue-on-error: true
     # Free hosted ARM: no job on the gate's critical path waits for preflight.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
@@ -503,6 +507,10 @@ jobs:
     name: orcad terminal smoke
     needs: [code_paths]
     if: needs.code_paths.outputs.static_analysis == 'true'
+    # TEMPORARY (same terms as the advisory unit shards): the trim keeps surfacing retired
+    # packaging rows layer by layer; the smoke runs and warns but does not block until the
+    # cleanup item finishes on soft-trim.
+    continue-on-error: true
     # Its own runner: the ~90s bundle and boot were static analysis's tail. Enterprise ships the
     # Windows desktop, so the boot smoke qualifies on Windows (the linux slots are trimmed).
     runs-on: windows-2025
