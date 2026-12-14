@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+import { agentSessionLeaseFixture } from '../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import { structuredAgentSessionCreateFingerprint } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   physicalReload,
@@ -209,7 +210,28 @@ it('opens a teammate’s fork in their own list, placed and titled by its source
     chats: {
       [C]: {
         conversationName: 'Release',
-        provider: 'claude',
+        provider: 'opencode2',
+        accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
+        providerHandleChain: [
+          {
+            linkId: 'link-c-source',
+            origin: 'created',
+            mintedAtFence: 7,
+            observedAt: 1_000,
+            handle: { transport: 'acp', agent: 'opencode2', nativeId: 'provider-copy-source' }
+          }
+        ],
+        lease: agentSessionLeaseFixture({
+          sessionId: C,
+          ownerProcess: null,
+          reservedSpawnToken: null,
+          claimStatus: 'released',
+          deathEvidence: {
+            kind: 'exit-observed',
+            detail: 'imported session ended',
+            observedAt: 2_000
+          }
+        }),
         location: {
           executionHostId: 'local',
           wslDistro: null,
@@ -239,12 +261,12 @@ it('opens a teammate’s fork in their own list, placed and titled by its source
         payloadFingerprint: structuredAgentSessionCreateFingerprint({
           sessionId,
           worktree: where,
-          agent: 'claude',
+          agent: 'opencode2',
           forkFrom
         })
       },
       worktree: where,
-      agent: 'claude',
+      agent: 'opencode2',
       forkFrom,
       tabPlacement: { afterTabId: `agent-session:${C}` }
     })

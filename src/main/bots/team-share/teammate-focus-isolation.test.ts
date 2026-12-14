@@ -97,7 +97,7 @@ const ACTS: Record<
   'a chat': (r, worktree) => r.create('mate-desk', worktree),
   'a launched chat': (r, worktree) =>
     r.call('mate-desk', 'agent.launch', {
-      agent: 'codex',
+      agent: 'opencode',
       target: { kind: 'existing', worktree },
       surface: 'chat',
       operationId: `${Date.now()}-${randomUUID().replaceAll('-', '')}`
