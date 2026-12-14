@@ -23,8 +23,10 @@ afterEach(async () => {
   rig = undefined
 })
 
-const claudeHome = { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' } as const
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const opencode2Home = { kind: 'opencode', locator: { kind: 'unmanaged' } } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
+const dshTupleModel = '["deepseek-official","deepseek-v4-flash"]'
+const opencode2Model = 'anthropic/claude-sonnet'
 
 function currentFence(current: QueuedMessageTestRig): number {
   return current.store.getConversation(SESSION)!.currentFence
@@ -32,14 +34,14 @@ function currentFence(current: QueuedMessageTestRig): number {
 
 async function appendAssistantReply(
   current: QueuedMessageTestRig,
-  provider: 'claude',
+  agent: 'opencode2' | 'dsh',
   text: string,
   turnId: string
 ): Promise<void> {
   current
     .providerEvents()
     .appendItem(
-      { provider, sessionId: THREAD, uuid: `${turnId}-reply` },
+      { provider: 'legacy', agent, sessionId: THREAD, recordId: `${turnId}-reply` },
       { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text }] },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -64,11 +66,10 @@ function dispatchedText(call: [unknown, ...unknown[]]): string {
 
 async function createRig() {
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     hostDeps: {
       isProviderSwitchReleased: () => true,
-      resolveSwitchAccountHome: async (agent) => (agent === 'codex' ? codexHome : claudeHome)
+      resolveSwitchAccountHome: async (agent) => (agent === 'opencode2' ? opencode2Home : dshHome)
     }
   })
   return rig
@@ -79,64 +80,64 @@ describe('in-chat harness switching invariants', () => {
     const current = await createRig()
     const before = current.dispatch.mock.calls.length
     expect(
-      await current.send('First prompt on Codex', undefined, {
-        targetSelection: { agent: 'codex' }
+      await current.send('First prompt on DSH', undefined, {
+        targetSelection: { agent: 'dsh' }
       }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
     expect(current.store.getRecord(SESSION)?.providerHandoff).toBeUndefined()
     expect(await listHarnessSwitchDividers(current)).toHaveLength(0)
   })
 
-  it('mints a fresh providerContextBoundary on Claude -> Codex -> Claude after a Codex turn', async () => {
+  it('mints a fresh providerContextBoundary on OpenCode 2 -> DSH -> OpenCode 2 after a DSH turn', async () => {
     const current = await createRig()
     const firstId = await current.workingSend()
-    await appendAssistantReply(current, 'claude', 'Original Claude context.', 'turn-1')
+    await appendAssistantReply(current, 'opencode2', 'Original OpenCode 2 context.', 'turn-1')
     await current.settleAccepted(firstId, 'one')
 
     const b1 = current.dispatch.mock.calls.length
     expect(
-      await current.send('On Codex', undefined, { targetSelection: { agent: 'codex' } }).result
+      await current.send('On DSH', undefined, { targetSelection: { agent: 'dsh' } }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(b1 + 1))
-    const codexBoundary = current.store.getRecord(SESSION)?.providerContextBoundary?.operationId
+    const dshBoundary = current.store.getRecord(SESSION)?.providerContextBoundary?.operationId
     await current.settleAccepted(current.dispatch.mock.calls[b1]![0].clientMessageId, 'two')
 
     const b2 = current.dispatch.mock.calls.length
     expect(
-      await current.send('Back on Claude', undefined, {
+      await current.send('Back on OpenCode 2', undefined, {
         fence: currentFence(current),
-        targetSelection: { agent: 'claude' }
+        targetSelection: { agent: 'opencode2' }
       }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(b2 + 1))
-    const claudeBoundary = current.store.getRecord(SESSION)?.providerContextBoundary?.operationId
-    expect(claudeBoundary).toBeTruthy()
-    expect(claudeBoundary).not.toBe(codexBoundary)
+    const opencode2Boundary = current.store.getRecord(SESSION)?.providerContextBoundary?.operationId
+    expect(opencode2Boundary).toBeTruthy()
+    expect(opencode2Boundary).not.toBe(dshBoundary)
   })
 
   it('drops stale outgoing-harness options on a delayed direct send carrying the previous optionsAgent', async () => {
     const current = await createRig()
     const b1 = current.dispatch.mock.calls.length
     expect(
-      await current.send('Switch to Codex', undefined, {
-        targetSelection: { agent: 'codex', options: { model: 'gpt-6.2-sol' } }
+      await current.send('Switch to DSH', undefined, {
+        targetSelection: { agent: 'dsh', options: { model: dshTupleModel } }
       }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(b1 + 1))
-    await current.settleAccepted(current.dispatch.mock.calls[b1]![0].clientMessageId, 'codex-1')
+    await current.settleAccepted(current.dispatch.mock.calls[b1]![0].clientMessageId, 'dsh-1')
 
     const b2 = current.dispatch.mock.calls.length
     expect(
-      await current.send('Delayed Claude options', undefined, {
+      await current.send('Delayed OpenCode 2 options', undefined, {
         fence: currentFence(current),
-        carried: { model: 'claude-opus-4-8' },
-        optionsAgent: 'claude'
+        carried: { model: opencode2Model },
+        optionsAgent: 'opencode2'
       }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(b2 + 1))
-    expect(current.dispatch.mock.calls[b2]![0].executionOptions?.model).not.toBe('claude-opus-4-8')
+    expect(current.dispatch.mock.calls[b2]![0].executionOptions?.model).not.toBe(opencode2Model)
   })
 
   it('projects the switched live agent onto mobile structured tab summaries', () => {
@@ -144,9 +145,9 @@ describe('in-chat harness switching invariants', () => {
       {
         type: 'agent-session',
         id: 'tab-1',
-        title: 'Claude',
+        title: 'OpenCode 2',
         sessionId: SESSION,
-        agent: 'claude',
+        agent: 'opencode2',
         isActive: true
       },
       'wt-1',
@@ -156,14 +157,14 @@ describe('in-chat harness switching invariants', () => {
           connectionId: null,
           worktreeId: 'wt-1',
           state: 'done',
-          agentType: 'codex',
+          agentType: 'dsh',
           prompt: '',
           stateStartedAt: 2_000,
           receivedAt: 2_000
         }
       ]
     )
-    expect(projected.agent).toBe('codex')
+    expect(projected.agent).toBe('dsh')
   })
 
   it('recovers earlier user prompt and assistant prose on first harness switch behind a 300-tool-call tail', async () => {
@@ -171,13 +172,13 @@ describe('in-chat harness switching invariants', () => {
     const firstId = await current.workingSend()
     await appendAssistantReply(
       current,
-      'claude',
+      'opencode2',
       'Billing retry uses exponential backoff.',
       'turn-1'
     )
     for (let i = 0; i < 300; i++) {
       current.providerEvents().appendItem(
-        { provider: 'claude', sessionId: THREAD, uuid: `tool-tail-${i}` },
+        { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: `tool-tail-${i}` },
         {
           kind: 'tool-call',
           name: 'shell',
@@ -196,7 +197,7 @@ describe('in-chat harness switching invariants', () => {
     expect(
       await current.send('Summarize the retry limits', undefined, {
         fence: currentFence(current),
-        targetSelection: { agent: 'codex' }
+        targetSelection: { agent: 'dsh' }
       }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(dispatchBefore + 1))

@@ -75,7 +75,8 @@ export const asyncItemsRemote = (store: BotItemsStore, onItemsRead?: () => void)
 export const attachChat = (
   host: StructuredAgentSessionHost,
   sessionId: OrcaSessionId,
-  threadId: string,
+  // The wire handle is minted by the ACP adapter on acquire; the caller's thread id no longer feeds attach.
+  _threadId: string,
   location = botLoc()
 ) =>
   host.attach(
@@ -87,7 +88,6 @@ export const attachChat = (
         expectedRuntimeFence: null,
         payloadFingerprint: ''
       },
-      providerHandle: { kind: 'codex', threadId },
       location
     })
   )

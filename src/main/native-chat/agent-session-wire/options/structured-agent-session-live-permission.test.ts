@@ -72,12 +72,18 @@ async function permissionNotices(current: QueuedMessageTestRig) {
     })
 }
 
-const TURN_1_IDENTITY = { provider: 'claude' as const, sessionId: THREAD, uuid: 'turn-1' }
+const TURN_1_IDENTITY = {
+  provider: 'legacy' as const,
+  agent: 'opencode2',
+  sessionId: THREAD,
+  recordId: 'turn-1'
+}
 const TURN_1_KEY = agentJournalItemKey(TURN_1_IDENTITY)
 
-async function startRunningClaudeChat(options?: { initialPermission?: AgentChatPermissionChoice }) {
+async function startRunningOpencode2Chat(options?: {
+  initialPermission?: AgentChatPermissionChoice
+}) {
   const current = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true
   })
   rig = current
@@ -101,8 +107,8 @@ async function startRunningClaudeChat(options?: { initialPermission?: AgentChatP
 }
 
 describe('deferred permission-mode notice during a running reply', () => {
-  it('writes a turn-scoped notice for Ask or Own-settings Claude replies, revises it in place on another deferred pick, and removes it when switched back', async () => {
-    const current = await startRunningClaudeChat({ initialPermission: 'ask' })
+  it('writes a turn-scoped notice for Ask or Own-settings OpenCode 2 replies, revises it in place on another deferred pick, and removes it when switched back', async () => {
+    const current = await startRunningOpencode2Chat({ initialPermission: 'ask' })
 
     await pickPermission(current, 'full-access')
     await eventually(async () => {
@@ -111,19 +117,19 @@ describe('deferred permission-mode notice during a running reply', () => {
           tone: 'notice',
           presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
           turnScope: { kind: 'turn', turnItemId: TURN_1_KEY },
-          notice: { mode: 'full-access', agent: 'claude' }
+          notice: { mode: 'full-access', agent: 'opencode2' }
         })
       ])
     })
     const [first] = await permissionNotices(current)
 
-    await pickPermission(current, 'accept-edits')
+    await pickPermission(current, 'own')
     await eventually(async () => {
       expect(await permissionNotices(current)).toEqual([
         expect.objectContaining({
           itemId: first!.itemId,
           turnScope: { kind: 'turn', turnItemId: TURN_1_KEY },
-          notice: { mode: 'accept-edits', agent: 'claude' }
+          notice: { mode: 'own', agent: 'opencode2' }
         })
       ])
     })
@@ -135,7 +141,7 @@ describe('deferred permission-mode notice during a running reply', () => {
   })
 
   it('writes no notice when the chat is idle or when provider policy permanently refuses the mode', async () => {
-    const current = await startRunningClaudeChat({ initialPermission: 'own' })
+    const current = await startRunningOpencode2Chat({ initialPermission: 'own' })
     current.adapter.permissionModeRefusedByPolicy = (_id, mode) => mode === 'full-access'
     current.adapter.applyPermissionMode = async ({ mode }) => {
       if (mode === 'full-access') {
@@ -169,7 +175,7 @@ describe('deferred permission-mode notice during a running reply', () => {
   })
 
   it('keeps distinct turn-scoped notices across separate turns without overwriting an earlier turn', async () => {
-    const current = await startRunningClaudeChat({ initialPermission: 'ask' })
+    const current = await startRunningOpencode2Chat({ initialPermission: 'ask' })
     const session = current.host.collaboratorsForTests().sessions.get(SESSION)!
 
     await pickPermission(current, 'full-access')
@@ -177,7 +183,7 @@ describe('deferred permission-mode notice during a running reply', () => {
       expect(await permissionNotices(current)).toEqual([
         expect.objectContaining({
           turnScope: { kind: 'turn', turnItemId: TURN_1_KEY },
-          notice: { mode: 'full-access', agent: 'claude' }
+          notice: { mode: 'full-access', agent: 'opencode2' }
         })
       ])
     })
@@ -193,7 +199,12 @@ describe('deferred permission-mode notice during a running reply', () => {
       },
       { fence: session.child!.fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
-    const turn2Identity = { provider: 'claude' as const, sessionId: THREAD, uuid: 'turn-2' }
+    const turn2Identity = {
+      provider: 'legacy' as const,
+      agent: 'opencode2',
+      sessionId: THREAD,
+      recordId: 'turn-2'
+    }
     const turn2Key = agentJournalItemKey(turn2Identity)
     current
       .providerEvents()
@@ -204,23 +215,23 @@ describe('deferred permission-mode notice during a running reply', () => {
       )
     await current.host.flushStreamedEvents(SESSION)
 
-    await pickPermission(current, 'accept-edits')
+    await pickPermission(current, 'own')
     await eventually(async () => {
       expect(await permissionNotices(current)).toEqual([
         expect.objectContaining({
           turnScope: { kind: 'turn', turnItemId: TURN_1_KEY },
-          notice: { mode: 'full-access', agent: 'claude' }
+          notice: { mode: 'full-access', agent: 'opencode2' }
         }),
         expect.objectContaining({
           turnScope: { kind: 'turn', turnItemId: turn2Key },
-          notice: { mode: 'accept-edits', agent: 'claude' }
+          notice: { mode: 'own', agent: 'opencode2' }
         })
       ])
     })
   })
 
   it('drops the notice if the turn completes or the provider converges during preparation before commit', async () => {
-    const current = await startRunningClaudeChat({ initialPermission: 'ask' })
+    const current = await startRunningOpencode2Chat({ initialPermission: 'ask' })
     let running: AgentChatPermissionChoice = 'ask'
     current.adapter.runningPermissionMode = () => running
     const session = current.host.collaboratorsForTests().sessions.get(SESSION)!
@@ -283,7 +294,7 @@ describe('deferred permission-mode notice during a running reply', () => {
   })
 
   it('aborts superseded work reads immediately and recovers durable notices after journal reopen', async () => {
-    const current = await startRunningClaudeChat({ initialPermission: 'ask' })
+    const current = await startRunningOpencode2Chat({ initialPermission: 'ask' })
     const session = current.host.collaboratorsForTests().sessions.get(SESSION)!
     const origReadWork = session.journal.readWork.bind(session.journal)
     let observedAbort = false
@@ -310,13 +321,13 @@ describe('deferred permission-mode notice during a running reply', () => {
 
     await pickPermission(current, 'full-access')
     await firstReadStarted.promise
-    await pickPermission(current, 'accept-edits')
+    await pickPermission(current, 'own')
     await eventually(async () => {
       expect(observedAbort).toBe(true)
       expect(await permissionNotices(current)).toEqual([
         expect.objectContaining({
           turnScope: { kind: 'turn', turnItemId: TURN_1_KEY },
-          notice: { mode: 'accept-edits', agent: 'claude' }
+          notice: { mode: 'own', agent: 'opencode2' }
         })
       ])
     })

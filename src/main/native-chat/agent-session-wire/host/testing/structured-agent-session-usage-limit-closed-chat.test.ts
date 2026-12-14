@@ -133,8 +133,7 @@ describe('stopped and closed usage-limited sessions clear client stops before re
               expectedRuntimeFence: null,
               payloadFingerprint: ''
             },
-            location: { ...HOST_TEST_LOCATION, workspaceId: 'workspace-open' },
-            providerHandle: { kind: 'codex', threadId: '019fd532-7c11-7a90-b6de-4e1a2c3d5f61' }
+            location: { ...HOST_TEST_LOCATION, workspaceId: 'workspace-open' }
           })
         )
       ).toMatchObject({ ok: true })
@@ -272,8 +271,8 @@ describe('stopped and closed usage-limited sessions clear client stops before re
       expect(stops.stopsAt(BEFORE_RESET)).toEqual([])
       expect(botRowLimit(stops.stopsAt(BEFORE_RESET)[0], null, false, 'home-chat', t)).toBeNull()
 
-      // Retry on another agent (claude) in a sibling workspace; work runs and finishes cleanly.
-      const RETRY_SESSION = 'session-retry-claude'
+      // Retry on another agent (dsh) in a sibling workspace; work runs and finishes cleanly.
+      const RETRY_SESSION = 'session-retry-dsh'
       expect(
         await host.attach(
           QUEUED_RIG_CALLER,
@@ -285,10 +284,9 @@ describe('stopped and closed usage-limited sessions clear client stops before re
               payloadFingerprint: ''
             },
             location: { ...HOST_TEST_LOCATION, workspaceId: 'workspace-retry' },
-            provider: 'claude',
-            agent: 'claude',
-            providerHandle: { kind: 'claude', sessionId: 'thread-retry-claude', leafUuid: null },
-            accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' }
+            provider: 'dsh',
+            agent: 'dsh',
+            accountHome: { variable: 'DSH_HOME', path: '/private-fixture/dsh' }
           })
         )
       ).toMatchObject({ ok: true })
@@ -298,7 +296,7 @@ describe('stopped and closed usage-limited sessions clear client stops before re
       await host.setSessionTabVisibility(RETRY_SESSION, false, undefined, { background: true })
       host.collaboratorsForTests().clientDelivery.publishStatus(RETRY_SESSION)
       await eventually(() =>
-        expect(client.feed.getSnapshot().get(RETRY_SESSION)?.agent).toBe('claude')
+        expect(client.feed.getSnapshot().get(RETRY_SESSION)?.agent).toBe('dsh')
       )
 
       // Once the retry settles (busy = false), the old stopped worker's badge does not reappear.

@@ -20,8 +20,8 @@ vi.mock(
   () => ({ isAgentSessionProviderSwitchReleased: () => gate.released })
 )
 
-const claudeHome = { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' } as const
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const opencode2Home = { kind: 'opencode', locator: { kind: 'unmanaged' } } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
 
 let rig: QueuedMessageTestRig | undefined
 afterEach(async () => {
@@ -33,11 +33,10 @@ afterEach(async () => {
 
 async function createRig(): Promise<QueuedMessageTestRig> {
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     hostDeps: {
       isProviderSwitchReleased: () => gate.released,
-      resolveSwitchAccountHome: async (agent) => (agent === 'codex' ? codexHome : claudeHome)
+      resolveSwitchAccountHome: async (agent) => (agent === 'opencode2' ? opencode2Home : dshHome)
     }
   })
   return rig
@@ -49,7 +48,7 @@ async function startRunningTurn(current: QueuedMessageTestRig, turnId: string): 
   current
     .providerEvents()
     .appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: turnId },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: turnId },
       { kind: 'turn', turnId, state: 'running' },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -64,14 +63,14 @@ async function finishRunningTurn(
   current
     .providerEvents()
     .appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: `${turnId}-reply` },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: `${turnId}-reply` },
       { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: replyText }] },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
   current
     .providerEvents()
     .appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: turnId },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: turnId },
       { kind: 'turn', turnId, state: 'completed', outcome: 'success', completedAt: NOW },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -119,7 +118,7 @@ describe('composer send wire into real host admission', () => {
       alternate: true
     }
   ])(
-    '$label with codex picked queues mid-turn and switches at handover',
+    '$label with dsh picked queues mid-turn and switches at handover',
     async ({ marker, followUpsQueue, alternate }) => {
       const current = await createRig()
       await startRunningTurn(current, 'turn-1')
@@ -135,8 +134,8 @@ describe('composer send wire into real host admission', () => {
       const wire = structuredAgentSessionSendWire({
         requested,
         queueSupported: true,
-        targetSelection: { agent: 'codex' },
-        currentAgent: 'claude'
+        targetSelection: { agent: 'dsh' },
+        currentAgent: 'opencode2'
       })
       const reply = await current.send(marker, wire.delivery, {
         targetSelection: wire.targetSelection
@@ -150,13 +149,13 @@ describe('composer send wire into real host admission', () => {
       expect(await card(current, reply.value.queued.messageId)).toMatchObject({
         state: 'waiting',
         deliveryMode: 'queue',
-        targetSelection: { agent: 'codex' }
+        targetSelection: { agent: 'dsh' }
       })
 
-      await finishRunningTurn(current, 'turn-1', 'Claude finished its turn.')
+      await finishRunningTurn(current, 'turn-1', 'OpenCode 2 finished its turn.')
 
       await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-      expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+      expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
       expect(await listDividers(current)).toHaveLength(1)
       expect(dispatchedText(current.dispatch.mock.calls.at(-1)!)).toContain(marker)
     }
@@ -177,8 +176,8 @@ describe('composer send wire into real host admission', () => {
     const wire = structuredAgentSessionSendWire({
       requested,
       queueSupported: true,
-      targetSelection: { agent: 'claude' },
-      currentAgent: 'claude'
+      targetSelection: { agent: 'opencode2' },
+      currentAgent: 'opencode2'
     })
     const reply = await current.send('MARK-3', wire.delivery, {
       targetSelection: wire.targetSelection
@@ -188,7 +187,7 @@ describe('composer send wire into real host admission', () => {
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
     expect(dispatchedText(current.dispatch.mock.calls[before]!)).toContain('MARK-3')
     expect(await current.drafts()).toEqual([])
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
     expect(await listDividers(current)).toHaveLength(0)
   })
 })

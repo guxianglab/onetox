@@ -27,7 +27,7 @@ afterEach(async () => {
   rig = undefined
 })
 
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
 
 function journal() {
   return rig!.host.collaboratorsForTests().sessions.get(SESSION)!.journal
@@ -40,7 +40,7 @@ async function providerTurn(
   outcome?: 'failure'
 ) {
   await journal().appendItem(
-    { provider: 'codex', threadId: THREAD, turnId: `turn-of-${id}`, ordinal: 0 },
+    { provider: 'legacy', agent: 'dsh', sessionId: THREAD, recordId: `turn-of-${id}`, ordinal: 0 },
     {
       kind: 'turn',
       turnId: `turn-of-${id}`,
@@ -69,11 +69,7 @@ async function retryingTurn(current: QueuedMessageTestRig): Promise<string> {
   return working
 }
 
-async function queue(
-  current: QueuedMessageTestRig,
-  text: string,
-  agent?: 'codex'
-): Promise<string> {
+async function queue(current: QueuedMessageTestRig, text: string, agent?: 'dsh'): Promise<string> {
   const result = await current.send(
     text,
     'queue-if-active',
@@ -85,14 +81,13 @@ async function queue(
   return result.value.queued.messageId
 }
 
-async function claudeChat(supportsTurnInterrupt = true): Promise<QueuedMessageTestRig> {
+async function opencode2Chat(supportsTurnInterrupt = true): Promise<QueuedMessageTestRig> {
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     supportsTurnInterrupt,
     hostDeps: {
       isProviderSwitchReleased: () => true,
-      resolveSwitchAccountHome: async () => codexHome
+      resolveSwitchAccountHome: async () => dshHome
     }
   })
   return rig
@@ -109,15 +104,15 @@ function dispatched(current: QueuedMessageTestRig, text: string) {
 }
 
 it('hands a pick to its agent once the turn ahead of it fails, with no Resume', async () => {
-  const current = await claudeChat()
+  const current = await opencode2Chat()
   const working = await retryingTurn(current)
-  const pick = await queue(current, 'continue on Codex', 'codex')
+  const pick = await queue(current, 'continue on DSH', 'dsh')
 
   await providerTurn(working, 'completed', 'failure')
-  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
-  await eventually(() => expect(dispatched(current, 'continue on Codex')).toHaveLength(1))
+  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
+  await eventually(() => expect(dispatched(current, 'continue on DSH')).toHaveLength(1))
   // The old agent is closed before the picked agent takes the card.
-  const handover = dispatched(current, 'continue on Codex')[0]!
+  const handover = dispatched(current, 'continue on DSH')[0]!
   const handedAt =
     current.dispatch.mock.invocationCallOrder[current.dispatch.mock.calls.indexOf(handover)]!
   expect(current.closeSession.mock.invocationCallOrder[0]).toBeLessThan(handedAt)
@@ -125,10 +120,10 @@ it('hands a pick to its agent once the turn ahead of it fails, with no Resume', 
 })
 
 it("keeps a pick behind the failed agent's own card, in queue order", async () => {
-  const current = await claudeChat()
+  const current = await opencode2Chat()
   const working = await retryingTurn(current)
   const own = await queue(current, 'then fix the tests')
-  const pick = await queue(current, 'continue on Codex', 'codex')
+  const pick = await queue(current, 'continue on DSH', 'dsh')
   const before = current.dispatch.mock.calls.length
 
   await providerTurn(working, 'completed', 'failure')
@@ -137,15 +132,15 @@ it("keeps a pick behind the failed agent's own card, in queue order", async () =
   expect(current.dispatch.mock.calls).toHaveLength(before)
   expect(await current.handoff(own)).toBeUndefined()
   expect(await current.handoff(pick)).toBeUndefined()
-  expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
 })
 
 it.each(['interrupted', 'failed'] as const)(
   'Interrupt & send on a pick ends a retrying turn with no Stop or pause, and the turn ending %s hands it over once',
   async (ending) => {
-    const current = await claudeChat()
+    const current = await opencode2Chat()
     const working = await retryingTurn(current)
-    const pick = await queue(current, 'continue on Codex', 'codex')
+    const pick = await queue(current, 'continue on DSH', 'dsh')
 
     const press = hostTestOperationId()
     const pressed = await current.sendNow(pick, press)
@@ -163,20 +158,20 @@ it.each(['interrupted', 'failed'] as const)(
       ending === 'failed' ? 'completed' : 'interrupted',
       ending === 'failed' ? 'failure' : undefined
     )
-    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
-    await eventually(() => expect(dispatched(current, 'continue on Codex')).toHaveLength(1))
+    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
+    await eventually(() => expect(dispatched(current, 'continue on DSH')).toHaveLength(1))
     expect(await journal().queuedMessages.userStopInForce()).toBeNull()
     expect(await current.queuePause()).toBeNull()
     await drained(current)
-    expect(dispatched(current, 'continue on Codex')).toHaveLength(1)
+    expect(dispatched(current, 'continue on DSH')).toHaveLength(1)
   }
 )
 
 it('does not interrupt for a pick that waits behind another card', async () => {
-  const current = await claudeChat()
+  const current = await opencode2Chat()
   await retryingTurn(current)
   await queue(current, 'then fix the tests')
-  const pick = await queue(current, 'continue on Codex', 'codex')
+  const pick = await queue(current, 'continue on DSH', 'dsh')
 
   // The interrupt, when there is one, is asked for before the reply.
   expect(await current.sendNow(pick)).toMatchObject({ ok: true, value: { queued: {} } })
@@ -184,14 +179,14 @@ it('does not interrupt for a pick that waits behind another card', async () => {
 })
 
 it('hands a pick over at failure on an agent that cannot end just its turn, never interrupting', async () => {
-  const current = await claudeChat(false)
+  const current = await opencode2Chat(false)
   const working = await retryingTurn(current)
-  const pick = await queue(current, 'continue on Codex', 'codex')
+  const pick = await queue(current, 'continue on DSH', 'dsh')
 
   expect(await current.sendNow(pick)).toMatchObject({ ok: true, value: { queued: {} } })
   await providerTurn(working, 'completed', 'failure')
-  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
-  await eventually(() => expect(dispatched(current, 'continue on Codex')).toHaveLength(1))
+  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
+  await eventually(() => expect(dispatched(current, 'continue on DSH')).toHaveLength(1))
   expect(current.interruptTurn).not.toHaveBeenCalled()
   expect(current.cancelTurn).not.toHaveBeenCalled()
 })

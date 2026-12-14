@@ -44,14 +44,14 @@ async function seedQueue(
   const opening = await current.workingSend()
   await current.settleAccepted(opening, 'opening')
   const identity = {
-    provider: 'codex' as const,
-    threadId: THREAD,
-    turnId: `turn-of-${opening}`,
-    ordinal: 0
+    provider: 'legacy' as const,
+    agent: 'opencode2',
+    sessionId: THREAD,
+    recordId: `turn-of-${opening}`
   }
   const turn = {
     kind: 'turn' as const,
-    turnId: identity.turnId,
+    turnId: `turn-of-${opening}`,
     userItemId: agentJournalSubmissionKey(opening),
     startedAt: HOST_TEST_NOW
   }
@@ -211,8 +211,8 @@ it('sends returned cards without options superseded by a provider switch', async
       hostDeps: {
         isProviderSwitchReleased: () => true,
         resolveSwitchAccountHome: async () => ({
-          variable: 'CLAUDE_CONFIG_DIR',
-          path: '/fixture/claude'
+          variable: 'DSH_HOME',
+          path: '/fixture/dsh'
         })
       }
     }
@@ -232,14 +232,14 @@ it('sends returned cards without options superseded by a provider switch', async
       expect((await journal().queuedMessages.get(id))?.state).toBe('returned')
     )
   }
-  const switchSend = current.send('Switch to Claude', undefined, {
+  const switchSend = current.send('Switch to DSH', undefined, {
     fence: 1,
-    targetSelection: { agent: 'claude' }
+    targetSelection: { agent: 'dsh' }
   })
   expect(await switchSend.result).toMatchObject({ ok: true })
   await eventually(() => expect(current.dispatch).toHaveBeenCalledTimes(4))
   await current.settleAccepted(current.dispatch.mock.calls[3]![0].clientMessageId, 'turn-switch')
-  expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
   expect(await sendAll(await snapshot())).toMatchObject({ ok: true })
   await eventually(() => expect(current.dispatch).toHaveBeenCalledTimes(5))
   expect(current.dispatch.mock.calls[4]![0].executionOptions?.model).toBeUndefined()

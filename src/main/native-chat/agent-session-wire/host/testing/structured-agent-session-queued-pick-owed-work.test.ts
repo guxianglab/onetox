@@ -35,17 +35,16 @@ afterEach(async () => {
 // #56507: owed work is asked mid-claim, so a close meanwhile cancels the claim, as after the capture.
 it('claims nothing when the chat closes while its owed work is being read', async () => {
   const resolveSwitchAccountHome = vi.fn(async () => ({
-    variable: 'CODEX_HOME' as const,
-    path: '/private-fixture/codex'
+    variable: 'DSH_HOME' as const,
+    path: '/private-fixture/dsh'
   }))
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     hostDeps: { isProviderSwitchReleased: () => true, resolveSwitchAccountHome }
   })
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
   const running = await rig.workingSend()
-  const picked = rig.send('On Codex', 'queue-if-active', { targetSelection: { agent: 'codex' } })
+  const picked = rig.send('On DSH', 'queue-if-active', { targetSelection: { agent: 'dsh' } })
   expect(await picked.result).toMatchObject({ ok: true, value: { queued: {} } })
   await rig.settleAccepted(running, 'running')
   await eventually(() => expect(owes.asked).toBeGreaterThan(0))

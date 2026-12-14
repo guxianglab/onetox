@@ -19,8 +19,8 @@ vi.mock(
   () => ({ isAgentSessionProviderSwitchReleased: () => gate.released })
 )
 
-const claudeHome = { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' } as const
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const opencode2Home = { kind: 'opencode', locator: { kind: 'unmanaged' } } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
 
 let rig: QueuedMessageTestRig | undefined
 afterEach(async () => {
@@ -32,13 +32,12 @@ afterEach(async () => {
 
 async function createRig(hostDeps: Record<string, unknown> = {}): Promise<QueuedMessageTestRig> {
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     probeOwner: async () => ({ outcome: 'pid-absent' }),
     hostDeps: {
       isProviderSwitchReleased: () => gate.released,
       resolveSwitchAccountHome: async (agent: string) =>
-        agent === 'codex' ? codexHome : claudeHome,
+        agent === 'opencode2' ? opencode2Home : dshHome,
       ...hostDeps
     }
   })
@@ -68,7 +67,7 @@ function dieAfterSwitchCommit(current: QueuedMessageTestRig) {
   })
 }
 
-async function switchAndDie(current: QueuedMessageTestRig, agent: 'claude' | 'codex') {
+async function switchAndDie(current: QueuedMessageTestRig, agent: 'opencode2' | 'dsh') {
   const dying = dieAfterSwitchCommit(current)
   const sent = await current.send(`On ${agent}`, undefined, { targetSelection: { agent } }).result
   expect(sent).toMatchObject({ ok: true })
@@ -92,26 +91,26 @@ it('switch and switch-back keep both dividers when the host dies between the rec
   current
     .providerEvents()
     .appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: 'turn-1-reply' },
-      { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: 'On Claude.' }] },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: 'turn-1-reply' },
+      { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: 'On OpenCode 2.' }] },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
   await current.host.flushStreamedEvents(SESSION)
   await current.settleAccepted(first, 'first')
 
-  await switchAndDie(current, 'codex')
-  expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
-  expect(await dividers(current)).toEqual([{ fromAgent: 'claude', toAgent: 'codex' }])
-  await current.settleAccepted(await sendRecoveredCard(current), 'on-codex')
+  await switchAndDie(current, 'dsh')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
+  expect(await dividers(current)).toEqual([{ fromAgent: 'opencode2', toAgent: 'dsh' }])
+  await current.settleAccepted(await sendRecoveredCard(current), 'on-dsh')
 
-  await switchAndDie(current, 'claude')
-  expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+  await switchAndDie(current, 'opencode2')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
   await sendRecoveredCard(current)
 
   await current.crashRestartHostFromDisk()
   expect(await dividers(current)).toEqual([
-    { fromAgent: 'claude', toAgent: 'codex' },
-    { fromAgent: 'codex', toAgent: 'claude' }
+    { fromAgent: 'opencode2', toAgent: 'dsh' },
+    { fromAgent: 'dsh', toAgent: 'opencode2' }
   ])
 })
 
@@ -120,42 +119,42 @@ it('tells each claimed pick once, including one whose agent the chat already swi
   const current = await createRig({ onMessageAdmitted })
   const running = await current.workingSend()
   onMessageAdmitted.mockClear()
-  for (const text of ['Codex one', 'Codex two']) {
+  for (const text of ['DSH one', 'DSH two']) {
     const sent = await current.send(text, 'queue-if-active', {
-      targetSelection: { agent: 'codex' }
+      targetSelection: { agent: 'dsh' }
     }).result
     expect(sent).toMatchObject({ ok: true, value: { queued: {} } })
   }
   const before = current.dispatch.mock.calls.length
-  // The first card waits on its account lookup, then switches; the second finds Codex there.
+  // The first card waits on its account lookup, then switches; the second finds DSH there.
   await current.settleAccepted(running, 'running')
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
   await current.settleAccepted(current.dispatch.mock.calls[before]![0].clientMessageId, 'one')
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 2))
-  expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
   expect(onMessageAdmitted.mock.calls.map(([message]) => message.body.blocks[0].text)).toEqual([
-    'Codex one',
-    'Codex two'
+    'DSH one',
+    'DSH two'
   ])
 })
 
 it('with switching off, a pick is dropped, told once at send, and never looks up an account', async () => {
   gate.released = false
   const onMessageAdmitted = vi.fn()
-  const resolveSwitchAccountHome = vi.fn(async () => codexHome)
+  const resolveSwitchAccountHome = vi.fn(async () => dshHome)
   const current = await createRig({ onMessageAdmitted, resolveSwitchAccountHome })
   const first = await current.workingSend()
   await current.settleAccepted(first, 'first')
   onMessageAdmitted.mockClear()
   const before = current.dispatch.mock.calls.length
 
-  const sent = await current.send('Stay on Claude', undefined, {
-    targetSelection: { agent: 'codex' }
+  const sent = await current.send('Stay on OpenCode 2', undefined, {
+    targetSelection: { agent: 'dsh' }
   }).result
   expect(sent).toMatchObject({ ok: true, value: { submission: {} } })
   expect(onMessageAdmitted).toHaveBeenCalledTimes(1)
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-  expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
   expect(resolveSwitchAccountHome).not.toHaveBeenCalled()
   expect(onMessageAdmitted).toHaveBeenCalledTimes(1)
   expect(await dividers(current)).toEqual([])
@@ -167,8 +166,8 @@ it('writes a divider a failed write still owes before the next switch replaces i
   current
     .providerEvents()
     .appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: 'turn-1-reply' },
-      { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: 'On Claude.' }] },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: 'turn-1-reply' },
+      { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: 'On OpenCode 2.' }] },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
   await current.host.flushStreamedEvents(SESSION)
@@ -179,21 +178,21 @@ it('writes a divider a failed write still owes before the next switch replaces i
     throw new Error('disk full')
   })
   const before = current.dispatch.mock.calls.length
-  await current.send('On Codex', undefined, { targetSelection: { agent: 'codex' } }).result
-  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
+  await current.send('On DSH', undefined, { targetSelection: { agent: 'dsh' } }).result
+  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
   failing.mockImplementation(append)
   expect(await dividers(current)).toEqual([])
 
-  const back = await current.send('Back on Claude', undefined, {
+  const back = await current.send('Back on OpenCode 2', undefined, {
     fence: current.store.getConversation(SESSION)!.currentFence,
-    targetSelection: { agent: 'claude' }
+    targetSelection: { agent: 'opencode2' }
   }).result
   expect(back).toMatchObject({ ok: true })
-  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('claude'))
+  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2'))
   await eventually(() => expect(current.dispatch.mock.calls.length).toBeGreaterThan(before))
   expect(await dividers(current)).toEqual([
-    { fromAgent: 'claude', toAgent: 'codex' },
-    { fromAgent: 'codex', toAgent: 'claude' }
+    { fromAgent: 'opencode2', toAgent: 'dsh' },
+    { fromAgent: 'dsh', toAgent: 'opencode2' }
   ])
 })
 
@@ -216,7 +215,7 @@ it('first handover of a picked message does zero notice-only journal reads with 
     const sent = await current.send(
       'Same-agent message',
       undefined,
-      options.picked ? { targetSelection: { agent: 'claude' } } : undefined
+      options.picked ? { targetSelection: { agent: 'opencode2' } } : undefined
     ).result
     expect(sent).toMatchObject({ ok: true, value: { submission: {} } })
     const clientMessageId = sent.ok && 'submission' in sent.value ? sent.value.clientMessageId : ''
@@ -256,7 +255,7 @@ it('direct Send now and Retry after a failed handover do not fire an admission n
   // 1. Direct Send now of a queued picked card skips onMessageAdmitted (matching unpicked cards).
   await current.workingSend()
   const directQueued = await current.send('Direct send now', 'queue-if-active', {
-    targetSelection: { agent: 'claude' }
+    targetSelection: { agent: 'opencode2' }
   }).result
   if (!directQueued.ok || !('queued' in directQueued.value)) {
     throw new Error('expected queued card')
@@ -273,7 +272,7 @@ it('direct Send now and Retry after a failed handover do not fire an admission n
 
   // 2. Retry after a failed handover does not fire a second admission notice.
   const retryQueued = await current.send('Fail then retry', 'queue-if-active', {
-    targetSelection: { agent: 'claude' }
+    targetSelection: { agent: 'opencode2' }
   }).result
   if (!retryQueued.ok || !('queued' in retryQueued.value)) {
     throw new Error('expected queued card')
@@ -310,7 +309,7 @@ it('a synchronous throw in onMessageAdmitted does not strand the handover finali
 
   const journal = current.host.collaboratorsForTests().sessions.get(SESSION)!.journal
   const sent = await current.send('Throwing notice', undefined, {
-    targetSelection: { agent: 'claude' }
+    targetSelection: { agent: 'opencode2' }
   }).result
   expect(sent).toMatchObject({ ok: true, value: { submission: {} } })
   const clientMessageId = sent.ok && 'submission' in sent.value ? sent.value.clientMessageId : ''

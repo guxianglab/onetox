@@ -21,25 +21,26 @@ afterEach(async () => {
   rig = undefined
 })
 
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
+const dshTupleModel = '["deepseek-official","deepseek-v4-flash"]'
+const opencode2Model = 'anthropic/claude-sonnet'
 
-async function queueCodexPick(
-  resolveSwitchAccountHome: () => Promise<typeof codexHome>
+async function queueDshPick(
+  resolveSwitchAccountHome: () => Promise<typeof dshHome>
 ): Promise<{ current: QueuedMessageTestRig; running: string; messageId: string }> {
   const current = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     hostDeps: { isProviderSwitchReleased: () => gate.released, resolveSwitchAccountHome }
   })
   rig = current
   const running = await current.workingSend()
-  // The card also carries the outgoing Claude model, which must never reach Codex.
-  const queued = await current.send('Run this on Codex', 'queue-if-active', {
-    carried: { model: 'claude-opus-4-8' },
-    targetSelection: { agent: 'codex', options: { model: 'gpt-6.2-sol' } }
+  // The card also carries the outgoing OpenCode 2 model, which must never reach DSH.
+  const queued = await current.send('Run this on DSH', 'queue-if-active', {
+    carried: { model: opencode2Model },
+    targetSelection: { agent: 'dsh', options: { model: dshTupleModel } }
   }).result
   if (!queued.ok || !('queued' in queued.value)) {
-    throw new Error('expected the pick to queue')
+    throw new Error(`expected the pick to queue: ${JSON.stringify(queued)}`)
   }
   return { current, running, messageId: queued.value.queued.messageId }
 }
@@ -64,11 +65,11 @@ async function dividers(current: QueuedMessageTestRig) {
 
 it('retries a held pick on its own agent, switching first', async () => {
   let signedIn = false
-  const { current, running, messageId } = await queueCodexPick(async () => {
+  const { current, running, messageId } = await queueDshPick(async () => {
     if (!signedIn) {
       throw new Error('not signed in')
     }
-    return codexHome
+    return dshHome
   })
   await current.settleAccepted(running, 'running')
   await eventually(async () =>
@@ -81,13 +82,13 @@ it('retries a held pick on its own agent, switching first', async () => {
   signedIn = true
   expect(await current.sendNow(messageId)).toMatchObject({ ok: true })
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-  expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
   expect(await dividers(current)).toHaveLength(1)
-  expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe('gpt-6.2-sol')
+  expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe(dshTupleModel)
 })
 
 it('never steers a pick into the running turn; it switches once the turn ends', async () => {
-  const { current, running, messageId } = await queueCodexPick(async () => codexHome)
+  const { current, running, messageId } = await queueDshPick(async () => dshHome)
   const before = current.dispatch.mock.calls.length
 
   expect(await current.sendNow(messageId)).toMatchObject({
@@ -99,7 +100,7 @@ it('never steers a pick into the running turn; it switches once the turn ends', 
 
   await current.settleAccepted(running, 'running')
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-  expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
 })
 
 it('splits Send all where the target agent changes', () => {
@@ -114,25 +115,25 @@ it('splits Send all where the target agent changes', () => {
     ...(targetSelection ? { targetSelection } : {})
   })
   const r1 = row()
-  const r2 = row({ agent: 'claude' })
-  const r3 = row({ agent: 'codex' })
-  expect(queueBatchCompatibility([r1, r2], 'claude', true)).toMatchObject({
+  const r2 = row({ agent: 'opencode2' })
+  const r3 = row({ agent: 'dsh' })
+  expect(queueBatchCompatibility([r1, r2], 'opencode2', true)).toMatchObject({
     runs: [{ cards: [r1, r2], options: null }]
   })
-  expect(queueBatchCompatibility([r1, r3], 'claude', true)).toMatchObject({
+  expect(queueBatchCompatibility([r1, r3], 'opencode2', true)).toMatchObject({
     runs: [
       { cards: [r1], options: null },
-      { cards: [r3], options: null, targetSelection: { agent: 'codex' } }
+      { cards: [r3], options: null, targetSelection: { agent: 'dsh' } }
     ]
   })
   // Unreleased, picks are ignored, so Send all batches into one run exactly as before.
-  expect(queueBatchCompatibility([r1, r3], 'claude', false)).toMatchObject({
+  expect(queueBatchCompatibility([r1, r3], 'opencode2', false)).toMatchObject({
     runs: [{ cards: [r1, r3], options: null }]
   })
 })
 
 it('sends a saved picked card now with its own options once switching is off, as before picks', async () => {
-  const { current, running, messageId } = await queueCodexPick(async () => {
+  const { current, running, messageId } = await queueDshPick(async () => {
     throw new Error('not signed in')
   })
   await current.settleAccepted(running, 'running')
@@ -146,6 +147,6 @@ it('sends a saved picked card now with its own options once switching is off, as
   gate.released = false
   expect(await current.sendNow(messageId)).toMatchObject({ ok: true })
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-  expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe('claude-opus-4-8')
-  expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+  expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe(opencode2Model)
+  expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
 })
