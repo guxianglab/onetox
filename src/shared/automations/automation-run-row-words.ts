@@ -20,11 +20,9 @@ export type AutomationRunRowState = 'ran' | 'queued' | 'not-started'
 /** On a run that couldn't start: Send again is offered, already went, or isn't for this chat. */
 export type AutomationRunResend = 'offer' | 'sent' | 'none'
 
-const SOURCE_LABELS = {
-  github: 'github',
-  slack: 'slack',
-  linear: 'linear'
-} as const satisfies Record<AutomationRunMessageEvent['source'], AutomationRunCopyKey>
+// A run row names a trimmed source's event generically: the run-row copy serves saved runs whose
+// connectors the enterprise trim retired, so their events read as plain "Event".
+const SOURCE_LABELS: Record<string, AutomationRunCopyKey> = {}
 
 function isLabeledSource(source: string): source is keyof typeof SOURCE_LABELS {
   return Object.hasOwn(SOURCE_LABELS, source)
@@ -57,25 +55,10 @@ function whatKey(event: { source: string; event: string }): string {
   return `what.${event.source}.${event.event}`
 }
 
-// Things done to a thread or pull request read "Comment on #41812"; states read "CI passed · #41979".
-const DONE_ON = new Set([
-  'what.github.comment',
-  'what.github.review_comment',
-  'what.github.review',
-  'what.github.mentioned',
-  'what.github.pr_pushed',
-  'what.github.review_requested',
-  'what.linear.mentioned'
-])
-
-function isCopyKey(key: string): key is AutomationRunCopyKey {
-  return Object.hasOwn(AUTOMATION_RUN_COPY, key)
-}
-
 /** What happened, as a run's row names it ("CI finished", "Review"); Event when this build can't. */
 export function eventWhat(event: { source: string; event: string }, say: SayAutomationRun): string {
   const key = whatKey(event)
-  return say(isCopyKey(key) ? key : 'what.other')
+  return say(Object.hasOwn(AUTOMATION_RUN_COPY, key) ? (key as AutomationRunCopyKey) : 'what.other')
 }
 
 // A reused event reads mid-sentence ("Reused comment on #41812"), so its word drops the capital;
@@ -103,7 +86,7 @@ function eventPhrase(
   if (event.source === 'slack') {
     return say('whatIn', { what, where })
   }
-  return say(joined === 'facts' || DONE_ON.has(whatKey(event)) ? 'whatOn' : 'whatAt', {
+  return say(joined === 'facts' ? 'whatOn' : 'whatAt', {
     what,
     where
   })
@@ -202,14 +185,7 @@ export function automationRunEventLink(
   if (url.protocol !== 'https:' || url.username || url.password) {
     return null
   }
-  const label =
-    event.source === 'github'
-      ? say('openOnGitHub')
-      : event.source === 'slack'
-        ? say('openInSlack')
-        : event.source === 'linear'
-          ? say('openInLinear')
-          : say('openLink')
+  const label = say('openLink')
   return { url: url.toString(), label }
 }
 

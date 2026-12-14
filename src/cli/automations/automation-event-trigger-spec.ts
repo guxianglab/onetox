@@ -169,11 +169,12 @@ export function parseAutomationEventTrigger(spec: string): AutomationEventTrigge
   return trigger
 }
 
-/** What starts it, in words: "your owner is mentioned in a channel the bot is in, in C0123, containing "deploy"". */
+/** What starts it, in words: a saved rule's raw `source.event`, now that the connector relays the
+ *  words came from are retired. */
 export function describeAutomationEventTrigger(trigger: AutomationEventTrigger): string {
-  const words: Record<string, string> = EVENT_WORDS[trigger.source]
+  const words = EVENT_WORDS[trigger.source]
   return [
-    words[trigger.event] ?? `${trigger.source}.${trigger.event}`,
+    words?.[trigger.event] ?? `${trigger.source}.${trigger.event}`,
     ...(trigger.in?.length ? [`in ${trigger.in.join(', ')}`] : []),
     ...(trigger.project?.length ? [`in ${trigger.project.join(', ')}`] : []),
     ...(trigger.subject ? [`on ${trigger.subject}`] : []),

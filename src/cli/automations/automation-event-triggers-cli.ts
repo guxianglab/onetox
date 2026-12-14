@@ -30,14 +30,15 @@ type Flags = Map<string, string | boolean>
 export const AUTOMATION_EVENT_TRIGGER_HANDLERS: Record<string, CommandHandler> = {
   // The same on every host, so it answers without one unless --bot asks which connectors a bot has.
   'automations trigger-options': async ({ flags, client, json }) => {
-    const source = parseAutomationEventSource(getOptionalStringFlag(flags, 'source'))
+    parseAutomationEventSource(getOptionalStringFlag(flags, 'source'))
     const selector = getPresentStringFlag(flags, 'bot')
     const bot = selector ? await findBot(client, selector) : undefined
+    // No event source survives the trim, so the events map is empty by construction.
     const events = Object.fromEntries(
-      offeredEventSources(source).map((offered) => [offered, offeredEvents(offered, bot)])
+      offeredEventSources().map((offered) => [offered, offeredEvents(offered, bot)])
     )
     // The guide carries the notes a bot needs; JSON callers read it too.
-    const guide = formatAutomationTriggerOptions(source, bot)
+    const guide = formatAutomationTriggerOptions(undefined, bot)
     const result = {
       events,
       ...(bot ? { connected: botEventSources(bot) } : {}),
