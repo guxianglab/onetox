@@ -4,6 +4,7 @@
 // removed. electron-updater is loaded lazily and only when a feed URL is configured, so a
 // machine without a source never touches the updater at all.
 import type { AppUpdater, UpdateCheckResult } from 'electron-updater'
+import { loadElectronUpdater } from './electron-updater-loader'
 
 export type SelfUpdateCheckOptions = {
   includePrerelease?: boolean
@@ -62,8 +63,7 @@ export async function createIntranetSelfUpdaterController(
   state: SelfUpdateStateHolder = createSelfUpdateStateHolder(),
   log: (message: string) => void = (message) => console.log(`[updater] ${message}`)
 ): Promise<SelfUpdateController> {
-  const { autoUpdater } = await import('electron-updater')
-  const updater: AppUpdater = autoUpdater
+  const updater: AppUpdater = loadElectronUpdater().autoUpdater
 
   updater.logger = {
     info: (message) => log(String(message)),

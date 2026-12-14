@@ -59,7 +59,9 @@ const updaterHarness = vi.hoisted(() => {
   }
 })
 
-vi.mock('electron-updater', () => ({ autoUpdater: updaterHarness.fake }))
+vi.mock('./electron-updater-loader', () => ({
+  loadElectronUpdater: () => ({ autoUpdater: updaterHarness.fake })
+}))
 
 beforeEach(() => {
   updaterHarness.reset()
