@@ -101,11 +101,8 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
 }
 
 const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
-  Record<
-    | (typeof SESSION_SCANNER_WORKER_ENTRY_NAMES)[number]
-    | (typeof ZOD_FREE_WORKER_ENTRY_NAMES)[number],
-    number
-  >
+  // The session scanner workers are trimmed (empty entry list); only the Zod-free workers remain.
+  Record<(typeof ZOD_FREE_WORKER_ENTRY_NAMES)[number], number>
 > = {
   'agent-identity-worker-entry': 1024 * 1024,
   'orchestration-reader-entry': 1024 * 1024,

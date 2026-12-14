@@ -1,10 +1,8 @@
 import { isEnterpriseFeatureEnabled } from '../../../../shared/enterprise'
 
-export type RemoteServerUpdateInstallMode =
-  | 'unsupported-headless-serve'
-  | 'manual'
-  | 'automatic'
-  | string
+// The install mode is a free-form string; the enterprise host names 'unsupported-headless-serve',
+// 'manual' and 'automatic'.
+export type RemoteServerUpdateInstallMode = string
 
 export type RemoteServerUpdateInstallOptions = Record<string, unknown>
 export type RemoteServerUpdateInstallResult = {

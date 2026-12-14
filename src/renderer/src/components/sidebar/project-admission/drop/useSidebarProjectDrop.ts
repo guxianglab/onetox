@@ -32,17 +32,6 @@ function getWslDropHosts(state: Pick<AppState, 'runtimeEnvironments' | 'settings
   )
 }
 
-/** Routes a drop onto the focused runtime host, or as a local folder. */
-export async function routeDroppedPath(path: string): Promise<SidebarProjectDropRoute> {
-  // Why: re-read live state; a runtime can be focused while the drop is prepared.
-  const state = useAppStore.getState()
-  return routeSidebarProjectDrop({
-    focusedRuntimeId: getFocusedDropRuntimeId(state.settings),
-    wslHosts: getWslDropHosts(state),
-    path
-  })
-}
-
 function refuseSidebarProjectDrop(route: SidebarProjectDropRoute): boolean {
   if (route.kind === 'windows-drive-on-wsl-host') {
     toast.error(
@@ -150,7 +139,13 @@ export function useSidebarProjectDrop(): {
       await runWithFinally(
         async () => {
           try {
-            const route = await routeDroppedPath(pathResolution.path)
+            // Why: re-read live state; a runtime can be focused while the drop is prepared.
+            const state = useAppStore.getState()
+            const route = routeSidebarProjectDrop({
+              focusedRuntimeId: getFocusedDropRuntimeId(state.settings),
+              wslHosts: getWslDropHosts(state),
+              path: pathResolution.path
+            })
             if (!mountedRef.current || refuseSidebarProjectDrop(route)) {
               return
             }

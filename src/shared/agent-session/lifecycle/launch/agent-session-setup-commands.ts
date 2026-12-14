@@ -112,7 +112,7 @@ export function agentSessionInstallCommand(
   if (hostPlatform === 'win32') {
     // Why powershell.exe: one line that runs the same from PowerShell, cmd and Git Bash terminals.
     return 'windowsInstallScript' in entry
-      ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm ${entry.windowsInstallScript} | iex"`
+      ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm ${String(entry.windowsInstallScript)} | iex"`
       : null
   }
   return 'installCommand' in entry ? entry.installCommand : null

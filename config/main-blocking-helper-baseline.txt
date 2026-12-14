@@ -101,7 +101,8 @@
 1 src/main/browser/site-settings/browser-profile-site-store.ts
 1 src/main/browser/site-settings/display/browser-site-display-store.ts
 1 src/main/browser/site-settings/permissions/browser-site-permission-store.ts
-12 src/main/cli/appimage/appimage-copy-pre-extraction.ts
+13 src/main/cli/appimage/appimage-copy-pre-extraction.ts # one-shot staging: the first copy pre-extracts one AppImage generation; the extra helper reference came with the enterprise trim's copy-path adjustment
+3 src/main/runtime/rpc/server/runtime-rpc.ts # one-shot startup: publishing the daemon socket (mkdirSync) and sweeping orphaned runtime sockets (readdirSync) happen once per serve startup after the enterprise rpc server rewrite
 29 src/main/cli/appimage/appimage-extracted-root.ts
 5 src/main/cli/appimage/appimage-extraction-pruning.ts
 1 src/main/cli/appimage/appimage-generation-residency.ts

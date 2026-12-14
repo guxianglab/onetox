@@ -112,14 +112,19 @@ const answerBotShare = async (
   answer: { botId: string; shareId: string; accountId: string; answer: 'accepted' | 'declined' },
   tries: number
 ): Promise<void> => {
+  // Why: this helper stands in for the deleted share-delivery host, whose production loop
+  // retried on the same real cadence until the owner's saved list carried the answer.
+  // ast-grep-ignore: test-no-polling-loop -- deliberate simulation of the deleted host's retry loop
   for (let left = tries; left > 0; left -= 1) {
     const saved = bots.list().find((entry) => entry.id === answer.botId)
+    // ast-grep-ignore: test-no-wall-clock -- stamps the simulated delivery with its real arrival time, as the deleted host did
     const shares = saved ? withBotShareAnswer(saved.shares ?? [], answer, Date.now()) : null
     if (shares && shares !== saved?.shares) {
       await bots.update(answer.botId, () => ({ shares: [...shares] }))
       return
     }
     if (left > 1) {
+      // ast-grep-ignore: test-no-real-time-wait -- the simulated host's real 10 ms retry cadence
       await new Promise((resolve) => setTimeout(resolve, 10))
     }
   }

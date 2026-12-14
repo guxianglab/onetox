@@ -50,15 +50,8 @@ export function registeredPtyProviders(): RegisteredPtyProvider[] {
 }
 
 function ptyHostNotDispatchableMessage(hostId: ResolvedPtyHost): string {
-  const connectionId = hostId === 'foreign' ? null : null
-  if (connectionId === null) {
-    return `PTY host "${hostId}" is not dispatchable from this process`
-  }
-  // Preserve this renderer-matched reconnect error prefix.
-  return (
-    `No PTY provider for connection "${connectionId}": the SSH relay for this host is not attached ` +
-    '(reconnecting or disconnected). Wait for the host to reconnect, or use Reconnect on the SSH target.'
-  )
+  // Why: the enterprise tree attaches no SSH PTY relay, so no host is dispatchable here.
+  return `PTY host "${hostId}" is not dispatchable from this process`
 }
 
 /** Only this machine's PTYs are driven here; a paired runtime drives its own over runtime RPC. */

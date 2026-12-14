@@ -30,7 +30,7 @@ import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { smokeProfileStateWorkers } from './profile-state-worker-smoke.mjs'
 import { smokeForeignSqliteReaderWorker } from './foreign-sqlite-reader-worker-smoke.mjs'
-import { smokeSessionScannerService } from './session-scanner-service-smoke.mjs'
+// The session scanner service is trimmed (src/main/ai-vault removed); its smoke went with it.
 import { materializeWatcherPackage } from './orcad-watcher-package.mjs'
 import { stageOrcadWindowsProcessTree } from './orcad-windows-process-tree.mjs'
 import { stageOrcadWindowsCliLauncher } from './orcad-windows-cli-launcher.mjs'
@@ -404,8 +404,7 @@ if (graphErrors.length > 0) {
 /** @type {{ label: string, smoke: (outDir: string, options?: { runtimePath?: string }) => unknown }[]} */
 const workerSmokes = [
   { label: 'profile state worker', smoke: smokeProfileStateWorkers },
-  { label: 'foreign SQLite reader worker', smoke: smokeForeignSqliteReaderWorker },
-  { label: 'session scanner service', smoke: smokeSessionScannerService }
+  { label: 'foreign SQLite reader worker', smoke: smokeForeignSqliteReaderWorker }
 ]
 // Each shipped child is checked under the build's Node and, when set, the pinned runtime.
 for (const { label, smoke } of workerSmokes) {

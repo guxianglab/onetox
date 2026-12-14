@@ -205,7 +205,7 @@ export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
     if (!isNativeChatAgent(agent)) {
       throw new RuntimeClientError(
         'capability_unsupported',
-        `The host model catalog does not support discovery for ${agent}.`
+        `The host model catalog does not support discovery for ${String(agent)}.`
       )
     }
     try {

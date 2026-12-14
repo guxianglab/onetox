@@ -24,9 +24,15 @@ import {
 } from '../../../mobile/src/worktree/workspace-list/workspace-view-settings'
 import type { RpcResponse } from '../../../mobile/src/transport/rpc/rpc-wire-types'
 import { NODE_PLATFORM_NAMES } from '../../../mobile/src/transport/connection/mobile-runtime-host-platform'
-import type { LastVisitedWorktreeOnHost } from '../../../mobile/src/worktree/row-presentation/host-list-highlight'
 import type { Section } from '../../../mobile/src/worktree/workspace-list/workspace-list-types'
 import type { PairedMobileClient, PairedMobileSocket } from './paired-mobile-client'
+
+/** The workspace this phone last opened on the host: its list's only highlight (mobile's shape,
+ *  declared here because the trimmed enterprise tree no longer carries the mobile module). */
+type LastVisitedWorktreeOnHost = {
+  worktreeId: string
+  executionHost?: string
+}
 
 /** One line per row the list shows, in order: what the phone and the desktop sidebar must share. */
 export type ListOutline = string[]
