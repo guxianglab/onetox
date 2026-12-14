@@ -133,17 +133,17 @@ function rowText(row: WorkerDockRowView) {
 }
 
 it('draws a plain running worker with no note as one line', () => {
-  expect(rowText({ ...running, agent: 'claude' }).text).toBe('Review journal')
+  expect(rowText({ ...running, agent: 'opencode2' }).text).toBe('Review journal')
 })
 
 it('draws a running worker with a note on two lines, without the agent name', () => {
   const { text, label } = rowText({
     ...running,
-    agent: 'claude',
+    agent: 'opencode2',
     progressNote: 'Running typecheck'
   })
   expect(text).toBe('Review journalRunning typecheck')
-  expect(label).toMatch(/· Claude · Working · Running typecheck \(earlier note\)$/)
+  expect(label).toMatch(/· OpenCode 2 · Working · Running typecheck \(earlier note\)$/)
 })
 
 it.each([
@@ -157,11 +157,13 @@ it.each([
   ['saving', 'Saving result…'],
   ['stopping', 'Stopping…']
 ] as const)('draws a %s worker with its state on line 2', (state, line) => {
-  expect(rowText({ ...running, agent: 'claude', state, progressNote: 'Old note' }).text).toBe(
+  expect(rowText({ ...running, agent: 'opencode2', state, progressNote: 'Old note' }).text).toBe(
     `Review journal${line}`
   )
 })
 
 it('keeps the agent name and state in the spoken label', () => {
-  expect(rowText({ ...running, agent: 'claude' }).label).toBe('Review journal · Claude · Working')
+  expect(rowText({ ...running, agent: 'opencode2' }).label).toBe(
+    'Review journal · OpenCode 2 · Working'
+  )
 })
