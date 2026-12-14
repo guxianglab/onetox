@@ -43,20 +43,6 @@ const GATED_FAMILIES = [
     advice: { gitExecFileSync: 'use gitExecFileAsync' }
   },
   {
-    advice: {
-      getWslHome: 'use getWslHomeAsync',
-      listWslDistros: 'use listWslDistrosAsync'
-    }
-  },
-  {
-    advice: {
-      wslUncDirectoryExists: 'use wslUncDirectoryExistsAsync'
-    }
-  },
-  {
-    advice: { isWslAvailable: 'use isWslAvailableAsync' }
-  },
-  {
     modules: ['src/main/windows/windows-directory-acl'],
     advice: { grantDirAcl: 'use grantDirAclAsync' }
   }

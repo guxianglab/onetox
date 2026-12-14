@@ -37,7 +37,7 @@ import { stageOrcadWindowsCliLauncher } from './orcad-windows-cli-launcher.mjs'
 import { stageOrcadWindowsSecurity } from './orcad-windows-security.mjs'
 import { stageOrcadWindowsRegistry } from './orcad-windows-registry.mjs'
 // The phone page bundle retired with the trimmed mobile surface; ship the placeholder page.
-import { writePlaceholderMobileWebBundle } from '../build/mobile-web-app/write-placeholder-mobile-web-bundle.mjs'
+import { stagePlaceholderMobileWebBundle } from './stage-placeholder-mobile-web-bundle.mjs'
 import {
   ORCAD_EMOJI_SHORTCODE_DATASET,
   ORCAD_CLI_ENTRY_FILENAME,
@@ -233,8 +233,7 @@ for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(OUT_DIR, ...artifact.split('/')))
 }
-// The phone page bundle retired with the trimmed mobile surface; ship the placeholder page.
-await writePlaceholderMobileWebBundle(OUT_DIR)
+stagePlaceholderMobileWebBundle(OUT_DIR)
 
 // Build children individually to land flat beside orcad.js; multi-entry outdir mirrors source directories and breaks runtime resolution.
 function buildForkedChild(entryPoint, outfile) {
