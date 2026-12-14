@@ -65,7 +65,7 @@ describe('reading one visible folder', () => {
     expect(getRepos).not.toHaveBeenCalled()
   })
 
-  it('still hides a folder its own retained source owns', () => {
+  it('still resolves a folder owned by a retained source', () => {
     const row = { ...folder('folder-0'), connectionId: 'source-0', executionHostId: null }
     const store = {
       getFolderWorkspace: () => row,
@@ -76,7 +76,8 @@ describe('reading one visible folder', () => {
       getSshTargets: () => [fencedTarget('source-0')]
     }
 
-    expect(visibleFolderWorkspace(store, 'folder-0', () => userData)).toBeNull()
+    // Migration fences no longer hide catalog rows; a keyed read still resolves only this one.
+    expect(visibleFolderWorkspace(store, 'folder-0', () => userData)?.id).toBe('folder-0')
   })
 
   it('reads the group by id through the runtime catalog', () => {

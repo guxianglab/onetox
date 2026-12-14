@@ -1,7 +1,7 @@
 // Perf contract (PR #59519 / #56894): high-rate mobile browser.mouseWheel RPCs resolve explicit
 // `id:` selectors against a warm RuntimeResolvedWorktreeCache snapshot. Guards O(1) indexed id
-// lookups at N=750 and N=7,500 while preserving ambiguity detection, host scoping, normalized
-// alias fallback, and SSH metadata fallback.
+// lookups at N=750 and N=7,500 while preserving ambiguity detection, host scoping, and normalized
+// alias fallback (the offline SSH metadata fallback retired with remote-target serving).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as worktreeId from '../../../../shared/worktree/id'
 import {
@@ -216,7 +216,7 @@ describe('warm-catalog explicit id selector performance contract', () => {
     }
   )
 
-  it('preserves selector_ambiguous and offline SSH metadata fallback on warm catalogs', async () => {
+  it('preserves selector_ambiguous on warm catalogs', async () => {
     const localRepo = REPO
     const sshRepo: Repo = {
       ...REPO,
@@ -225,7 +225,6 @@ describe('warm-catalog explicit id selector performance contract', () => {
     }
     const sharedPath = '/repos/app/wt-shared'
     const sharedId = `${REPO.id}::${sharedPath}`
-    const offlineSshId = `${REPO.id}::/repos/app/wt-offline`
     scanLocalRepoWorktreesForResolution.mockResolvedValue({
       ok: true,
       worktrees: [
@@ -264,35 +263,6 @@ describe('warm-catalog explicit id selector performance contract', () => {
       await expect(
         runtime.browserMouseWheel({ worktree: `id:${REPO.id}::/repos/app/missing`, dy: 10 })
       ).rejects.toThrow('selector_not_found')
-
-      // Offline SSH worktree absent from live catalog still resolves via SSH metadata fallback.
-      const onlySshRuntime = new OrcaRuntimeService(
-        partialRuntimeStore({
-          getRepos: () => [sshRepo],
-          getRepo: (id) => (id === REPO.id ? sshRepo : undefined),
-          setWorktreeMeta: (_id, patch) => makeWorktreeMeta(patch),
-          getAllWorktreeMeta: () => ({}),
-          getWorktreeMeta: (id) =>
-            id === offlineSshId
-              ? makeWorktreeMeta({ displayName: 'offline-remote', hostId: REMOTE_HOST })
-              : undefined
-        })
-      )
-      onlySshRuntime.setAgentBrowserBridge(makeBridge(mouseWheel))
-      try {
-        await onlySshRuntime.readAgentWorkspaceSet('nonexistent-bot')
-        await onlySshRuntime.browserMouseWheel({ worktree: `id:${offlineSshId}`, dy: 10 })
-        expect(mouseWheel).toHaveBeenLastCalledWith(
-          10,
-          undefined,
-          offlineSshId,
-          undefined,
-          undefined,
-          undefined
-        )
-      } finally {
-        onlySshRuntime.setAgentBrowserBridge(null)
-      }
     } finally {
       runtime.setAgentBrowserBridge(null)
     }
