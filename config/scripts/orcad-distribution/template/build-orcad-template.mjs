@@ -37,6 +37,7 @@ import {
   pinnedNodeRuntimeAsset
 } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import { ORCAD_PREBUILDS_DIR } from '../prebuilds/build-orcad-prebuilds.mjs'
+import { readOrcadMobileWebAssetFilenames } from '../server-bundle/orcad-mobile-web-bundle.mjs'
 import {
   COMPAT_SLOT_ADDONS,
   findCompatAddonGaps,
