@@ -64,7 +64,10 @@ const Terminal = z.object({
 /** A terminal a device opens, bound to its pane as the provider binds a spawn. */
 async function openTerminal(r: Rig, deviceId: string) {
   const { tab } = Terminal.parse(
-    await r.call(deviceId, 'session.tabs.createTerminal', { worktree: `id:${r.workspace}` })
+    await r.call(deviceId, 'session.tabs.createTerminal', {
+      worktree: `id:${r.workspace}`,
+      agent: 'opencode'
+    })
   )
   const [tabId, leafId] = tab.id.split('::')
   const paneKey = makePaneKey(tabId!, leafId!)
@@ -108,7 +111,7 @@ function finished(r: Rig, terminal: { tabId: string; paneKey: string }): void {
     paneKey: terminal.paneKey,
     tabId: terminal.tabId,
     worktreeId: r.workspace,
-    payload: { state: 'done', agentType: 'claude', prompt: '' },
+    payload: { state: 'done', agentType: 'opencode', prompt: '' },
     receivedAt: REPORTED_AT,
     stateStartedAt: REPORTED_AT
   } as unknown as EnrichedAgentHookEventPayload
@@ -192,7 +195,7 @@ it('keeps a teammate’s agent terminal and its launch recipe off the owner’s 
   const launch = (deviceId: string) =>
     r.call(deviceId, 'session.tabs.createTerminal', {
       worktree: `id:${r.workspace}`,
-      agent: 'claude'
+      agent: 'opencode'
     })
   try {
     await launch('mate-desk')

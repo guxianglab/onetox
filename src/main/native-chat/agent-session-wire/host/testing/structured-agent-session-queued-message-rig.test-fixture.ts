@@ -36,8 +36,7 @@ import {
 import type { QueuedMessageTestRigOptions } from './structured-agent-session-queued-message-rig-options.test-fixture'
 import { ACP_LAUNCH_SPECS } from '../../../../acp/launch/acp-launch-registry'
 import { acpStructuredAgentDefinition } from '../../../../acp/session/acp-structured-agent-definitions'
-import { structuredAgentsDeclaringNothing } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
-
+import { retainedAgentsDeclared } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 export const QUEUED_RIG_CALLER = { callerKey: 'client-1' }
 export type QueuedMessageTestRig = Awaited<ReturnType<typeof createQueuedMessageTestRig>>
 
@@ -55,7 +54,9 @@ export async function createQueuedMessageTestRig(options: QueuedMessageTestRigOp
   const journalDatabase = await openTestAgentSessionDatabase(root)
   const makeHost = () =>
     new StructuredAgentSessionHost({
-      agents: structuredAgentsDeclaringNothing(
+      // Real retained-agent declarations (the rig's scripted adapter has no methods), so option
+      // keys behave like the product's, as the pre-trim claude/codex rig declarations did.
+      agents: retainedAgentsDeclared(
         ACP_LAUNCH_SPECS.map((spec) => acpStructuredAgentDefinition(spec))
       ),
       logger: createStructuredAgentSessionLogger(),
@@ -81,17 +82,9 @@ export async function createQueuedMessageTestRig(options: QueuedMessageTestRigOp
       expectedRuntimeFence: null,
       payloadFingerprint: ''
     },
-    ...(options.agent === 'claude'
-      ? ({
-          provider: 'claude',
-          agent: 'claude',
-          providerHandle: { kind: 'claude', sessionId: THREAD, leafUuid: null },
-          accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' }
-        } as const)
-      : {}),
     ...options.attach
   })
-  const pinLegacy = options.legacyInputs && seedQueuedRigLegacyJournal(root, SESSION, options.agent)
+  const pinLegacy = options.legacyInputs && seedQueuedRigLegacyJournal(root, SESSION)
   expect(await host.attach(QUEUED_RIG_CALLER, firstAttach)).toMatchObject({ ok: true })
   pinLegacy?.(host)
 

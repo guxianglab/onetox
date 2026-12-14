@@ -149,7 +149,7 @@ function createRetryWorkspaceFixture() {
       task: task.id,
       from: 'term_coord',
       worktree: `id:${workspaceId}`,
-      agent: 'codex'
+      agent: 'dsh'
     })
     if (!isStartReceipt(started)) {
       throw new Error('expected start receipt')
@@ -198,7 +198,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
         task: gitAttempt.taskId,
         from: 'term_coord',
         retryOf: gitAttempt.dispatchId,
-        agent: 'claude'
+        agent: 'dsh'
       })
     )
     expect(gitRetry.state).toBe('ready')
@@ -211,7 +211,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
         task: folderAttempt.taskId,
         from: 'term_coord',
         retryOf: folderAttempt.dispatchId,
-        agent: 'claude'
+        agent: 'dsh'
       })
     )
     expect(folderRetry.state).toBe('ready')
@@ -231,7 +231,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
       from: 'term_coord',
       retryOf: first.dispatchId,
       worktree: `id:${OTHER_WORKSPACE}`,
-      agent: 'claude'
+      agent: 'dsh'
     })
     expect(otherRetry).toMatchObject({ state: 'ready' })
     expect(vi.mocked(runtime.createTerminal).mock.calls[1]?.[0]).toBe(`id:${OTHER_WORKSPACE}`)
@@ -242,7 +242,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
       from: 'term_coord',
       retryOf: second.dispatchId,
       worktree: 'current',
-      agent: 'claude'
+      agent: 'dsh'
     })
     expect(currentRetry).toMatchObject({ state: 'ready' })
     expect(vi.mocked(runtime.createTerminal).mock.calls[3]?.[0]).toBe(`id:${COORDINATOR_WORKSPACE}`)
@@ -260,7 +260,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
         task: removed.taskId,
         from: 'term_coord',
         retryOf: removed.dispatchId,
-        agent: 'claude'
+        agent: 'dsh'
       })
     ).rejects.toMatchObject({
       code: 'worker_workspace_gone',
@@ -280,7 +280,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
         task: unrecorded.taskId,
         from: 'term_coord',
         retryOf: unrecorded.dispatchId,
-        agent: 'claude'
+        agent: 'dsh'
       })
     ).rejects.toMatchObject({
       code: 'worker_workspace_gone',
@@ -301,7 +301,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
       task: first.taskId,
       from: 'term_coord',
       retryOf: first.dispatchId,
-      agent: 'claude'
+      agent: 'dsh'
     })
     expect(retried).toMatchObject({ state: 'ready' })
     expect(vi.mocked(runtime.createTerminal).mock.calls[1]?.[0]).toBe(`id:${WORKER_WORKSPACE}`)
@@ -324,7 +324,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
         task: task.id,
         from: 'term_coord',
         retryOf: dispatch.id,
-        agent: 'claude'
+        agent: 'dsh'
       })
     ).rejects.toMatchObject({
       code: 'worker_workspace_gone',
@@ -337,7 +337,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
       from: 'term_coord',
       retryOf: dispatch.id,
       worktree: `id:${WORKER_WORKSPACE}`,
-      agent: 'claude'
+      agent: 'dsh'
     })
     expect(explicit).toMatchObject({ state: 'ready' })
     expect(vi.mocked(runtime.createTerminal).mock.calls[0]?.[0]).toBe(`id:${WORKER_WORKSPACE}`)
@@ -351,7 +351,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
     const fresh = await callRpc('orchestration.workerStart', {
       task: freshTask.id,
       from: 'term_coord',
-      agent: 'codex'
+      agent: 'dsh'
     })
     expect(fresh).toMatchObject({ state: 'ready' })
     expect(vi.mocked(runtime.createTerminal).mock.calls[0]?.[0]).toBe(`id:${COORDINATOR_WORKSPACE}`)
@@ -446,7 +446,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
           on: 'm4 air',
           worktree: `id:${WORKER_WORKSPACE}`,
           spec: 'remote task',
-          agent: 'codex'
+          agent: 'dsh'
         }),
         { runtime: home.runtime },
         'req_remote_1'
@@ -476,7 +476,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
           from: 'term_coord',
           task: first.taskId,
           retryOf: first.dispatchId,
-          agent: 'claude'
+          agent: 'dsh'
         })
       ).rejects.toMatchObject({
         code: 'invalid_argument',
@@ -493,7 +493,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
             on: 'linux-box',
             task: first.taskId,
             retryOf: first.dispatchId,
-            agent: 'claude'
+            agent: 'dsh'
           }),
           { runtime: home.runtime },
           'req_remote_wrong_server'
@@ -509,7 +509,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
             on: 'm4 air',
             task: first.taskId,
             retryOf: first.dispatchId,
-            agent: 'claude'
+            agent: 'dsh'
           }),
           { runtime: home.runtime },
           'req_remote_2'
@@ -531,7 +531,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
             on: 'm4 air',
             task: first.taskId,
             retryOf: retried.dispatchId,
-            agent: 'claude'
+            agent: 'dsh'
           }),
           { runtime: home.runtime },
           'req_remote_3'
@@ -553,7 +553,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
             on: 'm4 air',
             task: first.taskId,
             retryOf: peerResolved.dispatchId,
-            agent: 'claude'
+            agent: 'dsh'
           }),
           { runtime: home.runtime },
           'req_remote_4'
@@ -637,7 +637,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
         from: 'term_coord',
         on: 'legacy-box',
         worktree: `id:${WORKER_WORKSPACE}`,
-        agent: 'codex'
+        agent: 'dsh'
       },
       mutation('req_legacy_1')
     )
@@ -660,7 +660,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
         task: task.id,
         from: 'term_coord',
         retryOf: first.dispatchId,
-        agent: 'claude'
+        agent: 'dsh'
       })
     ).rejects.toMatchObject({
       code: 'invalid_argument',
@@ -677,7 +677,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
           from: 'term_coord',
           on: 'legacy-box',
           retryOf: first.dispatchId,
-          agent: 'claude'
+          agent: 'dsh'
         },
         mutation('req_legacy_2')
       )
@@ -701,7 +701,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
           from: 'term_coord',
           on: 'legacy-box',
           retryOf: retried.dispatchId,
-          agent: 'claude'
+          agent: 'dsh'
         },
         mutation('req_legacy_3')
       )
@@ -723,7 +723,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
           from: 'term_coord',
           on: 'legacy-box',
           retryOf: thrownMissing.dispatchId,
-          agent: 'claude'
+          agent: 'dsh'
         },
         mutation('req_legacy_4')
       )
@@ -743,7 +743,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
           from: 'term_coord',
           on: 'legacy-box',
           worktree: `id:${WORKER_WORKSPACE}`,
-          agent: 'codex'
+          agent: 'dsh'
         },
         mutation('req_legacy_5')
       )
@@ -763,7 +763,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
           from: 'term_coord',
           on: 'legacy-box',
           retryOf: ready2.dispatchId,
-          agent: 'claude'
+          agent: 'dsh'
         },
         mutation('req_legacy_6')
       )
@@ -824,7 +824,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
     await expect(
       withRetryWorkerLaunchDefaults(runtime, db, task.id, {
         retryOf: 'ctx_remote_renamed',
-        agent: 'claude'
+        agent: 'dsh'
       })
     ).rejects.toMatchObject({
       code: 'invalid_argument',

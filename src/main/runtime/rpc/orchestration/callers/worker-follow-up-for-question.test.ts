@@ -116,7 +116,7 @@ describe('orchestration send --for <question>', () => {
       taskRunId: runId,
       creator: { kind: 'session', orcaSessionId: SESSION_X },
       maxDepth: 3,
-      startOptions: { agent: 'claude' },
+      startOptions: { agent: 'opencode2' },
       runtimeEpoch: h.runtime.getRuntimeId()
     })
     h.db.prepareStartingWorkerAuthority({
@@ -278,7 +278,7 @@ describe('orchestration send --for <question>', () => {
       revealSession: async (sessionId) => ({
         sessionId,
         workspaceId: WORKSPACE_X,
-        agent: 'claude',
+        agent: 'opencode2',
         readable: true
       }),
       send: async (_caller, request) => {

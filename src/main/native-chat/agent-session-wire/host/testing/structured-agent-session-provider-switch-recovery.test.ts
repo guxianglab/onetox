@@ -9,7 +9,7 @@ import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/
 import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
-import { getAgentSessionOptionCatalog } from '../../../../../shared/agent-session/options/agent-session-option-catalog'
+import { structuredAgentSessionSeedCatalog } from '../../../../../shared/agent-session/options/model-catalog/structured-agent-session-seed-catalog'
 import {
   applyStructuredAgentSessionOptions,
   createStructuredAgentSessionOptionState
@@ -40,8 +40,10 @@ afterEach(async () => {
   rig = undefined
 })
 
-const claudeHome = { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' } as const
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const opencode2Home = { kind: 'opencode', locator: { kind: 'unmanaged' } } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
+const dshTupleModel = '["deepseek-official","deepseek-v4-flash"]'
+const opencode2Model = 'anthropic/claude-sonnet'
 
 function currentFence(current: QueuedMessageTestRig): number {
   return current.store.getConversation(SESSION)!.currentFence
@@ -55,7 +57,7 @@ async function appendAssistantReply(
   current
     .providerEvents()
     .appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: `${turnId}-reply` },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: `${turnId}-reply` },
       { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text }] },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -99,7 +101,6 @@ async function finishTurnLeavingAgentRunning(current: QueuedMessageTestRig): Pro
 describe('in-chat harness switching recovery & boundary guards', () => {
   it('holds a queued target when its account cannot resolve without switching or writing a divider', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => true,
@@ -111,8 +112,8 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     rig = current
 
     const running = await current.workingSend()
-    const failed = current.send('Use unavailable Codex', 'queue-if-active', {
-      targetSelection: { agent: 'codex' }
+    const failed = current.send('Use unavailable DSH', 'queue-if-active', {
+      targetSelection: { agent: 'dsh' }
     })
     const accepted = await failed.result
     expect(accepted).toMatchObject({ ok: true })
@@ -129,30 +130,29 @@ describe('in-chat harness switching recovery & boundary guards', () => {
           .journal.queuedMessages.get(messageId)
       ).toMatchObject({
         state: 'returned',
-        targetSelection: { agent: 'codex' }
+        targetSelection: { agent: 'dsh' }
       })
     )
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
     expect(await listHarnessSwitchDividers(current)).toEqual([])
   })
 
   it('commits an idle target immediately before its user message', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => true,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
     // An idle agent keeps running between turns; the pick must still move the next message.
     await finishTurnLeavingAgentRunning(current)
 
-    const sent = current.send('Start on Codex', undefined, { targetSelection: { agent: 'codex' } })
+    const sent = current.send('Start on DSH', undefined, { targetSelection: { agent: 'dsh' } })
     expect(await sent.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(2))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
     const page = await current.host.history({ sessionId: SESSION, direction: 'tail' })
     expect(page.ok).toBe(true)
     if (page.ok) {
@@ -165,7 +165,7 @@ describe('in-chat harness switching recovery & boundary guards', () => {
         (item) =>
           item.body.kind === 'message' &&
           item.body.role === 'user' &&
-          item.body.blocks.some((block) => block.type === 'text' && block.text === 'Start on Codex')
+          item.body.blocks.some((block) => block.type === 'text' && block.text === 'Start on DSH')
       )
       expect(divider).toBeGreaterThanOrEqual(0)
       expect(message).toBeGreaterThan(divider)
@@ -174,43 +174,41 @@ describe('in-chat harness switching recovery & boundary guards', () => {
 
   it('commits a queued message target at dispatch and writes its divider before the message', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => true,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
     await finishTurnLeavingAgentRunning(current)
 
-    const queued = current.send('Run this on Codex', 'queue-if-active', {
-      targetSelection: { agent: 'codex', options: { model: 'gpt-6.2-sol' } }
+    const queued = current.send('Run this on DSH', 'queue-if-active', {
+      targetSelection: { agent: 'dsh', options: { model: dshTupleModel } }
     })
     expect(await queued.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(2))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
     expect(await listHarnessSwitchDividers(current)).toHaveLength(1)
   })
 
   it('never holds a later card that carries its own pick when an earlier pick switches', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => true,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
 
     const running = await current.workingSend()
-    const first = current.send('First on Codex', 'queue-if-active', {
-      targetSelection: { agent: 'codex' }
+    const first = current.send('First on DSH', 'queue-if-active', {
+      targetSelection: { agent: 'dsh' }
     })
     expect(await first.result).toMatchObject({ ok: true })
-    const second = await current.send('Second on Codex', 'queue-if-active', {
-      targetSelection: { agent: 'codex' }
+    const second = await current.send('Second on DSH', 'queue-if-active', {
+      targetSelection: { agent: 'dsh' }
     }).result
     if (!second.ok || !('queued' in second.value)) {
       throw new Error('expected the second pick to queue')
@@ -218,7 +216,7 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     const secondId = second.value.queued.messageId
     await current.settleAccepted(running, 'running')
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(2))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
     expect(
       await current.host
         .collaboratorsForTests()
@@ -233,17 +231,16 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     messageId: string
   }> {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => true,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
     const running = await current.workingSend()
-    const queued = await current.send('Run this on Codex', 'queue-if-active', {
-      targetSelection: { agent: 'codex' }
+    const queued = await current.send('Run this on DSH', 'queue-if-active', {
+      targetSelection: { agent: 'dsh' }
     }).result
     if (!queued.ok || !('queued' in queued.value)) {
       throw new Error('expected the pick to queue')
@@ -251,33 +248,32 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     return { current, running, messageId: queued.value.queued.messageId }
   }
 
-  async function expectStillOnClaude(current: QueuedMessageTestRig): Promise<void> {
+  async function expectStillOnOpencode2(current: QueuedMessageTestRig): Promise<void> {
     await waitForIdleLoop(current)
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
     expect(await listHarnessSwitchDividers(current)).toEqual([])
   }
 
   it('leaves the chat on its agent when Stop lands between the pick and its claim', async () => {
     const { current } = await queuePickBehindRunningTurn()
     expect(await current.stop()).toMatchObject({ ok: true })
-    await expectStillOnClaude(current)
+    await expectStillOnOpencode2(current)
   })
 
   it('leaves the chat on its agent when the picked card is deleted before its claim', async () => {
     const { current, running, messageId } = await queuePickBehindRunningTurn()
     expect(await current.deleteQueued(messageId)).toMatchObject({ ok: true })
     await current.settleAccepted(running, 'running')
-    await expectStillOnClaude(current)
+    await expectStillOnOpencode2(current)
     expect(current.dispatch.mock.calls).toHaveLength(1)
   })
 
   it('never switches for a picked card whose claim is refused', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => true,
-        resolveSwitchAccountHome: async () => codexHome,
+        resolveSwitchAccountHome: async () => dshHome,
         assertQueuedMessageAllowed: () => {
           throw new Error('not allowed')
         }
@@ -285,8 +281,8 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     })
     rig = current
     const running = await current.workingSend()
-    const queued = await current.send('Run this on Codex', 'queue-if-active', {
-      targetSelection: { agent: 'codex' }
+    const queued = await current.send('Run this on DSH', 'queue-if-active', {
+      targetSelection: { agent: 'dsh' }
     }).result
     if (!queued.ok || !('queued' in queued.value)) {
       throw new Error('expected the pick to queue')
@@ -301,49 +297,48 @@ describe('in-chat harness switching recovery & boundary guards', () => {
           .journal.queuedMessages.get(messageId)
       ).toMatchObject({ holdReason: QUEUED_MESSAGE_PAUSED_SEND_FAILED })
     )
-    await expectStillOnClaude(current)
+    await expectStillOnOpencode2(current)
   })
 
   it('leaves the chat on its agent after a crash between the pick and its claim', async () => {
     const { current } = await queuePickBehindRunningTurn()
     await current.crashRestartHostFromDisk()
-    await expectStillOnClaude(current)
+    await expectStillOnOpencode2(current)
   })
 
   it('drops a stray target while the gate is off and sends on the current agent', async () => {
     release.on = false
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: { isProviderSwitchReleased: () => false }
     })
     rig = current
 
-    const sent = current.send('Gate-off target', undefined, { targetSelection: { agent: 'codex' } })
+    const sent = current.send('Gate-off target', undefined, { targetSelection: { agent: 'dsh' } })
     expect(await sent.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(1))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
     expect(await listHarnessSwitchDividers(current)).toEqual([])
   })
 
   it('sends a target matching the current agent without a divider', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: { isProviderSwitchReleased: () => true }
     })
     rig = current
 
-    const sent = current.send('Stay on Claude', undefined, { targetSelection: { agent: 'claude' } })
+    const sent = current.send('Stay on OpenCode 2', undefined, {
+      targetSelection: { agent: 'opencode2' }
+    })
     expect(await sent.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(1))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
     expect(await listHarnessSwitchDividers(current)).toEqual([])
   })
 
   it('keeps an unsent target out of a running turn settlement', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: { isProviderSwitchReleased: () => true }
     })
@@ -352,13 +347,12 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     const running = await current.workingSend()
     await current.settleAccepted(running, 'running')
     await waitForIdleLoop(current)
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
     expect(await listHarnessSwitchDividers(current)).toEqual([])
   })
 
   it('keeps legacy sends without a target on its existing dispatch path', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: { isProviderSwitchReleased: () => true }
     })
@@ -367,47 +361,47 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     const sent = current.send('Old client send')
     expect(await sent.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(1))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
     expect(await listHarnessSwitchDividers(current)).toEqual([])
   })
 
   it('queues a steer targeting another agent and switches once the running turn ends', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => true,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
 
     const runningId = await current.workingSend()
-    const steered = current.send('Steer Codex', undefined, { targetSelection: { agent: 'codex' } })
+    const steered = current.send('Steer DSH', undefined, { targetSelection: { agent: 'dsh' } })
     expect(await steered.result).toMatchObject({ ok: true, value: { queued: {} } })
     await eventually(async () => expect(await current.drafts()).toHaveLength(1))
     await current.settleAccepted(runningId, 'running')
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(2))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
     expect(await listHarnessSwitchDividers(current)).toHaveLength(1)
   })
 
   it('preserves the new handoff when an already-accepted pre-switch receipt repeats', async () => {
     const current = await createQueuedMessageTestRig({
       restartable: true,
+      attach: { provider: 'dsh', agent: 'dsh', accountHome: dshHome },
       hostDeps: {
         isProviderSwitchReleased: () => release.on,
-        resolveSwitchAccountHome: async (agent) => (agent === 'claude' ? claudeHome : codexHome)
+        resolveSwitchAccountHome: async (agent) => (agent === 'opencode2' ? opencode2Home : dshHome)
       }
     })
     rig = current
 
     const firstId = await current.workingSend()
-    const contextText = 'The earlier Codex turn left this context.'
+    const contextText = 'The earlier DSH turn left this context.'
     current
       .providerEvents()
       .appendItem(
-        { provider: 'codex', threadId: THREAD, turnId: 'turn-old', ordinal: 1 },
+        { provider: 'legacy', agent: 'dsh', sessionId: THREAD, recordId: 'turn-old' },
         { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: contextText }] },
         { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
@@ -416,10 +410,10 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       sessionId: SESSION,
       clientMessageId: firstId,
       providerIdentity: {
-        provider: 'codex' as const,
-        threadId: THREAD,
-        turnId: 'turn-old',
-        ordinal: 0
+        provider: 'legacy' as const,
+        agent: 'dsh',
+        sessionId: THREAD,
+        recordId: 'turn-old'
       }
     }
     await current.host.settleLateDispatch(receipt)
@@ -429,10 +423,10 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     const dispatchBefore = current.dispatch.mock.calls.length
     const message = current.send('Continue the prior work', undefined, {
       fence: currentFence(current),
-      targetSelection: { agent: 'claude' }
+      targetSelection: { agent: 'opencode2' }
     })
     expect(await message.result).toMatchObject({ ok: true })
-    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('claude'))
+    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2'))
     await current.host.settleLateDispatch(receipt)
     releaseStart()
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(dispatchBefore + 1))
@@ -441,63 +435,61 @@ describe('in-chat harness switching recovery & boundary guards', () => {
 
   it('rejects a delayed setOption carrying the pre-switch fence and drops stale pre-switch send options even without optionsAgent', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => release.on,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
 
     const preSwitchFence = currentFence(current)
-    const switchSend = current.send('Switch to Codex', undefined, {
+    const switchSend = current.send('Switch to DSH', undefined, {
       fence: preSwitchFence,
-      targetSelection: { agent: 'codex', options: { model: 'gpt-6.2-sol', effort: 'high' } }
+      targetSelection: { agent: 'dsh', options: { model: dshTupleModel, effort: 'high' } }
     })
     expect(await switchSend.result).toMatchObject({ ok: true })
-    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
+    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(1))
-    await current.settleAccepted(current.dispatch.mock.calls[0]![0].clientMessageId, 'codex-1')
+    await current.settleAccepted(current.dispatch.mock.calls[0]![0].clientMessageId, 'dsh-1')
     expect(currentFence(current)).toBeGreaterThan(preSwitchFence)
 
     const staleOption = await current.host.setOption(QUEUED_RIG_CALLER, {
       envelope: {
         ...current.envelope(
-          { key: 'model', value: 'claude-opus-4-8' },
+          { key: 'model', value: opencode2Model },
           'agentSession.setOption',
           hostTestOperationId()
         ),
         expectedRuntimeFence: preSwitchFence
       },
       key: 'model',
-      value: 'claude-opus-4-8'
+      value: opencode2Model
     })
     expect(staleOption).toMatchObject({
       ok: false,
       refusal: { code: 'agent_session_checkpoint_stale' }
     })
-    expect(current.store.getRecord(SESSION)?.options?.model).toBe('gpt-6.2-sol')
+    expect(current.store.getRecord(SESSION)?.options?.model).toBe(dshTupleModel)
 
     const dispatchBefore = current.dispatch.mock.calls.length
     const staleMobileSend = current.send('Delayed phone send', undefined, {
       fence: preSwitchFence,
-      carried: { model: 'claude-opus-4-8', effort: 'max' }
+      carried: { model: opencode2Model, effort: 'max' }
     })
     expect(await staleMobileSend.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(dispatchBefore + 1))
     expect(current.dispatch.mock.calls[dispatchBefore]![0].executionOptions?.model).not.toBe(
-      'claude-opus-4-8'
+      opencode2Model
     )
   })
 
   it('preserves conversation handoff context even behind 300 trailing status rows', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       hostDeps: {
         isProviderSwitchReleased: () => release.on,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
@@ -509,7 +501,12 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       current
         .providerEvents()
         .appendItem(
-          { provider: 'claude', sessionId: THREAD, uuid: `status-300-${i}` },
+          {
+            provider: 'legacy',
+            agent: 'opencode2',
+            sessionId: THREAD,
+            recordId: `status-300-${i}`
+          },
           { kind: 'status', text: `status row ${i}` },
           { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
         )
@@ -520,7 +517,7 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     const dispatchBefore = current.dispatch.mock.calls.length
     const next = current.send('Continue after 300 status rows', undefined, {
       fence: currentFence(current),
-      targetSelection: { agent: 'codex' }
+      targetSelection: { agent: 'dsh' }
     })
     expect(await next.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(dispatchBefore + 1))
@@ -531,12 +528,11 @@ describe('in-chat harness switching recovery & boundary guards', () => {
 
   it('keeps the chat approval level across a provider switch, blocks widening, and honors compatible explicit permissionMode', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       readOptions: async () => ({ models: [], current: {} }),
       hostDeps: {
         isProviderSwitchReleased: () => release.on,
-        resolveSwitchAccountHome: async (agent) => (agent === 'codex' ? codexHome : claudeHome)
+        resolveSwitchAccountHome: async (agent) => (agent === 'dsh' ? dshHome : opencode2Home)
       }
     })
     rig = current
@@ -549,7 +545,7 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     })
     expect(current.store.getRecord(SESSION)?.permissionMode).toBe('full-access')
 
-    const sendTo = async (agent: 'claude' | 'codex', permissionMode?: string) => {
+    const sendTo = async (agent: 'opencode2' | 'dsh', permissionMode?: string) => {
       const before = current.dispatch.mock.calls.length
       const res = current.send(`Switch to ${agent}`, undefined, {
         fence: currentFence(current),
@@ -563,18 +559,18 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       )
     }
 
-    await sendTo('codex')
+    await sendTo('dsh')
     expect(current.store.getRecord(SESSION)?.permissionMode).toBe('full-access')
-    const codexCatalog = getAgentSessionOptionCatalog('codex')!
-    const codexOptions = await current.host.readOptions(SESSION)
-    const codexSnapshot = structuredAgentSessionOptionSnapshot(
+    const dshCatalog = structuredAgentSessionSeedCatalog('dsh')
+    const dshOptions = await current.host.readOptions(SESSION)
+    const dshSnapshot = structuredAgentSessionOptionSnapshot(
       applyStructuredAgentSessionOptions(
-        createStructuredAgentSessionOptionState('codex', codexCatalog),
-        codexCatalog,
-        codexOptions
+        createStructuredAgentSessionOptionState('dsh', dshCatalog),
+        dshCatalog,
+        dshOptions
       )
     )
-    const permissionDescriptor = codexSnapshot.find(
+    const permissionDescriptor = dshSnapshot.find(
       (entry) => entry.id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID
     )
     expect(permissionDescriptor?.kind.type).toBe('select')
@@ -583,7 +579,7 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     ).toBe('full-access')
 
     // Switching back with full-access stays full-access.
-    await sendTo('claude', 'full-access')
+    await sendTo('opencode2', 'full-access')
     expect(current.store.getRecord(SESSION)?.permissionMode).toBe('full-access')
 
     // Target selection on a send cannot escalate permission breadth above the current mode.
@@ -593,18 +589,18 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       permissionMode: 'ask',
       now: 1_700_000_000_001
     })
-    await sendTo('codex', 'full-access')
+    await sendTo('dsh', 'full-access')
     expect(current.store.getRecord(SESSION)?.permissionMode).toBe('ask')
 
-    // Compatible lower modes (auto, own) remain intact across providers.
+    // A native chat offers ask/full-access: the unsupported auto mode downgrades to ask, Own survives.
     await current.store.replaceSessionOptions({
       sessionId: SESSION,
       fence: currentFence(current),
       permissionMode: 'auto',
       now: 1_700_000_000_002
     })
-    await sendTo('claude')
-    expect(current.store.getRecord(SESSION)?.permissionMode).toBe('auto')
+    await sendTo('opencode2')
+    expect(current.store.getRecord(SESSION)?.permissionMode).toBe('ask')
 
     await current.store.replaceSessionOptions({
       sessionId: SESSION,
@@ -612,18 +608,17 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       permissionMode: 'own',
       now: 1_700_000_000_003
     })
-    await sendTo('codex')
+    await sendTo('dsh')
     expect(current.store.getRecord(SESSION)?.permissionMode).toBe('own')
   })
 
   it('keeps full-access when a queued card runs on the switched agent', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       readOptions: async () => ({ models: [], current: {} }),
       hostDeps: {
         isProviderSwitchReleased: () => release.on,
-        resolveSwitchAccountHome: async () => codexHome
+        resolveSwitchAccountHome: async () => dshHome
       }
     })
     rig = current
@@ -638,26 +633,26 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     const runningId = await current.workingSend()
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(1))
     const dispatchBefore = current.dispatch.mock.calls.length
-    const queued = current.send('Runs on Codex under full-access', 'queue-if-active', {
+    const queued = current.send('Runs on DSH under full-access', 'queue-if-active', {
       fence: currentFence(current),
-      targetSelection: { agent: 'codex' }
+      targetSelection: { agent: 'dsh' }
     })
     expect(await queued.result).toMatchObject({ ok: true })
 
     await current.settleAccepted(runningId, 'turn-full-access')
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(dispatchBefore + 1))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
     expect(current.store.getRecord(SESSION)?.permissionMode).toBe('full-access')
-    const codexCatalog = getAgentSessionOptionCatalog('codex')!
-    const codexOptions = await current.host.readOptions(SESSION)
-    const codexSnapshot = structuredAgentSessionOptionSnapshot(
+    const dshCatalog = structuredAgentSessionSeedCatalog('dsh')
+    const dshOptions = await current.host.readOptions(SESSION)
+    const dshSnapshot = structuredAgentSessionOptionSnapshot(
       applyStructuredAgentSessionOptions(
-        createStructuredAgentSessionOptionState('codex', codexCatalog),
-        codexCatalog,
-        codexOptions
+        createStructuredAgentSessionOptionState('dsh', dshCatalog),
+        dshCatalog,
+        dshOptions
       )
     )
-    const permissionDescriptor = codexSnapshot.find(
+    const permissionDescriptor = dshSnapshot.find(
       (entry) => entry.id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID
     )
     expect(permissionDescriptor?.kind.type).toBe('select')
@@ -665,13 +660,12 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       permissionDescriptor?.kind.type === 'select' ? permissionDescriptor.kind.currentValue : null
     ).toBe('full-access')
     expect(dispatchedText(current.dispatch.mock.calls[dispatchBefore]!)).toContain(
-      'Runs on Codex under full-access'
+      'Runs on DSH under full-access'
     )
   })
 
   it('strips legacy persisted pendingProviderSwitch on decode/writeback and keeps the chat on its agent when switching is unreleased', async () => {
     const current = await createQueuedMessageTestRig({
-      agent: 'claude',
       restartable: true,
       probeOwner: async () => ({ outcome: 'pid-absent' })
     })
@@ -683,10 +677,10 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     const legacyRow = {
       ...encodeAgentSessionRecord(persisted),
       pendingProviderSwitch: {
-        provider: 'codex',
-        accountHome: codexHome,
-        options: { model: 'gpt-6.2-sol' },
-        fromProvider: 'claude',
+        provider: 'dsh',
+        accountHome: dshHome,
+        options: { model: dshTupleModel },
+        fromProvider: 'opencode2',
         requestedAt: 1_700_000_000_000
       }
     }
@@ -709,15 +703,15 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       false
     )
     const dispatchBefore = current.dispatch.mock.calls.length
-    const sent = current.send('Still on Claude', undefined, {
+    const sent = current.send('Still on OpenCode 2', undefined, {
       fence: currentFence(current),
-      targetSelection: { agent: 'codex', options: { model: 'gpt-6.2-sol' } }
+      targetSelection: { agent: 'dsh', options: { model: dshTupleModel } }
     })
     expect(await sent.result).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls.length).toBe(dispatchBefore + 1))
 
     const record = current.store.getRecord(SESSION)
-    expect(record?.provider).toBe('claude')
+    expect(record?.provider).toBe('opencode2')
     expect(record?.providerSwitchedAtFence).toBeUndefined()
     expect(Object.hasOwn(record ?? {}, 'pendingProviderSwitch')).toBe(false)
     const page = await current.host.history({ sessionId: SESSION, direction: 'tail' })
@@ -732,20 +726,20 @@ describe('in-chat harness switching recovery & boundary guards', () => {
       )
     ).toBe(false)
     expect(dispatchedText(current.dispatch.mock.calls[dispatchBefore]!)).toContain(
-      'Still on Claude'
+      'Still on OpenCode 2'
     )
 
     const option = await current.host.setOption(QUEUED_RIG_CALLER, {
       envelope: {
         ...current.envelope(
-          { key: 'model', value: 'claude-opus-4-8' },
+          { key: 'model', value: opencode2Model },
           'agentSession.setOption',
           hostTestOperationId()
         ),
         expectedRuntimeFence: currentFence(current)
       },
       key: 'model',
-      value: 'claude-opus-4-8'
+      value: opencode2Model
     })
     expect(option).toMatchObject({ ok: true })
 

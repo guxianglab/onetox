@@ -33,7 +33,7 @@ async function writeProjectSkill(): Promise<Repo> {
   return { id: 'repo-1', path: project, displayName: 'project', badgeColor: '#000', addedAt: 0 }
 }
 
-async function homeSkillNames(linkedSkillsFolder: string, agent: 'claude' | 'codex') {
+async function homeSkillNames(linkedSkillsFolder: string, agent: 'opencode' | 'opencode2' | 'dsh') {
   const home = join(directory, 'bot-home')
   await mkdir(home, { recursive: true })
   // No refresh: a picker open reads the shared root-scan cache.
@@ -53,12 +53,12 @@ afterEach(async () => {
 })
 
 describe("a bot home's skill discovery", () => {
-  it("lists the linked projects' skills its chats load, for Claude and Codex bots", async () => {
+  it("lists the linked projects' skills its chats load, for OpenCode and DeepSeek Harness bots", async () => {
     const repo = await writeProjectSkill()
     const linkedFolder = join(directory, 'linked')
     await linkedSkillProjects({ skillProjects: [repo.id] }, [repo], linkedFolder)
 
-    for (const agent of ['claude', 'codex'] as const) {
+    for (const agent of ['opencode', 'dsh'] as const) {
       expect(await homeSkillNames(linkedFolder, agent)).toEqual(['ref-oss'])
     }
   })
@@ -68,10 +68,10 @@ describe("a bot home's skill discovery", () => {
     const bot = { id: 'bot-1', folderWorkspaceId: 'home-1', skillProjects: [repo.id] }
     const linkedFolder = botLinkedSkillsFolder(bot.id)
     await relinkBotSkills(bot, [repo])
-    expect(await homeSkillNames(linkedFolder, 'claude')).toEqual(['ref-oss'])
+    expect(await homeSkillNames(linkedFolder, 'opencode')).toEqual(['ref-oss'])
 
     await relinkBotSkills({ ...bot, skillProjects: [] }, [repo])
 
-    expect(await homeSkillNames(linkedFolder, 'claude')).toEqual([])
+    expect(await homeSkillNames(linkedFolder, 'opencode')).toEqual([])
   })
 })

@@ -73,14 +73,31 @@ describe('activity bar arrangement', () => {
       arrangeActivityItems(defaults, ['explorer', 'plugin-a', 'vault']).map((item) => item.id)
     ).toEqual(['explorer', 'workspaces', 'plugin-a', 'vault'])
   })
+  // Ports has no remote-host gate in this build, so the production default always ends with it.
   it.each([
     [
       ['explorer', 'plugin:test/panel', 'vault'],
-      ['explorer', 'plugin:test/panel', 'vault', 'workspaces', 'pr-checks', 'source-control']
+      [
+        'explorer',
+        'plugin:test/panel',
+        'vault',
+        'workspaces',
+        'pr-checks',
+        'source-control',
+        'ports'
+      ]
     ],
     [
       ['plugin:test/panel', 'explorer', 'vault'],
-      ['plugin:test/panel', 'explorer', 'vault', 'workspaces', 'pr-checks', 'source-control']
+      [
+        'plugin:test/panel',
+        'explorer',
+        'vault',
+        'workspaces',
+        'pr-checks',
+        'source-control',
+        'ports'
+      ]
     ]
   ])('inserts folder tabs using the production default for saved %j', (saved, expected) => {
     const defaults = getDefaultRightSidebarActivityItems({

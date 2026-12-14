@@ -30,7 +30,6 @@ export type QueuedRigProviderOptions = TestAgentSessionRecordStoreOptions & {
   accountKey?: () => string
   /** What a running child should match, when not `accountKey` (null: hold it where it is). */
   launchAccountKey?: () => string | null
-  agent?: 'claude'
   rewind?: NonNullable<StructuredAgentSessionAdapter['rewind']>
   recoverRewind?: NonNullable<StructuredAgentSessionAdapter['recoverRewind']>
   /** Resume the saved thread on later children after close/death. */
@@ -301,7 +300,7 @@ export type RigSendOptions = {
   personsMessage?: true
   from?: AgentMessageSource
   carried?: Readonly<Record<string, string>>
-  optionsAgent?: 'claude' | 'codex'
+  optionsAgent?: 'opencode2' | 'dsh'
   targetSelection?: StructuredAgentSessionTargetSelection
   /** The runtime fence the client last saw; the rig's first one otherwise. */
   fence?: number

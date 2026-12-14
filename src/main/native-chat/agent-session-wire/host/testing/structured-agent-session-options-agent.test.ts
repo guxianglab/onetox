@@ -20,8 +20,10 @@ vi.mock(
   () => ({ isAgentSessionProviderSwitchReleased: () => gate.released })
 )
 
-const claudeHome = { variable: 'CLAUDE_CONFIG_DIR', path: '/private-fixture/claude' } as const
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const opencode2Home = { kind: 'opencode', locator: { kind: 'unmanaged' } } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
+const dshTupleModel = '["deepseek-official","deepseek-v4-flash"]'
+const opencode2Model = 'anthropic/claude-sonnet'
 
 let rig: QueuedMessageTestRig | undefined
 afterEach(async () => {
@@ -33,11 +35,10 @@ afterEach(async () => {
 
 async function createRig() {
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     hostDeps: {
       isProviderSwitchReleased: () => gate.released,
-      resolveSwitchAccountHome: async (agent) => (agent === 'codex' ? codexHome : claudeHome)
+      resolveSwitchAccountHome: async (agent) => (agent === 'opencode2' ? opencode2Home : dshHome)
     }
   })
   return rig
@@ -49,18 +50,18 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
     await current.store.replaceSessionOptions({
       sessionId: SESSION,
       fence: current.store.getConversation(SESSION)!.currentFence,
-      options: { model: 'claude-opus-4-8' },
+      options: { model: opencode2Model },
       now: 1_700_000_000_000
     })
     const running = await current.workingSend()
 
-    // Queue a Codex pick and a plain Claude follow-up while Claude is running.
-    const pick = await current.send('Switch to Codex', 'queue-if-active', {
-      targetSelection: { agent: 'codex', options: { model: 'gpt-6.2-sol' } }
+    // Queue a DSH pick and a plain OpenCode 2 follow-up while OpenCode 2 is running.
+    const pick = await current.send('Switch to DSH', 'queue-if-active', {
+      targetSelection: { agent: 'dsh', options: { model: dshTupleModel } }
     }).result
     const followUp = await current.send('Plain follow-up', 'queue-if-active', {
-      carried: { model: 'claude-opus-4-8' },
-      optionsAgent: 'claude'
+      carried: { model: opencode2Model },
+      optionsAgent: 'opencode2'
     }).result
     if (!pick.ok || !('queued' in pick.value) || !followUp.ok || !('queued' in followUp.value)) {
       throw new Error('expected queued cards')
@@ -68,48 +69,48 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
 
     const journal = current.host.collaboratorsForTests().sessions.get(SESSION)!.journal
     const storedFollowUp = await journal.queuedMessages.get(followUp.value.queued.messageId)
-    expect(storedFollowUp?.optionsAgent).toBe('claude')
-    expect(storedFollowUp?.options).toMatchObject({ model: 'claude-opus-4-8' })
+    expect(storedFollowUp?.optionsAgent).toBe('opencode2')
+    expect(storedFollowUp?.options).toMatchObject({ model: opencode2Model })
 
     const before = current.dispatch.mock.calls.length
     await current.settleAccepted(running, 'running')
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
-    expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe('gpt-6.2-sol')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
+    expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe(dshTupleModel)
 
-    await current.settleAccepted(current.dispatch.mock.calls[before]![0].clientMessageId, 'codex-1')
+    await current.settleAccepted(current.dispatch.mock.calls[before]![0].clientMessageId, 'dsh-1')
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 2))
-    // Follow-up card's Claude optionsAgent does not match Codex, so Claude's model is dropped.
+    // Follow-up card's OpenCode 2 optionsAgent does not match DSH, so OpenCode 2's model is dropped.
     expect(current.dispatch.mock.calls[before + 1]![0].executionOptions).toBeUndefined()
   })
 
   it('queuedCardTurnOptions and queueBatchCompatibility respect optionsAgent and legacy cards with gate on and off', () => {
     expect(
       queuedCardTurnOptions(
-        { options: { model: 'claude-opus-4-8' }, optionsAgent: 'claude' },
+        { options: { model: opencode2Model }, optionsAgent: 'opencode2' },
         true,
-        { provider: 'codex' }
+        { provider: 'dsh' }
       )
     ).toBeUndefined()
     expect(
       queuedCardTurnOptions(
-        { options: { model: 'claude-opus-4-8' }, optionsAgent: 'claude' },
+        { options: { model: opencode2Model }, optionsAgent: 'opencode2' },
         true,
-        { provider: 'claude' }
+        { provider: 'opencode2' }
       )
-    ).toEqual({ model: 'claude-opus-4-8' })
+    ).toEqual({ model: opencode2Model })
     // Legacy untagged card keeps its options on the current provider.
     expect(
-      queuedCardTurnOptions({ options: { model: 'claude-opus-4-8' } }, false, {
-        provider: 'claude'
+      queuedCardTurnOptions({ options: { model: opencode2Model } }, false, {
+        provider: 'opencode2'
       })
-    ).toEqual({ model: 'claude-opus-4-8' })
+    ).toEqual({ model: opencode2Model })
 
     const card = (
       id: string,
       options?: { model: string },
       optionsAgent?: string,
-      targetSelection?: { agent: 'claude' | 'codex'; options?: { model: string } }
+      targetSelection?: { agent: 'opencode2' | 'dsh'; options?: { model: string } }
     ) => ({
       messageId: id,
       body: {
@@ -124,31 +125,31 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
       ...(targetSelection ? { targetSelection } : {})
     })
 
-    // On Codex, a Claude-tagged card and a Codex-tagged default card batch cleanly (Claude options dropped).
-    const onCodex = queueBatchCompatibility(
-      [card('c1', { model: 'claude-opus-4-8' }, 'claude'), card('c2', undefined, 'codex')],
-      'codex',
+    // On DSH, an OpenCode 2-tagged card and a DSH-tagged default card batch cleanly (OpenCode 2 options dropped).
+    const onDsh = queueBatchCompatibility(
+      [card('c1', { model: opencode2Model }, 'opencode2'), card('c2', undefined, 'dsh')],
+      'dsh',
       true
     )
-    expect(onCodex).not.toHaveProperty('block')
-    if ('runs' in onCodex) {
-      expect(onCodex.runs).toHaveLength(1)
-      expect(onCodex.runs[0]!.options).toBeNull()
+    expect(onDsh).not.toHaveProperty('block')
+    if ('runs' in onDsh) {
+      expect(onDsh.runs).toHaveLength(1)
+      expect(onDsh.runs[0]!.options).toBeNull()
     }
 
     // Gate-off parity: targetSelection is ignored and same-agent cards batch identically to main.
     const gateOff = queueBatchCompatibility(
       [
-        card('c1', { model: 'claude-opus-4-8' }, 'claude', { agent: 'codex' }),
-        card('c2', { model: 'claude-opus-4-8' }, 'claude')
+        card('c1', { model: opencode2Model }, 'opencode2', { agent: 'dsh' }),
+        card('c2', { model: opencode2Model }, 'opencode2')
       ],
-      'claude',
+      'opencode2',
       false
     )
     expect(gateOff).not.toHaveProperty('block')
     if ('runs' in gateOff) {
       expect(gateOff.runs).toHaveLength(1)
-      expect(gateOff.runs[0]!.options).toEqual({ model: 'claude-opus-4-8' })
+      expect(gateOff.runs[0]!.options).toEqual({ model: opencode2Model })
     }
   })
 
@@ -158,32 +159,32 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
     await current.store.replaceSessionOptions({
       sessionId: SESSION,
       fence: current.store.getConversation(SESSION)!.currentFence,
-      options: { model: 'claude-opus-4-8' },
+      options: { model: opencode2Model },
       now: 1_700_000_000_000
     })
     const running = await current.workingSend()
-    const queued = await current.send('Stay on Claude', 'queue-if-active', {
-      carried: { model: 'claude-opus-4-8' },
-      optionsAgent: 'claude',
-      targetSelection: { agent: 'codex', options: { model: 'gpt-6.2-sol' } }
+    const queued = await current.send('Stay on OpenCode 2', 'queue-if-active', {
+      carried: { model: opencode2Model },
+      optionsAgent: 'opencode2',
+      targetSelection: { agent: 'dsh', options: { model: dshTupleModel } }
     }).result
     expect(queued).toMatchObject({ ok: true, value: { queued: {} } })
     const before = current.dispatch.mock.calls.length
     await current.settleAccepted(running, 'running')
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-    expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
-    expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe('claude-opus-4-8')
+    expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
+    expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe(opencode2Model)
   })
 
   it('handoff consumption uses providerSwitchedAtFence so the second post-switch turn omits repeated handoff', async () => {
     const current = await createRig()
     const first = await current.workingSend()
     current.providerEvents().appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: 't1-reply' },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: 't1-reply' },
       {
         kind: 'message',
         role: 'assistant',
-        blocks: [{ type: 'text', text: 'Prior Claude context.' }]
+        blocks: [{ type: 'text', text: 'Prior OpenCode 2 context.' }]
       },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -192,24 +193,23 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
 
     const before = current.dispatch.mock.calls.length
     expect(
-      await current.send('First Codex turn', undefined, { targetSelection: { agent: 'codex' } })
-        .result
+      await current.send('First DSH turn', undefined, { targetSelection: { agent: 'dsh' } }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
     expect(JSON.stringify(current.dispatch.mock.calls[before]![0])).toContain(
-      'Prior Claude context.'
+      'Prior OpenCode 2 context.'
     )
-    await current.settleAccepted(current.dispatch.mock.calls[before]![0].clientMessageId, 'codex-1')
+    await current.settleAccepted(current.dispatch.mock.calls[before]![0].clientMessageId, 'dsh-1')
     expect(current.store.getRecord(SESSION)?.providerHandoff).toBeUndefined()
 
     expect(
-      await current.send('Second Codex turn', undefined, {
+      await current.send('Second DSH turn', undefined, {
         fence: current.store.getConversation(SESSION)!.currentFence
       }).result
     ).toMatchObject({ ok: true })
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 2))
     expect(JSON.stringify(current.dispatch.mock.calls[before + 1]![0])).not.toContain(
-      'Prior Claude context.'
+      'Prior OpenCode 2 context.'
     )
   })
 
@@ -217,7 +217,7 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
     const current = await createRig()
     const first = await current.workingSend()
     current.providerEvents().appendItem(
-      { provider: 'claude', sessionId: THREAD, uuid: 't1-reply' },
+      { provider: 'legacy', agent: 'opencode2', sessionId: THREAD, recordId: 't1-reply' },
       {
         kind: 'message',
         role: 'assistant',
@@ -228,7 +228,7 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
     await current.host.flushStreamedEvents(SESSION)
     await current.settleAccepted(first, 'first')
 
-    // Start a second Claude turn, then mark it unknown+recovered (uncertain delivery before switch).
+    // Start a second OpenCode 2 turn, then mark it unknown+recovered (uncertain delivery before switch).
     const preSwitch = await current.workingSend()
     await current.host.settleLateDispatch({
       sessionId: SESSION,
@@ -237,38 +237,38 @@ describe('optionsAgent on queued cards replaces providerSwitchedAt', () => {
       reason: 'uncertain before switch'
     })
 
-    // Hold the Codex child open so we can deliver the late pre-switch receipt after the switch commits, before Codex dispatches.
-    const releaseCodexStart = current.holdNextStart()
-    const toCodex = await current.send('First Codex after unknown', undefined, {
-      targetSelection: { agent: 'codex' }
+    // Hold the DSH child open so we can deliver the late pre-switch receipt after the switch commits, before DSH dispatches.
+    const releaseDshStart = current.holdNextStart()
+    const toDsh = await current.send('First DSH after unknown', undefined, {
+      targetSelection: { agent: 'dsh' }
     }).result
-    expect(toCodex).toMatchObject({ ok: true })
-    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
+    expect(toDsh).toMatchObject({ ok: true })
+    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
     expect(current.store.getRecord(SESSION)?.providerHandoff).toBeDefined()
 
-    // Late receipt for the pre-switch Claude submission arrives at the post-switch fence.
+    // Late receipt for the pre-switch OpenCode 2 submission arrives at the post-switch fence.
     await current.settleAccepted(preSwitch, 'late-pre-switch')
     expect(current.store.getRecord(SESSION)?.providerHandoff).toBeDefined()
 
-    // Now let Codex start and verify the first Codex turn STILL receives prior Claude context.
+    // Now let DSH start and verify the first DSH turn STILL receives prior OpenCode 2 context.
     const before = current.dispatch.mock.calls.length
-    releaseCodexStart()
+    releaseDshStart()
     await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
     expect(JSON.stringify(current.dispatch.mock.calls[before]![0])).toContain('Pre-switch history.')
   })
 
   it('drops untagged legacy card options on records that already switched (even gate off) and keeps them on unswitched records', () => {
     expect(
-      queuedCardTurnOptions({ options: { model: 'claude-opus-4-8' } }, false, {
-        provider: 'codex',
+      queuedCardTurnOptions({ options: { model: opencode2Model } }, false, {
+        provider: 'dsh',
         providerSwitchedAtFence: 2
       })
     ).toBeUndefined()
     expect(
-      queuedCardTurnOptions({ options: { model: 'claude-opus-4-8' } }, false, {
-        provider: 'claude'
+      queuedCardTurnOptions({ options: { model: opencode2Model } }, false, {
+        provider: 'opencode2'
       })
-    ).toEqual({ model: 'claude-opus-4-8' })
+    ).toEqual({ model: opencode2Model })
   })
 
   it('hasAcceptedOrdinarySubmissionAfter fetches zero bodies for pre-switch accepted rows', async () => {

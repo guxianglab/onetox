@@ -144,7 +144,7 @@ async function stoppedOnServer({
   startOnServer,
   stopOnServer
 }: PairedServer): Promise<{ taskId: string; dispatchId: string }> {
-  const started = await startOnServer({ spec: 'server first', agent: 'codex' }, 'req_s1')
+  const started = await startOnServer({ spec: 'server first', agent: 'dsh' }, 'req_s1')
   if (!isStartReceipt(started) || !('taskId' in started) || typeof started.taskId !== 'string') {
     throw new Error('expected a start receipt from the server')
   }

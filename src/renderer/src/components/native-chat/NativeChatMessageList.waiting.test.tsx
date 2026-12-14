@@ -66,9 +66,11 @@ function activity(): string | null {
   return document.querySelector('[data-native-chat-turn-activity]')?.textContent ?? null
 }
 
+// claude/codex retired: the waiting labels resolve through the agent catalog, so the cases run on
+// kept agents whose catalog labels the product shows.
 it.each([
-  ['claude', 'Claude'],
-  ['codex', 'Codex']
+  ['opencode2', 'OpenCode 2'],
+  ['dsh', 'DeepSeek Harness']
 ] as const)('sends to %s, then waits on it until its first output', (agent, name) => {
   // The first frame after Send: the host has not heard of the turn yet.
   const view = render(list(agent, [sent], false, sending))
@@ -98,7 +100,7 @@ function userRow(deliveryNotice: NativeChatDeliveryNotice): React.JSX.Element {
 }
 
 it('shows a failed send its error and no spinner, and a send in flight no Sending…', () => {
-  render(list('claude', [sent], false, new Map([[sent.id, { text: "Couldn't send" }]])))
+  render(list('opencode2', [sent], false, new Map([[sent.id, { text: "Couldn't send" }]])))
   expect(activity()).toBeNull()
   cleanup()
 
@@ -114,43 +116,43 @@ it('shows a failed send its error and no spinner, and a send in flight no Sendin
 it('waits on the agent for a queued message only once it is dispatched', () => {
   const working = [sent, row('reply', 'assistant', 'Looking.')]
   // Queued messages are cards outside the transcript; the running turn keeps its Working.
-  const view = render(list('claude', working, true))
+  const view = render(list('opencode2', working, true))
   expect(activity()).toBe('Working…')
 
   const queued = row('next', 'user', 'Then the docs.')
   view.rerender(
-    list('claude', [...working, queued], false, new Map([[queued.id, { sending: true }]]))
+    list('opencode2', [...working, queued], false, new Map([[queued.id, { sending: true }]]))
   )
-  expect(activity()).toBe('Sending to Claude…')
+  expect(activity()).toBe('Sending to OpenCode 2…')
 })
 
 it('keeps waiting through system notes, and yields to live activity', () => {
   const note = row('note', 'system', 'Retrying after a rate limit.')
-  const view = render(list('claude', [sent, note], true))
-  expect(activity()).toBe('Waiting for Claude…')
+  const view = render(list('opencode2', [sent, note], true))
+  expect(activity()).toBe('Waiting for OpenCode 2…')
 
-  view.rerender(list('claude', [sent], true, undefined, 'Reading parser.ts'))
+  view.rerender(list('opencode2', [sent], true, undefined, 'Reading parser.ts'))
   expect(activity()).toBe('Reading parser.ts')
 })
 
 it('keeps a running turn Working when a later message failed or waits behind it', () => {
   const working = [sent, row('reply', 'assistant', 'Looking.')]
-  const view = render(list('claude', working, true))
+  const view = render(list('opencode2', working, true))
   expect(activity()).toBe('Working…')
 
   const unsent: NativeChatMessage = { ...row('lost', 'user', 'Then the docs.'), unsent: true }
-  view.rerender(list('claude', [...working, unsent], true))
+  view.rerender(list('opencode2', [...working, unsent], true))
   expect(activity()).toBe('Working…')
 
   const echo: NativeChatMessage = { ...row('pending:1', 'user', 'Then.'), pendingSend: 'queued' }
-  view.rerender(list('codex', [...working, echo], true))
+  view.rerender(list('dsh', [...working, echo], true))
   expect(activity()).toBe('Working…')
 })
 
 it('waits on the agent for an opening send the host holds until dispatch', () => {
   const held: NativeChatMessage = { ...row('opening', 'user', 'Fix the parser.'), queued: true }
-  render(list('codex', [row('old', 'user', 'Hi.'), row('hi', 'assistant', 'Hi.'), held], true))
-  expect(activity()).toBe('Waiting for Codex…')
+  render(list('dsh', [row('old', 'user', 'Hi.'), row('hi', 'assistant', 'Hi.'), held], true))
+  expect(activity()).toBe('Waiting for DeepSeek Harness…')
 })
 
 it('never waits on a terminal echo whose write went unconfirmed', () => {
@@ -159,12 +161,14 @@ it('never waits on a terminal echo whose write went unconfirmed', () => {
     ...row('pending:1', 'user', 'First try.'),
     pendingSend: 'active'
   }
-  const view = render(list('claude', [...answered, lost], true))
+  const view = render(list('opencode2', [...answered, lost], true))
   expect(activity()).toBe('Working…')
 
   // The same echo while its send is in flight is what the line waits on.
-  view.rerender(list('claude', [...answered, lost], false, new Map([[lost.id, { sending: true }]])))
-  expect(activity()).toBe('Sending to Claude…')
+  view.rerender(
+    list('opencode2', [...answered, lost], false, new Map([[lost.id, { sending: true }]]))
+  )
+  expect(activity()).toBe('Sending to OpenCode 2…')
 })
 
 function submission(state: AgentJournalSubmission['dispatchState'], reason: string | null) {
@@ -185,12 +189,12 @@ it('keeps the line once the host has the write and before the agent takes it', (
   const notices = structuredAgentSessionDeliveryNotices({
     pending: [],
     submissions: [submission('pending', null)],
-    agentName: 'Claude',
+    agentName: 'OpenCode 2',
     startFailures: []
   })
   // The host recorded the send and has not reported a run yet.
-  render(list('claude', [recorded], false, notices))
-  expect(activity()).toBe('Sending to Claude…')
+  render(list('opencode2', [recorded], false, notices))
+  expect(activity()).toBe('Sending to OpenCode 2…')
 })
 
 it('drops Waiting and keeps the failure on the message when the send is refused', () => {
@@ -198,16 +202,16 @@ it('drops Waiting and keeps the failure on the message when the send is refused'
   const notices = structuredAgentSessionDeliveryNotices({
     pending: [],
     submissions: [submission('rejected', 'The agent did not answer in time.')],
-    agentName: 'Claude',
+    agentName: 'OpenCode 2',
     startFailures: []
   })
   const notice = notices.get(recorded.id)
   expect(notice?.text).toBeTruthy()
-  const view = render(list('claude', [recorded], false, notices))
+  const view = render(list('opencode2', [recorded], false, notices))
   expect(activity()).toBeNull()
   // Still refused while another turn works: that turn keeps its own label.
   const earlier = [row('first', 'user', 'Hi.'), row('hi', 'assistant', 'Hi.')]
-  view.rerender(list('claude', [...earlier, recorded], true, notices))
+  view.rerender(list('opencode2', [...earlier, recorded], true, notices))
   expect(activity()).toBe('Working…')
   cleanup()
   render(userRow(notice!))
@@ -215,7 +219,11 @@ it('drops Waiting and keeps the failure on the message when the send is refused'
 })
 
 it('names the target agent while sending and waiting during a cross-agent switch', () => {
-  const switchRow = row(agentJournalSubmissionKey('c-switch'), 'user', 'Take over on Codex.')
+  const switchRow = row(
+    agentJournalSubmissionKey('c-switch'),
+    'user',
+    'Take over on DeepSeek Harness.'
+  )
   const pendingNotices = structuredAgentSessionDeliveryNotices({
     pending: [
       {
@@ -224,50 +232,50 @@ it('names the target agent while sending and waiting during a cross-agent switch
         body: {
           kind: 'message',
           role: 'user',
-          blocks: [{ type: 'text', text: 'Take over on Codex.' }]
+          blocks: [{ type: 'text', text: 'Take over on DeepSeek Harness.' }]
         },
         previewUris: [],
         queuedAt: 1,
-        targetSelection: { agent: 'codex' },
+        targetSelection: { agent: 'dsh' },
         phase: 'sending',
         issued: true
       }
     ],
     submissions: [],
-    agentName: 'Claude',
+    agentName: 'OpenCode 2',
     startFailures: []
   })
-  const view = render(list('claude', [switchRow], false, pendingNotices))
-  expect(activity()).toBe('Sending to Codex…')
+  const view = render(list('opencode2', [switchRow], false, pendingNotices))
+  expect(activity()).toBe('Sending to DeepSeek Harness…')
 
   const pendingSubmission: AgentJournalSubmission = {
     ...submission('pending', null),
     clientMessageId: 'c-switch',
-    targetSelection: { agent: 'codex' }
+    targetSelection: { agent: 'dsh' }
   }
   const hostPendingNotices = structuredAgentSessionDeliveryNotices({
     pending: [],
     submissions: [pendingSubmission],
-    agentName: 'Claude',
+    agentName: 'OpenCode 2',
     startFailures: []
   })
   view.rerender(
-    list('claude', [switchRow], false, hostPendingNotices, undefined, [pendingSubmission])
+    list('opencode2', [switchRow], false, hostPendingNotices, undefined, [pendingSubmission])
   )
-  expect(activity()).toBe('Sending to Codex…')
+  expect(activity()).toBe('Sending to DeepSeek Harness…')
 
   const acceptedSubmission: AgentJournalSubmission = {
     ...pendingSubmission,
     dispatchState: 'accepted',
     resolvedAt: 2
   }
-  view.rerender(list('claude', [switchRow], true, new Map(), undefined, [acceptedSubmission]))
-  expect(activity()).toBe('Waiting for Codex…')
+  view.rerender(list('opencode2', [switchRow], true, new Map(), undefined, [acceptedSubmission]))
+  expect(activity()).toBe('Waiting for DeepSeek Harness…')
 
   view.rerender(
     list(
-      'claude',
-      [switchRow, row('reply-codex', 'assistant', 'On it.')],
+      'opencode2',
+      [switchRow, row('reply-dsh', 'assistant', 'On it.')],
       true,
       new Map(),
       undefined,

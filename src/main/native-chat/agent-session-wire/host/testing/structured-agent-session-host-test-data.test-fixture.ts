@@ -59,11 +59,10 @@ export function hostTestAttachParams(
       payloadFingerprint: '0'.repeat(64)
     },
     location: HOST_TEST_LOCATION,
-    provider: 'codex',
-    agent: 'codex',
-    accountHome: { variable: 'CODEX_HOME', path: '/home/dev/.codex' },
+    provider: 'opencode2',
+    agent: 'opencode2',
+    accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
     runtimeKind: 'native',
-    providerHandle: { kind: 'codex', threadId: HOST_TEST_THREAD },
     ...overrides
   }
   return {

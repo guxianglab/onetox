@@ -20,14 +20,16 @@ afterEach(async () => {
   rig = undefined
 })
 
-const codexHome = { variable: 'CODEX_HOME', path: '/private-fixture/codex' } as const
+const dshHome = { variable: 'DSH_HOME', path: '/private-fixture/dsh' } as const
+const dshTupleModel = '["deepseek-official","deepseek-v4-flash"]'
+const dshTupleModel2 = '["deepseek-official","deepseek-v4-pro"]'
+const opencode2Model = 'anthropic/claude-sonnet'
+const opencode2Model2 = 'anthropic/claude-haiku'
 
 async function switchingRig(
-  resolveSwitchAccountHome: (...args: unknown[]) => Promise<typeof codexHome> = async () =>
-    codexHome
+  resolveSwitchAccountHome: (...args: unknown[]) => Promise<typeof dshHome> = async () => dshHome
 ): Promise<QueuedMessageTestRig> {
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
     restartable: true,
     hostDeps: { isProviderSwitchReleased: () => gate.released, resolveSwitchAccountHome }
   })
@@ -50,12 +52,12 @@ it.each(['full-access', 'own'])(
   async (picked) => {
     const current = await rigOn('ask')
     const running = await current.workingSend()
-    const sent = current.send('Codex, wider', 'queue-if-active', {
-      targetSelection: { agent: 'codex', permissionMode: picked }
+    const sent = current.send('DSH, wider', 'queue-if-active', {
+      targetSelection: { agent: 'dsh', permissionMode: picked }
     })
     expect(await sent.result).toMatchObject({ ok: true })
     await current.settleAccepted(running, 'running')
-    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
+    await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
     expect(current.store.getRecord(SESSION)?.permissionMode).toBe('ask')
   }
 )
@@ -63,42 +65,42 @@ it.each(['full-access', 'own'])(
 it("runs each picked card with its own pick's model, never the outgoing agent's", async () => {
   const current = await switchingRig()
   const running = await current.workingSend()
-  const outgoing = { model: 'claude-opus-4-8', effort: 'max' }
+  const outgoing = { model: opencode2Model, effort: 'max' }
   for (const [text, model] of [
-    ['First on Codex', 'gpt-6.2-sol'],
-    ['Second on Codex', 'gpt-6.1-sol']
+    ['First on DSH', dshTupleModel],
+    ['Second on DSH', dshTupleModel2]
   ] as const) {
     // An over-long effort drops only itself, never the valid model beside it.
     const queued = current.send(text, 'queue-if-active', {
       carried: outgoing,
-      targetSelection: { agent: 'codex', options: { model, effort: 'x'.repeat(65) } }
+      targetSelection: { agent: 'dsh', options: { model, effort: 'x'.repeat(65) } }
     })
     expect(await queued.result).toMatchObject({ ok: true })
   }
   await current.settleAccepted(running, 'running')
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(2))
-  expect(current.dispatch.mock.calls[1]![0].executionOptions?.model).toBe('gpt-6.2-sol')
+  expect(current.dispatch.mock.calls[1]![0].executionOptions?.model).toBe(dshTupleModel)
 
-  await current.settleAccepted(current.dispatch.mock.calls[1]![0].clientMessageId, 'first-codex')
+  await current.settleAccepted(current.dispatch.mock.calls[1]![0].clientMessageId, 'first-dsh')
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(3))
-  expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
-  expect(current.dispatch.mock.calls[2]![0].executionOptions?.model).toBe('gpt-6.1-sol')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
+  expect(current.dispatch.mock.calls[2]![0].executionOptions?.model).toBe(dshTupleModel2)
   expect(current.dispatch.mock.calls[2]![0].executionOptions?.effort).not.toBe('max')
 })
 
 it('resolves the target account under the permission mode the switch commits', async () => {
-  const resolve = vi.fn(async () => codexHome)
+  const resolve = vi.fn(async () => dshHome)
   const current = await switchingRig(resolve)
   const first = await current.workingSend()
   await current.settleAccepted(first, 'first')
 
-  const sent = current.send('Ask first on Codex', undefined, {
-    targetSelection: { agent: 'codex', permissionMode: 'ask' }
+  const sent = current.send('Ask first on DSH', undefined, {
+    targetSelection: { agent: 'dsh', permissionMode: 'ask' }
   })
   expect(await sent.result).toMatchObject({ ok: true })
-  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('codex'))
+  await eventually(() => expect(current.store.getRecord(SESSION)?.provider).toBe('dsh'))
   expect(resolve).toHaveBeenCalledWith(
-    'codex',
+    'dsh',
     expect.anything(),
     current.store.getRecord(SESSION)?.permissionMode
   )
@@ -112,9 +114,9 @@ async function queueSonnetPick(): Promise<{
 }> {
   const current = await switchingRig()
   const running = await current.workingSend()
-  const queued = await current.send('Picked Sonnet', 'queue-if-active', {
-    carried: { model: 'claude-opus-4-8' },
-    targetSelection: { agent: 'claude', options: { model: 'claude-sonnet-5-5' } }
+  const queued = await current.send('Picked model', 'queue-if-active', {
+    carried: { model: opencode2Model },
+    targetSelection: { agent: 'opencode2', options: { model: opencode2Model2 } }
   }).result
   if (!queued.ok || !('queued' in queued.value)) {
     throw new Error('expected the pick to queue')
@@ -123,8 +125,8 @@ async function queueSonnetPick(): Promise<{
 }
 
 it.each([
-  [true, 'claude-sonnet-5-5'],
-  [false, 'claude-opus-4-8']
+  [true, opencode2Model2],
+  [false, opencode2Model]
 ])('runs a queued pick with switching on=%s on %s', async (released, model) => {
   const { current, running } = await queueSonnetPick()
   gate.released = released
@@ -134,8 +136,8 @@ it.each([
 })
 
 it.each([
-  [true, 'claude-sonnet-5-5'],
-  [false, 'claude-opus-4-8']
+  [true, opencode2Model2],
+  [false, opencode2Model]
 ])('sends a queued pick now with switching on=%s on %s', async (released, model) => {
   const { current, messageId } = await queueSonnetPick()
   expect(await current.stop()).toMatchObject({ ok: true })
@@ -149,9 +151,9 @@ it.each([
 it("sends a card picked for another agent now on that agent, with the pick's options", async () => {
   const current = await switchingRig()
   const running = await current.workingSend()
-  const queued = await current.send('For Codex', 'queue-if-active', {
-    carried: { model: 'claude-opus-4-8' },
-    targetSelection: { agent: 'codex', options: { model: 'gpt-6.1-sol' } }
+  const queued = await current.send('For DSH', 'queue-if-active', {
+    carried: { model: opencode2Model },
+    targetSelection: { agent: 'dsh', options: { model: dshTupleModel2 } }
   }).result
   if (!queued.ok || !('queued' in queued.value)) {
     throw new Error('expected the pick to queue')
@@ -160,8 +162,8 @@ it("sends a card picked for another agent now on that agent, with the pick's opt
   const before = current.dispatch.mock.calls.length
   expect(await current.sendNow(queued.value.queued.messageId)).toMatchObject({ ok: true })
   await eventually(() => expect(current.dispatch.mock.calls).toHaveLength(before + 1))
-  expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe('gpt-6.1-sol')
-  expect(current.store.getRecord(SESSION)?.provider).toBe('codex')
+  expect(current.dispatch.mock.calls[before]![0].executionOptions?.model).toBe(dshTupleModel2)
+  expect(current.store.getRecord(SESSION)?.provider).toBe('dsh')
   expect(running).toBeDefined()
 })
 
@@ -176,7 +178,7 @@ it('refuses a pick that would drop the approvals the chat asks for, in words the
   expect(!result.ok && agentSessionRefusalNotice(result.refusal, 'send')).toBe(
     "That agent can't ask before it acts, and this chat asks for approval, so the chat stays on its agent. Your message was not sent."
   )
-  expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
   expect(current.dispatch.mock.calls).toHaveLength(0)
 })
 
@@ -185,5 +187,5 @@ it('refuses a pick to an agent that never asks from a chat with no saved mode, w
   expect(current.store.getRecord(SESSION)?.permissionMode).toBeUndefined()
   const sent = current.send('On Pi', undefined, { targetSelection: { agent: 'pi' } })
   expect(await sent.result).toMatchObject({ ok: false })
-  expect(current.store.getRecord(SESSION)?.provider).toBe('claude')
+  expect(current.store.getRecord(SESSION)?.provider).toBe('opencode2')
 })

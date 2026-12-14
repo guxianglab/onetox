@@ -139,27 +139,20 @@ it("leaves Auto refused once the worker's started conversation was cleared", asy
   expect(current.store.getRecord(WORKER)?.permissionMode).toBe('auto')
 })
 
-it('starts a worker in Ask only when its CLI predates the version that offers Auto', async () => {
+it("a CLI too old for Auto's launch floor returns the first message and keeps Auto", async () => {
   const current = await workerCreatedInAuto()
   // Too old for any mode: Ask would fail the same way, so the worker keeps Auto.
   current.failNextStart(
-    AgentCliInstallationError.tooOld('dsh', { version: '1.0.87', minimumVersion: '1.0.88' })
+    AgentCliInstallationError.tooOld('dsh', { version: '0.1.9', minimumVersion: '0.2.0' })
   )
   await returnedToThePerson(current, 'before updating')
   expect(current.store.getRecord(WORKER)?.permissionMode).toBe('auto')
 
-  // Handshake version below the 1.0.88 launch floor reporting Auto's 1.0.119 gate must still fail.
+  // A refused pre-spawn installation check is never an Auto downgrade on its own: no kept agent
+  // carries an Auto version gate in its launch spec, so the refusal returns the message as-is.
   current.failNextStart(
-    AgentCliInstallationError.tooOld('dsh', { version: '1.0.87', minimumVersion: '1.0.119' })
+    AgentCliInstallationError.tooOld('dsh', { version: '0.1.9', minimumVersion: '0.2.0' })
   )
-  await returnedToThePerson(current, 'below launch floor')
+  await returnedToThePerson(current, 'still below the floor')
   expect(current.store.getRecord(WORKER)?.permissionMode).toBe('auto')
-
-  // As the launch check does for Auto below 1.0.119, before anything spawns.
-  current.failNextStart(
-    AgentCliInstallationError.tooOld('dsh', { version: '1.0.100', minimumVersion: '1.0.119' })
-  )
-  expect(await sendToWorker(current, 'the brief').result).toMatchObject({ ok: true })
-  await eventually(() => expect(deliveries(current, 'the brief')).toBe(1))
-  expect(current.store.getRecord(WORKER)?.permissionMode).toBe('ask')
 })

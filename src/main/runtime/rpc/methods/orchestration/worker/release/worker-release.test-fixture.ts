@@ -127,7 +127,7 @@ export function createWorkerReleaseFixture() {
     const result: unknown = await call('orchestration.workerStart', {
       task: task.id,
       from: 'term_coord',
-      agent: 'codex'
+      agent: 'dsh'
     })
     if (!isStartReceipt(result)) {
       throw new Error('worker start returned no receipt')
@@ -185,7 +185,7 @@ export function createWorkerReleaseFixture() {
       paneKey: workerPaneKey,
       processIncarnation: workerIncarnation,
       connectionId: null,
-      agent: 'claude',
+      agent: 'opencode',
       providerSession: { key: 'session_id', id: sessionId, transcriptPath },
       observedAt: 0
     })
