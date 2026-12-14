@@ -11,6 +11,7 @@ import {
 } from '../../../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
   selectDetectedWorktreesByRepo,
+  selectFolderWorkspaces,
   selectWorktreesByRepo
 } from '../../../workspaces/catalog/workspace-record-fields'
 import type { AppState } from '../../../types'
@@ -154,7 +155,7 @@ export function visibleHostedReviewRefreshInputsChanged(
     state.repos !== previous.repos ||
     state.settings !== previous.settings ||
     state.hostedReviewCache !== previous.hostedReviewCache ||
-    state.folderWorkspaces !== previous.folderWorkspaces ||
+    selectFolderWorkspaces(state) !== selectFolderWorkspaces(previous) ||
     state.projectGroups !== previous.projectGroups
   )
 }

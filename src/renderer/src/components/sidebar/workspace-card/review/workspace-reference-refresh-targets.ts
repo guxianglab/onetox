@@ -1,5 +1,6 @@
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { getHostedReviewCacheKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
 import type { VisibleHostedReviewRefreshTarget } from '@/store/slices/hosted-review/refresh/visible-hosted-review-refresh-scheduler'
 import { reviewRefreshIntervalMs } from '../../../../../../shared/source-control/hosted-review/review-refresh-policy'
@@ -41,7 +42,7 @@ function workspaceReferenceWorkspaces(
 ): ReferenceWorkspace[] {
   const matched: ReferenceWorkspace[] = []
   const hostIdByRepoId = new Map(state.repos.map((repo) => [repo.id, getRepoExecutionHostId(repo)]))
-  for (const worktrees of Object.values(state.worktreesByRepo)) {
+  for (const worktrees of Object.values(selectWorktreesByRepo(state))) {
     for (const worktree of worktrees) {
       if (worktree.isArchived || worktree.isBare) {
         continue

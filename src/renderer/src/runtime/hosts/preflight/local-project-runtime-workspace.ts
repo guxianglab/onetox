@@ -2,7 +2,10 @@ import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/work
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { findLocalFolderWorkspaceRuntimeRepo } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { getIndexedWorktreeById } from '@/store/slices/worktrees/listing/worktree-catalog-index'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import {
+  selectFolderWorkspaces,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
 import type { AppState } from '@/store/types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { getProjectRuntimeFolder } from './local-folder-runtime-context'
@@ -56,7 +59,7 @@ export function getLocalProjectRuntimeWorkspace(
     : undefined
   const repo = findLocalFolderWorkspaceRuntimeRepo(
     {
-      folderWorkspaces: state.folderWorkspaces ?? [],
+      folderWorkspaces: selectFolderWorkspaces(state) ?? [],
       projectGroups: state.projectGroups ?? [],
       repos: state.repos
     },
