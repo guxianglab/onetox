@@ -2,11 +2,24 @@ import { KeybindingService } from '../../keybindings/keybinding-service'
 import { getUnavailableKeybindingActionIds } from '../../../shared/keybindings/keybinding-feature-gates'
 import { areFloatingWorkspaceShortcutsActive } from '../../../shared/settings/floating-workspace-cohort'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
+import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
-import type { Store } from '../../persistence/loading-store/store'
+
+/** The settings slice the keybinding startup reads; a full Store satisfies it. */
+export type MainProcessKeybindingsSettings = Pick<
+  GlobalSettings,
+  | 'keybindings'
+  | 'tabSwitchKeybindingSeed'
+  | 'searchKeybindingSeed'
+  | 'nonMacSearchKeybindingSeed'
+  | 'floatingWorkspaceInSettings'
+  | 'floatingTerminalEnabled'
+  | 'experimentalAgentDashboardPopout'
+  | 'workspaceBoardAvailable'
+>
 
 export type MainProcessKeybindingsDeps = {
-  store: Store
+  store: { getSettings: () => MainProcessKeybindingsSettings }
   homePath: string
 }
 
