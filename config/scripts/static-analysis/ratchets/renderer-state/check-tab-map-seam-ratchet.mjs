@@ -88,7 +88,6 @@ export const WRITERS = [
   'src/renderer/src/store/slices/editor/hydration/restored-editor-owner-transition.ts',
   'src/renderer/src/store/slices/editor/markdown/markdown-preview-actions.ts',
   'src/renderer/src/store/slices/editor/opening/open-file-mutations.ts',
-  'src/renderer/src/store/slices/ssh/ssh-target-cleanup.ts',
   'src/renderer/src/store/slices/tabs/rename-worktree-layout.ts',
   'src/renderer/src/store/slices/tabs/tab-group-state.ts',
   'src/renderer/src/store/slices/tabs/tabs-close-actions.ts',

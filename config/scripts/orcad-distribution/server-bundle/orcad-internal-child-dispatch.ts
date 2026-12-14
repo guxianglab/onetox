@@ -16,9 +16,6 @@ export async function dispatchOrcadInternalMainChild(
     case 'daemon-relay-entry':
       await import('../../../../src/main/daemon/daemon-relay-entry')
       return
-    case 'session-scanner-service-entry':
-      await import('../../../../src/main/ai-vault/scan-service/session-scanner-service-entry')
-      return
     case 'computer-sidecar':
       await import('../../../../src/main/computer/computer-sidecar')
       break

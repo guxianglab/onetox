@@ -2,10 +2,11 @@ import { constants, closeSync, fstatSync, openSync, readFileSync, readSync } fro
 import { createConnection } from 'node:net'
 import process from 'node:process'
 import { ORCAD_STOP_REQUESTS_CAPABILITY } from '../../../../src/shared/remote-runtime/orcad-lifecycle/orcad-stop-request'
-import {
-  ORCAD_STDIO_BRIDGE_READY,
-  ORCAD_STDIO_BRIDGE_REFUSED
-} from '../../../../src/main/managed-server/lifecycle/orcad-stdio-bridge-script'
+
+// The ORCA-STDIO-BRIDGE handshake wire strings, mirrored from the removed bridge script
+// so this AOT probe parses the same handshake without importing it.
+const ORCAD_STDIO_BRIDGE_READY = 'ORCA-STDIO-BRIDGE READY'
+const ORCAD_STDIO_BRIDGE_REFUSED = 'ORCA-STDIO-BRIDGE REFUSED'
 
 const OWNER_RECORD_MAX_BYTES = 64 * 1024
 const HALF_CLOSE_GRACE_MS = 30_000

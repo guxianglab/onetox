@@ -48,11 +48,9 @@ function record(cwd, index, usageKeys, unique, correction = false) {
 
 function readStore(mode, commit) {
   if (!commit) {
-    return readFile(join(ROOT, 'src/main/claude-usage/store.ts'), 'utf8')
   }
   const result = runProcessSync({
     program: 'git',
-    args: ['show', `${commit}:src/main/claude-usage/store.ts`],
     cwd: ROOT,
     timeoutMs: 10_000,
     maxOutputBytes: 1024 * 1024,

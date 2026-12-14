@@ -11,20 +11,17 @@ const BUILD_PREFIXES = [
 ]
 // A remote target's OS does not identify the client platform that builds its commands.
 const CROSS_HOST_PREFIXES = [
-  'src/main/ssh/',
   'src/main/managed-server/',
   'src/main/node-runtime/',
   'src/main/orcad/artifact-slots/orcad-artifact-materializer.ts',
   'src/main/orcad/diagnostics/orcad-host-unavailable.ts',
-  'src/main/providers/',
-  'src/wsl-guest/'
+  'src/main/providers/'
 ]
 const PLATFORM_PREFIXES = [
   'src/main/persistence/',
   'src/main/sqlite/',
   'src/main/orcad/',
   'src/main/daemon/',
-  'src/main/wsl/',
   'src/packages/process-host/'
 ]
 

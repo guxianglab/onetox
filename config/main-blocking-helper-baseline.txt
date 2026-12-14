@@ -102,7 +102,6 @@
 1 src/main/browser/site-settings/display/browser-site-display-store.ts
 1 src/main/browser/site-settings/permissions/browser-site-permission-store.ts
 13 src/main/cli/appimage/appimage-copy-pre-extraction.ts # one-shot staging: the first copy pre-extracts one AppImage generation; the extra helper reference came with the enterprise trim's copy-path adjustment
-3 src/main/runtime/rpc/server/runtime-rpc.ts # one-shot startup: publishing the daemon socket (mkdirSync) and sweeping orphaned runtime sockets (readdirSync) happen once per serve startup after the enterprise rpc server rewrite
 29 src/main/cli/appimage/appimage-extracted-root.ts
 5 src/main/cli/appimage/appimage-extraction-pruning.ts
 1 src/main/cli/appimage/appimage-generation-residency.ts
@@ -314,7 +313,7 @@
 10 src/main/keybindings/keybinding-file.ts
 4 src/main/keybindings/keybinding-service.ts
 6 src/main/macos-permissions/macos-tcc-prompt-notice.ts
-7 src/main/managed-data-accounts/credential-capture.ts
+5 src/main/managed-data-accounts/credential-capture.ts
 1 src/main/managed-data-accounts/profile-removal.ts
 2 src/main/managed-data-accounts/service.ts
 5 src/main/managed-server/activation/orcad-held-fence-tokens.ts
@@ -702,6 +701,7 @@
 5 src/main/runtime/rpc/server/network-source-policy-store.ts
 3 src/main/runtime/rpc/server/runtime-metadata.ts
 1 src/main/runtime/rpc/server/runtime-rpc-request-admission.ts
+3 src/main/runtime/rpc/server/runtime-rpc.ts # one-shot startup: publishing the daemon socket (mkdirSync) and sweeping orphaned runtime sockets (readdirSync) happen once per serve startup after the enterprise rpc server rewrite
 1 src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts
 1 src/main/runtime/rpc/transports/websocket/ws-transport.ts
 1 src/main/runtime/session-lifecycle/projection/moved-pane-history-claim.ts # moved unchanged from restored-pane-materialize.ts, which dropped the same 2
