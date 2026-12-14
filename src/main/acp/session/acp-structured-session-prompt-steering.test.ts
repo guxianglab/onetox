@@ -16,6 +16,9 @@ import { StructuredAgentRegistry } from '../../native-chat/agent-session-wire/pr
 import type { AgentMessageSource } from '../../../shared/agent-session/journal/agent-session-message-source'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { botGroupCompletedText, indexBotGroupJournal } from '../../../shared/bots/bot-group'
+import { projectStructuredAgentSessionMessages } from '../../../shared/agent-session/view/structured-agent-session-message-projection'
+import { nativeChatTurnMembership } from '../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
+import { nativeChatRowsInDrawOrder } from '../../../shared/native-chat/transcript/turns/native-chat-turn-grouping'
 import { acpLaunchSpecFor } from '../launch/acp-launch-registry'
 import { FakeAcpChild } from '../process/testing/acp-scripted-connection.test-fixture'
 import { AcpScriptedAgent } from '../process/testing/acp-scripted-agent.test-support'
@@ -46,7 +49,7 @@ async function openSteeringChat(options: { stopGraceMs?: number } = {}) {
     account: { ...base.account, prepare: undefined },
     // The suite exercises concurrent-prompt steering; no retained dialect ships it, so the
     // scripted agent declares it here to keep the adapter's steering semantics covered.
-    dialect: { ...base.dialect, promptSteers: true },
+    dialect: { ...base.dialect, promptSteers: true as const },
     resumePreference: 'resume' as const
   }
   const modeOptions = [

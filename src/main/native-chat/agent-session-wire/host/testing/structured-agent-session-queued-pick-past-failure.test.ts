@@ -40,7 +40,7 @@ async function providerTurn(
   outcome?: 'failure'
 ) {
   await journal().appendItem(
-    { provider: 'legacy', agent: 'dsh', sessionId: THREAD, recordId: `turn-of-${id}`, ordinal: 0 },
+    { provider: 'legacy', agent: 'dsh', sessionId: THREAD, recordId: `turn-of-${id}` },
     {
       kind: 'turn',
       turnId: `turn-of-${id}`,
