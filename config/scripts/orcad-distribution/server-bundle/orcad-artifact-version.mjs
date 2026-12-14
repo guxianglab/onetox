@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  ORCAD_MOBILE_WEB_MANIFEST,
   ORCAD_VERSION,
   orcadArtifactFilenames
 } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
@@ -13,10 +14,14 @@ export function computeOrcadFullVersion(
   { target, agentBrowserFilename, standalone = false }
 ) {
   const hash = createHash('sha256')
-  // The phone page bundle is retired with the trimmed mobile surface, so no staged assets extend the hash.
   const filenames = standalone
-    ? orcadStandaloneArtifactFilenames(target, null)
-    : orcadArtifactFilenames(target, null)
+    ? orcadStandaloneArtifactFilenames(
+        target,
+        existsSync(join(artifactDir, ORCAD_MOBILE_WEB_MANIFEST))
+          ? readOrcadMobileWebAssetFilenames(artifactDir)
+          : null
+      )
+    : orcadArtifactFilenames(target, readOrcadMobileWebAssetFilenames(artifactDir))
   for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {

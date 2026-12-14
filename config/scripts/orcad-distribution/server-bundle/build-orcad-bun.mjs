@@ -44,6 +44,7 @@ import {
 import { computeOrcadFullVersion } from './orcad-artifact-version.mjs'
 import { assertSafeOrcadBunOutDir } from './orcad-bun-out-dir-guard.mjs'
 import { stagePlaceholderMobileWebBundle } from './stage-placeholder-mobile-web-bundle.mjs'
+import { stageOrcadMobileWebBundle } from './orcad-mobile-web-bundle.mjs'
 import { stageOrcadWindowsCliLauncher } from './orcad-windows-cli-launcher.mjs'
 import { stageOrcadWindowsProcessTree } from './orcad-windows-process-tree.mjs'
 import { stageOrcadWindowsSecurity } from './orcad-windows-security.mjs'
@@ -406,7 +407,10 @@ if (process.env.ORCAD_OMIT_AGENT_BROWSER === '0') {
   }
 }
 // The phone page bundle retired with the trimmed mobile surface; ship the placeholder page.
-stagePlaceholderMobileWebBundle(outDir)
+// The real phone page retired with the trimmed mobile surface: write the placeholder page into
+// the shared bundle dir, then let the stager assert and copy it into the package as before.
+stagePlaceholderMobileWebBundle(ROOT)
+stageOrcadMobileWebBundle(outDir)
 
 // Compute `.version` after all staged assets are in place (covers CLI, workers, addons, and assets
 // even when `out/mobile-web/manifest.json` is absent).

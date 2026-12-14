@@ -300,9 +300,8 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   ...ORCAD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
-  // The phone page bundle is retired with the trimmed mobile surface; marked optional so the
-  // version hash neither demands nor lists it until the feature returns.
-  { filename: ORCAD_MOBILE_WEB_MANIFEST, optional: true }
+  // Staged as the placeholder page (see stage-placeholder-mobile-web-bundle.mjs).
+  { filename: ORCAD_MOBILE_WEB_MANIFEST }
 ]
 
 /** Written after the artifacts, so it is never an input to its own hash. */
