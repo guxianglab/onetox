@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   closeRemoteServerUpdater,
   configureRemoteServerUpdater,
-  type RemoteServerUpdaterAdapter,
   type RemoteServerUpdaterSnapshot
 } from '../../runtime/hosts/management/remote-server-updater'
 import { installOrcadShutdownSignals } from './orcad-lifecycle'
@@ -20,7 +19,8 @@ async function serverWithStalledDownload(events: string[]) {
   let closed = false
   let cancelDownload: ((reason: unknown) => void) | null = null
   let latest: RemoteServerUpdaterSnapshot = snapshot({})
-  const updater: RemoteServerUpdaterAdapter = {
+  // The retained adapter seam's shape; the runtime module keeps the adapter type internal.
+  const updater: Parameters<typeof configureRemoteServerUpdater>[0] = {
     getSnapshot: async () => latest,
     check: () => {
       if (closed) {
@@ -54,7 +54,11 @@ async function serverWithStalledDownload(events: string[]) {
   await vi.waitFor(async () =>
     expect((await updater.getSnapshot('runtime')).status.state).toBe('available')
   )
-  updater.download('runtime').catch(() => {})
+  try {
+    Promise.resolve(updater.download('runtime')).catch(() => {})
+  } catch {
+    // The seam refuses synchronously once closed; the stall here is still open.
+  }
   await vi.waitFor(() => expect(events).toEqual(['download running']))
   return updater
 }
