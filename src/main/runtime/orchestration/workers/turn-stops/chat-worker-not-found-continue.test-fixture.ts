@@ -60,7 +60,7 @@ export async function createSupervisedHarness(options?: {
     attach: {
       provider: 'opencode',
       agent: 'opencode',
-      accountHome: { variable: 'OPENCODE_HOME', path: '/private-fixture/opencode' },
+      accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
       providerHandle: undefined
     }
   })
