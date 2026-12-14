@@ -34,7 +34,9 @@ type EventRule = Pick<AutomationEventTrigger, 'source' | 'event'>
  *  bot has lives in Orca Cloud, not in the host's bot record, so a rule the cloud can't deliver
  *  just never fires rather than being refused at save time. */
 export function botEventSources(_bot?: BotConnectors): AutomationEventSource[] {
-  return Object.keys(AUTOMATION_EVENT_KINDS) as AutomationEventSource[]
+  return Object.keys(AUTOMATION_EVENT_KINDS).filter((source): source is AutomationEventSource =>
+    Object.hasOwn(AUTOMATION_EVENT_KINDS, source)
+  )
 }
 
 // "Slack events": what a sign-in card is for.

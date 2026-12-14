@@ -211,7 +211,7 @@ export function redactValue(
     }
     seen.add(value)
     const out: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    for (const [k, v] of Object.entries(value)) {
       // Parsed NDJSON may contain nested auth and identity fields outside attributes.
       if (shouldDropAttributeKey(k, mode)) {
         continue

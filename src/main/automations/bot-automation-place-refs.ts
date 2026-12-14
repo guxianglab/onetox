@@ -85,7 +85,7 @@ export async function withPlaceRefs(
   next: BotPlaces,
   saved: BotPlaces = {}
 ): Promise<BotPlaces> {
-  const savedRules = (saved.on ?? []) as AutomationConnectorEventTrigger[]
+  const savedRules = saved.on ?? []
   const placeKey = (
     source: AutomationConnectorEventTrigger['source'],
     role: ConnectorRefRole,

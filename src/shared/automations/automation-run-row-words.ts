@@ -55,10 +55,14 @@ function whatKey(event: { source: string; event: string }): string {
   return `what.${event.source}.${event.event}`
 }
 
+function isAutomationRunCopyKey(key: string): key is AutomationRunCopyKey {
+  return Object.hasOwn(AUTOMATION_RUN_COPY, key)
+}
+
 /** What happened, as a run's row names it ("CI finished", "Review"); Event when this build can't. */
 export function eventWhat(event: { source: string; event: string }, say: SayAutomationRun): string {
   const key = whatKey(event)
-  return say(Object.hasOwn(AUTOMATION_RUN_COPY, key) ? (key as AutomationRunCopyKey) : 'what.other')
+  return say(isAutomationRunCopyKey(key) ? key : 'what.other')
 }
 
 // A reused event reads mid-sentence ("Reused comment on #41812"), so its word drops the capital;
