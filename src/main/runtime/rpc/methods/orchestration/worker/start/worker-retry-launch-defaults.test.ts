@@ -153,13 +153,16 @@ describe('worker-start --retry-of launch preference rehydration', () => {
     vi.restoreAllMocks()
   })
 
-  it('rehydrates agent, model, and effort when omitted on --retry-of', async () => {
-    const { db, runtime, callStart, startFailedAttempt, releaseWorker } = createRetryStartFixture()
+  // Only opencode carries model preferences on a local terminal worker start since the trim
+  // (dsh takes model/effort in Chat mode only), so the rehydration cases run on opencode.
+  it('rehydrates the agent and model when omitted on --retry-of', async () => {
+    const { db, runtime, callStart, startFailedAttempt, releaseWorker, stubOpenCode } =
+      createRetryStartFixture()
     activeDb = db
+    stubOpenCode().mockResolvedValue(true)
     const first = await startFailedAttempt({
-      agent: 'codex',
-      model: 'gpt-5.2-codex',
-      effort: 'high'
+      agent: 'opencode',
+      model: 'gpt-6.2-sol'
     })
 
     const retried = await callStart({
@@ -171,13 +174,13 @@ describe('worker-start --retry-of launch preference rehydration', () => {
     expect(retried).toMatchObject({
       state: 'ready',
       launch: {
-        requested: { agent: 'codex', model: 'gpt-5.2-codex', effort: 'high' },
-        effective: { agent: 'codex', model: 'gpt-5.2-codex', effort: 'high' }
+        requested: { agent: 'opencode', model: 'gpt-6.2-sol' },
+        effective: { agent: 'opencode', model: 'gpt-6.2-sol' }
       }
     })
     expect(vi.mocked(runtime.createTerminal).mock.calls[1]?.[1]).toMatchObject({
-      startupAgent: 'codex',
-      launchPreferences: { model: 'gpt-5.2-codex', effort: 'high' }
+      startupAgent: 'opencode',
+      launchPreferences: { model: 'gpt-6.2-sol' }
     })
     if (!isStartReceipt(retried)) {
       throw new Error('expected retry receipt')
@@ -186,9 +189,9 @@ describe('worker-start --retry-of launch preference rehydration', () => {
       db.getWorkerDispatch(retried.dispatchId)?.start_options ?? '{}'
     )
     expect(persisted).toMatchObject({
-      agent: 'codex',
+      agent: 'opencode',
       launch: {
-        requested: { agent: 'codex', model: 'gpt-5.2-codex', effort: 'high' }
+        requested: { agent: 'opencode', model: 'gpt-6.2-sol' }
       }
     })
 
@@ -206,25 +209,24 @@ describe('worker-start --retry-of launch preference rehydration', () => {
       task: first.taskId,
       from: 'term_coord',
       retryOf: retried.dispatchId,
-      agent: 'codex'
+      agent: 'opencode'
     })
     expect(sameAgentExplicit).toMatchObject({
       state: 'ready',
       launch: {
-        requested: { agent: 'codex', model: 'gpt-5.2-codex', effort: 'high' },
-        effective: { agent: 'codex', model: 'gpt-5.2-codex', effort: 'high' }
+        requested: { agent: 'opencode', model: 'gpt-6.2-sol' },
+        effective: { agent: 'opencode', model: 'gpt-6.2-sol' }
       }
     })
   })
 
   it('treats model and effort as a unit when --model or --effort is passed', async () => {
-    const { db, runtime, callStart, startFailedAttempt } = createRetryStartFixture()
+    const { db, runtime, callStart, startFailedAttempt, stubOpenCode } = createRetryStartFixture()
     activeDb = db
-    // Claude opus accepts effort=high, whereas haiku accepts no effort levels at all.
+    stubOpenCode().mockResolvedValue(true)
     const first = await startFailedAttempt({
-      agent: 'claude',
-      model: 'opus',
-      effort: 'high'
+      agent: 'opencode',
+      model: 'gpt-6.2-sol'
     })
 
     await expect(
@@ -243,58 +245,58 @@ describe('worker-start --retry-of launch preference rehydration', () => {
       task: first.taskId,
       from: 'term_coord',
       retryOf: first.dispatchId,
-      model: 'haiku'
+      model: 'gpt-6.2-sol'
     })
     expect(modelOverride).toMatchObject({
       state: 'ready',
       launch: {
-        requested: { agent: 'claude', model: 'haiku', effort: null },
-        effective: { agent: 'claude', model: 'haiku', effort: null }
+        requested: { agent: 'opencode', model: 'gpt-6.2-sol', effort: null },
+        effective: { agent: 'opencode', model: 'gpt-6.2-sol', effort: null }
       }
     })
     expect(modelOverride).not.toHaveProperty('warning')
     expect(vi.mocked(runtime.createTerminal).mock.calls[1]?.[1]).toMatchObject({
-      startupAgent: 'claude',
-      launchPreferences: { model: 'haiku' }
+      startupAgent: 'opencode',
+      launchPreferences: { model: 'gpt-6.2-sol' }
     })
   })
 
   it('drops prior model and effort on a cross-agent --agent override', async () => {
-    const { db, runtime, callStart, startFailedAttempt } = createRetryStartFixture()
+    const { db, runtime, callStart, startFailedAttempt, stubOpenCode } = createRetryStartFixture()
     activeDb = db
+    stubOpenCode().mockResolvedValue(true)
     const first = await startFailedAttempt({
-      agent: 'codex',
-      model: 'gpt-5.2-codex',
-      effort: 'minimal'
+      agent: 'opencode',
+      model: 'gpt-6.2-sol'
     })
 
     const retried = await callStart({
       task: first.taskId,
       from: 'term_coord',
       retryOf: first.dispatchId,
-      agent: 'claude'
+      agent: 'dsh'
     })
 
     expect(retried).toMatchObject({
       state: 'ready',
       launch: {
-        requested: { agent: 'claude', model: null, effort: null },
-        effective: { agent: 'claude', model: null, effort: null }
+        requested: { agent: 'dsh', model: null, effort: null },
+        effective: { agent: 'dsh', model: null, effort: null }
       }
     })
     const secondTerminalOptions = vi.mocked(runtime.createTerminal).mock.calls[1]?.[1]
-    expect(secondTerminalOptions).toMatchObject({ startupAgent: 'claude' })
+    expect(secondTerminalOptions).toMatchObject({ startupAgent: 'dsh' })
     expect(secondTerminalOptions).not.toHaveProperty('launchPreferences')
   })
 
   it('preserves --terminal reuse guards without injecting launch defaults', async () => {
-    const { db, runtime, callStart, startFailedAttempt } = createRetryStartFixture()
+    const { db, runtime, callStart, startFailedAttempt, stubOpenCode } = createRetryStartFixture()
     activeDb = db
+    stubOpenCode().mockResolvedValue(true)
     const first = await startFailedAttempt(
       {
-        agent: 'codex',
-        model: 'gpt-5.2-codex',
-        effort: 'high'
+        agent: 'opencode',
+        model: 'gpt-6.2-sol'
       },
       { releaseTerminal: false }
     )
@@ -305,7 +307,7 @@ describe('worker-start --retry-of launch preference rehydration', () => {
         from: 'term_coord',
         retryOf: first.dispatchId,
         terminal: first.terminalHandle,
-        agent: 'codex'
+        agent: 'opencode'
       })
     ).rejects.toMatchObject({
       code: 'invalid_argument',
@@ -319,7 +321,7 @@ describe('worker-start --retry-of launch preference rehydration', () => {
         from: 'term_coord',
         retryOf: first.dispatchId,
         terminal: first.terminalHandle,
-        model: 'gpt-5.2-codex'
+        model: 'gpt-6.2-sol'
       })
     ).rejects.toMatchObject({
       code: 'invalid_argument',
@@ -342,12 +344,12 @@ describe('worker-start --retry-of launch preference rehydration', () => {
   })
 
   it('drops inherited preferences with a warning on an older paired server', async () => {
-    const { db, runtime, callStart, startFailedAttempt } = createRetryStartFixture()
+    const { db, runtime, callStart, startFailedAttempt, stubOpenCode } = createRetryStartFixture()
     activeDb = db
+    stubOpenCode().mockResolvedValue(true)
     const first = await startFailedAttempt({
-      agent: 'codex',
-      model: 'gpt-5.2-codex',
-      effort: 'high'
+      agent: 'opencode',
+      model: 'gpt-6.2-sol'
     })
     vi.spyOn(runtime, 'resolveOrchestrationWorkerServer').mockResolvedValue({
       environmentId: 'env_older_peer',
@@ -389,7 +391,7 @@ describe('worker-start --retry-of launch preference rehydration', () => {
           retryOf: first.dispatchId,
           on: 'older-peer',
           worktree: 'id:remote-worktree',
-          model: 'gpt-5.2-codex'
+          model: 'gpt-6.2-sol'
         },
         {
           runtime,
@@ -428,17 +430,17 @@ describe('worker-start --retry-of launch preference rehydration', () => {
     expect(retried).toMatchObject({
       state: 'ready',
       launch: {
-        requested: { agent: 'codex', model: null, effort: null },
-        effective: { agent: 'codex', model: null, effort: null }
+        requested: { agent: 'opencode', model: null, effort: null },
+        effective: { agent: 'opencode', model: null, effort: null }
       },
       warning:
-        'not carrying over model gpt-5.2-codex / effort high from the retried worker: Connected server older-peer does not support worker model or effort overrides.'
+        'not carrying over model gpt-6.2-sol from the retried worker: Connected server older-peer does not support worker model or effort overrides.'
     })
     const attachCall = callPeer.mock.calls.find(
       ([, method]) => method === 'orchestration.federationAttachStart'
     )
     expect(attachCall?.[2]).toMatchObject({
-      agent: 'codex',
+      agent: 'opencode',
       model: undefined,
       effort: undefined
     })
@@ -806,8 +808,8 @@ describe('worker-start --retry-of launch preference rehydration', () => {
 
       const prechecked = await prepareRemoteOwnedRetryLaunch(
         {
-          agent: 'codex',
-          model: 'gpt-5.2-codex',
+          agent: 'dsh',
+          model: 'gpt-5.3-codex',
           effort: 'high',
           inheritedLaunchPreferences: true
         },
@@ -816,13 +818,13 @@ describe('worker-start --retry-of launch preference rehydration', () => {
       )
       expect(prechecked).toEqual({
         params: {
-          agent: 'codex',
+          agent: 'dsh',
           model: undefined,
           effort: undefined,
           inheritedLaunchPreferences: true
         },
         warning:
-          'not carrying over model gpt-5.2-codex / effort high from the retried worker: Connected server older-owned-peer does not support worker model or effort overrides.'
+          'not carrying over model gpt-5.3-codex / effort high from the retried worker: Connected server older-owned-peer does not support worker model or effort overrides.'
       })
       const fallback = await callRemoteStartWithRetryLaunchFallback({
         inherited: true,
