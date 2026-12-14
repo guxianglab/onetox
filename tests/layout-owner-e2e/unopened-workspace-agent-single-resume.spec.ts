@@ -135,7 +135,7 @@ test('a sleeping agent in a never-opened workspace resumes once, in its own pane
         [paneKey]: {
           paneKey,
           worktreeId: unopened,
-          agent: 'codex',
+          agent: 'opencode',
           providerSession: { key: 'session_id', id: sessionId },
           connectionId: null,
           prompt: 'keep working',

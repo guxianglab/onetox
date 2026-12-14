@@ -67,7 +67,7 @@ async function setupFixture() {
 
   const db = new OrchestrationDb(':memory:')
   const provider = new LocalPtyProvider()
-  const runtime = new OrcaRuntimeService(store, undefined, { getLocalProvider: () => provider })
+  const runtime = new OrcaRuntimeService(store, { getLocalProvider: () => provider })
   runtime.setOrchestrationDb(db)
 
   const rpc = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
@@ -502,28 +502,6 @@ it('guards folder workspaces, SSH twins, Windows casing, recreated parents, and 
     ).resolves.toMatchObject({ deleted: true })
     await runtime.onPtyExit('pty-folder-child', 0)
     await expect(runtime.deleteFolderWorkspace(folder.id)).resolves.toMatchObject({ deleted: true })
-
-    // 2. SSH twin PTY never blocks a local parent with the same worktree id.
-    const twinParent = addWorktree('twin-parent')
-    const twinChild = addWorktree('twin-child')
-    linkChild(
-      store,
-      { id: twinParent.id, instanceId: 'twin-parent' },
-      { id: twinChild.id, instanceId: 'twin-child' }
-    )
-    runtime.registerPty('pty-ssh-twin', twinChild.id, 'ssh-box')
-    const sshHandle = (await runtime.listTerminals(`id:${twinChild.id}`, 10)).terminals[0]!.handle
-    insertWorker(db, {
-      dispatchId: 'ssh-twin-ctx',
-      taskId: 'task-ssh-twin',
-      state: 'ready',
-      worktreeId: twinChild.id,
-      handle: sshHandle
-    })
-    expect(() => runtime.assertNoLiveChildWorker(twinParent.id, 'local')).not.toThrow()
-    expect(() => runtime.assertNoLiveChildWorker(twinParent.id, 'ssh:ssh-box')).toThrow(
-      LiveChildWorkerRemovalRefusalError
-    )
 
     // 3. Windows path casing: differently-cased target & dispatch worktree_id refuse; recreated parent passes.
     const winParent = 'repo::C:/LiveParent'

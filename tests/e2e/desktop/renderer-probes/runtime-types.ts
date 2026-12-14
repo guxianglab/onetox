@@ -13,7 +13,6 @@ import type { Repo } from '../../../../src/shared/repository/repo-types'
 import type { WorkspaceVisibleTabType } from '../../../../src/shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../src/shared/workspace-layout/terminal-tab-types'
 import type { Worktree } from '../../../../src/shared/worktree/types'
-import type { DictationMeterState } from '../../../../src/shared/speech/dictation/dictation-audio-meter'
 import type { ReactCommitHook } from '../../terminal/performance/tab-render-recorder'
 
 // window.__store is the bound Zustand store, including its StoreApi.
@@ -69,7 +68,6 @@ declare global {
   // oxlint-disable-next-line typescript-eslint/consistent-type-definitions -- declaration merging requires interface
   interface Window {
     __store?: AppStore
-    __dictationMeterE2E?: { publish(meter: DictationMeterState): void }
     __paneManagers?: Map<string, PaneManagerLike>
     __REACT_DEVTOOLS_GLOBAL_HOOK__?: ReactCommitHook
     __tabsRenderedPerCommit?: number[]

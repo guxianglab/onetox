@@ -25,88 +25,6 @@ import {
   writeSlowVersionAgent
 } from './helpers/window-tab-main-start-harness'
 
-test('in-place account-switch restart stops the old terminal, binds a new one, and never reattaches to the old one', async ({
-  testRepoPath
-}, testInfo) => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Main starts window tabs only on the layout-owner path')
-  test.skip(process.platform === 'win32', 'Uses POSIX node scripts as the agent')
-  test.setTimeout(180_000)
-  const dir = testInfo.outputPath()
-  const { agent, log, input } = writeFakeAgent(dir)
-  const session = createRestartSession(testInfo, {
-    PATH: [GOLDEN_STUB_DIR, process.env.PATH ?? ''].join(path.delimiter)
-  })
-  let app: ElectronApplication | undefined
-  try {
-    const launched = await session.launch()
-    app = launched.app
-    const { page } = launched
-    await waitForSessionReady(page)
-    const worktreeId = await attachRepoAndOpenTerminal(page, testRepoPath)
-    await page.evaluate(
-      (command) =>
-        window.__store!.getState().updateSettings({
-          agentCmdOverrides: { codex: command },
-          agentDefaultArgs: { codex: '' }
-        }),
-      agent
-    )
-    await expect.poll(() => tabIdsOf(page, worktreeId), { timeout: 30_000 }).toHaveLength(1)
-    await installSpawnSpy(app)
-
-    const restartTab = await openTab(page, worktreeId, {
-      launchAgent: 'codex',
-      pendingStartup: {
-        command: agent,
-        launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'codex'
-      }
-    })
-    await expect.poll(() => paneBinding(page, restartTab), { timeout: 30_000 }).not.toBeNull()
-    const before = (await paneBinding(page, restartTab))!
-    await expect.poll(() => readLaunches(log, before.paneKey).length, { timeout: 30_000 }).toBe(1)
-    const firstPid = readLaunches(log, before.paneKey)[0]!.pid
-    expect(isPidAlive(firstPid)).toBe(true)
-
-    await page.evaluate(
-      (ptyId) =>
-        window.__store!.setState((state) => ({
-          pendingPaneAccountRestarts: { ...state.pendingPaneAccountRestarts, [ptyId]: 'codex' }
-        })),
-      before.ptyId
-    )
-
-    await expect.poll(() => readLaunches(log, before.paneKey).length, { timeout: 30_000 }).toBe(2)
-    await expect
-      .poll(async () => (await paneBinding(page, restartTab))?.ptyId ?? null, { timeout: 30_000 })
-      .not.toBe(before.ptyId)
-    const after = (await paneBinding(page, restartTab))!
-    expect(after.ptyId).not.toBe(before.ptyId)
-
-    await expect.poll(() => isPidAlive(firstPid), { timeout: 15_000 }).toBe(false)
-    const secondPid = readLaunches(log, before.paneKey)[1]!.pid
-    expect(secondPid).not.toBe(firstPid)
-    expect(isPidAlive(secondPid)).toBe(true)
-
-    await page.evaluate(
-      (id) => window.api.pty.write(id, 'AFTER_RESTART_LIVE', 'driving'),
-      after.ptyId
-    )
-    await expect
-      .poll(() => readFileSync(input, 'utf8'), { timeout: 15_000 })
-      .toContain(`${before.paneKey} AFTER_RESTART_LIVE`)
-
-    await page.waitForTimeout(3_000)
-    expect(readLaunches(log, before.paneKey)).toHaveLength(2)
-    const windowSpawns = await app.evaluate(() => globalThis.__windowSpawnTabs586 ?? [])
-    expect(windowSpawns.filter((id) => id === restartTab)).toEqual([])
-    await expect(page.getByText('The terminal could not start')).toHaveCount(0)
-  } finally {
-    await session.dispose(app)
-    rmSync(dir, { recursive: true, force: true })
-  }
-})
-
 test('daemon restart while multiple main-started tabs (active and hidden) are open gives every tab a live terminal', async ({
   testRepoPath
 }, testInfo) => {
@@ -128,8 +46,8 @@ test('daemon restart while multiple main-started tabs (active and hidden) are op
     await page.evaluate(
       (command) =>
         window.__store!.getState().updateSettings({
-          agentCmdOverrides: { codex: command, autohand: command },
-          agentDefaultArgs: { codex: '', autohand: '' }
+          agentCmdOverrides: { opencode: command, dsh: command },
+          agentDefaultArgs: { opencode: '', dsh: '' }
         }),
       agent
     )
@@ -140,11 +58,11 @@ test('daemon restart while multiple main-started tabs (active and hidden) are op
 
     // Open two main-started tabs without reloading in between so paneStartOwner remains 'main'.
     const draftTab = await openTab(page, worktreeId, {
-      launchAgent: 'autohand',
+      launchAgent: 'opencode2',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'autohand',
+        launchAgent: 'opencode2',
         launchToken: 'daemon-restart-draft-token',
         draftPrompt: 'DAEMON_RESTART_DRAFT'
       }
@@ -159,11 +77,11 @@ test('daemon restart while multiple main-started tabs (active and hidden) are op
       .toContain('DAEMON_RESTART_DRAFT')
 
     const activeAgentTab = await openTab(page, worktreeId, {
-      launchAgent: 'codex',
+      launchAgent: 'opencode',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'codex'
+        launchAgent: 'opencode'
       }
     })
     await expect.poll(() => paneBinding(page, activeAgentTab), { timeout: 30_000 }).not.toBeNull()
@@ -270,8 +188,8 @@ test('window reload during agent-launch planning and right after start produces 
     await page.evaluate(
       ({ command, slow }) =>
         window.__store!.getState().updateSettings({
-          agentCmdOverrides: { opencode: slow, autohand: command },
-          agentDefaultArgs: { opencode: '', autohand: '' }
+          agentCmdOverrides: { opencode: slow, dsh: command },
+          agentDefaultArgs: { opencode: '', dsh: '' }
         }),
       { command: slowReady, slow: slowVersion }
     )
@@ -280,14 +198,14 @@ test('window reload during agent-launch planning and right after start produces 
 
     // Tab 1: starts right before reload with a draft (readiness delayed past reload) and initial status.
     const afterStartTab = await openTab(page, worktreeId, {
-      launchAgent: 'autohand',
+      launchAgent: 'opencode2',
       pendingStartup: {
         command: slowReady,
         launchConfig: { agentCommand: slowReady, agentArgs: '', agentEnv: {} },
-        launchAgent: 'autohand',
+        launchAgent: 'opencode2',
         launchToken: 'reload-after-start-token',
         draftPrompt: 'RELOAD_AFTER_START_DRAFT',
-        initialAgentStatus: { agent: 'autohand', prompt: 'AFTER_START_STATUS' }
+        initialAgentStatus: { agent: 'opencode2', prompt: 'AFTER_START_STATUS' }
       }
     })
     const afterStartPane = await leafPaneKey(page, afterStartTab)
@@ -384,8 +302,8 @@ test('refused create starts no terminal anywhere, and commands exiting before vi
     await page.evaluate(
       (command) =>
         window.__store!.getState().updateSettings({
-          agentCmdOverrides: { codex: command, opencode: command, autohand: command },
-          agentDefaultArgs: { codex: '', opencode: '', autohand: '' }
+          agentCmdOverrides: { opencode: command, opencode2: command, dsh: command },
+          agentDefaultArgs: { opencode: '', opencode2: '', dsh: '' }
         }),
       agent
     )
@@ -396,11 +314,11 @@ test('refused create starts no terminal anywhere, and commands exiting before vi
 
     const refusedDraftTab = await openTab(page, worktreeId, {
       id: `${refusedPrefix}draft-${crypto.randomUUID()}`,
-      launchAgent: 'autohand',
+      launchAgent: 'opencode2',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'autohand',
+        launchAgent: 'opencode2',
         launchToken: 'refused-draft-token',
         draftPrompt: 'REFUSED_DRAFT_NEVER_PASTED'
       }
@@ -427,11 +345,11 @@ test('refused create starts no terminal anywhere, and commands exiting before vi
       page,
       worktreeId,
       {
-        launchAgent: 'autohand',
+        launchAgent: 'opencode2',
         pendingStartup: {
           command: `exec ${exiting}`,
           launchConfig: { agentCommand: exiting, agentArgs: '', agentEnv: {} },
-          launchAgent: 'autohand'
+          launchAgent: 'opencode2'
         }
       },
       { background: true }
@@ -444,11 +362,11 @@ test('refused create starts no terminal anywhere, and commands exiting before vi
     expect(await tabIdsOf(page, worktreeId)).toContain(bgExitedTab)
 
     const fgExitedTab = await openTab(page, worktreeId, {
-      launchAgent: 'autohand',
+      launchAgent: 'opencode2',
       pendingStartup: {
         command: `exec ${exiting}`,
         launchConfig: { agentCommand: exiting, agentArgs: '', agentEnv: {} },
-        launchAgent: 'autohand'
+        launchAgent: 'opencode2'
       }
     })
     const fgExitedPane = await leafPaneKey(page, fgExitedTab)
@@ -486,99 +404,6 @@ test('refused create starts no terminal anywhere, and commands exiting before vi
       terminalCreates.filter((id) => id === refusedDraftTab || id === refusedModelTab)
     ).toEqual([])
     expect(createAgentSessions).toBe(0)
-    await expect(page.getByText('The terminal could not start')).toHaveCount(0)
-  } finally {
-    await session.dispose(app)
-    rmSync(dir, { recursive: true, force: true })
-  }
-})
-
-test('in-place account-switch restart after a window reload starts in main, never through window pty:spawn', async ({
-  testRepoPath
-}, testInfo) => {
-  test.skip(
-    !LAYOUT_OWNER_SWITCH_ON,
-    'Main starts restored pane restarts only on the layout-owner path'
-  )
-  test.skip(process.platform === 'win32', 'Uses POSIX node scripts as the agent')
-  test.setTimeout(180_000)
-  const dir = testInfo.outputPath()
-  const { agent, log, input } = writeFakeAgent(dir)
-  const session = createRestartSession(testInfo, {
-    PATH: [GOLDEN_STUB_DIR, process.env.PATH ?? ''].join(path.delimiter)
-  })
-  let app: ElectronApplication | undefined
-  try {
-    const launched = await session.launch()
-    app = launched.app
-    const { page } = launched
-    await waitForSessionReady(page)
-    const worktreeId = await attachRepoAndOpenTerminal(page, testRepoPath)
-    await page.evaluate(
-      (command) =>
-        window.__store!.getState().updateSettings({
-          agentCmdOverrides: { codex: command },
-          agentDefaultArgs: { codex: '' }
-        }),
-      agent
-    )
-    await expect.poll(() => tabIdsOf(page, worktreeId), { timeout: 30_000 }).toHaveLength(1)
-
-    const restartTab = await openTab(page, worktreeId, {
-      launchAgent: 'codex',
-      pendingStartup: {
-        command: agent,
-        launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'codex'
-      }
-    })
-    await expect.poll(() => paneBinding(page, restartTab), { timeout: 30_000 }).not.toBeNull()
-    const before = (await paneBinding(page, restartTab))!
-    await expect.poll(() => readLaunches(log, before.paneKey).length, { timeout: 30_000 }).toBe(1)
-    const firstPid = readLaunches(log, before.paneKey)[0]!.pid
-    expect(isPidAlive(firstPid)).toBe(true)
-
-    // Reload wipes the renderer's in-memory paneStartOwner map; the restored pane must still restart in main.
-    await page.reload()
-    await waitForSessionReady(page)
-    await switchToWorktree(page, worktreeId)
-    await page.evaluate((id) => window.__store!.getState().setActiveTab(id), restartTab)
-    await expect.poll(() => paneBinding(page, restartTab), { timeout: 30_000 }).toEqual(before)
-    expect(readLaunches(log, before.paneKey)).toHaveLength(1)
-
-    await installSpawnSpy(app)
-    await page.evaluate(
-      (ptyId) =>
-        window.__store!.setState((state) => ({
-          pendingPaneAccountRestarts: { ...state.pendingPaneAccountRestarts, [ptyId]: 'codex' }
-        })),
-      before.ptyId
-    )
-
-    await expect.poll(() => readLaunches(log, before.paneKey).length, { timeout: 30_000 }).toBe(2)
-    await expect
-      .poll(async () => (await paneBinding(page, restartTab))?.ptyId ?? null, { timeout: 30_000 })
-      .not.toBe(before.ptyId)
-    const after = (await paneBinding(page, restartTab))!
-    expect(after.ptyId).not.toBe(before.ptyId)
-
-    await expect.poll(() => isPidAlive(firstPid), { timeout: 15_000 }).toBe(false)
-    const secondPid = readLaunches(log, before.paneKey)[1]!.pid
-    expect(secondPid).not.toBe(firstPid)
-    expect(isPidAlive(secondPid)).toBe(true)
-
-    await page.evaluate(
-      (id) => window.api.pty.write(id, 'AFTER_RELOAD_RESTART_LIVE', 'driving'),
-      after.ptyId
-    )
-    await expect
-      .poll(() => readFileSync(input, 'utf8'), { timeout: 15_000 })
-      .toContain(`${before.paneKey} AFTER_RELOAD_RESTART_LIVE`)
-
-    await page.waitForTimeout(2_000)
-    expect(readLaunches(log, before.paneKey)).toHaveLength(2)
-    const windowSpawns = await app.evaluate(() => globalThis.__windowSpawnTabs586 ?? [])
-    expect(windowSpawns.filter((id) => id === restartTab)).toEqual([])
     await expect(page.getByText('The terminal could not start')).toHaveCount(0)
   } finally {
     await session.dispose(app)

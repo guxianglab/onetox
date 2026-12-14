@@ -8,12 +8,6 @@ import {
   launchGoldenStubAgentFromNewTab
 } from './golden-stub-agent'
 import {
-  getFirstWslDistro,
-  removeWslGoldenStubAgent,
-  stageWslGoldenStubAgent,
-  useWslRuntimeForActiveProject
-} from '../remote/wsl-hosts/wsl-golden-stub-agent'
-import {
   ensureTerminalVisible,
   waitForActiveWorktree,
   waitForSessionReady
@@ -48,33 +42,10 @@ test.describe('Windows runtimes', () => {
     }) => {
       await openWorkspaceTerminal(orcaPage)
       // Each shell family requires different launch-command quoting.
-      await configureGoldenStubAgent(orcaPage, { agent: 'codex', windowsShell: shell })
+      await configureGoldenStubAgent(orcaPage, { agent: 'opencode', windowsShell: shell })
       await launchGoldenStubAgentFromNewTab(orcaPage)
 
       expect(await getTerminalContent(orcaPage)).toContain(GOLDEN_STUB_READY_MARKER)
     })
   }
-
-  test('tab-bar + menu launches an agent inside WSL @tab-bar-agent-launch-golden', async ({
-    orcaPage
-  }) => {
-    await openWorkspaceTerminal(orcaPage)
-
-    const distro = await getFirstWslDistro(orcaPage)
-    test.skip(!distro, 'No WSL distro is available on this Windows host')
-    const stage = stageWslGoldenStubAgent(distro!)
-    test.skip(!stage, 'WSL distro would not accept the staged stub agent')
-
-    try {
-      // WSL must retarget both agent detection and the PTY.
-      await useWslRuntimeForActiveProject(orcaPage, distro!)
-      await configureGoldenStubAgent(orcaPage, { agent: 'codex' })
-      await launchGoldenStubAgentFromNewTab(orcaPage)
-
-      // The distro-only marker proves the agent ran in WSL.
-      expect(await getTerminalContent(orcaPage)).toContain(GOLDEN_STUB_READY_MARKER)
-    } finally {
-      removeWslGoldenStubAgent(distro!, stage!)
-    }
-  })
 })

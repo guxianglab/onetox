@@ -96,16 +96,10 @@ export async function waitForActiveTerminalManager(page: Page, timeoutMs = 30_00
       const diagnostic = await page
         .evaluate(async (tabId) => {
           const manager = tabId ? window.__paneManagers?.get(tabId) : undefined
-          const report = await window.api.crashReports.getLatestReport()
           return {
             tabId,
             managerPresent: Boolean(manager),
-            paneCount: manager?.getPanes?.().length ?? 0,
-            reportId: report?.id,
-            surface: report?.details.surface,
-            rendererError: report?.details.error_message,
-            errorStack: report?.details.error_stack,
-            componentStack: report?.details.component_stack
+            paneCount: manager?.getPanes?.().length ?? 0
           }
         }, tabId)
         .catch(() => null)

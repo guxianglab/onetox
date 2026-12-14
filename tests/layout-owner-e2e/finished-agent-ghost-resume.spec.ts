@@ -171,9 +171,7 @@ test('does not respawn an agent whose turn already finished', async (// oxlint-d
         banner: state?.pendingStartupByTabId[tab.id]?.showSessionRestoredBanner ?? false
       }))
     }, worktreeId)
-    const resumeTabs = respawned.filter(
-      (tab) => tab.launchAgent === 'codex' || tab.startup?.includes(PROVIDER_SESSION_ID)
-    )
+    const resumeTabs = respawned.filter((tab) => tab.startup?.includes(PROVIDER_SESSION_ID))
     expect(resumeTabs, `a finished agent was respawned: ${JSON.stringify(respawned)}`).toEqual([])
   } finally {
     if (secondApp) {

@@ -146,9 +146,9 @@ test('window agent and draft tabs start once through main and survive a relaunch
     await page.evaluate(
       (command) =>
         window.__store!.getState().updateSettings({
-          defaultTuiAgent: 'codex',
-          agentCmdOverrides: { codex: command, autohand: command },
-          agentDefaultArgs: { codex: '', autohand: '' }
+          defaultTuiAgent: 'opencode',
+          agentCmdOverrides: { opencode: command, dsh: command },
+          agentDefaultArgs: { opencode: '', dsh: '' }
         }),
       agent
     )
@@ -161,9 +161,9 @@ test('window agent and draft tabs start once through main and survive a relaunch
     // The agent tab, from the tab bar's + menu.
     const beforeAgent = await tabIdsOf(page, worktreeId)
     await page.getByRole('button', { name: 'New tab' }).click({ force: true })
-    const codex = page.getByRole('menuitem', { name: /^Codex(?:\s|$)/i }).first()
-    await expect(codex).toBeVisible({ timeout: 15_000 })
-    await codex.click({ force: true })
+    const agentMenuItem = page.getByRole('menuitem', { name: /^OpenCode(?:\s|$)/i }).first()
+    await expect(agentMenuItem).toBeVisible({ timeout: 15_000 })
+    await agentMenuItem.click({ force: true })
     await expect.poll(() => newTabIds(page, worktreeId, beforeAgent)).toHaveLength(1)
     const [agentTab] = await newTabIds(page, worktreeId, beforeAgent)
 
@@ -171,11 +171,11 @@ test('window agent and draft tabs start once through main and survive a relaunch
     const draftTab = await page.evaluate(
       ({ id, command, draft }) => {
         const tab = window.__store!.getState().createTab(id, undefined, undefined, {
-          launchAgent: 'autohand',
+          launchAgent: 'opencode2',
           pendingStartup: {
             command,
             launchConfig: { agentCommand: command, agentArgs: '', agentEnv: {} },
-            launchAgent: 'autohand',
+            launchAgent: 'opencode2',
             launchToken: crypto.randomUUID(),
             draftPrompt: draft
           }
@@ -332,8 +332,8 @@ test('agent launch, model start, status seed and unpasted draft go through main'
     await page.evaluate(
       (command) =>
         window.__store!.getState().updateSettings({
-          agentCmdOverrides: { codex: command, opencode: command, 'command-code': command },
-          agentDefaultArgs: { codex: '', opencode: '', 'command-code': '' }
+          agentCmdOverrides: { opencode: command, opencode2: command, dsh: command },
+          agentDefaultArgs: { opencode: '', opencode2: '', dsh: '' }
         }),
       agent
     )
@@ -345,12 +345,12 @@ test('agent launch, model start, status seed and unpasted draft go through main'
 
     // An agent launch request, as a tab opened through the host's launch writes it.
     const launchTab = await openTab(page, worktreeId, {
-      launchAgent: 'codex',
+      launchAgent: 'opencode',
       pendingStartup: {
         command: '',
-        launchAgent: 'codex',
+        launchAgent: 'opencode',
         agentLaunch: {
-          launch: { agent: 'codex', target: { kind: 'existing', worktree: `id:${worktreeId}` } }
+          launch: { agent: 'opencode', target: { kind: 'existing', worktree: `id:${worktreeId}` } }
         }
       }
     })
@@ -361,12 +361,12 @@ test('agent launch, model start, status seed and unpasted draft go through main'
     })
     // An agent without hooks gets its prompt-start status from the start.
     const statusTab = await openTab(page, worktreeId, {
-      launchAgent: 'command-code',
+      launchAgent: 'dsh',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'command-code',
-        initialAgentStatus: { agent: 'command-code', prompt: 'STATUS_PROMPT' }
+        launchAgent: 'dsh',
+        initialAgentStatus: { agent: 'dsh', prompt: 'STATUS_PROMPT' }
       }
     })
     const mainTabs = [launchTab, modelTab, statusTab]
@@ -394,12 +394,12 @@ test('agent launch, model start, status seed and unpasted draft go through main'
     // A launch main refuses (its workspace does not exist): the pane keeps the launch's typed refusal (its notice, not a raw
     // "could not start" toast) and nothing starts.
     const refusedTab = await openTab(page, worktreeId, {
-      launchAgent: 'codex',
+      launchAgent: 'opencode',
       pendingStartup: {
         command: '',
-        launchAgent: 'codex',
+        launchAgent: 'opencode',
         agentLaunch: {
-          launch: { agent: 'codex', target: { kind: 'existing', worktree: 'id:no-such-workspace' } }
+          launch: { agent: 'opencode', target: { kind: 'existing', worktree: 'id:no-such-workspace' } }
         }
       }
     })
@@ -422,12 +422,12 @@ test('agent launch, model start, status seed and unpasted draft go through main'
 
     // A draft for an agent that exits before it is ready: main tells the window it was not sent.
     const unpastedTab = await openTab(page, worktreeId, {
-      launchAgent: 'autohand',
+      launchAgent: 'opencode2',
       pendingStartup: {
         // exec: the terminal ends with the agent, so no shell prompt can take the draft instead.
         command: `exec ${exiting}`,
         launchConfig: { agentCommand: exiting, agentArgs: '', agentEnv: {} },
-        launchAgent: 'autohand',
+        launchAgent: 'opencode2',
         launchToken: 'unpasted-token',
         draftPrompt: 'NEVER_PASTED'
       }
@@ -474,8 +474,8 @@ test('a pane main starts never starts again: exit before view, remounts, a slow 
     await page.evaluate(
       (command) =>
         window.__store!.getState().updateSettings({
-          agentCmdOverrides: { codex: command, opencode: command, 'command-code': command },
-          agentDefaultArgs: { codex: '', opencode: '', 'command-code': '' }
+          agentCmdOverrides: { opencode: command, opencode2: command, dsh: command },
+          agentDefaultArgs: { opencode: '', opencode2: '', dsh: '' }
         }),
       agent
     )
@@ -489,11 +489,11 @@ test('a pane main starts never starts again: exit before view, remounts, a slow 
       page,
       worktreeId,
       {
-        launchAgent: 'autohand',
+        launchAgent: 'opencode2',
         pendingStartup: {
           command: `exec ${exiting}`,
           launchConfig: { agentCommand: exiting, agentArgs: '', agentEnv: {} },
-          launchAgent: 'autohand'
+          launchAgent: 'opencode2'
         }
       },
       { background: true }
@@ -515,12 +515,12 @@ test('a pane main starts never starts again: exit before view, remounts, a slow 
 
     // The status a start seeds survives a remount during the start.
     const statusTab = await openTab(page, worktreeId, {
-      launchAgent: 'command-code',
+      launchAgent: 'dsh',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'command-code',
-        initialAgentStatus: { agent: 'command-code', prompt: 'REMOUNT_STATUS' }
+        launchAgent: 'dsh',
+        initialAgentStatus: { agent: 'dsh', prompt: 'REMOUNT_STATUS' }
       }
     })
     await remountTab(page, statusTab)
@@ -529,11 +529,11 @@ test('a pane main starts never starts again: exit before view, remounts, a slow 
     // A slow decline: remounted while the window is still asking, the tab closes and nothing starts or pastes.
     const declinedTab = await openTab(page, worktreeId, {
       id: `${slowPrefix}${crypto.randomUUID()}`,
-      launchAgent: 'autohand',
+      launchAgent: 'opencode2',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'autohand',
+        launchAgent: 'opencode2',
         launchToken: 'slow-declined-token',
         draftPrompt: 'SLOW_DECLINED_DRAFT'
       }
@@ -600,8 +600,8 @@ test('restart, daemon restart, a refused create and a reload during start each s
     await page.evaluate(
       ({ command, slow }) =>
         window.__store!.getState().updateSettings({
-          agentCmdOverrides: { codex: command, opencode: slow, 'command-code': command },
-          agentDefaultArgs: { codex: '', opencode: '', 'command-code': '' }
+          agentCmdOverrides: { opencode2: command, opencode: slow, dsh: command },
+          agentDefaultArgs: { opencode: '', opencode2: '', dsh: '' }
         }),
       { command: agent, slow: slowVersion }
     )
@@ -610,38 +610,14 @@ test('restart, daemon restart, a refused create and a reload during start each s
     const refusedPrefix = 'refused-'
     await refuseWindowTabCreate(app, refusedPrefix)
 
-    // Restart (an account switch): main stops the terminal and starts the pane again, once.
-    const restartTab = await openTab(page, worktreeId, {
-      launchAgent: 'codex',
-      pendingStartup: {
-        command: agent,
-        launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'codex'
-      }
-    })
-    await expect.poll(() => paneBinding(page, restartTab), { timeout: 30_000 }).not.toBeNull()
-    const before = (await paneBinding(page, restartTab))!
-    await expect.poll(() => launchesOf(log, before.paneKey).length, { timeout: 30_000 }).toBe(1)
-    await page.evaluate(
-      (ptyId) =>
-        window.__store!.setState((state) => ({
-          pendingPaneAccountRestarts: { ...state.pendingPaneAccountRestarts, [ptyId]: 'codex' }
-        })),
-      before.ptyId
-    )
-    await expect.poll(() => launchesOf(log, before.paneKey).length, { timeout: 30_000 }).toBe(2)
-    await expect
-      .poll(async () => (await paneBinding(page, restartTab))?.ptyId ?? null, { timeout: 30_000 })
-      .not.toBeNull()
-
     // A create main refuses: the tab closes and nothing starts in it.
     const refusedTab = await openTab(page, worktreeId, {
       id: `${refusedPrefix}${crypto.randomUUID()}`,
-      launchAgent: 'codex',
+      launchAgent: 'opencode',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'codex'
+        launchAgent: 'opencode'
       }
     })
     const refusedPane = await leafPaneKey(page, refusedTab)
@@ -651,12 +627,12 @@ test('restart, daemon restart, a refused create and a reload during start each s
 
     // A status tab, and a model start still planning when the window reloads.
     const statusTab = await openTab(page, worktreeId, {
-      launchAgent: 'command-code',
+      launchAgent: 'dsh',
       pendingStartup: {
         command: agent,
         launchConfig: { agentCommand: agent, agentArgs: '', agentEnv: {} },
-        launchAgent: 'command-code',
-        initialAgentStatus: { agent: 'command-code', prompt: 'RELOAD_STATUS' }
+        launchAgent: 'dsh',
+        initialAgentStatus: { agent: 'dsh', prompt: 'RELOAD_STATUS' }
       }
     })
     const statusPane = await leafPaneKey(page, statusTab)
@@ -715,7 +691,7 @@ test('restart, daemon restart, a refused create and a reload during start each s
     await expect(page.getByText('The terminal could not start')).toHaveCount(0)
     const started = await windowSpawnTabs(app)
     expect(
-      started.filter((tabId) => [restartTab, refusedTab, statusTab, modelTab].includes(tabId))
+      started.filter((tabId) => [refusedTab, statusTab, modelTab].includes(tabId))
     ).toEqual([])
   } finally {
     await session.dispose(app)

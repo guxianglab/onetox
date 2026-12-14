@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
 import type { ArtifactListItem } from '../../../src/shared/artifacts/artifacts'
 import { test as electronTest } from '../desktop/electron-fixtures/orca-app'
-import type { JiraIssue } from '../../../src/shared/jira/jira-types'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 
 type Destination = 'artifacts' | 'automations' | 'skills' | 'tasks'
@@ -140,7 +139,7 @@ export async function seedAutomations(page: Page): Promise<void> {
           name: `Example automation ${String(index).padStart(2, '0')}`,
           prompt: 'Print the example label',
           repo: `id:${repo.id}`,
-          agentId: 'codex',
+          agentId: 'opencode',
           rrule: 'FREQ=DAILY;BYHOUR=9;BYMINUTE=0',
           dtstart: Date.parse('2099-01-01T09:00:00Z'),
           timezone: 'UTC',
@@ -152,63 +151,4 @@ export async function seedAutomations(page: Page): Promise<void> {
       }
     }
   })
-}
-
-export async function seedTaskProviders(
-  orcaPage: Page,
-  jiraIssues: JiraIssue[] = []
-): Promise<void> {
-  await waitForSessionReady(orcaPage)
-  await orcaPage.evaluate(async (issues) => {
-    const store = window.__store!
-    const state = store.getState()
-    await state.updateSettings({
-      defaultTaskSource: 'github',
-      visibleTaskProviders: ['github', 'gitlab', 'linear', 'jira']
-    })
-    await state.refreshPreflightStatus()
-    store.setState({
-      listJiraIssues: async () => issues,
-      searchJiraIssues: async () => issues,
-      // Keep the seeded preflight when TaskPage refreshes on mount.
-      refreshPreflightStatus: async () => {},
-      preflightStatus: {
-        git: { installed: true },
-        gh: { installed: true, authenticated: true },
-        glab: { installed: true, authenticated: true }
-      },
-      linearStatusChecked: true,
-      linearStatusContextKey: 'local#0',
-      linearStatus: {
-        connected: true,
-        viewer: null,
-        selectedWorkspaceId: 'workbench-linear',
-        workspaces: [
-          {
-            id: 'workbench-linear',
-            organizationId: 'example',
-            organizationName: 'Example Linear',
-            displayName: 'Example Account',
-            email: null
-          }
-        ]
-      },
-      jiraStatusChecked: true,
-      jiraStatusContextKey: 'local#0',
-      jiraStatus: {
-        connected: true,
-        viewer: null,
-        selectedSiteId: 'workbench-jira',
-        sites: [
-          {
-            id: 'workbench-jira',
-            siteUrl: 'https://jira.example.invalid',
-            displayName: 'Example Jira',
-            email: 'example@example.invalid',
-            accountId: 'example'
-          }
-        ]
-      }
-    })
-  }, jiraIssues)
 }
