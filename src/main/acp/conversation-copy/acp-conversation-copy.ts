@@ -17,6 +17,8 @@ import type { AcpStructuredConnection } from '../process/acp-structured-connecti
 import type { AcpStructuredSessionAdapterDeps } from '../session/acp-structured-session-adapter-deps'
 import { checkAcpLaunchVersion } from '../launch/acp-launch-version'
 import { AgentCliInstallationError } from '../../native-chat/agent-launch/agent-cli-installation-error'
+import { agentConversationCopyRefusal } from '../../native-chat/conversation-adoption/agent-conversation-copy-error'
+import { readOpenCodeForkCoverageViaWorker } from '../../native-chat/opencode-reader/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
 import { acpProcessCwd } from '../launch/acp-launch-invocation'
 import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
 
@@ -52,6 +54,7 @@ export async function copyAcpConversation(
     | Awaited<ReturnType<NonNullable<AcpStructuredSessionAdapterDeps['spec']['prepareCopyStore']>>>
     | undefined
   let result: { sessionId: string }
+  let launchEnv: Record<string, string>
   let release: (() => Promise<void>) | undefined
   let releaseSpawnWindow: (() => void) | undefined
   const releaseWindow = (): void => {
@@ -85,6 +88,7 @@ export async function copyAcpConversation(
         () => undefined
       )
       const launch = await waitForPromiseWithSignal(reading, signal)
+      launchEnv = launch.env
       release = launch.release
       signal.throwIfAborted()
       deps.spec.assertCopyLaunchArgs?.([], launch.prefixArgs)
@@ -172,6 +176,41 @@ export async function copyAcpConversation(
           : `${name} could not copy this chat.`,
         { cause: error }
       )
+    }
+    if (input.checkpoint && (deps.spec.agent === 'opencode' || deps.spec.agent === 'opencode2')) {
+      // The journal proves the copy's history with these ids; without them a resume catch-up
+      // cannot match the copied turns to the journal and imports the whole history again.
+      try {
+        const dbPath = deps.spec.transcriptImport?.conversationStore({
+          accountHome: input.accountHome,
+          launchEnv
+        })
+        if (!dbPath) {
+          throw new Error('OpenCode conversation store is unavailable')
+        }
+        const ids = await readOpenCodeForkCoverageViaWorker(
+          {
+            dbPath,
+            sessionId: result.sessionId,
+            sourceSessionId: input.providerSessionId
+          },
+          signal
+        )
+        completed = true
+        return { ...result, coverage: { unit: 'acp-user-message', ids } }
+      } catch (error) {
+        options.signal?.throwIfAborted()
+        deps.logger?.warn('OpenCode fork coverage read failed', {
+          scope: 'acp-conversation-copy',
+          sessionId: result.sessionId,
+          error
+        })
+        throw agentConversationCopyRefusal(
+          'agent_session_identity_required',
+          { reason: 'transcriptUnreadable' },
+          `${name} could not read the copied chat. Check that its conversation store is available, then try again.`
+        )
+      }
     }
     completed = true
     return result
