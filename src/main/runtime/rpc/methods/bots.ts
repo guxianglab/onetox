@@ -68,7 +68,6 @@ export const BOT_METHODS = [
     permission: 'workspace',
     share: SHARE_SCOPED,
     params: null,
-    // webhooks: whether this host's Orca Cloud takes them, so a bot can be offered webhook.call;
     // threadReplies: whether it binds an event's run to its thread, for --results-to thread.
     // githubEvents2: whether it sends GitHub's newer events and label=, for trigger-options.
     // githubWorkflows: whether it sends github.workflow_finished, for trigger-options.

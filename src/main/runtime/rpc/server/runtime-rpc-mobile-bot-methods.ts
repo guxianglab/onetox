@@ -1,4 +1,4 @@
-/** Bot, bot Google panel and webhook methods a phone may call, run on the bot's own host; spread into the execution-host routes.
+/** Bot and bot Google panel methods a phone may call, run on the bot's own host; spread into the execution-host routes.
  *  The paired phone is the owner, so it calls every bot method the desktop does. */
 export const MOBILE_BOT_RPC_METHODS = [
   'bots.activity',
@@ -78,16 +78,5 @@ export const MOBILE_BOT_RPC_METHODS = [
   'bots.tools.update',
   'bots.upNext.seen',
   'bots.upNext.unseen',
-  'bots.update',
-  // Pasted back only when nothing could show its page in Orca's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
-  // Its page opens in Orca's browser on the host, whose own loopback takes the return.
-  'webhooks.calls',
-  'webhooks.card',
-  'webhooks.delete',
-  'webhooks.list',
-  'webhooks.pause',
-  'webhooks.reveal',
-  'webhooks.rotate',
-  'webhooks.sample',
-  'webhooks.secret'
+  'bots.update'
 ] as const
