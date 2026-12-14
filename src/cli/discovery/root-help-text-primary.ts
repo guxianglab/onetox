@@ -20,9 +20,6 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  reference remove          Detach review or issue URLs from a workspace',
   '  reference find            Find workspaces and agents by URL or issue key',
   '',
-  'Agent Sessions:',
-  '  search                    Search the full text of agent sessions on one Orca host',
-  '',
   'Accounts:',
   '  account add               Add a managed agent account on this Orca host',
   '  account list              List managed agent accounts on this Orca host',
@@ -158,7 +155,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  agent send                Send a message to a chat agent, by its Orca session ID',
   '  agent wait                Wait for the turn that took an agent send to end',
   '  agent hooks               Inspect and toggle Orca agent lifecycle hooks',
-  '  claude-teams              Start Claude Code Agent Teams in the current Orca terminal',
+
   '',
   'Chats:',
   '  chat rename               Rename a chat tab',

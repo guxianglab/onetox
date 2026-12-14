@@ -16,8 +16,6 @@ import {
 } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import { withTerminalCloseAttribution } from '../../terminal/terminal-close-attribution'
 import {
-  AgentTeamsPrepareLaunch,
-  AgentTeamsTmuxCompat,
   TerminalCreateParams,
   TerminalFocus,
   TerminalHandle,
@@ -286,22 +284,6 @@ export const TERMINAL_LIFECYCLE_METHODS = [
         params.terminal,
         () => context.runtime.closeTerminalTab(params.terminal)
       )
-    })
-  }),
-  defineLayoutWriteMethod({
-    name: 'agentTeams.tmuxCompat',
-    ...notShared('workspace'),
-    params: AgentTeamsTmuxCompat,
-    handler: async () => {
-      throw new Error('Agent teams tmux compatibility is not supported in this build.')
-    }
-  }),
-  defineMethod({
-    name: 'agentTeams.prepareLaunch',
-    ...notShared('workspace'),
-    params: AgentTeamsPrepareLaunch,
-    handler: async ({ paneKey, env, prepareAuth }, { runtime }) => ({
-      launch: await runtime.prepareClaudeAgentTeamsLeader({ paneKey, baseEnv: env, prepareAuth })
     })
   })
 ]

@@ -789,8 +789,6 @@ import {
   TerminalSubscribe
 } from './terminal/terminal-stream-params'
 import {
-  AgentTeamsPrepareLaunch,
-  AgentTeamsTmuxCompat,
   TerminalCloseAll,
   TerminalCreateParams,
   TerminalSetViewerColors,
@@ -991,8 +989,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSessionAttachment.uploadCommit': AttachmentUploadIdParams,
   'agentSessionAttachment.uploadStart': AttachmentUploadStartParams,
   'agentSessionAttachment.uploadStream': AttachmentUploadIdParams,
-  'agentTeams.prepareLaunch': AgentTeamsPrepareLaunch,
-  'agentTeams.tmuxCompat': AgentTeamsTmuxCompat,
   'artifacts.delete': ArtifactsDeleteParams,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,

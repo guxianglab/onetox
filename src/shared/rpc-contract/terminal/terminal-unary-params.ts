@@ -107,21 +107,3 @@ export const TerminalStopExact = lazyZodSchema(() =>
     targetOnly: z.boolean().optional()
   })
 )
-
-export const AgentTeamsTmuxCompat = lazyZodSchema(() =>
-  z.object({
-    teamId: requiredString('Missing agent team ID'),
-    token: requiredString('Missing agent team token'),
-    envPane: requiredString('Missing tmux pane identity'),
-    cwd: OptionalString,
-    argv: z.array(z.string())
-  })
-)
-
-export const AgentTeamsPrepareLaunch = lazyZodSchema(() =>
-  z.object({
-    paneKey: requiredString('Missing pane key'),
-    env: z.record(z.string(), z.string()).optional(),
-    prepareAuth: z.boolean().optional()
-  })
-)
