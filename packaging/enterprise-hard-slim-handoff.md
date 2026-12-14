@@ -35,7 +35,7 @@
 
 1. **Agents**：`opencode`、`opencode2`、`dsh`、`deepseek`（`src/main/opencode`、`src/main/opencode2`、`src/main/dsh`、`src/main/deepseek`、`src/main/acp` 中 `opencode-*` 与 `dsh-dialect*`）
 2. **Git / 托管评审**：本地 `git`、`gitlab`、`gitea`，以及共享的 hosted-review / checks-panel / merge-request UI
-3. **能力模块**：`lark`（`@larksuiteoapi/node-sdk`）、本地 `webhooks`、本地 `bots` & `automations`、`mcp-servers`、`skills`、`memory` / `notebook`、`plugins`、`embeddedBrowser`（`agent-browser` + `playwright-core`）、Windows `computerUse`、Monaco + workers、`@tiptap/*`、`docs/`
+3. **能力模块**：`lark`（`@larksuiteoapi/node-sdk`）、本地 `bots` & `automations`、`mcp-servers`、`skills`、`memory` / `notebook`、`plugins`、`embeddedBrowser`（`agent-browser` + `playwright-core`）、Windows `computerUse`、Monaco + workers、`@tiptap/*`、`docs/`（2026-12-14 主人决定内网版不做本地 Webhook 触发，本地 `webhooks` 已从需求里去掉）
 4. **运行时与后端**：`src/main/daemon`（含 `src/main/daemon/*emulator*` 终端模拟器，注意与 Android/移动端 `emulator` 区分！）、`src/main/runtime`、桌面端 `src/main/backend` 与桌面端所需的 `src/main/orcad` 子集
 
 ---
@@ -94,7 +94,7 @@
 目标 commit：`feat(enterprise): wave 3 – remove claude, antigravity, rate-limits, cloud/telemetry/updater`
 
 - **删除范围**：`src/main/{claude,claude-accounts,claude-usage,antigravity,rate-limits,usage,opencode-usage,codex-usage,google,linear,jira,updater,telemetry,orca-account,connector-cloud}` 及其 `shared`/`preload`/`renderer` 对应模块，以及 `orcad` 中仅用于远程/云端中继/移动配对的部分。
-- **保留**：`backend/`、桌面端 `orcad/`、`lark`、本地 `webhooks`、本地 `bots` & `automations`、`codex`（Wave 4.1 再删）、`opencode`、`opencode2`、`dsh`、`deepseek`、`ai-vault`（4.2）、`ssh`（4.3）、`wsl`（4.4）、`github`（4.5）、`gitlab`、`gitea`。
+- **保留**：`backend/`、桌面端 `orcad/`、`lark`、本地 `bots` & `automations`、`codex`（Wave 4.1 再删）、`opencode`、`opencode2`、`dsh`、`deepseek`、`ai-vault`（4.2）、`ssh`（4.3）、`wsl`（4.4）、`github`（4.5）、`gitlab`、`gitea`。
 - **Build 配置**：从 `config/build-plugins/*` 与 `config/electron-builder.config.cjs` 中移除 `claude-conversation-fork-worker-entry`、`claude-profile-setup-worker-entry`、`usage-scan-worker-entry`、`google-pdf-text-worker-entry` 等；保留 `TELEMETRY_ENABLED = false` 最小桩。
 
 ---

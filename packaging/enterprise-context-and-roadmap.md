@@ -60,14 +60,14 @@
 
 ### 核心保留模块（公司内网 ADE 基座）
 
-| 领域                 | 保留模块                                                                                                       | 保留原因                                                                                   |
-| :------------------- | :------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| **Agent 引擎**       | `opencode`、`opencode2`、`dsh`、`deepseek`                                                                     | 作为公司内部主用及自研/私有化接入的 Agent 运行时与协议方言（`opencode-*`、`dsh-dialect*`） |
-| **代码托管与评审**   | 本地 `git`、`gitlab`、`gitea`、共享 hosted-review UI                                                           | 适配公司内网 GitLab / Gitea 代码仓与 MR/评审工作流                                         |
-| **协同与自动化**     | `lark`（`@larksuiteoapi/node-sdk`）、本地 `webhooks`、本地 `bots` & `automations`                              | 满足内网飞书机器人通知、本地 Webhook 触发与自动化编排                                      |
-| **扩展与上下文**     | `mcp-servers`、`skills`、`memory` / `notebook`、`plugins`                                                      | 支撑企业内部工具链接入（MCP）、技能沉淀（Skills）与记忆系统                                |
-| **内嵌交互与编辑器** | `embeddedBrowser`（`agent-browser` + `playwright-core`）、Windows `computerUse`、Monaco + workers、`@tiptap/*` | 支撑桌面端代码编辑、文档交互、内嵌浏览器及 Windows 桌面自动化                              |
-| **底层运行时**       | `src/main/daemon`（含终端模拟 `*emulator*`）、`src/main/runtime`、桌面端 `backend` 与 `orcad` 子集             | 核心 PTY 终端、进程托管与本地桌面后端通信基座                                              |
+| 领域                 | 保留模块                                                                                                       | 保留原因                                                                                             |
+| :------------------- | :------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| **Agent 引擎**       | `opencode`、`opencode2`、`dsh`、`deepseek`                                                                     | 作为公司内部主用及自研/私有化接入的 Agent 运行时与协议方言（`opencode-*`、`dsh-dialect*`）           |
+| **代码托管与评审**   | 本地 `git`、`gitlab`、`gitea`、共享 hosted-review UI                                                           | 适配公司内网 GitLab / Gitea 代码仓与 MR/评审工作流                                                   |
+| **协同与自动化**     | `lark`（`@larksuiteoapi/node-sdk`）、本地 `bots` & `automations`                                               | 满足内网飞书机器人通知与自动化编排（2026-12-14 主人决定内网版不做本地 Webhook 触发，已从需求里去掉） |
+| **扩展与上下文**     | `mcp-servers`、`skills`、`memory` / `notebook`、`plugins`                                                      | 支撑企业内部工具链接入（MCP）、技能沉淀（Skills）与记忆系统                                          |
+| **内嵌交互与编辑器** | `embeddedBrowser`（`agent-browser` + `playwright-core`）、Windows `computerUse`、Monaco + workers、`@tiptap/*` | 支撑桌面端代码编辑、文档交互、内嵌浏览器及 Windows 桌面自动化                                        |
+| **底层运行时**       | `src/main/daemon`（含终端模拟 `*emulator*`）、`src/main/runtime`、桌面端 `backend` 与 `orcad` 子集             | 核心 PTY 终端、进程托管与本地桌面后端通信基座                                                        |
 
 ### 裁剪目标模块（分 Wave 移除）
 
