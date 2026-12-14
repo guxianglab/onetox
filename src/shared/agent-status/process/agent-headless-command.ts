@@ -1,4 +1,5 @@
 import { isDshNonInteractiveCommand } from './dsh-launch-command'
+import { isDsbHeadlessOneShotCommand } from './dsb-headless-command'
 import type { TerminalAgent } from '../identity/terminal-agent'
 
 // Agent-specific one-shot forms cannot accept pane prompts; DSH server/JSON-RPC modes must be excluded too.
@@ -6,7 +7,8 @@ import type { TerminalAgent } from '../identity/terminal-agent'
 const HEADLESS_ONE_SHOT_MATCHERS: Partial<
   Record<TerminalAgent, (tokens: readonly string[]) => boolean>
 > = {
-  dsh: isDshNonInteractiveCommand
+  dsh: isDshNonInteractiveCommand,
+  dsb: isDsbHeadlessOneShotCommand
 }
 
 export function isHeadlessOneShotAgentCommand(
