@@ -11,7 +11,6 @@ export type AutomationRowMark =
   | 'github'
   | 'slack'
   | 'linear'
-  | 'google'
   | 'schedule'
   | 'deadline'
   | 'manual'

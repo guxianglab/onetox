@@ -15997,12 +15997,6 @@
             "issue_created": "新议题",
             "issue_moved": "议题已移动"
           },
-          "gmail": {
-            "new_email": "新邮件"
-          },
-          "calendar": {
-            "starting_soon": "会议即将开始"
-          },
           "other": "事件"
         },
         "afterThirtyDays": "已过 30 天",
@@ -21157,10 +21151,8 @@
         "select": "选择“{{title}}”",
         "waitingOn": {
           "automation": "自动化",
-          "calendarEvent": "日历事件",
           "ciChecks": "CI 检查",
           "deploy": "部署",
-          "email": "电子邮件",
           "event": "事件",
           "githubActionsBuild": "GitHub Actions 构建",
           "githubEvent": "GitHub 事件",
@@ -21266,7 +21258,6 @@
       "asksQuestion": "等待你的回答",
       "wantsApproval": "需要你批准",
       "signIn": "需要你登录",
-      "access": "请求访问权限",
       "needsYouHeading_other": "{{count}} 件事需要你",
       "moreAsks_other": "还有 {{count}} 个请求",
       "itemsNeedYou_other": "它为你标记了 {{count}} 个事项",

@@ -21,8 +21,6 @@ const KEYS: Record<AutomationRunCopyKey, string> = {
   github: 'components.native-chat.automationRun.github',
   slack: 'components.native-chat.automationRun.slack',
   linear: 'components.native-chat.automationRun.linear',
-  gmail: 'components.native-chat.automationRun.gmail',
-  calendar: 'components.native-chat.automationRun.calendar',
   instructions: 'components.native-chat.automationRun.instructions',
   event: 'components.native-chat.automationRun.event',
   startError: 'components.native-chat.automationRun.startError',
@@ -111,8 +109,6 @@ const KEYS: Record<AutomationRunCopyKey, string> = {
   'what.linear.mentioned': 'components.native-chat.automationRun.what.linear.mentioned',
   'what.linear.issue_created': 'components.native-chat.automationRun.what.linear.issue_created',
   'what.linear.issue_moved': 'components.native-chat.automationRun.what.linear.issue_moved',
-  'what.gmail.new_email': 'components.native-chat.automationRun.what.gmail.new_email',
-  'what.calendar.starting_soon': 'components.native-chat.automationRun.what.calendar.starting_soon',
   'what.other': 'components.native-chat.automationRun.what.other'
 }
 

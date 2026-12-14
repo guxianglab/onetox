@@ -17700,12 +17700,6 @@
             "issue_created": "Issue created",
             "issue_moved": "Issue moved"
           },
-          "gmail": {
-            "new_email": "New email"
-          },
-          "calendar": {
-            "starting_soon": "Meeting starting soon"
-          },
           "other": "Event"
         },
         "afterThirtyDays": "After 30 days",
@@ -23233,8 +23227,6 @@
           "slackReply": "Slack reply",
           "slackReaction": "Slack reaction",
           "linearIssue": "Linear issue",
-          "email": "email",
-          "calendarEvent": "calendar event",
           "event": "event",
           "automation": "automation"
         },
@@ -23374,7 +23366,6 @@
       "asksQuestion": "Waiting for your answer",
       "wantsApproval": "Wants your approval",
       "signIn": "Needs you to sign in",
-      "access": "Asked for access",
       "needsYouHeading_one": "1 thing needs you",
       "needsYouHeading_other": "{{count}} things need you",
       "moreAsks_one": "+{{count}} more ask",

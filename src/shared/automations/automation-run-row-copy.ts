@@ -7,8 +7,6 @@ export const AUTOMATION_RUN_COPY = {
   github: 'GitHub',
   slack: 'Slack',
   linear: 'Linear',
-  gmail: 'Gmail',
-  calendar: 'Calendar',
   instructions: 'Instructions',
   event: 'Event',
   startError: 'Error',
@@ -96,8 +94,6 @@ export const AUTOMATION_RUN_COPY = {
   'what.linear.mentioned': 'Mention',
   'what.linear.issue_created': 'Issue created',
   'what.linear.issue_moved': 'Issue moved',
-  'what.gmail.new_email': 'New email',
-  'what.calendar.starting_soon': 'Meeting starting soon',
   'what.other': 'Event'
 } as const
 

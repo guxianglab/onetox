@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  describeAutomationEventTrigger,
   formatAutomationEventTrigger,
   offeredEvents,
   parseAutomationEventTrigger
@@ -37,15 +36,6 @@ describe('--on trigger specs', () => {
     expect(parseAutomationEventTrigger(formatAutomationEventTrigger(spaced))).toEqual(spaced)
   })
 
-  it('says "1 minute" for a calendar rule one minute before an event', () => {
-    const describeBefore = (before: number) =>
-      describeAutomationEventTrigger(
-        parseAutomationEventTrigger(`calendar.starting_soon before=${before}`)
-      )
-    expect(describeBefore(1)).toBe('1 minute before an event on the primary calendar starts')
-    expect(describeBefore(15)).toBe('15 minutes before an event on the primary calendar starts')
-  })
-
   it('keeps one id for the same rule however it is written', () => {
     const a = parseAutomationEventTrigger('slack.message in=C1,C2')
     const b = parseAutomationEventTrigger('  slack.message   in=C2,C1,C2 ')
@@ -68,8 +58,8 @@ describe('--on trigger specs', () => {
     ['slack.mentioned in=C1 in=C2', 'needs one value for in='],
     ['slack.mentioned contains=', 'needs one value for contains='],
     ['slack.message subject="   "', 'needs one value for subject='],
-    ['gmail.new_email from=,', 'needs from= to list addresses or domains'],
-    ['gmail.new_email to=,', 'needs to= to list addresses']
+    ['gmail.new_email from=,', 'Unknown event "gmail.new_email"'],
+    ['gmail.new_email to=,', 'Unknown filter "to=,"']
   ])('refuses %j', (spec, message) => {
     expect(() => parseAutomationEventTrigger(spec)).toThrow(message)
   })
