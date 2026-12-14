@@ -86,12 +86,14 @@ export async function createIntranetSelfUpdaterController(
   updater.on('update-available', (info) => {
     state.state = 'update-available'
     state.offeredVersion = info.version
-    log(`update-available version=${info.version} current=${updater.currentVersion}`)
+    // electron-updater types currentVersion as SemVer; every log line stays a plain string.
+    const currentVersion = String(updater.currentVersion)
+    log(`update-available version=${info.version} current=${currentVersion}`)
   })
   updater.on('update-not-available', (info) => {
     state.state = 'up-to-date'
     state.offeredVersion = null
-    log(`update-not-available version=${info.version} current=${updater.currentVersion}`)
+    log(`update-not-available version=${info.version} current=${String(updater.currentVersion)}`)
   })
   updater.on('download-progress', (progress) => {
     state.state = 'downloading'
@@ -120,7 +122,8 @@ export async function createIntranetSelfUpdaterController(
       return {
         available,
         version: available ? (offered ?? null) : null,
-        currentVersion: updater.currentVersion
+        // SemVer must not leak into the controller's string-typed result.
+        currentVersion: String(updater.currentVersion)
       }
     },
     async download(onProgress) {
