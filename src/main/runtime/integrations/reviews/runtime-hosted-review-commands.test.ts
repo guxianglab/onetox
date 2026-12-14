@@ -17,8 +17,16 @@ it('hands each served hosted-review read its request hints and passes the outcom
   }
   const outcome = {
     review: {
+      provider: 'gitea' as const,
       number: 42,
-      url: 'https://gitea.example/o/r/pulls/42'
+      title: 'Fix the flaky check',
+      state: 'open' as const,
+      url: 'https://gitea.example/o/r/pulls/42',
+      status: 'success' as const,
+      updatedAt: '2026-12-01T00:00:00Z',
+      mergeable: 'MERGEABLE' as const,
+      reviewDecision: 'APPROVED' as const,
+      headSha: 'abc'
     },
     readOutcome: 'provider' as const
   }
