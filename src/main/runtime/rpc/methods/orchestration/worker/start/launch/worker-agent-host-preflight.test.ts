@@ -36,7 +36,7 @@ it('refuses a worker whose agent its computer lacks before any terminal or Dispa
 
   expect(refused).toMatchObject({
     code: 'worker_agent_unavailable',
-    message: expect.stringContaining("Codex isn't installed on this computer")
+    message: expect.stringContaining("OpenCode 2 isn't installed on this computer")
   })
   expect(runtime.createTerminal).not.toHaveBeenCalled()
   expect(
@@ -44,7 +44,7 @@ it('refuses a worker whose agent its computer lacks before any terminal or Dispa
   ).toEqual({ n: 0 })
   // A paired server's refusal names that server, as this Orca calls it.
   expect(nameRefusingComputer(refused, 'g16')).toMatchObject({
-    message: expect.stringContaining("Codex isn't installed on g16")
+    message: expect.stringContaining("OpenCode 2 isn't installed on g16")
   })
   db.close()
 })

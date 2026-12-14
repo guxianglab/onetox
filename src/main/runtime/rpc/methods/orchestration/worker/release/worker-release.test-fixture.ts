@@ -185,7 +185,7 @@ export function createWorkerReleaseFixture() {
       paneKey: workerPaneKey,
       processIncarnation: workerIncarnation,
       connectionId: null,
-      agent: 'claude',
+      agent: 'opencode',
       providerSession: { key: 'session_id', id: sessionId, transcriptPath },
       observedAt: 0
     })
