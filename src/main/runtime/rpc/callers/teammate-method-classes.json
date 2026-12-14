@@ -1293,7 +1293,6 @@
     "updater.download",
     "updater.getStatus",
     "updater.install",
-    "updater.restartImpact",
     "usage.call",
     "webhooks.call",
     "workspaceCleanup.codexHistoryDiskUsage",

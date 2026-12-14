@@ -876,6 +876,7 @@ import {
   SkillUploadCommitRequestSchema
 } from '../skills/sharing/skill-upload-session-contract'
 import { NetworkPortForwardAttachParams } from '../workspace/ports/port-forward-loopback-host'
+import { UpdaterCheckParams, UpdaterInstallParams } from './updater/updater-params'
 
 // Why: the host parses params with these schemas, so a client that matches this map
 // matches the dispatcher. Clients must import it for types only — parsing a params
@@ -1757,6 +1758,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.set': UiUpdate,
   'ui.setCollapsed': SetCollapsedParams,
   'ui.setWorkspaceNotificationMuted': UiSetWorkspaceNotificationMuted,
+  'updater.check': UpdaterCheckParams,
+  'updater.download': null,
+  'updater.getStatus': null,
+  'updater.install': UpdaterInstallParams,
   'webhooks.delete': WebhookDelete,
   'webhooks.pause': WebhookPause,
   'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldOrcaChatsParams,
