@@ -270,6 +270,16 @@ function assertThreadResults(automation: Automation): void {
   }
 }
 
+/**
+ * An update replaces the whole trigger set, so an empty one removes it before the rules are checked.
+ */
+export function settleAutomationTriggers(automation: Automation): void {
+  if (!automation.on?.length) {
+    delete automation.on
+  }
+  assertAutomationEventTriggers(automation)
+}
+
 export function assertAutomationEventTriggers(automation: Automation): void {
   if (automation.bot?.resultsTo === 'thread') {
     assertThreadResults(automation)
