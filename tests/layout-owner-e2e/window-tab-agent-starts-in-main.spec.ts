@@ -399,7 +399,10 @@ test('agent launch, model start, status seed and unpasted draft go through main'
         command: '',
         launchAgent: 'opencode',
         agentLaunch: {
-          launch: { agent: 'opencode', target: { kind: 'existing', worktree: 'id:no-such-workspace' } }
+          launch: {
+            agent: 'opencode',
+            target: { kind: 'existing', worktree: 'id:no-such-workspace' }
+          }
         }
       }
     })
@@ -690,9 +693,7 @@ test('restart, daemon restart, a refused create and a reload during start each s
     expect(launchesOf(log, refusedPane)).toHaveLength(0)
     await expect(page.getByText('The terminal could not start')).toHaveCount(0)
     const started = await windowSpawnTabs(app)
-    expect(
-      started.filter((tabId) => [refusedTab, statusTab, modelTab].includes(tabId))
-    ).toEqual([])
+    expect(started.filter((tabId) => [refusedTab, statusTab, modelTab].includes(tabId))).toEqual([])
   } finally {
     await session.dispose(app)
     rmSync(dir, { recursive: true, force: true })
