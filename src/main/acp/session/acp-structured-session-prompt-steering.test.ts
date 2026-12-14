@@ -268,7 +268,8 @@ async function openSteeringChat(options: { stopGraceMs?: number } = {}) {
     methods,
     ask,
     pendingCard,
-    answerCard
+    answerCard,
+    drawn
   }
 }
 
@@ -373,7 +374,6 @@ describe('ACP concurrent session/prompt steering', () => {
 
   it('injects orchestration mail via concurrent session/prompt without cancel, a second mail at once', async () => {
     const chat = await openSteeringChat()
->>>>>>> 3c903833a3 (test(enterprise): rewrite steering and catalog-stamp suites onto retained agents)
     const firstMail = await chat.mail()
     const steer1 = await chat.request(PROMPT, 1)
     expect(steer1.params).toEqual({
