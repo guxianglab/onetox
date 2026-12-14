@@ -36,7 +36,7 @@ import {
   silentInstall,
   silentUninstall
 } from './installer-steps.mjs'
-import { readDaemonPidFiles, findDaemonProcesses } from './daemon-processes.mjs'
+import { readDaemonPidFiles, findDaemonProcesses, isPidAlive } from './daemon-processes.mjs'
 import { launchInstalledApp, closeApp } from './app-driver.mjs'
 import { startStaticFeedServer } from './static-feed-server.mjs'
 import { runCommandSync } from './powershell-runner.mjs'
@@ -93,22 +93,40 @@ function scopedDaemonPids(userDataDir) {
 // copying, so a version match alone relaunches into a half-written install (run 49404085968:
 // ENOENT on an app.asar.unpacked chunk). Wait until no installer process is alive and the
 // install dir's file count is stable across two samples, then trust it.
-function installerProcessesRunning() {
+//
+// The installer itself relaunches the updated app with `--updated` when it finishes
+// (owner's machine shows Orca.exe --updated), so that app process is NOT an installer: it is
+// the completion signal, and it must be closed before the harness launches its own isolated
+// instance (it runs on the real profile and holds the single-instance lock).
+function listUpdateProcesses() {
   const query = [
     `$procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {`,
     `  ($_.Name -like 'orca-windows-setup*') -or`,
-    `  ($_.CommandLine -like '*--updated*') -or`,
-    `  ($_.CommandLine -like '*onetox-updater*') })`,
-    `ConvertTo-Json -InputObject @{ count = $procs.Count } -Compress`
+    `  ($_.CommandLine -like '*onetox-updater*') -or`,
+    `  ($_.Name -eq 'Orca.exe' -and $_.CommandLine -like '*--updated*') })`,
+    `$out = @($procs | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; name = $_.Name; commandLine = $_.CommandLine } })`,
+    `ConvertTo-Json -InputObject @{ processes = $out } -Depth 3 -Compress`
   ].join('\n')
-  const { stdout } = runCommandSync(query)
-  const trimmed = stdout.trim()
-  if (!trimmed) {
-    // A failed query must not read as "settled"; say busy and let the timeout surface it.
-    return true
+  const { stdout, stderr, code, error } = runCommandSync(query)
+  // A failed query must not read as "settled"; report the installer as busy and let the
+  // timeout surface the real problem.
+  if (error || code !== 0) {
+    throw new Error(`Failed to query update processes (exit ${code}): ${stderr || stdout || error?.message}`)
   }
-  const parsed = JSON.parse(trimmed)
-  return (parsed?.count ?? 0) > 0
+  const trimmed = stdout.trim()
+  const parsed = trimmed ? JSON.parse(trimmed) : { processes: [] }
+  const raw = parsed?.processes ?? []
+  const processes = Array.isArray(raw) ? raw : raw ? [raw] : []
+  const installerBusy = processes.some(
+    (proc) =>
+      String(proc?.name ?? '').toLowerCase().startsWith('orca-windows-setup') ||
+      String(proc?.commandLine ?? '').includes('onetox-updater')
+  )
+  const updatedAppPids = processes
+    .filter((proc) => String(proc?.name ?? '').toLowerCase() === 'orca.exe')
+    .map((proc) => Number(proc?.pid))
+    .filter((pid) => Number.isInteger(pid) && pid > 0)
+  return { installerBusy, updatedAppPids }
 }
 
 function fileCountUnder(dir) {
@@ -127,7 +145,12 @@ async function waitForInstallSettled(targetVersion, timeoutMs) {
     const exe = locateInstalledExe()
     const installDir = exe ? path.dirname(exe) : null
     const versionOk = Boolean(exe) && normalizeVersion(getInstalledAppVersion(exe)) === target
-    const busy = installerProcessesRunning()
+    let busy = true
+    try {
+      busy = listUpdateProcesses().installerBusy
+    } catch (error) {
+      log(`update process query failed, treating as busy: ${error?.message ?? error}`)
+    }
     const count = installDir ? fileCountUnder(installDir) : -1
     if (versionOk && !busy && count >= 0 && count === lastCount) {
       return exe
@@ -136,6 +159,26 @@ async function waitForInstallSettled(targetVersion, timeoutMs) {
     await delay(2000)
   }
   return null
+}
+
+/** Closes the installer-relaunched app (real profile, single-instance lock) before our own launch. */
+async function closeInstallerRelaunchedApp() {
+  let pids = []
+  try {
+    pids = listUpdateProcesses().updatedAppPids
+  } catch {
+    return
+  }
+  for (const pid of pids) {
+    killPid(pid)
+  }
+  const deadline = Date.now() + 15_000
+  while (pids.some((pid) => isPidAlive(pid)) && Date.now() < deadline) {
+    await delay(500)
+  }
+  if (pids.some((pid) => isPidAlive(pid))) {
+    log(`warning: installer-relaunched app still alive after kill: ${pids.join(', ')}`)
+  }
 }
 
 function waitAppExit(child, timeoutMs) {
@@ -342,6 +385,10 @@ try {
   if (!sawRequest(`GET /${manifest.path}`)) {
     throw new Error(`feed saw no installer request (${manifest.path}): ${JSON.stringify(requestPaths)}`)
   }
+
+  // The installer relaunches the updated app itself with `--updated` (real profile, holds the
+  // single-instance lock); close it so our isolated launch proves the install boots, too.
+  await closeInstallerRelaunchedApp()
 
   // The updated app must boot under an isolated profile.
   userDataDirAfter = path.join(runDir, 'userData-after')
