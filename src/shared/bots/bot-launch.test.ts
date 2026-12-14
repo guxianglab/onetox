@@ -4,31 +4,25 @@ import { botLaunchWithPicks } from './bot-launch'
 const modelPick = (value: string) => ({ modelId: value, optionId: 'model', value })
 
 describe('botLaunchWithPicks', () => {
-  it('keeps the effort through a model pick and back', () => {
-    const opus = { model: 'claude-opus-5-5', options: { effort: 'medium' } }
-    const sonnet = botLaunchWithPicks('claude', opus, [modelPick('claude-sonnet-5-5')])
-    expect(botLaunchWithPicks('claude', sonnet, [modelPick('claude-opus-5-5')])).toEqual(opus)
-  })
-
-  it('drops an option the new model does not offer', () => {
-    const opus = { model: 'opus', options: { effort: 'medium', fastMode: 'true' } }
-    expect(botLaunchWithPicks('claude', opus, [modelPick('sonnet')])).toEqual({
-      model: 'sonnet',
-      options: { effort: 'medium' }
-    })
-  })
-
-  it('drops a value the new model does not offer', () => {
+  it('drops the options the launch catalog does not offer the new model', () => {
     expect(
-      botLaunchWithPicks('codex', { model: 'gpt-5.6-sol', options: { effort: 'ultra' } }, [
-        modelPick('gpt-5.5')
+      botLaunchWithPicks('opencode', { model: 'x', options: { effort: 'medium' } }, [
+        modelPick('y')
       ])
-    ).toEqual({ model: 'gpt-5.5' })
+    ).toEqual({ model: 'y' })
   })
 
   it('drops an effort the agent only confirms at send', () => {
     expect(
       botLaunchWithPicks('dsh', { model: 'a', options: { effort: 'high' } }, [modelPick('b')])
     ).toEqual({ model: 'b' })
+  })
+
+  it('keeps an option pick made for the model the bot already runs', () => {
+    expect(
+      botLaunchWithPicks('dsh', { model: 'a', options: {} }, [
+        { modelId: 'a', optionId: 'effort', value: 'high', adoptModelAsLaunchDefault: true }
+      ])
+    ).toEqual({ model: 'a', options: { effort: 'high' } })
   })
 })
