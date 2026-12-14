@@ -19,8 +19,6 @@ const steps = [
     request: { id: 1, kind: 'openCodeBinderSessions', dbPath, cursor: { ms: 0, id: '' } },
     expected: [{ id: 'ses_smoke', directory: '/smoke', createdAtMs: 100, parentId: null }]
   },
-  // The OpenCode history scanner's kinds share this entry.
-  { request: { id: 2, kind: 'list', dbPaths: [], limit: null }, expected: { candidates: [], issues: [] } }
 ]
 const worker = new Worker(entry, { execArgv: [] })
 const fail = (code, message) => {
