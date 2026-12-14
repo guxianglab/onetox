@@ -21,6 +21,7 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -244,11 +245,21 @@ try {
   userDataDir = path.join(runDir, 'userData-update')
   mkdirSync(userDataDir, { recursive: true })
 
+  // The packaged app refuses ORCA_E2E_USER_DATA_DIR launches whose home is not the disposable
+  // one (configure-process.ts), so the update-phase spawn isolates home exactly like
+  // app-driver's launchInstalledApp does for the relaunch phase.
+  const requestedIsolatedHome = path.join(userDataDir, 'home')
+  mkdirSync(requestedIsolatedHome, { recursive: true })
+  const isolatedHome = realpathSync.native(requestedIsolatedHome)
+
   const appChild = spawn(oldInstall.exePath, [], {
     env: {
       ...process.env,
       // The packaged main relocates userData; the updater's own cache sits under LOCALAPPDATA.
       ORCA_E2E_USER_DATA_DIR: userDataDir,
+      ORCA_E2E_HOME_DIR: isolatedHome,
+      HOME: isolatedHome,
+      USERPROFILE: isolatedHome,
       ONETOX_UPDATE_FEED_URL: server.url,
       ONETOX_SELF_UPDATE_STARTUP_CHECK: '1',
       ORCA_STARTUP_DIAGNOSTICS: '1',
