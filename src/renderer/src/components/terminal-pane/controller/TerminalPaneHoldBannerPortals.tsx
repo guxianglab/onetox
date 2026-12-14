@@ -12,7 +12,7 @@ function PaneHoldBannerPortal({
 }: {
   controller: TerminalPaneController
   pane: Pick<ManagedPane, 'id' | 'leafId' | 'container'>
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const { isVisible, paneTransportsRef, savedLayout, tabId, worktreeId } = controller
   // The transport map is a ref the compiler must not read during render, so this pane's pty id
   // is mirrored into state from a layout effect: the same truth a render read saw, one commit
