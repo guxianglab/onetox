@@ -33,7 +33,11 @@ describe('agent completion foreground reads at rest', () => {
   it('reads once and then holds no timer for a proven idle shell and for a watched agent', async () => {
     for (const result of [
       { foregroundProcess: 'zsh', hasChildProcesses: false, idleShellProven: true as const },
-      { foregroundProcess: 'codex', hasChildProcesses: true, foregroundExitWatched: true as const }
+      {
+        foregroundProcess: 'opencode2',
+        hasChildProcesses: true,
+        foregroundExitWatched: true as const
+      }
     ]) {
       const { coordinator, inspectProcess } = startPane(result)
       await vi.advanceTimersByTimeAsync(TEN_MINUTES_MS)
@@ -49,7 +53,11 @@ describe('agent completion foreground reads at rest', () => {
       { foregroundProcess: 'zsh', hasChildProcesses: false, idleShellProven: true as const },
       // A shell the host cannot prove idle (Windows Git Bash, wsl.exe) keeps a slow follow-up due.
       { foregroundProcess: 'zsh', hasChildProcesses: false },
-      { foregroundProcess: 'codex', hasChildProcesses: true, foregroundExitWatched: true as const }
+      {
+        foregroundProcess: 'opencode2',
+        hasChildProcesses: true,
+        foregroundExitWatched: true as const
+      }
     ]) {
       const { coordinator, inspectProcess } = startPane(result)
       await vi.advanceTimersByTimeAsync(15_000)

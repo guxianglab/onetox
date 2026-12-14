@@ -164,7 +164,9 @@ it('a local title save does not revisit SSH partitions that only carried worktre
       ...TEST_REPO,
       id: `remote-${index}`,
       path: `/remote-${index}`,
-      connectionId: `target-${index}`
+      // Retained host ids keep one partition per remote; a legacy connectionId would collapse
+      // them into the unresolved-owner sentinel, which no save revisits.
+      executionHostId: `runtime:target-${index}` as const
     }))
     store.setState({
       repos: [TEST_REPO, ...remoteRepos],
