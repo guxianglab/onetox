@@ -1,7 +1,5 @@
 // Export and subtraction must share repo/folder host attribution or migrated rows can remain behind.
-import {
-  parseSshExecutionHostTargetId
-} from '../../../../../shared/execution-host/execution-host'
+import { parseSshExecutionHostTargetId } from '../../../../../shared/execution-host/execution-host'
 import {
   resolveFolderWorkspaceHost,
   type FolderWorkspaceHostState

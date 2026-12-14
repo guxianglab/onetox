@@ -266,13 +266,8 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: 'agent-identity-worker-entry.js' },
   // Bot stores' SQL (items) runs in this worker thread, off the event loop.
   { filename: 'bots-db-worker-entry.js' },
-  // Codex launch trust grants edit configs and the ownership ledger in this worker thread.
-  { filename: 'codex-project-trust-worker-entry.js' },
-  { filename: 'codex-history-disk-usage-worker-entry.js' },
-  { filename: 'codex-account-copies-worker-entry.js' },
   // Routine GitHub cache saves commit in this worker thread, off the event loop.
   { filename: 'github-cache-writer-worker-entry.js' },
-  { filename: 'codex-rollout-history-references-worker-entry.js' },
   // Orchestration read queries (connector worker activity) run in this worker thread, off the event loop.
   { filename: 'orchestration-reader-entry.js' },
   { filename: ORCAD_PORT_SCAN_COMMAND_WORKER_ENTRY },
