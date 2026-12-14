@@ -99,10 +99,14 @@ function scopedDaemonPids(userDataDir) {
 // the completion signal, and it must be closed before the harness launches its own isolated
 // instance (it runs on the real profile and holds the single-instance lock).
 function listUpdateProcesses() {
+  // Match by ExecutablePath/Name, never by CommandLine, and exclude the querying process
+  // itself ($PID): this query's own command line contains the literals below, and a CommandLine
+  // match would find the query every time and never settle (run 49419120278).
   const query = [
     `$procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {`,
+    `  $_.ProcessId -ne $PID -and (`,
     `  ($_.Name -like 'orca-windows-setup*') -or`,
-    `  ($_.CommandLine -like '*onetox-updater*') -or`,
+    `  ($_.ExecutablePath -like '*onetox-updater*') -or`,
     `  ($_.Name -eq 'Orca.exe' -and $_.CommandLine -like '*--updated*') })`,
     `$out = @($procs | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; name = $_.Name; commandLine = $_.CommandLine } })`,
     `ConvertTo-Json -InputObject @{ processes = $out } -Depth 3 -Compress`
@@ -141,7 +145,9 @@ async function waitForInstallSettled(targetVersion, timeoutMs) {
   const target = normalizeVersion(targetVersion)
   const deadline = Date.now() + timeoutMs
   let lastCount = -1
+  let poll = 0
   while (Date.now() < deadline) {
+    poll += 1
     const exe = locateInstalledExe()
     const installDir = exe ? path.dirname(exe) : null
     const versionOk = Boolean(exe) && normalizeVersion(getInstalledAppVersion(exe)) === target
@@ -152,6 +158,9 @@ async function waitForInstallSettled(targetVersion, timeoutMs) {
       log(`update process query failed, treating as busy: ${error?.message ?? error}`)
     }
     const count = installDir ? fileCountUnder(installDir) : -1
+    if (poll % 5 === 0 || (poll > 1 && count !== lastCount)) {
+      log(`settle poll ${poll}: version=${versionOk ? 'ok' : 'pending'} installerBusy=${busy} fileCount=${count}`)
+    }
     if (versionOk && !busy && count >= 0 && count === lastCount) {
       return exe
     }
