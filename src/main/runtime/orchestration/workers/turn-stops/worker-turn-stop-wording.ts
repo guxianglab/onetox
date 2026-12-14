@@ -28,19 +28,13 @@ export function describeStopSubject(stop: WorkerTurnStop): string {
       ? 'Worker is still on its usage limit'
       : stop.requestError?.kind === 'usageLimitReached'
         ? 'Worker hit its usage limit'
-        : stop.requestError?.autoContinued
-          ? 'Worker hit an error and Orca continued it once'
-          : stop.startEvidence?.mailNotice
-            ? "Worker's mailbox notice may not have been submitted"
-            : stop.startEvidence?.continuePrompt
-              ? "Worker's continue prompt may not have been submitted"
-              : WORKER_STOP_SUBJECTS[stop.reason]
+        : stop.startEvidence?.mailNotice
+          ? "Worker's mailbox notice may not have been submitted"
+          : stop.startEvidence?.continuePrompt
+            ? "Worker's continue prompt may not have been submitted"
+            : WORKER_STOP_SUBJECTS[stop.reason]
 }
 
-const AUTO_CONTINUED_NOTE =
-  'Orca continued this worker once automatically. Wait for it to report; if it stops again, Orca will escalate it.'
-const AUTO_CONTINUE_EXHAUSTED_NOTE =
-  'Orca already continued this worker once automatically on this dispatch and will not continue it again.'
 const GONE_REASONS = new Set(['exited', 'lost', 'never-ready', 'start-failed'])
 
 /** The worker went away, or its start ended without it: never deliberate. */
@@ -138,12 +132,9 @@ export function describeStop(stop: WorkerTurnStop, context: StopContext): string
       ...(chat ? ['The task is still assigned to this chat, which keeps its history.'] : []),
       ...(kind === 'usageLimitReached'
         ? describeUsageLimitNextStep(stop.requestError.usageLimit, context)
-        : stop.requestError.autoContinued
-          ? [AUTO_CONTINUED_NOTE]
-          : [
-              ...(stop.requestError.autoContinueExhausted ? [AUTO_CONTINUE_EXHAUSTED_NOTE] : []),
-              ...(chat ? [] : describeNextStep(stop, context))
-            ]),
+        : chat
+          ? []
+          : describeNextStep(stop, context)),
       ...(chat ? [] : [`Full output: orchestration worker-read --dispatch ${context.dispatchId}`])
     ].join('\n')
   }
