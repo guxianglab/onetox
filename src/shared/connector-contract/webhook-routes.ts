@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { CONNECTOR_LIMITS } from './connector-limits'
 import {
   WEBHOOK_ADAPTERS,
@@ -45,44 +46,56 @@ export const WEBHOOK_ROUTES = {
   start: callRoute('/start')
 } as const
 
-const Version = z.literal(1)
-const Id = z.string().min(1).max(CONNECTOR_LIMITS.maxBotIdLength)
-const OperationId = z.string().min(1).max(128)
-const HookId = z.string().regex(WEBHOOK_HOOK_ID_PATTERN)
-const CallId = z.string().regex(WEBHOOK_CALL_ID_PATTERN)
+const Version = lazyZodSchema(() => z.literal(1))
+const Id = lazyZodSchema(() => z.string().min(1).max(CONNECTOR_LIMITS.maxBotIdLength))
+const OperationId = lazyZodSchema(() => z.string().min(1).max(128))
+const HookId = lazyZodSchema(() => z.string().regex(WEBHOOK_HOOK_ID_PATTERN))
+const CallId = lazyZodSchema(() => z.string().regex(WEBHOOK_CALL_ID_PATTERN))
 
-export const WebhookMintRequestSchema = z.object({
-  v: Version,
-  operationId: OperationId,
-  automationId: Id,
-  botId: Id
-})
-export const WebhookStateRequestSchema = z.object({
-  v: Version,
-  operationId: OperationId,
-  state: z.enum(['live', 'paused'])
-})
-export const WebhookRevealRequestSchema = z.object({ v: Version })
-export const WebhookRotateRequestSchema = z.object({
-  v: Version,
-  operationId: OperationId,
-  stopNow: z.boolean()
-})
+export const WebhookMintRequestSchema = lazyZodSchema(() =>
+  z.object({
+    v: Version,
+    operationId: OperationId,
+    automationId: Id,
+    botId: Id
+  })
+)
+export const WebhookStateRequestSchema = lazyZodSchema(() =>
+  z.object({
+    v: Version,
+    operationId: OperationId,
+    state: z.enum(['live', 'paused'])
+  })
+)
+export const WebhookRevealRequestSchema = lazyZodSchema(() => z.object({ v: Version }))
+export const WebhookRotateRequestSchema = lazyZodSchema(() =>
+  z.object({
+    v: Version,
+    operationId: OperationId,
+    stopNow: z.boolean()
+  })
+)
 // A pasted secret, or generate for one Orca makes.
-export const WebhookSecretRequestSchema = z.object({
-  v: Version,
-  operationId: OperationId,
-  adapter: z.enum(WEBHOOK_ADAPTERS),
-  secret: z.string().min(1).max(1024).optional(),
-  generate: z.literal(true).optional()
-})
-export const WebhookSampleRequestSchema = z.object({
-  v: Version,
-  operationId: z.string().min(1).max(200)
-})
-export const WebhookRunIdSchema = z.string().min(1).max(200)
+export const WebhookSecretRequestSchema = lazyZodSchema(() =>
+  z.object({
+    v: Version,
+    operationId: OperationId,
+    adapter: z.enum(WEBHOOK_ADAPTERS),
+    secret: z.string().min(1).max(1024).optional(),
+    generate: z.literal(true).optional()
+  })
+)
+export const WebhookSampleRequestSchema = lazyZodSchema(() =>
+  z.object({
+    v: Version,
+    operationId: z.string().min(1).max(200)
+  })
+)
+export const WebhookRunIdSchema = lazyZodSchema(() => z.string().min(1).max(200))
 // One start grant per call, bound to its run.
-export const WebhookCallStartRequestSchema = z.object({ v: Version, runId: WebhookRunIdSchema })
+export const WebhookCallStartRequestSchema = lazyZodSchema(() =>
+  z.object({ v: Version, runId: WebhookRunIdSchema })
+)
 
 // Each machine call: its method, its route and the body it sends. GETs and DELETE send none.
 export const WEBHOOK_OPERATIONS = {
@@ -101,7 +114,7 @@ export const WEBHOOK_OPERATIONS = {
   start: {
     method: 'POST',
     route: 'start',
-    request: WebhookCallStartRequestSchema.partial({ runId: true })
+    request: lazyZodSchema(() => WebhookCallStartRequestSchema.partial({ runId: true }))
   }
 } as const satisfies Record<
   string,
@@ -113,52 +126,64 @@ export const WEBHOOK_OPERATIONS = {
 >
 
 /** A hook as every route answering one returns it; never a key. */
-export const WebhookViewSchema = z.object({
-  hookId: HookId,
-  automationId: z.string().min(1),
-  botId: z.string().min(1),
-  state: z.enum(['pending', 'live', 'paused', 'orphaned']),
-  epoch: z.number().int().nonnegative(),
-  // Always 1, as hooks never move host; older Orca requires it.
-  hostGen: z.number().int().nonnegative(),
-  // Raised on every rotation, so a card holding an older key knows it changed.
-  keyGeneration: z.number().int().nonnegative(),
-  // Without the key.
-  url: z.string().url(),
-  adapter: z.enum(WEBHOOK_ADAPTERS).nullable(),
-  // When the overlapping previous key stops working; null when there is none.
-  previousKeyExpiresAt: z.number().nullable(),
-  lastCall: z
-    .object({ at: z.number(), state: z.enum(WEBHOOK_CALL_STATES), signatureValid: z.boolean() })
-    .nullable(),
-  // Calls admitted but not yet started on the host: what a stop-now rotation would cancel.
-  pendingCalls: z.number().int().nonnegative()
-})
-export const WebhookListSchema = z.object({ hooks: z.array(WebhookViewSchema) })
-
-export const WebhookCallRowSchema = z.discriminatedUnion('kind', [
+export const WebhookViewSchema = lazyZodSchema(() =>
   z.object({
-    kind: z.literal('call'),
-    callId: CallId,
-    receivedAt: z.number(),
-    state: z.enum(WEBHOOK_CALL_STATES),
-    sample: z.literal(true).optional(),
-    runId: z.string().optional(),
-    reason: z.string().optional()
-  }),
-  // Refused, over-budget and duplicate requests of one minute, counted together.
-  z.object({
-    kind: z.enum(['refused', 'over_budget', 'duplicate']),
-    minute: z.number(),
-    count: z.number().int().positive()
+    hookId: HookId,
+    automationId: z.string().min(1),
+    botId: z.string().min(1),
+    state: z.enum(['pending', 'live', 'paused', 'orphaned']),
+    epoch: z.number().int().nonnegative(),
+    // Always 1, as hooks never move host; older Orca requires it.
+    hostGen: z.number().int().nonnegative(),
+    // Raised on every rotation, so a card holding an older key knows it changed.
+    keyGeneration: z.number().int().nonnegative(),
+    // Without the key.
+    url: z.string().url(),
+    adapter: z.enum(WEBHOOK_ADAPTERS).nullable(),
+    // When the overlapping previous key stops working; null when there is none.
+    previousKeyExpiresAt: z.number().nullable(),
+    lastCall: z
+      .object({ at: z.number(), state: z.enum(WEBHOOK_CALL_STATES), signatureValid: z.boolean() })
+      .nullable(),
+    // Calls admitted but not yet started on the host: what a stop-now rotation would cancel.
+    pendingCalls: z.number().int().nonnegative()
   })
-])
-export const WebhookCallsSchema = z.object({ calls: z.array(WebhookCallRowSchema) })
-export const WebhookRevealedSchema = z.object({ key: z.string().min(1) })
-export const WebhookRotatedSchema = z.object({ cancelledCalls: z.number().int().nonnegative() })
+)
+export const WebhookListSchema = lazyZodSchema(() =>
+  z.object({ hooks: z.array(WebhookViewSchema) })
+)
+
+export const WebhookCallRowSchema = lazyZodSchema(() =>
+  z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('call'),
+      callId: CallId,
+      receivedAt: z.number(),
+      state: z.enum(WEBHOOK_CALL_STATES),
+      sample: z.literal(true).optional(),
+      runId: z.string().optional(),
+      reason: z.string().optional()
+    }),
+    // Refused, over-budget and duplicate requests of one minute, counted together.
+    z.object({
+      kind: z.enum(['refused', 'over_budget', 'duplicate']),
+      minute: z.number(),
+      count: z.number().int().positive()
+    })
+  ])
+)
+export const WebhookCallsSchema = lazyZodSchema(() =>
+  z.object({ calls: z.array(WebhookCallRowSchema) })
+)
+export const WebhookRevealedSchema = lazyZodSchema(() => z.object({ key: z.string().min(1) }))
+export const WebhookRotatedSchema = lazyZodSchema(() =>
+  z.object({ cancelledCalls: z.number().int().nonnegative() })
+)
 // Only a secret Orca generates comes back, for the owner to paste into the sender.
-export const WebhookSecretSetSchema = z.object({ secret: z.string().min(1).optional() })
-export const WebhookSampleSentSchema = z.object({ callId: CallId })
+export const WebhookSecretSetSchema = lazyZodSchema(() =>
+  z.object({ secret: z.string().min(1).optional() })
+)
+export const WebhookSampleSentSchema = lazyZodSchema(() => z.object({ callId: CallId }))
 
 export type WebhookView = z.infer<typeof WebhookViewSchema>
 export type WebhookCallRow = z.infer<typeof WebhookCallRowSchema>

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 // The wake channel: a socket that only says "poll now". A machine lists this feature in its hello;
 // only then may the hello answer carry a `wake` offer. Without an offer the machine long-polls.
@@ -29,24 +30,30 @@ const isLoopbackHost = (host: string) =>
   host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
 
 // wss only; plain ws only to loopback, for local runs.
-const WakeUrlSchema = z
-  .url()
-  .max(2048)
-  .refine((value) => {
-    const url = URL.parse(value)
-    return url?.protocol === 'wss:' || (url?.protocol === 'ws:' && isLoopbackHost(url.hostname))
-  })
+const WakeUrlSchema = lazyZodSchema(() =>
+  z
+    .url()
+    .max(2048)
+    .refine((value) => {
+      const url = URL.parse(value)
+      return url?.protocol === 'wss:' || (url?.protocol === 'ws:' && isLoopbackHost(url.hostname))
+    })
+)
 
-export const ConnectorWakeOfferSchema = z.object({
-  wakeUrl: WakeUrlSchema,
-  // Idle safety poll interval; the machine adds its own jitter. Capped so a lost wake is still
-  // picked up before a delivery's 5-minute ttl.
-  safetyPollMs: z.number().int().min(30_000).max(240_000)
-})
+export const ConnectorWakeOfferSchema = lazyZodSchema(() =>
+  z.object({
+    wakeUrl: WakeUrlSchema,
+    // Idle safety poll interval; the machine adds its own jitter. Capped so a lost wake is still
+    // picked up before a delivery's 5-minute ttl.
+    safetyPollMs: z.number().int().min(30_000).max(240_000)
+  })
+)
 
 // A hello answer's offer, read leniently: one this machine can't read is dropped, so it long-polls
 // instead of failing the hello.
-export const ConnectorHelloWakeOfferSchema = ConnectorWakeOfferSchema.optional().catch(undefined)
+export const ConnectorHelloWakeOfferSchema = lazyZodSchema(() =>
+  ConnectorWakeOfferSchema.optional().catch(undefined)
+)
 
 // Close codes of the wake socket (relay values where the meaning matches). Before the upgrade the
 // server may also answer 401 (bad token, as BAD_TOKEN) or 503 + Retry-After (no key set).
@@ -90,31 +97,37 @@ export const CONNECTOR_WAKE_ADMIN_MAX_HOSTS = 500
 export const CONNECTOR_WAKE_ADMIN_BODY_MAX_BYTES = 256 * 1024
 
 // A connector host id: the token's `${sub}:${mid}`; mid's alphabet has no ':'.
-export const ConnectorWakeHostIdSchema = z
-  .string()
-  .max(256)
-  .regex(/^[^:].*:[A-Za-z0-9_-]{16,64}$/)
+export const ConnectorWakeHostIdSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .max(256)
+    .regex(/^[^:].*:[A-Za-z0-9_-]{16,64}$/)
+)
 
 // Without a kind the hosts get the plain wake frame.
-export const ConnectorWakeKindSchema = z.enum(['shares_changed'])
+export const ConnectorWakeKindSchema = lazyZodSchema(() => z.enum(['shares_changed']))
 
-export const ConnectorWakeAdminRequestSchema = z
-  .object({
-    hosts: z.array(ConnectorWakeHostIdSchema).min(1).max(CONNECTOR_WAKE_ADMIN_MAX_HOSTS),
-    kind: ConnectorWakeKindSchema.optional()
-  })
-  .strict()
+export const ConnectorWakeAdminRequestSchema = lazyZodSchema(() =>
+  z
+    .object({
+      hosts: z.array(ConnectorWakeHostIdSchema).min(1).max(CONNECTOR_WAKE_ADMIN_MAX_HOSTS),
+      kind: ConnectorWakeKindSchema.optional()
+    })
+    .strict()
+)
 
 export function connectorWakeFrame(kind: ConnectorWakeKind | undefined): string {
   return kind === 'shares_changed' ? CONNECTOR_SHARES_CHANGED_FRAME : CONNECTOR_WAKE_FRAME
 }
 
 // Counts only, never host ids.
-export const ConnectorWakeAdminResponseSchema = z.object({
-  delivered: z.number().int().nonnegative(),
-  noSocket: z.number().int().nonnegative(),
-  error: z.number().int().nonnegative()
-})
+export const ConnectorWakeAdminResponseSchema = lazyZodSchema(() =>
+  z.object({
+    delivered: z.number().int().nonnegative(),
+    noSocket: z.number().int().nonnegative(),
+    error: z.number().int().nonnegative()
+  })
+)
 
 export type ConnectorWakeOffer = z.infer<typeof ConnectorWakeOfferSchema>
 export type ConnectorWakeKind = z.infer<typeof ConnectorWakeKindSchema>

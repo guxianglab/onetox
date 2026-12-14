@@ -10,19 +10,22 @@ import {
   randomBytes
 } from 'node:crypto'
 import { z } from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { CONNECT_LOGIN_KEY_PATTERN } from './connect-messages'
 
 // A Linear connect hands the person's own login to the Mac that started it, sealed to a key only
 // that Mac holds: the cloud keeps ciphertext it can't open, and only until the trip is redeemed.
 
-export const ConnectLoginSchema = z.object({
-  accessToken: z.string().min(1),
-  refreshToken: z.string().min(1),
-  // Epoch ms.
-  expiresAt: z.number().positive(),
-  // The app the login was issued to; a PKCE login refreshes with it alone.
-  clientId: z.string().min(1)
-})
+export const ConnectLoginSchema = lazyZodSchema(() =>
+  z.object({
+    accessToken: z.string().min(1),
+    refreshToken: z.string().min(1),
+    // Epoch ms.
+    expiresAt: z.number().positive(),
+    // The app the login was issued to; a PKCE login refreshes with it alone.
+    clientId: z.string().min(1)
+  })
+)
 export type ConnectLogin = z.infer<typeof ConnectLoginSchema>
 
 const INFO = Buffer.from('orca connect login v1')
