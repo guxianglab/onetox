@@ -65,7 +65,7 @@ describe('a card that names its agent', () => {
     )
     expect(withCatalogModel).toMatchObject({
       text: 'GPT 5.6 Sol High',
-      label: 'Runs on OPENCODE 2 · GPT 5.6 Sol High'
+      label: 'Runs on OPENCODE2 · GPT 5.6 Sol High'
     })
     const withEffortOnly = botCreateOfferAgent(
       { agent: 'opencode', launch: { options: { effort: 'medium' } } },
@@ -91,9 +91,9 @@ describe('a card that names its agent', () => {
     expect(runs).toMatchObject({
       agent: 'opencode2',
       create: 'unavailable',
-      label: 'Asks for OPENCODE 2'
+      label: 'Asks for OPENCODE2'
     })
-    expect(runs?.warning).toBe('Asks for OPENCODE 2 · Not installed. Edit to pick an agent.')
+    expect(runs?.warning).toBe('Asks for OPENCODE2 · Not installed. Edit to pick an agent.')
     expect(
       botCreateOfferAgent(offer('opencode2').proposal, proposer, { kind: 'checking' }, label, say)
         ?.create
@@ -129,8 +129,8 @@ describe('a card that names no agent', () => {
         agent: 'opencode2',
         requested: false,
         create: 'ready',
-        label: 'Runs on OPENCODE 2, like Builder',
-        text: 'OPENCODE 2',
+        label: 'Runs on OPENCODE2, like Builder',
+        text: 'OPENCODE2',
         warning: null
       }
     )

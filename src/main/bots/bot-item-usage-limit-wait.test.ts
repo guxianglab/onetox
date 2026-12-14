@@ -34,7 +34,7 @@ function summary(
   return {
     sessionId,
     workspaceId: 'shared-worktree',
-    agent: 'claude',
+    agent: 'opencode2',
     status: null,
     latestPrompt: '',
     updatedAt,
@@ -147,7 +147,7 @@ describe('usage-limit Waiting', () => {
 
       const moves = store.events(uid, 0, 10).filter((event) => event.kind === 'status')
       expect(moves.map((event) => event.data.note)).toEqual(
-        stopped ? [expect.stringMatching(/^Claude continues /)] : []
+        stopped ? [expect.stringMatching(/^OpenCode 2 continues /)] : []
       )
       expect(store.get(uid)?.status).toBe(stopped ? 'waiting' : 'working')
     }
@@ -169,7 +169,7 @@ describe('usage-limit Waiting', () => {
       NOW
     )
     await waits.settled()
-    expect(note()).toMatch(/^Claude usage resets /)
+    expect(note()).toMatch(/^OpenCode 2 usage resets /)
   })
 
   it('says when Orca really continues, its continueAt', async () => {
@@ -189,7 +189,7 @@ describe('usage-limit Waiting', () => {
       hour: 'numeric',
       minute: '2-digit'
     }).format(new Date(continueAt))
-    expect(note()).toBe(`Claude continues ${when}`)
+    expect(note()).toBe(`OpenCode 2 continues ${when}`)
   })
 
   it('goes back to In progress once a reset with no continue passes, on the next tick', async () => {
