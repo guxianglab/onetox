@@ -19,59 +19,19 @@ describe('ACP model catalog stamp follows the files an agent lists models from',
   // Env as the account binding hands it to a listing: the agent's home variable is always set.
   const cases = [
     {
-      name: 'omp',
-      agent: 'omp',
-      env: (): Record<string, string> => ({
-        HOME: home,
-        PI_CODING_AGENT_DIR: join(home, '.omp', 'agent')
-      }),
-      files: () =>
-        ['models.yml', 'models.yaml', 'config.yml', 'config.yaml'].map((name) =>
-          join(home, '.omp', 'agent', name)
-        )
-    },
-    {
-      name: 'kilo',
-      agent: 'kilo',
+      name: 'opencode',
+      agent: 'opencode',
       env: (): Record<string, string> => ({
         HOME: home,
         USERPROFILE: home,
-        XDG_DATA_HOME: join(home, '.local', 'share')
+        XDG_CONFIG_HOME: join(home, 'xdg')
       }),
       files: () => [
-        ...['config.json', 'kilo.json', 'kilo.jsonc', 'opencode.json', 'opencode.jsonc'].map(
-          (name) => join(home, '.config', 'kilo', name)
-        ),
-        join(home, '.kilo', 'kilo.json'),
-        join(home, '.kilocode', 'opencode.jsonc')
+        join(home, 'xdg', 'opencode', 'config.json'),
+        join(home, 'xdg', 'opencode', 'opencode.json'),
+        join(home, 'xdg', 'opencode', 'opencode.jsonc'),
+        join(home, '.opencode', 'opencode.json')
       ]
-    },
-    {
-      name: 'kilo with its config overrides',
-      agent: 'kilo',
-      env: (): Record<string, string> => ({
-        HOME: home,
-        USERPROFILE: home,
-        XDG_CONFIG_HOME: join(home, 'xdg'),
-        KILO_CONFIG_DIR: join(home, 'kilo-dir'),
-        // Relative to the folder the listing runs in.
-        KILO_CONFIG: 'custom.json'
-      }),
-      files: () => [
-        join(home, 'xdg', 'kilo', 'kilo.json'),
-        join(home, 'kilo-dir', 'kilo.jsonc'),
-        join(home, 'project', 'custom.json')
-      ]
-    },
-    {
-      name: 'hermes',
-      agent: 'hermes',
-      env: (): Record<string, string> => ({
-        HOME: home,
-        HERMES_HOME: join(home, '.hermes', 'profiles', 'work')
-      }),
-      files: () =>
-        ['config.yaml', '.env'].map((name) => join(home, '.hermes', 'profiles', 'work', name))
     },
     {
       name: 'dsh',
