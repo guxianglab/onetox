@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type SyncDatabase from '../../../sqlite/sync-database'
 import { openCodeTranscriptPageLimit } from '../../../../shared/agent-session/lifecycle/provider-handles/opencode-transcript-page-limit'
-import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-helpers'
+import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-probes'
 import { asRecord } from '../../transcript-decoding/session-record-fields'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../transcript-decoding/session-json-object'

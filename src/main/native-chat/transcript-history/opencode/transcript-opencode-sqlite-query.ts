@@ -5,7 +5,7 @@ import {
 } from './transcript-opencode2-sqlite'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { openCodeTranscriptPageLimit } from '../../../../shared/agent-session/lifecycle/provider-handles/opencode-transcript-page-limit'
-import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-helpers'
+import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-probes'
 import { asRecord } from '../../transcript-decoding/session-record-fields'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../transcript-decoding/session-json-object'

@@ -1,5 +1,5 @@
 import type SyncDatabase from '../../../sqlite/sync-database'
-import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-helpers'
+import { columnExists, tableExists } from '../../opencode-reader/sqlite/schema-probes'
 import { parseJsonObject } from '../../transcript-decoding/session-json-object'
 import { asRecord } from '../../transcript-decoding/session-record-fields'
 
