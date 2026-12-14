@@ -546,9 +546,11 @@ describe('removeDaemonHostTree', () => {
 })
 
 // Age beyond the publication window so quarantine sees a settled corrupt record.
+// A fixed timestamp (not the wall clock) keeps the run deterministic; it is always
+// older than the few-minutes quarantine floor.
+const AGED_RECORD_TIME = new Date('2026-01-01T00:00:00.000Z')
 function ageRecordPastQuarantineFloor(recordPath: string): void {
-  const aged = new Date(Date.now() - 5 * 60_000)
-  utimesSync(recordPath, aged, aged)
+  utimesSync(recordPath, AGED_RECORD_TIME, AGED_RECORD_TIME)
 }
 
 describe('pruneOldDaemonHosts', () => {
