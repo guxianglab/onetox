@@ -37,7 +37,6 @@ import { isSlashCommandDraft } from '../../../../../../shared/native-chat/input/
 import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
 import type { NativeChatSendClassification } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
 import type { NativeChatSendLifecycle } from '../../session/terminal/send/use-native-chat-send-lifecycle'
-import type { NativeChatPtySessionOptionsSurface } from '../../../../../../shared/native-chat/input/session-options/native-chat-pty-session-options'
 import type { NativeChatOptimisticSendOutcome } from '../../session/terminal/delivery/native-chat-optimistic-send-outcome'
 
 /** How a terminal chat delivers a send: slash-like text alone is typed as a command; anything with images is a message. */
@@ -54,7 +53,6 @@ export function useNativeChatPtyComposerSend(args: {
   draftScopeKey: string
   imageAttachments: readonly { path: string }[]
   disabled: boolean
-  isDispatchingSessionOption: boolean
   launchDraft?: NativeChatLaunchDraft | null
   launchDraftResolved: boolean
   readTerminalDraft?: () => string | null
@@ -65,7 +63,6 @@ export function useNativeChatPtyComposerSend(args: {
   onSlashCommand?: (command: string, output?: string) => void
   onCommandSent?: (command: string, delivery: NativeChatSendHandle) => void
   onSubmitted?: () => void
-  sessionOptionsSurface: NativeChatPtySessionOptionsSurface | null
   terminalTabId: string
   trackPendingSend: NativeChatSendLifecycle['trackPendingSend']
   setDraft: (value: string) => void
@@ -81,10 +78,6 @@ export function useNativeChatPtyComposerSend(args: {
         retry?.imagePaths ??
         (retry ? [] : args.imageAttachments.map((attachment) => attachment.path))
       if ((text.trim() === '' && imagePaths.length === 0) || args.disabled) {
-        return false
-      }
-      // Why: keep option-command and prompt writes from interleaving on the PTY input line.
-      if (args.isDispatchingSessionOption) {
         return false
       }
       const target = args.resolveTarget()
@@ -162,7 +155,6 @@ export function useNativeChatPtyComposerSend(args: {
         }
         if (classification === 'command') {
           args.onSlashCommand?.(text.trim())
-          args.sessionOptionsSurface?.recordOutgoingCommand(text.trim())
           if (pendingHandle) {
             args.onCommandSent?.(text.trim(), pendingHandle)
           }
