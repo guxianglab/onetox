@@ -71,7 +71,7 @@ const visibleLabels = (): (string | null)[] =>
   screen.getAllByRole('radio').map((el) => el.textContent)
 
 it('keeps the same visible categories when a wide label is picked from More', async () => {
-  layChips(() => 530)
+  layChips(() => 460)
   render(<Filters categories={['coding', 'docs', 'mail']} />)
   expect(visibleLabels()).toEqual(['All', 'Coding', 'More', 'Custom'])
 
@@ -84,7 +84,7 @@ it('keeps the same visible categories when a wide label is picked from More', as
 })
 
 it('hands focus to a focused More option’s chip when widening unfolds only that category', async () => {
-  let width = 530
+  let width = 400
   const resize = layChips(() => width)
   render(<Filters categories={['coding', 'docs', 'mail', 'sales']} />)
   expect(visibleLabels()).toEqual(['All', 'Coding', 'More', 'Custom'])

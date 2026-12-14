@@ -48,8 +48,13 @@ export type BotConnectorFacts<Tool extends AppTool> = {
 
 type ConnectorBot = Pick<Bot, 'larkApps'>
 
+// URL servers other than Composio's own session router: the retired integration's servers stay in
+// old tools files but are not the bot's app rows.
 export function isBotAppTool(tool: AppTool): boolean {
-  return isBotUrlTool(tool)
+  return (
+    isBotUrlTool(tool) &&
+    !/^https:\/\/backend\.composio\.dev\/tool_router\/([\w-]+)\/mcp$/.test(tool.detail)
+  )
 }
 
 /** Saved values go through Orca's relay, so neither Orca nor its agent's CLI signs in. */
