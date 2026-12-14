@@ -1,16 +1,13 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { AutomationsPageBreadcrumb } from '../AutomationsPageBreadcrumb'
-import { AutomationsPageFrame } from '../AutomationsPageFrame'
+import { AutomationsPageFrame, COMPACT_HEADER_WIDTH_PX } from '../AutomationsPageFrame'
 import { makeAutomation } from '../automations-page-fixtures'
-import {
-  AutomationDetailActions,
-  COPY_URL_COMPACT_HEADER_WIDTH_PX
-} from './AutomationDetailActions'
+import { AutomationDetailActions } from './AutomationDetailActions'
 
-const automation = makeAutomation({ name: 'Failed payment follow-up from the billing webhook' })
+const automation = makeAutomation({ name: 'Failed payment follow-up from the billing watcher' })
 const noop = (): void => {}
 
-// The detail page's header for an automation a webhook starts: Copy URL beside Pause and Edit.
+// The detail page's header: Pause and Edit beside Run Now, folding into the menu when narrow.
 function Header(): React.JSX.Element {
   return (
     <div className="bg-background text-foreground">
@@ -23,7 +20,7 @@ function Header(): React.JSX.Element {
             ]}
           />
         }
-        compactBelowPx={COPY_URL_COMPACT_HEADER_WIDTH_PX}
+        compactBelowPx={COMPACT_HEADER_WIDTH_PX}
         actions={({ compact }) => (
           <AutomationDetailActions
             automation={automation}
@@ -34,7 +31,6 @@ function Header(): React.JSX.Element {
             onEdit={noop}
             onToggle={noop}
             onDelete={noop}
-            onCopyUrl={noop}
           />
         )}
       >

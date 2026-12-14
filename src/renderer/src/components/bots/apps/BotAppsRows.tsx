@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link2, Plus, Webhook } from 'lucide-react'
+import { Link2, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { BotAppLogo, BotAppRow, BotAppRowButton } from './BotAppRow'
@@ -25,10 +25,10 @@ export function ManageButton({
   )
 }
 
-/** Add apps' own entries: an app by URL, and Webhooks. */
-export type CustomApp = { id: 'url' | 'webhooks'; name: string; line: string; added: boolean }
+/** Add apps' own entries: an app by URL. */
+export type CustomApp = { id: 'url'; name: string; line: string; added: boolean }
 
-export function useCustomApps(webhooks: 'off' | 'available' | 'added'): CustomApp[] {
+export function useCustomApps(): CustomApp[] {
   const t = useTranslate()
   return [
     {
@@ -36,17 +36,7 @@ export function useCustomApps(webhooks: 'off' | 'available' | 'added'): CustomAp
       name: t('bots.apps.addByUrl', 'Add by URL'),
       line: t('bots.apps.custom.rowLine', 'Any MCP server'),
       added: false
-    },
-    ...(webhooks === 'off'
-      ? []
-      : [
-          {
-            id: 'webhooks' as const,
-            name: t('bots.webhooks.name', 'Webhooks'),
-            line: t('bots.apps.webhooks.line', 'Events from any tool or script'),
-            added: webhooks === 'added'
-          }
-        ])
+    }
   ]
 }
 
@@ -62,32 +52,19 @@ export function CustomAppRow({
   const t = useTranslate()
   return (
     <BotAppRow
-      logo={
-        app.id === 'url' ? (
-          <BotAppLogo plain icon={<Link2 className="size-5" />} size="catalog" />
-        ) : (
-          <BotAppLogo icon={<Webhook className="size-5" />} size="catalog" />
-        )
-      }
+      logo={<BotAppLogo plain icon={<Link2 className="size-5" />} size="catalog" />}
       added={app.added}
       name={app.name}
       line={app.line}
       action={
         app.added ? (
           <ManageButton name={app.name} onClick={onManage} />
-        ) : app.id === 'url' ? (
+        ) : (
           <BotAppRowButton
             aria-label={t('bots.apps.custom.title', 'Add an app by URL')}
             onClick={() => onOpen('url')}
           >
             {t('bots.apps.add', 'Add')}
-          </BotAppRowButton>
-        ) : (
-          <BotAppRowButton
-            aria-label={t('bots.apps.setUpNamed', 'Set up {{name}}', { name: app.name })}
-            onClick={() => onOpen('webhooks')}
-          >
-            {t('bots.apps.setUp', 'Set up')}
           </BotAppRowButton>
         )
       }

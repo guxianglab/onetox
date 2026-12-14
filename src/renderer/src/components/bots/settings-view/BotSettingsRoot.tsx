@@ -36,7 +36,6 @@ import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bo
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
 import { BotPictureButton } from '../BotPictureButton'
-import { useBotConnectorState } from '../bot-connectors'
 import { botAgentLabel } from '../bot-presentation'
 import {
   countValue,
@@ -65,12 +64,12 @@ function BotSettingsSwitch(props: React.ComponentProps<typeof Switch>): React.JS
 }
 
 function useAccessValues(bot: Bot): { connectors: string; whoCanAsk: string } {
-  const state = useBotConnectorState(bot)
   const requests = useAccessRequests().filter(
     (request) => request.botId === bot.id && request.hostId === bot.hostId
   ).length
   return {
-    connectors: countValue(state.catalog.filter(state.added).length),
+    // Local webhooks are retired; no connector links an account any more.
+    connectors: countValue(0),
     // No connector links people any more; the requests still wait on the owner.
     whoCanAsk: whoCanAskValue(0, requests)
   }
