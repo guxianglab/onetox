@@ -171,7 +171,7 @@ describe('a Home Chat for each person', () => {
         kind: 'commit-provider-switch',
         commit: {
           provider,
-          accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/tmp/claude' },
+          accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
           now: 1
         }
       })
@@ -186,7 +186,6 @@ describe('a Home Chat for each person', () => {
             expectedRuntimeFence: null,
             payloadFingerprint: ''
           },
-          providerHandle: { kind: 'codex', threadId: `thread-${sessionId}` },
           // In the agent's home, as its chats are.
           location: { ...HOST_TEST_LOCATION, workspaceId: 'folder:home', workspaceKind: 'folder' }
         })
