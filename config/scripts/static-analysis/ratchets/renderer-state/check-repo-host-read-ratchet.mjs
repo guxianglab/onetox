@@ -24,6 +24,10 @@ export const RESOLVER_FILES = new Map([
   [
     'src/main/ipc/worktrees/listing/worktree-host-ownership.ts',
     'ownership evidence must see a contradictory row as contradictory'
+  ],
+  [
+    'src/main/workspaces/removal/retirement/worktree-retirement-namespace.ts',
+    'retirement namespaces decode the removed `ssh:` spellings in place so recorded namespaces keep matching'
   ]
 ])
 

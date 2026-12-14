@@ -1,6 +1,5 @@
 // Export and subtraction must share repo/folder host attribution or migrated rows can remain behind.
 import {
-  parseExecutionHostId,
   parseSshExecutionHostTargetId
 } from '../../../../../shared/execution-host/execution-host'
 import {
@@ -27,28 +26,22 @@ function matchesOrcadTarget(
  * dial target. getRepoExecutionHostId no longer yields those spellings (the host variant is
  * removed, fail-closed), so the source-scope matchers decode them in place.
  */
-function getLegacySshRepoTargetId(repo: Repo): string | null {
-  const explicit = repo.executionHostId?.trim()
-  if (explicit) {
-    const legacyTargetId = parseSshExecutionHostTargetId(explicit)
-    if (legacyTargetId !== null) {
-      return legacyTargetId
-    }
-    // A parsable `local`/`runtime:` explicit id never fell through to the connectionId mapping;
-    // an unparsable one did, exactly like the removed reader.
-    if (parseExecutionHostId(explicit) !== null) {
-      return null
-    }
-  }
-  return repo.connectionId?.trim() || null
-}
-
 function repoMatchesOrcadTargets(repo: Repo, targets: string | ReadonlySet<string>): boolean {
-  if (matchesOrcadTarget(repo.connectionId, targets)) {
+  const rawConnectionId = repo.connectionId
+  if (matchesOrcadTarget(rawConnectionId, targets)) {
     return true
   }
-  const legacyTargetId = getLegacySshRepoTargetId(repo)
-  return legacyTargetId !== null && matchesOrcadTarget(legacyTargetId, targets)
+  const explicit = repo.executionHostId?.trim()
+  if (!explicit) {
+    return false
+  }
+  const legacyTargetId = parseSshExecutionHostTargetId(explicit)
+  if (legacyTargetId !== null) {
+    return matchesOrcadTarget(legacyTargetId, targets)
+  }
+  // A parsable `local`/`runtime:` explicit id never fell through to the connectionId mapping;
+  // an unparsable one did, and that fall-through is the raw match already tried above.
+  return false
 }
 
 export function repoBelongsToOrcadSource(repo: Repo, targetId: string): boolean {

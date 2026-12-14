@@ -1,5 +1,6 @@
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import {
+  getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
   toSshExecutionHostId,
@@ -126,16 +127,12 @@ export function getGitHubPRCacheKeyCandidates(
   repo: { path: string; id: string; connectionId?: string | null; executionHostId?: string | null },
   branch: string
 ): string[] {
+  // Scope by the row's resolved execution owner: same buckets as the host scope the raw pair
+  // produced, with a removed-target legacy row landing in the fail-closed unresolved-owner one.
+  const hostId = getRepoExecutionHostId(repo)
+  const scope = hostId === LOCAL_EXECUTION_HOST_ID ? null : hostId
   return [
-    getGitHubPRCacheKey(
-      repo.path,
-      repo.id,
-      branch,
-      null,
-      repo.connectionId,
-      repo.executionHostId,
-      true
-    ),
+    composeRepoCacheKey(scope, repo.id, branch),
     getLegacyGitHubPRCacheKey(repo.path, repo.id, branch),
     getLegacyGitHubPRCacheKey(repo.path, undefined, branch)
   ]
