@@ -217,7 +217,8 @@ export async function runCliMain(
           (typeof hostFlag === 'string' && hostFlag.startsWith('runtime:')) ||
           Boolean(process.env.ORCA_ENVIRONMENT?.trim() || process.env.ORCA_PAIRING_CODE?.trim())),
       remoteServer: describeRemoteServerSelection(parsed.flags),
-      conciseOrchestration: parsed.commandPath[0] === 'orchestration' && !parsed.flags.has('full')
+      conciseOrchestration: parsed.commandPath[0] === 'orchestration' && !parsed.flags.has('full'),
+      stdoutReservedForReadiness: parsed.commandPath[0] === 'serve'
     })
     process.exitCode = cliErrorExitCode(error, parsed.commandPath)
   }

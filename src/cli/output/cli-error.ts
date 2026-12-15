@@ -145,15 +145,20 @@ export function reportCliError(error: unknown, json: boolean, context: CliErrorC
   const concise = context.conciseOrchestration
   if (json) {
     const response = cliErrorJsonResponse(error, context, selector)
-    console.log(
-      concise
-        ? JSON.stringify({ ok: false, error: response.error })
-        : JSON_LINES_COMMANDS.has(context.commandPath?.join(' ') ?? '')
-          ? JSON.stringify(response)
-          : JSON.stringify(response, null, 2)
-    )
-    if (concise) {
-      console.error(formatOrchestrationErrorLine(response.error.code, response.error.message))
+    if (context.stdoutReservedForReadiness) {
+      // Serve's stdout is the readiness API: keep every failure off it, as one stderr JSON line.
+      console.error(JSON.stringify(response))
+    } else {
+      console.log(
+        concise
+          ? JSON.stringify({ ok: false, error: response.error })
+          : JSON_LINES_COMMANDS.has(context.commandPath?.join(' ') ?? '')
+            ? JSON.stringify(response)
+            : JSON.stringify(response, null, 2)
+      )
+      if (concise) {
+        console.error(formatOrchestrationErrorLine(response.error.code, response.error.message))
+      }
     }
   } else if (concise) {
     // Recovery detail goes to stdout so stderr stays the one-line failure.
