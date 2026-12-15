@@ -93,13 +93,16 @@ afterEach(() => {
 
 describe('orca bot create --offer --agent', () => {
   it('sends the agent to a host that keeps it on the card', async () => {
-    const { sent, failure } = await offerOn([BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY], 'claude')
+    const { sent, failure } = await offerOn(
+      [BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY],
+      'opencode2'
+    )
     expect(failure).toBeNull()
-    expect(sent).toEqual([expect.objectContaining({ agent: 'claude', name: 'Design critic' })])
+    expect(sent).toEqual([expect.objectContaining({ agent: 'opencode2', name: 'Design critic' })])
   })
 
   it('sends nothing to an older host, which would drop the agent and make the card on the caller’s', async () => {
-    const { sent, failure } = await offerOn([], 'claude')
+    const { sent, failure } = await offerOn([], 'opencode2')
     expect(sent).toEqual([])
     expect(failure).toMatchObject({ code: 'incompatible_runtime' })
   })
@@ -109,7 +112,7 @@ describe('orca bot create --offer --agent', () => {
     expect(sent).toEqual([])
     expect(failure).toMatchObject({
       code: 'invalid_argument',
-      message: expect.stringMatching(/^--agent is one of: claude, codex/)
+      message: expect.stringMatching(/^--agent is one of: opencode/)
     })
   })
 })
@@ -135,16 +138,16 @@ describe('orca bot create --offer --model and --effort', () => {
     ])
   })
 
-  it('uses the Pi provider/id validation from the shared launch helper', async () => {
+  it('uses the shared launch helper to refuse an invalid model before sending', async () => {
     const { sent, failure } = await offerOn(
       [BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY, BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY],
-      'pi',
-      [['model', 'gpt-5.4']]
+      'opencode2',
+      [['model', 'bad\0model']]
     )
     expect(sent).toEqual([])
     expect(failure).toMatchObject({
       code: 'invalid_argument',
-      message: expect.stringContaining('needs a provider/id model')
+      message: expect.stringContaining('Invalid launch choice')
     })
   })
 })

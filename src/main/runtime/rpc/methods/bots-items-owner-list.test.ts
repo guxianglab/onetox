@@ -19,7 +19,9 @@ const BOT: Bot = makeTestBot({
   id: 'bot-1',
   shares: [
     share('acct-a', 'Alice Park', 'a@example.com'),
-    share('acct-d', 'Dana Reyes', 'd@example.com')
+    share('acct-d', 'Dana Reyes', 'd@example.com'),
+    share('acct-dana', 'Dana Park', 'dana@example.com'),
+    share('acct-quinn', '   ', 'quinn@example.com')
   ]
 })
 
@@ -167,59 +169,27 @@ it("writes the owner's own panel actions as the owner, naming no teammate", () =
   })
 })
 
-it('attributes paired-host teammate writes in ownerActor, Activity, and mail while keeping the host owner as You / Your owner', () => {
-  const claims = new Map<string, { id: string; name?: string }>([
-    ['dev-dana', { id: 'acct-dana', name: 'Dana Park' }],
-    ['dev-sam', { id: 'acct-sam', name: 'Sam Rivera' }]
-  ])
-  const makeCtx = (
-    deviceId: string,
-    hostAccountId: string | null,
-    extra: Partial<RpcContext> = {}
-  ): RpcContext =>
+it('attributes teammate writes in ownerActor, Activity, and mail while keeping the host owner as You / Your owner', () => {
+  const makeCtx = (accountId: string, extra: Partial<RpcContext> = {}): RpcContext =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownerActor reads only caller, callerScope, clientKind, deviceSelf, pairedDeviceId, and these runtime hooks
     ({
-      caller: { kind: 'paired-device', deviceId },
-      pairedDeviceId: deviceId,
+      caller: { kind: 'desktop' },
+      callerScope: { kind: 'bot-share', botId: 'bot-1', accountId },
       runtime: {
-        bots: { assertEnabled: () => {}, list: () => [BOT] },
-        pairedDeviceAccount: (id: string, conn?: { id: string; name?: string } | null) =>
-          conn ?? claims.get(id) ?? null,
-        getConnectorCloud: () => ({ signedInAccount: () => hostAccountId })
+        bots: { assertEnabled: () => {}, list: () => [BOT] }
       },
       ...extra
     }) as unknown as RpcContext
 
-  const danaActor = ownerActor(makeCtx('dev-dana', 'acct-sam'))
+  const danaActor = ownerActor(makeCtx('acct-dana'))
   expect(danaActor).toEqual({
     kind: 'owner',
-    device: 'dev-dana',
     person: { accountId: 'acct-dana', name: 'Dana Park' }
-  })
-  // Owner's own paired computer stores no person.
-  const samOwnPaired = ownerActor(makeCtx('dev-sam', 'acct-sam'))
-  expect(samOwnPaired).toEqual({ kind: 'owner', device: 'dev-sam' })
-  // Signed-out host still attributes a paired computer's account.
-  expect(ownerActor(makeCtx('dev-sam', null))).toEqual({
-    kind: 'owner',
-    device: 'dev-sam',
-    person: { accountId: 'acct-sam', name: 'Sam Rivera' }
   })
   // bot-share keeps the share's authoritative name; owner-view omits person.
   expect(
     ownerActor(
-      makeCtx('dev-dana', 'acct-sam', {
-        callerScope: { kind: 'bot-share', botId: 'bot-1', accountId: 'acct-d' }
-      })
-    )
-  ).toEqual({
-    kind: 'owner',
-    device: 'dev-dana',
-    person: { accountId: 'acct-d', name: 'Dana Reyes' }
-  })
-  expect(
-    ownerActor(
-      makeCtx('dev-dana', 'acct-sam', {
+      makeCtx('acct-d', {
         callerScope: {
           kind: 'bot-share',
           botId: 'bot-1',
@@ -228,9 +198,9 @@ it('attributes paired-host teammate writes in ownerActor, Activity, and mail whi
         }
       })
     )
-  ).toEqual({ kind: 'owner', device: 'dev-dana' })
+  ).toEqual({ kind: 'owner' })
 
-  // End-to-end store -> Activity + mail attribution for paired teammate vs owner's own paired computer.
+  // End-to-end store -> Activity + mail attribution for a teammate vs the host owner.
   const store = BotItemsStore.open(':memory:')
   stores.push(store)
   const { uid } = store.add(
@@ -252,7 +222,7 @@ it('attributes paired-host teammate writes in ownerActor, Activity, and mail whi
   expect(renderedDanaMail?.body).toContain('Dana Park changed item 1 "Release checklist":')
   store.markMailSent(danaMail!.changes.map(({ event }) => event.id))
 
-  store.ownerComment(uid, 'Proceed now.', samOwnPaired)
+  store.ownerComment(uid, 'Proceed now.', { kind: 'owner' })
   const [samMail] = store.owedMail(0).mails
   const renderedSamMail = botItemChangeMail(samMail!.changes)
   expect(renderedSamMail?.subject).toBe('Your owner commented (item 1 "Release checklist")')
@@ -301,20 +271,14 @@ it('attributes paired-host teammate writes in ownerActor, Activity, and mail whi
   expect(botItemActorName(samEvent, item, t, undefined, 'acct-sam')).toBe('You')
 })
 
-it('excludes paired-computer own comments from unread while keeping them unread for the host owner', () => {
-  const claims = new Map<string, { id: string; name?: string }>([
-    ['dev-dana', { id: 'acct-dana', name: 'Dana Park' }],
-    ['dev-sam', { id: 'acct-sam', name: 'Sam Rivera' }]
-  ])
-  const pairedCtx = (deviceId: string, hostAccountId: string | null): RpcContext =>
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownerActor/itemsViewerOf read only caller, pairedDeviceId, and these runtime hooks
+it('excludes a teammate own comments from unread while keeping them unread for the host owner', () => {
+  const shareCtx = (accountId: string): RpcContext =>
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownerActor/itemsViewerOf read only caller/callerScope
     ({
-      caller: { kind: 'paired-device', deviceId },
-      pairedDeviceId: deviceId,
+      caller: { kind: 'desktop' },
+      callerScope: { kind: 'bot-share', botId: 'bot-1', accountId },
       runtime: {
-        bots: { assertEnabled: () => {}, list: () => [BOT] },
-        pairedDeviceAccount: (id: string) => claims.get(id) ?? null,
-        getConnectorCloud: () => ({ signedInAccount: () => hostAccountId })
+        bots: { assertEnabled: () => {}, list: () => [BOT] }
       }
     }) as unknown as RpcContext
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: itemsViewerOf reads only caller/callerScope
@@ -335,10 +299,10 @@ it('excludes paired-computer own comments from unread while keeping them unread 
       AGENT
     )
 
-  // Signed-in host: teammate Dana comments from her paired laptop.
+  // Teammate Dana comments from her share.
   const sharedItem = addItem('Release checklist')
-  const danaCtx = pairedCtx('dev-dana', 'acct-sam')
-  const samPairedCtx = pairedCtx('dev-sam', 'acct-sam')
+  const danaCtx = shareCtx('acct-dana')
+  const otherCtx = shareCtx('acct-d')
   const danaComment = store.ownerComment(sharedItem.uid, 'Hold deploy.', ownerActor(danaCtx))
   expect(itemsViewerOf(danaCtx)).toBe('acct-dana')
   expect(
@@ -348,25 +312,12 @@ it('excludes paired-computer own comments from unread while keeping them unread 
     store.viewRows([sharedItem.uid], false, itemsViewerOf(hostOwnerCtx)).othersLast[sharedItem.uid]
   ).toBe(danaComment.eventId)
   expect(
-    store.viewRows([sharedItem.uid], false, itemsViewerOf(samPairedCtx)).othersLast[sharedItem.uid]
+    store.viewRows([sharedItem.uid], false, itemsViewerOf(otherCtx)).othersLast[sharedItem.uid]
   ).toBe(danaComment.eventId)
-
-  // Signed-out host: solo user Sam comments from his paired laptop.
-  const soloItem = addItem('Nightly build')
-  const soloSignedOutCtx = pairedCtx('dev-sam', null)
-  store.ownerComment(soloItem.uid, 'Looks good.', ownerActor(soloSignedOutCtx))
-  expect(itemsViewerOf(soloSignedOutCtx)).toBe('acct-sam')
-  expect(
-    store.viewRows([soloItem.uid], false, itemsViewerOf(soloSignedOutCtx)).othersLast[soloItem.uid]
-  ).toBe(soloItem.eventId)
 })
 
-it('keeps the host owner unread intact when a paired teammate opens Items', async () => {
+it('keeps the host owner unread intact when a teammate opens Items', async () => {
   let savedBot: Bot = { ...BOT, itemsSeen: 1 }
-  const claims = new Map<string, { id: string; name?: string }>([
-    ['dev-dana', { id: 'acct-dana', name: 'Dana Park' }],
-    ['dev-sam', { id: 'acct-sam', name: 'Sam Rivera' }]
-  ])
   const botsPort = {
     assertEnabled: () => {},
     list: () => [savedBot],
@@ -375,16 +326,12 @@ it('keeps the host owner unread intact when a paired teammate opens Items', asyn
       return savedBot
     }
   }
-  const pairedCtx = (deviceId: string): RpcContext =>
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownerActor/itemsSeenOf/markItemsSeen read only caller, pairedDeviceId, and these runtime hooks
+  const shareCtx = (accountId: string): RpcContext =>
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownerActor/itemsSeenOf/markItemsSeen read only caller, callerScope and runtime.bots
     ({
-      caller: { kind: 'paired-device', deviceId },
-      pairedDeviceId: deviceId,
-      runtime: {
-        bots: botsPort,
-        pairedDeviceAccount: (id: string) => claims.get(id) ?? null,
-        getConnectorCloud: () => ({ signedInAccount: () => 'acct-sam' })
-      }
+      caller: { kind: 'desktop' },
+      callerScope: { kind: 'bot-share', botId: 'bot-1', accountId },
+      runtime: { bots: botsPort }
     }) as unknown as RpcContext
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: itemsSeenOf/markItemsSeen read only caller/callerScope and runtime.bots
   const hostOwnerCtx = {
@@ -405,41 +352,36 @@ it('keeps the host owner unread intact when a paired teammate opens Items', asyn
     },
     AGENT
   )
-  const danaCtx = pairedCtx('dev-dana')
-  const samPairedCtx = pairedCtx('dev-sam')
+  const danaCtx = shareCtx('acct-dana')
   const comment = store.ownerComment(created.uid, 'Hold deploy.', ownerActor(danaCtx))
 
-  // Paired teammate Dana opens Items: writes her own cursor without advancing host owner Sam's cursor.
+  // Teammate Dana opens Items: writes her own cursor without advancing the host owner's cursor.
   await markItemsSeen(danaCtx, BOT.id, comment.eventId!)
   expect(itemsSeenOf(danaCtx, savedBot)).toBe(comment.eventId)
   expect(itemsSeenOf(hostOwnerCtx, savedBot)).toBe(1)
-  expect(itemsSeenOf(samPairedCtx, savedBot)).toBe(1)
   expect(
     store.viewRows([created.uid], false, itemsViewerOf(hostOwnerCtx)).othersLast[created.uid]
   ).toBeGreaterThan(itemsSeenOf(hostOwnerCtx, savedBot))
 
-  // Owner's own paired computer opening Items advances the owner's cursor without changing Dana's.
-  await markItemsSeen(samPairedCtx, BOT.id, comment.eventId!)
+  // The host owner opening Items advances the owner's cursor without changing Dana's.
+  await markItemsSeen(hostOwnerCtx, BOT.id, comment.eventId!)
   expect(itemsSeenOf(hostOwnerCtx, savedBot)).toBe(comment.eventId)
   expect(savedBot.itemsSeenBy?.['acct-dana']).toBe(comment.eventId)
 })
 
-it('keeps the paired accountId as viewer with a fallback name when a paired claim has a blank display name', () => {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownerActor/itemsViewerOf read only caller, pairedDeviceId, and these runtime hooks
+it('keeps the teammate accountId as viewer with a fallback name when the share row has a blank display name', () => {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownerActor/itemsViewerOf read only caller, callerScope
   const blankNameCtx = {
-    caller: { kind: 'paired-device', deviceId: 'dev-blank' },
-    pairedDeviceId: 'dev-blank',
+    caller: { kind: 'desktop' },
+    callerScope: { kind: 'bot-share', botId: 'bot-1', accountId: 'acct-quinn' },
     runtime: {
-      bots: { assertEnabled: () => {}, list: () => [BOT] },
-      pairedDeviceAccount: () => ({ id: 'acct-quinn', name: '   ' }),
-      getConnectorCloud: () => ({ signedInAccount: () => 'acct-sam' })
+      bots: { assertEnabled: () => {}, list: () => [BOT] }
     }
   } as unknown as RpcContext
 
   expect(itemsViewerOf(blankNameCtx)).toBe('acct-quinn')
   expect(ownerActor(blankNameCtx)).toEqual({
     kind: 'owner',
-    device: 'dev-blank',
     person: { accountId: 'acct-quinn', name: 'Teammate' }
   })
 })
