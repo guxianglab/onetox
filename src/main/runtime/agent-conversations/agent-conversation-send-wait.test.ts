@@ -1,7 +1,8 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
+import { rmWithLockRetries } from '../../../../config/scripts/test-runtime/environment/rm-with-lock-retries'
 import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnLifecycleState } from '../../../shared/agent-session/journal/agent-session-journal-types'
@@ -54,7 +55,7 @@ afterEach(async () => {
   rig = undefined
   h.cleanup()
   if (directory) {
-    rmSync(directory, { recursive: true, force: true })
+    await rmWithLockRetries(directory)
     directory = undefined
   }
   vi.useRealTimers()
@@ -63,8 +64,7 @@ afterEach(async () => {
 
 async function start() {
   directory = mkdtempSync(join(tmpdir(), 'orca-agent-send-'))
-  const current = await createQueuedMessageTestRig({ sessionId: CHAT })
-  rig = current
+  rig = await createQueuedMessageTestRig({ sessionId: CHAT })
   setStructuredAgentSessionHost(current.host)
   const state = h.setup(false, null, join(directory, 'orchestration.sqlite'))
   vi.spyOn(state.runtime.bots, 'list').mockReturnValue([])

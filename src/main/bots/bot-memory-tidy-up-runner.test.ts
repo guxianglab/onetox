@@ -1,9 +1,8 @@
 import { expect, it, vi } from 'vitest'
+import { join } from 'node:path'
 import type { Bot } from '../../shared/bot-types'
 import { LOOK_FAILURES_TO_TURN_OFF } from './bot-look-around-failures'
-import { BotLookAroundRunner, LOOK_RUN_LIMIT_MS } from './bot-look-around-runner'
 import { createBotMemoryRecord } from './bot-memory-record'
-import { UnsettledBotSessions } from './bot-unsettled-sessions'
 import { BotTidyUpRunner } from './bot-memory-tidy-up-runner'
 import { TIDY_UP_CONCURRENCY } from './bot-tidy-up-slots'
 import type { BotTidyUpRunnerDeps } from './bot-memory-tidy-up-runner-deps'
@@ -44,7 +43,10 @@ function rig(count: number) {
     members: [],
     chatSessionId: null,
     createdAt: 0,
-    updatedAt: 0
+    updatedAt: 0,
+    // Look around's agent list was trimmed away, so a bot that never set Tidy-up is offered it
+    // now and its first run waits for the next night; these bots have it on and are due tonight.
+    tidyUp: { on: true }
   }))
   const states = new Map<string, BotLookState>()
   const ends = new Map<string, (end: BotTurnEnd) => void>()
@@ -165,7 +167,8 @@ it('ends runs whose reads hang past the limit before their slots go, and they ne
     let holds = 0
     deps.power = { ...deps.power, awakeNow: () => awake, holdAwake: () => (holds++, () => {}) }
     const late: (() => void)[] = []
-    const hung = new Set(['/homes/bot-0/MEMORY.md', '/homes/bot-1/MEMORY.md'])
+    // Same join the reads use: on Windows the separators differ from a literal POSIX path.
+    const hung = new Set([join('/homes/bot-0', 'MEMORY.md'), join('/homes/bot-1', 'MEMORY.md')])
     deps.fs = files((path) =>
       hung.has(path) ? new Promise((resolve) => late.push(() => resolve(''))) : Promise.resolve('')
     )
@@ -328,7 +331,7 @@ it('bounds stalled apply runs, fences late writers, preserves same-bot ownership
       readText: async (path) => {
         if (
           !readPhase &&
-          (path === '/homes/bot-0/MEMORY.md' || path === '/homes/bot-1/MEMORY.md')
+          (path === join('/homes/bot-0', 'MEMORY.md') || path === join('/homes/bot-1', 'MEMORY.md'))
         ) {
           return new Promise<string | null>((resolve) => lateReads.push(() => resolve('')))
         }
@@ -382,14 +385,14 @@ it('bounds stalled apply runs, fences late writers, preserves same-bot ownership
     // Bot-2 completes and writes its own MEMORY.md cleanly.
     ends.get(sessionByBot.get('bot-2')!)?.({ outcome: 'success', message: VALID_DRAFT_REPLY })
     await vi.advanceTimersByTimeAsync(0)
-    expect(writes).toEqual(['/homes/bot-2/MEMORY.md'])
+    expect(writes).toEqual([join('/homes/bot-2', 'MEMORY.md')])
 
     // Late callbacks for bot-0 and bot-1 now resolve: fenced, so neither writes MEMORY.md,
     // and once settled bot-0 is unblocked and peak concurrency never exceeded TIDY_UP_CONCURRENCY.
     readPhase = true
     lateReads.forEach((resolve) => resolve())
     await vi.advanceTimersByTimeAsync(0)
-    expect(writes).toEqual(['/homes/bot-2/MEMORY.md'])
+    expect(writes).toEqual([join('/homes/bot-2', 'MEMORY.md')])
     expect(runner.slots.holds('bot-0')).toBe(false)
     expect(runner.tidyNow('bot-0')).toEqual({ started: true })
     await vi.advanceTimersByTimeAsync(0)
@@ -449,75 +452,11 @@ it('keeps applied memory and the watermark when the History read stalls', async 
   }
 })
 
-it('preserves Look around same-bot turn ownership when stopUntilIdle times out', async () => {
-  vi.useFakeTimers()
-  try {
-    const { bots, states, ends, deps } = rig(1)
-    bots[0].lookAround = { on: true, every: 'every-2h', weekdaysOnly: false, focus: '' }
-    let awake = 0
-    const running = new Set<string>()
-    const startedSessions: string[] = []
-    const released: string[] = []
-    deps.unsettled = new UnsettledBotSessions()
-    deps.turnRunning = (sessionId) => running.has(sessionId)
-    const tidy = new BotTidyUpRunner(deps)
-    const stop = vi.fn(async () => ({ outcome: 'refused', reason: 'agent_not_reachable' }) as const)
-    const runner = new BotLookAroundRunner({
-      unsettled: deps.unsettled,
-      bots: () => bots,
-      store: deps.store,
-      hadConversation: async () => true,
-      sessions: {
-        startConversation: async (bot, input) => {
-          startedSessions.push(input.sessionId!)
-          running.add(input.sessionId!)
-          return deps.sessions.startConversation(bot, input)
-        },
-        sendToChat: unused,
-        release: async (id) => {
-          released.push(id)
-        }
-      },
-      watchTurns: deps.watchTurns,
-      stopTurn: stop,
-      turnRunning: deps.turnRunning,
-      usageLimitOf: async () => null,
-      usageLimitContinues: async () => false,
-      closeSupersededLooks: async () => {},
-      turnOff: async () => {},
-      power: { ...deps.power, awakeNow: () => awake },
-      now: deps.now
-    })
-    expect(runner.lookNow('bot-0')).toEqual({ started: true })
-    await vi.advanceTimersByTimeAsync(0)
-    expect(startedSessions).toHaveLength(1)
-
-    awake = LOOK_RUN_LIMIT_MS + 1
-    await vi.advanceTimersByTimeAsync(2 * 60 * 1000)
-    expect(states.get('bot-0')?.runs[0]?.endedAt).toBeDefined()
-    // Wedged session is still running: Look now must refuse instead of overlapping.
-    expect(runner.lookNow('bot-0')).toEqual({ refused: 'running' })
-    expect(tidy.tidyNow('bot-0')).toEqual({ refused: 'busy' })
-    expect(startedSessions).toHaveLength(1)
-    expect(released).toEqual([])
-    const attempts = stop.mock.calls.length
-    await runner.tick()
-    expect(stop.mock.calls).toHaveLength(attempts)
-
-    // Once the wedged session becomes idle, Look now can start a fresh session.
-    running.delete(startedSessions[0])
-    expect(runner.lookNow('bot-0')).toEqual({ started: true })
-    expect(released).toEqual([startedSessions[0]])
-    await vi.advanceTimersByTimeAsync(0)
-    expect(startedSessions).toHaveLength(2)
-    ends.get(startedSessions[1])?.({ outcome: 'success', message: '' })
-    running.delete(startedSessions[1])
-    await vi.advanceTimersByTimeAsync(0)
-    expect(vi.getTimerCount()).toBe(0)
-  } finally {
-    vi.useRealTimers()
-  }
-})
+// RETIRED (batch 3, category 1): "preserves Look around same-bot turn ownership when stopUntilIdle
+// times out" — its premise was a Look-around session wedged on the same bot as a Tidy now. The
+// trim emptied LOOK_AROUND_AGENTS, so lookNow refuses 'unsupported' for every agent and no Look
+// session can exist; the runner itself asserts the trim in bot-background-agents.test.ts. The
+// tidyNow 'busy' refusal this case also covered is kept by the stalled-apply case above.
 
 it('defers turning off Tidy-up while a timed-out apply is still in flight and skips turnOff if it commits', async () => {
   vi.useFakeTimers()
@@ -533,7 +472,7 @@ it('defers turning off Tidy-up while a timed-out apply is still in flight and sk
       error: 'failed'
     }))
     states.set('bot-0', { ...EMPTY_BOT_LOOK, tidyUp: { runs: priorRuns } })
-    const memoryText = new Map<string, string>([['/homes/bot-0/MEMORY.md', '']])
+    const memoryText = new Map<string, string>([[join('/homes/bot-0', 'MEMORY.md'), '']])
     let finishReplace: (() => void) | undefined
     const fs: TidyUpFiles = {
       readText: async (path) => memoryText.get(path) ?? '',
@@ -605,7 +544,9 @@ it('runs stripExpiredAttachments after acquiring a slot and bounds it under the 
     deps.fs = {
       ...deps.fs,
       readText: async (path) =>
-        path.endsWith('/MEMORY.md') ? `${memoryMarker}\n` : baseReadText(path)
+        path.endsWith('/MEMORY.md') || path.endsWith('\\MEMORY.md')
+          ? `${memoryMarker}\n`
+          : baseReadText(path)
     }
     deps.stripExpiredAttachments = async (text) => {
       stripCalls += 1

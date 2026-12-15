@@ -71,8 +71,8 @@ vi.mock('@/store', () => ({
 vi.mock('@/lib/workspace/activation/worktree-activation', () => ({
   activateAndRevealFolderWorkspaceWithOutcome: mocks.admit
 }))
-vi.mock('@/lib/agent-session/open/activate-ai-vault-structured-session', () => ({
-  activateAiVaultStructuredSession: mocks.activate
+vi.mock('@/lib/agent-session/open/open-structured-session', () => ({
+  openStructuredSession: mocks.activate
 }))
 vi.mock('@/lib/agent-session/open/chat-open-failure-toast', () => ({
   showChatOpenUnavailable: mocks.unavailable
