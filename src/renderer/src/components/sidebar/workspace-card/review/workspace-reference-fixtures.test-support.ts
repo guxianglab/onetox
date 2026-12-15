@@ -58,27 +58,27 @@ export function referenceReview(
     ...overrides
   }
 }
-// GitHub provider spellings whose URL matches the provider, so the proven reference identity
+// Gitea provider spellings whose URL matches the provider, so the proven reference identity
 // (host + case-folded path) is provable; the gitlab spellings above keep their drifted shape
 // for the suites that read them through the source-context seams.
-export function githubReferenceAttachment(number = 7): WorkspaceAttachment {
+export function giteaReferenceAttachment(number = 7): WorkspaceAttachment {
   return {
-    provider: 'github',
+    provider: 'gitea',
     type: 'pr',
     number,
-    url: `https://github.com/acme/orca/pull/${number}`
+    url: `https://gitea.acme.dev/acme/orca/pulls/${number}`
   }
 }
-export function githubReferenceReview(
+export function giteaReferenceReview(
   number = 7,
   overrides: Partial<HostedReviewInfo> = {}
 ): HostedReviewInfo {
   const reviewNumber = overrides.number ?? number
   return {
-    provider: 'github',
+    provider: 'gitea',
     number: reviewNumber,
     title: `Review ${reviewNumber}`,
-    url: `https://github.com/acme/orca/pull/${reviewNumber}`,
+    url: `https://gitea.acme.dev/acme/orca/pulls/${reviewNumber}`,
     state: 'open',
     status: 'success',
     mergeable: 'MERGEABLE',

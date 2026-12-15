@@ -4,6 +4,7 @@ import type {
 } from '../../../../../../../shared/orchestration/workers/orchestration-worker-output'
 import type { PtyLivenessVerdict } from '../../../../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
@@ -124,7 +125,12 @@ async function readReleasedChatHistory(
   const status = releasedStatus(args)
   let agent: TuiAgent
   try {
-    agent = reference.agent ?? structuredWorkerAgent(identity)
+    // The reference's agent field is a wide AgentType; only a retained TUI agent names the
+    // journal reader. Anything else derives from the dispatch's own session evidence.
+    agent =
+      reference.agent !== undefined && isTuiAgent(reference.agent)
+        ? reference.agent
+        : structuredWorkerAgent(identity)
   } catch {
     // The session record is unreadable (or names a provider this build no longer ships). The
     // integrity failure stays an integrity failure, but it must not escape the RPC as a bare

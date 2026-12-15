@@ -22,7 +22,7 @@ class ResubmitTestRuntime extends OrcaRuntimeService {
     return { lines: [], waitText: '', draft, isAlternateScreen: false, sequence: 0, generation: 1 }
   }
 
-  setupAgentPty(agent: 'opencode2' | 'dsh' | 'dsb'): void {
+  setupAgentPty(agent?: 'opencode2' | 'dsh'): void {
     this.registerPty(PTY_ID, 'repo_1::C:\\Users\\alice\\repo', null, {
       tabId: 'tab_1',
       leafId: '11111111-1111-4111-8111-111111111111',
@@ -32,8 +32,8 @@ class ResubmitTestRuntime extends OrcaRuntimeService {
     })
     const pty = this.ptysById.get(PTY_ID)
     if (pty) {
-      pty.launchAgent = agent
-      pty.foregroundAgent = agent
+      pty.launchAgent = agent ?? null
+      pty.foregroundAgent = agent ?? null
     }
   }
 
@@ -69,10 +69,11 @@ describe('resubmitHeldAgentPrompt single-miss resilience', () => {
       kill: vi.fn(),
       getForegroundProcess: async () => null
     })
-    // Why dsb: its gated retry still owes the two-consecutive-gone-reads resilience. OpenCode
-    // agents now answer the first gone read at once (their draft reader waits out the paste's
-    // file stat) and run their collapsing-paste retry after the send instead.
-    runtime.setupAgentPty('dsb')
+    // Why no pane agent: the two-consecutive-gone-reads resilience is the gated retry's rule for
+    // a pane whose agent is unknown. OpenCode agents answer the first gone read at once (their
+    // draft reader waits out the paste's file stat), dsh paints its draft at once, and an
+    // OpenCode collapsing-paste retry runs after the send instead of inside it.
+    runtime.setupAgentPty(undefined)
 
     // Sequence of readHeldPromptDraft reads:
     // Retry 1: holds (main check) -> holds (post-beforeWrite recheck) => writes Enter #1 (gatedResubmits = 1)
