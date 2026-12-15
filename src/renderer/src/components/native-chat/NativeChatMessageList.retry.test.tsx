@@ -169,8 +169,8 @@ describe('NativeChatMessageList provider retry activity line', () => {
     vi.useFakeTimers()
     vi.setSystemTime(BASE_TIME)
 
-    const view = render(renderList('codex', [prompt], null))
-    expect(activityElement()?.textContent).toBe('Waiting for Codex…')
+    const view = render(renderList('opencode', [prompt], null))
+    expect(activityElement()?.textContent).toBe('Waiting for OpenCode…')
     const baselineTimers = vi.getTimerCount()
 
     view.rerender(

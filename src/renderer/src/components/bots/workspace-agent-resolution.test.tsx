@@ -625,7 +625,7 @@ describe('workspace-scoped agent resolution', () => {
       )
       const envCountBeforeSidePicker = envCalls.length
       fireEvent.change(picker.getByRole('combobox'), { target: { value: 'OpenCode 2' } })
-      fireEvent.click(await picker.findByRole('option', { name: /New Codex Chat/i }))
+      fireEvent.click(await picker.findByRole('option', { name: /New OpenCode 2 Chat/i }))
       await vi.waitFor(() =>
         expect(envCalls.slice(envCountBeforeSidePicker)).toContainEqual({
           selector: VIEW_ENV_ID,
@@ -830,7 +830,7 @@ describe('workspace-scoped agent resolution', () => {
     await vi.waitFor(() =>
       expect(calls.slice(beforeSideIndex)).toContainEqual({
         method: 'bots.session.start',
-        params: { agent: 'codex', botId: AGENT_ID }
+        params: { agent: 'opencode2', botId: AGENT_ID }
       })
     )
 

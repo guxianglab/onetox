@@ -41,11 +41,11 @@ describe('useBotOfferAgentCheck retry invalidation', () => {
       const cardB = renderHook(() => useBotOfferAgentCheck(hostId, 'opencode'))
       expect(callRuntimeRpcMock).toHaveBeenCalledTimes(1)
 
-      // Initial answer: claude check-failed on this computer.
+      // Initial answer: opencode check-failed on this computer.
       await act(async () => {
         pendingReplies.shift()?.({
           agents: ['opencode2'],
-          unavailable: { claude: 'check-failed' }
+          unavailable: { opencode: 'check-failed' }
         })
       })
       await waitFor(() => {
