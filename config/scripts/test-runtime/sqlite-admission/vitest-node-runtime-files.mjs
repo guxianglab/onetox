@@ -23,6 +23,12 @@ const NODE_RUNTIME_INCLUDE = [
   // Node ws honors options.agent (matching Electron main and orcad); Bun's built-in ws ignores agent.
   // Node https.request honors custom Agent.createConnection and tls.setDefaultCACertificates (matching orcad); Bun's does not.
   'src/main/network/node-env-proxy-fetch.performance.test.ts',
+  // The deleted-root detection leans on Node's fs.watch reporting ('rename', namespaced root);
+  // Bun's fs.watch never delivers that signature, so the guard reads as inert there.
+  'src/main/runtime/files/watch/windows-file-watch.win32.test.ts',
+  // The relay's native job/detached-descendant exit semantics are Electron main's Node ones;
+  // Bun's detached spawn never arms the job the descendant survival cases rely on.
+  'src/main/daemon/provider-relay/testing/provider-relay-windows-exit.win32.test.ts',
   // Electron main's spawn finds a bare name in the cwd through an empty PATH entry; Bun's skips it.
   // Exercises the packaged Node transport and a blocked Node fs stream close.
   'src/cli/**/*.test.ts',
