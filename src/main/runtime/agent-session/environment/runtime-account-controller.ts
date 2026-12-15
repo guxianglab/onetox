@@ -92,10 +92,6 @@ export class RuntimeAccountController {
     return null
   }
 
-  requireUsageRateLimits(): never {
-    throw new Error('Usage rate limits are not available in this build')
-  }
-
   getClaudeConfigDirectory(_target?: unknown): string | null {
     return null
   }

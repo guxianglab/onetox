@@ -53,7 +53,6 @@ export type RuntimeServiceCommandSurface = {
   getAccountsSnapshot: RuntimeAccountController['getSnapshot']
   getAccountsStreamSnapshot: RuntimeAccountController['getStreamSnapshot']
   getUsageRateLimits: RuntimeAccountController['usageRateLimits']
-  requireUsageRateLimits: RuntimeAccountController['requireUsageRateLimits']
   refreshAccountsForMobile: RuntimeAccountController['refreshForMobile']
   refreshAccountsForMobileSubscriber: RuntimeAccountController['refreshForMobileSubscriber']
   selectClaudeAccount: RuntimeAccountController['selectClaude']
@@ -156,7 +155,6 @@ export function installRuntimeServiceCommandSurface(
     getAccountsSnapshot: accounts.getSnapshot.bind(accounts),
     getAccountsStreamSnapshot: accounts.getStreamSnapshot.bind(accounts),
     getUsageRateLimits: accounts.usageRateLimits.bind(accounts),
-    requireUsageRateLimits: accounts.requireUsageRateLimits.bind(accounts),
     refreshAccountsForMobile: accounts.refreshForMobile.bind(accounts),
     refreshAccountsForMobileSubscriber: accounts.refreshForMobileSubscriber.bind(accounts),
     selectClaudeAccount: accounts.selectClaude.bind(accounts),

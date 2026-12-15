@@ -8423,7 +8423,16 @@
             "b84a5b0c8a": "Choose whether provider accounts are inspected and added on this device or in WSL.",
             "5e2101f61f": "Account location",
             "f0e6678f99": "OpenCode Go session cookie",
-            "8eef999193": "OpenCode Go workspace id"
+            "8eef999193": "OpenCode Go workspace id",
+            "deepseek": {
+              "title": "DeepSeek API",
+              "description": "Configure the DeepSeek API key.",
+              "kw": {
+                "deepseek": "deepseek",
+                "dsh": "dsh",
+                "apikey": "api key"
+              }
+            }
           }
         },
         "advanced": {
@@ -11216,6 +11225,31 @@
           "cancel": "Cancel",
           "confirm": "Remove",
           "unknownHost": "Unknown host"
+        },
+        "DeepSeekAccountsSection": {
+          "title": "DeepSeek API",
+          "subtitle": "Configure the DeepSeek API key.",
+          "consoleLink": "Get API key",
+          "keyStored": "API key saved",
+          "keyStoredHelp": "Stored locally on this computer. Takes priority over DEEPSEEK_API_KEY.",
+          "usingEnv": "Using DEEPSEEK_API_KEY from environment",
+          "usingEnvHelp": "Orca reads DEEPSEEK_API_KEY from this computer’s environment. Save a key below to override it.",
+          "notConfigured": "No DeepSeek API key linked",
+          "notConfiguredHelp": "Save a DeepSeek API key below, or set DEEPSEEK_API_KEY in your environment.",
+          "hostOnly": "Change the DeepSeek API key in the desktop app on the computer running Orca.",
+          "keyTitle": "API key",
+          "keyDescription": "Paste an API key from platform.deepseek.com. Stored locally, encrypted when the OS supports it.",
+          "saved": "Saved",
+          "notSaved": "Not saved",
+          "sealedElsewhere": "Saved by another Orca app on this computer, which this one cannot read. Change it in that app, or forget it here.",
+          "unreadableKey": "Orca cannot read the saved key. Replace it or forget it.",
+          "keyPlaceholder": "Paste your DeepSeek API key (sk-...)",
+          "replace": "Replace",
+          "save": "Save",
+          "forgetKey": "Forget key",
+          "keyHelp": "Saved on this computer, encrypted when the OS supports it. Takes priority over DEEPSEEK_API_KEY.",
+          "keySaved": "DeepSeek API key saved.",
+          "keySaveFailed": "DeepSeek API key update failed."
         }
       },
       "right": {

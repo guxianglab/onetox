@@ -6,6 +6,7 @@ import {
   getAccountsLocationSearchEntries,
   getAccountsOpencodeSearchEntries
 } from './accounts-search'
+import { getAccountsDeepSeekSearchEntries } from './accounts-deepseek-search'
 import { getRemoteAccountsPaneScope } from '../../provider-accounts/provider-account-scope'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
 import { SettingsSectionStack } from '../section-layout/SettingsSectionStack'
@@ -16,6 +17,7 @@ import { EMPTY_WSL_DISTROS, getSelectedAccountRuntime } from './scope/accounts-p
 import { getRuntimeSentenceLabel } from '../../../lib/provider-accounts/account-runtime-label'
 import { renderAccountsLocationSection } from './scope/accounts-pane-location-section'
 import { renderOpenCodeAccountsSection } from './providers/accounts-pane-opencode-section'
+import { DeepSeekAccountsSection } from './providers/accounts-pane-deepseek-section'
 import { ManagedDataAccountsSection } from './providers/ManagedDataAccountsSection'
 import {
   AutomaticAccountSwitchingSetting,
@@ -149,7 +151,8 @@ export function AccountsPane({
         target={accountOwner}
       />
     ) : null,
-    matches(getAccountsOpencodeSearchEntries()) ? renderOpenCodeAccountsSection(model, t) : null
+    matches(getAccountsOpencodeSearchEntries()) ? renderOpenCodeAccountsSection(model, t) : null,
+    matches(getAccountsDeepSeekSearchEntries()) ? <DeepSeekAccountsSection /> : null
   ]
 
   return (

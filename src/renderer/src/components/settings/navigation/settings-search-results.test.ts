@@ -34,6 +34,9 @@ describe('Settings search with the shipped Chinese catalog', () => {
     // The Copilot preset and the DeepSeek balance section were cut; the retained OpenCode Go
     // cookie row is the provider entry an English query must still find.
     expect(sectionIds('OpenCode Go cookie')).toContain('accounts')
+    // The restored DeepSeek key section answers its API-key query again.
+    expect(sectionIds('DeepSeek API key')).toContain('accounts')
+    expect(targetIds('DeepSeek API key')).toContain('accounts-deepseek')
     // The stale DeepSeek balance copy no longer resolves anywhere.
     for (const query of ['DeepSeek balance', 'Account balance']) {
       expect(targetIds(query).filter((id) => id === 'accounts-deepseek')).toHaveLength(0)
