@@ -1,5 +1,3 @@
-import { delimiter } from 'node:path'
-
 const APPIMAGE_RUNTIME_ENV_KEYS = [
   'APPIMAGE',
   'APPDIR',
@@ -33,10 +31,12 @@ function removeAppDirPathEntries(value: string | undefined, appDir: string): str
   if (value === undefined) {
     return undefined
   }
+  // POSIX path lists are colon-separated on every platform (node:path's delimiter is ';' on Windows).
+  const separator = ':'
   const cleaned = value
-    .split(delimiter)
+    .split(separator)
     .filter((entry) => !isInsideAppDir(entry, appDir))
-    .join(delimiter)
+    .join(separator)
   return cleaned.length > 0 ? cleaned : undefined
 }
 
