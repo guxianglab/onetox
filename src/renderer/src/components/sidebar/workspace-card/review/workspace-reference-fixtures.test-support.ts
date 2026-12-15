@@ -58,3 +58,31 @@ export function referenceReview(
     ...overrides
   }
 }
+// GitHub provider spellings whose URL matches the provider, so the proven reference identity
+// (host + case-folded path) is provable; the gitlab spellings above keep their drifted shape
+// for the suites that read them through the source-context seams.
+export function githubReferenceAttachment(number = 7): WorkspaceAttachment {
+  return {
+    provider: 'github',
+    type: 'pr',
+    number,
+    url: `https://github.com/acme/orca/pull/${number}`
+  }
+}
+export function githubReferenceReview(
+  number = 7,
+  overrides: Partial<HostedReviewInfo> = {}
+): HostedReviewInfo {
+  const reviewNumber = overrides.number ?? number
+  return {
+    provider: 'github',
+    number: reviewNumber,
+    title: `Review ${reviewNumber}`,
+    url: `https://github.com/acme/orca/pull/${reviewNumber}`,
+    state: 'open',
+    status: 'success',
+    mergeable: 'MERGEABLE',
+    updatedAt: '2026-10-07',
+    ...overrides
+  }
+}

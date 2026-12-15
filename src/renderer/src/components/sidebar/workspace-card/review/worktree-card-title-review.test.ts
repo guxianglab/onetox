@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
-import { referenceAttachment, referenceReview } from './workspace-reference-fixtures.test-support'
+import {
+  githubReferenceAttachment as referenceAttachment,
+  githubReferenceReview as referenceReview
+} from './workspace-reference-fixtures.test-support'
 import { getWorktreeCardTitleReview } from './worktree-card-title-review'
 import { getUnstoredLiveReviewRow } from './workspace-hover-attachments'
 
@@ -50,7 +53,7 @@ describe('getWorktreeCardTitleReview', () => {
   })
 
   it('compares a link saved without a URL by the review it loaded', () => {
-    const bare = { provider: 'gitlab' as const, type: 'pr' as const, number: 7 }
+    const bare = { provider: 'github' as const, type: 'pr' as const, number: 7 }
     const loaded = {
       [getWorkspaceAttachmentKey(bare)]: { ...details[getWorkspaceAttachmentKey(oldLink)] }
     }
