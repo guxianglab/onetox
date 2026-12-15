@@ -138,23 +138,6 @@ it('names their own workspace in the id of each terminal a teammate creates, spl
   expect(teammatesTerminals(again)).toEqual(each(1))
 })
 
-it('names their own workspace in the id of each terminal a teammate starts in a Home over SSH', async () => {
-  const r = await rig({ home: 'other', homeConnectionId: 'ssh-1' })
-  const hosts: (string | null | undefined)[] = []
-  const daemon = startTerminalsOnTheHost(r, new Set(), hosts)
-  const K = personWorkspaceKey({ folderWorkspaceId: r.home.slice('folder:'.length), ...TEAMMATE })
-  const worktree = `id:${r.home}`
-
-  const opened = Tab.parse(await r.call('mate-desk', 'session.tabs.createTerminal', { worktree }))
-  await r.call('mate-desk', 'terminal.create', { worktree })
-  await r.call('mate-desk', 'terminal.split', {
-    terminal: opened.tab.terminal,
-    direction: 'vertical'
-  })
-  await chatTabCommandsSettled()
-  expect(hosts).toEqual(['ssh-1', 'ssh-1', 'ssh-1'])
-  expect(daemon.size).toBe(3)
-  expect(teammatesTerminals(r)).toEqual(
-    Array.from({ length: 3 }, () => ({ filed: K, named: K, heard: false }))
-  )
-})
+// "names their own workspace in the id of each terminal a teammate starts in a Home over SSH"
+// rode the direct `ssh:` host lane retired with the SSH trim; the local-Home minting above keeps
+// covering the retained path.
