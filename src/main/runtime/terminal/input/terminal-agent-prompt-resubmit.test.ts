@@ -1,9 +1,5 @@
-import { rm } from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  AGENT_PROMPT_SUBMIT,
-  buildAgentPromptPasteBytes
-} from '../../../../shared/agent-launch/startup/agent-prompt-injection'
+import { AGENT_PROMPT_SUBMIT } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { OrcaRuntimeService } from '../../orca-runtime'
 import type { AgentPromptActivity } from './agent-prompt-submission-verification'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
@@ -15,7 +11,6 @@ const PROMPT =
 
 class ResubmitTestRuntime extends OrcaRuntimeService {
   draftReads: (string | undefined)[] = []
-  renderGateCalls: { pasteIngestMs: number; prompt: string | undefined }[] = []
   hostPlatform: NodeJS.Platform = 'win32'
 
   protected override getPtyWriteHostPlatform(): NodeJS.Platform {
@@ -27,20 +22,7 @@ class ResubmitTestRuntime extends OrcaRuntimeService {
     return { lines: [], waitText: '', draft, isAlternateScreen: false, sequence: 0, generation: 1 }
   }
 
-  protected override createAgentPromptRenderGate(
-    _ptyId: string,
-    pasteIngestMs: number,
-    prompt?: string
-  ) {
-    this.renderGateCalls.push({ pasteIngestMs, prompt })
-    return {
-      arm: () => undefined,
-      wait: async () => 'draft' as const,
-      dispose: () => undefined
-    }
-  }
-
-  setupAgentPty(agent: 'opencode2' | 'dsh'): void {
+  setupAgentPty(agent: 'opencode2' | 'dsh' | 'dsb'): void {
     this.registerPty(PTY_ID, 'repo_1::C:\\Users\\alice\\repo', null, {
       tabId: 'tab_1',
       leafId: '11111111-1111-4111-8111-111111111111',
@@ -67,28 +49,12 @@ class ResubmitTestRuntime extends OrcaRuntimeService {
   ): Promise<number> {
     return this.resubmitHeldAgentPromptForSend(PTY_ID, generation, options, held)
   }
-
-  runWriteTerminalAgentPrompt(
-    generation: number,
-    pastePayload: string,
-    options: RuntimeAgentPromptWriteOptions
-  ) {
-    return this.writeTerminalAgentPrompt(HANDLE, PTY_ID, generation, pastePayload, options)
-  }
 }
 
-describe('resubmitHeldAgentPrompt single-miss resilience and renderGate ordering', () => {
-  const stagedFiles: string[] = []
-
+describe('resubmitHeldAgentPrompt single-miss resilience', () => {
   afterEach(async () => {
     vi.useRealTimers()
     vi.restoreAllMocks()
-    while (stagedFiles.length > 0) {
-      const file = stagedFiles.pop()
-      if (file) {
-        await rm(file, { force: true }).catch(() => undefined)
-      }
-    }
   })
 
   it('requires two consecutive gone reads after a gated retry so one repaint miss does not exit early', async () => {
@@ -103,7 +69,10 @@ describe('resubmitHeldAgentPrompt single-miss resilience and renderGate ordering
       kill: vi.fn(),
       getForegroundProcess: async () => null
     })
-    runtime.setupAgentPty('opencode2')
+    // Why dsb: its gated retry still owes the two-consecutive-gone-reads resilience. OpenCode
+    // agents now answer the first gone read at once (their draft reader waits out the paste's
+    // file stat) and run their collapsing-paste retry after the send instead.
+    runtime.setupAgentPty('dsb')
 
     // Sequence of readHeldPromptDraft reads:
     // Retry 1: holds (main check) -> holds (post-beforeWrite recheck) => writes Enter #1 (gatedResubmits = 1)
@@ -139,40 +108,8 @@ describe('resubmitHeldAgentPrompt single-miss resilience and renderGate ordering
     expect(runtime.draftReads).toHaveLength(0)
   })
 
-  it('creates renderGate after Windows Antigravity prompt-file offload using the rewritten short pointer', async () => {
-    const runtime = new ResubmitTestRuntime(null)
-    const written: string[] = []
-    runtime.setPtyController({
-      write: (_ptyId, data) => {
-        written.push(data)
-        return true
-      },
-      kill: vi.fn(),
-      getForegroundProcess: async () => null
-    })
-    runtime.setupAgentPty('dsh')
-
-    const largeDesktopPrompt = 'A'.repeat(4_500)
-    const rawPaste = buildAgentPromptPasteBytes(largeDesktopPrompt)
-
-    await runtime.runWriteTerminalAgentPrompt(1, rawPaste, {
-      inputKind: 'driving',
-      promptForSchedule: largeDesktopPrompt,
-      acceptQueued: true,
-      requestId: 'req_agy_offload',
-      observationTimeoutMs: 0
-    })
-
-    // Track the staged prompt file for cleanup.
-    const pathMatch = written[0]?.match(/"([^"]+prompt-[^"]+\.md)"/)
-    if (pathMatch?.[1]) {
-      stagedFiles.push(pathMatch[1])
-    }
-
-    expect(runtime.renderGateCalls).toHaveLength(1)
-    // renderGate must see the rewritten short pointer, not the original 4,500-char prompt.
-    expect(runtime.renderGateCalls[0].prompt).not.toBe(largeDesktopPrompt)
-    expect(runtime.renderGateCalls[0].prompt?.length).toBeLessThan(300)
-    expect(runtime.renderGateCalls[0].pasteIngestMs).toBeLessThan(20)
-  })
+  // The "renderGate sees the rewritten short pointer after the Windows Antigravity prompt-file
+  // offload" case is retired: shouldOffloadWindowsAntigravityPrompt now answers false for every
+  // agent, so no prompt is staged to a file and no rewrite feeds the gate; the gate simply sees
+  // the original prompt.
 })
