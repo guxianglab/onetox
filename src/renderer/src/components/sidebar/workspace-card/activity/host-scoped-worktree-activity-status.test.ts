@@ -16,7 +16,12 @@ it('keeps same-ID workspace activity separate by host, including terminal-only a
     },
     tabsByWorktree: {
       [id]: [
-        makeTab({ id: 'own', worktreeId: id, ptyId: 'own-pty', title: '⠋ Claude Code' }),
+        makeTab({
+          id: 'own',
+          worktreeId: id,
+          ptyId: 'own-pty',
+          title: 'OC | ⠋ refactoring the importer'
+        }),
         makeTab({ id: 'twin', worktreeId: id, ptyId: 'remote:remote@@twin', title: 'Shell' })
       ]
     },
@@ -29,7 +34,7 @@ it('keeps same-ID workspace activity separate by host, including terminal-only a
     .getState()
     .setAgentStatus(
       'twin:1',
-      { state: 'blocked', prompt: 'Confirm', agentType: 'claude' },
+      { state: 'blocked', prompt: 'Confirm', agentType: 'opencode' },
       undefined,
       undefined,
       { tabId: 'twin', worktreeId: id }
@@ -51,7 +56,7 @@ it('keeps same-ID workspace activity separate by host, including terminal-only a
     .getState()
     .setAgentStatus(
       'twin:1',
-      { state: 'working', prompt: 'Continue', agentType: 'claude' },
+      { state: 'working', prompt: 'Continue', agentType: 'opencode' },
       undefined,
       undefined,
       { tabId: 'twin', worktreeId: id }

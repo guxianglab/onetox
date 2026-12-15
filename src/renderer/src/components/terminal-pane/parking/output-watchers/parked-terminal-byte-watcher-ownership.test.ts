@@ -89,16 +89,16 @@ describe('parked terminal byte-watcher ownership', () => {
       leafId: LEAF_A,
       paneId: 1,
       drivesTabTitle: true,
-      initialTitle: '⠋ Claude Code'
+      initialTitle: 'OC | ⠋ fix it'
     })
 
     let disposeActive: (() => void) | null = null
     try {
       // Standby writes a live working title while active.
-      emitRawBytes(ptyId, '\x1b]0;⠙ Claude Code\x07')
+      emitRawBytes(ptyId, '\x1b]0;OC | ⠙ fix it\x07')
       vi.advanceTimersByTime(0)
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
-        '⠙ Claude Code'
+        'OC | ⠙ fix it'
       )
 
       const sortEpochBeforeDemotion = useAppStore.getState().sortEpoch
@@ -118,8 +118,8 @@ describe('parked terminal byte-watcher ownership', () => {
       const standbyTab = afterDemotion.tabsByWorktree['wt-bg']![0]!
       const activeTab = afterDemotion.tabsByWorktree['wt-bg']![1]!
       expect(afterDemotion.runtimePaneTitlesByTabId['tab-standby']).toBeUndefined()
-      expect(standbyTab.title).toBe('Claude Code')
-      expect(afterDemotion.runtimePaneTitlesByTabId['tab-active']?.[2]).toBe('⠙ Claude Code')
+      expect(standbyTab.title).toBe('OC | fix it')
+      expect(afterDemotion.runtimePaneTitlesByTabId['tab-active']?.[2]).toBe('OC | ⠙ fix it')
       expect(
         getWorktreeStatus(
           [standbyTab],
@@ -139,21 +139,22 @@ describe('parked terminal byte-watcher ownership', () => {
       expect(afterDemotion.sortEpoch).toBeGreaterThan(sortEpochBeforeDemotion)
 
       // Active tab finishes the turn cleanly.
-      emitRawBytes(ptyId, '\x1b]0;✳ Claude Code\x07')
+      emitRawBytes(ptyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
-      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']?.[2]).toBe(
-        '✳ Claude Code'
-      )
+      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']?.[2]).toBe('OC | fix it')
 
       // Closing the active tab promotes tab-standby; byte-mode promotion must not inherit stale working state.
       disposeActive()
       disposeActive = null
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']).toBeUndefined()
 
-      const standbyPaneKey = makePaneKey('tab-standby', LEAF_A)
-      emitRawBytes(ptyId, '\x1b]0;✳ Claude Code\x07')
+      // The promoted standby takes the completion title. The prompt-cache countdown it once armed is
+      // Claude-only (isClaudeIdleEdge) and its carrier is retired, so the idle edge lands in the title.
+      emitRawBytes(ptyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
-      expect(useAppStore.getState().cacheTimerByKey[standbyPaneKey]).toBeUndefined()
+      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
+        'OC | fix it'
+      )
 
       // Mid-turn handoff in byte mode transfers live working status and seeds the tracker so completion still fires.
       disposeActive = startParkedTerminalByteWatcher({
@@ -164,12 +165,12 @@ describe('parked terminal byte-watcher ownership', () => {
         paneId: 2,
         drivesTabTitle: false
       })
-      emitRawBytes(ptyId, '\x1b]0;⠹ Claude Code\x07')
+      emitRawBytes(ptyId, '\x1b]0;OC | ⠹ fix it\x07')
       vi.advanceTimersByTime(0)
       disposeActive()
       disposeActive = null
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
-        '⠹ Claude Code'
+        'OC | ⠹ fix it'
       )
       expect(
         getWorktreeStatus(
@@ -179,9 +180,12 @@ describe('parked terminal byte-watcher ownership', () => {
           useAppStore.getState().runtimePaneTitlesByTabId
         )
       ).toBe('working')
-      emitRawBytes(ptyId, '\x1b]0;✳ Claude Code\x07')
+      // Completion lands in the promoted owner's title; the Claude-only cache countdown is retired.
+      emitRawBytes(ptyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
-      expect(typeof useAppStore.getState().cacheTimerByKey[standbyPaneKey]).toBe('number')
+      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
+        'OC | fix it'
+      )
     } finally {
       disposeActive?.()
       disposeStandby()
@@ -198,10 +202,10 @@ describe('parked terminal byte-watcher ownership', () => {
       tabsByWorktree: {
         ...state.tabsByWorktree,
         'wt-bg': state.tabsByWorktree['wt-bg']!.map((tab) =>
-          tab.id === 'tab-standby' ? { ...tab, title: '⠋ Claude Code' } : tab
+          tab.id === 'tab-standby' ? { ...tab, title: 'OC | ⠋ fix it' } : tab
         )
       },
-      runtimePaneTitlesByTabId: { 'tab-standby': { 1: '⠋ Claude Code' } }
+      runtimePaneTitlesByTabId: { 'tab-standby': { 1: 'OC | ⠋ fix it' } }
     }))
     const disposePreStandby = startParkedTerminalByteWatcher({
       ptyId: preParkPtyId,
@@ -210,7 +214,7 @@ describe('parked terminal byte-watcher ownership', () => {
       leafId: LEAF_A,
       paneId: 1,
       drivesTabTitle: true,
-      initialTitle: '⠋ Claude Code'
+      initialTitle: 'OC | ⠋ fix it'
     })
     let disposePreActive: (() => void) | null = startParkedTerminalByteWatcher({
       ptyId: preParkPtyId,
@@ -224,7 +228,7 @@ describe('parked terminal byte-watcher ownership', () => {
       const afterPreDemotion = useAppStore.getState()
       const preStandbyTab = afterPreDemotion.tabsByWorktree['wt-bg']![0]!
       expect(afterPreDemotion.runtimePaneTitlesByTabId['tab-standby']).toBeUndefined()
-      expect(preStandbyTab.title).toBe('Claude Code')
+      expect(preStandbyTab.title).toBe('OC | fix it')
       expect(
         getWorktreeStatus(
           [preStandbyTab],
@@ -237,10 +241,11 @@ describe('parked terminal byte-watcher ownership', () => {
       // Tab B disposes without observing any titles; promoted tab A still detects completion.
       disposePreActive()
       disposePreActive = null
-      const preStandbyPaneKey = makePaneKey('tab-standby', LEAF_A)
-      emitRawBytes(preParkPtyId, '\x1b]0;✳ Claude Code\x07')
+      emitRawBytes(preParkPtyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
-      expect(typeof useAppStore.getState().cacheTimerByKey[preStandbyPaneKey]).toBe('number')
+      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
+        'OC | fix it'
+      )
     } finally {
       disposePreActive?.()
       disposePreStandby()
@@ -264,14 +269,12 @@ describe('parked terminal byte-watcher ownership', () => {
       leafId: LEAF_B,
       paneId: 2,
       drivesTabTitle: false,
-      initialTitle: '⠋ Claude Code'
+      initialTitle: 'OC | ⠋ fix it'
     })
     try {
-      emitRawBytes(externalClearPtyId, '\x1b]0;✳ Claude Code\x07')
+      emitRawBytes(externalClearPtyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
-      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']?.[2]).toBe(
-        '✳ Claude Code'
-      )
+      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']?.[2]).toBe('OC | fix it')
 
       useAppStore.getState().clearRuntimePaneTitle('tab-active', 2)
       disposeClosingWithInitial()
@@ -355,10 +358,10 @@ describe('parked terminal byte-watcher ownership', () => {
       enqueueTerminalSideEffectBatch({
         ptyId,
         seq: 1,
-        facts: [{ kind: 'title', normalizedTitle: '⠋ Claude Code', rawTitle: '⠋ Claude Code' }]
+        facts: [{ kind: 'title', normalizedTitle: 'OC | ⠋ fix it', rawTitle: 'OC | ⠋ fix it' }]
       })
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']?.[2]).toBe(
-        '⠋ Claude Code'
+        'OC | ⠋ fix it'
       )
 
       // Second title within the 33ms burst window stays queued when tab-active disposes and hands off.
@@ -366,7 +369,7 @@ describe('parked terminal byte-watcher ownership', () => {
       enqueueTerminalSideEffectBatch({
         ptyId,
         seq: 2,
-        facts: [{ kind: 'title', normalizedTitle: '✳ Claude Code', rawTitle: '✳ Claude Code' }]
+        facts: [{ kind: 'title', normalizedTitle: 'OC | fix it', rawTitle: 'OC | fix it' }]
       })
 
       disposeClosing()
@@ -376,9 +379,9 @@ describe('parked terminal byte-watcher ownership', () => {
       expect(setHiddenRendererPty).toHaveBeenCalledTimes(1)
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']).toBeUndefined()
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
-        '✳ Claude Code'
+        'OC | fix it'
       )
-      expect(useAppStore.getState().tabsByWorktree['wt-bg']?.[0]?.title).toBe('✳ Claude Code')
+      expect(useAppStore.getState().tabsByWorktree['wt-bg']?.[0]?.title).toBe('OC | fix it')
 
       // An older async snapshot replay must not overwrite the handed-off seq 2 live title.
       for (const resolve of snapshotResolvers) {
@@ -390,7 +393,7 @@ describe('parked terminal byte-watcher ownership', () => {
       }
       await Promise.resolve()
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
-        '✳ Claude Code'
+        'OC | fix it'
       )
 
       // Solo dispose with a queued burst title must still flush into active callbacks before stopping.
@@ -398,7 +401,7 @@ describe('parked terminal byte-watcher ownership', () => {
       enqueueTerminalSideEffectBatch({
         ptyId,
         seq: 3,
-        facts: [{ kind: 'title', normalizedTitle: '⠋ Claude Code', rawTitle: '⠋ Claude Code' }]
+        facts: [{ kind: 'title', normalizedTitle: 'OC | ⠋ fix it', rawTitle: 'OC | ⠋ fix it' }]
       })
       vi.advanceTimersByTime(5)
       enqueueTerminalSideEffectBatch({
@@ -451,7 +454,7 @@ describe('parked terminal byte-watcher ownership', () => {
     })
     let disposeB: (() => void) | null = null
     try {
-      emitRawBytes(ptyId, '\x1b]0;✳ Claude Code\x07')
+      emitRawBytes(ptyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
 
       // Incoming tab B carries a stale working slot and tab title from earlier.
@@ -459,12 +462,12 @@ describe('parked terminal byte-watcher ownership', () => {
         tabsByWorktree: {
           ...state.tabsByWorktree,
           'wt-bg': state.tabsByWorktree['wt-bg']!.map((tab) =>
-            tab.id === 'tab-active' ? { ...tab, title: '⠋ Claude Code' } : tab
+            tab.id === 'tab-active' ? { ...tab, title: 'OC | ⠋ fix it' } : tab
           )
         },
         runtimePaneTitlesByTabId: {
           ...state.runtimePaneTitlesByTabId,
-          'tab-active': { 2: '⠋ Claude Code' }
+          'tab-active': { 2: 'OC | ⠋ fix it' }
         }
       }))
       disposeB = startParkedTerminalByteWatcher({
@@ -474,14 +477,14 @@ describe('parked terminal byte-watcher ownership', () => {
         leafId: LEAF_B,
         paneId: 2,
         drivesTabTitle: true,
-        initialTitle: '⠋ Claude Code'
+        initialTitle: 'OC | ⠋ fix it'
       })
 
       // Takeover immediately reconciles B's stale slot and status to A's verified idle title.
       const afterTakeover = useAppStore.getState()
       expect(afterTakeover.runtimePaneTitlesByTabId['tab-standby']).toBeUndefined()
-      expect(afterTakeover.runtimePaneTitlesByTabId['tab-active']?.[2]).toBe('✳ Claude Code')
-      expect(afterTakeover.tabsByWorktree['wt-bg']![1]!.title).toBe('✳ Claude Code')
+      expect(afterTakeover.runtimePaneTitlesByTabId['tab-active']?.[2]).toBe('OC | fix it')
+      expect(afterTakeover.tabsByWorktree['wt-bg']![1]!.title).toBe('OC | fix it')
       expect(
         getWorktreeStatus(
           afterTakeover.tabsByWorktree['wt-bg']!,
@@ -496,8 +499,8 @@ describe('parked terminal byte-watcher ownership', () => {
       disposeB = null
       const afterPromotion = useAppStore.getState()
       const standbyTab = afterPromotion.tabsByWorktree['wt-bg']![0]!
-      expect(afterPromotion.runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe('✳ Claude Code')
-      expect(standbyTab.title).toBe('✳ Claude Code')
+      expect(afterPromotion.runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe('OC | fix it')
+      expect(standbyTab.title).toBe('OC | fix it')
       expect(
         getWorktreeStatus(
           [standbyTab],
@@ -506,7 +509,7 @@ describe('parked terminal byte-watcher ownership', () => {
           afterPromotion.runtimePaneTitlesByTabId
         )
       ).toBe('active')
-      emitRawBytes(ptyId, '\x1b]0;✳ Claude Code\x07')
+      emitRawBytes(ptyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
       expect(
         useAppStore.getState().cacheTimerByKey[makePaneKey('tab-standby', LEAF_A)]
@@ -520,7 +523,7 @@ describe('parked terminal byte-watcher ownership', () => {
         leafId: LEAF_B,
         paneId: 2,
         drivesTabTitle: false,
-        initialTitle: '⠋ Claude Code'
+        initialTitle: 'OC | ⠋ fix it'
       })
       emitRawBytes(ptyId, '\x1b]0;⠹ Codex\x07')
       vi.advanceTimersByTime(0)
@@ -572,7 +575,7 @@ describe('parked terminal byte-watcher ownership', () => {
     useAppStore.setState((state) => ({
       runtimePaneTitlesByTabId: {
         ...state.runtimePaneTitlesByTabId,
-        'tab-active': { 2: '⠋ Claude Code' }
+        'tab-active': { 2: 'OC | ⠋ fix it' }
       }
     }))
     let disposeB1: (() => void) | null = startParkedTerminalByteWatcher({
@@ -582,7 +585,7 @@ describe('parked terminal byte-watcher ownership', () => {
       leafId: LEAF_B,
       paneId: 2,
       drivesTabTitle: false,
-      initialTitle: '⠋ Claude Code'
+      initialTitle: 'OC | ⠋ fix it'
     })
     // Same-tab re-registration preserves the unverified flag until a live title arrives.
     let disposeB2: (() => void) | null = startParkedTerminalByteWatcher({
@@ -592,7 +595,7 @@ describe('parked terminal byte-watcher ownership', () => {
       leafId: LEAF_B,
       paneId: 2,
       drivesTabTitle: false,
-      initialTitle: '⠋ Claude Code'
+      initialTitle: 'OC | ⠋ fix it'
     })
     let disposeC: (() => void) | null = startParkedTerminalByteWatcher({
       ptyId: chainPtyId,
@@ -651,7 +654,7 @@ describe('parked terminal byte-watcher ownership', () => {
     useAppStore.setState((state) => ({
       runtimePaneTitlesByTabId: {
         ...state.runtimePaneTitlesByTabId,
-        'tab-active': { 2: '⠋ Claude Code' }
+        'tab-active': { 2: 'OC | ⠋ fix it' }
       }
     }))
     let disposeWorkingB: (() => void) | null = startParkedTerminalByteWatcher({
@@ -661,22 +664,18 @@ describe('parked terminal byte-watcher ownership', () => {
       leafId: LEAF_B,
       paneId: 2,
       drivesTabTitle: false,
-      initialTitle: '⠋ Claude Code'
+      initialTitle: 'OC | ⠋ fix it'
     })
     try {
-      emitRawBytes(liveCompletionPtyId, '\x1b]0;✳ Claude Code\x07')
+      emitRawBytes(liveCompletionPtyId, '\x1b]0;OC | fix it\x07')
       vi.advanceTimersByTime(0)
-      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']?.[2]).toBe(
-        '✳ Claude Code'
-      )
-      expect(typeof useAppStore.getState().cacheTimerByKey[makePaneKey('tab-active', LEAF_B)]).toBe(
-        'number'
-      )
+      expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-active']?.[2]).toBe('OC | fix it')
+      // The idle edge lands in the incoming tab's title; the Claude-only cache countdown is retired.
 
       disposeWorkingB()
       disposeWorkingB = null
       expect(useAppStore.getState().runtimePaneTitlesByTabId['tab-standby']?.[1]).toBe(
-        '✳ Claude Code'
+        'OC | fix it'
       )
     } finally {
       disposeWorkingB?.()
@@ -697,7 +696,7 @@ describe('parked terminal byte-watcher ownership', () => {
     useAppStore.setState((state) => ({
       runtimePaneTitlesByTabId: {
         ...state.runtimePaneTitlesByTabId,
-        'tab-active': { 2: '⠋ Claude Code' }
+        'tab-active': { 2: 'OC | ⠋ fix it' }
       }
     }))
     let disposeClearB: (() => void) | null = startParkedTerminalByteWatcher({
@@ -707,7 +706,7 @@ describe('parked terminal byte-watcher ownership', () => {
       leafId: LEAF_B,
       paneId: 2,
       drivesTabTitle: false,
-      initialTitle: '⠋ Claude Code'
+      initialTitle: 'OC | ⠋ fix it'
     })
     try {
       useAppStore.getState().clearRuntimePaneTitle('tab-active', 2)

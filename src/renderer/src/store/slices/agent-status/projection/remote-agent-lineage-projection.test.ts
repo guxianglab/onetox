@@ -32,7 +32,7 @@ beforeEach(() => {
     unifiedTabsByWorktree: {},
     tabsByWorktree: {
       [WORKTREE]: [
-        makeTab({ id: WORKER_TAB, worktreeId: WORKTREE, title: '✳ Claude Code' }),
+        makeTab({ id: WORKER_TAB, worktreeId: WORKTREE, title: 'OC | fix it' }),
         makeTab({ id: COORDINATOR_TAB, worktreeId: WORKTREE })
       ]
     },
@@ -104,7 +104,7 @@ it('keeps a local terminal’s own lineage when a remote host reports the same p
   const LOCAL_COORDINATOR = makePaneKey('tab-local-coordinator', LEAF)
   useAppStore.setState({
     tabsByWorktree: {
-      [WORKTREE]: [makeTab({ id: LOCAL_TAB, worktreeId: WORKTREE, title: '✳ Claude Code' })]
+      [WORKTREE]: [makeTab({ id: LOCAL_TAB, worktreeId: WORKTREE, title: 'OC | fix it' })]
     },
     ptyIdsByTabId: { [LOCAL_TAB]: ['pty-local'] },
     terminalLayoutsByTabId: {
@@ -139,7 +139,7 @@ it('drops a remote worker’s parent link when that parent is a local row, howev
   useAppStore.setState({
     tabsByWorktree: {
       [WORKTREE]: [
-        makeTab({ id: WORKER_TAB, worktreeId: WORKTREE, title: '✳ Claude Code' }),
+        makeTab({ id: WORKER_TAB, worktreeId: WORKTREE, title: 'OC | fix it' }),
         makeTab({ id: LOCAL_PARENT_TAB, worktreeId: WORKTREE })
       ]
     },
