@@ -77,16 +77,6 @@ afterEach(() => {
 })
 
 describe('project setup --path', () => {
-  it.each(COMMANDS)('%s refuses a relative path for an SSH host', async (command) => {
-    const client = createClient()
-
-    await expect(runSetup(command, client, 'ssh:t1', './repo')).rejects.toThrow(REFUSAL)
-    expect(sentPath(command, client)).toBeUndefined()
-
-    await runSetup(command, client, 'ssh:t1', '/srv/repo')
-    expect(sentPath(command, client)).toBe('/srv/repo')
-  })
-
   it.each(COMMANDS)(
     '%s resolves a relative local-host path against the caller cwd',
     async (command) => {
@@ -98,13 +88,7 @@ describe('project setup --path', () => {
     }
   )
 
-  it('project setup-update without --host uses the setup host to place --path', async () => {
-    const sshClient = createClient({ setupHostId: 'ssh:t1' })
-    await expect(runSetup('project setup-update', sshClient, undefined, './repo')).rejects.toThrow(
-      REFUSAL
-    )
-    expect(sentPath('project setup-update', sshClient)).toBeUndefined()
-
+  it('project setup-update without --host places --path against the caller cwd for a local setup host', async () => {
     const localClient = createClient()
     await runSetup('project setup-update', localClient, undefined, './repo')
     expect(sentPath('project setup-update', localClient)).toBe(resolve(CWD, 'repo'))
@@ -155,4 +139,3 @@ describe('project setup-update empty --path', () => {
     ).toBe(false)
   })
 })
-

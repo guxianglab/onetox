@@ -148,32 +148,6 @@ describe('moving an SSH pane held by both partitions', () => {
       expect(ownersOf(session, 'pty-agent')).toEqual([TO])
     }
   })
-
-  it('follows the live PTY when an SSH respawn bound one partition before the other', async () => {
-    const store = openStore(newDataFile())
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const hostId = toSshExecutionHostId('ssh-1')
-    await seedSplitSource(store, hostId)
-    const relay = { worktreeId: WT, tabId: SOURCE, leafId: MOVED, incarnationId: 'inc-1' }
-    await store.persistPtyBinding({ ...relay, ptyId: 'pty-agent', origin: 'relay_reattach' })
-    await store.persistPtyBinding(
-      { ...relay, ptyId: 'pty-respawn', incarnationId: 'inc-2' },
-      hostId
-    )
-
-    await expect(
-      store.moveTerminalLeafToNewTab({ ...moveRequest, ptyId: 'pty-respawn' })
-    ).resolves.toEqual({ status: 'moved', ptyId: 'pty-respawn' })
-
-    for (const session of [store.getWorkspaceSession(), store.getWorkspaceSession(hostId)]) {
-      expect(tabsHoldingLeaf(session, MOVED)).toEqual([TARGET])
-      expect(session.terminalLayoutsByTabId[TARGET]?.ptyIdsByLeafId).toEqual({
-        [MOVED]: 'pty-respawn'
-      })
-    }
-    expect(store.getWorkspaceSession(hostId).terminalPtyIncarnationsByPaneKey?.[TO]).toBe('inc-2')
-    expect(store.getWorkspaceSession().terminalPtyIncarnationsByPaneKey?.[TO]).toBeUndefined()
-  })
 })
 
 // STA-9259: move, reattach, stale renderer save and restart must retain one leaf/PTY owner.

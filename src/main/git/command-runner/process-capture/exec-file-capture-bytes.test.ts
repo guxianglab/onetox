@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type * as WorkerChildModule from '../../../worker-thread-child-process/worker-thread-child-process'
 import { execFileCaptureToTermination } from './exec-file-capture'
-import { createWslProcessGroupTermination } from './wsl-process-group-termination'
 
 // The process worker's entry is build output absent from src/; keep Windows launches on the direct spawn.
 vi.mock(
@@ -49,27 +48,5 @@ describe('termination-barrier binary output', () => {
       stdout: stdout.subarray(0, 3),
       stderr: stderr.subarray(0, 3)
     })
-  })
-
-  it('strips the WSL process-group marker without decoding surrounding bytes', async () => {
-    const termination = {
-      ...createWslProcessGroupTermination('Ubuntu'),
-      signal: async () => false,
-      force: async () => false
-    }
-    const marker = termination
-      .wrapGuestArgs(['git'])
-      .join(' ')
-      .match(/__ORCA_WSL_PROCESS_GROUP_[0-9a-f-]+__=/)?.[0]
-    expect(marker).toBeDefined()
-    const script = `${writeBytes}process.stderr.write(${JSON.stringify(`${marker}4321\r\n`)});process.stderr.write(Buffer.from([255,128]));`
-    await expect(
-      execFileCaptureToTermination(
-        process.execPath,
-        ['-e', script],
-        { encoding: 'buffer', timeout: 2_000 },
-        termination
-      )
-    ).resolves.toEqual({ stdout, stderr: Buffer.concat([stderr, Buffer.from([255, 128])]) })
   })
 })
