@@ -77,6 +77,20 @@ describe('deleting a detached worktree against the real Git binary', () => {
   it('keeps a commit made after the caller listed the worktree', async () => {
     const sha = await commitInDetached('late.txt')
 
+    // Native Windows removal authorizes checkout reads first: a stale head
+    // snapshot refuses the removal instead of reaching the detached-commit
+    // preservation branch, so the workspace and its commit stay in place.
+    if (process.platform === 'win32') {
+      await expect(
+        removeWorktree(repoPath, detachedPath, false, {
+          knownRemovedWorktree: { branch: '', head: seedSha }
+        })
+      ).rejects.toThrow('A different checkout is now at')
+      expect(existsSync(detachedPath)).toBe(true)
+      expect(await git(['rev-parse', 'HEAD'], detachedPath)).toBe(sha)
+      return
+    }
+
     const result = await removeWorktree(repoPath, detachedPath, false, {
       knownRemovedWorktree: { branch: '', head: seedSha }
     })

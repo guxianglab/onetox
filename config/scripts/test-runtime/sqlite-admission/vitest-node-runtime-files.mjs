@@ -13,6 +13,11 @@ const NODE_RUNTIME_INCLUDE = [
   'src/main/plugins/workers/plugin-host-entry.test.ts',
   // A failed write must surface as Node's async stream 'error', as on Electron main's stdio.
   'src/renderer/src/components/terminal-pane/pty-transport/input/pty-input-write-queue.test.ts',
+  // Electron main (Node) throws ERR_INVALID_FILE_URL_PATH for a multi-slash file URI, so
+  // localFileUriPath rejects external UNC file URIs; Bun's fileURLToPath keeps them as paths.
+  'src/main/ipc/filesystem/access/local-file-access-resolution-network-path.test.ts',
+  // Real child stdio surfaces EOF and write failures the way Node's pipes do, as on Electron main.
+  'src/main/mcp-servers/shared-process/child-stdio-mcp-transport.test.ts',
   // Stubs Node's tcp_wrap binding to fail a dial at once; Bun has no process.binding('tcp_wrap').
   'src/main/host/pinned-address-fetch.test.ts',
   // Node ws honors options.agent (matching Electron main and orcad); Bun's built-in ws ignores agent.

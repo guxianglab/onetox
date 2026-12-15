@@ -21,6 +21,7 @@ import {
   syncWorktreeBaseDirectoryWatchers
 } from '../creation/worktree-base-directory-watcher'
 import { listDetectedWorktreesForCapturedRepo } from './detected-provider-listing'
+import { gitListingDrivePathSpelling } from '../../../git/worktrees/catalog/worktree-path-comparison'
 import { registerWorktreeChangeInvalidator } from './worktree-change-invalidators'
 import { invalidateDetectedWorktreeScanCache } from './detected-worktree-scan-cache'
 import { closeAllWatchers } from '../../filesystem/watchers/filesystem-watcher-shutdown'
@@ -126,7 +127,8 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
       authoritative: false,
       source: 'metadata-fallback',
       worktrees: expect.arrayContaining([
-        expect.objectContaining({ path: repoPath }),
+        // A fallback main row spells a drive path as Git lists it (`C:/…`), not as repo.path was saved.
+        expect.objectContaining({ path: gitListingDrivePathSpelling(repoPath) }),
         expect.objectContaining({ path: linkedPath })
       ])
     })
@@ -176,8 +178,16 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
     })
     expect(await filesWatch?.(request, { worktreePath: racePath })).toBe('deferred')
     await rename(raceOffline, racePath)
-    await rename(drive, mountDirectory)
-    await rename(offline, drive)
+    // Renaming the watched drive itself would fail on Windows: the recovery watch holds an
+    // fs.watch on the checkout below it, and an open child handle blocks a parent rename.
+    // Unplug at checkout level instead: the watched directories move away, the mount points
+    // return with the original content, and the availability probe still notices the remount.
+    await mkdir(mountDirectory, { recursive: true })
+    await rename(repoPath, join(mountDirectory, 'project'))
+    await rename(linkedPath, join(mountDirectory, 'linked'))
+    await rename(join(offline, 'project'), repoPath)
+    await rename(join(offline, 'linked'), linkedPath)
+    await rename(join(offline, 'folder'), folderPath)
     await vi.waitFor(
       () => {
         expect(sender.send).toHaveBeenCalledWith('worktrees:changed', { repoId: repo.id })
@@ -195,8 +205,11 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
     expect(await list()).toMatchObject({
       authoritative: true,
       worktrees: expect.arrayContaining([
-        expect.objectContaining({ path: repoPath }),
-        expect.objectContaining({ path: linkedPath, branch: 'refs/heads/task' })
+        expect.objectContaining({ path: gitListingDrivePathSpelling(repoPath) }),
+        expect.objectContaining({
+          path: gitListingDrivePathSpelling(linkedPath),
+          branch: 'refs/heads/task'
+        })
       ])
     })
     expect(await readdir(repoPath)).toContain('README.md')
