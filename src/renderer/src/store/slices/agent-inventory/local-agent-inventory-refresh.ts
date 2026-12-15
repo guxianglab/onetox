@@ -5,10 +5,6 @@ import { getLocalAgentPreflightContext } from '@/runtime/hosts/preflight/local-p
 import { localAgentInventoryContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import * as contextEviction from './local-agent-context-eviction'
 import { getLegacyLoadingPatch, getSupersededDetectPatch } from './local-agent-legacy-loading'
-import {
-  isWslDistroNotRunningRefusal,
-  isWslDistroStoppedRefusal
-} from '../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import type { StoreApi } from 'zustand'
 import type { AppState } from '../../types'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
@@ -17,13 +13,8 @@ import type { LocalAgentRefreshOptions } from './local-detected-agent-store-stat
 export type LocalAgentInventoryLifecycle = {
   detectPromises: Map<string, Promise<TuiAgent[]>>
   refreshPromises: Map<string, Promise<TuiAgent[]>>
-  /** Refreshes sent as a user act; a background one may be refused for a stopped WSL distro. */
-  wakeRefreshes: WeakSet<Promise<TuiAgent[]>>
+  /** Refreshes sent as a user act. */
   explicitRefreshes: WeakSet<Promise<TuiAgent[]>>
-  /** Contexts whose last probe the E9 gate refused (distro not running), not a real failure. */
-  refusedContextKeys: Set<string>
-  /** Of those, the ones WSL said are stopped, rather than not answering whether they run. */
-  stoppedContextKeys: Set<string>
   keptThroughFailure: WeakSet<TuiAgent[]>
   failedDetectContextKeys: Set<string>
   detectedContextKey: string | null
@@ -72,12 +63,7 @@ export function refreshLocalAgentInventory(
     }
   }
   const inflight = lifecycle.refreshPromises.get(contextKey)
-  // A refresh click must reach main as a wake, not ride a background refresh it would refuse.
-  if (
-    inflight &&
-    (!options.wakeWslDistro || lifecycle.wakeRefreshes.has(inflight)) &&
-    (!options.userInitiated || lifecycle.explicitRefreshes.has(inflight))
-  ) {
+  if (inflight && (!options.userInitiated || lifecycle.explicitRefreshes.has(inflight))) {
     exposeInflightToLegacy()
     return inflight
   }
@@ -125,7 +111,6 @@ export function refreshLocalAgentInventory(
         const ownsPublished = ownsPublishedRefresh()
         const settledKeys = ownsPublished ? refreshContextKeys : new Set([contextKey])
         lifecycle.failedDetectContextKeys.delete(contextKey)
-        lifecycle.refusedContextKeys.delete(contextKey)
         if (ownsPublished) {
           lifecycle.failedDetectContextKeys.delete(publishedContextKey)
         }
@@ -158,7 +143,7 @@ export function refreshLocalAgentInventory(
       }
       return typed
     })
-    .catch((error: unknown) => {
+    .catch(() => {
       const fallback = get().localDetectedAgentIdsByContext[contextKey] ?? []
       if (
         requestGeneration === lifecycle.localDetectionGeneration &&
@@ -166,7 +151,6 @@ export function refreshLocalAgentInventory(
       ) {
         const ownsPublished = ownsPublishedRefresh()
         const settledKeys = ownsPublished ? refreshContextKeys : new Set([contextKey])
-        markLocalAgentRefusal(lifecycle, contextKey, error)
         lifecycle.keptThroughFailure.add(fallback)
         const publishedFallback = get().localDetectedAgentIdsByContext[publishedContextKey] ?? []
         if (ownsPublished) {
@@ -226,32 +210,10 @@ export function refreshLocalAgentInventory(
       }
     })
   }
-  if (options.wakeWslDistro) {
-    lifecycle.wakeRefreshes.add(pending)
-    lifecycle.wakeRefreshes.add(publishedPending)
-  }
   if (options.userInitiated) {
     lifecycle.explicitRefreshes.add(pending)
     lifecycle.explicitRefreshes.add(publishedPending)
   }
   lifecycle.refreshPromises.set(contextKey, pending)
   return pending
-}
-
-/** Records whether a context's failed probe was an E9 refusal: a stopped distro, not a missing agent. */
-export function markLocalAgentRefusal(
-  lifecycle: Pick<LocalAgentInventoryLifecycle, 'refusedContextKeys' | 'stoppedContextKeys'>,
-  contextKey: string,
-  error: unknown
-): void {
-  if (isWslDistroNotRunningRefusal(error)) {
-    lifecycle.refusedContextKeys.add(contextKey)
-  } else {
-    lifecycle.refusedContextKeys.delete(contextKey)
-  }
-  if (isWslDistroStoppedRefusal(error)) {
-    lifecycle.stoppedContextKeys.add(contextKey)
-  } else {
-    lifecycle.stoppedContextKeys.delete(contextKey)
-  }
 }

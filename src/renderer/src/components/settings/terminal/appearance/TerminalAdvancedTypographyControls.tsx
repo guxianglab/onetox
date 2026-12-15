@@ -19,7 +19,7 @@ import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { useTranslate } from '@/i18n/use-translate'
 import { defaultTerminalFontWeight } from '../../../../../../shared/terminal/appearance/terminal-platform-defaults'
-import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
+import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-desktop-client'
 import { getTerminalAdvancedTypographySearchEntries } from './terminal-typography-search'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 

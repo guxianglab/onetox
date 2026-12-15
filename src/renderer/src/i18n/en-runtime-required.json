@@ -746,6 +746,10 @@
         }
       },
       "sidebar": {
+        "AddRepoHostSelector": {
+          "connect": "Connect",
+          "connecting": "Connecting"
+        },
         "AddRepoNestedImportStep": {
           "foundRepositories_one": "Found {{count}} repository in {{path}}.",
           "foundRepositories_other": "Found {{count}} repositories in {{path}}."
@@ -826,6 +830,14 @@
         "WorkspaceKanbanSearchField": {
           "workspacesMatch_one": "{{matchCount}} of {{count}} workspace matches",
           "workspacesMatch_other": "{{matchCount}} of {{count}} workspaces match"
+        },
+        "WorktreeCard": {
+          "runtimeHostConnecting": "Connecting…",
+          "runtimeHostConnectingNamed": "Connecting to {{hostName}}…",
+          "runtimeHostDistroStopped": "Distro stopped. Start it to connect.",
+          "runtimeHostDistroStoppedNamed": "{{hostName}}’s distro is stopped. Start it to connect.",
+          "runtimeHostNotConnected": "Not connected yet. Open this workspace to connect.",
+          "runtimeHostNotConnectedNamed": "{{hostName}} not connected yet. Open this workspace to connect."
         },
         "WorktreeCardPorts": {
           "livePorts_one": "{{count}} live port",
@@ -1023,6 +1035,13 @@
           "workspaceSpaceFormat": {
             "scanningRepos_one": "Scanning {{scanned}} of {{count}} repo · {{current}}",
             "scanningRepos_other": "Scanning {{scanned}} of {{count}} repos · {{current}}"
+          }
+        }
+      },
+      "tab": {
+        "bar": {
+          "QuickLaunchButton": {
+            "hostChecking": "Checking this host…"
           }
         }
       },
@@ -1382,6 +1401,9 @@
       "toolSourceManaged": "Orca manages this tool. Change it where you set it up.",
       "toolValueMissing": "Enter a value for each row, or remove the row.",
       "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them."
+    },
+    "firstScreen": {
+      "notSignedInOnWindows": "{{agent}} isn’t signed in on Windows. Signed in inside WSL? Make the bot on your WSL host instead."
     },
     "groups": {
       "allBotsCount": "All bots · {{count}}",
@@ -3140,6 +3162,11 @@
         "moved_other": "Moved {{count}} old lines to memory/archive.md",
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats"
+      }
+    },
+    "chat": {
+      "names": {
+        "followsThisComputer": "{{host}} follows this computer’s setting. Choose this computer in the Host menu at the top of Settings to change it."
       }
     },
     "diagnostics": {

@@ -38,9 +38,8 @@ export function usesCachedWorktreeIdentity(
 ): boolean {
   return (
     !result.authoritative &&
-    (!!result.wslDistroStopped ||
-      ((hostId === LOCAL_EXECUTION_HOST_ID || hostId.startsWith('runtime:')) &&
-        result.source === 'metadata-fallback'))
+    (hostId === LOCAL_EXECUTION_HOST_ID || hostId.startsWith('runtime:')) &&
+    result.source === 'metadata-fallback'
   )
 }
 

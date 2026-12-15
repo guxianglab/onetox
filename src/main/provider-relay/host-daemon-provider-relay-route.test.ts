@@ -148,27 +148,15 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
     }
   })
 
-  it('stays gated on Windows and WSL hosts, and installs route + kept grants on POSIX', async () => {
+  it('stays gated on Windows, and installs route + kept grants on POSIX', async () => {
     const winInstalled = installHostDaemonProviderRelayRoute({
       daemonReady: () => Promise.resolve(),
       appVersion: '1.4.290',
       settings: () => ({}),
       bots: () => [],
-      platform: 'win32',
-      isWslHost: () => false
+      platform: 'win32'
     })
     expect(winInstalled).toBe(false)
-    expect(providerRelayRoute()).toBeNull()
-
-    const wslInstalled = installHostDaemonProviderRelayRoute({
-      daemonReady: () => Promise.resolve(),
-      appVersion: '1.4.290',
-      settings: () => ({}),
-      bots: () => [],
-      platform: 'linux',
-      isWslHost: () => true
-    })
-    expect(wslInstalled).toBe(false)
     expect(providerRelayRoute()).toBeNull()
 
     const posixInstalled = installHostDaemonProviderRelayRoute({
@@ -176,8 +164,7 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       appVersion: '1.4.290',
       settings: () => ({ nativeChatIdleStopMinutes: 15 }),
       bots: () => [{ id: 'bot-1', folder: '/tmp/bot-1', hostMcpServers: false }],
-      platform: 'linux',
-      isWslHost: () => false
+      platform: 'linux'
     })
     expect(posixInstalled).toBe(true)
     expect(tracksProviderRelayOwnership()).toBe(true)
@@ -236,7 +223,6 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       bots: () => [],
       admitSpawn: admitOrcadProviderRelaySpawn,
       platform: 'linux',
-      isWslHost: () => false
     })
 
     const chatKey = `headless-chat-${randomUUID()}`
@@ -280,7 +266,6 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       bots: () => [],
       admitSpawn: admitOrcadProviderRelaySpawn,
       platform: 'linux',
-      isWslHost: () => false
     })
 
     const chatRecord = {
@@ -352,7 +337,6 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       settings: () => ({}),
       bots: () => [],
       platform: 'linux',
-      isWslHost: () => false
     })
 
     const all = await providerRelayRoute()!.all()
@@ -418,7 +402,6 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       settings: () => ({}),
       bots: () => [],
       platform: 'linux',
-      isWslHost: () => false
     })
 
     const chatKey = `quit-drop-${randomUUID()}`

@@ -4,8 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PROJECT_HOST_SETUP_HOST_TARGET_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import { ProjectHostSetupUpdate } from '../../shared/rpc-contract/projects/project-runtime-params'
 import { RuntimeClient } from '../runtime/client'
-import { RuntimeClientError } from '../runtime/connection/types'
-import { wslHostWindowsDriveRefusalMessage } from '../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import { PROJECT_HANDLERS } from './project'
 
 const CWD = join(tmpdir(), 'orca-project-cli-cwd')
@@ -158,27 +156,3 @@ describe('project setup-update empty --path', () => {
   })
 })
 
-describe('project setup-update --kind git on a WSL host Windows-drive folder', () => {
-  it('asks the host for the Git upgrade and surfaces its refusal', async () => {
-    const client = createClient()
-    const refusal = wslHostWindowsDriveRefusalMessage('C:\\src\\app')
-    vi.mocked(client.call).mockImplementation(async (method) => {
-      if (method === 'projectHostSetup.update') {
-        throw new RuntimeClientError('runtime_error', refusal)
-      }
-      return { id: 'req-1', ok: true, _meta: { runtimeId: 'mock-host' }, result: {} }
-    })
-    const flags = new Map<string, string | boolean>([
-      ['setup', 's1'],
-      ['kind', 'git']
-    ])
-
-    await expect(
-      PROJECT_HANDLERS['project setup-update']!({ flags, client, cwd: CWD, json: true })
-    ).rejects.toThrow(refusal)
-    const call = vi
-      .mocked(client.call)
-      .mock.calls.find(([method]) => method === 'projectHostSetup.update')
-    expect(ProjectHostSetupUpdate.parse(call?.[1]).updates.kind).toBe('git')
-  })
-})

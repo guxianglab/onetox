@@ -7,13 +7,11 @@ import {
 } from '../pairing/paired-runtime-connection'
 import { redactRuntimeRelayEndpoint } from '../pairing/runtime-relay-endpoint'
 import { sharedHostConnection } from '../pairing/shared-host-keys'
-import type { WslHostServerStop } from '../wsl-hosts/wsl-host-types'
 import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
   type OrcadDeploymentLink,
   type OrcadSshDeploymentLink,
-  type OrcadWslDeploymentLink,
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink
@@ -43,12 +41,11 @@ export {
   type RuntimeEnvironmentStore
 } from './runtime-environment-schemas'
 
-/** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
+/** The managed deployment Orca owns over SSH. */
 export function getOrcadSshDeployment(environment: {
   orcadDeployment?: OrcadDeploymentLink | null
 }): OrcadSshDeploymentLink | undefined {
-  const deployment = environment.orcadDeployment
-  return deployment && deployment.kind !== 'wsl' ? deployment : undefined
+  return environment.orcadDeployment ?? undefined
 }
 
 export type PublicKnownRuntimeEnvironment = Omit<KnownRuntimeEnvironment, 'endpoints'> & {
@@ -57,10 +54,8 @@ export type PublicKnownRuntimeEnvironment = Omit<KnownRuntimeEnvironment, 'endpo
   hostKeyFingerprint?: string
 }
 
-/** `serverStop` only for a host whose owning service stops a server (a WSL host, E11). */
 export type RuntimeEnvironmentRemoval = {
   removed: PublicKnownRuntimeEnvironment
-  serverStop?: WslHostServerStop
 }
 
 export function redactRuntimeEnvironment(
@@ -143,21 +138,14 @@ export function runtimePairingRepairRoute(
   return isRepairableWithAccessLink(environment) ? 'access-link' : 'connect'
 }
 
-/** A WSL distro added as a host; keyed by its deployment record's kind, never by its name. */
-export function isWslHostRuntimeEnvironment<
-  T extends { orcadDeployment?: OrcadDeploymentLink | null }
->(environment: T): environment is T & { orcadDeployment: OrcadWslDeploymentLink } {
-  return environment.orcadDeployment?.kind === 'wsl'
-}
-
 /**
  * A server the generic remote-server surfaces list (Settings, status bar, server updates):
- * neither a recipe VM nor a WSL host, which each have their own place.
+ * not a recipe VM, which has its own place.
  */
 export function isListedRemoteServer(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
 ): boolean {
-  return isUserManagedRuntimeEnvironment(environment) && !isWslHostRuntimeEnvironment(environment)
+  return isUserManagedRuntimeEnvironment(environment)
 }
 
 type PreferredEndpointSource = Pick<

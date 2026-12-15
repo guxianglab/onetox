@@ -1,16 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { toRelayedWslHostEnvironmentId } from '../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import { clearRuntimeCompatibilityCache } from '../compatibility/runtime-compatibility-cache'
 import { createCompatibleRuntimeStatusResponse } from '../testing/runtime-compatibility-test-fixture'
 import { callRuntimeRpc } from './runtime-rpc-call'
 
-const relayedId = toRelayedWslHostEnvironmentId({
-  pairedEnvironmentId: 'windows',
-  hostEnvironmentId: 'wsl-ubuntu'
-})
+const environmentId = 'env-moved'
 
 // Main, after another window's call taught it the host restarted: only the new runtime is accepted.
-function stubRelayedHost(statusRuntimeIds: string[], currentRuntimeId: string) {
+function stubEnvironment(statusRuntimeIds: string[], currentRuntimeId: string) {
   const sent: { method: string; expectedEnvironmentRuntimeId?: string }[] = []
   vi.stubGlobal('window', {
     api: {
@@ -39,10 +35,10 @@ afterEach(() => {
   clearRuntimeCompatibilityCache()
 })
 
-describe('a call to a relayed WSL host whose runtime moved', () => {
+describe('a call to an environment whose runtime moved', () => {
   it('reads the host’s status once more and retries a call pinned from that status', async () => {
-    const sent = stubRelayedHost(['wsl-old', 'wsl-new'], 'wsl-new')
-    const target = { kind: 'environment' as const, environmentId: relayedId }
+    const sent = stubEnvironment(['old', 'new'], 'new')
+    const target = { kind: 'environment' as const, environmentId }
     await expect(
       callRuntimeRpc(target, 'repo.list', undefined, { paramsForStatus: () => undefined })
     ).resolves.toBe('listed')
@@ -55,10 +51,10 @@ describe('a call to a relayed WSL host whose runtime moved', () => {
   })
 
   it('re-reads the status but keeps a caller’s own pin as its fence', async () => {
-    const sent = stubRelayedHost(['wsl-old', 'wsl-new'], 'wsl-new')
-    const target = { kind: 'environment' as const, environmentId: relayedId }
+    const sent = stubEnvironment(['old', 'new'], 'new')
+    const target = { kind: 'environment' as const, environmentId }
     await expect(
-      callRuntimeRpc(target, 'repo.list', undefined, { expectedEnvironmentRuntimeId: 'wsl-old' })
+      callRuntimeRpc(target, 'repo.list', undefined, { expectedEnvironmentRuntimeId: 'old' })
     ).rejects.toMatchObject({ code: 'runtime_environment_changed' })
     expect(sent.map((request) => request.method)).toEqual(['status.get', 'repo.list', 'status.get'])
   })

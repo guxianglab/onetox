@@ -15,14 +15,12 @@ import {
   type AgentPaneWorkspace
 } from '../../../agent-hooks/observations/agent-transition-detector'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
-import { OrcaRuntimeWithClientTerminalScrollback } from '../../terminal/output/runtime-client-scrollback'
 import { isOwnerPty } from '../../terminal/records/pty-audience'
-
-type Runtime = OrcaRuntimeWithClientTerminalScrollback
+import { OrcaRuntimeWithMigrationCatalog } from '../../hosts/migration/runtime-migration-catalog'
 
 /** A window stamps Recent when a terminal starts or exits; on a headless host main does, so its
  *  phones still sort by it. */
-export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRuntimeWithClientTerminalScrollback {
+export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRuntimeWithMigrationCatalog {
   // Coalesce bursts (a fleet's terminal starts, streaming titles) into one re-list notice; store writes already landed.
   protected readonly sortStampNotices = createKeyedTrailingEdgeCoalescer(
     (worktreeId) => this.notifySortStampsChanged(worktreeId),
@@ -30,8 +28,8 @@ export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRunt
   )
 
   override async createTerminal(
-    ...args: Parameters<Runtime['createTerminal']>
-  ): ReturnType<Runtime['createTerminal']> {
+    ...args: Parameters<OrcaRuntimeWithMigrationCatalog['createTerminal']>
+  ): ReturnType<OrcaRuntimeWithMigrationCatalog['createTerminal']> {
     const created = await super.createTerminal(...args)
     const opts = args[1]
     // A reattach, a saved session's resume, or a pane started again is no new work in the workspace;
@@ -52,14 +50,14 @@ export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRunt
   }
 
   override async splitTerminal(
-    ...args: Parameters<Runtime['splitTerminal']>
-  ): ReturnType<Runtime['splitTerminal']> {
+    ...args: Parameters<OrcaRuntimeWithMigrationCatalog['splitTerminal']>
+  ): ReturnType<OrcaRuntimeWithMigrationCatalog['splitTerminal']> {
     return this.stampSplit(await super.splitTerminal(...args))
   }
 
   override async splitTerminalPane(
-    ...args: Parameters<Runtime['splitTerminalPane']>
-  ): ReturnType<Runtime['splitTerminalPane']> {
+    ...args: Parameters<OrcaRuntimeWithMigrationCatalog['splitTerminalPane']>
+  ): ReturnType<OrcaRuntimeWithMigrationCatalog['splitTerminalPane']> {
     return this.stampSplit(await super.splitTerminalPane(...args))
   }
 

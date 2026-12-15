@@ -127,8 +127,6 @@ export async function initializeReadyFoundation(): Promise<void> {
   const nativeSettings = createStoreNativeSettingsProjection(store)
   state.nativeSettings = nativeSettings
   setNodeDistMirrorSettingReader(() => store.getSettings().nodeDistMirrorUrl)
-  // WSL move startup is gone with WSL hosting; retained readers of the barrier need nothing to wait for.
-  state.wslMoveStartupRewriteReady = Promise.resolve()
   // Publish proxy readiness before guarding default-session requests; network awaits it, while window creation can proceed.
   state.initialProxyApplicationReady = applyElectronProxySettings(
     nativeSettings.getSettings()

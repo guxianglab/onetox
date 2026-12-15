@@ -1,6 +1,6 @@
 const WORKSPACE_SEPARATOR = '\u0000'
 
-/** One Windows host can have native and WSL workspaces with different agents; absent workspace uses host defaults. */
+/** One host can hold workspaces whose agents differ from its host default; absent workspace uses host defaults. */
 export function getRuntimeAgentInventoryKey(
   environmentId: string,
   worktreeId?: string | null

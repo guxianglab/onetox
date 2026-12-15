@@ -4,10 +4,8 @@ import {
   serializeBudgetedMobileSnapshot
 } from './terminal-snapshot-publication'
 import { getOutputAfterSnapshotSeq } from './terminal-stream-replay'
-import { isMovedPaneHistorySessionId } from '../../../../../shared/orcad-migration/orcad-migration-terminal-history'
 import {
-  MOBILE_SUBSCRIBE_SCROLLBACK_ROWS,
-  MOVED_PANE_SUBSCRIBE_SCROLLBACK_ROWS
+  MOBILE_SUBSCRIBE_SCROLLBACK_ROWS
 } from '../../../terminal/output/mobile-scrollback-limits'
 import { getTerminalInputSequenceLedger } from './terminal-input-sequence-ledger'
 import {
@@ -38,12 +36,8 @@ export async function publishMultiplexInitialSnapshot(
   const isMobile = stream.isMobile
   const forcedInitialSnapshotTruncated =
     process.env.ORCA_E2E_FORCE_REMOTE_TERMINAL_INITIAL_SNAPSHOT_TRUNCATED === '1'
-  // A WSL-moved pane replays its whole carried history once; the first view must hold all of it.
-  const firstRows = isMovedPaneHistorySessionId(ptyId)
-    ? MOVED_PANE_SUBSCRIBE_SCROLLBACK_ROWS
-    : MOBILE_SUBSCRIBE_SCROLLBACK_ROWS
   let read = await runtime.readTerminal(request.terminal)
-  let serialized = await serializeBudgetedMobileSnapshot(runtime, ptyId, undefined, firstRows)
+  let serialized = await serializeBudgetedMobileSnapshot(runtime, ptyId, undefined, MOBILE_SUBSCRIBE_SCROLLBACK_ROWS)
   if (!isMultiplexStreamAttached(state, stream)) {
     return null
   }
@@ -51,7 +45,12 @@ export async function publishMultiplexInitialSnapshot(
   if (stream.pendingOutputOverflowed) {
     discardPendingMultiplexOutput(stream)
     read = await runtime.readTerminal(request.terminal)
-    serialized = await serializeBudgetedMobileSnapshot(runtime, ptyId, undefined, firstRows)
+    serialized = await serializeBudgetedMobileSnapshot(
+      runtime,
+      ptyId,
+      undefined,
+      MOBILE_SUBSCRIBE_SCROLLBACK_ROWS
+    )
     if (!isMultiplexStreamAttached(state, stream)) {
       return null
     }

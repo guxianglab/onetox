@@ -1,6 +1,5 @@
 import type { Bot } from '../../shared/bot-types'
 import { nativeChatIdleStopMs } from '../../shared/native-chat/settings/native-chat-idle-stop'
-import { ORCAD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { configureKeptToolGrants } from '../bots/tool-relay/kept-tool-grants'
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
 import { trackManagedProviderRelayOwnership } from './provider-relay-ownership'
@@ -21,21 +20,19 @@ export type HostDaemonProviderRelayRouteOptions = {
   /** Managed-stop admission fence for fresh relayed launches. */
   admitSpawn?: () => Promise<() => void>
   platform?: NodeJS.Platform
-  isWslHost?: () => boolean
 }
 
 /**
  * Chats on a POSIX headless host (`orca serve` or SSH `orcad`) run under the host's terminal
  * daemon, so they outlive a restart or update of the host. Install before the chat journal opens:
- * with no route, every kept chat reads as gone. Windows headless hosts and WSL hosts stay gated
- * until their explicit host-chat stop paths are ready.
+ * with no route, every kept chat reads as gone. Windows headless hosts stay gated until their
+ * explicit host-chat stop paths are ready.
  */
 export function installHostDaemonProviderRelayRoute(
   host: HostDaemonProviderRelayRouteOptions
 ): boolean {
   const platform = host.platform ?? process.platform
-  const isWslHost = host.isWslHost ?? (() => process.env[ORCAD_WSL_HOST_ENV] === '1')
-  if (platform === 'win32' || isWslHost()) {
+  if (platform === 'win32') {
     return false
   }
   trackManagedProviderRelayOwnership()

@@ -9,7 +9,6 @@ import type {
   NewTabAgentMenuModel
 } from '../agent/launch-menu/new-tab-agent-menu-model'
 import { botAgentChoices, readyBotDefaultAgent } from '../../../../shared/bots/bot-agent-choices'
-import { useWslHostDistro } from '@/components/wsl-host-mark/WslHostMark'
 
 export type BotAgentMenu = {
   model: NewTabAgentMenuModel
@@ -63,7 +62,7 @@ export function useBotAgentChoices(
   return useBotAgentMenu(hostId, open, current).choices
 }
 
-/** New bot's menu: on a WSL host, whose install chats offer agents only Windows has, only installed agents. */
+/** New bot's menu: agents a bot can start there without installing them first. */
 export function useNewBotAgentMenu(hostId: ExecutionHostId, open: boolean): BotAgentMenu {
-  return useBotAgentMenu(hostId, open, undefined, useWslHostDistro(hostId) !== null)
+  return useBotAgentMenu(hostId, open)
 }

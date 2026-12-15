@@ -9,7 +9,6 @@ import type { PreloadApi } from '../../api-types'
 export const reposApi = {
   list: () => ipcRenderer.invoke('repos:list'),
 
-  listHostCatalogSnapshots: () => ipcRenderer.invoke('repos:listHostCatalogSnapshots'),
 
   add: (args) => ipcRenderer.invoke('repos:add', args),
 

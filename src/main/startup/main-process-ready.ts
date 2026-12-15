@@ -48,7 +48,6 @@ export async function initializeMainProcessReady(
       import('./runtime-startup/main-process-runtime-launch')
     ])
     await initializeReadyFoundation()
-    await state.wslMoveStartupRewriteReady
     await initializeReadyRuntimeServices()
     // Window creation can proceed while translations and the native menu initialize.
     const i18nAndMenuReady = initializeMainProcessI18nAndMenu()

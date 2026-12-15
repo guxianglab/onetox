@@ -97,6 +97,11 @@ type RetiredGlobalSettings = {
   terminalScrollbackBytes?: unknown
   enableGitHubAttribution?: unknown
   showAgentsSidebar?: unknown
+  // Retired WSL-host surface: the switch, its rollout guard and the dismissed offers/notices.
+  experimentalWslHosts?: unknown
+  experimentalWslHostsDefaultedOn?: unknown
+  wslHostOfferDismissed?: unknown
+  wslBridgeRemovalNoticesDismissed?: unknown
   // Older builds interpret an absent managed-server switch as off.
   experimentalManagedServers?: unknown
   // Remove legacy settings secrets now owned by the main-process credential store.
@@ -147,6 +152,10 @@ export function stripRetiredGlobalSettings(
     experimentalBrowserExtensions: _retiredBrowserExtensionsExperiment,
     antigravityManagedAgyEnabled: _retiredManagedAgySwitch,
     antigravityUsageEnabled: _retiredAntigravityUsageOptIn,
+    experimentalWslHosts: _retiredWslHostsSwitch,
+    experimentalWslHostsDefaultedOn: _retiredWslHostsRolloutGuard,
+    wslHostOfferDismissed: _retiredWslHostOfferDismissed,
+    wslBridgeRemovalNoticesDismissed: _retiredWslBridgeRemovalNotices,
     experimentalAccountSwitching: retiredAccountSwitchingExperiment,
     botsOnboardingCardHidden: _retiredBotsOnboardingCardHidden,
     experimentalTerminalAttention: _retiredTerminalAttentionExperiment,
@@ -169,6 +178,10 @@ export function stripRetiredGlobalSettings(
   void _retiredBrowserExtensionsExperiment
   void _retiredManagedAgySwitch
   void _retiredAntigravityUsageOptIn
+  void _retiredWslHostsSwitch
+  void _retiredWslHostsRolloutGuard
+  void _retiredWslHostOfferDismissed
+  void _retiredWslBridgeRemovalNotices
   void _retiredBotsOnboardingCardHidden
   void _retiredTerminalAttentionExperiment
   void _retiredRustTerminalHostExperiment

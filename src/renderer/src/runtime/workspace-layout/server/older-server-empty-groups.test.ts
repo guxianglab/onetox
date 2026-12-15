@@ -421,7 +421,7 @@ describe('downgrade renderer hydration', () => {
       },
       activeGroupIdByWorktree: { [WS]: 'g-1' }
     }
-    const hydrated = buildHydratedTabState(session, new Set([WS]), () => false, new Set(), false)
+    const hydrated = buildHydratedTabState(session, new Set([WS]), () => false, false)
     expect(hydrated.groupsByWorktree[WS]?.map((group) => group.id)).toEqual(['g-1'])
     expect(hydrated.activeGroupIdByWorktree[WS]).toBe('g-1')
   })

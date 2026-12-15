@@ -39,7 +39,7 @@ export function callRuntimeAgentDetection<T>(
     if (nestedSsh) {
       return nestedSsh.call({ connectionId: nestedSsh.connectionId })
     }
-    // Why: an old Windows host's default omits a WSL workspace's agents; an absent platform may be one.
+    // Why: an old host's default answer omits workspace-scoped agents on Windows; an absent platform may be one.
     if (!status.hostPlatform || status.hostPlatform === 'win32') {
       throw new RuntimeAgentDetectionNeedsServerUpdateError()
     }

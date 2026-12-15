@@ -18,10 +18,6 @@ import {
   worktreeRefreshOptions
 } from '../host-selection/add-repo-runtime-owner'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import {
-  readWslHostWindowsDriveRefusal,
-  type WslHostWindowsDriveRefusal
-} from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 
 export function useCreateRepo(
   fetchWorktrees: (
@@ -36,10 +32,8 @@ export function useCreateRepo(
   options: {
     hostId?: string | null
     runtimeEnvironmentId?: string | null
-    onWindowsDriveRefusal?: (refusal: WslHostWindowsDriveRefusal) => void
   } = {}
 ) {
-  const { onWindowsDriveRefusal } = options
   const [createName, setCreateName] = useState('')
   const [createParent, setCreateParent] = useState('')
   const [createError, setCreateError] = useState<string | null>(null)
@@ -99,39 +93,28 @@ export function useCreateRepo(
     try {
       const target = resolveAddRepoRuntimeTarget(options.runtimeEnvironmentId)
       const createKind = 'git' as const
-      const result =
-        target.kind === 'environment'
-          ? await callRuntimeRpc<
-              { repo: Repo } | (RepoCreateFailure & { windowsDriveRefusal?: unknown })
-            >(
-              target,
-              'repo.create',
-              {
-                parentPath,
-                name,
-                kind: createKind
-              },
-              // Creating a repo is the user's act: it may wake an idle-stopped WSL host (#46567).
-              { timeoutMs: 60_000, wake: true }
-            )
-          : await window.api.repos.create({
+      const result = await (target.kind === 'environment'
+        ? callRuntimeRpc<{ repo: Repo } | RepoCreateFailure>(
+            target,
+            'repo.create',
+            {
               parentPath,
               name,
               kind: createKind
-            })
+            },
+            // Creating a repo is the user's act: it may wake an idle-stopped host (#46567).
+            { timeoutMs: 60_000, wake: true }
+          )
+        : window.api.repos.create({
+            parentPath,
+            name,
+            kind: createKind
+          }))
       if (!isCurrent()) {
         return
       }
       if ('error' in result) {
-        const refusal =
-          'windowsDriveRefusal' in result
-            ? readWslHostWindowsDriveRefusal(result.windowsDriveRefusal)
-            : null
-        if (refusal && onWindowsDriveRefusal) {
-          onWindowsDriveRefusal(refusal)
-        } else {
-          setCreateError(repoCreateErrorText(result))
-        }
+        setCreateError(repoCreateErrorText(result))
         return
       }
       const { alreadyPresent: wasDeduped, repo } = upsertAddedRepoWithProjectHostSetup(
@@ -211,7 +194,6 @@ export function useCreateRepo(
     mountedRef,
     closeModal,
     onGitRepoReady,
-    onWindowsDriveRefusal,
     options.hostId,
     options.runtimeEnvironmentId
   ])

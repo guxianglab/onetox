@@ -23,9 +23,6 @@ type MainOwnedUIState =
   | 'starNagAgentValueMomentAppVersion'
   // Desktop-local replay queue: a paired client must not overwrite it.
   | 'pendingRuntimeRepoRemovals'
-  // The moved-to-WSL list exists only on the desktop that moved the projects.
-  | 'wslMovedSectionCollapsed'
-  | 'hiddenWslMovedProjectKeys'
   // Teammates' own Activity marks: written only through agentActivity.mark on the host.
   | 'teammateActivityMarks'
 const _uiUpdateParity: AssertNoMissingKeys<

@@ -7,7 +7,6 @@ import {
   OPENCODE_MODEL_VERSION_REFUSAL,
   OPENCODE_MODEL_VERSION_UNREADABLE_REFUSAL
 } from '../../../../shared/agent-launch/choices/agent-launch-model-preferences'
-import { wslBridgeOfflineRefusalDistro } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 
 // Unanchored so caller-owned context around an Electron wrapper survives.
 const IPC_INVOKE_PREFIX = /Error invoking remote method '[^']*':\s*(?:Error:\s*)?/
@@ -41,15 +40,6 @@ export function unwrapIpcErrorMessage(
     case OPENCODE_MODEL_TRANSPORT_REFUSAL:
       return t('agentLaunch.opencode.unsupportedLaunch', OPENCODE_MODEL_TRANSPORT_REFUSAL)
     default: {
-      // Main's offline-bridge refusal is English text (the IPC contract); show the locale's copy.
-      const offlineDistro = wslBridgeOfflineRefusalDistro(unwrapped)
-      if (offlineDistro) {
-        return t(
-          'wslMove.offline.refusal',
-          'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca.',
-          { distro: offlineDistro }
-        )
-      }
       return unwrapped || undefined
     }
   }

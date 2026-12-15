@@ -8,7 +8,6 @@ import type { PaletteSearchResult } from '@/lib/workspace/search/worktrees/workt
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { splitPathHeadForElision } from '@/lib/path-display/path-head-elision'
 import { RepoBadgeMark } from '@/components/repo/RepoBadgeLabel'
-import { useWslHostDistro, WslHostMark } from '@/components/wsl-host-mark/WslHostMark'
 import { cn } from '@/lib/class-names'
 
 const NO_SECONDARY_MATCHES: readonly { text: string; ranges: readonly MatchRange[] }[] = []
@@ -323,12 +322,8 @@ export function PaletteHostBadgeChip({
   badge: PaletteHostBadge | null
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const wslDistro = useWslHostDistro(badge?.hostId)
   if (!badge) {
     return null
-  }
-  if (wslDistro) {
-    return <WslHostMark distro={wslDistro} />
   }
   return (
     <span

@@ -6,13 +6,10 @@ import { getDefaultSettings } from '../../../../../shared/orca-profiles/constant
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import { ChatNamingSetting } from './ChatNamingSetting'
 
-const { mockState, useAppStoreMock, rpcCallMock } = vi.hoisted(() => {
+const { useAppStoreMock, rpcCallMock } = vi.hoisted(() => {
   const mockState = {
     settingsSearchQuery: '',
-    runtimeEnvironments: [
-      { id: 'ssh-berlin', name: 'Berlin SSH' },
-      { id: 'wsl-ubuntu', name: 'Ubuntu', orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
-    ]
+    runtimeEnvironments: [{ id: 'ssh-berlin', name: 'Berlin SSH' }]
   }
   const useAppStoreMock = Object.assign(
     (selector?: (state: typeof mockState) => unknown) =>
@@ -20,7 +17,6 @@ const { mockState, useAppStoreMock, rpcCallMock } = vi.hoisted(() => {
     { getState: () => mockState }
   )
   return {
-    mockState,
     useAppStoreMock,
     rpcCallMock: vi.fn()
   }
@@ -28,9 +24,6 @@ const { mockState, useAppStoreMock, rpcCallMock } = vi.hoisted(() => {
 
 vi.mock('@/store/index', () => ({ useAppStore: useAppStoreMock }))
 vi.mock('@/store', () => ({ useAppStore: useAppStoreMock }))
-vi.mock('@/store/retained-views/app-state-view', () => ({
-  useAppStateValue: (selector: (state: typeof mockState) => unknown) => selector(mockState)
-}))
 vi.mock('@/store/slices/runtime-status/views/use-runtime-status-view', () => ({
   useRuntimeHostStatusSelector: () => true
 }))
@@ -119,27 +112,6 @@ describe('ChatNamingSetting host scope', () => {
     const toggle = screen.getByRole('switch', { name: 'Name chats automatically' })
     expect(toggle.hasAttribute('disabled')).toBe(true)
     expect(toggle.getAttribute('aria-checked')).toBe('false')
-  })
-
-  it('shows a WSL host following this computer, read-only and without asking the host', () => {
-    render(
-      <ChatNamingSetting
-        settings={{ ...baseSettings(), nativeChatAutoName: false }}
-        updateSettings={vi.fn()}
-        writeSourceControlAiSettings={async () => {}}
-        hostScope={{
-          target: { kind: 'environment', environmentId: 'wsl-ubuntu' },
-          available: true
-        }}
-        forceVisible
-      />
-    )
-
-    const toggle = screen.getByRole('switch', { name: 'Name chats automatically' })
-    expect(toggle.getAttribute('aria-checked')).toBe('false')
-    expect(toggle.hasAttribute('disabled')).toBe(true)
-    expect(screen.getByText(/^Ubuntu follows this computer’s setting\./)).toBeDefined()
-    expect(rpcCallMock).not.toHaveBeenCalled()
   })
 
   it('updates local settings and shows local naming recipe controls when scoped to this machine', () => {

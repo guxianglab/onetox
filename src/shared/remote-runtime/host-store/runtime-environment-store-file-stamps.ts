@@ -1,7 +1,6 @@
 import { lstat } from 'node:fs/promises'
 import { getEnvironmentStorePath } from './runtime-environment-store-records'
 import { getRuntimeEnvironmentSidecarPath } from './runtime-environment-sidecar'
-import { getWslHostDeploymentStorePath } from './wsl-host-deployment-store'
 
 // Same racy-stamp guard as foreign-sqlite-reader: only cache when all files are settled >3s.
 export const ENVIRONMENT_STORE_STAMP_SETTLE_MS = 3_000
@@ -36,23 +35,21 @@ export async function lstatRegularFileStamp(path: string): Promise<RegularFileSt
 }
 
 export async function readEnvironmentStoreListStamp(
-  userDataPath: string,
-  servingWsl: boolean
+  userDataPath: string
 ): Promise<EnvironmentStoreListStamp | null> {
   const settledBeforeMs = Date.now() - ENVIRONMENT_STORE_STAMP_SETTLE_MS
-  const [storeStamp, sidecarStamp, wslStamp] = await Promise.all([
+  const [storeStamp, sidecarStamp] = await Promise.all([
     lstatRegularFileStamp(getEnvironmentStorePath(userDataPath)),
-    lstatRegularFileStamp(getRuntimeEnvironmentSidecarPath(userDataPath)),
-    lstatRegularFileStamp(getWslHostDeploymentStorePath(userDataPath))
+    lstatRegularFileStamp(getRuntimeEnvironmentSidecarPath(userDataPath))
   ])
-  if (storeStamp === null || sidecarStamp === null || wslStamp === null) {
+  if (storeStamp === null || sidecarStamp === null) {
     return null
   }
-  const stamps = [storeStamp, sidecarStamp, wslStamp]
+  const stamps = [storeStamp, sidecarStamp]
   const allMissing = stamps.every((entry) => entry === 'missing')
   const tokens = stamps.map((entry) => (entry === 'missing' ? 'missing' : entry.token))
   return {
-    token: `${servingWsl ? '1' : '0'}|${tokens.join('|')}`,
+    token: tokens.join('|'),
     settled: stamps.every((entry) => entry === 'missing' || entry.newestMs < settledBeforeMs),
     allMissing,
     storeMissing: storeStamp === 'missing'

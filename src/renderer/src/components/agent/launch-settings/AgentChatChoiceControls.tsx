@@ -9,7 +9,7 @@ import { ManagedRuntimeInstallRow } from '../../managed-runtime/ManagedRuntimeIn
 import type { AgentOpensAs } from '../../../lib/agent-session/launch/native-chat-provider-choice'
 import { SettingsSegmentedControl } from '../../settings/form-controls/SettingsFormControls'
 import { structuredChatUnavailableOnPlatform } from '../../../../../shared/agent-session/capabilities/structured-chat-platform-support'
-import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
+import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-desktop-client'
 
 // The chat choice is this computer's, so the downloaded chat programs are too.
 const CHAT_HOST: RuntimeClientTarget = { kind: 'local' }

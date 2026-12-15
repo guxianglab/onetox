@@ -23,7 +23,6 @@ import { AutomationPersistence } from './automation-state/automation-persistence
 import { MobileTabSelectionPersistence } from './profile-preferences/mobile-tab-selection-persistence'
 import { BotPersistence } from './bot-state/bot-persistence'
 import { RemoteLayoutSnapshotPersistence } from '../../remote-layout-snapshot/remote-layout-snapshot-persistence'
-import { HostRepoCatalogSnapshotPersistence } from '../../host-repo-catalog-snapshot/host-repo-catalog-snapshot-persistence'
 import { PairedPortForwardPersistence } from '../../ports/paired-forwards/paired-port-forward-persistence'
 import { SparsePresetPersistence } from './project-catalog/sparse-preset-persistence'
 import { PtyBindingPersistenceOperations } from './terminal-bindings/pty-binding-persistence'
@@ -40,7 +39,6 @@ export type StoreDomainOperations = WriteSchedulingOperations &
   MobileTabSelectionPersistence &
   BotPersistence &
   RemoteLayoutSnapshotPersistence &
-  HostRepoCatalogSnapshotPersistence &
   PairedPortForwardPersistence &
   SparsePresetPersistence &
   AutomationPersistence &
@@ -81,7 +79,6 @@ export type StoreDomains = {
   mobileTabSelections: MobileTabSelectionPersistence
   bots: BotPersistence
   remoteLayoutSnapshots: RemoteLayoutSnapshotPersistence
-  hostRepoCatalogSnapshots: HostRepoCatalogSnapshotPersistence
   pairedPortForwards: PairedPortForwardPersistence
   sparsePresets: SparsePresetPersistence
   ptyBindings: PtyBindingPersistenceOperations
@@ -100,7 +97,6 @@ export const STORE_DOMAIN_OPERATION_CLASSES = [
   MobileTabSelectionPersistence,
   BotPersistence,
   RemoteLayoutSnapshotPersistence,
-  HostRepoCatalogSnapshotPersistence,
   PairedPortForwardPersistence,
   SparsePresetPersistence,
   AutomationPersistence,
@@ -179,7 +175,6 @@ export function createStoreDomains(runtime: StoreRuntimeState): StoreDomains {
     mobileTabSelections,
     bots: new BotPersistence(runtime, scheduling),
     remoteLayoutSnapshots,
-    hostRepoCatalogSnapshots: new HostRepoCatalogSnapshotPersistence(runtime, scheduling),
     pairedPortForwards: new PairedPortForwardPersistence(runtime, scheduling),
     sparsePresets,
     ptyBindings,

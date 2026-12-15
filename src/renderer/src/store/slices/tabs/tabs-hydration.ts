@@ -68,14 +68,12 @@ function pruneLayoutNodeForGroups(
 
 /**
  * Tabs come from the tab bar alone; terminal rows it lacks are adopted later by reconciliation.
- * A chat-only workspace (a project a WSL host now owns) keeps just its native chat tabs.
  */
 export function buildHydratedTabState(
   session: WorkspaceSessionState,
   validWorktreeIds: Set<string>,
   /** A diff, conflict or check tab a frame build keeps: its frame carries the tab's view. */
   keepsTransientTab: (worktreeId: string, entityId: string) => boolean = () => false,
-  chatOnlyWorktreeIds: ReadonlySet<string> = new Set(),
   /** A frame build draws main's empty split groups; a saved session never holds one. */
   keepsEmptyGroups = false
 ): HydratedTabState {
@@ -89,8 +87,7 @@ export function buildHydratedTabState(
   for (const [worktreeId, tabs] of Object.entries(
     session.unifiedTabs ?? legacyEditorTabs(session)
   )) {
-    const chatOnly = chatOnlyWorktreeIds.has(worktreeId)
-    if (!validWorktreeIds.has(worktreeId) && !chatOnly) {
+    if (!validWorktreeIds.has(worktreeId)) {
       continue
     }
     if (tabs.length === 0) {
@@ -132,9 +129,6 @@ export function buildHydratedTabState(
         }
       })
       .filter((tab) => {
-        if (chatOnly && tab.contentType !== 'agent-session') {
-          return false
-        }
         if (tab.contentType === 'terminal') {
           // Why: old web-client sessions could persist host surface ids
           // containing "::"; those are invalid pane-key tab ids.
@@ -153,7 +147,7 @@ export function buildHydratedTabState(
   }
 
   for (const [worktreeId, groups] of Object.entries(session.tabGroups ?? {})) {
-    if (!validWorktreeIds.has(worktreeId) && !chatOnlyWorktreeIds.has(worktreeId)) {
+    if (!validWorktreeIds.has(worktreeId)) {
       continue
     }
     if (groups.length === 0) {

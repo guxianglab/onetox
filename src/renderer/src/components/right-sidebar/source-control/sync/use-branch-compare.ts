@@ -3,7 +3,7 @@ import { requireGitOwnerTarget } from './worktree-git-owner-target'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { sourceControlConnectionId, useSourceControlScope } from '../panel/worktree-scope'
-import { getRuntimeGitBranchCompareNotingWslRefusal } from './wsl-status-refusals'
+import { getRuntimeGitBranchCompare } from '@/runtime/source-control/git/runtime-git-diff-client'
 import { useAppStore } from '@/store/index'
 import { createLoadingBranchCompareSummary } from '@/store/slices/editor/git/branch-compare-state'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
@@ -69,7 +69,7 @@ export function useSourceControlBranchCompare({
           preserveExistingSummary: !!summary && summary.baseRef === compareBaseRef
         })
       try {
-        const result = await getRuntimeGitBranchCompareNotingWslRefusal(
+        const result = await getRuntimeGitBranchCompare(
           {
             // Compare on the repo owner, which may differ from the focused host.
             target: requireGitOwnerTarget(activeRepoTarget),

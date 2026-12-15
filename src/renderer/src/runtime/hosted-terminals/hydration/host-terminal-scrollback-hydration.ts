@@ -1,19 +1,12 @@
 import {
   defaultDeps,
-  planHostScrollbackHydration,
-  fetchHostScrollback,
-  HOST_TERMINAL_SCROLLBACK_HOLD_MS,
-  type HostTerminalScrollbackHydrationDeps,
+  type TerminalScrollbackReadDeps,
   type LocalScrollbackSnapshots
 } from './host-terminal-scrollback-reads'
 
-export {
-  HOST_TERMINAL_SCROLLBACK_HOLD_MS,
-  hostScrollbackEnvironmentId
-} from './host-terminal-scrollback-reads'
 export type {
-  HostTerminalScrollbackHydrationDeps,
   HostTerminalScrollbackTabState,
+  TerminalScrollbackReadDeps,
   LocalScrollbackSnapshots
 } from './host-terminal-scrollback-reads'
 
@@ -28,7 +21,7 @@ const localReads = new Map<string, Promise<string | null>>()
 function readLocal(
   key: string,
   ref: string,
-  deps: HostTerminalScrollbackHydrationDeps
+  deps: TerminalScrollbackReadDeps
 ): Promise<string | null> {
   const pending = localReads.get(key)
   if (pending) {
@@ -50,7 +43,7 @@ function readLocal(
 export function startHostTerminalScrollbackHydration(
   tabId: string,
   worktreeId: string,
-  deps: HostTerminalScrollbackHydrationDeps = defaultDeps,
+  deps: TerminalScrollbackReadDeps = defaultDeps,
   isCurrent: () => boolean = () => true,
   commit?: (snapshots: LocalScrollbackSnapshots) => void
 ): TerminalScrollbackHydrationAttempt | null {
@@ -68,7 +61,6 @@ export function startHostTerminalScrollbackHydration(
   const current = (): boolean => !retirement.signal.aborted && isCurrent()
   let snapshots: LocalScrollbackSnapshots = {}
   const attempted = new Map<string, string>()
-  let hostDeadline: number | undefined
   const unattemptedLeaves = () =>
     missingLeaves().filter(([leafId, ref]) => attempted.get(leafId) !== ref)
   const readCurrentLocal = async (): Promise<void> => {
@@ -100,32 +92,15 @@ export function startHostTerminalScrollbackHydration(
       }
     }
   }
+  // Restored panes read their own machine's snapshots; stored pane scrollback on a remote host
+  // was a WSL-host read, and WSL hosts are retired.
   const local = Promise.resolve().then(async () => {
     await readCurrentLocal()
-    return current() && planHostScrollbackHydration(tabId, worktreeId, deps, snapshots) !== null
+    return current()
   })
   const ready = local.then(async () => {
     while (current()) {
       await readCurrentLocal()
-      if (!current()) {
-        break
-      }
-      const plan = planHostScrollbackHydration(tabId, worktreeId, deps, snapshots)
-      if (plan) {
-        hostDeadline ??= Date.now() + HOST_TERMINAL_SCROLLBACK_HOLD_MS
-        const remaining = hostDeadline - Date.now()
-        if (remaining > 0) {
-          await fetchHostScrollback(
-            tabId,
-            worktreeId,
-            plan,
-            deps,
-            current,
-            retirement.signal,
-            remaining
-          )
-        }
-      }
       if (!current()) {
         break
       }

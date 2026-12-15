@@ -8,7 +8,7 @@ import { resolveProjectExecutionRuntime } from '../../../shared/execution-host/p
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { Project } from '../../../shared/project/project-types'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import { isWslDriveLegacyGitRepo } from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
+import { isWslDriveLegacyGitRepo } from '../../../shared/execution-host/wsl-drive-legacy-git-setting'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { getRepoIdFromWorktreeId, splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
 
@@ -16,10 +16,7 @@ export type ProjectRuntimeGitRouterStore = {
   getRepos: () => Repo[]
   getProjects: () => Project[]
   getSettings: () => Partial<
-    Pick<
-      GlobalSettings,
-      'localWindowsRuntimeDefault' | 'experimentalWslHosts' | 'wslDriveLegacyGitRepoIds'
-    >
+    Pick<GlobalSettings, 'localWindowsRuntimeDefault' | 'wslDriveLegacyGitRepoIds'>
   >
   getAllWorktreeMeta: () => Record<string, unknown>
 }

@@ -34,10 +34,7 @@ export type ProjectRuntimeResolutionStore = {
   getSettings?: () => Partial<
     Pick<
       GlobalSettings,
-      | 'localWindowsRuntimeDefault'
-      | 'experimentalWslHosts'
-      | 'agentCmdOverrides'
-      | 'wslDriveLegacyGitRepoIds'
+      'localWindowsRuntimeDefault' | 'agentCmdOverrides' | 'wslDriveLegacyGitRepoIds'
     >
   >
 }

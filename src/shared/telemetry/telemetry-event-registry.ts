@@ -133,7 +133,6 @@ import {
   meaningfulActivityDaySchema
 } from './schemas/telemetry-protected-milestone-schemas'
 import { sshRemoteRuntimeResolvedSchema } from './schemas/telemetry-ssh-runtime-event-schemas'
-import { wslUsageSnapshotSchema } from './schemas/telemetry-wsl-usage-event-schemas'
 import {
   worktreeCardsIntroActionSchema,
   worktreeCardStyleChangedSchema
@@ -147,12 +146,6 @@ import {
   sshHostServerMoveSchema,
   sshHostServerLegacyRelayBridgeSchema
 } from './schemas/telemetry-ssh-host-server-event-schemas'
-import {
-  wslMoveHostHealthSchema,
-  wslMoveOrchestratorSchema,
-  wslMoveUndoSchema,
-  wslMoveSchema
-} from './schemas/telemetry-wsl-move-event-schemas'
 
 // Breaking payload changes require a new event name to keep historical rows distinguishable; optional additions are safe.
 export const eventSchemas = {
@@ -284,13 +277,6 @@ export const eventSchemas = {
   agent_share_failed: agentShareFailedSchema,
   ssh_host_server_move: sshHostServerMoveSchema,
   ssh_host_server_legacy_relay_bridge: sshHostServerLegacyRelayBridgeSchema,
-
-  wsl_move: wslMoveSchema,
-  wsl_move_orchestrator: wslMoveOrchestratorSchema,
-  wsl_move_undo: wslMoveUndoSchema,
-  wsl_move_host_health: wslMoveHostHealthSchema,
-
-  wsl_usage_snapshot: wslUsageSnapshotSchema,
 
   codex_legacy_history_import: codexLegacyHistoryImportSchema,
   legacy_journal_retirement: legacyJournalRetirementSchema,

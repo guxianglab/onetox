@@ -216,7 +216,7 @@ function useNativeChatInstall(
     void (
       environmentId
         ? state.refreshRuntimeDetectedAgents(environmentId, worktreeId, { userInitiated: true })
-        : state.refreshDetectedAgents(worktreeId, { wakeWslDistro: true, userInitiated: true })
+        : state.refreshDetectedAgents(worktreeId, { userInitiated: true })
     )
       .then(() => {
         // Refreshes can resolve with cached agents after failure; check their explicit outcome.

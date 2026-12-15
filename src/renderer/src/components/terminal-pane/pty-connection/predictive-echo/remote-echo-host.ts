@@ -1,17 +1,5 @@
-import { useAppStore } from '@/store/index'
 import { parseRoutableExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
-
-function isLocalWslRuntimeEnvironment(runtimeEnvironmentId: string | null | undefined): boolean {
-  if (!runtimeEnvironmentId) {
-    return false
-  }
-  const env = useAppStore
-    .getState()
-    .runtimeEnvironments?.find((entry) => entry.id === runtimeEnvironmentId)
-  return env !== undefined && isWslHostRuntimeEnvironment(env)
-}
 
 export function isRemotePredictiveEchoHost(params: {
   executionHostId?: string | null
@@ -21,15 +9,13 @@ export function isRemotePredictiveEchoHost(params: {
   if (params.connectionId) {
     return true
   }
-  const parsed = parseRoutableExecutionHostId(params.executionHostId)
   if (params.runtimeEnvironmentId) {
-    return !isLocalWslRuntimeEnvironment(params.runtimeEnvironmentId)
+    // Every runtime environment is remote now; the local WSL host kind is gone.
+    return true
   }
   // Only a runtime host is remote now; the `ssh:` variant is gone.
-  if (parsed?.kind !== 'runtime') {
-    return false
-  }
-  return !isLocalWslRuntimeEnvironment(parsed.environmentId)
+  const parsed = parseRoutableExecutionHostId(params.executionHostId)
+  return parsed?.kind === 'runtime'
 }
 
 /** Intercept direct non-query transport writes (shortcuts, paste, drop, quick commands) outside `forwardPtyInput`. */

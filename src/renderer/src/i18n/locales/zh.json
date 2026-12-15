@@ -2199,12 +2199,6 @@
           }
         }
       },
-      "wslHostWindowsDriveRefusal": {
-        "addOnThisComputer": "在此计算机上添加",
-        "title": "在此计算机上添加 Windows 驱动器上的文件夹",
-        "descriptionWithPath": "{{value0}} 位于 Windows 驱动器上。在该位置，WSL 中的 Git 会误报行尾更改、无法察觉从 Windows 中进行的编辑，而且搜索速度很慢",
-        "description": "此文件夹位于 Windows 驱动器上。在该位置，WSL 中的 Git 会误报行尾更改、无法察觉从 Windows 中进行的编辑，而且搜索速度很慢"
-      },
       "cli": {
         "detail": {
           "registerForWsl": "注册 {{path}} 以从 WSL 使用 Orca",
@@ -3253,8 +3247,6 @@
             "8dea9b5cdf": "没有启用代理",
             "terminalListNeedsServerUpdate": "更新此服务器上的 Orca 以列出终端智能体",
             "terminalListFailed": "无法列出此工作区的终端智能体",
-            "terminalListWslStopped": "此 WSL 发行版已停止。打开终端以启动它并列出其智能体。",
-            "agentListWslStopped": "此 WSL 发行版已停止。它运行后将列出其智能体。",
             "chatNotInstalled": "未安装",
             "chatInstallRequired": "需要安装",
             "startChat": "与 {{value0}} 开始聊天",
@@ -4888,7 +4880,6 @@
           "remotePathInvalidDetail": "请先刷新工作区，再重试",
           "pathLaunchFailed": "无法在编辑器中打开此路径",
           "pathLaunchFailedDetail": "请检查此计算机上配置的编辑器命令",
-          "wsl": "WSL",
           "remoteEditorHint": "只有 VS Code、Cursor 和 Zed 可以打开 SSH 主机上的文件夹",
           "remoteRuntimeEditorHint": "只有在 Orca 通过 SSH 连接到该服务器时，本机应用才能打开它的文件"
         },
@@ -5019,9 +5010,7 @@
               "740e8d0d46": "使用“添加项目”作为服务器路径",
               "e344666fb8": "服务器运行时处于激活状态",
               "d0f8943f8b": "准备项目添加流程",
-              "18d3cf40e9": "检查文件夹",
-              "wslFolder": "拖放 WSL 文件夹以添加项目",
-              "wslFolderDescription": "\\\\wsl.localhost 下的文件夹"
+              "18d3cf40e9": "检查文件夹"
             }
           }
         },
@@ -5068,9 +5057,7 @@
           "451a4638db": "拖放文件夹以将其添加为项目",
           "5ccb56c7be": "使用“添加项目”输入服务器路径",
           "849ef13dc0": "本地文件夹放置对于服务器运行时不可用",
-          "c0315153d1": "一次放下一个文件夹",
-          "windowsDriveOnWslHost": "Windows 驱动器上的文件夹保留在此计算机上，而不在 {{value0}} 中",
-          "windowsDriveOnWslHostDescription": "在 Windows 驱动器上，WSL 中的 Git 速度很慢，请将主机切换到此计算机以添加它，或从 \\\\wsl.localhost\\{{value0}} 拖放文件夹"
+          "c0315153d1": "一次放下一个文件夹"
         },
         "workspace": {
           "status": {
@@ -5162,10 +5149,7 @@
           "addRemoteHost": "添加远程主机",
           "addSshHostDetail": "通过 SSH 连接到机器",
           "addRemoteServerDetail": "另一台电脑的 Orca，无需 SSH",
-          "addRemoteHostDetail": "SSH 主机或 Orca 服务器",
-          "addWslHost": "添加 WSL 发行版",
-          "addRemoteHostDetailWithWsl": "SSH 主机、Orca 服务器或 WSL 发行版",
-          "turnOnWslHosts": "开启"
+          "addRemoteHostDetail": "SSH 主机或 Orca 服务器"
         },
         "sidebarHostOptions": {
           "3e102f111c": "所有主机",
@@ -5236,9 +5220,6 @@
           "8c0b2e7a41": "工作树设置",
           "5d1c9f0a82": "取消",
           "3b7e4a1c96": "隐藏外部工作树"
-        },
-        "useAddRepoHostSelection": {
-          "wslConnectionFailed": "无法启动 WSL 主机"
         },
         "ForgetSshWorkspaceDialog": {
           "forget": "从 Orca 中移除"
@@ -5313,11 +5294,6 @@
           "title": "排序更改为手动",
           "description": "手动将工作区保留在你放置它们的位置",
           "restore": "返回{{label}}"
-        },
-        "addRepoWslHostFolderPicker": {
-          "otherDistro": "该文件夹位于 {{value0}} 中，而不是 {{value1}}",
-          "outsideDistro": "请选择 {{value0}} 内的文件夹",
-          "underDistro": "此主机只能添加 \\\\wsl.localhost\\{{value0}} 下的文件夹"
         },
         "RemoteFileBrowserEntryList": {
           "pathEmpty": "{{path}} 为空"
@@ -10479,7 +10455,7 @@
                 "e45324fbed": "加载检查详细信息失败，",
                 "checksUnresolvedStripHint": "这些检查已结束，但没有通过或失败结论",
                 "dcb3c546fe": "重试",
-                                "failingChecks_one": "{{count}} 项检查失败",
+                "failingChecks_one": "{{count}} 项检查失败",
                 "failingChecks_other": "{{count}} 项检查失败",
                 "pipelineFailed": "{{name}} 失败",
                 "pendingChecks_one": "{{count}} 项检查待处理",
@@ -17238,9 +17214,6 @@
         "boundFallbackName": "其工作者"
       }
     },
-    "wslHostMark": {
-      "runsOn": "在 WSL 上运行：{{distro}}（Linux）"
-    },
     "editor": {
       "formatOnSave": {
         "failed": "无法格式化 {{file}}。将不经格式化直接保存：{{reason}}"
@@ -19788,11 +19761,6 @@
     "composedChoicesNote": "{{agent}} 的推理力度和速度选项包含在模型参数中",
     "searchAgents": "搜索智能体…"
   },
-  "wslMove": {
-    "offline": {
-      "refusal": "从 Windows 打开的 {{distro}} 项目已离线。请将它们移到 {{distro}} 主机，或从 Orca 中移除。"
-    }
-  },
   "automations": {
     "runFailures": {
       "botProviderErrorNotSaved": "bot 的这一轮失败了，但此次运行没有保存提供商返回的错误。原始聊天中可能有更多详情",
@@ -22183,11 +22151,6 @@
       "notGitRepository": "不是有效的 Git 仓库",
       "importFailed": "无法导入仓库"
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "保留在 {{drive}}，在 {{distro}} 中运行智能体",
-    "updateHost": "请更新 {{distro}} 中的 Orca，以便在 Windows 驱动器上的文件夹中运行智能体。",
-    "warning": "仅用于智能体和终端。源代码管理、工作树和分支保留在 Windows 条目中。在 Windows 中所做的编辑会在刷新时显示。在大型文件夹中，搜索和快速打开可能较慢或超时。 智能体在那里自行运行的 Git 可能会报告错误的换行符更改，并且速度较慢。"
   },
   "plugins": {
     "blockedByTeam": "已被你的团队阻止",

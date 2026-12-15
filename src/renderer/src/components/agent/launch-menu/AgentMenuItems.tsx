@@ -112,13 +112,7 @@ export function ProjectedAgentMenuItems({
   }
   const {
     rows,
-    detection: {
-      detectedIds,
-      detectionFailed,
-      needsServerUpdate,
-      hostUnavailableReason,
-      hostChecking
-    }
+    detection: { detectedIds, detectionFailed, needsServerUpdate }
   } = model
   const detectionError = needsServerUpdate || (detectedIds === null && detectionFailed)
   const zeroReady = isAgentMenuZeroReady(model)
@@ -132,20 +126,17 @@ export function ProjectedAgentMenuItems({
                   'auto.components.tab.bar.QuickLaunchButton.terminalListNeedsServerUpdate',
                   'Update Orca on this server to list terminal agents'
                 )
-              : detectionFailed && hostChecking
-                ? t('auto.components.tab.bar.QuickLaunchButton.hostChecking', 'Checking this host…')
-                : detectionFailed
-                  ? (hostUnavailableReason ??
-                    t(
-                      'auto.components.tab.bar.QuickLaunchButton.terminalListFailed',
-                      'Couldn’t list terminal agents for this workspace'
-                    ))
-                  : detectedIds && detectedIds.length > 0
-                    ? t('auto.components.tab.bar.QuickLaunchButton.8dea9b5cdf', 'No enabled agents')
-                    : t(
-                        'auto.components.tab.bar.QuickLaunchButton.e518f544b1',
-                        'No agents detected'
-                      )}
+              : detectionFailed
+                ? t(
+                    'auto.components.tab.bar.QuickLaunchButton.terminalListFailed',
+                    'Couldn’t list terminal agents for this workspace'
+                  )
+                : detectedIds && detectedIds.length > 0
+                  ? t('auto.components.tab.bar.QuickLaunchButton.8dea9b5cdf', 'No enabled agents')
+                  : t(
+                      'auto.components.tab.bar.QuickLaunchButton.e518f544b1',
+                      'No agents detected'
+                    )}
           </span>
         </DropdownMenuItem>
       ) : null}

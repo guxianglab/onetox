@@ -61,7 +61,6 @@ type AddRepoLocalStartStepProps = {
   nestedScanInProgress: boolean
   nestedScanId: string | null
   hostSelector?: ReactNode
-  notice?: ReactNode
   actionsDisabled?: boolean
   browseHostKind?: 'local' | 'runtime'
   onBrowse: () => void
@@ -77,7 +76,6 @@ export function AddRepoLocalStartStep({
   nestedScanInProgress,
   nestedScanId,
   hostSelector,
-  notice,
   actionsDisabled = false,
   browseHostKind = 'local',
   onBrowse,
@@ -167,7 +165,6 @@ export function AddRepoLocalStartStep({
         onKeyDown={handleArrowNavigation}
       >
         {hostSelector}
-        {notice}
         <AddRepoPrimaryStartAction
           icon={primaryAction.icon}
           title={primaryAction.title}

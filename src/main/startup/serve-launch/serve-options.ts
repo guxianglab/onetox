@@ -12,7 +12,7 @@ export type ServeOptions = {
 
 // The websocket network face and the pairing stack are retired in this build: orca serve answers
 // its local IPC only. These flags fed that face; refuse them instead of silently ignoring them.
-const RETIRED_NETWORK_FLAGS = [
+const RETIRED_NETWORK_FLAGS: readonly string[] = [
   '--port',
   '--serve-port',
   '--bind',
@@ -86,7 +86,7 @@ function valueAfter(argv: readonly string[], flags: readonly string[]): string |
 export function getServeOptions(argv: readonly string[]): ServeOptions {
   const optionsArgv = optionsBeforeTerminator(argv)
   const retired = optionsArgv.filter((token) =>
-    (RETIRED_NETWORK_FLAGS as readonly string[]).includes(optionName(token))
+    RETIRED_NETWORK_FLAGS.includes(optionName(token))
   )
   if (retired.length > 0) {
     throw new Error(

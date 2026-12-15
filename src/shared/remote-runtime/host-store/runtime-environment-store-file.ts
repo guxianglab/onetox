@@ -32,20 +32,8 @@ import {
   type EnvironmentStoreRecordsReadOptions,
   warnUnreadableEnvironmentState
 } from './runtime-environment-store-records'
-import {
-  getWslHostDeploymentStorePath,
-  MAX_WSL_HOST_DEPLOYMENTS_FILE_BYTES,
-  overlayWslHostDeployments,
-  parseWslHostDeploymentsText,
-  readWslHostDeployments,
-  type WslHostDeployments,
-  WslHostDeploymentStoreInvalidError
-} from './wsl-host-deployment-store'
 import { createSecureFileContentCache } from './runtime-environment-store-read-cache'
-import {
-  invalidateEnvironmentStoreObservation,
-  environmentStoreServesWsl
-} from './runtime-environment-store-observation'
+import { invalidateEnvironmentStoreObservation } from './runtime-environment-store-observation'
 
 /** Readable records only; writeEnvironmentStore preserves unreadable corrupt/newer records verbatim. */
 export function readPersistedEnvironmentStore(
@@ -67,27 +55,6 @@ function persistedStoreFromRecords(
   return {
     version: 1,
     environments: environments.sort((a, b) => a.name.localeCompare(b.name))
-  }
-}
-
-/**
- * Unreadable WSL state never hides SSH or paired servers. While WSL hosts are served, an unreadable
- * file hides only the servers that could be WSL hosts (it may pin their keys); writes still refuse
- * it, so a newer build's file is kept as it is. With hosts off it hides nothing.
- */
-function readWslHostDeploymentsForRegistry(
-  readDeployments: () => WslHostDeployments
-): WslHostDeployments {
-  const gateOpen = environmentStoreServesWsl()
-  try {
-    const read = readDeployments()
-    return gateOpen ? read : { deployments: read.deployments, unreadableEnvironmentIds: new Set() }
-  } catch (error) {
-    if (!(error instanceof WslHostDeploymentStoreInvalidError)) {
-      throw error
-    }
-    warnUnreadableEnvironmentState(error.message)
-    return { deployments: [], unreadableEnvironmentIds: new Set(), fileUnreadable: gateOpen }
   }
 }
 
@@ -116,16 +83,14 @@ export function readEnvironmentStoreSelection<T>(
   }
   const storePath = getEnvironmentStorePath(userDataPath)
   const sidecarPath = getRuntimeEnvironmentSidecarPath(userDataPath)
-  const wslPath = getWslHostDeploymentStorePath(userDataPath)
   return mergedStoreCache.read(
-    `${userDataPath}\0${environmentStoreServesWsl()}`,
+    userDataPath,
     userDataPath,
     [
       { path: storePath, maxBytes: MAX_RUNTIME_ENVIRONMENT_STORE_FILE_BYTES },
-      { path: sidecarPath, maxBytes: MAX_SIDECAR_FILE_BYTES },
-      { path: wslPath, maxBytes: MAX_WSL_HOST_DEPLOYMENTS_FILE_BYTES }
+      { path: sidecarPath, maxBytes: MAX_SIDECAR_FILE_BYTES }
     ],
-    ([storeText, sidecarText, wslText]) =>
+    ([storeText, sidecarText]) =>
       mergeEnvironmentStore(userDataPath, {
         records: () =>
           storeText == null
@@ -134,11 +99,7 @@ export function readEnvironmentStoreSelection<T>(
         sidecar: () =>
           sidecarText == null
             ? { version: 1, entries: {}, unreadable: {} }
-            : parseRuntimeEnvironmentSidecarText(sidecarPath, sidecarText),
-        wslDeployments: () =>
-          wslText == null
-            ? { deployments: [], unreadableEnvironmentIds: new Set() }
-            : parseWslHostDeploymentsText(wslPath, wslText)
+            : parseRuntimeEnvironmentSidecarText(sidecarPath, sidecarText)
       }),
     () => readEnvironmentStoreUncached(userDataPath, options),
     select
@@ -148,7 +109,6 @@ export function readEnvironmentStoreSelection<T>(
 type EnvironmentStoreSources = {
   records: () => EnvironmentStoreRecords
   sidecar: () => RuntimeEnvironmentSidecar
-  wslDeployments: () => WslHostDeployments
 }
 
 function readEnvironmentStoreUncached(
@@ -157,8 +117,7 @@ function readEnvironmentStoreUncached(
 ): MergedEnvironmentStore {
   return mergeEnvironmentStore(userDataPath, {
     records: () => readEnvironmentStoreRecords(userDataPath, options),
-    sidecar: () => readRuntimeEnvironmentSidecar(userDataPath),
-    wslDeployments: () => readWslHostDeployments(userDataPath)
+    sidecar: () => readRuntimeEnvironmentSidecar(userDataPath)
   })
 }
 
@@ -168,16 +127,11 @@ function mergeEnvironmentStore(
 ): MergedEnvironmentStore {
   const store = persistedStoreFromRecords(userDataPath, sources.records())
   let sidecar: RuntimeEnvironmentSidecar
-  let wslDeployments: WslHostDeployments
   try {
     sidecar = sources.sidecar()
-    wslDeployments = readWslHostDeploymentsForRegistry(sources.wslDeployments)
   } catch (error) {
     // Fail closed like the main file: a link we cannot read may pin a host key we must not drop.
-    if (
-      error instanceof RuntimeEnvironmentSidecarInvalidError ||
-      error instanceof WslHostDeploymentStoreInvalidError
-    ) {
+    if (error instanceof RuntimeEnvironmentSidecarInvalidError) {
       throw new RuntimeEnvironmentStoreError('runtime_error', error.message)
     }
     throw error
@@ -192,14 +146,11 @@ function mergeEnvironmentStore(
   }
   return {
     version: 1,
-    environments: overlayWslHostDeployments(
-      store.environments
-        .filter((environment) => !isHidden(environment.id))
-        .map((environment) =>
-          overlayRuntimeEnvironmentSidecar(environment, sidecar.entries[environment.id])
-        ),
-      wslDeployments
-    )
+    environments: store.environments
+      .filter((environment) => !isHidden(environment.id))
+      .map((environment) =>
+        overlayRuntimeEnvironmentSidecar(environment, sidecar.entries[environment.id])
+      )
   }
 }
 

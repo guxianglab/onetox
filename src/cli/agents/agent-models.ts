@@ -40,13 +40,13 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   if (flags.has('worktree')) {
     selector = await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
   } else if (!client.isRemote && !isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
-    const host = readOrchestrationCompatibilityEvidence(process.env)?.host
-    if (getWslCallerDistro(cwd) || host?.kind === 'wsl') {
+    if (getWslCallerDistro(cwd)) {
       throw new RuntimeClientError(
         'capability_unsupported',
         'To list models in WSL, query an Orca runtime running inside that distro.'
       )
     }
+    const host = readOrchestrationCompatibilityEvidence(process.env)?.host
     if (process.env.ORCA_CLI_CWD && !host) {
       throw new RuntimeClientError(
         'worktree_execution_host_unresolved',

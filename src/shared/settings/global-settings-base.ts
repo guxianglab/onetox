@@ -41,10 +41,7 @@ import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/orca-chat-delete'
 import type { AutomaticAccountSwitchSettings } from './host-owned-settings'
 import type { UncHostGlobalSettings } from '../file-access/unc-host'
-import type {
-  WslBridgeRemovalNoticeSetting,
-  WslDriveLegacyGitSetting
-} from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
+import type { WslDriveLegacyGitSetting } from '../execution-host/wsl-drive-legacy-git-setting'
 import type { DefaultWorktreeHostSettings } from '../execution-host/default-worktree-host'
 import type { PairingInterfaceSettings } from '../remote-runtime/pairing/pairing-interface-settings'
 
@@ -105,7 +102,7 @@ export type GlobalSettingsBase = PairingInterfaceSettings &
   WslDriveLegacyGitSetting & {
     /** Experimental: download and run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean
-  } & WslBridgeRemovalNoticeSetting & {
+  } & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     providerAccountOrder?: ProviderAccountOrder

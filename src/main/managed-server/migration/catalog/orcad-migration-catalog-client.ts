@@ -22,7 +22,6 @@ import { orcadMigrationManifestBlobs } from '../../../../shared/orcad-migration/
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import { assertOrcadMigrationRequestFits } from './orcad-migration-request-budget'
 import { hasExtraAgentArgs } from '../../../../shared/agent-launch/startup/automation-extra-agent-args'
-import { requiredOrcadMigrationSourceCapability } from '../../../../shared/orcad-migration/orcad-migration-source-kind'
 import type { CatalogRequestOptions } from './orcad-migration-request'
 import { sendSupportedMigrationRequest } from './orcad-migration-request'
 
@@ -118,8 +117,8 @@ async function request(
     params,
     options,
     carriesExtraAgentArgs,
-    // Recheck source capabilities on every operation; older hosts may misparse non-SSH sources.
-    requiredOrcadMigrationSourceCapability(manifest.source),
+    // Non-SSH source kinds are retired; a manifest naming one fails classification before this.
+    null,
     // Hosts without blob capability would strip expectedBlobs and commit unchecked.
     (capabilities) => {
       if (

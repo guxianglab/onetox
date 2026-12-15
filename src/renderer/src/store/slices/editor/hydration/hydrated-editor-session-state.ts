@@ -39,9 +39,7 @@ export type HydratedEditorSessionState = Pick<
 export function buildHydratedEditorSessionState(
   session: WorkspaceSessionState,
   validWorktreeIds: ReadonlySet<string>,
-  activeWorktreeId: string | null,
-  /** Owners whose editors moved to another host: not stranded here. */
-  movedOwnerKeys: ReadonlySet<string> = new Set()
+  activeWorktreeId: string | null
 ): {
   state: HydratedEditorSessionState
   editorFileIdMigrationsByWorktree: Record<string, Map<string, string>>
@@ -69,7 +67,7 @@ export function buildHydratedEditorSessionState(
   for (const [worktreeId, files] of Object.entries(openFilesByWorktree)) {
     if (!validWorktreeIds.has(worktreeId)) {
       // Why: unsaved text is never dropped automatically; keep it for recovery and later saves.
-      const drafts = movedOwnerKeys.has(worktreeId) ? [] : strandedDraftFiles(files)
+      const drafts = strandedDraftFiles(files)
       if (drafts.length > 0) {
         strandedEditorDrafts[worktreeId] = drafts
       }

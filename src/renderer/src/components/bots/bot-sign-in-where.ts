@@ -4,12 +4,10 @@ import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { hasWslHostRuntimeEnvironment } from '@/runtime/hosts/runtime-environment-catalog-index'
 import { selectBotComputerLabel } from './use-bot-host-label'
 
 export function botSignInWhereText(
@@ -19,8 +17,6 @@ export function botSignInWhereText(
     hostLabel: string | null
     /** The bot runs on this computer: not a server, nor a paired web window's server. */
     onThisComputer: boolean
-    /** This computer is Windows and has a WSL host the bot could have gone on instead. */
-    windowsWithWslHost: boolean
   },
   t: Translate = translate
 ): string {
@@ -38,15 +34,9 @@ export function botSignInWhereText(
       { agent }
     )
   }
-  return input.windowsWithWslHost
-    ? t(
-        'bots.firstScreen.notSignedInOnWindows',
-        '{{agent}} isn’t signed in on Windows. Signed in inside WSL? Make the bot on your WSL host instead.',
-        { agent }
-      )
-    : t('bots.firstScreen.notSignedInHere', '{{agent}} isn’t signed in on this computer.', {
-        agent
-      })
+  return t('bots.firstScreen.notSignedInHere', '{{agent}} isn’t signed in on this computer.', {
+    agent
+  })
 }
 
 /** {@link botSignInWhereText} for a bot whose agent isn't signed in (`owed`); null otherwise. */
@@ -57,15 +47,11 @@ export function useBotSignInWhere(
 ): string | null {
   const t = useTranslate()
   const onThisComputer = hostId === LOCAL_EXECUTION_HOST_ID && !isPairedWebClientWindow()
-  const wslApplies = owed && onThisComputer && isWindowsDesktopClient()
   // Why gated: setup screens stay mounted while this line can't show, and each selector reruns on
-  // every store write; ungated, both read the host catalog for nothing.
+  // every store write; ungated, it reads the host label for nothing.
   const hostLabel = useAppStore((s) => (owed ? selectBotComputerLabel(s, hostId) : null))
-  const hasWslHost = useAppStore(
-    (s) => wslApplies && hasWslHostRuntimeEnvironment(s.runtimeEnvironments)
-  )
   if (!owed) {
     return null
   }
-  return botSignInWhereText({ agent, hostLabel, onThisComputer, windowsWithWslHost: hasWslHost }, t)
+  return botSignInWhereText({ agent, hostLabel, onThisComputer }, t)
 }

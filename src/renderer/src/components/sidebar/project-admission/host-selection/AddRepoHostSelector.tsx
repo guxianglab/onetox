@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, ChevronRight, ChevronsUpDown, Loader2, Plus, Settings } from 'lucide-react'
+import { Check, ChevronRight, ChevronsUpDown, Plus, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { FilePathCursorTooltip } from '@/components/file-actions/file-path-cursor-tooltip'
@@ -19,7 +19,7 @@ import {
 } from '../../worktree-list/controls/sidebar-host-options'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
-import { canConnectAddRepoHost, canSelectAddRepoHost } from './add-repo-host-availability'
+import { canSelectAddRepoHost } from './add-repo-host-availability'
 import { getAddRepoHostStatusDetail } from './add-repo-host-status-detail'
 
 export { getAddRepoHostStatusDetail }
@@ -30,15 +30,8 @@ type AddRepoHostSelectorProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSelectHost: (hostId: ExecutionHostId) => void
-  onConnectHost?: (hostId: ExecutionHostId) => void
   onAddSshHost?: () => void
   onAddRemoteServer?: () => void
-  /** Present only where WSL hosts are available and turned on. */
-  onAddWslHost?: () => void
-  /** Serve-only: why "Add WSL distro" is missing from the add-host menu. */
-  wslHostsPausedNote?: string
-  /** Opens Remote Orca servers → WSL distros as hosts, for a WSL host listed while that is off. */
-  onOpenWslHostsSetting?: () => void
   onManageHosts?: () => void
 }
 
@@ -48,12 +41,8 @@ export function AddRepoHostSelector({
   open,
   onOpenChange,
   onSelectHost,
-  onConnectHost,
   onAddSshHost,
   onAddRemoteServer,
-  onAddWslHost,
-  wslHostsPausedNote,
-  onOpenWslHostsSetting,
   onManageHosts = openManageHostsSettings
 }: AddRepoHostSelectorProps): React.JSX.Element | null {
   const t = useTranslate()
@@ -74,7 +63,7 @@ export function AddRepoHostSelector({
     )
   }, [searchableHosts])
   const rows = useBoundedHostRows(searchableHosts, new Set(selectedHostId ? [selectedHostId] : []))
-  const showHostSetupActions = Boolean(onAddSshHost || onAddRemoteServer || onAddWslHost)
+  const showHostSetupActions = Boolean(onAddSshHost || onAddRemoteServer)
   if (!shouldShowHostScopeControls(hosts) && !showHostSetupActions) {
     return null
   }
@@ -139,17 +128,10 @@ export function AddRepoHostSelector({
                         onSelect={() => setAddHostOpen(true)}
                       >
                         <FilePathCursorTooltip
-                          path={
-                            onAddWslHost
-                              ? t(
-                                  'auto.components.sidebar.AddRepoHostSelector.addRemoteHostDetailWithWsl',
-                                  'SSH host, Orca server, or WSL distro'
-                                )
-                              : t(
-                                  'auto.components.sidebar.AddRepoHostSelector.addRemoteHostDetail',
-                                  'SSH host or Orca server'
-                                )
-                          }
+                          path={t(
+                            'auto.components.sidebar.AddRepoHostSelector.addRemoteHostDetail',
+                            'SSH host or Orca server'
+                          )}
                         >
                           <div className={cn(COMBOBOX_MENU_ROW, 'w-full text-muted-foreground')}>
                             <Plus className="size-3.5 shrink-0" />
@@ -221,39 +203,6 @@ export function AddRepoHostSelector({
                           </button>
                         </FilePathCursorTooltip>
                       ) : null}
-                      {!onAddWslHost && wslHostsPausedNote ? (
-                        <p className="px-2.5 py-1.5 text-2xs text-muted-foreground">
-                          {wslHostsPausedNote}
-                        </p>
-                      ) : null}
-                      {onAddWslHost ? (
-                        <FilePathCursorTooltip
-                          path={t(
-                            'auto.components.sidebar.AddRepoHostSelector.addWslHostDetailNative',
-                            'Run an Orca server inside a WSL 2 distro.'
-                          )}
-                        >
-                          <button
-                            type="button"
-                            className={cn(
-                              COMBOBOX_MENU_ROW,
-                              'w-full text-left hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
-                            )}
-                            onClick={() => {
-                              setAddHostOpen(false)
-                              onOpenChange(false)
-                              onAddWslHost()
-                            }}
-                          >
-                            <span className="truncate">
-                              {t(
-                                'auto.components.sidebar.AddRepoHostSelector.addWslHost',
-                                'Add WSL distro'
-                              )}
-                            </span>
-                          </button>
-                        </FilePathCursorTooltip>
-                      ) : null}
                     </PopoverContent>
                   </Popover>
                 ) : null}
@@ -277,11 +226,6 @@ export function AddRepoHostSelector({
                 {rows.shown.map((host) => {
                   const selected = host.id === selectedHostId
                   const disabled = !canSelectAddRepoHost(host)
-                  const canConnectHost = canConnectAddRepoHost(host)
-                  const canTurnOn =
-                    host.wslUnavailable === 'turned-off' && onOpenWslHostsSetting !== undefined
-                  const canConnect = canConnectHost || canTurnOn
-                  const isConnecting = host.health === 'connecting'
                   const hostLabel = sidebarHostDisplayLabel(host, t)
                   const statusDetail = getAddRepoHostStatusDetail(host, t)
                   const tooltipText = host.failureReason || statusDetail
@@ -305,46 +249,6 @@ export function AddRepoHostSelector({
                       ) : (
                         <span className="min-w-0 flex-1 truncate">{hostLabel}</span>
                       )}
-                      {canConnectHost ? (
-                        <Button
-                          type="button"
-                          variant="link-muted"
-                          size="xs-compact"
-                          className="ml-2 -my-[2px] shrink-0 self-center"
-                          disabled={isConnecting}
-                          onClick={(event) => {
-                            event.preventDefault()
-                            event.stopPropagation()
-                            onConnectHost?.(host.id)
-                          }}
-                        >
-                          {isConnecting ? <Loader2 className="size-3 animate-spin" /> : null}
-                          {isConnecting
-                            ? t(
-                                'auto.components.sidebar.AddRepoHostSelector.connecting',
-                                'Connecting'
-                              )
-                            : t('auto.components.sidebar.AddRepoHostSelector.connect', 'Connect')}
-                        </Button>
-                      ) : canTurnOn ? (
-                        <Button
-                          type="button"
-                          variant="link"
-                          size="xs-compact"
-                          className="ml-2 -my-[2px] shrink-0 self-center"
-                          onClick={(event) => {
-                            event.preventDefault()
-                            event.stopPropagation()
-                            onOpenChange(false)
-                            onOpenWslHostsSetting()
-                          }}
-                        >
-                          {t(
-                            'auto.components.sidebar.AddRepoHostSelector.turnOnWslHosts',
-                            'Turn on'
-                          )}
-                        </Button>
-                      ) : null}
                     </div>
                   )
                   return (
@@ -352,7 +256,7 @@ export function AddRepoHostSelector({
                       key={host.id}
                       value={`${hostLabel} ${host.detail}`}
                       density="flush"
-                      disabled={disabled && !canConnect}
+                      disabled={disabled}
                       aria-disabled={disabled}
                       onSelect={() => {
                         if (disabled) {

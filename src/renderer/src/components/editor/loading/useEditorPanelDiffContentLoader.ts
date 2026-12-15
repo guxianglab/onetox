@@ -19,7 +19,6 @@ import { canUseChangesModeForFile } from '../view-mode/editor-panel-file-mode'
 import type { EditorPanelContentLoadOptions } from '../external-changes/useEditorPanelExternalContentEvents'
 import { stampCleanTabDiskBaseline } from '../external-changes/editor-clean-tab-disk-baseline'
 import { translate } from '@/i18n/i18n'
-import { isWslDistroNotRunningRefusal } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import { runWithFinally } from '@/lib/run-with-finally'
 import {
   getGitDiffEncodingOptions,
@@ -230,10 +229,6 @@ export function useEditorPanelDiffContentLoader({
               return
             }
             setDiffContents((prev) => {
-              // A poll's reload refused for a stopped WSL distro keeps the diff already shown.
-              if (prev[file.id] && isWslDistroNotRunningRefusal(err)) {
-                return prev
-              }
               const message = translate(
                 'auto.components.editor.EditorPanel.diffLoadError',
                 'Error loading diff: {{error}}',

@@ -1,4 +1,3 @@
-import { relayedWslHostOf } from '../../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
 import React, { useMemo } from 'react'
 import {
   DropdownMenuCheckboxItem,
@@ -41,15 +40,6 @@ function getHostMetadata(host: SidebarHostOption, t: Translate = translate): str
   const healthLabel = getSidebarHostHealthLabel(host.health, host.blockedReason, t, host.vmState)
   if (host.kind === 'local') {
     return translateExecutionHostDetail(host.detail)
-  }
-  const relayed = relayedWslHostOf(host.id)
-  if (relayed?.needsUpdate) {
-    // The only fix is on the machine that runs it: say so instead of showing no projects.
-    return t(
-      'hosts.relayedWsl.needsUpdate',
-      'Update Orca on {{distro}} to open its projects here',
-      { distro: relayed.distro }
-    )
   }
   const presenceLabel =
     host.presence === 'active'

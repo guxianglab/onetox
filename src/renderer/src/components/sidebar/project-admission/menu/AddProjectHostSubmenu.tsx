@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react'
-import { ChevronRight, Circle, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ChevronRight, Circle } from 'lucide-react'
 import {
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -12,13 +11,9 @@ import { HostListOverflowNote } from '@/components/host-picker/HostListOverflowN
 import { HostListSearchField } from '@/components/host-picker/HostListSearchField'
 import { useBoundedHostRows } from '@/components/host-picker/use-bounded-host-rows'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { sidebarHostDisplayLabel } from '../../worktree-list/controls/sidebar-host-options'
-import {
-  canConnectAddRepoHost,
-  canSelectAddRepoHost
-} from '../host-selection/add-repo-host-availability'
+import { canSelectAddRepoHost } from '../host-selection/add-repo-host-availability'
 import { getAddRepoHostStatusDetail } from '../host-selection/add-repo-host-status-detail'
 import type { useAddRepoHostSelection } from '../host-selection/use-add-repo-host-selection'
 import { ADD_PROJECT_MENU_ATTRIBUTE, isWithinAddProjectMenu } from './add-project-menu-dom'
@@ -114,13 +109,10 @@ export function AddProjectHostSubmenu({
         {rows.shown.map((row) => {
           const selected = row.id === hostSelection.displayedHostId
           const disabled = !canSelectAddRepoHost(row)
-          const canConnectHost = canConnectAddRepoHost(row)
-          const canInteract = !disabled || canConnectHost
-          const isConnecting = row.health === 'connecting'
           return (
             <DropdownMenuItem
               key={row.id}
-              disabled={!canInteract}
+              disabled={disabled}
               onSelect={(event) => {
                 // Keep the parent Add project menu open when switching hosts so the user can pick an action next.
                 event.preventDefault()
@@ -131,7 +123,7 @@ export function AddProjectHostSubmenu({
                 <span className="mt-1 flex size-3.5 shrink-0 items-center justify-center">
                   {selected ? <Circle className="size-2 fill-current text-foreground" /> : null}
                 </span>
-                <span className={cn('min-w-0 flex-1', disabled && canInteract && 'opacity-60')}>
+                <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] leading-4 font-normal text-foreground">
                     {sidebarHostDisplayLabel(row, t)}
                   </span>
@@ -142,30 +134,6 @@ export function AddProjectHostSubmenu({
                     {getAddRepoHostStatusDetail(row, t)}
                   </span>
                 </span>
-                {canConnectHost ? (
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="xs"
-                    className="ml-1 h-auto shrink-0 justify-end self-center"
-                    disabled={isConnecting}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      void hostSelection.handleConnectAddProjectHost(row.id).then((connected) => {
-                        if (connected) {
-                          onSubOpenChange(false)
-                          onHostPicked?.()
-                        }
-                      })
-                    }}
-                  >
-                    {isConnecting ? <Loader2 className="size-3 animate-spin" /> : null}
-                    {isConnecting
-                      ? t('auto.components.sidebar.AddRepoHostSelector.connecting', 'Connecting')
-                      : t('auto.components.sidebar.AddRepoHostSelector.connect', 'Connect')}
-                  </Button>
-                ) : null}
               </span>
             </DropdownMenuItem>
           )

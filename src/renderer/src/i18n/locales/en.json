@@ -3361,12 +3361,6 @@
           }
         }
       },
-      "wslHostWindowsDriveRefusal": {
-        "addOnThisComputer": "Add on this computer",
-        "title": "Add Windows drive folders on this computer",
-        "descriptionWithPath": "{{value0}} is on a Windows drive. Git in WSL reports false line-ending changes there, misses edits made from Windows, and searches it slowly.",
-        "description": "This folder is on a Windows drive. Git in WSL reports false line-ending changes there, misses edits made from Windows, and searches it slowly."
-      },
       "environmentSetupAgentLaunch": {
         "noAgent": "No enabled AI agent was detected for this workspace.",
         "noWorkspace": "Open a workspace for this project first, then try again."
@@ -3411,12 +3405,7 @@
       "executionHostFacts": {
         "runtimePlatformWithheld": "The Orca server has not reported its operating system yet. Reconnect to it and try again.",
         "runtimePlatformUpdate": "This Orca server does not report its operating system. Update the server to launch agents on it.",
-        "hostUnresolvedWithheld": "Orca cannot tell which host owns this workspace yet.",
-        "relayedWslHostMachine": "the computer it runs on",
-        "relayedWslHostMachineOffline": "Orca on {{machine}} isn’t connected. Reconnect to it, then try again.",
-        "relayedWslHostNeedsUpdate": "Update Orca in this WSL host on {{machine}} to launch agents on it from here.",
-        "relayedWslHostStopped": "This WSL host is stopped. Start it in Orca on {{machine}}, then try again.",
-        "relayedWslHostUnreachable": "{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Orca on {{machine}}, then try again."
+        "hostUnresolvedWithheld": "Orca cannot tell which host owns this workspace yet."
       },
       "fileOwnerRuntimeTarget": {
         "unresolved": "Couldn't verify which host owns this file. Reopen the file and try again."
@@ -4464,8 +4453,6 @@
             "8dea9b5cdf": "No enabled agents",
             "terminalListNeedsServerUpdate": "Update Orca on this server to list terminal agents",
             "terminalListFailed": "Couldn’t list terminal agents for this workspace",
-            "terminalListWslStopped": "This WSL distro is stopped. Open a terminal to start it and list its agents.",
-            "agentListWslStopped": "This WSL distro is stopped. Its agents are listed once it runs.",
             "hostChecking": "Checking this host…",
             "chatNotInstalled": "Not installed",
             "chatInstallRequired": "Install required",
@@ -5506,11 +5493,7 @@
           "addRemoteHost": "Add remote host",
           "addSshHostDetail": "Connect to a machine over SSH.",
           "addRemoteServerDetail": "Orca on another computer, no SSH needed.",
-          "addRemoteHostDetail": "SSH host or Orca server",
-          "addWslHost": "Add WSL distro",
-          "addRemoteHostDetailWithWsl": "SSH host, Orca server, or WSL distro",
-          "turnOnWslHosts": "Turn on",
-          "addWslHostDetailNative": "Run an Orca server inside a WSL 2 distro."
+          "addRemoteHostDetail": "SSH host or Orca server"
         },
         "AddRepoNestedImportStep": {
           "496f68cf8c": "Scanning repositories. Click to stop.",
@@ -6246,8 +6229,7 @@
           "3921d3d9a5": "Workspace folder was not found.",
           "pathNotFound": "File or folder not found. It may have been moved or deleted.",
           "f387af445b": "Workspace path is not a valid local path.",
-          "pathInvalid": "Path is not a valid local path.",
-          "wsl": "WSL"
+          "pathInvalid": "Path is not a valid local path."
         },
         "WorktreeTitleInlineRename": {
           "2f42ae024f": "Unread:",
@@ -6354,9 +6336,7 @@
               "740e8d0d46": "Use Add Project for host paths",
               "e344666fb8": "Server runtime active",
               "d0f8943f8b": "Preparing the project add flow",
-              "18d3cf40e9": "Checking folder",
-              "wslFolder": "Drop a WSL folder to add project",
-              "wslFolderDescription": "Folders under \\\\wsl.localhost"
+              "18d3cf40e9": "Checking folder"
             }
           }
         },
@@ -6403,9 +6383,7 @@
           "451a4638db": "Drop a folder to add it as a project.",
           "5ccb56c7be": "Use Add Project to enter a host path.",
           "849ef13dc0": "Local folder drops are unavailable for server runtimes.",
-          "c0315153d1": "Drop one folder at a time.",
-          "windowsDriveOnWslHost": "Folders on a Windows drive stay on this computer, not in {{value0}}.",
-          "windowsDriveOnWslHostDescription": "Git in WSL is slow on Windows drives. Switch the host to this computer to add it, or drop a folder from \\\\wsl.localhost\\{{value0}}."
+          "c0315153d1": "Drop one folder at a time."
         },
         "workspace": {
           "status": {
@@ -6536,9 +6514,6 @@
           "5d1c9f0a82": "Cancel",
           "3b7e4a1c96": "Hide external worktrees"
         },
-        "useAddRepoHostSelection": {
-          "wslConnectionFailed": "Couldn’t start the WSL host."
-        },
         "ForgetSshWorkspaceDialog": {
           "forget": "Remove from Orca"
         },
@@ -6649,11 +6624,6 @@
           "title": "Sort changed to Manual",
           "description": "Manual keeps workspaces where you drop them.",
           "restore": "Back to {{label}}"
-        },
-        "addRepoWslHostFolderPicker": {
-          "otherDistro": "That folder is in {{value0}}, not {{value1}}.",
-          "outsideDistro": "Pick a folder inside {{value0}}.",
-          "underDistro": "This host can only add folders under \\\\wsl.localhost\\{{value0}}."
         },
         "RemoteFileBrowserEntryList": {
           "pathEmpty": "{{path}} is empty"
@@ -19076,9 +19046,6 @@
         "pasteLanded": "After you sign in, paste the address you landed on."
       }
     },
-    "wslHostMark": {
-      "runsOn": "Runs on WSL: {{distro}} (Linux)"
-    },
     "editor": {
       "formatOnSave": {
         "failed": "Could not format {{file}}. Saving without formatting: {{reason}}"
@@ -20478,11 +20445,6 @@
     },
     "rowActions": "Actions for {{name}}"
   },
-  "wslMove": {
-    "offline": {
-      "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca."
-    }
-  },
   "onboarding": {
     "language": {
       "back": "Languages",
@@ -20933,11 +20895,6 @@
   "startupFailure": {
     "title": "Orca could not start",
     "finishFailed": "Orca could not finish starting: {{detail}}"
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "Keep on {{drive}}, run agents in {{distro}}",
-    "updateHost": "Update Orca in {{distro}} to run agents on a Windows-drive folder there.",
-    "warning": "For agents and terminals only. Source Control, worktrees and branches stay in the Windows entry. Edits made from Windows appear on refresh. Search and Quick Open can be slow or time out on large folders. Git that agents run there themselves can report false line-ending changes and be slow."
   },
   "runtime": {
     "health": {
@@ -24006,11 +23963,6 @@
     "removal": {
       "gitUnconfirmed": "Couldn't check with Git, so cleanup didn't finish",
       "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
-    }
-  },
-  "hosts": {
-    "relayedWsl": {
-      "needsUpdate": "Update Orca on {{distro}} to open its projects here"
     }
   },
   "shell": {

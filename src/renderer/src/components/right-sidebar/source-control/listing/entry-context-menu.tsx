@@ -15,7 +15,7 @@ import {
   getWorkspaceFileRevealOwner,
   revealInFileManager
 } from '@/lib/files/os-open/reveal-in-file-manager'
-import { isRevealOrEditorOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
+import { isLocalPathOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import type { ConflictResolution } from '../../../../../../shared/source-control/listing/source-control-entry-actions'
@@ -66,7 +66,7 @@ export function SourceControlEntryContextMenu({
   const revealOwner = useSourceControlState((s) =>
     getWorkspaceFileRevealOwner(s, currentWorktreeId, { connectionId, runtimeEnvironmentId })
   )
-  const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
+  const revealBlocked = isLocalPathOpenBlocked(revealOwner)
 
   const handleCopyPath = useCallback(() => {
     if (!absolutePath) {

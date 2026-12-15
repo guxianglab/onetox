@@ -1,10 +1,6 @@
 import { z } from 'zod'
 import { classifyRemotePairingHostname } from '../pairing/remote-pairing-address'
 import { RuntimeEnvironmentReconciliationRecordSchema } from './runtime-environment-reconciliation-record'
-import {
-  OrcadWslDeploymentLinkSchema,
-  type OrcadWslDeploymentLink
-} from './wsl-host-deployment-link'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 export const RuntimeAccessEndpointSchema = lazyZodSchema(() =>
@@ -52,10 +48,8 @@ export const OrcadSshDeploymentLinkSchema = lazyZodSchema(() =>
 )
 export type OrcadSshDeploymentLink = z.infer<typeof OrcadSshDeploymentLinkSchema>
 
-/** A server Orca deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
-export const OrcadDeploymentLinkSchema = lazyZodSchema(() =>
-  z.union([OrcadSshDeploymentLinkSchema, OrcadWslDeploymentLinkSchema])
-)
+/** A server Orca deployed and owns over SSH. */
+export const OrcadDeploymentLinkSchema = lazyZodSchema(() => OrcadSshDeploymentLinkSchema)
 export type OrcadDeploymentLink = z.infer<typeof OrcadDeploymentLinkSchema>
 
 export const RuntimeSshAccessLinkSchema = lazyZodSchema(() =>
@@ -167,12 +161,10 @@ export const KnownRuntimeEnvironmentSchema = lazyZodSchema(() =>
     .refine(
       (environment) => {
         const deployment = environment.orcadDeployment
-        // Keep WSL dependency in its own file: older environment schemas reject new connectionDependency values.
-        const dependency = deployment?.kind === 'wsl' ? undefined : 'ssh-tunnel'
         return (
           !deployment ||
           (!environment.sshAccess &&
-            environment.connectionDependency === dependency &&
+            environment.connectionDependency === 'ssh-tunnel' &&
             getPreferredLoopbackRuntimePort(environment) === deployment.localPort)
         )
       },
@@ -195,4 +187,3 @@ export const RuntimeEnvironmentStoreSchema = lazyZodSchema(() =>
 )
 
 export type RuntimeEnvironmentStore = z.infer<typeof RuntimeEnvironmentStoreSchema>
-export type { OrcadWslDeploymentLink }

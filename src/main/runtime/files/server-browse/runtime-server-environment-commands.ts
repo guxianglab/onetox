@@ -47,10 +47,6 @@ export class RuntimeServerEnvironmentCommands {
     pathFlavor: FilesystemPathFlavor
     isGitRepo?: boolean
   }> {
-    const { isServerDriveListRequest, listWindowsDrives } = await import('./windows-drive-listing')
-    if (isServerDriveListRequest(pathValue)) {
-      return listWindowsDrives()
-    }
     const dirPath = resolveServerBrowsePath(pathValue)
     const dirStat = await stat(dirPath)
     if (!dirStat.isDirectory()) {

@@ -11,7 +11,6 @@ import {
   type HostAuthority
 } from '../../../../../../shared/execution-host/host-authority'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import { resolveEditorModelOwner } from './editor-model-owner'
 
@@ -53,7 +52,7 @@ export function resolveEditorFileHostPlatform(
   const environmentId =
     authority.endpoint.kind === 'environment' ? authority.endpoint.environmentId : null
   if (environmentId) {
-    return resolveServerPlatform(state, statuses, environmentId, file.filePath)
+    return resolveServerPlatform(statuses, environmentId, file.filePath)
   }
   const local = resolveHostPlatform(state, statuses, {
     host: { kind: 'local', id: 'local' },
@@ -66,7 +65,6 @@ export function resolveEditorFileHostPlatform(
 }
 
 function resolveServerPlatform(
-  state: AppState,
   statuses: RuntimeStatuses,
   environmentId: string,
   filePath: string
@@ -77,7 +75,5 @@ function resolveServerPlatform(
     // Why: a WSL UNC path on a Windows server lives inside that distro.
     return hostPlatform === 'win32' && isWslUncPath(filePath) ? 'linux' : hostPlatform
   }
-  const environment = state.runtimeEnvironments?.find((entry) => entry.id === environmentId)
-  // Why: a WSL host's server always runs inside the distro, even before it reports its OS.
-  return environment && isWslHostRuntimeEnvironment(environment) ? 'linux' : null
+  return null
 }

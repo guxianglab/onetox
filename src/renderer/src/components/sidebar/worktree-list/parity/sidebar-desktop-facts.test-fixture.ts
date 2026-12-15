@@ -41,8 +41,7 @@ export function readWindowDesktopSidebarFacts(state: WindowFactsState): DesktopS
       .map((repo) => ({ hostId: getRepoExecutionHostId(repo), repoId: repo.id }))
       .filter((entry) => parseExecutionHostId(entry.hostId)?.kind !== 'runtime'),
     workspaceHostOrder: [...state.workspaceHostOrder],
-    // SSH and WSL hosts no longer exist in this build; the facts records stay empty for parity.
-    sshHosts: {},
-    wslHosts: {}
+    // SSH hosts no longer exist in this build; the facts record stays empty for parity.
+    sshHosts: {}
   }
 }

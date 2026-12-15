@@ -80,16 +80,12 @@ export function getSelectedAccountRuntime(
   wslAvailable: boolean,
   wslDistros: string[],
   wslCapabilitiesLoading: boolean,
-  /** A WSL host's distro: its accounts are this desktop's for that distro, with no location to pick. */
-  wslHostDistro: string | null = null,
   t: Translate = translate
 ): LocalAccountRuntime {
   // Display the concrete target behind persisted auto policy.
-  const resolvedRuntime = wslHostDistro
-    ? { runtime: 'wsl' as const, wslDistro: wslHostDistro }
-    : resolveLocalAccountRuntimeTarget(settings, getRendererAppPlatform())
-  if ((wslSupportedPlatform || wslHostDistro) && resolvedRuntime.runtime === 'wsl') {
-    if (!wslHostDistro && !wslAvailable && !wslCapabilitiesLoading) {
+  const resolvedRuntime = resolveLocalAccountRuntimeTarget(settings, getRendererAppPlatform())
+  if (wslSupportedPlatform && resolvedRuntime.runtime === 'wsl') {
+    if (!wslAvailable && !wslCapabilitiesLoading) {
       return {
         runtime: 'wsl',
         label: t('auto.components.settings.AccountsPane.8619f9afa9', 'WSL')
@@ -97,10 +93,9 @@ export function getSelectedAccountRuntime(
     }
     const configuredDistro = resolvedRuntime.wslDistro?.trim() || null
     const selectedDistro =
-      wslHostDistro ??
-      (configuredDistro && (wslCapabilitiesLoading || wslDistros.includes(configuredDistro))
+      configuredDistro && (wslCapabilitiesLoading || wslDistros.includes(configuredDistro))
         ? configuredDistro
-        : null)
+        : null
     return {
       runtime: 'wsl',
       wslDistro: selectedDistro,

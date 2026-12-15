@@ -12,13 +12,3 @@ export async function readEnvironmentStoreRecords(
   }
   return reply.value
 }
-import type * as readWslHostDeploymentsCore from './wsl-host-deployment-store'
-export async function readWslHostDeployments(
-  ...args: Parameters<typeof readWslHostDeploymentsCore.readWslHostDeployments>
-): Promise<ReturnType<typeof readWslHostDeploymentsCore.readWslHostDeployments>> {
-  const reply = await submitEnvironmentStoreCommand({ operation: 'readWslHostDeployments', args })
-  if (reply.operation !== 'readWslHostDeployments') {
-    throw new Error('Unexpected environment store response')
-  }
-  return reply.value
-}

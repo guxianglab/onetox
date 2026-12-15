@@ -2,7 +2,6 @@ import { ORCAD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/orcad-mi
 import type { OrcadMigrationManifest } from '../../../../shared/orcad-migration/orcad-migration-manifest'
 import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
-import { getDaemonHistoryDir } from '../../../daemon/launch/daemon-launch-paths'
 import { getHistoryRoot } from '../../../pty/history/terminal-history-paths'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 import {
@@ -136,7 +135,6 @@ function installCommitted(
     root: runtime.orcadMigrationBlobRoot,
     terminalRestoreHints: runtime.orcadTerminalRestoreHints,
     shellHistoryRoot: getHistoryRoot(),
-    terminalHistoryRoot: getDaemonHistoryDir(),
     paneShellPath: () => runtime.paneShellPath(runtime.state.settings?.terminalDefaultShell),
     worktreeHasLiveShells: options.worktreeHasLiveShells,
     deferredShellHistoryWorktreeIds: runtime.deferredShellHistoryWorktreeIds,

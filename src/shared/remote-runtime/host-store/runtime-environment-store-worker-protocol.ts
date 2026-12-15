@@ -3,10 +3,8 @@ import type { SecurePathHardeningReport } from '../../secure-storage/secure-path
 import type * as core0 from './runtime-environment-store-operations'
 import type * as core1 from './runtime-environment-managed-orcad-operations'
 import type * as core2 from './runtime-environment-ssh-access-operations'
-import type * as core3 from './runtime-environment-wsl-host-operations'
 import type * as core4 from './runtime-environment-resume-pairing-operations'
 import type * as core5 from './runtime-environment-store-records'
-import type * as core6 from './wsl-host-deployment-store'
 
 export type EnvironmentStoreCommand =
   | { operation: 'listEnvironments'; args: Parameters<typeof core0.listEnvironments> }
@@ -74,23 +72,6 @@ export type EnvironmentStoreCommand =
       operation: 'cancelRuntimeEnvironmentSshAccessLink'
       args: Parameters<typeof core2.cancelRuntimeEnvironmentSshAccessLink>
     }
-  | { operation: 'findWslHostDeployment'; args: Parameters<typeof core3.findWslHostDeployment> }
-  | { operation: 'addWslHostEnvironment'; args: Parameters<typeof core3.addWslHostEnvironment> }
-  | { operation: 'refreshWslHostPairing'; args: Parameters<typeof core3.refreshWslHostPairing> }
-  | {
-      operation: 'reconcileWslHostBridgePorts'
-      args: Parameters<typeof core3.reconcileWslHostBridgePorts>
-    }
-  | { operation: 'setWslHostPendingStop'; args: Parameters<typeof core3.setWslHostPendingStop> }
-  | {
-      operation: 'setWslHostConnectOnLaunch'
-      args: Parameters<typeof core3.setWslHostConnectOnLaunch>
-    }
-  | { operation: 'setWslHostDistroId'; args: Parameters<typeof core3.setWslHostDistroId> }
-  | {
-      operation: 'removeWslHostEnvironment'
-      args: Parameters<typeof core3.removeWslHostEnvironment>
-    }
   | {
       operation: 'refreshEnvironmentFromResumePairingCode'
       args: Parameters<typeof core4.refreshEnvironmentFromResumePairingCode>
@@ -99,7 +80,6 @@ export type EnvironmentStoreCommand =
       operation: 'readEnvironmentStoreRecords'
       args: Parameters<typeof core5.readEnvironmentStoreRecords>
     }
-  | { operation: 'readWslHostDeployments'; args: Parameters<typeof core6.readWslHostDeployments> }
 export type EnvironmentStoreSuccess =
   | { operation: 'listEnvironments'; value: ReturnType<typeof core0.listEnvironments> }
   | {
@@ -166,23 +146,6 @@ export type EnvironmentStoreSuccess =
       operation: 'cancelRuntimeEnvironmentSshAccessLink'
       value: ReturnType<typeof core2.cancelRuntimeEnvironmentSshAccessLink>
     }
-  | { operation: 'findWslHostDeployment'; value: ReturnType<typeof core3.findWslHostDeployment> }
-  | { operation: 'addWslHostEnvironment'; value: ReturnType<typeof core3.addWslHostEnvironment> }
-  | { operation: 'refreshWslHostPairing'; value: ReturnType<typeof core3.refreshWslHostPairing> }
-  | {
-      operation: 'reconcileWslHostBridgePorts'
-      value: ReturnType<typeof core3.reconcileWslHostBridgePorts>
-    }
-  | { operation: 'setWslHostPendingStop'; value: ReturnType<typeof core3.setWslHostPendingStop> }
-  | {
-      operation: 'setWslHostConnectOnLaunch'
-      value: ReturnType<typeof core3.setWslHostConnectOnLaunch>
-    }
-  | { operation: 'setWslHostDistroId'; value: ReturnType<typeof core3.setWslHostDistroId> }
-  | {
-      operation: 'removeWslHostEnvironment'
-      value: ReturnType<typeof core3.removeWslHostEnvironment>
-    }
   | {
       operation: 'refreshEnvironmentFromResumePairingCode'
       value: ReturnType<typeof core4.refreshEnvironmentFromResumePairingCode>
@@ -191,10 +154,8 @@ export type EnvironmentStoreSuccess =
       operation: 'readEnvironmentStoreRecords'
       value: ReturnType<typeof core5.readEnvironmentStoreRecords>
     }
-  | { operation: 'readWslHostDeployments'; value: ReturnType<typeof core6.readWslHostDeployments> }
 export type EnvironmentStoreRequest = {
   id: number
-  servingWsl: boolean
   commands: EnvironmentStoreCommand[]
 }
 export type EnvironmentStoreError = {

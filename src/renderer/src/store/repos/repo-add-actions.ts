@@ -26,9 +26,6 @@ import {
   clearPendingRuntimeRepoRemoval,
   runExclusiveForRuntimeEnvironment
 } from './pending-runtime-repo-removals'
-import { RuntimeRpcCallError } from '../../runtime/rpc/calls/runtime-rpc-result'
-import { readWslHostWindowsDriveRefusal } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
-import { showWslHostWindowsDriveRefusal } from '@/lib/workspace/creation/wsl-host-windows-drive-refusal-toast'
 
 export function createRepoAddActions(
   set: Parameters<StateCreator<AppState>>[0],
@@ -66,12 +63,9 @@ export function createRepoAddActions(
                   {
                     path,
                     kind,
-                    ...(displayName ? { displayName } : {}),
-                    ...(kind === 'folder' && options?.allowWindowsDrive
-                      ? { allowWindowsDrive: true }
-                      : {})
+                    ...(displayName ? { displayName } : {})
                   },
-                  // Adding a repo is the user's act: it may wake an idle-stopped WSL host (#46567).
+                  // Adding a repo is the user's act: it may wake an idle-stopped host (#46567).
                   { timeoutMs: 15_000, wake: true }
                 )
               ).repo
@@ -164,18 +158,6 @@ export function createRepoAddActions(
         return repo
       } catch (err) {
         console.error('Failed to add project:', err)
-        const driveRefusal =
-          err instanceof RuntimeRpcCallError
-            ? readWslHostWindowsDriveRefusal(err.response.error.data)
-            : null
-        if (driveRefusal) {
-          if (options?.onWindowsDriveRefusal) {
-            options.onWindowsDriveRefusal(driveRefusal)
-          } else {
-            showWslHostWindowsDriveRefusal(driveRefusal)
-          }
-          return null
-        }
         const message = err instanceof Error ? err.message : String(err)
         const duration = ERROR_TOAST_DURATION
         toast.error(translate('auto.store.slices.repos.c6e022ddfc', 'Failed to add project'), {

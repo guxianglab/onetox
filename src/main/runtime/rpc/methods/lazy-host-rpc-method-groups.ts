@@ -16,8 +16,6 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     {
       exactNames: [
         'host.platform',
-        'host.wsl.isAvailable',
-        'host.wsl.listDistros',
         'host.pwsh.isAvailable',
         'host.gitBash.isAvailable'
       ]

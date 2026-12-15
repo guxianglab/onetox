@@ -35,8 +35,7 @@ export function AccountsPane({
   wslAvailable = false,
   wslDistros = EMPTY_WSL_DISTROS,
   wslCapabilitiesLoading = false,
-  accountOwnerPlatform = null,
-  wslHostDistro = null
+  accountOwnerPlatform = null
 }: AccountsPaneProps): React.JSX.Element {
   const t = useTranslate()
   const searchQuery = useAppStore((s) => s.settingsSearchQuery)
@@ -51,7 +50,6 @@ export function AccountsPane({
     wslAvailable,
     wslDistros,
     wslCapabilitiesLoading,
-    wslHostDistro,
     t
   )
   // Route all account actions to the Settings-selected owner, independent of focused host (#7973).
@@ -84,7 +82,7 @@ export function AccountsPane({
     ) : null
 
   const automaticSwitching = useAutomaticAccountSwitching({
-    available: !wslHostDistro,
+    available: true,
     environmentId: scopeEnvironmentId,
     settings,
     updateSettingsOrThrow
@@ -140,7 +138,6 @@ export function AccountsPane({
     ) : null,
     wslSupportedPlatform &&
     !isRemoteAccountScope &&
-    !wslHostDistro &&
     matches(getAccountsLocationSearchEntries())
       ? renderAccountsLocationSection(model, t)
       : null,

@@ -19,11 +19,6 @@ import {
   runtimeBrowserUnavailableCause
 } from '../browser/installation/runtime-browser-commands-factory'
 import { isBrowserIdentityModeStoreInitialized } from '../../browser/identity/mode/browser-identity-mode-store'
-import {
-  ORCA_E2E_WSL_MOVE_DESTINATION_ENV,
-  servesLocalWslMigrationSource
-} from '../../orcad/migration/orcad-migration-wsl-destination'
-import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
 import { advertisedOrcadMigrationDestinationCapabilities } from '../../orcad/migration/orcad-migration-destination-capabilities'
 import { USAGE_POLLER_REQUIRED_CAPABILITIES } from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import {
@@ -111,9 +106,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const hasUsageRateLimits = this.getUsageRateLimits() !== null
     const hasBrowserIdentity =
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
-    const localWslSource = servesLocalWslMigrationSource()
-    const wslMovedPaneHistory =
-      localWslSource || process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
     const hasManagedServer = Boolean(getManagedServerActions())
     const hasRecipeVmWaker = Boolean(getRecipeVmWaker())
     const desktopBrowserBridge = isDesktopBrowserBridgeHostEnabled()
@@ -139,8 +131,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (remoteUpdater ? 1 << 10 : 0) |
       (hasUsageRateLimits ? 1 << 11 : 0) |
       (hasBrowserIdentity ? 1 << 13 : 0) |
-      (localWslSource ? 1 << 14 : 0) |
-      (wslMovedPaneHistory ? 1 << 15 : 0) |
       (hasManagedServer ? 1 << 18 : 0) |
       (hasRecipeVmWaker ? 1 << 19 : 0) |
       (desktopBrowserBridge ? 1 << 20 : 0) |
@@ -182,10 +172,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       // Only initialized identity stores can serve this process-wide, pre-ready mode; orcad serves its engine's.
       if (hasBrowserIdentity) {
         capabilities.push(BROWSER_IDENTITY_RUNTIME_CAPABILITY)
-      }
-      // Only the daemon inside a distro can receive that distro's projects.
-      if (localWslSource) {
-        capabilities.push(ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY)
       }
       // Advertise only installed blob kinds; senders refuse unsupported kinds instead of silently losing staged data.
       capabilities.push(...advertisedOrcadMigrationDestinationCapabilities())

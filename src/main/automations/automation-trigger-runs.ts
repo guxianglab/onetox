@@ -78,11 +78,6 @@ export async function runScheduledOccurrence(
   // Fold recurring refusals before creating rows so they do not evict real run history.
   const target = ctx.resolveTarget(automation)
   const refusal = await ctx.describeRefusal(target)
-  // Once WSL owns the schedule, avoid churning skips on the retained local copy.
-  if (refusal?.errorCode === 'wslMoveOwnedByHost') {
-    await ctx.runs.advanceNextRun(automation.id, now)
-    return
-  }
   if (refusal && (await ctx.runs.repeatSkip(automation.id, refusal.error, scheduledFor))) {
     await ctx.runs.advanceNextRun(automation.id, now)
     return

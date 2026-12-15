@@ -32,7 +32,6 @@ export type WindowCallArgs = {
 
 export async function callFromWindow(
   getUserDataPath: () => string,
-  recordAnswer: RecordRuntimeEnvironmentAnswer | undefined,
   args: WindowCallArgs,
   _settingsReader?: unknown,
   _readDesktopConnectorAccount: () => string | null = () => null
@@ -70,7 +69,6 @@ export async function callFromWindow(
     }
     throw error
   }
-  recordAnswer?.(environment, args.method, response)
   return isRuntimeEnvironmentManuallyDisconnected(environment.id)
     ? manuallyDisconnectedResponse(environment)
     : response

@@ -19,12 +19,6 @@ import {
   visibleProjectHostSetups,
   visibleRepos
 } from '../../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
-import {
-  forgetHostRepoCatalogRepo,
-  listHostRepoCatalogSnapshots
-} from '../../host-repo-catalog-snapshot/host-repo-catalog-snapshot-recorder'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { getRuntimeEnvironmentRegistryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'
 
 export function registerRepoCatalogHandlers(
   mainWindow: BrowserWindow,
@@ -42,10 +36,6 @@ export function registerRepoCatalogHandlers(
   })
 
   // Desktop-only reads (environment registry and saved state).
-  ipcMain.handle('repos:listHostCatalogSnapshots', async () =>
-    listHostRepoCatalogSnapshots(store, await listEnvironments(getRuntimeEnvironmentRegistryRoot()))
-  )
-
   ipcMain.handle('projects:list', () => {
     scheduleMissingRepoGitRemoteIdentityEnrichment(store, { onChanged: broadcastReposChanged })
     return store.getProjects()
@@ -122,9 +112,6 @@ export function registerRepoCatalogHandlers(
         return
       }
       store.removeProjectForHost({ id: args.repoId, executionHostId: hostId })
-      if (host?.kind === 'runtime') {
-        forgetHostRepoCatalogRepo(store, host.environmentId, args.repoId)
-      }
       invalidateAuthorizedRootsCache()
       notifyReposChanged(mainWindow)
     }

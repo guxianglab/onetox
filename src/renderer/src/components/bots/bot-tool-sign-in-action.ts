@@ -4,7 +4,7 @@ import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrom
 import type { BotRef } from '@/lib/bot-hosts'
 import { openBotHostPageOrSay } from '@/lib/bot-host-page'
 import { connectorBrowserChoices, type ConnectorBrowser } from '@/lib/connector-page-browser-policy'
-import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
+import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-desktop-client'
 import { toast } from 'sonner'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { BotAgent } from '../../../../shared/bot-types'

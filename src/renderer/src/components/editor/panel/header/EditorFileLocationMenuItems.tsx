@@ -3,7 +3,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { LocalOnlyMenuHint } from '@/components/ui/local-only-menu-hint'
 import { useAppStore } from '@/store/index'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
-import { isRevealOrEditorOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
+import { isLocalPathOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
 import {
   getRevealInFileManagerLabel,
   getOpenFileRevealOwner,
@@ -20,7 +20,7 @@ export function EditorFileLocationMenuItems({
 }): React.JSX.Element {
   const t = useTranslate()
   const revealOwner = useAppStore((state) => getOpenFileRevealOwner(state, file))
-  const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
+  const revealBlocked = isLocalPathOpenBlocked(revealOwner)
 
   return (
     <>
