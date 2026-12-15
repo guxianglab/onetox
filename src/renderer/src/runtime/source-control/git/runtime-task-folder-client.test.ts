@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  toSshExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
+import {
   isUnknownTaskFolderMethodError,
   taskFolderSourceControlTarget
 } from './runtime-task-folder-client'
@@ -17,7 +21,8 @@ describe('taskFolderSourceControlTarget', () => {
       kind: 'environment',
       environmentId: 'box'
     })
-    expect(taskFolderSourceControlTarget('ssh:box')).toBeNull()
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the legacy ssh: spelling is deliberately not an ExecutionHostId; the null route is the point.
+    expect(taskFolderSourceControlTarget(toSshExecutionHostId('box') as ExecutionHostId)).toBeNull()
     expect(taskFolderSourceControlTarget('runtime:unresolved-owner')).toBeNull()
   })
 })
