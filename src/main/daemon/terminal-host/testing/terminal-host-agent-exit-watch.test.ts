@@ -66,7 +66,7 @@ describe('TerminalHost foreground agent exit watch', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'linux' })
     fake = createFakeExitWatchNative()
     setProcessExitWatchNativeForTests(fake.native)
-    foreground = 'codex'
+    foreground = 'dsh'
     agentPid = 4242
     exitShell = () => {}
     agentExits = []
@@ -81,7 +81,7 @@ describe('TerminalHost foreground agent exit watch', () => {
             foregroundKind: 'non-shell',
             processName: foreground
           }),
-          foregroundAgent: () => ({ processName: 'codex', pid: agentPid, identifiedAt: 0 }),
+          foregroundAgent: () => ({ processName: 'dsh', pid: agentPid, identifiedAt: 0 }),
           write: vi.fn(),
           resize: vi.fn(),
           kill: vi.fn(() => exitShell(0)),
@@ -135,7 +135,7 @@ describe('TerminalHost foreground agent exit watch', () => {
     // Once the shell is back, a new agent that reuses the pid is watched again.
     foreground = 'zsh'
     await host.inspectProcess('pane-1', { foregroundOnly: true })
-    foreground = 'codex'
+    foreground = 'dsh'
     fake.reuse(4242)
     await host.inspectProcess('pane-1', { foregroundOnly: true })
     expect([...fake.live.values()].map((watch) => watch.pid)).toEqual([4242])
@@ -168,7 +168,7 @@ describe('TerminalHost foreground agent exit watch', () => {
     // The pane may still count on a notice, so it is told to read again.
     expect(agentExits).toEqual(['pane-1'])
 
-    foreground = 'codex'
+    foreground = 'dsh'
     agentPid = 5151
     await host.inspectProcess('pane-1', { foregroundOnly: true })
     expect(fake.live.size).toBe(1)
@@ -196,7 +196,7 @@ describe('TerminalHost foreground agent exit watch', () => {
           // The lookup the shell name started lands while the read waits for it.
           pendingForegroundRefresh: () =>
             Promise.resolve().then(() => {
-              name = 'codex'
+              name = 'dsh'
             }),
           inspectChildProcesses: () => 'no-children',
           write: vi.fn(),
@@ -222,7 +222,7 @@ describe('TerminalHost foreground agent exit watch', () => {
       steadyState: true,
       jobMembershipOnly: true
     })
-    expect(result.foregroundProcess).toBe('codex')
+    expect(result.foregroundProcess).toBe('dsh')
     await windowsHost.dispose()
   })
 

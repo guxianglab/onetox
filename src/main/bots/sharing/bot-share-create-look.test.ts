@@ -39,7 +39,7 @@ describe('a shared bot created by a client from before shared looks', () => {
         name: 'Release notes',
         ...shared,
         purpose: '',
-        agentHint: 'claude',
+        agentHint: 'opencode',
         skills: [],
         tools: [],
         connectors: [],

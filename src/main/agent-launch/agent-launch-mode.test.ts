@@ -5,7 +5,7 @@ describe('decideAgentLaunchMode', () => {
   it('refuses a chat the host can run but the client cannot show as a client limit, not a runtime one', () => {
     expect(() =>
       decideAgentLaunchMode({
-        placement: { agent: 'antigravity', callerRendersStructured: false },
+        placement: { agent: 'opencode2', callerRendersStructured: false },
         settings: {},
         surface: 'chat'
       })
