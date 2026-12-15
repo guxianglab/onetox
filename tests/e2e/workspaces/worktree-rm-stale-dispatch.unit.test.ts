@@ -90,7 +90,9 @@ async function setupFixture() {
   const addWorktree = (name: string, parentDir = testState.dir) => {
     const path = join(parentDir, name)
     git('worktree', 'add', '-qb', name, path)
-    const id = composeWorktreeId(repo.id, path)
+    // Worktree ids spell drive paths as Git lists them (`C:/…`): the runtime's meta lookups
+    // and the removal flow key on that spelling, not path.join's backslashes.
+    const id = composeWorktreeId(repo.id, path.replaceAll('\\', '/'))
     store.setWorktreeMeta(hostWorktreeTarget({ id, hostId: 'local' }), { instanceId: name })
     const head = git('-C', path, 'rev-parse', 'HEAD')
     return { id, path, branch: `refs/heads/${name}`, head }
