@@ -1,6 +1,4 @@
 import type { OrcadOptions } from './orcad-start-contract'
-import { DEFAULT_WS_PORT } from '../../runtime/rpc/server/runtime-rpc-request-admission'
-import { ORCAD_LOOPBACK_BIND_HOST } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
 import { getServeOptionValidationError } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -11,23 +9,7 @@ export const ORCAD_USAGE = `orcad — the Orca runtime served without Electron.
 Usage: orcad [options]
 
 Options:
-  --port <n>               WebSocket port, 0-65535; 0 picks a free port.
-                           Defaults to ${DEFAULT_WS_PORT}, with a fallback if unavailable.
-  --bind <ip>              Literal IP to bind (default ${ORCAD_LOOPBACK_BIND_HOST}, local only).
-                           Use an SSH port-forward or a network IP for remote access.
-  --pairing-address <addr> Address advertised in pairing offers when different
-                           from the bind address (for example, a public hostname).
-  --allow-public           Accept clients from public addresses. Without it only
-                           localhost, LAN and Tailscale addresses connect, unless a
-                           paired device has already connected from a public one.
-  --refuse-public          Refuse public addresses even when older pairings, a
-                           remembered public connection or --pairing-address
-                           would accept them.
   --json                   Print the one-line server readiness JSON to stdout.
-  --no-pairing             Do not create a client pairing offer at startup.
-  --mobile-pairing         Create a mobile-scoped pairing offer with a QR code.
-  --grant-desktop-control  Allow desktop control in the default runtime offer;
-                           cannot combine with --no-pairing or --mobile-pairing.
   --recipe-json            Print only the VM recipe line; requires --project-root.
   --project-root <dir>     Existing absolute project directory for --recipe-json.
   --web-client-root <dir>  Serve the browser client from this directory (holds web-index.html).
@@ -40,39 +22,38 @@ Options:
 
 Environment:
   ORCA_USER_DATA           Data directory for this instance's profile and state.
+
+Network access isn't available in this build: orcad answers its local IPC only, and
+client pairing is retired. The former network and pairing flags (--port, --bind,
+--pairing-address, --allow-public, --refuse-public, --no-pairing, --mobile-pairing,
+--grant-desktop-control) are accepted and ignored, so a service unit written for an
+older build still boots; each ignored flag prints a warning.
 `
 
 type OrcadCommandArguments = OrcadOptions & { help?: boolean; version?: boolean }
 
+/** Retired network/pairing flags: accepted and ignored so older service units still boot. */
+const RETIRED_VALUE_FLAGS = new Set(['--port', '--bind', '--pairing-address'])
+const RETIRED_BOOLEAN_FLAGS = new Set([
+  '--allow-public',
+  '--refuse-public',
+  '--no-pairing',
+  '--mobile-pairing',
+  '--grant-desktop-control'
+])
+
 /** Value-taking flags consume the next token even if it resembles another flag. */
 export function parseArgs(argv: string[]): OrcadCommandArguments {
   const options: OrcadCommandArguments = {}
+  const ignored: string[] = []
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--help' || arg === '-h') {
       options.help = true
     } else if (arg === '--version' || arg === '-v') {
       options.version = true
-    } else if (arg === '--port') {
-      const raw = argv[i + 1]
-      const port = raw !== undefined && raw.trim().length > 0 ? Number(raw) : Number.NaN
-      if (!Number.isInteger(port) || port < 0 || port > 65535) {
-        throw new Error(`--port expects an integer 0-65535, got ${raw ?? "''"}`)
-      }
-      options.port = port
-      i += 1
     } else if (arg === '--json') {
       options.json = true
-    } else if (arg === '--allow-public') {
-      options.allowPublic = true
-    } else if (arg === '--refuse-public') {
-      options.refusePublic = true
-    } else if (arg === '--no-pairing') {
-      options.noPairing = true
-    } else if (arg === '--mobile-pairing') {
-      options.mobilePairing = true
-    } else if (arg === '--grant-desktop-control') {
-      options.grantDesktopControl = true
     } else if (arg === '--recipe-json') {
       options.recipeJson = true
     } else if (arg === '--project-root') {
@@ -82,13 +63,6 @@ export function parseArgs(argv: string[]): OrcadCommandArguments {
       }
       options.projectRoot = value
       i += 1
-    } else if (arg === '--bind') {
-      const value = argv[i + 1]
-      if (value === undefined) {
-        throw new Error('--bind expects a value')
-      }
-      options.bind = value
-      i += 1
     } else if (arg === '--web-client-root') {
       const value = argv[i + 1]
       if (!value) {
@@ -96,24 +70,29 @@ export function parseArgs(argv: string[]): OrcadCommandArguments {
       }
       options.webClientRoot = value
       i += 1
-    } else if (arg === '--pairing-address') {
+    } else if (RETIRED_VALUE_FLAGS.has(arg)) {
+      // A value-taking retired flag consumes its value, as it always did.
       const value = argv[i + 1]
-      if (!value) {
-        throw new Error('--pairing-address expects a value')
+      if (value !== undefined && !value.startsWith('--')) {
+        i += 1
       }
-      options.pairingAddress = value
-      i += 1
+      if (!ignored.includes(arg)) {
+        ignored.push(arg)
+      }
+    } else if (RETIRED_BOOLEAN_FLAGS.has(arg)) {
+      if (!ignored.includes(arg)) {
+        ignored.push(arg)
+      }
     } else {
       throw new Error(`Unknown argument: ${arg}`)
     }
   }
+  for (const flag of ignored) {
+    console.warn(
+      `[orcad] ${flag} is ignored: network serving and pairing are not available in this build (local IPC only).`
+    )
+  }
   const validationError = getServeOptionValidationError({
-    bind: options.bind,
-    noPairing: options.noPairing === true,
-    mobilePairing: options.mobilePairing === true,
-    grantDesktopControl: options.grantDesktopControl,
-    allowPublic: options.allowPublic,
-    refusePublic: options.refusePublic,
     recipeJson: options.recipeJson === true,
     projectRoot: options.projectRoot
   })

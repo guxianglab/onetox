@@ -3,8 +3,6 @@ import { findBundledWebClientRoot } from '../../../shared/web-client/bundled-web
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import type { ServeOptions } from '../serve-launch/serve-options'
-import { resolveServePinnedBindHost } from '../serve-launch/serve-pinned-bind-host'
-import { isOrcadSidecarLaunch } from '../../window/activation/foreground-activation-policy'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
 import {
   bindTerminalRuntimeStartupServices,
@@ -23,56 +21,11 @@ export type MainProcessRuntimeLaunchOptions = {
   handleMacAppActivation: () => void
 }
 
-/** Construct the runtime RPC server with serve-specific bind and port exposure settings. */
-function installRuntimeRpc(
-  runtime: RuntimeService,
-  serveOptions: ServeOptions | null
-): OrcaRuntimeRpcServer {
-  // Use OS-assigned ports for concurrent E2E Electron instances to avoid EADDRINUSE.
-  const isE2E = Boolean(process.env.ORCA_E2E_USER_DATA_DIR)
-  const requestedE2EWsPort = process.env.ORCA_E2E_RUNTIME_WS_PORT
-  const e2eWsPort = requestedE2EWsPort === undefined ? 0 : Number(requestedE2EWsPort)
-  if (isE2E && (!Number.isInteger(e2eWsPort) || e2eWsPort < 0 || e2eWsPort > 65_535)) {
-    throw new Error(`Invalid ORCA_E2E_RUNTIME_WS_PORT value: ${requestedE2EWsPort}`)
-  }
-  // STA-1511: separate dev port from packaged Orca so repro URLs do not fall back unpredictably.
-  const devWsPort = !app.isPackaged && !isE2E ? 6769 : undefined
-  const pinnedBindHost = resolveServePinnedBindHost({
-    orcadSidecar: isOrcadSidecarLaunch(),
-    serveOptions
-  })
-  const installRemoteHooks = state.core.installRemoteManagedAgentHooks
+/** Construct the runtime RPC server shared by the desktop and `orca serve`. */
+function installRuntimeRpc(runtime: RuntimeService): OrcaRuntimeRpcServer {
   const runtimeRpc = new OrcaRuntimeRpcServer({
     runtime,
     userDataPath: getCanonicalUserDataPath(),
-    enableWebSocket: true,
-    // STA-2370: desktop stays loopback until pairing; serve explicitly opts into remote access and E2E needs harness-wide bind.
-    exposeNetworkByDefault: Boolean(serveOptions) || isE2E,
-    onRemoteRuntimeClientReady: installRemoteHooks && {
-      notify: installRemoteHooks,
-      // A default serve link is also used by local browsers. A configured address can front a tunnel.
-      includeForwardedPairings: serveOptions === null || Boolean(serveOptions.pairingAddress)
-    },
-    ...(pinnedBindHost !== undefined ? { pinnedBindHost } : {}),
-    ...(serveOptions
-      ? {
-          serveNetworkSources: {
-            allowPublic: serveOptions.allowPublic,
-            refusePublic: serveOptions.refusePublic,
-            pairingAddress: serveOptions.pairingAddress
-          }
-        }
-      : {}),
-    ...(isE2E ? { wsPort: e2eWsPort } : {}),
-    ...(devWsPort !== undefined ? { wsPort: devWsPort } : {}),
-    ...(serveOptions?.wsPort !== undefined
-      ? {
-          wsPort: serveOptions.wsPort,
-          // Explicit serve --port replaces stale fallback (#8535); defaults retain fallback-first pairing stability.
-          preferPinnedWsPort: true,
-          requirePinnedWsPort: true
-        }
-      : {}),
     webClientRoot: findBundledWebClientRoot(app.getAppPath())
   })
   state.core.runtimeRpc = runtimeRpc
@@ -149,7 +102,7 @@ export async function initializeMainProcessRuntimeLaunch(
     }
   }
   state.serveOptions = serveOptions
-  const runtimeRpc = installRuntimeRpc(runtime, serveOptions)
+  const runtimeRpc = installRuntimeRpc(runtime)
   const shellPathReady = shellPathHydration ? shellPathHydration.whenReady() : Promise.resolve()
   // Publish the same shell-PATH generation to renderer Git and terminal startup barriers.
   state.shellPathReady = shellPathReady

@@ -19,3 +19,16 @@ describe('getServeOptions json', () => {
     expect(getServeOptions(['orca', '--serve', ...flags]).json).toBe(json)
   })
 })
+
+describe('getServeOptions retired network flags', () => {
+  it.each([
+    [['--port', '6768']],
+    [['--bind', '0.0.0.0']],
+    [['--no-pairing']],
+    [['--allow-public']]
+  ])('refuses %j with the honest network refusal', (flags) => {
+    expect(() => getServeOptions(['orca', '--serve', ...flags])).toThrow(
+      /network access isn't available in this build/i
+    )
+  })
+})

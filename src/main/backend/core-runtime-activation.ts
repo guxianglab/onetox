@@ -6,10 +6,6 @@ import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
-  describeOrcadBindExposure,
-  resolveOrcadBindHost
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
-import {
   startOrcadAgentSessionRecordStoreOpen,
   stopOrcadStructuredAgentSessions
 } from '../orcad/host-lifecycle/orcad-lifecycle'
@@ -225,8 +221,7 @@ export async function activateBackendRuntime(
   bindSharedRuntimeAgentHooks(runtime, agentHookServer, observedPaneIdentities)
   await publishOrcadRuntimeGraph(runtime)
 
-  const bindHost = resolveOrcadBindHost(host.options.bind)
-  const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
+  const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options)
   pairedEnvironments.bindRpc(rpc)
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
@@ -261,7 +256,7 @@ export async function activateBackendRuntime(
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
   const { automations } = startOrcadSchedulers(runtime, profileStore, registerCleanup)
-  console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
+  console.error('[orcad] serving the local runtime only; network access is not available in this build.')
 
   const readiness = await buildOrcadServeReadiness({
     options: host.options,

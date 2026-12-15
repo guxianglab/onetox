@@ -12,7 +12,7 @@ export async function buildOrcadServeReadiness(input: {
 }): Promise<ServeReadiness> {
   return {
     runtimeId: input.runtimeId,
-    ...(await buildServePairingReadiness(input.options, input.rpc)),
+    ...(await buildServePairingReadiness()),
     // WSL CLI reconciliation runs only in desktop launch, so no repair is pending here.
     managedWslCliReconciliation: 'settled',
     // Deployers inspect readiness health to reject hosts whose terminal daemon is unavailable.

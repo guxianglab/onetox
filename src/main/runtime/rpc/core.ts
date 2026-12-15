@@ -3,7 +3,6 @@ import type {
   DelegatedPhoneServerOfferResult
 } from '../../../shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
 import type { PairedDesktopMobileOffersRpcContext } from '../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import type { DeclareOrcaAccountParams } from '../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
 import type { RuntimeClientCapabilities } from './callers/runtime-client-capabilities'
 import type { ZodType } from 'zod'
 import type { AgentLaunchResult } from '../../../shared/agent-launch/contracts/agent-launch-intent'
@@ -25,7 +24,6 @@ import type {
 } from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import type { RpcCallerIdentity } from './callers/rpc-caller-identity'
-import type { OrcadPeerDesktopsResult } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
 import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
@@ -53,16 +51,20 @@ import type {
 } from '../../../shared/remote-runtime/pairing/ticket-exchange-contract'
 
 // Bind key rotation to the authenticated socket so callers can re-key only themselves.
+/** A paired desktop's claimed Orca account (null: none); a plain claim, not proof. */
+export type DeviceOrcaAccountClaim = {
+  id: string
+  name: string
+  computer?: string
+} | null
+
 export type DeviceSelfRpcContext = {
   registerDeviceKey(params: RegisterDeviceKeyParams): RegisterDeviceKeyResult
   exchangePairingTicket(params: ExchangePairingTicketParams): ExchangePairingTicketResult
   /** A paired desktop's claimed Orca account; ignored for any other device. */
-  declareOrcaAccount(
-    account: DeclareOrcaAccountParams['account'],
-    clientInstanceId?: DeclareOrcaAccountParams['clientInstanceId']
-  ): void
+  declareOrcaAccount(account: DeviceOrcaAccountClaim, clientInstanceId?: string): void
   /** What this connection declared, so desktops sharing one paired row each name their own. */
-  orcaAccount(): DeclareOrcaAccountParams['account']
+  orcaAccount(): DeviceOrcaAccountClaim
   /** The desktop installation this connection declared, if any. */
   clientInstanceId(): string | undefined
 }
@@ -208,12 +210,6 @@ export type RpcContext = {
   pairingDirectEndpoints?: () => Promise<string[]>
   pairingAdmin?: PairingAdminRpcContext
   deviceSelf?: DeviceSelfRpcContext
-  // Authenticated runtime devices see which other desktops share this server.
-  peerDesktops?: {
-    list(callerClientInstanceId?: string): OrcadPeerDesktopsResult
-    /** Tags this socket with the caller's installation until it closes. */
-    declare(clientInstanceId: string): void
-  }
   // Authenticated runtime devices manage the phones of the installation they name. A claim is enough:
   // the same device can already open a terminal here and revoke any device as this host's owner.
   delegatedMobileDevices?: {

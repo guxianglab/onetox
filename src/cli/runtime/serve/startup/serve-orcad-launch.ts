@@ -145,7 +145,7 @@ export function orcadServeProcessSpec(
   }
 }
 
-/** Electron serve binds every interface (`exposeNetworkByDefault`); orcad does it on request. */
+/** The CLI selects the local serve runtime; orcad serves its local IPC only. */
 export function serveWithOrcad(
   selection: Extract<ServeRuntimeSelection, { kind: 'orcad' }>,
   args: ServeOrcaAppArgs,

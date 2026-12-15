@@ -1,43 +1,19 @@
 import { levenshtein } from '../../text/edit-distance'
 
 export type ServeOptionValidationInput = {
-  /** Explicit --bind value; undefined/null means the host's default listener. */
-  bind?: string | null
-  noPairing: boolean
-  mobilePairing: boolean
-  grantDesktopControl?: boolean
-  allowPublic?: boolean
-  refusePublic?: boolean
   recipeJson: boolean
   projectRoot: string | null | undefined
 }
 
 export function getServeOptionValidationError(options: ServeOptionValidationInput): string | null {
-  if (options.noPairing && options.mobilePairing) {
-    return 'Use either --mobile-pairing or --no-pairing, not both.'
-  }
-  if (options.mobilePairing && options.bind && options.bind !== '0.0.0.0') {
-    // Mobile offers widen the listener to all interfaces, which a pinned --bind refuses, so the QR could never be served.
-    return '--mobile-pairing needs --bind 0.0.0.0 (or no --bind); a narrower --bind cannot serve the mobile pairing offer.'
-  }
-  if (options.grantDesktopControl && (options.noPairing || options.mobilePairing)) {
-    return '--grant-desktop-control applies only to the default runtime pairing offer.'
-  }
-  if (options.allowPublic && options.refusePublic) {
-    return 'Use either --allow-public or --refuse-public, not both.'
-  }
-  if (options.recipeJson && options.noPairing) {
-    return 'Recipe JSON output requires runtime pairing; remove --no-pairing.'
-  }
-  if (options.recipeJson && options.mobilePairing) {
-    return 'Recipe JSON output requires runtime pairing; remove --mobile-pairing.'
-  }
   if (options.recipeJson && !options.projectRoot) {
     return 'Recipe JSON output requires --project-root.'
   }
   return null
 }
 
+// The websocket network face and the pairing stack are retired: these flags are refused outright.
+// Near-misses still suggest the retired name, so the refusal message explains what happened.
 const SERVE_SECURITY_FLAG_NAMES = [
   '--no-pairing',
   '--serve-no-pairing',
@@ -58,16 +34,8 @@ const SERVE_SECURITY_FLAG_NAMES = [
 ] as const
 
 const SERVE_VALUE_FLAG_NAMES = new Set([
-  '--port',
-  '--serve-port',
-  '--bind',
-  '--serve-bind',
-  '--pairing-address',
-  '--serve-pairing-address',
   '--project-root',
-  '--serve-project-root',
-  '--pairing-code',
-  '--environment'
+  '--serve-project-root'
 ])
 
 function flagName(token: string): string {

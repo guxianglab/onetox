@@ -1,4 +1,3 @@
-import { OrcadBindAddressError } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
 import { OrcadBundledRuntimeError } from '../runtime-launch/orcad-bundled-runtime'
 import { OrcadInstanceLockError } from '../instance-lock/orcad-data-root-privacy'
 import { ProfileStateAccessError } from '../../persistence/profile-state/access/profile-state-access-error'
@@ -21,7 +20,6 @@ export function resolveOrcadExitCode(error: unknown): number {
     return ORCAD_EXIT_TERMINALS_NOT_DURABLE
   }
   return error instanceof OrcadInstanceLockError ||
-    error instanceof OrcadBindAddressError ||
     error instanceof OrcadBundledRuntimeError ||
     error instanceof ProfileStateAccessError
     ? ORCAD_EXIT_CONFIGURATION

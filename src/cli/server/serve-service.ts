@@ -4,8 +4,6 @@ import { homedir } from 'node:os'
 import { dirname } from 'node:path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { getOptionalServePort } from '../runtime/commands/serve-port-flag'
-import { getOptionalServeBind, resolveServeBindValue } from '../runtime/commands/serve-bind-flag'
 import { formatServeServiceInstall, formatServeServiceStatus } from './serve-service-format'
 import { resolveLaunchUserDataPath } from '../runtime/profile/launch-user-data-path'
 import { getPlatformUserDataPath } from '../runtime/profile/metadata'
@@ -52,24 +50,11 @@ function requireManager(platform: NodeJS.Platform): void {
   }
 }
 
-/** Normalize an optional service bind value while preserving the omitted default. */
-function resolveServeServiceBind(raw: string | null | undefined): string | null {
-  if (raw === null || raw === undefined) {
-    return null
-  }
-  return resolveServeBindValue(raw)
-}
-
-/** Build the platform service unit after validating all serve network options. */
+/** Build the platform service unit; the supervised server answers its local IPC only. */
 function serviceSpec(
   deps: ServeServiceDeps,
   options: {
     command: string
-    port?: string | null
-    bind?: string | null
-    pairingAddress?: string | null
-    allowPublic?: boolean
-    refusePublic?: boolean
   }
 ): ServeServiceSpec {
   return renderServeService({
@@ -78,12 +63,7 @@ function serviceSpec(
     command: options.command,
     userDataPath: resolveLaunchUserDataPath(deps.env),
     defaultUserDataPath: getPlatformUserDataPath(deps.platform, deps.homeDir),
-    path: resolveServicePath(deps.env),
-    port: options.port,
-    bind: resolveServeServiceBind(options.bind),
-    pairingAddress: options.pairingAddress,
-    allowPublic: options.allowPublic,
-    refusePublic: options.refusePublic
+    path: resolveServicePath(deps.env)
   })
 }
 
@@ -112,11 +92,6 @@ async function mustRun(deps: ServeServiceDeps, program: string, args: string[]):
 export async function installServeService(
   options: {
     command: string | null
-    port?: string | null
-    bind?: string | null
-    pairingAddress?: string | null
-    allowPublic?: boolean
-    refusePublic?: boolean
     dryRun: boolean
   },
   deps: ServeServiceDeps = defaultDeps()
@@ -249,20 +224,8 @@ function optionalString(value: unknown): string | null {
 
 export const SERVE_SERVICE_HANDLERS: Record<string, CommandHandler> = {
   'serve service install': async ({ flags, json }) => {
-    if (flags.get('allow-public') === true && flags.get('refuse-public') === true) {
-      throw new RuntimeClientError(
-        'invalid_argument',
-        'Use either --allow-public or --refuse-public, not both.'
-      )
-    }
     const options = {
       command: optionalString(flags.get('command')),
-      // Validate before launchd can loop on a bad value and trip the supervisor brake.
-      port: getOptionalServePort(flags),
-      bind: getOptionalServeBind(flags),
-      pairingAddress: optionalString(flags.get('pairing-address')),
-      allowPublic: flags.get('allow-public') === true,
-      refusePublic: flags.get('refuse-public') === true,
       dryRun: flags.has('dry-run')
     }
     reenterPackagedElectron()
