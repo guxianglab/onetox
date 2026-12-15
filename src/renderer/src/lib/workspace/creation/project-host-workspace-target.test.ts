@@ -37,13 +37,12 @@ function makeSetup(
 }
 
 describe('normalizeDefaultWorktreeHostId', () => {
-  it('canonicalizes valid hosts and rejects non-routable or runtime-owned SSH plumbing', () => {
+  it('canonicalizes valid hosts and rejects non-routable ids', () => {
     expect(normalizeDefaultWorktreeHostId('local')).toBe(LOCAL_EXECUTION_HOST_ID)
     expect(normalizeDefaultWorktreeHostId('runtime:wsl:Ubuntu')).toBe('runtime:wsl%3AUbuntu')
-    expect(normalizeDefaultWorktreeHostId('ssh:prod-builder')).toBe(REMOTE_BUILDER_HOST)
+    // The legacy `ssh:` spelling is not an ExecutionHostId any more: it parses as no host.
+    expect(normalizeDefaultWorktreeHostId('ssh:prod-builder')).toBeNull()
     expect(normalizeDefaultWorktreeHostId(UNRESOLVED_OWNER_HOST_ID)).toBeNull()
-    expect(normalizeDefaultWorktreeHostId('ssh:runtime-ssh-ephemeral-1')).toBeNull()
-    expect(normalizeDefaultWorktreeHostId('ssh:machine-vm-1')).toBeNull()
     expect(normalizeDefaultWorktreeHostId('garbage')).toBeNull()
     expect(normalizeDefaultWorktreeHostId(null)).toBeNull()
   })

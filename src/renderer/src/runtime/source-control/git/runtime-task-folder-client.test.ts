@@ -12,7 +12,12 @@ describe('taskFolderSourceControlTarget', () => {
       kind: 'environment',
       environmentId: 'wsl-env'
     })
-    expect(taskFolderSourceControlTarget('runtime:box')).toBeNull()
+    // A server runtime routes like any other; the legacy `ssh:` spelling parses as no host at all.
+    expect(taskFolderSourceControlTarget('runtime:box')).toEqual({
+      kind: 'environment',
+      environmentId: 'box'
+    })
+    expect(taskFolderSourceControlTarget('ssh:box')).toBeNull()
     expect(taskFolderSourceControlTarget('runtime:unresolved-owner')).toBeNull()
   })
 })

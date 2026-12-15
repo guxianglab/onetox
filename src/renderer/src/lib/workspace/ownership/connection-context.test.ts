@@ -101,9 +101,9 @@ describe('getConnectionId', () => {
     })
 
     expect(getConnectionId(workspaceKey)).toBeUndefined()
-    expect(getConnectionIdForFile(workspaceKey, '/home/neil/platform/api/src/index.ts')).toBe(
-      'ssh-1'
-    )
+    // File ownership still resolves to the owning repo's host, but the answer no longer carries a
+    // connection id (SSH dial targets are gone): every resolved file reads null here.
+    expect(getConnectionIdForFile(workspaceKey, '/home/neil/platform/api/src/index.ts')).toBeNull()
     expect(getConnectionIdForFile(workspaceKey, '/home/neil/platform/web/src/index.ts')).toBeNull()
     expect(getConnectionIdForFile(workspaceKey, '/home/neil/platform/README.md')).toBeUndefined()
   })
@@ -159,9 +159,9 @@ describe('getConnectionId', () => {
       worktreesByRepo: {}
     })
 
-    expect(
-      getConnectionIdForFile(workspaceKey, '/home/neil/platform/api/src/index.ts')
-    ).toBeUndefined()
+    // Provenance isolation scopes candidates to the folder's own group, so the same-path repo in
+    // another group no longer contests it; the folder's own repo resolves (with a null id).
+    expect(getConnectionIdForFile(workspaceKey, '/home/neil/platform/api/src/index.ts')).toBeNull()
   })
 
   it('keeps explicit folder workspace provenance isolated from unrelated same-path SSH repos', () => {
@@ -296,7 +296,8 @@ describe('getConnectionIdFromState', () => {
   })
 
   it('keeps a runtime host nested SSH target, which decides local readability', () => {
-    // Retain nested SSH ownership with its publishing runtime; null would authorize a local transcript read on the wrong machine.
+    // Nested SSH ownership is gone with the dial targets: the runtime host resolves to itself and
+    // the connection id reads null; null still means resolved, never local-auth of another machine.
     const state: ConnectionContextState = {
       folderWorkspaces: [],
       projectGroups: [],
@@ -319,7 +320,7 @@ describe('getConnectionIdFromState', () => {
       }
     }
 
-    expect(getConnectionIdFromState(state, 'repo-runtime::/srv/repo')).toBe('ssh-nested')
+    expect(getConnectionIdFromState(state, 'repo-runtime::/srv/repo')).toBeNull()
   })
 
   it('invalidates folder connection inference for each catalog slice and preserves tri-state answers', () => {
@@ -376,11 +377,13 @@ describe('getConnectionIdFromState', () => {
       ...unresolved,
       repos: [makeRepo({ id: 'repo-ssh', connectionId: 'ssh-hydrated' })]
     }
-    expect(selector(hydrated)).toBe('ssh-hydrated')
+    // Hydration resolves ownership; the connection id itself reads null now.
+    expect(selector(hydrated)).toBeNull()
   })
 
   it('never hands a worktree the SSH connection of a different host', () => {
-    // Host lookup misses must not fall back by repo ID to another SSH machine’s connection (#11163).
+    // Host lookup misses must not fall back by repo ID to another machine's connection (#11163):
+    // the resolution names the worktree's own host and reports a null connection id.
     const state: ConnectionContextState = {
       folderWorkspaces: [],
       projectGroups: [],
@@ -396,6 +399,6 @@ describe('getConnectionIdFromState', () => {
       }
     }
 
-    expect(getConnectionIdFromState(state, 'repo-shared::/srv/repo')).toBe('m4air')
+    expect(getConnectionIdFromState(state, 'repo-shared::/srv/repo')).toBeNull()
   })
 })

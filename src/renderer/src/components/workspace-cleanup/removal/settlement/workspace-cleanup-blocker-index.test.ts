@@ -118,7 +118,8 @@ describe('WorkspaceCleanupBlockerIndex', () => {
         })
       )
     ).toEqual(['posix-child'])
-    // Legacy connectionId matches explicit ssh:<id>.
+    // A legacy connectionId no longer aliases a runtime host, so a connectionId-only candidate
+    // never proves co-location with the runtime-spelled child.
     expect(
       idsFor(
         makeCandidate({
@@ -127,7 +128,7 @@ describe('WorkspaceCleanupBlockerIndex', () => {
           path: '/Users/caf\u00e9'
         })
       )
-    ).toEqual(['ssh-child'])
+    ).toEqual([])
     // Windows drive root and case-insensitive subpath.
     expect(
       idsFor(makeCandidate({ executionHostId: 'local', worktreeId: 'q3', path: 'c:\\' }))

@@ -77,13 +77,14 @@ describe('composerAgentSetupAvailable', () => {
       })
     ).toBe(false)
 
+    // The legacy `ssh:` spelling is not a host id any more, so it gates like an unknown remote.
     expect(
       composerAgentSetupAvailable({
         executionHostId: 'ssh:box',
         hostCapabilities: null,
         folderTarget: null
       })
-    ).toBe(true)
+    ).toBe(false)
 
     expect(
       composerAgentSetupAvailable({

@@ -135,7 +135,7 @@ describe('advanceIncrementalStampSort', () => {
       'smart',
       repoMap
     )
-    expect(s0.sortedIds).toEqual(['ssh:box|shared', 'local|shared', 'local|w2'])
+    expect(s0.sortedIds).toEqual(['runtime:box|shared', 'local|shared', 'local|w2'])
 
     const w2NeedsYou: Worktree = { ...w2, smartTier: 'needs-you', smartAt: 300 }
     const s1 = advanceIncrementalStampSort(
@@ -144,7 +144,7 @@ describe('advanceIncrementalStampSort', () => {
       'smart',
       repoMap
     )
-    expect(s1.sortedIds).toEqual(['local|w2', 'ssh:box|shared', 'local|shared'])
+    expect(s1.sortedIds).toEqual(['local|w2', 'runtime:box|shared', 'local|shared'])
 
     const s2 = advanceIncrementalStampSort(
       s1,
@@ -162,7 +162,7 @@ describe('advanceIncrementalStampSort', () => {
       'smart',
       repoMap
     )
-    expect(s3.sortedIds).toEqual(['local|shared', 'local|w2', 'ssh:box|shared'])
+    expect(s3.sortedIds).toEqual(['local|shared', 'local|w2', 'runtime:box|shared'])
 
     // Repo sort reuses order when displayName is unchanged, and re-sorts on repo rename.
     const byRepo0 = advanceIncrementalStampSort(
