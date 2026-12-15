@@ -31,18 +31,18 @@ const REPO: Repo = {
   badgeColor: '',
   addedAt: 1,
   gitRemoteIdentity: {
-    canonicalKey: 'github.com/example/sample',
+    canonicalKey: 'gitea.acme.dev/acme/orca',
     remoteName: 'origin',
-    remoteUrl: 'https://github.com/example/sample.git'
+    remoteUrl: 'https://gitea.acme.dev/acme/orca.git'
   }
 }
-const OLD_URL = 'https://github.com/example/sample/pull/801'
-const LIVE_URL = 'https://github.com/example/sample/pull/802'
+const OLD_URL = 'https://gitea.acme.dev/acme/orca/pulls/801'
+const LIVE_URL = 'https://gitea.acme.dev/acme/orca/pulls/802'
 const NOW = Date.UTC(2026, 11, 1)
 
 function review(number: number, url: string, state: HostedReviewInfo['state']): HostedReviewInfo {
   return {
-    provider: 'gitlab',
+    provider: 'gitea',
     number,
     title: `Change ${number}`,
     url,
@@ -57,7 +57,7 @@ type CacheEntry = AppState['hostedReviewCache'][string]
 
 // The workspace kept its merged PR as a stored link; the branch's own lookup found another review.
 function renderCard(liveEntry: CacheEntry, style: 'v1' | 'v2'): HTMLElement {
-  const stored = { provider: 'github' as const, type: 'pr' as const, number: 801, url: OLD_URL }
+  const stored = { provider: 'gitea' as const, type: 'pr' as const, number: 801, url: OLD_URL }
   const worktree = makeWorktree({
     id: `${REPO.id}::/repo/feature`,
     repoId: REPO.id,
