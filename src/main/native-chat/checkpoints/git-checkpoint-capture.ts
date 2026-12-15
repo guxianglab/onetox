@@ -39,7 +39,6 @@ import { disableLfsFilterConfigArgs, listLfsFilterNames } from './git-checkpoint
 import { stageCheckpointFilesLfsSafe } from './git-checkpoint-lfs-stage'
 import { publishPrivateGitObjects } from './git-checkpoint-objects'
 import { captureHeadCheckpoint, resolveCleanHead, seedFromUserIndex } from './git-checkpoint-seed'
-import { captureWslCheckpoint } from './git-checkpoint-wsl-capture'
 
 const WORKSPACE_FILES_MAX_BUFFER = 16 * 1024 * 1024
 const CHECKPOINT_RECOVERY_MAX_CANDIDATES = 128
@@ -264,12 +263,6 @@ export async function captureGitCheckpoint(
   checkpointRef: string,
   options: CaptureGitCheckpointOptions = {}
 ): Promise<CaptureGitCheckpointResult> {
-  const wslDistro = checkpointWslDistro(target.cwd, target.wslDistro)
-  if (wslDistro) {
-    const captured = await captureWslCheckpoint(target, checkpointRef, wslDistro)
-    await capturePopulatedSubmodules(target, checkpointRef, undefined, options)
-    return captured
-  }
   const cleanHead = await resolveCleanHead(target)
   if (cleanHead !== null) {
     const commitOid = await captureHeadCheckpoint(

@@ -44,7 +44,6 @@
     "src/preload/plugin-frame-guest.ts",
     "src/main/plugins/testing/plugin-test-hooks.ts",
     "src/main/plugins/testing/plugin-test-register.ts",
-    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-entry.ts",
     "src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.ts",
     "src/main/browser/cdp/commands/cdp-screenshot-stitch-worker-entry.ts",
     "src/main/persistence/profile-state/backup/profile-state-backup-worker-entry.ts",

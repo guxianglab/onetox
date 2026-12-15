@@ -110,8 +110,7 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // Carries shared packed-worker-zodfree + enterprise policy (~3.7 KB); keep aligned at 1040 KiB.
   'profile-state-writer-worker-entry': 1040 * 1024,
   'computer-sidecar': 1024 * 1024,
-  'parcel-watcher-process-entry': 1024 * 1024,
-  'wsl-transcript-fs-process-entry': 1024 * 1024
+  'parcel-watcher-process-entry': 1024 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<

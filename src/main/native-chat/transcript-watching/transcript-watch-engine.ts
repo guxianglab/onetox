@@ -24,13 +24,7 @@ import type {
   SubscribeNativeChatTranscriptArgs
 } from './transcript-watch-contract'
 import { createTranscriptWatchScheduler } from './transcript-watch-scheduler'
-import { WslTranscriptFsError } from '../transcript-filesystem/wsl-transcript-fs-error'
-import {
-  createRunningGuardedTranscriptNativeWatcher,
-  isWslTranscriptWatcherPath,
-  transcriptWatcherPathIsRunning
-} from '../transcript-filesystem/wsl-transcript-watcher-running-guard'
-import { observeWslTranscriptRunningState } from '../transcript-filesystem/wsl-transcript-running-observer'
+import { createRunningGuardedTranscriptNativeWatcher } from '../transcript-filesystem/wsl-transcript-watcher-running-guard'
 import { trackActiveNativeChatWatcher } from './transcript-watcher-count'
 
 export async function installTranscriptWatcher(
@@ -39,7 +33,6 @@ export async function installTranscriptWatcher(
   args: SubscribeNativeChatTranscriptArgs,
   signal?: AbortSignal
 ): Promise<NativeChatTranscriptSubscription | null> {
-  const isWslPath = isWslTranscriptWatcherPath(filePath)
   const zst = createCompressedFailureGuard(filePath)
   if (!(await transcriptWatcherPathIsInstallable(filePath, signal))) {
     return null
@@ -125,9 +118,7 @@ export async function installTranscriptWatcher(
       rotationRetryCount = 0
       return
     }
-    if (!isWslPath) {
-      scheduleRotationRetry()
-    }
+    scheduleRotationRetry()
   }
 
   async function drainOnce(): Promise<void> {
@@ -213,14 +204,8 @@ export async function installTranscriptWatcher(
     }
   }
 
-  async function drain(runningChecked = false): Promise<void> {
+  async function drain(): Promise<void> {
     if (closed) {
-      return
-    }
-    if (isWslPath && !runningChecked && !(await transcriptWatcherPathIsRunning(filePath))) {
-      nativeWatcher.invalidate()
-      initialErrorEmitted ||=
-        !closed && initialDrain && emitTranscriptUnavailableSnapshot(onInitialSnapshot)
       return
     }
     if (reading) {
@@ -238,13 +223,8 @@ export async function installTranscriptWatcher(
           // Recreated files detach fs.watch: retry with capped backoff until replacement or teardown.
           // Report one initial error but retain initialDrain so recovery can replace it with a real snapshot.
           initialErrorEmitted ||=
-            !closed &&
-            initialDrain &&
-            emitTranscriptUnavailableSnapshot(
-              onInitialSnapshot,
-              error instanceof WslTranscriptFsError ? error.message : 'Transcript unavailable'
-            )
-          if (!isWslPath && !skipRetry) {
+            !closed && initialDrain && emitTranscriptUnavailableSnapshot(onInitialSnapshot)
+          if (!skipRetry) {
             scheduleRotationRetry()
           }
           break
@@ -267,11 +247,10 @@ export async function installTranscriptWatcher(
       const versionChanged =
         watchedVersion === null || transcriptFileVersionChanged(current, watchedVersion)
       if (versionChanged || current.size !== state.offset || nativeWatcher.needsRebind()) {
-        await drain(true)
+        await drain()
       }
     } catch {
-      // WSL retries wait for the next shared running-state observation.
-      await (isWslPath ? undefined : drain())
+      await drain()
     }
   }
 
@@ -288,17 +267,8 @@ export async function installTranscriptWatcher(
   )
 
   nativeWatcher.bind()
-  const stopWslObservation = isWslPath
-    ? observeWslTranscriptRunningState(
-        filePath,
-        () => reconcileKnownRunning(),
-        () => nativeWatcher.invalidate()
-      )
-    : () => {}
   trackActiveNativeChatWatcher(1)
-  if (!isWslPath) {
-    scheduler.startReconciliation()
-  }
+  scheduler.startReconciliation()
   scheduler.scheduleEventDrain()
 
   return {
@@ -310,7 +280,6 @@ export async function installTranscriptWatcher(
       closed = true
       gateAbort.abort(new Error('Native Chat transcript watcher unsubscribed'))
       scheduler.dispose()
-      stopWslObservation()
       nativeWatcher.dispose()
       trackActiveNativeChatWatcher(-1)
     }

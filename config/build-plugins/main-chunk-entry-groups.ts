@@ -5,7 +5,6 @@ import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
 export const UNPACKED_MAIN_WORKER_ENTRY_NAMES = [
   'daemon-entry',
   'daemon-relay-entry',
-  'wsl-transcript-fs-process-entry',
   'foreign-sqlite-reader-entry',
   'agent-identity-worker-entry',
   'bots-db-worker-entry',
@@ -60,8 +59,7 @@ export const ZOD_FREE_WORKER_ENTRY_NAMES = [
   'worktree-catalog-worker-entry',
   'profile-state-writer-worker-entry',
   'computer-sidecar',
-  'parcel-watcher-process-entry',
-  'wsl-transcript-fs-process-entry'
+  'parcel-watcher-process-entry'
 ] as const
 
 // Small Zod-using workers isolated from journal/markdown/CLI/daemon startup bundles.

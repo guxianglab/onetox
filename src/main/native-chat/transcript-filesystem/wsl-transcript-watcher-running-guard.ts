@@ -1,17 +1,8 @@
-import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
 import {
   createTranscriptNativeWatcher,
   type TranscriptNativeWatcher
 } from '../../../shared/agent-hook-listener/transcripts/transcript-native-watcher'
 import { parseSshTranscriptPath } from './ssh-transcript-path'
-
-export function isWslTranscriptWatcherPath(filePath: string): boolean {
-  return isWslUncPath(filePath)
-}
-
-export async function transcriptWatcherPathIsRunning(filePath: string): Promise<boolean> {
-  return !isWslTranscriptWatcherPath(filePath)
-}
 
 export function createRunningGuardedTranscriptNativeWatcher(
   filePath: string,
@@ -19,7 +10,7 @@ export function createRunningGuardedTranscriptNativeWatcher(
   onRetry: () => void
 ): TranscriptNativeWatcher {
   // Remote files use host-side stat reconciliation; native fs.watch cannot observe them here.
-  if (isWslTranscriptWatcherPath(filePath) || parseSshTranscriptPath(filePath)) {
+  if (parseSshTranscriptPath(filePath)) {
     return {
       bind: () => false,
       dispose: () => {},
