@@ -22789,7 +22789,6 @@
       "youAndOthers_one": "You and {{count}} other",
       "youAndOthers_other": "You and {{count}} others",
       "shareAction": "Share",
-      "sharingOn": "On",
       "project": "Project",
       "boundProject": "Bound project",
       "boundProjectDetail": "Optional. Leave unset to keep this bot as a standalone folder bot.",
@@ -23336,28 +23335,8 @@
       },
       "teammate": "Teammate"
     },
-    "sharingPage": {
-      "teammates": "Teammates",
-      "add": "Add",
-      "copyLink": "Share a copy",
-      "createCopyLink": "Create copy link",
-      "anyoneCanCopy": "Anyone with the link can make a copy",
-      "linkActions": "Link actions",
-      "changeIncluded": "Change what’s included…",
-      "stopSharing": "Stop sharing…",
-      "allYourLinks": "All your links",
-      "alreadyUpToDate": "The link is already up to date"
-    },
     "people": {
-      "tab": "People",
-      "search": "Search people",
-      "youOwner": "You · owner",
-      "viewTabs": "View tabs",
-      "removeAccess": "Remove access…",
-      "noMatch": "No one matches.",
       "newSinceLooked": "New since you looked",
-      "emptyNote": "Teammates get their own workspace with {{name}}, running on your computer. Their work stays visible to you.",
-      "shareButton": "Share",
       "viewing": "Viewing {{name}}’s workspace",
       "back": "Back",
       "backTip": "Back (Esc)"
