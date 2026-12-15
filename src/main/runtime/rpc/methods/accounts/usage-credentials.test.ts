@@ -98,5 +98,7 @@ it('clears the saved key and reports the state as of before the save', async () 
 })
 
 it('refuses a non-string key arriving over desktop IPC', async () => {
-  await expect(saveDeepSeekApiKeyCredential(42)).rejects.toThrow('DeepSeek API key must be a string')
+  await expect(saveDeepSeekApiKeyCredential(42)).rejects.toThrow(
+    'DeepSeek API key must be a string'
+  )
 })

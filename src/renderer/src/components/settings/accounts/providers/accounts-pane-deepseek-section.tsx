@@ -143,7 +143,10 @@ export function DeepSeekAccountsSection(): React.JSX.Element {
           </div>
           <UnsealedCredentialNotice
             protection={status?.apiKeyProtection ?? null}
-            credentialName={t('auto.components.settings.DeepSeekAccountsSection.title', 'DeepSeek API')}
+            credentialName={t(
+              'auto.components.settings.DeepSeekAccountsSection.title',
+              'DeepSeek API'
+            )}
           />
           {sealedElsewhere ? (
             <p className="text-xs text-muted-foreground">

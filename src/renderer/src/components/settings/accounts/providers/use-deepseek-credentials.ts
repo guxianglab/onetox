@@ -3,6 +3,35 @@ import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import type { DeepSeekCredentialsStatus } from '../../../../../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
 
+const HOST_ONLY_KEY_ERROR =
+  'DeepSeek API keys can only be changed in the desktop app on the computer running Orca.'
+
+type CredentialOutcome =
+  | { ok: true; status: DeepSeekCredentialsStatus }
+  | { ok: false; error: unknown }
+
+/** Module-level so React Compiler never sees control flow it cannot lower. */
+async function applyCredentialUpdate(
+  api: typeof window.api.deepseekCredentials,
+  action: 'save' | 'clear',
+  apiKeyDraft: string
+): Promise<CredentialOutcome> {
+  try {
+    const next =
+      action === 'save' ? await api.saveApiKey(apiKeyDraft.trim()) : await api.clearApiKey()
+    if (
+      !next ||
+      typeof next.apiKeyConfigured !== 'boolean' ||
+      typeof next.envKeyConfigured !== 'boolean'
+    ) {
+      return { ok: false, error: new Error(HOST_ONLY_KEY_ERROR) }
+    }
+    return { ok: true, status: next }
+  } catch (error) {
+    return { ok: false, error }
+  }
+}
+
 /** Key status of this computer, plus the draft the key row edits. Local host only. */
 export function useDeepSeekCredentials() {
   const t = useTranslate()
@@ -33,31 +62,27 @@ export function useDeepSeekCredentials() {
 
   const updateCredential = async (action: 'save' | 'clear'): Promise<void> => {
     setCredentialBusy(true)
-    try {
-      const next =
-        action === 'save'
-          ? await window.api.deepseekCredentials.saveApiKey(apiKeyDraft.trim())
-          : await window.api.deepseekCredentials.clearApiKey()
-      setStatus(next)
+    const outcome = await applyCredentialUpdate(window.api.deepseekCredentials, action, apiKeyDraft)
+    setCredentialBusy(false)
+    if (outcome.ok) {
+      setStatus(outcome.status)
       if (action === 'save') {
         setApiKeyDraft('')
         toast.success(
           t('auto.components.settings.DeepSeekAccountsSection.keySaved', 'DeepSeek API key saved.')
         )
       }
-    } catch (error) {
-      toast.error(
-        t(
-          'auto.components.settings.DeepSeekAccountsSection.keySaveFailed',
-          'DeepSeek API key update failed.'
-        ),
-        {
-          description: error instanceof Error ? error.message : String(error)
-        }
-      )
-    } finally {
-      setCredentialBusy(false)
+      return
     }
+    toast.error(
+      t(
+        'auto.components.settings.DeepSeekAccountsSection.keySaveFailed',
+        'DeepSeek API key update failed.'
+      ),
+      {
+        description: outcome.error instanceof Error ? outcome.error.message : String(outcome.error)
+      }
+    )
   }
 
   return {

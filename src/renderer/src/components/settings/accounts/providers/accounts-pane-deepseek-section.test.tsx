@@ -82,7 +82,9 @@ it('saves the typed key and reflects the configured status with replace and forg
   window.api = { ...originalApi, deepseekCredentials: credentials } as typeof window.api
   await renderSection()
 
-  fireEvent.change(await screen.findByLabelText('API key'), { target: { value: '  sk-test-123  ' } })
+  fireEvent.change(await screen.findByLabelText('API key'), {
+    target: { value: '  sk-test-123  ' }
+  })
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
   await waitFor(() => {
@@ -118,9 +120,7 @@ it('forgets the saved key and returns to the unconfigured state', async () => {
 
 it('shows the sealed-elsewhere notice and blocks replace, but keeps forget available', async () => {
   credentials = {
-    getStatus: vi
-      .fn()
-      .mockResolvedValue({ ...configured, apiKeyUnreadable: 'sealed-elsewhere' }),
+    getStatus: vi.fn().mockResolvedValue({ ...configured, apiKeyUnreadable: 'sealed-elsewhere' }),
     saveApiKey: vi.fn(),
     clearApiKey: vi.fn()
   }
