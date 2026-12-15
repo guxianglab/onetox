@@ -71,7 +71,6 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
   getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined
   getCurrentDisplayName: (worktreeId: string) => string | undefined
   getFolderWorkspacePath?: (worktreeId: string) => string | undefined
-  isFolderWorkspaceWslMoveBlocked?: (worktreeId: string) => boolean
   isPendingFirstAgentMessageRename?: (worktreeId: string) => boolean
   /** Require Orca creation provenance before renaming a branch. */
   canRenameOrcaCreatedBranch: (worktreeId: string) => boolean

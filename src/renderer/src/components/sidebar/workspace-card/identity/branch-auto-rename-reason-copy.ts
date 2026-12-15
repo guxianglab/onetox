@@ -25,11 +25,6 @@ export function branchAutoRenameReasonText(
             'auto.components.sidebar.AutoRenameFailedDialog.reasonBranchChanged',
             'The branch changed while Orca was naming it.'
           )
-        case 'project-moving':
-          return t(
-            'auto.components.sidebar.AutoRenameFailedDialog.reasonProjectMoving',
-            'A project move is in progress.'
-          )
         case 'history-unreadable':
           return t(
             'auto.components.sidebar.AutoRenameFailedDialog.reasonHistoryUnreadable',

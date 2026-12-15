@@ -4267,7 +4267,6 @@
           "errorDetailsAt": "错误详情 · {{time}}",
           "reasonNothingYet": "暂无可用于命名此分支的更改",
           "reasonBranchChanged": "在 Orca 命名期间，该分支发生了变化",
-          "reasonProjectMoving": "项目正在移动中",
           "reasonHistoryUnreadable": "Orca 无法读取此工作区的历史记录。请重试",
           "reasonInterrupted": "Orca 未能完成分支命名。请重试",
           "reasonBranchPushed": "该分支已推送，因此 Orca 保留了其名称",

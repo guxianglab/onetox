@@ -27,7 +27,7 @@ export function buildPosixHookMetadataCacheLines(): string[] {
     // A stale variable must not create state for an absent Orca installation.
     '  [ -r "${ORCA_AGENT_HOOK_ENDPOINT:-}" ] || return 1',
     '  orca_hook_cache_id=$ORCA_PANE_KEY',
-    // Name it like the spool file, which may sit on a Windows drive under WSL.
+    // Name it like the spool file.
     '  while :; do case "$orca_hook_cache_id" in *[/:]*) orca_hook_cache_id="${orca_hook_cache_id%%[/:]*}_${orca_hook_cache_id#*[/:]}" ;; *) break ;; esac; done',
     `  orca_hook_cache_path="\${ORCA_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_METADATA_CACHE_DIR}/pane-$orca_hook_cache_id"`,
     '}',
@@ -86,8 +86,6 @@ type PosixAgentHookPostOptions = {
   decisionHeaderVar?: string
   /** Take the header from `buildPosixHookMetadataCacheLines` instead of packing it every event. */
   cachedMetadata?: boolean
-  /** Convert -K config paths via wslpath when curlCommand may resolve to Windows curl.exe under WSL. */
-  windowsCurlFallback?: boolean
 }
 
 export function buildPosixAgentHookPostCommand(
@@ -147,32 +145,7 @@ export function buildPosixAgentHookPostCommand(
     `${lineIndent}${indent}--data-urlencode "payload@-"${suffix}`
   ]
 
-  const rawJsonWindowsBranch = options.windowsCurlFallback
-    ? [
-        `    case ${rawCurlCommand} in`,
-        '      (*.exe)',
-        '        orca_win_tok_cfg= orca_win_meta_cfg= orca_win_tmp_cfg=',
-        '        [ -z "$orca_hook_token_cfg" ] || orca_win_tok_cfg=$(wslpath -w "$orca_hook_token_cfg" 2>/dev/null || true)',
-        '        [ -z "${orca_hook_meta_curl:-}" ] || [ ! -r "$orca_hook_meta_curl" ] || orca_win_meta_cfg=$(wslpath -w "$orca_hook_meta_curl" 2>/dev/null || true)',
-        '        if [ -n "$orca_win_tok_cfg" ] && [ -n "$orca_win_meta_cfg" ]; then',
-        ...rawJsonInvoke(['-K "$orca_win_tok_cfg"', '-K "$orca_win_meta_cfg"'], '          '),
-        '        else',
-        ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCA_AGENT_HOOK_TOKEN"', '          '),
-        '          umask 077',
-        '          orca_win_tmp_cfg=$(mktemp "${TMPDIR:-/tmp}/.orca-hook-curl.XXXXXX" 2>/dev/null) &&',
-        `          printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$orca_curl_tok" "$orca_hook_metadata" > "$orca_win_tmp_cfg" 2>/dev/null &&`,
-        '          orca_win_tmp_path=$(wslpath -w "$orca_win_tmp_cfg" 2>/dev/null) &&',
-        ...rawJsonInvoke(['-K "$orca_win_tmp_path"'], '          '),
-        '          orca_win_rc=$?',
-        '          [ -z "$orca_win_tmp_cfg" ] || rm -f "$orca_win_tmp_cfg" 2>/dev/null || :',
-        '          (exit "$orca_win_rc")',
-        '        fi',
-        '        ;;',
-        '      (*)'
-      ]
-    : []
-
-  const rawJsonPosixIndent = options.windowsCurlFallback ? '        ' : '    '
+  const rawJsonPosixIndent = '    '
   const rawJsonPosixBody = options.cachedMetadata
     ? [
         `${rawJsonPosixIndent}if [ -n "$orca_hook_token_cfg" ] && [ -n "\${orca_hook_meta_curl:-}" ] && [ -r "$orca_hook_meta_curl" ]; then`,
@@ -210,30 +183,7 @@ export function buildPosixAgentHookPostCommand(
         )
       ]
 
-  const formWindowsBranch = options.windowsCurlFallback
-    ? [
-        `  case ${rawCurlCommand} in`,
-        '    (*.exe)',
-        ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCA_AGENT_HOOK_TOKEN"', '      '),
-        ...escapeCurlConfigValueLines(
-          'orca_curl_launch',
-          '"${ORCA_AGENT_LAUNCH_TOKEN:-}"',
-          '      '
-        ),
-        '      umask 077',
-        '      orca_win_tmp_cfg=$(mktemp "${TMPDIR:-/tmp}/.orca-hook-curl.XXXXXX" 2>/dev/null) &&',
-        `      printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$orca_curl_tok" "$orca_curl_launch" > "$orca_win_tmp_cfg" 2>/dev/null &&`,
-        '      orca_win_tmp_path=$(wslpath -w "$orca_win_tmp_cfg" 2>/dev/null) &&',
-        ...formInvoke(['-K "$orca_win_tmp_path"'], '      '),
-        '      orca_win_rc=$?',
-        '      [ -z "$orca_win_tmp_cfg" ] || rm -f "$orca_win_tmp_cfg" 2>/dev/null || :',
-        '      (exit "$orca_win_rc")',
-        '      ;;',
-        '    (*)'
-      ]
-    : []
-
-  const formPosixIndent = options.windowsCurlFallback ? '      ' : '  '
+  const formPosixIndent = '  '
   const formPosixBody = [
     resolveCurlFdLine(formPosixIndent),
     ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCA_AGENT_HOOK_TOKEN"', formPosixIndent),
@@ -253,17 +203,11 @@ export function buildPosixAgentHookPostCommand(
   return [
     `if [ "\${ORCA_AGENT_HOOK_TRANSPORT:-}" = "${ORCA_HOOK_RAW_JSON_TRANSPORT}" ] && command -v base64 >/dev/null 2>&1 && command -v tr >/dev/null 2>&1; then`,
     ...packMetadata,
-    ...(options.cachedMetadata || options.windowsCurlFallback
-      ? resolveEndpointCurlConfigLines('    ')
-      : []),
-    ...rawJsonWindowsBranch,
+    ...(options.cachedMetadata ? resolveEndpointCurlConfigLines('    ') : []),
     ...rawJsonPosixBody,
-    ...(options.windowsCurlFallback ? ['        ;;', '    esac'] : []),
     '  }',
     'else',
-    ...formWindowsBranch,
     ...formPosixBody,
-    ...(options.windowsCurlFallback ? ['      ;;', '  esac'] : []),
     'fi'
   ]
 }
