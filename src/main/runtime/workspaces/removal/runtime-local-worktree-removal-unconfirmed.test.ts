@@ -143,63 +143,68 @@ async function interruptedTrashedRemoval(): Promise<{
   return { record, recordsDir, host, purged: () => purged, removedEmitted: () => removedEmitted }
 }
 
-it('keeps records unconfirmed when Git cannot be read after a runtime orphan cleanup trashes the checkout', async () => {
-  const repoPath = join(scratchDir, 'repo')
-  const worktreePath = join(scratchDir, 'checkout')
-  await initRepo(repoPath)
-  await git(['worktree', 'add', '-q', worktreePath, '-b', 'feature'], repoPath)
-  const savedGitFile = await readFile(join(worktreePath, '.git'), 'utf8')
-  // Git no longer lists the checkout, but its folder and marker remain, so Orca trashes it as an orphan.
-  await git(['worktree', 'remove', '--force', worktreePath], repoPath)
-  await mkdir(worktreePath, { recursive: true })
-  await writeFile(join(worktreePath, '.git'), savedGitFile)
-  const gitdir = await readCheckoutMarkerIdentity(worktreePath)
-  certifiedListing = failingListing
+// POSIX-only: the orphan-cleanup trash path and the unknown registration it feeds only exist
+// where `git worktree remove` drives deletion; Windows deletes natively and purges on success.
+it.skipIf(process.platform === 'win32')(
+  'keeps records unconfirmed when Git cannot be read after a runtime orphan cleanup trashes the checkout',
+  async () => {
+    const repoPath = join(scratchDir, 'repo')
+    const worktreePath = join(scratchDir, 'checkout')
+    await initRepo(repoPath)
+    await git(['worktree', 'add', '-q', worktreePath, '-b', 'feature'], repoPath)
+    const savedGitFile = await readFile(join(worktreePath, '.git'), 'utf8')
+    // Git no longer lists the checkout, but its folder and marker remain, so Orca trashes it as an orphan.
+    await git(['worktree', 'remove', '--force', worktreePath], repoPath)
+    await mkdir(worktreePath, { recursive: true })
+    await writeFile(join(worktreePath, '.git'), savedGitFile)
+    const gitdir = await readCheckoutMarkerIdentity(worktreePath)
+    certifiedListing = failingListing
 
-  let purged = false
-  const gateFinishArgs: boolean[] = []
-  const accepted: GitWorktreeInfo = {
-    path: worktreePath,
-    branch: 'refs/heads/feature',
-    head: '',
-    isMainWorktree: false,
-    isBare: false
+    let purged = false
+    const gateFinishArgs: boolean[] = []
+    const accepted: GitWorktreeInfo = {
+      path: worktreePath,
+      branch: 'refs/heads/feature',
+      head: '',
+      isMainWorktree: false,
+      isBare: false
+    }
+    const outcome = await finishRuntimeLocalWorktreeRemoval(
+      {
+        repo: { id: 'repo', path: repoPath, displayName: 'repo', badgeColor: '', addedAt: 0 },
+        target: { id: 'repo::checkout' },
+        removedPushTarget: undefined,
+        store: testRuntimeStore(repoPath),
+        localOptions: {},
+        force: true,
+        deleteBranch: false,
+        closeWatchers: async () => {},
+        preserveBranchHead: (value) => value ?? {},
+        finishRemoval: async () => {
+          purged = true
+        }
+      },
+      accepted,
+      {
+        finish: async (removed: boolean) => {
+          gateFinishArgs.push(removed)
+        }
+      },
+      undefined,
+      () => assertCheckoutNotReplaced({ worktreePath, gitdir }),
+      { expectedMarker: gitdir }
+    )
+
+    expect(existsSync(worktreePath)).toBe(false)
+    expect(purged).toBe(false)
+    expect(outcome.notifyRemoved).toBe(false)
+    expect(outcome.result).toEqual({
+      replacementCheckoutAtPath: true,
+      replacementCheckoutUnconfirmed: true
+    })
+    expect(gateFinishArgs).toEqual([false])
   }
-  const outcome = await finishRuntimeLocalWorktreeRemoval(
-    {
-      repo: { id: 'repo', path: repoPath, displayName: 'repo', badgeColor: '', addedAt: 0 },
-      target: { id: 'repo::checkout' },
-      removedPushTarget: undefined,
-      store: testRuntimeStore(repoPath),
-      localOptions: {},
-      force: true,
-      deleteBranch: false,
-      closeWatchers: async () => {},
-      preserveBranchHead: (value) => value ?? {},
-      finishRemoval: async () => {
-        purged = true
-      }
-    },
-    accepted,
-    {
-      finish: async (removed: boolean) => {
-        gateFinishArgs.push(removed)
-      }
-    },
-    undefined,
-    () => assertCheckoutNotReplaced({ worktreePath, gitdir }),
-    { expectedMarker: gitdir }
-  )
-
-  expect(existsSync(worktreePath)).toBe(false)
-  expect(purged).toBe(false)
-  expect(outcome.notifyRemoved).toBe(false)
-  expect(outcome.result).toEqual({
-    replacementCheckoutAtPath: true,
-    replacementCheckoutUnconfirmed: true
-  })
-  expect(gateFinishArgs).toEqual([false])
-})
+)
 
 it('settles a resumed interrupted removal kept and unconfirmed when Git cannot be read', async () => {
   const removal = await interruptedTrashedRemoval()
