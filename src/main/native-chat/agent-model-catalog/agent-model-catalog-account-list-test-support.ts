@@ -1,5 +1,6 @@
 import { resolveHiddenProbeCwd } from '../../lib/hidden-probe-cwd'
 import { onTestFinished, vi } from 'vitest'
+import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { agentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import { agentSessionRecordFixture } from '../testing/agent-session-record-test-fixture'
@@ -30,7 +31,10 @@ export const listing = (ids: string[], model?: string): AgentModelCatalogSuccess
   configured: model ? { model } : {}
 })
 
-export function record(sessionId: string, agent: 'claude' | 'codex' = 'codex'): AgentSessionRecord {
+export function record(
+  sessionId: string,
+  agent: 'claude' | 'codex' | TuiAgent = 'codex'
+): AgentSessionRecord {
   return agentSessionRecordFixture({
     sessionId,
     provider: agent,
@@ -45,7 +49,7 @@ export function record(sessionId: string, agent: 'claude' | 'codex' = 'codex'): 
 }
 
 export function harness(
-  agent: 'claude' | 'codex' = 'codex',
+  agent: 'claude' | 'codex' | TuiAgent = 'codex',
   overrides: Partial<AgentModelCatalogServiceDeps> = {}
 ) {
   const full = ['gpt-a', 'gpt-b', 'gpt-c']

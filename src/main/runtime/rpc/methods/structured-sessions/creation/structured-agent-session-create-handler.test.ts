@@ -40,13 +40,13 @@ describe('handleStructuredAgentSessionCreateSupport', () => {
     const reply = await handleStructuredAgentSessionCreateSupport(
       {
         worktree: 'id:wt-1',
-        agent: 'copilot',
+        agent: 'opencode',
         resumeFrom: { providerSessionId: 'session-1' }
       },
       ctx
     )
     expect(reply).toEqual({ supported: true })
-    expect(assertWriters).toHaveBeenCalledWith('copilot', 'session-1', undefined)
-    expect(assertFolder).toHaveBeenCalledWith('id:wt-1', 'copilot', 'session-1')
+    expect(assertWriters).toHaveBeenCalledWith('opencode', 'session-1', undefined)
+    expect(assertFolder).toHaveBeenCalledWith('id:wt-1', 'opencode', 'session-1')
   })
 })
