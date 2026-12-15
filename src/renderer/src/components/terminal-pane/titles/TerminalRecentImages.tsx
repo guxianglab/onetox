@@ -163,7 +163,7 @@ function TerminalImagePreview({
   useEffect(() => {
     let cancelled = false
     void window.api.fs
-      .stat({ filePath: image.path, access: chatImageAccess(), wakeWslDistro: false })
+      .stat({ filePath: image.path, access: chatImageAccess() })
       .then(({ size }) => {
         if (!cancelled) {
           setFileSize(size)

@@ -28,18 +28,13 @@ export type SetupScriptPromptInspection =
       status: 'forbidden'
       repoId: string
     }
-  // The repo's WSL distro is stopped: nothing to say until it runs, and a Retry could not succeed.
-  | {
-      status: 'distro-stopped'
-      repoId: string
-    }
 
 /**
- * States the card shows nothing for: mobile-scope forbiddance (the global banner explains it) and a
- * stopped WSL distro (focus re-inspects, so the card returns once it runs; a Retry could not succeed).
+ * States the card shows nothing for: mobile-scope forbiddance (the global banner explains it;
+ * focus re-inspects, so the card returns once the scope allows).
  */
 export function isSilentSetupScriptPromptState(state: { status: string }): boolean {
-  return state.status === 'forbidden' || state.status === 'distro-stopped'
+  return state.status === 'forbidden'
 }
 
 export async function inspectSetupScriptPromptState({
@@ -62,9 +57,7 @@ export async function inspectSetupScriptPromptState({
       return null
     }
     if (hooksResult.status === 'error') {
-      return hooksResult.unavailable === 'wsl-distro-stopped'
-        ? { status: 'distro-stopped', repoId: repo.id }
-        : { status: 'error', repoId: repo.id }
+      return { status: 'error', repoId: repo.id }
     }
     const hasEffectiveSetup = hasEffectiveSetupCommand(repo, hooksResult)
     if (hasEffectiveSetup) {

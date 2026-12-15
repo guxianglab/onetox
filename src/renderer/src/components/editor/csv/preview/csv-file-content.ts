@@ -25,7 +25,7 @@ export function clearCsvPreviewFailed(preview: CsvFilePreview): void {
 }
 
 // Why wake is not route: only the first load of a shown tab carries it.
-function csvReadRouteKey({ wakeWslDistro: _wake, ...route }: RuntimeFileReadArgs): string {
+function csvReadRouteKey(route: RuntimeFileReadArgs): string {
   return JSON.stringify(route)
 }
 

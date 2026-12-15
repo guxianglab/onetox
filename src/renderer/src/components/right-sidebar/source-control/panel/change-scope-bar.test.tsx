@@ -224,7 +224,7 @@ describe('SourceControlChangeScopeBar menu', () => {
     const calls = renderBar({ history: { status: 'error', error: 'offline', result: PAGE } })
     openMenu()
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Retry' }))
-    expect(calls.refreshGitHistory).toHaveBeenCalledWith({ wakeWslDistro: true })
+    expect(calls.refreshGitHistory).toHaveBeenCalledWith()
   })
 })
 

@@ -92,7 +92,7 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
           () => loadHookCheckForRepo(repoId),
           isSubmissionCancelled
         )
-        const commit = getComposerSetupInspectionCommit(outcome, 'submit')
+        const commit = getComposerSetupInspectionCommit(outcome)
         if (!commit || !commitHookCheckIfCurrent(selectedRepoHookContextKey, commit.hooks)) {
           return null
         }

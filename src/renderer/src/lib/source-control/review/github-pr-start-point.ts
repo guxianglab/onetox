@@ -27,7 +27,6 @@ export async function resolveGitHubPrStartPointForRepo({
   }
   // Creating or launching from a PR is a user act: it may start the repo's stopped WSL distro.
   const prFields = {
-    wakeWslDistro: true,
     prNumber,
     ...(headRefName ? { headRefName } : {}),
     ...(baseRefName ? { baseRefName } : {}),

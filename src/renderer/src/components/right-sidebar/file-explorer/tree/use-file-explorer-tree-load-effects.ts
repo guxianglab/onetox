@@ -10,7 +10,6 @@ import { clearFileExplorerUndoHistory } from '../mutations/fileExplorerUndoRedo'
 import type { DirCache } from './file-explorer-types'
 import { splitPathSegments } from '../../../../../../shared/file-access/cross-platform-path'
 import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections/runtime-host-contact-regained'
-import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 
 type UseFileExplorerTreeLoadEffectsParams = {
@@ -26,10 +25,10 @@ type UseFileExplorerTreeLoadEffectsParams = {
   loadDir: (
     dirPath: string,
     depth: number,
-    options?: { force?: boolean; wakeWslDistro?: boolean }
+    options?: { force?: boolean; userGesture?: boolean }
   ) => Promise<boolean>
   refreshTree: () => Promise<unknown>
-  resetAndLoad: (options?: { wakeWslDistro?: boolean }) => void
+  resetAndLoad: (options?: { userGesture?: boolean }) => void
   resetSelection: () => void
   /** Clears the query when one worktree moves to a new path, never on a first load or switch. */
   clearNameFilter: () => void
@@ -104,9 +103,7 @@ export function useFileExplorerTreeLoadEffects({
       clearNameFilter()
     }
     resetSelection()
-    // Only the user's own switch here counts as a user act (E9), once per switch.
-    const wake = workspaceKey !== null && takeRecentWorkspaceSwitchWake(workspaceKey, 'explorer')
-    resetAndLoad(wake ? { wakeWslDistro: true } : undefined)
+    resetAndLoad()
     clearFileExplorerUndoHistory()
   }, [visibleFilesWorktreePath, workspaceKey, followSymlinks, resetSelection]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -147,19 +144,10 @@ export function useFileExplorerTreeLoadEffects({
     void loadDir(displayRootPath, depth)
   }, [visibleFilesWorktreePath, displayRootPath, dirCache, loadingDirPaths, loadDir])
 
-  // Only a folder expanded since the last run of this mount is the user acting (E9): a mount, a
-  // workspace switch or a host loss re-running this with the same folders must not wake WSL.
-  const seenExpandedRef = useRef<{ worktreePath: string | null; dirs: ReadonlySet<string> }>({
-    worktreePath: null,
-    dirs: new Set()
-  })
   useEffect(() => {
     if (!visibleFilesWorktreePath) {
       return
     }
-    const seen = seenExpandedRef.current
-    const sameWorkspace = seen.worktreePath === visibleFilesWorktreePath
-    seenExpandedRef.current = { worktreePath: visibleFilesWorktreePath, dirs: new Set(expanded) }
     for (const dirPath of expanded) {
       // Refresh waves premark owned dirs; skip them to prevent unbounded duplicate loadDir fan-out.
       if (loadingDirPaths.has(dirPath)) {
@@ -174,10 +162,7 @@ export function useFileExplorerTreeLoadEffects({
         continue
       }
       const depth = splitPathSegments(dirPath.slice(visibleFilesWorktreePath.length + 1)).length - 1
-      void loadDir(dirPath, depth, {
-        ...(sameWorkspace && !seen.dirs.has(dirPath) ? { wakeWslDistro: true } : {}),
-        ...(decision === 'reload' ? { force: true } : {})
-      })
+      void loadDir(dirPath, depth, decision === 'reload' ? { force: true } : undefined)
     }
   }, [expanded, visibleFilesWorktreePath]) // eslint-disable-line react-hooks/exhaustive-deps
 

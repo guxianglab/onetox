@@ -32,9 +32,7 @@ export async function listRuntimeMarkdownDocuments(
 export async function statRuntimePath(
   context: RuntimeFileOperationArgs,
   absolutePath: string,
-  access?: LocalFileAccess,
-  /** A user act; may start a stopped WSL distro. Local stats only. */
-  options: { wakeWslDistro?: boolean } = {}
+  access?: LocalFileAccess
 ): Promise<PathStat> {
   const remoteArgs = getRemoteFileArgs(context, absolutePath)
   if (!remoteArgs) {
@@ -42,8 +40,7 @@ export async function statRuntimePath(
     return window.api.fs.stat({
       filePath: absolutePath,
       connectionId: context.connectionId,
-      ...localAccess(context.connectionId, access),
-      ...(options.wakeWslDistro && !context.connectionId ? { wakeWslDistro: true } : {})
+      ...localAccess(context.connectionId, access)
     })
   }
   return callRuntimeRpc<PathStat>(

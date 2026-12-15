@@ -24,7 +24,7 @@ const unchanged = { size: 2_000_000, mtime: 1000, ctime: 1000, isDirectory: fals
 
 describe('CSV preview reload', () => {
   let contents: Record<string, FileContent>
-  let load: (options?: { wakeWslDistro?: boolean }) => Promise<void>
+  let load: (options?: { onlyIfFailed?: boolean }) => Promise<void>
 
   const shownPreview = (): CsvFilePreview => {
     const preview = contents.tab?.csvPreview
@@ -66,7 +66,7 @@ describe('CSV preview reload', () => {
   }
 
   it('keeps the preview object and its index across reloads of an unchanged snapshot', async () => {
-    await load({ wakeWslDistro: true })
+    await load()
     const first = shownPreview()
     const viewer = renderViewer()
     await viewer.indexed()

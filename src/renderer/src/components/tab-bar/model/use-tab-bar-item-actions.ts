@@ -1,9 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { clearClientHostedBrowserRowSelection } from '@/runtime/browser/client-hosting/client-hosted-browser-row-state'
-import { noteUserWorkspaceSwitch } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { cancelPendingBotThreadOpen } from '@/lib/agent-session/open/bot-thread-open-lifecycle'
 import { cancelPendingChatOpen } from '@/lib/agent-session/open/chat-open-intent'
-import { useAppStore } from '@/store/index'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type { TabBarItem } from './tab-bar-item-model'
 import type { TabBarProps } from '../tab-bar-props'
@@ -71,8 +69,6 @@ export function useTabBarItemActions(source: TabBarItemActionSource): TabBarItem
       cancelPendingBotThreadOpen()
       cancelPendingChatOpen()
       clearClientHostedBrowserRowSelection()
-      // Picking a tab is the user acting on its workspace: its restore may start a stopped distro.
-      noteUserWorkspaceSwitch(useAppStore.getState().activeWorktreeId)
       activate()
     }
     const actions: TabBarItemActions = {

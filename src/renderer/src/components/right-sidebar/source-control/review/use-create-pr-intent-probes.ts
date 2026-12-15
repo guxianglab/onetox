@@ -85,7 +85,6 @@ export function useSourceControlCreatePrIntentProbes({
       try {
         // The user's Create PR counts as a user act (E9).
         result = await getHostedReviewCreationEligibility({
-          wakeWslDistro: true,
           repoPath: activeRepo.path,
           repoId: activeRepo.id,
           worktreePath: token.worktreePath,

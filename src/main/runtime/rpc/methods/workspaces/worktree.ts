@@ -191,8 +191,7 @@ export const WORKTREE_METHODS = [
         prNumber: params.prNumber,
         headRefName: params.headRefName,
         baseRefName: params.baseRefName,
-        isCrossRepository: params.isCrossRepository,
-        wakeWslDistro: params.wakeWslDistro
+        isCrossRepository: params.isCrossRepository
       })
   }),
   defineMethod({
@@ -205,8 +204,7 @@ export const WORKTREE_METHODS = [
         mrIid: params.mrIid,
         sourceBranch: params.sourceBranch,
         targetBranch: params.targetBranch,
-        isCrossRepository: params.isCrossRepository,
-        wakeWslDistro: params.wakeWslDistro
+        isCrossRepository: params.isCrossRepository
       })
   }),
   defineMethod({

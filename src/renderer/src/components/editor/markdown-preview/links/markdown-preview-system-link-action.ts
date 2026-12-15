@@ -91,21 +91,19 @@ export function handleMarkdownPreviewSystemLinkClick({
   if (classified.kind === 'markdown' || classified.line !== undefined) {
     const cleanUri = absolutePathToFileUri(classified.absolutePath)
     // A click is a user act: it may start the link's stopped WSL distro.
-    void window.api.shell
-      .pathExists(classified.absolutePath, { wakeWslDistro: true })
-      .then((exists) => {
-        if (!exists) {
-          toast.error(
-            translate(
-              'auto.components.editor.MarkdownPreview.6c043947ae',
-              'File not found: {{value0}}',
-              { value0: classified.relativePath ?? classified.absolutePath }
-            )
+    void window.api.shell.pathExists(classified.absolutePath).then((exists) => {
+      if (!exists) {
+        toast.error(
+          translate(
+            'auto.components.editor.MarkdownPreview.6c043947ae',
+            'File not found: {{value0}}',
+            { value0: classified.relativePath ?? classified.absolutePath }
           )
-          return
-        }
-        void openMarkdownFileLinkWithSystemDefault(cleanUri, openInEditor)
-      })
+        )
+        return
+      }
+      void openMarkdownFileLinkWithSystemDefault(cleanUri, openInEditor)
+    })
     return true
   }
   // Why: classified.uri escapes a bare % that main's file URL decoder would reject.

@@ -15,7 +15,6 @@ import {
   RepoWithHost
 } from '../../../../../shared/rpc-contract/projects/repo-target-params'
 import { hostQualifiedRepoSelector } from '../../../workspaces/catalog/runtime-repo-selector'
-import { repoHooksCheckIsBackground } from '../../../../../shared/workspace-setup/hooks/repo-hooks-check-wake'
 import {
   projectRepoResultVisibilityForClient,
   projectRepoVisibilityForClient
@@ -263,7 +262,7 @@ export const REPO_METHODS = [
     params: RepoHooksCheck,
     handler: async (params, { runtime }) =>
       runtime.checkRepoHooks(params.repo, {
-        background: repoHooksCheckIsBackground(params),
+        background: params.background === true,
         createSource: params.createSource
       })
   }),
@@ -284,8 +283,6 @@ export const REPO_METHODS = [
     ...notShared('workspace'),
     params: RepoIssueCommandWrite,
     handler: async (params, { runtime }) =>
-      runtime.writeRepoIssueCommand(params.repo, params.content, {
-        wakeWslDistro: params.wakeWslDistro
-      })
+      runtime.writeRepoIssueCommand(params.repo, params.content)
   })
 ]

@@ -9,7 +9,7 @@ import type { GitBlameResult } from '../../../../shared/git/blame/git-blame-type
 import { getBlame } from '../../../git/source-control/blame/git-blame-read'
 import { validateGitRelativeFilePath } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
-import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
+import { readRegisteredWorktreeGit } from './registered-worktree-git-read'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 
 export function registerFilesystemGitHistoryHandlers(
@@ -20,11 +20,8 @@ export function registerFilesystemGitHistoryHandlers(
     'git:refs',
     async (_event, args: { worktreePath: string; connectionId?: string; query?: string }) => {
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      return readWorktreeGitUnlessWslStopped(
-        store,
-        args.worktreePath,
-        false,
-        (worktreePath, gitOptions) => getHistoryRefs(worktreePath, args.query, gitOptions)
+      return readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
+        getHistoryRefs(worktreePath, args.query, gitOptions)
       )
     }
   )
@@ -36,8 +33,6 @@ export function registerFilesystemGitHistoryHandlers(
       args: {
         worktreePath: string
         connectionId?: string
-        /** Refresh: a user act that may start a stopped WSL distro. */
-        wakeWslDistro?: boolean
       } & GitHistoryOptions
     ): Promise<GitHistoryResult> => {
       const options: GitHistoryOptions = {
@@ -50,11 +45,8 @@ export function registerFilesystemGitHistoryHandlers(
         skip: args.skip
       }
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      return readWorktreeGitUnlessWslStopped(
-        store,
-        args.worktreePath,
-        args.wakeWslDistro,
-        (worktreePath, gitOptions) => getHistory(worktreePath, { ...options, ...gitOptions })
+      return readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
+        getHistory(worktreePath, { ...options, ...gitOptions })
       )
     }
   )
@@ -71,18 +63,13 @@ export function registerFilesystemGitHistoryHandlers(
       }
     ): Promise<GitBlameResult> => {
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      // Passive: never wakes a stopped WSL distro.
-      return readWorktreeGitUnlessWslStopped(
-        store,
-        args.worktreePath,
-        false,
-        (worktreePath, gitOptions) =>
-          getBlame(
-            worktreePath,
-            validateGitRelativeFilePath(worktreePath, args.filePath),
-            gitOptions,
-            args.knownHeadOid
-          )
+      return readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
+        getBlame(
+          worktreePath,
+          validateGitRelativeFilePath(worktreePath, args.filePath),
+          gitOptions,
+          args.knownHeadOid
+        )
       )
     }
   )

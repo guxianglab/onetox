@@ -8,12 +8,7 @@ export const RepoList = lazyZodSchema(() =>
     afterSnapshotId: z.string().min(1).max(128).nullable().optional()
   })
 )
-import {
-  OptionalBoolean,
-  OptionalFiniteNumber,
-  OptionalString,
-  requiredString
-} from '../rpc-param-primitives'
+import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import { createRepoUpdateSchema } from './repo-update-params'
 import { RepoSelector, RepoWithHost } from './repo-target-params'
 
@@ -76,11 +71,9 @@ const SetupHooksCreateSourceParam = lazyZodSchema(() =>
     .optional()
 )
 
-/** See `repoHooksCheckIsBackground`: only `wakeWslDistro` may open a stopped WSL distro (E9). */
 export const RepoHooksCheck = lazyZodSchema(() =>
   RepoSelector.extend({
     background: z.boolean().optional(),
-    wakeWslDistro: OptionalBoolean,
     createSource: SetupHooksCreateSourceParam
   })
 )
@@ -192,11 +185,9 @@ export const ProjectGroupImportNested = lazyZodSchema(() =>
   ])
 )
 
-/** `wakeWslDistro`: the user saving their own edit, which may start a stopped WSL distro; older hosts drop it. */
 export const RepoIssueCommandWrite = lazyZodSchema(() =>
   RepoSelector.extend({
-    content: z.string(),
-    wakeWslDistro: OptionalBoolean
+    content: z.string()
   })
 )
 

@@ -222,11 +222,10 @@ export function useEditorPanelFileContentLoader({
           access,
           terminalArtifactGrantId: readGrantId,
           expectedEnvironmentPairingRevision: readGrantPairing,
-          pageOversizedBinary: true,
-          ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
+          pageOversizedBinary: true
         }
         const readPathKey = `${readScope ?? ''}::${filePath}`
-        const key = `${readPathKey}::${JSON.stringify(acquisition?.provenance)}::${access?.kind ?? ''}${allowPagedPreview ? '' : '::editable'}${options?.wakeWslDistro ? '::wake' : ''}`
+        const key = `${readPathKey}::${JSON.stringify(acquisition?.provenance)}::${access?.kind ?? ''}${allowPagedPreview ? '' : '::editable'}`
         const result = await readEditorPanelFileContent(key, options, () =>
           readEditorCsvFileContent(readArgs, allowPagedPreview)
         )

@@ -19,7 +19,6 @@ export type UserOpenedPathStat = {
 }
 
 // Opening a path is a user act, so its stat may start a stopped WSL distro.
-const USER_ACT = { wakeWslDistro: true }
 
 function isInsideLocalWorktree(context: RuntimeFileOperationArgs, filePath: string): boolean {
   // Why the floating workspace is skipped: its folder (~ by default) is not a project root.
@@ -35,9 +34,7 @@ async function statUserNamedPathWithUncConfirm(
   context: RuntimeFileOperationArgs,
   filePath: string
 ): Promise<Awaited<ReturnType<typeof statRuntimePath>>> {
-  return withUncHostConfirmation(() =>
-    statRuntimePath(context, filePath, userNamedFileAccess(), USER_ACT)
-  )
+  return withUncHostConfirmation(() => statRuntimePath(context, filePath, userNamedFileAccess()))
 }
 
 /** Stat user-opened local paths inside the project boundary first. If only user-named access succeeds, open externally: symlinks can lead outside despite lexical containment. */
@@ -50,7 +47,7 @@ export async function statUserOpenedPath(
     return { isDirectory: stat.isDirectory, escapesWorktree: false }
   }
   try {
-    const stat = await statRuntimePath(context, filePath, undefined, USER_ACT)
+    const stat = await statRuntimePath(context, filePath)
     return { isDirectory: stat.isDirectory, escapesWorktree: false }
   } catch (containedError) {
     // Why only this refusal: a missing file or a dropped connection is not a link out of the project.
@@ -74,7 +71,7 @@ export async function statUserOpenedPath(
 export async function readUserOpenedDirectory(
   context: RuntimeFileOperationArgs,
   dirPath: string,
-  options: { followSymlinks?: boolean; wakeWslDistro?: boolean; followProjectFolderLink?: boolean }
+  options: { followSymlinks?: boolean; followProjectFolderLink?: boolean }
 ): Promise<{ entries: DirEntry[]; escapesWorktree: boolean }> {
   const { followProjectFolderLink, ...readOptions } = options
   try {

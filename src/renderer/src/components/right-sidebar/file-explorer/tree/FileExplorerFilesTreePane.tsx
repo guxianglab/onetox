@@ -142,7 +142,7 @@ export function FileExplorerFilesTreePane({
           <Button
             variant="ghost"
             size="xs"
-            onClick={() => void tree.refreshDir(displayRootPath, { wakeWslDistro: true })}
+            onClick={() => void tree.refreshDir(displayRootPath, { userGesture: true })}
           >
             {t('fileExplorer.root.retry', 'Retry')}
           </Button>

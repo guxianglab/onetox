@@ -18,7 +18,6 @@ function repoHostTarget(hostId: ExecutionHostId): RuntimeClientTarget {
 export type RuntimeRepoBaseRefDefault = {
   defaultBaseRef: string | null
   remoteCount: number
-  refusedWslDistro?: string
 }
 
 export async function getRuntimeRepoBaseRefDefault(

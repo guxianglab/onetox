@@ -46,8 +46,7 @@ export const shellApi = {
 
   pathsExist: (paths: string[]): Promise<ShellPathExistence[]> =>
     ipcRenderer.invoke('shell:pathsExist', paths),
-  pathExists: (path: string, options?: { wakeWslDistro?: boolean }): Promise<boolean> =>
-    ipcRenderer.invoke('shell:pathExists', path, options),
+  pathExists: (path: string): Promise<boolean> => ipcRenderer.invoke('shell:pathExists', path),
   confirmUncHostAccess: (host: string): Promise<'allow-once' | 'always-allow' | 'cancel'> =>
     ipcRenderer.invoke('shell:confirmUncHostAccess', host),
 

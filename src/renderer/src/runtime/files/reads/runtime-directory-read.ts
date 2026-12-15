@@ -7,11 +7,7 @@ import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 export async function readRuntimeDirectory(
   context: RuntimeFileOperationArgs,
   dirPath: string,
-  {
-    wakeWslDistro,
-    access,
-    ...options
-  }: { followSymlinks?: boolean; wakeWslDistro?: boolean; access?: LocalFileAccess } = {}
+  { access, ...options }: { followSymlinks?: boolean; access?: LocalFileAccess } = {}
 ): Promise<DirEntry[]> {
   const remoteArgs = getRemoteFileArgs(context, dirPath)
   if (!remoteArgs) {
@@ -20,7 +16,7 @@ export async function readRuntimeDirectory(
       dirPath,
       connectionId: context.connectionId,
       ...options,
-      ...(wakeWslDistro ? { wakeWslDistro } : {}),
+
       ...(access ? { access } : {})
     })
   }

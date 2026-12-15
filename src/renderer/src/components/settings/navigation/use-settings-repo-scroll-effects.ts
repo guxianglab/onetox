@@ -112,14 +112,8 @@ export function useSettingsRepoScrollEffects(
           const repoHostIdentity = getRepoHostIdentity(repo)
           try {
             const hostId = getRepoExecutionHostId(repo)
-            // Showing Settings is no act on the repo's WSL distro (E9).
             const result = await checkRuntimeHooks(hostId, repo.id, { background: true })
             if (stale || requestSeq !== repoHooksRequestSeqRef.current) {
-              return
-            }
-            // Unread is not "no orca.yaml": leave the pane checking rather than offer local-only commands.
-            if (result.unavailable) {
-              unread.add(repoHostIdentity)
               return
             }
             setRepoHooksMap((previous) => {

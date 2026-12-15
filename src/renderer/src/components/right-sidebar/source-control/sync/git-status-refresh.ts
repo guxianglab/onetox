@@ -122,7 +122,6 @@ export async function refreshGitStatusForWorktree({
     signal?: AbortSignal
     shouldApply?: () => boolean
     onStatusAccepted?: (status: GitStatusResult) => void
-    wakeWslDistro?: boolean
   }
 }): Promise<void> {
   const refreshOrder = beginAutomaticUpstreamRefresh(worktreeId)
@@ -135,8 +134,7 @@ export async function refreshGitStatusForWorktree({
         admissionTier: request?.admissionTier ?? 'status',
         ...(request?.reuseLineStats === true ? { reuseLineStats: true } : {}),
         ...(request?.signal ? { signal: request.signal } : {}),
-        ...(branchLineTotalMergeBase ? { branchLineTotalMergeBase } : {}),
-        ...(request?.wakeWslDistro ? { wakeWslDistro: true } : {})
+        ...(branchLineTotalMergeBase ? { branchLineTotalMergeBase } : {})
       }
     )
 

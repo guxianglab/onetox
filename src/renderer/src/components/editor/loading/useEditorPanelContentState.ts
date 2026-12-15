@@ -164,12 +164,11 @@ export function useEditorPanelContentState({
           return next
         })
         void loadDiffContent(file, {
-          force: true,
-          ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
+          force: true
         })
         return
       }
-      // Why: the WSL retry may already have reloaded it when the host turned ready; a second read would flash.
+      // Why: a host-start retry may already have reloaded it; a second read would flash.
       if (options?.onlyIfFailed && !fileContentsRef.current[file.id]?.loadError) {
         return
       }
@@ -183,8 +182,7 @@ export function useEditorPanelContentState({
         return next
       })
       void loadFileContent(file.filePath, file.id, file.worktreeId, file.relativePath, {
-        force: true,
-        ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
+        force: true
       })
     },
     [loadDiffContent, loadFileContent]

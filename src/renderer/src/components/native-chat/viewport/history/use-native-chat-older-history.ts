@@ -20,8 +20,6 @@ import {
   type NativeChatOlderPageResult
 } from './native-chat-pagination'
 
-const USER_PAGING = { wakeWslDistro: true } as const
-
 export function useNativeChatOlderHistory({
   agent,
   sessionId,
@@ -100,7 +98,7 @@ export function useNativeChatOlderHistory({
     // Grows the whole window from EOF; repairs live-tail gaps and serves routes without row cursors.
     const reread = (): Promise<NativeChatOlderPageResult> =>
       transport
-        .readSession(agent, sessionId, nextLimit, transcriptPath ?? undefined, USER_PAGING)
+        .readSession(agent, sessionId, nextLimit, transcriptPath ?? undefined)
         .then((result): NativeChatOlderPageResult => {
           if (!isCurrent()) {
             return 'superseded'
@@ -122,7 +120,6 @@ export function useNativeChatOlderHistory({
     const readPageBefore = (before: number): Promise<NativeChatOlderPageResult> =>
       transport
         .readSession(agent, sessionId, NATIVE_CHAT_PAGE, transcriptPath ?? undefined, {
-          ...USER_PAGING,
           beforeOffset: before
         })
         .then((result): Promise<NativeChatOlderPageResult> | NativeChatOlderPageResult => {

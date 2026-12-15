@@ -23,8 +23,7 @@ export type PreflightSlice = {
   preflightStatusError: string | null
   preflightStatusHost: PreflightStatusHost | null
 
-  /** `wakeWslDistro`: a click meant to start the focused workspace's stopped WSL distro; focus is not one. */
-  refreshPreflightStatus: (options?: { force?: boolean; wakeWslDistro?: boolean }) => Promise<void>
+  refreshPreflightStatus: (options?: { force?: boolean }) => Promise<void>
   invalidatePreflightStatus: () => void
 }
 
@@ -39,12 +38,11 @@ function getErrorMessage(error: unknown): string {
 function buildPreflightArgs(
   force: boolean,
   context: LocalPreflightContext
-): (PreflightRuntimeContext & { force?: boolean; wakeWslDistro?: boolean }) | undefined {
+): (PreflightRuntimeContext & { force?: boolean }) | undefined {
   const projectRuntime = context?.projectRuntime
   if (!force && !projectRuntime) {
     return undefined
   }
-  // No workspace names a WSL distro anymore, so a wake never applies.
   return {
     ...(force ? { force: true } : {}),
     ...(projectRuntime ? { projectRuntime } : {})

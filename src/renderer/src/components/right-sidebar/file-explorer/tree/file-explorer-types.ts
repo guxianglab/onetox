@@ -59,7 +59,8 @@ export type FileExplorerTreeRefreshOutcome =
   | 'superseded'
   | 'root-unreadable'
 export type FileExplorerTreeRefreshOptions = {
-  wakeWslDistro?: boolean
+  /** The refresh answers a user act, so it may follow a project folder link. */
+  userGesture?: boolean
   restoredSnapshot?: boolean
   /** Checked before every read after the root; false makes the refresh end 'superseded'. */
   canStartRead?: () => boolean
@@ -79,18 +80,18 @@ export type UseFileExplorerTreeResult = {
   loadDir: (
     dirPath: string,
     depth: number,
-    options?: { force?: boolean; failOnError?: boolean; wakeWslDistro?: boolean }
+    options?: { force?: boolean; failOnError?: boolean; userGesture?: boolean }
   ) => Promise<boolean>
   statPath: (path: string) => Promise<UserOpenedPathStat>
   markPathAsDirectory: (path: string) => void
   refreshTree: (options?: FileExplorerTreeRefreshOptions) => Promise<FileExplorerTreeRefreshOutcome>
-  /** `wakeWslDistro` only for a user act: it may start a stopped WSL distro. */
-  refreshDir: (dirPath: string, options?: { wakeWslDistro?: boolean }) => Promise<void>
+  /** `userGesture` marks a user act (Retry): it may follow a project folder link. */
+  refreshDir: (dirPath: string, options?: { userGesture?: boolean }) => Promise<void>
   /** Reads the next page of a folder a remote server listed only in part. */
   loadMoreDir: (dirPath: string) => Promise<void>
   /** True while a dir's cached listing predates the last full refresh that skipped it. */
   isDirStale: (dirPath: string) => boolean
-  resetAndLoad: (options?: { wakeWslDistro?: boolean }) => void
+  resetAndLoad: (options?: { userGesture?: boolean }) => void
   /** The workspace and policy dirCache was listed for; kept across root failures. */
   getCacheOwner: () => FileExplorerTreeOwner | null
   /** Advances on every reset and unmount; reads from an older session never commit. */

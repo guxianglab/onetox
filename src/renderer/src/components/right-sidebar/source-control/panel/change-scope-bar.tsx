@@ -258,7 +258,7 @@ export function SourceControlChangeScopeBar({
               placementWorkspaceId
             )
           }}
-          onRetry={() => void refreshGitHistory({ wakeWslDistro: true })}
+          onRetry={() => void refreshGitHistory()}
         />
       ) : null}
     </DropdownMenu>

@@ -11,7 +11,7 @@ import { requireReachableGitRouteForLegacyConnectionId } from '../../../provider
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import { resolveRegisteredWorktreePath } from '../../worktrees/removal/registered-worktree-roots-cache'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
+import { readRegisteredWorktreeGit } from './registered-worktree-git-read'
 
 export function registerFilesystemGitRebaseHandlers(
   { store }: FilesystemHandlerContext,
@@ -30,7 +30,7 @@ export function registerFilesystemGitRebaseHandlers(
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       if (args.action === 'inspect') {
         // An automatic read: a stopped WSL distro rejects here and Continue stays disabled.
-        return readWorktreeGitUnlessWslStopped(store, args.worktreePath, false, (path, options) =>
+        return readRegisteredWorktreeGit(store, args.worktreePath, (path, options) =>
           continueRebase(path, 'inspect', { ...options, admissionTier: 'interactive' })
         )
       }
@@ -53,7 +53,7 @@ export function registerFilesystemGitRebaseHandlers(
     async (_event, args: { worktreePath: string; connectionId?: string }): Promise<boolean> => {
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
       // An automatic probe: a stopped WSL distro rejects here and the renderer treats it as off.
-      return readWorktreeGitUnlessWslStopped(store, args.worktreePath, false, readRebaseAutoStash)
+      return readRegisteredWorktreeGit(store, args.worktreePath, readRebaseAutoStash)
     }
   )
 }

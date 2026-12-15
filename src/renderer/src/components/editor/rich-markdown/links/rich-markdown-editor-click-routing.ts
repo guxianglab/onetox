@@ -270,24 +270,22 @@ function openShiftModifiedMarkdownLink({
   }
   if (classified.kind === 'markdown') {
     // A click is a user act: it may start the link's stopped WSL distro.
-    void window.api.shell
-      .pathExists(classified.absolutePath, { wakeWslDistro: true })
-      .then((exists) => {
-        if (!exists) {
-          toast.error(
-            translate(
-              'auto.components.editor.rich.markdown.editor.click.routing.2d5fb9335d',
-              'File not found: {{value0}}',
-              { value0: classified.relativePath }
-            )
+    void window.api.shell.pathExists(classified.absolutePath).then((exists) => {
+      if (!exists) {
+        toast.error(
+          translate(
+            'auto.components.editor.rich.markdown.editor.click.routing.2d5fb9335d',
+            'File not found: {{value0}}',
+            { value0: classified.relativePath }
           )
-          return
-        }
-        void openMarkdownFileLinkWithSystemDefault(
-          toFileUrlForOsEscape(classified.absolutePath),
-          openInEditor
         )
-      })
+        return
+      }
+      void openMarkdownFileLinkWithSystemDefault(
+        toFileUrlForOsEscape(classified.absolutePath),
+        openInEditor
+      )
+    })
     return
   }
   void openMarkdownFileLinkWithSystemDefault(classified.uri, openInEditor)

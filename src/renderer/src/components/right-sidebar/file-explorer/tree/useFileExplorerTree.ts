@@ -164,7 +164,7 @@ export function useFileExplorerTree(
       const rootLoadCompleted = await loadDir(worktreePath, -1, {
         force: true,
         failOnError: true,
-        wakeWslDistro: options?.wakeWslDistro,
+        userGesture: options?.userGesture,
         onRootReadFailed: () => {
           rootReadFailed = true
         }
@@ -222,13 +222,13 @@ export function useFileExplorerTree(
   )
 
   const refreshDir = useCallback(
-    async (dirPath: string, options?: { wakeWslDistro?: boolean }) => {
+    async (dirPath: string, options?: { userGesture?: boolean }) => {
       if (!worktreePath) {
         return
       }
       await loadDir(dirPath, fileExplorerDirDepth(worktreePath, dirPath), {
         force: true,
-        wakeWslDistro: options?.wakeWslDistro
+        userGesture: options?.userGesture
       })
     },
     [worktreePath, loadDir]
@@ -249,7 +249,7 @@ export function useFileExplorerTree(
   const rootCache = worktreePath ? dirCache[worktreePath] : undefined
 
   const resetAndLoad = useCallback(
-    (options?: { wakeWslDistro?: boolean }) => {
+    (options?: { userGesture?: boolean }) => {
       resetFileExplorerTree({
         activeWorktreeId,
         worktreePath,

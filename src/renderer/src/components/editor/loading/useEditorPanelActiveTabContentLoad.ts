@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, type MutableRefObject } from 'react'
 import {
   conflictOverviewView,
   conflictOverviewViewsKey
@@ -19,10 +19,6 @@ import {
   getGitDiffEncodingOptions,
   gitDiffEncodingKey
 } from '../../../../../shared/git/diff/git-diff-encoding'
-
-// Showing a tab is a user act: its first load may start a stopped WSL distro. Re-runs from
-// polls (git status, overview views) are not, so they read without waking.
-const ACTIVE_TAB_LOAD = { wakeWslDistro: true }
 
 type GitStatusByWorktree = ReturnType<typeof useAppStore.getState>['gitStatusByWorktree']
 
@@ -116,14 +112,10 @@ export function useEditorPanelActiveTabContentLoad({
     )
   }
 
-  const wokenTabIdRef = useRef<string | null>(null)
   useEffect(() => {
     if (!isVisible) {
       return
     }
-    const tabId = selectedConflictReviewFile?.id ?? activeFile?.id ?? null
-    const load = tabId !== wokenTabIdRef.current ? ACTIVE_TAB_LOAD : undefined
-    wokenTabIdRef.current = tabId
     if (activeFile?.mode === 'conflict-review' && !selectedConflictReviewFile) {
       const snapshotEntries = activeFile.conflictReview?.entries ?? []
       if (snapshotEntries.length === 0) {
@@ -151,8 +143,8 @@ export function useEditorPanelActiveTabContentLoad({
         // Why the view's own owner: another workspace's view must load as it would, never re-owned.
         if (view ? needsFileRead(view.id) : needsFileRead(absolutePath)) {
           void (view
-            ? loadFileContent(view.filePath, view.id, view.worktreeId, view.relativePath, load)
-            : loadFileContent(absolutePath, absolutePath, activeFile.worktreeId, entry.path, load))
+            ? loadFileContent(view.filePath, view.id, view.worktreeId, view.relativePath)
+            : loadFileContent(absolutePath, absolutePath, activeFile.worktreeId, entry.path))
         }
       }
       return
@@ -171,18 +163,17 @@ export function useEditorPanelActiveTabContentLoad({
           fileToLoad.filePath,
           fileToLoad.id,
           fileToLoad.worktreeId,
-          fileToLoad.relativePath,
-          load
+          fileToLoad.relativePath
         )
       }
       if (isChangesMode && needsDiffRead(fileToLoad.id, fileToLoad.isDirty)) {
-        void loadDiffContent(fileToLoad, load)
+        void loadDiffContent(fileToLoad)
       }
     } else if (
       isReloadableSingleFileDiffTab(fileToLoad) &&
       needsDiffRead(fileToLoad.id, fileToLoad.isDirty)
     ) {
-      void loadDiffContent(fileToLoad, load)
+      void loadDiffContent(fileToLoad)
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [

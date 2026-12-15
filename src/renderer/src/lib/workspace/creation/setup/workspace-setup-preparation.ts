@@ -38,17 +38,13 @@ export async function readWorkspaceSetupInspection(
 
 /** Preserve the composer's background refusal and submit-time hook-free error fallback. */
 export function getComposerSetupInspectionCommit(
-  outcome: SetupReadOutcome,
-  phase: 'background' | 'submit'
+  outcome: SetupReadOutcome
 ): { hooks: OrcaHooks | null } | null {
   if (outcome.status === 'cancelled') {
     return null
   }
   if (outcome.status === 'failed') {
     return { hooks: null }
-  }
-  if (phase === 'background' && outcome.value.unavailable) {
-    return null
   }
   return { hooks: outcome.value.hooks }
 }
@@ -89,7 +85,7 @@ export async function inspectRequiredWorkspaceSetup(
       return { kind: 'unavailable' }
     }
     const result = outcome.value
-    if (result.status === 'error' || result.unavailable || (result.hasHooks && !result.hooks)) {
+    if (result.status === 'error' || (result.hasHooks && !result.hooks)) {
       return { kind: 'unavailable' }
     }
     yamlHooks = result.hooks ?? null

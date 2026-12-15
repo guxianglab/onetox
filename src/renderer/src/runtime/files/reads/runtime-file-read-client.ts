@@ -74,8 +74,7 @@ async function readRuntimeFileContentAsStored({
   access,
   terminalArtifactGrantId,
   expectedEnvironmentPairingRevision,
-  pageOversizedBinary,
-  wakeWslDistro
+  pageOversizedBinary
 }: RuntimeFileReadArgs): Promise<RuntimeReadableFileContent> {
   assertExternalSshReadOwnership(target, connectionId, expectedExternalSshTargetId)
   if (target.kind !== 'environment' || !worktreeId) {
@@ -85,7 +84,6 @@ async function readRuntimeFileContentAsStored({
         connectionId,
         includeLocalLogMetadata,
         ...localAccess(connectionId, access),
-        ...(wakeWslDistro && !connectionId ? { wakeWslDistro } : {}),
         // A viewer reads images and PDFs by URL; baseline checks keep base64.
         ...(pageOversizedBinary && !connectionId ? { rangePreview: true } : {})
       })

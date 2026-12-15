@@ -36,7 +36,6 @@ export class GitGraphHistoryController {
   private navigation = 0
   private generation = 0
   private dirty = true
-  private initial = true
   private visible = 0
   private disposed = false
   private pending?: Promise<GitHistoryResult | undefined>
@@ -71,7 +70,7 @@ export class GitGraphHistoryController {
     }
     this.synchronize()
     if (this.dirty) {
-      void this.retrieve(false, this.initial)
+      void this.retrieve(false)
     }
     return () => {
       this.visible--
@@ -104,7 +103,7 @@ export class GitGraphHistoryController {
     this.pending = undefined
     this.dirty = true
     if (this.visible) {
-      void this.retrieve(false, this.initial)
+      void this.retrieve(false)
     }
   }
 
@@ -142,7 +141,7 @@ export class GitGraphHistoryController {
   refresh = (): Promise<GitHistoryResult | undefined> => {
     this.generation++
     this.pending = undefined
-    return this.retrieve(false, true)
+    return this.retrieve(false)
   }
   loadMore = (): Promise<GitHistoryResult | undefined> => this.retrieve(true)
   settledResult = (): Promise<GitHistoryResult | undefined> =>
@@ -163,7 +162,7 @@ export class GitGraphHistoryController {
     }
     let result = this.view.getState().result
     if (!result?.items.some((item) => item.id === id) && result?.hasMore) {
-      result = await this.retrieve(true, false, id, navigation)
+      result = await this.retrieve(true, id, navigation)
     }
     if (!current()) {
       return -1
@@ -177,7 +176,6 @@ export class GitGraphHistoryController {
 
   private retrieve(
     append = false,
-    wakeWslDistro = false,
     revealId?: string,
     navigation?: number
   ): Promise<GitHistoryResult | undefined> {
@@ -196,7 +194,6 @@ export class GitGraphHistoryController {
     const targetDepth = previous?.items.length ?? 0
     const filter = this.filter
     const current = () => !this.disposed && generation === this.generation
-    this.initial = false
     this.dirty = false
     this.view.setState({ loading: true, error: undefined })
     const run = async (): Promise<GitHistoryResult | undefined> => {
@@ -218,8 +215,7 @@ export class GitGraphHistoryController {
               refs: filter,
               limit: 50,
               historyToken: accumulated?.historyToken,
-              skip: items.length,
-              wakeWslDistro
+              skip: items.length
             }
           )
           if (!current()) {

@@ -69,7 +69,7 @@ describe('setup-script-prompt-inspection-cache', () => {
     ).toBeNull()
   })
 
-  it('does not cache error or distro-stopped results', () => {
+  it('does not cache error results', () => {
     const key = getRepoHostIdentity(baseRepo)
     const fp = getSetupScriptPromptRepoFingerprint(baseRepo)
 
@@ -81,14 +81,6 @@ describe('setup-script-prompt-inspection-cache', () => {
       1_100
     )
     expect(readCachedSetupScriptPromptState(key, fp, 1_200)).toBeNull()
-
-    writeCachedSetupScriptPromptState(
-      key,
-      fp,
-      { status: 'distro-stopped', repoId: baseRepo.id, repoHostIdentity: key },
-      1_300
-    )
-    expect(readCachedSetupScriptPromptState(key, fp, 1_400)).toBeNull()
   })
 
   it('invalidates on hookSettings, path, connectionId, or connectionGeneration changes', () => {

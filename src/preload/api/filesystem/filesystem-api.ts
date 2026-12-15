@@ -64,14 +64,11 @@ export type FilesystemApi = {
       access?: LocalFileAccess
       offset: number
       length: number
-      wakeWslDistro?: boolean
     }) => Promise<RuntimeFileReadChunkResult>
     readDir: (args: {
       dirPath: string
       connectionId?: string
       followSymlinks?: boolean
-      /** A user act (open or Retry); may start a stopped WSL distro. */
-      wakeWslDistro?: boolean
       access?: LocalFileAccess
     }) => Promise<DirEntry[]>
     readFile: (args: {
@@ -79,8 +76,6 @@ export type FilesystemApi = {
       connectionId?: string
       includeLocalLogMetadata?: boolean
       access?: LocalFileAccess
-      /** A user act (open, expand, Retry); may start a stopped WSL distro. */
-      wakeWslDistro?: boolean
       /** A viewer that reads images and PDFs by URL; other readers keep their base64. */
       rangePreview?: boolean
     }) => Promise<{
@@ -195,7 +190,6 @@ export type FilesystemApi = {
       filePath: string
       connectionId?: string
       access?: LocalFileAccess
-      wakeWslDistro?: boolean
     }) => Promise<PathStat>
     /** Saves a JPEG converted from an attached HEIC/HEIF/TIFF where its chat keeps attachments. */
     saveConvertedImage: (args: {

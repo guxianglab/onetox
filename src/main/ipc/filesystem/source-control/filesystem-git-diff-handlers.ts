@@ -13,7 +13,7 @@ import {
 } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
-import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
+import { readRegisteredWorktreeGit } from './registered-worktree-git-read'
 
 export function registerFilesystemGitDiffHandlers(
   context: FilesystemHandlerContext,
@@ -36,35 +36,29 @@ export function registerFilesystemGitDiffHandlers(
         oldPath?: string
         encoding?: GitDiffEncodingOptions
         connectionId?: string
-        /** Showing the diff tab or its Retry: a user act that may start a stopped WSL distro. */
-        wakeWslDistro?: boolean
       }
     ): Promise<GitDiffResult> => {
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      return readWorktreeGitUnlessWslStopped(
-        store,
-        args.worktreePath,
-        args.wakeWslDistro,
-        (worktreePath, gitOptions) =>
-          getBranchDiff(
-            worktreePath,
-            {
-              mergeBase: args.compare.mergeBase,
-              headOid: args.compare.headOid,
-              filePath: validateGitRelativeFilePath(worktreePath, args.filePath),
-              oldPath: args.oldPath
-                ? validateGitRelativeFilePath(worktreePath, args.oldPath)
-                : undefined
-            },
-            {
-              ...gitOptions,
-              admissionTier: 'interactive',
-              ...getGitDiffEncodingOptions(
-                args.encoding?.fileEncoding,
-                args.encoding?.guessFileEncoding
-              )
-            }
-          )
+      return readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
+        getBranchDiff(
+          worktreePath,
+          {
+            mergeBase: args.compare.mergeBase,
+            headOid: args.compare.headOid,
+            filePath: validateGitRelativeFilePath(worktreePath, args.filePath),
+            oldPath: args.oldPath
+              ? validateGitRelativeFilePath(worktreePath, args.oldPath)
+              : undefined
+          },
+          {
+            ...gitOptions,
+            admissionTier: 'interactive',
+            ...getGitDiffEncodingOptions(
+              args.encoding?.fileEncoding,
+              args.encoding?.guessFileEncoding
+            )
+          }
+        )
       )
     }
   )
@@ -81,37 +75,31 @@ export function registerFilesystemGitDiffHandlers(
         oldPath?: string
         encoding?: GitDiffEncodingOptions
         connectionId?: string
-        /** Showing the diff tab or its Retry: a user act that may start a stopped WSL distro. */
-        wakeWslDistro?: boolean
       }
     ): Promise<GitDiffResult> => {
       const commitOid = validateFullGitObjectId(args.commitOid, 'commitOid')
       const parentOid = args.parentOid ? validateFullGitObjectId(args.parentOid, 'parentOid') : null
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      return readWorktreeGitUnlessWslStopped(
-        store,
-        args.worktreePath,
-        args.wakeWslDistro,
-        (worktreePath, gitOptions) =>
-          getCommitDiff(
-            worktreePath,
-            {
-              commitOid,
-              parentOid,
-              filePath: validateGitRelativeFilePath(worktreePath, args.filePath),
-              oldPath: args.oldPath
-                ? validateGitRelativeFilePath(worktreePath, args.oldPath)
-                : undefined
-            },
-            {
-              ...gitOptions,
-              admissionTier: 'interactive',
-              ...getGitDiffEncodingOptions(
-                args.encoding?.fileEncoding,
-                args.encoding?.guessFileEncoding
-              )
-            }
-          )
+      return readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
+        getCommitDiff(
+          worktreePath,
+          {
+            commitOid,
+            parentOid,
+            filePath: validateGitRelativeFilePath(worktreePath, args.filePath),
+            oldPath: args.oldPath
+              ? validateGitRelativeFilePath(worktreePath, args.oldPath)
+              : undefined
+          },
+          {
+            ...gitOptions,
+            admissionTier: 'interactive',
+            ...getGitDiffEncodingOptions(
+              args.encoding?.fileEncoding,
+              args.encoding?.guessFileEncoding
+            )
+          }
+        )
       )
     }
   )

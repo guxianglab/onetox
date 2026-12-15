@@ -21,16 +21,7 @@ export function gitDiffEncodingFromSettings(
 }
 
 type GitDiffReadOptions = {
-  /** Showing a diff tab or its Retry may start a stopped WSL distro. Local only. */
-  wakeWslDistro?: boolean
   encoding?: GitDiffEncodingOptions
-}
-
-function localWakeArgs(
-  context: RuntimeGitContext,
-  options: GitDiffReadOptions | undefined
-): { wakeWslDistro?: true } {
-  return options?.wakeWslDistro && !context.connectionId ? { wakeWslDistro: true } : {}
 }
 
 function encodingArgs(options: GitDiffReadOptions | undefined): {
@@ -79,8 +70,7 @@ export async function getRuntimeGitDiff(
         ...(options?.taskFolderWorktreeId
           ? { taskFolderWorktreeId: options.taskFolderWorktreeId }
           : {}),
-        ...encodingArgs(options),
-        ...localWakeArgs(context, options)
+        ...encodingArgs(options)
       })
     )
   }
@@ -162,8 +152,7 @@ export async function getRuntimeGitBranchDiff(
         filePath: args.filePath,
         oldPath: args.oldPath,
         connectionId: context.connectionId,
-        ...encodingArgs(options),
-        ...localWakeArgs(context, options)
+        ...encodingArgs(options)
       })
     )
   }
@@ -201,8 +190,7 @@ export async function getRuntimeGitCommitDiff(
         filePath: args.filePath,
         oldPath: args.oldPath,
         connectionId: context.connectionId,
-        ...encodingArgs(options),
-        ...localWakeArgs(context, options)
+        ...encodingArgs(options)
       })
     )
   }

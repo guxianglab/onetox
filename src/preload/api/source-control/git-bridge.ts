@@ -40,7 +40,6 @@ export const gitApi = {
     reuseLineStats?: boolean
     branchLineTotalMergeBase?: string
     requestToken?: string
-    wakeWslDistro?: boolean
   }) => ipcRenderer.invoke('git:status', args),
   cancelStatus: (args: { requestToken: string }): Promise<void> =>
     ipcRenderer.invoke('git:cancelStatus', args),
@@ -83,7 +82,6 @@ export const gitApi = {
     args: {
       worktreePath: string
       connectionId?: string
-      wakeWslDistro?: boolean
     } & GitHistoryOptions
   ): Promise<GitHistoryResult> => ipcRenderer.invoke('git:history', args),
   conflictOperation: (args: { worktreePath: string; connectionId?: string }) =>

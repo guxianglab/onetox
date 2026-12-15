@@ -17,7 +17,7 @@ type RuntimeRepositoryIssueCommandDeps = {
 export class RuntimeRepositoryIssueCommand {
   constructor(private readonly deps: RuntimeRepositoryIssueCommandDeps) {}
 
-  async read(repoSelector: string, options: { wakeWslDistro?: boolean } = {}) {
+  async read(repoSelector: string) {
     const repo = await this.deps.resolveRepo(repoSelector)
     if (isFolderRepo(repo)) {
       return {
@@ -30,9 +30,7 @@ export class RuntimeRepositoryIssueCommand {
     }
     const connectionId = null
     if (!connectionId) {
-      // A paired client's Settings render must not start this host's stopped distro (E9).
       return readIssueCommandUnlessWslStopped(repo.path, {
-        ...options,
         gitOptions: () => this.deps.getLocalGitArgs(repo)[0] ?? {}
       })
     }
@@ -47,11 +45,7 @@ export class RuntimeRepositoryIssueCommand {
   }
 
   /** Save a private override on its execution host; blank content restores the shared command. */
-  async write(
-    repoSelector: string,
-    content: string,
-    options: { wakeWslDistro?: boolean } = {}
-  ): Promise<{ ok: true }> {
+  async write(repoSelector: string, content: string): Promise<{ ok: true }> {
     const repo = await this.deps.resolveRepo(repoSelector)
     if (isFolderRepo(repo)) {
       return { ok: true }
@@ -59,8 +53,7 @@ export class RuntimeRepositoryIssueCommand {
     await writeIssueCommandUnlessWslStopped(
       repo.path,
       content,
-      () => this.deps.getLocalGitArgs(repo)[0] ?? {},
-      options
+      () => this.deps.getLocalGitArgs(repo)[0] ?? {}
     )
     return { ok: true }
   }

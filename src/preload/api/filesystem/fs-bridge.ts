@@ -45,13 +45,11 @@ export const fsApi = {
     access?: LocalFileAccess
     offset: number
     length: number
-    wakeWslDistro?: boolean
   }) => ipcRenderer.invoke('fs:readFileChunk', args),
   readDir: (args: {
     dirPath: string
     connectionId?: string
     followSymlinks?: boolean
-    wakeWslDistro?: boolean
     access?: LocalFileAccess
   }): Promise<{ name: string; isDirectory: boolean; isSymlink: boolean }[]> =>
     ipcRenderer.invoke('fs:readDir', args),
@@ -60,7 +58,6 @@ export const fsApi = {
     connectionId?: string
     includeLocalLogMetadata?: boolean
     access?: LocalFileAccess
-    wakeWslDistro?: boolean
     rangePreview?: boolean
   }): Promise<{
     content: string
@@ -190,7 +187,6 @@ export const fsApi = {
     filePath: string
     connectionId?: string
     access?: LocalFileAccess
-    wakeWslDistro?: boolean
   }): Promise<PathStat> => ipcRenderer.invoke('fs:stat', args),
   saveConvertedImage: (args: {
     name: string

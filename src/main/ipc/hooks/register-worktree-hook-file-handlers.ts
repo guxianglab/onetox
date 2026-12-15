@@ -19,7 +19,10 @@ export function registerWorktreeHookFileHandlers(
 
   ipc.handle(
     'hooks:readIssueCommand',
-    async (_event, args: { repoId: string; hostId?: ExecutionHostId; wakeWslDistro?: boolean }) => {
+    async (
+      _event,
+      args: { repoId: string; hostId?: ExecutionHostId; markLocalUntracked?: boolean }
+    ) => {
       const repo = resolveRepoForExecutionHost(store, args.repoId, args.hostId)
       if (!repo || isFolderRepo(repo)) {
         return {
@@ -42,9 +45,9 @@ export function registerWorktreeHookFileHandlers(
           source: 'none' as const
         }
       }
-      // Settings renders read this; only a launch (`wakeWslDistro`) may start a stopped distro.
+      // Only the launch trust probe marks a local override as untracked (approval-free).
       const result = await readIssueCommandUnlessWslStopped(repo.path, {
-        wakeWslDistro: args.wakeWslDistro,
+        markLocalUntracked: args.markLocalUntracked,
         gitOptions: () => getLocalProjectWorktreeGitOptions(store, repo)
       })
       return result
@@ -53,19 +56,13 @@ export function registerWorktreeHookFileHandlers(
 
   ipc.handle(
     'hooks:writeIssueCommand',
-    async (
-      _event,
-      args: { repoId: string; content: string; hostId?: ExecutionHostId; wakeWslDistro?: boolean }
-    ) => {
+    async (_event, args: { repoId: string; content: string; hostId?: ExecutionHostId }) => {
       const repo = resolveRepoForExecutionHost(store, args.repoId, args.hostId)
       if (!repo || isFolderRepo(repo)) {
         return
       }
-      await writeIssueCommandUnlessWslStopped(
-        repo.path,
-        args.content,
-        () => getLocalProjectWorktreeGitOptions(store, repo),
-        { wakeWslDistro: args.wakeWslDistro }
+      await writeIssueCommandUnlessWslStopped(repo.path, args.content, () =>
+        getLocalProjectWorktreeGitOptions(store, repo)
       )
     }
   )

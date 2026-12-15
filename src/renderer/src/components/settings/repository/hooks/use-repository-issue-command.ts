@@ -21,15 +21,12 @@ export function useRepositoryIssueCommand({
   issueCommandSaveError: string | null
   /** The host could not read the command, so it is unknown; editing would overwrite it. */
   issueCommandReadOnly: boolean
-  /** The stopped WSL distro that kept the command unread (E9). */
-  issueCommandStoppedDistro: string | null
   commitIssueCommand: () => Promise<void>
 } {
   const [issueCommandDraft, setIssueCommandDraft] = useState('')
   const [hasSharedIssueCommand, setHasSharedIssueCommand] = useState(false)
   const [issueCommandSaveError, setIssueCommandSaveError] = useState<string | null>(null)
   const [issueCommandReadOnly, setIssueCommandReadOnly] = useState(false)
-  const [issueCommandStoppedDistro, setIssueCommandStoppedDistro] = useState<string | null>(null)
   const issueCommandDraftRef = useRef(issueCommandDraft)
   const lastCommittedIssueCommandRef = useRef('')
   // Unknown content must never be saved over: an empty draft would delete the hidden override.
@@ -44,7 +41,6 @@ export function useRepositoryIssueCommand({
     setHasSharedIssueCommand(false)
     setIssueCommandSaveError(null)
     setIssueCommandReadOnly(false)
-    setIssueCommandStoppedDistro(null)
     contentUnknownRef.current = true
     let cancelled = false
     void readRuntimeIssueCommand(selectedHostId, repoId)
@@ -54,13 +50,11 @@ export function useRepositoryIssueCommand({
         }
         if (result.status === 'error') {
           setIssueCommandReadOnly(true)
-          setIssueCommandStoppedDistro(result.refusedWslDistro ?? null)
           return
         }
         const localContent = result.localContent ?? ''
         contentUnknownRef.current = false
         setIssueCommandReadOnly(false)
-        setIssueCommandStoppedDistro(null)
         // Text typed while the read was pending is the user's; the read fills only an empty box.
         if (!issueCommandDraftRef.current.trim()) {
           updateIssueCommandDraft(localContent)
@@ -82,15 +76,9 @@ export function useRepositoryIssueCommand({
       cancelled = true
       const draft = issueCommandDraftRef.current.trim()
       if (!contentUnknownRef.current && draft !== lastCommittedIssueCommandRef.current) {
-        // Saving the user's own edit is a user act: it may start the repo's stopped WSL distro.
-        void writeRuntimeIssueCommand(selectedHostId, repoId, draft, { wakeWslDistro: true }).catch(
-          (error) => {
-            console.error(
-              '[RepositoryHooksSection] Failed to save issue command on unmount:',
-              error
-            )
-          }
-        )
+        void writeRuntimeIssueCommand(selectedHostId, repoId, draft).catch((error) => {
+          console.error('[RepositoryHooksSection] Failed to save issue command on unmount:', error)
+        })
       }
     }
   }, [repoHostIdentity, repoId, selectedHostId, updateIssueCommandDraft])
@@ -101,12 +89,12 @@ export function useRepositoryIssueCommand({
     }
     const trimmed = issueCommandDraft.trim()
     updateIssueCommandDraft(trimmed)
-    // A blur with no edit saves nothing, so it never starts a stopped distro.
+    // A blur with no edit saves nothing.
     if (trimmed === lastCommittedIssueCommandRef.current) {
       return
     }
     try {
-      await writeRuntimeIssueCommand(selectedHostId, repoId, trimmed, { wakeWslDistro: true })
+      await writeRuntimeIssueCommand(selectedHostId, repoId, trimmed)
       lastCommittedIssueCommandRef.current = trimmed
       setIssueCommandSaveError(null)
     } catch (error) {
@@ -124,7 +112,6 @@ export function useRepositoryIssueCommand({
     hasSharedIssueCommand,
     issueCommandSaveError,
     issueCommandReadOnly,
-    issueCommandStoppedDistro,
     commitIssueCommand
   }
 }

@@ -94,7 +94,7 @@ export function useHostRuntimeEffects(input: HostRuntimeEffectsInput): void {
       () => loadHookCheckForRepo(repoId, { background: true }),
       () => cancelled
     ).then((outcome) => {
-      const commit = getComposerSetupInspectionCommit(outcome, 'background')
+      const commit = getComposerSetupInspectionCommit(outcome)
       if (commit && !cancelled) {
         commitHookCheckIfCurrent(selectedRepoHookContextKey, commit.hooks)
       }
