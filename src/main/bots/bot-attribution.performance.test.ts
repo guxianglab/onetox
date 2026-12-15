@@ -1,7 +1,7 @@
-// Perf contract for STA-18558 (#48774's attribution reads): who a turn acts for and whether it may
-// leave its thread read Orca's record of each message's send. One index of the read's submissions
-// serves every message a turn took; a search per message re-read every submission for each one, and
-// a turn a bot request opened checked its messages for a paired device's stamp twice.
+// Perf contract for STA-18558 (#48774's attribution reads): who a turn acts for reads Orca's record
+// of each message's send. One index of the read's submissions serves every message a turn took; a
+// search per message re-read every submission for each one, and a turn a bot request opened checked
+// its messages for a paired device's stamp twice.
 import { describe, expect, it } from 'vitest'
 import type {
   AgentJournalItemBody,
@@ -11,11 +11,9 @@ import type {
 import type { AgentJournalTypedBy } from '../../shared/agent-session/journal/agent-journal-typed-by'
 import { OWNER_ACTS_FOR } from '../../shared/bots/bot-acts-for'
 import { journalSubmission, ORCA_SEND, PERSON_SEND } from './bot-journal-submission.test-fixture'
-import { leaveThreadRefusal } from './bot-leave-thread-authority'
 import { readBotActingTurn, type BotActingTurnLookups } from './bot-request-asker'
 
 const MESSAGES = 64
-const THREAD = { source: 'slack', externalId: 'T1:C1:1800000000.000100:U0BOT' }
 const RUNNING = {
   turnScope: { kind: 'turn', turnItemId: 't1' }
 } satisfies Partial<AgentJournalRenderItem>
@@ -135,14 +133,6 @@ describe('STA-18558: attribution reads each submission once per read', () => {
     const submissions = sendsOf(items)
     const read = count(() => readBotActingTurn(items, lookups, submissions))
     expect(read.result).toMatchObject({ rootItemId: 'u1', typedByOwner: true })
-    expect(read.submissionReads).toBe(128)
-  })
-
-  it('for whether the running turn may leave its thread', () => {
-    const items = runningTurn(typedAtHost())
-    const submissions = sendsOf(items)
-    const read = count(() => leaveThreadRefusal(items, submissions, THREAD))
-    expect(read.result).toBeNull()
     expect(read.submissionReads).toBe(128)
   })
 

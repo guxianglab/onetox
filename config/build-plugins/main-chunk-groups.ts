@@ -143,13 +143,6 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         getModuleInfo,
         false
       )
-      const usageServiceModuleId = [...backendIds].find((id) =>
-        normalizeModulePath(id).endsWith('/src/main/backend/usage-service.ts')
-      )
-      const backendUsageIds = usageServiceModuleId
-        ? collectReachableModules([usageServiceModuleId], getModuleInfo, true)
-        : new Set<string>()
-
       for (const id of this.getModuleIds()) {
         const info = getModuleInfo(id)
         // Keep non-CLI entries in their own entry files; shared CLI entries stay behind facades.
@@ -265,11 +258,9 @@ export function createMainChunkGrouping(): MainChunkGrouping {
             id,
             backendStaticIds.has(id)
               ? 'packed-backend-bootstrap'
-              : backendUsageIds.has(id)
-                ? 'packed-backend-usage'
-                : isMainStatic
-                  ? 'packed-backend-startup'
-                  : 'packed-backend'
+              : isMainStatic
+                ? 'packed-backend-startup'
+                : 'packed-backend'
           )
         } else if (isMainStatic) {
           chunkNameByModuleId.set(id, 'main-startup')

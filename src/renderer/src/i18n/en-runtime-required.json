@@ -381,8 +381,6 @@
           "checks": {
             "panel": {
               "content": {
-                "commitsBehind_one": "{{count}} commit behind",
-                "commitsBehind_other": "{{count}} commits behind",
                 "failingChecks_one": "{{count}} failing check",
                 "failingChecks_other": "{{count}} failing checks",
                 "failingCount_one": "{{count}} failing",
@@ -2989,6 +2987,12 @@
       "textMatchCount_other": "{{count}} text matches"
     }
   },
+  "keybindings": {
+    "title": {
+      "0feb1f0496": "Select workspace 1–9",
+      "voiceDictation": "Dictation"
+    }
+  },
   "languages": {
     "pluginsDisabledCount_one": "{{count}} community translation needs plugins turned on.",
     "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on."
@@ -3017,6 +3021,15 @@
       "tc86eed7d": "A reviewed starter lifecycle for disposable Multipass workspaces.",
       "tfc425a57": "Multipass VM Recipes"
     }
+  },
+  "remoteHostBrowserControl": {
+    "description": "Agents on this SSH host can open and use Orca browser tabs in its workspaces. Tabs it controls show its name. You can change this in Settings > SSH.",
+    "disallow": "Don’t allow",
+    "disallowed": "{{host}} can no longer control browser tabs. Turn it back on in Settings > SSH.",
+    "failed": "Couldn’t stop {{host}}. Turn off its browser control in Settings > SSH.",
+    "stop": "Stop",
+    "stopped": "{{host}} stopped controlling browser tabs until Orca restarts.",
+    "title": "{{host}} is controlling a browser tab"
   },
   "resourceManager": {
     "endTerminalsWithNoTab_one": "End {{count}} terminal with no tab",

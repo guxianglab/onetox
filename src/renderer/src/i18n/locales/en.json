@@ -11823,7 +11823,6 @@
                 "b45db92d0e": "Fix",
                 "5d4ebf9391": "Inspect details or start an AI fix pass.",
                 "87cd07c69a": "This branch has conflicts that must be resolved",
-                "0975eeaaef": "Conflicting files",
                 "2b2be92919": "Add comment",
                 "7440d09d2c": "Start conversation",
                 "b37ebdc51c": "Commenting unavailable.",
@@ -11855,9 +11854,6 @@
                 "b3195cba33": "Unmark author as bot",
                 "f588b46a6c": "Mark author as bot",
                 "e45324fbed": "Failed to load check details.",
-                "commitsBehind_one": "{{count}} commit behind",
-                "commitsBehind_other": "{{count}} commits behind",
-                "baseCommitLabel": "base commit:",
                 "failingChecks_one": "{{count}} failing check",
                 "failingChecks_other": "{{count}} failing checks",
                 "pipelineFailed": "{{name}} failed",
@@ -21796,9 +21792,6 @@
     "connector": {
       "titleSeparator": " · ",
       "actions": "{{name}} actions"
-    },
-    "webhooks": {
-      "name": "Webhooks"
     },
     "upNext": {
       "looked": "Looked {{time}}",

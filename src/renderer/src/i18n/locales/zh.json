@@ -10446,7 +10446,6 @@
                 "b45db92d0e": "修复",
                 "5d4ebf9391": "检查详细信息或启动 AI 修复过程",
                 "87cd07c69a": "该分支存在必须解决的冲突",
-                "0975eeaaef": "冲突的文件",
                 "2b2be92919": "添加评论",
                 "7440d09d2c": "开始对话",
                 "b37ebdc51c": "无法发表评论",
@@ -10480,10 +10479,7 @@
                 "e45324fbed": "加载检查详细信息失败，",
                 "checksUnresolvedStripHint": "这些检查已结束，但没有通过或失败结论",
                 "dcb3c546fe": "重试",
-                "commitsBehind_one": "落后 {{count}} 个提交",
-                "commitsBehind_other": "落后 {{count}} 个提交",
-                "baseCommitLabel": "基础提交：",
-                "failingChecks_one": "{{count}} 项检查失败",
+                                "failingChecks_one": "{{count}} 项检查失败",
                 "failingChecks_other": "{{count}} 项检查失败",
                 "pipelineFailed": "{{name}} 失败",
                 "pendingChecks_one": "{{count}} 项检查待处理",
@@ -21841,9 +21837,6 @@
     },
     "newAgentChat": "新的 {{agent}} 聊天",
     "newChatWithAgent": "与 {{name}} 的新聊天 · {{agent}}",
-    "webhooks": {
-      "name": "Webhook"
-    },
     "handToBot": {
       "cantMove": "无法从这里将 {{name}} 移到 {{bot}} 下",
       "putBack": "{{reason}}。{{name}} 仍留在原处",

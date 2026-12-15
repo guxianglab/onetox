@@ -73,10 +73,6 @@ export function installMainWindowShortcutRouting(args: {
         ? getWindowShortcutActionId(action)
         : null
 
-    if (action.type === 'dictationKeyDown') {
-      return false
-    }
-
     if (action.type === 'toggleQuickCommandsMenu' && isAutoRepeat) {
       event.preventDefault()
       return true

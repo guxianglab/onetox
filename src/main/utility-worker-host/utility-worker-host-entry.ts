@@ -60,11 +60,6 @@ function resolveBundledAotWorkerUrl(filename: string): URL | null {
         '../workspaces/space-analysis/workspace-space-scan-worker-entry.ts',
         import.meta.url
       )
-    case 'claude-conversation-fork-worker-entry.js':
-      return new URL(
-        '../claude/transcripts/claude-conversation-fork-worker-entry.ts',
-        import.meta.url
-      )
     default:
       return null
   }

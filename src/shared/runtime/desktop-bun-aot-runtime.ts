@@ -24,7 +24,7 @@ export function getInstalledBunAotRuntimePath(): string | null {
 
 /**
  * Resolves the compiled multi-dispatch `orca-runtime` Bun AOT binary for Desktop helper processes
- * (`daemon-entry`, `daemon-relay-entry`, `session-scanner-service-entry`, `computer-sidecar`,
+ * (`daemon-entry`, `daemon-relay-entry`, `computer-sidecar`,
  * `backend-entry`). Respects `ORCA_DISABLE_BUN_AOT_RUNTIME=1` as an instant kill-switch.
  */
 export function resolveDesktopBunAotRuntimePath(
