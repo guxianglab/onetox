@@ -48,7 +48,7 @@ function entry(overrides: Partial<AgentStatusEntry> = {}): AgentStatusEntry {
     paneKey,
     tabId: 'tab-1',
     worktreeId: 'wt-bg',
-    agentType: 'claude',
+    agentType: 'opencode',
     providerSession: { key: 'session_id', id: 'session-1' },
     stateHistory: [],
     ...overrides

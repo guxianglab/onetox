@@ -17,7 +17,7 @@ beforeEach(() => {
     .getState()
     .setAgentStatus(
       paneKey,
-      { state: 'done', prompt: 'hi', agentType: 'claude' },
+      { state: 'done', prompt: 'hi', agentType: 'opencode' },
       undefined,
       { updatedAt: 2000, turnStartedAt: 1000 },
       routing,
@@ -32,7 +32,7 @@ it("keeps the record through the same conversation's sessionless done", () => {
     .getState()
     .setAgentStatus(
       paneKey,
-      { state: 'done', prompt: 'hi', agentType: 'claude' },
+      { state: 'done', prompt: 'hi', agentType: 'opencode' },
       undefined,
       { updatedAt: 3000, turnStartedAt: 1000 },
       routing
@@ -45,7 +45,7 @@ it('clears the record when a sessionless done starts a new conversation', () => 
     .getState()
     .setAgentStatus(
       paneKey,
-      { state: 'done', prompt: 'next', agentType: 'claude' },
+      { state: 'done', prompt: 'next', agentType: 'opencode' },
       undefined,
       { updatedAt: 5000, turnStartedAt: 4000 },
       routing
