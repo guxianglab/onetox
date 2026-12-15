@@ -205,7 +205,7 @@ describe('a linked automation ending', () => {
     expect(store.listAutomations()).toEqual([])
     expect(lines()).toEqual([
       'set wait on PR #48061',
-      'Wait on PR #48061 woke when CI finished · item-chat'
+      'Wait on PR #48061 woke when event · item-chat'
     ])
   })
 
@@ -400,7 +400,7 @@ describe('a linked automation ending', () => {
     expect(store.listAutomations()).toEqual([])
     expect(lines()).toEqual([
       'set wait on PR #48061',
-      'Wait on PR #48061 woke when CI finished · item-chat'
+      'Wait on PR #48061 woke when event · item-chat'
     ])
   })
 
@@ -462,7 +462,7 @@ describe('a linked automation ending', () => {
     expect(endedEvents).toHaveLength(1)
     expect(lines()).toEqual([
       'set wait on PR #48061',
-      'Wait on PR #48061 woke when CI finished · item-chat'
+      'Wait on PR #48061 woke when event · item-chat'
     ])
   })
 
@@ -612,7 +612,7 @@ describe('a linked automation ending', () => {
 
     expect(lines()).toEqual([
       'set wait on PR #48061',
-      'Wait on PR #48061 woke when CI finished · item-chat'
+      'Wait on PR #48061 woke when event · item-chat'
     ])
   })
 
@@ -703,7 +703,7 @@ describe('a linked automation ending', () => {
       await vi.waitFor(() => expect(store.listAutomations()).toEqual([]))
       expect(lines()).toEqual([
         'set wait on PR #48061',
-        'Wait on PR #48061 woke when CI finished · item-chat'
+        'Wait on PR #48061 woke when event · item-chat'
       ])
     } finally {
       service.stop()
