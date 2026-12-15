@@ -102,7 +102,8 @@ async function noticeEnterDelay(
   }
 }
 
-// Windows Codex reads a typed notice a key at a time and keeps an Enter sent mid-read as a newline.
+// A parked Enter resumes when the write settles; every host holds the same settle delay
+// (the per-key read wait belonged to the retired Codex carrier and is gone).
 describe('mailbox notice Enter delay', () => {
   afterEach(() => {
     vi.useRealTimers()
@@ -129,12 +130,12 @@ describe('mailbox notice Enter delay', () => {
     expect(await enterAfter({ 50: ['park', 'idle'], 100: ['exit'] })).toBeNull()
   })
 
-  it('keeps 500 ms off Windows and waits out the key-by-key read on a Windows host', async () => {
+  it('holds the settle delay on every host, with no per-key read wait left', async () => {
     expect((await noticeEnterDelay('darwin')).waitedMs).toBe(500)
     expect((await noticeEnterDelay('linux')).waitedMs).toBe(500)
+    // Windows holds the same settle; the harness polls in 10 ms steps, so it lands 500-510.
     const windows = await noticeEnterDelay('win32')
-    // At least the 500 ms settle plus 3 ms per key event Codex reads.
-    expect(windows.waitedMs).toBeGreaterThanOrEqual(500 + 3 * windows.noticeChars)
-    expect(windows.waitedMs).toBeLessThan(10_000)
+    expect(windows.waitedMs).toBeGreaterThanOrEqual(500)
+    expect(windows.waitedMs).toBeLessThanOrEqual(510)
   })
 })

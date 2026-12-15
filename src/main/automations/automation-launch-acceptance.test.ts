@@ -107,7 +107,7 @@ async function reusedChatService() {
       selectWritableRecord: () => ({ kind: 'writable' }),
       isSessionUnreadable: () => false,
       getConversation: () => ({
-        provider: 'claude',
+        provider: 'opencode',
         location: { workspaceId: 'r1::wt1' },
         currentFence: 1
       })
