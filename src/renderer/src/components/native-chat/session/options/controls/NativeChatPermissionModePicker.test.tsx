@@ -48,15 +48,15 @@ function makeSnapshot(currentValue: string): SessionOptionDescriptor[] {
 }
 
 describe('NativeChatComposerPermissionPicker', () => {
-  it('displays Full access when switching a Full access Claude chat to Codex', () => {
+  it('displays Full access when switching a Full access chat to an agent that offers it', () => {
     const snapshot = makeSnapshot('full-access')
     render(
       <TooltipProvider>
         <NativeChatComposerPermissionPicker
           surface={makeSurface(snapshot)}
           snapshot={snapshot}
-          agent="claude"
-          switchAgent="codex"
+          agent="opencode"
+          switchAgent="dsh"
         />
       </TooltipProvider>
     )
@@ -64,15 +64,15 @@ describe('NativeChatComposerPermissionPicker', () => {
     expect(screen.getByRole('button', { name: 'Permissions Full access' })).toBeTruthy()
   })
 
-  it('displays Ask when switching an Accept edits Claude chat to Codex', () => {
+  it('displays Ask when switching a chat whose saved mode the new agent does not offer', () => {
     const snapshot = makeSnapshot('accept-edits')
     render(
       <TooltipProvider>
         <NativeChatComposerPermissionPicker
           surface={makeSurface(snapshot)}
           snapshot={snapshot}
-          agent="claude"
-          switchAgent="codex"
+          agent="opencode"
+          switchAgent="dsh"
         />
       </TooltipProvider>
     )

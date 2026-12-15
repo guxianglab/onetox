@@ -7,18 +7,20 @@ const runtime = (claim: { id: string; name: string } | null) => ({
 })
 
 describe('where a message was typed', () => {
-  it('keeps the device an agent’s CLI used its pairing from, and whether it is the owner’s', () => {
+  it('keeps the device an agent’s CLI used its pairing from', () => {
     const caller = { kind: 'paired-device', deviceId: 'd1', agent: true } as const
-    expect(typedByOf({ caller, runtime: runtime(null) })).toEqual({ by: 'agent', deviceId: 'd1' })
+    // The own-or-not leg went with the cloud account plumbing; the device still rides the stamp.
     expect(typedByOf({ caller, runtime: runtime({ id: 'acct-sam', name: 'Sam' }) })).toEqual({
       by: 'agent',
-      deviceId: 'd1',
-      own: false
+      deviceId: 'd1'
     })
     expect(typedByOf({ caller, runtime: runtime({ id: 'acct-owner', name: 'Me' }) })).toEqual({
       by: 'agent',
-      deviceId: 'd1',
-      own: true
+      deviceId: 'd1'
+    })
+    expect(typedByOf({ caller, runtime: runtime(null) })).toEqual({
+      by: 'agent',
+      deviceId: 'd1'
     })
   })
 
