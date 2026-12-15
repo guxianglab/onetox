@@ -1,6 +1,5 @@
 import { resolve as resolvePath } from 'node:path'
 import { resolveFolderWorkspaceSelector } from './folder-workspace-selector'
-import { resolveCallerDistroPathSelector } from './wsl-caller-path-selector'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { assertLocalCwdWorktreeSelector } from '../hosts/local-environment-selector'
@@ -48,11 +47,7 @@ export async function normalizeWorktreeSelectorForCaller(
   client: RuntimeClient,
   purpose: WorkspaceSelectionPurpose = 'worktree'
 ): Promise<string> {
-  const normalized = await resolveCallerDistroPathSelector(
-    normalizeWorktreeSelector(selector, cwd),
-    cwd,
-    client
-  )
+  const normalized = normalizeWorktreeSelector(selector, cwd)
   return purpose === 'parent' ? normalized : resolveFolderWorkspaceSelector(normalized, client)
 }
 

@@ -1,4 +1,3 @@
-import { getWslCallerDistro } from '../hosts/wsl-caller-distro'
 import type {
   BrowserTabAnnotationsResult,
   BrowserTabCurrentResult,
@@ -127,7 +126,7 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
     // A paired runtime reads another filesystem, so only a local caller's directory applies.
     const result = await client.call<unknown>('browser.exec', {
       command,
-      ...(client.isRemote ? {} : { cwd, wslDistro: getWslCallerDistro(cwd) ?? undefined }),
+      ...(client.isRemote ? {} : { cwd }),
       ...target
     })
     printResult(result, json, (v) => JSON.stringify(v, null, 2))

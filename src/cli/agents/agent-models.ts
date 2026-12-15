@@ -17,10 +17,9 @@ import { isFloatingWorkspaceId } from '../../shared/workspace/identity/floating-
 import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import { getRequiredStringFlag } from '../arguments/flags'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
-import { getWslCallerDistro } from '../hosts/wsl-caller-distro'
+import { RuntimeClientError } from '../runtime/connection/types'
 import { printResult } from '../output/command-result-output'
 import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
-import { RuntimeClientError } from '../runtime/connection/types'
 import { getCallerWorkspaceIds } from '../workspace-selection/caller-host-worktree-selection'
 import {
   getRequiredWorktreeSelector,
@@ -40,12 +39,6 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   if (flags.has('worktree')) {
     selector = await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
   } else if (!client.isRemote && !isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
-    if (getWslCallerDistro(cwd)) {
-      throw new RuntimeClientError(
-        'capability_unsupported',
-        'To list models in WSL, query an Orca runtime running inside that distro.'
-      )
-    }
     const host = readOrchestrationCompatibilityEvidence(process.env)?.host
     if (process.env.ORCA_CLI_CWD && !host) {
       throw new RuntimeClientError(

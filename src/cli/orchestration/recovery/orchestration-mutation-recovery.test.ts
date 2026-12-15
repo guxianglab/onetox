@@ -210,9 +210,6 @@ describe('orchestration mutation recovery', () => {
     expect(renderCommand(command, 'win32', comSpec)).toBe(powerShell)
     expect(renderCommand(command, 'win32', { ...comSpec, ...globalShell })).toBe(powerShell)
     expect(renderCommand(command, 'win32', { ...comSpec, MSYSTEM: 'MINGW64' })).toBe(posix)
-    expect(renderCommand(command, 'win32', { ...comSpec, ORCA_CLI_WSL_DISTRO: 'Ubuntu' })).toBe(
-      posix
-    )
     expect(renderCommand(command, 'win32', { ...comSpec, PROMPT: '$P$G' })).toBe(
       'orca send "--note=it\'s 100"^%""'
     )

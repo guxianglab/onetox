@@ -7,7 +7,6 @@ import type { ConnectorActionArgs } from '../../shared/connector-action-contract
 import { readTextOrFileFlag } from '../arguments/command-body-input'
 import { resolveCallerFilePath } from '../arguments/caller-file-path'
 import type { HandlerContext } from '../dispatch/dispatch'
-import { getWslCallerDistro } from '../hosts/wsl-caller-distro'
 import { RuntimeClientError } from '../runtime/connection/types'
 
 export { saveDownload, type DownloadedFile } from './cli-connector-download'
@@ -51,7 +50,7 @@ type Fetch = typeof fetch
 type MessageFileReader = (path: string, cwd: string) => Promise<string>
 
 export function refuseForwardedShell(): void {
-  if (process.env.ORCA_CLI_CWD && !getWslCallerDistro()) {
+  if (process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
       "This shell forwards orca to another machine, whose files this command can't reach. Run it from a shell on the machine that has them."

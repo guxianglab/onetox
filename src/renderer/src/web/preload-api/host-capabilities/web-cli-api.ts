@@ -20,5 +20,5 @@ export function createCliApi(): NonNullable<Partial<PreloadApi>['cli']> {
     getInstallStatus: () => Promise.resolve(status),
     install: () => Promise.resolve(status),
     remove: () => Promise.resolve(status)
-  } as NonNullable<Partial<PreloadApi>['cli']>
+  } satisfies NonNullable<Partial<PreloadApi>['cli']>
 }
