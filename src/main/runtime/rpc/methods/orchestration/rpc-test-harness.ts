@@ -48,15 +48,16 @@ export function createOrchestrationRpcHarness() {
     databasePath = path
     db = new OrchestrationDb(path)
     dbOpen = true
-    runtime = new HarnessRuntime(store)
-    runtime.setOrchestrationDb(db)
-    vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
+    const current = new HarnessRuntime(store)
+    runtime = current
+    current.setOrchestrationDb(db)
+    vi.spyOn(current, 'getTerminalPaneKey').mockImplementation((handle) =>
       handle === 'term_coord' ? coordinatorPaneKey : null
     )
-    vi.spyOn(runtime, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
-      runtime.getTerminalPaneKey(handle)
+    vi.spyOn(current, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
+      current.getTerminalPaneKey(handle)
     )
-    vi.spyOn(runtime, 'getTerminalProcessIncarnation').mockImplementation((handle) =>
+    vi.spyOn(current, 'getTerminalProcessIncarnation').mockImplementation((handle) =>
       handle.startsWith('term_') ? `runtime_test:${handle}:1` : null
     )
     if (withBoundRun) {
@@ -143,7 +144,9 @@ export function createOrchestrationRpcHarness() {
   function reopenDatabase(): OrchestrationDb {
     db.close()
     db = new OrchestrationDb(databasePath)
-    runtime.setOrchestrationDb(db)
+    if (runtime) {
+      runtime.setOrchestrationDb(db)
+    }
     return db
   }
 
