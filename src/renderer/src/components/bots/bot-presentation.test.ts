@@ -3,20 +3,21 @@ import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { RuntimeRpcFailure } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { botCreateErrorMessage, botErrorMessage } from './bot-presentation'
 
-// The host's reply when a bot's Hermes is older than chats support (#46746).
+// The host's reply when a bot's agent build is older than chats support: the words system maps
+// hostUnsupported to one fixed phrase, so the version details ride along unused.
 const TOO_OLD_REPLY: RuntimeRpcFailure = {
   id: 'desktop-ipc',
   ok: false,
   error: {
     code: 'runtime_error',
-    message: 'Your Hermes CLI on this computer is 0.20.5. Chats need 0.23.0 or newer.',
+    message: 'Your DeepSeek Harness CLI on this computer is 0.20.5. Chats need 0.23.0 or newer.',
     data: {
       refusal: {
         code: 'structured_agent_session_unsupported',
         details: {
           reason: 'hostUnsupported',
           agentInstallation: {
-            agent: 'hermes',
+            agent: 'dsh',
             installedVersion: '0.20.5',
             minimumVersion: '0.23.0'
           }
@@ -50,7 +51,7 @@ describe('botErrorMessage', () => {
   it('names the agent release a refused bot chat needs', () => {
     const message = botErrorMessage(new RuntimeRpcCallError(TOO_OLD_REPLY))
 
-    expect(message).toContain('Hermes')
+    expect(message).toContain('DeepSeek Harness')
     expect(message).toContain('0.20.5')
     expect(message).toContain('0.23.0')
   })

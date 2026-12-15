@@ -57,9 +57,12 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
     kind: 'git' as const
   }
   const url = 'https://github.com/acme/web/pull/44'
+  // Git lists worktree paths with forward slashes on Windows; spell the stored ids the way the
+  // scan reports them so the stamp's lookup finds these rows.
+  const toGitPath = (value: string): string => value.replaceAll('\\', '/')
   const rows: Record<string, WorktreeMeta> = {
-    [`repo::${main}`]: meta('root'),
-    [`repo::${linked}`]: {
+    [`repo::${toGitPath(main)}`]: meta('root'),
+    [`repo::${toGitPath(linked)}`]: {
       ...meta('b2'),
       displayName: '',
       linkedItems: [{ provider: 'github', type: 'pr', number: 44, url }]
@@ -70,8 +73,14 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
       partialRuntimeStore({
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),
-        getAllWorktreeMeta: () => rows,
-        getWorktreeMeta: (id) => rows[id]
+        getAllWorktreeMeta: () => Object.values(rows),
+        getWorktreeMeta: (id) => rows[id.replaceAll('\\', '/')],
+        // The cold read stamps the repo worktree rows it resolved; this fake keeps them in memory.
+        setWorktreeMeta: (target, meta) => {
+          const key = target.id.replaceAll('\\', '/')
+          rows[key] = { ...rows[key], ...meta }
+          return rows[key]
+        }
       })
     )
 

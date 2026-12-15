@@ -4,6 +4,9 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import type * as agentCatalog from '@/lib/agent-catalog/agent-catalog'
+import type * as permissionSupport from '../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
+import type * as permissionChoice from '../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -49,6 +52,53 @@ vi.mock('@/runtime/native-chat/agent-catalogs/chat-provider-agents', () => ({
   managedRuntimeChatAgents: () => new Set<string>(),
   useHostStructuredAgentsVersion: () => 0
 }))
+
+// The scroll cap arms at the sixth row, and today's catalog carries only three chat agents;
+// a widened listing keeps the cap itself under test until the catalog grows past five again.
+vi.mock('@/lib/agent-catalog/agent-catalog', async (importOriginal) => {
+  const actual = await importOriginal<typeof agentCatalog>()
+  const widen = (id: string, label: string) => {
+    const base = actual.getAgentCatalog()[0]!
+    return { ...base, id: id as typeof base.id, label }
+  }
+  return {
+    ...actual,
+    getAgentCatalog: () => [
+      ...actual.getAgentCatalog(),
+      widen('codex', 'Codex'),
+      widen('claude', 'Claude'),
+      widen('antigravity', 'Antigravity')
+    ]
+  }
+})
+vi.mock(
+  '../../../../../shared/agent-launch/permissions/agent-chat-permission-support',
+  async (importOriginal) => {
+    const actual = await importOriginal<typeof permissionSupport>()
+    return {
+      ...actual,
+      agentChatPermissionModes: (agent: string) =>
+        agent === 'codex' || agent === 'claude' || agent === 'antigravity'
+          ? actual.agentChatPermissionModes('opencode')
+          : actual.agentChatPermissionModes(agent)
+    }
+  }
+)
+vi.mock(
+  '../../../../../shared/agent-launch/permissions/tui-agent-permission-choice',
+  async (importOriginal) => {
+    const actual = await importOriginal<typeof permissionChoice>()
+    return {
+      ...actual,
+      PERMISSION_CHOICE_AGENTS: [
+        ...actual.PERMISSION_CHOICE_AGENTS,
+        'codex',
+        'claude',
+        'antigravity'
+      ] as typeof actual.PERMISSION_CHOICE_AGENTS
+    }
+  }
+)
 
 const allCatalogAgents = getAgentCatalog().map((agent) => agent.id)
 chatProviderState.agents = allCatalogAgents

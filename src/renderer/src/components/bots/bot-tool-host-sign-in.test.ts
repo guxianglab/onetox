@@ -309,7 +309,7 @@ it('keeps the browser picker on a waiting desktop row during paste-back fallback
   expect(result.current.action?.choices).toEqual(['paired', 'regular'])
 })
 
-it('omits browser choices on Windows only for local Claude agent-CLI tools', () => {
+it('omits browser choices on a Windows desktop for an unowned local tool, whatever the agent', () => {
   expect(
     botToolSignInBrowserChoices('local', { owned: false, agent: 'opencode', windowsDesktop: true })
   ).toBeUndefined()
@@ -317,10 +317,10 @@ it('omits browser choices on Windows only for local Claude agent-CLI tools', () 
     botToolSignInBrowserChoices('local', { owned: false, agent: undefined, windowsDesktop: true })
   ).toBeUndefined()
   expect(
-    botToolSignInBrowserChoices('local', { owned: true, agent: 'opencode', windowsDesktop: true })
-  ).toEqual(['regular', 'local'])
-  expect(
     botToolSignInBrowserChoices('local', { owned: false, agent: 'opencode2', windowsDesktop: true })
+  ).toBeUndefined()
+  expect(
+    botToolSignInBrowserChoices('local', { owned: true, agent: 'opencode', windowsDesktop: true })
   ).toEqual(['regular', 'local'])
   expect(
     botToolSignInBrowserChoices('local', { owned: false, agent: 'opencode', windowsDesktop: false })

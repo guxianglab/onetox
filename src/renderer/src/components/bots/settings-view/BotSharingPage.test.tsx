@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
 import { BotSharedFromSchema } from '../../../../../shared/bots/bot-shared-from'
 import { BotSharesSchema } from '../../../../../shared/bots/bot-team-shares'
@@ -21,9 +22,13 @@ vi.mock('../team-share/bot-team-share-rpc', () => ({
   removeBotTeamShare,
   resendBotTeamShare
 }))
-vi.mock('@/lib/bot-host-orca-account', () => ({
-  useBotHostOrcaAccount: () => ({ state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo' })
-}))
+// The page reads the owner's signed-in Orca identity from the app store.
+useAppStore.setState({
+  orcaProfileAuthStatus: {
+    state: 'connected',
+    cloud: { email: 'jo@acme.co', displayName: 'Jo' }
+  }
+})
 vi.mock('@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog', () => ({
   useTeamSharingOffered: () => true
 }))

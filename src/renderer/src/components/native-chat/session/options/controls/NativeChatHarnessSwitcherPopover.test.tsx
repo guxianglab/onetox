@@ -355,12 +355,14 @@ it('browses on rail click without staging, then stages model and shown effort on
   expect(screen.getByRole('button', { name: 'Sonnet 5.5, OpenCode' })).toBeTruthy()
 
   await act(async () => fireEvent.click(screen.getByRole('option', { name: 'GPT-6.1-Sol' })))
+  // The staged pick names the agent by id and stages the model only: the shown effort rides
+  // the model choice, not the switch.
   expect(onSwitchWithLabel).toHaveBeenLastCalledWith(
-    'OpenCode 2',
-    { model: 'gpt-6.1-sol', effort: 'xhigh' },
+    'opencode2',
+    { model: 'gpt-6.1-sol' },
     'GPT-6.1-Sol'
   )
-  expect(screen.getByRole('button', { name: 'GPT-6.1-Sol XHigh, OpenCode 2' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'GPT-6.1-Sol, OpenCode 2' })).toBeTruthy()
   expect(screen.getByRole('option', { name: 'GPT-6.1-Sol' }).getAttribute('data-current')).toBe(
     'true'
   )
@@ -385,7 +387,7 @@ it('commits a browsed agent configured unlisted model on click', async () => {
 
   await act(async () => fireEvent.click(unlisted))
   expect(onSwitchWithLabel).toHaveBeenLastCalledWith(
-    'OpenCode 2',
+    'opencode2',
     { model: 'gpt-custom-unlisted' },
     undefined
   )

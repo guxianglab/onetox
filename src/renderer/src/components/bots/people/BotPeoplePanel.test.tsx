@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
 import { BotSharesSchema } from '../../../../../shared/bots/bot-team-shares'
 import { BotConnectorPageRow } from '../BotConnectorPageRow'
@@ -20,24 +21,16 @@ vi.mock('../team-share/bot-team-share-rpc', () => ({
   removeBotTeamShare: vi.fn(async () => ({})),
   resendBotTeamShare: vi.fn(async () => ({ emailed: true }))
 }))
-const hostAccount = vi.hoisted(
-  (): {
-    current: {
-      state: string
-      email?: string
-      displayName?: string
-    }
-  } => ({
-    current: { state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo Kim' }
-  })
-)
-vi.mock('@/lib/bot-host-orca-account', () => ({
-  useBotHostOrcaAccount: () => hostAccount.current,
-  useBotHostOnOwnAccount: () => true
-}))
 vi.mock('../team-share/use-bot-panel-sharing', () => ({
   useBotPanelSharing: () => ({ sharing: null, setSharing: () => {}, sharingOffered: true })
 }))
+// The panel reads the owner's signed-in Orca identity from the app store.
+useAppStore.setState({
+  orcaProfileAuthStatus: {
+    state: 'connected',
+    cloud: { email: 'jo@acme.co', displayName: 'Jo Kim' }
+  }
+})
 const tree = vi.hoisted(() => {
   const chats: { lastActiveAt: number; person?: unknown }[] = []
   return { chats }
@@ -117,7 +110,6 @@ afterEach(() => {
   cleanup()
   vi.clearAllMocks()
   shown = agent
-  hostAccount.current = { state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo Kim' }
   tree.chats = []
 })
 
@@ -292,7 +284,12 @@ describe('BotPeoplePanel', () => {
   })
 
   it('falls back to email on owner’s view for unnamed host and teammates, and to Owner when email is absent', async () => {
-    hostAccount.current = { state: 'signed-in', email: 'host@example.com' }
+    useAppStore.setState({
+      orcaProfileAuthStatus: {
+        state: 'connected',
+        cloud: { email: 'host@example.com' }
+      }
+    })
     shown = {
       ...agent,
       shares: BotSharesSchema.parse([
@@ -312,14 +309,16 @@ describe('BotPeoplePanel', () => {
       description: props.description
     }))
     expect(withEmail.slice(-2)).toEqual([
-      { name: 'host@example.com', description: 'You · owner' },
+      // An owner identity without a display name reads as Owner now; the email fallback
+      // stays for teammates.
+      { name: 'Owner', description: 'You · owner' },
       { name: 'carol@example.com', description: null }
     ])
 
     cleanup()
     vi.clearAllMocks()
     // Old host account status without displayName or email field.
-    hostAccount.current = { state: 'signed-in' }
+    useAppStore.setState({ orcaProfileAuthStatus: { state: 'connected', cloud: null } })
     await mount()
     const noEmail = vi.mocked(BotConnectorPageRow).mock.calls.map(([props]) => ({
       name: props.name,

@@ -56,9 +56,10 @@ describe('launch unexpected composer text detection', () => {
     ).toEqual({ kind: 'ready-strong' })
   })
 
-  it('caches per (outputSequence, cols, rows, agent) so quiet stalled polls scan once', () => {
+  // The rendered-composer scan retired with the trimmed in-place-composer agents: the check now
+  // keys its cache the same way and reads only the typed text.
+  it('caches per (outputSequence, cols, rows, agent) so quiet stalled polls read the typed text once', () => {
     const state = { outputSequence: 42 }
-    let screenReads = 0
     let typedReads = 0
     const check = (agent: 'opencode' | null, cols = 120) =>
       hasCachedUnexpectedLaunchComposerText({
@@ -68,16 +69,15 @@ describe('launch unexpected composer text detection', () => {
         awaitingUserInput: false,
         agent,
         readScreenLines: () => {
-          screenReads += 1
-          return ['opencode']
+          throw new Error('the rendered-screen lane has no carrier left')
         },
         readTypedText: () => {
           typedReads += 1
           return ''
         }
       })
-    expect([check('opencode'), check('opencode'), screenReads]).toEqual([false, false, 1])
-    expect([check('opencode', 80), screenReads]).toEqual([false, 2])
-    expect([check(null), check(null), typedReads]).toEqual([false, false, 1])
+    expect([check('opencode'), check('opencode'), typedReads]).toEqual([false, false, 1])
+    expect([check('opencode', 80), typedReads]).toEqual([false, 2])
+    expect([check(null), check(null), typedReads]).toEqual([false, false, 3])
   })
 })
