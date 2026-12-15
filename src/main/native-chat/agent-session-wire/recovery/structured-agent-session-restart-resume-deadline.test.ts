@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { MAX_TIMER_DELAY_MS } from '../../../../shared/concurrency/timer-delay'
-import { claudeProviderHandle } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { agentSessionProviderHandleRoot } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { AgentSessionResumeMarker } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
@@ -21,7 +21,10 @@ import {
 } from '../delivery/structured-agent-session-send-settlement'
 import { createStructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 import { ACP_LAUNCH_SPECS } from '../../../acp/launch/acp-launch-registry'
-import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
+import {
+  ACP_HANDLE_TRANSPORT,
+  acpStructuredAgentDefinition
+} from '../../../acp/session/acp-structured-agent-definitions'
 import { structuredAgentsDeclaringNothing } from '../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
 import { settledVerdict } from './structured-agent-session-continuation-verdict'
@@ -34,6 +37,27 @@ import {
 import type { StructuredAgentSessionRestartOfferSession } from './structured-agent-session-restart-offer-withdrawal'
 import { createStructuredAgentSessionRestartResume } from './structured-agent-session-restart-resume-host'
 import { structuredAgentSessionRestartResumeSurfaces } from './structured-agent-session-restart-resume-wiring'
+
+// The rig's identity chain matches the product's ACP lane: a neutral handle in the agent's own namespace, an
+// unmanaged OpenCode home, and 'legacy'-spelled journal item identities. Nothing here is Claude-typed.
+const opencode2ProviderHandle = (nativeId: string) => ({
+  transport: ACP_HANDLE_TRANSPORT,
+  agent: 'opencode2',
+  nativeId
+})
+const legacyItem = (sessionId: string, recordId: string) => ({
+  provider: 'legacy' as const,
+  agent: 'opencode2' as const,
+  sessionId,
+  recordId
+})
+const opencode2JournalIdentity = (sessionId: string, providerSessionId: string) => ({
+  sessionId,
+  workspaceId: WORKSPACE_ID,
+  hostId: 'local' as const,
+  agent: 'opencode2' as const,
+  providerHandle: opencode2ProviderHandle(providerSessionId)
+})
 
 const BASE_TIME = 1_800_000_000_000
 const WORKSPACE_ID = 'workspace-restart-deadline'
@@ -106,8 +130,8 @@ async function createRestartHarness(input: {
         workspaceId: WORKSPACE_ID,
         workspaceKind: 'git-worktree'
       },
-      provider: 'claude',
-      accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/home/dev/.claude' },
+      provider: 'opencode2',
+      accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
       expectedFence: null,
       spawnToken: `spawn-${index}`,
       claimKeyId: 'key-1',
@@ -137,7 +161,7 @@ async function createRestartHarness(input: {
       fence,
       link: {
         linkId: `link-${index}`,
-        handle: claudeProviderHandle(providerSessionId, null),
+        handle: opencode2ProviderHandle(providerSessionId),
         origin: 'created',
         mintedAtFence: fence,
         observedAt: now()
@@ -147,19 +171,13 @@ async function createRestartHarness(input: {
 
     const journal = await SqlAgentSessionJournal.open({
       database: journalDatabase,
-      identity: {
-        sessionId: spec.sessionId,
-        workspaceId: WORKSPACE_ID,
-        hostId: 'local',
-        agent: 'claude',
-        providerHandle: claudeProviderHandle(providerSessionId, null)
-      },
+      identity: opencode2JournalIdentity(spec.sessionId, providerSessionId),
       now
     })
     openJournals.push(journal)
 
     await journal.appendItem(
-      { provider: 'claude', sessionId: providerSessionId, uuid: `prompt-${spec.sessionId}` },
+      legacyItem(providerSessionId, `prompt-${spec.sessionId}`),
       { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'finish the build' }] },
       { fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -184,7 +202,9 @@ async function createRestartHarness(input: {
       work: { kind: 'turn', id: `turn-${spec.sessionId}` },
       recordedAt: now(),
       trigger: 'quit',
-      providerHandleRoot: `claude:${JSON.stringify(providerSessionId)}`,
+      providerHandleRoot: agentSessionProviderHandleRoot(
+        opencode2ProviderHandle(providerSessionId)
+      ),
       teardownId: 'teardown-1',
       latestUserItemId: null,
       journalCursor: journal.cursor()
@@ -268,11 +288,7 @@ async function createRestartHarness(input: {
                 return item.journal.resolveDispatch({
                   clientMessageId,
                   state: 'accepted',
-                  providerIdentity: {
-                    provider: 'claude',
-                    sessionId: `prov-${sessionId}`,
-                    uuid: `msg-${sessionId}`
-                  },
+                  providerIdentity: legacyItem(`prov-${sessionId}`, `msg-${sessionId}`),
                   fence: item.fence
                 })
               })
@@ -297,11 +313,7 @@ async function createRestartHarness(input: {
               .resolveDispatch({
                 clientMessageId,
                 state: 'accepted',
-                providerIdentity: {
-                  provider: 'claude',
-                  sessionId: `prov-${sessionId}`,
-                  uuid: `msg-${sessionId}`
-                },
+                providerIdentity: legacyItem(`prov-${sessionId}`, `msg-${sessionId}`),
                 fence: item.fence
               })
               .then(() => settlement.publish(sessionId, settlementJournal(sessionId)))
@@ -455,7 +467,7 @@ describe('restart resume bounded post-handover deadline invariants', () => {
     await stuckItem.journal.resolveDispatch({
       clientMessageId: stuckItem.clientMessageId!,
       state: 'accepted',
-      providerIdentity: { provider: 'claude', sessionId: 'prov-chat-stuck', uuid: 'late-stuck' },
+      providerIdentity: legacyItem('prov-chat-stuck', 'late-stuck'),
       fence: stuckItem.fence
     })
     expect(
@@ -477,13 +489,7 @@ describe('restart resume bounded post-handover deadline invariants', () => {
     const openChat = async (sessionId: string) => {
       const journal = await SqlAgentSessionJournal.open({
         database: journalDatabase,
-        identity: {
-          sessionId,
-          workspaceId: WORKSPACE_ID,
-          hostId: 'local',
-          agent: 'claude',
-          providerHandle: claudeProviderHandle(`prov-${sessionId}`, null)
-        },
+        identity: opencode2JournalIdentity(sessionId, `prov-${sessionId}`),
         now
       })
       openJournals.push(journal)
@@ -801,11 +807,10 @@ describe('restart resume bounded post-handover deadline invariants', () => {
       await delayedItem.journal.resolveDispatch({
         clientMessageId: delayedItem.clientMessageId!,
         state: 'accepted',
-        providerIdentity: {
-          provider: 'claude',
-          sessionId: 'prov-chat-pool-delayed-accept',
-          uuid: 'msg-chat-pool-delayed-accept'
-        },
+        providerIdentity: legacyItem(
+          'prov-chat-pool-delayed-accept',
+          'msg-chat-pool-delayed-accept'
+        ),
         fence: delayedItem.fence
       })
       pendingHarness.settlement.publish(
