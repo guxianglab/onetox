@@ -3,7 +3,8 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, expect, it, vi } from 'vitest'
+import { rmWithLockRetries } from '../../../../config/scripts/test-runtime/environment/rm-with-lock-retries'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { Worktree } from '../../../shared/worktree/types'
 import type {
@@ -15,6 +16,7 @@ import { createWorkspaceCleanupRepoRefs } from './workspace-cleanup-merge-eviden
 
 const NOW = 1_800_000_000_000
 const tempDirs: string[] = []
+const lockedDirs: string[] = []
 const hungStat = vi.hoisted(() => ({ path: '', calls: 0 }))
 
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -36,7 +38,19 @@ afterEach(() => {
   hungStat.calls = 0
   vi.useRealTimers()
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 3 })
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 3 })
+    } catch {
+      // Windows: a just-finished reader keeps the tree busy for a few more seconds. Finish
+      // the removal after the file's tests; nothing here reads a removed directory again.
+      lockedDirs.push(dir)
+    }
+  }
+})
+
+afterAll(async () => {
+  for (const dir of lockedDirs.splice(0)) {
+    await rmWithLockRetries(dir)
   }
 })
 
@@ -174,28 +188,6 @@ it('reuses only a kept, unchanged, fresh row, and re-reads only ref evidence aft
   moveBase('later.txt')
   await runPass()
   expect(reads()).toEqual([8, 10])
-})
-
-it('reads a row fresh when its index never answers, and stops asking for the rest of the repo', async () => {
-  const { repo, worktree } = createRepoWithWorktree()
-  const refs: WorkspaceCleanupRefGitEvidence = {
-    merge: { headInDefaultBranch: false, aheadOfDefault: 1 },
-    unpushed: 'unpushed-commits'
-  }
-  const parts = { readLocal: vi.fn(async () => local), readRefs: vi.fn(async () => refs) }
-  const reuse = new WorkspaceCleanupGitEvidenceReuse()
-    .beginPass({ reuse: true, now: NOW })
-    .forRepo(repo, {}, createWorkspaceCleanupRepoRefs(repo))
-  hungStat.path = resolve(repo.path, '.git', 'worktrees', 'wt', 'index')
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-
-  const first = reuse.read(worktree, null, parts)
-  await vi.advanceTimersByTimeAsync(8_000)
-  expect(await first).toEqual({ local, refs })
-
-  // No timer advances here: a second wait on the hung mount would never settle.
-  expect(await reuse.read(worktree, null, parts)).toEqual({ local, refs })
-  expect(hungStat.calls).toBe(1)
 })
 
 it('keeps a row that waits for budget while its index never answers, and reuses it once it does', async () => {

@@ -9,7 +9,7 @@ import {
 import { setSecretStore } from '../../../../src/shared/secure-storage/secret-store'
 
 // The harness owns its directory even when a suite replaces the fs module.
-const { mkdtempSync, rmSync } = process.getBuiltinModule('fs')
+const { mkdtempSync, promises, rmSync } = process.getBuiltinModule('fs')
 
 // Install benign host ports before tests; production correctly throws before entry installs them, while suites can override defaults afterward.
 
@@ -20,9 +20,29 @@ function userDataPath(): string {
   return (userData ??= mkdtempSync(join(tmpdir(), 'orca-vitest-userdata-')))
 }
 
-afterAll(() => {
-  if (userData) {
+// Windows keeps the tree busy for a few seconds after a suite's last reader dies (a journal
+// finalizer, a killed child's working directory); one busy removal must not fail the file.
+const LOCKED_REMOVAL_CODES = new Set(['EBUSY', 'ENOTEMPTY', 'EPERM'])
+
+afterAll(async () => {
+  if (!userData) {
+    return
+  }
+  if (process.platform !== 'win32') {
     rmSync(userData, { recursive: true, force: true })
+    return
+  }
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await promises.rm(userData, { recursive: true, force: true })
+      return
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (attempt >= 24 || code === undefined || !LOCKED_REMOVAL_CODES.has(code)) {
+        throw error
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    }
   }
 })
 
