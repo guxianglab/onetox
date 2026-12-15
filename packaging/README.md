@@ -65,4 +65,3 @@ authenticated file share, and publish through a controlled process.
 Related configuration knobs: `ONETOX_UPDATE_FEED_URL` (the feed address),
 `ONETOX_SELF_UPDATE_STARTUP_CHECK=1` (non-interactive check at startup: check, download, quit
 and install — used by the intranet update e2e and hands-off deployments).
-

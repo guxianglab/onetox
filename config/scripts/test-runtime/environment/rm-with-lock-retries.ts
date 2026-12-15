@@ -33,7 +33,7 @@ export async function rmWithLockRetries(
       await rm(path, { recursive: true, force })
       return
     } catch (error) {
-      // SAFETY: Bun/node reject unknown lock codes with a bare ErrnoException-shaped error.
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Bun/node reject unknown lock codes with a bare ErrnoException-shaped error.
       const code = (error as NodeJS.ErrnoException).code
       if (attempt >= ATTEMPTS || code === undefined || !RETRIED_CODES.has(code)) {
         throw error

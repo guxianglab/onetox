@@ -37,7 +37,7 @@ afterAll(async () => {
       await promises.rm(userData, { recursive: true, force: true })
       return
     } catch (error) {
-      // SAFETY: Bun/node reject unknown lock codes with a bare ErrnoException-shaped error.
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Bun/node reject unknown lock codes with a bare ErrnoException-shaped error.
       const code = (error as NodeJS.ErrnoException).code
       if (attempt >= 24 || code === undefined || !LOCKED_REMOVAL_CODES.has(code)) {
         throw error

@@ -104,7 +104,9 @@ function listUpdateProcesses() {
   // A failed query must not read as "settled"; report the installer as busy and let the
   // timeout surface the real problem.
   if (error || code !== 0) {
-    throw new Error(`Failed to query update processes (exit ${code}): ${stderr || stdout || error?.message}`)
+    throw new Error(
+      `Failed to query update processes (exit ${code}): ${stderr || stdout || error?.message}`
+    )
   }
   return parseUpdateProcesses(stdout)
 }
@@ -135,7 +137,9 @@ async function waitForInstallSettled(targetVersion, timeoutMs) {
     }
     const count = installDir ? fileCountUnder(installDir) : -1
     if (poll % 5 === 0 || (poll > 1 && count !== lastCount)) {
-      log(`settle poll ${poll}: version=${versionOk ? 'ok' : 'pending'} installerBusy=${busy} fileCount=${count}`)
+      log(
+        `settle poll ${poll}: version=${versionOk ? 'ok' : 'pending'} installerBusy=${busy} fileCount=${count}`
+      )
     }
     if (versionOk && !busy && count >= 0 && count === lastCount) {
       return exe
@@ -197,12 +201,16 @@ function assertNewerThan(newVersion, oldVersion) {
   for (let i = 0; i < 3; i++) {
     if (next[i] !== prev[i]) {
       if (next[i] < prev[i]) {
-        throw new Error(`--installer-new (${newVersion}) is older than --installer-old (${oldVersion})`)
+        throw new Error(
+          `--installer-new (${newVersion}) is older than --installer-old (${oldVersion})`
+        )
       }
       return
     }
   }
-  throw new Error(`--installer-new (${newVersion}) must differ from --installer-old (${oldVersion})`)
+  throw new Error(
+    `--installer-new (${newVersion}) must differ from --installer-old (${oldVersion})`
+  )
 }
 
 function readDirNames(dir) {
@@ -259,7 +267,9 @@ if (!manifestPath || !existsSync(manifestPath)) {
 // latest.yml is YAML — electron-builder's own manifest shape, never rewritten here.
 const manifest = parseYaml(readFileSync(manifestPath, 'utf8'))
 if (!manifest?.version || !manifest?.path || !manifest?.sha512) {
-  console.error('[intranet-update] latest.yml is missing version/path/sha512; not a valid update manifest')
+  console.error(
+    '[intranet-update] latest.yml is missing version/path/sha512; not a valid update manifest'
+  )
   process.exit(2)
 }
 if (normalizeVersion(manifest.version) !== newVersion) {
@@ -346,7 +356,9 @@ try {
     }
   }
   if (!exit.exited) {
-    throw new Error(`old app never exited within ${appExitTimeoutMs}ms; see ${stdoutPath} / ${stderrPath}`)
+    throw new Error(
+      `old app never exited within ${appExitTimeoutMs}ms; see ${stdoutPath} / ${stderrPath}`
+    )
   }
   assertStdout('update-available version=', 'the updater finding an update')
   assertStdout('update-downloaded version=', 'the updater completing the download')
@@ -368,7 +380,9 @@ try {
     throw new Error(`feed saw no latest.yml request: ${JSON.stringify(requestPaths)}`)
   }
   if (!sawRequest(`GET /${manifest.path}`)) {
-    throw new Error(`feed saw no installer request (${manifest.path}): ${JSON.stringify(requestPaths)}`)
+    throw new Error(
+      `feed saw no installer request (${manifest.path}): ${JSON.stringify(requestPaths)}`
+    )
   }
 
   // The installer relaunches the updated app itself with `--updated` (real profile, holds the
@@ -400,13 +414,19 @@ const rows = [
   ['old app exited', exit.exited ? `yes (exit ${exit.code})` : 'NO — killed by harness timeout'],
   ['old version', oldVersion ?? '(unparseable)'],
   ['expected version', newVersion],
-  ['installed version now', (() => {
-    const exe = locateInstalledExe()
-    return exe ? getInstalledAppVersion(exe) : '(none)'
-  })()],
-  ['stdout evidence', ['update-available version=', 'update-downloaded version=', 'quitting to install']
-    .map((needle) => `${stdoutText.includes(needle) ? 'PASS' : 'FAIL'} ${needle}`)
-    .join('; ')]
+  [
+    'installed version now',
+    (() => {
+      const exe = locateInstalledExe()
+      return exe ? getInstalledAppVersion(exe) : '(none)'
+    })()
+  ],
+  [
+    'stdout evidence',
+    ['update-available version=', 'update-downloaded version=', 'quitting to install']
+      .map((needle) => `${stdoutText.includes(needle) ? 'PASS' : 'FAIL'} ${needle}`)
+      .join('; ')
+  ]
 ]
 console.log('\n=== intranet self-update evidence ===')
 for (const [label, value] of rows) {
@@ -429,7 +449,9 @@ for (const dir of [userDataDir, userDataDirAfter]) {
 await server.close()
 if (!keepInstall && installedExePath) {
   try {
-    const uninstalled = silentUninstall(path.dirname(installedExePath), { allowDefaultLocation: true })
+    const uninstalled = silentUninstall(path.dirname(installedExePath), {
+      allowDefaultLocation: true
+    })
     log(`uninstalled: ${uninstalled}`)
   } catch (error) {
     log(`uninstall failed (left ${installedExePath}): ${error?.message ?? error}`)
@@ -445,5 +467,7 @@ if (failure) {
   console.error(`[intranet-update] FAIL: ${failure?.message ?? failure}`)
   process.exit(1)
 }
-log('PASS: the app checked the intranet feed, downloaded and installed the update, and the updated app boots')
+log(
+  'PASS: the app checked the intranet feed, downloaded and installed the update, and the updated app boots'
+)
 process.exit(0)

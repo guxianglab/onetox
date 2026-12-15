@@ -39,7 +39,9 @@ export function parseUpdateProcesses(stdout) {
   const processes = asArray(parsed?.processes ?? [])
   const installerBusy = processes.some(
     (proc) =>
-      String(proc?.name ?? '').toLowerCase().startsWith('orca-windows-setup') ||
+      String(proc?.name ?? '')
+        .toLowerCase()
+        .startsWith('orca-windows-setup') ||
       String(proc?.commandLine ?? '').includes('onetox-updater')
   )
   const updatedAppPids = processes
