@@ -14,6 +14,8 @@ import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../shared/orchestrat
 import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
 import { OrcaRuntimeService } from '../../../orca-runtime'
+import { closeBotsDbStores } from '../../../../bots/db-worker/bots-db-worker-entry'
+import { inProcessBotsDbWorkerClient } from '../../../../bots/bot-work-worker.test-fixture'
 
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import '../../../orchestration/db/contract-constants'
@@ -71,6 +73,15 @@ export type SessionCallerHarness = {
   close: () => void
 }
 
+// The real bots DB worker is a thread that stays alive for its 60s idle window holding its SQLite
+// handles under the per-file userData, so the harness's userData cleanup races it and loses (EBUSY).
+// The in-process client is the same protocol; `close` releases its stores with the rest.
+class HarnessRuntime extends OrcaRuntimeService {
+  protected override createBotsDbWorkerClient() {
+    return inProcessBotsDbWorkerClient()
+  }
+}
+
 export function createSessionCallerHarness(
   hostRef: SessionHostRef,
   getVisibleSessionTabIndex: () => { present: boolean; sessionIds: string[] } = () => ({
@@ -79,7 +90,7 @@ export function createSessionCallerHarness(
   })
 ): SessionCallerHarness {
   const db = new OrchestrationDb(':memory:')
-  const runtime = new OrcaRuntimeService()
+  const runtime = new HarnessRuntime()
   runtime.setOrchestrationDb(db)
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue()
   vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
@@ -169,6 +180,7 @@ export function createSessionCallerHarness(
       hostRef.current = null
       structuredWorkerIdentities.clear()
       db.close()
+      closeBotsDbStores()
     }
   }
 }

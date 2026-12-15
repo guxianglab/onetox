@@ -1,4 +1,4 @@
-import { vi } from 'vitest'
+import { afterAll, vi } from 'vitest'
 import { ORCHESTRATION_METHODS } from './orchestration'
 import { isStreamingMethod, eraseRpcMethods, type RpcContext, type RpcMethod } from '../../core'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
@@ -7,6 +7,9 @@ import '../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../orchestration/db/dispatch-row-writer'
 import '../../../orchestration/db/attempt-outcome-projection'
 import { OrcaRuntimeService } from '../../../orca-runtime'
+import { stopStructuredAgentSessionRuntime } from '../../../agent-session/installation/structured-agent-session-runtime'
+import { closeTestJournalHostDatabases } from '../../../../native-chat/agent-session-journal/store-lifecycle/journal-host-database-test-support'
+import { closeBotsDbStores } from '../../../../bots/db-worker/bots-db-worker-entry'
 
 export const COORDINATOR_PANE_KEY = 'tab_coord:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 
@@ -17,11 +20,21 @@ export type OrchestrationRpcState = {
   activeRunId: string | undefined
 }
 
+/** As its process exiting would: close the orchestration database this runtime holds, naming it. */
+class HarnessRuntime extends OrcaRuntimeService {
+  closeOrchestrationDb(): OrchestrationDb | null {
+    const database = this._orchestrationDb
+    database?.close()
+    this._orchestrationDb = null
+    return database
+  }
+}
+
 /** Per-file instance of the shared orchestration RPC fixture: in-memory DB, spied runtime, run scoping. */
 export function createOrchestrationRpcHarness() {
   let db: OrchestrationDb
   let dbOpen = false
-  let runtime: OrcaRuntimeService
+  let runtime: HarnessRuntime | undefined
   let activeRunId: string | undefined
   let databasePath = ':memory:'
 
@@ -35,7 +48,7 @@ export function createOrchestrationRpcHarness() {
     databasePath = path
     db = new OrchestrationDb(path)
     dbOpen = true
-    runtime = new OrcaRuntimeService(store)
+    runtime = new HarnessRuntime(store)
     runtime.setOrchestrationDb(db)
     vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
       handle === 'term_coord' ? coordinatorPaneKey : null
@@ -64,15 +77,34 @@ export function createOrchestrationRpcHarness() {
     return { db, runtime, ctx: { runtime }, activeRunId }
   }
 
+  let pending: Promise<void> | null = null
+
+  // Mail paths can open the worker's journal and the runtime's own databases under the per-file
+  // userData; Windows keeps the files locked until every connection closes, so release them the
+  // way the process would at exit. Some suites call cleanup without awaiting it, so the file's
+  // afterAll holds the release instead of racing the harness's own database close.
   function cleanup(): void {
-    if (!dbOpen) {
-      return
-    }
-    const currentDb = db
-    // Parser-only tests skip setup; cleanup must not reuse the previous test's closed DB.
+    // Snapshot this test's instances: release runs asynchronously and setup() has often already
+    // bound the next test's database and runtime by the time its later steps run.
+    const closingRuntime = runtime
+    runtime = undefined
+    const closingDb = dbOpen ? db : null
     dbOpen = false
-    currentDb.close()
+    pending = (async () => {
+      await stopStructuredAgentSessionRuntime()
+      await closeTestJournalHostDatabases()
+      const closedByRuntime = closingRuntime?.closeOrchestrationDb() ?? null
+      closeBotsDbStores()
+      if (closingDb && closingDb !== closedByRuntime) {
+        closingDb.close()
+      }
+    })()
   }
+
+  afterAll(async () => {
+    await pending
+    pending = null
+  })
 
   function findMethod(name: string): RpcMethod {
     const method = eraseRpcMethods(ORCHESTRATION_METHODS).find((m) => m.name === name)
