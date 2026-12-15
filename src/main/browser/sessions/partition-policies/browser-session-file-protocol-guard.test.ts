@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
+import { canCreateSymlinks } from '../../../../../config/scripts/test-runtime/environment/can-create-symlinks'
 import { isAllowedBrowserFileRequest } from './browser-session-file-protocol-guard'
 
 let tempRoot: string | null = null
@@ -15,118 +16,127 @@ afterEach(async () => {
 })
 
 describe('browser-session-file-protocol-guard', () => {
-  it('allows direct top-level file navigations and same-directory subresources while blocking cross-directory reads, symlinks, and fetch/XHR', async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), 'orca-file-guard-'))
-    const previewDir = join(tempRoot, 'preview')
-    const nestedDir = join(previewDir, 'assets')
-    const secretDir = join(tempRoot, 'secret')
-    await Promise.all([
-      mkdir(nestedDir, { recursive: true }),
-      mkdir(secretDir, { recursive: true })
-    ])
+  // The cross-directory escaping leg rides a symlink, which needs a privilege this Windows host
+  // may not grant; the case would die on the symlink call before reaching any assertion.
+  it.skipIf(!canCreateSymlinks())(
+    'allows direct top-level file navigations and same-directory subresources while blocking cross-directory reads, symlinks, and fetch/XHR',
+    async () => {
+      tempRoot = await mkdtemp(join(tmpdir(), 'orca-file-guard-'))
+      const previewDir = join(tempRoot, 'preview')
+      const nestedDir = join(previewDir, 'assets')
+      const secretDir = join(tempRoot, 'secret')
+      await Promise.all([
+        mkdir(nestedDir, { recursive: true }),
+        mkdir(secretDir, { recursive: true })
+      ])
 
-    const indexPath = join(previewDir, 'index.html')
-    const stylePath = join(nestedDir, 'style.css')
-    const secretPath = join(secretDir, 'id_ed25519')
-    const escapingSymlinkPath = join(previewDir, 'leak.css')
+      const indexPath = join(previewDir, 'index.html')
+      const stylePath = join(nestedDir, 'style.css')
+      const secretPath = join(secretDir, 'id_ed25519')
+      const escapingSymlinkPath = join(previewDir, 'leak.css')
 
-    await Promise.all([
-      writeFile(indexPath, '<html></html>'),
-      writeFile(stylePath, 'body {}'),
-      writeFile(secretPath, 'PRIVATE KEY')
-    ])
-    await symlink(secretPath, escapingSymlinkPath)
+      await Promise.all([
+        writeFile(indexPath, '<html></html>'),
+        writeFile(stylePath, 'body {}'),
+        writeFile(secretPath, 'PRIVATE KEY')
+      ])
+      await symlink(secretPath, escapingSymlinkPath)
 
-    const indexUrl = pathToFileURL(indexPath).href
-    const styleUrl = pathToFileURL(stylePath).href
-    const secretUrl = pathToFileURL(secretPath).href
-    const escapingSymlinkUrl = pathToFileURL(escapingSymlinkPath).href
+      const indexUrl = pathToFileURL(indexPath).href
+      const styleUrl = pathToFileURL(stylePath).href
+      const secretUrl = pathToFileURL(secretPath).href
+      const escapingSymlinkUrl = pathToFileURL(escapingSymlinkPath).href
 
-    // Top-level file:// loads are decided by who started them, not by the URL the tab still shows.
-    const mainFrame = (url: string, pageUrl: string, initiatorOrigin?: string): Promise<boolean> =>
-      isAllowedBrowserFileRequest({ url, resourceType: 'mainFrame', pageUrl, initiatorOrigin })
-    // Orca or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
-    expect(await mainFrame(indexUrl, '')).toBe(true)
-    expect(await mainFrame(indexUrl, 'http://localhost:3000/')).toBe(true)
-    expect(await mainFrame(secretUrl, 'http://localhost:3000/')).toBe(true)
-    // A file page may move its top frame only within its own folder.
-    expect(await mainFrame(styleUrl, indexUrl, 'file://')).toBe(true)
-    expect(await mainFrame(secretUrl, indexUrl, 'file://')).toBe(false)
-    expect(await mainFrame(escapingSymlinkUrl, indexUrl, 'file://')).toBe(false)
-    // A file initiator without a committed file page (e.g. an about:blank popup) gets nothing.
-    for (const pageUrl of ['', 'about:blank', 'https://evil.example/']) {
-      expect(await mainFrame(styleUrl, pageUrl, 'file://')).toBe(false)
+      // Top-level file:// loads are decided by who started them, not by the URL the tab still shows.
+      const mainFrame = (
+        url: string,
+        pageUrl: string,
+        initiatorOrigin?: string
+      ): Promise<boolean> =>
+        isAllowedBrowserFileRequest({ url, resourceType: 'mainFrame', pageUrl, initiatorOrigin })
+      // Orca or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
+      expect(await mainFrame(indexUrl, '')).toBe(true)
+      expect(await mainFrame(indexUrl, 'http://localhost:3000/')).toBe(true)
+      expect(await mainFrame(secretUrl, 'http://localhost:3000/')).toBe(true)
+      // A file page may move its top frame only within its own folder.
+      expect(await mainFrame(styleUrl, indexUrl, 'file://')).toBe(true)
+      expect(await mainFrame(secretUrl, indexUrl, 'file://')).toBe(false)
+      expect(await mainFrame(escapingSymlinkUrl, indexUrl, 'file://')).toBe(false)
+      // A file initiator without a committed file page (e.g. an about:blank popup) gets nothing.
+      for (const pageUrl of ['', 'about:blank', 'https://evil.example/']) {
+        expect(await mainFrame(styleUrl, pageUrl, 'file://')).toBe(false)
+      }
+      // Web, opaque and extension initiators are blocked, as is an http redirect (the initiator survives it).
+      for (const initiator of [
+        '',
+        'null',
+        'https://evil.example',
+        'chrome-extension://abcdefghijklmnop',
+        'file://evil.example',
+        'FILE://'
+      ]) {
+        expect(await mainFrame(indexUrl, '', initiator)).toBe(false)
+        expect(await mainFrame(indexUrl, indexUrl, initiator)).toBe(false)
+      }
+
+      // Same-directory subresources (CSS, JS, images) are allowed.
+      expect(
+        await isAllowedBrowserFileRequest({
+          url: styleUrl,
+          resourceType: 'stylesheet',
+          pageUrl: indexUrl
+        })
+      ).toBe(true)
+
+      // Programmatic fetch/XHR on file:// is blocked even for same-directory files.
+      expect(
+        await isAllowedBrowserFileRequest({
+          url: styleUrl,
+          resourceType: 'xhr',
+          pageUrl: indexUrl
+        })
+      ).toBe(false)
+      expect(
+        await isAllowedBrowserFileRequest({
+          url: secretUrl,
+          resourceType: 'xhr',
+          pageUrl: indexUrl
+        })
+      ).toBe(false)
+
+      // Cross-directory subresources/iframes and escaping symlinks are blocked.
+      expect(
+        await isAllowedBrowserFileRequest({
+          url: secretUrl,
+          resourceType: 'subFrame',
+          pageUrl: indexUrl
+        })
+      ).toBe(false)
+      expect(
+        await isAllowedBrowserFileRequest({
+          url: escapingSymlinkUrl,
+          resourceType: 'stylesheet',
+          pageUrl: indexUrl
+        })
+      ).toBe(false)
+
+      // Web origins and pages without a file:// URL cannot load file:// subresources.
+      expect(
+        await isAllowedBrowserFileRequest({
+          url: styleUrl,
+          resourceType: 'stylesheet',
+          pageUrl: 'https://evil.example/'
+        })
+      ).toBe(false)
+      expect(
+        await isAllowedBrowserFileRequest({
+          url: styleUrl,
+          resourceType: 'stylesheet',
+          pageUrl: ''
+        })
+      ).toBe(false)
     }
-    // Web, opaque and extension initiators are blocked, as is an http redirect (the initiator survives it).
-    for (const initiator of [
-      '',
-      'null',
-      'https://evil.example',
-      'chrome-extension://abcdefghijklmnop',
-      'file://evil.example',
-      'FILE://'
-    ]) {
-      expect(await mainFrame(indexUrl, '', initiator)).toBe(false)
-      expect(await mainFrame(indexUrl, indexUrl, initiator)).toBe(false)
-    }
-
-    // Same-directory subresources (CSS, JS, images) are allowed.
-    expect(
-      await isAllowedBrowserFileRequest({
-        url: styleUrl,
-        resourceType: 'stylesheet',
-        pageUrl: indexUrl
-      })
-    ).toBe(true)
-
-    // Programmatic fetch/XHR on file:// is blocked even for same-directory files.
-    expect(
-      await isAllowedBrowserFileRequest({
-        url: styleUrl,
-        resourceType: 'xhr',
-        pageUrl: indexUrl
-      })
-    ).toBe(false)
-    expect(
-      await isAllowedBrowserFileRequest({
-        url: secretUrl,
-        resourceType: 'xhr',
-        pageUrl: indexUrl
-      })
-    ).toBe(false)
-
-    // Cross-directory subresources/iframes and escaping symlinks are blocked.
-    expect(
-      await isAllowedBrowserFileRequest({
-        url: secretUrl,
-        resourceType: 'subFrame',
-        pageUrl: indexUrl
-      })
-    ).toBe(false)
-    expect(
-      await isAllowedBrowserFileRequest({
-        url: escapingSymlinkUrl,
-        resourceType: 'stylesheet',
-        pageUrl: indexUrl
-      })
-    ).toBe(false)
-
-    // Web origins and pages without a file:// URL cannot load file:// subresources.
-    expect(
-      await isAllowedBrowserFileRequest({
-        url: styleUrl,
-        resourceType: 'stylesheet',
-        pageUrl: 'https://evil.example/'
-      })
-    ).toBe(false)
-    expect(
-      await isAllowedBrowserFileRequest({
-        url: styleUrl,
-        resourceType: 'stylesheet',
-        pageUrl: ''
-      })
-    ).toBe(false)
-  })
+  )
 
   it('scopes a directory page to that directory and allows names that start with two dots', async () => {
     tempRoot = await mkdtemp(join(tmpdir(), 'orca-file-guard-'))

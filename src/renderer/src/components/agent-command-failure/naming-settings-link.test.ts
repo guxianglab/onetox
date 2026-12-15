@@ -104,7 +104,9 @@ function changedParams(withRepo: GenerationRead, withoutRepo: GenerationRead): s
 describe('branchNamingSettingsTarget agrees with branch-name generation', () => {
   const repoModelPick = repo({
     sourceControlAi: {
-      modelOverridesByOperation: { branchName: { selectedModelByAgent: { opencode: 'haiku' } } }
+      modelOverridesByOperation: {
+        branchName: { selectedModelByAgent: { opencode: 'opencode/gpt-5.4-mini' } }
+      }
     }
   })
   const repoCommand = repo({ sourceControlAi: { customAgentCommand: 'repo-namer {prompt}' } })
