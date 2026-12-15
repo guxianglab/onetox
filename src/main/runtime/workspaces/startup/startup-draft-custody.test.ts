@@ -101,7 +101,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'echo should-not-run'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
@@ -126,7 +126,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'echo should-not-run'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
@@ -147,7 +147,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'echo timed-out'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(5000)
     await flushMicrotasks()
 
@@ -166,7 +166,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'echo no-reader'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
@@ -187,7 +187,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'draft'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
@@ -228,7 +228,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'echo stale-ssh-cache'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
@@ -248,7 +248,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'fix the bug'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
@@ -268,7 +268,7 @@ describe('pasteStartupDraftInCustody hook-added Enter guard', () => {
       content: 'draft only'
     })
 
-    emitData('\x1b[?2004h')
+    emitData('\x1b[?2004h\x1b[?25h')
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
 
