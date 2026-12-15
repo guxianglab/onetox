@@ -26,7 +26,7 @@ import { toHostSessionPaneKey } from '../../../../shared/workspace-layout/termin
 import { activityMarkSeedKey } from '../../../../shared/agent-status/activity-marks/activity-mark-seeds'
 import { provideQueuedWebReadCheck } from '@/store/slices/ui/activity-mark-write-rebase'
 import { requireActiveEnvironmentOrNull } from '@/web/runtime/client/web-runtime-session'
-import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { parseRoutableExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getAgentPaneExecutionHost } from '@/store/slices/agent-status/pane-authority/agent-pane-execution-host'
 
 // Auto-acks land in bursts as focus moves; one send per host covers the burst.
@@ -60,7 +60,9 @@ export function activityMarkHostOfPane(state: AppState, paneKey: string): string
     return null
   }
   // Chat rows and hosted terminals may carry no connection id; the pane's owner names their host.
-  const owner = parseExecutionHostId(getAgentPaneExecutionHost(state, paneKey, entry))
+  // The unresolved-owner sentinel parses with runtime spelling but owns no environment: a row it
+  // names (a legacy connection id this build cannot resolve) falls back to its connection id.
+  const owner = parseRoutableExecutionHostId(getAgentPaneExecutionHost(state, paneKey, entry))
   const environmentId = owner?.kind === 'runtime' ? owner.environmentId : entry.connectionId
   return environmentId && readRuntimeStatuses().has(environmentId) ? environmentId : null
 }
