@@ -100,8 +100,7 @@ export function createTabsSessionActions(
       const hydrated = buildHydratedTabState(
         session,
         validWorktreeIds,
-        undefined,
-        new Set(options?.wslMovedChatWorkspaceKeys)
+        undefined
       )
       if (!options?.replaceWorkspaceKeys) {
         // Cold path: a full session hydration rebuilds every workspace's tab state.

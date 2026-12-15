@@ -16,19 +16,12 @@ const ubuntuRuntime: PublicKnownRuntimeEnvironment = {
   lastUsedAt: null,
   runtimeId: null,
   preferredEndpointId: 'default',
-  endpoints: [],
-  orcadDeployment: {
-    kind: 'wsl',
-    distro: 'Ubuntu-24.04',
-    localPort: 4100,
-    remotePort: 4200
-  }
+  endpoints: []
 }
 
 const multiHostStore = {
   settings: {
-    ...getDefaultSettings('/Users/alice/orca'),
-    experimentalWslHosts: true
+    ...getDefaultSettings('/Users/alice/orca')
   },
   hostLabelOverrides: new Map([['local', 'Local Mac']] as const),
   runtimeEnvironments: [ubuntuRuntime],
@@ -89,7 +82,7 @@ const composerHosts: ProjectHostSetupOption[] = [
     repoId: 'orca-ubuntu',
     hostId: 'runtime:wsl-ubuntu',
     label: 'Ubuntu-24.04',
-    detail: 'WSL',
+    detail: 'Remote',
     path: '/home/alice/orca'
   }
 ]

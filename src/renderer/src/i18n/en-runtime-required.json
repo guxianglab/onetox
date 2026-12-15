@@ -381,8 +381,6 @@
           "checks": {
             "panel": {
               "content": {
-                "commitsBehind_one": "{{count}} commit behind",
-                "commitsBehind_other": "{{count}} commits behind",
                 "failingChecks_one": "{{count}} failing check",
                 "failingChecks_other": "{{count}} failing checks",
                 "failingCount_one": "{{count}} failing",
@@ -1225,11 +1223,7 @@
       "terminalDidNotStart": "The agent's terminal did not start within {{seconds}} s.",
       "unevaluableSchedule": "Orca could not evaluate this automation and skipped the occurrence.",
       "watchTimedOut": "Orca stopped watching this run after 6h without a completion signal.",
-      "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Orca cannot tell which one to run it on.",
-      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca.",
-      "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
-      "wslMoveInProgress": "This automation's project is moving to its WSL host, so Orca skipped this run. Runs resume when the move finishes.",
-      "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Orca no longer runs this local copy."
+      "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Orca cannot tell which one to run it on."
     }
   },
   "bots": {

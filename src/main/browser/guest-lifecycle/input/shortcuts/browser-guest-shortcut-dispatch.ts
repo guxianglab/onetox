@@ -16,7 +16,6 @@ import {
 } from './browser-guest-tab-shortcut'
 import { textInputOwnsComposition } from '../../../../../shared/keybindings/text-input-shortcut-policy'
 
-export type ShouldForwardDictationShortcut = () => boolean
 export type IsMobileEmulatorEnabled = () => boolean
 export type GuestShortcutInput = WindowShortcutInput & {
   isAutoRepeat?: boolean
@@ -29,7 +28,6 @@ export type GuestShortcutForwardContext = {
   browserTabId: string
   resolveRenderer: ResolveRenderer
   isLocalRenderer?: (renderer: Electron.WebContents) => boolean
-  shouldForwardDictationShortcut?: ShouldForwardDictationShortcut
   isMobileEmulatorEnabled?: IsMobileEmulatorEnabled
   getKeybindings?: () => KeybindingOverrides | undefined
   /** Read per key; absent = the floating chords stay with the page. */
@@ -56,7 +54,6 @@ export function forwardGuestShortcutInput(
     browserTabId,
     resolveRenderer,
     isLocalRenderer,
-    shouldForwardDictationShortcut,
     isMobileEmulatorEnabled,
     getKeybindings,
     resolveWorktreeId,
@@ -65,11 +62,6 @@ export function forwardGuestShortcutInput(
   } = ctx
   const page = ctx.browserPage !== false
   const keybindings = getKeybindings?.()
-  // An IME composition keeps the key, as in the main window.
-  const forwardsDictation =
-    action?.type === 'dictationKeyDown' &&
-    !textInputOwnsComposition(input) &&
-    shouldForwardDictationShortcut?.() === true
   // Why: Ctrl+Alt can be AltGr on Windows/Linux; leave those chords with the page.
   const mayBeAltGraph =
     process.platform !== 'darwin' && hasModifier(input, 'control') && hasModifier(input, 'alt')
@@ -99,7 +91,6 @@ export function forwardGuestShortcutInput(
   }
   if (input.isAutoRepeat) {
     if (
-      forwardsDictation ||
       matchesPlugins ||
       action?.type === 'toggleLeftSidebar' ||
       // Why: Orca claims a held tab or worktree chord on every repeat but acts once, so repeats never reach the page.
@@ -246,11 +237,6 @@ export function forwardGuestShortcutInput(
     } else {
       renderer.send('ui:jumpToTabIndex', action.index)
     }
-  } else if (action?.type === 'dictationKeyDown') {
-    if (!forwardsDictation) {
-      return false
-    }
-    renderer.send('ui:dictationKeyDown')
   } else if (
     matchesPlugins ||
     matchesGuestTabShortcut(

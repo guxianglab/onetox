@@ -1,10 +1,8 @@
 import * as core0 from './runtime-environment-store-operations'
 import * as core1 from './runtime-environment-managed-orcad-operations'
 import * as core2 from './runtime-environment-ssh-access-operations'
-import * as core3 from './runtime-environment-wsl-host-operations'
 import * as core4 from './runtime-environment-resume-pairing-operations'
 import * as core5 from './runtime-environment-store-records'
-import * as core6 from './wsl-host-deployment-store'
 import type {
   EnvironmentStoreCommand,
   EnvironmentStoreSuccess
@@ -98,31 +96,6 @@ export function executeEnvironmentStoreCommand(
         operation: command.operation,
         value: core2.cancelRuntimeEnvironmentSshAccessLink(...command.args)
       }
-    case 'findWslHostDeployment':
-      return { operation: command.operation, value: core3.findWslHostDeployment(...command.args) }
-    case 'addWslHostEnvironment':
-      return { operation: command.operation, value: core3.addWslHostEnvironment(...command.args) }
-    case 'refreshWslHostPairing':
-      return { operation: command.operation, value: core3.refreshWslHostPairing(...command.args) }
-    case 'reconcileWslHostBridgePorts':
-      return {
-        operation: command.operation,
-        value: core3.reconcileWslHostBridgePorts(...command.args)
-      }
-    case 'setWslHostPendingStop':
-      return { operation: command.operation, value: core3.setWslHostPendingStop(...command.args) }
-    case 'setWslHostConnectOnLaunch':
-      return {
-        operation: command.operation,
-        value: core3.setWslHostConnectOnLaunch(...command.args)
-      }
-    case 'setWslHostDistroId':
-      return { operation: command.operation, value: core3.setWslHostDistroId(...command.args) }
-    case 'removeWslHostEnvironment':
-      return {
-        operation: command.operation,
-        value: core3.removeWslHostEnvironment(...command.args)
-      }
     case 'refreshEnvironmentFromResumePairingCode':
       return {
         operation: command.operation,
@@ -133,7 +106,5 @@ export function executeEnvironmentStoreCommand(
         operation: command.operation,
         value: core5.readEnvironmentStoreRecords(...command.args)
       }
-    case 'readWslHostDeployments':
-      return { operation: command.operation, value: core6.readWslHostDeployments(...command.args) }
   }
 }

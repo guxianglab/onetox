@@ -4,10 +4,6 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   noDispatchHost: 'No Orca window was available to launch the automation.',
   unevaluableSchedule: 'Orca could not evaluate this automation and skipped the occurrence.',
   noRunnableHost: 'This automation has no host to run on.',
-  wslMoveInProgress:
-    "This automation's project is moving to its WSL host, so Orca skipped this run. Runs resume when the move finishes.",
-  wslMoveOwnedByHost:
-    "This automation's project now runs on its WSL host, which runs this automation there. Orca no longer runs this local copy.",
   managedHostServer: 'Needs migration to {{host}}',
   missedGraceWindow: 'This run was past its missed-run grace window when Orca next checked.',
   targetMissing:
@@ -36,10 +32,6 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   agentInterrupted: 'The agent was interrupted before it finished this run.',
   watchTimedOut: 'Orca stopped watching this run after 6h without a completion signal.',
   runCancelled: 'Cancelled before Orca saw it finish.',
-  wslDistroStopped:
-    'The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.',
-  wslBridgeOffline:
-    'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca.',
   botsOff: 'Bots are turned off in Settings, so Orca skipped this run.',
   botsOffByTeam: 'Bots are turned off by your team, so Orca skipped this run.',
   botMissing: 'The bot this automation runs as no longer exists.',
@@ -74,8 +66,6 @@ export function automationRunFailure(
   errorCode: Exclude<
     AutomationRunFailureCode,
     | 'projectSetupNotReady'
-    | 'wslDistroStopped'
-    | 'wslBridgeOffline'
     | 'managedHostServer'
     | 'botPaused'
     | AutomationLaunchStepTimeoutCode
@@ -84,10 +74,6 @@ export function automationRunFailure(
 export function automationRunFailure(
   errorCode: 'projectSetupNotReady',
   params: { setupState: string }
-): AutomationRunFailure
-export function automationRunFailure(
-  errorCode: 'wslDistroStopped' | 'wslBridgeOffline',
-  params: { distro: string }
 ): AutomationRunFailure
 export function automationRunFailure(
   errorCode: 'managedHostServer',

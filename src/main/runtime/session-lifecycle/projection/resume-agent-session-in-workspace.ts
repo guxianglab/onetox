@@ -16,7 +16,6 @@ import { deterministicAgentSessionUuid } from '../../terminal/launch/runtime-age
 import { isUnclaimedRunningSleepRecord } from './sleep-record-pane-claim'
 import type { ResumedAgentSession } from './agent-session-resume-claims'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
-import { WslHostWindowsOnlyAgentError } from '../../terminal/launch/wsl-host-agent-terminal-launch'
 
 export type AgentSessionResumeRefusal =
   | 'window_owns_wake'
@@ -149,18 +148,10 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       return refuse('held_elsewhere')
     }
     const record = records[0]
-    let resume
-    try {
-      resume = this.resolveMobileSessionResumeCommand(workspace, {
-        ...session,
-        launchConfig: request.launchConfig ?? record?.launchConfig
-      })
-    } catch (error) {
-      if (error instanceof WslHostWindowsOnlyAgentError) {
-        return { ok: false, reason: 'windows_only_cli', message: error.message }
-      }
-      throw error
-    }
+    const resume = this.resolveMobileSessionResumeCommand(workspace, {
+      ...session,
+      launchConfig: request.launchConfig ?? record?.launchConfig
+    })
     if (!resume) {
       return refuse('no_resume_command')
     }

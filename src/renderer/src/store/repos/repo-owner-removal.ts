@@ -12,6 +12,6 @@ export async function removeRepoOnOwner(
     await window.api.repos.removeForHost({ repoId: projectId, hostId: ownerHostId })
     return
   }
-  // The user's removal may wake an idle-stopped WSL host (#46567).
+  // The user's removal may wake an idle-stopped host (#46567).
   await callRuntimeRpc(target, 'repo.rm', { repo: projectId }, { timeoutMs: 15_000, wake: true })
 }

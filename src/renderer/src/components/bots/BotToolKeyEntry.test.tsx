@@ -61,7 +61,6 @@ it('includes a key-missing tool in Needs you before any problems check runs', ()
       larkNeedsOwner: () => false,
       tools: { own: [KEY_MISSING_TOOL, WORKING_TOOL], problems: {} },
       words: {
-        webhooks: 'Webhooks',
         titleSeparator: ' · '
       }
     }

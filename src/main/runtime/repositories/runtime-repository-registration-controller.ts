@@ -17,7 +17,6 @@ import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { runtimePathsEqual } from '../workspaces/catalog/runtime-worktree-path-identity'
 import { runtimeRepoIsRegistrationCandidate } from '../workspaces/catalog/runtime-worktree-selection'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
-import type { WslHostWindowsDriveRefusal } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import { getDefaultCreateProjectParent } from './default-create-project-parent'
 
 type RuntimeRepositoryRegistrationDependencies = {
@@ -35,7 +34,7 @@ export class RuntimeRepositoryRegistrationController {
     kind: 'git' | 'folder' = 'git',
     executionHostId?: ExecutionHostId | null,
     displayName?: string,
-    options?: { preserveExistingKind?: boolean; allowWindowsDrive?: boolean }
+    options?: { preserveExistingKind?: boolean }
   ): Promise<Repo> {
     const store = this.requireStore()
     if (!isAbsolute(path)) {
@@ -159,9 +158,7 @@ export class RuntimeRepositoryRegistrationController {
     parentPath: string,
     name: string,
     kind: 'git' | 'folder' = 'git'
-  ): Promise<
-    { repo: Repo } | (RepoCreateFailure & { windowsDriveRefusal?: WslHostWindowsDriveRefusal })
-  > {
+  ): Promise<{ repo: Repo } | RepoCreateFailure> {
     const store = this.requireStore()
     const { repoCreateFailure } =
       await import('../../../shared/repository/creation/repo-create-failure-copy')

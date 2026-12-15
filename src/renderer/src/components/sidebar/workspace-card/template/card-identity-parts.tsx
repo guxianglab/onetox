@@ -1,6 +1,4 @@
 import React from 'react'
-import { useWslHostDistro, WslHostMark } from '@/components/wsl-host-mark/WslHostMark'
-import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import CacheTimer from '../activity/CacheTimer'
 import { TruncatedSidebarLabel } from '../../../ui/truncated-sidebar-label'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
@@ -77,11 +75,6 @@ function CardTitle({
       }
     />
   )
-}
-
-function CardHostBadge({ card, label }: { card: Card; label: string }): React.JSX.Element {
-  const wslDistro = useWslHostDistro(getWorktreeExecutionHostId(card.worktree, card.repo))
-  return wslDistro ? <WslHostMark distro={wslDistro} /> : <WorktreeHostContextBadge label={label} />
 }
 
 function sidebarLabel(text: string, tooltip: unknown): React.ReactNode {
@@ -189,7 +182,6 @@ export const CARD_IDENTITY_PARTS = {
   ),
   RuntimeHostMark: part([], (_props, _children, card) => (
     <WorktreeCardRuntimeHostMark
-      hostId={card.runtimeHostId}
       disconnected={card.isRuntimeDisconnected}
       hostLabel={card.runtimeHostLabel}
     />
@@ -234,8 +226,8 @@ export const CARD_IDENTITY_PARTS = {
       />
     ) : null
   ),
-  HostBadge: part(['label'], (props, _children, card) => (
-    <CardHostBadge card={card} label={typeof props.label === 'string' ? props.label : ''} />
+  HostBadge: part(['label'], (props) => (
+    <WorktreeHostContextBadge label={typeof props.label === 'string' ? props.label : ''} />
   )),
   Branch: part(['tooltip'], (props, _children, card) => sidebarLabel(card.branch, props.tooltip)),
   IdentityLabel: part(['tooltip'], (props, _children, card) =>

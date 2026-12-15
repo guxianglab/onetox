@@ -12,7 +12,6 @@ import {
   resolveWorkerThreadEntryPath
 } from '../../../main/worker-threads/worker-thread-entry-path'
 import { spawnWorkerThread } from '../../../main/worker-threads/worker-thread-spawn'
-import { isWslHostsServing } from '../wsl-hosts/wsl-host-internal-gate'
 import { reportSecurePathHardening } from '../../secure-storage/secure-path-hardening-report'
 import { warnUnreadableEnvironmentState } from './runtime-environment-store-records'
 import { deserializeEnvironmentStoreError } from './runtime-environment-store-worker-errors'
@@ -36,7 +35,6 @@ import {
 
 type Pending = {
   command: EnvironmentStoreCommand
-  servingWsl: boolean
   observe?: (generation: number) => void
   resolve: (value: EnvironmentStoreSuccess) => void
   reject: (error: Error) => void
@@ -209,8 +207,7 @@ function dispatch(): void {
       while (
         pending.length < 64 &&
         queue[0] &&
-        readers.has(queue[0].command.operation) &&
-        queue[0].servingWsl === first.servingWsl
+        readers.has(queue[0].command.operation)
       ) {
         pending.push(queue.shift()!)
       }
@@ -219,7 +216,6 @@ function dispatch(): void {
     current.worker?.ref()
     const request = {
       id: sequence,
-      servingWsl: first.servingWsl,
       commands: pending.map((item) => item.command)
     }
     if (current.worker) {
@@ -248,7 +244,6 @@ function dispatch(): void {
 
 function enqueueEnvironmentStoreCommand(
   command: EnvironmentStoreCommand,
-  servingWsl: boolean,
   observe: ((generation: number) => void) | undefined
 ): Promise<EnvironmentStoreSuccess> {
   if (closing) {
@@ -257,7 +252,6 @@ function enqueueEnvironmentStoreCommand(
   const result = new Promise<EnvironmentStoreSuccess>((resolve, reject) =>
     queue.push({
       command: structuredClone(command),
-      servingWsl,
       observe,
       resolve,
       reject
@@ -277,26 +271,24 @@ export function submitEnvironmentStoreCommand(
     return Promise.reject(new Error('Environment store is closing'))
   }
   admitEnvironmentStoreOperation(closeEnvironmentStore)
-  const servingWsl = isWslHostsServing(process.env)
   const observe = captureEnvironmentStoreRead()
   if (!readers.has(command.operation)) {
     return submitEnvironmentStoreMutation(command, clearEnvironmentListCache, () =>
-      enqueueEnvironmentStoreCommand(command, servingWsl, observe)
+      enqueueEnvironmentStoreCommand(command, observe)
     )
   }
   const isIdle = (): boolean => queue.length === 0 && !owner?.active && !retiring
   if (isCacheableEnvironmentStoreRead(command) && isIdle()) {
     return runCachedEnvironmentStoreRead({
       command,
-      servingWsl,
       observe,
       readWrites: () => writes,
       isClosing: () => Boolean(closing),
       isIdle,
-      enqueue: () => enqueueEnvironmentStoreCommand(command, servingWsl, observe)
+      enqueue: () => enqueueEnvironmentStoreCommand(command, observe)
     })
   }
-  return enqueueEnvironmentStoreCommand(command, servingWsl, observe)
+  return enqueueEnvironmentStoreCommand(command, observe)
 }
 
 /** Call after RPC and other producers stop, before a normal host exit. */

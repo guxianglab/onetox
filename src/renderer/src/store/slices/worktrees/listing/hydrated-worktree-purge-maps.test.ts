@@ -37,7 +37,6 @@ describe('purgeHydratedWorktrees', () => {
       repos: [{ id: 'repoA', path: '/repos/a' }],
       restoredRuntimeHostIdByWorkspaceSessionKey: {},
       folderWorkspaces: [{ id: 'live-folder' }],
-      wslMovedProjects: [],
       detectedWorktreesByRepo: { repoA: { authoritative: true, worktrees: [{ id: live }] } },
       tabsByWorktree: { [live]: [], [deletedFolder]: [] },
       unifiedTabsByWorktree: { [liveFolder]: [] },

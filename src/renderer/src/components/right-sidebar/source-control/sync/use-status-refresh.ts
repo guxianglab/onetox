@@ -19,7 +19,6 @@ import {
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import type { GitPushTarget } from '../../../../../../shared/worktree/types'
-import { isWslDistroNotRunningRefusal } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import type { PullRequestGenerationContext } from '@/store/slices/hosted-review/generation/pull-request-generation-state'
 import { refreshGitStatusForWorktree } from './git-status-refresh'
 
@@ -143,9 +142,7 @@ export function useSourceControlStatusRefresh({
         )
       })
       .catch((error) => {
-        if (!isWslDistroNotRunningRefusal(error)) {
-          console.warn('[SourceControl] findHugeFoldersToIgnore failed', error)
-        }
+        console.warn('[SourceControl] findHugeFoldersToIgnore failed', error)
       })
     return () => {
       cancelled = true

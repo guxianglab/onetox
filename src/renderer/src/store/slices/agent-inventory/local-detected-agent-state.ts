@@ -6,7 +6,7 @@ import { localAgentInventoryContextKey } from '@/runtime/hosts/preflight/local-p
 import { dropEnabledLocalAgentInventories } from './local-agent-inventory-invalidation'
 import * as contextEviction from './local-agent-context-eviction'
 import { getLegacyLoadingPatch } from './local-agent-legacy-loading'
-import { markLocalAgentRefusal, refreshLocalAgentInventory } from './local-agent-inventory-refresh'
+import { refreshLocalAgentInventory } from './local-agent-inventory-refresh'
 import type { LocalAgentInventoryLifecycle } from './local-agent-inventory-refresh'
 import { createEmptyLocalDetectedAgentState } from './local-detected-agent-store-state'
 import type {
@@ -36,10 +36,7 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
   const lifecycle: LocalAgentInventoryLifecycle = {
     detectPromises: new Map(),
     refreshPromises: new Map(),
-    wakeRefreshes: new WeakSet(),
     explicitRefreshes: new WeakSet(),
-    refusedContextKeys: new Set(),
-    stoppedContextKeys: new Set(),
     keptThroughFailure: new WeakSet(),
     failedDetectContextKeys: new Set(),
     detectedContextKey: null,
@@ -68,15 +65,6 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
     },
     ensureAllDetectedAgents: (worktreeId?: string | null): Promise<TuiAgent[]> =>
       actions.ensureDetectedAgents(worktreeId, false, true),
-    readLocalAgentInventoryRefusal: (worktreeId?: string | null) => {
-      const key = localAgentInventoryContextKey(
-        getLocalAgentPreflightContext(get(), undefined, undefined, worktreeId)
-      )
-      if (!lifecycle.refusedContextKeys.has(key)) {
-        return null
-      }
-      return lifecycle.stoppedContextKeys.has(key) ? 'stopped' : 'unverifiable'
-    },
     ensureDetectedAgents: (
       worktreeId?: string | null,
       nativeHost = false,
@@ -147,7 +135,6 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
         }
       }))
       const detectArgs = includeDisabled ? context : { ...context, enabledOnly: true }
-      // Background detection: main refuses a stopped WSL distro rather than start it (E9).
       const pending = window.api.preflight
         .detectAgents(detectArgs)
         .then((ids) => {
@@ -156,7 +143,6 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
             requestGeneration === lifecycle.localDetectionGeneration &&
             lifecycle.detectPromises.get(contextKey) === pending
           ) {
-            lifecycle.refusedContextKeys.delete(contextKey)
             lifecycle.failedDetectContextKeys.delete(contextKey)
             const exposeToLegacy = lifecycle.legacyDetectContextKey === contextKey
             if (exposeToLegacy) {
@@ -177,13 +163,12 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
           }
           return typed
         })
-        .catch((error: unknown): TuiAgent[] => {
+        .catch((): TuiAgent[] => {
           if (
             requestGeneration === lifecycle.localDetectionGeneration &&
             lifecycle.detectPromises.get(contextKey) === pending
           ) {
             lifecycle.failedDetectContextKeys.add(contextKey)
-            markLocalAgentRefusal(lifecycle, contextKey, error)
             const exposeToLegacy = lifecycle.legacyDetectContextKey === contextKey
             if (exposeToLegacy) {
               lifecycle.legacyDetectContextKey = null
@@ -226,8 +211,7 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
         internalContextKeys: [
           ...lifecycle.detectPromises.keys(),
           ...lifecycle.refreshPromises.keys(),
-          ...lifecycle.failedDetectContextKeys,
-          ...lifecycle.refusedContextKeys
+          ...lifecycle.failedDetectContextKeys
         ],
         detectedContextKey: lifecycle.detectedContextKey,
         legacyDetectContextKey: lifecycle.legacyDetectContextKey,
@@ -240,8 +224,6 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
         lifecycle.detectPromises.delete(contextKey)
         lifecycle.refreshPromises.delete(contextKey)
         lifecycle.failedDetectContextKeys.delete(contextKey)
-        lifecycle.refusedContextKeys.delete(contextKey)
-        lifecycle.stoppedContextKeys.delete(contextKey)
       }
       lifecycle.detectedContextKey = eviction.detectedContextKey
       lifecycle.legacyDetectContextKey = eviction.legacyDetectContextKey
@@ -255,8 +237,6 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
       lifecycle.detectPromises.clear()
       lifecycle.refreshPromises.clear()
       lifecycle.failedDetectContextKeys.clear()
-      lifecycle.refusedContextKeys.clear()
-      lifecycle.stoppedContextKeys.clear()
       lifecycle.detectedContextKey = null
       lifecycle.legacyDetectContextKey = null
       lifecycle.legacyRefreshContextKey = null

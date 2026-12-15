@@ -39,12 +39,9 @@ import type {
   BaseRefSearchResult,
   Repo
 } from '../../../shared/repository/repo-types'
-import type { HostRepoCatalogSnapshot } from '../../../shared/execution-host/host-repo-catalog-snapshot'
 
 export type RepositoryApi = {
   list: () => Promise<Repo[]>
-  /** Saved WSL host project lists by environment id; desktop-only, never contacts a host. */
-  listHostCatalogSnapshots: () => Promise<Record<string, HostRepoCatalogSnapshot>>
   add: (args: {
     path: string
     kind?: 'git' | 'folder'

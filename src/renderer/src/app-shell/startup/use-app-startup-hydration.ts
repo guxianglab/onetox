@@ -96,10 +96,6 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
           listRuntimeSessionHostsForStartup
         )
         runtimeHostsPromise.catch(() => {})
-        // Desktop-only read; must land before the first live host catalog so that answer can drop deleted projects.
-        const hostCatalogSeedPromise = timeRendererStartupStep('seed-host-repo-catalogs', () =>
-          useAppStore.getState().seedReposFromHostCatalogSnapshots()
-        )
         // Skip remote catalogs for first paint; saved runtimes may wait a full connect timeout.
         await timeRendererStartupStep('fetch-repos-local', () =>
           actions.fetchReposForAllHosts({ remoteHosts: 'skip' })
@@ -116,8 +112,8 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
             actions.fetchFolderWorkspacesForAllHosts({ remoteHosts: 'skip' })
           )
         })()
-        const sessionReadPromise = Promise.all([runtimeHostsPromise, hostCatalogSeedPromise]).then(
-          ([startupRuntimeHosts]) =>
+        const sessionReadPromise = runtimeHostsPromise.then(
+          (startupRuntimeHosts) =>
             // Restore cached runtime-host partitions without network waits; skip unreadable ones.
             timeRendererStartupStep('session-get', () =>
               fetchWorkspaceSessionWithRuntimeHostOwners(

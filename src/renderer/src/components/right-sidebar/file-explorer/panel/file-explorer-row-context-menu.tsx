@@ -35,7 +35,7 @@ import {
   getWorkspaceFileRevealOwner,
   revealInFileManager
 } from '@/lib/files/os-open/reveal-in-file-manager'
-import { isRevealOrEditorOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
+import { isLocalPathOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { OpenInContextSubmenu } from '../../../file-actions/OpenInContextSubmenu'
 import type { FileExplorerRowProps } from './FileExplorerRow'
@@ -118,7 +118,7 @@ export function FileExplorerRowContextMenu({
       runtimeEnvironmentId: runtimeEnvironmentIdOrLocalUnlessTwin(s, s.activeWorktreeId)
     })
   )
-  const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
+  const revealBlocked = isLocalPathOpenBlocked(revealOwner)
   // Why: only opened files save outside projects; main refuses tree edits under an outside folder link.
   const writesBlocked =
     node.outsideProject === true || fileExplorerOwnerReadOnly(node.operationOwner)

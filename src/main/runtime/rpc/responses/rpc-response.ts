@@ -29,9 +29,7 @@ import { RETRY_NOT_REPLAYABLE_CODE } from '../../../../shared/orchestration/orch
 import { computerUseErrorRecoveryData } from '../../../../shared/computer/computer-use-error-recovery'
 import { COMPUTER_ERROR_CODES } from '../../../../shared/computer/computer-use-runtime-types'
 import { TerminalSplitOutcomeError } from '../../../../shared/workspace-layout/terminal-topology/terminal-split-outcome'
-import { WslHostWindowsDriveRefusalError } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import { StructuredSessionTeardownRefusedError } from '../../../../shared/worktree/removal/structured-session-teardown-refusal'
-import { wslDistroHoldRpcFailure } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { ARTIFACT_SHARING_DISABLED_CODE } from '../../../../shared/artifacts/artifact-sharing-gate'
 import { ARTIFACT_RATE_LIMITED_CODE } from '../../../../shared/artifacts/artifacts'
 import { AGENT_SKILL_SHARING_DISABLED_CODE } from '../../../../shared/skills/sharing/agent-skill-sharing-gate'
@@ -210,7 +208,6 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     error instanceof BranchSwitchCollisionError ||
     error instanceof TerminalSplitOutcomeError ||
     error instanceof SparsePresetValidationError ||
-    error instanceof WslHostWindowsDriveRefusalError ||
     error instanceof StructuredSessionTeardownRefusedError ||
     error instanceof BotSessionRefusedError ||
     error instanceof BotFailureError
@@ -274,11 +271,6 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
       skillInstallFailure.code,
       skillInstallFailure
     )
-  }
-  // Same code older clients match; people read the sentence, programs the hold in `data`.
-  const held = wslDistroHoldRpcFailure(message)
-  if (held) {
-    return errorResponse(id, meta, 'runtime_error', held.message, held.data)
   }
   if (message === 'invalid_terminal_send') {
     return errorResponse(id, meta, 'invalid_argument', 'Missing terminal send payload')

@@ -17,11 +17,7 @@ import { keptProviderRelayUnreachableWithin } from '../../provider-relay/provide
 import { BotSessionRefusedError } from '../../bots/bot-session-refused-error'
 import { wireRefusalIsTransientStartFailure } from '../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
 import type { AutomationRunTargetResult } from '../ownership/run-target-resolution'
-import {
-  automationRunFailure,
-  type AutomationRunFailure
-} from '../../../shared/automations/history/automation-run-failure-copy'
-import { parseWslDistroHold } from '../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
+import type { AutomationRunFailure } from '../../../shared/automations/history/automation-run-failure-copy'
 import { AwakeDeadlineError, withinAwakeDeadline } from '../../power/awake-deadline'
 import { dispatchStep, precheckStep, type AutomationLaunchStep } from './automation-launch-steps'
 import { createAutomationLaunchGate } from '../launch/automation-launch-gate'
@@ -56,12 +52,6 @@ export class AutomationDispatchRefusedError extends Error {
 
 function describeDispatchError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
-}
-
-/** A launch the runtime held for a stopped WSL distro is a retryable skip, not a crash (E9). */
-function heldForStoppedWslDistro(error: unknown): AutomationRunFailure | null {
-  const hold = parseWslDistroHold(describeDispatchError(error))
-  return hold ? automationRunFailure('wslDistroStopped', { distro: hold.distro }) : null
 }
 
 /** A step that outlived its limit fails the run; what the step would still do is withdrawn. */
@@ -121,9 +111,7 @@ export async function runAutomationLaunch<Target extends RunTarget>(
         gate.withdraw()
       }
       const refusal =
-        error instanceof AutomationDispatchRefusedError
-          ? error.failure
-          : heldForStoppedWslDistro(error)
+        error instanceof AutomationDispatchRefusedError ? error.failure : null
       const retryableStart =
         !refusal &&
         (error instanceof AutomationRetryableStartError ||

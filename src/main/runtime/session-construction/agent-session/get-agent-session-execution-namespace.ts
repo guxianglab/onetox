@@ -20,7 +20,6 @@ import {
 } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
 import { OrchestrationError } from '../../orchestration/orchestration-error'
 import { withAgentSessionAccountEnv } from '../../agent-session/environment/agent-session-account-env'
-import { resolveWslHostAgentResumeInputs } from '../../terminal/launch/wsl-host-agent-terminal-launch'
 import type { SleepingAgentLaunchConfig } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isTerminalLeafId, makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { resolveSavedRestoreLaunchRecipe } from './saved-restore-launch-recipe'
@@ -173,29 +172,27 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
     const isRemote = Boolean(workspace.connectionId)
     const restored =
       request.resumeOrigin === 'saved' ? this.savedRestoreRecipe(workspace.id, request) : undefined
-    const startup = buildAgentResumeStartupPlan(
-      resolveWslHostAgentResumeInputs({
-        agent: request.agent,
-        providerSession: identity.providerSession,
-        cmdOverrides: settings.agentCmdOverrides ?? {},
-        ...(restored ?? {
-          agentArgs:
-            request.agentArgs !== undefined
-              ? request.agentArgs
-              : resolveTuiAgentLaunchRawArgs(request.agent, settings, undefined, shell),
-          agentEnv: resolveTuiAgentLaunchEnv(request.agent, settings)
-        }),
-        ompResumeFilePath: restored?.ompResumeFilePath ?? request.ompResumeFilePath,
-        sessionOptions: this.toAgentSessionOptions(request.launchPreferences),
-        sessionOptionsOverrideAgentArgs: Boolean(request.launchPreferences),
-        platform,
-        agentHostPlatform: isRemote
-          ? undefined
-          : localAgentHostPlatform(platform, launchRuntime.pty.shellOverride),
-        shell,
-        isRemote
-      })
-    )
+    const startup = buildAgentResumeStartupPlan({
+      agent: request.agent,
+      providerSession: identity.providerSession,
+      cmdOverrides: settings.agentCmdOverrides ?? {},
+      ...(restored ?? {
+        agentArgs:
+          request.agentArgs !== undefined
+            ? request.agentArgs
+            : resolveTuiAgentLaunchRawArgs(request.agent, settings, undefined, shell),
+        agentEnv: resolveTuiAgentLaunchEnv(request.agent, settings)
+      }),
+      ompResumeFilePath: restored?.ompResumeFilePath ?? request.ompResumeFilePath,
+      sessionOptions: this.toAgentSessionOptions(request.launchPreferences),
+      sessionOptionsOverrideAgentArgs: Boolean(request.launchPreferences),
+      platform,
+      agentHostPlatform: isRemote
+        ? undefined
+        : localAgentHostPlatform(platform, launchRuntime.pty.shellOverride),
+      shell,
+      isRemote
+    })
     if (!startup) {
       throw new Error('agent_session_identity_required')
     }

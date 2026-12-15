@@ -12,10 +12,9 @@ export function readRuntimeDesktopSidebarFacts(
 ): DesktopSidebarFacts {
   return readDesktopSidebarFacts({
     store,
-    // SSH targets and WSL hosts no longer exist; their registries are gone.
+    // SSH targets no longer exist; their registry is gone.
     sshTargets: [],
     sshStateOf: () => undefined,
-    wslStatuses: [],
     installationId
   })
 }

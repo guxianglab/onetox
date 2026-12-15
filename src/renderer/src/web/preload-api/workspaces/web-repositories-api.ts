@@ -22,7 +22,6 @@ export function createReposApi(): NonNullable<Partial<PreloadApi>['repos']> {
       return owned.result.repos.map((repo) => withRuntimeRepoOwner(repo, owned.hostId))
     },
     // WSL hosts are a desktop's own; a paired web client lists its one runtime live.
-    listHostCatalogSnapshots: async () => ({}),
     add: async ({ path, kind, displayName }) => {
       invalidateRuntimeWorktreeCaches()
       const owned = await callRuntimeResultWithOwner<{ repo: Repo } | { error: string }>(

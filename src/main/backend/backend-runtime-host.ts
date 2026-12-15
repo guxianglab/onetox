@@ -96,7 +96,7 @@ export async function startDesktopBackendRuntimeHost(args: {
     {
       userDataPath: config.paths.userData,
       supervised: true,
-      options: { bind: '127.0.0.1', port: 0, noPairing: true },
+      options: {},
       prepareCliLauncher: async () => {},
       prepareSecrets: async () => {
         await prepareDesktopBackendSecrets(

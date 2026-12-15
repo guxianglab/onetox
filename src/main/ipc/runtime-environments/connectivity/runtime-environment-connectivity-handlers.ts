@@ -7,7 +7,6 @@ import {
 import { onTeamSharingSwitched, teamSharingOn } from '../../../bots/team-share/team-sharing-switch'
 import {
   callFromWindow,
-  type RecordRuntimeEnvironmentAnswer,
   type WindowCallArgs
 } from './runtime-environment-window-call'
 import { manuallyDisconnectedResponse } from '../requests/runtime-environment-call-failure'
@@ -74,7 +73,6 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
   ipcMain.handle('runtimeEnvironments:getStatusSnapshots', () =>
     getRuntimeEnvironmentStatusSnapshots()
   )
-  ipcMain.handle('runtimeEnvironments:listRelayedWslHosts', () => [])
   ipcMain.handle('runtimeEnvironments:list', async () => {
     const environments = await listEnvironments(getUserDataPath())
     await readSettingsWithRuntimeEnvironmentPreference(store, getUserDataPath())
@@ -161,16 +159,10 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
 export function registerRuntimeEnvironmentPassiveHandlers(
   getUserDataPath: () => string,
   readDesktopConnectorAccount: () => string | null = () => null,
-  recordAnswer?: RecordRuntimeEnvironmentAnswer,
-  settingsReader?: Parameters<typeof callFromWindow>[3]
+  settingsReader?: Parameters<typeof callFromWindow>[2]
 ): void {
   registerPassiveStatusHandler(getUserDataPath)
-  registerPassiveCallHandler(
-    getUserDataPath,
-    readDesktopConnectorAccount,
-    recordAnswer,
-    settingsReader
-  )
+  registerPassiveCallHandler(getUserDataPath, readDesktopConnectorAccount, settingsReader)
 }
 
 function registerPassiveStatusHandler(getUserDataPath: () => string): void {
@@ -208,8 +200,7 @@ function registerPassiveStatusHandler(getUserDataPath: () => string): void {
 function registerPassiveCallHandler(
   getUserDataPath: () => string,
   readDesktopConnectorAccount: () => string | null,
-  recordAnswer?: RecordRuntimeEnvironmentAnswer,
-  settingsReader?: Parameters<typeof callFromWindow>[3]
+  settingsReader?: Parameters<typeof callFromWindow>[2]
 ): void {
   ipcMain.handle(
     'runtimeEnvironments:call',
@@ -227,7 +218,6 @@ function registerPassiveCallHandler(
         (method, params) =>
           callFromWindow(
             getUserDataPath,
-            recordAnswer,
             { ...args, method, params },
             settingsReader,
             readDesktopConnectorAccount

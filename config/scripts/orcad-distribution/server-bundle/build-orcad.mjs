@@ -68,8 +68,6 @@ import {
   agentBrowserDependencyBinaryPath,
   orcadAgentBrowserNativeName
 } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-agent-browser-name.ts'
-import { runProcessSync } from '@orca/process-host'
-import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import { resolveBuildSourceCommit } from '../../build-identity/build-source-commit.mjs'
 
 const { darkBuildMarkers } = createRequire(import.meta.url)('../../../dark-build-switches.cjs')
@@ -356,17 +354,6 @@ if (graphErrors.length > 0) {
         `Expected a clean load-check exit, got status=${smoke.status ?? 'none'} ` +
         `signal=${smoke.signal ?? 'none'} ` +
         `error=${smoke.error?.message ?? 'none'}\n${smokeOutput.slice(0, 2000)}`
-    )
-    process.exitCode = 1
-  }
-  const providerSmoke = runProcessSync({
-    program: process.execPath,
-    args: [SERVER_OUT_FILE, '--orcad-structured-provider-load-check'],
-    timeoutMs: 60_000
-  })
-  if (providerSmoke.code !== 0 || providerSmoke.timedOut || providerSmoke.outputTruncated) {
-    console.error(
-      `[build-orcad] the packaged structured provider failed to load.\n${describeProcessFailure(providerSmoke)}`
     )
     process.exitCode = 1
   }

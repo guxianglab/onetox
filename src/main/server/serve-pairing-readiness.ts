@@ -1,23 +1,16 @@
-import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { assertServeProjectRoot } from './serve-pairing-output'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
-export async function buildServePairingReadiness(
-  options: {
-    pairingAddress?: string | null
-    noPairing?: boolean
-    mobilePairing?: boolean
-    grantDesktopControl?: boolean
-  },
-  _rpc?: OrcaRuntimeRpcServer
-): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
-  // Client pairing is gone: the bound endpoint is the only advertised address, and no offer exists.
+export async function buildServePairingReadiness(): Promise<
+  Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>
+> {
+  // Client pairing is gone: nothing is bound, nothing is advertised, and no offer exists.
   return {
     boundEndpoint: null,
-    advertisedEndpoint: options.pairingAddress ?? null,
+    advertisedEndpoint: null,
     pairing: {
       available: false,
-      reason: options.noPairing ? 'disabled_by_operator' : 'websocket_unavailable',
+      reason: 'websocket_unavailable',
       guidance: 'Client pairing is not available in this build.'
     }
   }

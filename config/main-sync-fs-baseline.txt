@@ -176,7 +176,6 @@
 1 src/main/orcad/instance-lock/orcad-lock-clone-machine.ts
 5 src/main/orcad/instance-lock/orcad-process-start-time.ts
 3 src/main/orcad/instance-lock/orcad-stale-lock-reclaim.ts
-1 src/main/orcad/instance-lock/orcad-wsl-holder-release.ts
 2 src/main/orcad/launcher.ts
 8 src/main/orcad/native-runtime/node-pty-prebuilt-slot.ts
 2 src/main/orcad/native-runtime/node-pty-precondition.ts
@@ -192,7 +191,6 @@
 9 src/main/persistence/migrating-orcad-catalog/cutover-journals/migration-journal-directory.ts
 1 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-scrollback-snapshot-transfer.ts
 11 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-shell-history-installer.ts
-7 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer.ts
 1 src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store.ts
 5 src/main/persistence/preferences/active-view-preference.ts
 5 src/main/persistence/profile-state/access/profile-state-access-identity.ts

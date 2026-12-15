@@ -180,8 +180,6 @@ export type RepoSlice = {
   folderWorkspaces: readonly FolderWorkspace[]
   repoCatalogByHost: Partial<Record<ExecutionHostId, HostCatalogIdentity>>
   folderWorkspaceCatalogByHost: Partial<Record<ExecutionHostId, HostCatalogIdentity>>
-  /** Startup only: a stopped host's saved project list, before its live catalog is asked for. */
-  seedReposFromHostCatalogSnapshots: () => Promise<void>
   folderWorkspacePathStatuses: Record<string, FolderWorkspacePathStatusCacheEntry>
   /** Host-resolved floating workspace directory; null until the host has answered. */
   floatingWorkspacePath: string | null

@@ -47,37 +47,11 @@ const DISCONNECT_FORWARDED_METHODS = new Set([
   'linear.commentDelete'
 ])
 
-export const DEFAULT_WS_PORT = 6768
-
-// Unpaired desktop starts on loopback; explicit network pairing or serve may expose interfaces (STA-2370).
-export const WS_BIND_HOST_LOOPBACK = '127.0.0.1'
-export const WS_BIND_HOST_ALL_INTERFACES = '0.0.0.0'
-
-// Which source addresses `orca serve` accepts, decided once at startup.
-export type ServeNetworkSourceOptions = {
-  allowPublic: boolean
-  // Refuse public sources now, overriding grandfathering, remembered sightings and the pairing address.
-  refusePublic?: boolean
-  pairingAddress: string | null
-}
-
 export type OrcaRuntimeRpcServerOptions = {
   runtime: OrcaRuntimeService
   userDataPath: string
   pid?: number
   platform?: NodeJS.Platform
-  // WebSocket transports served paired clients; the pairing stack is gone, so these are accepted and ignored.
-  enableWebSocket?: boolean
-  wsPort?: number
-  preferPinnedWsPort?: boolean
-  requirePinnedWsPort?: boolean
-  exposeNetworkByDefault?: boolean
-  pinnedBindHost?: string
-  serveNetworkSources?: ServeNetworkSourceOptions
-  onRemoteRuntimeClientReady?: {
-    notify: () => void
-    includeForwardedPairings: boolean
-  }
   webClientRoot?: string
   // Test-only timing overrides; production keeps design §3.1 defaults.
   keepaliveIntervalMs?: number

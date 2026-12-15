@@ -12,7 +12,7 @@ import {
   isBrokenCheck
 } from '../../../../../../shared/source-control/checks/pr-checks-fix-prompt'
 import { PRTriageStrip } from './triage-strip'
-import { ConflictingFilesSection, MergeConflictNotice } from './conflict-summary'
+import { MergeConflictNotice } from './conflict-summary'
 import { ChecksList } from './checks-list'
 import { PRCommentsList } from '../comments/comments-list'
 import { openAnnotationLocation } from '@/components/editor/check-details/actions/check-annotation-open'
@@ -209,8 +209,7 @@ export function ChecksPanelActiveContent({
       )}
       {activeConflictReview && (
         <>
-          {/* The triage strip owns Resolve; these sections only provide conflict information. */}
-          <ConflictingFilesSection pr={activeConflictReview} />
+          {/* The triage strip owns Resolve; this section only provides conflict information. */}
           <MergeConflictNotice
             pr={activeConflictReview}
             isRefreshingConflictDetails={isRefreshing || conflictDetailsRefreshing}

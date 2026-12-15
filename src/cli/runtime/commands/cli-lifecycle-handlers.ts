@@ -5,10 +5,8 @@ import { formatCliStatus, formatCliStatus as formatStatus } from '../status/cli-
 import { printResult } from '../../output/command-result-output'
 import { RuntimeClientError } from '../connection/types'
 import { serveOrcaApp } from '../launch'
-import { getOptionalServeBind } from './serve-bind-flag'
 import { resolveCliStatusCaller } from '../status/status-caller'
 import { getServeSuperviseValidationError } from '../serve/supervision/serve-supervised-service'
-import { getOptionalServePort } from './serve-port-flag'
 import { resolveLaunchUserDataPath } from '../profile/launch-user-data-path'
 import { getServeOptionValidationError } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
 
@@ -41,11 +39,6 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     }
     const projectRootValue = flags.get('project-root')
     const projectRoot = typeof projectRootValue === 'string' ? projectRootValue : null
-    const noPairing = flags.get('no-pairing') === true
-    const mobilePairing = flags.get('mobile-pairing') === true
-    const grantDesktopControl = flags.get('grant-desktop-control') === true
-    const allowPublic = flags.get('allow-public') === true
-    const refusePublic = flags.get('refuse-public') === true
     const recipeJson = flags.get('recipe-json') === true
     const force = flags.get('force') === true
     const supervise = flags.get('supervise') === true
@@ -53,35 +46,15 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     if (superviseError) {
       throw new RuntimeClientError('invalid_argument', superviseError)
     }
-    const bind = getOptionalServeBind(flags) ?? null
-    const validationError = getServeOptionValidationError({
-      bind,
-      noPairing,
-      mobilePairing,
-      grantDesktopControl,
-      allowPublic,
-      refusePublic,
-      recipeJson,
-      projectRoot
-    })
+    const validationError = getServeOptionValidationError({ recipeJson, projectRoot })
     if (validationError) {
       throw new RuntimeClientError('invalid_argument', validationError)
     }
-    const port = getOptionalServePort(flags)
-    const pairingAddressValue = flags.get('pairing-address')
     reenterPackagedElectron()
     const exitCode = await serveOrcaApp({
       json,
-      port,
-      bind,
-      pairingAddress: typeof pairingAddressValue === 'string' ? pairingAddressValue : null,
-      noPairing,
-      mobilePairing,
-      grantDesktopControl,
       recipeJson,
       projectRoot,
-      ...(allowPublic ? { allowPublic: true } : {}),
-      ...(refusePublic ? { refusePublic: true } : {}),
       ...(force ? { force: true } : {}),
       ...(supervise ? { supervise: true } : {})
     })

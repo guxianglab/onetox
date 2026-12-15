@@ -298,8 +298,8 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
       code: 1
     } satisfies UtilityWorkerPortEvent)
     for (let i = 0; i < 2; i += 1) {
-      const heavy = spawnHeavyWorker('/tmp/claude-conversation-fork-worker-entry.js', {
-        name: 'orca-claude-rewind-transcript'
+      const heavy = spawnHeavyWorker('/tmp/fake-heavy-worker-entry.js', {
+        name: 'orca-port-scan'
       })
       heavy.on('error', () => {})
       const pair = mocks.portPairs.at(-1)!

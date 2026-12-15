@@ -20,16 +20,14 @@ function host(
 const local = host('local', { kind: 'local', health: 'local', presence: 'local' })
 const dropped = host('runtime:dropped')
 const contextual = host('runtime:contextual')
-const wslDefault = host('runtime:wsl', { wslDistro: 'Ubuntu' })
-const hosts = [local, dropped, contextual, wslDefault]
+const hosts = [local, dropped, contextual]
 
 function target(
-  picks: Partial<Record<'preferredHost' | 'defaultHost' | 'defaultWslHost', SidebarHostOption>>
+  picks: Partial<Record<'preferredHost' | 'defaultHost', SidebarHostOption>>
 ): string | null {
   return addRepoOpenTargetHostId({
     preferredHost: undefined,
     defaultHost: undefined,
-    defaultWslHost: undefined,
     focusedHost: local,
     pairedWebRuntimeHost: undefined,
     selectableHosts: hosts,
@@ -39,21 +37,15 @@ function target(
 }
 
 describe('addRepoOpenTargetHostId', () => {
-  it('opens on the host the dialog was opened for, over the contextual and WSL defaults', () => {
-    expect(
-      target({ preferredHost: dropped, defaultHost: contextual, defaultWslHost: wslDefault })
-    ).toBe(dropped.id)
+  it('opens on the host the dialog was opened for, over the contextual default', () => {
+    expect(target({ preferredHost: dropped, defaultHost: contextual })).toBe(dropped.id)
   })
 
-  it('opens on the contextual host over the WSL default', () => {
-    expect(target({ defaultHost: contextual, defaultWslHost: wslDefault })).toBe(contextual.id)
+  it('opens on the contextual host over the focused host', () => {
+    expect(target({ defaultHost: contextual })).toBe(contextual.id)
   })
 
-  it('opens on the WSL default over the focused host', () => {
-    expect(target({ defaultWslHost: wslDefault })).toBe(wslDefault.id)
-  })
-
-  it('opens on the focused host without a WSL default', () => {
+  it('opens on the focused host without a contextual default', () => {
     expect(target({})).toBe(local.id)
   })
 })

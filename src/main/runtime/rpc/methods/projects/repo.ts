@@ -103,13 +103,7 @@ export const REPO_METHODS = [
     params: RepoPath,
     handler: async (params, context) => ({
       repo: projectRepoVisibilityForClient(
-        await context.runtime.addRepo(
-          params.path,
-          params.kind,
-          undefined,
-          params.displayName,
-          params.allowWindowsDrive === true ? { allowWindowsDrive: true } : undefined
-        ),
+        await context.runtime.addRepo(params.path, params.kind, undefined, params.displayName),
         context
       )
     })

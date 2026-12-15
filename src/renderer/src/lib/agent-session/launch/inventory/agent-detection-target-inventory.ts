@@ -121,7 +121,7 @@ export async function loadDetectedAgentsForWorktree(
 
 export type RepoHostFields = { connectionId?: string | null; executionHostId?: string | null }
 
-/** Resolve project agents before workspace creation; paired projects return null until the new workspace identifies its server-owned SSH/WSL target. */
+/** Resolve project agents before workspace creation; paired projects return null until the new workspace identifies its server-owned SSH target. */
 export function ensureDetectedAgentsForRepo(
   state: DetectionActionState,
   repo: RepoHostFields

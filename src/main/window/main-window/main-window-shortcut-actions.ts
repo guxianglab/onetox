@@ -9,10 +9,6 @@ export function sendResolvedWindowShortcutAction(
   options?: { preferBrowserAddressBar?: boolean }
 ): void {
   switch (action.type) {
-    // The renderer's DictationController re-checks enabled and ignores hold mode, so this path needs no voice guards.
-    case 'dictationKeyDown':
-      mainWindow.webContents.send('ui:dictationKeyDown')
-      return
     case 'zoom':
       mainWindow.webContents.send('terminal:zoom', action.direction)
       return

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAppStore } from '@/store/index'
-import { toast } from 'sonner'
 import {
   getSettingsFocusedExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
@@ -15,10 +14,7 @@ import {
   indexExecutionHostsById,
   pickerExecutionHosts
 } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
-import { translate } from '@/i18n/i18n'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
-import { defaultWslHostForAddProject } from './add-repo-default-wsl-host'
 import { addRepoOpenTargetHostId } from './add-repo-open-target-host'
 
 export function useAddRepoHostSelection({
@@ -49,8 +45,6 @@ export function useAddRepoHostSelection({
   setHostSelectorOpen: (open: boolean) => void
   /** False when the host cannot be selected, so the selection did not change. */
   handleSelectAddProjectHost: (hostId: ExecutionHostId) => Promise<boolean>
-  /** False when the host did not connect (the failure is already toasted). */
-  handleConnectAddProjectHost: (hostId: ExecutionHostId) => Promise<boolean>
 } {
   const settings = useAppStore((s) => s.settings)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
@@ -85,22 +79,15 @@ export function useAddRepoHostSelection({
   const focusedHost = isOpen
     ? hostsById.get(getSettingsFocusedExecutionHostId(settings))
     : undefined
-  const defaultWslHost = defaultWslHostForAddProject(
-    settings,
-    selectableHostOptions,
-    focusedHost,
-    isWindowsDesktopClient()
-  )
   const openTargetHostId = addRepoOpenTargetHostId({
     preferredHost,
     defaultHost,
-    defaultWslHost,
     focusedHost,
     pairedWebRuntimeHost,
     selectableHosts: selectableHostOptions,
     isWebClient
   })
-  // Seeded once per open: a WSL host that comes up later does not move a selection the user may be using.
+  // Seeded once per open: a host that comes up later does not move a selection the user may be using.
   const activeOpenToken = isOpen ? (openKey ?? 'open') : null
   const [lastOpenToken, setLastOpenToken] = useState<number | string | null>(activeOpenToken)
   const [selectedAddProjectHostId, setSelectedAddProjectHostId] = useState<ExecutionHostId>(
@@ -155,36 +142,6 @@ export function useAddRepoHostSelection({
     [selectableHostOptions, setSelectedAddProjectHostId, setStep]
   )
 
-  const handleConnectAddProjectHost = useCallback(
-    async (hostId: ExecutionHostId): Promise<boolean> => {
-      const host = selectableHostOptions.find((candidate) => candidate.id === hostId)
-      const parsed = parseExecutionHostId(hostId)
-      if (!host || parsed?.kind !== 'runtime') {
-        return false
-      }
-      if (host.wslDistro !== undefined) {
-        // Main publishes the WSL host's progress; the row turns selectable once its server answers.
-        try {
-          await window.api.runtimeEnvironments.connect({ selector: parsed.environmentId })
-          setSelectedAddProjectHostId(hostId)
-          return true
-        } catch (err) {
-          toast.error(
-            err instanceof Error
-              ? err.message
-              : translate(
-                  'auto.components.sidebar.useAddRepoHostSelection.wslConnectionFailed',
-                  'Couldn’t start the WSL host.'
-                )
-          )
-          return false
-        }
-      }
-      return false
-    },
-    [selectableHostOptions, setSelectedAddProjectHostId]
-  )
-
   return {
     hostOptions: selectableHostOptions,
     selectedHostId,
@@ -195,7 +152,6 @@ export function useAddRepoHostSelection({
       selectableHostOptions.find((host) => host.id === selectedHostId)?.label ?? null,
     hostSelectorOpen,
     setHostSelectorOpen,
-    handleSelectAddProjectHost,
-    handleConnectAddProjectHost
+    handleSelectAddProjectHost
   }
 }

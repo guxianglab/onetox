@@ -71,7 +71,7 @@ export function AgentsPane({
           refresh={() =>
             useAppStore
               .getState()
-              .refreshDetectedAgents(undefined, { wakeWslDistro: true, userInitiated: true })
+              .refreshDetectedAgents(undefined, { userInitiated: true })
           }
           wslSupportedPlatform={wslSupportedPlatform}
           wslAvailable={wslAvailable}

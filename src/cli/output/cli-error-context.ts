@@ -12,4 +12,6 @@ export type CliErrorContext = {
   remoteServer?: RemoteServerSelection
   /** Concise orchestration failures: compact JSON plus one `error: <code>: <message>` stderr line. */
   conciseOrchestration?: boolean
+  /** Commands whose stdout carries only a structured stream (serve's readiness JSON) report failures on stderr. */
+  stdoutReservedForReadiness?: boolean
 }

@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react'
-import { Check, Copy, Files } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type {
   PRConflictSummary,
@@ -20,48 +20,6 @@ export function buildMergeabilityRecalculationCommands(): string {
     'git commit --allow-empty --only -m "chore: refresh PR mergeability"',
     'git push'
   ].join('\n')
-}
-
-export function ConflictingFilesSection({ pr }: { pr: ConflictReview }): React.JSX.Element | null {
-  const t = useTranslate()
-  const files = pr.conflictSummary?.files ?? []
-  if (pr.mergeable !== 'CONFLICTING' || files.length === 0) {
-    return null
-  }
-  const commitsBehind = pr.conflictSummary!.commitsBehind
-
-  // The triage strip owns Resolve; avoid duplicating it in this file list.
-  return (
-    <div className="border-b border-border px-3 py-3">
-      <div className="text-[11px] text-muted-foreground">
-        {t(
-          'auto.components.right.sidebar.checks.panel.content.commitsBehind',
-          '{{count}} commits behind',
-          { count: commitsBehind, defaultValue_one: '{{count}} commit behind' }
-        )}{' '}
-        ({t('auto.components.right.sidebar.checks.panel.content.baseCommitLabel', 'base commit:')}{' '}
-        <span className="font-mono text-[10px]">{pr.conflictSummary!.baseCommit}</span>)
-      </div>
-      <div className="mt-2 flex items-center gap-2">
-        <Files className="size-3.5 shrink-0 text-muted-foreground" />
-        <div className="text-[11px] text-muted-foreground">
-          {t('auto.components.right.sidebar.checks.panel.content.0975eeaaef', 'Conflicting files')}
-        </div>
-      </div>
-      <div className="mt-2 space-y-1.5">
-        {files.map((filePath) => (
-          <div
-            key={filePath}
-            className="rounded-md border border-border bg-accent/20 px-2.5 py-1.5"
-          >
-            <div className="break-all font-mono text-[11px] leading-4 text-foreground">
-              {filePath}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
 }
 
 /** Fallback shown when the hosted review reports merge conflicts but no file list is available yet. */

@@ -19,7 +19,6 @@ import {
 import { routeAddRepoBrowse } from './add-repo-browse-authority'
 import { useAddRepoDialogModalPaths } from './use-add-repo-dialog-modal-paths'
 import { useAddRepoEntryStepState, useApplyEntryRequest } from './use-add-repo-entry-request-state'
-import { useAddRepoWindowsDriveRefusal } from '../host-selection/use-add-repo-windows-drive-refusal'
 import { useManageHostsSettingsAction } from '@/components/new-workspace/type-ahead/manage-settings-navigation'
 
 export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps) {
@@ -100,8 +99,7 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     (repoId, executionHostId) => completeGitRepoAdd(repoId, 'create_project', executionHostId),
     {
       hostId: hostSelection.selectedHostId,
-      runtimeEnvironmentId: selectedRuntimeEnvironmentId,
-      onWindowsDriveRefusal: (refusal) => windowsDrive.showRefusal(refusal, 'create')
+      runtimeEnvironmentId: selectedRuntimeEnvironmentId
     }
   )
 
@@ -142,7 +140,7 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     onGitRepoReady: completeGitRepoAdd
   })
 
-  const { handleBrowse, resetLocalFolderFlow, handleAddLocalPath } = useAddRepoLocalFolderFlow({
+  const { handleBrowse, resetLocalFolderFlow } = useAddRepoLocalFolderFlow({
     isOpen,
     droppedLocalPath: modalPaths.droppedLocalPath,
     pickedLocalPaths: modalPaths.pickedLocalPaths,
@@ -178,8 +176,7 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     setNestedScanInProgress,
     showNestedRepoReview,
     onGitRepoReady: completeGitRepoAdd,
-    setAddProjectBusyLabel,
-    onWindowsDriveRefusal: (refusal) => windowsDrive.showRefusal(refusal)
+    setAddProjectBusyLabel
   })
 
   const resetState = useAddRepoHostScopedReset({
@@ -197,19 +194,10 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     resetNestedRepoReviewState
   })
 
-  const windowsDrive = useAddRepoWindowsDriveRefusal({
-    isOpen,
-    selectedHostId: hostSelection.selectedHostId,
-    selectHost: hostSelection.handleSelectAddProjectHost,
-    addLocalPath: handleAddLocalPath,
-    createStep: { setStep, setCreateParent },
-    closeForFolderHandoff
-  })
   useApplyEntryRequest({
     isOpen,
     entryRequest: modalPaths.entryRequest,
     selectedHostId: hostSelection.selectedHostId,
-    showRefusal: windowsDrive.showRefusal,
     setCloneUrl: changeCloneUrl
   })
   // Apply dropped paths after host reset so the switch cannot erase them.
@@ -238,10 +226,9 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     }
   }
 
-  const startStepNotice = windowsDrive.notice
   const directEntry = modalPaths.entryRequest !== null
   const suppressStartStep = modalPaths.entryRequest?.kind === 'picked-local-paths'
-  const chromeOpen = isOpen && (!suppressStartStep || step !== 'add' || startStepNotice !== null)
+  const chromeOpen = isOpen && (!suppressStartStep || step !== 'add')
 
   const hasUnsavedManageHostsDraft =
     Boolean(serverPath.trim()) ||
@@ -300,7 +287,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
             onManageHosts={handleManageHosts}
           />
         }
-        windowsDriveNotice={startStepNotice}
         actionsDisabled={!hostSelection.selectedHostId}
         browseHostKind={hostSelection.selectedParsedHost?.kind === 'local' ? 'local' : 'runtime'}
         createDefaultParent={createDefaultParent}

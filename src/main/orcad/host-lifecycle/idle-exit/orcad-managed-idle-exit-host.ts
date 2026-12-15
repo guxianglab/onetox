@@ -17,11 +17,6 @@ import {
   writeOrcadIdleStopRecord
 } from './orcad-idle-stop-record'
 import type { OrcadShutdownTrigger } from '../orcad-lifecycle'
-import {
-  idleStopMayReleaseWslHolder,
-  requestOrcadWslHolderRelease,
-  withdrawOrcadWslHolderRelease
-} from '../../instance-lock/orcad-wsl-holder-release'
 import type { OrcadIdleStopRecord } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-exit'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
@@ -47,7 +42,6 @@ export function beginOrcadIdleExit(userDataPath: string): {
   previousIdleStop: OrcadIdleStopRecord | null | undefined
   start: (ports: OrcadIdleExitRuntimePorts) => Promise<void>
 } {
-  withdrawOrcadWslHolderRelease(userDataPath)
   const config = resolveOrcadManagedIdleExit(process.env)
   if (!config) {
     return { previousIdleStop: undefined, start: async () => {} }
@@ -140,13 +134,6 @@ async function startOrcadManagedIdleExit(
         commitIdleStop(input.rpc, idleRecord)
         return true
       }
-      if (idleStopMayReleaseWslHolder(process.env, outcome)) {
-        try {
-          requestOrcadWslHolderRelease(input.userDataPath)
-        } catch (error) {
-          console.error('[orcad] could not release the WSL distro holder:', error)
-        }
-      }
       // Same turn as the check above: no request can slip in between and be lost to the exit.
       commitIdleStop(input.rpc, idleRecord)
       return true
@@ -178,7 +165,6 @@ export function createIdleStopRecordOwnership(userDataPath: string): {
   // The holder release rides on the idle stop: a stop that is not idle must not end the distro.
   const discard = (): void => {
     discardOrcadIdleStopRecord(userDataPath)
-    withdrawOrcadWslHolderRelease(userDataPath)
   }
   return {
     requestShutdown: (request) => {

@@ -11,7 +11,7 @@ import { useAddRepoHostScopedReset } from './use-add-repo-host-scoped-reset'
 
 type Hosts = { selectedHostId: ExecutionHostId | null; requestedHostId: ExecutionHostId }
 const LOCAL = LOCAL_EXECUTION_HOST_ID
-const WSL_HOST = toRuntimeExecutionHostId('wsl')
+const REMOTE_HOST = toRuntimeExecutionHostId('server-a')
 
 function renderReset(initialProps: Hosts) {
   const resets = {
@@ -45,13 +45,13 @@ describe('the add dialog host-scoped reset', () => {
 
   it('cancels it when the user chooses another host', () => {
     const reset = renderReset({ selectedHostId: LOCAL, requestedHostId: LOCAL })
-    reset.rerender({ selectedHostId: WSL_HOST, requestedHostId: WSL_HOST })
+    reset.rerender({ selectedHostId: REMOTE_HOST, requestedHostId: REMOTE_HOST })
     expect(reset.resetLocalFolderFlow).toHaveBeenCalledTimes(1)
   })
 
   it('treats a settle after re-picking the already selected host as a settle', () => {
-    // A pending WSL host leaves the fallback (local) selected; the user then picks local.
-    const reset = renderReset({ selectedHostId: LOCAL, requestedHostId: WSL_HOST })
+    // A pending remote host leaves the fallback (local) selected; the user then picks local.
+    const reset = renderReset({ selectedHostId: LOCAL, requestedHostId: REMOTE_HOST })
     reset.rerender({ selectedHostId: LOCAL, requestedHostId: LOCAL })
     reset.rerender({ selectedHostId: null, requestedHostId: LOCAL })
     expect(reset.resetServerPathFlow).toHaveBeenCalledTimes(1)

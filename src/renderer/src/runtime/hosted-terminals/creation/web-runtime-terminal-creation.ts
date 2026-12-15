@@ -10,15 +10,13 @@ import type {
 } from './terminal-create-contracts'
 import { notifyWebRuntimeTerminalCreateFailure } from './web-runtime-terminal-create-failure-notice'
 import { webTerminalMirroredTabId } from '../placement/web-session-terminal-placement'
-import { relayedWslHostUnavailable } from '../../hosts/platform/relayed-wsl-host-platform-fact'
-import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 
 type TerminalCreateOptions = { notifyFailure?: boolean; userAct?: boolean }
 
 /**
  * Toast host failure here because no mirrored pane can show it; callers reporting themselves use
- * notifyFailure:false. `userAct` marks a New Terminal the user asked for: it may start a stopped WSL
- * host, which nothing automatic does (E9).
+ * notifyFailure:false. `userAct` marks a New Terminal the user asked for: its failure is always
+ * toasted, however the host refused it.
  */
 export async function createWebRuntimeSessionTerminal(
   args: CreateWebRuntimeSessionTerminalArgs,
@@ -28,7 +26,7 @@ export async function createWebRuntimeSessionTerminal(
     args.environmentId,
     useAppStore.getState().settings?.activeRuntimeEnvironmentId
   )
-  return await createWebRuntimeTerminal(args, environmentId, options, () =>
+  return await createWebRuntimeTerminal(args, options, () =>
     createWebRuntimeSessionTerminalResult({ ...args, environmentId })
   )
 }
@@ -37,14 +35,13 @@ export async function createWebRuntimeSessionTerminalOnHost(
   args: CreateWebRuntimeSessionTerminalOnHostArgs,
   options: TerminalCreateOptions = {}
 ): Promise<WebRuntimeTerminalCreateOutcome> {
-  return await createWebRuntimeTerminal(args, args.environmentId, options, () =>
+  return await createWebRuntimeTerminal(args, options, () =>
     createWebRuntimeSessionTerminalResult(args)
   )
 }
 
 async function createWebRuntimeTerminal(
   args: CreateWebRuntimeSessionTerminalArgs,
-  environmentId: string | null,
   options: TerminalCreateOptions,
   create: () => Promise<CreatedWebRuntimeSessionTerminal>
 ): Promise<WebRuntimeTerminalCreateOutcome> {
@@ -59,16 +56,8 @@ async function createWebRuntimeTerminal(
       })
     }
   }
-  // Why: a relayed WSL host's machine already says why nothing reaches it; the relay would not.
-  const relayed = environmentId
-    ? relayedWslHostUnavailable(environmentId, readRuntimeStatuses())
-    : null
-  if (relayed && !relayed.pending) {
-    notify(relayed.reason)
-    return { status: 'failed', message: relayed.reason }
-  }
   const created = await create()
-  // A New Terminal the user asked for always says why it failed, even before reaching the host.
+  // A New Terminal the user asked for always says why it failed.
   if (created.outcome.status === 'failed' && (created.hostFailed || options.userAct)) {
     notify(created.outcome.message)
   }

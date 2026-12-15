@@ -50,7 +50,6 @@ const RECEIVED_BLOB_DESTINATIONS: Record<OrcadMigrationBlobKind, ReceivedBlobPat
   'terminal-restore-hints': receivedDirectoryPath,
   'shell-history': receivedDirectoryPath,
   'agent-session-records': receivedDirectoryPath,
-  'terminal-history': receivedDirectoryPath,
   'automation-run-history': receivedDirectoryPath
 }
 

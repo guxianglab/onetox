@@ -194,7 +194,7 @@ export abstract class BrowserManagerState extends BrowserManagerViewportScrollSt
   protected offscreenTabOpener: ((request: OffscreenBrowserTabOpenRequest) => void) | null = null
   protected certificateTrustController: BrowserCertificateTrustController | null = null
   protected siteDisplayController: BrowserSiteDisplayController | null = null
-  protected shouldForwardDictationShortcut: (() => boolean) | null = null
+
   protected readonly pendingLoadFailuresByGuestId = new Map<
     number,
     { code: number; description: string; validatedUrl: string }
@@ -211,10 +211,6 @@ export abstract class BrowserManagerState extends BrowserManagerViewportScrollSt
       this.invalidateGuestMemoryProtection(guest)
     }
   })
-
-  setDictationShortcutForwardingPredicate(predicate: (() => boolean) | null): void {
-    this.shouldForwardDictationShortcut = predicate
-  }
 
   setBrowserGuestStateChangedListener(listener: ((worktreeId: string) => void) | null): void {
     this.browserGuestStateChangedListener = listener

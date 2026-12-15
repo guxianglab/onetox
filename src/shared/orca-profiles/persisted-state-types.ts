@@ -20,7 +20,6 @@ import type { OnboardingState } from '../onboarding/onboarding-state-types'
 import type { PersistedUIState } from './persisted-ui-state-types'
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { RemoteLayoutSnapshot } from '../remote-runtime/session-graph/remote-layout-snapshot'
-import type { HostRepoCatalogSnapshot } from '../execution-host/host-repo-catalog-snapshot'
 import type { PairedServerSavedPortForwards } from '../remote-runtime/host-catalog/paired-server-saved-port-forwards'
 import type { Project, ProjectHostSetup } from '../project/project-types'
 import type { Repo } from '../repository/repo-types'
@@ -98,8 +97,6 @@ export type PersistedState = {
   /** Paired server’s last display layout, keyed by environment and written only by the snapshot recorder;
    * separate from runtime:<env> partitions that older builds overwrite. */
   remoteLayoutSnapshots?: Record<string, RemoteLayoutSnapshot>
-  /** WSL host's last project list, keyed by environment; display-only until the host answers again. */
-  hostRepoCatalogSnapshots?: Record<string, HostRepoCatalogSnapshot>
   /** Paired servers' port forwards to this computer, keyed by environment; restored when each reconnects. */
   pairedPortForwards?: Record<string, PairedServerSavedPortForwards>
   sshTargets: SshTarget[]

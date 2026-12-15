@@ -2,7 +2,6 @@
 // Compile the shared Desktop multi-dispatch `orca-runtime` Bun AOT binary covering:
 // - `orca` CLI (default mode + `--orca-internal-child cli`)
 // - `daemon-entry` & `daemon-relay-entry`
-// - `session-scanner-service-entry`
 // - `computer-sidecar`
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'

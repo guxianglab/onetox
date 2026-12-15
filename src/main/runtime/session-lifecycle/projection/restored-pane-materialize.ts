@@ -13,7 +13,6 @@ import { markResumedRecordLive } from './sleep-record-pane-claim'
 import { isWorktreeTerminalsSleepingError } from '../../../../shared/workspace/lifecycle/workspace-sleep'
 import { mainHoldsSleptPane, workspaceWakePanes } from './slept-workspace-wake'
 import { storedPaneBindingIn, storedPaneResumeRecordIn } from './stored-pane-binding'
-import { claimMovedPaneHistorySession } from './moved-pane-history-claim'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchRuntime } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
@@ -248,12 +247,7 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
     }
     let dispatched = false
     try {
-      const startSessionId =
-        sessionId ??
-        (await claimMovedPaneHistorySession(
-          (selector) => this.resolveTerminalWorkspaceLaunchScope(selector),
-          { worktreeId, tabId: tab.parentTabId, leafId: tab.leafId }
-        ))
+      const startSessionId: string | null = sessionId ?? null
       const created = await this.createRuntimeOwnedMobileSessionTerminal(
         worktreeId,
         targetsHost,
@@ -262,7 +256,7 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
           identity: {
             tabId: tab.parentTabId,
             leafId: tab.leafId,
-            sessionId: startSessionId
+            sessionId: startSessionId ?? undefined
           },
           cwd: tab.startupCwd,
           command: agentStartup.command,

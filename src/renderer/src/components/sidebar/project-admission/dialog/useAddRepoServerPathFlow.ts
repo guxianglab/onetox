@@ -12,15 +12,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { WorktreeFetchOptions } from '@/store/slices/worktrees/listing/worktree-fetch-options'
 import { createNestedRepoScanId } from './add-repo-dialog-types'
 import { worktreeRefreshOptions } from '../host-selection/add-repo-runtime-owner'
-import {
-  toRuntimeExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import {
-  wslHostWindowsDriveRefusalForLinuxPath,
-  type WslHostWindowsDriveRefusal
-} from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
-import { getWindowsPathAccess } from '@/lib/files/os-open/windows-path-access'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { AddRepoPathOptions } from '@/store/repos/repo-state'
 import { addRepoBusyLabels } from './add-repo-busy-labels'
 import { runWithFinally } from '@/lib/run-with-finally'
@@ -48,8 +40,7 @@ export function useAddRepoServerPathFlow({
   setNestedScanInProgress,
   showNestedRepoReview,
   onGitRepoReady,
-  setAddProjectBusyLabel,
-  onWindowsDriveRefusal
+  setAddProjectBusyLabel
 }: {
   addRepoPath: (
     path: string,
@@ -79,8 +70,6 @@ export function useAddRepoServerPathFlow({
     executionHostId?: ExecutionHostId
   ) => Promise<void>
   setAddProjectBusyLabel: (label: string | null) => void
-  /** Shown inline by the dialog, whether this client or the host refused. */
-  onWindowsDriveRefusal: (refusal: WslHostWindowsDriveRefusal) => void
 }): {
   serverPath: string
   isAddingServerPath: boolean
@@ -102,16 +91,6 @@ export function useAddRepoServerPathFlow({
     async (kind: 'git' | 'folder'): Promise<void> => {
       const path = serverPath.trim()
       if (!path) {
-        return
-      }
-      // A WSL host refuses /mnt/<drive> up front, before a slow drvfs scan; the host re-checks by mount.
-      const driveRefusal =
-        activeRuntimeEnvironmentId &&
-        getWindowsPathAccess(toRuntimeExecutionHostId(activeRuntimeEnvironmentId))
-          ? wslHostWindowsDriveRefusalForLinuxPath(path)
-          : null
-      if (driveRefusal) {
-        onWindowsDriveRefusal(driveRefusal)
         return
       }
       const gen = ++serverAddGenRef.current
@@ -190,10 +169,7 @@ export function useAddRepoServerPathFlow({
           setAddProjectBusyLabel(
             kind === 'git' ? addRepoBusyLabels.openingProject() : addRepoBusyLabels.openingFolder()
           )
-          const options = {
-            runtimeEnvironmentId: activeRuntimeEnvironmentId,
-            onWindowsDriveRefusal
-          }
+          const options = { runtimeEnvironmentId: activeRuntimeEnvironmentId }
           const repo =
             kind === 'folder'
               ? await addNonGitFolder(path, options)
@@ -231,7 +207,6 @@ export function useAddRepoServerPathFlow({
       fetchWorktrees,
       getNestedRepoRuntimeKind,
       onGitRepoReady,
-      onWindowsDriveRefusal,
       scanNestedRepos,
       serverPath,
       setActiveNestedScanId,

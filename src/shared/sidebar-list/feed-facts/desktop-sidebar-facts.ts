@@ -18,8 +18,6 @@ export const DesktopSidebarFactsSchema = lazyZodSchema(() =>
     // Statuses stay open strings so a status a newer host adds never fails an older reader's parse.
     /** Configured SSH targets by host id; status is null until a connection is attempted. */
     sshHosts: z.record(z.string(), z.object({ label: z.string(), status: z.string().nullable() })),
-    /** WSL hosts by host id, where this host can run them. */
-    wslHosts: z.record(z.string(), z.object({ distro: z.string(), state: z.string() })),
     /** The host the desktop has focused, where its sidebar files rows that name no owner. */
     focusedHostId: z.string().optional(),
     /** The user's own names for hosts, by host id. */

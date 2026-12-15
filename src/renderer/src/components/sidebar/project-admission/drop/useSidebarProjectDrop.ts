@@ -19,43 +19,9 @@ import {
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { userNamedFileAccess } from '@/lib/files/access/local-file-access'
-import { listWslHostWindowsPathAccess } from '@/lib/files/os-open/windows-path-access'
-import { addOnThisComputerLabel } from '@/lib/workspace/creation/wsl-host-windows-drive-refusal-toast'
-import type { AppState } from '@/store/types'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { isWslHostsSettingOn } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
-
-function getWslDropHosts(state: Pick<AppState, 'runtimeEnvironments' | 'settings'>) {
-  return listWslHostWindowsPathAccess(
-    state.runtimeEnvironments,
-    isWslHostsSettingOn(state.settings)
-  )
-}
 
 function refuseSidebarProjectDrop(route: SidebarProjectDropRoute): boolean {
-  if (route.kind === 'windows-drive-on-wsl-host') {
-    toast.error(
-      translate(
-        'auto.components.sidebar.useSidebarProjectDrop.windowsDriveOnWslHost',
-        'Folders on a Windows drive stay on this computer, not in {{value0}}.',
-        { value0: route.distro }
-      ),
-      {
-        action: {
-          label: addOnThisComputerLabel(),
-          // No modal is open during a sidebar drop, so this toast can take the click.
-          onClick: () =>
-            useAppStore.getState().openModal('add-repo', { addOnThisComputerPath: route.path })
-        },
-        description: translate(
-          'auto.components.sidebar.useSidebarProjectDrop.windowsDriveOnWslHostDescription',
-          'Git in WSL is slow on Windows drives. Switch the host to this computer to add it, or drop a folder from \\\\wsl.localhost\\{{value0}}.',
-          { value0: route.distro }
-        )
-      }
-    )
-    return true
-  }
   if (route.kind === 'runtime-focused') {
     toast.error(
       translate(
@@ -88,17 +54,12 @@ export function useSidebarProjectDrop(): {
   const t = useTranslate()
   const openModal = useAppStore((s) => s.openModal)
   const settings = useAppStore((s) => s.settings)
-  const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const [isDragOver, setIsDragOver] = useState(false)
   const [isHandlingDrop, setIsHandlingDrop] = useState(false)
   const handlingDropRef = useRef(false)
   const dragDepthRef = useRef(0)
-  const wslDropHosts = useMemo(
-    () => getWslDropHosts({ runtimeEnvironments, settings }),
-    [runtimeEnvironments, settings]
-  )
   const focusedRuntimeId = getFocusedDropRuntimeId(settings)
-  const remoteRuntimeActive = isSidebarProjectDropRefusedByFocus(focusedRuntimeId, wslDropHosts)
+  const remoteRuntimeActive = isSidebarProjectDropRefusedByFocus(focusedRuntimeId)
   const mountedRef = useMountedRef()
 
   const clearDragState = useCallback(() => {
@@ -143,7 +104,6 @@ export function useSidebarProjectDrop(): {
             const state = useAppStore.getState()
             const route = routeSidebarProjectDrop({
               focusedRuntimeId: getFocusedDropRuntimeId(state.settings),
-              wslHosts: getWslDropHosts(state),
               path: pathResolution.path
             })
             if (!mountedRef.current || refuseSidebarProjectDrop(route)) {
@@ -167,9 +127,7 @@ export function useSidebarProjectDrop(): {
             }
             openModal(
               'add-repo',
-              route.kind === 'wsl-host'
-                ? { droppedHostPath: { hostId: route.hostId, path: route.linuxPath } }
-                : { droppedLocalPath: route.kind === 'local' ? route.path : pathResolution.path }
+              route.kind === 'local' ? { droppedLocalPath: route.path } : undefined
             )
           } catch (error) {
             if (mountedRef.current) {
@@ -241,8 +199,7 @@ export function useSidebarProjectDrop(): {
       {
         isDragOver,
         isHandlingDrop,
-        remoteRuntimeActive,
-        wslDropsOnly: focusedRuntimeId !== null && !remoteRuntimeActive
+        remoteRuntimeActive
       },
       t
     )

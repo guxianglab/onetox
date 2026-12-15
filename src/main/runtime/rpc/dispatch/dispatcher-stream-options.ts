@@ -23,7 +23,6 @@ export type RpcDispatchStreamingOptions = Pick<
   | 'pairingDirectEndpoints'
   | 'pairingAdmin'
   | 'deviceSelf'
-  | 'peerDesktops'
   | 'delegatedMobileDevices'
   | 'delegatedPhoneServerOffers'
   | 'pairedDesktopMobileOffers'
@@ -82,7 +81,6 @@ export function rpcContextFromTransport(
     pairingDirectEndpoints: options?.pairingDirectEndpoints,
     pairingAdmin: options?.pairingAdmin,
     deviceSelf: options?.deviceSelf,
-    peerDesktops: options?.peerDesktops,
     delegatedMobileDevices: options?.delegatedMobileDevices,
     delegatedPhoneServerOffers: options?.delegatedPhoneServerOffers,
     pairedDesktopMobileOffers: options?.pairedDesktopMobileOffers,

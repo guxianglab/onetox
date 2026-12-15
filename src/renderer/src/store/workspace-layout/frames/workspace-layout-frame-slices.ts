@@ -277,7 +277,6 @@ export function buildLayoutFrameSlices({
       framed.has(fileKey(worktreeId, fileId)) ||
       (viewEntities.has(fileId) &&
         (placementIndex.workspacesByEntityId.get(fileId)?.has(worktreeId) ?? false)),
-    undefined,
     true
   )
   const editor = buildHydratedEditorSessionState(session, workspaceKeys, null)

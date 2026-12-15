@@ -83,9 +83,7 @@ export function useAgentMenuObservation(
   const detection = useAgentMenuDetection({
     acquired: useDetectedAgents(acquireTarget, 'enabled', options?.observationGroup),
     detectionTarget,
-    unresolvedTarget,
-    open: viewActive && open,
-    terminalOffered: options?.terminalOffered === true
+    unresolvedTarget
   })
   useHostStructuredAgentsVersion()
   const localCapabilities = useAppViewExternalStore(

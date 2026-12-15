@@ -63,7 +63,6 @@ export function resetBrowserManagerState(): void {
   browserManager.setAgentLeadListener(null)
   browserManager.setOffscreenTabOpener(null)
   browserManager.setServerPagePopupPresenter(null)
-  browserManager.setDictationShortcutForwardingPredicate(null)
   browserManager.setSettingsResolver(() => ({}))
 }
 

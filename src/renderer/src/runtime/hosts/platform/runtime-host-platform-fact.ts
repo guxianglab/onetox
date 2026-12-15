@@ -1,4 +1,4 @@
-// A runtime host's OS, from its own status entry: a paired server's, or a relayed WSL host's.
+// A runtime host's OS, from its own status entry: a paired server's.
 import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { runtimeHostContactForEntry } from '../../../../../shared/remote-runtime/host-status/runtime-host-contact'
 import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
@@ -6,7 +6,6 @@ import { translate } from '@/i18n/i18n'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { ExecutionHostPlatformFact } from './execution-host-platform-fact'
-import { relayedWslHostPlatformFact } from './relayed-wsl-host-platform-fact'
 
 // Why: resolved at call time so the reason follows the active UI language.
 const runtimePlatformWithheld = (): string =>
@@ -39,10 +38,6 @@ export function runtimeHostPlatformFact(
   workspacePath: string | null | undefined
 ): ExecutionHostPlatformFact {
   const status = lastVerifiedRuntimeStatus(runtimeHostStatusEntry(statuses, environmentId))
-  const relayed = relayedWslHostPlatformFact(environmentId, status, statuses)
-  if (relayed) {
-    return relayed
-  }
   const hostPlatform = status?.hostPlatform
   if (!hostPlatform) {
     const reason = status ? runtimePlatformUpdate() : runtimePlatformWithheld()

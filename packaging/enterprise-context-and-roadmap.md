@@ -62,7 +62,7 @@
 
 | 领域                 | 保留模块                                                                                                       | 保留原因                                                                                             |
 | :------------------- | :------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| **Agent 引擎**       | `opencode`、`opencode2`、`dsh`、`deepseek`                                                                     | 作为公司内部主用及自研/私有化接入的 Agent 运行时与协议方言（`opencode-*`、`dsh-dialect*`）           |
+| **Agent 引擎**       | `opencode`、`opencode2`、`dsh`、`deepseek`                                                                     | 作为公司内部主用及自研/私有化接入的 Agent 运行时与协议方言（`opencode-*`、`dsh-dialect*`）；deepseek 的 API key 管理（存取与设置入口）已恢复（2026-12-15） |
 | **代码托管与评审**   | 本地 `git`、`gitlab`、`gitea`、共享 hosted-review UI                                                           | 适配公司内网 GitLab / Gitea 代码仓与 MR/评审工作流                                                   |
 | **协同与自动化**     | `lark`（`@larksuiteoapi/node-sdk`）、本地 `bots` & `automations`                                               | 满足内网飞书机器人通知与自动化编排（2026-12-14 主人决定内网版不做本地 Webhook 触发，已从需求里去掉） |
 | **扩展与上下文**     | `mcp-servers`、`skills`、`memory` / `notebook`、`plugins`                                                      | 支撑企业内部工具链接入（MCP）、技能沉淀（Skills）与记忆系统                                          |
@@ -76,6 +76,8 @@
 - **公网云端与监测**：`telemetry`（仅留 `TELEMETRY_ENABLED = false` 最小编译桩）、`orca-account`、`connector-cloud`、`rate-limits`、`usage`。其中公网更新源已随 `updater` 公网部分移除；内网自更新保留（2026-12-14 主人决定，见“核心保留模块”的内网自更新一行）。
 - **外部公网集成**：`github`、`bitbucket`、`azure-devops`、`google`、`linear`、`jira`、`slack`、`discord`、`telegram`、`composio`、移动设备 `emulator`。
 - **非目标环境**：`ssh` 远程宿主、`wsl` 宿主、`ai-vault` 全量跨端会话扫描与索引。
+- **内嵌浏览器的密码保存和导入**：已裁（2026-12-15 主人定）；内嵌浏览器本体（`embeddedBrowser`）保留，只去掉密码保存/导入及其企业旗标。
+- **`orca serve` 的 websocket 网络接入面**：保持关掉（2026-12-15 主人定）；serve 只答本地 IPC，websocket/配对旗标已清，命令行对网络选项如实拒绝或（orcad 侧为兼容旧服务单元）忽略并警告。
 
 ---
 

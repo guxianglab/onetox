@@ -5,8 +5,8 @@ import type {
 } from '../../../../../shared/shell/launch/shell-path-hydration-types'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 
-/** `wakeWslDistro`: a user act (a click, a runtime choice) that may start a stopped WSL distro. */
-export type LocalAgentRefreshOptions = { wakeWslDistro?: boolean; userInitiated?: boolean }
+/** `userInitiated`: a user act (a click, a runtime choice), as opposed to a background refresh. */
+export type LocalAgentRefreshOptions = { userInitiated?: boolean }
 
 export type LocalDetectedAgentState = {
   readLocalAgentInventory: (worktreeId?: string | null) => {
@@ -30,8 +30,6 @@ export type LocalDetectedAgentState = {
   /** Re-reads this computer's own agents; under WSL the workspace refresh does not reach them. */
   refreshNativeDetectedAgents: () => Promise<TuiAgent[]>
   ensureDetectedAgents: (worktreeId?: string | null) => Promise<TuiAgent[]>
-  /** Why the focused (or given) workspace's last agent probe was refused by the WSL gate, if it was. */
-  readLocalAgentInventoryRefusal: (worktreeId?: string | null) => 'stopped' | 'unverifiable' | null
   refreshDetectedAgents: (
     worktreeId?: string | null,
     options?: LocalAgentRefreshOptions

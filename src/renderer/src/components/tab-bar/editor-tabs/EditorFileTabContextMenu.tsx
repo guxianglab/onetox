@@ -15,7 +15,7 @@ import {
   getWorkspaceFileRevealOwner,
   revealInFileManager
 } from '@/lib/files/os-open/reveal-in-file-manager'
-import { isRevealOrEditorOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
+import { isLocalPathOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayoutMenuSection'
 import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
@@ -88,7 +88,7 @@ export function EditorFileTabContextMenu({
       runtimeEnvironmentId: file.runtimeEnvironmentId
     })
   )
-  const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
+  const revealBlocked = isLocalPathOpenBlocked(revealOwner)
 
   return (
     <ContextMenuContent

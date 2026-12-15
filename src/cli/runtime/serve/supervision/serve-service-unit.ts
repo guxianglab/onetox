@@ -22,30 +22,11 @@ export type ServeServiceInput = {
   /** The profile's userData when no override is set; that profile gets the plain name. */
   defaultUserDataPath: string
   path: string
-  port?: string | null
-  bind?: string | null
-  pairingAddress?: string | null
-  allowPublic?: boolean
-  refusePublic?: boolean
 }
 
-/** Service logs must never contain a live pairing offer. */
-export function serveServiceArgs(
-  input: Pick<
-    ServeServiceInput,
-    'port' | 'bind' | 'pairingAddress' | 'allowPublic' | 'refusePublic'
-  >
-): string[] {
-  return [
-    'serve',
-    '--supervise',
-    '--no-pairing',
-    ...(input.port ? ['--port', input.port] : []),
-    ...(input.bind ? ['--bind', input.bind] : []),
-    ...(input.pairingAddress ? ['--pairing-address', input.pairingAddress] : []),
-    ...(input.allowPublic ? ['--allow-public'] : []),
-    ...(input.refusePublic ? ['--refuse-public'] : [])
-  ]
+/** The supervised server answers its local IPC only; network serving and pairing are retired. */
+export function serveServiceArgs(): string[] {
+  return ['serve', '--supervise']
 }
 
 function profileSuffix(input: ServeServiceInput): string {
@@ -66,7 +47,7 @@ export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
   const suffix = profileSuffix(input)
   // The manager’s environment may resolve a different default profile.
   const env: Record<string, string> = { PATH: input.path, ORCA_USER_DATA_PATH: input.userDataPath }
-  const argv = [input.command, ...serveServiceArgs(input)]
+  const argv = [input.command, ...serveServiceArgs()]
   if (manager === 'launchd') {
     const name = suffix ? `${SERVE_LAUNCHD_LABEL_PREFIX}.${suffix}` : SERVE_LAUNCHD_LABEL_PREFIX
     const logPath = join(input.homeDir, 'Library', 'Logs', 'Orca', `${name}.log`)

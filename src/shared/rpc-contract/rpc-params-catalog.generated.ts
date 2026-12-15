@@ -608,7 +608,6 @@ import {
   UpdatePaneLayout,
   WorktreeTabSelector
 } from './session-tabs/session-tabs-schemas-params'
-import { SessionReadTerminalScrollbackParams } from './session-tabs/session-terminal-scrollback-params'
 import {
   SkillsCancelInstallParams,
   SkillsDiscoverParams,
@@ -1642,7 +1641,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'runtime.clientEvents.subscribe': ClientEventsSubscribeParams,
   'runtime.clientEvents.unsubscribe': ClientEventsUnsubscribeParams,
   'runtimeEnvironment.wakeRecipeVm': RecipeVmWakeParams,
-  'session.readTerminalScrollback': SessionReadTerminalScrollbackParams,
   'session.tabs.activate': BotLinkActivateTab,
   'session.tabs.close': CloseTab,
   'session.tabs.closeLifecycle': CloseLifecycleTab,

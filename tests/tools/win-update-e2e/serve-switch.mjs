@@ -58,20 +58,17 @@ function killPid(pid, { tree = false } = {}) {
 /** `orca serve` through the installed app's own CLI, on the desktop's profile. */
 async function startOrcaServe(exePath, userDataDir) {
   const cli = path.join(path.dirname(exePath), 'resources', 'app.asar', 'out', 'cli', 'index.js')
-  const child = spawn(
-    exePath,
-    [cli, 'serve', '--json', '--port', '0', '--pairing-address', '127.0.0.1'],
-    {
-      // orcad is opt-in on Windows until Electron serve can adopt a daemon orcad forked.
-      env: {
-        ...process.env,
-        ELECTRON_RUN_AS_NODE: '1',
-        ORCA_SERVE_RUNTIME: 'orcad',
-        ORCA_USER_DATA_PATH: userDataDir
-      },
-      windowsHide: true
-    }
-  )
+  const child = spawn(exePath, [cli, 'serve', '--json'], {
+    // orcad is opt-in on Windows until Electron serve can adopt a daemon orcad forked.
+    // The retired network/pairing flags are gone: serve's stdout carries only the readiness JSON.
+    env: {
+      ...process.env,
+      ELECTRON_RUN_AS_NODE: '1',
+      ORCA_SERVE_RUNTIME: 'orcad',
+      ORCA_USER_DATA_PATH: userDataDir
+    },
+    windowsHide: true
+  })
   let stdout = ''
   let stderr = ''
   child.stderr.on('data', (chunk) => (stderr += chunk))

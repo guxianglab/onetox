@@ -57,7 +57,6 @@ function markUsedWhileOtherProcessAdds(times: number) {
   }
   const response = runEnvironmentStoreBatch({
     id: 1,
-    servingWsl: false,
     commands: [
       { operation: 'markEnvironmentUsed', args: [userDataPath, alpha.id, { now: 1_000_000 }] }
     ]

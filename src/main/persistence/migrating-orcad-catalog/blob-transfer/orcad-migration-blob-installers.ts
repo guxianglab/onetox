@@ -1,5 +1,4 @@
 // Validate blob contents before commit; install only advertised kinds after durable commit.
-import { servesWslMovedPaneHistory } from '../../../orcad/migration/orcad-migration-wsl-destination'
 import { readFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { OrcadMigrationBlobKind } from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
@@ -22,10 +21,6 @@ import {
   assertOrcadMigrationShellHistoryValid,
   installOrcadMigrationShellHistory
 } from '../terminal-history/orcad-shell-history-installer'
-import {
-  assertOrcadMigrationTerminalHistoryValid,
-  installOrcadMigrationTerminalHistory
-} from '../terminal-history/orcad-terminal-history-installer'
 import type {
   OrcadTerminalRestoreHintPlacement,
   OrcadTerminalRestoreHintStore
@@ -48,9 +43,6 @@ const BLOB_CONTENT_CHECKS: Partial<Record<OrcadMigrationBlobKind, OrcadMigration
     },
     'shell-history': ({ key, path, manifest }) => {
       assertOrcadMigrationShellHistoryValid(key, path, manifest.payload)
-    },
-    'terminal-history': ({ key, path, manifest }) => {
-      assertOrcadMigrationTerminalHistoryValid(key, path, manifest)
     }
   }
 
@@ -79,8 +71,6 @@ export type OrcadMigrationBlobInstall = {
   terminalRestoreHints: OrcadTerminalRestoreHintStore
   /** This host's getHistoryRoot(). */
   shellHistoryRoot: string
-  /** This host's `getDaemonHistoryDir()`, where its terminals' checkpoints live. */
-  terminalHistoryRoot: string
   /** The shell binary a new pane on this host would actually run. */
   paneShellPath: () => string
   /** Defer without runtime evidence: shells surviving a restart could overwrite installed history. */
@@ -99,7 +89,6 @@ export function installOrcadMigrationReceivedBlobs(install: OrcadMigrationBlobIn
   for (const installKind of [
     installTerminalRestoreHints,
     installShellHistory,
-    installTerminalHistory,
     removeImportedAutomationRunHistory
   ]) {
     try {
@@ -122,21 +111,6 @@ function removeImportedAutomationRunHistory(install: OrcadMigrationBlobInstall):
     }),
     { force: true }
   )
-}
-
-function installTerminalHistory(install: OrcadMigrationBlobInstall): void {
-  // Only a WSL host advertises terminal history, so no other destination should hold any.
-  if (!servesWslMovedPaneHistory()) {
-    return
-  }
-  installOrcadMigrationTerminalHistory({
-    migration: install.migration,
-    root: install.root,
-    historyRoot: install.terminalHistoryRoot,
-    paneWorktreeId: install.paneWorktreeId,
-    workspacePath: install.workspacePath,
-    now: install.now
-  })
 }
 
 function installShellHistory(install: OrcadMigrationBlobInstall): void {

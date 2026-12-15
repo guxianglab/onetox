@@ -38,10 +38,6 @@ const COPY: Record<
   unevaluableSchedule: () =>
     translate('automations.runFailures.unevaluableSchedule', EN.unevaluableSchedule),
   noRunnableHost: () => translate('automations.runFailures.noRunnableHost', EN.noRunnableHost),
-  wslMoveInProgress: () =>
-    translate('automations.runFailures.wslMoveInProgress', EN.wslMoveInProgress),
-  wslMoveOwnedByHost: () =>
-    translate('automations.runFailures.wslMoveOwnedByHost', EN.wslMoveOwnedByHost),
   managedHostServer: (params) => {
     const host = params?.host
     return typeof host === 'string'
@@ -89,18 +85,6 @@ const COPY: Record<
   agentInterrupted: () =>
     translate('automations.runFailures.agentInterrupted', EN.agentInterrupted),
   watchTimedOut: () => translate('automations.runFailures.watchTimedOut', EN.watchTimedOut),
-  wslDistroStopped: (params) => {
-    const distro = params?.distro
-    return typeof distro === 'string'
-      ? translate('automations.runFailures.wslDistroStopped', EN.wslDistroStopped, { distro })
-      : null
-  },
-  wslBridgeOffline: (params) => {
-    const distro = params?.distro
-    return typeof distro === 'string'
-      ? translate('automations.runFailures.wslBridgeOffline', EN.wslBridgeOffline, { distro })
-      : null
-  },
   botsOff: () => translate('automations.runFailures.botsOff', EN.botsOff),
   botsOffByTeam: () => translate('automations.runFailures.botsOffByTeam', EN.botsOffByTeam),
   botMissing: () => translate('automations.runFailures.botMissing', EN.botMissing),

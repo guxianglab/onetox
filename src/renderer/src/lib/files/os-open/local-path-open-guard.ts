@@ -7,7 +7,6 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import type { ExecutionHostOwnerMatch } from '../../../../../shared/execution-host/worktree-execution-host-resolution'
 import { translate } from '@/i18n/i18n'
-import { getWindowsPathAccess } from './windows-path-access'
 
 export type LocalPathOpenOwner =
   | ExecutionHostOwnerMatch<ExecutionHostId>
@@ -20,20 +19,9 @@ export function getLocalPathOpenOwnerHostId(
   return typeof owner === 'string' ? owner : owner.kind === 'resolved' ? owner.owner : 'unresolved'
 }
 
-/** Only a path whose owner is proven to be this computer may open through the local OS. */
+/** Only a path whose owner is proven to be this computer may open through the local OS. Main re-checks the owner. */
 export function isLocalPathOpenBlocked(owner: LocalPathOpenOwner): boolean {
   return parseRoutableExecutionHostId(getLocalPathOpenOwnerHostId(owner))?.kind !== 'local'
-}
-
-/**
- * Reveal in the file manager and open in an external editor: this computer's paths, plus a WSL
- * host's, which Windows reaches through `\\wsl.localhost` (D5). Main re-checks the owner.
- */
-export function isRevealOrEditorOpenBlocked(owner: LocalPathOpenOwner): boolean {
-  return (
-    isLocalPathOpenBlocked(owner) &&
-    getWindowsPathAccess(getLocalPathOpenOwnerHostId(owner)) === null
-  )
 }
 
 /** The owner of a route still spelled as a runtime id plus an SSH connection id. */

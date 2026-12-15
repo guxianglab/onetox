@@ -57,12 +57,6 @@ function failStartup(error: unknown): void {
 if (process.argv.includes('--orcad-smoke-load-check')) {
   // Activation loads lazily at startup; load it here so the guard still covers its graph.
   void import('../backend/core-runtime-activation').then(() => process.exit(0), failStartup)
-} else if (process.argv[2] === '--orcad-structured-provider-load-check') {
-  // One-shot launch and stop commands must skip server startup and preflights.
-  void import('./native-runtime/orcad-structured-provider-smoke')
-    .then(({ smokeLoadOrcadStructuredProviders }) => smokeLoadOrcadStructuredProviders())
-    .then(() => process.exit(0))
-    .catch(failStartup)
 } else if (process.argv[2] === WINDOWS_BREAKAWAY_LAUNCH_FLAG) {
   runWindowsBreakawayLaunchIfRequested(ORCAD_WINDOWS_BREAKAWAY_CONTRACT, process.argv)
 } else if (

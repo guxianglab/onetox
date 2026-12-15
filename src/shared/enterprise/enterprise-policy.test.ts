@@ -39,7 +39,6 @@ describe('enterprise edition and feature flags', () => {
       starNag: false,
       autoUpdater: false,
       upstreamCloud: false,
-      browserPasswordImport: false,
       aiVault: false,
       wslHosts: false,
       sshAndRemoteHosts: false,

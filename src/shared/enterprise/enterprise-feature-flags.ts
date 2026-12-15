@@ -10,7 +10,6 @@ export type EnterpriseFeatureFlags = {
   starNag: boolean
   autoUpdater: boolean
   upstreamCloud: boolean
-  browserPasswordImport: boolean
   aiVault: boolean
   wslHosts: boolean
   sshAndRemoteHosts: boolean
@@ -53,7 +52,6 @@ export const UPSTREAM_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object.f
   starNag: true,
   autoUpdater: true,
   upstreamCloud: true,
-  browserPasswordImport: true,
   aiVault: true,
   wslHosts: true,
   sshAndRemoteHosts: true,
@@ -94,7 +92,6 @@ export const ENTERPRISE_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object
   starNag: false,
   autoUpdater: false,
   upstreamCloud: false,
-  browserPasswordImport: false,
   aiVault: false,
   wslHosts: false,
   sshAndRemoteHosts: false,

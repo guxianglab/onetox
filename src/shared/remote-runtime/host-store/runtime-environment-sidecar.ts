@@ -46,7 +46,6 @@ const SidecarEntrySchema = lazyZodSchema(() =>
     sshAccess: SidecarSshAccessSchema.optional(),
     pendingSshAccessOperation: RuntimeSshAccessOperationSchema.optional(),
     // The managed SSH deployment's tunnel, without a `kind` so older builds read it unchanged.
-    // WSL deployments live in wsl-host-deployment-store instead.
     orcadDeployment: RuntimeSshTunnelLinkSchema.optional(),
     // A rollback to a snapshot older than this would discard the migrated catalog.
     orcadMigratedAt: z.string().datetime().optional(),

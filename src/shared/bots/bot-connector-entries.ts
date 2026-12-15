@@ -1,5 +1,5 @@
-// A bot's connectors as one list: each Feishu / Lark app it is linked to, Webhooks, and the apps it
-// has as tools. The desktop and the phone both list these rows, each from what its own reads say.
+// A bot's connectors as one list: each Feishu / Lark app it is linked to, and the apps it has as
+// tools. The desktop and the phone both list these rows, each from what its own reads say.
 import { botLarkApps, type Bot, type BotLarkLink } from '../bot-types'
 import type { BotOwnTool, BotToolProblem } from '../bot-tools'
 import { BOT_MCP_APPS, type BotMcpApp } from './bot-mcp-apps'
@@ -25,7 +25,6 @@ export type BotToolApp<Tool extends AppTool = BotOwnTool> = {
 
 type UntitledEntry<Tool extends AppTool> = { key: string; needsOwner: boolean } & (
   | { kind: 'lark'; lark: BotLarkLink }
-  | { kind: 'webhooks' }
   /** An app the bot has as a tool: one Add to <bot> lists, or one added by URL. */
   | ({ kind: 'app' } & BotToolApp<Tool>)
 )
@@ -43,7 +42,7 @@ export type BotConnectorFacts<Tool extends AppTool> = {
     own: readonly Tool[]
     problems: Readonly<Record<string, BotToolProblem>>
   } | null
-  words: { webhooks: string; titleSeparator: string }
+  words: { titleSeparator: string }
 }
 
 type ConnectorBot = Pick<Bot, 'larkApps'>
@@ -110,8 +109,6 @@ export function botConnectorEntries<Tool extends AppTool>(
       { service: 'Lark', place: app.botName ?? app.tenantName }
     )
   }
-  // Shown once the bot has a hook; its row hides itself until then.
-  add({ kind: 'webhooks', key: 'webhooks', needsOwner: false }, { service: words.webhooks })
   for (const app of facts.tools ? botToolAppsOf(facts.tools.own, facts.tools.problems) : []) {
     add(
       { kind: 'app', key: `app:${app.tool.name}`, ...app, needsOwner: botToolAppNeedsOwner(app) },

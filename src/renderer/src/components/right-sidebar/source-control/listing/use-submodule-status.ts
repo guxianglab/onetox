@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { requireGitOwnerTarget } from '../sync/worktree-git-owner-target'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
-import { isWslDistroNotRunningRefusal } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import {
   sourceControlConnectionId,
   useSourceControlScope,
@@ -104,9 +103,7 @@ export function useSourceControlSubmoduleStatus(
         )
       } catch (error) {
         setSubmoduleStatusStore((prev) =>
-          prev.scope !== scopeAtStart ||
-          // A poll refused for a stopped WSL distro keeps the children already shown.
-          (prev.byKey[expansionKey]?.status === 'loaded' && isWslDistroNotRunningRefusal(error))
+          prev.scope !== scopeAtStart
             ? prev
             : {
                 ...prev,
