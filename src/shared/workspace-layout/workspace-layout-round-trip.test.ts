@@ -109,7 +109,7 @@ describe('workspace layout Loader and Serializer', () => {
     expect(workspace.leaves?.[leaf(3)]).toMatchObject({
       incarnationId: 'inc-3',
       // The fixture's record is a quit capture: a running agent's resume record, not a sleep.
-      resume: { agent: 'claude' }
+      resume: { agent: 'opencode' }
     })
     expect(workspace.groups.map((group) => group.tabOrder)).toEqual([
       ['tab-shell', 'tab-agent', 'editor:src/app.ts'],

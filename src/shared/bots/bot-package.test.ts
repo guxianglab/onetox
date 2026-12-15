@@ -7,7 +7,7 @@ function sharedAvatar(avatar: Record<string, unknown>) {
     name: 'Release notes',
     avatar,
     purpose: 'Drafts release notes.',
-    agentHint: 'claude',
+    agentHint: 'opencode',
     skills: [],
     tools: [],
     connectors: [],

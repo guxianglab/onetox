@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AgentJournalItemBody } from './agent-session/journal/agent-session-journal-types'
 import { projectAutomationRunNotStartedItem } from './structured-automation-saved-projection'
 
-const HOST_SENTENCE = 'Your Hermes CLI on this computer is 0.20.5. Chats need 0.23.0 or newer.'
+const HOST_SENTENCE = 'Your OpenCode CLI on this computer is 0.20.5. Chats need 0.23.0 or newer.'
 
 function card(refusal: unknown) {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a saved body as storage hands it back: a partial automation and a raw refusal.
@@ -35,7 +35,11 @@ describe('projectAutomationRunNotStartedItem', () => {
       code: 'structured_agent_session_unsupported',
       details: {
         reason: 'hostUnsupported',
-        agentInstallation: { agent: 'hermes', installedVersion: '0.20.5', minimumVersion: '0.23.0' }
+        agentInstallation: {
+          agent: 'opencode',
+          installedVersion: '0.20.5',
+          minimumVersion: '0.23.0'
+        }
       }
     }
     expect(card(refusal)?.refusal).toEqual(refusal)
