@@ -84,7 +84,7 @@ export function useGitLabRateLimitSnapshot(
         } else {
           setHasError(true)
         }
-      } catch (error) {
+      } catch {
         if (token === latestToken.current) {
           setHasError(true)
         }

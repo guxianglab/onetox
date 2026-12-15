@@ -873,8 +873,7 @@
         "saveFailed": "Could not save chat name settings.",
         "searchAgent": "agent",
         "searchTemplate": "command template",
-        "antigravity": "Generate chat titles with Antigravity",
-        "followsThisComputer": "{{host}} follows this computer’s setting. Choose this computer in the Host menu at the top of Settings to change it."
+        "antigravity": "Generate chat titles with Antigravity"
       },
       "providers": {
         "title": "Providers",
@@ -4453,7 +4452,6 @@
             "8dea9b5cdf": "No enabled agents",
             "terminalListNeedsServerUpdate": "Update Orca on this server to list terminal agents",
             "terminalListFailed": "Couldn’t list terminal agents for this workspace",
-            "hostChecking": "Checking this host…",
             "chatNotInstalled": "Not installed",
             "chatInstallRequired": "Install required",
             "chatNotOverSsh": "No chat over SSH",
@@ -5486,8 +5484,6 @@
         },
         "AddRepoHostSelector": {
           "host": "Host",
-          "connecting": "Connecting",
-          "connect": "Connect",
           "addSshHost": "Add SSH host",
           "addRemoteServer": "Add remote server",
           "addRemoteHost": "Add remote host",
@@ -6028,12 +6024,6 @@
           "runtimeHostDisconnectedNamed": "{{hostName}} disconnected",
           "runtimeHostProject": "Project on Orca server",
           "runtimeHostProjectNamed": "Project on {{hostName}}",
-          "runtimeHostNotConnected": "Not connected yet. Open this workspace to connect.",
-          "runtimeHostNotConnectedNamed": "{{hostName}} not connected yet. Open this workspace to connect.",
-          "runtimeHostConnecting": "Connecting…",
-          "runtimeHostConnectingNamed": "Connecting to {{hostName}}…",
-          "runtimeHostDistroStopped": "Distro stopped. Start it to connect.",
-          "runtimeHostDistroStoppedNamed": "{{hostName}}’s distro is stopped. Start it to connect.",
           "ef18787206": "Queued for deletion",
           "notificationsMuted": "Notifications muted"
         },
@@ -20653,7 +20643,6 @@
       "worktreeNavigateDown": "Next worktree",
       "workspaceCreate": "Create worktree",
       "workspaceRename": "Rename worktree",
-      "voiceDictation": "Dictation",
       "sidebarExplorerToggle": "Show Explorer",
       "sidebarFocusWorktreeList": "Focus worktree list",
       "tabNewTerminal": "New terminal tab",
@@ -21103,8 +21092,6 @@
       "noDispatchHost": "No Orca window was available to launch the automation.",
       "unevaluableSchedule": "Orca could not evaluate this automation and skipped the occurrence.",
       "noRunnableHost": "This automation has no host to run on.",
-      "wslMoveInProgress": "This automation's project is moving to its WSL host, so Orca skipped this run. Runs resume when the move finishes.",
-      "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Orca no longer runs this local copy.",
       "managedHostServer": "Needs migration to {{host}}",
       "missedGraceWindow": "This run was past its missed-run grace window when Orca next checked.",
       "targetMissing": "The automation host is no longer registered, so this automation has nowhere to run.",
@@ -21125,8 +21112,6 @@
       "agentNoCompletion": "Automation agent did not report completion.",
       "agentInterrupted": "The agent was interrupted before it finished this run.",
       "watchTimedOut": "Orca stopped watching this run after 6h without a completion signal.",
-      "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
-      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca.",
       "projectSetupState": {
         "notSetUp": "The project is not set up on the selected automation host.",
         "settingUp": "The project is still being set up on the selected automation host.",
@@ -21774,7 +21759,6 @@
       "stepReply": "First message",
       "notSignedInOnHost": "{{agent}} isn’t signed in on {{host}}.",
       "notSignedInOnBotComputer": "{{agent}} isn’t signed in on the computer running this bot.",
-      "notSignedInOnWindows": "{{agent}} isn’t signed in on Windows. Signed in inside WSL? Make the bot on your WSL host instead.",
       "notSignedInHere": "{{agent}} isn’t signed in on this computer.",
       "projectsReading": "Projects: looking at what you have in Orca…",
       "projectsDone": "Looked at your projects",
@@ -23661,15 +23645,6 @@
     "invalidBranchName": "This branch name is invalid. Choose a different name.",
     "createBranchFailed": "Orca couldn't create the branch. Check this repository in a terminal, then try again.",
     "openDiff": "Open diff"
-  },
-  "remoteHostBrowserControl": {
-    "title": "{{host}} is controlling a browser tab",
-    "description": "Agents on this SSH host can open and use Orca browser tabs in its workspaces. Tabs it controls show its name. You can change this in Settings > SSH.",
-    "stop": "Stop",
-    "disallow": "Don’t allow",
-    "stopped": "{{host}} stopped controlling browser tabs until Orca restarts.",
-    "disallowed": "{{host}} can no longer control browser tabs. Turn it back on in Settings > SSH.",
-    "failed": "Couldn’t stop {{host}}. Turn off its browser control in Settings > SSH."
   },
   "renderer": {
     "lib": {

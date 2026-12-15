@@ -5142,8 +5142,6 @@
         },
         "AddRepoHostSelector": {
           "host": "主机",
-          "connecting": "正在连接",
-          "connect": "连接",
           "addSshHost": "添加 SSH 主机",
           "addRemoteServer": "添加远程服务器",
           "addRemoteHost": "添加远程主机",
@@ -19327,7 +19325,6 @@
       "worktreeNavigateDown": "下一个工作树",
       "workspaceCreate": "创建工作树",
       "workspaceRename": "重命名工作树",
-      "voiceDictation": "听写",
       "sidebarExplorerToggle": "显示资源管理器",
       "sidebarFocusWorktreeList": "聚焦工作树列表",
       "tabNewTerminal": "新建终端标签页",
@@ -19767,8 +19764,6 @@
       "noDispatchHost": "没有可用于启动自动化的 Orca 窗口",
       "unevaluableSchedule": "Orca 无法评估此自动化，已跳过此次执行",
       "noRunnableHost": "此自动化没有可运行的主机",
-      "wslMoveInProgress": "此自动化的项目正在移到其 WSL 主机，因此 Orca 跳过了此次运行。移动完成后将恢复运行",
-      "wslMoveOwnedByHost": "此自动化的项目现在在其 WSL 主机上运行，自动化本身也由该主机运行。Orca 不再运行此本地副本",
       "managedHostServer": "需要迁移到 {{host}}",
       "missedGraceWindow": "Orca 再次检查时，此次运行的补跑宽限期已过",
       "targetMissing": "自动化主机已不在注册列表中，因此此自动化已无处运行",
@@ -19788,8 +19783,6 @@
       "agentNeverStarted": "提交提示词后，自动化智能体始终未启动",
       "agentNoCompletion": "自动化智能体未报告完成",
       "watchTimedOut": "6 小时内未收到完成信号，Orca 已停止监视此次运行",
-      "wslDistroStopped": "WSL 发行版 {{distro}} 已停止，因此本次计划运行没有启动它。请启动该发行版或使用“立即运行”；它运行期间，后续运行会照常进行",
-      "wslBridgeOffline": "从 Windows 打开的 {{distro}} 项目已离线。请将它们移到 {{distro}} 主机，或从 Orca 中移除。",
       "projectSetupState": {
         "notSetUp": "项目尚未在所选自动化主机上完成设置",
         "settingUp": "项目仍在所选自动化主机上进行设置",
@@ -20050,15 +20043,6 @@
       "approvalUnseen": "智能体可能正在等待批准",
       "hostUpdateRequired": "请更新此主机上的 Orca 才能发送给此智能体"
     }
-  },
-  "remoteHostBrowserControl": {
-    "title": "{{host}} 正在控制一个浏览器标签页",
-    "description": "此 SSH 主机上的智能体可以打开并使用其工作区中的 Orca 浏览器标签页。它控制的标签页会显示其名称。你可以在“设置 > SSH”中更改此项",
-    "stop": "停止",
-    "disallow": "不允许",
-    "stopped": "在 Orca 重启之前，{{host}} 将不再控制浏览器标签页",
-    "disallowed": "{{host}} 已无法控制浏览器标签页。可在“设置 > SSH”中重新开启",
-    "failed": "无法停止 {{host}}。请在“设置 > SSH”中关闭其浏览器控制"
   },
   "gitGraph": {
     "copyHash": "复制提交哈希",
