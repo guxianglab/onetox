@@ -175,15 +175,13 @@ export function prepareLoadedProfileSettings(
   ) {
     markNeedsSave()
   }
-  // Replace the ambiguous legacy host default once so WSL users follow their selected runtime.
+  // Replace the ambiguous legacy host default once; a stored WSL pin falls back to auto (the host).
   const localAccountRuntimeAlreadyMigrated =
     parsed.settings?.localAccountRuntimeDefaultedToAutoForAllUsers === true
   const migratedLocalAccountRuntime: GlobalSettings['localAccountRuntime'] =
-    localAccountRuntimeAlreadyMigrated
-      ? (parsed.settings?.localAccountRuntime ?? defaults.settings.localAccountRuntime)
-      : parsed.settings?.localAccountRuntime === 'wsl'
-        ? 'wsl'
-        : 'auto'
+    localAccountRuntimeAlreadyMigrated && parsed.settings?.localAccountRuntime === 'host'
+      ? 'host'
+      : 'auto'
   if (!localAccountRuntimeAlreadyMigrated) {
     markNeedsSave()
   }

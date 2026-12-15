@@ -15,7 +15,7 @@ export function renderAgentsSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element {
-  const { model, navigation, terminal, view } = context
+  const { model, navigation, view } = context
   return (
     <SettingsSection
       id="agents"
@@ -41,10 +41,6 @@ export function renderAgentsSettingsSection(
             updateSettings={model.updateSettings}
             hostScope={model.settingsHostScope}
             showDeleteAgentHistory
-            wslSupportedPlatform={terminal.localWslSupportedPlatform}
-            wslAvailable={terminal.localWindowsRuntimeCapabilities.wslAvailable}
-            wslDistros={terminal.localWindowsRuntimeCapabilities.wslDistros}
-            wslCapabilitiesLoading={terminal.localWindowsRuntimeCapabilities.isLoading}
           />
         </div>
       ) : null}
@@ -109,10 +105,6 @@ export function renderAccountsSettingsSection(
           updateSettings={model.updateSettings}
           updateSettingsOrThrow={model.updateSettingsOrThrow}
           hostScope={model.settingsHostScope}
-          wslSupportedPlatform={terminal.runtimeWslSupportedPlatform}
-          wslAvailable={terminal.windowsTerminalCapabilities.wslAvailable}
-          wslDistros={terminal.windowsTerminalCapabilities.wslDistros}
-          wslCapabilitiesLoading={terminal.windowsTerminalCapabilities.isLoading}
           accountOwnerPlatform={terminal.windowsTerminalCapabilities.hostPlatform}
         />
       )}

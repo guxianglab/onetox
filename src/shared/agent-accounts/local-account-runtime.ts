@@ -8,19 +8,16 @@ export type LocalAccountRuntimeTarget = {
 
 type LocalAccountRuntimeSettings = Pick<
   GlobalSettings,
-  'localAccountRuntime' | 'localAccountWslDistro' | 'localWindowsRuntimeDefault'
+  'localAccountRuntime' | 'localWindowsRuntimeDefault'
 >
 
-/** Resolves the persisted account policy to a concrete host or WSL target. */
+/** Resolves the persisted account policy to a concrete target. Local accounts always live on the host now; the global default can still name WSL until the runtime preference retires it. */
 export function resolveLocalAccountRuntimeTarget(
   settings: LocalAccountRuntimeSettings,
   platform: NodeJS.Platform = process.platform
 ): LocalAccountRuntimeTarget {
   if (settings.localAccountRuntime === 'host') {
     return { runtime: 'host', wslDistro: null }
-  }
-  if (settings.localAccountRuntime === 'wsl') {
-    return { runtime: 'wsl', wslDistro: normalizeDistro(settings.localAccountWslDistro) }
   }
 
   // 'auto' (or any unset legacy value): follow the global Windows runtime default.
@@ -46,9 +43,4 @@ export function resolveLocalAccountUsageTarget(
 
 export function localAccountRuntimeTargetKey(target: LocalAccountRuntimeTarget): string {
   return target.runtime === 'wsl' ? `wsl:${target.wslDistro?.trim().toLowerCase() ?? ''}` : 'host'
-}
-
-function normalizeDistro(value: string | null | undefined): string | null {
-  const trimmed = value?.trim()
-  return trimmed ? trimmed : null
 }

@@ -1,9 +1,4 @@
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-import type {
-  ClaudeRateLimitAccountsState,
-  CodexRateLimitAccountsState,
-  CodexSystemDefaultIdentity
-} from '../../../../../../shared/agent-accounts/managed-account-types'
 import { resolveLocalAccountRuntimeTarget } from '../../../../../../shared/agent-accounts/local-account-runtime'
 import { getRendererAppPlatform } from '../../../../app-shell/platform/renderer-app-platform'
 import { getIntlLocale, translate } from '@/i18n/i18n'
@@ -13,95 +8,16 @@ import {
   getHostRuntimeLabel
 } from '../../../../lib/provider-accounts/account-runtime-label'
 
-export const EMPTY_WSL_DISTROS: string[] = []
-
-// System default has no saved identity; show live host login or custom-provider detail, falling back when signed out.
-export function getCodexSystemDefaultSubtitle(
-  identity: CodexSystemDefaultIdentity | undefined,
-  runtimeSentenceLabel: string,
-  t: Translate = translate,
-  includesWsl = false
-): string {
-  // Keep the identity and note that the click also resets the remote WSL lanes it clears.
-  const withWsl = (subtitle: string): string =>
-    includesWsl
-      ? t('accounts.selection.systemDefaultIncludingWsl', '{{value0}} · including WSL', {
-          value0: subtitle
-        })
-      : subtitle
-  if (identity?.authKind === 'oauth' && identity.email) {
-    return withWsl(identity.email)
-  }
-  if (identity?.authKind === 'api-key') {
-    return withWsl(
-      t(
-        'auto.components.settings.AccountsPane.codexSystemDefaultCustomProvider',
-        'Custom provider — no usage tracked.'
-      )
-    )
-  }
-  if (includesWsl) {
-    return t(
-      'accounts.selection.codexSystemDefaultIncludingWsl',
-      'Use your current {{value0}} Codex login, including WSL.',
-      { value0: runtimeSentenceLabel }
-    )
-  }
-  return t(
-    'auto.components.settings.AccountsPane.fcc4093fc1',
-    'Use your current {{value0}} Codex login.',
-    { value0: runtimeSentenceLabel }
-  )
-}
-
-export function getCodexAccountRuntimeLabel(
-  account: CodexRateLimitAccountsState['accounts'][number],
-  hostLabel = getHostRuntimeLabel()
-): string {
-  if (account.managedHomeRuntime === 'wsl') {
-    return account.wslDistro ? `WSL ${account.wslDistro}` : 'WSL'
-  }
-  return hostLabel
-}
-
-export function getClaudeAccountRuntimeLabel(
-  account: ClaudeRateLimitAccountsState['accounts'][number],
-  hostLabel = getHostRuntimeLabel()
-): string {
-  if (account.managedAuthRuntime === 'wsl') {
-    return account.wslDistro ? `WSL ${account.wslDistro}` : 'WSL'
-  }
-  return hostLabel
-}
-
 export function getSelectedAccountRuntime(
   settings: GlobalSettings,
-  wslSupportedPlatform: boolean,
-  wslAvailable: boolean,
-  wslDistros: string[],
-  wslCapabilitiesLoading: boolean,
   t: Translate = translate
 ): LocalAccountRuntime {
   // Display the concrete target behind persisted auto policy.
   const resolvedRuntime = resolveLocalAccountRuntimeTarget(settings, getRendererAppPlatform())
-  if (wslSupportedPlatform && resolvedRuntime.runtime === 'wsl') {
-    if (!wslAvailable && !wslCapabilitiesLoading) {
-      return {
-        runtime: 'wsl',
-        label: t('auto.components.settings.AccountsPane.8619f9afa9', 'WSL')
-      }
-    }
-    const configuredDistro = resolvedRuntime.wslDistro?.trim() || null
-    const selectedDistro =
-      configuredDistro && (wslCapabilitiesLoading || wslDistros.includes(configuredDistro))
-        ? configuredDistro
-        : null
+  if (resolvedRuntime.runtime === 'wsl') {
     return {
       runtime: 'wsl',
-      wslDistro: selectedDistro,
-      label: selectedDistro
-        ? `WSL ${selectedDistro}`
-        : t('auto.components.settings.AccountsPane.2358ac71d2', 'WSL default')
+      label: t('auto.components.settings.AccountsPane.2358ac71d2', 'WSL default')
     }
   }
   return { runtime: 'host', label: getHostRuntimeLabel(t) }

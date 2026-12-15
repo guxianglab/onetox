@@ -222,8 +222,6 @@ function createComposerMachineSelector(terminalBacked: boolean) {
         ? [
             state.projects,
             state.settings?.localWindowsRuntimeDefault,
-            state.settings?.localAgentRuntime,
-            state.settings?.localAgentWslDistro,
             state.settings?.terminalWindowsShell,
             state.settings?.terminalWindowsWslDistro
           ]

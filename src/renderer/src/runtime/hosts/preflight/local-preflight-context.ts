@@ -200,45 +200,6 @@ export function getLocalAgentPreflightContext(
     return getProjectRuntimePreflightContext(globalRuntime)
   }
 
-  const explicitAgentRuntime = appPlatform === 'win32' ? state.settings?.localAgentRuntime : null
-  if (explicitAgentRuntime === 'host') {
-    return getProjectRuntimePreflightContext(
-      resolveProjectExecutionRuntime({
-        appPlatform: 'win32',
-        projectId: getLocalPreflightProjectId(state, worktreeId),
-        projectRuntimePreference: { kind: 'windows-host' },
-        globalWindowsRuntimeDefault: deriveGlobalWindowsRuntimeDefaultFromLegacySettings(
-          state.settings
-        ).defaultRuntime
-      })
-    )
-  }
-  if (explicitAgentRuntime === 'wsl') {
-    const explicitDistro = state.settings?.localAgentWslDistro?.trim()
-    if (explicitDistro) {
-      return getProjectRuntimePreflightContext(
-        resolveProjectExecutionRuntime({
-          appPlatform: 'win32',
-          projectId: getLocalPreflightProjectId(state, worktreeId),
-          projectRuntimePreference: { kind: 'wsl', distro: explicitDistro },
-          globalWindowsRuntimeDefault: deriveGlobalWindowsRuntimeDefaultFromLegacySettings(
-            state.settings
-          ).defaultRuntime
-        })
-      )
-    }
-    return getProjectRuntimePreflightContext(
-      resolveProjectExecutionRuntime({
-        appPlatform: 'win32',
-        projectId: getLocalPreflightProjectId(state, worktreeId),
-        projectRuntimePreference: { kind: 'inherit-global' },
-        globalWindowsRuntimeDefault: deriveGlobalWindowsRuntimeDefaultFromLegacySettings(
-          state.settings
-        ).defaultRuntime
-      })
-    )
-  }
-
   const wslDistro = getLocalPreflightWslDistro(state, worktreeId)
   if (wslDistro) {
     return getWslPreflightContext(wslDistro)

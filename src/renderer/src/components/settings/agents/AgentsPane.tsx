@@ -1,9 +1,7 @@
-import { useAppStore } from '@/store/index'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { translateLocalExecutionHostLabel } from '../../../runtime/hosts/display/execution-host-label'
 import { AgentAwakeSetting } from './behavior/AgentAwakeSetting'
 import { AgentCacheTimerSection } from './behavior/AgentCacheTimerSection'
-import { AgentRuntimeSetting } from './runtime/AgentRuntimeSetting'
 import { DeleteAgentHistoryWithWorkspaceSetting } from './behavior/DeleteAgentHistoryWithWorkspaceSetting'
 import {
   getAgentGeneratedTabTitlesDescription,
@@ -35,21 +33,13 @@ type AgentsPaneProps = AgentSettingProps & {
   hostScope: SettingsHostScope
   /** Settings > Agents only; the New Workspace composer's Agents dialog leaves out this destructive switch. */
   showDeleteAgentHistory?: boolean
-  wslSupportedPlatform?: boolean
-  wslAvailable?: boolean
-  wslDistros?: string[]
-  wslCapabilitiesLoading?: boolean
 }
 
 export function AgentsPane({
   settings,
   updateSettings,
   hostScope,
-  showDeleteAgentHistory = false,
-  wslSupportedPlatform,
-  wslAvailable,
-  wslDistros,
-  wslCapabilitiesLoading
+  showDeleteAgentHistory = false
 }: AgentsPaneProps): React.JSX.Element {
   return (
     <div className="space-y-8">
@@ -65,19 +55,6 @@ export function AgentsPane({
         </SettingsGroup>
       ) : null}
       <SettingsGroup title={translateLocalExecutionHostLabel()}>
-        <AgentRuntimeSetting
-          settings={settings}
-          updateSettings={updateSettings}
-          refresh={() =>
-            useAppStore
-              .getState()
-              .refreshDetectedAgents(undefined, { userInitiated: true })
-          }
-          wslSupportedPlatform={wslSupportedPlatform}
-          wslAvailable={wslAvailable}
-          wslDistros={wslDistros}
-          wslCapabilitiesLoading={wslCapabilitiesLoading}
-        />
         <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
         {!isPairedWebClientWindow() ? (
           <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />

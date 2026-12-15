@@ -5457,7 +5457,6 @@
       },
       "settings": {
         "AccountsPane": {
-          "locationSaveFailed": "无法保存账户位置。请重试",
           "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
           "51c9104e13": "登录 opencode.ai 后在 URL 中找到此内容(例如",
           "b398b834c9": "清除",
@@ -5468,26 +5467,17 @@
           "ea631977b5": "配置 OpenCode Go 提供商设置",
           "4ac10b4d08": "OpenCode Go",
           "e74831fb6b": "当前",
-          "fcc4093fc1": "使用你当前 {{value0}} Codex 登录名",
           "2743cdc0af": "Claude 账户更新失败",
           "9baf45d071": "当前设备",
           "2358ac71d2": "WSL",
-          "ad47a33f72": "正在加载 WSL",
-          "8619f9afa9": "WSL",
-          "46cf7e7495": "账户位置",
-          "0b4591ff93": "选择要检查的本地环境以及添加新的托管 Claude 和 Codex 账户的位置",
-          "0c67a2a1aa": "WSL 在此计算机上不可用",
-          "2cd197025c": "选择是否在 {{value0}} 或 WSL 中检查并添加提供商账户",
           "remoteServerFallback": "远程服务器",
           "accountScopePrefix": "账户范围",
           "accountScopeRemoteServerUnnamed": "远程服务器",
-          "codexSystemDefaultCustomProvider": "自定义提供商 — 不跟踪使用情况",
           "d5267cce63": "），身份验证 Cookie 仍可用于发现工作区，仅有 auth 不足以查询用量，OpenCode Go 的身份验证基于网页，并由 Windows 与 WSL 终端共享",
           "62ab430f94": "请从浏览器开发者工具 → 网络 → 任意 opencode.ai 请求中粘贴完整的 Cookie 请求头，其中应包含 __Host-console_session（例如",
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "0335bd31d5": "请粘贴完整的 opencode.ai Cookie 请求头（包括 __Host-console_session），以获取速率限制信息",
           "remoteScopeLocalAccountsKeptHostPicker": "在此桌面上管理的账户保持不变，请在设置顶部的“主机”菜单中选择此计算机以查看它们",
-          "91a1b78e67": "账户位置",
           "4d274a02f0": "OpenCode Go 会话 Cookie",
           "109431f707": "OpenCode Go 工作区 ID"
         },
@@ -6941,17 +6931,8 @@
             "38d22ff8d6": "如果自动查找失败，可选的工作区 ID 覆盖",
             "9c4e40cf6b": "会话",
             "61f7d1fcbe": "cookies",
-            "06662af91e": "账户",
-            "e02c136ad0": "授权",
-            "9f70aa706c": "提供者",
-            "488a7e9206": "操作系统",
-            "0b4d948eb5": "wsl",
-            "bdbd1e668e": "视窗",
-            "593720c17f": "位置",
-            "b84a5b0c8a": "选择是否在此设备上或 WSL 中检查和添加提供商账户",
             "37020a02c2": "控制台",
             "25591bf95b": "请粘贴完整的 opencode.ai Cookie 请求头（包括 __Host-console_session），以获取速率限制信息",
-            "5e2101f61f": "账户位置",
             "f0e6678f99": "OpenCode Go 会话 Cookie",
             "8eef999193": "OpenCode Go 工作区 ID",
             "deepseek": {
@@ -8652,16 +8633,7 @@
           "1db3c8b983": "将工作区端口打开为特定于工作区的 Orca localhost URL，便于区分浏览器标签页",
           "1af20fbf51": "localhost 工作树标签"
         },
-        "AgentRuntimeSetting": {
-          "label": "代理运行时",
-          "wsl": "WSL",
-          "loadingWsl": "正在加载 WSL",
-          "selectDistro": "选择发行版",
-          "windowsDescription": "对于未覆盖运行时的项目，在 Windows 上检测并启动代理",
-          "wslUnavailable": "此机器上不可用 WSL",
-          "distroRequired": "项目继承 WSL 前，请先选择一个 WSL 发行版",
-          "wslDescription": "对于未覆盖运行时的项目，通过 WSL 在 {{value0}} 中检测并启动代理"
-        },
+        "AgentRuntimeSetting": {},
         "AppearanceAdvancedDisclosure": {
           "advanced": "高级"
         },
@@ -18662,10 +18634,7 @@
     "rename": {
       "action": "重命名"
     },
-    "selection": {
-      "codexSystemDefaultIncludingWsl": "使用你当前 {{value0}} 的 Codex 登录（包括 WSL）",
-      "systemDefaultIncludingWsl": "{{value0}} · 包括 WSL"
-    },
+    "selection": {},
     "automaticSwitch": {
       "saveFailed": "无法保存自动切换账户设置",
       "title": "自动切换账户"

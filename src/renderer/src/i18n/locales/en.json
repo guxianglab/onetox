@@ -6792,7 +6792,6 @@
           }
         },
         "AccountsPane": {
-          "locationSaveFailed": "Account location could not be saved. Try again.",
           "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
           "51c9104e13": "Find this in the URL after logging into opencode.ai (e.g.",
           "b398b834c9": "Clear",
@@ -6807,22 +6806,13 @@
           "ea631977b5": "Configure OpenCode Go provider settings.",
           "4ac10b4d08": "OpenCode Go",
           "e74831fb6b": "Active",
-          "fcc4093fc1": "Use your current {{value0}} Codex login.",
           "2743cdc0af": "Claude account update failed.",
           "9baf45d071": "This device",
           "2358ac71d2": "WSL default",
-          "ad47a33f72": "Loading WSL",
-          "8619f9afa9": "WSL",
-          "46cf7e7495": "Account location",
-          "0b4591ff93": "Choose which local environment to inspect and where new managed Claude and Codex accounts are added.",
-          "0c67a2a1aa": "WSL is not available on this machine.",
-          "2cd197025c": "Choose whether provider accounts are inspected and added in {{value0}} or WSL.",
           "remoteServerFallback": "the remote server",
           "accountScopePrefix": "Account scope",
           "accountScopeRemoteServerUnnamed": "Remote server",
-          "codexSystemDefaultCustomProvider": "Custom provider — no usage tracked.",
           "remoteScopeLocalAccountsKeptHostPicker": "Accounts managed on this desktop are unchanged. Choose this computer in the Host menu at the top of Settings to view them.",
-          "91a1b78e67": "Account location",
           "4d274a02f0": "OpenCode Go session cookie",
           "109431f707": "OpenCode Go workspace id"
         },
@@ -8327,15 +8317,6 @@
             "61f7d1fcbe": "cookie",
             "37020a02c2": "console",
             "25591bf95b": "Paste the full opencode.ai Cookie header, including __Host-console_session, for rate limit fetching.",
-            "06662af91e": "account",
-            "e02c136ad0": "auth",
-            "9f70aa706c": "provider",
-            "488a7e9206": "linux",
-            "0b4d948eb5": "wsl",
-            "bdbd1e668e": "windows",
-            "593720c17f": "location",
-            "b84a5b0c8a": "Choose whether provider accounts are inspected and added on this device or in WSL.",
-            "5e2101f61f": "Account location",
             "f0e6678f99": "OpenCode Go session cookie",
             "8eef999193": "OpenCode Go workspace id",
             "deepseek": {
@@ -9979,16 +9960,7 @@
           "1db3c8b983": "Open workspace ports as worktree-specific Orca localhost URLs so browser tabs are easier to tell apart.",
           "1af20fbf51": "Localhost worktree labels"
         },
-        "AgentRuntimeSetting": {
-          "label": "Agent runtime",
-          "wsl": "WSL",
-          "loadingWsl": "Loading WSL",
-          "selectDistro": "Select distro",
-          "windowsDescription": "Detect and launch agents on Windows for projects that do not override their runtime.",
-          "wslUnavailable": "WSL is not available on this machine.",
-          "distroRequired": "Choose a WSL distro before projects can inherit WSL.",
-          "wslDescription": "Detect and launch agents in {{value0}} via WSL for projects that do not override their runtime."
-        },
+        "AgentRuntimeSetting": {},
         "AppearanceAdvancedDisclosure": {
           "advanced": "Advanced"
         },
@@ -19987,10 +19959,7 @@
         "failed": "Sign-in failed. Try again."
       }
     },
-    "selection": {
-      "codexSystemDefaultIncludingWsl": "Use your current {{value0}} Codex login, including WSL.",
-      "systemDefaultIncludingWsl": "{{value0}} · including WSL"
-    },
+    "selection": {},
     "rename": {
       "action": "Rename",
       "inputLabel": "Account name"

@@ -1,4 +1,4 @@
-import { useAppStateValue, useAppStateViewActive } from '@/store/retained-views/app-state-view'
+import { useAppStateValue } from '@/store/retained-views/app-state-view'
 import React, { Suspense, useCallback } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStore } from '@/store/index'
@@ -13,12 +13,6 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  isWindowsTerminalCapabilityHost,
-  useLocalWindowsTerminalCapabilities
-} from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { useWindowsTerminalCapabilityOwnerKey } from '@/runtime/hosts/capabilities/useWindowsTerminalCapabilityOwnerKey'
 import { resolveSettingsHostScope } from '@/components/settings/host-scope/settings-host-scope'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
@@ -42,7 +36,6 @@ export default function AgentSettingsDialog({
   onCloseAutoFocus
 }: AgentSettingsDialogProps): React.JSX.Element | null {
   const t = useTranslate()
-  const viewActive = useAppStateViewActive()
   const settings = useAppStateValue((s) => s.settings)
   const updateSettings = useCallback(
     (...args: Parameters<ReturnType<typeof useAppStore.getState>['updateSettings']>) =>
@@ -53,24 +46,6 @@ export default function AgentSettingsDialog({
   const runtimeEnvironmentCatalogHydrated = useAppStateValue(
     (s) => s.runtimeEnvironmentCatalogHydrated
   )
-  const isWindowsRenderer =
-    typeof navigator !== 'undefined' && navigator.userAgent.includes('Windows')
-  const isWebClient = isWebClientLocation()
-  const runtimeCapabilityOwnerKey = useWindowsTerminalCapabilityOwnerKey(
-    settings?.activeRuntimeEnvironmentId
-  )
-  const localCapabilityOwnerKey = isWebClient ? runtimeCapabilityOwnerKey : 'local'
-  const localWindowsTerminalCapabilities = useLocalWindowsTerminalCapabilities(
-    viewActive && open && (isWindowsRenderer || isWebClient),
-    false,
-    localCapabilityOwnerKey
-  )
-  const wslSupportedPlatform = isWindowsTerminalCapabilityHost({
-    isWindowsRenderer,
-    isWebClient,
-    target: { kind: 'local' },
-    hostPlatform: localWindowsTerminalCapabilities.hostPlatform
-  })
 
   if (!settings) {
     return null
@@ -105,10 +80,6 @@ export default function AgentSettingsDialog({
                 settings={settings}
                 updateSettings={updateSettings}
                 hostScope={hostScope}
-                wslSupportedPlatform={wslSupportedPlatform}
-                wslAvailable={localWindowsTerminalCapabilities.wslAvailable}
-                wslDistros={localWindowsTerminalCapabilities.wslDistros}
-                wslCapabilitiesLoading={localWindowsTerminalCapabilities.isLoading}
               />
             </Suspense>
           ) : null}
