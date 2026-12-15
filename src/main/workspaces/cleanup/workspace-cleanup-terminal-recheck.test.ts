@@ -19,7 +19,10 @@ afterEach(disposeCleanupScenarios)
 const PANE_KEY = 'tab-1:11111111-1111-4111-8111-111111111111'
 const IDLE_SHELL: TerminalProcessInspection = { foregroundProcess: 'zsh', hasChildProcesses: false }
 // An agent CLI keeps helper children whether it sits at its prompt or is mid-turn.
-const CLAUDE: TerminalProcessInspection = { foregroundProcess: 'claude', hasChildProcesses: true }
+const AGENT_CLI: TerminalProcessInspection = {
+  foregroundProcess: 'opencode',
+  hasChildProcesses: true
+}
 
 function agentRow(state: AgentStatusState): RuntimeWorktreePsSummary['agents'] {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: cleanup reads only paneKey and state.
@@ -58,8 +61,8 @@ describe('workspace cleanup terminal recheck at removal', () => {
   it('keeps a checkout whose agent starts a turn after the decision with the same process tree', async () => {
     const result = await runWithTerminalChange(
       'bot/agent-resumed',
-      { inspection: CLAUDE, agent: 'done' },
-      { inspection: CLAUDE, agent: 'working' }
+      { inspection: AGENT_CLI, agent: 'done' },
+      { inspection: AGENT_CLI, agent: 'working' }
     )
     expect(result).toMatchObject({
       outcome: { outcome: 'kept', keepCause: 'agent-running', keptOnRecheck: true },
@@ -135,7 +138,7 @@ describe('workspace cleanup terminal recheck at removal', () => {
       paneKey,
       inspect: () => {
         inspections++
-        return CLAUDE
+        return AGENT_CLI
       },
       agents: () => []
     })
@@ -154,8 +157,8 @@ describe('workspace cleanup terminal recheck at removal', () => {
   it('still removes a checkout whose agent stays at its prompt', async () => {
     const result = await runWithTerminalChange(
       'bot/agent-idle',
-      { inspection: CLAUDE, agent: 'done' },
-      { inspection: CLAUDE, agent: 'done' }
+      { inspection: AGENT_CLI, agent: 'done' },
+      { inspection: AGENT_CLI, agent: 'done' }
     )
     expect(result).toMatchObject({
       outcome: { outcome: 'removed', reason: 'bot-workspace' },
