@@ -152,10 +152,6 @@ jobs:
     name: static analysis
     needs: [code_paths]
     if: needs.code_paths.outputs.static_analysis == 'true' || needs.code_paths.outputs.managed_hook_node18 == 'true'
-    # TEMPORARY (same terms as the advisory unit shards): trim-era formatting/lint debt still
-    # surfaces layer by layer; steps run and warn but do not block. Restore blocking once the
-    # cleanup item finishes.
-    continue-on-error: true
     # Free hosted ARM: no job on the gate's critical path waits for preflight.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
@@ -255,9 +251,6 @@ jobs:
       # Why the full tree: it takes ~2s, and the pre-commit hook is skippable.
       - name: Check formatting
         if: needs.code_paths.outputs.static_analysis == 'true'
-        # TEMPORARY (advisory, same terms as the unit shards): trim-era drift is being cleaned on
-        # soft-trim; report the drift without blocking.
-        continue-on-error: true
         run: node node_modules/oxfmt/bin/oxfmt --check .
 
       - wait: root-lint

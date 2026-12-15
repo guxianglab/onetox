@@ -21,15 +21,6 @@ const MAIN_BLOCKING_RATCHETS = new Set([
   'check-main-sync-fs-ratchet.mjs'
 ])
 
-// Temporary, mirrors the advisory Windows unit shards: these two ratchets still carry trim-era
-// backlog (retiring e2e fixtures whose journeys were removed, and dead path-literal config
-// entries). They run and report their counts as warnings, but do not block, until the cleanup
-// item finishes the retirement and this set is removed.
-const ADVISORY_RATCHETS = new Set([
-  'check-e2e-typecheck-ratchet.mjs',
-  'check-path-literal-ratchet.mjs'
-])
-
 export function listRatchetScripts(scriptsDir) {
   return readdirSync(scriptsDir, { recursive: true })
     .filter(
@@ -78,7 +69,6 @@ async function main(root) {
     ...discovered.filter((name) => !HEAVY_RATCHETS.has(path.basename(name)))
   ]
   const failed = []
-  const advisoryFailed = []
   await Promise.all(
     Array.from({ length: Math.max(2, availableParallelism()) }, async () => {
       while (pending.length > 0) {
@@ -86,19 +76,11 @@ async function main(root) {
         // Whole per-script blocks, so concurrent ratchets never interleave their lines.
         process.stdout.write(`\n▶ ${result.name}\n${result.output}`)
         if (!result.ok) {
-          if (ADVISORY_RATCHETS.has(path.basename(result.name))) {
-            advisoryFailed.push(result.name)
-            console.warn(`::warning::advisory ratchet failed (does not block): ${result.name}`)
-          } else {
-            failed.push(result.name)
-          }
+          failed.push(result.name)
         }
       }
     })
   )
-  if (advisoryFailed.length > 0) {
-    console.warn(`Advisory ratchets (do not block): ${advisoryFailed.sort().join(', ')}`)
-  }
   if (failed.length > 0) {
     console.error(`\nFailed ratchets: ${failed.sort().join(', ')}`)
     return 1
