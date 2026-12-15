@@ -86,15 +86,15 @@ async function exists(path: string): Promise<boolean> {
 describe('deleteSkills', () => {
   it('removes the canonical skill and its directory alias', async () => {
     const { home, stateDirectory, canonicalDirectory, file } = await fixture()
-    const directoryAlias = join(home, '.claude', 'skills', 'demo')
-    await mkdir(join(home, '.claude', 'skills'), { recursive: true })
     // Product aliases are junctions on Windows (skill-native-alias.ts); POSIX ignores the type.
-    await symlink(canonicalDirectory, directoryAlias, 'junction')
+    const aliasDirectory = join(home, '.config', 'opencode', 'skills', 'demo')
+    await mkdir(join(home, '.config', 'opencode', 'skills'), { recursive: true })
+    await symlink(canonicalDirectory, aliasDirectory, 'junction')
 
     const result = await run(home, stateDirectory, await request(file))
     expect(result.skills[0].status).toBe('deleted')
     expect(await exists(canonicalDirectory)).toBe(false)
-    expect(await exists(directoryAlias)).toBe(false)
+    expect(await exists(aliasDirectory)).toBe(false)
     expect(await readdir(join(home, '.agents', 'skills'))).toEqual([])
     expect(await exists(skillDeleteJournalPath(stateDirectory, canonicalDirectory))).toBe(false)
   })
@@ -120,8 +120,8 @@ describe('deleteSkills', () => {
 
   it('restores every staged placement when a later rename fails', async () => {
     const { home, stateDirectory, canonicalDirectory, file } = await fixture()
-    const aliasDirectory = join(home, '.claude', 'skills', 'demo')
-    await mkdir(join(home, '.claude', 'skills'), { recursive: true })
+    const aliasDirectory = join(home, '.config', 'opencode', 'skills', 'demo')
+    await mkdir(join(home, '.config', 'opencode', 'skills'), { recursive: true })
     await symlink(canonicalDirectory, aliasDirectory, 'junction')
 
     let renames = 0
@@ -144,8 +144,12 @@ describe('deleteSkills', () => {
 
   it('reports partial with the staged paths when the rollback itself fails', async () => {
     const { home, stateDirectory, canonicalDirectory, file } = await fixture()
-    await mkdir(join(home, '.claude', 'skills'), { recursive: true })
-    await symlink(canonicalDirectory, join(home, '.claude', 'skills', 'demo'), 'junction')
+    await mkdir(join(home, '.config', 'opencode', 'skills'), { recursive: true })
+    await symlink(
+      canonicalDirectory,
+      join(home, '.config', 'opencode', 'skills', 'demo'),
+      'junction'
+    )
 
     let renames = 0
     const filesystem: SkillInstallFilesystem = {
@@ -205,8 +209,8 @@ describe('deleteSkills', () => {
       join(managedElsewhere, 'SKILL.md'),
       '---\nname: linked\ndescription: Linked\n---\n'
     )
-    const link = join(home, '.claude', 'skills', 'linked')
-    await mkdir(join(home, '.claude', 'skills'), { recursive: true })
+    const link = join(home, '.config', 'opencode', 'skills', 'linked')
+    await mkdir(join(home, '.config', 'opencode', 'skills'), { recursive: true })
     await symlink(managedElsewhere, link, 'junction')
 
     const result = await run(home, stateDirectory, await request(join(link, 'SKILL.md')))

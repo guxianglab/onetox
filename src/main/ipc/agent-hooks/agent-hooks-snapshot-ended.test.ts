@@ -23,6 +23,12 @@ vi.mock('electron', () => ({
     removeAllListeners: () => {}
   }
 }))
+const probe = vi.hoisted(() =>
+  vi.fn(async (_identity: { pid: number }): Promise<'live' | 'unverifiable' | 'exited'> => 'live')
+)
+vi.mock('../../../shared/agent-status/process/agent-process-presence-probe', () => ({
+  probeAgentProcessPresence: probe
+}))
 vi.mock('../../telemetry/client', () => ({ track: vi.fn() }))
 vi.mock('../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
 
@@ -32,6 +38,8 @@ describe('agentStatus:getSnapshot after cold restart', () => {
   beforeEach(async () => {
     userDataPath = mkdtempSync(join(tmpdir(), 'orca-snapshot-ended-'))
     handlers.clear()
+    // The user's /exit ended the CLI (pid 4001 is gone); the other pane's agent is live.
+    probe.mockImplementation(async (identity) => (identity.pid === 4001 ? 'exited' : 'live'))
     await agentHookServer.start({ env: 'production', userDataPath })
     agentHookServer.setTerminalPaneLifecycle({
       retireSavedRecord: () => undefined,
@@ -45,12 +53,15 @@ describe('agentStatus:getSnapshot after cold restart', () => {
   afterEach(() => {
     agentHookServer.stop()
     handlers.clear()
+    probe.mockReset()
     rmSync(userDataPath, { recursive: true, force: true })
   })
 
   it('omits ended providerSessionOnly rows hydrated from disk while keeping active rows', async () => {
-    const exitedProcess = JSON.stringify({ pid: 4001, platform: process.platform, startTime: 'a' })
-    const activeProcess = JSON.stringify({ pid: 4002, platform: process.platform, startTime: 'b' })
+    // A Linux PTY's process identity (the probe is mocked, so the fixture's platform never
+    // touches this host): a win32 identity would need pane-root evidence to record.
+    const exitedProcess = JSON.stringify({ pid: 4001, platform: 'linux', startTime: 'a' })
+    const activeProcess = JSON.stringify({ pid: 4002, platform: 'linux', startTime: 'b' })
     const startSession = async (
       paneKey: string,
       tabId: string,

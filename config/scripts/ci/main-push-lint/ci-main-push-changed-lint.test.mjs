@@ -299,16 +299,19 @@ describe('main-push changed-file lint', () => {
       new URL('../../../../.github/workflows/main-push-lint.yml', import.meta.url),
       'utf8'
     )
-    expect(workflow).not.toMatch(/^\s*concurrency:/m)
-    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]$/m)
-    expect(workflow).toContain('BEFORE_SHA: ${{ github.event.before }}')
+    // Windows checkouts carry CRLF; assert against LF so the YAML shape is what is under test.
+    const lines = workflow.replace(/\r\n/gu, '\n')
+    expect(lines).not.toMatch(/^\s*concurrency:/m)
+    expect(lines).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]$/m)
+    expect(lines).toContain('BEFORE_SHA: ${{ github.event.before }}')
   })
 
   it('plans on the bare runner and installs dependencies only when there is something to lint', () => {
+    // Windows checkouts carry CRLF; assert against LF so the step list shape is what is under test.
     const workflow = readFileSync(
       new URL('../../../../.github/workflows/main-push-lint.yml', import.meta.url),
       'utf8'
-    )
+    ).replace(/\r\n/gu, '\n')
     const steps = workflow
       .slice(workflow.indexOf('    steps:'))
       .split(/\n {6}- /)

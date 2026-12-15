@@ -116,8 +116,9 @@ describe('assertSafeOrcadBunOutDir', () => {
     const linkRoot = join(sandbox, 'link-repo')
     mkdirSync(realTmp, { recursive: true })
     mkdirSync(realRoot, { recursive: true })
-    symlinkSync(realTmp, linkTmp)
-    symlinkSync(realRoot, linkRoot)
+    // Junctions need no Windows symlink privilege and canonicalize the same way through realpath.
+    symlinkSync(realTmp, linkTmp, 'junction')
+    symlinkSync(realRoot, linkRoot, 'junction')
 
     // Neither `stage/` nor `stage/orcad-bun` exists yet under the symlinked tmp root.
     expect(() =>

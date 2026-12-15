@@ -1,6 +1,12 @@
 import { delimiter, join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeSpawnedChild } from '../../../shared/__fixtures__/fake-spawned-child'
+import type * as OpenCodeCliVersionModule from '../../opencode/model-launch/opencode-cli-version'
+import type * as LimitsModule from './source-control-generation-limits'
+import {
+  getOpenCodeCliCapabilities,
+  type OpenCodeCliCapabilities
+} from '../../../shared/agent-launch/startup/opencode-cli-version'
 import { runGenerationRequest } from '../agent-generation-request'
 import { discoverCommitMessageModelsLocal } from '../commit-message-text-generation'
 import { rememberManagedAgentRelease } from '../../managed-agent-cli/managed-agent-cli-registry'
@@ -24,6 +30,24 @@ const discoverySpawn = vi.hoisted(() =>
 )
 vi.mock('./source-control-agent-launch', () => ({ spawnSourceControlAgent: discoverySpawn }))
 
+// A 3s budget: the deduction scenario below verifies the task deadline fires at the deducted
+// remainder in real time; the 60s production budget would outlast the test.
+vi.mock('./source-control-generation-limits', async (importOriginal) => {
+  const actual = await importOriginal<typeof LimitsModule>()
+  return { ...actual, SOURCE_CONTROL_GENERATION_TIMEOUT_MS: 3_000 }
+})
+
+// The owned opencode task probes the CLI before spawning it; these tests stub the managed copy,
+// so there is no binary behind the path for a real probe to run. The stub keeps one answer per
+// test: without it, a probe cached by one it.each case hides the next case's spawn.
+const versionProbe = vi.hoisted(() =>
+  vi.fn<(probe: { executablePath: string }) => Promise<OpenCodeCliCapabilities>>()
+)
+vi.mock('../../opencode/model-launch/opencode-cli-version', async (importOriginal) => {
+  const actual = await importOriginal<typeof OpenCodeCliVersionModule>()
+  return { ...actual, probeOpenCodeCliVersion: versionProbe }
+})
+
 const release = join('/managed', 'release')
 
 async function spawnedBinary(
@@ -32,7 +56,7 @@ async function spawnedBinary(
 ): Promise<string> {
   const spawned: string[] = []
   await runGenerationRequest({
-    params: { agentId, model: 'sonnet', agentCommandOverride },
+    params: { agentId, model: 'opencode/sonnet', agentCommandOverride },
     prompt: 'Name this chat.',
     target: { kind: 'local', cwd: '/repo', env: { PATH: '/empty', HOME: '/home' } },
     operation: 'conversation-name',
@@ -45,12 +69,17 @@ async function spawnedBinary(
 }
 
 describe('managed agent copies in text tasks', () => {
+  beforeEach(() => {
+    versionProbe.mockResolvedValue(getOpenCodeCliCapabilities('opencode v2.4.3'))
+  })
+
   afterEach(() => {
     vi.useRealTimers()
     rememberManagedAgentRelease('opencode', null)
     rememberManagedAgentRelease('opencode2', null)
     lookup.mockReset()
     discoverySpawn.mockClear()
+    versionProbe.mockReset()
   })
 
   // #53795: chats ran Orca's copy while naming spawned a bare `opencode2` that PATH lacks.
@@ -76,7 +105,7 @@ describe('managed agent copies in text tasks', () => {
     lookup.mockReturnValue(found.promise)
     const spawnAgent = vi.fn()
     const run = runGenerationRequest({
-      params: { agentId: 'opencode', model: 'sonnet' },
+      params: { agentId: 'opencode', model: 'opencode/sonnet' },
       prompt: 'Write a commit message.',
       target: { kind: 'local', cwd: '/repo', env: { PATH: '/empty', HOME: '/home' } },
       operation: 'commit-message',
@@ -140,7 +169,7 @@ describe('managed agent copies in text tasks', () => {
     })
     const spawnAgent = vi.fn()
     const run = runGenerationRequest({
-      params: { agentId: 'opencode', model: 'sonnet' },
+      params: { agentId: 'opencode', model: 'opencode/sonnet' },
       prompt: 'Write a commit message.',
       target: { kind: 'local', cwd: '/repo', env: { PATH: '/empty', HOME: '/home' } },
       operation: 'commit-message',
@@ -155,7 +184,6 @@ describe('managed agent copies in text tasks', () => {
   })
 
   it('deducts managed-binary lookup elapsed time from the remaining execution budget', async () => {
-    vi.useFakeTimers()
     rememberManagedAgentRelease('opencode', release)
     const found = Promise.withResolvers<string>()
     lookup.mockReturnValue(found.promise)
@@ -165,25 +193,25 @@ describe('managed agent copies in text tasks', () => {
       return true
     })
     const spawnAgent = vi.fn(() => child)
+    const started = Date.now()
     const run = runGenerationRequest({
-      params: { agentId: 'opencode', model: 'sonnet' },
+      params: { agentId: 'opencode', model: 'opencode/sonnet' },
       prompt: 'Write a commit message.',
       target: { kind: 'local', cwd: '/repo', env: { PATH: '/empty', HOME: '/home' } },
       operation: 'commit-message',
       spawnAgent
     })
     await vi.waitFor(() => expect(lookup).toHaveBeenCalled())
-    await vi.advanceTimersByTimeAsync(20_000)
-    found.resolve('opencode')
-    await vi.waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1))
-    // 40s remain of the 60s budget, not another full 60s.
-    await vi.advanceTimersByTimeAsync(SOURCE_CONTROL_GENERATION_TIMEOUT_MS - 20_000)
-    // The user waited the whole budget, so the message names it rather than the 40s remainder.
+    // The lookup holds two thirds of the budget; the task's deadline must fire at the deducted
+    // remainder (before another full budget would elapse), and the message names the whole.
+    setTimeout(() => found.resolve('opencode'), 2_000)
     expect(await run).toMatchObject({
       success: false,
       errorCode: 'timedOut',
-      error: 'Generation timed out after 60s.',
-      errorParams: { seconds: 60 }
+      error: 'Generation timed out after 3s.',
+      errorParams: { seconds: 3 }
     })
+    expect(spawnAgent).toHaveBeenCalledTimes(1)
+    expect(Date.now() - started).toBeLessThan(5_000)
   })
 })

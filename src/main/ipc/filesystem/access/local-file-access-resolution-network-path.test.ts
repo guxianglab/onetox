@@ -29,7 +29,8 @@ const { fsCalls, recordFsCall } = vi.hoisted(() => {
 
 vi.mock('node:fs/promises', () => ({
   stat: vi.fn(recordFsCall('stat')),
-  open: vi.fn(recordFsCall('open'))
+  open: vi.fn(recordFsCall('open')),
+  realpath: vi.fn(recordFsCall('realpath'))
 }))
 vi.mock('../../../filesystem/asar-transparent-fs', async (importOriginal) => ({
   ...(await importOriginal<typeof AsarTransparentFs>()),

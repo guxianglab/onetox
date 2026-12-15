@@ -24,9 +24,13 @@ const TerminalCreation = lazyZodSchema(() =>
     shellOverride: z.string().min(1).optional(),
     startupCwd: z.string().min(1).optional(),
     forceHostRuntime: z.literal(true).optional(),
-    launchAgent: z
-      .custom<TuiAgent>((value) => typeof value === 'string' && isTuiAgent(value))
-      .optional()
+    launchAgent: z.preprocess(
+      // Recordings and peers from older builds name agents that left the catalog; their panes
+      // fold to the retained default, as the layout loader folds unknown quit-capture agents.
+      (value) =>
+        typeof value === 'string' && value.trim() !== '' && !isTuiAgent(value) ? 'opencode' : value,
+      z.custom<TuiAgent>((value) => typeof value === 'string' && isTuiAgent(value)).optional()
+    )
   })
 )
 

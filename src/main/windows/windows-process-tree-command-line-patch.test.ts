@@ -100,7 +100,8 @@ describe.runIf(process.platform === 'win32')('windows-process-tree command line 
 
     const self = byPid.get(process.pid)
     expect(self?.ppid).toBe(process.ppid)
-    expect(self?.name.toLowerCase()).toMatch(/^(node|electron)\.exe$/)
+    // The runner itself may be node, electron (production) or bun (unit shards).
+    expect(self?.name.toLowerCase()).toMatch(/^(node|electron|bun)\.exe$/)
     for (const pid of [process.pid, child.pid!]) {
       const created = byPid.get(pid)?.creationTimeMs
       expect(created).toBeGreaterThan(0)

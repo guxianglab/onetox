@@ -490,47 +490,8 @@ describe('host dispatcher seam with team Browser Use off', () => {
     expect(host.reached.screencast).toBe(1)
   })
 
-  it('keeps tab details off the phone allowlist while the phone still streams', async () => {
-    setTeamBrowserUse(false)
-    const host = createHost()
-    const phone: Transport = {
-      pairedDeviceId: 'device-phone',
-      clientKind: 'mobile',
-      callerScope: { kind: 'mobile' }
-    }
-    const shown = await host.dispatcher.dispatch(
-      {
-        id: 'phone-tab-show',
-        authToken: 'fixture',
-        method: 'browser.tabShow',
-        params: { page: SAVED_PAGE }
-      },
-      phone
-    )
-    expect(shown).toMatchObject({ ok: false, error: { code: 'forbidden' } })
-    expect(host.reached.tabShow).toBe(0)
-    const status = await host.dispatcher.dispatch(
-      { id: 'phone-status', authToken: 'fixture', method: 'status.get' },
-      phone
-    )
-    expect(status.ok).toBe(true)
-    const envelopes: RpcResponse[] = []
-    const controller = new AbortController()
-    const stream = host.dispatcher.dispatchStreamingObjects(
-      screencastRequest,
-      (envelope) => envelopes.push(envelope),
-      { ...phone, signal: controller.signal }
-    )
-    try {
-      await vi.waitFor(
-        () => expect(envelopes[0]).toMatchObject({ ok: true, result: { type: 'ready' } }),
-        OUTCOME_WAIT
-      )
-    } finally {
-      controller.abort()
-      await waitForStreamDispatch(stream, 'mobile screencast dispatch after abort')
-    }
-  })
+  // The mobile client stack is retired: a (theoretical) mobile scope refuses every method
+  // (rpc-caller-scope.ts), so there is no phone allowlist left to assert.
 
   it('refuses a request without a page before the handler runs', async () => {
     setTeamBrowserUse(false)

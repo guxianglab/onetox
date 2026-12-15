@@ -1,17 +1,19 @@
+import type * as WindowsCommandPathsModule from '../../../windows/windows-command-paths'
 import type * as WindowsPathExecutableModule from '@orca/process-host/windows-path-executable'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { commandExecFileAsync } from './command-exec-file'
 
 const mocks = vi.hoisted(() => ({
-  resolveCommand: vi.fn(),
+  resolveWindowsCommand: vi.fn(),
   resolveWindowsPathExecutableIfPresent: vi.fn<(...args: unknown[]) => string | null>(() => null),
   execFileCapture: vi.fn(),
   spawnCommandCapture: vi.fn()
 }))
 
-vi.mock('../host-routing/wsl-command-resolution', () => ({
-  resolveCommand: mocks.resolveCommand
-}))
+vi.mock('../../../windows/windows-command-paths', async (importOriginal) => {
+  const actual = await importOriginal<typeof WindowsCommandPathsModule>()
+  return { ...actual, resolveWindowsCommand: mocks.resolveWindowsCommand }
+})
 
 vi.mock('@orca/process-host/windows-path-executable', async (importOriginal) => {
   const actual = await importOriginal<typeof WindowsPathExecutableModule>()
@@ -37,20 +39,10 @@ afterEach(() => {
 })
 
 describe('commandExecFileAsync', () => {
-  it('forwards options.env to resolveCommand and resolves bare .cmd shims via real resolveWindowsCommand on win32', async () => {
+  it('forwards options.env to resolveWindowsCommand and runs a resolved .cmd shim through spawnCommandCapture on win32', async () => {
     Object.defineProperty(process, 'platform', { value: 'win32' })
     const customEnv = { path: '.;"C:\\Program Files\\nodejs"', SystemRoot: 'C:\\Windows' }
-    mocks.resolveCommand.mockReturnValue({
-      binary: 'C:\\Windows\\System32\\npm',
-      command: 'npm',
-      args: ['--version'],
-      cwd: 'C:\\repo',
-      wsl: null,
-      wslMode: null
-    })
-    mocks.resolveWindowsPathExecutableIfPresent.mockImplementation((program) =>
-      program === 'npm.cmd' ? 'C:\\Program Files\\nodejs\\npm.cmd' : null
-    )
+    mocks.resolveWindowsCommand.mockReturnValue('C:\\Program Files\\nodejs\\npm.cmd')
     mocks.spawnCommandCapture.mockResolvedValue({ stdout: '10.0.0\n', stderr: '' })
 
     const result = await commandExecFileAsync('npm', ['--version'], {
@@ -59,21 +51,7 @@ describe('commandExecFileAsync', () => {
     })
 
     expect(result.stdout).toBe('10.0.0\n')
-    expect(mocks.resolveCommand).toHaveBeenCalledWith('npm', ['--version'], 'C:\\repo', undefined, {
-      env: customEnv
-    })
-    expect(mocks.resolveWindowsPathExecutableIfPresent).toHaveBeenCalledWith(
-      'npm',
-      customEnv,
-      'win32',
-      undefined
-    )
-    expect(mocks.resolveWindowsPathExecutableIfPresent).toHaveBeenCalledWith(
-      'npm.cmd',
-      customEnv,
-      'win32',
-      undefined
-    )
+    expect(mocks.resolveWindowsCommand).toHaveBeenCalledWith('npm', customEnv)
     expect(mocks.spawnCommandCapture).toHaveBeenCalledWith(
       'C:\\Program Files\\nodejs\\npm.cmd',
       ['--version'],
@@ -85,17 +63,10 @@ describe('commandExecFileAsync', () => {
   it('retries ENOENT against a non-bare .cmd shim path resolved from the original bare command', async () => {
     Object.defineProperty(process, 'platform', { value: 'win32' })
     const customEnv = { PATH: 'C:\\tools', SystemRoot: 'C:\\Windows' }
-    mocks.resolveCommand.mockReturnValue({
-      binary: 'C:\\Windows\\System32\\mycli',
-      command: 'mycli',
-      args: ['status'],
-      cwd: 'C:\\repo',
-      wsl: null,
-      wslMode: null
-    })
+    mocks.resolveWindowsCommand.mockReturnValue('C:\\tools\\mycli.exe')
     // The native binary resolves first, so the shim is never probed; it then vanishes before the spawn.
     mocks.resolveWindowsPathExecutableIfPresent.mockImplementation((program) =>
-      program === 'mycli' ? 'C:\\tools\\mycli.exe' : 'C:\\tools\\mycli.cmd'
+      program === 'mycli.cmd' ? 'C:\\tools\\mycli.cmd' : null
     )
     mocks.execFileCapture.mockRejectedValue(
       Object.assign(new Error('spawn C:\\tools\\mycli.exe ENOENT'), {
@@ -125,14 +96,7 @@ describe('commandExecFileAsync', () => {
 
   it('rethrows the original ENOENT instead of running cmd.exe on a shim that does not exist', async () => {
     Object.defineProperty(process, 'platform', { value: 'win32' })
-    mocks.resolveCommand.mockReturnValue({
-      binary: 'C:\\Windows\\System32\\mycli',
-      command: 'mycli',
-      args: ['status'],
-      cwd: 'C:\\repo',
-      wsl: null,
-      wslMode: null
-    })
+    mocks.resolveWindowsCommand.mockReturnValue('C:\\Windows\\System32\\mycli')
     mocks.resolveWindowsPathExecutableIfPresent.mockReturnValue(null)
     const missing = Object.assign(new Error('spawn C:\\Windows\\System32\\mycli ENOENT'), {
       code: 'ENOENT',

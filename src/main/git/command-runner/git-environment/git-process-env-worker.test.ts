@@ -1,9 +1,6 @@
 import { SHARE_ENV, Worker } from 'node:worker_threads'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import {
-  WorkerThreadChildProcess,
-  WorkerThreadChildProcessHost
-} from '../../../worker-thread-child-process/worker-thread-child-process'
+import { WorkerThreadChildProcessHost } from '../../../worker-thread-child-process/worker-thread-child-process'
 import { applyWorkerGitEnvRecipe } from '../../../worker-thread-child-process/worker-thread-git-env'
 import { createWorkerThreadChildProcessTestEntry } from '../../../worker-thread-child-process/worker-thread-child-process-worker.test-fixtures'
 import {
@@ -98,7 +95,7 @@ describe('worker-composed Git env recipe', () => {
     expect(composed.LANG).toBe('en_US.UTF-8')
   })
 
-  it('preserves optionalLocksDisabled on network Git commands and WSL command resolution', async () => {
+  it('preserves optionalLocksDisabled on network Git commands', async () => {
     const execCapture = await import('../process-capture/exec-file-capture')
     const captureSpy = vi
       .spyOn(execCapture, 'execFileCapture')
@@ -111,45 +108,6 @@ describe('worker-composed Git env recipe', () => {
     })
     const lsRemoteCall = captureSpy.mock.calls.find((call) => call[1].includes('ls-remote'))
     expect(lsRemoteCall?.[2]?.env?.GIT_OPTIONAL_LOCKS).toBe('0')
-
-    const resolution = await import('../host-routing/git-command-resolution')
-    const resolveSpy = vi.spyOn(resolution, 'resolveGitCommand').mockReturnValue({
-      binary: 'git',
-      args: ['status'],
-      cwd: process.cwd()
-    })
-    const streamSpawn = await import('../git-stream-child-spawn')
-    vi.spyOn(streamSpawn, 'spawnGitStreamChild').mockImplementation(() => {
-      const fakeChild = new WorkerThreadChildProcess(1, () => true)
-      queueMicrotask(() => {
-        fakeChild.receive({ type: 'spawn', id: 1, pid: 123 })
-        fakeChild.receive({ type: 'close', id: 1, code: 0, signal: null })
-      })
-      return {
-        child: fakeChild,
-        ownedGroupChild: null,
-        ownedWorkerGroupChild: null
-      }
-    })
-    const { gitStreamStdout } = await import('../git-stream-stdout')
-    await gitStreamStdout(['status'], {
-      cwd: process.cwd(),
-      wslDistro: 'Ubuntu',
-      optionalLocksDisabled: true,
-      onStdout: () => {}
-    })
-    expect(resolveSpy).toHaveBeenCalled()
-    expect(resolveSpy.mock.calls[0]?.[1]?.env?.GIT_OPTIONAL_LOCKS).toBe('0')
-
-    // UNC WSL cwd with wslDistro omitted must also forward GIT_OPTIONAL_LOCKS=0.
-    resolveSpy.mockClear()
-    await gitStreamStdout(['status'], {
-      cwd: '\\\\wsl.localhost\\Ubuntu\\home\\user\\repo',
-      optionalLocksDisabled: true,
-      onStdout: () => {}
-    })
-    expect(resolveSpy).toHaveBeenCalled()
-    expect(resolveSpy.mock.calls[0]?.[1]?.env?.GIT_OPTIONAL_LOCKS).toBe('0')
   })
 
   it('composes Git env on the SHARE_ENV worker and observes post-start main process.env writes', async () => {

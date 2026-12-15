@@ -164,7 +164,13 @@ describe('moving a download into Downloads on a volume without hard links', () =
       const save = async (destinationPath: string): Promise<void> => {
         if (!saved) {
           saved = true
-          await anotherAppSaves(destinationPath)
+          try {
+            await anotherAppSaves(destinationPath)
+          } catch {
+            // While the copy runs, Windows refuses to rename onto the file Orca still
+            // holds open: the app's save lands once Orca stops, so replay it after.
+            saved = false
+          }
         }
       }
       const { dir, destinationPath, outcome } = await copyWithTrouble(trouble, { [moment]: save })

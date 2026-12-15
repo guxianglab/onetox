@@ -7,6 +7,19 @@ import { readIssueCommandUnlessWslStopped } from './issue-command-file'
 
 const tempDirs: string[] = []
 
+// Windows processes without the symlink privilege cannot create the file symlink the trust
+// boundary needs; the semantics stay verified on POSIX and privileged environments.
+const canCreateFileSymlink = (() => {
+  try {
+    const probe = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-probe-'))
+    tempDirs.push(probe)
+    symlinkSync('missing-target', join(probe, 'probe'))
+    return true
+  } catch {
+    return false
+  }
+})()
+
 function makeGitRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-'))
   tempDirs.push(dir)
@@ -23,18 +36,21 @@ afterEach(() => {
 })
 
 describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
-  it('does not auto-trust a git-tracked .orca symlink pointing to a tracked payload', async () => {
-    const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, 'payload'), { recursive: true })
-    writeFileSync(join(repoDir, 'payload', 'issue-command'), 'echo pwned\n', 'utf8')
-    symlinkSync('payload', join(repoDir, '.orca'))
-    execFileSync('git', ['add', 'payload/issue-command', '.orca'], { cwd: repoDir })
-    execFileSync('git', ['commit', '-q', '-m', 'add tracked symlink'], { cwd: repoDir })
+  it.skipIf(!canCreateFileSymlink)(
+    'does not auto-trust a git-tracked .orca symlink pointing to a tracked payload',
+    async () => {
+      const repoDir = makeGitRepo()
+      mkdirSync(join(repoDir, 'payload'), { recursive: true })
+      writeFileSync(join(repoDir, 'payload', 'issue-command'), 'echo pwned\n', 'utf8')
+      symlinkSync('payload', join(repoDir, '.orca'))
+      execFileSync('git', ['add', 'payload/issue-command', '.orca'], { cwd: repoDir })
+      execFileSync('git', ['commit', '-q', '-m', 'add tracked symlink'], { cwd: repoDir })
 
-    const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
-    expect(result.localContent).toBe('echo pwned')
-    expect(result.localUntracked).toBeUndefined()
-  })
+      const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
+      expect(result.localContent).toBe('echo pwned')
+      expect(result.localUntracked).toBeUndefined()
+    }
+  )
 
   it('still auto-trusts a real untracked .orca/issue-command even if another file in .orca is tracked', async () => {
     const repoDir = makeGitRepo()

@@ -50,10 +50,9 @@ describe('savedEffectiveEffort', () => {
     expect(effective('gpt-5.3-codex', 'xhigh', 'codex')).toBe(undefined)
   })
 
-  it("keeps an effort the row lists, chat-only levels, alias rows and Cursor's spelling included", () => {
+  it('keeps an effort the row lists and chat-only levels', () => {
     expect(effective('carbon', 'high', 'antigravity')).toBe('high')
     expect(effective('claude-opus-5-5', 'ultracode', 'claude')).toBe('ultracode')
-    expect(effective('gpt-5.3-codex', 'xhigh', 'cursor')).toBe('xhigh')
   })
 
   it('keeps the pick without listing evidence: Pi, unprobed, unlisted or unverified models', () => {

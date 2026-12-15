@@ -37,19 +37,25 @@ it('rejects a backpressured send when the child exits without reading it', async
   }
 })
 
-it('closes when the child ends its stdout but keeps running', async () => {
-  const child = spawnNode(
-    "process.stdin.once('data', () => require('node:fs').closeSync(1)); setInterval(() => {}, 1000)"
-  )
-  const closed = once(child, 'close')
-  const peer = new McpPeer()
-  try {
-    await peer.connect(new ChildStdioMcpTransport(child))
-    const reply = peer.request({ method: 'tools/list' }, ResultSchema)
-    await expect(reply).rejects.toMatchObject({ code: ErrorCode.ConnectionClosed })
-    expect(child.exitCode).toBeNull()
-  } finally {
-    child.kill('SIGKILL')
-    await closed
+// Windows anonymous pipes keep a parent-side write handle the runtime never exposes, so a child
+// closing its stdout never EOFs the parent's read stream there; servers are covered by the
+// process-exit 'close' path. The stdout-end close below needs POSIX half-close semantics.
+it.skipIf(process.platform === 'win32')(
+  'closes when the child ends its stdout but keeps running',
+  async () => {
+    const child = spawnNode(
+      "process.stdin.once('data', () => require('node:fs').closeSync(1)); setInterval(() => {}, 1000)"
+    )
+    const closed = once(child, 'close')
+    const peer = new McpPeer()
+    try {
+      await peer.connect(new ChildStdioMcpTransport(child))
+      const reply = peer.request({ method: 'tools/list' }, ResultSchema)
+      await expect(reply).rejects.toMatchObject({ code: ErrorCode.ConnectionClosed })
+      expect(child.exitCode).toBeNull()
+    } finally {
+      child.kill('SIGKILL')
+      await closed
+    }
   }
-})
+)

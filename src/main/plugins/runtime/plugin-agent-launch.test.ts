@@ -25,7 +25,7 @@ function launchFixture({ pauseBeforeSpawn = false, pauseBeforePrompt = false } =
 
   const runtime = {
     getRuntimeId: () => 'fixture-runtime',
-    requireStore: () => ({ getSettings: () => ({ nativeChatProviders: { codex: true } }) }),
+    requireStore: () => ({ getSettings: () => ({ nativeChatProviders: { dsh: true } }) }),
     getStructuredAgentSessionCreateSupport: async () => ({ supported: true }),
     showTerminalWorkspaceLaunchScope: async () => {
       if (pauseBeforeSpawn) {
@@ -93,7 +93,7 @@ function launchFixture({ pauseBeforeSpawn = false, pauseBeforePrompt = false } =
       hostCall(
         plugin,
         'agent.launch',
-        { workspaceId, agent: 'codex', ...(firstPrompt ? { prompt: firstPrompt } : {}) },
+        { workspaceId, agent: 'dsh', ...(firstPrompt ? { prompt: firstPrompt } : {}) },
         'worker'
       ),
     revoke: () => {

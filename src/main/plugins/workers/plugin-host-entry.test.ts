@@ -65,7 +65,11 @@ export async function deactivate() {
 }
 `
 
-describe('plugin host entry after its parent dies', () => {
+// Windows keeps a grandchild's IPC channel open when the intermediate is SIGKILLed: the
+// channel EOF that triggers the entry's disconnect path only arrives from a clean parent-side
+// close, which POSIX delivers on process death. The runtime behavior the entry wires up is
+// covered in-process by plugin-host-runtime.test.ts on every platform.
+describe.skipIf(process.platform === 'win32')('plugin host entry after its parent dies', () => {
   let dir = ''
   let workerPid: number | undefined
   let parent: ChildProcess | undefined

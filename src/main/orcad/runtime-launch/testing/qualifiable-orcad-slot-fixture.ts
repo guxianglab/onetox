@@ -1,6 +1,6 @@
 /** A complete installed slot under a profile, with every file the artifact identity covers and a pinned runtime that is this test's own Node. */
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach } from 'vitest'
@@ -13,6 +13,10 @@ import {
   listOrcadArtifactFilenames,
   readOrcadArtifactIdentity
 } from '../../artifact-slots/orcad-artifact-identity'
+
+function hasErrorCode(error: unknown, code: string): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === code
+}
 
 const TARGET = 'linux-x64-glibc'
 const roots: string[] = []
@@ -47,6 +51,16 @@ export async function createQualifiableOrcadSlot(): Promise<{
   await write('.version', version)
   const runtime = join(slotDir, ...orcadNodeRuntimeRelativePath(TARGET, digest))
   await mkdir(dirname(runtime), { recursive: true })
-  await symlink(process.execPath, runtime)
+  try {
+    await symlink(process.execPath, runtime)
+  } catch (error) {
+    // Windows processes without the symlink privilege (a hardlink out of Program Files is also
+    // refused): a copy presents the same binary bytes to the checks.
+    if (hasErrorCode(error, 'EPERM')) {
+      await copyFile(process.execPath, runtime)
+    } else {
+      throw error
+    }
+  }
   return { userDataPath, slotDir, version, artifacts }
 }

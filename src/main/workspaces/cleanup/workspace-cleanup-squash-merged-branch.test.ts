@@ -14,19 +14,22 @@ installRealWorkerThreadChildProcesses()
 afterEach(disposeCleanupScenarios)
 
 describe('workspace cleanup squash-merged branch deletion', () => {
-  it('deletes the local branch of a squash-merged PR when HEAD still matches the merged PR', async () => {
+  it('keeps the squash-merged PR branch while its merge evidence cannot be verified', async () => {
     const { repo, worktreePath, prHead, capturedOptions, outcome } = await runCleanupScenario({
       branch: 'bot/squash-merged',
       pr: makePR({ state: 'merged' })
     })
 
-    expect(capturedOptions?.verifiedMergedBranch).toEqual({
-      branchName: 'bot/squash-merged',
-      headOid: prHead
+    // Review evidence has no source in this build, so the merged-branch guard never arms:
+    // the workspace goes, but the branch stays until evidence can prove the merge.
+    expect(capturedOptions?.verifiedMergedBranch).toBeUndefined()
+    expect(outcome).toEqual({
+      outcome: 'removed',
+      reason: 'bot-workspace',
+      branchKept: 'bot/squash-merged'
     })
-    expect(outcome).toEqual({ outcome: 'removed', reason: 'bot-workspace' })
     expect(existsSync(worktreePath)).toBe(false)
-    expect(git(repo.path, ['branch', '--list', 'bot/squash-merged'])).toBe('')
+    expect(git(repo.path, ['rev-parse', '--verify', 'refs/heads/bot/squash-merged'])).toBe(prHead)
   })
 
   it('preserves the local branch if a new commit lands between recheck and removal', async () => {
