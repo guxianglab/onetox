@@ -29,11 +29,21 @@ afterEach(() => {
 
 const HELD_SUBJECT = "Worker's mailbox notice may not have been submitted"
 
-/** A terminal Codex worker whose composer keeps every notice: its Enters never take. */
+/** An OpenCode composer box: the draft the gated retry reads to declare a notice still held. */
+function paintOpenCodeComposer(text = ''): string {
+  const body = text ? `┃ ${text}` : '┃ '
+  return `\x1b[H\x1b[2J\x1b]0;opencode ready\x07\x1b[20;1H┃ \r\n${body}\r\n┃ \r\n┃ Build · model\x1b[21;${body.length + 1}H`
+}
+
+/** A terminal OpenCode worker whose composer keeps every notice: its Enters never take. */
 async function heldNoticeWorker(options: { closeDispatchDuringScreenRead: boolean }) {
   vi.useFakeTimers()
   const db = createDatabase('orca-held-notice-alert-')
-  const { runtime, write } = await createRuntime(db)
+  const { runtime, write } = await createRuntime(db, {
+    launchAgent: 'opencode',
+    foregroundProcess: 'opencode',
+    size: { cols: 240, rows: 40 }
+  })
   const run = db.createRun({
     objective: 'work',
     coordinatorHandle: 'term_coordinator',
@@ -50,11 +60,7 @@ async function heldNoticeWorker(options: { closeDispatchDuringScreenRead: boolea
   let sequence = 10
   write.mockImplementation((_ptyId: string, data: string) => {
     if (isMailboxPointer(data)) {
-      runtime.onPtyData(
-        PTY_ID,
-        `\x1b[H\x1b[2J\x1b[1m›\x1b[0m ${data.trim()}\x1b7\r\n\r\n  gpt-5.4 high · ~/repo\x1b8`,
-        sequence++
-      )
+      runtime.onPtyData(PTY_ID, paintOpenCodeComposer(data.trim()), sequence++)
     }
     return true
   })
@@ -70,6 +76,8 @@ async function heldNoticeWorker(options: { closeDispatchDuringScreenRead: boolea
   })
   try {
     await driveToLiveIdle(runtime)
+    runtime.onPtyData(PTY_ID, paintOpenCodeComposer(''), sequence++)
+    await runtime.serializeMainTerminalBuffer(PTY_ID)
     db.insertMessage({
       from: 'term_coordinator',
       to: `dispatch:${dispatch.id}`,
