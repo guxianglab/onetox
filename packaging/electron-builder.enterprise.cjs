@@ -51,6 +51,7 @@ const {
 const {
   verifySkillsCliRuntime
 } = require('../config/scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs')
+const { writeIntranetAppUpdateYml } = require('../config/intranet-app-update.cjs')
 
 function cleanEnv(name) {
   const value = process.env[name]
@@ -217,6 +218,9 @@ module.exports = {
     prunePackagedRuntimeNodeModules(resourcesDir, context.electronPlatformName, context.arch)
     minifyPackagedRuntimeNodeModules(resourcesDir)
     prunePackagedUnusedSharedFiles(resourcesDir)
+    // Intranet self-update (owner decision 2026-12-14): ship the generic-HTTP update config
+    // whose feed URL the app fills at runtime; replaces any electron-builder-generated one.
+    writeIntranetAppUpdateYml(resourcesDir)
     assertNoWindowsExecutablesInRuntimeNodeModules(resourcesDir, context.electronPlatformName)
     verifyPackagedMainRuntimeDeps(resourcesDir)
     verifyPackagedMainChunks(resourcesDir)

@@ -20,7 +20,8 @@ const CONFIG_FIELD_TO_ENV = [
   ['larkAppId', 'ONETOX_LARK_APP_ID'],
   ['internalPluginMarketplaceUrl', 'ONETOX_INTERNAL_PLUGIN_MARKETPLACE_URL'],
   ['internalPluginMarketplaceRef', 'ONETOX_INTERNAL_PLUGIN_MARKETPLACE_REF'],
-  ['internalSkillsRepoUrl', 'ONETOX_INTERNAL_SKILLS_REPO_URL']
+  ['internalSkillsRepoUrl', 'ONETOX_INTERNAL_SKILLS_REPO_URL'],
+  ['updateFeedUrl', 'ONETOX_UPDATE_FEED_URL']
 ] as const
 
 function resolveConfigFilePath(options: {

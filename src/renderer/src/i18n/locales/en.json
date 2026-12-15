@@ -20782,6 +20782,21 @@
       "quickCommandsMenuFormerTitle": "Toggle Quick Commands menu"
     }
   },
+  "updater": {
+    "checkForUpdatesTitle": "Check for Updates",
+    "notConfigured": "No update source is configured",
+    "notConfiguredDetail": "This build updates from the intranet update feed, but no feed URL is configured (ONETOX_UPDATE_FEED_URL, or \"updateFeedUrl\" in enterprise-config.json). Nothing was checked and no network request was made.",
+    "invalidFeed": "The configured update source is invalid",
+    "invalidFeedDetail": "\"{{value}}\" is not a valid http(s) URL, so it cannot be used as the update feed.",
+    "upToDate": "You are on the latest version ({{version}})",
+    "updateAvailable": "Version {{version}} is available (current version {{current}}). Download and install it?",
+    "downloadAndInstall": "Download and Install",
+    "notNow": "Not Now",
+    "downloaded": "Update {{version}} downloaded",
+    "restartNow": "Restart Now",
+    "installOnQuit": "Restart now to install, or keep working — the update installs the next time the app quits.",
+    "failed": "Checking for updates failed"
+  },
   "localBuild": {
     "chooseTitle": "Choose a Local Orca Build",
     "chooseButton": "Choose Build",

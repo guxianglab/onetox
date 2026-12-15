@@ -28,6 +28,7 @@ const {
   verifyPackagedMainRuntimeDeps
 } = require('./packaged-runtime-node-modules.cjs')
 const { minifyPackagedRuntimeNodeModules } = require('./minify-packaged-runtime-node-modules.cjs')
+const { writeIntranetAppUpdateYml } = require('./intranet-app-update.cjs')
 const {
   assertNoWindowsExecutablesInRuntimeNodeModules
 } = require('./packaged-windows-only-runtime-files.cjs')
@@ -424,9 +425,11 @@ module.exports = {
     }
     // electron-builder writes a GitHub app-update.yml after this hook is registered but before it
     // runs (PublishManager subscribes first), inferred from the package homepage; this build has no
-    // Electron updater consumer, so the dead release metadata must not ship. latest.yml, the
-    // delivery manifest the archive verifier hashes against, is written later and keeps its file.
-    rmSync(join(resourcesDir, 'app-update.yml'), { force: true })
+    // Electron updater consumer for it, so the dead public-release metadata must not ship.
+    // latest.yml, the delivery manifest the archive verifier hashes against, is written later and
+    // keeps its file. The intranet self-update (owner decision 2026-12-14) replaces the deleted
+    // config with a generic-HTTP one whose URL the app fills at runtime.
+    writeIntranetAppUpdateYml(resourcesDir)
     assertNoWindowsExecutablesInRuntimeNodeModules(resourcesDir, context.electronPlatformName)
     verifyPackagedMainRuntimeDeps(resourcesDir)
     verifyPackagedMainChunks(resourcesDir)

@@ -46,7 +46,7 @@
 1. **前置物理清理（Commit `31046585`）**：移除多平台冗余资源、无用 locales 与可选依赖。
 2. **Wave 1（Commit `79e14769`）**：收敛为 `win32-x64` ripgrep、移除 `pet` 模块、精简 `shiki` 语法高亮语言包。
 3. **Wave 2（Commit `0a4bd0d8` WIP，待收尾）**：移除未使用的轻量 Agent（Cursor、Copilot、Grok、Kimi、Droid、Pi/OMP、Hermes、Qoder、Muse、Mimo、Zcode、Minimax、Devin、Kilo、Gemini、Auggie、Cline、CodeBuddy 等）以及第三方消费级集成（Slack、Discord、Telegram、Composio、Bitbucket、Azure DevOps、Android/移动设备 Emulator）。
-4. **Wave 3（待执行）**：移除重度商业 Agent（`claude`、`antigravity`）、配额与用量统计（`rate-limits`、`usage`、`opencode-usage`、`codex-usage`）、外部 SaaS（`google`、`linear`、`jira`）及公网组件（`updater`、`telemetry`、`orca-account`、`connector-cloud`、`orcad` 云端中继部分）。
+4. **Wave 3（待执行）**：移除重度商业 Agent（`claude`、`antigravity`）、配额与用量统计（`rate-limits`、`usage`、`opencode-usage`、`codex-usage`）、外部 SaaS（`google`、`linear`、`jira`）及公网组件（`updater` 公网更新源、`telemetry`、`orca-account`、`connector-cloud`、`orcad` 云端中继部分）。注：2026-12-14 主人决定企业版保留内网自更新——公网更新源移除后，`updater` 以“从内网 HTTP 目录检查并安装更新”的形式回到核心保留模块。
 5. **Wave 4（待执行，拆分为 5 个独立子阶段）**：
    - **Wave 4.1**：移除 `codex` 与 `codex-accounts`
    - **Wave 4.2**：移除 `ai-vault` 与 `ai-vault-search`（先将 OpenCode/Orca-journal SQLite 读取器、DSH 辅助函数与日志读取工具抽离到受保护目录）
@@ -68,11 +68,12 @@
 | **扩展与上下文**     | `mcp-servers`、`skills`、`memory` / `notebook`、`plugins`                                                      | 支撑企业内部工具链接入（MCP）、技能沉淀（Skills）与记忆系统                                          |
 | **内嵌交互与编辑器** | `embeddedBrowser`（`agent-browser` + `playwright-core`）、Windows `computerUse`、Monaco + workers、`@tiptap/*` | 支撑桌面端代码编辑、文档交互、内嵌浏览器及 Windows 桌面自动化                                        |
 | **底层运行时**       | `src/main/daemon`（含终端模拟 `*emulator*`）、`src/main/runtime`、桌面端 `backend` 与 `orcad` 子集             | 核心 PTY 终端、进程托管与本地桌面后端通信基座                                                        |
+| **内网自更新**       | `updater`（内网自更新：从内网的 HTTP 目录检查并安装更新）                                                       | 2026-12-14 主人决定企业版保留内网自更新；公网更新源已去除，更新目录地址用 `ONETOX_UPDATE_FEED_URL` / `enterprise-config.json` 配置（发布方法见 packaging/README.md） |
 
 ### 裁剪目标模块（分 Wave 移除）
 
 - **外部商业/长尾 Agent**：除 `opencode`、`opencode2`、`dsh`、`deepseek` 外的全部内置 Agent。
-- **公网云端与监测**：`telemetry`（仅留 `TELEMETRY_ENABLED = false` 最小编译桩）、`updater`、`orca-account`、`connector-cloud`、`rate-limits`、`usage`。
+- **公网云端与监测**：`telemetry`（仅留 `TELEMETRY_ENABLED = false` 最小编译桩）、`orca-account`、`connector-cloud`、`rate-limits`、`usage`。其中公网更新源已随 `updater` 公网部分移除；内网自更新保留（2026-12-14 主人决定，见“核心保留模块”的内网自更新一行）。
 - **外部公网集成**：`github`、`bitbucket`、`azure-devops`、`google`、`linear`、`jira`、`slack`、`discord`、`telegram`、`composio`、移动设备 `emulator`。
 - **非目标环境**：`ssh` 远程宿主、`wsl` 宿主、`ai-vault` 全量跨端会话扫描与索引。
 

@@ -133,6 +133,55 @@ export function showMessageBoxOnMainWindow(
 }
 
 /**
+ * 检查更新 (app menu, tray): runs the intranet self-update flow — honestly reporting an
+ * unconfigured source, checking the configured feed, and walking the user through download and
+ * install. Kept out of startup: the updater module is only touched when someone actually asks.
+ */
+export function checkForUpdatesFromUserCommand(): void {
+  void (async () => {
+    const { resolveEnterpriseUpdateFeedUrl, readEnterpriseUpdateFeedEnvValue } =
+      await import('../../../shared/enterprise')
+    const { getIntranetSelfUpdateBundle } = await import('../../updater/intranet-self-updater')
+    const { loadUpdaterFlowCopy } = await import('../../updater/intranet-update-copy')
+    const { runCheckForUpdatesFlow } = await import('../../updater/intranet-update-flow')
+
+    const feedUrl = resolveEnterpriseUpdateFeedUrl()
+    const rawFeedValue = readEnterpriseUpdateFeedEnvValue()
+    const bundle = feedUrl ? getIntranetSelfUpdateBundle(feedUrl) : null
+    await runCheckForUpdatesFlow({
+      copy: loadUpdaterFlowCopy(),
+      feed: {
+        configured: Boolean(feedUrl),
+        invalidValue: feedUrl ? null : rawFeedValue
+      },
+      showMessageBox: (options) => showMessageBoxOnMainWindow(options),
+      setProgressBar: (progress) => {
+        const window = state.mainWindow && !state.mainWindow.isDestroyed() ? state.mainWindow : null
+        // A negative value is Electron's "remove the progress bar".
+        window?.setProgressBar(progress === null ? -1 : progress)
+      },
+      check: async () => {
+        if (!bundle) {
+          throw new Error('no update source configured')
+        }
+        return (await bundle.controller).check()
+      },
+      download: (onProgress) => {
+        if (!bundle) {
+          return Promise.reject(new Error('no update source configured'))
+        }
+        return bundle.controller.then((controller) => controller.download(onProgress))
+      },
+      installAndRestart: () => {
+        void bundle?.controller
+          .then((controller) => controller.install({ silent: true, forceRunAfter: true }))
+          .catch((error) => console.warn('[updater] install failed:', error))
+      }
+    })
+  })().catch((error) => console.warn('[updater] check-for-updates flow failed:', error))
+}
+
+/**
  * Quit Completely (app menu, tray): after confirmation the renderer runs Settings'
  * Kill all sessions, then asks main to quit. The renderer does the work because Kill all also
  * retires the tabs, so nothing reopens or resumes them on next launch.
@@ -213,8 +262,8 @@ export function getSystemTrayOptions(): SystemTrayOptions | null {
     installId: store.getSettings().telemetry?.installId ?? null,
     onOpen: showMainWindowFromTray,
     onOpenSettings: openSettingsFromSystemMenu,
-    // The auto-updater is removed in the enterprise build; the tray owner still requires the callback.
-    onCheckForUpdates: () => {},
+    // Intranet self-update (owner decision 2026-12-14): honestly reports an unconfigured source.
+    onCheckForUpdates: checkForUpdatesFromUserCommand,
     onQuit: quitFromSystemTray,
     ...(state.isServeMode
       ? {}

@@ -42,6 +42,7 @@ const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
   '@larksuiteoapi/node-sdk',
   '@orca/process-host',
   '@parcel/watcher',
+  'electron-updater',
   'i18next',
   'jsonc-parser',
   'node-pty',

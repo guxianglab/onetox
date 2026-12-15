@@ -13,5 +13,6 @@
   "larkAppId": "",
   "internalPluginMarketplaceUrl": "https://gitea.internal.company.com/platform/onetox-plugins.git",
   "internalPluginMarketplaceRef": "main",
-  "internalSkillsRepoUrl": "https://gitea.internal.company.com/platform/onetox-skills.git"
+  "internalSkillsRepoUrl": "https://gitea.internal.company.com/platform/onetox-skills.git",
+  "updateFeedUrl": "http://updates.internal.company.com/onetox/"
 }

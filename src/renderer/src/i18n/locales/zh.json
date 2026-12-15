@@ -19538,6 +19538,21 @@
     "title": "Orca 无法启动",
     "finishFailed": "Orca 无法完成启动：{{detail}}"
   },
+  "updater": {
+    "checkForUpdatesTitle": "检查更新",
+    "notConfigured": "未配置更新源",
+    "notConfiguredDetail": "本应用从内网更新目录获取更新，但没有配置更新地址（ONETOX_UPDATE_FEED_URL，或 enterprise-config.json 中的 \"updateFeedUrl\"）。没有发起检查，也没有产生任何网络请求。",
+    "invalidFeed": "配置的更新源无效",
+    "invalidFeedDetail": "\"{{value}}\" 不是有效的 http(s) 地址，不能作为更新目录。",
+    "upToDate": "当前已是最新版本（{{version}}）",
+    "updateAvailable": "发现新版本 {{version}}（当前版本 {{current}}）。要下载并安装吗？",
+    "downloadAndInstall": "下载并安装",
+    "notNow": "稍后再说",
+    "downloaded": "更新 {{version}} 已下载",
+    "restartNow": "立即重启安装",
+    "installOnQuit": "立即重启完成安装，或继续使用——下次退出应用时也会自动安装。",
+    "failed": "检查更新失败"
+  },
   "localBuild": {
     "chooseTitle": "选择本地 Orca 构建",
     "chooseButton": "选择构建",
