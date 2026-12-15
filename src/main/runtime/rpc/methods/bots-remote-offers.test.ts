@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { installFakeAppEnvironment } from '../../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
+import type { Bot } from '../../../../shared/bot-types'
 import { BotRemoteOfferReservation } from '../../../../shared/rpc-contract/bot-remote-offer-params'
 import { BotController } from '../../../bots/bot-controller'
 import { deleteAutomationsOfBot } from '../../../bots/bot-automations-removal'
@@ -135,6 +136,12 @@ async function pairedHosts(filesystem?: typeof localBotHomeFilesystem) {
   return { source, destination, reserve }
 }
 
+/** What a restart would load: bots on agents older builds read, plus those kept apart by agent. */
+function readPersistedBots(path: string): Bot[] {
+  const saved = readPersistedState(path)
+  return [...(saved.bots ?? []), ...(saved.botsNewerAgents ?? [])]
+}
+
 describe('paired bot offer acceptance', () => {
   it('keeps the prior Home available after a remote-offer first-run checkpoint fails', async () => {
     const { bots, store } = host('destination')
@@ -174,7 +181,7 @@ describe('paired bot offer acceptance', () => {
     const { source, destination, reserve } = await pairedHosts()
     const [reservation, duplicate] = await Promise.all([reserve(template), reserve(template)])
     expect(duplicate).toEqual(reservation)
-    const savedProposer = readPersistedState(join(dirname(source.home), 'orca-data.json')).bots?.[0]
+    const savedProposer = readPersistedBots(join(dirname(source.home), 'orca-data.json'))[0]
     expect(savedProposer?.acceptedOffers).toEqual([
       { offerId: offer.offerId, botId: reservation.attemptId }
     ])
@@ -192,8 +199,8 @@ describe('paired bot offer acceptance', () => {
         sessionId: 'first-run-home',
         agent: 'opencode'
       })
-      const saved = readPersistedState(join(dirname(destination.home), 'orca-data.json'))
-      persistedHome.resolve(saved.bots?.find((bot) => bot.id === id)?.chatSessionId)
+      const saved = readPersistedBots(join(dirname(destination.home), 'orca-data.json'))
+      persistedHome.resolve(saved.find((bot) => bot.id === id)?.chatSessionId)
       return admitted
     })
     const [, duplicateClick] = await Promise.all([

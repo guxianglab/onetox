@@ -1,4 +1,7 @@
-import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
+import {
+  isRepoOnCatalogHost,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { projectGroupHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type {
@@ -6,6 +9,7 @@ import type {
   ArchiveHookSkipped
 } from '../../../shared/worktree/removal/archive-hook-removal-gate'
 import { UNSAVED_DRAFTS_REMOVAL_REFUSAL } from '../../../shared/worktree/removal/removal'
+import { botHomeFolder } from '../../bots/bot-home'
 import { hasEffectiveArchiveScriptAsync } from '../../workspace-hooks/archive-hook-config-lookup'
 import { gateFolderWorkspaceRemovalOnArchiveHook } from '../../workspaces/removal/folder-workspace-archive-hook'
 import {
@@ -66,7 +70,20 @@ export async function deleteFolderWorkspaceRow(
   }
   if (workspace && !options.allowBotHome) {
     const bots = store.getBotsIncludingPending?.() ?? store.getBots?.()
-    if (bots?.some((bot) => bot.folderWorkspaceId === folderWorkspaceId)) {
+    // A local row: the path claim below only guards bot homes on this computer.
+    const local =
+      !workspace.connectionId &&
+      (!workspace.executionHostId || workspace.executionHostId === LOCAL_EXECUTION_HOST_ID)
+    if (
+      bots?.some(
+        (bot) =>
+          bot.folderWorkspaceId === folderWorkspaceId ||
+          // During offer acceptance the pending home draft still carries its own id as the
+          // placeholder home, so before the real id lands on it only the folder path names
+          // this workspace a bot home — the window the destination must keep protected.
+          (local && bot.folderWorkspaceId === bot.id && botHomeFolder(bot) === workspace.folderPath)
+      )
+    ) {
       throw new Error('Cannot delete a bot home folder workspace directly. Delete the bot instead.')
     }
     if (await deps.isBotGroupHome?.(folderWorkspaceId)) {

@@ -1,5 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { deleteFolderWorkspaceRow } from './folder-workspace-deletion'
+import { botHomeFolder } from '../../bots/bot-home'
 import type { RuntimeProjectGroupDependencies } from './runtime-project-group-contract'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 
@@ -7,6 +9,8 @@ function createDeps(args: {
   folderWorkspaceId: string
   botFolderWorkspaceId?: string
   botGroupFolderWorkspaceId?: string
+  pendingHomeDraft?: { id: string; folder: string }
+  folderPath?: string
 }) {
   const removeFolderWorkspace = vi.fn(() => true)
   const rawStore = {
@@ -15,10 +19,19 @@ function createDeps(args: {
         id: args.folderWorkspaceId,
         projectGroupId: 'group-1',
         name: 'Home',
-        folderPath: '/tmp/home'
+        folderPath: args.folderPath ?? '/tmp/home'
       }
     ],
     getProjectGroups: () => [],
+    getBotsIncludingPending: args.pendingHomeDraft
+      ? () => [
+          {
+            id: args.pendingHomeDraft!.id,
+            folder: args.pendingHomeDraft!.folder,
+            folderWorkspaceId: args.pendingHomeDraft!.id
+          }
+        ]
+      : undefined,
     getBots: () =>
       args.botFolderWorkspaceId
         ? [{ id: 'bot-1', folderWorkspaceId: args.botFolderWorkspaceId }]
@@ -44,6 +57,10 @@ function createDeps(args: {
 }
 
 describe('deleteFolderWorkspaceRow bot home guard', () => {
+  beforeEach(() => {
+    installFakeAppEnvironment()
+  })
+
   it('refuses direct deletion of a bot home folder workspace', async () => {
     const { deps, removeFolderWorkspace } = createDeps({
       folderWorkspaceId: 'fw-bot',
@@ -62,6 +79,19 @@ describe('deleteFolderWorkspaceRow bot home guard', () => {
     })
     await expect(deleteFolderWorkspaceRow(deps, 'fw-group', {})).rejects.toThrow(
       'Cannot delete a bot group home folder workspace directly. Delete the bot group instead.'
+    )
+    expect(removeFolderWorkspace).not.toHaveBeenCalled()
+  })
+
+  it('refuses direct deletion while only the offer pending draft claims the home by path', async () => {
+    const pending = { id: 'bot-offer', folder: 'release-reader-bot-offer' }
+    const { deps, removeFolderWorkspace } = createDeps({
+      folderWorkspaceId: 'fw-offer-pending',
+      pendingHomeDraft: pending,
+      folderPath: botHomeFolder(pending)
+    })
+    await expect(deleteFolderWorkspaceRow(deps, 'fw-offer-pending', {})).rejects.toThrow(
+      'Cannot delete a bot home folder workspace directly. Delete the bot instead.'
     )
     expect(removeFolderWorkspace).not.toHaveBeenCalled()
   })
