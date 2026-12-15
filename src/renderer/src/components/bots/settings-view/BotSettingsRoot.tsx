@@ -38,10 +38,8 @@ import { botAgentLabel } from '../bot-presentation'
 import { countValue, lookAroundValue, memoryValue, tidyUpValue } from '../bot-settings-row-states'
 import { useBotTools } from '../bot-tool-checks'
 import { useDeleteBot } from '../use-delete-bot'
-import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { BotShareFlow } from '../sharing/BotShareFlow'
 import { BotSharedFromLine } from './BotSharedFromLine'
-import { BotSharingGroup } from './BotSharingPage'
 import { useBotComputerName } from './BotComputerPage'
 import type { BotSettingsPage } from './bot-settings-place'
 import { SettingsControlsOffContext, SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
@@ -251,7 +249,6 @@ export function BotSettingsRoot({
   const deleteBot = useDeleteBot(bot)
   const controlsOff = useContext(SettingsControlsOffContext)
   const shareLabel = t('bots.settingsView.shareAction', 'Share')
-  const sharingOffered = useTeamSharingOffered()
   const [sharingCopy, setSharingCopy] = useState(false)
   const picture = useBotPictureSetting(bot, update)
   return (
@@ -288,7 +285,7 @@ export function BotSettingsRoot({
                     className="size-7"
                     aria-label={shareLabel}
                     disabled={controlsOff}
-                    onClick={() => (sharingOffered ? open('sharing') : setSharingCopy(true))}
+                    onClick={() => setSharingCopy(true)}
                   >
                     <Share2 className="size-3.5" />
                   </Button>
@@ -335,10 +332,9 @@ export function BotSettingsRoot({
       </SettingsInsetGroup>
       <BotProjectBindingGroup bot={bot} update={update} />
       {tidyUpSupported(bot.agent) ? <ScheduleGroup bot={bot} update={update} open={open} /> : null}
+      <AccessGroup bot={bot} open={open} />
       <BotItemsSettingsGroup bot={bot} update={update} />
       {home ? <SoulAndMemoryGroup home={home} open={open} /> : null}
-      <AccessGroup bot={bot} open={open} />
-      <BotSharingGroup bot={bot} open={open} />
       <NotificationsGroup bot={bot} update={update} />
       <div>
         <Button

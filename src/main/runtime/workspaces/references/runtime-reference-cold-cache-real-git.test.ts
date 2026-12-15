@@ -73,7 +73,7 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
       partialRuntimeStore({
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),
-        getAllWorktreeMeta: () => Object.values(rows),
+        getAllWorktreeMeta: () => rows,
         getWorktreeMeta: (id) => rows[id.replaceAll('\\', '/')],
         // The cold read stamps the repo worktree rows it resolved; this fake keeps them in memory.
         setWorktreeMeta: (target, meta) => {

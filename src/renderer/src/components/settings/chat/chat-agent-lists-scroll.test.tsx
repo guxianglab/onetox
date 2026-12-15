@@ -59,6 +59,7 @@ vi.mock('@/lib/agent-catalog/agent-catalog', async (importOriginal) => {
   const actual = await importOriginal<typeof agentCatalog>()
   const widen = (id: string, label: string) => {
     const base = actual.getAgentCatalog()[0]!
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the widened listing deliberately names agents this build's catalog no longer carries.
     return { ...base, id: id as typeof base.id, label }
   }
   return {
@@ -90,6 +91,7 @@ vi.mock(
     const actual = await importOriginal<typeof permissionChoice>()
     return {
       ...actual,
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the widened listing deliberately names agents this build's catalog no longer carries.
       PERMISSION_CHOICE_AGENTS: [
         ...actual.PERMISSION_CHOICE_AGENTS,
         'codex',

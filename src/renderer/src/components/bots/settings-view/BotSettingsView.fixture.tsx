@@ -236,8 +236,6 @@ export const toolsInherited = {
   }
 }
 export const skills = at('panel', 'skills')
-export const sharing = at('panel', 'sharing')
-export const sharingNarrow = at('panel', 'sharing', 260)
 
 /** The bot's live link, as Orca Cloud lists it. */
 function sharedLink(): void {
@@ -268,7 +266,6 @@ function sharedLink(): void {
         : runtime.call(request)
   })
 }
-export const sharingShared = at('panel', 'sharing', 380, builder, sharedLink)
 export const rootShared = at('panel', null, 380, builder, sharedLink)
 export const memoryPage = at('page', 'memory', 900)
 

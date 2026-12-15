@@ -15,7 +15,6 @@ import { botFolderDisplay } from '../bot-presentation'
 import { BotComputerPage } from './BotComputerPage'
 import { BotMemoryTopicFiles } from './BotMemoryTopicFiles'
 import type { BotSettingsPlace } from './bot-settings-place'
-import { BotSharingPage } from './BotSharingPage'
 
 type Update = (updates: BotUpdateParams['updates']) => Promise<Bot | null>
 
@@ -82,8 +81,5 @@ export function BotSettingsSubpage({
       return (
         <BotSkillsSection bot={bot} onChange={(skillProjects) => void update({ skillProjects })} />
       )
-    case 'sharing':
-      // Keyed, so an update or picks in flight for one agent never land on the next.
-      return <BotSharingPage key={bot.id} bot={bot} />
   }
 }
