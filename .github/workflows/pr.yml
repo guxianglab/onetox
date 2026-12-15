@@ -502,10 +502,6 @@ jobs:
     name: orcad terminal smoke
     needs: [code_paths]
     if: needs.code_paths.outputs.static_analysis == 'true'
-    # TEMPORARY (same terms as the advisory unit shards): the trim keeps surfacing retired
-    # packaging rows layer by layer; the smoke runs and warns but does not block until the
-    # cleanup item finishes on soft-trim.
-    continue-on-error: true
     # Its own runner: the ~90s bundle and boot were static analysis's tail. Enterprise ships the
     # Windows desktop, so the boot smoke qualifies on Windows (the linux slots are trimmed).
     runs-on: windows-2025
@@ -542,12 +538,10 @@ jobs:
             echo 'run=true' >> "$GITHUB_OUTPUT"
           fi
 
-      # Pair import-graph electron exclusion with built-Node boot/pair/worktree/PTY smoke; graph purity alone does not prove runtime operation.
-      - name: Boot orcad and round-trip a terminal
+      # Pair import-graph electron exclusion with built-Node boot/ready/clean-exit smoke; graph
+      # purity alone does not prove runtime operation.
+      - name: Boot orcad, require ready, and shut down cleanly
         if: steps.orcad-smoke-scope.outputs.run == 'true'
-        # TEMPORARY (advisory, same terms as the unit shards): trim-era packaging rows are being
-        # cleaned on soft-trim; report without blocking.
-        continue-on-error: true
         env:
           ORCA_BACKGROUND_LAUNCH: '1'
         run: pnpm run smoke:orcad-terminal
