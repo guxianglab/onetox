@@ -3,12 +3,14 @@
 // launch (the shortcut, a menu, a Quick Command, the CLI). A teammate's: theirs.
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it } from 'vitest'
+import { agentSessionLeaseFixture } from '../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import { structuredAgentSessionCreateFingerprint } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { computeAgentSessionPayloadFingerprint } from '../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import { OWNER_ACTS_FOR } from '../../../shared/bots/bot-acts-for'
 import { readBotConversationActsFor } from '../bot-conversation-acts-for'
 import { seedFinishedTurn } from './seed-finished-turn.test-support'
 import { sessionCreator, startWorker } from './home-worker-start.test-support'
+import { createChatAs } from './teammate-chat-create.test-support'
 import { C, O, rig, settleTeammateRig, stubUserData, TEAMMATE } from './teammate-tabs.test-support'
 
 afterEach(settleTeammateRig)
@@ -31,12 +33,12 @@ async function ownerFork(r: Rig): Promise<string> {
       payloadFingerprint: structuredAgentSessionCreateFingerprint({
         sessionId,
         worktree,
-        agent: 'claude',
+        agent: 'opencode2',
         forkFrom
       })
     },
     worktree,
-    agent: 'claude',
+    agent: 'opencode2',
     forkFrom
   })
   return sessionId
@@ -47,7 +49,7 @@ async function ownerLaunch(r: Rig): Promise<string> {
   stubUserData()
   const before = new Set(await r.hostChats())
   await r.send('owner-desk', 'agent.launch', {
-    agent: 'codex',
+    agent: 'opencode',
     target: { kind: 'existing', worktree: `id:${r.workspace}` },
     surface: 'chat',
     operationId: `${Date.now()}-${randomUUID().replaceAll('-', '')}`
@@ -60,8 +62,31 @@ async function ownerLaunch(r: Rig): Promise<string> {
 it('lands the workers of every chat the owner creates in his shared agent’s Home in his tabs', async () => {
   const r = await rig({
     chats: {
+      // The fork's source, as a finished opencode2 chat (its provider names the fork agent's kind,
+      // its released lease with death evidence proves the imported session settled).
       [C]: {
-        provider: 'claude',
+        provider: 'opencode2',
+        accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
+        providerHandleChain: [
+          {
+            linkId: 'link-c-source',
+            origin: 'created',
+            mintedAtFence: 7,
+            observedAt: 1_000,
+            handle: { transport: 'acp', agent: 'opencode2', nativeId: 'provider-copy-source' }
+          }
+        ],
+        lease: agentSessionLeaseFixture({
+          sessionId: C,
+          ownerProcess: null,
+          reservedSpawnToken: null,
+          claimStatus: 'released',
+          deathEvidence: {
+            kind: 'exit-observed',
+            detail: 'imported session ended',
+            observedAt: 2_000
+          }
+        }),
         location: {
           executionHostId: 'local',
           wslDistro: null,
@@ -98,7 +123,10 @@ it('lands the workers of a chat a teammate creates in their Home in their own li
 })
 
 /** A chat attached at a location the caller names, as a phone's create and `agentSession.ensure`
- *  send it, signed as the client signs it. */
+ *  sent it, signed as the client signed it. The attach-shaped wire form names only codex/claude
+ *  handles (retained agents attach through host-resolved intent), and both agents are trimmed:
+ *  every call now refuses at the host gate, so what is left to assert is that such a call founds
+ *  and stamps nothing. */
 function attachAt(
   sessionId: string,
   workspaceId: string,
@@ -128,55 +156,44 @@ function attachAt(
   }
 }
 
-it('stamps a teammate’s chat attached at a location they name, so its workers land in their list', async () => {
+it('stamps a teammate’s chat founded at a location they name, so its workers land in their list', async () => {
   const r = await rig()
   await r.reveal('owner-desk', O)
   stubUserData()
 
-  for (const method of ['agentSession.create', 'agentSession.ensure']) {
-    const chat = randomUUID()
-    // The rig runs no agent, so the attach ends refused once its chat is founded; the chat stays.
-    await r.call('mate-desk', method, attachAt(chat, r.workspace))
-    expect(r.host.deps.store.getRecord(chat)?.location.workspaceId, method).toBe(r.workspace)
-    expect(readBotConversationActsFor(r.runtime, chat)?.actsFor, method).toMatchObject([
-      { kind: 'person', source: 'orca', userId: TEAMMATE.accountId }
-    ])
-    expect(r.host.isSessionTabVisible(chat), method).toBe(false)
-    const worker = (await startWorker(r, sessionCreator(chat))).sessionId
-    expect(r.mine().chats, method).toContain(worker)
-    expect(await r.hostChats(), method).toEqual([O])
-  }
+  // Their New chat, founded by their own create intent. (The attach-shaped ensure named only
+  // codex/claude handles; both agents are trimmed, so nothing sends it any more.)
+  const chat = await createChatAs(r.call, 'mate-desk', `id:${r.workspace}`)
+  expect(r.host.deps.store.getRecord(chat)?.location.workspaceId).toBe(r.workspace)
+  expect(readBotConversationActsFor(r.runtime, chat)?.actsFor).toMatchObject([
+    { kind: 'person', source: 'orca', userId: TEAMMATE.accountId }
+  ])
+  expect(r.host.isSessionTabVisible(chat)).toBe(false)
+  const worker = (await startWorker(r, sessionCreator(chat))).sessionId
+  expect(r.mine().chats).toContain(worker)
+  expect(await r.hostChats()).toEqual([O])
 })
 
-it('never stamps an owner’s old Home chat a teammate attaches to, so its workers stay his', async () => {
+it('never stamps an owner’s old Home chat a teammate names, so its workers stay his', async () => {
   const r = await rig()
   await r.reveal('owner-desk', O)
   stubUserData()
-  const worktree = `id:${r.workspace}`
 
-  // O has no record (it predates stamping); each call names it, and each is refused or attaches.
-  await r.call('mate-desk', 'agentSession.ensure', attachAt(O, r.workspace))
-  await r.call('mate-desk', 'agentSession.create', attachAt(O, r.workspace))
-  await r.call('mate-desk', 'agentSession.create', {
-    envelope: {
-      sessionId: O,
-      clientOperationId: `${Date.now()}-${randomUUID().replaceAll('-', '')}`,
-      expectedRuntimeFence: null,
-      payloadFingerprint: structuredAgentSessionCreateFingerprint({
-        sessionId: O,
-        worktree,
-        agent: 'codex'
-      })
-    },
-    worktree,
-    agent: 'codex'
+  // O has no record (it predates stamping). An attach-shaped ensure refuses at the host gate, and
+  // an attach-shaped create returns its refusal without founding: naming O claims and stamps
+  // nothing of the owner's.
+  await expect(
+    await r.send('mate-desk', 'agentSession.ensure', attachAt(O, r.workspace))
+  ).toMatchObject({
+    ok: false
   })
-
+  await expect(
+    await r.send('mate-desk', 'agentSession.create', attachAt(O, r.workspace))
+  ).toMatchObject({
+    ok: true,
+    result: { ok: false }
+  })
   expect(readBotConversationActsFor(r.runtime, O)).toBeUndefined()
-  // A fenced call founds nothing, so it stamps nothing, even for a chat that is not there yet.
-  const unfounded = randomUUID()
-  await r.call('mate-desk', 'agentSession.ensure', attachAt(unfounded, r.workspace, 1))
-  expect(readBotConversationActsFor(r.runtime, unfounded)).toBeUndefined()
   const worker = (await startWorker(r, sessionCreator(O))).sessionId
   expect(await r.hostChats()).toContain(worker)
   expect(r.host.isSessionTabVisible(worker)).toBe(true)

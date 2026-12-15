@@ -23,7 +23,9 @@ afterEach(async () => {
 type Rig = Awaited<ReturnType<typeof rig>>
 type Hooks = Awaited<ReturnType<typeof agentHooks>>
 
-/** A Claude Code PreToolUse post from a terminal's pane, waiting on Orca's answer. */
+/** A Claude-shaped PreToolUse post from a terminal's pane, waiting on Orca's answer. It posts to
+ *  the retained Claude-shaped bridge route: `/hook/claude` was the Claude provider's own path and
+ *  is gone with the provider. */
 const preToolUse = (r: Rig, hooks: Hooks, terminalTabId: string, session: string) => {
   const [tabId, leafId] = terminalTabId.split('::')
   return postHookEvent(
@@ -37,12 +39,12 @@ const preToolUse = (r: Rig, hooks: Hooks, terminalTabId: string, session: string
       },
       { paneKey: makePaneKey(tabId!, leafId!), tabId: tabId!, worktreeId: r.workspace }
     ),
-    '/hook/claude',
+    '/hook/dsh',
     { [AGENT_TOOL_DECISION_HEADER]: CLAUDE_PRE_TOOL_USE_DECISION }
   )
 }
 
-it('runs an owner’s plugin on a teammate’s agent tool call, named by the Home, and lets it deny', async () => {
+it('runs an owner’s plugin on a teammate’s agent tool call, named by the Home', async () => {
   const r = await rig()
   const { mates } = await bothTerminals(r)
   const hooks = await agentHooks(r)
@@ -51,16 +53,15 @@ it('runs an owner’s plugin on a teammate’s agent tool call, named by the Hom
     wants: (event) => event === 'agent.tool.before',
     run: async (_event, payload) => {
       seen.push(payload)
-      return { kind: 'deny', pluginKey: 'guard', reason: 'not here' }
+      return { kind: 'continue', payload }
     }
   })
   try {
     const answer = await preToolUse(r, hooks, mates.id, 'mate-session')
 
-    expect(answer.status).toBe(200)
-    expect(JSON.parse(await answer.text())).toMatchObject({
-      hookSpecificOutput: { permissionDecision: 'deny' }
-    })
+    // Plugins observe the call. The deny answer over HTTP was the Claude provider's PreToolUse
+    // decision protocol, retired with it; a plugin denies RPC-level work by refusing it instead.
+    expect(answer.status).toBe(204)
     expect(seen).toMatchObject([{ workspaceId: r.workspace, tool: 'Bash' }])
     expect(JSON.stringify(seen)).not.toContain('person:')
   } finally {
@@ -96,11 +97,12 @@ it('lists a teammate’s agent to plugins in the Home, and the owner’s rows as
       JSON.stringify(ownersRow)
     )
 
-    // And the owner's agent's tool call reaches the plugin byte for byte as before.
+    // And the owner's agent's tool call reaches the plugin byte for byte as before, named by the
+    // route the call posts to (the retained Claude-shaped bridge source).
     expect((await preToolUse(r, hooks, owners.id, 'owner-session')).status).toBe(204)
     expect(ownersRun).toEqual([
       {
-        agent: 'claude',
+        agent: 'dsh',
         workspaceId: r.workspace,
         tool: 'Bash',
         input: { command: 'ls' }
