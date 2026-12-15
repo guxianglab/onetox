@@ -76,7 +76,8 @@ function createMergedWorktree(): { repo: Repo; worktree: Worktree } {
     addedAt: 0
   }
   const worktree: Worktree = {
-    id: `${repo.id}::${worktreePath}`,
+    // Worktree ids take Git's listed spelling: forward slashes on Windows (#16447).
+    id: `${repo.id}::${worktreePath.replaceAll('\\', '/')}`,
     repoId: repo.id,
     path: worktreePath,
     head,

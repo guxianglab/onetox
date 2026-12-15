@@ -69,7 +69,9 @@ function createRepoWithSquashedFeature(branch: string): {
     addedAt: 1,
     kind: 'git'
   }
-  return { repo, worktreeId: `${repo.id}::${worktreePath}`, worktreePath, prHead }
+  // Worktree ids take Git's listed spelling: forward slashes on Windows (#16447).
+  const listedWorktreePath = worktreePath.replaceAll('\\', '/')
+  return { repo, worktreeId: `${repo.id}::${listedWorktreePath}`, worktreePath, prHead }
 }
 
 const NOW = 2_000_000_000_000
