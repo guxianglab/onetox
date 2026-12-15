@@ -45,7 +45,7 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
   host.subscribeStatus({
     id: 'other-agent',
     emit: (event) => otherAgent.push(event),
-    readsAgent: (agent) => agent !== 'codex'
+    readsAgent: (agent) => agent !== 'opencode2'
   })
   await host.setSessionTabVisibility(SESSION, true)
   const { journal } = await host.conversation(SESSION)
@@ -81,7 +81,7 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
   host.subscribeStatus({
     id: 'later-other-agent',
     emit: (event) => laterOtherAgent.push(event),
-    readsAgent: (agent) => agent !== 'codex'
+    readsAgent: (agent) => agent !== 'opencode2'
   })
   expect(laterOtherAgent.some((event) => event.type === 'removed')).toBe(false)
   const reconnected: AgentSessionStatusEvent[] = []

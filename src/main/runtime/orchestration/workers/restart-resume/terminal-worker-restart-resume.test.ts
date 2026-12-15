@@ -25,7 +25,7 @@ function lostWorker(presence: 'working' | 'resting' | 'prompt', index = 0): stri
     creator: { kind: 'system' },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId: task.id,
-    startOptions: { topology: 'current', agent: 'codex' }
+    startOptions: { topology: 'current', agent: 'dsh' }
   })
   d.prepareStartingWorkerAuthority({
     dispatchId: dispatch.id,
@@ -42,7 +42,7 @@ function lostWorker(presence: 'working' | 'resting' | 'prompt', index = 0): stri
     .prepare('UPDATE worker_terminal_resources SET resume_session = ? WHERE owner_dispatch_id = ?')
     .run(
       JSON.stringify({
-        agent: 'codex',
+        agent: 'dsh',
         providerSession: { key: 'session_id', id: 'thread-1' },
         connectionId: null
       }),

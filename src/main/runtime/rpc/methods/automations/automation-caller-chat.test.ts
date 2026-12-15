@@ -96,7 +96,7 @@ it('saves a caller-bound wait by the stable chat ID using only keyed record read
         params: {
           name: 'Wait for the PR',
           prompt: 'Read the PR state',
-          agentId: 'claude',
+          agentId: 'opencode2',
           workspaceMode: 'existing',
           rrule: 'FREQ=DAILY',
           dtstart: NOW,

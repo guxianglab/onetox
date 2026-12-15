@@ -17,7 +17,7 @@ function resumedWorker(stage: string): OrchestrationDb {
     creator: { kind: 'system' },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId: task.id,
-    startOptions: { topology: 'current', agent: 'claude' }
+    startOptions: { topology: 'current', agent: 'opencode' }
   })
   db.prepareStartingWorkerAuthority({
     dispatchId: dispatch.id,
@@ -34,7 +34,7 @@ function resumedWorker(stage: string): OrchestrationDb {
     .prepare('UPDATE worker_terminal_resources SET resume_session = ? WHERE owner_dispatch_id = ?')
     .run(
       JSON.stringify({
-        agent: 'claude',
+        agent: 'opencode',
         providerSession: { key: 'session_id', id: 'worker-conversation' },
         connectionId: null
       }),

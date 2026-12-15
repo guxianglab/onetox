@@ -43,8 +43,7 @@ it('keeps one passive sender row per accepted question or handoff across replay 
           clientOperationId: hostTestOperationId(),
           expectedRuntimeFence: null,
           payloadFingerprint: ''
-        },
-        providerHandle: { kind: 'codex', threadId: '019fd532-7c11-7a90-b6de-4e1a2c3d5f61' }
+        }
       })
     )
   ).resolves.toMatchObject({ ok: true })
