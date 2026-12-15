@@ -1,7 +1,6 @@
 import type { BundledSkillPlan } from '../../../../../shared/skills/bundled/bundled-skill-plan'
 import type { BundledSkillTarget } from '@/lib/skills/runtime/bundled-skill-target'
 import type { ComponentProps, ReactNode } from 'react'
-import type { LocalAgentRuntime } from '../../../lib/skills/runtime/skill-runtime-command'
 import type { Button } from '../../ui/button'
 
 type AgentSkillSetupPanelVariant = 'card' | 'inline' | 'row'
@@ -11,8 +10,6 @@ export type AgentSkillSetupPanelProps = {
   description: ReactNode
   skillNames: readonly string[]
   target?: BundledSkillTarget | null
-  // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
-  terminalRuntime?: LocalAgentRuntime
   // An installed copy may use another name (the legacy Linear skill).
   installedSkillNames?: readonly string[]
   installed: boolean

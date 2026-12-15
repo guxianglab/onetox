@@ -5077,9 +5077,6 @@
           "d628c416a2": "Git worktree",
           "5845cfe543": "Choose a worktree or folder",
           "0e5b43a9e3": "Workspace",
-          "0c10a406fb": "WSL ·",
-          "e5b0d15e64": "Host operating system",
-          "cb47652227": "Execution environment",
           "a4dfd33095": "One workspace",
           "c779621aa0": "Global skills",
           "63cc9e31fe": "Destination",
@@ -6844,7 +6841,6 @@
         },
         "AgentSkillSetupPanel": {
           "5289300939": "Not installed",
-          "9fcebceb2a": "Installed",
           "68a468752e": "Checking...",
           "c689392435": "Re-check",
           "installLabel": "Install",
@@ -6855,12 +6851,6 @@
           "replaceWithOrcaCopy": "Replace with Orca’s",
           "copyCommandAria": "Copy command",
           "ed197f59a2": "Copy command",
-          "failedToCopyCommand": "Failed to copy command.",
-          "copiedCommand": "Copied command.",
-          "5f818f12ab": "Preparing...",
-          "setupFailed": "Setup failed",
-          "runCommandDescription": "Press Enter to run the command.",
-          "4c05b9d7cb": "Preparing setup terminal.",
           "setupCommandFailed": "The setup command exited with code {{value0}}. This error will clear after a successful retry."
         },
         "AgentsPane": {
@@ -7079,9 +7069,7 @@
           "cbe55e4d48": "Show in Explorer",
           "71e5d9feae": "Show in file manager"
         },
-        "CliSkillRuntimeSetup": {
-          "c47127f222": "WSL default"
-        },
+        "CliSkillRuntimeSetup": {},
         "CommitMessageAiPane": {
           "ad66ff886d": "Source Control AI defaults",
           "347094560b": "Used by repositories that inherit global hosted-review defaults.",

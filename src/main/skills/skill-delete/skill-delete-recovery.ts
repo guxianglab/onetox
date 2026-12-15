@@ -28,15 +28,13 @@ export type SkillDeleteJournalMove = {
   kind: SkillDeletePlacementKind
 }
 
-/** Without install receipts, validate replay by containment/placement. Persist distro and roots because startup has no workspace or target from which to reconstruct them. */
+/** Without install receipts, validate replay by containment/placement. Persist roots because startup has no workspace or target from which to reconstruct them. */
 export type SkillDeleteJournalV1 = {
   schemaVersion: 1
   operation: 'delete'
   phase: 'prepared' | 'staging' | 'staged'
   /** Literal canonical-placement directory; lock and journal filename use this spelling. */
   canonicalPath: string
-  /** Startup rebuilds the guest filesystem from this distro; journal paths already use its accepted spelling. */
-  wslDistro: string | null
   allowedRoots: string[]
   movedCount: number
   moves: SkillDeleteJournalMove[]
@@ -80,7 +78,6 @@ function isDeleteJournal(value: unknown, canonicalPath: string): value is SkillD
     journal.operation !== 'delete' ||
     journal.canonicalPath !== canonicalPath ||
     (journal.phase !== 'prepared' && journal.phase !== 'staging' && journal.phase !== 'staged') ||
-    (typeof journal.wslDistro !== 'string' && journal.wslDistro !== null) ||
     !Array.isArray(journal.allowedRoots) ||
     !journal.allowedRoots.every((root) => typeof root === 'string') ||
     !Array.isArray(journal.moves) ||

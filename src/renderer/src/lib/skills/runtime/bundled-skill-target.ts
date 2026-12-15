@@ -36,7 +36,7 @@ export function servingExecutionHostId(hostId: ExecutionHostId | null): string |
   return hostId
 }
 
-/** Plan where agents run; return null for unresolved owners or WSL. omitted means no active workspace, null means unresolved. */
+/** Plan where agents run; return null for unresolved owners. omitted means no active workspace, null means unresolved. */
 export function resolveBundledSkillTarget(
   runtimeTarget: RuntimeClientTarget | null,
   projectRuntime: ProjectExecutionRuntimeResolution | undefined,
@@ -58,5 +58,5 @@ export function resolveBundledSkillTarget(
   if (projectRuntime?.status === 'repair-required') {
     return null
   }
-  return projectRuntime?.runtime.kind === 'wsl' ? null : { kind: 'local' }
+  return { kind: 'local' }
 }

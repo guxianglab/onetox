@@ -9,7 +9,6 @@ import {
   previewSharedSkillInstall
 } from '../../../skills/install/skill-install-preview'
 import { removeSharedSkillInstall } from '../../../skills/managed-remove/skill-managed-remove-request'
-import { toLinuxPath } from '../../../../shared/file-access/wsl-paths'
 import type { SkillBundleInstallPreviewRequest } from '../../../../shared/skills/installation/skill-bundle-install-contract'
 import type {
   SkillInstallPreviewRequest,
@@ -75,18 +74,12 @@ export class RuntimeSkillInstallQueries extends RuntimeSkillInstallCommands {
     const folders = this.host.listFolderWorkspaces()
     return installs.flatMap((install): ManagedSkillInstall[] => {
       if (install.scope === 'global') {
+        // Legacy receipts installed into a WSL distro keep their `…:wsl:<distro>` identity on disk;
+        // their files read like any other UNC folder now, so they list as plain global installs.
         return [
           {
             ...install,
-            destination: install.destinationIdentity.startsWith(`global:${runtimeId}:wsl:`)
-              ? {
-                  scope: 'global' as const,
-                  executionTarget: {
-                    kind: 'wsl' as const,
-                    distro: install.destinationIdentity.slice(`global:${runtimeId}:wsl:`.length)
-                  }
-                }
-              : { scope: 'global' as const }
+            destination: { scope: 'global' as const }
           }
         ]
       }
@@ -111,20 +104,11 @@ export class RuntimeSkillInstallQueries extends RuntimeSkillInstallCommands {
   async skillInstallDestinationUsesSsh(destination: SkillInstallRequest['destination']) {
     return isSkillSshDestination(this.host, destination)
   }
-  async resolveSkillDiscoveryProviderRoots(target: {
-    kind: 'native-host' | 'wsl'
-    distro?: string
-  }) {
-    const roots = await this.roots({
+  async resolveSkillDiscoveryProviderRoots(_target: { kind: 'native-host' }) {
+    return this.roots({
       scope: 'global',
-      homeDirectory: homedir(),
-      ...(target.kind === 'wsl' && target.distro ? { wslDistro: target.distro } : {})
+      homeDirectory: homedir()
     })
-    return target.kind === 'wsl'
-      ? Object.fromEntries(
-          Object.entries(roots).map(([provider, root]) => [provider, toLinuxPath(root)])
-        )
-      : roots
   }
   beginSkillUpload(request: SkillUploadBeginRequest) {
     return this.requireUploads().begin(request)

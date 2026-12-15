@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useId } from 'react'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -23,8 +23,6 @@ export function SkillInstallTargetFields(props: {
   onScopeChange(value: 'global' | 'workspace'): void
   workspace: string
   onWorkspaceChange(value: string): void
-  executionTarget: { kind: 'wsl'; distro: string } | null
-  onExecutionTargetChange(value: { kind: 'wsl'; distro: string } | null): void
   runtimeEnvironments: readonly { id: string; name: string }[]
   runtimeStatus: ReadonlyMap<string, { status: { capabilities?: string[] } | null }>
   workspaceChoices: readonly SkillInstallWorkspaceChoice[]
@@ -35,27 +33,7 @@ export function SkillInstallTargetFields(props: {
   busy?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const [wslDistros, setWslDistros] = useState<string[]>([])
   const fieldId = useId()
-
-  useEffect(() => {
-    let active = true
-    void window.api.skills
-      .listWslDistros(props.environmentId === 'local' ? undefined : props.environmentId)
-      .then((distros) => {
-        if (active) {
-          setWslDistros(distros)
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setWslDistros([])
-        }
-      })
-    return () => {
-      active = false
-    }
-  }, [props.environmentId])
 
   return (
     <>
@@ -70,7 +48,6 @@ export function SkillInstallTargetFields(props: {
             onChange={(value) => {
               props.onEnvironmentChange(value)
               props.onWorkspaceChange('')
-              props.onExecutionTargetChange(null)
             }}
             options={skillInstallMachineOptions(props, t)}
             className="min-w-0"
@@ -98,43 +75,6 @@ export function SkillInstallTargetFields(props: {
           </Select>
         </div>
       </section>
-
-      {props.scope === 'global' && wslDistros.length > 0 ? (
-        <section className="space-y-2">
-          <Label htmlFor={`${fieldId}-execution`}>
-            {t(
-              'auto.components.skills.SkillInstallTargetFields.cb47652227',
-              'Execution environment'
-            )}
-          </Label>
-          <Select
-            value={props.executionTarget?.distro ?? 'host'}
-            onValueChange={(value) =>
-              props.onExecutionTargetChange(
-                value === 'host' ? null : { kind: 'wsl', distro: value }
-              )
-            }
-          >
-            <SelectTrigger id={`${fieldId}-execution`} className="w-full min-w-0">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="host">
-                {t(
-                  'auto.components.skills.SkillInstallTargetFields.e5b0d15e64',
-                  'Host operating system'
-                )}
-              </SelectItem>
-              {wslDistros.map((distro) => (
-                <SelectItem key={distro} value={distro}>
-                  {t('auto.components.skills.SkillInstallTargetFields.0c10a406fb', 'WSL ·')}{' '}
-                  {distro}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </section>
-      ) : null}
 
       {props.scope === 'workspace' ? (
         <section className="space-y-2">

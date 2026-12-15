@@ -3940,9 +3940,6 @@
           "d628c416a2": "Git 工作树",
           "5845cfe543": "选择工作树或文件夹",
           "0e5b43a9e3": "工作区",
-          "0c10a406fb": "WSL ·",
-          "e5b0d15e64": "主机操作系统",
-          "cb47652227": "执行环境",
           "a4dfd33095": "单个工作区",
           "c779621aa0": "全局技能",
           "63cc9e31fe": "目标位置",
@@ -5509,7 +5506,6 @@
         },
         "AgentSkillSetupPanel": {
           "5289300939": "未安装",
-          "9fcebceb2a": "已安装",
           "68a468752e": "检查中...",
           "c689392435": "重新检查",
           "installLabel": "安装",
@@ -5520,12 +5516,6 @@
           "replaceWithOrcaCopy": "替换为 Orca 版本",
           "copyCommandAria": "复制命令",
           "ed197f59a2": "复制命令",
-          "failedToCopyCommand": "复制命令失败",
-          "copiedCommand": "已复制命令",
-          "5f818f12ab": "正在准备...",
-          "setupFailed": "安装失败",
-          "runCommandDescription": "按 Enter 运行命令",
-          "4c05b9d7cb": "正在准备设置终端",
           "setupCommandFailed": "安装命令以代码 {{value0}} 退出，成功重试后此错误将清除"
         },
         "AgentsPane": {
@@ -5744,9 +5734,7 @@
           "installFailureConflictRemedy": "如果不再需要 {{value0}}，请将其移除后重新注册",
           "71e5d9feae": "在文件管理器中显示"
         },
-        "CliSkillRuntimeSetup": {
-          "c47127f222": "WSL"
-        },
+        "CliSkillRuntimeSetup": {},
         "CommitMessageAiPane": {
           "ad66ff886d": "源代码控制 AI 默认值",
           "347094560b": "由继承全局托管评审默认值的仓库使用",

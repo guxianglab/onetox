@@ -3,11 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 /** Report target-host agents, or null when unknown; remote detection must not infer absence from client-local probes. */
 export function useSkillInstallDetectedAgents(target: {
   environmentId: string
-  wslDistro?: string | null
 }): readonly string[] | null {
   const [detected, setDetected] = useState<readonly string[] | null>(null)
   const generationRef = useRef(0)
-  const { environmentId, wslDistro } = target
+  const { environmentId } = target
 
   useEffect(() => {
     const generation = ++generationRef.current
@@ -17,7 +16,7 @@ export function useSkillInstallDetectedAgents(target: {
       if (environmentId !== 'local') {
         return null
       }
-      return window.api.preflight.detectAgents(wslDistro ? { wslDistro } : undefined)
+      return window.api.preflight.detectAgents(undefined)
     }
     void probe()
       .then((agents) => {
@@ -31,7 +30,7 @@ export function useSkillInstallDetectedAgents(target: {
     return () => {
       generationRef.current += 1
     }
-  }, [environmentId, wslDistro])
+  }, [environmentId])
 
   return detected
 }

@@ -85,9 +85,7 @@ export const SKILL_METHODS = [
     params: SkillsDiscoverParams,
     handler: async (params, { runtime, clientKind }) => {
       const resolvedTarget = withBotLinkedSkills(
-        await resolveDiscoveryTarget(await withWorkspaceCwd(params, runtime), runtime, {
-          refuseStoppedWslDistro: true
-        }),
+        await resolveDiscoveryTarget(await withWorkspaceCwd(params, runtime), runtime),
         runtime.botLinkedSkillsFolderOfHome(params.worktreeId)
       )
       const result = await discoverSkillsOnTarget(resolvedTarget, runtime.listRepos(), {

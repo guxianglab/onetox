@@ -31,10 +31,6 @@ export function getProjectAgentSkillRuntime(
     return getWslAgentSkillRuntime(projectRuntime.repair.preferredRuntime.distro, t)
   }
 
-  if (projectRuntime.runtime.kind === 'wsl') {
-    return getWslAgentSkillRuntime(projectRuntime.runtime.distro, t)
-  }
-
   return {
     runtime: 'host',
     label: currentPlatform === 'win32' ? 'Windows' : 'This device'

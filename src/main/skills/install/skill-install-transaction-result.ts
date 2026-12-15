@@ -117,7 +117,6 @@ export function createSkillInstallReceipt(input: {
     fileModes: input.manifest.files.map((file) => ({
       path: file.path,
       executable: file.executable
-    })),
-    ...(input.request.wslDistro ? { wslDistro: input.request.wslDistro } : {})
+    }))
   }
 }

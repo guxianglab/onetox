@@ -5,7 +5,6 @@ import type { SkillInstallRequest } from '../../../shared/skills/installation/sk
 type WorkspaceIdentity = {
   id: string
   path: string
-  wslDistro?: string
 }
 
 export type SkillInstallDestinationAuthority = {
@@ -13,7 +12,6 @@ export type SkillInstallDestinationAuthority = {
   homeDirectory: string
   resolveWorktree(id: string): Promise<WorkspaceIdentity | null>
   resolveFolderWorkspace(id: string): Promise<WorkspaceIdentity | null>
-  resolveWsl?(distro: string): Promise<{ homeDirectory: string } | null>
 }
 
 export type ResolvedSkillInstallDestination = {
@@ -21,7 +19,6 @@ export type ResolvedSkillInstallDestination = {
   homeDirectory: string
   workspaceDirectory?: string
   destinationIdentity: string
-  wslDistro?: string
 }
 
 async function requireDirectory(path: string, category: string): Promise<string> {
@@ -55,21 +52,6 @@ export async function resolveSkillInstallDestination(
     if (destination.environmentId && destination.environmentId !== authority.environmentId) {
       throw new Error('skill-install-environment-mismatch')
     }
-    if (destination.executionTarget?.kind === 'wsl') {
-      const wsl = await authority.resolveWsl?.(destination.executionTarget.distro)
-      if (!wsl) {
-        throw new Error('skill-install-wsl-unavailable')
-      }
-      return {
-        scope: 'global',
-        homeDirectory: await requireDirectory(
-          wsl.homeDirectory,
-          'skill-install-wsl-home-unavailable'
-        ),
-        destinationIdentity: `global:${authority.environmentId}:wsl:${destination.executionTarget.distro}`,
-        wslDistro: destination.executionTarget.distro
-      }
-    }
     if (destination.executionTarget?.kind === 'ssh') {
       throw new Error('skill-install-ssh-dispatch-required')
     }
@@ -96,7 +78,6 @@ export async function resolveSkillInstallDestination(
     scope: 'workspace',
     homeDirectory,
     workspaceDirectory,
-    destinationIdentity: `workspace:${authority.environmentId}:${workspace.id}`,
-    ...(workspace.wslDistro ? { wslDistro: workspace.wslDistro } : {})
+    destinationIdentity: `workspace:${authority.environmentId}:${workspace.id}`
   }
 }

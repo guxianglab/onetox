@@ -28,7 +28,6 @@ export type SkillBundleInstallRequestDependencies = {
     scope: 'global' | 'workspace'
     homeDirectory: string
     workspaceDirectory?: string
-    wslDistro?: string
   }) => Promise<SkillProviderRootOverrides> | SkillProviderRootOverrides
   resolveStagedUpload?: (
     uploadId: string,

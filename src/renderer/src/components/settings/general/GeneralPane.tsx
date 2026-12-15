@@ -259,13 +259,7 @@ function GeneralRootSettings({
         </SettingsGroup>
       ) : null}
       {matchesSettingsSearch(query, getGeneralCliSearchEntries()) ? (
-        <CliSection
-          currentPlatform={getDesktopPlatformFromUserAgent(navigator.userAgent)}
-          settings={settings}
-          wslSupportedPlatform={wslSupportedPlatform}
-          wslAvailable={wslAvailable}
-          wslCapabilitiesLoading={wslCapabilitiesLoading}
-        />
+        <CliSection currentPlatform={getDesktopPlatformFromUserAgent(navigator.userAgent)} />
       ) : null}
     </>
   )

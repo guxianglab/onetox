@@ -106,22 +106,6 @@ async function previewBundleInstall(runtime: OrcaRuntimeService, input: BundlePr
 }
 
 export function registerSkillInstallManagementIpcHandlers(runtime: OrcaRuntimeService): void {
-  handleMainWindowSkillIpc('skills:listWslDistros', async (_event, environmentIdValue: unknown) => {
-    const environmentId = environmentIdSchema.optional().parse(environmentIdValue)
-    if (!environmentId) {
-      return []
-    }
-    const response = await callRuntimeEnvironment(
-      getRuntimeEnvironmentRegistryRoot(),
-      environmentId,
-      'host.wsl.listDistros',
-      {},
-      15_000
-    )
-    return response.ok === true && Array.isArray(response.result)
-      ? response.result.filter((distro): distro is string => typeof distro === 'string')
-      : []
-  })
   handleMainWindowSkillIpc('skills:previewInstall', async (_event, value: unknown) => {
     const input = installPreviewSchema.parse(value)
     const request = { package: input.package, name: input.name, destination: input.destination }

@@ -42,7 +42,6 @@ export type SkillDeleteServiceInput = {
   filesystem: SkillInstallFilesystem
   /** `<userData>/skill-installs` — the same state root install and remove use. */
   stateDirectory: string
-  wslDistro?: string | null
   homeDir?: string
   /** Shared lock default is 5s. */
   lockTimeoutMs?: number
@@ -123,7 +122,6 @@ async function runStagedDeletion(
     operation: 'delete',
     phase,
     canonicalPath: lockKeyPath,
-    wslDistro: input.wslDistro ?? null,
     allowedRoots: resolved.rootPaths.map(resolved.toFilesystemPath),
     movedCount,
     moves

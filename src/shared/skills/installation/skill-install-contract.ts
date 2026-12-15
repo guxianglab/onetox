@@ -43,7 +43,6 @@ export const SkillInstallDestinationSchema = lazyZodSchema(() =>
         executionTarget: z
           .discriminatedUnion('kind', [
             z.object({ kind: z.literal('host') }).strict(),
-            z.object({ kind: z.literal('wsl'), distro: z.string().min(1) }).strict(),
             z.object({ kind: z.literal('ssh'), connectionId: z.string().min(1).max(128) }).strict()
           ])
           .optional()

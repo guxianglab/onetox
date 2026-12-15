@@ -1,5 +1,4 @@
 import { homedir } from 'node:os'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import {
   getConnectionExecutionHostId,
   getRepoExecutionHostId,
@@ -51,7 +50,6 @@ export async function resolveSkillProviderRoots(
     scope: 'global' | 'workspace'
     homeDirectory: string
     workspaceDirectory?: string
-    wslDistro?: string
   }
 ): Promise<SkillProviderRootOverrides> {
   return {}
@@ -93,16 +91,7 @@ export function createSkillInstallAuthority(
       if (worktree.id !== id) {
         return null
       }
-      const projectRuntime = host.resolveProjectRuntimeForWorktree?.(id)
-      return {
-        id,
-        path: worktree.path,
-        ...(projectRuntime?.status === 'resolved' &&
-        projectRuntime.runtime?.kind === 'wsl' &&
-        projectRuntime.runtime.distro
-          ? { wslDistro: projectRuntime.runtime.distro }
-          : {})
-      }
+      return { id, path: worktree.path }
     },
     resolveFolderWorkspace: async (id) => {
       const workspaces = host.listFolderWorkspaces().filter((candidate) => candidate.id === id)
@@ -116,9 +105,7 @@ export function createSkillInstallAuthority(
       if (folderExecutionHostId(workspace) !== LOCAL_EXECUTION_HOST_ID) {
         throw new Error('skill-install-ssh-dispatch-required')
       }
-      const wsl = parseWslUncPath(workspace.folderPath)
-      return { id, path: workspace.folderPath, ...(wsl ? { wslDistro: wsl.distro } : {}) }
-    },
-    resolveWsl: async () => null
+      return { id, path: workspace.folderPath }
+    }
   }
 }

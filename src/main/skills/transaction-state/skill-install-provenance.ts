@@ -25,7 +25,6 @@ export type SkillInstallReceiptV1 = {
   installedAt: string
   hostIdentity: string
   fileModes?: SkillInstalledFileMode[]
-  wslDistro?: string
 }
 
 function normalizedSkillInstallPath(canonicalPath: string): string {
@@ -83,8 +82,7 @@ function isReceipt(value: unknown): value is SkillInstallReceiptV1 {
       (Array.isArray(receipt.fileModes) &&
         receipt.fileModes.every(
           (file) => typeof file.path === 'string' && typeof file.executable === 'boolean'
-        ))) &&
-    (receipt.wslDistro === undefined || typeof receipt.wslDistro === 'string')
+        )))
   )
 }
 

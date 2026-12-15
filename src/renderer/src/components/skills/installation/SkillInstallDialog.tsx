@@ -59,9 +59,6 @@ export function SkillInstallDialog({
   // Null follows detection across target changes instead of freezing the first machine’s default.
   const [providerChoice, setProviderChoice] = useState<Set<SkillInstallProviderId> | null>(null)
   const [workspace, setWorkspace] = useState<string>('')
-  const [executionTarget, setExecutionTarget] = useState<{ kind: 'wsl'; distro: string } | null>(
-    null
-  )
   const [busy, setBusy] = useState(false)
   const [bundleBusy, setBundleBusy] = useState(false)
   const autoResolved = useRef(false)
@@ -70,8 +67,7 @@ export function SkillInstallDialog({
   const [destinationPreview, setDestinationPreview] = useState<SkillInstallPreview | null>(null)
   const installProgress = useSkillInstallProgress()
   const detectedAgents = useSkillInstallDetectedAgents({
-    environmentId,
-    wslDistro: executionTarget?.distro ?? null
+    environmentId
   })
   const providers = providerChoice ?? defaultSelectedSkillProviders(detectedAgents)
   const installRisk = useSkillInstallRisk(preview?.version ?? null)
@@ -150,7 +146,7 @@ export function SkillInstallDialog({
     try {
       const destination: SkillInstallDestination =
         scope === 'global'
-          ? { scope: 'global', ...(executionTarget ? { executionTarget } : {}) }
+          ? { scope: 'global' }
           : choice?.kind === 'worktree'
             ? { scope: 'workspace', worktreeId: choice.id }
             : { scope: 'workspace', folderWorkspaceId: choice!.id }
@@ -249,7 +245,6 @@ export function SkillInstallDialog({
     setLink('')
     setScope('global')
     setWorkspace('')
-    setExecutionTarget(null)
     setBundleBusy(false)
     onOpenChange(false)
   }
@@ -315,11 +310,6 @@ export function SkillInstallDialog({
               workspace={workspace}
               onWorkspaceChange={(value) => {
                 setWorkspace(value)
-                setDestinationPreview(null)
-              }}
-              executionTarget={executionTarget}
-              onExecutionTargetChange={(value) => {
-                setExecutionTarget(value)
                 setDestinationPreview(null)
               }}
               providers={providers}

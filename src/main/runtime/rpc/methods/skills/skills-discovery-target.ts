@@ -3,11 +3,10 @@ import type { SkillDiscoveryTargetSchema } from '../../../../../shared/skills/di
 import { resolveSkillDiscoveryTarget } from '../../../../skills/discovery/skill-discovery-target'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
-// Use the same target resolution for discovery and delete-plan roots, including WSL.
+// Use the same target resolution for discovery and delete-plan roots.
 export function resolveDiscoveryTarget(
   params: z.infer<typeof SkillDiscoveryTargetSchema>,
-  runtime: Pick<OrcaRuntimeService, 'resolveProjectRuntimeForWorktree'>,
-  _options: { refuseStoppedWslDistro?: boolean } = {}
+  runtime: Pick<OrcaRuntimeService, 'resolveProjectRuntimeForWorktree'>
 ) {
   const target = params.projectRuntime
     ? params

@@ -65,17 +65,6 @@ function shouldUseSkillFreshness(
   )
 }
 
-/** Keeps only a WSL-targeting resolution; a windows-host one is the same as having none here. */
-function wslOnly(
-  resolution: ProjectExecutionRuntimeResolution | undefined
-): ProjectExecutionRuntimeResolution | undefined {
-  if (!resolution) {
-    return undefined
-  }
-  const targetsWsl = resolution.status === 'repair-required' || resolution.runtime.kind === 'wsl'
-  return targetsWsl ? resolution : undefined
-}
-
 function runtimeTargetForHost(
   hostId: ExecutionHostId,
   webClientEnvironmentId: string | null | undefined
@@ -120,10 +109,7 @@ export function resolveProjectSkillRuntime(input: ProjectSkillRuntimeInput): Pro
     (!state.activeWorktreeId || activeWorkspaceHostId === LOCAL_EXECUTION_HOST_ID)
   const projectRuntime = localAuthority
     ? (getLocalProjectExecutionRuntimeContext(state, undefined, currentPlatform, wslContext) ??
-      // Global WSL is the only no-project default that changes the install target (#12103).
-      wslOnly(
-        getGlobalWindowsExecutionRuntimeContext(state, undefined, currentPlatform, wslContext)
-      ))
+      getGlobalWindowsExecutionRuntimeContext(state, undefined, currentPlatform, wslContext))
     : undefined
   const bundledSkillTarget = resolveBundledSkillTarget(
     ownerRuntimeTarget,

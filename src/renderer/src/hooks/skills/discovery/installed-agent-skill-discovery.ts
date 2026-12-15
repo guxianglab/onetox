@@ -76,28 +76,10 @@ function normalizeSkillDiscoveryTarget(
   }
   const projectRuntime = target?.projectRuntime
   if (projectRuntime) {
-    if (projectRuntime.status === 'repair-required') {
-      return { projectRuntime, ...filters }
-    }
-    if (projectRuntime.runtime.kind === 'wsl') {
-      return {
-        runtime: 'wsl',
-        wslDistro: projectRuntime.runtime.distro,
-        projectRuntime,
-        ...filters
-      }
-    }
-    return {
-      runtime: 'host',
-      projectRuntime,
-      ...filters
-    }
+    return { projectRuntime, ...filters }
   }
 
-  if (target?.runtime !== 'wsl') {
-    return Object.keys(filters).length > 0 ? filters : undefined
-  }
-  return { runtime: 'wsl', wslDistro: target.wslDistro?.trim() || null, ...filters }
+  return Object.keys(filters).length > 0 ? filters : undefined
 }
 
 function appendSkillDiscoveryFiltersToKey(
@@ -119,7 +101,7 @@ function getNormalizedSkillDiscoveryRuntimeKey(target: SkillDiscoveryTarget | un
       ? target.projectRuntime.runtime.cacheKey
       : target.projectRuntime.repair.cacheKey
   }
-  return target?.runtime === 'wsl' ? `wsl:${target.wslDistro ?? ''}` : 'host'
+  return 'host'
 }
 
 export function getSkillDiscoveryTargetKey(

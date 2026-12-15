@@ -186,8 +186,6 @@ export abstract class OrcaRuntimeWithStateFields extends OrcaRuntimeWithBotSessi
         })),
       listResolvedWorktrees: () => this.listResolvedWorktrees(),
       showManagedWorktree: (selector) => this.showManagedWorktree(selector),
-      resolveProjectRuntimeForWorktree: (worktreeId) =>
-        this.resolveProjectRuntimeForWorktree(worktreeId),
       getClaudeConfigDirectory: (target) => this.accounts.getClaudeConfigDirectory(target),
       skillTransactionRecovery: (deps?.skillTransactionRecovery ?? Promise.resolve()).catch(
         (error) => {
