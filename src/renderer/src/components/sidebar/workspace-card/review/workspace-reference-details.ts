@@ -14,7 +14,10 @@ import {
   getWorkspaceAttachmentUrlScope
 } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import { getWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
-import { getProvenWorkspaceReferenceIdentity } from '../../../../../../shared/workspace-attachments/workspace-reference-identity'
+import {
+  getProvenWorkspaceReferenceIdentity,
+  getReferenceUrlPathScope
+} from '../../../../../../shared/workspace-attachments/workspace-reference-identity'
 import { getWorkspaceAttachmentSourceContext } from './workspace-attachment-source-result'
 import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
@@ -115,9 +118,30 @@ export function matchWorkspaceReferenceReview(
     return false
   }
   const identity = getProvenWorkspaceReferenceIdentity(item)
-  return identity !== undefined
-    ? identity === getProvenWorkspaceReferenceIdentity({ ...item, url: review.url })
-    : matchesWorkspaceReferenceUrl(item, review.url)
+  if (identity !== undefined) {
+    return identity === getProvenWorkspaceReferenceIdentity({ ...item, url: review.url })
+  }
+  // Without a provable URL, the provider's own namespace/project evidence must name the same
+  // repository as the review; a same-number review from another repository must not conflate.
+  const identityScope = storedProviderIdentityScope(item)
+  const reviewScope = getReferenceUrlPathScope(review.url)
+  if (identityScope !== undefined && reviewScope !== undefined) {
+    return identityScope === reviewScope
+  }
+  return matchesWorkspaceReferenceUrl(item, review.url)
+}
+
+function storedProviderIdentityScope(item: WorkspaceAttachment): string | undefined {
+  const identity = item.taskSourceContext?.providerIdentity
+  if (
+    !identity ||
+    identity.provider !== item.provider ||
+    !identity.namespace ||
+    !identity.project
+  ) {
+    return undefined
+  }
+  return `${identity.namespace}/${identity.project}`.toLowerCase()
 }
 
 export function workspaceReferenceReview(

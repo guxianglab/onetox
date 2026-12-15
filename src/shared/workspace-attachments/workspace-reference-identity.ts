@@ -179,6 +179,22 @@ export function getProvenWorkspaceReferenceIdentity(item: WorkspaceAttachment): 
   return undefined
 }
 
+/** The namespace/project scope a reference URL names, case-folded; undefined when unroutable. */
+export function getReferenceUrlPathScope(input: string): string | undefined {
+  let pathname: string
+  try {
+    pathname = new URL(input.trim()).pathname
+  } catch {
+    return undefined
+  }
+  const gitlab = /^(\/.+)\/-\/(?:merge_requests|issues|work_items)\/\d+(?:\/.*)?$/.exec(
+    toGitLabIssueRoutePath(pathname)
+  )
+  const git = /^(\/[^/]+\/[^/]+)\/(?:pull|pulls|issues)\/\d+(?:\/.*)?$/.exec(pathname)
+  const path = gitlab?.[1] ?? git?.[1]
+  return path ? path.replace(/^\//, '').toLowerCase() : undefined
+}
+
 export function getWorkspaceReferenceIdentity(item: WorkspaceAttachment): string {
   return (
     getProvenWorkspaceReferenceIdentity(item) ??
