@@ -34,8 +34,6 @@ export type TerminalSplitOptions = Pick<TerminalCreateOptions, 'terminalImageVie
   // workspace, for splits the user never asked to see.
   surfaceOwner?: false
   telemetrySource?: TerminalPaneSplitSource
-  /** The user's own act (a CLI or window split); without it a stopped WSL distro holds the start. */
-  wslUserAct?: true
   /** The new terminal's handle, drawn by a caller that must know it before the process starts. */
   preAllocatedHandle?: string
 }
@@ -63,8 +61,7 @@ export abstract class OrcaRuntimeWithSplitPtyBackedTerminal extends OrcaRuntimeW
     const list = pty.worktreeId
     const workspace = await this.resolveTerminalWorkspaceLaunchScope(
       `id:${physicalWorkspaceOf(pty.worktreeId)}`,
-      createdWorktree,
-      { wslUserAct: opts.wslUserAct === true }
+      createdWorktree
     )
     const sourceAuthority = this.resolveTerminalSplitSourceAuthority(
       list,
@@ -100,7 +97,6 @@ export abstract class OrcaRuntimeWithSplitPtyBackedTerminal extends OrcaRuntimeW
       connectionId: workspace.connectionId,
       worktreeId: list,
       resolvedWorkspace: workspace,
-      ...(opts.wslUserAct ? { wslUserAct: true } : {}),
       preAllocatedHandle,
       tabId: parentTabId,
       leafId,
@@ -129,9 +125,6 @@ export abstract class OrcaRuntimeWithSplitPtyBackedTerminal extends OrcaRuntimeW
     const controller = this.ptyController
     const result = await spawnInAdmittedPane(this.store, controller, splitArgs)
     this.registerPreAllocatedHandleForPty(result.id, preAllocatedHandle)
-    if (result.wslDistro) {
-      this.preparePtyExecutionContext(result.id, result.wslDistro)
-    }
     this.registerPty(result.id, list, workspace.connectionId)
     const createdPty = this.getOrCreatePtyWorktreeRecord(result.id)
     if (createdPty) {

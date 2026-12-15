@@ -1,6 +1,5 @@
 /** Main answers only queries in chunks hidden delivery dropped; capture ownership at ingestion. Record native Windows ConPTY at spawn to install DA1 override before bytes arrive. */
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import {
   isHiddenPtyDeliveryGateEnabled,
   shouldDropHiddenRendererPtyData
@@ -42,12 +41,6 @@ export function isNativeWindowsLocalPtySpawn(opts: {
     return false
   }
   if (opts.connectionId) {
-    return false
-  }
-  if (isWslUncPath(opts.cwd ?? '')) {
-    return false
-  }
-  if (/(?:^|[/\\])wsl(?:\.exe)?$/i.test(opts.shellOverride ?? '')) {
     return false
   }
   return true

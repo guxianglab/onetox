@@ -60,8 +60,6 @@ export type CreateOrAttachRequest = {
     terminalShellArgs?: string[]
     /** Orca-generated wrapper startup args for plain shells hosted by `orca-terminal-host`. */
     shellStartupArgs?: string[]
-    /** Preferred WSL distro for generic `wsl.exe` launches. */
-    terminalWindowsWslDistro?: string | null
     /** Preserve the selected PowerShell implementation so daemon and local spawns resolve the same executable. */
     terminalWindowsPowerShellImplementation?: 'auto' | 'powershell.exe' | 'pwsh.exe'
     shellReadySupported?: boolean

@@ -33,7 +33,6 @@ export type PtySubprocessOptions = {
   shellOverride?: string
   /** Unix interactive profile args are ignored for command and agent launches. */
   terminalShellArgs?: string[]
-  terminalWindowsWslDistro?: string | null
   terminalWindowsPowerShellImplementation?: 'auto' | 'powershell.exe' | 'pwsh.exe'
   onCreationDisposition?: (disposition: PtyCreationDisposition) => void
   assertCreateAllowed?: () => void

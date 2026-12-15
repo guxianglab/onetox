@@ -86,11 +86,9 @@ export abstract class DaemonPtyCheckpointPersistence extends DaemonPtyCheckpoint
       }
       return 'done'
     }
-    if (!this.wslDistrosBySessionId.has(sessionId)) {
-      const probedCwd = await readDaemonLiveSleepCwd(this.client, sessionId)
-      if (probedCwd) {
-        await this.historyManager.recordProbedCwd(sessionId, probedCwd)
-      }
+    const probedCwd = await readDaemonLiveSleepCwd(this.client, sessionId)
+    if (probedCwd) {
+      await this.historyManager.recordProbedCwd(sessionId, probedCwd)
     }
     return 'done'
   }
@@ -122,9 +120,7 @@ export abstract class DaemonPtyCheckpointPersistence extends DaemonPtyCheckpoint
             })
       const probedCwd =
         this.probedShellCwds.get(sessionId) ??
-        (!durable.cwd && !this.wslDistrosBySessionId.has(sessionId)
-          ? await readDaemonLiveSleepCwd(this.client, sessionId)
-          : null)
+        (!durable.cwd ? await readDaemonLiveSleepCwd(this.client, sessionId) : null)
       const snapshot = probedCwd ? { ...durable, cwd: probedCwd } : durable
       const checkpoint = await this.historyManager.checkpoint(sessionId, snapshot, {
         pendingOutputSeq: take.seq
@@ -173,7 +169,6 @@ export abstract class DaemonPtyCheckpointPersistence extends DaemonPtyCheckpoint
         pendingRecords,
         isFirstTake: opts.isFirstTake,
         requiredPreviousPendingOutputSeq: opts.requiredPreviousPendingOutputSeq,
-        wslDistro: this.wslDistrosBySessionId.get(sessionId),
         resizeModel: this.historyManager?.hostingResizeModel()
       })
     } catch (error) {

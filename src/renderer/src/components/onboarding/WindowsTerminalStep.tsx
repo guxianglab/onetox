@@ -1,5 +1,4 @@
 import { Check } from 'lucide-react'
-import { useCallback, useState } from 'react'
 import type { BuiltInWindowsTerminalShell } from '../../../../shared/shell/launch/windows-terminal-shell'
 import { WINDOWS_GIT_BASH_SHELL } from '../../../../shared/shell/launch/windows-terminal-shell'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -7,13 +6,6 @@ import { cn } from '@/lib/class-names'
 import { useWindowsTerminalCapabilities } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
 import { SettingsSegmentedControl } from '../settings/form-controls/SettingsFormControls'
 import { ShellIcon } from '../terminal/shells/ShellIcon'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
 
 type WindowsTerminalStepProps = {
@@ -34,15 +26,8 @@ type RightClickOption = {
   description: string
 }
 
-const DEFAULT_WSL_DISTRO_VALUE = '__default__'
-
 function normalizeWindowsShell(value: string | null | undefined): BuiltInWindowsTerminalShell {
-  if (
-    value === 'powershell.exe' ||
-    value === 'cmd.exe' ||
-    value === 'wsl.exe' ||
-    value === WINDOWS_GIT_BASH_SHELL
-  ) {
+  if (value === 'powershell.exe' || value === 'cmd.exe' || value === WINDOWS_GIT_BASH_SHELL) {
     return value
   }
   return 'powershell.exe'
@@ -54,21 +39,8 @@ export function WindowsTerminalStep({
 }: WindowsTerminalStepProps): React.JSX.Element {
   const t = useTranslate()
   const capabilities = useWindowsTerminalCapabilities(Boolean(settings), true)
-  const [selectPortalRoot, setSelectPortalRoot] = useState<HTMLElement | null>(null)
   const windowsShell = normalizeWindowsShell(settings?.terminalWindowsShell)
-  const selectedWslDistroName = settings?.terminalWindowsWslDistro?.trim() || null
-  const selectedWslDistro = selectedWslDistroName || DEFAULT_WSL_DISTRO_VALUE
-  const wslDistroOptions =
-    selectedWslDistroName && !capabilities.wslDistros.includes(selectedWslDistroName)
-      ? [selectedWslDistroName, ...capabilities.wslDistros]
-      : capabilities.wslDistros
   const showGitBashOption = capabilities.gitBashAvailable || windowsShell === WINDOWS_GIT_BASH_SHELL
-  const showWslOption = capabilities.wslAvailable || windowsShell === 'wsl.exe'
-
-  const setSelectPortalHost = useCallback((node: HTMLDivElement | null) => {
-    // Portal inside onboarding so its overlay cannot block the distro menu.
-    setSelectPortalRoot(node?.closest<HTMLElement>('[data-onboarding-overlay]') ?? node)
-  }, [])
 
   const shellOptions: ShellOption[] = [
     {
@@ -107,24 +79,6 @@ export function WindowsTerminalStep({
                   'Selected, but Git Bash was not detected on this machine.'
                 ),
             disabled: !capabilities.gitBashAvailable
-          } satisfies ShellOption
-        ]
-      : []),
-    ...(showWslOption
-      ? [
-          {
-            value: 'wsl.exe',
-            label: t('auto.components.onboarding.WindowsTerminalStep.wsl', 'WSL'),
-            description: capabilities.wslAvailable
-              ? t(
-                  'auto.components.onboarding.WindowsTerminalStep.wslDescription',
-                  'Starts new terminal panes inside your Windows Subsystem for Linux default.'
-                )
-              : t(
-                  'auto.components.onboarding.WindowsTerminalStep.wslUnavailable',
-                  'Selected, but WSL was not detected on this machine.'
-                ),
-            disabled: !capabilities.wslAvailable
           } satisfies ShellOption
         ]
       : [])
@@ -172,7 +126,7 @@ export function WindowsTerminalStep({
     rightClickOptions[0].description
 
   return (
-    <div ref={setSelectPortalHost} className="space-y-6" data-windows-terminal-step>
+    <div className="space-y-6" data-windows-terminal-step>
       <section className="space-y-3">
         <div className="space-y-1">
           <h2 className="text-sm font-semibold text-foreground">
@@ -199,76 +153,6 @@ export function WindowsTerminalStep({
             />
           ))}
         </div>
-
-        {windowsShell === 'wsl.exe' ? (
-          <div className="rounded-xl border border-border bg-muted/20 px-4 py-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 space-y-1">
-                <div className="text-sm font-medium text-foreground">
-                  {t(
-                    'auto.components.onboarding.WindowsTerminalStep.wslDistribution',
-                    'WSL Distribution'
-                  )}
-                </div>
-                <p className="text-[13px] leading-relaxed text-muted-foreground">
-                  {t(
-                    'auto.components.onboarding.WindowsTerminalStep.wslDistributionDescription',
-                    'Use the Windows default distribution or choose a specific installed distro.'
-                  )}
-                </p>
-              </div>
-              <Select
-                value={selectedWslDistro}
-                disabled={capabilities.isLoading || !capabilities.wslAvailable}
-                onValueChange={(value) =>
-                  void updateSettings({
-                    terminalWindowsWslDistro: value === DEFAULT_WSL_DISTRO_VALUE ? null : value
-                  })
-                }
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label={t(
-                    'auto.components.onboarding.WindowsTerminalStep.wslDistribution',
-                    'WSL Distribution'
-                  )}
-                  className="w-full sm:w-52"
-                >
-                  <SelectValue
-                    placeholder={
-                      capabilities.isLoading
-                        ? t(
-                            'auto.components.onboarding.WindowsTerminalStep.loadingDistros',
-                            'Loading distributions'
-                          )
-                        : t(
-                            'auto.components.onboarding.WindowsTerminalStep.windowsDefault',
-                            'Windows default'
-                          )
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent
-                  portalContainer={selectPortalRoot}
-                  align="end"
-                  className="z-[120] w-[--radix-select-trigger-width]"
-                >
-                  <SelectItem value={DEFAULT_WSL_DISTRO_VALUE}>
-                    {t(
-                      'auto.components.onboarding.WindowsTerminalStep.windowsDefault',
-                      'Windows default'
-                    )}
-                  </SelectItem>
-                  {wslDistroOptions.map((distro) => (
-                    <SelectItem key={distro} value={distro}>
-                      {distro}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        ) : null}
       </section>
 
       <section className="space-y-3">

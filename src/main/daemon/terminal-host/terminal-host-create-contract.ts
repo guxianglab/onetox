@@ -27,7 +27,6 @@ export type CreateOrAttachOptions = {
   attachOnly?: boolean
   shellOverride?: string
   terminalShellArgs?: string[]
-  terminalWindowsWslDistro?: string | null
   terminalWindowsPowerShellImplementation?: 'auto' | 'powershell.exe' | 'pwsh.exe'
   shellReadySupported?: boolean
   shellReadyTimeoutMs?: number
@@ -57,11 +56,10 @@ export type CreateOrAttachResult = {
   historySeedShellPosition?: string
   launchAgent?: TuiAgent
   launchNote?: DaemonLaunchNote | null
-  wslDistro: string | null
   attachToken: symbol
   incarnationId: PtyIncarnationId
   agentSessionEnsure?: AgentSessionClaimedSpawnResult
-  /** Fresh non-WSL spawns with an explicit cwd only; false means a proven permission denial. */
+  /** Fresh spawns with an explicit cwd only; false means a proven permission denial. */
   cwdReadableByDaemon?: boolean
   /** The live child can no longer take input through its PTY master. */
   inputClosed?: true

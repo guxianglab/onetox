@@ -31,12 +31,11 @@ export function assertWorkspaceAcceptsNewPty(
   worktreeId: string | undefined,
   _sessionId?: string,
   _cwd?: string,
-  passiveWslRestore?: boolean,
   connectionId?: string | null
 ): Promise<void> | void {
   // A teammate's own workspace runs in its Home's folder.
   worktreeId = worktreeId && physicalWorkspaceOf(worktreeId)
-  return assertFolderWorkspacePtyPathUsable(store, worktreeId, passiveWslRestore, connectionId)
+  return assertFolderWorkspacePtyPathUsable(store, worktreeId, connectionId)
 }
 
 /** The cwd, a repo worktree's path, or a folder workspace's folder: a reattach may carry no cwd. */
@@ -50,7 +49,6 @@ export function localPtySpawnCwd(args: {
 export function assertFolderWorkspacePtyPathUsable(
   store: Store | undefined,
   worktreeId: string | undefined,
-  _passiveWslRestore = false,
   connectionId?: string | null
 ): Promise<void> | void {
   const workspaceScope = typeof worktreeId === 'string' ? parseWorkspaceKey(worktreeId) : null

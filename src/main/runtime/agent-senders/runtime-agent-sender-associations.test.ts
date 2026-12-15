@@ -71,8 +71,6 @@ function createPtyRecord(
     worktreeId,
     connectionId: null,
     runtimeSessionOwned: false,
-    isWsl: null,
-    wslDistro: null,
     launchConfig: null,
     launchToken: null,
     launchIncarnationId: null,

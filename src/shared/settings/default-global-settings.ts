@@ -117,7 +117,6 @@ export function buildDefaultSettings(args: {
     terminalRightClickToPasteDefaultedForPlatform: true,
     terminalWindowsShell: 'powershell.exe',
     terminalDefaultShell: '',
-    terminalWindowsWslDistro: null,
     localAccountRuntime: 'auto',
     localAccountRuntimeDefaultedToAutoForAllUsers: true,
     localWindowsRuntimeDefault: { kind: 'windows-host' },

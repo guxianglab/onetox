@@ -250,9 +250,7 @@ export abstract class OrcaRuntimeWithFailedStartPanes extends OrcaRuntimeWithCre
             ...createOpts,
             ...pane,
             presentation: 'background',
-            keepPaneOnStartFailure: true,
-            // The window's own new tab: a user act, as New Terminal is for a window spawn.
-            wslUserAct: true
+            keepPaneOnStartFailure: true
           })
       )
     const paneKey = `${pane.tabId}:${pane.leafId}`
@@ -314,7 +312,7 @@ export abstract class OrcaRuntimeWithFailedStartPanes extends OrcaRuntimeWithCre
   private async keepFailedStartPane(
     worktreeSelector: string,
     pane: FailedStartPane,
-    { title, wslUserAct, startFailureShown }: TerminalCreateOptions,
+    { title, startFailureShown }: TerminalCreateOptions,
     error: unknown,
     ...evidence: TerminalWorkspaceCreationEvidence
   ): Promise<void> {
@@ -325,11 +323,11 @@ export abstract class OrcaRuntimeWithFailedStartPanes extends OrcaRuntimeWithCre
     if (error instanceof PaneOwnerContentionError || shown === null || isHostShuttingDown()) {
       return
     }
-    // The failed start retains both its captured owner and the same user's act.
+    // The failed start retains its captured owner.
     const workspace = await this.resolveTerminalWorkspaceLaunchScope(
       worktreeSelector,
       evidence[0],
-      { wslUserAct: wslUserAct === true },
+      {},
       evidence[1],
       evidence[2]
     )

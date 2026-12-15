@@ -5,8 +5,6 @@ import { isWindowsTerminalCapabilityOwnerHeld } from './windows-terminal-capabil
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 export type WindowsTerminalCapabilities = {
-  wslAvailable: boolean
-  wslDistros: string[]
   pwshAvailable: boolean
   gitBashAvailable: boolean
   hostPlatform: NodeJS.Platform | null
@@ -14,8 +12,6 @@ export type WindowsTerminalCapabilities = {
 }
 
 const UNAVAILABLE_CAPABILITIES: WindowsTerminalCapabilities = {
-  wslAvailable: false,
-  wslDistros: [],
   pwshAvailable: false,
   gitBashAvailable: false,
   hostPlatform: null,
@@ -269,7 +265,7 @@ export function useWindowsTerminalCapabilities(
         return
       }
       setState({ ownerKey: resolvedOwnerKey, capabilities: nextCapabilities })
-      // Why: each re-probe spawns wsl.exe/pwsh.exe, so local consumers share a bounded backoff.
+      // Why: each re-probe spawns pwsh.exe, so local consumers share a bounded backoff.
       if (isLocalOwner) {
         reprobe.stop = startWindowsTerminalCapabilityReprobe({
           ownerKey: resolvedOwnerKey,

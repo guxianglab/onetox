@@ -8,8 +8,7 @@ import {
   resolveFishHistoryDir
 } from './fish-history-session'
 import { dropInheritedOrcaHistFile } from './worktree-history-file-path'
-import { toLinuxPath } from '../../../shared/file-access/wsl-paths'
-import { getHistoryRoot, getHistoryRootWsl } from './terminal-history-paths'
+import { getHistoryRoot } from './terminal-history-paths'
 import { hashWorktreeId } from './terminal-history-id'
 
 type ShellKind = 'zsh' | 'bash' | 'fish' | 'pwsh' | 'powershell' | 'cmd' | 'unknown'
@@ -56,9 +55,9 @@ function historyFilename(shell: ShellKind): string | null {
   }
 }
 
-export function ensureHistoryDir(worktreeHash: string, wslDistro?: string): string | null {
+export function ensureHistoryDir(worktreeHash: string): string | null {
   try {
-    const root = wslDistro ? getHistoryRootWsl(wslDistro) : getHistoryRoot()
+    const root = getHistoryRoot()
     const dir = join(root, worktreeHash)
     mkdirSync(dir, { recursive: true, mode: 0o700 })
     return dir
@@ -201,8 +200,7 @@ export function injectHistoryEnv(
   spawnEnv: Record<string, string>,
   worktreeId: string,
   shellPath: string,
-  _cwd: string,
-  options: { wslDistro?: string | null } = {}
+  _cwd: string
 ): HistoryInjectionResult {
   // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
   delete spawnEnv.ORCA_HISTFILE
@@ -229,8 +227,7 @@ export function injectHistoryEnv(
 
   const worktreeHash = hashWorktreeId(worktreeId)
 
-  const wslDistro = options.wslDistro?.trim()
-  const histDir = ensureHistoryDir(worktreeHash, wslDistro)
+  const histDir = ensureHistoryDir(worktreeHash)
   if (!histDir) {
     return result
   }
@@ -250,36 +247,13 @@ export function injectHistoryEnv(
 
   const histFilePath = join(histDir, filename)
 
-  spawnEnv.HISTFILE = wslDistro ? toLinuxPath(histFilePath) : histFilePath
+  spawnEnv.HISTFILE = histFilePath
   // Preserve the injected path across system zshrc's unconditional HISTFILE assignment.
   spawnEnv.ORCA_HISTFILE = spawnEnv.HISTFILE
 
   result.histFile = spawnEnv.HISTFILE
   result.historyDir = spawnEnv.HISTFILE.replace(/[/\\][^/\\]+$/, '')
   return result
-}
-
-/** WSL's outer executable hides the login shell, so carry both history knobs. */
-export function injectWslFishHistoryEnv(
-  spawnEnv: Record<string, string>,
-  worktreeId: string,
-  wslDistro: string
-): string | null {
-  // Drop inherited Orca sessions even when the caller did not run injectHistoryEnv first.
-  dropInheritedOrcaFishHistory(spawnEnv)
-  if (spawnEnv.fish_history) {
-    return null
-  }
-  const worktreeHash = hashWorktreeId(worktreeId)
-  const historyDir = ensureHistoryDir(worktreeHash, wslDistro)
-  if (!historyDir) {
-    return null
-  }
-  const session = fishHistorySessionName(worktreeHash)
-  // Omit host historyDir: WSL cleanup must resolve the fish data path inside its distro.
-  writeMetaFile(historyDir, worktreeId, { session })
-  spawnEnv.fish_history = session
-  return session
 }
 
 export function updateHistoryEnvForFallback(

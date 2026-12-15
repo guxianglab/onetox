@@ -62,15 +62,14 @@ export type PtyIpcSpawnState = {
   claudeAuth: ClaudeRuntimeAuthPreparation | null
   terminalRuntimeOptions: {
     shellOverride?: string
-    terminalWindowsWslDistro?: string | null
   }
   isDaemonHostSpawn: boolean
   ownsNewIncarnation: boolean
   effectiveSessionId: string | undefined
   effectiveSessionAppId: string | undefined
-  expectedWslDistro: string | null
+
   gitBashAvailable?: boolean
-  wslHoldReadAnchor: number | undefined
+
   baseEnv: Record<string, string> | undefined
   effectiveLaunchConfig: SleepingAgentLaunchConfig | undefined
   preAllocatedHandle: string | null
@@ -105,7 +104,7 @@ export type PtyIpcSpawnState = {
   spawnEnv: Record<string, string> | undefined
   spawnOptions: PtySpawnOptions
   combinedEnvToDelete: string[] | undefined
-  skipCodexHomeEnv: boolean
+
   stripInheritedOrcaCodexHome: boolean
   codexResumeHomeSelected: boolean
   provisionalPtySize: PtySpawnSizeSeed | undefined
@@ -153,8 +152,7 @@ export function createPtyIpcSpawnState(
     ownsNewIncarnation: false,
     effectiveSessionId: undefined,
     effectiveSessionAppId: undefined,
-    expectedWslDistro: null,
-    wslHoldReadAnchor: undefined,
+
     baseEnv: undefined,
     effectiveLaunchConfig: undefined,
     preAllocatedHandle: null,
@@ -183,7 +181,7 @@ export function createPtyIpcSpawnState(
     spawnEnv: undefined,
     spawnOptions: { cols: args.cols, rows: args.rows },
     combinedEnvToDelete: undefined,
-    skipCodexHomeEnv: false,
+
     stripInheritedOrcaCodexHome: false,
     codexResumeHomeSelected: false,
     provisionalPtySize: undefined,

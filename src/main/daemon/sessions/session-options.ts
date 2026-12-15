@@ -22,7 +22,6 @@ export type SessionOptions = {
   historySeedChunks?: readonly string[]
   historySeedAfterContent?: true
   scrollback?: number
-  wslDistro?: string
   uncHost?: string | null
   // Let the host reap exited sessions and their scrollback emulators.
   onExit?: (code: number) => void

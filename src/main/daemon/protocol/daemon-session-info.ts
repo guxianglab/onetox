@@ -11,7 +11,6 @@ export type SessionInfo = {
   terminalHandle?: string
   /** ORCA_PANE_KEY the PTY was spawned with; absent from daemons that predate it. */
   paneKey?: string
-  wslDistro?: string | null
   pid: number | null
   cwd: string | null
   cols: number

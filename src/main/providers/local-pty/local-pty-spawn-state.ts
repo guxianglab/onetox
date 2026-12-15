@@ -3,7 +3,6 @@ import {
   pendingLocalPtySpawns,
   ptyIncarnations,
   ptyProcesses,
-  ptyWslDistroById,
   type PendingLocalPtySpawn
 } from './local-pty-provider-state'
 
@@ -75,7 +74,6 @@ export function reattachLocalPty(id: string, cols: number, rows: number): PtySpa
     id,
     ...(ptyIncarnations.has(id) ? { incarnationId: ptyIncarnations.get(id) } : {}),
     pid: existing.pid,
-    ...(ptyWslDistroById.has(id) ? { wslDistro: ptyWslDistroById.get(id) ?? null } : {}),
     isReattach: true,
     // This reattach actually resized the live PTY; daemon/relay attachment does not.
     ...(resized ? { attachedGrid: { cols, rows } } : {})

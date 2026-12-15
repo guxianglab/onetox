@@ -7,7 +7,6 @@ import { localMultiRepoFolderRuntimePreference } from '../../../../../shared/fol
 import { resolveQualifiedFolderWorkspaceResult } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import type { LocalProjectRuntimeWslContext } from './local-preflight-context-cache'
 
 type FolderRuntimeState = Pick<
   AppState,
@@ -61,8 +60,7 @@ export function getMultiRepoFolder(
 export function getMultiRepoFolderRuntime(
   state: FolderRuntimeState,
   worktreeId: string | null | undefined,
-  appPlatform: NodeJS.Platform,
-  _wslContext: LocalProjectRuntimeWslContext
+  appPlatform: NodeJS.Platform
 ): ProjectExecutionRuntimeResolution | undefined {
   const folder = getMultiRepoFolder(state, worktreeId)
   return folder

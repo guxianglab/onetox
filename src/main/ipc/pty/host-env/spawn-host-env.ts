@@ -45,7 +45,7 @@ export type PtySpawnHostEnv = {
   env: Record<string, string> | undefined
   selectedCodexHomePath: string | null
   codexResumeHomeSelected: boolean
-  skipCodexHomeEnv: boolean
+
   stripInheritedOrcaCodexHome: boolean
 }
 
@@ -57,7 +57,7 @@ type PtySpawnHostEnvArgs = {
   env: Record<string, string> | undefined
   cwd: string | undefined
   shellOverride: string | undefined
-  expectedWslDistro: string | null
+
   codexSelectionTarget: unknown
   /** An adopted stable pane launches nothing, so it gets no launch prep. */
   preAdopted: boolean
@@ -71,8 +71,6 @@ type PtySpawnHostEnvArgs = {
   resumeOnSelectedAccount: boolean
   /** Host accepts empty IDs without host env; window rejects them. */
   emptySessionIdSkipsHostEnv: boolean
-  /** A restore no user act asked for (#35813): its prep must not start a stopped WSL distro. */
-  wslPassiveRestore?: boolean
   requestedAgentTeamsPath: string | undefined
   provider: IPtyProvider
   deps: PtySpawnCodexResumeDeps & {
@@ -95,7 +93,7 @@ export async function resolvePtySpawnHostEnv(args: PtySpawnHostEnvArgs): Promise
     env: baseEnv,
     selectedCodexHomePath: null,
     codexResumeHomeSelected: false,
-    skipCodexHomeEnv: false,
+
     stripInheritedOrcaCodexHome: false
   }
   const sessionId = args.sessionId

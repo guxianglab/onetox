@@ -5,7 +5,6 @@ import { useAppStore } from '../../../store/index'
 import { buildStatusMap } from '../../../../../shared/git/status/git-path-decoration'
 import '@/lib/workspace/ownership/connection-context'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
-import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { isNativeChatTranscriptLocalReadable } from '../../../../../shared/native-chat/transcript/messages/native-chat-transcript-readability'
 import {
   getKnownExecutionHostIdForWorktree,
@@ -30,11 +29,9 @@ import type { TabBarAgentProjections } from './tab-agent-types-by-tab-id'
 import { shouldShowWindowsShellMenu } from '../create-menu/windows-shell-menu-visibility'
 import { createUnifiedTabLookup } from './tab-bar-item-model'
 import { getClientCreationActionPolicy } from '@/lib/workspace/creation/surface-policy/client-creation-action-policy'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import type { TabPinOptions } from '@/store/slices/tabs/tabs-slice-contract'
 
 const isWindows = navigator.userAgent.includes('Windows')
@@ -42,18 +39,6 @@ type AppStoreState = ReturnType<typeof useAppStore.getState>
 type GitStatusEntries = AppStoreState['gitStatusByWorktree'][string]
 const EMPTY_GIT_STATUS_ENTRIES: GitStatusEntries = []
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
-const EMPTY_PROJECTS: AppStoreState['projects'] = []
-const EMPTY_REPOS: AppStoreState['repos'] = []
-const EMPTY_WORKTREES_BY_REPO: AppStoreState['worktreesByRepo'] = {}
-
-export function getProjectRuntimeShellMenuMode(
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined
-): 'host' | 'wsl' | null {
-  if (!projectRuntime) {
-    return null
-  }
-  return 'host'
-}
 
 export function resolveWindowsPowerShellImplementationSetting(settings: GlobalSettings | null) {
   return settings?.terminalWindowsPowerShellImplementation ?? 'auto'
@@ -70,7 +55,6 @@ export type TabBarRuntimeModel = {
   >
   windowsTerminalCapabilities: WindowsTerminalCapabilities
   showWindowsShellMenu: boolean
-  projectRuntimeShellMenuMode: ReturnType<typeof getProjectRuntimeShellMenuMode>
   resolvedGroupId: string
   statusByRelativePath: Map<string, GitFileStatus>
   unifiedTabByVisibleId: Map<string, Tab>
@@ -172,63 +156,6 @@ export function useTabBarRuntimeModel({
     isWindowsClient: isWindows,
     worktreeHasRemoteConnection: Boolean(worktreeConnectionId)
   })
-  // Subscribe to project/worktree maps only for the local shell menu; their routine writes otherwise repaint every retained strip.
-  const needsLocalProjectRuntime =
-    showWindowsShellMenu && !activeRuntimeEnvironmentId?.trim() && !worktreeConnectionId
-  const settings = useAppStore((s) => (needsLocalProjectRuntime ? s.settings : null))
-  const projects = useAppStore((s) => (needsLocalProjectRuntime ? s.projects : EMPTY_PROJECTS))
-  const repos = useAppStore((s) => (needsLocalProjectRuntime ? s.repos : EMPTY_REPOS))
-  const worktreesByRepo = useAppStore((s) =>
-    needsLocalProjectRuntime ? selectWorktreesByRepo(s) : EMPTY_WORKTREES_BY_REPO
-  )
-  // Gated like the maps above: every retained strip would otherwise re-render on each workspace switch.
-  const activeRepoId = useAppStore((s) => (needsLocalProjectRuntime ? s.activeRepoId : null))
-  const activeWorktreeId = useAppStore((s) =>
-    needsLocalProjectRuntime ? s.activeWorktreeId : null
-  )
-  const activeWorkspaceExecutionHostId = useAppStore((s) =>
-    needsLocalProjectRuntime ? s.activeWorkspaceExecutionHostId : null
-  )
-  const localProjectRuntime = useMemo(() => {
-    if (!needsLocalProjectRuntime) {
-      return undefined
-    }
-    return getLocalProjectExecutionRuntimeContext(
-      {
-        activeRepoId,
-        activeWorktreeId,
-        activeWorkspaceExecutionHostId,
-        projects,
-        repos,
-        settings,
-        worktreesByRepo
-      },
-      worktreeId,
-      'win32',
-      {
-        wslAvailable: windowsTerminalCapabilities.isLoading
-          ? undefined
-          : windowsTerminalCapabilities.wslAvailable,
-        availableWslDistros: windowsTerminalCapabilities.isLoading
-          ? null
-          : windowsTerminalCapabilities.wslDistros
-      }
-    )
-  }, [
-    activeRepoId,
-    activeWorktreeId,
-    activeWorkspaceExecutionHostId,
-    needsLocalProjectRuntime,
-    projects,
-    repos,
-    settings,
-    windowsTerminalCapabilities.isLoading,
-    windowsTerminalCapabilities.wslAvailable,
-    windowsTerminalCapabilities.wslDistros,
-    worktreeId,
-    worktreesByRepo
-  ])
-  const projectRuntimeShellMenuMode = getProjectRuntimeShellMenuMode(localProjectRuntime)
   const resolvedGroupId = groupId ?? activeGroupIdForWorktree ?? worktreeId
   const statusByRelativePath = useMemo(() => buildStatusMap(gitStatusEntries), [gitStatusEntries])
   const unifiedTabByVisibleId = useMemo(
@@ -258,7 +185,6 @@ export function useTabBarRuntimeModel({
     defaultWindowsPowerShellImplementation,
     windowsTerminalCapabilities,
     showWindowsShellMenu,
-    projectRuntimeShellMenuMode,
     resolvedGroupId,
     statusByRelativePath,
     unifiedTabByVisibleId,

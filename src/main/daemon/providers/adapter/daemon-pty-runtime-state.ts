@@ -101,11 +101,8 @@ export abstract class DaemonPtyRuntimeState {
   protected writeUnavailableListeners: ((payload: PtyWriteUnavailableEvent) => void)[] = []
   protected removeEventListener: (() => void) | null = null
   protected initialCwds = new Map<string, string>()
-  protected wslDistrosBySessionId = new Map<string, string>()
   /** Bridge sessions this adapter turned into host loss; only their later close may find them gone. */
   protected readonly hostLossSessionIds = new Set<string>()
-  /** ORCA_PANE_KEY a WSL session was spawned with; its shell's folder is read by it at Sleep. */
-  protected wslPaneKeysBySessionId = new Map<string, string>()
   /** A WSL bridge shell's folder read before a final checkpoint (Sleep or quit); that checkpoint keeps it. */
   protected probedShellCwds = new Map<string, string>()
   protected killedSessionTombstones = new Map<string, number>()
@@ -191,8 +188,6 @@ export abstract class DaemonPtyRuntimeState {
         .catch((error) => console.warn('[history] closeSession failed:', sessionId, error))
     }
     this.initialCwds.delete(sessionId)
-    this.wslDistrosBySessionId.delete(sessionId)
-    this.wslPaneKeysBySessionId.delete(sessionId)
     this.sessionIncarnations.delete(sessionId)
   }
 

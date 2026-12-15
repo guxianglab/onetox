@@ -116,10 +116,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
     }
     let workspace
     try {
-      // A resume the user asked for, as its create below.
-      workspace = await this.resolveTerminalWorkspaceLaunchScope(`id:${worktreeId}`, undefined, {
-        wslUserAct: true
-      })
+      workspace = await this.resolveTerminalWorkspaceLaunchScope(`id:${worktreeId}`)
     } catch {
       return refuse('no_resume_command')
     }
@@ -173,7 +170,6 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       undefined,
       {
         // A resume the user asked for (a vault or external-conversation reopen).
-        wslUserAct: true,
         command: resume.command,
         env: resume.env,
         startupCommandDelivery: resume.startupCommandDelivery,

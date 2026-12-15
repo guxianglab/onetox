@@ -27,22 +27,8 @@ function binaryName(command: string): string {
 }
 
 export function classifySubprocessCommand(command: string, args: readonly string[]): string {
-  let binary = binaryName(command)
+  const binary = binaryName(command)
   const rest = [...args]
-  if (binary === 'wsl') {
-    // Accept external WSL invocations using -- or -e as well as Orca's --exec.
-    while (rest.length > 0) {
-      const arg = rest.shift()
-      if (arg === '--' || arg === '--exec' || arg === '-e') {
-        break
-      }
-    }
-    const unwrapped = rest.shift()
-    if (!unwrapped) {
-      return 'wsl'
-    }
-    binary = binaryName(unwrapped)
-  }
   if (!SUBCOMMAND_BINARIES.has(binary)) {
     return binary
   }

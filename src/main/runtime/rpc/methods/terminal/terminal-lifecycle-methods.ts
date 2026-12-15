@@ -95,8 +95,6 @@ export const TERMINAL_LIFECYCLE_METHODS = [
         params.reconcileExisting === true,
         (canonicalWorktreeSelector, preAllocatedHandle) =>
           runtime.createTerminal(canonicalWorktreeSelector, {
-            // A CLI command (typed or an agent's) or a window's create is the user's act.
-            wslUserAct: true,
             command: params.command,
             terminalImageViewerSupported: terminalImageViewerSupported(context),
             ...(params.shell ? { shellOverride: params.shell } : {}),
@@ -132,8 +130,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
             ...(clientKind === 'runtime' ? { reopensPane: true as const } : {}),
             ...(preAllocatedHandle ? { preAllocatedHandle } : {}),
             ...(holder ? { holder } : {})
-          }),
-        { wslUserAct: true }
+          })
       )
       // Switch point. A CLI start is work in the workspace; a window or phone tab is a person opening one.
       if (
@@ -175,8 +172,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
             env: params.env,
             ...viewer,
             // The window's split shows why its start failed, as its own spawn did.
-            keepPaneOnStartFailure: true,
-            wslUserAct: true
+            keepPaneOnStartFailure: true
           })
         }
       }
@@ -190,8 +186,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
         retrySplit: params.retrySplit,
         ...(caller?.kind === 'local-cli' || !splitFocuses(runtime, context.callerScope, params)
           ? { activate: false }
-          : {}),
-        wslUserAct: true
+          : {})
       })
       bindCreatedTerminal(runtime, context, split.handle, params.keepOpen === true)
       return { split }

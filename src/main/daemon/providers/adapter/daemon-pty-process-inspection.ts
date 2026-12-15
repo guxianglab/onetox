@@ -177,7 +177,7 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
     return { alive, killed }
   }
 
-  /** Recover daemon-only ownership and WSL pane keys before Sleep checkpoints a reopened session. */
+  /** Recover daemon-only ownership before Sleep checkpoints a reopened session. */
   protected async adoptListedSessionForSleep(
     sessionId: string,
     deadlineMs?: number
@@ -187,12 +187,7 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
       !!this.historyManager &&
       !this.historyManager.hasWriter(sessionId) &&
       !this.activeSessionIds.has(sessionId)
-    const needsPaneKey =
-      process.platform === 'win32' &&
-      !needsAdoption &&
-      !this.wslPaneKeysBySessionId.has(sessionId) &&
-      this.wslDistrosBySessionId.get(sessionId) !== undefined
-    if (!needsAdoption && !needsPaneKey) {
+    if (!needsAdoption) {
       return
     }
     const result = await this.client.request<ListSessionsResult>(
@@ -203,8 +198,6 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
     const session = result.sessions.find((entry) => entry.sessionId === sessionId && entry.isAlive)
     if (session && needsAdoption) {
       await this.adoptLiveSession(session, { activeOnlyIfReconciled: true })
-    } else if (session?.wslDistro && session.paneKey) {
-      this.wslPaneKeysBySessionId.set(sessionId, session.paneKey)
     }
   }
 
@@ -215,13 +208,6 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
     // Include background sessions in the final disconnect checkpoint.
     if (!opts.activeOnlyIfReconciled) {
       this.activeSessionIds.add(session.sessionId)
-    }
-    // Sleep reads a WSL shell's folder by what only the daemon still knows about the pane.
-    if (session.wslDistro) {
-      this.wslDistrosBySessionId.set(session.sessionId, session.wslDistro)
-      if (session.paneKey) {
-        this.wslPaneKeysBySessionId.set(session.sessionId, session.paneKey)
-      }
     }
     await this.reconcileLiveSessionHistory(session).catch((err) =>
       console.warn('[history] live-session reconciliation failed:', session.sessionId, err)
@@ -255,9 +241,7 @@ export abstract class DaemonPtyProcessInspection extends DaemonPtyBufferSnapshot
       } else {
         const recoveryFreeze = await historyManager.freezeForRecovery(session.sessionId)
         try {
-          const detection = await historyReader.detectColdRestoreState(session.sessionId, {
-            wslDistro: session.wslDistro ?? undefined
-          })
+          const detection = await historyReader.detectColdRestoreState(session.sessionId, {})
           if (
             detection.status === 'unreadable' ||
             (detection.status === 'restored' && detection.hasUnreadableRecovery)

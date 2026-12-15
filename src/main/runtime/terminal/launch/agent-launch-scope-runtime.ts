@@ -7,11 +7,7 @@ import {
 import type { AgentStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { isWindowsGitBashShell } from '../../../../shared/shell/launch/windows-terminal-shell'
-import { getWorktreePathSettings } from '../../../ipc/worktrees/paths/worktree-logic'
 import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execution-host/project-execution-runtime'
 import {
   resolveLocalLaunchScopeRuntime,
@@ -51,8 +47,6 @@ export function agentLaunchProjectRuntime(
   // Folders can lack project runtime; local repositories have one.
   const mainHadNone = !resolveLocalProjectRuntimeForWorktreeId(store, scope.id)
   const pathDecides =
-    // UNC cwd proves WSL execution regardless of Windows-host settings; retain beyond the temporary exceptions.
-    (onWindowsHost && isWslUncPath(scope.path)) ||
     // TEMPORARY (STA-10231): an explicit Windows host can't be told from the shipped default.
     (onWindowsHost && mainHadNone) ||
     // TEMPORARY (STA-10251): OpenCode models can't yet be verified inside WSL.
@@ -85,7 +79,7 @@ function resolveAgentLaunchRuntimeForProjectRuntime(
   if (scope.connectionId) {
     return {
       platform: remoteExecutionPlatform(scope.path),
-      pty: { shellOverride: undefined, terminalWindowsWslDistro: null }
+      pty: { shellOverride: undefined }
     }
   }
   // Match spawn refusal before launching, on Windows only.
@@ -129,16 +123,12 @@ export async function resolveTerminalAgentLaunchRuntime(
     : undefined
 }
 
-/** New worktrees use a configured WSL base directory, otherwise the repo filesystem. */
-export function newWorktreeLaunchScope(
-  repo: Repo,
-  settings: Pick<GlobalSettings, 'nestWorkspaces' | 'workspaceDir'>
-): TerminalWorkspaceLaunchScope {
-  const base = getWorktreePathSettings(repo, settings).workspaceDir
+/** New worktrees live in the repo filesystem. */
+export function newWorktreeLaunchScope(repo: Repo): TerminalWorkspaceLaunchScope {
   const connectionId = null
   return {
     id: repo.id,
-    path: !connectionId && !isFolderRepo(repo) && isWslUncPath(base) ? base : repo.path,
+    path: repo.path,
     connectionId,
     repo,
     folderWorkspace: null

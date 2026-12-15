@@ -197,17 +197,9 @@ export function registerPtyHandlers(
     worktreeId: string | undefined,
     sessionId?: string,
     cwd?: string,
-    passiveWslRestore?: boolean,
     connectionId?: string | null
   ): Promise<void> | void =>
-    assertWorkspaceAcceptsNewPtyImpl(
-      store,
-      worktreeId,
-      sessionId,
-      cwd,
-      passiveWslRestore,
-      connectionId
-    )
+    assertWorkspaceAcceptsNewPtyImpl(store, worktreeId, sessionId, cwd, connectionId)
   const resolvePtySpawnStartupCwd = (
     worktreeId: string | undefined,
     cwd: string | undefined,

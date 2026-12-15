@@ -64,9 +64,7 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
   ): Promise<RuntimeMobileSessionCreateTerminalResult> {
     this.pruneOwnedMobileDispatchRecipes()
     const { home, holder } = holderOfTabList(worktreeId)
-    const workspace = await this.resolveTerminalWorkspaceLaunchScope(`id:${home}`, undefined, {
-      wslUserAct: opts.wslUserAct === true
-    })
+    const workspace = await this.resolveTerminalWorkspaceLaunchScope(`id:${home}`)
     const cwd = this.resolveWorkspaceTerminalStartupCwd(workspace, opts.cwd)
     // Why: an SSH sessionId means reattach; only synthesize local serve ids so SSH fresh terminals
     // still call pty.spawn. A teammate's id names their own workspace on any host (a new session).
@@ -121,7 +119,6 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
         ...(opts.launchToken ? { launchToken: opts.launchToken } : {}),
         ...(opts.resumeProviderSession && { resumeProviderSession: opts.resumeProviderSession }),
         ...(opts.spawnIntent ? { spawnIntent: opts.spawnIntent } : {}),
-        ...(opts.wslUserAct ? { wslUserAct: true } : {}),
         ...(opts.resumeOrigin ? { resumeOrigin: opts.resumeOrigin } : {}),
         ...(opts.launchAgent ? { launchAgent: opts.launchAgent } : {}),
         ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
@@ -155,8 +152,7 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
           `id:${home}`,
           opts.createMutation.id,
           true,
-          (_selector, handle) => create(handle),
-          { wslUserAct: opts.wslUserAct === true }
+          (_selector, handle) => create(handle)
         )
       : create())
     if (terminal.ptyId) {

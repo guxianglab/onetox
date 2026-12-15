@@ -122,8 +122,6 @@ describe('RuntimeAgentSenderAssociations unchanged-frame refresh budget', () => 
         worktreeId,
         connectionId: null,
         runtimeSessionOwned: false,
-        isWsl: null,
-        wslDistro: null,
         launchConfig: null,
         launchToken: null,
         launchIncarnationId: null,

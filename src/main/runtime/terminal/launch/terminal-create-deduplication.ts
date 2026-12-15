@@ -26,16 +26,15 @@ import type { TerminalCreateOptions } from './terminal-create-options'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 
 export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRuntimeWithCreateAgentSession {
-  /** A create's scope: its `wslUserAct` lets the folder check start a stopped WSL distro (E9). */
   protected resolveTerminalCreateLaunchScope(
     selector: string,
-    opts: { wslUserAct?: boolean },
+    _opts: TerminalCreateOptions,
     ...[createdWorktree, resolvedWorktree, resolvedFolder]: TerminalWorkspaceCreationEvidence
   ): Promise<TerminalWorkspaceLaunchScope> {
     return this.resolveTerminalWorkspaceLaunchScope(
       selector,
       createdWorktree,
-      { wslUserAct: opts.wslUserAct === true },
+      {},
       resolvedWorktree,
       resolvedFolder
     )
@@ -49,8 +48,7 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
     run: (
       canonicalWorktreeSelector: string | undefined,
       preAllocatedHandle: string | undefined
-    ) => Promise<RuntimeTerminalCreate>,
-    options: { wslUserAct?: boolean } = {}
+    ) => Promise<RuntimeTerminalCreate>
   ): Promise<RuntimeTerminalCreate> {
     if (!clientMutationId || !worktreeSelector) {
       if (reconcileExisting) {
@@ -58,11 +56,7 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
       }
       return await run(worktreeSelector, undefined)
     }
-    const workspace = await this.resolveTerminalWorkspaceLaunchScope(
-      worktreeSelector,
-      undefined,
-      options
-    )
+    const workspace = await this.resolveTerminalWorkspaceLaunchScope(worktreeSelector)
     const canonicalWorktreeSelector = `id:${workspace.id}`
     const preAllocatedHandle = deriveRemoteRuntimeTerminalCreateHandle(
       clientIdentity,
@@ -166,7 +160,7 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
     return {
       executionHostId: LOCAL_EXECUTION_HOST_ID,
       ...(pty.incarnationId ? { incarnationId: pty.incarnationId } : {}),
-      hostPlatform: pty.isWsl || pty.wslDistro ? 'linux' : process.platform
+      hostPlatform: process.platform
     }
   }
 
@@ -197,8 +191,6 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
       sessionOptions?: Readonly<Record<string, SessionOptionValue>>
       extraAgentArgs?: string
       suppressStartupUpdatePrompt?: boolean
-      /** Run now is the user's act; a scheduled run is background and a stopped WSL distro holds it. */
-      wslUserAct?: true
       surfaceOwner?: false
       /** Its caller gave up: no terminal spawns and no prompt is delivered after this aborts. */
       signal?: AbortSignal
@@ -239,7 +231,6 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
         startupPromptDelivery: 'auto-submit',
         ...(opts.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {}),
         title: opts.title,
-        ...(opts.wslUserAct ? { wslUserAct: true } : {}),
         ...(opts.signal ? { signal: opts.signal } : {}),
         ...ownerSurfacing(opts.surfaceOwner !== false)
       },

@@ -1,6 +1,6 @@
 import type { WindowsTerminalCapabilities } from './windows-terminal-capabilities'
 
-// Keep absent WSL recheckable as provisioning finishes, but back off unchanged answers because each probe spawns wsl.exe/pwsh.exe.
+// Back off unchanged answers because each probe spawns pwsh.exe; an unknown host platform stays recheckable.
 const REPROBE_BASE_DELAY_MS = 30_000
 const REPROBE_MAX_DELAY_MS = 5 * 60_000
 /** Consecutive identical answers before switching to the five-minute ceiling. */
@@ -26,19 +26,14 @@ let focusListenerAttached = false
 
 function capabilitySignature(capabilities: WindowsTerminalCapabilities): string {
   return [
-    capabilities.wslAvailable,
-    capabilities.wslDistros.join('\u0000'),
     capabilities.pwshAvailable,
     capabilities.gitBashAvailable,
     capabilities.hostPlatform ?? ''
   ].join('|')
 }
 
-/** A usable WSL is settled once the host's platform is known. */
+/** Capabilities are settled once the host's platform is known. */
 function isSettled(capabilities: WindowsTerminalCapabilities): boolean {
-  if (!capabilities.wslAvailable || capabilities.wslDistros.length === 0) {
-    return false
-  }
   // A missing platform means the status probe may have failed; keep checking until it recovers.
   return capabilities.hostPlatform !== null
 }

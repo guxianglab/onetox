@@ -13,7 +13,6 @@ import type { TerminalSpawnGate } from '../admission/terminal-spawn-gate'
 import { TerminalAttachCanceledError, SessionNotFoundError } from '../protocol/daemon-errors'
 import { waitForTerminalAttachOperation } from './terminal-attach-cancellation'
 
-import { resolveWslSessionContext } from '../pty-subprocess/wsl-session-context'
 import { attachSessionInputViewer, isSessionInputClosed } from '../sessions/session-input-path'
 import { describeAgentRestore } from './terminal-host-session-process'
 export type TerminalHostSessionCreateDependencies = {
@@ -99,7 +98,6 @@ export async function createOrAttachTerminalSession(
   deps.killedTombstones.clearForCreate(opts.sessionId)
   assertCreatePtySizeWithinBounds(opts.cols, opts.rows)
   const size = normalizePtySize(opts.cols, opts.rows)
-  const wslDistro = resolveWslSessionContext(opts)?.distro
   const sessionId = opts.sessionId
   const spawnGate = deps.spawnGate
   let lease = deps.spawnGate?.admit(
@@ -125,11 +123,8 @@ export async function createOrAttachTerminalSession(
       // Pacing can outlast shutdown or cancellation; recheck before spawning.
       deps.assertCreateAllowed()
     }
-    const result = await spawnAndPublishSession(
-      opts,
-      deps,
-      { size, wslDistro },
-      (publishedId, isAlive) => lease?.commit(publishedId, isAlive)
+    const result = await spawnAndPublishSession(opts, deps, { size }, (publishedId, isAlive) =>
+      lease?.commit(publishedId, isAlive)
     )
     published = true
     return result

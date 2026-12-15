@@ -168,10 +168,10 @@ export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extend
     return connection.kind === 'ssh' ? connection.connectionId : null
   }
 
-  /** Accepted for caller compatibility; WSL distro starts are gone, so the folder check never waits on one. */
+  /** Accepted for caller compatibility; folder checks never wait on a distro start. */
   protected async resolveFolderWorkspaceLaunchScope(
     selector: string,
-    _options: { wslUserAct?: boolean } = {},
+    _options: { readOnly?: boolean } = {},
     resolvedFolder?: FolderWorkspace,
     checkPath = true
   ): Promise<(TerminalWorkspaceLaunchScope & { folderWorkspace: FolderWorkspace }) | null> {

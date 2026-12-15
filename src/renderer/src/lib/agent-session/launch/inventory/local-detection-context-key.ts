@@ -5,7 +5,6 @@ import {
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { getLocalAgentPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
-import { getCachedLocalProjectRuntimeWslContext } from '@/runtime/hosts/preflight/local-preflight-context-cache'
 import {
   isCompleteAgentInventoryKey,
   localAgentInventoryContextKey
@@ -21,7 +20,6 @@ const contextKeyMemo = new Map<string, MemoEntry>()
 const nonHostContextMemo = new WeakMap<AppState['localDetectedAgentIdsByContext'], boolean>()
 
 function contextInputs(state: AppState): readonly unknown[] {
-  const wsl = getCachedLocalProjectRuntimeWslContext()
   return [
     state.activeRepoId,
     state.activeWorktreeId,
@@ -31,9 +29,7 @@ function contextInputs(state: AppState): readonly unknown[] {
     state.settings,
     selectWorktreesByRepo(state),
     selectFolderWorkspaces(state),
-    state.projectGroups,
-    wsl.wslAvailable,
-    wsl.availableWslDistros
+    state.projectGroups
   ]
 }
 
@@ -49,7 +45,7 @@ function agentContextKey(state: AppState, worktreeId: string): string {
   }
   // The same key ensureDetectedAgents(worktreeId) stores this workspace's enabled list under.
   const contextKey = localAgentInventoryContextKey(
-    getLocalAgentPreflightContext(state, undefined, undefined, worktreeId)
+    getLocalAgentPreflightContext(state, undefined, worktreeId)
   )
   if (!cached && contextKeyMemo.size >= MAX_MEMO_ENTRIES) {
     contextKeyMemo.clear()

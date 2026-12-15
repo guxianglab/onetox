@@ -116,8 +116,8 @@ export async function createFolderWorkspace(
   const worktree = mergeFolderWorkspace(repo, worktreeId, meta)
   // The window opens the Setup tab from `setup`, as for a new worktree.
   const prepared = await prepareFolderWorktreeSetup({
-    // A desktop create is the user's act, as for a new worktree.
-    request: { ...args, wslUserAct: true },
+    // The window opens the Setup tab from `setup`, as for a new worktree.
+    request: { ...args },
     repo,
     worktree,
     settings: store.getSettings(),

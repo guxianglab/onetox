@@ -406,7 +406,6 @@ const NOT_LAYOUT_WRITES = new Set([
   'terminal.viewClaudeAgent',
   // Pane processes, input and viewport: the layout holds the pane either way; frames show starts.
   'layout.reopenHeldPanes',
-  'layout.startWslHeldPanes',
   'terminal.recoverPane',
   'terminal.stop',
   'terminal.stopExact',

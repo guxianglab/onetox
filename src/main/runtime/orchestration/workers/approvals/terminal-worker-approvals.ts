@@ -46,9 +46,7 @@ export type RuntimeTerminalApprovalsHost = {
     TerminalWorkerTurnStopsDeps,
     'getDb' | 'getHandle' | 'getProcessIncarnation'
   >
-  getPtyRecordForPaneKey: (
-    paneKey: string
-  ) => { ptyId: string; connectionId: string | null; isWsl: boolean | null } | null
+  getPtyRecordForPaneKey: (paneKey: string) => { ptyId: string; connectionId: string | null } | null
   readCaughtUpRuledScreen: (ptyId: string) => {
     lines: readonly string[]
     tailRows?: readonly RuntimeTerminalRowMetadata[]
@@ -78,8 +76,8 @@ export function createRuntimeTerminalWorkerApprovals(
     },
     canAnswerPane: (paneKey) => {
       const pty = host.getPtyRecordForPaneKey(paneKey)
-      // Windows hooks print `{}` before they post; WSL and SSH relays answer for Claude.
-      return process.platform !== 'win32' && pty !== null && pty.connectionId === null && !pty.isWsl
+      // Windows hooks print `{}` before they post; SSH relays answer for Claude.
+      return process.platform !== 'win32' && pty !== null && pty.connectionId === null
     },
     processIncarnation: (handle) => host.terminalWorkerResolution.getProcessIncarnation(handle),
     readScreen: (paneKey) => {

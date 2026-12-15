@@ -88,7 +88,6 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
     return listWindowsTerminalShellChoices({
       defaultWindowsShell: settings?.terminalWindowsShell,
       gitBashAvailable: await isGitBashAvailableAsync(),
-      wslAvailable: false,
       includeHostShells: true
     })
   }
@@ -99,9 +98,7 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
   ): Promise<RuntimeMobileSessionCreateTerminalResult> {
     const pairedCreate = Boolean(opts.clientNavigationId)
     const graphEpoch = this.captureReadyGraphEpoch()
-    const workspace = await this.resolveTerminalWorkspaceLaunchScope(worktreeSelector, undefined, {
-      wslUserAct: true
-    })
+    const workspace = await this.resolveTerminalWorkspaceLaunchScope(worktreeSelector)
     const worktreeId = workspace.id
     const list = opts.tabList ?? worktreeId
     const cwd = this.resolveWorkspaceTerminalStartupCwd(workspace, opts.cwd)
@@ -131,7 +128,6 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
         opts.activate !== false,
         afterTabId,
         {
-          wslUserAct: true,
           command: startupCommand.command,
           ...(opts.shellOverride ? { shellOverride: opts.shellOverride } : {}),
           cwd,
@@ -244,7 +240,6 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
           opts.activate !== false,
           afterTabId,
           {
-            wslUserAct: true,
             command: startupCommand.command,
             ...(opts.shellOverride ? { shellOverride: opts.shellOverride } : {}),
             cwd,

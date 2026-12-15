@@ -35,7 +35,7 @@ export function refreshLocalAgentInventory(
   const isolatedInventory = nativeHost || worktreeId === FLOATING_TERMINAL_WORKTREE_ID
   const context = nativeHost
     ? undefined
-    : getLocalAgentPreflightContext(get(), undefined, undefined, worktreeId)
+    : getLocalAgentPreflightContext(get(), undefined, worktreeId)
   const contextKey = localAgentInventoryContextKey(context, includeDisabled)
   const publishedContextKey = localAgentInventoryContextKey(context)
   const refreshContextKeys = new Set([contextKey, publishedContextKey])

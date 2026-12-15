@@ -37,7 +37,6 @@ import {
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { resolveConfiguredWorkerAgent } from '../../orchestration/workers/launch/configured-worker-agent-selector'
 import { resolveAgentLaunchRuntime } from '../launch/agent-launch-scope-runtime'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { resolveAgentStartupPlanInputs } from '../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
 import { resolveOpenCodeModelLaunchRoute } from '../../../opencode/model-launch/opencode-model-startup-plan'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
@@ -191,17 +190,12 @@ export abstract class OrcaRuntimeWithGetTerminalInteractiveWait extends OrcaRunt
     }
     let connectionId: string | null | undefined
     let launchToken: string | null | undefined
-    let wslDistro: string | undefined
     let pty: RuntimePtyWorktreeRecord | undefined
     try {
       const ptyId = this.getTerminalAgentStatusPtyId(handle)
       pty = this.ptysById.get(ptyId)
       connectionId = pty?.connectionId ?? null
       launchToken = pty?.launchToken ?? null
-      // A WSL pane's PTY is local, so its hook events only match once the distro is supplied.
-      wslDistro = pty?.connectionId
-        ? undefined
-        : (this.wslDistroByPtyId.get(ptyId) ?? pty?.wslDistro ?? undefined)
     } catch {
       // Exact worker validation rejects this in production; test/legacy providers may not expose PTY metadata.
     }
@@ -210,7 +204,6 @@ export abstract class OrcaRuntimeWithGetTerminalInteractiveWait extends OrcaRunt
       processIncarnation,
       connectionId,
       launchToken,
-      wslDistro,
       observedAfter,
       statuses: this.publicPaneStatusFn?.(paneKey) ?? []
     })
@@ -286,11 +279,7 @@ export abstract class OrcaRuntimeWithGetTerminalInteractiveWait extends OrcaRunt
     } catch {
       return false
     }
-    if (
-      !target.model.trim() ||
-      launchRuntime.platform !== process.platform ||
-      parseWslUncPath(path)
-    ) {
+    if (!target.model.trim() || launchRuntime.platform !== process.platform) {
       return false
     }
     await resolveOpenCodeModelLaunchRoute({

@@ -108,15 +108,13 @@ export async function coldRestoreInfoFromIncrementalLog(opts: {
   meta: SessionMeta
   checkpoint: TerminalCheckpointFile | null
   log: TerminalHistoryLogContents
-  wslDistro?: string
   continueLogReplay?: IncrementalLogReplayContinuation
 }): Promise<IncrementalLogRestore> {
-  const { meta, checkpoint, log, wslDistro, continueLogReplay } = opts
+  const { meta, checkpoint, log, continueLogReplay } = opts
   const emulator = new DurableHistoryReplayEmulator({
     cols: checkpoint?.cols ?? meta.cols,
     rows: checkpoint?.rows ?? meta.rows,
     scrollback: DAEMON_RESTORE_SCROLLBACK_ROWS,
-    wslDistro,
     windowsPty: historyReplayWindowsPty(meta.resizeModel)
   })
   const replay = new ColdRestoreReplayWriter(emulator)

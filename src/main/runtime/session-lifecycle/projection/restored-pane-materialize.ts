@@ -201,21 +201,13 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
     })
   }
 
-  /** The user's Start on panes main held for a stopped WSL distro: each starts as the user's act. */
-  async startWslHeldTerminalPanes(panes: readonly RestoredPane[]): Promise<{ started: boolean }> {
-    const results = await Promise.allSettled(
-      panes.map((pane) => this.ensureRestoredPaneStarted(pane, { wslUserAct: true }))
-    )
-    return { started: results.every((result) => result.status === 'fulfilled' && result.value) }
-  }
-
   /** Starts a pending terminal row in its own pane, resuming the agent the host recorded there. */
   protected async materializePendingMobileSessionTerminal(
     worktreeId: string,
     tab: RuntimeMobileSessionTerminalTab,
     trigger: RestoredPaneTrigger & { sessionId?: string; presentation?: 'background' }
   ): Promise<RuntimeMobileSessionCreateTerminalResult> {
-    const { automatic = false, targetsHost = false, sessionId, wslUserAct, resumeHint } = trigger
+    const { automatic = false, targetsHost = false, sessionId, resumeHint } = trigger
     // Recover undelivered startup commands (#7587) or recorded agent sessions (#27147, #27777); live-session attach skips startup commands, preventing double launches.
     const resumeStartup = await this.resolvePaneOwnedResumeStartup(worktreeId, tab, resumeHint)
     // After a claimed-record resume starts, mark that record live.
@@ -232,8 +224,7 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
       try {
         workspace = await this.resolveTerminalWorkspaceLaunchScope(
           `id:${holderOfTabList(worktreeId).home}`,
-          undefined,
-          { wslUserAct: wslUserAct === true }
+          undefined
         )
         agentStartup = await this.resolveMobileSessionTerminalCommand(workspace, {
           agent: tab.launchAgent
@@ -276,7 +267,6 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
             : {}),
           launchRuntime: agentStartup.launchRuntime,
           targetGroupId: trigger.targetGroupId,
-          ...(wslUserAct ? { wslUserAct } : {}),
           onPtySpawnDispatched: () => {
             dispatched = true
           },

@@ -84,7 +84,7 @@ export function useDetectedAgents(
   const completeLocalContextKey = useAppStateValue((s) =>
     targetKind === 'local' && includeDisabled
       ? localAgentInventoryContextKey(
-          getLocalAgentPreflightContext(s, undefined, undefined, localWorktreeId),
+          getLocalAgentPreflightContext(s, undefined, localWorktreeId),
           true
         )
       : undefined

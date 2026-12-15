@@ -7,18 +7,10 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: ['desktop.openWindowInBackground', 'desktop.openMobilePairing'] }
   ),
   prefixRpcMethodGroup(
-    ['agentHooks.'],
-    async () => (await import('./agent-hooks/agent-hooks')).AGENT_HOOK_METHODS
-  ),
-  prefixRpcMethodGroup(
     [],
     async () => (await import('./host-management/host-capabilities')).HOST_CAPABILITY_METHODS,
     {
-      exactNames: [
-        'host.platform',
-        'host.pwsh.isAvailable',
-        'host.gitBash.isAvailable'
-      ]
+      exactNames: ['host.platform', 'host.pwsh.isAvailable', 'host.gitBash.isAvailable']
     }
   ),
   prefixRpcMethodGroup(

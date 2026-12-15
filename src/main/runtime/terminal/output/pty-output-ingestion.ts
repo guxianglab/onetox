@@ -65,8 +65,6 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
         | 'title'
         | 'connectionId'
         | 'runtimeSessionOwned'
-        | 'isWsl'
-        | 'wslDistro'
         | 'incarnationId'
         | 'agentSessionOwners'
       > & { preview: string }

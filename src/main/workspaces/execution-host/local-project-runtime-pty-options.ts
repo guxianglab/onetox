@@ -8,7 +8,7 @@ import { resolveCachedWindowsTerminalShell } from '../../pty/shell-startup/git-b
 import { resolveManagedSshHostLoginShell } from '../../pty/shell-startup/managed-ssh-host-login-shell'
 
 export type LocalPtySettings = Partial<
-  Pick<GlobalSettings, 'terminalWindowsShell' | 'terminalWindowsWslDistro' | 'terminalDefaultShell'>
+  Pick<GlobalSettings, 'terminalWindowsShell' | 'terminalDefaultShell'>
 >
 
 /** Throws for a Windows runtime that needs repair. */
@@ -20,8 +20,7 @@ export function resolveLocalPtyOptions(
 ): LocalWindowsTerminalRuntimeOptions {
   if (process.platform !== 'win32') {
     return {
-      shellOverride: requestedShellOverride ?? (settings?.terminalDefaultShell || undefined),
-      terminalWindowsWslDistro: null
+      shellOverride: requestedShellOverride ?? (settings?.terminalDefaultShell || undefined)
     }
   }
   const resolved = resolveLocalWindowsTerminalRuntimeOptions({

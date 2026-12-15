@@ -227,9 +227,6 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
         // Provider reattachment still needs this runtime's handle and workspace binding.
         if (!result.stablePaneOwner) {
           this.registerPreAllocatedHandleForPty(result.id, preAllocatedHandle)
-          if (result.wslDistro) {
-            this.preparePtyExecutionContext(result.id, result.wslDistro)
-          }
           this.registerPty(result.id, list, workspace.connectionId, {
             tabId,
             leafId,

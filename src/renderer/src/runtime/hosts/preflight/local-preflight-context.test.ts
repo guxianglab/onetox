@@ -44,7 +44,7 @@ it('applies the global default to a local folder workspace that spans several re
     })
   }
 
-  expect(getLocalProjectExecutionRuntimeContext(state, worktreeId, 'win32', {})).toMatchObject({
+  expect(getLocalProjectExecutionRuntimeContext(state, worktreeId, 'win32')).toMatchObject({
     status: 'resolved',
     runtime: { kind: 'windows-host', reason: 'global-default' }
   })
@@ -71,13 +71,12 @@ it('leaves a folder that is not a resolved local folder unresolved, whatever rep
   const key = folderWorkspaceKey(sshFolder.id)
 
   // Retained tab strips pass no folder catalog at all.
-  expect(getLocalProjectExecutionRuntimeContext(state, key, 'win32', {})).toBeUndefined()
+  expect(getLocalProjectExecutionRuntimeContext(state, key, 'win32')).toBeUndefined()
   expect(
     getLocalProjectExecutionRuntimeContext(
       { ...state, folderWorkspaces: [sshFolder], projectGroups: [group] },
       key,
-      'win32',
-      {}
+      'win32'
     )
   ).toBeUndefined()
 })

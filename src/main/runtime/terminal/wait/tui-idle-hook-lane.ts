@@ -45,7 +45,6 @@ export type TuiIdleHookTurnRead = {
   paneKeys: Iterable<string>
   hookRows: readonly AgentStatusIpcPayload[]
   connectionId?: string | null
-  wslDistro?: string | null
   launchToken?: string | null
   titleObservedAtEpochMs?: number | null
   hasExplicitIdleTitle?: boolean

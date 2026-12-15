@@ -42,8 +42,7 @@ type ApprovedSetupRuntime = {
 export async function runApprovedCreatedWorktreeSetup(
   runtime: ApprovedSetupRuntime,
   worktreeSelector: string,
-  approvedSetupHash: string,
-  options: { wslUserAct?: true } = {}
+  approvedSetupHash: string
 ): Promise<RunApprovedWorktreeSetupResult> {
   const worktree = await runtime.showManagedWorktree(worktreeSelector, undefined, {
     matchFolders: true
@@ -91,8 +90,7 @@ export async function runApprovedCreatedWorktreeSetup(
     setupCommandPlatform: getSetupRunnerCommandPlatformForPath(
       setup?.runnerScriptPath ?? '',
       process.platform === 'win32' ? 'windows' : 'posix'
-    ),
-    ...options
+    )
   })
   if (provisioned.failed) {
     // An error reaches every client's existing failure handling; a new status would be ignored by older ones.

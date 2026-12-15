@@ -2,8 +2,6 @@ import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/ex
 
 type LocalPreflightContextKeyInput =
   | {
-      wslDistro?: string | null
-      wslDefault?: boolean
       runtimeContextKey?: string
       projectRuntime?: ProjectExecutionRuntimeResolution
     }
@@ -13,13 +11,7 @@ export function localPreflightContextKey(context: LocalPreflightContextKeyInput)
   if (context?.projectRuntime) {
     return context.projectRuntime.runtime.cacheKey
   }
-  if (context?.runtimeContextKey) {
-    return context.runtimeContextKey
-  }
-  if (context?.wslDistro) {
-    return `wsl:${context.wslDistro}`
-  }
-  return context?.wslDefault ? 'wsl:default' : 'host'
+  return context?.runtimeContextKey ?? 'host'
 }
 
 const ALL_AGENTS_SUFFIX = '\u0000all-agents'

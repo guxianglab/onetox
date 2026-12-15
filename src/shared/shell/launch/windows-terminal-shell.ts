@@ -5,7 +5,6 @@ export const WINDOWS_GIT_BASH_SHELL = 'git-bash'
 export const BUILT_IN_WINDOWS_TERMINAL_SHELLS = [
   'powershell.exe',
   'cmd.exe',
-  'wsl.exe',
   WINDOWS_GIT_BASH_SHELL
 ] as const
 

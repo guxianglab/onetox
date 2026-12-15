@@ -17,10 +17,6 @@ export function bindPaneProjectRuntime(session: ConnectPanePtySession): void {
           session.state,
           session.deps.worktreeId,
           undefined,
-          {
-            wslAvailable: session.localWindowsTerminalCapabilities?.wslAvailable,
-            availableWslDistros: session.localWindowsTerminalCapabilities?.wslDistros ?? null
-          },
           session.ownerContext.projectRuntimeTarget
         )
       : undefined

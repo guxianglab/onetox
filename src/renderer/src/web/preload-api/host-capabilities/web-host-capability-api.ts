@@ -38,15 +38,11 @@ export function createPreflightApi(): NonNullable<Partial<PreloadApi>['preflight
     pathFailureReason: 'spawn_error'
   }
   type WindowsTerminalCapabilityBridgeResult = {
-    wslAvailable: boolean
-    wslDistros: string[]
     pwshAvailable: boolean
     gitBashAvailable: boolean
     hostPlatform: NodeJS.Platform | null
   }
   const fallbackWindowsTerminalCapabilities = {
-    wslAvailable: false,
-    wslDistros: [],
     pwshAvailable: false,
     gitBashAvailable: false,
     hostPlatform: null

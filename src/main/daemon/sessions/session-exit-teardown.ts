@@ -91,7 +91,6 @@ export async function exportSessionHandoverRecord(
     readonly incarnationId: string
     readonly terminalHandle: string | null
     readonly launchAgent: TuiAgent | null
-    readonly wslDistro: string | null
     readonly ownerBackend?: PtyOwnerBackend
   },
   meta: RustPtySubprocessMeta | undefined,
@@ -115,7 +114,6 @@ export async function exportSessionHandoverRecord(
         incarnationId: session.incarnationId,
         terminalHandle: session.terminalHandle,
         launchAgent: session.launchAgent,
-        wslDistro: session.wslDistro,
         ownerBackend: session.ownerBackend,
         appliedSize: outputPlane.getAppliedSize(),
         output,

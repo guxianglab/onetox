@@ -18,10 +18,7 @@ import type {
   CodexHomePtySpawnedLifecycleArgs,
   CodexPaneHomeRoute
 } from '../host-env/types'
-import {
-  codexReattachedHomeRouteField,
-  shouldSkipCodexHomeEnvForWindowsShell
-} from '../host-env/codex-home'
+import { codexReattachedHomeRouteField } from '../host-env/codex-home'
 import { commitAttachedPtySize } from '../delivery/attached-pty-size'
 import { seedTerminalRestoreRecordsFromSpawnResult } from '../pane/agent-session-owners'
 import {
@@ -186,8 +183,7 @@ export async function commitPtySpawn(input: PtySpawnCommitInput): Promise<PtySpa
             ...(registration.freshSpawn ? { freshSpawn: true as const } : {}),
             ...reattachLaunchBinding(result)
           }
-        : undefined,
-      shouldSkipCodexHomeEnvForWindowsShell(registration.shellOverride, state.cwd)
+        : undefined
     )
     if (rejectedRegistration) {
       let terminalStartFailure

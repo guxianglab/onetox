@@ -39,7 +39,6 @@ export type DaemonPtySpawnContext = {
   attachOnly: boolean
   emulateLegacyAttachOnly: boolean
   sessionId: string
-  wslDistro: string | undefined
   restoreInfo: ColdRestoreInfo | null
   restoreSkippedForLiveSession: boolean
   effectiveCwd: string | undefined
@@ -170,9 +169,6 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
         ...(context.attachOnly && !context.emulateLegacyAttachOnly ? { attachOnly: true } : {}),
         shellOverride: shellRequest?.shellOverride,
         terminalShellArgs: context.attachOnly ? undefined : opts.terminalShellArgs,
-        terminalWindowsWslDistro: context.attachOnly
-          ? undefined
-          : (context.wslDistro ?? opts.terminalWindowsWslDistro),
         terminalWindowsPowerShellImplementation:
           shellRequest?.terminalWindowsPowerShellImplementation,
         shellReadySupported: context.attachOnly ? false : context.shellReadySupported,
@@ -273,19 +269,5 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
     return historySeedUnavailable && result.historySeeded === undefined
       ? { ...result, historySeeded: false }
       : result
-  }
-
-  /** Records a spawn result's WSL distro, or clears it when `clear`. */
-  protected noteSpawnWslDistro(
-    sessionId: string,
-    wslDistro: string | undefined,
-    clear: boolean,
-    _incarnationId?: string
-  ): void {
-    if (wslDistro) {
-      this.wslDistrosBySessionId.set(sessionId, wslDistro)
-    } else if (clear) {
-      this.wslDistrosBySessionId.delete(sessionId)
-    }
   }
 }

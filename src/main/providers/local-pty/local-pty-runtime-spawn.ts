@@ -1,5 +1,4 @@
 import { dropInheritedNiceBoost } from '@orca/process-host/native-process-spawn'
-import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
@@ -53,7 +52,6 @@ async function spawnWithRustHost(
   signal?.throwIfAborted()
   const launchOne = async (file: string, args: string[], spawnCwd: string): Promise<pty.IPty> => {
     signal?.throwIfAborted()
-    assertWslDistroAllowed(file, args)
     const spawned = await rustHost.spawnPty(file, args, {
       name: params.termName ?? env.TERM ?? 'xterm-256color',
       cols,
@@ -165,7 +163,6 @@ export async function loadLocalPtyRuntimeSpawn(): Promise<LocalPtySpawn> {
     throw error
   })
   const ptySpawn: typeof pty.spawn = (file, args, options) => {
-    assertWslDistroAllowed(file, args)
     const spawned = nodePty.spawn(file, args, options)
     // Linux-only; see native-pty-spawn.ts (#51055).
     if (process.platform === 'linux') {

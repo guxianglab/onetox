@@ -271,7 +271,6 @@ export async function importTerminalHostHandover(
         rows: record.rows,
         ...(record.terminalHandle ? { terminalHandle: record.terminalHandle } : {}),
         ...(record.launchAgent ? { launchAgent: record.launchAgent } : {}),
-        ...(record.wslDistro ? { wslDistro: record.wslDistro } : {}),
         uncHost: record.rustPty.shellCwd ? extractUncShareHost(record.rustPty.shellCwd) : undefined,
         ...(record.ownerBackend ? { ownerBackend: record.ownerBackend } : {}),
         subprocess,

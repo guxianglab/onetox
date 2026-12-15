@@ -38,13 +38,13 @@ import type { TerminalHostSessionCreateDependencies } from './terminal-host-sess
 export async function spawnAndPublishSession(
   opts: InternalCreateOrAttachOptions,
   deps: TerminalHostSessionCreateDependencies,
-  ctx: { size: { cols: number; rows: number }; wslDistro: string | undefined },
+  ctx: { size: { cols: number; rows: number } },
   onPublished: (sessionId: string, isAlive: boolean) => void
 ): Promise<CreateOrAttachResult> {
-  const { size, wslDistro } = ctx
+  const { size } = ctx
   // Only macOS needs the TCC probe; other hosts must not pin extra filesystem workers.
   const cwdReadableByDaemon =
-    process.platform === 'darwin' && opts.cwd && !wslDistro
+    process.platform === 'darwin' && opts.cwd
       ? await isCwdReadableByThisProcess(opts.cwd, opts)
       : null
   deps.assertCreateAllowed()
@@ -70,7 +70,6 @@ export async function spawnAndPublishSession(
       ...(opts.launchAgent ? { launchAgent: opts.launchAgent } : {}),
       shellOverride: opts.shellOverride,
       terminalShellArgs: opts.terminalShellArgs,
-      terminalWindowsWslDistro: opts.terminalWindowsWslDistro,
       terminalWindowsPowerShellImplementation: opts.terminalWindowsPowerShellImplementation,
       isCanceled: opts.isCanceled,
       assertCreateAllowed: deps.assertCreateAllowed,
@@ -101,7 +100,7 @@ export async function spawnAndPublishSession(
   const shellReadySupported =
     (opts.shellReadySupported ?? false) &&
     (subprocess.shellPath === undefined || ptyLaunchSupportsStartupBarrier(subprocess.shellPath))
-  // A wsl.exe guest may be sh/dash, whose reader prints bracketed-paste markers literally.
+  // Some guests may be sh/dash, whose reader prints bracketed-paste markers literally.
   const bracketedPasteSafe =
     shellReadySupported &&
     (subprocess.shellPath === undefined || shellPathSupportsPtyStartupBarrier(subprocess.shellPath))
@@ -114,15 +113,13 @@ export async function spawnAndPublishSession(
     subprocess,
     ownerBackend: resolvePtyOwnerBackend({
       platform: process.platform,
-      shellPath: subprocess.shellPath,
-      wslDistro
+      shellPath: subprocess.shellPath
     }),
     shellReadySupported,
     scrollback: resolveDaemonSessionScrollbackRows(),
     historySeedChunks: opts.historySeedChunks,
     historySeedAfterContent: opts.historySeedAfterContent,
     ...(opts.startupIngress ? { startupIngress: opts.startupIngress } : {}),
-    wslDistro,
     uncHost: opts.cwd ? extractUncShareHost(opts.cwd) : undefined,
     onExit: createSessionExitHandler(
       deps.onSessionExit,

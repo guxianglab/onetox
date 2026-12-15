@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useActiveSkillDiscoveryRuntimeTarget } from '../discovery/use-active-skill-discovery-runtime-target'
-import { useWindowsTerminalCapabilities } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
-import { servingExecutionHostId } from '@/lib/skills/runtime/bundled-skill-target'
 import {
   resolveProjectSkillRuntime,
   type ProjectSkillRuntime
 } from '@/lib/skills/runtime/project-skill-runtime-resolution'
+import { servingExecutionHostId } from '@/lib/skills/runtime/bundled-skill-target'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import { useAppStore } from '@/store/index'
 import { getPairedWebClientEnvironmentId } from '@/app-shell/platform/paired-web-client-host'
@@ -40,7 +39,6 @@ export function useActiveProjectSkillRuntime(hostId?: ExecutionHostId): ProjectS
     servingExecutionHostId(getResolvedExecutionHostIdForWorktree(state, state.activeWorktreeId))
   )
   const currentPlatform = getCurrentPlatform()
-  const windowsCapabilities = useWindowsTerminalCapabilities(currentPlatform === 'win32')
   const runtimeTarget = useActiveSkillDiscoveryRuntimeTarget()
   const webClientEnvironmentId = useAppStore(getPairedWebClientEnvironmentId)
 
@@ -50,10 +48,6 @@ export function useActiveProjectSkillRuntime(hostId?: ExecutionHostId): ProjectS
       activeWorkspaceHostId,
       runtimeTarget,
       currentPlatform,
-      wslContext: {
-        wslAvailable: windowsCapabilities.isLoading ? undefined : windowsCapabilities.wslAvailable,
-        availableWslDistros: windowsCapabilities.isLoading ? null : windowsCapabilities.wslDistros
-      },
       hostId,
       webClientEnvironmentId
     }
@@ -64,8 +58,7 @@ export function useActiveProjectSkillRuntime(hostId?: ExecutionHostId): ProjectS
     hostId,
     runtimeState,
     runtimeTarget,
-    webClientEnvironmentId,
-    windowsCapabilities
+    webClientEnvironmentId
   ])
 
   // Keep content-equal runtime identity; update React state during render so discarded renders cannot leak ref writes.

@@ -131,7 +131,6 @@ export class DaemonTerminalAdmission {
         ...(isTuiAgent(payload.launchAgent) ? { launchAgent: payload.launchAgent } : {}),
         shellOverride: payload.shellOverride,
         terminalShellArgs: payload.terminalShellArgs,
-        terminalWindowsWslDistro: payload.terminalWindowsWslDistro,
         terminalWindowsPowerShellImplementation: payload.terminalWindowsPowerShellImplementation,
         shellReadySupported: payload.shellReadySupported,
         historySeedChunks,
@@ -195,7 +194,6 @@ export class DaemonTerminalAdmission {
       incarnationId: result.incarnationId,
       ...(result.launchAgent ? { launchAgent: result.launchAgent } : {}),
       ...(result.launchNote !== undefined ? { launchNote: result.launchNote } : {}),
-      wslDistro: result.wslDistro,
       ...(result.historySeeded !== undefined ? { historySeeded: result.historySeeded } : {}),
       ...(result.historySeedShellPosition
         ? { historySeedShellPosition: result.historySeedShellPosition }

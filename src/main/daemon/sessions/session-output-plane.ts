@@ -35,7 +35,6 @@ export type SessionOutputPlaneOptions = {
   cols: number
   rows: number
   scrollback?: number | undefined
-  wslDistro?: string | undefined
   uncHost?: string | null | undefined
   historySeedChunks?: readonly string[] | undefined
   historySeedAfterContent?: true | undefined
@@ -65,7 +64,6 @@ export class SessionOutputPlane {
     const size = normalizePtySize(opts.cols, opts.rows)
     const recreateOptions = {
       scrollback: opts.scrollback,
-      wslDistro: opts.wslDistro,
       uncHost: opts.uncHost,
       ...(opts.windowsPty ? { windowsPty: opts.windowsPty } : {})
     }

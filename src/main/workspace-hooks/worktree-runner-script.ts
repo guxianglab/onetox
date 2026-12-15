@@ -162,9 +162,8 @@ export function resolveSetupRunnerShell(
     typeof terminalWindowsShell === 'string' && terminalWindowsShell.trim()
       ? terminalWindowsShell.trim()
       : 'powershell.exe'
-  const shellBasename = configuredShell.replaceAll('\\', '/').split('/').pop()?.toLowerCase()
   const family = resolveWindowsShellStartupFamily(configuredShell)
-  if (family === 'posix' && shellBasename !== 'wsl.exe' && shellBasename !== 'wsl') {
+  if (family === 'posix') {
     // Match PTY Git Bash resolution; other bash flavors do not use the runner's MSYS /c/... paths.
     const resolveGitBashShellPath =
       options.resolveGitBashShellPath ??
@@ -175,6 +174,6 @@ export function resolveSetupRunnerShell(
     }
   }
 
-  // PowerShell and WSL-as-terminal can invoke existing Windows cmd scripts without changing their syntax.
+  // PowerShell can invoke existing Windows cmd scripts without changing their syntax.
   return { family: 'cmd' }
 }

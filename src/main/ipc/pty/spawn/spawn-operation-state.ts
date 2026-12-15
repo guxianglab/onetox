@@ -28,7 +28,6 @@ export type PtySpawnOperationState = Pick<
   | 'releaseWorktreeSpawn'
   | 'effectiveSessionAppId'
   | 'isDaemonHostSpawn'
-  | 'expectedWslDistro'
   | 'isClaudeLaunch'
   | 'provisionalPtySize'
   | 'ownsNewIncarnation'

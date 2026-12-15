@@ -8,7 +8,6 @@ import {
   getGlobalWindowsExecutionRuntimeContext,
   getLocalProjectExecutionRuntimeContext
 } from '@/runtime/hosts/preflight/local-preflight-context'
-import type { LocalProjectRuntimeWslContext } from '@/runtime/hosts/preflight/local-preflight-context-cache'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import {
   getProjectAgentSkillRuntime,
@@ -45,7 +44,6 @@ type ProjectSkillRuntimeInput = {
   /** The focused runtime owner; null while unresolved. */
   runtimeTarget: RuntimeClientTarget | null
   currentPlatform: NodeJS.Platform
-  wslContext: LocalProjectRuntimeWslContext
   /** A host the caller picked; the active workspace counts only when it lives there. */
   hostId?: ExecutionHostId
   /** On a paired web client, the server its `local` host is. */
@@ -85,7 +83,7 @@ function activeProjectIsElsewhere(
 }
 
 export function resolveProjectSkillRuntime(input: ProjectSkillRuntimeInput): ProjectSkillRuntime {
-  const { activeWorkspaceHostId, currentPlatform, wslContext, hostId } = input
+  const { activeWorkspaceHostId, currentPlatform, hostId } = input
   const runtimeTarget =
     hostId === undefined
       ? input.runtimeTarget
@@ -102,8 +100,8 @@ export function resolveProjectSkillRuntime(input: ProjectSkillRuntimeInput): Pro
     ownerRuntimeTarget?.kind === 'local' &&
     (!state.activeWorktreeId || activeWorkspaceHostId === LOCAL_EXECUTION_HOST_ID)
   const projectRuntime = localAuthority
-    ? (getLocalProjectExecutionRuntimeContext(state, undefined, currentPlatform, wslContext) ??
-      getGlobalWindowsExecutionRuntimeContext(state, undefined, currentPlatform, wslContext))
+    ? (getLocalProjectExecutionRuntimeContext(state, undefined, currentPlatform) ??
+      getGlobalWindowsExecutionRuntimeContext(state, undefined, currentPlatform))
     : undefined
   const bundledSkillTarget = resolveBundledSkillTarget(
     ownerRuntimeTarget,

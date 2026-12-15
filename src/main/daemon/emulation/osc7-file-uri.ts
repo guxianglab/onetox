@@ -1,4 +1,4 @@
-import { parseWslUncPath, toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
+import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { extractUncShareHost, isSameUncHost } from '../../../shared/file-access/unc-host'
 import { escapeLiteralPercent } from '../../../shared/file-links/file-uri-path'
 import { hasNulCharacter } from '../../../shared/terminal/output/osc7-path-text'
@@ -11,7 +11,6 @@ export type ParsedFileUriPath = {
 export type ParseFileUriPathOptions = {
   pathFlavor?: 'posix' | 'win32'
   remotePosixAuthority?: boolean
-  wslDistro?: string
   uncHost?: string | null
 }
 
@@ -63,9 +62,6 @@ export function parseFileUriPathParts(
       return null
     }
     const hostname = url.hostname.toLowerCase()
-    if (options.wslDistro) {
-      return { path: toWindowsWslPath(decodedPath, options.wslDistro), hostname }
-    }
     const pathFlavor = options.pathFlavor ?? (process.platform === 'win32' ? 'win32' : 'posix')
     if (pathFlavor !== 'win32') {
       return { path: decodedPath, hostname }

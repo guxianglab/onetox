@@ -72,9 +72,6 @@ export abstract class OrcaRuntimeWithCreateTerminalSideEffectCommandCodeDetector
       ? parseFileUriPathParts(uri, {
           pathFlavor,
           remotePosixAuthority: !!pty?.connectionId && pathFlavor !== 'win32',
-          wslDistro: pty?.connectionId
-            ? undefined
-            : (this.wslDistroByPtyId.get(ptyId) ?? pty?.wslDistro ?? undefined),
           uncHost: worktreePath ? extractUncShareHost(worktreePath) : undefined
         })
       : null

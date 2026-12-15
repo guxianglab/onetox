@@ -321,10 +321,6 @@ export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce exten
     scope?: TerminalWorkspaceLaunchScope
   ) {
     const store = this.requireStore()
-    return resolveStartupAgentLaunchRuntime(
-      store,
-      scope ?? newWorktreeLaunchScope(repo, store.getSettings()),
-      agent
-    )
+    return resolveStartupAgentLaunchRuntime(store, scope ?? newWorktreeLaunchScope(repo), agent)
   }
 }

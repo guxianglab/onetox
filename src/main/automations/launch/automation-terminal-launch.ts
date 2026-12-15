@@ -148,8 +148,6 @@ export async function launchAutomationTerminalAgent(
             title: run.title,
             suppressStartupUpdatePrompt: true,
             ...automationTerminalLaunchInputs(automation),
-            // Run now is the user's act and may start a stopped WSL distro; a scheduled run never does.
-            ...(run.trigger === 'scheduled' ? {} : { wslUserAct: true as const }),
             surfaceOwner: false,
             signal: gate.signal,
             onStartupPromptCarry: (carried) => {

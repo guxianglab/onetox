@@ -133,15 +133,10 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
     const chooseFresh = await prepareSavedPtyResume(ctx, facts)
     await executePtySpawn(ctx, facts, chooseFresh)
     if (!ctx.resumeAdmission) {
-      ctx.resumeAdmission = await admitColdRestoreReattach(
-        runtime,
-        ctx.result,
-        {
-          paneKey: facts.savedResumePaneKey ?? null,
-          saved: savedResumeRecord(ctx.deps.store, facts.savedResumePaneKey ?? null)
-        },
-        ctx.expectedWslDistro
-      )
+      ctx.resumeAdmission = await admitColdRestoreReattach(runtime, ctx.result, {
+        paneKey: facts.savedResumePaneKey ?? null,
+        saved: savedResumeRecord(ctx.deps.store, facts.savedResumePaneKey ?? null)
+      })
       await captureSavedResumeCleanup(
         runtime,
         ctx.deps.store,

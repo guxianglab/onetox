@@ -25,10 +25,7 @@ export abstract class OrcaRuntimeWithStructuredSessionCliWriterHost extends Orca
     if (pane.ptyId !== pty.ptyId || pty.worktreeId !== source.workspaceId) {
       return 'unknown'
     }
-    return pty.connectionId ||
-      pty.isWsl ||
-      pty.wslDistro ||
-      pane.executionHostId !== LOCAL_EXECUTION_HOST_ID
+    return pty.connectionId || pane.executionHostId !== LOCAL_EXECUTION_HOST_ID
       ? 'unsupported'
       : 'native-local'
   }

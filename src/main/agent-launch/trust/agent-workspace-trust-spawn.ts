@@ -87,7 +87,6 @@ export function applyAgentWorkspaceTrustToSpawn(
   }
   return applyAgentWorkspaceTrust(preset, workspacePath, {
     env: args.env,
-    wslDistro: args.wslDistro,
     connectionId: args.connectionId
   }).then((fields) => {
     if (fields.agentWorkspaceTrust) {

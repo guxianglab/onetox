@@ -146,8 +146,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   terminalDefaultShell?: string
   /** Optional argv passed to the configured Unix shell for ordinary interactive panes. */
   terminalDefaultShellArgs?: string[]
-  /** Pins the WSL distro for terminals/agent scans instead of WSL's current global default. */
-  terminalWindowsWslDistro?: string | null
   /** Account/auth location; auto follows the global Windows runtime while host pins it. */
   localAccountRuntime: 'auto' | 'host'
   /** One-shot guard for migrating the legacy host default to auto. */

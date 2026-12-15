@@ -43,8 +43,6 @@ export const preflightApi = {
   detectRemoteWindowsTerminalCapabilities: (args: {
     connectionId: string
   }): Promise<{
-    wslAvailable: boolean
-    wslDistros: string[]
     pwshAvailable: boolean
     gitBashAvailable: boolean
     hostPlatform: NodeJS.Platform | null

@@ -5,7 +5,6 @@ import {
 } from '../../../../../../../shared/source-control/ai/generation/commit-message-host-key'
 import { runtimeTargetForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
-import { getWslDistroFromPath } from '@/runtime/hosts/preflight/local-preflight-context'
 import { discoverRuntimeCommitMessageModels } from '@/runtime/source-control/git/runtime-git-generation-client'
 import { getRuntimeGitScope } from '@/runtime/source-control/git/runtime-git-client-context'
 import type { RuntimeGitContext } from '@/runtime/source-control/git/runtime-git-client-context'
@@ -22,14 +21,13 @@ export type NativeChatModelDiscoveryContext = {
 export function resolveNativeChatModelDiscoveryHostKey(
   _state: unknown,
   _worktreeId: string | null,
-  worktreePath: string,
+  _worktreePath: string,
   scope: string | null | undefined
 ): string {
   if (scope !== null) {
     return getCommitMessageModelDiscoveryHostKeyForScope(scope)
   }
-  const wslDistro = getWslDistroFromPath(worktreePath)
-  return getCommitMessageModelDiscoveryHostKeyForLocalRuntime(wslDistro)
+  return getCommitMessageModelDiscoveryHostKeyForLocalRuntime()
 }
 
 export function resolveNativeChatModelDiscoveryContext(

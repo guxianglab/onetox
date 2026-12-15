@@ -34,8 +34,6 @@ export async function prepareRuntimePtySpawn(
       args.worktreeId,
       args.sessionId,
       localPtySpawnCwd(args),
-      // Main's background start must not stat a stopped distro's folder as a user act (E9).
-      args.wslUserAct !== true,
       args.connectionId
     )
     if (admission) {
@@ -94,7 +92,7 @@ export async function prepareRuntimePtySpawn(
   ctx.correctStartupCwd = target.correctStartupCwd
   ctx.terminalRuntimeOptions = target.terminalRuntimeOptions
   ctx.daemonShellOverride = ctx.terminalRuntimeOptions.shellOverride
-  ctx.expectedWslDistro = target.expectedWslDistro
+
   ctx.gitBashAvailable = target.gitBashAvailable
   ctx.codexSelectionTarget = target.codexSelectionTarget
   ctx.claudeAuth = null
@@ -144,7 +142,6 @@ export async function prepareRuntimePtySpawn(
     env: ctx.env,
     cwd: ctx.cwd,
     shellOverride: ctx.daemonShellOverride,
-    expectedWslDistro: ctx.expectedWslDistro,
     codexSelectionTarget: ctx.codexSelectionTarget,
     preAdopted: Boolean(ctx.preAdoptedStablePane),
     isDaemonHostSpawn: ctx.isDaemonHostSpawn,
@@ -153,7 +150,6 @@ export async function prepareRuntimePtySpawn(
     mintedSessionId: ctx.requestedSessionId === undefined,
     resumeOnSelectedAccount: false,
     emptySessionIdSkipsHostEnv: true,
-    wslPassiveRestore: args.wslUserAct !== true,
     requestedAgentTeamsPath: ctx.requestedAgentTeamsPath,
     provider: ctx.provider,
     deps: ctx.deps
@@ -172,7 +168,7 @@ export async function prepareRuntimePtySpawn(
   ctx.env = hostEnv.env
   ctx.selectedCodexHomePath = hostEnv.selectedCodexHomePath
   ctx.codexResumeHomeSelected = hostEnv.codexResumeHomeSelected
-  ctx.skipCodexHomeEnv = hostEnv.skipCodexHomeEnv
+
   ctx.stripInheritedOrcaCodexHome = hostEnv.stripInheritedOrcaCodexHome
 
   return null

@@ -56,7 +56,7 @@ export type RuntimePtySpawnState = {
   correctStartupCwd?: string
   provider: IPtyProvider
   isClaudeLaunch: boolean
-  terminalRuntimeOptions: { shellOverride?: string; terminalWindowsWslDistro?: string | null }
+  terminalRuntimeOptions: { shellOverride?: string }
   daemonShellOverride: string | undefined
   isDaemonHostSpawn: boolean
   callerRequestedSessionId: string | undefined
@@ -64,9 +64,7 @@ export type RuntimePtySpawnState = {
   sessionId: string | undefined
   effectiveSessionAppId: string | undefined
   ownsNewIncarnation: boolean
-  expectedWslDistro: string | null
   gitBashAvailable?: boolean
-  wslHoldReadAnchor: number | undefined
   /** The host's verdict on the spawn's resume; a refused one starts the pane's plain shell. */
   resumeAdmission: ResumeSpawnAdmission | null
   codexSelectionTarget: CodexAccountSelectionTarget
@@ -96,7 +94,7 @@ export type RuntimePtySpawnState = {
   codexResumeArgvDropped: boolean
   /** The dropped resume owes the user a notice: the pane runs a fresh session. */
   codexResumeUnavailable: boolean
-  skipCodexHomeEnv: boolean
+
   stripInheritedOrcaCodexHome: boolean
   spawnOptions: PtySpawnOptions
   provisionalPtySize: PtySpawnSizeSeed | undefined
@@ -149,8 +147,6 @@ export type RuntimePtySpawnArgs = {
   resumeProviderSession?: AgentProviderSessionMetadata
   /** `saved`: built from a pane's saved facts, which the host refuses for a chat's conversation. */
   resumeOrigin?: 'saved'
-  /** The user's own act (a CLI command, a paired client's create, a launch); without it a stopped WSL distro holds the start. */
-  wslUserAct?: true
   connectionId?: string | null
   worktreeId?: string
   preAllocatedHandle?: string
@@ -228,8 +224,6 @@ export function createRuntimePtySpawnState(
     sessionId: undefined,
     effectiveSessionAppId: undefined,
     ownsNewIncarnation: false,
-    expectedWslDistro: null,
-    wslHoldReadAnchor: undefined,
     resumeAdmission: null,
     codexSelectionTarget: { runtime: 'host' },
     antigravityAccountNotice: undefined,
@@ -244,7 +238,7 @@ export function createRuntimePtySpawnState(
     agentResumeUnavailable: false,
     codexResumeArgvDropped: false,
     codexResumeUnavailable: false,
-    skipCodexHomeEnv: false,
+
     stripInheritedOrcaCodexHome: false,
     spawnOptions: { cols: args.cols, rows: args.rows },
     provisionalPtySize: undefined,
@@ -266,9 +260,4 @@ export function createRuntimePtySpawnState(
     reportPtySpawnCommitted: () => {},
     preSpawnHiddenMarkId: null
   }
-}
-
-/** Default-deny (E9): a main-side start is background unless its caller names the user's act; an adopted pane starts nothing. */
-export function isRuntimeWslBackgroundStart(ctx: RuntimePtySpawnState): boolean {
-  return !ctx.preAdoptedStablePane && ctx.args.wslUserAct !== true
 }

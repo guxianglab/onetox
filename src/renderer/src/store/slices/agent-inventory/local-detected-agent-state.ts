@@ -74,7 +74,7 @@ export const createLocalDetectedAgentState: LocalDetectedAgentStateCreator = (se
         includeDisabled || nativeHost || worktreeId === FLOATING_TERMINAL_WORKTREE_ID
       const context = nativeHost
         ? undefined
-        : getLocalAgentPreflightContext(get(), undefined, undefined, worktreeId)
+        : getLocalAgentPreflightContext(get(), undefined, worktreeId)
       const contextKey = localAgentInventoryContextKey(context, includeDisabled)
       const existing = get().localDetectedAgentIdsByContext[contextKey]
       const inflightRefresh = lifecycle.refreshPromises.get(contextKey)

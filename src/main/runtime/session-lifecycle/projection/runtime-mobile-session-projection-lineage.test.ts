@@ -48,8 +48,6 @@ function workingTitlePty(titleAt: number): RuntimePtyWorktreeRecord {
     worktreeId: 'wt-1',
     connectionId: null,
     runtimeSessionOwned: false,
-    isWsl: null,
-    wslDistro: null,
     launchConfig: null,
     launchToken: null,
     launchIncarnationId: null,

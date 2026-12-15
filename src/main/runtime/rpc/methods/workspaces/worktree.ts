@@ -61,9 +61,7 @@ export const WORKTREE_METHODS = [
     ...notShared('workspace'),
     params: WorktreeRunApprovedSetup,
     handler: async (params, { runtime }) =>
-      runApprovedCreatedWorktreeSetup(runtime, params.worktree, params.approvedSetupHash, {
-        wslUserAct: true
-      })
+      runApprovedCreatedWorktreeSetup(runtime, params.worktree, params.approvedSetupHash)
   }),
   defineMethod({
     name: 'worktree.lineageList',

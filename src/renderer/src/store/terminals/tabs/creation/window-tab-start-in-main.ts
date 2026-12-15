@@ -11,7 +11,7 @@ import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pa
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import { isSupportedWindowsShellOverride } from '../../../../../../shared/shell/launch/windows-terminal-shell'
 import type { AppState } from '../../../types'
-import { getRemoteConnectionIdForWorktree, worktreeUsesWslPath } from './terminal-workspace-routing'
+import { getRemoteConnectionIdForWorktree } from './terminal-workspace-routing'
 import { askMainToStartPane, settlePaneStartOwner } from './pane-start-owner'
 import {
   handStartupToMain,
@@ -62,9 +62,8 @@ export function tabStartRunsInMain(
   }
   return (
     !tab.forceHostRuntime &&
-    // SSH and WSL starts keep the window's spawn and its prompts until L252.
+    // SSH starts keep the window's spawn and its prompts until L252.
     !getRemoteConnectionIdForWorktree(state, tab.worktreeId) &&
-    !worktreeUsesWslPath(state, tab.worktreeId) &&
     (tab.shellOverride === undefined || isSupportedWindowsShellOverride(tab.shellOverride)) &&
     !startupNeedsWindowSpawn(startup)
   )

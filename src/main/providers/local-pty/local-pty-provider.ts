@@ -28,7 +28,6 @@ import {
   advanceLoadGeneration,
   ptyProcesses,
   ptyIncarnations,
-  ptyWslDistroById,
   type DataCallback,
   type ExitCallback
 } from './local-pty-provider-state'
@@ -223,16 +222,6 @@ export class LocalPtyProvider implements IPtyProvider {
 
   async listProcesses(opts?: { ptyIds?: readonly string[] }): Promise<PtyProcessInfo[]> {
     return listLocalPtyProcesses(opts?.ptyIds)
-  }
-
-  hasProvenWslPty(id: string, expectedIncarnationId?: string): boolean {
-    const incarnation = ptyIncarnations.get(id)
-    return (
-      ptyProcesses.has(id) &&
-      incarnation !== undefined &&
-      (expectedIncarnationId === undefined || expectedIncarnationId === incarnation) &&
-      Boolean(ptyWslDistroById.get(id)?.trim())
-    )
   }
 
   getDefaultShell(): Promise<string> {

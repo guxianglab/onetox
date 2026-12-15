@@ -43,7 +43,6 @@ import {
   ptyTerminalHandle,
   ptyTerminationMode,
   ptyWorktreeId,
-  ptyWslDistroById,
   startupIngressByPty
 } from './local-pty-provider-state'
 import { createLocalPtyShellReadinessSession } from './local-pty-shell-readiness-session'
@@ -61,16 +60,12 @@ export function activateLocalPtySession(args: {
   env: Record<string, string>
   proc: pty.IPty
   reportsChildExitStatus: boolean
-  spawnedWslDistro: string | null | undefined
 }): PtySpawnResult {
-  const { id, incarnationId, spawn, getOptions, plan, env, proc, spawnedWslDistro } = args
+  const { id, incarnationId, spawn, getOptions, plan, env, proc } = args
   createPtyPhysicalExit(id)
   ptyReportsChildExitStatus.set(id, args.reportsChildExitStatus)
   ptyProcesses.set(id, proc)
   ptyInitialCwd.set(id, plan.cwd)
-  if (spawnedWslDistro !== undefined) {
-    ptyWslDistroById.set(id, spawnedWslDistro)
-  }
   // launchAgent survives command rewrites; recognition also catches typed agent commands.
   if (spawn.launchAgent || plan.startupAgentRecognition) {
     ptyAgentSessionIds.add(id)
@@ -116,8 +111,7 @@ export function activateLocalPtySession(args: {
   }
   const ownerBackend = resolvePtyOwnerBackend({
     platform: process.platform,
-    shellPath: plan.shellPath,
-    wslDistro: spawnedWslDistro
+    shellPath: plan.shellPath
   })
   const initialOutput =
     ownerBackend === 'windows-conpty' ? createGitBashConsoleCapacityDetector(4096) : null
@@ -253,7 +247,6 @@ export function activateLocalPtySession(args: {
     incarnationId,
     pid,
     startupCwdSource: 'request',
-    ...(exitedBeforeSpawnReply ? { exitedBeforeSpawnReply: true, exitCause } : {}),
-    ...(spawnedWslDistro !== undefined ? { wslDistro: spawnedWslDistro } : {})
+    ...(exitedBeforeSpawnReply ? { exitedBeforeSpawnReply: true, exitCause } : {})
   }
 }

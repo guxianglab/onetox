@@ -18,7 +18,6 @@ import type {
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { PtyControllerInventory } from '../lifecycle/runtime-pty-controller-contract'
 import { resolveTerminalSessionWorktreeId } from '../../workspaces/catalog/runtime-worktree-path-identity'
-import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { adoptRuntimeTerminalOrphansFromInventory } from './runtime-terminal-orphan-adoption'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { getLatestPtyTitle } from '../../workspaces/process-listing/runtime-worktree-status-projection'
@@ -67,23 +66,12 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
     }
     readSession()
     const runDurableMutation = store.runDurableMutation?.bind(store)
-    const worktreeConnectionId = workspace.connectionId
-    let worktreeWslDistro: string | null = null
-    if (!worktreeConnectionId && workspace.repo) {
-      try {
-        worktreeWslDistro =
-          getLocalProjectWorktreeGitOptions(this.requireStore(), workspace.repo).wslDistro ?? null
-      } catch {
-        throw new Error('terminal_orphan_owner_mismatch')
-      }
-    }
     return adoptRuntimeTerminalOrphansFromInventory({
       hostId: this.workspaceSessions.getHostId(workspace.id),
       request,
       workspace,
       inventory,
       repoId: getRepoIdFromWorktreeId(workspace.id),
-      worktreeWslDistro,
       ports: {
         readSession,
         getPty: (handle) => this.getLivePtyForHandle(handle)?.pty ?? null,

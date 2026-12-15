@@ -2,7 +2,6 @@ import { pendingChatAccountOwner } from '@/lib/workspace/ownership/visible-accou
 import { workspaceTabs } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
-import { getWslDistroFromPath } from '@/runtime/hosts/preflight/local-preflight-context'
 import { getHostSettingOverride } from '../../../../../../shared/execution-host/host-setting-overrides'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { physicalWorkspaceOf } from '../../../../../../shared/workspace/identity/person-workspace-key'
@@ -198,7 +197,7 @@ function createComposerMachineSelector(terminalBacked: boolean) {
   let machineInputs: unknown[] | undefined
   let machine: string | undefined
   return (state: AppState, context: ComposerWorkspaceContext): string | undefined => {
-    const { host, path } = context
+    const { host } = context
     const parsed = host ? parseExecutionHostId(host) : null
     if (runtimeSource !== state.runtimeEnvironments || environmentHost !== host) {
       runtimeSource = state.runtimeEnvironments
@@ -221,16 +220,13 @@ function createComposerMachineSelector(terminalBacked: boolean) {
         ? [
             state.projects,
             state.settings?.localWindowsRuntimeDefault,
-            state.settings?.terminalWindowsShell,
-            state.settings?.terminalWindowsWslDistro
+            state.settings?.terminalWindowsShell
           ]
         : [])
     ]
     if (!machineInputs || nextMachine.some((input, index) => input !== machineInputs?.[index])) {
       machineInputs = nextMachine
-      const distro = localRuntime ? getWslDistroFromPath(path) : null
       machine =
-        distro ??
         override ??
         (host === 'local'
           ? state.settings?.machineName

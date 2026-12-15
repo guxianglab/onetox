@@ -143,9 +143,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       throw new Error('runtime_unavailable')
     }
     // An explicit ensure is the caller's own act (automatic is refused above), as its spawn below.
-    const workspace = await this.resolveTerminalWorkspaceLaunchScope(request.worktree, undefined, {
-      wslUserAct: true
-    })
+    const workspace = await this.resolveTerminalWorkspaceLaunchScope(request.worktree)
     const namespace = this.getAgentSessionExecutionNamespace(workspace, request.agent)
     if (
       !namespace ||
@@ -201,8 +199,6 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
     }
     const terminal = await this.createTerminal(`id:${workspace.id}`, {
       ...(_caller.holder ? { holder: _caller.holder } : {}),
-      // Only the agent-session RPC reaches here: the caller's own act.
-      wslUserAct: true,
       command: startup.launchCommand,
       env: withAgentSessionAccountEnv(startup.env, request.accountEnv),
       launchConfig: startup.launchConfig,

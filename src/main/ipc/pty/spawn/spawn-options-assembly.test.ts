@@ -16,7 +16,6 @@ const assemble = (overrides: Partial<Parameters<typeof assemblePtySpawnLaunchOpt
     preAdoptedStablePane: false,
     isNewSession: true,
     codexRuntime: 'host',
-    expectedWslDistro: null,
     requestedAgentTeamsPath: undefined,
     selectedCodexHomePath: null,
     shellOverride: undefined,
@@ -151,16 +150,5 @@ describe('Windows missing Git Bash fallback during spawn preparation', () => {
     })
     expect(localHost.terminalRuntimeOptions.shellOverride).toBe('powershell.exe')
     expect(localHost.gitBashAvailable).toBe(false)
-
-    // Session-implied WSL routes also skip Git Bash fallback during options assembly.
-    const wslSessionAssembly = await assemble({
-      launchCommand: undefined,
-      codexRuntime: 'host',
-      expectedWslDistro: 'Ubuntu',
-      shellOverride: 'git-bash',
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: assemblePtySpawnLaunchOptions only reads terminalWindowsShell in this test.
-      getSettings: () => ({ terminalWindowsShell: 'git-bash' }) as never
-    })
-    expect(wslSessionAssembly.spawnOptions.shellOverride).toBe('git-bash')
   })
 })

@@ -7,7 +7,6 @@ const OSC_SCAN_TAIL_LIMIT = 4096
 export type TerminalOscCwdTitleScannerOptions = {
   pathFlavor?: 'posix' | 'win32'
   remotePosixAuthority?: boolean
-  wslDistro?: string
   uncHost?: string | null
 }
 
@@ -54,7 +53,6 @@ export class TerminalOscCwdTitleScanner {
       const parsed = parseFileUriPath(uri, {
         pathFlavor: this.parseOptions.pathFlavor,
         remotePosixAuthority: this.parseOptions.remotePosixAuthority,
-        wslDistro: this.parseOptions.wslDistro,
         uncHost: this.parseOptions.uncHost
       })
       if (parsed) {
