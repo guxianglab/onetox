@@ -1626,6 +1626,70 @@
         },
         "watches": "Merged pull requests and the docs in the repos you pick"
       },
+      "feedback": {
+        "does": "Groups feedback into themes with quotes and counts, and links existing Linear issues.",
+        "example1": "Top theme: pasting in the Windows terminal, 7 people, linked ORC-640.",
+        "example2": "New this week: 3 people asked to export a bot.",
+        "firstChat": "Groups the last month of feedback in the channels you pick into themes, with counts and quotes.",
+        "line": "Turns feedback into a weekly list of themes.",
+        "name": "Feedback digest",
+        "reports": "Here, Mondays at 9 AM",
+        "schedules": {
+          "weekly-themes": {
+            "what": "Themes of the week",
+            "when": "Mondays at 9 AM"
+          }
+        },
+        "watches": "Slack feedback channels"
+      },
+      "followup": {
+        "does": "Finds questions to you with no reply, and things you said you’d do.",
+        "example1": "You told a teammate “I’ll check tomorrow” in #design, 2 days ago.",
+        "example2": "ORC-881 has a question for you from yesterday.",
+        "firstChat": "Finds questions to you with no reply, and things you said you’d do, in Slack threads and issue comments.",
+        "line": "Reminds you of replies you still owe.",
+        "name": "Replies you owe",
+        "reports": "Here, daily at 4 PM",
+        "schedules": {
+          "daily-owed": {
+            "what": "What you still owe",
+            "when": "Daily at 4 PM"
+          }
+        },
+        "watches": "Slack threads and Linear comments"
+      },
+      "incident-notes": {
+        "does": "Keeps a timestamped timeline, then drafts a blameless write-up.",
+        "events": {
+          "incident-posted": {
+            "action": "Add it to the timeline",
+            "trigger": "When someone posts in an incident channel"
+          }
+        },
+        "example1": "14:02 alert fired; 14:09 rollback started; 14:21 errors back to normal.",
+        "example2": "Write-up draft ready.",
+        "firstChat": "Follows the incident channel you pick and its threads, keeps a timestamped timeline, and drafts a blameless write-up when it’s over.",
+        "line": "Keeps a timeline in an incident channel and drafts the write-up.",
+        "name": "Incident notes",
+        "reports": "Here, during and after an incident",
+        "watches": "The incident channel you pick, and its threads"
+      },
+      "issue-triage": {
+        "does": "Proposes labels and duplicates, and lists missing details, for each new issue.",
+        "events": {
+          "issue-opened": {
+            "action": "Propose labels and duplicates",
+            "trigger": "When an issue is opened"
+          }
+        },
+        "example1": "#2210: bug, windows, duplicate of #2188.",
+        "example2": "#2214 has no version or steps. Ask for them?",
+        "firstChat": "Goes through the last week of new issues in a repo you pick and proposes labels and duplicates here.",
+        "line": "Labels new issues, finds duplicates and asks for missing details.",
+        "name": "GitHub issue triage",
+        "reports": "Here, when an issue is opened",
+        "watches": "New issues in the repos you pick"
+      },
       "oncall-handoff": {
         "does": "Summarizes the week’s alerts and incidents, and lists open follow-ups.",
         "example1": "12 alerts, 2 incidents. Disk alert on cell-3 fired 5 times.",
