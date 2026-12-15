@@ -26,7 +26,6 @@ export type ServeReadiness = {
   runtimeId: string
   boundEndpoint: string | null
   advertisedEndpoint: string | null
-  managedWslCliReconciliation: 'pending' | 'settled' | 'failed'
   pairing: ServePairingReadiness
   /** Optional for older/Electron hosts: absence means unreported, never healthy. Carries build identity, Node ABI and terminal-daemon self-test. */
   health?: OrcadHealth
@@ -82,7 +81,6 @@ export function renderServeReadiness(
       endpoint: readiness.boundEndpoint,
       boundEndpoint: readiness.boundEndpoint,
       advertisedEndpoint: readiness.advertisedEndpoint,
-      managedWslCliReconciliation: readiness.managedWslCliReconciliation,
       pairing: readiness.pairing,
       ...(readiness.health ? { health: readiness.health } : {})
     })

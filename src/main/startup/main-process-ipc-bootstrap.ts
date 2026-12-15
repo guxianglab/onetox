@@ -15,20 +15,14 @@ import { subscribeAgentSessionUploadRemoval } from '../native-chat/agent-session
 
 export function registerMainProcessIpcHandlers(): void {
   ipcMain.handle('app:awaitFirstWindowStartupServices', async () => {
-    await Promise.all([
-      state.firstWindowStartupServicesReady,
-      state.managedWslCliStartupBarrierReady
-    ])
+    await state.firstWindowStartupServicesReady
   })
-  // Git needs shell PATH/WSL registration, not daemon/hooks; separate barriers keep worktree hydration off terminal startup.
+  // Git needs shell PATH, not daemon/hooks; a separate barrier keeps worktree hydration off terminal startup.
   ipcMain.handle('app:awaitGitEnvironmentStartupBarrier', async () => {
-    await Promise.all([state.shellPathReady, state.managedWslCliStartupBarrierReady])
+    await state.shellPathReady
   })
   ipcMain.handle('app:prepareTerminalStartupRestoration', async () => {
-    await Promise.all([
-      state.firstWindowStartupServicesReady,
-      state.managedWslCliStartupBarrierReady
-    ])
+    await state.firstWindowStartupServicesReady
     await state.core.runtime?.prepareStructuredAgentSessionStartupRestoration()
   })
   // Only hosts holding a saved/new structured chat have local rows for the renderer to mirror.
@@ -51,7 +45,6 @@ export function registerMainProcessIpcHandlers(): void {
       await import('./pty-startup/legacy-worker-renderer-recovery')
     return recoverLegacyWorkerTerminalsForRendererStartup({
       firstWindowStartupServicesReady: state.firstWindowStartupServicesReady,
-      managedWslCliStartupBarrierReady: state.managedWslCliStartupBarrierReady,
       localPtyProviderStartupReady: state.localPtyProviderStartupReady,
       reconcile: async () => {
         try {

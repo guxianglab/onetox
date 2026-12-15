@@ -2180,18 +2180,6 @@
   "auto.components.settings.WorktreeSymlinksSection.d72ba8dc68": {
     "ko": "경로 {{value0}}개"
   },
-  "auto.components.settings.WslCliRegistration.6f91ad1333": {
-    "ko": "WSL에 `{{value0}}`을(를) 등록하지 못했습니다."
-  },
-  "auto.components.settings.WslCliRegistration.7ee4e52b99": {
-    "ko": "Orca는 명령이 WSL 터미널에서 작동하도록 {{value0}}을(를) 등록합니다."
-  },
-  "auto.components.settings.WslCliRegistration.951536dda5": {
-    "ko": "WSL에 `{{value0}}`을(를) 등록했습니다."
-  },
-  "auto.components.settings.WslCliRegistration.e49688f67f": {
-    "ko": "WSL에 `{{value0}}`을(를) 등록하시겠습니까?"
-  },
   "auto.components.settings.YamlThemeImportButton.label": {
     "ko": "YAML에서 가져오기"
   },

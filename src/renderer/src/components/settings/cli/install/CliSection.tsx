@@ -20,7 +20,6 @@ import {
   getSelectedAgentRuntime,
   getSkillDiscoveryTargetForRuntime
 } from '../../../../lib/skills/runtime/skill-runtime-command'
-import { WslCliRegistration } from './WslCliRegistration'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { GENERAL_SETTING_ANCHORS } from '../../general/general-setting-anchors'
 import { useCliRegistrationActions } from './use-cli-registration-actions'
@@ -315,8 +314,6 @@ export function CliSection({
             />
           </div>
         ) : null}
-
-        <WslCliRegistration currentPlatform={currentPlatform} />
       </SettingsGroup>
 
       <CliRegistrationDialog

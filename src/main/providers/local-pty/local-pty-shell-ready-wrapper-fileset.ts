@@ -35,7 +35,6 @@ export function getLocalZshWrapperSpec(): ZshStartupHookSpec {
     overlayRestoreComment:
       "# Why: ~/.zshrc can export the user's default OpenCode config after spawn.",
     restores: {
-      managedWslCli: false,
       agentTeamsPath: false,
       remoteCliBinDir: false,
       codexHome: false

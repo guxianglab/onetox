@@ -27,50 +27,14 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'CLI registration is unavailable on this build.'
   },
   {
-    test: 'WSL CLI registration is unavailable.',
-    key: 'auto.lib.cli.detail.wslRegistrationUnavailable',
-    fallback: 'WSL CLI registration is unavailable.'
-  },
-  {
-    test: 'WSL CLI registration is only available on Windows.',
-    key: 'auto.lib.cli.detail.wslWindowsOnly',
-    fallback: 'WSL CLI registration is only available on Windows.'
-  },
-  {
-    test: 'No WSL distribution is available.',
-    key: 'auto.lib.cli.detail.noWslDistro',
-    fallback: 'No WSL distribution is available.'
-  },
-  {
     test: 'The Windows Orca CLI launcher is missing.',
     key: 'auto.lib.cli.detail.windowsLauncherMissing',
     fallback: 'The Windows Orca CLI launcher is missing.'
   },
   {
-    test: 'Unable to resolve the WSL home directory.',
-    key: 'auto.lib.cli.detail.wslHomeUnresolved',
-    fallback: 'Unable to resolve the WSL home directory.'
-  },
-  {
-    test: 'Could not reach the WSL distro. Try again.',
-    key: 'auto.lib.cli.detail.wslDistroUnreachable',
-    fallback: 'Could not reach the WSL distro. Try again.'
-  },
-  {
-    test: 'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.',
-    key: 'auto.lib.cli.detail.wslInteropUnavailable',
-    fallback: 'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.'
-  },
-  {
     test: 'The Orca launcher exists, but Orca could not check your Windows user PATH.',
     key: 'auto.lib.cli.detail.windowsPathCheckFailed',
     fallback: 'The Orca launcher exists, but Orca could not check your Windows user PATH.'
-  },
-  {
-    test: /WSL command timed out after (\d+)ms\.?/i,
-    key: 'auto.lib.cli.detail.wslCommandTimedOut',
-    fallback: 'WSL command timed out after {{ms}}ms.',
-    vars: (match) => ({ ms: match?.[1] ?? '10000' })
   },
   {
     test: /Windows PATH command timed out after (\d+)ms\.?/i,
@@ -90,15 +54,6 @@ const KNOWN_CLI_DETAILS: {
     key: 'auto.lib.cli.detail.registeredAt',
     fallback: 'Registered at {{path}}.',
     vars: (match) => ({ path: (match?.[1] ?? '').replace(/\.$/, '') })
-  },
-  {
-    test: /Registered in (.+) at (.+)\.?$/,
-    key: 'auto.lib.cli.detail.registeredInDistroAt',
-    fallback: 'Registered in {{distro}} at {{path}}.',
-    vars: (match) => ({
-      distro: match?.[1] ?? '',
-      path: (match?.[2] ?? '').replace(/\.$/, '')
-    })
   },
   {
     test: /(.+) exists but is not an Orca launcher script\.?$/,
@@ -145,14 +100,6 @@ function registerPathToken(raw: string | undefined): string {
 
 /** Map stable English "Register … to use Orca from …" status details. */
 function formatRegisterCliDetail(normalized: string): string | null {
-  const wsl = normalized.match(/^Register\s*(.*?)\s+to use Orca from WSL\.?$/i)
-  if (wsl) {
-    return translate(
-      'auto.lib.cli.detail.registerForWsl',
-      'Register {{path}} to use Orca from WSL.',
-      { path: registerPathToken(wsl[1]) }
-    )
-  }
   const terminal = normalized.match(/^Register\s*(.*?)\s+to use Orca from the terminal\.?$/i)
   if (terminal) {
     return translate(

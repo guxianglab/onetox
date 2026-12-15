@@ -3371,31 +3371,22 @@
       },
       "cli": {
         "detail": {
-          "registerForWsl": "Register {{path}} to use Orca from WSL.",
           "registerForTerminal": "Register {{path}} to use Orca from the terminal.",
           "registerForWindowsShell": "Register {{path}} to use Orca from Command Prompt or PowerShell.",
           "devLauncherOnly": "Development mode uses a generated launcher for validation only.",
           "differentLauncher": "{{path}} points to a different launcher.",
           "launcherMissing": "The bundled CLI launcher is missing from this Orca build.",
-          "noWslDistro": "No WSL distribution is available.",
           "notOrcaLauncherScript": "{{path}} exists but is not an Orca launcher script.",
           "notOrcaSymlink": "{{path}} exists but is not an Orca symlink.",
           "olderLauncher": "{{path}} contains an older Orca launcher.",
           "platformUnsupported": "CLI registration is not implemented on this platform.",
           "readlinkPermissionDenied": "Orca does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.",
           "registeredAt": "Registered at {{path}}.",
-          "registeredInDistroAt": "Registered in {{distro}} at {{path}}.",
           "registrationUnavailable": "CLI registration is unavailable on this build.",
           "unreadableSymlink": "{{path}} cannot be read. Register again to repair it.",
           "windowsLauncherMissing": "The Windows Orca CLI launcher is missing.",
           "windowsPathCheckFailed": "The Orca launcher exists, but Orca could not check your Windows user PATH.",
-          "windowsPathTimedOut": "Windows PATH command timed out after {{ms}}ms.",
-          "wslCommandTimedOut": "WSL command timed out after {{ms}}ms.",
-          "wslDistroUnreachable": "Could not reach the WSL distro. Try again.",
-          "wslHomeUnresolved": "Unable to resolve the WSL home directory.",
-          "wslInteropUnavailable": "WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.",
-          "wslRegistrationUnavailable": "WSL CLI registration is unavailable.",
-          "wslWindowsOnly": "WSL CLI registration is only available on Windows."
+          "windowsPathTimedOut": "Windows PATH command timed out after {{ms}}ms."
         }
       },
       "ephemeralVm": {
@@ -8335,30 +8326,6 @@
           "9ea912d811": "1 path",
           "9a7cd44772": "Add path",
           "a995ebf5ab": "Worktree shared paths"
-        },
-        "WslCliRegistration": {
-          "c6f6f89d7c": "Cancel",
-          "119fef6cd2": "Target path:",
-          "1dbb0377d9": "Existing launcher target:",
-          "554305956d": "Command path:",
-          "9b6627522c": "Refresh",
-          "ab6b022a5c": "Refresh WSL CLI status",
-          "d9c6880dbd": "WSL shell command",
-          "52d990420e": "Failed to remove `{{value0}}` from WSL.",
-          "89c7414cf5": "Removed `{{value0}}` from WSL.",
-          "6f91ad1333": "Failed to register `{{value0}}` in WSL.",
-          "951536dda5": "Registered `{{value0}}` in WSL.",
-          "26b4b3b00f": "Failed to load WSL CLI status.",
-          "290bfff3ab": "Register",
-          "f951f85196": "Remove",
-          "4c4a9178a3": "Registering...",
-          "4598b18464": "Removing...",
-          "7ee4e52b99": "Orca will register {{value0}} so the command works from WSL terminals.",
-          "d8216eb22e": "This removes the WSL shell command. Orca itself remains installed on Windows.",
-          "e49688f67f": "Register `{{value0}}` in WSL?",
-          "61ac55278e": "Remove `{{value0}}` from WSL?",
-          "7aa456a460": "Register `orca-ide` in ~/.local/bin inside WSL.",
-          "0307677bb9": "Checking WSL CLI registration..."
         },
         "accounts": {
           "search": {

@@ -15,8 +15,6 @@ import {
 import { ZSH_CWD_REPORT_BLOCK } from './shell-cwd-report'
 
 export type ZshWrapperRestoreSpec = {
-  /** Local-only PATH restore; inert outside WSL. */
-  managedWslCli: boolean
   agentTeamsPath: boolean
   /** Relay-only CLI PATH restore. */
   remoteCliBinDir: boolean

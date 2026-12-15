@@ -2201,31 +2201,22 @@
       },
       "cli": {
         "detail": {
-          "registerForWsl": "注册 {{path}} 以从 WSL 使用 Orca",
           "registerForTerminal": "注册 {{path}} 以从终端使用 Orca",
           "registerForWindowsShell": "注册 {{path}} 以从命令提示符或 PowerShell 使用 Orca",
           "devLauncherOnly": "开发模式仅使用生成的启动器进行验证",
           "differentLauncher": "{{path}} 指向其他启动器",
           "launcherMissing": "此 Orca 构建缺少捆绑的 CLI 启动器",
-          "noWslDistro": "没有可用的 WSL 发行版",
           "notOrcaLauncherScript": "{{path}} 已存在，但不是 Orca 启动器脚本",
           "notOrcaSymlink": "{{path}} 已存在，但不是 Orca 符号链接",
           "olderLauncher": "{{path}} 包含旧版 Orca 启动器",
           "platformUnsupported": "此平台尚未实现 CLI 注册",
           "readlinkPermissionDenied": "Orca 没有权限检查 {{path}}，请检查该路径及其父目录的权限，然后重试",
           "registeredAt": "已注册到 {{path}}",
-          "registeredInDistroAt": "已在 {{distro}} 中注册到 {{path}}",
           "registrationUnavailable": "此构建版本不支持 CLI 注册",
           "unreadableSymlink": "无法读取 {{path}}，请重新注册以修复",
           "windowsLauncherMissing": "缺少 Windows 版 Orca CLI 启动器",
           "windowsPathCheckFailed": "Orca 启动器已存在，但 Orca 无法检查你的 Windows 用户 PATH",
-          "windowsPathTimedOut": "Windows PATH 命令在 {{ms}} 毫秒后超时",
-          "wslCommandTimedOut": "WSL 命令在 {{ms}} 毫秒后超时",
-          "wslDistroUnreachable": "无法连接到 WSL 发行版，请重试",
-          "wslHomeUnresolved": "无法解析 WSL 主目录",
-          "wslInteropUnavailable": "WSL 的 Windows 互操作功能不可用，Orca 无法从 WSL 启动 Windows CLI",
-          "wslRegistrationUnavailable": "WSL CLI 注册不可用",
-          "wslWindowsOnly": "WSL CLI 注册仅适用于 Windows"
+          "windowsPathTimedOut": "Windows PATH 命令在 {{ms}} 毫秒后超时"
         }
       },
       "ephemeralVm": {
@@ -6951,30 +6942,6 @@
           "9ea912d811": "1 条路径",
           "9a7cd44772": "添加路径",
           "a995ebf5ab": "工作树共享路径"
-        },
-        "WslCliRegistration": {
-          "c6f6f89d7c": "取消",
-          "119fef6cd2": "目标路径：",
-          "1dbb0377d9": "现有启动器目标：",
-          "554305956d": "命令路径：",
-          "9b6627522c": "刷新",
-          "ab6b022a5c": "刷新 WSL CLI 状态",
-          "d9c6880dbd": "WSL shell 命令",
-          "52d990420e": "无法从 WSL 中删除“{{value0}}”",
-          "89c7414cf5": "从 WSL 中删除了 `{{value0}}`",
-          "6f91ad1333": "无法在 WSL 中注册“{{value0}}”",
-          "951536dda5": "在 WSL 中注册了 `{{value0}}`",
-          "26b4b3b00f": "无法加载 WSL CLI 状态",
-          "290bfff3ab": "注册",
-          "f951f85196": "移除",
-          "4c4a9178a3": "注册...",
-          "4598b18464": "正在删除...",
-          "7ee4e52b99": "Orca 将注册 {{value0}} ，以便该命令在 WSL 终端上运行",
-          "d8216eb22e": "这会删除 WSL shell 命令，Orca 本身仍安装在 Windows 上",
-          "e49688f67f": "在 WSL 中注册 `{{value0}}`？",
-          "61ac55278e": "从 WSL 中删除“{{value0}}”？",
-          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `orca-ide`",
-          "0307677bb9": "正在检查 WSL CLI 注册..."
         },
         "accounts": {
           "search": {

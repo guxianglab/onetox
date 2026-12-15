@@ -4,14 +4,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'
 
-export const CLI_IPC_CHANNELS = [
-  'cli:getInstallStatus',
-  'cli:install',
-  'cli:remove',
-  'cli:getWslInstallStatus',
-  'cli:installWsl',
-  'cli:removeWsl'
-] as const
+export const CLI_IPC_CHANNELS = ['cli:getInstallStatus', 'cli:install', 'cli:remove'] as const
 
 export const PREFLIGHT_IPC_CHANNELS = [
   'preflight:check',
