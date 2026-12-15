@@ -39,8 +39,7 @@ afterEach(() => {
 
 const providerSession: AgentProviderSessionMetadata = {
   key: 'session_id',
-  id: 'conversation',
-  transcriptPath: '/home/user/.claude/projects/ws/conversation.jsonl'
+  id: 'conversation'
 }
 
 function savedLayout(savedPtyId: string, savedTabs: TerminalTab[]): WorkspaceSessionState {
