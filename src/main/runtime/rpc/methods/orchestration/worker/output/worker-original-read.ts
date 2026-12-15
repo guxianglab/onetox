@@ -3,6 +3,7 @@ import type {
   OrchestrationWorkerReadSource
 } from '../../../../../../../shared/orchestration/workers/orchestration-worker-output'
 import type { PtyLivenessVerdict } from '../../../../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
+import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
@@ -121,13 +122,22 @@ async function readReleasedChatHistory(
     throw outputUnavailable(args.dispatchId, 'its chat is no longer recorded')
   }
   const status = releasedStatus(args)
+  let agent: TuiAgent
+  try {
+    agent = reference.agent ?? structuredWorkerAgent(identity)
+  } catch {
+    // The session record is unreadable (or names a provider this build no longer ships). The
+    // integrity failure stays an integrity failure, but it must not escape the RPC as a bare
+    // error: the archive cannot be attributed, so the coded unavailable refusal stands in.
+    throw outputUnavailable(args.dispatchId, 'its chat record is no longer readable')
+  }
   try {
     return await readStructuredWorkerJournal({
       identity,
       dispatchId: args.dispatchId,
       workerState: args.workerState,
       liveness: status.liveness,
-      agent: reference.agent ?? structuredWorkerAgent(identity),
+      agent,
       archived: true,
       ...(args.cursor === undefined ? {} : { cursor: args.cursor }),
       ...(args.limit === undefined ? {} : { limit: args.limit })
