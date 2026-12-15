@@ -64,7 +64,8 @@ afterEach(async () => {
 
 async function start() {
   directory = mkdtempSync(join(tmpdir(), 'orca-agent-send-'))
-  rig = await createQueuedMessageTestRig({ sessionId: CHAT })
+  const current = await createQueuedMessageTestRig({ sessionId: CHAT })
+  rig = current
   setStructuredAgentSessionHost(current.host)
   const state = h.setup(false, null, join(directory, 'orchestration.sqlite'))
   vi.spyOn(state.runtime.bots, 'list').mockReturnValue([])
@@ -175,11 +176,10 @@ async function handoffOf(current: QueuedMessageTestRig, draftId: string): Promis
 async function inputsFor(current: QueuedMessageTestRig, operationId: string): Promise<number> {
   const journal = await readTestHostJournal(current.host, CHAT)
   const cards = await current.drafts()
-  return (
-    journal.submissions.filter(
-      (entry) => entry.clientMessageId === operationId || entry.queuedMessageId === operationId
-    ).length + cards.filter((card) => card.messageId === operationId).length
-  )
+  const submissions = journal.submissions.filter(
+    (entry) => entry.clientMessageId === operationId || entry.queuedMessageId === operationId
+  ).length
+  return submissions + cards.filter((card) => card.messageId === operationId).length
 }
 
 const REQUEST_A = '0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e'
