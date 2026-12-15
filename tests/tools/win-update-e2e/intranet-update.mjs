@@ -40,6 +40,7 @@ import { readDaemonPidFiles, findDaemonProcesses, isPidAlive } from './daemon-pr
 import { launchInstalledApp, closeApp } from './app-driver.mjs'
 import { startStaticFeedServer } from './static-feed-server.mjs'
 import { runCommandSync } from './powershell-runner.mjs'
+import { buildUpdateProcessQuery, parseUpdateProcesses } from './update-process-query.mjs'
 
 function arg(name) {
   const i = process.argv.indexOf(name)
@@ -99,38 +100,13 @@ function scopedDaemonPids(userDataDir) {
 // the completion signal, and it must be closed before the harness launches its own isolated
 // instance (it runs on the real profile and holds the single-instance lock).
 function listUpdateProcesses() {
-  // Match by ExecutablePath/Name, never by CommandLine, and exclude the querying process
-  // itself ($PID): this query's own command line contains the literals below, and a CommandLine
-  // match would find the query every time and never settle (run 49419120278).
-  const query = [
-    `$procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {`,
-    `  $_.ProcessId -ne $PID -and (`,
-    `  ($_.Name -like 'orca-windows-setup*') -or`,
-    `  ($_.ExecutablePath -like '*onetox-updater*') -or`,
-    `  ($_.Name -eq 'Orca.exe' -and $_.CommandLine -like '*--updated*') })`,
-    `$out = @($procs | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; name = $_.Name; commandLine = $_.CommandLine } })`,
-    `ConvertTo-Json -InputObject @{ processes = $out } -Depth 3 -Compress`
-  ].join('\n')
-  const { stdout, stderr, code, error } = runCommandSync(query)
+  const { stdout, stderr, code, error } = runCommandSync(buildUpdateProcessQuery())
   // A failed query must not read as "settled"; report the installer as busy and let the
   // timeout surface the real problem.
   if (error || code !== 0) {
     throw new Error(`Failed to query update processes (exit ${code}): ${stderr || stdout || error?.message}`)
   }
-  const trimmed = stdout.trim()
-  const parsed = trimmed ? JSON.parse(trimmed) : { processes: [] }
-  const raw = parsed?.processes ?? []
-  const processes = Array.isArray(raw) ? raw : raw ? [raw] : []
-  const installerBusy = processes.some(
-    (proc) =>
-      String(proc?.name ?? '').toLowerCase().startsWith('orca-windows-setup') ||
-      String(proc?.commandLine ?? '').includes('onetox-updater')
-  )
-  const updatedAppPids = processes
-    .filter((proc) => String(proc?.name ?? '').toLowerCase() === 'orca.exe')
-    .map((proc) => Number(proc?.pid))
-    .filter((pid) => Number.isInteger(pid) && pid > 0)
-  return { installerBusy, updatedAppPids }
+  return parseUpdateProcesses(stdout)
 }
 
 function fileCountUnder(dir) {
