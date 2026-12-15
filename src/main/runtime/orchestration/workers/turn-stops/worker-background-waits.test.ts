@@ -41,7 +41,7 @@ function heldRow(since: number): AgentStatusIpcPayload {
     state: 'working',
     workingMode: 'monitoring',
     prompt: '',
-    agentType: 'claude',
+    agentType: 'opencode',
     backgroundCommands: ['./rig/soak.sh 3'],
     mainAgent: { state: 'done', outcome: 'success', stateStartedAt: since }
   }
@@ -415,31 +415,28 @@ describe('a worker waiting on its own background task', () => {
         .all(`dispatch:${chatDispatch}`)
         .map((m) => ({ from: String(m.from_handle), body: String(m.body) }))
 
-    it('wakes a Codex worker once through its own Dispatch, naming the command', () => {
-      endWait('codex')
+    it('wakes a chat worker once through its own Dispatch, naming the command', () => {
+      endWait('dsh')
       expect(workerMail()).toEqual([
         { from: BACKGROUND_WAKE_SENDER, body: expect.stringContaining('gh pr checks 1 --watch') }
       ])
     })
 
-    it('derives self-waking chat agents from runtime definitions, covering reactive ACP agents and Grok', () => {
+    it('derives self-waking chat agents from runtime definitions, covering reactive ACP agents', () => {
       const reactiveAcpAgents = ACP_LAUNCH_SPECS.filter((spec) => spec.dialect.reactiveWakeups).map(
         (spec) => spec.agent
       )
-      expect(reactiveAcpAgents).toEqual(
-        expect.arrayContaining(['antigravity', 'qwen-code', 'codebuddy'])
-      )
-      for (const agent of [...reactiveAcpAgents, 'grok']) {
+      expect(reactiveAcpAgents).toEqual(expect.arrayContaining(['opencode', 'opencode2']))
+      for (const agent of reactiveAcpAgents) {
         expect(chatBackgroundExitWake(agent)).toBe('fallback')
       }
-      expect(chatBackgroundExitWake('claude')).toBe('guaranteed')
-      expect(chatBackgroundExitWake('codex')).toBe('none')
-      expect(chatBackgroundExitWake('pi')).toBe('none')
-      expect(chatBackgroundExitWake('opencode')).toBe('fallback')
+      // The guaranteed lane has no producer in this tree; only reactive ACP dialects self-wake.
+      expect(chatBackgroundExitWake('dsh')).toBe('none')
+      expect(chatBackgroundExitWake(undefined)).toBe('none')
     })
 
     it('lets a reactive ACP chat worker take its own turn without sending a second Orca wake', () => {
-      const orca = endWait('antigravity')
+      const orca = endWait('opencode')
       expect(workerMail()).toEqual([])
       expect(
         chatWaitsOnBackground(
@@ -451,7 +448,7 @@ describe('a worker waiting on its own background task', () => {
 
       // The agent starts its own reactive turn within the fallback window.
       row = {
-        ...chatRow('working', 'antigravity'),
+        ...chatRow('working', 'opencode'),
         workingMode: undefined,
         backgroundCommands: undefined,
         mainAgent: { state: 'working', stateStartedAt: TURN_END + 2_000 }
@@ -472,12 +469,12 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('clears the pending fallback when a short self-wake publishes only its newer done turn', () => {
-      const orca = endWait('antigravity')
+      const orca = endWait('opencode')
       expect(orca.hasPendingFallback(CHAT_PANE)).toBe(true)
 
       // The agent woke and finished quickly, so only a newer done row is observed without working.
       row = {
-        ...chatRow('done', 'antigravity'),
+        ...chatRow('done', 'opencode'),
         mainAgent: { state: 'done', outcome: 'success', stateStartedAt: TURN_END + 500 }
       }
       orca.observe({
@@ -508,7 +505,7 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('falls back to waking a self-waking chat worker once if its own wake never starts', () => {
-      endWait('antigravity')
+      endWait('opencode')
       expect(workerMail()).toEqual([])
 
       advanceTo(TURN_END + SELF_WAKE_FALLBACK_MS - 1)
@@ -521,7 +518,7 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('re-arms the bounded fallback across restart and wakes once if still idle', () => {
-      endWait('antigravity')
+      endWait('opencode')
       expect(workerMail()).toEqual([])
 
       // Orca restarts while the chat is still idle on the same turn end; arm() re-arms the timer.
@@ -536,7 +533,7 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('lets kept-agent replay cancel a re-armed fallback across restart without double-waking', () => {
-      endWait('antigravity')
+      endWait('opencode')
       expect(workerMail()).toEqual([])
 
       row = null
@@ -546,7 +543,7 @@ describe('a worker waiting on its own background task', () => {
 
       // Kept-agent replay arrives after arm() and shows the agent already woke itself.
       row = {
-        ...chatRow('done', 'antigravity'),
+        ...chatRow('done', 'opencode'),
         mainAgent: { state: 'done', outcome: 'success', stateStartedAt: TURN_END + 3_000 }
       }
       restarted.observe({
@@ -562,7 +559,7 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('wakes an idle-stopped background fallback chat across restart even when no status row is seeded', () => {
-      endWait('antigravity')
+      endWait('opencode')
       expect(workerMail()).toEqual([])
 
       row = null
@@ -578,7 +575,7 @@ describe('a worker waiting on its own background task', () => {
 
     it('does not wake an interrupted background task on restart even when a done row is seeded', () => {
       const orca = startOrca()
-      row = chatRow('working', 'codex')
+      row = chatRow('working', 'dsh')
       orca.observe({
         kind: 'observed',
         paneKey: CHAT_PANE,
@@ -588,7 +585,7 @@ describe('a worker waiting on its own background task', () => {
       })
 
       // Orca quit interrupted the task; on restart the saved row shows the old done lead without fallbackPending.
-      row = chatRow('done', 'codex')
+      row = chatRow('done', 'dsh')
       const restarted = startOrca('incarnation_after_restart')
       restarted.arm(db, chatDispatch)
       expect(workerMail()).toEqual([])
@@ -596,7 +593,7 @@ describe('a worker waiting on its own background task', () => {
 
     it('does not wake a still-running background task on restart when no status row is seeded yet', () => {
       const orca = startOrca()
-      row = chatRow('working', 'antigravity')
+      row = chatRow('working', 'opencode')
       orca.observe({
         kind: 'observed',
         paneKey: CHAT_PANE,
@@ -614,7 +611,7 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('does not wake a worker explicitly asked to stop via fallback timer or restart recovery', () => {
-      endWait('antigravity')
+      endWait('opencode')
       expect(workerMail()).toEqual([])
 
       db.db
@@ -633,7 +630,7 @@ describe('a worker waiting on its own background task', () => {
 
     it('does not wake a user-stopped background task after a restart before the finish report fires', () => {
       stopRequestedSince = (sessionId, since) => sessionId === SESSION && since === TURN_END
-      endWait('antigravity')
+      endWait('opencode')
       expect(workerMail()).toEqual([])
 
       // In-memory stop suppression resets on restart, but the settled wait prevents a wake.
@@ -645,7 +642,7 @@ describe('a worker waiting on its own background task', () => {
     })
 
     it('durably settles a pending fallback when a delayed Stop arrives during the fallback window', () => {
-      const orca = endWait('antigravity')
+      const orca = endWait('opencode')
       expect(orca.hasPendingFallback(CHAT_PANE)).toBe(true)
 
       stopRequestedSince = (sessionId, since) => sessionId === SESSION && since === TURN_END
@@ -662,17 +659,12 @@ describe('a worker waiting on its own background task', () => {
       expect(workerMail()).toEqual([])
     })
 
-    it('leaves a Claude worker to wake itself even when its turn takes longer than the fallback bound', () => {
-      endWait('claude')
-      expect(workerMail()).toEqual([])
-
-      advanceTo(TURN_END + SELF_WAKE_FALLBACK_MS + 5_000)
-      expect(workerMail()).toEqual([])
-    })
+    // The guaranteed self-wake lane ('leaves a Claude worker to wake itself past the fallback
+    // bound') has no producer in this tree, so its carrier-specific test is retired.
 
     it('does not fallback-wake a self-waking worker whose background task a person stopped', () => {
       stopRequestedSince = (sessionId, since) => sessionId === SESSION && since === TURN_END
-      endWait('antigravity')
+      endWait('opencode')
       advanceTo(TURN_END + SELF_WAKE_FALLBACK_MS + 5_000)
       expect(workerMail()).toEqual([])
     })
@@ -684,18 +676,18 @@ describe('a worker waiting on its own background task', () => {
         subject: 'WAKE',
         runId
       })
-      endWait('codex')
+      endWait('dsh')
       expect(workerMail().map((m) => m.from)).toEqual(['orca-bg-wake'])
     })
 
     it('does not wake a worker whose background task a person stopped', () => {
       stopRequestedSince = (sessionId, since) => sessionId === SESSION && since === TURN_END
-      endWait('codex')
+      endWait('dsh')
       expect(workerMail()).toEqual([])
     })
 
     it('does not wake a worker whose turn was stopped', () => {
-      endWait('codex', chatRow('done', 'codex', 'cancellation'))
+      endWait('dsh', chatRow('done', 'dsh', 'cancellation'))
       expect(workerMail()).toEqual([])
     })
   })
