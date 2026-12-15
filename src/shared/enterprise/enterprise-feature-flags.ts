@@ -11,7 +11,6 @@ export type EnterpriseFeatureFlags = {
   autoUpdater: boolean
   upstreamCloud: boolean
   aiVault: boolean
-  wslHosts: boolean
   sshAndRemoteHosts: boolean
   mobileClient: boolean
   githubIntegration: boolean
@@ -53,7 +52,6 @@ export const UPSTREAM_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object.f
   autoUpdater: true,
   upstreamCloud: true,
   aiVault: true,
-  wslHosts: true,
   sshAndRemoteHosts: true,
   mobileClient: true,
   githubIntegration: true,
@@ -93,7 +91,6 @@ export const ENTERPRISE_FEATURE_FLAGS: Readonly<EnterpriseFeatureFlags> = Object
   autoUpdater: false,
   upstreamCloud: false,
   aiVault: false,
-  wslHosts: false,
   sshAndRemoteHosts: false,
   mobileClient: false,
   githubIntegration: false,

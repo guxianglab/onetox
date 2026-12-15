@@ -9,7 +9,6 @@ import {
   detectAgentsOnHost,
   type AgentDetectionHost
 } from '../../../../preflight/workspace-agent-detection'
-import { getPreflightWslTarget } from '../../../../ipc/preflight/preflight-runtime-target'
 import { agentCommandOverrideDetectionOptions } from '../../../../preflight/installed-agent-detection'
 import { resolveQualifiedAgentDetectionHost } from './preflight-workspace-target'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
@@ -133,11 +132,7 @@ export async function readInstalledAgentsOnHost(
   )
   const agents = [...terminalAgents]
   const known = new Set(terminalAgents)
-  if (
-    host.kind === 'local' &&
-    !getPreflightWslTarget(host.context) &&
-    (!onlyTuiAgent || !known.has(onlyTuiAgent))
-  ) {
+  if (host.kind === 'local' && (!onlyTuiAgent || !known.has(onlyTuiAgent))) {
     const chatAgents = await installedStructuredChatAgents(runtime, {
       onlyAgent: onlyTuiAgent,
       skipAgents: known

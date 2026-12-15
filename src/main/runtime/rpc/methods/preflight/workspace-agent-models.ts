@@ -1,7 +1,6 @@
 import type { z } from 'zod'
 import { installedAgentRefusal } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { PreflightAgentModels } from '../../../../../shared/rpc-contract/preflight/preflight-params'
-import { getPreflightWslTarget } from '../../../../ipc/preflight/preflight-runtime-target'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import type { RpcContext } from '../../core'
 import { requireStructuredAgentAudience } from '../structured-sessions/creation/structured-agent-session-gate'
@@ -18,7 +17,7 @@ export function readWorkspaceAgentModels(
     params,
     { method: 'preflight.agentModels', agent },
     async (host, path) => {
-      if (host.kind !== 'local' || getPreflightWslTarget(host.context)) {
+      if (host.kind !== 'local') {
         throw new OrchestrationError(
           'capability_unsupported',
           'This workspace runs agents outside the native Orca host. Query an Orca runtime running on its execution host.'

@@ -181,7 +181,7 @@ async function executePreflightCheck(
   // A CLI installer may have added its directory to the PATH since the last probe.
   const retryUnavailableCli =
     previousLocalStatus?.gh.installed === false || previousLocalStatus?.glab?.installed === false
-  await refreshAgentCommandSearchPath(force || (retryUnavailableCli && 'if-idle'), undefined)
+  await refreshAgentCommandSearchPath(force || (retryUnavailableCli && 'if-idle'))
 
   if (force) {
     // Refresh GitLab host discovery too, or self-hosted login stays invisible until relaunch.

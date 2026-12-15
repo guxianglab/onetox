@@ -51,7 +51,7 @@ export function createHostEnvironmentDoctorDeps(
   return {
     platform: process.platform,
     // Agent detection's login-shell PATH, applied before any probe so all checks agree.
-    prepare: () => hydrateShellPathForAgentDetection(undefined, options.refreshShellPath === true),
+    prepare: () => hydrateShellPathForAgentDetection(options.refreshShellPath === true),
     run,
     findCommands: (commands) => findCommandsOnLocalPath(commands, { env: baseEnv() }),
     detectAgents: () => detectInstalledAgents(),

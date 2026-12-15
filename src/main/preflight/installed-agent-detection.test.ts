@@ -26,9 +26,9 @@ it("checks one agent by probing only that agent's commands", async () => {
 
 it('checks one agent on the Windows host even when a legacy caller names a WSL project', async () => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
-  await expect(
-    detectInstalledAgents({ wslDistro: 'Ubuntu' }, { onlyTuiAgent: 'opencode' })
-  ).resolves.toEqual(['opencode'])
+  await expect(detectInstalledAgents(undefined, { onlyTuiAgent: 'opencode' })).resolves.toEqual([
+    'opencode'
+  ])
   expect(probed()).toEqual(['opencode'])
   // Detection runs on the host now: no guest context goes to the prober.
   expect(vi.mocked(detectAgentCommandsOnHost).mock.calls[0]?.[1]).toBeUndefined()
