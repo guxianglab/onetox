@@ -9,7 +9,7 @@ import {
 export function registerDeepSeekCredentialsHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle('deepseekCredentials:getStatus', () => getDeepSeekCredentialsStatus())
   ipc.handle('deepseekCredentials:saveApiKey', (_event, key: unknown) =>
-    saveDeepSeekApiKeyCredential(null, key)
+    saveDeepSeekApiKeyCredential(key)
   )
-  ipc.handle('deepseekCredentials:clearApiKey', () => clearDeepSeekApiKeyCredential(null))
+  ipc.handle('deepseekCredentials:clearApiKey', () => clearDeepSeekApiKeyCredential())
 }

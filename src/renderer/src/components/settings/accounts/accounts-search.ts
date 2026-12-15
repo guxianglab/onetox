@@ -2,6 +2,7 @@ import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import { getAccountsDeepSeekSearchEntries } from './accounts-deepseek-search'
 
 export const getAccountsLocationSearchEntries = createLocalizedCatalog(() => [
   {
@@ -69,5 +70,6 @@ export const getAccountsOpencodeSearchEntries = createLocalizedCatalog(() => [
 
 export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   ...getAccountsLocationSearchEntries(),
-  ...getAccountsOpencodeSearchEntries()
+  ...getAccountsOpencodeSearchEntries(),
+  ...getAccountsDeepSeekSearchEntries()
 ])

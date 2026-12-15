@@ -7,7 +7,7 @@ import {
   saveDeepSeekApiKeyCredential
 } from '../../../../deepseek/deepseek-credential-commands'
 
-// Host pollers own these keys; replies expose presence/protection only. Hosts without pollers refuse calls (including WSL).
+// Host-local DeepSeek key management; replies expose presence/protection only.
 // Never overwrite keys sealed by another Orca app; forgetting them is allowed.
 export const USAGE_CREDENTIAL_METHODS = [
   defineMethod({
@@ -15,20 +15,16 @@ export const USAGE_CREDENTIAL_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: async (_, { runtime }) => {
-      runtime.requireUsageRateLimits()
-      return getDeepSeekCredentialsStatus()
-    }
+    handler: async () => getDeepSeekCredentialsStatus()
   }),
   defineMethod({
     name: 'accounts.deepseekSaveApiKey',
     permission: 'accounts-admin',
     share: 'not-shared',
     params: UsageCredentialApiKeyParams,
-    handler: async ({ apiKey }, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
+    handler: async ({ apiKey }) => {
       await assertDeepSeekApiKeyOpensHere()
-      return saveDeepSeekApiKeyCredential(rateLimits, apiKey)
+      return saveDeepSeekApiKeyCredential(apiKey)
     }
   }),
   defineMethod({
@@ -36,9 +32,6 @@ export const USAGE_CREDENTIAL_METHODS = [
     permission: 'accounts-admin',
     share: 'not-shared',
     params: null,
-    handler: async (_, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
-      return clearDeepSeekApiKeyCredential(rateLimits)
-    }
+    handler: async () => clearDeepSeekApiKeyCredential()
   })
 ] as const

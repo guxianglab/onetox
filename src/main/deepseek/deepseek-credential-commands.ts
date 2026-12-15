@@ -1,4 +1,4 @@
-/** Share host-local DeepSeek key ownership across IPC/RPC so paired clients save where usage polling runs; remain Electron-free. */
+/** Share host-local DeepSeek key management across IPC/RPC; remain Electron-free. */
 import {
   clearDeepSeekApiKey,
   deepSeekApiKeyEnvelopeFile,
@@ -12,9 +12,6 @@ import {
   savedCredentialUnreadable
 } from '../credentials/saved-credential-readability'
 import type { DeepSeekCredentialsStatus } from '../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
-
-/** Callers still hand a usage refresher in; usage polling is gone, so the param is unused. */
-type UsageRefresher = object
 
 export async function getDeepSeekCredentialsStatus(): Promise<DeepSeekCredentialsStatus> {
   const apiKeyConfigured = await hasSavedDeepSeekApiKey()
@@ -37,12 +34,7 @@ export async function assertDeepSeekApiKeyOpensHere(): Promise<void> {
   }
 }
 
-function refreshAfterChange(_rateLimits: UsageRefresher | null, _action: 'save' | 'clear'): void {
-  // Usage polling is gone; DeepSeek keys are plain storage now.
-}
-
 export async function saveDeepSeekApiKeyCredential(
-  rateLimits: UsageRefresher | null,
   key: unknown
 ): Promise<DeepSeekCredentialsStatus> {
   if (typeof key !== 'string') {
@@ -50,14 +42,10 @@ export async function saveDeepSeekApiKeyCredential(
   }
   await assertDeepSeekApiKeyOpensHere()
   await saveDeepSeekApiKey(key)
-  refreshAfterChange(rateLimits, 'save')
   return getDeepSeekCredentialsStatus()
 }
 
-export async function clearDeepSeekApiKeyCredential(
-  rateLimits: UsageRefresher | null
-): Promise<DeepSeekCredentialsStatus> {
+export async function clearDeepSeekApiKeyCredential(): Promise<DeepSeekCredentialsStatus> {
   await clearDeepSeekApiKey()
-  refreshAfterChange(rateLimits, 'clear')
   return getDeepSeekCredentialsStatus()
 }

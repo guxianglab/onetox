@@ -7025,7 +7025,16 @@
             "25591bf95b": "请粘贴完整的 opencode.ai Cookie 请求头（包括 __Host-console_session），以获取速率限制信息",
             "5e2101f61f": "账户位置",
             "f0e6678f99": "OpenCode Go 会话 Cookie",
-            "8eef999193": "OpenCode Go 工作区 ID"
+            "8eef999193": "OpenCode Go 工作区 ID",
+            "deepseek": {
+              "title": "DeepSeek API",
+              "description": "配置 DeepSeek API 密钥。",
+              "kw": {
+                "deepseek": "deepseek",
+                "dsh": "dsh",
+                "apikey": "API 密钥"
+              }
+            }
           }
         },
         "advanced": {
@@ -9853,6 +9862,31 @@
           "cancel": "取消",
           "confirm": "移除",
           "unknownHost": "未知主机"
+        },
+        "DeepSeekAccountsSection": {
+          "title": "DeepSeek API",
+          "subtitle": "配置 DeepSeek API 密钥。",
+          "consoleLink": "获取 API key",
+          "keyStored": "API 密钥已保存",
+          "keyStoredHelp": "保存在本机。优先于环境变量 DEEPSEEK_API_KEY。",
+          "usingEnv": "正在使用环境变量 DEEPSEEK_API_KEY",
+          "usingEnvHelp": "Orca 读取本机环境中的 DEEPSEEK_API_KEY。在下方保存密钥即可覆盖。",
+          "notConfigured": "未关联 DeepSeek API 密钥",
+          "notConfiguredHelp": "在下方保存 DeepSeek API 密钥，或在环境中设置 DEEPSEEK_API_KEY。",
+          "hostOnly": "请在运行 Orca 的电脑上的桌面应用中修改 DeepSeek API key。",
+          "keyTitle": "API 密钥",
+          "keyDescription": "粘贴从 platform.deepseek.com 获取的 API key。保存在本机，操作系统支持时加密存储。",
+          "saved": "已保存",
+          "notSaved": "未保存",
+          "sealedElsewhere": "密钥由本机上的另一个 Orca 应用保存，当前应用无法读取。请在该应用中修改，或在此清除。",
+          "unreadableKey": "Orca 无法读取已保存的密钥。请替换或清除。",
+          "keyPlaceholder": "粘贴你的 DeepSeek API key（sk-...）",
+          "replace": "替换",
+          "save": "保存",
+          "forgetKey": "清除密钥",
+          "keyHelp": "保存在本机，操作系统支持时加密存储。优先于环境变量 DEEPSEEK_API_KEY。",
+          "keySaved": "DeepSeek API 密钥已保存。",
+          "keySaveFailed": "DeepSeek API 密钥更新失败。"
         }
       },
       "right": {
