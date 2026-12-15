@@ -42,13 +42,8 @@ export function getProjectRuntimePreflightContext(
     return cached
   }
 
-  const wslDistro =
-    resolution.status === 'resolved' && resolution.runtime.kind === 'wsl'
-      ? resolution.runtime.distro
-      : undefined
   // Cache runtime contexts too so adding projectRuntime cannot reintroduce selector identity churn.
   const context = Object.freeze({
-    ...(wslDistro ? { wslDistro } : {}),
     projectRuntime: resolution
   })
   storeCacheEntry(
@@ -63,10 +58,7 @@ export function getProjectRuntimePreflightContext(
 function getProjectRuntimeContextObjectCacheKey(
   resolution: ProjectExecutionRuntimeResolution
 ): string {
-  if (resolution.status === 'resolved') {
-    return `${resolution.runtime.cacheKey}:${resolution.runtime.reason}`
-  }
-  return `${resolution.repair.cacheKey}:${resolution.repair.source}`
+  return `${resolution.runtime.cacheKey}:${resolution.runtime.reason}`
 }
 
 function storeCacheEntry<T>(

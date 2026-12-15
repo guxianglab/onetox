@@ -2850,8 +2850,6 @@
           "2dcd706774": "Project also exists in another profile",
           "presenceProfileOverflow": "{{names}} +{{count}} more",
           "removeProjectFailed": "Failed to remove project",
-          "wslFilesystemBoundaryTitle": "This project is stored on a Windows drive",
-          "wslFilesystemBoundaryDescription": "Git for this project runs in {{distro}}, which reaches Windows drives over the WSL filesystem bridge. Expect git to be roughly 20x slower than it would be on a copy stored inside {{distro}}.",
           "moveProjectFailed": "Could not move project",
           "moveToGroupOtherHost": "Could not move project to group",
           "moveToGroupOtherHostDesc": "The computer this project runs on does not have this group. A project can only join groups saved on its own computer.",
@@ -3197,12 +3195,7 @@
           }
         }
       },
-      "projectSkillRuntime": {
-        "wslUnavailable": "Project runtime needs WSL before this skill can be installed.",
-        "distroRequired": "Select a WSL distro for this project before installing this skill.",
-        "distroMissing": "The selected WSL distro is unavailable. Choose an available distro or switch this project to Windows.",
-        "wslDefault": "WSL default"
-      },
+      "projectSkillRuntime": {},
       "ephemeralVmWorkspaceTarget": {
         "projectRootRegistrationFailed": "Failed to register the recipe-created project root on the runtime.",
         "provisionedRootRequiresSsh": "Provisioned-root recipes currently require a direct SSH connection."
@@ -7569,7 +7562,6 @@
           "coordinatorApprovalsDescriptionOnHost": "A coordinator agent can allow a worker's permission prompt, with a reason. You still see Allow and Deny, and the first answer wins. Applies to workers {{host}} starts.",
           "coordinatorApprovalsKeywordApprove": "approve",
           "coordinatorApprovalsKeywordPermission": "permission",
-          "7bc082f4de": "Copy install command",
           "8a94078d05": "Agent orchestration"
         },
         "OrchestrationSetupCard": {
@@ -8979,7 +8971,6 @@
             "7887a2c262": "folder",
             "7baf524b04": "workspace",
             "d0bc793689": "Root directory where workspace folders are created.",
-            "defaultProjectRuntimeDescription": "Choose the runtime inherited by local Windows projects.",
             "4497e2e2bb": "Show browser spelling underlines and suggestions while editing rich Markdown.",
             "005be5c699": "Wrap long lines in file editors instead of requiring horizontal scrolling.",
             "editorFontFamilyDesc": "Font used by file editors and diff views, and by Markdown code when set. Leave empty to follow the terminal font.",
@@ -8994,12 +8985,6 @@
             "a51d23f4a1": "spell check",
             "641358460a": "spelling",
             "d755962089": "red underline",
-            "projectRuntime": "project runtime",
-            "runtime": "runtime",
-            "windowsHost": "windows host",
-            "wsl": "wsl",
-            "distro": "distro",
-            "execution": "execution",
             "externalKeyword": "external",
             "visibility": "visibility",
             "sidebar": "sidebar",
@@ -9021,7 +9006,6 @@
             "b8e1e1ac68": "Default diff file tree",
             "0e030ce4e3": "Workspace directory",
             "11003cbcbd": "Nest workspaces",
-            "a361519c97": "Default project runtime",
             "e2947b3723": "Editor word wrap",
             "aa367d753d": "Collapse unchanged regions",
             "b180c1041b": "Tab order",
@@ -9903,21 +9887,9 @@
           "1b00dcc746": "Keep fork up to date"
         },
         "DefaultWindowsProjectRuntimeSetting": {
-          "defaultRuntime": "Default project runtime",
-          "windows": "Windows",
-          "wsl": "WSL",
-          "selectDistro": "Select distro",
-          "windowsDescription": "Projects inherit Windows unless a project overrides it.",
-          "wslUnavailable": "WSL is not available. Projects that inherit WSL will need repair.",
-          "distroRequired": "Choose a WSL distro before projects can inherit WSL.",
-          "wslDescription": "Projects inherit {{value0}} via WSL unless a project overrides it."
+          "windows": "Windows"
         },
-        "ProjectWindowsRuntimeSetting": {
-          "wslUnavailable": "WSL is not available. Switch this project to Windows or repair WSL.",
-          "distroMissing": "{{value0}} is not installed in WSL. Choose an installed distro or switch this project to Windows.",
-          "distroRequired": "Choose a WSL distro or switch this project to Windows.",
-          "followsGlobalDefault": "This project follows the default in Settings > Project Runtime."
-        },
+        "ProjectWindowsRuntimeSetting": {},
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 is set — creating and sending diagnostic files is disabled.",
           "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 is set — creating and sending diagnostic files is disabled.",
@@ -10585,15 +10557,7 @@
           "updateServer": "Update Orca on the server to install its skills.",
           "connectHost": "Connect to this SSH host to install its skills."
         },
-        "OrchestrationSkillPromptDialog": {
-          "d3dc559225": "Failed to copy install command.",
-          "f08d45293d": "Copy command",
-          "b99f375eb2": "Run this command in a terminal to install the orchestration skill for your agents.",
-          "35550f3b3b": "Done",
-          "2914abcfa2": "Install orchestration skill",
-          "1bdce1911e": "Copy orchestration skill install command",
-          "239bf9132b": "Copied install command."
-        },
+        "OrchestrationSkillPromptDialog": {},
         "bundledSkillSetupCopy": {
           "installForAgent": "Install for {{value0}}",
           "installForMore": "Install for {{value0}} more agents",
@@ -12531,9 +12495,7 @@
           "ba58547306": "Back",
           "111d3f8d92": "Set up later"
         },
-        "OnboardingInlineCommandTerminal": {
-          "4123609efd": "Starting terminal..."
-        },
+        "OnboardingInlineCommandTerminal": {},
         "OnboardingSkipConfirmationDialog": {
           "9f47f345a4": "It won't take long!",
           "e4726b2d50": "Skip onboarding?"
@@ -12604,11 +12566,7 @@
             }
           }
         },
-        "FeatureSetupInlineTerminal": {
-          "789b59936e": "Press Enter to run the command and confirm npx if asked. You can also set this up later in Settings.",
-          "47fc6cc6dc": "Skill setup command",
-          "c767ab7061": "Skill setup"
-        }
+        "FeatureSetupInlineTerminal": {}
       },
       "new": {
         "workspace": {
@@ -12945,15 +12903,7 @@
             "title": "Skill setup",
             "description": "Install the Orca CLI and orchestration skills for your agents."
           },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "Failed to copy skill command.",
-            "1953e90447": "Press Enter to install the Orca CLI orchestration skill for your agents.",
-            "84e9576dac": "Skill setup",
-            "43b60ec5c3": "Orca CLI and orchestration skill install terminal",
-            "5c3aee22c0": "Copy command",
-            "5eca672aac": "Copy skill install command",
-            "b8ad063571": "Copied the skill install command."
-          },
+          "CliSkillSetupTerminal": {},
           "feature": {
             "tip": {
               "copy": {

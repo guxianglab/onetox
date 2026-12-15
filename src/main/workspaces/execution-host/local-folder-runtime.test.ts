@@ -54,16 +54,14 @@ class CatalogStore {
 }
 
 it('resolves a multi-repo folder through a store whose methods need their receiver', () => {
+  Object.defineProperty(process, 'platform', { value: 'win32' })
   expect(
     resolveLocalMultiRepoFolderRuntime(new CatalogStore('C:\\dev\\mono'), multiRepoFolder.id)
   ).toMatchObject({ status: 'resolved' })
-})
-
-it('runs a multi-repo folder on a WSL share in its distro, whatever discovery last cached', () => {
-  Object.defineProperty(process, 'platform', { value: 'win32' })
-  const store = new CatalogStore('\\\\wsl.localhost\\Ubuntu\\home\\dev\\mono')
-  expect(resolveLocalMultiRepoFolderRuntime(store, multiRepoFolder.id)).toMatchObject({
+  // A folder under a \\wsl.localhost share runs on the Windows host now; no distro is inferred.
+  const uncStore = new CatalogStore('\\\\wsl.localhost\\Ubuntu\\home\\dev\\mono')
+  expect(resolveLocalMultiRepoFolderRuntime(uncStore, multiRepoFolder.id)).toMatchObject({
     status: 'resolved',
-    runtime: { kind: 'wsl', distro: 'Ubuntu' }
+    runtime: { kind: 'windows-host' }
   })
 })

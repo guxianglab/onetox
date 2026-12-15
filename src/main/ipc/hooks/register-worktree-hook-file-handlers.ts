@@ -13,8 +13,7 @@ import type { WorktreeIpcContext } from '../worktrees/worktree-ipc-context'
 /** Route private command overrides to the owning host without changing shared hook settings. */
 export function registerWorktreeHookFileHandlers(
   context: Pick<WorktreeIpcContext, 'store'>,
-  ipc: IpcHandleRegistrar,
-  broadcastWhenWslDistroRunning?: (distro: string, key: string) => void
+  ipc: IpcHandleRegistrar
 ): void {
   const { store } = context
 
@@ -48,10 +47,6 @@ export function registerWorktreeHookFileHandlers(
         wakeWslDistro: args.wakeWslDistro,
         gitOptions: () => getLocalProjectWorktreeGitOptions(store, repo)
       })
-      if (result.refusedWslDistro) {
-        // The Settings editor re-reads on this signal instead of staying read-only (#35778's pattern).
-        broadcastWhenWslDistroRunning?.(result.refusedWslDistro, `issue-command:${repo.id}`)
-      }
       return result
     }
   )

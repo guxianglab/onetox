@@ -139,9 +139,7 @@ export function resolveNativeChatSkillDiscoveryContext(
     ? undefined
     : getLocalProjectExecutionRuntimeContext(state, worktreeId)
   const projectRuntimeKey =
-    projectRuntime?.status === 'resolved'
-      ? projectRuntime.runtime.cacheKey
-      : projectRuntime?.repair.cacheKey
+    projectRuntime?.status === 'resolved' ? projectRuntime.runtime.cacheKey : undefined
   return {
     key: JSON.stringify([
       runtimeTarget.kind,

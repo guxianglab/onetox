@@ -13,6 +13,5 @@ export const DEFAULT_EXPERIMENTAL_SETTINGS = {
   experimentalActivityCenter: true,
   experimentalEphemeralVms: false,
   experimentalBunAotRuntime: false,
-  wslDriveLegacyGitRepoIds: [],
   experimentalOrchestrationPanel: false
 } satisfies Partial<GlobalSettings>

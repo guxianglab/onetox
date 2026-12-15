@@ -27,7 +27,7 @@ const group: ProjectGroup = {
   updatedAt: 0
 }
 
-it('applies the global WSL default to a local folder workspace that spans several repos', () => {
+it('applies the global default to a local folder workspace that spans several repos', () => {
   const folder = makeFolderWorkspace({ id: 'fw', folderPath: 'C:\\dev\\mono', projectGroupId: 'g' })
   const worktreeId = folderWorkspaceKey(folder.id)
   const state = {
@@ -40,18 +40,13 @@ it('applies the global WSL default to a local folder workspace that spans severa
     folderWorkspaces: [folder],
     projectGroups: [group],
     settings: createGlobalSettingsFixture({
-      localWindowsRuntimeDefault: { kind: 'wsl', distro: 'Ubuntu' }
+      localWindowsRuntimeDefault: { kind: 'windows-host' }
     })
   }
 
-  expect(
-    getLocalProjectExecutionRuntimeContext(state, worktreeId, 'win32', {
-      wslAvailable: true,
-      availableWslDistros: ['Ubuntu']
-    })
-  ).toMatchObject({
+  expect(getLocalProjectExecutionRuntimeContext(state, worktreeId, 'win32', {})).toMatchObject({
     status: 'resolved',
-    runtime: { kind: 'wsl', distro: 'Ubuntu', reason: 'global-default' }
+    runtime: { kind: 'windows-host', reason: 'global-default' }
   })
 })
 
@@ -70,20 +65,19 @@ it('leaves a folder that is not a resolved local folder unresolved, whatever rep
     repos: [repo('a')],
     worktreesByRepo: {},
     settings: createGlobalSettingsFixture({
-      localWindowsRuntimeDefault: { kind: 'wsl', distro: 'Ubuntu' }
+      localWindowsRuntimeDefault: { kind: 'windows-host' }
     })
   }
-  const wsl = { wslAvailable: true, availableWslDistros: ['Ubuntu'] }
   const key = folderWorkspaceKey(sshFolder.id)
 
   // Retained tab strips pass no folder catalog at all.
-  expect(getLocalProjectExecutionRuntimeContext(state, key, 'win32', wsl)).toBeUndefined()
+  expect(getLocalProjectExecutionRuntimeContext(state, key, 'win32', {})).toBeUndefined()
   expect(
     getLocalProjectExecutionRuntimeContext(
       { ...state, folderWorkspaces: [sshFolder], projectGroups: [group] },
       key,
       'win32',
-      wsl
+      {}
     )
   ).toBeUndefined()
 })

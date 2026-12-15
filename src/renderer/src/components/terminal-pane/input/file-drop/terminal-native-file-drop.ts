@@ -23,8 +23,6 @@ import {
 import { writeTerminalDropPathsToCapturedTarget } from './terminal-drop-path-writer'
 import { showTerminalDropWriteFailure } from './terminal-drop-write-failure'
 import type { captureTerminalDropTransportOwner } from './terminal-drop-transport-owner'
-import { toLocalWslDropPath } from './terminal-drop-local-wsl'
-import type { LocalWslDropTarget } from './terminal-drop-local-wsl'
 import { terminalFileDropErrorMessage } from './terminal-native-file-drop-error'
 import { recordRecentTerminalImage } from '../recent-terminal-images'
 
@@ -32,7 +30,6 @@ export async function deliverNativeTerminalFileDrop(
   args: NativeDropFlowArgs & {
     owner: ReturnType<typeof captureTerminalDropTransportOwner>
     worktreeId: string
-    localWslDrop: LocalWslDropTarget | null
   }
 ): Promise<void> {
   const {
@@ -44,8 +41,7 @@ export async function deliverNativeTerminalFileDrop(
     dataPaths,
     dropTarget,
     owner,
-    worktreePath,
-    localWslDrop
+    worktreePath
   } = args
   if (owner?.runtimeEnvironmentId) {
     await uploadRuntimeDropPaths({
@@ -82,13 +78,12 @@ export async function deliverNativeTerminalFileDrop(
   await pasteLocalDropPaths({
     dataPaths,
     dropTarget,
-    localWslDrop,
     manager,
     paneTransports,
     pane,
     assertCurrent: owner?.assertCurrent,
     tabId,
-    targetShell: localWslDrop ? 'posix' : targetShell,
+    targetShell,
     worktreePath
   })
 }
@@ -151,7 +146,6 @@ async function uploadRuntimeDropPaths(
 
 async function pasteLocalDropPaths(
   args: NativeDropFlowArgs & {
-    localWslDrop: LocalWslDropTarget | null
     targetShell: 'posix' | 'windows'
   }
 ): Promise<void> {
@@ -176,13 +170,10 @@ async function pasteLocalDropPaths(
     return
   }
 
-  // Keep non-WSL local paths in place; trailing spaces separate multiple dropped paths.
-  const { localWslDrop } = args
+  // Keep local paths in place; trailing spaces separate multiple dropped paths.
   await pasteResolvedDropPaths({
     ...args,
-    paths: localWslDrop
-      ? args.dataPaths.map((path) => toLocalWslDropPath(path, localWslDrop))
-      : args.dataPaths,
+    paths: args.dataPaths,
     targetShell: args.targetShell,
     previewPaths: args.dataPaths
   })

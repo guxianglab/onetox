@@ -79,12 +79,6 @@ function reportedRemotePlatform(args: AgentResumeLaunchTargetArgs): NodeJS.Platf
 }
 
 function resolveResumeLaunchPlatform(args: AgentResumeLaunchTargetArgs): NodeJS.Platform {
-  if (args.projectRuntime?.status === 'repair-required') {
-    return args.projectRuntime.repair.preferredRuntime.kind === 'wsl' ? 'linux' : CLIENT_PLATFORM
-  }
-  if (args.projectRuntime?.status === 'resolved' && args.projectRuntime.runtime.kind === 'wsl') {
-    return 'linux'
-  }
   const reported = reportedRemotePlatform(args)
   if (reported && isRemoteResumeTarget(args)) {
     // Why: a WSL UNC cwd on a Windows host still launches inside that distro.

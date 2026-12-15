@@ -97,9 +97,7 @@ function appendSkillDiscoveryFiltersToKey(
 
 function getNormalizedSkillDiscoveryRuntimeKey(target: SkillDiscoveryTarget | undefined): string {
   if (target?.projectRuntime) {
-    return target.projectRuntime.status === 'resolved'
-      ? target.projectRuntime.runtime.cacheKey
-      : target.projectRuntime.repair.cacheKey
+    return target.projectRuntime.runtime.cacheKey
   }
   return 'host'
 }

@@ -1,5 +1,4 @@
 import type { ProjectExecutionRuntimeResolution } from '../../execution-host/project-execution-runtime'
-import { terminalSpawnRepairRefusal } from '../../execution-host/project-runtime-terminal-refusal'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 
 type LocalWindowsTerminalRuntimeSettings =
@@ -44,29 +43,11 @@ export function resolveLocalWindowsTerminalRuntimeOptions(args: {
     args.sshLoginShell && (!configuredShell || configuredShell === 'powershell.exe')
       ? args.sshLoginShell
       : configuredShell
-  const settingsWslDistro = args.settings?.terminalWindowsWslDistro ?? null
-  const projectRuntime = args.projectRuntime
-  if (!projectRuntime) {
-    return {
-      shellOverride: args.requestedShellOverride ?? settingsShell,
-      terminalWindowsWslDistro: settingsWslDistro
-    }
-  }
-
-  if (projectRuntime.status === 'repair-required') {
-    throw new Error(terminalSpawnRepairRefusal(projectRuntime.repair))
-  }
-
-  if (projectRuntime.runtime.kind === 'wsl') {
-    return {
-      shellOverride: 'wsl.exe',
-      terminalWindowsWslDistro: projectRuntime.runtime.distro
-    }
-  }
-
+  // Local panes run on the host; the retained field feeds the daemon spawn shape until it retires.
+  const settingsWslDistro = null
   return {
     shellOverride: getHostShellForProjectRuntime(args.requestedShellOverride, settingsShell),
-    terminalWindowsWslDistro: null
+    terminalWindowsWslDistro: settingsWslDistro
   }
 }
 
@@ -76,11 +57,6 @@ export function resolveLocalWindowsTerminalShellOverrideForTab(args: {
   isWslWorktree: boolean
   projectRuntime: ProjectExecutionRuntimeResolution | undefined
 }): string | undefined {
-  if (args.projectRuntime?.status === 'repair-required') {
-    // Repair-required WSL still owns the runtime; advertise it rather than host metadata.
-    return 'wsl.exe'
-  }
-
   if (args.projectRuntime) {
     return resolveLocalWindowsTerminalRuntimeOptions({
       requestedShellOverride: args.explicitShellOverride,
@@ -94,9 +70,6 @@ export function resolveLocalWindowsTerminalShellOverrideForTab(args: {
 
   if (args.explicitShellOverride !== undefined) {
     return args.explicitShellOverride
-  }
-  if (args.isWslWorktree) {
-    return 'wsl.exe'
   }
   return args.defaultWindowsShell
 }

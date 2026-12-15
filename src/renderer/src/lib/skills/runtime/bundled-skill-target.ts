@@ -55,7 +55,7 @@ export function resolveBundledSkillTarget(
   if (runtimeTarget.kind === 'environment') {
     return { kind: 'environment', environmentId: runtimeTarget.environmentId }
   }
-  if (projectRuntime?.status === 'repair-required') {
+  if (projectRuntime?.status !== 'resolved') {
     return null
   }
   return { kind: 'local' }

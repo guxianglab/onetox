@@ -1699,8 +1699,6 @@
           "2dcd706774": "该项目也存在于另一个配置文件中",
           "presenceProfileOverflow": "{{names}} 及另外 {{count}} 个",
           "removeProjectFailed": "移除项目失败",
-          "wslFilesystemBoundaryTitle": "此项目存储在 Windows 驱动器上",
-          "wslFilesystemBoundaryDescription": "此项目的 Git 在 {{distro}} 中运行，并通过 WSL 文件系统桥访问 Windows 驱动器，其速度预计比存储在 {{distro}} 内部的副本慢约 20 倍",
           "moveToGroupOtherHost": "无法将项目移动到分组",
           "moveToGroupOtherHostDesc": "运行此项目的计算机上没有此分组，项目只能加入保存在其所在计算机上的分组",
           "pendingRemovalRefused": "服务器保留了你在其离线期间移除的项目",
@@ -2037,12 +2035,7 @@
           }
         }
       },
-      "projectSkillRuntime": {
-        "wslUnavailable": "项目运行时需要 WSL 才能安装此技能",
-        "distroRequired": "安装此技能前，请为此项目选择一个 WSL 发行版",
-        "distroMissing": "所选 WSL 发行版不可用，请选择可用发行版，或将此项目切换到 Windows",
-        "wslDefault": "WSL"
-      },
+      "projectSkillRuntime": {},
       "ephemeralVmWorkspaceTarget": {
         "projectRootRegistrationFailed": "在运行时上注册环境模板创建的项目根目录失败",
         "provisionedRootRequiresSsh": "Provisioned-root 配方目前需要直接 SSH 连接"
@@ -6186,7 +6179,6 @@
           "2aacdb0517": "跨切换、工作树切换和子代理工作协调编码代理",
           "nestedWorkerDepthTitle": "嵌套工作进程深度",
           "nestedWorkerDepthDescription": "工作进程的最大派生代数，设为 1 时代理树扁平，工作进程不再派发子进程",
-          "7bc082f4de": "复制安装命令",
           "workerAutoReleaseTitle": "自动关闭已完成的工作者",
           "workerAutoReleaseDescription": "除非选择“保持打开”，否则工作者完成后 2 分钟会关闭其终端或聊天。如果它再次开始工作，完成后将重新计时 2 分钟",
           "workerAutoReleaseKeywordClose": "关闭",
@@ -7588,7 +7580,6 @@
             "7887a2c262": "文件夹",
             "7baf524b04": "工作区",
             "d0bc793689": "创建工作区文件夹的根目录",
-            "defaultProjectRuntimeDescription": "选择本地 Windows 项目继承的运行时",
             "4497e2e2bb": "在编辑富 Markdown 时显示浏览器拼写下划线和建议",
             "005be5c699": "在文件编辑器中自动换行长行，而无需水平滚动",
             "editorFontFamilyDesc": "文件编辑器和差异视图使用的字体，留空则跟随终端字体",
@@ -7609,12 +7600,6 @@
             "a51d23f4a1": "拼写检查",
             "641358460a": "拼写",
             "d755962089": "红色下划线",
-            "projectRuntime": "项目运行时",
-            "runtime": "运行时",
-            "windowsHost": "Windows 主机",
-            "wsl": "WSL",
-            "distro": "发行版",
-            "execution": "执行",
             "externalKeyword": "外部",
             "visibility": "可见性",
             "sidebar": "侧边栏",
@@ -7633,7 +7618,6 @@
             "b8e1e1ac68": "默认差异文件树",
             "0e030ce4e3": "工作区目录",
             "11003cbcbd": "嵌套工作区",
-            "a361519c97": "默认项目运行时",
             "e2947b3723": "编辑器自动换行",
             "aa367d753d": "折叠未更改的区域",
             "b180c1041b": "标签页顺序",
@@ -8576,21 +8560,9 @@
           "1b00dcc746": "保持 Fork 最新"
         },
         "DefaultWindowsProjectRuntimeSetting": {
-          "defaultRuntime": "默认项目运行时",
-          "windows": "Windows",
-          "wsl": "WSL",
-          "selectDistro": "选择发行版",
-          "windowsDescription": "除非项目覆盖，否则项目继承 Windows",
-          "wslUnavailable": "WSL 不可用，继承 WSL 的项目需要修复",
-          "distroRequired": "在项目可继承 WSL 之前，请选择一个 WSL 发行版",
-          "wslDescription": "除非项目覆盖，否则项目通过 WSL 继承 {{value0}}"
+          "windows": "Windows"
         },
-        "ProjectWindowsRuntimeSetting": {
-          "wslUnavailable": "WSL 不可用，请将此项目切换到 Windows 或修复 WSL",
-          "distroMissing": "WSL 中未安装 {{value0}}，请选择已安装的发行版，或将此项目切换到 Windows",
-          "distroRequired": "选择一个 WSL 发行版，或将此项目切换到 Windows",
-          "followsGlobalDefault": "此项目遵循“设置 > 项目运行时”中的默认值"
-        },
+        "ProjectWindowsRuntimeSetting": {},
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建和发送诊断文件已停用",
           "63d03261d1": "已设置 ORCA_TELEMETRY_DISABLED=1，创建和发送诊断文件已停用",
@@ -9318,15 +9290,7 @@
           "updateServer": "请更新服务器上的 Orca 以安装其技能",
           "connectHost": "请连接此 SSH 主机，才能安装其技能"
         },
-        "OrchestrationSkillPromptDialog": {
-          "d3dc559225": "无法复制安装命令",
-          "f08d45293d": "复制命令",
-          "b99f375eb2": "在终端中运行此命令来为你的代理安装编排技能",
-          "35550f3b3b": "完成",
-          "2914abcfa2": "安装编排技能",
-          "1bdce1911e": "复制编排技能安装命令",
-          "239bf9132b": "复制安装命令"
-        },
+        "OrchestrationSkillPromptDialog": {},
         "bundledSkillSetupCopy": {
           "installForAgent": "为 {{value0}} 安装",
           "installForMore": "为另外 {{value0}} 个智能体安装",
@@ -11157,9 +11121,7 @@
           "ba58547306": "返回",
           "111d3f8d92": "稍后设置"
         },
-        "OnboardingInlineCommandTerminal": {
-          "4123609efd": "启动终端..."
-        },
+        "OnboardingInlineCommandTerminal": {},
         "OnboardingSkipConfirmationDialog": {
           "9f47f345a4": "不会花很长时间的！",
           "e4726b2d50": "跳过入门引导？"
@@ -11230,11 +11192,7 @@
             }
           }
         },
-        "FeatureSetupInlineTerminal": {
-          "789b59936e": "按 Enter 运行命令并在询问时确认 npx，你也可以稍后在“设置”中进行设置",
-          "47fc6cc6dc": "技能设置命令",
-          "c767ab7061": "技能设置"
-        }
+        "FeatureSetupInlineTerminal": {}
       },
       "new": {
         "workspace": {
@@ -11565,15 +11523,7 @@
             "title": "技能设置",
             "description": "为你的智能体安装 Orca CLI 和编排技能"
           },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "复制技能命令失败",
-            "1953e90447": "按 Enter 为你的代理安装 Orca CLI 编排技能",
-            "84e9576dac": "技能设置",
-            "43b60ec5c3": "Orca CLI 和编排技能安装终端",
-            "5c3aee22c0": "复制命令",
-            "5eca672aac": "复制技能安装命令",
-            "b8ad063571": "复制技能安装命令"
-          },
+          "CliSkillSetupTerminal": {},
           "feature": {
             "tip": {
               "copy": {

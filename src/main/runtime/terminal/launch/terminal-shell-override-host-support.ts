@@ -1,5 +1,4 @@
 import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
-import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execution-host/project-execution-runtime'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 
 /** Refuse shell overrides the execution host cannot honor; silently substituting a shell also misquotes its startup command. */
@@ -7,7 +6,8 @@ export function terminalShellOverrideRefusal(args: {
   shellOverride: string | undefined
   connectionId: string | null
   platform: NodeJS.Platform
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined
+  /** Retained for call-shape stability; the project runtime no longer picks a different machine. */
+  projectRuntime?: unknown
   /** The cwd the PTY will spawn in, resolved the same way the spawn lanes resolve it. */
   cwd: string
   workspacePath: string
@@ -27,33 +27,7 @@ export function terminalShellOverrideRefusal(args: {
     )
   }
   // The path first: no runtime setting can move a `\\wsl$` path out of WSL, so only it names a fix.
-  return (
-    wslUncPathShellConflict(args.shellOverride, args.cwd, args.workspacePath) ??
-    projectRuntimeShellConflict(args.shellOverride, args.projectRuntime)
-  )
-}
-
-/** Project runtime chooses the machine and can rewrite conflicting shell picks; refuse before startup arguments are quoted for a different shell. */
-function projectRuntimeShellConflict(
-  shellOverride: string,
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined
-): Error | null {
-  if (projectRuntime?.status !== 'resolved') {
-    return null
-  }
-  const runsInWsl = projectRuntime.runtime.kind === 'wsl'
-  if (runsInWsl === isWslShellName(shellOverride)) {
-    return null
-  }
-  // A workspace with no saved runtime of its own follows the default, so name that.
-  const byDefault = projectRuntime.runtime.reason === 'global-default'
-  const runs = `${byDefault ? 'This workspace runs' : "This workspace's project runs"} its terminals ${runsInWsl ? 'in WSL' : 'on the Windows host'}${byDefault ? ', the default in Settings > Project Runtime' : ''}`
-  const change = byDefault ? 'that default' : "the project's execution runtime"
-  return new Error(
-    runsInWsl
-      ? `${runs}, so --shell ${shellOverride} cannot be applied. No terminal was created. Use --shell wsl.exe, or change ${change}.`
-      : `${runs}, so --shell ${shellOverride} cannot be applied. No terminal was created. Change ${change} to WSL, or pass a Windows shell.`
-  )
+  return wslUncPathShellConflict(args.shellOverride, args.cwd, args.workspacePath)
 }
 
 /** WSL UNC cwd/workspace paths force their distro via resolveWslSessionContext, including folder workspaces without project runtime; refuse a conflicting explicit shell. */

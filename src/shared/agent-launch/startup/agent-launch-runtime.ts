@@ -34,12 +34,8 @@ export function executionRuntimePlatform(
   workspacePath: string | null | undefined,
   hostPlatform: NodeJS.Platform
 ): NodeJS.Platform {
-  const kind =
-    projectRuntime?.status === 'repair-required'
-      ? projectRuntime.repair.preferredRuntime.kind
-      : projectRuntime?.runtime.kind
-  if (kind) {
-    return kind === 'wsl' ? 'linux' : hostPlatform
+  if (projectRuntime?.status === 'resolved') {
+    return hostPlatform
   }
   return workspacePath && isWslUncPath(workspacePath) ? 'linux' : hostPlatform
 }

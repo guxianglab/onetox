@@ -54,11 +54,8 @@ export function resolveWorktreeScanRuntime(
       : undefined
   // Why sshConnectionId is null: the enterprise tree ships no SSH workspace scanning, so the
   // runtime key folds every non-project scan into the local default.
-  const runtimeKey = projectRuntime
-    ? projectRuntime.status === 'resolved'
-      ? projectRuntime.runtime.cacheKey
-      : projectRuntime.repair.cacheKey
-    : 'local:default'
+  const runtimeKey =
+    projectRuntime?.status === 'resolved' ? projectRuntime.runtime.cacheKey : 'local:default'
   return { projectRuntime, runtimeKey, sshConnectionId }
 }
 

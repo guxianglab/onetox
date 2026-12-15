@@ -104,7 +104,7 @@ export function buildCapabilitySettingsSections(
 }
 
 export function buildSetupSettingsSections(
-  { isLocalWindowsHost, isWebClient }: SettingsNavigationBuildOptions,
+  { isWebClient }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
@@ -141,9 +141,7 @@ export function buildSetupSettingsSections(
         'Workspace defaults, app setup, and maintenance.'
       ),
       icon: SlidersHorizontal,
-      searchEntries: getGeneralPaneSearchEntries({
-        includeProjectRuntime: isLocalWindowsHost
-      }),
+      searchEntries: getGeneralPaneSearchEntries(),
       group: 'setup'
     },
     ...(showDesktopOnlySettings

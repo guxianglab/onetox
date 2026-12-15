@@ -124,7 +124,7 @@ describe('Windows missing Git Bash fallback during spawn preparation', () => {
     )
   })
 
-  it('defers Git Bash checks in startup target resolution until after WSL and SSH routing', async () => {
+  it('defers Git Bash checks in startup target resolution until after SSH routing', async () => {
     stubPlatform('win32')
     gitBash.setGitBashAvailabilityCacheForTests(false)
     const baseArgs = {
@@ -135,38 +135,6 @@ describe('Windows missing Git Bash fallback during spawn preparation', () => {
       getSettings: () => ({ terminalWindowsShell: 'git-bash' }),
       resolveStartupCwd: (_id: string | undefined, cwd: string | undefined) => cwd
     }
-
-    const wslRuntime = await resolvePtySpawnStartupTarget({
-      ...baseArgs,
-      cwd: 'C:\\repo',
-      preAdopted: false,
-      projectRuntimeSource: {
-        kind: 'sent',
-        projectRuntime: {
-          status: 'resolved',
-          runtime: {
-            kind: 'wsl',
-            hostPlatform: 'wsl',
-            projectId: 'proj-1',
-            distro: 'Ubuntu',
-            reason: 'project-override',
-            cacheKey: 'proj-1:wsl:Ubuntu'
-          }
-        }
-      }
-    })
-    expect(wslRuntime.terminalRuntimeOptions.shellOverride).toBe('wsl.exe')
-    expect(wslRuntime.expectedWslDistro).toBe('Ubuntu')
-    expect(wslRuntime.gitBashAvailable).toBeUndefined()
-
-    const wslUncCwd = await resolvePtySpawnStartupTarget({
-      ...baseArgs,
-      cwd: '\\\\wsl$\\Ubuntu\\home\\dev\\repo',
-      projectRuntimeSource: { kind: 'sent', projectRuntime: undefined }
-    })
-    expect(wslUncCwd.expectedWslDistro).toBe('Ubuntu')
-    expect(wslUncCwd.codexSelectionTarget).toEqual({ runtime: 'wsl', wslDistro: 'Ubuntu' })
-    expect(wslUncCwd.gitBashAvailable).toBeUndefined()
 
     const sshRemote = await resolvePtySpawnStartupTarget({
       ...baseArgs,

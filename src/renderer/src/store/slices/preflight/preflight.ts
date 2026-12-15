@@ -48,9 +48,7 @@ function buildPreflightArgs(
     return undefined
   }
   // Only a focused WSL workspace's own distro may wake; a native workspace wakes nothing.
-  const wslWorkspace =
-    Boolean(wslDistro) ||
-    (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl')
+  const wslWorkspace = Boolean(wslDistro)
   return {
     ...(force ? { force: true } : {}),
     ...(wake && wslWorkspace ? { wakeWslDistro: true } : {}),

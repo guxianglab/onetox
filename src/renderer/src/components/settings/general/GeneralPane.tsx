@@ -1,5 +1,4 @@
 import type React from 'react'
-import { isEnterpriseFeatureEnabled } from '../../../../../shared/enterprise'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useAppStore } from '../../../store/index'
 import { CliSection } from '../cli/install/CliSection'
@@ -13,14 +12,12 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import { getGeneralCliSearchEntries, getGeneralNavigationSearchEntries } from './general-search'
 import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
-import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
 import { RecentTabOrderControl } from '../appearance/RecentTabOrderControl'
-import { matchesSettingsSearch, type SettingsSearchEntry } from '../search/settings-search'
+import { matchesSettingsSearch } from '../search/settings-search'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsNavigationRow } from '../form-controls/SettingsNavigationRow'
 import { useTranslate } from '@/i18n/use-translate'
-import { DefaultWindowsProjectRuntimeSetting } from './project-runtime/DefaultWindowsProjectRuntimeSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { GeneralConfirmationsSection } from './GeneralConfirmationsSection'
 import { GeneralSearchResults } from './GeneralSearchResults'
@@ -38,14 +35,6 @@ export function getDesktopPlatformFromUserAgent(userAgent: string): 'darwin' | '
   return 'other'
 }
 
-export function shouldShowProjectRuntimeSection(
-  wslSupportedPlatform: boolean | undefined,
-  searchQuery: string,
-  entries: SettingsSearchEntry[]
-): boolean {
-  return Boolean(wslSupportedPlatform) && matchesSettingsSearch(searchQuery, entries)
-}
-
 export function getTabOrderControlSearchKeywords(
   entries = getGeneralNavigationSearchEntries()
 ): string[] {
@@ -53,17 +42,11 @@ export function getTabOrderControlSearchKeywords(
   return entry ? [entry.title, entry.description ?? '', ...(entry.keywords ?? [])] : []
 }
 
-const EMPTY_WSL_DISTROS: string[] = []
-
 type GeneralPaneProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
   fontSuggestions: string[]
   onRequestFontSuggestions?: () => void
-  wslSupportedPlatform?: boolean
-  wslAvailable?: boolean
-  wslDistros?: string[]
-  wslCapabilitiesLoading?: boolean
   subPage?: GeneralSubPage | null
   onSelectSubPage: (page: GeneralSubPage, sectionId?: string) => void
   /** The host whose workspace creates read Folder per project. */
@@ -109,19 +92,11 @@ function GeneralRootSettings({
   settings,
   updateSettings,
   onSelectSubPage,
-  wslSupportedPlatform,
-  wslAvailable,
-  wslCapabilitiesLoading,
-  wslDistros = EMPTY_WSL_DISTROS,
   hostScope = LOCAL_SETTINGS_HOST_SCOPE
 }: GeneralPaneProps & { query: string; showNavigation: boolean }): React.JSX.Element {
   const t = useTranslate()
   const nestWorkspaces = useNestWorkspacesSetting(hostScope, settings, updateSettings)
   const tabsEntries = getGeneralNavigationSearchEntries()
-  const runtimeEntries = getGeneralProjectRuntimeSearchEntries()
-  const showRuntime =
-    isEnterpriseFeatureEnabled('wslHosts') &&
-    shouldShowProjectRuntimeSection(wslSupportedPlatform, query, runtimeEntries)
   const autoSaveEntries = getGeneralEditorSearchDescriptors()
     .filter((descriptor) => descriptor.page === null)
     .map(({ entry }) => entry)
@@ -184,7 +159,7 @@ function GeneralRootSettings({
           </SearchableSetting>
         </SettingsGroup>
       ) : null}
-      {showNavigation || showRuntime ? (
+      {showNavigation ? (
         <SettingsGroup title={t('settings.general.workspaces.title', 'Workspaces')}>
           {showNavigation ? (
             <>
@@ -222,16 +197,6 @@ function GeneralRootSettings({
                 onClick={() => onSelectSubPage('open-in')}
               />
             </>
-          ) : null}
-          {showRuntime ? (
-            <DefaultWindowsProjectRuntimeSetting
-              settings={settings}
-              updateSettings={updateSettings}
-              wslSupportedPlatform={Boolean(wslSupportedPlatform)}
-              wslAvailable={Boolean(wslAvailable)}
-              wslDistros={wslDistros}
-              wslCapabilitiesLoading={Boolean(wslCapabilitiesLoading)}
-            />
           ) : null}
         </SettingsGroup>
       ) : null}

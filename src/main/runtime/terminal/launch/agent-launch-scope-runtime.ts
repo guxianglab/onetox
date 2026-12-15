@@ -21,11 +21,6 @@ import {
 import { resolveLocalPtyOptions } from '../../../workspaces/execution-host/local-project-runtime-pty-options'
 import { warmGitBashAvailabilityCache } from '../../../pty/shell-startup/git-bash'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import { OrchestrationError } from '../../orchestration/orchestration-error'
-import {
-  agentLaunchRepairRefusal,
-  PROJECT_RUNTIME_REPAIR_REQUIRED_CODE
-} from '../../../../shared/execution-host/project-runtime-repair-message'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 
 type AgentLaunchRuntimeStore = Omit<LaunchScopeRuntimeStore, 'getSettings'> &
@@ -94,13 +89,6 @@ function resolveAgentLaunchRuntimeForProjectRuntime(
     }
   }
   // Match spawn refusal before launching, on Windows only.
-  if (process.platform === 'win32' && projectRuntime?.status === 'repair-required') {
-    // The launch ledger preserves refusal codes only from OrchestrationError.
-    throw new OrchestrationError(
-      PROJECT_RUNTIME_REPAIR_REQUIRED_CODE,
-      agentLaunchRepairRefusal(projectRuntime.repair)
-    )
-  }
   return {
     platform: executionRuntimePlatform(projectRuntime, scope.path, process.platform),
     pty: resolveLocalPtyOptions(store.getSettings(), projectRuntime, requestedShellOverride)

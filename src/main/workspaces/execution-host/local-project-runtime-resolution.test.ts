@@ -11,10 +11,10 @@ afterEach(() => {
   Object.defineProperty(process, 'platform', { value: originalPlatform })
 })
 
-it('applies the global WSL default to a local folder workspace that spans several repos', () => {
+it('applies the global default to a local folder workspace that spans several repos', () => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
   expect(
-    resolveLocalLaunchScopeRuntime(multiRepoFolderStore('Debian'), {
+    resolveLocalLaunchScopeRuntime(multiRepoFolderStore(), {
       id: folderWorkspaceKey(multiRepoFolder.id),
       path: multiRepoFolder.folderPath,
       connectionId: null,
@@ -23,6 +23,6 @@ it('applies the global WSL default to a local folder workspace that spans severa
     })
   ).toMatchObject({
     status: 'resolved',
-    runtime: { kind: 'wsl', distro: 'Debian', reason: 'global-default' }
+    runtime: { kind: 'windows-host', reason: 'global-default' }
   })
 })

@@ -54,15 +54,9 @@ type ProjectSkillRuntimeInput = {
 
 const LOCAL_RUNTIME_TARGET = { kind: 'local' } as const
 
-/** Whether setup surfaces show the plan's pill: this machine or a paired host, not WSL yet. */
-function shouldUseSkillFreshness(
-  runtimeTarget: RuntimeClientTarget | null,
-  agentRuntime?: ProjectAgentSkillRuntime
-): boolean {
-  return (
-    runtimeTarget?.kind === 'environment' ||
-    (runtimeTarget?.kind === 'local' && agentRuntime?.runtime !== 'wsl')
-  )
+/** Whether setup surfaces show the plan's pill: this machine or a paired host. */
+function shouldUseSkillFreshness(runtimeTarget: RuntimeClientTarget | null): boolean {
+  return runtimeTarget?.kind === 'environment' || runtimeTarget?.kind === 'local'
 }
 
 function runtimeTargetForHost(
@@ -138,11 +132,10 @@ export function resolveProjectSkillRuntime(input: ProjectSkillRuntimeInput): Pro
     // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
     terminalShellOverride: getProjectAgentSkillTerminalShellOverride(
       currentPlatform,
-      state.settings,
-      agentRuntime
+      state.settings
     ),
     installDisabledReason: getProjectSkillInstallDisabledReason(projectRuntime),
-    canUseSkillFreshness: shouldUseSkillFreshness(discoveryRuntimeTarget, agentRuntime),
+    canUseSkillFreshness: shouldUseSkillFreshness(discoveryRuntimeTarget),
     bundledSkillTarget
   }
 }

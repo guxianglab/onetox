@@ -11,9 +11,7 @@ type LocalPreflightContextKeyInput =
 
 export function localPreflightContextKey(context: LocalPreflightContextKeyInput): string {
   if (context?.projectRuntime) {
-    return context.projectRuntime.status === 'resolved'
-      ? context.projectRuntime.runtime.cacheKey
-      : context.projectRuntime.repair.cacheKey
+    return context.projectRuntime.runtime.cacheKey
   }
   if (context?.runtimeContextKey) {
     return context.runtimeContextKey
@@ -36,9 +34,6 @@ export function localAgentInventoryContextKey(
   context: LocalPreflightContextKeyInput,
   includeDisabled = false
 ): string {
-  const key =
-    context?.projectRuntime?.status === 'resolved' && context.projectRuntime.runtime.kind !== 'wsl'
-      ? 'host'
-      : localPreflightContextKey(context)
+  const key = context?.projectRuntime ? 'host' : localPreflightContextKey(context)
   return includeDisabled ? `${key}${ALL_AGENTS_SUFFIX}` : key
 }

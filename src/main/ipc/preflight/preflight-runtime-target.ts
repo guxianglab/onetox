@@ -15,14 +15,7 @@ export function getPreflightWslTarget(
     return null
   }
   if (context?.projectRuntime) {
-    if (context.projectRuntime.status === 'repair-required') {
-      throw new Error(
-        `Project runtime requires repair before preflight: ${context.projectRuntime.repair.reason}`
-      )
-    }
-    return context.projectRuntime.runtime.kind === 'wsl'
-      ? { distro: context.projectRuntime.runtime.distro }
-      : null
+    return null
   }
   const distro = context?.wslDistro?.trim()
   if (distro) {

@@ -54,11 +54,8 @@ function resolveLocalPlatform(
   projectRuntime: ProjectExecutionRuntimeResolution | undefined,
   workspacePath: string | null | undefined
 ): NodeJS.Platform {
-  if (projectRuntime?.status === 'repair-required') {
-    return projectRuntime.repair.preferredRuntime.kind === 'wsl' ? 'linux' : CLIENT_PLATFORM
-  }
   if (projectRuntime?.status === 'resolved') {
-    return projectRuntime.runtime.kind === 'wsl' ? 'linux' : CLIENT_PLATFORM
+    return CLIENT_PLATFORM
   }
   return workspacePath && isWslUncPath(workspacePath) ? 'linux' : CLIENT_PLATFORM
 }

@@ -190,7 +190,7 @@ describe('pruneSessionlessMissingLocalWorktreeMetadataForRepo', () => {
     state.projects = [project]
     state.worktreeMeta[worktreeId] = makeMeta(worktreeId)
     const scan = capture(state)
-    project.localWindowsRuntimePreference = { kind: 'wsl', distro: 'Ubuntu' }
+    project.localWindowsRuntimePreference = { kind: 'inherit-global' }
     project.updatedAt += 1
     project.localWindowsRuntimePreference = { kind: 'windows-host' }
     project.updatedAt += 1
@@ -207,7 +207,7 @@ describe('pruneSessionlessMissingLocalWorktreeMetadataForRepo', () => {
     const scan = capture(state)
     state.settings = {
       ...state.settings,
-      localWindowsRuntimeDefault: { kind: 'wsl', distro: 'Ubuntu' }
+      localWindowsRuntimeDefault: { kind: 'windows-host' }
     }
     state.settings = {
       ...state.settings,

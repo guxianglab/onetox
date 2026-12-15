@@ -102,7 +102,7 @@ export function resolveWorkspaceAgentDetectionHost(
   const projectRuntime =
     resolved.kind === 'folder-runtime'
       ? resolved.projectRuntime
-      : resolveLocalWorkspaceRuntime(store, resolved.repo, resolved.path)
+      : resolveLocalWorkspaceRuntime(store, resolved.repo)
   return projectRuntime
     ? { kind: 'local', context: { projectRuntime } }
     : HOST_DEFAULT_AGENT_DETECTION
@@ -220,7 +220,7 @@ export async function detectProjectLaunchContext(
   if (parseExecutionHostId(host)?.kind === 'runtime') {
     throw new Error(WORKSPACE_ON_OTHER_RUNTIME)
   }
-  const projectRuntime = ssh ? undefined : resolveLocalWorkspaceRuntime(store, repo, repo.path)
+  const projectRuntime = ssh ? undefined : resolveLocalWorkspaceRuntime(store, repo)
   if (!ssh && !projectRuntime) {
     throw new Error('worktree_execution_host_unresolved')
   }

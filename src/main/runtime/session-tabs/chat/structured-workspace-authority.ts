@@ -140,7 +140,7 @@ export async function prepareStructuredWorkspaceAuthority(
     connectionId = undefined
     const runtimeNow = () => {
       const value = resolveLocalProjectRuntimeForRepo(store, owner)
-      return value?.status === 'resolved' ? value.runtime.cacheKey : value?.repair.cacheKey
+      return value?.status === 'resolved' ? value.runtime.cacheKey : undefined
     }
     const runtimeKey = runtimeNow()
     const metaId =

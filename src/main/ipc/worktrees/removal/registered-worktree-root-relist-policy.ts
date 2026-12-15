@@ -1,7 +1,5 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { resolveLocalProjectRuntimesForRepos } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import type { RegisteredWorktreeRootStore as RootStore } from './registered-worktree-root-store'
-import { getWorktreeMirrorDistroForRuntime } from '../../../workspaces/execution-host/project-runtime-git-options'
 import type { RegisteredOwner } from './registered-worktree-root-owner'
 
 /** The owner fields the policy reads; `undefined` means no owner record yet. */
@@ -17,20 +15,18 @@ export function shouldRelistOwner(owner: RelistCandidate, onlyDirty: boolean): b
   return owner.dirty || owner.listed == null || owner.recovered.size > 0
 }
 
-/** Detect runtime Git changes; keep repair-pending owners on their last real listing rather than revoking WSL-only roots. */
+/** Detect registrations whose stored listing still names a WSL distro; relisting refreshes them to host-only roots. */
 export function findOwnersListedThroughAnotherGit(
-  store: RootStore,
-  repos: ReadonlyMap<string, Repo>,
+  _store: RootStore,
+  _repos: ReadonlyMap<string, Repo>,
   owners: ReadonlyMap<string, RegisteredOwner>
 ): RegisteredOwner[] {
-  const runtimes = resolveLocalProjectRuntimesForRepos(store, [...repos.values()])
-  return [...repos].flatMap(([key, repo]) => {
-    const owner = owners.get(key)
-    const runtime = runtimes.get(repo.id)
-    return owner?.listed &&
-      runtime?.status !== 'repair-required' &&
-      owner.listedWslDistro !== getWorktreeMirrorDistroForRuntime(runtime)
-      ? [owner]
-      : []
-  })
+  const relisted: RegisteredOwner[] = []
+  for (const owner of owners.values()) {
+    // A legacy registration listing a distro relists so its stored label stops naming a guest.
+    if (owner?.listed && owner.listedWslDistro !== undefined) {
+      relisted.push(owner)
+    }
+  }
+  return relisted
 }

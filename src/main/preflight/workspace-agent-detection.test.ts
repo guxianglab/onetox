@@ -10,15 +10,17 @@ afterEach(() => {
   Object.defineProperty(process, 'platform', { value: originalPlatform })
 })
 
-it('detects agents in the WSL runtime for a local folder workspace that spans several repos', () => {
+it('detects agents on the Windows host runtime for a local folder workspace that spans several repos', () => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
   expect(
-    resolveWorkspaceAgentDetectionHost(multiRepoFolderStore('Ubuntu'), {
+    resolveWorkspaceAgentDetectionHost(multiRepoFolderStore(), {
       kind: 'folder',
       folderWorkspaceId: multiRepoFolder.id
     })
   ).toMatchObject({
     kind: 'local',
-    context: { projectRuntime: { status: 'resolved', runtime: { kind: 'wsl', distro: 'Ubuntu' } } }
+    context: {
+      projectRuntime: { status: 'resolved', runtime: { kind: 'windows-host' } }
+    }
   })
 })

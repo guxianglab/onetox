@@ -52,10 +52,7 @@ export function getProjectRuntimeShellMenuMode(
   if (!projectRuntime) {
     return null
   }
-  if (projectRuntime.status === 'repair-required') {
-    return 'wsl'
-  }
-  return projectRuntime.runtime.kind === 'wsl' ? 'wsl' : 'host'
+  return 'host'
 }
 
 export function resolveWindowsPowerShellImplementationSetting(settings: GlobalSettings | null) {

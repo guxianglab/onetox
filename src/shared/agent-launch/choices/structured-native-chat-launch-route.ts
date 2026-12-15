@@ -91,10 +91,6 @@ export function resolveStructuredNativeChatSupport(
   if (input.startsOutsideWorkspaceRoot === true) {
     return { supported: false, blocker: 'custom-start-directory' }
   }
-  const projectRuntime = input.projectRuntime
-  if (projectRuntime?.status === 'repair-required' || projectRuntime?.runtime.kind === 'wsl') {
-    return { supported: false, blocker: 'project-runtime' }
-  }
   if (input.hostCapabilities === null) {
     return { supported: false, blocker: 'runtime-capability-unknown' }
   }

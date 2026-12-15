@@ -33,13 +33,13 @@ const project: Project = {
 }
 
 const store = {
-  getSettings: () => ({ localWindowsRuntimeDefault: { kind: 'wsl' as const, distro: 'Ubuntu' } }),
+  getSettings: () => ({ localWindowsRuntimeDefault: { kind: 'windows-host' as const } }),
   getProjects: () => [project],
   getRepo: (id: string) => (id === folderRepo.id ? folderRepo : undefined)
 }
 
 // The per-project Settings control for a C:\ folder only helps if main honors what it writes.
-it('runs a Windows-drive folder project pinned to Windows on Windows despite a WSL default', () => {
+it('runs a Windows-drive folder project pinned to Windows on Windows', () => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
   const expected = { status: 'resolved', runtime: { kind: 'windows-host' } }
   expect(
@@ -48,5 +48,5 @@ it('runs a Windows-drive folder project pinned to Windows on Windows despite a W
       composeWorktreeId(folderRepo.id, folderRepo.path)
     )
   ).toMatchObject(expected)
-  expect(resolveLocalWorkspaceRuntime(store, folderRepo, folderRepo.path)).toMatchObject(expected)
+  expect(resolveLocalWorkspaceRuntime(store, folderRepo)).toMatchObject(expected)
 })

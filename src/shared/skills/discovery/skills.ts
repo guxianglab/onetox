@@ -87,29 +87,8 @@ const ResolvedProjectRuntimeSchema = lazyZodSchema(() =>
         projectId: z.string(),
         reason: z.enum(['project-override', 'global-default', 'migration-fallback']),
         cacheKey: z.string()
-      }),
-      z.object({
-        kind: z.literal('wsl'),
-        hostPlatform: z.literal('wsl'),
-        projectId: z.string(),
-        distro: z.string(),
-        reason: z.enum(['project-override', 'global-default']),
-        cacheKey: z.string()
       })
     ])
-  })
-)
-
-const RepairProjectRuntimeSchema = lazyZodSchema(() =>
-  z.object({
-    status: z.literal('repair-required'),
-    repair: z.object({
-      projectId: z.string(),
-      preferredRuntime: z.object({ kind: z.literal('wsl'), distro: z.string().nullable() }),
-      reason: z.enum(['wsl-unavailable', 'wsl-distro-required', 'wsl-distro-missing']),
-      source: z.enum(['project-override', 'global-default']),
-      cacheKey: z.string()
-    })
   })
 )
 
@@ -118,9 +97,7 @@ export const SkillDiscoveryTargetSchema: z.ZodType<SkillDiscoveryTarget> = lazyZ
   z.object({
     cwd: z.string().nullable().optional(),
     worktreeId: z.string().nullable().optional(),
-    projectRuntime: z
-      .discriminatedUnion('status', [ResolvedProjectRuntimeSchema, RepairProjectRuntimeSchema])
-      .optional(),
+    projectRuntime: ResolvedProjectRuntimeSchema.optional(),
     refresh: z.boolean().optional(),
     names: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
     sourceKinds: z
