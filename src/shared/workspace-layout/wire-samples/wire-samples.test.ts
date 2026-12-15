@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { LayoutApplyParams } from '../../rpc-contract/workspace-layout/workspace-layout-params'
+import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { applyWorkspaceLayoutRecordChange } from '../published-layout/workspace-layout-records'
 import { readWorkspaceLayoutStreamFrame } from '../published-layout/workspace-layout-stream-frames'
 import { workspaceLayoutFromPublished } from '../published-layout/workspace-layout-from-published'
@@ -65,6 +66,16 @@ function withPlacedGroupIds(recording: Recording): Recording {
   return JSON.parse(json)
 }
 
+/** Today's reader folds launch agents that left the catalog to the retained default; a recording
+ *  keeps what the old build sent, so comparisons fold both sides before asserting. */
+function withLegacyAgentsFolded(recording: Recording): Recording {
+  return JSON.parse(
+    JSON.stringify(recording, (key, value) =>
+      key === 'launchAgent' && typeof value === 'string' && !isTuiAgent(value) ? 'opencode' : value
+    )
+  )
+}
+
 // ORCA_RECORD_WIRE_SAMPLES=1 writes RECORDING; it refuses to touch a directory that exists.
 if (process.env.ORCA_RECORD_WIRE_SAMPLES === '1') {
   const dir = join(SAMPLES_DIR, RECORDING)
@@ -76,11 +87,14 @@ if (process.env.ORCA_RECORD_WIRE_SAMPLES === '1') {
 }
 
 describe("today's live wire samples", () => {
-  it(`match the latest recording (${RECORDING}); a changed wire needs a new recording`, () => {
+  it(`match the latest recording (${RECORDING}) modulo legacy agents; a changed wire needs a new recording`, () => {
     const latest = recordings().find(({ name }) => name === RECORDING)
     expect(latest, `samples/${RECORDING} is missing`).toBeDefined()
     expect(
-      firstJsonDifference(withPlacedGroupIds(live()), withPlacedGroupIds(latest!.samples))
+      firstJsonDifference(
+        withPlacedGroupIds(withLegacyAgentsFolded(live())),
+        withPlacedGroupIds(withLegacyAgentsFolded(latest!.samples))
+      )
     ).toBe(null)
   })
 
@@ -110,10 +124,11 @@ describe.each(recordings())('recorded wire samples $name', ({ samples }) => {
     expect(checkWireRecording(todaysReaders, samples, WIRE_SAMPLE_WORKSPACE)).toEqual([])
   })
 
-  // Old phones and desktops read session.tabs: today's rows must still carry every recorded field.
+  // Old phones and desktops read session.tabs: today's rows must still carry every recorded
+  // field, with a recorded launch agent that left the catalog folded to its retained default.
   it("today's session.tabs rows keep every recorded field", () => {
     expect(withPlacedGroupIds(live())).toMatchObject({
-      'session-tabs': withPlacedGroupIds(samples)['session-tabs']
+      'session-tabs': withPlacedGroupIds(withLegacyAgentsFolded(samples))['session-tabs']
     })
   })
 })
