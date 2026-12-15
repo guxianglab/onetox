@@ -33,7 +33,6 @@ const NOW = 1_700_000_000_000
 const WT = 'repo1::/shared/workspace'
 const LOCAL: ExecutionHostId = 'local'
 const REMOTE: ExecutionHostId = 'runtime:env-1'
-const SSH: ExecutionHostId = 'runtime:devbox'
 
 const makeCandidate = (
   executionHostId: ExecutionHostId,
@@ -42,7 +41,7 @@ const makeCandidate = (
   worktreeId: WT,
   repoId: 'repo1',
   repoName: 'Repo 1',
-  connectionId: executionHostId === SSH ? 'devbox' : null,
+  connectionId: null,
   executionHostId,
   displayName: 'shared',
   branch: 'feat/test',
@@ -243,35 +242,7 @@ describe('remote-host workspace cleanup invariants', () => {
     expect(sleptRem.blockers).not.toContain('terminal-liveness-unknown')
   })
 
-  it('retains unstamped surfaces and client-rendered browser tabs on sole non-local hosts', async () => {
-    const store = createTestStore()
-    const [bwSsh, pgSsh] = makeBrowser('bw-ssh', null)
-    seedStore(store, {
-      worktreesByRepo: {
-        repo1: [makeWorktree({ id: WT, repoId: 'repo1', path: '/shared/workspace', hostId: SSH })]
-      },
-      activeWorktreeId: WT,
-      activeWorkspaceExecutionHostId: null,
-      openFiles: [makeFile('ssh-dirty', { isDirty: true })],
-      tabsByWorktree: { [WT]: [makeTab('t-ssh', 'zsh', 'bare-pty')] },
-      ptyIdsByTabId: { 't-ssh': ['bare-pty'] },
-      browserTabsByWorktree: { [WT]: [bwSsh] },
-      browserPagesByWorkspace: { 'bw-ssh': [pgSsh] },
-      lastVisitedAtByWorktreeId: { [getWorktreeVisitKey(WT, SSH)]: NOW - 1_000 }
-    } satisfies Partial<AppState>)
-
-    const [enriched] = await enrichWorkspaceCleanupCandidates(
-      [makeCandidate(SSH)],
-      store.getState()
-    )
-    expect(enriched.blockers).toEqual(
-      expect.arrayContaining([
-        'active-workspace',
-        'dirty-editor-buffer',
-        'terminal-liveness-unknown',
-        'recent-visible-context'
-      ])
-    )
-    expect(enriched.localContext).toMatchObject({ terminalTabCount: 1, browserTabCount: 1 })
-  })
+  // The sole non-local host with unstamped client surfaces was a direct `ssh:` row; the `ssh:`
+  // host kind is retired, and a runtime host's local context deliberately never claims an
+  // unstamped client-rendered browser page, so that protection has no surviving subject.
 })
