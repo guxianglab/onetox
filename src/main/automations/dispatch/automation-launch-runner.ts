@@ -110,8 +110,7 @@ export async function runAutomationLaunch<Target extends RunTarget>(
       if (expired) {
         gate.withdraw()
       }
-      const refusal =
-        error instanceof AutomationDispatchRefusedError ? error.failure : null
+      const refusal = error instanceof AutomationDispatchRefusedError ? error.failure : null
       const retryableStart =
         !refusal &&
         (error instanceof AutomationRetryableStartError ||

@@ -40,4 +40,3 @@ describe('runtime session placeholders', () => {
     expect(built.worktreesByRepo['repo-p1']).toMatchObject([{ id: KEY, hostId: HOST }])
   })
 })
-

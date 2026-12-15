@@ -89,16 +89,15 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       flags,
       'orchestration.workerStart',
       params
-    )
-      .catch(async (error: unknown) => {
-        if (!flags.has('retry-request')) {
-          const recovered = await reconcileWorkerStartTimeout(client, error)
-          if (recovered) {
-            return recovered
-          }
+    ).catch(async (error: unknown) => {
+      if (!flags.has('retry-request')) {
+        const recovered = await reconcileWorkerStartTimeout(client, error)
+        if (recovered) {
+          return recovered
         }
-        throw await explainOlderRuntimeRunRequired(client, error)
-      })
+      }
+      throw await explainOlderRuntimeRunRequired(client, error)
+    })
     if (result.result.state !== 'ready') {
       process.exitCode = 1
     }

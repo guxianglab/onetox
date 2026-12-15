@@ -133,10 +133,7 @@ export function ProjectedAgentMenuItems({
                   )
                 : detectedIds && detectedIds.length > 0
                   ? t('auto.components.tab.bar.QuickLaunchButton.8dea9b5cdf', 'No enabled agents')
-                  : t(
-                      'auto.components.tab.bar.QuickLaunchButton.e518f544b1',
-                      'No agents detected'
-                    )}
+                  : t('auto.components.tab.bar.QuickLaunchButton.e518f544b1', 'No agents detected')}
           </span>
         </DropdownMenuItem>
       ) : null}

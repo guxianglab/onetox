@@ -222,7 +222,7 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       settings: () => ({ nativeChatIdleStopMinutes: 30 }),
       bots: () => [],
       admitSpawn: admitOrcadProviderRelaySpawn,
-      platform: 'linux',
+      platform: 'linux'
     })
 
     const chatKey = `headless-chat-${randomUUID()}`
@@ -265,7 +265,7 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       settings: () => ({ nativeChatIdleStopMinutes: 30 }),
       bots: () => [],
       admitSpawn: admitOrcadProviderRelaySpawn,
-      platform: 'linux',
+      platform: 'linux'
     })
 
     const chatRecord = {
@@ -336,7 +336,7 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       appVersion: '1.4.290',
       settings: () => ({}),
       bots: () => [],
-      platform: 'linux',
+      platform: 'linux'
     })
 
     const all = await providerRelayRoute()!.all()
@@ -401,7 +401,7 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       appVersion: '1.4.290',
       settings: () => ({}),
       bots: () => [],
-      platform: 'linux',
+      platform: 'linux'
     })
 
     const chatKey = `quit-drop-${randomUUID()}`

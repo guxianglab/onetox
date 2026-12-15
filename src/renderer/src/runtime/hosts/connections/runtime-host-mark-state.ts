@@ -7,8 +7,6 @@ import type { RuntimeHostConnectionState } from '../../../../../shared/remote-ru
 export type RuntimeHostMarkState = 'connected' | 'disconnected'
 
 /** The card mark's two looks; Connect affordances keep runtimeHostConnectionStateForEntry. */
-export function runtimeHostMarkState(
-  connection: RuntimeHostConnectionState
-): RuntimeHostMarkState {
+export function runtimeHostMarkState(connection: RuntimeHostConnectionState): RuntimeHostMarkState {
   return connection !== 'disconnected' ? 'connected' : 'disconnected'
 }

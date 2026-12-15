@@ -85,9 +85,7 @@ function valueAfter(argv: readonly string[], flags: readonly string[]): string |
 /** Parse and validate the serve options shared by direct CLI and Electron startup paths. */
 export function getServeOptions(argv: readonly string[]): ServeOptions {
   const optionsArgv = optionsBeforeTerminator(argv)
-  const retired = optionsArgv.filter((token) =>
-    RETIRED_NETWORK_FLAGS.includes(optionName(token))
-  )
+  const retired = optionsArgv.filter((token) => RETIRED_NETWORK_FLAGS.includes(optionName(token)))
   if (retired.length > 0) {
     throw new Error(
       `${retired.join(', ')}: network access isn't available in this build of Orca. ` +

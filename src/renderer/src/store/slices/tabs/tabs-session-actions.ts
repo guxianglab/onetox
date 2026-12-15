@@ -97,11 +97,7 @@ export function createTabsSessionActions(
         validWorktreeIds.add(folderWorkspaceKey(workspace.id))
       }
       addAdditionalValidWorkspaceKeys(validWorktreeIds, options)
-      const hydrated = buildHydratedTabState(
-        session,
-        validWorktreeIds,
-        undefined
-      )
+      const hydrated = buildHydratedTabState(session, validWorktreeIds, undefined)
       if (!options?.replaceWorkspaceKeys) {
         // Cold path: a full session hydration rebuilds every workspace's tab state.
         set(markPatchFullResync(hydrated, 'hydration'))

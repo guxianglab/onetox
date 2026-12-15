@@ -10,8 +10,8 @@ export const BOT_CONNECTORS_HANDLERS: Record<string, CommandHandler> = {
     const offering = getOptionalStringFlag(flags, 'offer') !== undefined
     throw new RuntimeClientError(
       'connectors_disabled',
-      "Connector connections aren't available in this build: the Slack, GitHub, Linear and Discord "
-        + `connectors are retired, so there is nothing to ${offering ? 'offer' : 'list'}.`
+      "Connector connections aren't available in this build: the Slack, GitHub, Linear and Discord " +
+        `connectors are retired, so there is nothing to ${offering ? 'offer' : 'list'}.`
     )
   }
 }
