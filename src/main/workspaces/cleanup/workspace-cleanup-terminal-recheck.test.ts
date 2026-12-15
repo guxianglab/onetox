@@ -160,11 +160,12 @@ describe('workspace cleanup terminal recheck at removal', () => {
       { inspection: AGENT_CLI, agent: 'done' },
       { inspection: AGENT_CLI, agent: 'done' }
     )
+    // The idle agent releases the checkout; the branch keeps waiting for merge evidence.
     expect(result).toMatchObject({
       outcome: { outcome: 'removed', reason: 'bot-workspace' },
       ptysStopped: true,
       checkoutExists: false,
-      branchExists: false
+      branchExists: true
     })
   })
 })
