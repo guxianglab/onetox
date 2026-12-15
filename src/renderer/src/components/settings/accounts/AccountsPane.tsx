@@ -152,7 +152,7 @@ export function AccountsPane({
       />
     ) : null,
     matches(getAccountsOpencodeSearchEntries()) ? renderOpenCodeAccountsSection(model, t) : null,
-    matches(getAccountsDeepSeekSearchEntries()) ? <DeepSeekAccountsSection /> : null
+    matches(getAccountsDeepSeekSearchEntries()) ? <DeepSeekAccountsSection key="deepseek" /> : null
   ]
 
   return (
