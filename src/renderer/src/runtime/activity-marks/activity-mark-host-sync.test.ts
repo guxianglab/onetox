@@ -33,7 +33,7 @@ it('keeps the newest local pane edit through a failed send and stale host snapsh
     connectionId: host,
     state: 'working',
     prompt: 'working',
-    agentType: 'claude',
+    agentType: 'opencode',
     paneKey: pane,
     worktreeId: 'workspace',
     updatedAt: 1,

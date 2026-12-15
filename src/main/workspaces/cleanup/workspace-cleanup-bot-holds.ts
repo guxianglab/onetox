@@ -281,10 +281,23 @@ export function evaluateBotWorkspaceEvidence(args: {
     !hasManualNonBotParent(summary, store, underBotHome) &&
     (createdByBotOwner || createdByLocalBotWorker || finishedDedicatedBotAutomation)
 
+  // The review cache has no source in this build, so a linked review's merged/closed state cannot
+  // be verified. A review-linked workspace may only leave when Git's own ancestry proves the work
+  // landed; the settled-inactivity fallback must never stand in for the missing review evidence.
+  const reviewLinked =
+    worktreeView.linkedPR !== null ||
+    worktreeView.linkedGitLabMR !== undefined ||
+    worktreeView.linkedGiteaPR !== undefined ||
+    worktreeView.linkedBitbucketPR !== undefined ||
+    worktreeView.linkedAzureDevOpsPR !== undefined ||
+    prItemRefs.length > 0
+  const reviewLinkUnprovable = reviewLinked && !isWorkspaceCleanupHeadLanded(input.git.merge)
+
   return {
     blockers: [...new Set(blockers)],
     qualifiesForBotWorkspace:
       hasDedicatedBotProvenance &&
-      isLosslessBotGitState(input, input.git.merge, summary.branch !== '', args.now)
+      isLosslessBotGitState(input, input.git.merge, summary.branch !== '', args.now) &&
+      !reviewLinkUnprovable
   }
 }
