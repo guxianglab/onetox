@@ -100,8 +100,10 @@ it('reports a superseded read whose replacement failed, but not for a host that 
 
   const gone = store.fetchFolderWorkspaces(strict)
   const later = store.fetchFolderWorkspaces(strict)
-  replies[1].resolve({ folderWorkspaces: [] })
-  replies[0].resolve({ folderWorkspaces: [] })
+  // The fresh reads answer out of order: the newer one's rows land first, the older read then
+  // follows fenced-out and settles quietly (its replacement landed, so nothing is reported).
+  replies[3].resolve({ folderWorkspaces: [] })
+  replies[2].resolve({ folderWorkspaces: [] })
   await expect(Promise.all([gone, later])).resolves.toEqual([undefined, undefined])
   vi.restoreAllMocks()
 })
