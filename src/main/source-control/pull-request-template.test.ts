@@ -18,19 +18,34 @@ afterEach(() => {
   }
 })
 
+// Windows processes without the symlink privilege cannot create the file symlinks the
+// containment cases need; those semantics stay verified on POSIX and privileged environments.
+const canCreateFileSymlink = (() => {
+  try {
+    const probe = makeTempDir()
+    symlinkSync('missing-target', join(probe, 'probe'))
+    return true
+  } catch {
+    return false
+  }
+})()
+
 describe('readHostedReviewTemplate symlink containment', () => {
-  it('refuses to read a PR template symlinked outside the repository', async () => {
-    const outsideDir = makeTempDir()
-    const repoDir = makeTempDir()
-    const secretFile = join(outsideDir, 'secret.txt')
-    writeFileSync(secretFile, 'TOP_SECRET_HOST_CONTENT\n', 'utf8')
+  it.skipIf(!canCreateFileSymlink)(
+    'refuses to read a PR template symlinked outside the repository',
+    async () => {
+      const outsideDir = makeTempDir()
+      const repoDir = makeTempDir()
+      const secretFile = join(outsideDir, 'secret.txt')
+      writeFileSync(secretFile, 'TOP_SECRET_HOST_CONTENT\n', 'utf8')
 
-    mkdirSync(join(repoDir, '.github'), { recursive: true })
-    symlinkSync(secretFile, join(repoDir, '.github', 'pull_request_template.md'))
+      mkdirSync(join(repoDir, '.github'), { recursive: true })
+      symlinkSync(secretFile, join(repoDir, '.github', 'pull_request_template.md'))
 
-    const content = await readHostedReviewTemplate(repoDir)
-    expect(content).toBe('')
-  })
+      const content = await readHostedReviewTemplate(repoDir)
+      expect(content).toBe('')
+    }
+  )
 
   it('reads a normal in-repo PR template', async () => {
     const repoDir = makeTempDir()
@@ -41,16 +56,19 @@ describe('readHostedReviewTemplate symlink containment', () => {
     expect(content).toBe('## Summary\n')
   })
 
-  it('refuses a PR template symlinked to an ignored secret inside the repository', async () => {
-    const repoDir = makeTempDir()
-    writeFileSync(join(repoDir, '.env'), 'API_TOKEN=in-repo-secret\n', 'utf8')
-    mkdirSync(join(repoDir, '.github'), { recursive: true })
-    symlinkSync('../.env', join(repoDir, '.github', 'pull_request_template.md'))
-    mkdirSync(join(repoDir, '.git'), { recursive: true })
-    writeFileSync(join(repoDir, '.git', 'config'), 'url = https://token@host/repo\n', 'utf8')
-    symlinkSync('.git', join(repoDir, 'docs'))
-    writeFileSync(join(repoDir, '.git', 'pull_request_template.md'), 'GIT_DIR_CONTENT\n', 'utf8')
+  it.skipIf(!canCreateFileSymlink)(
+    'refuses a PR template symlinked to an ignored secret inside the repository',
+    async () => {
+      const repoDir = makeTempDir()
+      writeFileSync(join(repoDir, '.env'), 'API_TOKEN=in-repo-secret\n', 'utf8')
+      mkdirSync(join(repoDir, '.github'), { recursive: true })
+      symlinkSync('../.env', join(repoDir, '.github', 'pull_request_template.md'))
+      mkdirSync(join(repoDir, '.git'), { recursive: true })
+      writeFileSync(join(repoDir, '.git', 'config'), 'url = https://token@host/repo\n', 'utf8')
+      symlinkSync('.git', join(repoDir, 'docs'))
+      writeFileSync(join(repoDir, '.git', 'pull_request_template.md'), 'GIT_DIR_CONTENT\n', 'utf8')
 
-    expect(await readHostedReviewTemplate(repoDir)).toBe('')
-  })
+      expect(await readHostedReviewTemplate(repoDir)).toBe('')
+    }
+  )
 })

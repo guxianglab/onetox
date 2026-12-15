@@ -48,7 +48,8 @@ describe('startup qualification of a standalone slot', () => {
 
     // A data root configured through a link owns the same slots, whichever spelling the slot has.
     const alias = `${userDataPath}-alias`
-    await symlink(userDataPath, alias)
+    // Junctions need no Windows symlink privilege and resolve through realpath the same way.
+    await symlink(userDataPath, alias, 'junction')
     cleanups.push(() => rm(alias, { force: true }))
     const aliased = { ORCA_USER_DATA: alias }
     expect(await isQualifiableOrcadSlot(slotDir, aliased, undefined)).toBe(true)

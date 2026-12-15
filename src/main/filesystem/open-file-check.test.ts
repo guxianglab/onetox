@@ -1,4 +1,12 @@
-import { linkSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  closeSync,
+  constants,
+  linkSync,
+  mkdtempSync,
+  openSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { open } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -45,6 +53,23 @@ vi.mock('@orca/process-host', async (importOriginal) => {
 
 let root: string
 
+// bun ignores libuv's exclusive-open flag (0x10000000), so held-file detection cannot work there;
+// the product runs on Node/Electron. Probe once and skip when this runtime would open anyway.
+const exclusiveOpenHonored = (() => {
+  const probe = mkdtempSync(join(tmpdir(), 'orca-open-file-exclusive-'))
+  const held = openSync(join(probe, 'held'), 'w')
+  try {
+    openSync(join(probe, 'held'), constants.O_RDONLY | 0x10000000)
+    closeSync(held)
+    return false
+  } catch {
+    closeSync(held)
+    return true
+  } finally {
+    rmSync(probe, { recursive: true, force: true })
+  }
+})()
+
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orca-open-file-check-'))
 })
@@ -86,7 +111,7 @@ describe('findOpenFiles', () => {
     }
   })
 
-  it.runIf(process.platform === 'darwin' || process.platform === 'win32')(
+  it.runIf((process.platform === 'darwin' || process.platform === 'win32') && exclusiveOpenHonored)(
     'finds a file a process holds open, and counts one with another name as open',
     async () => {
       const held = join(root, 'held.jsonl')

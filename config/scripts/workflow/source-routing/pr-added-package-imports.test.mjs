@@ -12,7 +12,8 @@ const isTestFile = (file) => file.endsWith('.test.ts')
 /** The router's own full-context diff format, from real git, for one file. */
 function routes(before, after, file = 'src/main/x.ts') {
   const sides = ['old', 'new'].map((side, index) => {
-    const path = join(side, file)
+    // Relative repo paths are slash-spelled; join() would hand git a backslash path it C-quotes.
+    const path = `${side}/${file}`
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), [before, after][index])
     return path
