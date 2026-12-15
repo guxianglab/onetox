@@ -224,6 +224,8 @@ export async function collectBotCleanupPostGitContext(args: {
   preGit: BotCleanupPreGitContext
 }): Promise<BotCleanupPostGitContext> {
   const { store, runtime, repos, summaries, anyGeneralRuleEnabled, preGit } = args
+  // Same conservative contract as the scan: no review evidence source, so review-shaped holds
+  // and proofs read as absent and the bot qualification stays conservative about them.
   const prCache = {}
   const shouldReadBotItems = anyGeneralRuleEnabled || preGit.potentialBotIds.size > 0
   if (!shouldReadBotItems) {

@@ -76,7 +76,12 @@ export async function scanWorkspaceCleanup(
   for (const repo of allRepos) {
     repoOwnerCountById.set(repo.id, (repoOwnerCountById.get(repo.id) ?? 0) + 1)
   }
-  const prCache = {}
+  // Review state has no source in this build: the PR cache seam went with the trimmed review
+  // integration, so merged/closed review proofs and open-review holds cannot be verified here.
+  // Cleanup therefore stays conservative: rules that need review proof never match, and bot
+  // qualification refuses the settled-inactivity fallback for review-linked workspaces (see
+  // evaluateBotWorkspaceEvidence) instead of deleting on unverifiable absence.
+  const prCache: PRCacheView<PRInfo> = {}
   const scopedTargetWorktreeIds =
     targetWorktreeIdsByRepo.size > 0
       ? [...targetWorktreeIdsByRepo.values()].flatMap((ids) => [...ids])
