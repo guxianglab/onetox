@@ -142,10 +142,11 @@ it('shows the live review in the Minimal title and lists both reviews in its hov
   const [liveRow, storedRow] = await openHoverRows(container, 2)
   expect(hrefsIn(liveRow)).toContain(LIVE_URL)
   expect(hrefsIn(storedRow)).toContain(OLD_URL)
-  expect(await findUnlinkItem(liveRow)).toBeTruthy()
+  // An unstored live row lost its menu with GitHub's branch-PR suppression; only a stored link keeps its own removal.
+  expect(within(liveRow).queryByRole('button', { name: 'More PR actions' })).toBeNull()
 })
 
-it('keeps both review destinations and GitHub live unlink in the PR-focused hover', async () => {
+it('keeps both review destinations in the PR-focused hover', async () => {
   const container = renderCard(
     {
       fetchedAt: NOW,
@@ -158,8 +159,8 @@ it('keeps both review destinations and GitHub live unlink in the PR-focused hove
   const [liveRow, storedRow] = await openHoverRows(container, 2)
   expect(hrefsIn(liveRow)).toContain(LIVE_URL)
   expect(hrefsIn(storedRow)).toContain(OLD_URL)
-  // A GitHub live review can still be hidden from the card by unlinking it.
-  expect(await findUnlinkItem(liveRow)).toBeTruthy()
+  // Same as above: the unstored live row keeps no actions menu once GitHub's suppression is gone.
+  expect(within(liveRow).queryByRole('button', { name: 'More PR actions' })).toBeNull()
 })
 
 it.each(['v1', 'v2'] as const)(
