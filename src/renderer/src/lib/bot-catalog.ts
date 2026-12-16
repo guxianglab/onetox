@@ -160,17 +160,17 @@ export function useListedBotItemsNeedingOwner(bot: BotRef | null): number | null
   return useCatalogRead((): number | null => (bot ? readBotItemsNeedingOwner(bot) : null))
 }
 
-/** Whether results can go to an event's thread: the host's Orca Cloud binds it; false for no host. */
+/** Whether results can go to an event's thread: the host's OneTox Cloud binds it; false for no host. */
 export function useBotThreadReplies(hostId: ExecutionHostId | null): boolean {
   return useCatalogRead((): boolean => (hostId ? readBotThreadReplies(hostId) : false))
 }
 
-/** Whether the host must sign in to Orca again before its bots hear anything; re-read on its bots change. */
+/** Whether the host must sign in to OneTox again before its bots hear anything; re-read on its bots change. */
 export function useConnectorNeedsSignIn(hostId: ExecutionHostId): boolean {
   return useCatalogRead((): boolean => readConnectorNeedsSignIn(hostId))
 }
 
-/** The host's link to Orca Cloud, from its last bots.list; undefined from an older host or without Orca Cloud. */
+/** The host's link to OneTox Cloud, from its last bots.list; undefined from an older host or without OneTox Cloud. */
 export function useBotHostConnectorStatus(
   hostId: ExecutionHostId
 ): BotHostConnectorStatus | undefined {

@@ -1,4 +1,4 @@
-// A host's connector bot RPC (`bots.*`), run on that host as its own Orca account: this app's runtime
+// A host's connector bot RPC (`bots.*`), run on that host as its own OneTox account: this app's runtime
 // for its own bots, a paired server's for the server's.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'

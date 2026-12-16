@@ -57,7 +57,7 @@ export function useQuickSubmitSourcePreparation(input: QuickSubmitSourcePreparat
         return null
       }
 
-      // Retire only Orca-generated names, not user-entered creature words.
+      // Retire only OneTox-generated names, not user-entered creature words.
       const nameWasGenerated = !name.trim() && workspaceName === fallbackCreatureName
 
       return {

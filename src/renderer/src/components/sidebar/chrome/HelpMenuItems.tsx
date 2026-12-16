@@ -113,7 +113,7 @@ export function HelpMenuItems({
   const showUpstreamLinks = isEnterpriseFeatureEnabled('upstreamCloud')
   const restartLabel = isEnterpriseEdition()
     ? `Restart ${getEnterpriseBrandConfig().appName}`
-    : t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Orca')
+    : t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart OneTox')
 
   const handleShowOnboarding = (): void => {
     const now = Date.now()

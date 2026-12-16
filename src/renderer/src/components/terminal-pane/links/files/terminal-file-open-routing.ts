@@ -172,7 +172,7 @@ export function openDetectedFilePath(
         : downloadRemoteTerminalFile(fileContext, mappedFilePath, hostGrant))
       return
     }
-    // Remote hints promise Orca before resolution; explicit group requests must reach HTML branch to be refused.
+    // Remote hints promise OneTox before resolution; explicit group requests must reach HTML branch to be refused.
     const pageDestination =
       canOpenWithSystemDefault &&
       !clientLocal &&
@@ -226,7 +226,7 @@ export function openDetectedFilePath(
       }
     }
 
-    // Route local HTML to Orca browser, including system-browser opens OS could not launch.
+    // Route local HTML to OneTox browser, including system-browser opens OS could not launch.
     // Why: a read-only grant comes from a host that re-grants only to the printing terminal, so preview reads would fail.
     // An explicit editor open skips the page route, so an HTML file really opens as source.
     if (!explicitEditor && isHtmlFilePath(mappedFilePath) && !hostGrant?.readOnly) {
@@ -254,7 +254,7 @@ export function openDetectedFilePath(
     }
 
     if (explicitBrowser) {
-      // The action promised the Orca Browser; opening the editor instead would hide that it failed.
+      // The action promised the OneTox Browser; opening the editor instead would hide that it failed.
       reportBrowserOpenFailure()
       return
     }

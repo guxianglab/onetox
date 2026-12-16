@@ -19,7 +19,7 @@ import { openForwardedUrlInSystemBrowser } from './forwarded-url-system-browser-
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { serverForwardsPorts, workspaceRunsOnServer } from './server-port-forward-support'
 
-/** How a port's URL opens in the system browser; null when only Orca's browser on its host reaches it.
+/** How a port's URL opens in the system browser; null when only OneTox's browser on its host reaches it.
  *  `worktreeId` names the workspace a workspace port belongs to; the server's own listeners have none. */
 export function portSystemBrowserOpener(
   url: string,
@@ -94,7 +94,7 @@ export async function openServerLoopbackInSystemBrowser(
       NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY
     )
   } catch (error) {
-    // An unreachable server is not an old one: "Update Orca" would mislead.
+    // An unreachable server is not an old one: "Update OneTox" would mislead.
     console.error(`Failed to check port forwarding capability for ${host}:`, error)
     showPortForwardFailure(port, host, readIpcErrorMessage(error))
     return
@@ -103,7 +103,7 @@ export async function openServerLoopbackInSystemBrowser(
     toast.error(
       translate(
         'auto.lib.workspace.ports.serverPortForward.updateServer',
-        "Couldn't forward port {{port}} from {{host}}. Update Orca on {{host}} and try again.",
+        "Couldn't forward port {{port}} from {{host}}. Update OneTox on {{host}} and try again.",
         { port, host }
       )
     )

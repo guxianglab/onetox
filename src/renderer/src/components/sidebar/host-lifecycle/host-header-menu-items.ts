@@ -23,7 +23,7 @@ export type HostHeaderMenuInput = {
   health: ExecutionHostHealth
   compatibility?: RuntimeCompatVerdict
   blockedReason?: RuntimeHostBlockedReason
-  /** False for a server Orca pairs itself (over SSH), whose repair is Connect, not an access link. */
+  /** False for a server OneTox pairs itself (over SSH), whose repair is Connect, not an access link. */
   repairableWithAccessLink?: boolean
 }
 

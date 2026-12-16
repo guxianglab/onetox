@@ -88,7 +88,7 @@ export function getWorkspaceFilePreviewPlan(
     return webClientDocPreviewRefusal() ?? { status: 'doc-preview' }
   }
   if (connectionId !== null) {
-    // Only an SSH host's Orca server reads its files; a host without one has nothing to preview from.
+    // Only an SSH host's OneTox server reads its files; a host without one has nothing to preview from.
     return {
       status: 'unsupported',
       message: sshHostWithoutServerMessage(connectionId),

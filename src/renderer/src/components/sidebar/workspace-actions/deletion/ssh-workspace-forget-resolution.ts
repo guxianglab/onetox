@@ -13,7 +13,7 @@ export function resolveSshWorkspaceForget(_args: {
   // Keys are configured SSH target ids (targets that still exist in settings).
   sshTargetLabels: ReadonlyMap<string, string>
 }): SshWorkspaceForgetResolution {
-  // An Orca server deletes the SSH workspaces it serves, and this app's main serves no ssh:
+  // An OneTox server deletes the SSH workspaces it serves, and this app's main serves no ssh:
   // host anymore, so every route here is a normal deletion.
   return { kind: 'not-ssh' }
 }

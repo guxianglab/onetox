@@ -16,9 +16,9 @@ async function callRuntimeEnvironmentOnce(args: {
   signal?: AbortSignal
   expectedEnvironmentPairingRevision?: number
   expectedEnvironmentRuntimeId?: string
-  /** A poll, not the user: no use of an idle host, never a wake of one Orca stopped idle. */
+  /** A poll, not the user: no use of an idle host, never a wake of one OneTox stopped idle. */
   background?: boolean
-  /** The user asked for it: it may wake a host Orca stopped idle. */
+  /** The user asked for it: it may wake a host OneTox stopped idle. */
   wake?: boolean
   /** An orchestration write's retry key. Not with `signal`: the abortable path carries none. */
   orchestrationRequestId?: string

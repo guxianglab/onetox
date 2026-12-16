@@ -66,7 +66,7 @@ function HostRemoveDialogBody({
         <DialogDescription>
           {t(
             'auto.components.sidebar.HostRemoveDialog.4d5e6f7a8b',
-            'This opens the Orca servers settings where you can remove this server.'
+            'This opens the OneTox servers settings where you can remove this server.'
           )}
         </DialogDescription>
       </DialogHeader>

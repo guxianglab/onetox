@@ -55,7 +55,7 @@ export function reportCliChatResumeTerminalChanged(source: CliChatResumeSource):
   toast.error(
     translate(
       'components.native-chat.resumeInNewChat.terminalChanged',
-      'The terminal running {{agent}} changed before it closed, so Orca left it open. Try again.',
+      'The terminal running {{agent}} changed before it closed, so OneTox left it open. Try again.',
       { agent: structuredAgentLabel(source.agent) }
     )
   )
@@ -114,7 +114,7 @@ export async function reportCliChatResumeFailure(
     toast.error(
       translate(
         'components.native-chat.resumeInNewChat.terminalExitUnproven',
-        "Orca closed {{agent}}'s terminal but couldn't confirm it stopped, so the chat didn't open. Check the host connection, then open the conversation from Session History.",
+        "OneTox closed {{agent}}'s terminal but couldn't confirm it stopped, so the chat didn't open. Check the host connection, then open the conversation from Session History.",
         values
       )
     )

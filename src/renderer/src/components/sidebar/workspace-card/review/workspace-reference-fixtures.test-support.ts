@@ -5,7 +5,7 @@ import type { HostedReviewInfo } from '../../../../../../shared/source-control/h
 export const referenceRepo: Repo = {
   id: 'repo',
   path: '/repo',
-  displayName: 'Orca',
+  displayName: 'OneTox',
   badgeColor: '',
   addedAt: 1,
   gitRemoteIdentity: {

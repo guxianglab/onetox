@@ -60,7 +60,7 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
     [detectedWorktreesByRepo, hostId, repoId, worktreesByRepo]
   )
 
-  // The main checkout is the project itself; every other row on this host leaves Orca with it (#17645).
+  // The main checkout is the project itself; every other row on this host leaves OneTox with it (#17645).
   const linkedWorkspaceCount = useMemo(
     () =>
       hostId
@@ -75,10 +75,11 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
       ? null
       : t(
           'auto.components.sidebar.RemoveFolderDialog.linkedWorkspaceWarning',
-          '{{count}} workspaces in this project will also be removed from Orca.',
+          '{{count}} workspaces in this project will also be removed from OneTox.',
           {
             count: linkedWorkspaceCount,
-            defaultValue_one: '{{count}} workspace in this project will also be removed from Orca.'
+            defaultValue_one:
+              '{{count}} workspace in this project will also be removed from OneTox.'
           }
         )
 
@@ -101,12 +102,12 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
   const description = onRecipeVmServer
     ? t(
         'auto.components.sidebar.RemoveFolderDialog.removeDescriptionVmRecipe',
-        'This removes {{name}} from Orca. Its VM recipe determines whether the environment and its files are permanently deleted.',
+        'This removes {{name}} from OneTox. Its VM recipe determines whether the environment and its files are permanently deleted.',
         { name: NAME_TOKEN }
       )
     : t(
         'auto.components.sidebar.RemoveFolderDialog.removeDescriptionLocal',
-        'This only removes {{name}} from Orca. It is still on your disk.',
+        'This only removes {{name}} from OneTox. It is still on your disk.',
         { name: NAME_TOKEN }
       )
   const [descriptionBeforeName, descriptionAfterName] = description.split(NAME_TOKEN)

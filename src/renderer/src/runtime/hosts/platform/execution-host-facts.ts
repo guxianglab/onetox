@@ -46,7 +46,7 @@ type WorktreeHostFactsState = HostFactsState &
 const hostUnresolvedWithheld = (): string =>
   translate(
     'auto.lib.executionHostFacts.hostUnresolvedWithheld',
-    'Orca cannot tell which host owns this workspace yet.'
+    'OneTox cannot tell which host owns this workspace yet.'
   )
 
 /** The host a terminal launch runs on, resolved from ownership alone; live facts are read separately. */

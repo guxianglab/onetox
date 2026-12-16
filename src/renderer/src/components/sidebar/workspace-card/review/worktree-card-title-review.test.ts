@@ -46,7 +46,7 @@ describe('getWorktreeCardTitleReview', () => {
   it('treats a stored link that differs only in URL casing as the same review', () => {
     const recased = referenceReview(7, {
       state: 'merged',
-      url: 'https://gitea.acme.dev/Acme/Orca/pulls/7'
+      url: 'https://gitea.acme.dev/Acme/OneTox/pulls/7'
     })
     expect(getWorktreeCardTitleReview([oldLink], details, recased)).toBe(oldMerged)
     expect(getUnstoredLiveReviewRow([oldLink], recased)).toBeNull()
