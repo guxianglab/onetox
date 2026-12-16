@@ -1,5 +1,4 @@
 import { SHARE_ENV, type Worker } from 'node:worker_threads'
-import { assertWslNotLatchedAbsent } from '@orca/process-host/wsl-not-installed-latch'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import { LazyWorkerThreadHost } from '../worker-threads/lazy-worker-thread-host'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
@@ -275,8 +274,6 @@ const shared = (): WorkerThreadChildProcessHost =>
 const workerDisabled = (): boolean => process.env.ORCA_CHILD_PROCESS_WORKER_DISABLED === '1'
 
 export function spawnProcessOnWorkerThread(spec: WorkerThreadChildSpec): WorkerThreadChildProcess {
-  // The worker has its own module state, so only main knows WSL was proven absent.
-  assertWslNotLatchedAbsent(spec.program)
   return shared().spawn(spec)
 }
 
