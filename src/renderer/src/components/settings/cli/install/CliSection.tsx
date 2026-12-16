@@ -158,7 +158,7 @@ export function CliSection({ currentPlatform }: CliSectionProps): React.JSX.Elem
                       getInstallDescription(currentPlatform)
                     : t(
                         'settings.general.cli.description',
-                        'Orca’s own terminals already have it.'
+                        'OneTox’s own terminals already have it.'
                       )}
               </p>
             </div>
@@ -277,10 +277,10 @@ export function CliSection({ currentPlatform }: CliSectionProps): React.JSX.Elem
           <div id={GENERAL_SETTING_ANCHORS.cliSkill}>
             <AgentSkillSetupPanel
               variant="row"
-              title={t('settings.general.cli.skillTitle', 'Orca skill for agents')}
+              title={t('settings.general.cli.skillTitle', 'OneTox skill for agents')}
               description={t(
                 'auto.components.settings.CliSection.e8012c03a1',
-                'Enables agents to use Orca workspace, terminal, and progress commands.'
+                'Enables agents to use OneTox workspace, terminal, and progress commands.'
               )}
               skillNames={[ORCA_CLI_SKILL_NAME]}
               target={skillRuntime.bundledSkillTarget}

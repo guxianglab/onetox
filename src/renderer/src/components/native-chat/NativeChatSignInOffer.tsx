@@ -29,7 +29,7 @@ type SignInOfferProps = { bot: Bot; offer: ConnectorOffer; messageId: string }
 function signInReason(offer: ConnectorOffer, t: Translate): string {
   return t(
     'bots.cloudSignIn.eventsChat',
-    '{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.',
+    '{{source}} events need OneTox Cloud sign-in. I’ll save this rule once you’re in.',
     {
       source: CONNECTOR_OFFER_NAMES[offer.source]
     }
@@ -47,7 +47,7 @@ function SignedInRow({
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
       <p className="flex min-w-0 flex-1 items-center gap-1">
         <Check className="size-3" aria-hidden />
-        {t('bots.cloudSignIn.signedIn', 'Signed in to Orca')}
+        {t('bots.cloudSignIn.signedIn', 'Signed in to OneTox')}
       </p>
       {answering.sent ? null : (
         <Button type="button" variant="outline" size="xs" onClick={() => tellBot(answering)}>
@@ -59,7 +59,7 @@ function SignedInRow({
 }
 
 function tellBot(answering: ReturnType<typeof useNativeChatOffer>): void {
-  answering.send(translate('bots.cloudSignIn.toldBot', 'I’m signed in to Orca Cloud now.'), [])
+  answering.send(translate('bots.cloudSignIn.toldBot', 'I’m signed in to OneTox Cloud now.'), [])
 }
 
 // This computer's sign-in as far as its link goes: who, and whether signed in. A change starts the
@@ -100,14 +100,14 @@ async function tellOnceLinked(
 }
 
 /**
- * This computer's Sign in card. Signed out of Orca Cloud: one line with Sign in, which tells the bot once
+ * This computer's Sign in card. Signed out of OneTox Cloud: one line with Sign in, which tells the bot once
  * this computer's link reads ok. Continue shows only once a read since the card opened, and since this
  * computer's sign-in last changed, says the link is ok; the automatic reply needs the same.
  */
 export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.JSX.Element {
   const t = useTranslate()
   const answering = useNativeChatOffer(bot.id, messageId)
-  // Signed in only while Orca Cloud takes this computer's sign-in, not merely while it has one.
+  // Signed in only while OneTox Cloud takes this computer's sign-in, not merely while it has one.
   const needsSignIn = useOrcaCloudNeedsSignIn()
   const link = useBotHostLinkReadSinceOpen(
     LOCAL_EXECUTION_HOST_ID,
@@ -126,7 +126,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
   if (link.fresh && connector === 'ok') {
     return <SignedInRow answering={answering} />
   }
-  // Signed in, but the link is down (refused, or can't reach Orca Cloud): nothing to tell the bot yet.
+  // Signed in, but the link is down (refused, or can't reach OneTox Cloud): nothing to tell the bot yet.
   if (link.fresh && (connector === 'refused' || connector === 'unreachable')) {
     return <p className="text-xs text-muted-foreground">{notReaching(bot.name, t)}</p>
   }
@@ -135,5 +135,5 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
 }
 
 export function notReaching(name: string, t: Translate): string {
-  return t('bots.host.notice.notReaching', 'Orca Cloud isn’t reaching {{name}}.', { name })
+  return t('bots.host.notice.notReaching', 'OneTox Cloud isn’t reaching {{name}}.', { name })
 }

@@ -63,9 +63,9 @@ export type NativeChatStructuredComposerTransport = {
   threadGoal?: {
     setObjective: (objective: string) => Promise<AgentSessionThreadGoalOutcome>
   }
-  /** `/btw`; absent where Orca can't fork this chat, so the command stays the agent's. */
+  /** `/btw`; absent where OneTox can't fork this chat, so the command stays the agent's. */
   sideChat?: NativeChatSideChat
-  /** Present only where the host manages this agent's MCP servers; `/mcp` opens Orca's MCP tray. */
+  /** Present only where the host manages this agent's MCP servers; `/mcp` opens OneTox's MCP tray. */
   mcpPanel?: NativeChatMcpTrayState & { agent: string; agentLabel: string }
   /** Present only where this chat can fork; `run` answers with a notice when it didn't fork. */
   fork?: { run: () => string | null }

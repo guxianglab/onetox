@@ -131,7 +131,7 @@ function ToastPlugin({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.PluginUpdateReviewToast.uncompared',
-            'Orca couldn’t compare it with the version you approved.'
+            'OneTox couldn’t compare it with the version you approved.'
           )}
         </p>
       )}
@@ -159,7 +159,7 @@ export function PluginUpdateReviewToast({
 }): React.JSX.Element {
   const t = useTranslate()
   // Why: the auto-updater that exposed the app version was removed, so the host version is unknown
-  // to the renderer and the "Needs Orca X" gates never fire.
+  // to the renderer and the "Needs OneTox X" gates never fire.
   const orcaVersion = null
   const loaded = useLoadedNotices(notices)
   const [busy, setBusy] = useState(false)

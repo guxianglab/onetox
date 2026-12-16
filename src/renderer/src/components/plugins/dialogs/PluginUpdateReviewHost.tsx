@@ -107,7 +107,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
   useHeldUpdateToast()
   const request = usePluginUpdateReviewDialogStore((state) => state.request)
   // Why: the auto-updater that exposed the app version was removed, so the host version is unknown
-  // to the renderer and the "Needs Orca X" gates never fire.
+  // to the renderer and the "Needs OneTox X" gates never fire.
   const orcaVersion = null
   const [loaded, setLoaded] = useState<{ id: number; entries: PluginListEntry[] } | null>(null)
   useEffect(() => {
@@ -148,7 +148,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
         entries={loaded.entries}
         orcaVersion={orcaVersion}
         onClose={closePluginUpdateReviewDialog}
-        // Why nothing to reload: main's install events refresh what the rest of Orca shows.
+        // Why nothing to reload: main's install events refresh what the rest of OneTox shows.
         onUpdated={async () => undefined}
       />
     </Suspense>

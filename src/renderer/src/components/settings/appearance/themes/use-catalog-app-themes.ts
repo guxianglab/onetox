@@ -11,7 +11,7 @@ import { useTranslate, type Translate } from '../../../../i18n/use-translate'
 type CatalogSnapshot = {
   installed: readonly PluginHostListEntry[]
   listings: readonly PluginMarketplaceHostListing[]
-  /** Unknown without the updater; null skips the minimum-Orca gate. */
+  /** Unknown without the updater; null skips the minimum-OneTox gate. */
   orcaVersion: string | null
 }
 
