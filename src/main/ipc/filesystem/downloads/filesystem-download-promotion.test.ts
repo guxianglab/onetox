@@ -155,8 +155,8 @@ describe('moving a download into Downloads on a volume without hard links', () =
   it.each<[string, Trouble, 'atTrouble' | 'onInspect']>([
     ['write fails, saved as it fails', { write: true }, 'atTrouble'],
     ['close fails, saved as it fails', { close: true }, 'atTrouble'],
-    ['write fails, saved when Orca looks at the name', { write: true }, 'onInspect'],
-    ['close fails, saved when Orca looks at the name', { close: true }, 'onInspect']
+    ['write fails, saved when OneTox looks at the name', { write: true }, 'onInspect'],
+    ['close fails, saved when OneTox looks at the name', { close: true }, 'onInspect']
   ])(
     'never removes a file another app saved under the name (%s)',
     async (_name, trouble, moment) => {
@@ -167,14 +167,14 @@ describe('moving a download into Downloads on a volume without hard links', () =
           try {
             await anotherAppSaves(destinationPath)
           } catch {
-            // While the copy runs, Windows refuses to rename onto the file Orca still
-            // holds open: the app's save lands once Orca stops, so replay it after.
+            // While the copy runs, Windows refuses to rename onto the file OneTox still
+            // holds open: the app's save lands once OneTox stops, so replay it after.
             saved = false
           }
         }
       }
       const { dir, destinationPath, outcome } = await copyWithTrouble(trouble, { [moment]: save })
-      // Orca never looked at the name: the app saves now, after Orca stopped.
+      // OneTox never looked at the name: the app saves now, after OneTox stopped.
       await save(destinationPath)
 
       // Custody first, whatever the error says.

@@ -1,4 +1,4 @@
-// Orca-data storage entries for per-chat file cleanup: chat-scratch, acp-instructions,
+// OneTox-data storage entries for per-chat file cleanup: chat-scratch, acp-instructions,
 // hand-off snapshots, and rewind checkpoints.
 
 import type { Dirent } from 'node:fs'

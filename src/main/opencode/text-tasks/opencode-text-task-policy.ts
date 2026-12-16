@@ -132,7 +132,7 @@ export async function prepareOpenCodeTextTaskPolicy(
     actualSubtask,
     policy,
     createBody: {
-      title: input.title || `Orca text generation ${randomUUID()}`,
+      title: input.title || `OneTox text generation ${randomUUID()}`,
       ...(agent ? { agent } : {}),
       ...(v2 && input.model
         ? {

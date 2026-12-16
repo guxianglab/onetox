@@ -29,7 +29,7 @@ export function sharedControlEnvironmentPolicy(
 }
 
 /**
- * A shared agent's host is told this Orca works in the agent's workspaces: its home is the host's
+ * A shared agent's host is told this OneTox works in the agent's workspaces: its home is the host's
  * own, which a chats-only teammate could not list.
  */
 export function desktopRuntimeClientCapabilities(

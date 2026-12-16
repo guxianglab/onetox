@@ -42,7 +42,7 @@ describe.runIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
                 getUserDataCalls += 1
                 return '/fake-user-data'
               },
-              getName: () => 'Orca'
+              getName: () => 'OneTox'
             }
           }
         }
@@ -59,7 +59,7 @@ describe.runIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
 
       const fakeProcess = {
         env,
-        argv: ['/Applications/Orca.app/Contents/MacOS/Orca'],
+        argv: ['/Applications/OneTox.app/Contents/MacOS/OneTox'],
         platform: 'darwin',
         pid: 12345,
         on: () => {},

@@ -6,7 +6,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 
-// GUI terminals can run Git before Orca sync; request deferred push-target setup on spawn and reattach (#17828).
+// GUI terminals can run Git before OneTox sync; request deferred push-target setup on spawn and reattach (#17828).
 export function triggerPtySpawnPushTargetMaterialization(
   deps: PtySpawnIpcDeps,
   args: PtySpawnIpcArgs

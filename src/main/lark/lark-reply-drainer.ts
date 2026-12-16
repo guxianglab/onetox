@@ -1,4 +1,4 @@
-// Drains filled Feishu/Lark rows from Orca's shared journal reply outbox with bounded backoff retry.
+// Drains filled Feishu/Lark rows from OneTox's shared journal reply outbox with bounded backoff retry.
 import type {
   JournalConnectorReplyOutcome,
   JournalConnectorReplyRow
@@ -39,9 +39,9 @@ function outcomeSentence(
     case 'stop_covered':
       return `Stopped on ${hostName}.`
     case 'cleared':
-      return 'The chat was cleared in Orca before this was answered. Ask again.'
+      return 'The chat was cleared in OneTox before this was answered. Ask again.'
     case 'not_found':
-      return `Orca on ${hostName} no longer has this request. Ask again.`
+      return `OneTox on ${hostName} no longer has this request. Ask again.`
     case 'unattributed':
       return `Done on ${hostName}, answered together with the earlier messages.`
   }
@@ -204,7 +204,7 @@ export class LarkReplyDrainer {
       return
     }
     const markdown =
-      outcome === 'answered' && prose ? prose : outcomeSentence(outcome, 'Orca', toolsRan)
+      outcome === 'answered' && prose ? prose : outcomeSentence(outcome, 'OneTox', toolsRan)
     const footerText =
       outcome === 'answered' && tookMs !== undefined
         ? `${target.botName} · Took ${Math.max(1, Math.round(tookMs / 1_000))}s`

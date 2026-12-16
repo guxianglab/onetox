@@ -3,7 +3,7 @@ import { isDashboardPopoutRenderer } from '../../window/dashboard-popout-window'
 import { isWorkspaceSpaceWindowRenderer } from '../../window/workspace-space-window'
 import { getTrustedUIRendererWebContents, isTrustedUIRenderer } from '../ui'
 
-/** Orca's own app windows; webviews, guests and other windows never qualify. */
+/** OneTox's own app windows; webviews, guests and other windows never qualify. */
 export function isOrcaAppWindowRenderer(sender: WebContents): boolean {
   return (
     isTrustedUIRenderer(sender) ||

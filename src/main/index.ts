@@ -160,7 +160,7 @@ const handleMacAppActivation = createMacAppActivationHandler({
   requestActivation: requestDesktopActivation
 })
 
-// Before anything spawns: no child may inherit Orca's std handles.
+// Before anything spawns: no child may inherit OneTox's std handles.
 clearWindowsStdHandleInheritance()
 installWindowsIsolatedSpawner()
 // Build-time cache generation and uninstaller cleanups run instead of the app, never alongside it.
@@ -218,7 +218,7 @@ if (preflightReady) {
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error)
       const message =
-        formatProfileStateStartupFailure(error) ?? `Orca could not finish starting: ${detail}`
+        formatProfileStateStartupFailure(error) ?? `OneTox could not finish starting: ${detail}`
       const failureClass = profileStateStartupFailureClass(error)
       console.error(`[profile-state] ${message}`)
       if (!state.isServeMode && !isBackgroundLaunch()) {
@@ -274,7 +274,7 @@ if (preflightReady) {
               formatProfileStateStartupFailure(error, translateMain) ??
               translateMain(
                 'startupFailure.finishFailed',
-                'Orca could not finish starting: {{detail}}',
+                'OneTox could not finish starting: {{detail}}',
                 { detail }
               ),
             ...(failureClass === 'recovery-required' || failureClass === 'ambiguous-authority'
