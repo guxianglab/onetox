@@ -72,7 +72,7 @@ function postRawHookPath(target: AgentHookServer, body: Body, rawPath: string): 
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(payload),
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
+          'X-OneTox-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         }
       },
       (res) => {

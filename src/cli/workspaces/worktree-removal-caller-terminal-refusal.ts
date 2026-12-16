@@ -77,7 +77,7 @@ export async function refuseRemovalFromOwnTerminal(
   target: RemovalTarget,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<void> {
-  // Another environment or another Orca profile never owns this terminal or session.
+  // Another environment or another OneTox profile never owns this terminal or session.
   if (
     client.isRemote ||
     (client.userDataPath && isLaunchedByAnotherRuntime(env, client.userDataPath))

@@ -1,4 +1,4 @@
-// Copies of a tool's saved values an older Orca mirrored into the owner's Claude config, for signing
+// Copies of a tool's saved values an older OneTox mirrored into the owner's Claude config, for signing
 // tools in; Claude Code is removed, so nothing mirrors into its config any more.
 import type { BotToolsCli } from './bot-tools-host'
 

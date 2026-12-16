@@ -1,4 +1,4 @@
-// The CLI version each model on Orca's list needs, read from a configured intranet mirror at
+// The CLI version each model on OneTox's list needs, read from a configured intranet mirror at
 // most hourly; the table bundled with this build answers by default and no request is issued.
 
 import { z } from 'zod'

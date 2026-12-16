@@ -195,7 +195,7 @@ export function createRuntimeAutomationService(input: {
               }
               return {
                 status: 'dispatch_failed',
-                error: `${agent} could not confirm this run after Orca restarted. Open its workspace before running again.`
+                error: `${agent} could not confirm this run after OneTox restarted. Open its workspace before running again.`
               }
             }
             const target =

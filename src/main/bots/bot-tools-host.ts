@@ -78,7 +78,7 @@ export async function botToolProblems(
     return Object.fromEntries(own.map((server) => [server.name, { kind: 'failed', detail }]))
   }
   const scoped = own.filter((server) => !remote || 'url' in server)
-  // A tool Orca signs in to has its state from Orca's own store; checking it would start it. One
+  // A tool OneTox signs in to has its state from OneTox's own store; checking it would start it. One
   // whose saved login is lost is known without a check, which would only meet the relay's refusal.
   signal?.throwIfAborted()
   const reader = await readBotToolCredentialsReader(cli.folder, scoped)

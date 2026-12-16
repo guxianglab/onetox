@@ -40,7 +40,7 @@ let control: BackendPortRpc | undefined
 let runtimeHost: DesktopBackendRuntimeHost | undefined
 const documents = new BackendDocumentPeers(incarnation, async (binding, method, params, signal) => {
   if (!runtimeHost) {
-    throw new Error('Orca backend is still starting. Try again shortly.')
+    throw new Error('OneTox backend is still starting. Try again shortly.')
   }
   return runtimeHost.invokeDocument(binding, method, params, signal)
 })
@@ -139,7 +139,7 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
       if (!runtimeHost) {
         throw new Error(
           isRuntime
-            ? 'Orca backend is still starting. Try again shortly.'
+            ? 'OneTox backend is still starting. Try again shortly.'
             : 'Backend service is unavailable.'
         )
       }
