@@ -132,7 +132,6 @@
     "../src/main/git/command-runner/process-capture/abandoned-worker-group-termination.ts",
     "../src/main/git/command-runner/process-capture/windows-abandoned-root-retirement.ts",
     "../src/main/git/command-runner/process-capture/windows-pid-signal-admission.ts",
-    "../src/main/git/command-runner/process-capture/wsl-process-group-termination.ts",
     "../src/main/git/source-control/git-pathspec.ts",
     "../src/main/git/source-control/resolve-git-dir.ts",
     "../src/main/git/source-control/input-stamps/stamped-git-config-parser.ts",
