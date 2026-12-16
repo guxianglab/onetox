@@ -59,7 +59,7 @@ describe('former-name copy beside a clean canonical keep', () => {
     ['installed-only', true],
     ['explicit', false]
   ])(
-    "lists Orca's former text with extra files, outside Replace, through auto-update (%s plan)",
+    "lists OneTox's former text with extra files, outside Replace, through auto-update (%s plan)",
     async (_, installedOnly) => {
       const { home, former, input, rows } = await formerCopyBesideCleanKeep(
         FORMER_TEXT,
@@ -90,7 +90,7 @@ describe('former-name copy beside a clean canonical keep', () => {
     expect(await rows()).toEqual([[home.shared, 'keep', undefined, undefined]])
   })
 
-  it("keeps hiding a former-name copy holding Orca's text with a cloud receipt", async () => {
+  it("keeps hiding a former-name copy holding OneTox's text with a cloud receipt", async () => {
     const { home, former, rows } = await formerCopyBesideCleanKeep(FORMER_TEXT, true)
     const receipt = skillInstallReceiptPath(home.state, former)
     await mkdir(dirname(receipt), { recursive: true })

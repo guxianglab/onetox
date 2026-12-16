@@ -8,7 +8,7 @@ import {
 } from '../../../../deepseek/deepseek-credential-commands'
 
 // Host-local DeepSeek key management; replies expose presence/protection only.
-// Never overwrite keys sealed by another Orca app; forgetting them is allowed.
+// Never overwrite keys sealed by another OneTox app; forgetting them is allowed.
 export const USAGE_CREDENTIAL_METHODS = [
   defineMethod({
     name: 'accounts.deepseekCredentialsStatus',

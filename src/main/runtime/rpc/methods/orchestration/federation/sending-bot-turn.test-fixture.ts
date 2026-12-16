@@ -1,4 +1,4 @@
-// A bot chat whose running turn a person opened, as the structured host serves it to Orca's readers.
+// A bot chat whose running turn a person opened, as the structured host serves it to OneTox's readers.
 import { vi } from 'vitest'
 import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentSessionConversationView } from '../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
@@ -35,7 +35,7 @@ export function botChat(name: string, sessionId: string) {
   return { bot, record }
 }
 
-/** A teammate's Slack message, as the cloud stamps it, and whom Orca records it for. */
+/** A teammate's Slack message, as the cloud stamps it, and whom OneTox records it for. */
 export const DANA_OPENER = {
   kind: 'message',
   role: 'user',

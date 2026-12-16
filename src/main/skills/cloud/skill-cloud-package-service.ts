@@ -14,14 +14,14 @@ import type {
 function unshareable(): { status: 'unconfigured'; message: string } {
   return {
     status: 'unconfigured',
-    // Enterprise hard-slim build: the Orca Cloud package routes were removed, so no request
+    // Enterprise hard-slim build: the OneTox Cloud package routes were removed, so no request
     // is ever issued. The CLI and renderer surface this as "sharing is not configured".
     message: 'Skill cloud sharing is not available in this build.'
   }
 }
 
 /**
- * Enterprise hard-slim build: the Orca Cloud skill-package routes were removed (Wave 3).
+ * Enterprise hard-slim build: the OneTox Cloud skill-package routes were removed (Wave 3).
  * The method surface stays so the runtime skill commands and IPC handlers keep typechecking;
  * every operation answers `unconfigured` and nothing in this class touches the network.
  */
