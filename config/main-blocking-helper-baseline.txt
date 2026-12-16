@@ -175,7 +175,7 @@
 3 src/main/daemon/provider-relay/provider-relay-windows-jobs.ts # the windows-process-tree loader: one cached readFileSync per process (relay addon check), in the daemon
 3 src/main/daemon/providers/adapter/daemon-pty-daemon-recovery.ts
 1 src/main/daemon/providers/adapter/daemon-pty-runtime-state.ts
-5 src/main/daemon/providers/adapter/daemon-pty-session-spawn.ts
+3 src/main/daemon/providers/adapter/daemon-pty-session-spawn.ts
 12 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
 8 src/main/daemon/providers/lifecycle/daemon-provider-restart.ts # one-shot manual restart also stops the provider-relay daemon (second cleanupDaemonForProtocol call)
 4 src/main/daemon/providers/lifecycle/daemon-provider-state.ts
@@ -293,7 +293,7 @@
 3 src/main/ipc/source-control/hosted-review.ts
 1 src/main/ipc/workspace-cleanup/workspace-cleanup-git-evidence.ts
 1 src/main/ipc/workspace-cleanup/workspace-cleanup-worktree-listing.ts
-1 src/main/ipc/worktrees.ts
+2 src/main/ipc/worktrees.ts # why: both registered handlers existence checks surfaced onto this row after the WSL shim files were retired
 3 src/main/ipc/worktrees/create/register-worktree-create-handlers.ts
 3 src/main/ipc/worktrees/floating-workspace-directory.ts
 1 src/main/ipc/worktrees/listing/detected-provider-listing.ts
@@ -558,11 +558,10 @@
 1 src/main/pty/history/history-gc-worktree-ids.ts
 6 src/main/pty/history/terminal-history-deletion.ts
 9 src/main/pty/history/terminal-history-gc.ts
-6 src/main/pty/history/terminal-history.ts
+4 src/main/pty/history/terminal-history.ts
 2 src/main/pty/process-retirement/posix-pty-process-groups.ts
 3 src/main/pty/scrollback/overlay-mirror.ts
 2 src/main/pty/scrollback/terminal-scrollback-snapshots.ts
-1 src/main/pty/shell-startup/codex-shell-launch-preflight.ts
 3 src/main/pty/shell-startup/git-bash.ts
 4 src/main/pty/shell-startup/legacy-terminal-posix-tombstone.ts
 10 src/main/pty/shell-startup/legacy-terminal-shim-dir.ts

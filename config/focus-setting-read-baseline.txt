@@ -14,7 +14,7 @@
 2 src/renderer/src/components/activity/thread-list/activity-thread-actions.ts
 1 src/renderer/src/components/activity/threads/use-agent-pane-thread-store-data.ts
 1 src/renderer/src/components/activity/threads/use-agent-pane-threads.ts
-4 src/renderer/src/components/agent/AgentSettingsDialog.tsx
+1 src/renderer/src/components/agent/AgentSettingsDialog.tsx
 1 src/renderer/src/components/automations/authoring/use-automations-page-destination-form.ts
 1 src/renderer/src/components/automations/hosts/automation-host-client.ts
 1 src/renderer/src/components/automations/use-automations-page-controller.ts
@@ -146,7 +146,6 @@
 1 src/renderer/src/lib/browser/navigation/http-link-localhost-route.ts # extracted from http-link-routing.ts
 1 src/renderer/src/lib/browser/navigation/http-link-routing.ts
 2 src/renderer/src/lib/browser/workspace/workspace-browser-tab-open.ts
-1 src/renderer/src/lib/skills/runtime/skill-runtime-command.ts
 1 src/renderer/src/lib/workspace/activation/worktree-activation.ts
 1 src/renderer/src/lib/workspace/activation/worktree-jump-navigation.ts
 1 src/renderer/src/lib/workspace/creation/surface-policy/client-creation-action-error.ts
