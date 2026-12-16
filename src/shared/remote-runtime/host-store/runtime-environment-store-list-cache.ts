@@ -139,7 +139,7 @@ async function runCachedStoreRecordsRead(args: {
       if (options?.requireStoreFile) {
         throw new RuntimeEnvironmentStoreError(
           'runtime_error',
-          `Could not read Orca environments at ${storePath}; the file is invalid.`
+          `Could not read OneTox environments at ${storePath}; the file is invalid.`
         )
       }
       args.observe?.(startWrites)
@@ -192,7 +192,7 @@ export async function runCachedEnvironmentStoreRead(args: {
     ) {
       throw new RuntimeEnvironmentStoreError(
         'runtime_error',
-        `Could not read Orca environments at ${getEnvironmentStorePath(userDataPath)}; the file is invalid.`
+        `Could not read OneTox environments at ${getEnvironmentStorePath(userDataPath)}; the file is invalid.`
       )
     }
     const listEntry = listCache.get(userDataPath)

@@ -8,22 +8,22 @@ export const PeerMailMessageType = lazyZodSchema(() =>
 
 const LINE = lazyZodSchema(() => z.string().max(500))
 
-/** The most agents a paired computer names on a pull as ones this Orca's agents may ask. */
+/** The most agents a paired computer names on a pull as ones this OneTox's agents may ask. */
 export const PAIRED_CLIENT_BOTS_MAX = 100
 
-/** Who sent peer mail, from the sending Orca's own records; the receiver shows it beside `senderLabel`. */
+/** Who sent peer mail, from the sending OneTox's own records; the receiver shows it beside `senderLabel`. */
 export const PeerMailSender = lazyZodSchema(() =>
   z.object({
     name: LINE.nullable(),
     agent: z.string().min(1).max(64).optional(),
-    /** The sending Orca's computer name. */
+    /** The sending OneTox's computer name. */
     computer: LINE,
     bot: z.object({ id: LINE, name: LINE, avatar: LINE.nullable() }).optional()
   })
 )
 export type PeerMailSender = z.infer<typeof PeerMailSender>
 
-/** Agent mail one Orca carries to an agent on a paired Orca, inside a conversation the sender's Orca opened. */
+/** Agent mail one OneTox carries to an agent on a paired OneTox, inside a conversation the sender's OneTox opened. */
 export const PeerMailDeliverParams = lazyZodSchema(() =>
   z.object({
     conversationId: requiredString('Missing conversation ID'),
@@ -35,25 +35,25 @@ export const PeerMailDeliverParams = lazyZodSchema(() =>
     type: PeerMailMessageType.optional(),
     priority: z.enum(['normal', 'high', 'urgent']).optional(),
     threadId: OptionalString,
-    /** The message this replies to; an older Orca omits it. */
+    /** The message this replies to; an older OneTox omits it. */
     replyTo: OptionalString,
-    /** With a `bot:` address: one of that bot's chats, or `new`; resolved by the receiving Orca. */
+    /** With a `bot:` address: one of that bot's chats, or `new`; resolved by the receiving OneTox. */
     chat: OptionalString,
     /** With `chat`: the bot's Home Chat takes it once that chat takes no mail, as a room asks a member
-     *  in the chat it joined with; an older Orca ignores it. */
+     *  in the chat it joined with; an older OneTox ignores it. */
     homeOnceClosed: z.literal(true).optional(),
     /** With a `bot:` address: an item number of that bot's. */
     item: OptionalString,
-    /** With `item`: files the sender uploaded to this Orca's attachment store for the item's chat. */
+    /** With `item`: files the sender uploaded to this OneTox's attachment store for the item's chat. */
     attachments: z.array(z.string().min(1).max(4096)).max(30).optional(),
     sender: PeerMailSender.optional(),
     /** Whom the sending turn acts for, read by the receiver one by one so it drops a kind it doesn't
-     *  know; an older Orca omits it. */
+     *  know; an older OneTox omits it. */
     askers: z.array(z.unknown()).max(100).optional()
   })
 )
 
-/** A paired computer that takes asks from this Orca's agents, named on each of its pulls. Its
+/** A paired computer that takes asks from this OneTox's agents, named on each of its pulls. Its
  *  pulls in one `session` keep it listening until a pull's caller goes away or it leaves. */
 export const PeerMailClientAsksPull = lazyZodSchema(() =>
   z.object({
@@ -61,9 +61,9 @@ export const PeerMailClientAsksPull = lazyZodSchema(() =>
     /** Its persisted host installation id: what `--on-client` and a mention token name it by. */
     installationId: z.string().min(1).max(100),
     name: LINE,
-    /** The fingerprint this Orca saw for it under its last pairing, when that pairing was replaced. */
+    /** The fingerprint this OneTox saw for it under its last pairing, when that pairing was replaced. */
     previousPairing: z.string().min(1).max(200).optional(),
-    /** Its agents a person always lets this Orca's agents ask, so `orca bot list` here can name
+    /** Its agents a person always lets this OneTox's agents ask, so `orca bot list` here can name
      *  them; an older computer omits it, and a malformed list is dropped, never the pull. */
     bots: z
       .array(z.object({ id: z.string().regex(/^[\w-]{1,100}$/), name: LINE }))
@@ -77,7 +77,7 @@ export const PeerMailClientAsksPull = lazyZodSchema(() =>
   })
 )
 
-/** The opening Orca pulls replies queued for its conversations; waits up to waitMs for one. */
+/** The opening OneTox pulls replies queued for its conversations; waits up to waitMs for one. */
 export const PeerMailPullParams = lazyZodSchema(() =>
   z.object({
     waitMs: OptionalFiniteNumber,
@@ -87,7 +87,7 @@ export const PeerMailPullParams = lazyZodSchema(() =>
   })
 )
 
-/** One queued item on the wire, pulled from or returned to a paired Orca. */
+/** One queued item on the wire, pulled from or returned to a paired OneTox. */
 export const PeerMailItem = lazyZodSchema(() =>
   z.object({
     conversationId: z.string(),
@@ -98,7 +98,7 @@ export const PeerMailItem = lazyZodSchema(() =>
   })
 )
 
-/** Replies and notices a paired computer owes asks from this Orca's agents, in the pull's item shape. */
+/** Replies and notices a paired computer owes asks from this OneTox's agents, in the pull's item shape. */
 export const PeerMailReturnParams = lazyZodSchema(() =>
   z.object({
     items: z.array(PeerMailItem).max(50)
@@ -118,21 +118,21 @@ export const PeerMailAckParams = lazyZodSchema(() =>
   })
 )
 
-/** One reply on the wire: the fields the opening Orca stores as mail for its agent. */
+/** One reply on the wire: the fields the opening OneTox stores as mail for its agent. */
 export const PeerMailRelayPayload = lazyZodSchema(() =>
   z.object({
     senderLabel: z.string().min(1),
-    /** The replier on the paired Orca, where a reply to this one goes. */
+    /** The replier on the paired OneTox, where a reply to this one goes. */
     fromAddress: z.string().min(1),
     subject: z.string(),
     body: z.string(),
     threadId: z.string().nullable(),
-    /** The message this answers. Every reply an Orca sends names it; an older Orca omits it. */
+    /** The message this answers. Every reply an OneTox sends names it; an older OneTox omits it. */
     replyTo: LINE.optional(),
     sender: PeerMailSender.optional(),
-    /** A bot's answer to a request the opening Orca sent, and what the asker does with it. */
+    /** A bot's answer to a request the opening OneTox sent, and what the asker does with it. */
     botAnswer: z.object({ requestId: LINE, view: z.record(z.string(), LINE) }).optional(),
-    /** A notice that a request the opening Orca sent went unanswered; an older Orca ignores it. */
+    /** A notice that a request the opening OneTox sent went unanswered; an older OneTox ignores it. */
     notice: z.object({ requestId: LINE }).optional()
   })
 )
@@ -158,7 +158,7 @@ export const ClientReplyPayload = lazyZodSchema(() =>
     subject: z.string(),
     body: z.string(),
     threadId: z.string().nullable(),
-    /** The message this answers; an older Orca omits it. */
+    /** The message this answers; an older OneTox omits it. */
     replyTo: LINE.optional(),
     sender: PeerMailSender.optional()
   })
