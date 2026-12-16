@@ -36,27 +36,12 @@ const TERMINAL_MODE: AgentLaunchModeReceipt = {
   detail: 'Terminal launch selected.'
 }
 
-function makeWindowsStore(overrides?: {
-  terminalWindowsShell?: string
-  connectionId?: string | null
-  worktreePath?: string
-  projectRuntimeKind?: 'windows-host' | 'wsl'
-}) {
-  const worktreePath = overrides?.worktreePath ?? 'C:\\Users\\alice\\repo'
-  const connectionId = overrides?.connectionId ?? null
+function makeWindowsStore() {
   const repo = {
     id: 'repo_1',
-    path: worktreePath,
+    path: 'C:\\Users\\alice\\repo',
     displayName: 'repo',
-    connectionId,
-    ...(overrides?.projectRuntimeKind
-      ? {
-          executionRuntime:
-            overrides.projectRuntimeKind === 'wsl'
-              ? { kind: 'wsl' as const, distro: 'Ubuntu' }
-              : { kind: 'windows-host' as const }
-        }
-      : {})
+    connectionId: null
   }
   return {
     getSettings: () => ({
@@ -64,10 +49,7 @@ function makeWindowsStore(overrides?: {
       nestWorkspaces: false,
       refreshLocalBaseRefOnWorktreeCreate: false,
       branchPrefix: '',
-      branchPrefixCustom: '',
-      ...(overrides?.terminalWindowsShell
-        ? { terminalWindowsShell: overrides.terminalWindowsShell }
-        : {})
+      branchPrefixCustom: ''
     }),
     getRepo: () => repo,
     getRepos: () => [repo],
@@ -169,10 +151,8 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
   })
 
   it('resolves startupPrompt only for fresh native Windows launches of launch-arg-capable agents', async () => {
-    const baseRuntime = (
-      storeOverrides?: Parameters<typeof makeWindowsStore>[0]
-    ): Parameters<typeof resolveWindowsWorkerStartupPrompt>[0]['runtime'] => {
-      const store = makeWindowsStore(storeOverrides)
+    const baseRuntime = (): Parameters<typeof resolveWindowsWorkerStartupPrompt>[0]['runtime'] => {
+      const store = makeWindowsStore()
       const runtime = new OrcaRuntimeService(null)
       vi.spyOn(runtime, 'requireStore').mockReturnValue(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture supplies only the store methods read by resolveWindowsWorkerStartupPrompt.
@@ -183,7 +163,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
         {
           id: 'repo_1::C:\\Users\\alice\\repo',
           repoId: 'repo_1',
-          path: storeOverrides?.worktreePath ?? 'C:\\Users\\alice\\repo'
+          path: 'C:\\Users\\alice\\repo'
         } as Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
       )
       vi.spyOn(runtime, 'showRepo').mockResolvedValue(
@@ -295,40 +275,9 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       ).resolves.toBeUndefined()
     }
 
-    // WSL UNC path
-    await expect(
-      resolveWindowsWorkerStartupPrompt({
-        runtime: baseRuntime({ worktreePath: '\\\\wsl$\\Ubuntu\\home\\alice\\repo' }),
-        dispatchId: DISPATCH_ID,
-        agent: 'opencode',
-        mode: TERMINAL_MODE,
-        reusesTerminal: false,
-        retainedChat: false,
-        resolvedWorktree: {
-          id: 'repo_1::\\\\wsl$\\Ubuntu\\home\\alice\\repo',
-          repoId: 'repo_1'
-        },
-        creationTarget: undefined,
-        devMode: false,
-        platform: 'win32'
-      })
-    ).resolves.toBeUndefined()
-
-    // WSL default shell
-    await expect(
-      resolveWindowsWorkerStartupPrompt({
-        runtime: baseRuntime({ terminalWindowsShell: 'wsl.exe' }),
-        dispatchId: DISPATCH_ID,
-        agent: 'opencode',
-        mode: TERMINAL_MODE,
-        reusesTerminal: false,
-        retainedChat: false,
-        resolvedWorktree: { id: 'repo_1::C:\\Users\\alice\\repo', repoId: 'repo_1' },
-        creationTarget: undefined,
-        devMode: false,
-        platform: 'win32'
-      })
-    ).resolves.toBeUndefined()
+    // The WSL cases (a \\wsl$ UNC worktree, a wsl.exe shell) rode the retired local WSL terminal:
+    // neither a WSL workspace shell nor the wsl.exe check exists in this build, so both launches
+    // resolve like any other native Windows one.
 
     // The SSH remote repo case rode the trimmed SSH launch-target handling: the launch runtime
     // resolution no longer branches on a legacy repo's connectionId (the folder-workspace row is
