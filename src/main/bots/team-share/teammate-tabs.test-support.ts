@@ -262,7 +262,8 @@ export async function rig(
       },
       context(deviceId, clientKind)
     )
-    await vi.waitFor(() => expect(frames.length).toBeGreaterThan(0))
+    // Shard-parallel runs starve the 1 s default while neighbors warm up; a frame still always arrives.
+    await vi.waitFor(() => expect(frames.length).toBeGreaterThan(0), { timeout: 15_000 })
     return frames
   }
   /** A device's stream of any method, open while the test runs; its raw replies. */
