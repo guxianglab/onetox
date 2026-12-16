@@ -93,14 +93,9 @@ describe('isWorktreePathDescendant', () => {
     ['C:/Users/Dev/Project/wt-main', 'C:\\Users\\Dev\\Project\\wt', 'win32', false],
     ['C:/wt/main', 'C:\\', 'win32', true],
     ['D:\\wt\\main', 'C:\\', 'win32', false],
+    // wsl.localhost/wsl$ equivalence and guest-POSIX case sensitivity went out with the local
+    // WSL runtime (#14); those rows are retired with it. Plain UNC prefix matching stays.
     ['//wsl.localhost/Ubuntu/home', '//wsl.localhost/ubuntu', 'win32', true],
-    ['//wsl.localhost/Ubuntu/home/dev/wt/main', '\\\\wsl$\\ubuntu\\home\\dev\\wt', 'win32', true],
-    [
-      '//wsl.localhost/Ubuntu/home/dev/WT/main',
-      '//wsl.localhost/Ubuntu/home/dev/wt',
-      'win32',
-      false
-    ],
     ['/home/dev/wt/main', 'C:\\home\\dev\\wt', 'win32', false]
   ] as const)('%s inside %s on %s: %s', (child, parent, platform, expected) => {
     expect(isWorktreePathDescendant(child, parent, platform)).toBe(expected)
