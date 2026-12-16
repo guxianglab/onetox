@@ -22187,42 +22187,6 @@
             "what": "Standup notes"
           }
         }
-      },
-      "email-digest": {
-        "name": "Email digest",
-        "line": "Twice a day, the emails that need a reply from you.",
-        "firstChat": "Reads today’s inbox and lists emails that need your reply, newest first. It never sends email.",
-        "watches": "Your inbox",
-        "does": "Lists emails that need a reply from you, newest first. Never sends email.",
-        "reports": "Here, weekdays at 9 AM and 2 PM",
-        "example1": "2 need a reply: the security review date, and an invoice question.",
-        "example2": "14 newsletters skipped.",
-        "schedules": {
-          "morning": {
-            "when": "Weekdays at 9 AM",
-            "what": "Emails that need you"
-          },
-          "afternoon": {
-            "when": "Weekdays at 2 PM",
-            "what": "Emails that need you"
-          }
-        }
-      },
-      "meeting-prep": {
-        "name": "Meeting prep",
-        "line": "Before each meeting, the issues, pull requests and docs it’s about.",
-        "firstChat": "Looks at today’s calendar and writes a short prep note for each meeting.",
-        "watches": "Your calendar",
-        "does": "Before each meeting, lists the issues, pull requests and docs it is about.",
-        "reports": "Here, before each meeting",
-        "example1": "Mobile sync at 11: ORC-902 needs a decision; #4130 is waiting on you.",
-        "example2": "Doc: “Push permission copy”.",
-        "events": {
-          "meeting-soon": {
-            "trigger": "15 minutes before a meeting",
-            "action": "Prep note"
-          }
-        }
       }
     },
     "options": {
@@ -22825,7 +22789,6 @@
       "youAndOthers_one": "You and {{count}} other",
       "youAndOthers_other": "You and {{count}} others",
       "shareAction": "Share",
-      "sharingOn": "On",
       "project": "Project",
       "boundProject": "Bound project",
       "boundProjectDetail": "Optional. Leave unset to keep this bot as a standalone folder bot.",
@@ -23372,28 +23335,8 @@
       },
       "teammate": "Teammate"
     },
-    "sharingPage": {
-      "teammates": "Teammates",
-      "add": "Add",
-      "copyLink": "Share a copy",
-      "createCopyLink": "Create copy link",
-      "anyoneCanCopy": "Anyone with the link can make a copy",
-      "linkActions": "Link actions",
-      "changeIncluded": "Change what’s included…",
-      "stopSharing": "Stop sharing…",
-      "allYourLinks": "All your links",
-      "alreadyUpToDate": "The link is already up to date"
-    },
     "people": {
-      "tab": "People",
-      "search": "Search people",
-      "youOwner": "You · owner",
-      "viewTabs": "View tabs",
-      "removeAccess": "Remove access…",
-      "noMatch": "No one matches.",
       "newSinceLooked": "New since you looked",
-      "emptyNote": "Teammates get their own workspace with {{name}}, running on your computer. Their work stays visible to you.",
-      "shareButton": "Share",
       "viewing": "Viewing {{name}}’s workspace",
       "back": "Back",
       "backTip": "Back (Esc)"

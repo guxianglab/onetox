@@ -120,18 +120,14 @@ describe('NativeChatMarkdown remote image gate', () => {
     }
   )
 
-  it('still renders inline data: and orca-jira-image: images directly without a gate', () => {
-    const jiraUrl = 'orca-jira-image://attachment/00000000-0000-0000-0000-000000000001'
+  it('still renders inline data: images directly without a gate', () => {
     const { container } = render(
       <NativeChatMarkdownImageOwnerContext value={OWNER}>
-        <NativeChatMarkdown
-          content={`![Inline](${DATA_GIF})\n\n![Jira](${jiraUrl})`}
-          variant="document"
-        />
+        <NativeChatMarkdown content={`![Inline](${DATA_GIF})`} variant="document" />
       </NativeChatMarkdownImageOwnerContext>
     )
     expect(screen.queryByRole('button', { name: 'Load image' })).toBeNull()
-    expect(container.querySelectorAll('img')).toHaveLength(2)
+    expect(container.querySelectorAll('img')).toHaveLength(1)
   })
 
   it('gates remote image-ref blocks in both url and path, normalizes protocol-relative loads, and remembers session approval', () => {

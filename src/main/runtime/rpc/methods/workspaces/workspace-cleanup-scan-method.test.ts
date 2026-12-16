@@ -1,7 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import {
   WORKSPACE_CLEANUP_CACHED_SCAN_METHOD,
-  WORKSPACE_CLEANUP_SCAN_METHOD,
   WORKSPACE_CLEANUP_SCAN_STREAM_METHOD
 } from './workspace-cleanup-scan-method'
 import { scanWorkspaceCleanup } from '../../../../ipc/workspace-cleanup/workspace-cleanup-scan'
@@ -24,36 +23,13 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
-it('backfills the host PR cache before the scan reads it', async () => {
-  const order: string[] = []
-  const backfill = vi.fn(async () => {
-    order.push('backfill')
-  })
-  vi.mocked(scanWorkspaceCleanup).mockImplementation(async () => {
-    order.push('scan')
-    return { scannedAt: 1, candidates: [], errors: [] }
-  })
-  const signal = new AbortController().signal
-  const runtime = {
-    hostPRCache: { backfill },
-    requireStore: () => ({}),
-    getExistingOrchestrationDb: () => null
-  }
-  await WORKSPACE_CLEANUP_SCAN_METHOD.handler(
-    { worktreeIds: ['repo-1::/w'] },
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler reads only these runtime members.
-    { runtime, signal } as unknown as Parameters<typeof WORKSPACE_CLEANUP_SCAN_METHOD.handler>[1]
-  )
-  expect(backfill).toHaveBeenCalledWith({ wait: true, signal, worktreeIds: ['repo-1::/w'] })
-  expect(order).toEqual(['backfill', 'scan'])
-})
+// Retired with the review-evidence conservative fix: the scan no longer backfills a host PR
+// cache (the review data has no source in this build), so the backfill-first ordering cases
+// have no seam left to pin.
 
-it('streams PR backfill, progress frames, final result, and persists broad scans only', async () => {
+it('streams progress frames, final result, and persists broad scans only', async () => {
   const order: string[] = []
   const emitted: unknown[] = []
-  const backfill = vi.fn(async () => {
-    order.push('backfill')
-  })
   vi.mocked(scanWorkspaceCleanup).mockImplementation(async (_store, args, options) => {
     order.push('scan')
     options?.onProgress?.({
@@ -68,7 +44,6 @@ it('streams PR backfill, progress frames, final result, and persists broad scans
   })
   const cleanupFns = new Map<string, () => void>()
   const runtime = {
-    hostPRCache: { backfill },
     requireStore: () => ({ getProfileStorageDirectory: () => '/profile' }),
     getExistingOrchestrationDb: () => null,
     registerOwnedSubscriptionCleanup: vi.fn((id: string, fn: () => void) => {
@@ -90,7 +65,7 @@ it('streams PR backfill, progress frames, final result, and persists broad scans
     (frame) => emitted.push(frame)
   )
 
-  expect(order).toEqual(['backfill', 'scan'])
+  expect(order).toEqual(['scan'])
   expect(emitted).toEqual([
     {
       kind: 'progress',

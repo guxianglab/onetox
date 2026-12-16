@@ -65,10 +65,7 @@ export type AutomationRunFailure = { error: string } & AutomationRunFailureCodeF
 export function automationRunFailure(
   errorCode: Exclude<
     AutomationRunFailureCode,
-    | 'projectSetupNotReady'
-    | 'managedHostServer'
-    | 'botPaused'
-    | AutomationLaunchStepTimeoutCode
+    'projectSetupNotReady' | 'managedHostServer' | 'botPaused' | AutomationLaunchStepTimeoutCode
   >
 ): AutomationRunFailure
 export function automationRunFailure(

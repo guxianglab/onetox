@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
-import { referenceAttachment, referenceReview } from './workspace-reference-fixtures.test-support'
+import {
+  giteaReferenceAttachment as referenceAttachment,
+  giteaReferenceReview as referenceReview
+} from './workspace-reference-fixtures.test-support'
 import { getWorktreeCardTitleReview } from './worktree-card-title-review'
 import { getUnstoredLiveReviewRow } from './workspace-hover-attachments'
 
@@ -35,7 +38,7 @@ describe('getWorktreeCardTitleReview', () => {
   })
 
   it('treats a same-number review from another repository as a different review', () => {
-    const elsewhere = referenceReview(7, { url: 'https://github.com/acme/other/pull/7' })
+    const elsewhere = referenceReview(7, { url: 'https://gitea.acme.dev/acme/other/pulls/7' })
     expect(getWorktreeCardTitleReview([oldLink], details, elsewhere)).toBe(elsewhere)
     expect(getUnstoredLiveReviewRow([oldLink], elsewhere)?.live).toBe(elsewhere)
   })
@@ -43,18 +46,18 @@ describe('getWorktreeCardTitleReview', () => {
   it('treats a stored link that differs only in URL casing as the same review', () => {
     const recased = referenceReview(7, {
       state: 'merged',
-      url: 'https://github.com/Acme/Orca/pull/7'
+      url: 'https://gitea.acme.dev/Acme/Orca/pulls/7'
     })
     expect(getWorktreeCardTitleReview([oldLink], details, recased)).toBe(oldMerged)
     expect(getUnstoredLiveReviewRow([oldLink], recased)).toBeNull()
   })
 
   it('compares a link saved without a URL by the review it loaded', () => {
-    const bare = { provider: 'gitlab' as const, type: 'pr' as const, number: 7 }
+    const bare = { provider: 'gitea' as const, type: 'pr' as const, number: 7 }
     const loaded = {
       [getWorkspaceAttachmentKey(bare)]: { ...details[getWorkspaceAttachmentKey(oldLink)] }
     }
-    const elsewhere = referenceReview(7, { url: 'https://github.com/acme/other/pull/7' })
+    const elsewhere = referenceReview(7, { url: 'https://gitea.acme.dev/acme/other/pulls/7' })
     expect(getWorktreeCardTitleReview([bare], loaded, elsewhere)).toBe(elsewhere)
     expect(getUnstoredLiveReviewRow([bare], elsewhere, loaded)?.live).toBe(elsewhere)
     expect(getWorktreeCardTitleReview([bare], loaded, oldMerged)).toBe(oldMerged)

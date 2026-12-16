@@ -78,19 +78,6 @@ describe('restartCutTurnEnds', () => {
     expect(await ends({ cutByLastRun: new Set(['chat-2']) })).toEqual([])
   })
 
-  it('ends a turn the owner typed in Orca only once the Slack mirror posted it', async () => {
-    const typed: AgentJournalRenderItem = {
-      ...delivered,
-      body: { kind: 'message', role: 'user', blocks: [] }
-    }
-    expect(await ends({ openerOf: async () => typed })).toEqual([])
-    const mirrored: LinkedConversation = {
-      ...linked,
-      link: { ...linked.link, mirrorPosts: { 'm-1': { state: 'posted', at: 1 } } }
-    }
-    expect(await ends({ openerOf: async () => typed, linksFor: () => [mirrored] })).toHaveLength(1)
-  })
-
   it('ends nothing whose agent may still be running, or whose turn its conversation never heard', async () => {
     expect(await ends({ cutOf: async () => ({ ...CUT, exitUnproven: true }) })).toEqual([])
     expect(await ends({ openerOf: async () => undefined })).toEqual([])

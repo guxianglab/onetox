@@ -65,10 +65,7 @@ export const BOT_SHARE_SCOPED_METHODS = [
   'bots.chats.own',
   'bots.agentChoices',
   'agentSession.subscribeStatus',
-  'status.get',
-  'bots.linear.state',
-  'bots.github.state',
-  'google.status'
+  'status.get'
 ] as const
 export type BotShareScopedMethod = (typeof BOT_SHARE_SCOPED_METHODS)[number]
 export const SHARE_SCOPED: BotShareMethodAccess = { kind: 'scoped' }

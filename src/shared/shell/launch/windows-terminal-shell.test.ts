@@ -35,7 +35,7 @@ describe('Windows missing Git Bash startup shell fallback', () => {
       platform: 'win32',
       shell
     })
-    expect(plan?.launchCommand).toBe("claude '--' 'fix C:\\repo\\app''s bug'")
+    expect(plan?.launchCommand).toBe("opencode --prompt 'fix C:\\repo\\app''s bug'")
   })
 
   it('keeps POSIX quoting when Git Bash is installed or availability is unreported by an older host', () => {

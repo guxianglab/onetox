@@ -64,23 +64,16 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
     path: ['serve', 'service', 'install'],
     summary: 'Run orca serve as a per-user background service that restarts itself',
     usage: 'orca serve service install [--command <path>] [--dry-run] [--json]',
-    allowedFlags: [
-      ...LOCAL_COMMAND_FLAGS,
-      'command',
-      'dry-run'
-    ],
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'command', 'dry-run'],
     notes: [
       'macOS writes a LaunchAgent; Linux writes a systemd user unit. Both run `orca serve --supervise` for this profile, so the server restarts with growing delays and gives up after repeated failures instead of looping.',
-      "The supervised server answers its local IPC only; network serving and client pairing are retired in this build. Units written for an older build keep booting: orcad accepts the former network and pairing flags with a warning.",
+      'The supervised server answers its local IPC only; network serving and client pairing are retired in this build. Units written for an older build keep booting: orcad accepts the former network and pairing flags with a warning.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it.',
       "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Orca app's `orca` command on PATH (`orca-ide` on Linux) and must not be a launcher tied to one Orca version. --dry-run prints the unit without installing it.",
       "Needs the Orca app installed on this machine. The `orca` command in an Orca terminal on an SSH host belongs to that connection's server and cannot install a service.",
       'Not available on Windows yet.'
     ],
-    examples: [
-      'orca serve service install',
-      'orca serve service install --dry-run'
-    ]
+    examples: ['orca serve service install', 'orca serve service install --dry-run']
   },
   {
     path: ['serve', 'service', 'status'],

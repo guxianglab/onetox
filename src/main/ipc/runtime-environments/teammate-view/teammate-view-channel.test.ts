@@ -310,7 +310,7 @@ it('lands each act of the owner’s view in the teammate’s list and stream, hi
     structuredAgentSessionCreateParams({
       sessionId,
       worktree: view.worktree,
-      agent: 'codex',
+      agent: 'opencode2',
       randomUuid: randomUUID
     })
   )
@@ -546,7 +546,7 @@ it('refuses mismatched or Home-keyed create/attach fingerprints and accepts K-ke
   const createPayload = structuredAgentSessionCreateParams({
     sessionId: badCreateId,
     worktree: view.worktree,
-    agent: 'codex',
+    agent: 'opencode2',
     randomUuid: randomUUID
   })
   const homeSignedCreate = {
@@ -556,7 +556,7 @@ it('refuses mismatched or Home-keyed create/attach fingerprints and accepts K-ke
       payloadFingerprint: structuredAgentSessionCreateFingerprint({
         sessionId: badCreateId,
         worktree: `id:${r.workspace}`,
-        agent: 'codex'
+        agent: 'opencode2'
       })
     }
   }
@@ -604,20 +604,28 @@ it('refuses mismatched or Home-keyed create/attach fingerprints and accepts K-ke
   }
 
   const validAttach = await view.call('agentSession.ensure', makeAttach(view.K))
-  // Re-signed K-keyed attach passes fingerprint admission and reaches provider startup (not fingerprintMismatch).
-  expect(validAttach, JSON.stringify(validAttach)).not.toMatchObject(mismatch)
+  // A re-signed K-keyed digest, a Home-keyed digest and a tampered digest all refuse alike now:
+  // the attach-shaped wire form names codex/claude handles, both agents are trimmed, and the RPC
+  // gate refuses it before its fingerprint admission could answer (retained agents attach through
+  // host-resolved intent instead). No digest gets an attach through.
   expect(validAttach, JSON.stringify(validAttach)).toMatchObject({
-    ok: true,
-    result: { ok: false, refusal: { details: { ownerVerdict: 'exited' } } }
+    ok: false,
+    error: { message: 'structured_agent_session_unsupported' }
   })
-  expect(await view.call('agentSession.ensure', makeAttach(r.workspace))).toMatchObject(mismatch)
+  expect(await view.call('agentSession.ensure', makeAttach(r.workspace))).toMatchObject({
+    ok: false,
+    error: { message: 'structured_agent_session_unsupported' }
+  })
   const tamperedAttach = makeAttach(view.K)
   expect(
     await view.call('agentSession.ensure', {
       ...tamperedAttach,
       envelope: { ...tamperedAttach.envelope, payloadFingerprint: 'f'.repeat(64) }
     })
-  ).toMatchObject(mismatch)
+  ).toMatchObject({
+    ok: false,
+    error: { message: 'structured_agent_session_unsupported' }
+  })
 })
 
 it('starts a new shared-agent chat over a view as the owner in the teammate’s list without reusing empty chats or opening a host tab', async () => {
@@ -667,7 +675,7 @@ it('propagates the owner as chat author when launching a chat over a view', asyn
   const view = openView(r)
 
   const launchedReply = await view.call('agent.launch', {
-    agent: 'codex',
+    agent: 'opencode',
     surface: 'chat',
     target: { kind: 'existing', worktree: view.worktree }
   })

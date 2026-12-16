@@ -5,10 +5,7 @@ import {
   clearPairedTeammateViews
 } from '../../../../shared/remote-runtime/pairing/paired-teammate-views'
 import { onTeamSharingSwitched, teamSharingOn } from '../../../bots/team-share/team-sharing-switch'
-import {
-  callFromWindow,
-  type WindowCallArgs
-} from './runtime-environment-window-call'
+import { callFromWindow, type WindowCallArgs } from './runtime-environment-window-call'
 import { manuallyDisconnectedResponse } from '../requests/runtime-environment-call-failure'
 import { desktopChatCreationHistory } from '../../../runtime/client/navigation/desktop-chat-creation-history'
 import {

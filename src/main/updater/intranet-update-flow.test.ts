@@ -165,13 +165,20 @@ describe('runStartupSelfUpdateFlow', () => {
     }))
     const download = vi.fn(async () => {})
     const install = vi.fn()
-    const controller: SelfUpdateController = { check, download, install, currentState: () => 'idle' }
+    const controller: SelfUpdateController = {
+      check,
+      download,
+      install,
+      currentState: () => 'idle'
+    }
     const log = vi.fn()
     await runStartupSelfUpdateFlow({ controller, log })
     expect(check).toHaveBeenCalledTimes(1)
     expect(download).toHaveBeenCalledTimes(1)
     expect(install).toHaveBeenCalledWith({ silent: true, forceRunAfter: false })
-    expect(log).toHaveBeenCalledWith('startup-check: update 1.4.214 downloaded; quitting to install')
+    expect(log).toHaveBeenCalledWith(
+      'startup-check: update 1.4.214 downloaded; quitting to install'
+    )
   })
 
   it('stops after an honest up-to-date log when no update exists', async () => {
@@ -182,7 +189,12 @@ describe('runStartupSelfUpdateFlow', () => {
     }))
     const download = vi.fn(async () => {})
     const install = vi.fn()
-    const controller: SelfUpdateController = { check, download, install, currentState: () => 'idle' }
+    const controller: SelfUpdateController = {
+      check,
+      download,
+      install,
+      currentState: () => 'idle'
+    }
     const log = vi.fn()
     await runStartupSelfUpdateFlow({ controller, log })
     expect(download).not.toHaveBeenCalled()
@@ -196,7 +208,12 @@ describe('runStartupSelfUpdateFlow', () => {
     })
     const download = vi.fn(async () => {})
     const install = vi.fn()
-    const controller: SelfUpdateController = { check, download, install, currentState: () => 'idle' }
+    const controller: SelfUpdateController = {
+      check,
+      download,
+      install,
+      currentState: () => 'idle'
+    }
     await expect(runStartupSelfUpdateFlow({ controller, log: vi.fn() })).rejects.toThrow('404')
     expect(install).not.toHaveBeenCalled()
   })

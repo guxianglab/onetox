@@ -64,7 +64,8 @@ export async function agentHooks(r: Rig) {
         paneKey: row.paneKey,
         worktreeId: row.worktreeId,
         connectionId: null,
-        payload: { state: row.state, prompt: 'task', agentType: 'claude' }
+        // The retained Claude-shaped bridge agent: the hook posts these panes answer name it too.
+        payload: { state: row.state, prompt: 'task', agentType: 'dsh' }
       }),
     detach: () => {
       detach()

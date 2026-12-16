@@ -538,8 +538,9 @@ describe('shared-host folder identity seam', () => {
     ])
     expect(JSON.stringify(answerHereSeen)).not.toContain('shared~')
 
-    // 2. Window RPC call: main-side recordAnswer stays raw; window return value is scoped.
-    const recordedAnswers: unknown[] = []
+    // 2. Window RPC call: the window return value is scoped. (The main-side recordAnswer seam the
+    //    observer below used to feed was retired with the local WSL terminal cleanup; raw answers
+    //    now reach only the answerHere owner above.)
     hoisted.wireResponses.set('folderWorkspace.list', {
       id: 'folderWorkspace.list',
       ok: true,
@@ -548,8 +549,7 @@ describe('shared-host folder identity seam', () => {
     })
     registerRuntimeEnvironmentPassiveHandlers(
       () => dir,
-      () => null,
-      (_env, _method, response) => recordedAnswers.push(response)
+      () => null
     )
     const callHandler = hoisted.ipcHandlers.get('runtimeEnvironments:call')!
     const heldReply = await callHandler(
@@ -576,8 +576,6 @@ describe('shared-host folder identity seam', () => {
       ok: true,
       result: { folderWorkspaces: [{ id: SCOPED_FOLDER_ID }] }
     })
-    expect(JSON.stringify(recordedAnswers[0])).toContain(RAW_FOLDER_ID)
-    expect(JSON.stringify(recordedAnswers[0])).not.toContain('shared~')
 
     // 3. Window subscription stream: window gets scoped frame; associationObserver & recordLayoutFrame stay raw.
     const docSent: unknown[] = []

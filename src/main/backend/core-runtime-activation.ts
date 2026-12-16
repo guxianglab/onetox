@@ -256,7 +256,9 @@ export async function activateBackendRuntime(
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
   const { automations } = startOrcadSchedulers(runtime, profileStore, registerCleanup)
-  console.error('[orcad] serving the local runtime only; network access is not available in this build.')
+  console.error(
+    '[orcad] serving the local runtime only; network access is not available in this build.'
+  )
 
   const readiness = await buildOrcadServeReadiness({
     options: host.options,

@@ -1,7 +1,8 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
+import { rmWithLockRetries } from '../../../../config/scripts/test-runtime/environment/rm-with-lock-retries'
 import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnLifecycleState } from '../../../shared/agent-session/journal/agent-session-journal-types'
@@ -54,7 +55,7 @@ afterEach(async () => {
   rig = undefined
   h.cleanup()
   if (directory) {
-    rmSync(directory, { recursive: true, force: true })
+    await rmWithLockRetries(directory)
     directory = undefined
   }
   vi.useRealTimers()
@@ -175,11 +176,10 @@ async function handoffOf(current: QueuedMessageTestRig, draftId: string): Promis
 async function inputsFor(current: QueuedMessageTestRig, operationId: string): Promise<number> {
   const journal = await readTestHostJournal(current.host, CHAT)
   const cards = await current.drafts()
-  return (
-    journal.submissions.filter(
-      (entry) => entry.clientMessageId === operationId || entry.queuedMessageId === operationId
-    ).length + cards.filter((card) => card.messageId === operationId).length
-  )
+  const submissions = journal.submissions.filter(
+    (entry) => entry.clientMessageId === operationId || entry.queuedMessageId === operationId
+  ).length
+  return submissions + cards.filter((card) => card.messageId === operationId).length
 }
 
 const REQUEST_A = '0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e'

@@ -28,10 +28,10 @@ describe('bot launch settings apply on the next turn', () => {
     const workerId = testOrcaSessionId('bot-home-worker')
     let saved = makeTestBot({
       id: 'bot-1',
-      agent: 'opencode',
+      agent: 'opencode2',
       folderWorkspaceId: 'home-bot-1',
       chatSessionId: 'home-chat',
-      launch: { model: m, options: { effort: 'medium', fastMode: 'true' } }
+      launch: { model: m, options: { effort: 'medium' } }
     })
     const ws = folderWorkspaceKey(saved.folderWorkspaceId)
     const loc = { ...HOST_TEST_LOCATION, workspaceId: ws, workspaceKind: 'folder' as const }
@@ -39,7 +39,7 @@ describe('bot launch settings apply on the next turn', () => {
       sessionId: 'home-chat',
       restartable: true,
       location: loc,
-      attach: { options: { ...sonnet, fastMode: 'true', interactionMode: 'plan' } }
+      attach: { options: { ...sonnet, interactionMode: 'plan' } }
     })
     const db = new OrchestrationDb(':memory:')
     try {
@@ -75,7 +75,7 @@ describe('bot launch settings apply on the next turn', () => {
         const p = hostTestAttachParams(null, {
           agent: prov,
           provider: prov,
-          accountHome: { variable: codex ? 'CODEX_HOME' : 'CLAUDE_CONFIG_DIR', path: `/f/${prov}` },
+          accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
           location: { ...loc, workspaceId: locWs },
           options
         })
@@ -103,14 +103,17 @@ describe('bot launch settings apply on the next turn', () => {
       expect(rec('home-chat')).toEqual({ model: m, effort: 'high', interactionMode: 'plan' })
       const t2 = await send('t2')
       expect(cur.starts.mock.calls.length).toBe(opens)
-      expect(t2.executionOptions).toMatchObject({ model: m, effort: 'high', fastMode: 'false' })
+      expect(t2.executionOptions).toMatchObject({ model: m, effort: 'high' })
       await cur.settleAccepted(t2.clientMessageId, 't-2')
       await seed('other-ws', sonnet, 'folder:unrelated')
-      await seed('other-provider', { model: 'gpt-5.4' }, undefined, true)
+      // Another provider than the bot's own (opencode2): a home-workspace chat that must be skipped.
+      await seed('other-provider', { model: 'gpt-5.4' })
       await seed('bot-group-member-room1-bot1', sonnet)
       await seed(workerId, { model: 'claude-haiku-4-5' })
       for (const id of ['at-rest-1', 'at-rest-2']) {
-        await seed(id, sonnet)
+        // Why codex: these two stand for the bot's own provider (opencode2) at rest; the other
+        // seeds keep a different provider and stay non-eligible samples.
+        await seed(id, sonnet, ws, true)
         await cur.host.close(id, 'evict')
       }
       db.createDispatchContext({

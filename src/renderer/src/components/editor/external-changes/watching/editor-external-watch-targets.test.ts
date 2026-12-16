@@ -48,13 +48,9 @@ describe('Explorer watch targets during a Files search', () => {
     expect(watchedPaths()).toEqual([])
   })
 
-  it('keeps an SSH or runtime-owned workspace at the same path', () => {
-    searchIn(
-      [makeWorktree({ id: 'R2::store', repoId: 'R2', path: STORE_ROOT })],
-      [repo('R2', { connectionId: 'c1' })]
-    )
-    expect(watchedPaths()).toEqual([STORE_ROOT])
-
+  it('keeps a runtime-owned workspace at the same path', () => {
+    // The SSH direct-host leg retired with SSH: a connectionId-only repo names no watch target
+    // any more, so only the runtime-owned worktree stays at its path.
     searchIn(
       [
         makeWorktree({

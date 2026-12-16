@@ -31,7 +31,11 @@ export function startStaticFeedServer(rootDir, { logPath, host = '127.0.0.1', po
     const relative = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '')
     const file = join(resolvedRoot, relative)
     // Directory-scoped only: the feed serves its own files, nothing outside it.
-    if (!file.toLowerCase().startsWith(resolvedRoot.toLowerCase()) || !existsSync(file) || !statSync(file).isFile()) {
+    if (
+      !file.toLowerCase().startsWith(resolvedRoot.toLowerCase()) ||
+      !existsSync(file) ||
+      !statSync(file).isFile()
+    ) {
       res.writeHead(404).end('not found')
       return
     }

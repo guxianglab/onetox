@@ -186,7 +186,7 @@ describe('automatic image loads on a network share', () => {
   )
 })
 
-describe('user-named files on network shares vs WSL and registered shares', () => {
+describe('user-named files on network shares and registered share workspaces', () => {
   beforeEach(() => {
     fsCalls.length = 0
     clearApprovedUncHostsForTest()
@@ -255,15 +255,7 @@ describe('user-named files on network shares vs WSL and registered shares', () =
     ).resolves.toBe('\\\\FILESERVER.CORP\\team\\spec.md')
   })
 
-  it('still permits WSL UNC paths and files inside a registered SMB workspace without prompting', async () => {
-    await expect(
-      resolveLocalFileRequestPath(
-        '\\\\wsl.localhost\\Ubuntu\\home\\dev\\file.ts',
-        { kind: 'user-file' },
-        store
-      )
-    ).resolves.toBe('\\\\wsl.localhost\\Ubuntu\\home\\dev\\file.ts')
-
+  it('permits files inside a registered SMB workspace without prompting', async () => {
     await expect(
       resolveLocalFileRequestPath(
         '\\\\server\\share\\repo\\src\\index.ts',
@@ -286,9 +278,8 @@ describe('user-named files on network shares vs WSL and registered shares', () =
         uncHost: 'fileserver'
       })
     ).toBe('\\\\fileserver\\share\\dir')
-    expect(parseFileUriPath('file://wsl.localhost/Ubuntu/home/dev', { pathFlavor: 'win32' })).toBe(
-      '\\\\wsl.localhost\\Ubuntu\\home\\dev'
-    )
+    // The wsl.localhost exemption went out with the local WSL runtime (#14): its file URIs are
+    // external-host rejections now, covered by the attacker.example expects above.
     expect(localFileUriPath('file:////attacker.example/share/file.txt')).toBeNull()
   })
 

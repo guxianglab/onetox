@@ -330,7 +330,7 @@ it("launches a teammate's terminal agents in the Home in their own workspace, ne
     for (const method of ['agent.launch', 'agent.launchReplay']) {
       expect(
         await r.send('mate-desk', method, {
-          agent: 'codex',
+          agent: 'opencode',
           target: { kind: 'existing', worktree: `id:${r.home}` },
           surface: 'terminal',
           operationId: `${Date.now()}-${randomUUID().replaceAll('-', '')}`
@@ -340,7 +340,7 @@ it("launches a teammate's terminal agents in the Home in their own workspace, ne
     }
     expect(
       await r.send('mate-desk', 'terminal.createAgentSession', {
-        agent: 'codex',
+        agent: 'opencode',
         worktree: `id:${r.home}`,
         clientOperationId: `${Date.now()}-${randomUUID().replaceAll('-', '')}`
       })
@@ -476,7 +476,7 @@ it("starts a worker from a teammate's terminal in the Home in their own workspac
         from: asker.terminal,
         spec: 'Check the build',
         worktree: 'current',
-        agent: 'codex'
+        agent: 'opencode'
       },
       undefined,
       ORCHESTRATION_CONTRACT_VERSION
@@ -505,7 +505,7 @@ it("keeps a teammate's chat worker in the Home, resting in their own workspace, 
     void r.send(
       'owner-desk',
       'orchestration.workerStart',
-      { from: asker.terminal, spec: 'Check the build', worktree: 'current', agent: 'codex' },
+      { from: asker.terminal, spec: 'Check the build', worktree: 'current', agent: 'opencode' },
       undefined,
       ORCHESTRATION_CONTRACT_VERSION
     )

@@ -108,29 +108,31 @@ it('demands efforts on selection sequentially without losing queued models', asy
   stop()
 })
 
-it('unlocks Pi model and effort selection once empty launch support settles without injecting defaults', async () => {
-  const piCatalog = catalog('deepseek-chat')
-  const piEntry: AgentPickerEntry = {
+it('unlocks model and effort selection once empty launch support settles without injecting defaults', async () => {
+  // Why dsh: its launch option catalog carries an effort select for unknown models, so the
+  // effort row exists both before and after the support probe settles.
+  const pendingCatalog = catalog('deepseek-chat')
+  const entry: AgentPickerEntry = {
     ...ENTRY,
-    agent: 'opencode',
-    label: 'OpenCode',
+    agent: 'dsh',
+    label: 'DeepSeek Harness',
     structuredDefaultsPending: true,
-    catalog: piCatalog,
+    catalog: pendingCatalog,
     catalogRead: 'settled'
   }
   let resolveSupport: ((value: AgentPickerEntry['structured'] | undefined) => void) | undefined
   let shown: AgentPickerEntry[] = []
   const stop = observeAgentPickerAcquisition(
-    'pi-empty-support-settled',
-    [piEntry],
+    'dsh-empty-support-settled',
+    [entry],
     {
-      catalog: async () => piCatalog,
+      catalog: async () => pendingCatalog,
       support: () =>
         new Promise<AgentPickerEntry['structured'] | undefined>((resolve) => {
           resolveSupport = resolve
         })
     },
-    { publish: (entries) => (shown = entries), selected: () => 'opencode' }
+    { publish: (entries) => (shown = entries), selected: () => 'dsh' }
   )
 
   expect(shown[0].structuredDefaultsPending).toBe(true)

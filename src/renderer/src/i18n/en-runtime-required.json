@@ -1626,26 +1626,6 @@
         },
         "watches": "Merged pull requests and the docs in the repos you pick"
       },
-      "email-digest": {
-        "does": "Lists emails that need a reply from you, newest first. Never sends email.",
-        "example1": "2 need a reply: the security review date, and an invoice question.",
-        "example2": "14 newsletters skipped.",
-        "firstChat": "Reads today’s inbox and lists emails that need your reply, newest first. It never sends email.",
-        "line": "Twice a day, the emails that need a reply from you.",
-        "name": "Email digest",
-        "reports": "Here, weekdays at 9 AM and 2 PM",
-        "schedules": {
-          "afternoon": {
-            "what": "Emails that need you",
-            "when": "Weekdays at 2 PM"
-          },
-          "morning": {
-            "what": "Emails that need you",
-            "when": "Weekdays at 9 AM"
-          }
-        },
-        "watches": "Your inbox"
-      },
       "feedback": {
         "does": "Groups feedback into themes with quotes and counts, and links existing Linear issues.",
         "example1": "Top theme: pasting in the Windows terminal, 7 people, linked ORC-640.",
@@ -1709,22 +1689,6 @@
         "name": "GitHub issue triage",
         "reports": "Here, when an issue is opened",
         "watches": "New issues in the repos you pick"
-      },
-      "meeting-prep": {
-        "does": "Before each meeting, lists the issues, pull requests and docs it is about.",
-        "events": {
-          "meeting-soon": {
-            "action": "Prep note",
-            "trigger": "15 minutes before a meeting"
-          }
-        },
-        "example1": "Mobile sync at 11: ORC-902 needs a decision; #4130 is waiting on you.",
-        "example2": "Doc: “Push permission copy”.",
-        "firstChat": "Looks at today’s calendar and writes a short prep note for each meeting.",
-        "line": "Before each meeting, the issues, pull requests and docs it’s about.",
-        "name": "Meeting prep",
-        "reports": "Here, before each meeting",
-        "watches": "Your calendar"
       },
       "oncall-handoff": {
         "does": "Summarizes the week’s alerts and incidents, and lists open follow-ups.",

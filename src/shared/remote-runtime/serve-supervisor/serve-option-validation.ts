@@ -33,10 +33,7 @@ const SERVE_SECURITY_FLAG_NAMES = [
   '--serve-refuse-public'
 ] as const
 
-const SERVE_VALUE_FLAG_NAMES = new Set([
-  '--project-root',
-  '--serve-project-root'
-])
+const SERVE_VALUE_FLAG_NAMES = new Set(['--project-root', '--serve-project-root'])
 
 function flagName(token: string): string {
   const equalsIndex = token.indexOf('=')

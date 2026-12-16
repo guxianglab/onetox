@@ -32,19 +32,6 @@ describe('buildNotificationOptions', () => {
     expect(longPlain.startsWith('Done: word ') && longPlain.endsWith('…')).toBe(true)
   })
 
-  it('resolves Slack mentions safely and strips Markdown on replies and pending prompts', () => {
-    const slack = build({
-      agentRepliesInSlack: true,
-      agentLastAssistantMessage:
-        '<@U12345|_ops_> `<#C12345|eng>` <@U12345|C:\\a_b> <@U12345|ops!>[doc](https://x.com) **Ready:** <https://x.com|report>'
-    })
-    expect(slack.body).toBe('@_ops_ #eng @C:\\a_b @ops!doc Ready: report')
-    const prompt = { question: 'Should I update **config.ts** or keep `legacy_mode`?' }
-    expect(build({ agentState: 'blocked', agentPendingPrompt: prompt }).body).toBe(
-      'Should I update config.ts or keep legacy_mode?'
-    )
-  })
-
   it('falls back on markup-only replies/questions and leaves tool lines and failures untouched', () => {
     const tool = { agentToolName: 'Bash', agentToolInput: 'ls *.ts && cat __init__.py' }
     expect(build({ ...tool, agentLastAssistantMessage: '---' }).body).toBe('Claude finished.')

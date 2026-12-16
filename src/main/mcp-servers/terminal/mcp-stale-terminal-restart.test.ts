@@ -45,7 +45,7 @@ const makeRow = (
 ): AgentStatusIpcPayload => ({
   state: 'done',
   prompt: '',
-  agentType: 'claude',
+  agentType: 'opencode',
   paneKey,
   connectionId: null,
   receivedAt: 1,

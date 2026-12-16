@@ -12,7 +12,6 @@ import { syncedPaneTitleFields } from '@/store/terminals/tabs/presentation/rende
 import { addMountedPanes } from '@/runtime/sync-runtime-graph/main-owned-terminal-list'
 import {
   dispatchTerminalSideEffectBatch,
-  dispatchTerminalSideEffectBatches,
   enqueueTerminalSideEffectBatch,
   flushPendingTerminalSideEffectBatches,
   registerTerminalSideEffectFactConsumer
@@ -107,9 +106,21 @@ function makeRecordedCorpus(): TerminalSideEffectBatch[] {
       ptyId: 'pty-a',
       seq: 10,
       facts: [
-        { kind: 'title', normalizedTitle: '⠋ Claude Code', rawTitle: '⠋ Claude Code' },
-        { kind: 'title', normalizedTitle: '⠙ Claude Code', rawTitle: '⠙ Claude Code' },
-        { kind: 'title', normalizedTitle: '⠹ Claude Code', rawTitle: '⠹ Claude Code' },
+        {
+          kind: 'title',
+          normalizedTitle: 'OpenCode 2 ⠋ refactor',
+          rawTitle: 'OpenCode 2 ⠋ refactor'
+        },
+        {
+          kind: 'title',
+          normalizedTitle: 'OpenCode 2 ⠙ refactor',
+          rawTitle: 'OpenCode 2 ⠙ refactor'
+        },
+        {
+          kind: 'title',
+          normalizedTitle: 'OpenCode 2 ⠹ refactor',
+          rawTitle: 'OpenCode 2 ⠹ refactor'
+        },
         { kind: 'agent-working' }
       ]
     },
@@ -118,9 +129,17 @@ function makeRecordedCorpus(): TerminalSideEffectBatch[] {
       ptyId: 'pty-a',
       seq: 14,
       facts: [
-        { kind: 'title', normalizedTitle: '⠸ Claude Code', rawTitle: '⠸ Claude Code' },
-        { kind: 'title', normalizedTitle: '✳ Claude Code', rawTitle: '✳ Claude Code' },
-        { kind: 'title', normalizedTitle: '⠼ Claude Code', rawTitle: '⠼ Claude Code' }
+        {
+          kind: 'title',
+          normalizedTitle: 'OpenCode 2 ⠸ refactor',
+          rawTitle: 'OpenCode 2 ⠸ refactor'
+        },
+        { kind: 'title', normalizedTitle: 'OpenCode 2 refactor', rawTitle: 'OpenCode 2 refactor' },
+        {
+          kind: 'title',
+          normalizedTitle: 'OpenCode 2 ⠼ refactor',
+          rawTitle: 'OpenCode 2 ⠼ refactor'
+        }
       ]
     },
     // Storm-style semantic step changes across two PTYs (same working classification: collapses to last).
@@ -137,7 +156,7 @@ function makeRecordedCorpus(): TerminalSideEffectBatch[] {
       ptyId: 'pty-a-split',
       seq: 12,
       facts: [
-        { kind: 'title', normalizedTitle: 'Claude Code', rawTitle: 'Claude Code' },
+        { kind: 'title', normalizedTitle: 'OC | refactor', rawTitle: 'OC | refactor' },
         { kind: 'title', normalizedTitle: 'cargo test', rawTitle: 'cargo test' }
       ]
     },
@@ -146,9 +165,13 @@ function makeRecordedCorpus(): TerminalSideEffectBatch[] {
       ptyId: 'pty-a',
       seq: 20,
       facts: [
-        { kind: 'title', normalizedTitle: '⠴ Claude Code', rawTitle: '⠴ Claude Code' },
-        { kind: 'title', normalizedTitle: '✳ Claude Code', rawTitle: '✳ Claude Code' },
-        { kind: 'agent-idle', title: '✳ Claude Code', status: 'idle' },
+        {
+          kind: 'title',
+          normalizedTitle: 'OpenCode 2 ⠴ refactor',
+          rawTitle: 'OpenCode 2 ⠴ refactor'
+        },
+        { kind: 'title', normalizedTitle: 'OpenCode 2 refactor', rawTitle: 'OpenCode 2 refactor' },
+        { kind: 'agent-idle', title: 'OpenCode 2 refactor', status: 'idle' },
         { kind: 'bell' },
         { kind: 'title', normalizedTitle: 'zsh', rawTitle: 'zsh' },
         { kind: 'agent-exited' },
@@ -361,8 +384,8 @@ describe('batched side-effect title replay equivalence', () => {
     expect(filterNonStartup(batchedEvents)).toEqual(filterNonStartup(refEvents))
     // Both title-only working->idle->working and explicit idle completions fired.
     expect(batchedEvents.filter((event) => event.type === 'title-completion')).toEqual([
-      { type: 'title-completion', ptyId: 'pty-a', title: '✳ Claude Code' },
-      { type: 'title-completion', ptyId: 'pty-a', title: '✳ Claude Code' }
+      { type: 'title-completion', ptyId: 'pty-a', title: 'OpenCode 2 refactor' },
+      { type: 'title-completion', ptyId: 'pty-a', title: 'OpenCode 2 refactor' }
     ])
     // Explicit agent startup on pty-a-split survived even though it was followed immediately by a shell title in the same batch.
     expect(
@@ -370,7 +393,7 @@ describe('batched side-effect title replay equivalence', () => {
         (event) =>
           event.type === 'agent-startup' &&
           event.ptyId === 'pty-a-split' &&
-          event.agent === 'claude'
+          event.agent === 'opencode'
       )
     ).toBe(true)
     expect(batchedStore.getState().runtimePaneTitlesByTabId).toEqual(
@@ -482,15 +505,17 @@ describe('batched side-effect title replay equivalence', () => {
       enqueueTerminalSideEffectBatch({
         ptyId: 'burst-pty-1',
         seq: 2,
-        facts: [{ kind: 'title', normalizedTitle: '✳ Claude Code', rawTitle: '✳ Claude Code' }]
+        facts: [
+          { kind: 'title', normalizedTitle: 'OpenCode 2 refactor', rawTitle: 'OpenCode 2 refactor' }
+        ]
       })
       expect(storeWrites).toBe(2)
       enqueueTerminalSideEffectBatch({
         ptyId: 'burst-pty-1',
         seq: 3,
-        facts: [{ kind: 'agent-idle', title: '✳ Claude Code', status: 'idle' }]
+        facts: [{ kind: 'agent-idle', title: 'OpenCode 2 refactor', status: 'idle' }]
       })
-      expect(idleObservedTitles).toEqual(['✳ Claude Code'])
+      expect(idleObservedTitles).toEqual(['OpenCode 2 refactor'])
       expect(storeWrites).toBe(3)
     } finally {
       for (const unregister of unregisters) {
@@ -639,78 +664,5 @@ describe('batched side-effect title replay equivalence', () => {
     expect(secondClear.paneTitleAuthoritativeRevision).toBeGreaterThan(
       firstClear.paneTitleAuthoritativeRevision!
     )
-  })
-
-  it('uses owner-aware classification so Hermes, jcode, and Pi/OMP/Grok provider transitions are never coalesced', () => {
-    const cases: {
-      ptyId: string
-      owner: 'hermes' | 'jcode' | 'omp' | 'grok'
-      titles: { rawTitle: string; normalizedTitle: string }[]
-    }[] = [
-      {
-        ptyId: 'pty-hermes-coalesce',
-        owner: 'hermes',
-        titles: [
-          { rawTitle: '⏳ fix tests', normalizedTitle: '⏳ fix tests' },
-          { rawTitle: '✓ fix tests', normalizedTitle: '✓ fix tests' },
-          { rawTitle: '⚠ fix tests', normalizedTitle: '⚠ fix tests' }
-        ]
-      },
-      {
-        ptyId: 'pty-jcode-coalesce',
-        owner: 'jcode',
-        titles: [
-          { rawTitle: 'jcode Puppy · work ~10s', normalizedTitle: 'jcode Puppy · work ~10s' },
-          { rawTitle: 'jcode Puppy · last ~10s', normalizedTitle: 'jcode Puppy · last ~10s' },
-          { rawTitle: 'jcode Puppy · work ~12s', normalizedTitle: 'jcode Puppy · work ~12s' }
-        ]
-      },
-      {
-        ptyId: 'pty-omp-coalesce',
-        owner: 'omp',
-        titles: [
-          { rawTitle: '⠋ Pi', normalizedTitle: '⠋ Pi' },
-          { rawTitle: 'π - orca', normalizedTitle: 'π - orca' },
-          { rawTitle: '⠙ Pi', normalizedTitle: '⠙ Pi' }
-        ]
-      },
-      {
-        ptyId: 'pty-grok-coalesce',
-        owner: 'grok',
-        titles: [
-          { rawTitle: '⠋ - thinking - grok', normalizedTitle: '⠋ Grok' },
-          {
-            rawTitle: '⚠ Action required - ⠋ - waiting - grok',
-            normalizedTitle: 'Grok - action required'
-          },
-          { rawTitle: '⠙ - thinking - grok', normalizedTitle: '⠋ Grok' }
-        ]
-      }
-    ]
-
-    for (const testCase of cases) {
-      const delivered: string[] = []
-      const unregister = registerTerminalSideEffectFactConsumer({
-        ptyId: testCase.ptyId,
-        getOwnerAgentType: () => testCase.owner,
-        callbacks: {
-          onTitleChange: (_normalized, rawTitle) => {
-            delivered.push(rawTitle)
-          }
-        }
-      })
-      try {
-        dispatchTerminalSideEffectBatches(
-          testCase.titles.map((title, index) => ({
-            ptyId: testCase.ptyId,
-            seq: index + 1,
-            facts: [{ kind: 'title', ...title }]
-          }))
-        )
-        expect(delivered).toEqual(testCase.titles.map((entry) => entry.rawTitle))
-      } finally {
-        unregister()
-      }
-    }
   })
 })

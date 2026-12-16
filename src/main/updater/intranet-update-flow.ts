@@ -4,7 +4,10 @@
 // surfaced, not swallowed. The module imports no Electron runtime code — dialogs and the
 // taskbar progress arrive through deps, so the flows run in tests unchanged.
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
-import type { SelfUpdateCheckResult, SelfUpdateController } from './intranet-self-updater-controller'
+import type {
+  SelfUpdateCheckResult,
+  SelfUpdateController
+} from './intranet-self-updater-controller'
 
 export type UpdaterFlowCopy = {
   title: string
@@ -25,7 +28,7 @@ export type UpdaterFlowCopy = {
 /** Replaces {{name}} placeholders; the same interpolation shape the i18n catalogs use. */
 function interpolate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (found, name: string) =>
-    Object.hasOwn(vars, name) ? vars[name] ?? found : found
+    Object.hasOwn(vars, name) ? (vars[name] ?? found) : found
   )
 }
 
@@ -134,7 +137,7 @@ export type StartupSelfUpdateFlowDeps = {
 
 /** Opt-in startup path: check, download, quit and install — every step logged, never silent.
  *  The installer runs without --force-run: relaunching belongs to the caller (the e2e harness
-  * relaunches under its own isolated profile; a desktop user starts the app as usual). */
+ * relaunches under its own isolated profile; a desktop user starts the app as usual). */
 export async function runStartupSelfUpdateFlow(deps: StartupSelfUpdateFlowDeps): Promise<void> {
   const result = await deps.controller.check()
   if (!result.available) {

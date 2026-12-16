@@ -12,14 +12,11 @@ import type * as NodeFsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { agentMcpServerMergeKey } from '../../../shared/mcp/agent-mcp-config-entry'
 import {
   readAgentConfigText,
   removeAgentConfigIfUnchanged,
   writeAgentConfigIfUnchanged
 } from './agent-config-file-write'
-import { discoverAgentMcpServers } from './agent-mcp-config-read'
-import { removeAgentMcpServerEntries } from './agent-mcp-config-removal'
 
 // `save` runs once, just before anything is published at `at` (a rename, a link or a copy).
 type Race = { at: string | null; save: () => void; noLinks: boolean }
@@ -63,45 +60,6 @@ afterEach(() => {
   race.at = null
   race.noLinks = false
   rmSync(home, { recursive: true, force: true })
-})
-
-async function codexGithub(): Promise<{
-  config: string
-  server: string
-  remove: () => Promise<string[]>
-}> {
-  const config = join(home, '.codex', 'config.toml')
-  mkdirSync(join(home, '.codex'))
-  const server = '[mcp_servers.github]\nurl = "https://api.githubcopilot.com/mcp/"\n'
-  writeFileSync(config, `model = "before"\n\n${server}`)
-  const found = await discoverAgentMcpServers(
-    { homeDir: home, env: {}, platform: 'darwin' },
-    () => false
-  )
-  const github = found.find((row) => row.server.name === 'github')!
-  const remove = () =>
-    removeAgentMcpServerEntries(github.sources, agentMcpServerMergeKey('github', github.server))
-  return { config, server, remove }
-}
-
-it('keeps a Codex config save that lands just before Move replaces the file', async () => {
-  const { config, server, remove } = await codexGithub()
-  // Codex saves its config after Orca's last check of the bytes, before the new file goes in.
-  race.at = config
-  race.save = () => writeFileSync(config, `model = "user-just-saved"\n\n${server}`)
-  await remove()
-
-  expect(race.at).toBeNull()
-  expect(readFileSync(config, 'utf8')).toBe('model = "user-just-saved"\n')
-})
-
-it('leaves a config alone on a drive without hard links', async () => {
-  const { config, server, remove } = await codexGithub()
-  race.noLinks = true
-
-  await expect(remove()).rejects.toThrow("can't edit")
-  expect(readFileSync(config, 'utf8')).toBe(`model = "before"\n\n${server}`)
-  expect(readdirSync(join(home, '.codex')).sort()).toEqual(['config.toml', 'config.toml.bak'])
 })
 
 it('puts back a config Orca held aside when it quit mid-publish', async () => {

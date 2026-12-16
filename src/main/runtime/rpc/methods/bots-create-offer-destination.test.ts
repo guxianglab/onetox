@@ -57,7 +57,8 @@ const replacementInstallationId = '6501e70c-658e-4e3e-b05b-0f330041d1b6'
 const name = 'Design critic'
 const purpose = 'Reviews designs.'
 const alias = 'Saved server'
-const proposer = makeTestBot()
+// The destination answers this agent's choices, and the launch rides it: pin the fixture's drift.
+const proposer = makeTestBot({ agent: 'opencode2' })
 const makePairing = (id: string, now: number) =>
   createEnvironmentFromPairingOffer({
     id,

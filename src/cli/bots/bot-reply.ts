@@ -9,16 +9,16 @@ export const BOT_REPLY_HANDLERS: Record<string, CommandHandler> = {
     if (flags.has('leave-thread')) {
       throw new RuntimeClientError(
         'connectors_disabled',
-        '--leave-thread leaves a connector conversation thread, and connector conversations are not '
-          + 'part of this build: the Slack, GitHub, Linear and Discord connectors are retired. There '
-          + 'is no thread to leave.'
+        '--leave-thread leaves a connector conversation thread, and connector conversations are not ' +
+          'part of this build: the Slack, GitHub, Linear and Discord connectors are retired. There ' +
+          'is no thread to leave.'
       )
     }
     throw new RuntimeClientError(
       'connectors_disabled',
-      "Connector replies aren't available in this build: the Slack, GitHub, Linear and Discord "
-        + 'connectors are retired. Nothing was posted or reacted. Put the answer in your final '
-        + "message instead; it goes wherever this chat's results go."
+      "Connector replies aren't available in this build: the Slack, GitHub, Linear and Discord " +
+        'connectors are retired. Nothing was posted or reacted. Put the answer in your final ' +
+        "message instead; it goes wherever this chat's results go."
     )
   }
 }

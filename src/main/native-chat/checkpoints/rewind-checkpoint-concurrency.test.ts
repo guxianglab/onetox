@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { canCreateSymlinks } from '../../../../config/scripts/test-runtime/environment/can-create-symlinks'
 import Database from '../../sqlite/sync-database'
 import { migrateJournalDomainSchema } from '../agent-session-journal/journal-domain-schema'
 import { readJournalSqlDatabase } from '../agent-session-journal/journal-sql-database-read'
@@ -141,78 +142,83 @@ async function flushMicrotasks(turns = 16): Promise<void> {
 }
 
 describe('RewindCheckpointService restore concurrency fence (STA-23198)', () => {
-  it('blocks overlapping sibling sends across ancestor, descendant, sibling subdir, and symlink cwds without self-deadlock', async () => {
-    const repo = await createRepo()
-    const pkgA = path.join(repo, 'packages', 'a')
-    const pkgANested = path.join(pkgA, 'nested')
-    const pkgB = path.join(repo, 'packages', 'b')
-    const aliasBase = await mkdtemp(path.join(tmpdir(), 'orca-rewind-alias-'))
-    cleanupDirs.push(aliasBase)
-    const symlinkRepo = path.join(aliasBase, 'repo-link')
-    await symlink(repo, symlinkRepo)
-    const unrelatedRepo = await createRepo()
-    const linkedWorktree = path.join(path.dirname(repo), `${path.basename(repo)}-wt2`)
-    cleanupDirs.push(linkedWorktree)
-    await git(repo, ['worktree', 'add', '-b', 'wt2', linkedWorktree])
+  // The alias legs ride a directory symlink, which needs a privilege this Windows host may not
+  // grant; the same cases would die on the symlink call before reaching any assertion.
+  it.skipIf(!canCreateSymlinks())(
+    'blocks overlapping sibling sends across ancestor, descendant, sibling subdir, and symlink cwds without self-deadlock',
+    async () => {
+      const repo = await createRepo()
+      const pkgA = path.join(repo, 'packages', 'a')
+      const pkgANested = path.join(pkgA, 'nested')
+      const pkgB = path.join(repo, 'packages', 'b')
+      const aliasBase = await mkdtemp(path.join(tmpdir(), 'orca-rewind-alias-'))
+      cleanupDirs.push(aliasBase)
+      const symlinkRepo = path.join(aliasBase, 'repo-link')
+      await symlink(repo, symlinkRepo)
+      const unrelatedRepo = await createRepo()
+      const linkedWorktree = path.join(path.dirname(repo), `${path.basename(repo)}-wt2`)
+      cleanupDirs.push(linkedWorktree)
+      await git(repo, ['worktree', 'add', '-b', 'wt2', linkedWorktree])
 
-    const { storage } = createSqliteStorage()
-    const service = new RewindCheckpointService(storage, silentLogger)
+      const { storage } = createSqliteStorage()
+      const service = new RewindCheckpointService(storage, silentLogger)
 
-    await service.captureTurnBaseline({
-      sessionId: 'sess-rewind',
-      itemId: 'orca:send:r1',
-      cwd: pkgA,
-      wslDistro: null
-    })
-    await writeFile(path.join(pkgA, 'file.txt'), 'a2\n', 'utf8')
-
-    const restoreEntered = Promise.withResolvers<void>()
-    const releaseRestore = Promise.withResolvers<void>()
-    const restorePromise = service.restoreForRewind({
-      sessionId: 'sess-rewind',
-      itemId: 'orca:send:r1',
-      operationId: 'op-overlap',
-      isWorkspaceBusy: async () => {
-        restoreEntered.resolve()
-        await releaseRestore.promise
-        return false
-      }
-    })
-    await restoreEntered.promise
-
-    // Rewinding session itself must not deadlock on its own active restore fence
-    await service.waitForWorkspaceRestore(pkgA, null, undefined, 'sess-rewind')
-
-    // Unrelated repo and separate linked worktree must NOT be blocked
-    await service.waitForWorkspaceRestore(unrelatedRepo, null, undefined, 'sess-other')
-    await service.waitForWorkspaceRestore(linkedWorktree, null, undefined, 'sess-wt2')
-
-    const settled = new Set<string>()
-    const overlapping = [
-      ['exact', pkgA],
-      ['ancestor', repo],
-      ['descendant', pkgANested],
-      ['sibling-subdir', pkgB],
-      ['symlink', path.join(symlinkRepo, 'packages', 'a')]
-    ] as const
-
-    const siblingWaits = overlapping.map(([label, cwd]) =>
-      service.waitForWorkspaceRestore(cwd, null, undefined, `sess-${label}`).then(() => {
-        settled.add(label)
+      await service.captureTurnBaseline({
+        sessionId: 'sess-rewind',
+        itemId: 'orca:send:r1',
+        cwd: pkgA,
+        wslDistro: null
       })
-    )
+      await writeFile(path.join(pkgA, 'file.txt'), 'a2\n', 'utf8')
 
-    // Resolve every scope explicitly so all async fs probes finish before asserting still-blocked state.
-    await Promise.all(overlapping.map(([, cwd]) => resolveWorkspaceScope(cwd, null)))
-    await flushMicrotasks()
-    expect([...settled]).toEqual([])
+      const restoreEntered = Promise.withResolvers<void>()
+      const releaseRestore = Promise.withResolvers<void>()
+      const restorePromise = service.restoreForRewind({
+        sessionId: 'sess-rewind',
+        itemId: 'orca:send:r1',
+        operationId: 'op-overlap',
+        isWorkspaceBusy: async () => {
+          restoreEntered.resolve()
+          await releaseRestore.promise
+          return false
+        }
+      })
+      await restoreEntered.promise
 
-    releaseRestore.resolve()
-    const outcome = await restorePromise
-    expect(outcome).toEqual({ ok: true })
-    await Promise.all(siblingWaits)
-    expect(settled.size).toBe(overlapping.length)
-  })
+      // Rewinding session itself must not deadlock on its own active restore fence
+      await service.waitForWorkspaceRestore(pkgA, null, undefined, 'sess-rewind')
+
+      // Unrelated repo and separate linked worktree must NOT be blocked
+      await service.waitForWorkspaceRestore(unrelatedRepo, null, undefined, 'sess-other')
+      await service.waitForWorkspaceRestore(linkedWorktree, null, undefined, 'sess-wt2')
+
+      const settled = new Set<string>()
+      const overlapping = [
+        ['exact', pkgA],
+        ['ancestor', repo],
+        ['descendant', pkgANested],
+        ['sibling-subdir', pkgB],
+        ['symlink', path.join(symlinkRepo, 'packages', 'a')]
+      ] as const
+
+      const siblingWaits = overlapping.map(([label, cwd]) =>
+        service.waitForWorkspaceRestore(cwd, null, undefined, `sess-${label}`).then(() => {
+          settled.add(label)
+        })
+      )
+
+      // Resolve every scope explicitly so all async fs probes finish before asserting still-blocked state.
+      await Promise.all(overlapping.map(([, cwd]) => resolveWorkspaceScope(cwd, null)))
+      await flushMicrotasks()
+      expect([...settled]).toEqual([])
+
+      releaseRestore.resolve()
+      const outcome = await restorePromise
+      expect(outcome).toEqual({ ok: true })
+      await Promise.all(siblingWaits)
+      expect(settled.size).toBe(overlapping.length)
+    }
+  )
 
   it('blocks sibling capture past the 5s capture budget, at row cap, and under timeout backoff until restore completes', async () => {
     const repo = await createRepo()

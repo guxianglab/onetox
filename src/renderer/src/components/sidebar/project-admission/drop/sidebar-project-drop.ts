@@ -31,9 +31,7 @@ export function getFocusedDropRuntimeId(
   return settings?.activeRuntimeEnvironmentId?.trim() || null
 }
 
-export type SidebarProjectDropRoute =
-  | { kind: 'local'; path: string }
-  | { kind: 'runtime-focused' }
+export type SidebarProjectDropRoute = { kind: 'local'; path: string } | { kind: 'runtime-focused' }
 
 export function routeSidebarProjectDrop(args: {
   path: string

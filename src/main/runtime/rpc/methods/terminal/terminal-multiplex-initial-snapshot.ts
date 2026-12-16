@@ -4,9 +4,7 @@ import {
   serializeBudgetedMobileSnapshot
 } from './terminal-snapshot-publication'
 import { getOutputAfterSnapshotSeq } from './terminal-stream-replay'
-import {
-  MOBILE_SUBSCRIBE_SCROLLBACK_ROWS
-} from '../../../terminal/output/mobile-scrollback-limits'
+import { MOBILE_SUBSCRIBE_SCROLLBACK_ROWS } from '../../../terminal/output/mobile-scrollback-limits'
 import { getTerminalInputSequenceLedger } from './terminal-input-sequence-ledger'
 import {
   isMultiplexStreamAttached,
@@ -37,7 +35,12 @@ export async function publishMultiplexInitialSnapshot(
   const forcedInitialSnapshotTruncated =
     process.env.ORCA_E2E_FORCE_REMOTE_TERMINAL_INITIAL_SNAPSHOT_TRUNCATED === '1'
   let read = await runtime.readTerminal(request.terminal)
-  let serialized = await serializeBudgetedMobileSnapshot(runtime, ptyId, undefined, MOBILE_SUBSCRIBE_SCROLLBACK_ROWS)
+  let serialized = await serializeBudgetedMobileSnapshot(
+    runtime,
+    ptyId,
+    undefined,
+    MOBILE_SUBSCRIBE_SCROLLBACK_ROWS
+  )
   if (!isMultiplexStreamAttached(state, stream)) {
     return null
   }

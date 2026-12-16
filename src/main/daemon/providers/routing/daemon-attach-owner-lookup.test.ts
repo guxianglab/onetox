@@ -229,7 +229,10 @@ describe('stable pane adoption after a stale owner inventory', () => {
     saved.expectBindingPreserved()
   })
 
-  it.each(['owner', 'empty', 'superseded'] as const)(
+  // The retirement acknowledgement this scenario rides on only exists where drained generations
+  // retire, and Windows deliberately retains them without exit proof (#59451): there the
+  // retirement request is never made, so waiting for it would hang the scenario.
+  it.skipIf(process.platform === 'win32').each(['owner', 'empty', 'superseded'] as const)(
     'discards a %s snapshot after a previously requested legacy retirement acknowledges',
     async (scenario) => {
       const current = adapter(64)

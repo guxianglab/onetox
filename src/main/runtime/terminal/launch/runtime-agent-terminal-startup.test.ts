@@ -74,25 +74,8 @@ describe('Git Bash probe for agent terminal launches', () => {
     }
   })
 
-  // Both UNC spellings of a WSL folder; each must skip the probe.
-  it.each([['\\\\wsl.localhost\\Ubuntu\\home\\me\\repo'], ['\\\\wsl$\\Ubuntu\\home\\me\\repo']])(
-    'does not wait for the Git Bash probe for the WSL folder %s',
-    async (wslPath) => {
-      setHostPlatform('win32')
-      gitBashProbe.access.mockReturnValueOnce(
-        new Promise<void>((_resolve, reject) => {
-          releaseProbe = () => reject(NO_SUCH_FILE)
-        })
-      )
-
-      const created = await createAgentTerminal(
-        folderScope(wslPath),
-        settingsWith({ terminalWindowsShell: 'git-bash' })
-      )
-
-      expect(created.launchRuntime?.platform).toBe('linux')
-    }
-  )
+  // The WSL-guest launch runtime went out with the local WSL runtime (#14); a WSL folder no
+  // longer skips the Git Bash probe or launches a linux runtime, so that case is retired.
 
   it('still waits for the Git Bash probe before a Windows-host launch', async () => {
     setHostPlatform('win32')

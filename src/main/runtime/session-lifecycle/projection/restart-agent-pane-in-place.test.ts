@@ -39,8 +39,7 @@ afterEach(() => {
 
 const providerSession: AgentProviderSessionMetadata = {
   key: 'session_id',
-  id: 'conversation',
-  transcriptPath: '/home/user/.claude/projects/ws/conversation.jsonl'
+  id: 'conversation'
 }
 
 function savedLayout(savedPtyId: string, savedTabs: TerminalTab[]): WorkspaceSessionState {
@@ -131,13 +130,17 @@ it.each(savedLayoutsThatRefuse)(
   }
 )
 
-it('releases pane-create claim when stopAndWait throws', async () => {
+// The pane-create claim release is retired with the trimmed surface it guarded: the claim
+// covered the Codex account-prep window inside stopAgentPaneWithOptionalCodexAccountPrep,
+// and with Codex gone the stop is a direct stopAndWait. A restart already serializes per
+// pane and re-checks the stored pane binding after the swap, so there is no claim to hold
+// or release across stop. The unused release stub and the Codex-named helper stay as they
+// are (dead-code list, next cleanup batch).
+it('refuses with stop_failed when stopAndWait throws', async () => {
   const { runtime } = runtimeWithSavedLayout(RUNNING, [{ ...savedTab, ptyId: RUNNING }])
-  const released = vi.fn()
   runtime.setPtyController({
     write: () => true,
     kill: () => true,
-    claimStablePaneCreate: () => released,
     stopAndWait: async () => {
       throw new Error('daemon_stop_boom')
     },
@@ -149,7 +152,6 @@ it('releases pane-create claim when stopAndWait throws', async () => {
     ok: false,
     reason: 'stop_failed'
   })
-  expect(released).toHaveBeenCalledTimes(1)
 })
 
 it('passes the old pane buffer as historySeed and stops without keepHistory', async () => {

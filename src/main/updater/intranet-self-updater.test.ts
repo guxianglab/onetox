@@ -159,7 +159,12 @@ describe('createIntranetRemoteServerUpdaterAdapter', () => {
     }))
     const download = vi.fn(async () => {})
     const install = vi.fn()
-    const controller: SelfUpdateController = { check, download, install, currentState: () => state.state }
+    const controller: SelfUpdateController = {
+      check,
+      download,
+      install,
+      currentState: () => state.state
+    }
     const adapter = createIntranetRemoteServerUpdaterAdapter({
       controller,
       state,
@@ -279,7 +284,9 @@ describe('configureIntranetSelfUpdater', () => {
       }
     })
     await vi.waitFor(() =>
-      expect(updaterHarness.calls.quitAndInstall).toEqual([{ isSilent: true, isForceRunAfter: false }])
+      expect(updaterHarness.calls.quitAndInstall).toEqual([
+        { isSilent: true, isForceRunAfter: false }
+      ])
     )
   })
 

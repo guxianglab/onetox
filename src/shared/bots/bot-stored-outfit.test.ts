@@ -34,7 +34,7 @@ describe('stored outfits', () => {
           botName: 'Perf',
           avatar: 'mascot:D1',
           avatarOutfit: 'aviator',
-          agent: 'claude',
+          agent: 'opencode',
           sessionId: 's1'
         }
       ]

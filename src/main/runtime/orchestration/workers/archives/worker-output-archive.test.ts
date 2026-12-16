@@ -17,22 +17,6 @@ const wsl = JSON.stringify({ kind: 'wsl', hostId: 'local', distro: 'Ubuntu-B' })
 const local = JSON.stringify({ kind: 'local', hostId: 'local' })
 
 describe('output reference for a worker whose process is gone', () => {
-  it('pins a WSL transcript to the distro the pane recorded', () => {
-    expect(
-      deriveWorkerOutputReferenceFromSavedState({
-        resource: {
-          host_scope: wsl,
-          resume_session: savedSession('/home/u/.claude/projects/p/claude-session-1.jsonl')
-        },
-        platform: 'win32'
-      })
-    ).toMatchObject({
-      kind: 'transcript_pin',
-      status: 'captured',
-      content: { sessionId: 'claude-session-1', wslDistro: 'Ubuntu-B' }
-    })
-  })
-
   it.each([
     ['a WSL session saved without its transcript path', wsl, undefined],
     ['a guest path saved against a native Windows pane', local, '/home/u/.claude/p/s.jsonl'],
@@ -48,7 +32,7 @@ describe('output reference for a worker whose process is gone', () => {
       ).toEqual({
         kind: 'terminal_tail',
         status: 'unavailable',
-        content: { version: 3, fallbackReason: 'remote_capability_unavailable' }
+        content: { version: 3, fallbackReason: 'provider_unsupported' }
       })
     }
   )

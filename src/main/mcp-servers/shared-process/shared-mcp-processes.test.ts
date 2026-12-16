@@ -1,8 +1,9 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { rmWithLockRetries } from '../../../../config/scripts/test-runtime/environment/rm-with-lock-retries'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { CallToolResultSchema, EmptyResultSchema } from '@modelcontextprotocol/sdk/types.js'
@@ -95,7 +96,7 @@ describe('SharedMcpProcesses', () => {
     processes.close()
     http.closeAllConnections()
     await new Promise((resolve) => http.close(resolve))
-    rmSync(dir, { recursive: true, force: true })
+    await rmWithLockRetries(dir)
   })
 
   async function connect(): Promise<{ client: Client; transport: StreamableHTTPClientTransport }> {

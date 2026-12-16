@@ -18,7 +18,7 @@ vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
 }))
 
 const SESSION_ID = '0bc9e9f8-192c-4bd4-beb8-8b745c59c8b0'
-const RESUMES = new RegExp(`resume'? '?${SESSION_ID}`)
+const RESUMES = new RegExp(`--session'? '?${SESSION_ID}`)
 const HINT: PaneResumeHint = {
   agent: 'opencode2',
   providerSession: { key: 'session_id', id: SESSION_ID }

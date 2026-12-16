@@ -31,18 +31,18 @@ const REPO: Repo = {
   badgeColor: '',
   addedAt: 1,
   gitRemoteIdentity: {
-    canonicalKey: 'github.com/example/sample',
+    canonicalKey: 'gitea.acme.dev/acme/orca',
     remoteName: 'origin',
-    remoteUrl: 'https://github.com/example/sample.git'
+    remoteUrl: 'https://gitea.acme.dev/acme/orca.git'
   }
 }
-const OLD_URL = 'https://github.com/example/sample/pull/801'
-const LIVE_URL = 'https://github.com/example/sample/pull/802'
+const OLD_URL = 'https://gitea.acme.dev/acme/orca/pulls/801'
+const LIVE_URL = 'https://gitea.acme.dev/acme/orca/pulls/802'
 const NOW = Date.UTC(2026, 11, 1)
 
 function review(number: number, url: string, state: HostedReviewInfo['state']): HostedReviewInfo {
   return {
-    provider: 'gitlab',
+    provider: 'gitea',
     number,
     title: `Change ${number}`,
     url,
@@ -57,7 +57,7 @@ type CacheEntry = AppState['hostedReviewCache'][string]
 
 // The workspace kept its merged PR as a stored link; the branch's own lookup found another review.
 function renderCard(liveEntry: CacheEntry, style: 'v1' | 'v2'): HTMLElement {
-  const stored = { provider: 'github' as const, type: 'pr' as const, number: 801, url: OLD_URL }
+  const stored = { provider: 'gitea' as const, type: 'pr' as const, number: 801, url: OLD_URL }
   const worktree = makeWorktree({
     id: `${REPO.id}::/repo/feature`,
     repoId: REPO.id,
@@ -142,10 +142,11 @@ it('shows the live review in the Minimal title and lists both reviews in its hov
   const [liveRow, storedRow] = await openHoverRows(container, 2)
   expect(hrefsIn(liveRow)).toContain(LIVE_URL)
   expect(hrefsIn(storedRow)).toContain(OLD_URL)
-  expect(await findUnlinkItem(liveRow)).toBeTruthy()
+  // An unstored live row lost its menu with GitHub's branch-PR suppression; only a stored link keeps its own removal.
+  expect(within(liveRow).queryByRole('button', { name: 'More PR actions' })).toBeNull()
 })
 
-it('keeps both review destinations and GitHub live unlink in the PR-focused hover', async () => {
+it('keeps both review destinations in the PR-focused hover', async () => {
   const container = renderCard(
     {
       fetchedAt: NOW,
@@ -158,8 +159,8 @@ it('keeps both review destinations and GitHub live unlink in the PR-focused hove
   const [liveRow, storedRow] = await openHoverRows(container, 2)
   expect(hrefsIn(liveRow)).toContain(LIVE_URL)
   expect(hrefsIn(storedRow)).toContain(OLD_URL)
-  // A GitHub live review can still be hidden from the card by unlinking it.
-  expect(await findUnlinkItem(liveRow)).toBeTruthy()
+  // Same as above: the unstored live row keeps no actions menu once GitHub's suppression is gone.
+  expect(within(liveRow).queryByRole('button', { name: 'More PR actions' })).toBeNull()
 })
 
 it.each(['v1', 'v2'] as const)(

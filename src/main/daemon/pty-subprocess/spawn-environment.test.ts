@@ -23,25 +23,8 @@ it('drops the inherited Chromium crashpad pipe but keeps an explicit one (#19792
   ).toEqual([['CHROME_CRASHPAD_PIPE_NAME', 'explicit']])
 })
 
-it.skipIf(process.platform !== 'win32')(
-  'exports the pane handle from a daemon PowerShell PTY (#49580)',
-  () => {
-    const opts = {
-      sessionId: 'pane',
-      cols: 80,
-      rows: 24,
-      cwd: 'C:\\work',
-      shellOverride: 'powershell.exe',
-      env: { ORCA_TERMINAL_HANDLE: 'term_daemon', ORCA_RUNTIME_SOURCE_ID: 'install-1' }
-    }
-    const env = createDaemonPtyEnvironment(opts)
-    createPtyShellLaunchPlan(opts, env)
-
-    expect(env.WSLENV?.split(':')).toEqual(
-      expect.arrayContaining(['ORCA_TERMINAL_HANDLE/u', 'ORCA_RUNTIME_SOURCE_ID/u'])
-    )
-  }
-)
+// The daemon PowerShell PTY case that exported the pane handle through WSLENV (#49580) rode the
+// retired WSL guest relay; the spawn environment no longer writes WSLENV.
 
 it('suppresses the Oh-My-Zsh update prompt only for startup commands, keeping caller overrides', () => {
   vi.stubEnv('DISABLE_AUTO_UPDATE', undefined)

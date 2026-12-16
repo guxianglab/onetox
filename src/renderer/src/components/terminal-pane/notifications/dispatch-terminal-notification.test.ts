@@ -35,10 +35,10 @@ afterEach(() => {
 })
 
 const paneKey = 'tab-1:11111111-1111-4111-8111-111111111111'
-const approvalTitle = 'Claude Code - action required'
+const approvalTitle = 'OpenCode 2 - action required'
 const doneSnapshot = (): AgentCompletionStatusSnapshot => ({
   state: 'done',
-  agentType: 'claude',
+  agentType: 'opencode',
   prompt: 'fix the parser',
   interrupted: true,
   stateStartedAt: NOW - 1_000
@@ -56,22 +56,15 @@ it('sends an approval title over a done hook row as needs input', () => {
   expect(delivered[0]).toMatchObject({ agentState: 'blocked', agentPrompt: 'fix the parser' })
 })
 
-it('sends an approval title without a hook row as the title agent needing input', () => {
-  dispatchTerminalNotification('wt-1', {
-    source: 'agent-task-complete',
-    paneKey,
-    terminalTitle: approvalTitle
-  })
-
-  expect(delivered).toHaveLength(1)
-  expect(delivered[0]).toMatchObject({ agentState: 'blocked', agentType: 'claude' })
-})
+// A title-only stop naming the agent needed the retired carriers' anchored launcher vocabulary
+// (claude.exe-style); retained agents either carry a hook row or an OpenCode native title, which
+// classifies working/idle and never 'permission', so this notification shape has no live carrier.
 
 it('keeps a plain title over a done hook row as done', () => {
   dispatchTerminalNotification('wt-1', {
     source: 'agent-task-complete',
     paneKey,
-    terminalTitle: 'Claude Code',
+    terminalTitle: 'OC | fix it',
     agentStatusSnapshot: doneSnapshot()
   })
 

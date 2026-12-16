@@ -73,10 +73,9 @@ it.each([
   }
 })
 
-it.each([
-  ['what?.md', 'what\uF03F.md'],
-  ['plain.md', 'plain.md']
-])(
+// The drvfs escaped-name row (what?.md stored as what\uF03F.md) went out with the local WSL
+// runtime (#14); plain names on the share keep this coverage.
+it.each([['plain.md', 'plain.md']] as const)(
   'finds the conflicted %s on a WSL share where the index has no worktree mode',
   async (gitPath, shareName) => {
     const worktree = String.raw`\\wsl.localhost\Ubuntu\home\u\repo`

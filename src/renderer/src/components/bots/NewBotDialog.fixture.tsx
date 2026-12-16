@@ -233,7 +233,7 @@ export const prReview340 = defineFixture(templateReview(340, 'pr-review'))
 export const prReview480 = defineFixture(templateReview(480, 'pr-review'))
 export const largest340 = defineFixture(templateReview(340, 'security-check'))
 export const largest480 = defineFixture(templateReview(480, 'security-check'))
-export const manyApps340 = defineFixture(templateReview(340, 'meeting-prep'))
+export const manyApps340 = defineFixture(templateReview(340, 'standup'))
 export const longName340 = defineFixture(templateReview(340, 'pr-review', LONG_TEMPLATE_NAME))
 export const longName480 = defineFixture(templateReview(480, 'pr-review', LONG_TEMPLATE_NAME))
 export const skillsOpen340 = defineFixture({
@@ -245,11 +245,11 @@ export const skillOff340 = defineFixture({
   interact: skillOff
 })
 export const appsOpen340 = defineFixture({
-  ...templateReview(340, 'meeting-prep'),
+  ...templateReview(340, 'standup'),
   interact: openChip(/apps|GitHub|Google/)
 })
 export const schedulesOpen480 = defineFixture({
-  ...templateReview(480, 'email-digest'),
+  ...templateReview(480, 'standup'),
   interact: openChip(/schedule/)
 })
 

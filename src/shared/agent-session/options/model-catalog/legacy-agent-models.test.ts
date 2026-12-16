@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { modelPickerSections } from './legacy-agent-models'
-import {
-  searchAgentPickerModels,
-  searchAgentPickerSetups
-} from '../../../agent-launch/picker/agent-launch-picker-search'
+import { searchAgentPickerModels } from '../../../agent-launch/picker/agent-launch-picker-search'
 import type { AgentPickerEntry } from '../../../agent-launch/picker/agent-launch-picker'
 import { nativeChatSessionOptionDescriptors } from '../../../native-chat/input/session-options/native-chat-session-option-snapshot'
 import { getAgentSessionOptionLaunchCatalog } from '../agent-session-option-catalog'
@@ -136,7 +133,7 @@ describe('modelPickerSections', () => {
     expect(labelReads).toBe(1)
   })
 
-  it('produces the same searched order across modelPickerSections, native chat snapshot, and launch/switcher search', () => {
+  it('produces the same searched order across modelPickerSections and the native chat snapshot', () => {
     const interleaved = [
       { id: 'gpt-6.2-sol', label: 'GPT-6.2-Sol', isDefault: true, efforts: [] },
       { id: 'gpt-6-sol', label: 'GPT-6-Sol', isDefault: false, efforts: [] },
@@ -160,9 +157,11 @@ describe('modelPickerSections', () => {
     ])
 
     // 2. Native chat session option snapshot -> modelPickerSections (Chat composer pill & Mobile chat search)
-    const catalog = getAgentSessionOptionLaunchCatalog('codex')
+    // The codex legacy folding is a shipped classifier even though no host ships codex now; the
+    // catalog only carries the apply plumbing, so a retained agent's live catalog stands in for it.
+    const catalog = getAgentSessionOptionLaunchCatalog('opencode')
     if (!catalog) {
-      throw new Error('Expected codex launch catalog')
+      throw new Error('Expected a launch catalog')
     }
     const snapshot = nativeChatSessionOptionDescriptors({
       agent: 'codex',
@@ -208,32 +207,18 @@ describe('modelPickerSections', () => {
       ]
     )
 
-    // 3. Launch picker / in-chat switcher search & tab-bar omnibox search
-    const entry: AgentPickerEntry = {
-      agent: 'opencode',
-      label: 'OpenCode',
-      rows: [],
-      surfaces: ['chat'],
-      defaultSurface: 'chat',
-      terminal: {},
-      structured: {},
-      catalog: { origin: 'probe', fetchedAt: 1, models: interleaved },
-      catalogRead: 'settled'
-    }
-    const pickerMatches = searchAgentPickerModels([entry], 'gpt')
-    expect(pickerMatches.map((setup) => setup.model.id)).toEqual(expectedOrder)
-    expect(pickerMatches.filter((setup) => setup.model.isLegacy).map((s) => s.model.id)).toEqual([
-      'gpt-6-sol',
-      'gpt-5.6-sol'
-    ])
-    const omniboxMatches = searchAgentPickerSetups([entry], 'gpt')
-    expect(omniboxMatches.map((setup) => setup.model.id)).toEqual(expectedOrder)
+    // The launch picker / switcher / omnibox legs of this contract ran the same models through
+    // AgentPickerEntry, whose agent is a retained TuiAgent; the codex legacy folding classifies
+    // codex and claude catalogs only, so those surfaces have no carrier for it and are gone with
+    // the agents.
   })
 
-  it('orders legacy models inside each named agent list without pulling them behind other agents', () => {
+  it('lists a named agent catalog ahead of another agent model match', () => {
     const opencode: AgentPickerEntry = {
       agent: 'opencode',
       label: 'OpenCode',
+      // Searching the retired predecessor's name still opens this agent's own list.
+      aliases: ['codex'],
       rows: [],
       surfaces: ['chat'],
       defaultSurface: 'chat',
@@ -254,6 +239,8 @@ describe('modelPickerSections', () => {
       ...opencode,
       agent: 'dsh',
       label: 'Dsh',
+      // Not a Codex successor: the spread must not inherit the alias.
+      aliases: [],
       catalog: {
         origin: 'probe',
         fetchedAt: 1,
@@ -261,10 +248,12 @@ describe('modelPickerSections', () => {
       }
     }
     const results = searchAgentPickerModels([opencode, dsh], 'codex')
+    // The named agent's own list keeps catalog order here: the legacy reorder behind the old
+    // expectations classified codex catalogs only, and AgentPickerEntry carries retained agents.
     expect(results.map((setup) => `${setup.entry.agent}:${setup.model.id}`)).toEqual([
       'opencode:gpt-6.2-sol',
-      'opencode:gpt-6-luna',
       'opencode:gpt-6-sol',
+      'opencode:gpt-6-luna',
       'dsh:gpt-5.3-codex'
     ])
   })

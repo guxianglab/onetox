@@ -177,9 +177,7 @@ export function configureIntranetSelfUpdater(deps: ConfigureIntranetSelfUpdaterD
       )
       if (deps.isPackaged && env[SELF_UPDATE_STARTUP_CHECK_ENV] === '1') {
         void import('./intranet-update-flow')
-          .then(({ runStartupSelfUpdateFlow }) =>
-            runStartupSelfUpdateFlow({ controller, log })
-          )
+          .then(({ runStartupSelfUpdateFlow }) => runStartupSelfUpdateFlow({ controller, log }))
           .catch((error) => log(`startup self-update failed: ${String(error)}`))
       }
     })

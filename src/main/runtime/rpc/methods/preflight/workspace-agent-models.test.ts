@@ -26,7 +26,7 @@ it('reads a mirrored folder only from its owner, even when the caller has the sa
       getSettings: () => ({ agentCmdOverrides: { dsh: 'node' } })
     })
   )
-  const { service } = harness()
+  const { service } = harness('opencode2')
   vi.spyOn(owner, 'structuredAgentModelCatalog').mockResolvedValue(service)
   const peer = new RpcDispatcher({ runtime: owner, methods: PREFLIGHT_METHODS })
   const caller = new OrcaRuntimeService(

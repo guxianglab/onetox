@@ -9,7 +9,11 @@ import { WorkerDockGlyph } from './WorkerDockGlyph'
 afterEach(cleanup)
 
 // The stylesheet as written: the test runner stubs CSS imports, and happy-dom computes no media queries.
-const css = readFileSync(join(import.meta.dirname, '../../../../../assets/main.css'), 'utf8')
+// This checkout materializes main.css with CRLF line endings; the needles below are LF-spelled.
+const css = readFileSync(
+  join(import.meta.dirname, '../../../../../assets/main.css'),
+  'utf8'
+).replace(/\r\n/g, '\n')
 const rule = (opening: string, end = '}'): string => {
   const start = css.indexOf(opening)
   expect(start).toBeGreaterThan(-1)

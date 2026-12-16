@@ -16,7 +16,9 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
   it('moves the Home chat to the pick, to the default on reset, and refuses a teammate', async () => {
     let saved = makeTestBot({
       id: 'bot-1',
-      agent: 'opencode',
+      // The queued-message rig attaches its session as opencode2; a bot on another agent would
+      // trip the sync's provider fence (a chat that switched agents refuses the pick).
+      agent: 'opencode2',
       folderWorkspaceId: 'home-bot-1',
       chatSessionId: 'home-chat'
     })
@@ -57,8 +59,9 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
       expect(mode()).toBe('full-access')
 
       // Reset to default: the Home chat takes the mode a new chat would get from Settings.
+      // `auto` is not in the ACP chat table (ask | full-access), so a new chat falls back to ask.
       await updateBot({ botId: 'bot-1', updates: { permissionMode: null } }, owner)
-      expect(mode()).toBe('auto')
+      expect(mode()).toBe('ask')
 
       const teammate: RpcContext = {
         ...owner,
@@ -68,7 +71,7 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
         updateBot({ botId: 'bot-1', updates: { permissionMode: 'full-access' } }, teammate)
       ).rejects.toThrow('Only your owner changes')
       expect(saved.permissionMode).toBeUndefined()
-      expect(mode()).toBe('auto')
+      expect(mode()).toBe('ask')
     } finally {
       vi.restoreAllMocks()
       setStructuredAgentSessionHost(null)

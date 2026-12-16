@@ -65,7 +65,7 @@ describe('switch-off parity: pasteStartupDraftInCustody', () => {
     })
 
     for (const listener of listeners) {
-      listener('\x1b[?2004h')
+      listener('\x1b[?2004h\x1b[?25h')
     }
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()
@@ -111,7 +111,7 @@ describe('switch-off parity: pasteStartupDraftInCustody', () => {
     })
 
     for (const listener of listeners) {
-      listener('\x1b[?2004h')
+      listener('\x1b[?2004h\x1b[?25h')
     }
     await vi.advanceTimersByTimeAsync(1600)
     await flushMicrotasks()

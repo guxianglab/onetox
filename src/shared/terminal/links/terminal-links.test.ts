@@ -455,20 +455,18 @@ describe('terminal path helpers', () => {
     ).toBeNull()
   })
 
-  it.each([
-    '\\\\fileserver\\share\\file.ts',
-    'file://fileserver/share/file.ts',
-    '\\\\wsl.localhost\\Ubuntu\\home\\dev\\file.ts',
-    'file://wsl.localhost/Ubuntu/home/dev/file.ts'
-  ])('allows workspace UNC and WSL OSC hyperlink %s', (target) => {
-    expect(
-      classifyTerminalOscLinkTarget(target, {
-        windowsPathsFirst: true,
-        allowUncHost: false,
-        allowedUncHost: 'fileserver'
-      })
-    ).not.toBeNull()
-  })
+  it.each(['\\\\fileserver\\share\\file.ts', 'file://fileserver/share/file.ts'])(
+    'allows workspace UNC OSC hyperlink %s',
+    (target) => {
+      expect(
+        classifyTerminalOscLinkTarget(target, {
+          windowsPathsFirst: true,
+          allowUncHost: false,
+          allowedUncHost: 'fileserver'
+        })
+      ).not.toBeNull()
+    }
+  )
 
   it.each([
     ['docs/가이드.md와 docs/설치.md를 고쳤습니다', ['docs/가이드.md', 'docs/설치.md']],

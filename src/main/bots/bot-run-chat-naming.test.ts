@@ -69,7 +69,7 @@ async function bots() {
       location: HOST_TEST_LOCATION,
       provider: 'opencode2',
       agent: 'opencode2',
-      accountHome: { variable: 'CODEX_HOME', path: '/home/dev/.codex' },
+      accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
       runtimeKind: 'native'
     })
   } as unknown as OrcaRuntimeService

@@ -498,18 +498,16 @@ describe('in-chat harness switching recovery & boundary guards', () => {
     await appendAssistantReply(current, 'History behind 300 status rows.', 'turn-300')
     await current.settleAccepted(firstId, 'one')
     for (let i = 0; i < 300; i++) {
-      current
-        .providerEvents()
-        .appendItem(
-          {
-            provider: 'legacy',
-            agent: 'opencode2',
-            sessionId: THREAD,
-            recordId: `status-300-${i}`
-          },
-          { kind: 'status', text: `status row ${i}` },
-          { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
-        )
+      current.providerEvents().appendItem(
+        {
+          provider: 'legacy',
+          agent: 'opencode2',
+          sessionId: THREAD,
+          recordId: `status-300-${i}`
+        },
+        { kind: 'status', text: `status row ${i}` },
+        { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
+      )
     }
     await current.host.flushStreamedEvents(SESSION)
     await waitForIdleLoop(current)

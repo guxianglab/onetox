@@ -2,15 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { resolveGitMetadataPath, resolveWorktreeHostPath } from './git-metadata-path'
 
 describe('resolveGitMetadataPath', () => {
-  it('maps a drvfs pointer to its drive spelling on a Windows host with no distro context', () => {
-    expect(
-      resolveGitMetadataPath(
-        String.raw`C:\Users\me\repo`,
-        '/mnt/c/Users/me/repo/.git/worktrees/feature',
-        { platform: 'win32' }
-      )
-    ).toBe(String.raw`C:\Users\me\repo\.git\worktrees\feature`)
-  })
+  // The drvfs guest-pointer spelling (/mnt/c/...) went out with the local WSL runtime (#14);
+  // a Windows host no longer maps guest pointers, so that case is retired with the feature.
 
   it('keeps a non-drvfs guest pointer verbatim when no distro names it', () => {
     // Windows already reads this as drive-relative; guessing a distro would probe the wrong disk.

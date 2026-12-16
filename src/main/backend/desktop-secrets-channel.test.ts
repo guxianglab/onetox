@@ -23,8 +23,7 @@ import { createDesktopSecretsHost, type DesktopSecretsHostDeps } from '../host/d
 import { ElectronSecretStore } from '../host/electron-secret-store'
 import {
   PROTECTED_SECRET_SLOT,
-  ProtectedSecretPersistence,
-  sshPtyOwnerLeaseSecretSlot
+  ProtectedSecretPersistence
 } from '../credentials/protected-secret-persistence'
 import { hydrateProfileSecretsForLoad } from '../persistence/loading-store/profile-loading/hydrate-profile-secrets'
 import {
@@ -220,7 +219,6 @@ describe('desktop secrets host channel and async Store hydration', () => {
     const cookieBlob = aes.encrypt('cookie-val').toString('base64')
     const proxyBlob = aes.encrypt('http://proxy.internal:8080').toString('base64')
     const kagiBlob = aes.encrypt('https://kagi.com/search?token=abc').toString('base64')
-    const leaseBlob = aes.encrypt('lease-secret-1').toString('base64')
     const legacyApiKey = 'oc_sk_legacy_plaintext_key_123'
 
     const rawProfile = {
@@ -231,17 +229,7 @@ describe('desktop secrets host channel and async Store hydration', () => {
       },
       ui: {
         browserKagiSessionLink: kagiBlob
-      },
-      sshPtyConsumerRecoveries: [
-        {
-          targetId: 'target-1',
-          clientInstanceId: 'client-1',
-          serverBuildId: 'build-1',
-          clientGeneration: 1,
-          ownerGeneration: 1,
-          ownerLease: leaseBlob
-        }
-      ]
+      }
     }
 
     const protectedSecrets = new ProtectedSecretPersistence()
@@ -256,9 +244,8 @@ describe('desktop secrets host channel and async Store hydration', () => {
     expect(
       protectedSecrets.decryptWithStatus(PROTECTED_SECRET_SLOT.browserKagiSessionLink, kagiBlob)
     ).toEqual({ plaintext: 'https://kagi.com/search?token=abc', status: 'decrypted' })
-    expect(
-      protectedSecrets.decryptWithStatus(sshPtyOwnerLeaseSecretSlot('target-1'), leaseBlob)
-    ).toEqual({ plaintext: 'lease-secret-1', status: 'decrypted' })
+    // The SSH PTY owner-lease slot is gone with the SSH PTY recovery flow; the hydration
+    // collector no longer reads sshPtyConsumerRecoveries, so nothing hydrates it ahead of load.
 
     // Legacy plaintext opencodeGoApiKey was pre-sealed ahead of retainLegacyOpenCodeGoApiKey,
     // then migrates asynchronously without calling sync decryptString.

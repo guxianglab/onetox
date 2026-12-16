@@ -4,7 +4,7 @@ import { AutomationCreate, AutomationUpdateFields } from './automation-params'
 const create = {
   name: 'Daily',
   prompt: 'Summarize',
-  agentId: 'claude',
+  agentId: 'opencode2',
   rrule: '30 9 * * *',
   dtstart: 0
 }

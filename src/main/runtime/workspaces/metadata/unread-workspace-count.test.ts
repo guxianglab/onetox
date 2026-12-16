@@ -17,11 +17,11 @@ describe('countUnreadWorkspaces', () => {
         'mine::/c': meta({}),
         'gone::/d': meta({ isUnread: true })
       },
-      'ssh:box': { 'remote::/e': meta({ isUnread: true }) },
+      // The `ssh:box` host row rode the retired direct-SSH enumeration; retained hosts only.
       'runtime:paired': { 'mirrored::/f': meta({ isUnread: true }) }
     }
     const store = {
-      getRepos: () => [repo('mine'), repo('remote', 'ssh:box'), repo('mirrored', 'runtime:paired')],
+      getRepos: () => [repo('mine'), repo('mirrored', 'runtime:paired')],
       getAllWorktreeMeta: () => ({}),
       getAllWorktreeMetaForHost: (hostId: string) => metaByHost[hostId] ?? {},
       getProjectGroups: () => [],
@@ -33,6 +33,6 @@ describe('countUnreadWorkspaces', () => {
       getProjectHostSetups: () => []
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the count reads only the fields these rows set
-    expect(countUnreadWorkspaces(store as never)).toBe(3)
+    expect(countUnreadWorkspaces(store as never)).toBe(2)
   })
 })

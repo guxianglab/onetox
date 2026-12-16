@@ -25,16 +25,16 @@ function hostFrame(
   return {
     type: 'terminal',
     id: `${HOST_TAB_ID}::${LEAF_ID}`,
-    title: 'Claude Code',
+    title: 'OpenCode',
     parentTabId: HOST_TAB_ID,
     leafId: LEAF_ID,
     isActive: true,
     status: 'ready',
-    terminal: 'term_claude',
+    terminal: 'term_opencode',
     agentStatus: {
       state,
       prompt: 'fix the build',
-      agentType: 'claude',
+      agentType: 'opencode',
       paneKey: `${HOST_TAB_ID}:${LEAF_ID}`,
       worktreeId: WT,
       providerSession: SESSION,
@@ -47,7 +47,7 @@ function hostFrame(
 }
 
 describe('a mirrored pane idle after a turn', () => {
-  // A host's Claude pane whose turn ended between two periodic captures.
+  // A host's OpenCode pane whose turn ended between two periodic captures.
   function applyFrame(
     store: ReturnType<typeof createTestStore>,
     frame: RuntimeMobileSessionTerminalClientTab | RuntimeMobileSessionTerminalClientTab[]
@@ -95,7 +95,7 @@ describe('a mirrored pane idle after a turn', () => {
     store.getState().captureAllSleepingAgentSessions('periodic')
 
     expect(store.getState().sleepingAgentSessionsByPaneKey[PANE_KEY]).toMatchObject({
-      agent: 'claude',
+      agent: 'opencode',
       providerSession: SESSION,
       connectionId: ENV,
       worktreeId: WT,
@@ -146,7 +146,7 @@ describe('a mirrored pane idle after a turn', () => {
   })
 
   // The host's frame after a quit, as its projection builds it for a pane whose user typed
-  // `claude` (no launch agent): it names the session but no agent.
+  // `opencode` (no launch agent): it names the session but no agent.
   const typedQuitFrame = (fields: Partial<AgentStatusEntry> = {}) =>
     hostFrame('done', NOW - 500, {
       prompt: '',
@@ -167,7 +167,7 @@ describe('a mirrored pane idle after a turn', () => {
   it('keeps a record of another session or another agent', () => {
     for (const fields of [
       { providerSession: { key: 'session_id' as const, id: 'other-conversation' } },
-      { agentType: 'codex' as const }
+      { agentType: 'opencode2' as const }
     ]) {
       const store = idleAfterTurn()
       store.getState().captureAllSleepingAgentSessions('periodic')

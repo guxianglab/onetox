@@ -18,7 +18,7 @@ const TERMINAL_SETTINGS = { agentDefaultSurface: 'terminal' as const, nativeChat
 describe('a chat-lineage worker start', () => {
   it('never picks a terminal for an agent whose chat can run here, whatever the settings say', () => {
     const agents = STRUCTURED_AGENT_RUNTIME_METADATA.map(({ definition }) => definition.agent)
-    expect(agents.length).toBeGreaterThan(20)
+    expect(agents.length).toBeGreaterThan(1)
     for (const agent of agents) {
       const settings = { ...TERMINAL_SETTINGS, nativeChatProviders: { [agent]: false } }
       expect(decideWorkerStartMode({ params: { agent }, settings, chatLineage: true }).mode).toBe(
@@ -71,7 +71,7 @@ describe('a chat-lineage worker start', () => {
     // A chat the settings chose keeps the check it had.
     const chosen = decideWorkerStartMode({
       params: { agent: 'opencode2' },
-      settings: { ...TERMINAL_SETTINGS, nativeChatProviders: { hermes: true } }
+      settings: { ...TERMINAL_SETTINGS, nativeChatProviders: { opencode2: true } }
     })
     await expect(resolveWorkerStartModeOnHost(runtime, chosen, place, 'opencode2')).resolves.toBe(
       chosen

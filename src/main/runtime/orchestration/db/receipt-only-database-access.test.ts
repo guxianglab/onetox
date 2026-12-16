@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
+import { rmWithLockRetries } from '../../../../../config/scripts/test-runtime/environment/rm-with-lock-retries'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -60,7 +61,9 @@ afterEach(async () => {
   rig = undefined
   h.cleanup()
   if (directory) {
-    rmSync(directory, { recursive: true, force: true })
+    // Windows keeps the journal sqlite undeletable while a finalizer still holds it; wait the
+    // lock out instead of failing the cleanup.
+    await rmWithLockRetries(directory)
     directory = undefined
   }
   vi.restoreAllMocks()

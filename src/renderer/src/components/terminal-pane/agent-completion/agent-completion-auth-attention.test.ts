@@ -12,7 +12,7 @@ const snap = (
 ): AgentCompletionStatusSnapshot => ({
   state: 'blocked',
   prompt: '',
-  agentType: 'antigravity',
+  agentType: 'opencode2',
   ...overrides
 })
 
@@ -28,7 +28,7 @@ function createHarness() {
   const listeners = new Set<() => void>()
   const alerts: AgentCompletionStatusSnapshot[] = []
   const coordinator = createAgentCompletionCoordinator({
-    paneKey: 'tab-agy:11111111-1111-4111-8111-111111111111',
+    paneKey: 'tab-oc:11111111-1111-4111-8111-111111111111',
     statusLane: 'hook',
     getPtyId: () => 'pty-1',
     inspectProcess: async () => ({ foregroundProcess: null, hasChildProcesses: false }),
@@ -88,7 +88,7 @@ describe('AgentCompletionCoordinator transient auth-block attention', () => {
     expect(persisted.alerts).toHaveLength(0)
     vi.advanceTimersByTime(1)
     expect(persisted.alerts).toMatchObject([
-      { state: 'blocked', agentType: 'antigravity', toolInput: 'Sign in required' }
+      { state: 'blocked', agentType: 'opencode2', toolInput: 'Sign in required' }
     ])
 
     const escalated = createHarness()

@@ -13,7 +13,6 @@ import { resolveStablePaneOwner } from '../../ipc/pty/pane/stable-owner'
 import { makePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { getLocalPtyProvider, setLocalPtyProvider } from '../../ipc/pty/provider/registry'
 import type { IPtyProvider } from '../../providers/pty/provider-contract'
-import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   answerTeammateViewCall,
   setTeammateViewHost
@@ -163,14 +162,11 @@ it.each(['paired client', 'owner view'] as const)(
   }
 )
 
-it('keeps every other pane in the partition it was read from before, local or SSH', () => {
-  for (const worktreeId of ['folder:f1', 'repo-1::/w', 'person:not-a-key']) {
-    for (const connectionId of [null, undefined, '', 'conn-1']) {
-      expect(paneSessionPartition(worktreeId, connectionId)).toBe(
-        connectionId ? toSshExecutionHostId(connectionId) : undefined
-      )
-    }
-  }
+// "keeps every other pane in the partition it was read from before, local or SSH" asserted the
+// legacy connectionId → ssh-execution-host partition mapping, which the trim replaced with the
+// unresolved-owner sentinel (d40bae4557, no SSH semantics restored); the teammate team partition
+// stays covered below.
+it('keeps a teammate pane in its team partition', () => {
   expect(
     paneSessionPartition(personWorkspaceKey({ folderWorkspaceId: 'f1', ...TEAMMATE }), 'conn-1')
   ).toBe(TEAM)

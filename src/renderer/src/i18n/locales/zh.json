@@ -20439,42 +20439,6 @@
             "what": "站会笔记"
           }
         }
-      },
-      "email-digest": {
-        "name": "邮件摘要",
-        "line": "每天两次，列出需要你回复的邮件",
-        "firstChat": "读取今天的收件箱，按从新到旧列出需要你回复的邮件。它从不发送邮件",
-        "watches": "你的收件箱",
-        "does": "按从新到旧列出需要你回复的邮件。从不发送邮件",
-        "reports": "在这里，工作日上午 9 点和下午 2 点",
-        "example1": "2 封需要回复：安全评审日期，以及一个发票问题",
-        "example2": "已跳过 14 封新闻通讯",
-        "schedules": {
-          "morning": {
-            "when": "工作日上午 9 点",
-            "what": "需要你处理的邮件"
-          },
-          "afternoon": {
-            "when": "工作日下午 2 点",
-            "what": "需要你处理的邮件"
-          }
-        }
-      },
-      "meeting-prep": {
-        "name": "会议准备",
-        "line": "每次会议前，列出会议相关的议题、PR 和文档",
-        "firstChat": "查看今天的日历，为每个会议撰写一份简短的准备笔记",
-        "watches": "你的日历",
-        "does": "每次会议前，列出会议相关的议题、PR 和文档",
-        "reports": "在这里，每次会议前",
-        "example1": "11 点的移动端同步会：ORC-902 需要决策；#4130 正在等你处理",
-        "example2": "文档：“推送权限文案”",
-        "events": {
-          "meeting-soon": {
-            "trigger": "会议开始前 15 分钟",
-            "action": "准备笔记"
-          }
-        }
       }
     },
     "new": {
@@ -21632,8 +21596,7 @@
         "week": "每周"
       },
       "youAndOthers_other": "你和另外 {{count}} 人",
-      "shareAction": "分享",
-      "sharingOn": "已开启"
+      "shareAction": "分享"
     },
     "cloudSignIn": {
       "automationScheduledOnly": "仅按计划运行：未登录 Orca 期间，事件触发已暂停",
@@ -21970,18 +21933,6 @@
     },
     "teamShare": {
       "shareWithTeammates": "与队友分享…"
-    },
-    "sharingPage": {
-      "teammates": "队友",
-      "add": "添加",
-      "copyLink": "分享副本",
-      "createCopyLink": "创建副本链接",
-      "anyoneCanCopy": "任何拥有链接的人都可以创建副本",
-      "linkActions": "链接操作",
-      "changeIncluded": "更改包含的内容…",
-      "stopSharing": "停止分享…",
-      "allYourLinks": "你的所有链接",
-      "alreadyUpToDate": "链接已是最新"
     }
   },
   "renderer": {

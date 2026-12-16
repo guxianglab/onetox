@@ -144,13 +144,18 @@ describe('BotAgentLaunchPicker default permission wording', () => {
     expect(screen.queryByText(/Same as chats/i)).toBeNull()
     const permTrigger = screen.getByRole('button', { name: 'OpenCode permissions' })
     expect(permTrigger.textContent).toContain('Default')
-    expect(permTrigger.textContent).toContain('Approve for me')
-    expect(permTrigger.getAttribute('aria-description')).toBe('From Settings → Agents')
+    // `auto` is not in OpenCode's ACP chat table, so the default reads as its Ask fallback.
+    expect(permTrigger.textContent).toContain('Ask for approval')
+    expect(permTrigger.getAttribute('aria-description')).toBe(
+      'From Settings → Agents. OpenCode has no Approve for me, so it starts in Ask for approval.'
+    )
 
     await openPermissionDropdown('OpenCode')
-    const defaultRadio = screen.getByRole('menuitemradio', { name: /Approve for me.*Default/ })
+    const defaultRadio = screen.getByRole('menuitemradio', { name: /Ask for approval.*Default/ })
     expect(defaultRadio.getAttribute('aria-checked')).toBe('true')
-    expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → Agents')
+    expect(defaultRadio.getAttribute('aria-description')).toBe(
+      'From Settings → Agents. OpenCode has no Approve for me, so it starts in Ask for approval.'
+    )
   })
 
   it('reads paired host settings (never desktop) and puts fallback details in the Default tooltip', async () => {
@@ -260,9 +265,12 @@ describe('BotAgentLaunchPicker default permission wording', () => {
     expect(permTrigger.getAttribute('aria-description')).toBeNull()
 
     await openPermissionDropdown('OpenCode')
-    const defaultRadio = screen.getByRole('menuitemradio', { name: /Approve for me.*Default/ })
+    // The settings default (`auto`) reads as the Ask fallback for OpenCode's ACP table.
+    const defaultRadio = screen.getByRole('menuitemradio', { name: /Ask for approval.*Default/ })
     expect(defaultRadio.getAttribute('aria-checked')).toBe('false')
-    expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → Agents')
+    expect(defaultRadio.getAttribute('aria-description')).toBe(
+      'From Settings → Agents. OpenCode has no Approve for me, so it starts in Ask for approval.'
+    )
     fireEvent.click(defaultRadio)
     expect(onChange).toHaveBeenCalledWith({ agent: 'opencode' }, true)
   })

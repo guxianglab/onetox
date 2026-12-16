@@ -16,12 +16,12 @@ afterEach(() => {
   callStructuredAgentSession.mockReset()
 })
 
-it('merges the account home the host pins over the agent login env', async () => {
-  callStructuredAgentSession.mockResolvedValue({ env: { AGY_HOME: '/alt/home' } })
+it('opens with the account home the host pins', async () => {
+  callStructuredAgentSession.mockResolvedValue({ env: { OPENCODE_CONFIG_DIR: '/alt/home' } })
 
   await expect(
-    readNativeChatSignInEnv({ kind: 'local' }, 'session-1', 'antigravity')
-  ).resolves.toEqual({ AGY_CLI_DISABLE_AUTO_UPDATE: 'true', AGY_HOME: '/alt/home' })
+    readNativeChatSignInEnv({ kind: 'local' }, 'session-1', 'opencode')
+  ).resolves.toEqual({ OPENCODE_CONFIG_DIR: '/alt/home' })
   expect(callStructuredAgentSession).toHaveBeenCalledWith(
     { kind: 'local' },
     'agentSession.signInEnv',
@@ -29,16 +29,8 @@ it('merges the account home the host pins over the agent login env', async () =>
   )
 })
 
-it('opens with the static login env when the host does not answer in time', async () => {
-  vi.useFakeTimers()
-  callStructuredAgentSession.mockReturnValue(new Promise(() => {}))
-
-  const env = readNativeChatSignInEnv({ kind: 'local' }, 'session-1', 'antigravity')
-  await vi.advanceTimersByTimeAsync(NATIVE_CHAT_SIGN_IN_ENV_TIMEOUT_MS)
-
-  await expect(env).resolves.toEqual({ AGY_CLI_DISABLE_AUTO_UPDATE: 'true' })
-})
-
+// The static login env (the retired Antigravity CLI's auto-update suppression) has no retained
+// agent left in its table; its timeout fallback shape is the same "no env" the next case covers.
 it('opens without an env when the read times out for an agent with no login env', async () => {
   vi.useFakeTimers()
   callStructuredAgentSession.mockReturnValue(new Promise(() => {}))

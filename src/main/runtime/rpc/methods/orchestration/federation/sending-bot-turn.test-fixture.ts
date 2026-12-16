@@ -14,9 +14,22 @@ import type { OrcaRuntimeService } from '../../../../orca-runtime'
 
 export function botChat(name: string, sessionId: string) {
   const bot = makeTestBot({ name, agent: 'opencode', chatSessionId: sessionId })
+  // The Home chat is the bot agent's own (an OpenCode conversation), so keeping it reads as the
+  // same agent's chat and mail for the bot lands in it instead of replacing it.
   const saved = agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId }))
   const record = agentSessionConversationView({
     ...saved,
+    provider: 'opencode',
+    accountHome: { kind: 'opencode', locator: { kind: 'unmanaged' } },
+    providerHandleChain: [
+      {
+        linkId: 'link-home-source',
+        origin: 'created',
+        mintedAtFence: saved.lease.runtimeFence,
+        observedAt: 1_000,
+        handle: { transport: 'acp', agent: 'opencode', nativeId: 'provider-home-source' }
+      }
+    ],
     location: { ...saved.location, workspaceId: folderWorkspaceKey(bot.folderWorkspaceId) }
   })
   return { bot, record }

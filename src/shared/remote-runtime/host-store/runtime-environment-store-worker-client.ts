@@ -204,11 +204,7 @@ function dispatch(): void {
     const pending = [first]
     // Only queued readers, all admitted before this dispatch, share the subsequent observation.
     if (readers.has(first.command.operation)) {
-      while (
-        pending.length < 64 &&
-        queue[0] &&
-        readers.has(queue[0].command.operation)
-      ) {
+      while (pending.length < 64 && queue[0] && readers.has(queue[0].command.operation)) {
         pending.push(queue.shift()!)
       }
     }

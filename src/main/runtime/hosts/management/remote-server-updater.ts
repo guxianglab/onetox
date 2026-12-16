@@ -1,4 +1,7 @@
-import { isEnterpriseFeatureEnabled, isEnterpriseUpdateFeedConfigured } from '../../../../shared/enterprise'
+import {
+  isEnterpriseFeatureEnabled,
+  isEnterpriseUpdateFeedConfigured
+} from '../../../../shared/enterprise'
 
 // The install mode is a free-form string; the enterprise host names 'unsupported-headless-serve',
 // 'manual' and 'automatic'.

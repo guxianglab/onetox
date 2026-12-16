@@ -158,16 +158,18 @@ describe('BotPermissionSettings', () => {
 
     expect(screen.queryByText('Same as chats')).toBeNull()
     expect(screen.queryByText('Default permission')).toBeNull()
-    expect(screen.getByTestId('row-value').textContent).toBe('Default Approve for me')
+    expect(screen.getByTestId('row-value').textContent).toBe('Default Ask for approval')
 
-    const autoRow = screen.getByRole('radio', { name: /Approve for me/ })
+    const autoRow = screen.getByRole('radio', { name: /Ask for approval/ })
     expect(autoRow.getAttribute('aria-checked')).toBe('true')
     expect(autoRow.getAttribute('tabindex')).toBe('0')
 
     // Default badge sits outside role="radio", carries the tooltip text, and opens Settings → Agents.
     const badge = screen.getByRole('button', { name: 'Default' })
     expect(badge.closest('[role="radio"]')).toBeNull()
-    expect(badge.getAttribute('aria-description')).toBe('From Settings → Agents')
+    expect(badge.getAttribute('aria-description')).toBe(
+      'From Settings → Agents. DeepSeek Harness has no Approve for me, so it starts in Ask for approval.'
+    )
     // No separate source line rendered inline under the mode.
     expect(screen.queryByText('From Settings → Agents')).toBeNull()
 
@@ -192,8 +194,8 @@ describe('BotPermissionSettings', () => {
       <BotPermissionSettings bot={followingBot} update={update} />
     )
 
-    fireEvent.click(screen.getByRole('radio', { name: /Approve for me/ }))
-    expect(update).toHaveBeenCalledWith({ permissionMode: 'auto' })
+    fireEvent.click(screen.getByRole('radio', { name: /Ask for approval/ }))
+    expect(update).toHaveBeenCalledWith({ permissionMode: 'ask' })
 
     const pinnedBot = makeBot({ agent: 'dsh', hostId: 'local', permissionMode: 'full-access' })
     rerender(
@@ -206,9 +208,9 @@ describe('BotPermissionSettings', () => {
     expect(screen.getByRole('radio', { name: /Full access/ }).getAttribute('aria-checked')).toBe(
       'true'
     )
-    expect(screen.getByRole('radio', { name: /Approve for me/ }).getAttribute('aria-checked')).toBe(
-      'false'
-    )
+    expect(
+      screen.getByRole('radio', { name: /Ask for approval/ }).getAttribute('aria-checked')
+    ).toBe('false')
     expect(screen.getByRole('button', { name: 'Default' })).toBeTruthy()
 
     const reset = screen.getByRole('button', { name: 'Reset to default' })
@@ -243,7 +245,7 @@ describe('BotPermissionSettings', () => {
 
     const badge = screen.getByRole('button', { name: 'Default' })
     const expectedTooltip =
-      'From Settings → Agents on studio-mini. Codex has no Accept edits, so it starts in Ask for approval.'
+      'From Settings → Agents on studio-mini. OpenCode 2 has no Accept edits, so it starts in Ask for approval.'
     expect(badge.getAttribute('aria-description')).toBe(expectedTooltip)
     // Fallback text is in the tooltip, not a separate inline line.
     expect(screen.queryByText(expectedTooltip)).toBeNull()

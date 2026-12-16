@@ -29,7 +29,8 @@ describe('resolveExecutionHostAgentStartupShell with missing Git Bash', () => {
       platform: 'win32',
       shell: localShell
     })
-    expect(plan?.launchCommand).toBe("opencode '--' 'fix C:\\repo\\app''s bug'")
+    // PowerShell support retired with the trim: the prompt rides --prompt directly.
+    expect(plan?.launchCommand).toBe("opencode --prompt 'fix C:\\repo\\app''s bug'")
 
     const remoteShell = resolveExecutionHostAgentStartupShell(
       {

@@ -191,13 +191,9 @@ describe('Task Folder Source Control RPCs', () => {
     )
   })
 
-  it('refuses a workspace this host only relays over SSH', async () => {
-    const { runtime } = await setup('ssh:box')
-
-    await expect(
-      callMethod('git.taskFolderStatus', { worktree: 'id:folder::task' }, runtime)
-    ).rejects.toThrow('not available for this workspace host')
-  })
+  // "refuses a workspace this host only relays over SSH" asserted the SSH relay refusal gate; the
+  // direct `ssh:` host lane retired with the SSH trim and the RPC answers such rows like any other
+  // workspace now.
 
   it("resolves a folder project's Task Folder through the host's own workspace lookup", async () => {
     const anchor = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-tf-anchor-')))

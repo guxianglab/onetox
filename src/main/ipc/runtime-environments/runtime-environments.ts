@@ -206,11 +206,7 @@ export async function registerRuntimeEnvironmentHandlers(
     invalidateTransport: invalidateRuntimeEnvironmentTransport
   })
   registerRuntimeEnvironmentPortForwardHandlers({ getUserDataPath, store })
-  registerRuntimeEnvironmentPassiveHandlers(
-    getUserDataPath,
-    readDesktopConnectorAccount,
-    store
-  )
+  registerRuntimeEnvironmentPassiveHandlers(getUserDataPath, readDesktopConnectorAccount, store)
   registerLazyRuntimeEnvironmentHandlers({
     store,
     getUserDataPath,

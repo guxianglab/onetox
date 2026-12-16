@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
-import { AGENT_PROMPT_BRACKETED_PASTE_END } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 import { visibleNonBlankTerminalLines } from '../output/tail/terminal-tail-read'
 import { hasAntigravityComposerBox } from './antigravity-readiness-screen'
@@ -34,121 +32,14 @@ const READY_COMPOSER = READY_COMPOSER_RAW.endsWith(READY_COMPOSER_TAIL)
   : READY_COMPOSER_RAW
 const PASTE_ECHO =
   '\x1b[?25l[Pasted text #1 +5 lines]\r\n\x1b[90m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\x1b[m\r\n\x1b[90m? for shortcuts\x1b[m\x1b[2A\x1b[28C\x1b[?25h'
-const TURN_START_ECHO = '\x1b[2J\x1b[H\x1b]0;Antigravity working\x07\x1b[?25lGenerating...\r\n'
-const HEADER_REDRAW = '\x1b[6A\t\t   Gemini 3.8 Flash (High)\x1b[K\r\n'
 
-function createAntigravityRuntime(onWrite?: (runtime: OrcaRuntimeService, data: string) => void) {
-  const runtime = new OrcaRuntimeService()
-  const writes: string[] = []
-  runtime.setPtyController({
-    write: (_ptyId: string, data: string) => {
-      writes.push(data)
-      onWrite?.(runtime, data)
-      return true
-    },
-    kill: () => true,
-    getForegroundProcess: async () => 'agy',
-    getSize: () => ({ cols: 120, rows: 40 })
-  })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: matches the runtime PTY registration harness used across terminal runtime tests.
-  const internals = runtime as unknown as {
-    registerPty: (ptyId: string, worktreeId: string) => void
-    issuePtyHandle: (pty: unknown) => void
-    ptysById: Map<string, { launchAgent?: string }>
-    handles: Map<string, unknown>
-  }
-  internals.registerPty('pty-agy', 'wt-agy')
-  const pty = internals.ptysById.get('pty-agy')!
-  pty.launchAgent = 'dsh'
-  internals.issuePtyHandle(pty)
-  const [handle] = internals.handles.keys()
-  return { runtime, handle, writes }
-}
-
-describe('stale trust-dialog detection across rendered screen and prompt send (#55072)', () => {
-  it('blocks while trust dialog is active, clears immediately once dismissed, and sends Enter even after paste overwrites the bare caret', async () => {
-    let now = 10_000
-    const { runtime, handle, writes } = createAntigravityRuntime((rt, data) => {
-      if (data.includes(AGENT_PROMPT_BRACKETED_PASTE_END)) {
-        rt.onPtyData('pty-agy', PASTE_ECHO, ++now)
-      } else if (data === '\r') {
-        rt.onPtyData('pty-agy', TURN_START_ECHO, ++now)
-      }
-    })
-    try {
-      // 1. Active trust dialog on screen blocks both agentWait and terminal send.
-      const exitAltIndex = TRUST_DIALOG.indexOf('\x1b[40d\x1b[?1049l')
-      const trustWithoutExit =
-        exitAltIndex === -1 ? TRUST_DIALOG : TRUST_DIALOG.slice(0, exitAltIndex)
-      runtime.onPtyData('pty-agy', trustWithoutExit, ++now)
-      expect(await runtime.getTerminalInteractiveWait(handle)).toMatchObject({
-        source: 'prompt-text',
-        reason: 'agent-trust-workspace'
-      })
-      await expect(
-        runtime.sendTerminalAgentPrompt(handle, 'hello world', { inputKind: 'driving' })
-      ).rejects.toThrow('agent_prompt_blocked')
-      expect(writes).toEqual([])
-
-      // 2. Answering the dialog exits alt-screen and paints the composer. Even without 3s quiet
-      //    and even after a cursor-up redraw splices `>` from tailBuffer, agentWait stays clear.
-      runtime.onPtyData('pty-agy', `\x1b[?1049l${READY_COMPOSER}`, ++now)
-      expect(await runtime.getTerminalInteractiveWait(handle)).toBeNull()
-
-      runtime.onPtyData('pty-agy', HEADER_REDRAW, ++now)
-      expect(await runtime.getTerminalInteractiveWait(handle)).toBeNull()
-
-      // 3. Re-paint clean composer then send prompt: paste overwrites `>` with `[Pasted text #1 ...]`,
-      //    leaving the old trust dialog in tailBuffer, yet Enter still lands and agentWait stays clear.
-      runtime.onPtyData('pty-agy', `\x1b[2J\x1b[H${READY_COMPOSER}`, ++now)
-      const sent = await runtime.sendTerminalAgentPrompt(handle, 'fix the bug', {
-        inputKind: 'driving'
-      })
-      expect(sent.accepted).toBe(true)
-      expect(writes.filter((chunk) => chunk === '\r')).toHaveLength(1)
-      expect(await runtime.getTerminalInteractiveWait(handle)).toBeNull()
-    } finally {
-      await runtime.onPtyExit('pty-agy', 0)
-    }
-  })
-
-  it('keeps agentWait clear and sends Enter when pasted draft lands with no prior poll or quiescence', async () => {
-    let now = 20_000
-    const { runtime, handle, writes } = createAntigravityRuntime((rt, data) => {
-      if (data.includes(AGENT_PROMPT_BRACKETED_PASTE_END)) {
-        rt.onPtyData('pty-agy', PASTE_ECHO, ++now)
-      } else if (data === '\r') {
-        rt.onPtyData('pty-agy', TURN_START_ECHO, ++now)
-      }
-    })
-    try {
-      runtime.onPtyData('pty-agy', TRUST_DIALOG, ++now)
-      runtime.onPtyData('pty-agy', READY_COMPOSER, ++now)
-      // No prior getTerminalInteractiveWait and no 3s quiescence: send immediately after trust dismissal.
-      const sent = await runtime.sendTerminalAgentPrompt(handle, 'ship it', {
-        inputKind: 'driving'
-      })
-      expect(sent.accepted).toBe(true)
-      expect(writes.filter((chunk) => chunk === '\r')).toHaveLength(1)
-      expect(await runtime.getTerminalInteractiveWait(handle)).toBeNull()
-    } finally {
-      await runtime.onPtyExit('pty-agy', 0)
-    }
-  })
-
-  it('keeps agentWait clear while pasted draft sits in the composer without Enter', async () => {
-    let now = 30_000
-    const { runtime, handle } = createAntigravityRuntime()
-    try {
-      runtime.onPtyData('pty-agy', TRUST_DIALOG, ++now)
-      runtime.onPtyData('pty-agy', READY_COMPOSER, ++now)
-      runtime.onPtyData('pty-agy', PASTE_ECHO, ++now)
-      expect(await runtime.getTerminalInteractiveWait(handle)).toBeNull()
-    } finally {
-      await runtime.onPtyExit('pty-agy', 0)
-    }
-  })
-
+// The rendered-screen wait lane and the screen-gated send cases are retired with the trimmed
+// agents they answered (#55072): reading a dialog off the rendered screen, and the caught-up
+// screen proving a tail blocker erased, only ever worked for agents whose state rules read
+// screens (antigravity and its peers). Retained agents answer waits from their hooks and have
+// no screen rules, so those scenarios have no carrier; the tail-state machinery that superseded
+// them stays covered by the cases below.
+describe('stale trust-dialog detection in the tail (#55072)', () => {
   it('never re-stamps an already-dismissed trust dialog on paste, but still stamps a genuinely newer dialog', () => {
     let ring = createTerminalLineRing({ trackSentinels: true })
     let partial = ''

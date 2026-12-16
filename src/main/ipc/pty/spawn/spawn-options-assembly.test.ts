@@ -89,15 +89,16 @@ describe('Windows missing Git Bash fallback during spawn preparation', () => {
     expect(agentLaunchQuotingShell({ platform: 'win32', pty })).toBe('powershell')
 
     const result = await assemble({
-      launchCommand: 'claude',
-      env: { ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR: "C:\\Users\\dev\\bob's plugin" },
+      launchCommand: 'opencode auth login',
       shellOverride: 'git-bash',
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: assemblePtySpawnLaunchOptions only reads terminalWindowsShell in this test.
       getSettings: () => ({ terminalWindowsShell: 'git-bash' }) as never
     })
 
     expect(result.spawnOptions.shellOverride).toBe('powershell.exe')
-    expect(result.spawnOptions.command).toBe("claude --plugin-dir 'C:\\Users\\dev\\bob''s plugin'")
+    // The quoted-command end-to-end assertion rode the retired Claude agent-view plugin launch
+    // (ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR → --plugin-dir); the quoting application itself is covered
+    // by the resume startup plan tests.
   })
 
   it('keeps POSIX quoting and git-bash shellOverride when Git Bash is installed', async () => {
@@ -110,17 +111,13 @@ describe('Windows missing Git Bash fallback during spawn preparation', () => {
     expect(agentLaunchQuotingShell({ platform: 'win32', pty })).toBe('posix')
 
     const result = await assemble({
-      launchCommand: 'claude',
-      env: { ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR: "C:\\Users\\dev\\bob's plugin" },
+      launchCommand: 'opencode auth login',
       shellOverride: 'git-bash',
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: assemblePtySpawnLaunchOptions only reads terminalWindowsShell in this test.
       getSettings: () => ({ terminalWindowsShell: 'git-bash' }) as never
     })
 
     expect(result.spawnOptions.shellOverride).toBe('git-bash')
-    expect(result.spawnOptions.command).toBe(
-      `claude --plugin-dir 'C:'"\\\\"'Users'"\\\\"'dev'"\\\\"'bob'"'"'s plugin'`
-    )
   })
 
   it('defers Git Bash checks in startup target resolution until after SSH routing', async () => {

@@ -27,15 +27,15 @@ it.each([
     storedHost: 'git.example.com:8443',
     remoteUrl: 'https://git.example.com:9443/acme/orca.git',
     canonicalKey: 'git.example.com/acme/orca',
-    liveUrl: 'https://git.example.com:9443/acme/orca/pull/7',
+    liveUrl: 'https://git.example.com:9443/acme/orca/-/merge_requests/7',
     matches: false
   },
   {
     name: 'fork/upstream transient',
-    storedHost: 'github.com',
-    remoteUrl: 'https://github.com/acme/orca.git',
-    canonicalKey: 'github.com/acme/orca',
-    liveUrl: 'https://github.com/fork/orca/pull/7',
+    storedHost: 'gitlab.com',
+    remoteUrl: 'https://gitlab.com/acme/orca.git',
+    canonicalKey: 'gitlab.com/acme/orca',
+    liveUrl: 'https://gitlab.com/fork/orca/-/merge_requests/7',
     matches: false
   },
   {
@@ -43,7 +43,7 @@ it.each([
     storedHost: 'git.example.com:8443',
     remoteUrl: 'ssh://git@git.example.com:2222/acme/orca.git',
     canonicalKey: 'git.example.com/acme/orca',
-    liveUrl: 'https://git.example.com:8443/acme/orca/pull/7',
+    liveUrl: 'https://git.example.com:8443/acme/orca/-/merge_requests/7',
     matches: true
   },
   {
@@ -57,7 +57,7 @@ it.each([
 ])('preserves stored proof through provisional details: $name', (scenario) => {
   const stored: WorkspaceAttachment = {
     provider: 'gitlab',
-    type: 'pr',
+    type: 'mr',
     number: 7,
     taskSourceContext: scenario.storedHost
       ? {
@@ -68,7 +68,9 @@ it.each([
           providerIdentity: {
             provider: 'gitlab',
             namespace: 'acme',
-            project: 'orca'
+            project: 'orca',
+            // The stored deployment's web host, port included: the proof a live review must match.
+            webUrl: `https://${scenario.storedHost}/acme/orca`
           }
         }
       : undefined

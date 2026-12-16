@@ -31,7 +31,7 @@ describe('worker-start missing-agent hint', () => {
   })
 
   it('lists only installed enabled agents when host detection succeeds', async () => {
-    detectAgentsOnHost.mockResolvedValue(['codex', 'claude', 'goose'])
+    detectAgentsOnHost.mockResolvedValue(['opencode2', 'opencode', 'goose'])
 
     await expect(
       prepareLocalWorkerStart({
@@ -40,7 +40,7 @@ describe('worker-start missing-agent hint', () => {
         runtime: fakeRuntime(['goose'])
       })
     ).rejects.toThrow(
-      'A configured --agent is required when worker-start creates a terminal. Pass --agent with one of: claude, codex.'
+      'A configured --agent is required when worker-start creates a terminal. Pass --agent with one of: opencode2, opencode.'
     )
     expect(detectAgentsOnHost).toHaveBeenCalledTimes(1)
   })
@@ -54,7 +54,7 @@ describe('worker-start missing-agent hint', () => {
         createsWorktree: false,
         runtime: fakeRuntime(['goose'])
       })
-    ).rejects.toThrow(/Pass --agent with one of the enabled agents: claude, /)
+    ).rejects.toThrow(/Pass --agent with one of the enabled agents: opencode2, /)
   })
 
   it('skips host detection when every agent is disabled', async () => {
@@ -85,12 +85,12 @@ describe('worker-start missing-agent hint', () => {
       }).catch((err: Error) => err.message)
     )
     await Promise.resolve()
-    resolveDetect(['claude', 'codex'])
+    resolveDetect(['opencode2', 'opencode'])
     const messages = await Promise.all(calls)
 
     expect(detectAgentsOnHost).toHaveBeenCalledTimes(1)
     for (const msg of messages) {
-      expect(msg).toContain('Pass --agent with one of: claude, codex.')
+      expect(msg).toContain('Pass --agent with one of: opencode2, opencode.')
     }
   })
 })

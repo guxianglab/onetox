@@ -15,25 +15,27 @@ describe('harness-switched inline notice', () => {
     const block = structuredAgentSessionStatusBlock({
       kind: 'status',
       presentation: AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION,
-      text: 'Switched from Claude to Codex',
+      text: 'Switched from OpenCode to DeepSeek Harness',
       harnessSwitch: {
-        fromAgent: 'claude',
-        toAgent: 'codex',
+        fromAgent: 'opencode',
+        toAgent: 'dsh',
         toModel: 'gpt-6.2-sol'
       }
     })
 
     expect(nativeChatNoticeLook(block)).toEqual({
       kind: 'harness-switched',
-      fromAgent: 'claude',
-      toAgent: 'codex',
+      fromAgent: 'opencode',
+      toAgent: 'dsh',
       toModel: 'gpt-6.2-sol'
     })
 
     render(<NativeChatNoticeRow block={block} />)
-    const separator = screen.getByRole('separator', { name: 'Switched from Claude to Codex' })
-    expect(separator.textContent).toContain('Claude')
-    expect(separator.textContent).toContain('Codex')
+    const separator = screen.getByRole('separator', {
+      name: 'Switched from OpenCode to DeepSeek Harness'
+    })
+    expect(separator.textContent).toContain('OpenCode')
+    expect(separator.textContent).toContain('DeepSeek Harness')
   })
 
   it('does not misclassify an ordinary status notice as a harness switch', () => {

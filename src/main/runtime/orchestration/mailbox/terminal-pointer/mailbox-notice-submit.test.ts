@@ -33,8 +33,14 @@ afterEach(() => {
   }
 })
 
-/** An idle Codex that echoes a typed notice into its composer (plus `userText`) and empties the
- *  composer on the `takesEnter`th Enter; Windows Codex can keep earlier Enters as newlines. */
+/** An idle OpenCode whose composer box echoes a typed notice (plus `userText`) and empties the
+ *  composer on the `takesEnter`th Enter; the gated retry reads the box draft to decide a second
+ *  Enter and reports the notice when it still waits there after the budget. */
+function paintOpenCodeComposer(text = ''): string {
+  const body = text ? `┃ ${text}` : '┃ '
+  return `\x1b[H\x1b[2J\x1b]0;opencode ready\x07\x1b[20;1H┃ \r\n${body}\r\n┃ \r\n┃ Build · model\x1b[21;${body.length + 1}H`
+}
+
 async function deliverToCodex(options: {
   takesEnter: number
   /** The screen can't be read once the notice is typed. */
@@ -45,16 +51,16 @@ async function deliverToCodex(options: {
 }) {
   vi.useFakeTimers()
   const db = createDatabase('orca-notice-submit-')
-  const { runtime, write } = await createRuntime(db)
+  const { runtime, write } = await createRuntime(db, {
+    launchAgent: 'opencode',
+    foregroundProcess: 'opencode',
+    size: { cols: 240, rows: 40 }
+  })
   // Orca started this process, so its own typed notice is not a person's draft.
   runtime.terminalRunFacts.recordSpawnCommit({ id: PTY_ID, incarnationId: 'mailbox-incarnation' })
   let sequence = 10
   const paint = (draft: string) =>
-    runtime.onPtyData(
-      PTY_ID,
-      `\x1b[H\x1b[2J\x1b[1m›\x1b[0m ${draft}\x1b7\r\n\r\n  gpt-5.4 high · ~/repo\x1b8`,
-      sequence++
-    )
+    runtime.onPtyData(PTY_ID, paintOpenCodeComposer(draft), sequence++)
   let enters = 0
   let unreadable: { mockRestore: () => void } | undefined
   write.mockImplementation((_ptyId: string, data: string) => {
@@ -67,6 +73,8 @@ async function deliverToCodex(options: {
   })
   try {
     await driveToLiveIdle(runtime)
+    paint('')
+    await runtime.serializeMainTerminalBuffer(PTY_ID)
     if (options.unreadable) {
       // The prototype method every composer read goes through.
       unreadable = vi

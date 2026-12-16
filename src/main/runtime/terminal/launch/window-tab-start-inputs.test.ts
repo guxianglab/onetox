@@ -11,7 +11,7 @@ vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
 }))
 vi.mock('../../rpc/methods/agent-launch/agent-launch-intent-resolution', () => ({
   resolveUnlaunchedIntent: async () => ({
-    intent: { agent: 'claude', target: { kind: 'existing', worktree: 'wt' } }
+    intent: { agent: 'dsh', target: { kind: 'existing', worktree: 'wt' } }
   })
 }))
 
@@ -68,7 +68,7 @@ async function failWindowTabStart(step: Step): Promise<{
       draftNotPasted: () => {}
     },
     pane,
-    { agentLaunch: { launch: { agent: 'claude', target: { kind: 'existing', worktree: 'wt' } } } },
+    { agentLaunch: { launch: { agent: 'dsh', target: { kind: 'existing', worktree: 'wt' } } } },
     create
   ).catch((error: unknown) => error)
   return { verdicts, shown, thrown }

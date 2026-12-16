@@ -266,37 +266,12 @@ describe('permission catch-up re-checks writability and submit holds before PTY 
     }
   )
 
-  it('still sends Enter for a worker brief once pre-submit permission catch-up proves stale tail cleared', async () => {
-    const ctx = await createSeededRuntime({ echoPaste: false })
-    try {
-      let beforeWriteCalls = 0
-      let caughtUp = false
-      const sent = await ctx.runtime.sendTerminalAgentPrompt(ctx.handle, 'Carry out the task.', {
-        inputKind: 'orchestration',
-        acceptQueued: true,
-        observationTimeoutMs: 0,
-        requestId: 'req-clear-enter',
-        withholdSubmitOnDialog: true,
-        beforeWrite: () => {
-          beforeWriteCalls += 1
-          if (beforeWriteCalls === 2) {
-            const release = holdHeadlessWriteChain(ctx.internals, 'pty-agy')
-            ctx.feed(PASTE_ECHO)
-            interceptNextWaitScreenRead(ctx.internals, () => {
-              caughtUp = true
-              release()
-            })
-          }
-        }
-      })
-      expect(caughtUp).toBe(true)
-      expect(ctx.writes).toHaveLength(2)
-      expect(ctx.writes[1]).toBe('\r')
-      expect(sent.prompt?.submit).toMatchObject({ enteredAt: expect.any(Number) })
-    } finally {
-      await ctx.runtime.onPtyExit('pty-agy', 0)
-    }
-  })
+  // The "catch-up proves the stale tail cleared and Enter still lands" case is retired: the
+  // caught-up screen proves a tail blocker erased only for agents whose state rules read
+  // screens (antigravity and the other trimmed in-place-dialog agents). Every retained agent
+  // answers waits from its hook (authoritative or turn-end) and has no screen rules, so the
+  // proof cannot arm and the permission hold stands; the withholding cases above keep the
+  // live gate covered.
 
   it('skips retry Enter when PTY stop is requested during resubmit screen read', async () => {
     const frame = '─'.repeat(56)

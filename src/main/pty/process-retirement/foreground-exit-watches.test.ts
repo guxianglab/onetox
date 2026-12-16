@@ -28,10 +28,10 @@ describe('ForegroundExitWatches', () => {
   }
 
   it('watches the agent a full read proved, not the wrapper that leads its process group', () => {
-    // `bash -c 'codex; read'`: bash (100) leads the group and keeps waiting after codex (200) exits.
+    // `bash -c 'opencode; read'`: bash (100) leads the group and keeps waiting after opencode (200) exits.
     const source = { isAlive: true, foregroundAgent: () => ({ processName: 'bash', pid: 100 }) }
 
-    expect(watches.noteInspection('pane', source, 'codex', 200)).toBe(true)
+    expect(watches.noteInspection('pane', source, 'opencode', 200)).toBe(true)
     expect([...watched.keys()]).toEqual([200])
 
     exit(200)
@@ -39,28 +39,28 @@ describe('ForegroundExitWatches', () => {
   })
 
   it('lets a read without a pid lean on a watch only for the agent that watch belongs to', () => {
-    // Codex keeps running in the background; Claude takes the foreground and the capture fails.
+    // OpenCode keeps running in the background; DeepSeek Harness takes the foreground and the capture fails.
     const source = { isAlive: true, foregroundAgent: () => null }
-    expect(watches.noteInspection('pane', source, 'codex', 10)).toBe(true)
+    expect(watches.noteInspection('pane', source, 'opencode', 10)).toBe(true)
 
-    expect(watches.noteInspection('pane', source, 'claude')).toBe(false)
-    expect(watches.noteInspection('pane', source, 'codex')).toBe(true)
+    expect(watches.noteInspection('pane', source, 'dsh')).toBe(false)
+    expect(watches.noteInspection('pane', source, 'opencode')).toBe(true)
   })
 
   it('does not pair a read’s agent with the pid of another agent a later lookup cached', () => {
-    // Windows: the read named Codex, but the lookup that landed during the child census cached Gemini.
+    // Windows: the read named OpenCode, but the lookup that landed during the child census cached OpenCode 2.
     const source = {
       isAlive: true,
-      foregroundAgent: () => ({ processName: 'gemini.exe', pid: 77 })
+      foregroundAgent: () => ({ processName: 'opencode2.exe', pid: 77 })
     }
 
-    expect(watches.noteInspection('pane', source, 'codex.exe')).toBe(false)
+    expect(watches.noteInspection('pane', source, 'opencode.exe')).toBe(false)
     expect(watched.size).toBe(0)
     expect(notices).toEqual(['pane'])
     // The same disagreement does not notify again.
-    expect(watches.noteInspection('pane', source, 'codex.exe')).toBe(false)
+    expect(watches.noteInspection('pane', source, 'opencode.exe')).toBe(false)
     expect(notices).toEqual(['pane'])
-    expect(watches.noteInspection('pane', source, 'gemini.exe')).toBe(true)
+    expect(watches.noteInspection('pane', source, 'opencode2.exe')).toBe(true)
   })
 
   it('drops a watch whose pid now belongs to another process and never re-arms it', async () => {
@@ -74,14 +74,14 @@ describe('ForegroundExitWatches', () => {
       }
     )
     const source = { isAlive: true, foregroundAgent: () => null }
-    expect(recycled.noteInspection('pane', source, 'codex', 300, 'start-a')).toBe(true)
+    expect(recycled.noteInspection('pane', source, 'opencode', 300, 'start-a')).toBe(true)
     await Promise.resolve()
     await Promise.resolve()
 
     expect(checked).toEqual([[300, 'start-a']])
     expect(watched.size).toBe(0)
     expect(notices).toEqual(['pane'])
-    expect(recycled.noteInspection('pane', source, 'codex', 300, 'start-a')).toBe(false)
+    expect(recycled.noteInspection('pane', source, 'opencode', 300, 'start-a')).toBe(false)
   })
 
   it('arms nothing and sends no notice when the host cannot confirm a pid', () => {
@@ -92,18 +92,20 @@ describe('ForegroundExitWatches', () => {
       () => false
     )
     const source = { isAlive: true, foregroundAgent: () => null }
-    expect(unconfirmable.noteInspection('pane', source, 'codex', 300)).toBe(false)
+    expect(unconfirmable.noteInspection('pane', source, 'opencode', 300)).toBe(false)
     expect(watched.size).toBe(0)
     expect(notices).toEqual([])
   })
 
   it('does not lean on an earlier watch when a failed capture cannot tell the agent from a replacement', () => {
     const source = { isAlive: true, foregroundAgent: () => null }
-    expect(watches.noteInspection('pane', source, 'codex', 10, 'start-a')).toBe(true)
+    expect(watches.noteInspection('pane', source, 'opencode', 10, 'start-a')).toBe(true)
 
-    expect(watches.noteInspection('pane', source, 'codex', undefined, undefined, false)).toBe(false)
+    expect(watches.noteInspection('pane', source, 'opencode', undefined, undefined, false)).toBe(
+      false
+    )
     expect(watched.size).toBe(1)
-    expect(watches.noteInspection('pane', source, 'codex')).toBe(true)
+    expect(watches.noteInspection('pane', source, 'opencode')).toBe(true)
   })
 
   it('announces once an agent a lookup names after the read returned', async () => {
@@ -116,7 +118,7 @@ describe('ForegroundExitWatches', () => {
     const source = {
       isAlive: true,
       foregroundAgent: () =>
-        agentPid === null ? null : { processName: 'codex.exe', pid: agentPid },
+        agentPid === null ? null : { processName: 'opencode.exe', pid: agentPid },
       pendingForegroundRefresh: () => pending
     }
 
@@ -129,7 +131,7 @@ describe('ForegroundExitWatches', () => {
     await Promise.resolve()
     expect(notices).toEqual(['pane'])
 
-    expect(watches.noteInspection('pane', source, 'codex.exe')).toBe(true)
+    expect(watches.noteInspection('pane', source, 'opencode.exe')).toBe(true)
     expect(notices).toEqual(['pane'])
   })
 })

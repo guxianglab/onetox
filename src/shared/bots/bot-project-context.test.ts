@@ -14,7 +14,7 @@ const sampleProject: Project = {
   ],
   config: {
     instructionsPath: 'AGENTS.md',
-    agentDefaults: { agent: 'claude', model: 'claude-fable-5-2' },
+    agentDefaults: { agent: 'opencode', model: 'gpt-6.2-sol' },
     secretDeclarations: [
       { name: 'DATABASE_URL', required: true },
       { name: 'DEPLOY_KEY', required: true }
@@ -72,7 +72,7 @@ describe('Bot optional Project binding', () => {
       id: 'bot_1',
       slug: 'helper',
       name: 'Helper',
-      agent: 'claude',
+      agent: 'opencode',
       hostId: 'local',
       folder: 'helper',
       folderWorkspaceId: 'fw_1',
