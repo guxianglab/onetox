@@ -113,7 +113,7 @@ export async function detectInstalledAgents(
   ]
   const found = await detectAgentCommandsOnHost(probeCommands)
   const detected = resolveDetectedTuiAgentIds(commands, found, runtime)
-  // Orca's own copies live on this host; terminals get their folders on PATH.
+  // OneTox's own copies live on this host; terminals get their folders on PATH.
   const enabled = new Set(commands.map((command) => command.id))
   for (const id of await readInstalledManagedAgents()) {
     if (isTuiAgent(id) && enabled.has(id) && !detected.includes(id)) {

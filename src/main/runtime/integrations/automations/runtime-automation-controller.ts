@@ -35,13 +35,13 @@ export class RuntimeAutomationController {
   /** Null until the runtime starts automations. */
   service: AutomationService | null = null
 
-  /** Whether this host's Orca Cloud binds an event run to its thread; set with the connector. */
+  /** Whether this host's OneTox Cloud binds an event run to its thread; set with the connector. */
   takesThreadReplies: () => boolean = () => false
-  /** Looks places up as refs where this host's Orca Cloud takes them; set with the connector. */
+  /** Looks places up as refs where this host's OneTox Cloud takes them; set with the connector. */
   placeRefs: () => null = () => null
-  /** Who a rule's from= names, where this host's Orca Cloud takes it; set with the connector. */
+  /** Who a rule's from= names, where this host's OneTox Cloud takes it; set with the connector. */
   triggerPeople: (bot: Bot) => TriggerPeopleSearch | null = () => null
-  /** Which rules this host's Orca Cloud takes (CloudTriggers); set with the connector. */
+  /** Which rules this host's OneTox Cloud takes (CloudTriggers); set with the connector. */
   cloudTriggers = () => NO_CLOUD_TRIGGERS
   /** A bot's chat a run may continue; set with the runtime, which reads its chats. */
   botChat: BotChatLookup = async () => null

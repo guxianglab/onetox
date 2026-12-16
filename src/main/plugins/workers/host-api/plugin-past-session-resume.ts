@@ -8,7 +8,7 @@ export function resumableTranscript(path: string | undefined): string | undefine
 }
 
 /**
- * A session no pane runs, readied as Orca's own terminal Resume readies it. The Agent Session
+ * A session no pane runs, readied as OneTox's own terminal Resume readies it. The Agent Session
  * vault behind this flow is gone, so no past session is found: the plugin resumes by id.
  */
 export async function preparePluginPastSession(
