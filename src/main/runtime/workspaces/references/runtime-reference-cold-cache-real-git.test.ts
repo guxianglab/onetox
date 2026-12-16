@@ -1,12 +1,36 @@
+// @orca-isolated-worker -- Suite hooks own the temporary SQL worker bundle.
+import { mkdtempSync, rmSync } from 'node:fs'
 import { mkdtemp, realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, onTestFinished } from 'vitest'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
+import * as startupOpen from '../../agent-session/records/local-agent-session-record-store-startup-open'
+import { retireAgentSessionRecordStore } from '../../agent-session/records/agent-session-record-store-slot'
+import {
+  journalSqlReaderPath,
+  journalSqlWorkerPath
+} from '../../../native-chat/agent-session-journal/journal-sql-worker-bundle.test-fixture'
 import { removeTempDirs } from '../../../../shared/testing/remove-temp-dirs.test-support'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import { OrcaRuntimeService } from '../../orca-runtime'
+
+const profile = vi.hoisted(() => ({ directory: '' }))
+vi.mock('../../../../orca-profiles/profile-storage-paths', () => ({
+  getProfileUserDataPath: () => profile.directory
+}))
+
+afterEach(async () => {
+  // The URL find opens the userData-backed record store through the agents index; until its
+  // database closes, the host's own userData removal fails the file with EBUSY on Windows.
+  await retireAgentSessionRecordStore(async (opened) => opened?.journalDatabase.close())
+  vi.restoreAllMocks()
+  if (profile.directory) {
+    rmSync(profile.directory, { recursive: true, force: true })
+    profile.directory = ''
+  }
+})
 
 function meta(instanceId: string): WorktreeMeta {
   return {
@@ -26,6 +50,15 @@ function meta(instanceId: string): WorktreeMeta {
 }
 
 it('reports the real branch and workspace name from a cold worktree cache', async () => {
+  profile.directory = mkdtempSync(join(tmpdir(), 'orca-reference-cold-profile-'))
+  const location = startupOpen.localAgentSessionRecordStoreLocation
+  vi.spyOn(startupOpen, 'localAgentSessionRecordStoreLocation').mockImplementation(
+    (legacySessionTabIds, teammateHomeBots) => ({
+      ...location(legacySessionTabIds, teammateHomeBots),
+      writerPath: journalSqlWorkerPath(),
+      readerPath: journalSqlReaderPath()
+    })
+  )
   const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-reference-cold-')))
   onTestFinished(() => removeTempDirs([root]))
   const main = join(root, 'repo')
