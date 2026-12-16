@@ -15,7 +15,7 @@ Rules:
 - Use the form for the shell that runs the CLI. `ORCA` stands for the executable path you resolved;
   quote it if it contains spaces.
 
-POSIX shells (bash, zsh; also WSL and SSH hosts):
+POSIX shells (bash, zsh; also SSH hosts):
 
 ```sh
 d=$(mktemp -d)

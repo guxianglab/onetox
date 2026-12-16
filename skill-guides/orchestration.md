@@ -48,7 +48,7 @@ Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
 
 `<agent>` is an Orca agent id: one the user named, else the agent you are
 running as when the worker shares your execution host. Otherwise, such as a
-different SSH/WSL host or `--on`, ask the user. `worker-start` does not check
+different SSH host or `--on`, ask the user. `worker-start` does not check
 that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
 
 - Start independent workers at the same time, up to about 4 at once, and
@@ -178,12 +178,12 @@ assignment does not prove its agent stopped.
 
 `ORCA skills get orchestration --reference references/<file>.md`
 
-| Situation                                                                 | Reference                            |
-| ------------------------------------------------------------------------- | ------------------------------------ |
-| Task DAGs, several Runs                                                   | `references/coordinator-loop.md`     |
-| Another project or machine, child worktrees, SSH, WSL, a connected server | `references/placement-and-remote.md` |
-| Group messages                                                            | `references/messaging-and-gates.md`  |
-| A failed or unknown worker; retry, stop, reset                            | `references/recovery-and-cleanup.md` |
-| How a worker ends: settled, ended, destroyed                              | `references/worker-teardown.md`      |
-| Several independent workers at once                                       | `references/parallel-start.md`       |
-| Custom argv or terminal layout                                            | `references/low-level-topology.md`   |
+| Situation                                                            | Reference                            |
+| -------------------------------------------------------------------- | ------------------------------------ |
+| Task DAGs, several Runs                                              | `references/coordinator-loop.md`     |
+| Another project or machine, child worktrees, SSH, a connected server | `references/placement-and-remote.md` |
+| Group messages                                                       | `references/messaging-and-gates.md`  |
+| A failed or unknown worker; retry, stop, reset                       | `references/recovery-and-cleanup.md` |
+| How a worker ends: settled, ended, destroyed                         | `references/worker-teardown.md`      |
+| Several independent workers at once                                  | `references/parallel-start.md`       |
+| Custom argv or terminal layout                                       | `references/low-level-topology.md`   |
