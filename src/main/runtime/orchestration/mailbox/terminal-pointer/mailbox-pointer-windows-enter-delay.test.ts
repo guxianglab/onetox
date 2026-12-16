@@ -82,6 +82,11 @@ async function noticeEnterDelay(
   await driveToLiveIdle(runtime)
   insertDirectRunMessage(db, createBoundRun(db, 'Enter delay Run').id, 'Reply')
   runtime.deliverPendingMessagesForHandle(TERMINAL_HANDLE)
+  // A local Windows pane now proves its shell alone, so delivery first defers for the foreground
+  // probe; the probe reads unknown against this stub and redelivers on a free tick. Flush it so
+  // the notice is typed before the delay is measured (a 0 ms advance does not move the clock,
+  // and hosts without the probe type synchronously as before).
+  await vi.advanceTimersByTimeAsync(0)
   expect(pointerCount(write)).toBe(1)
   for (const edge of edges[-1] ?? []) {
     applyPaneEdge(runtime, edge)

@@ -148,6 +148,11 @@ describe('Mailbox pointer initial-Enter typing race', () => {
       const run = createBoundRun(db, 'No typing fast path')
       const message = insertDirectRunMessage(db, run.id, 'Immediate mail')
       runtime.deliverPendingMessagesForHandle(TERMINAL_HANDLE)
+      // A local Windows pane now proves its shell alone, so delivery first defers for the
+      // foreground probe and redelivers on a free tick; flush it so the notice is typed before
+      // the Enter delay is measured (a 0 ms advance does not move the clock, and hosts without
+      // the probe type synchronously as before).
+      await vi.advanceTimersByTimeAsync(0)
 
       expect(pointerCount(write)).toBe(1)
       expect(enterCount(write)).toBe(0)
