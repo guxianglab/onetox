@@ -6,64 +6,6 @@ import {
   relativePathInsideRoot,
   resolveRuntimePath
 } from './cross-platform-path'
-import { isWslUncPathForCallerLinuxPath, isWslUncPathForLinuxMountedPath } from './wsl-path-aliases'
-
-describe('isWslUncPathForCallerLinuxPath', () => {
-  const UBUNTU = 'Ubuntu-24.04'
-
-  // The destructive case: this feeds `worktree rm`, so a tail-only match deletes the wrong distro.
-  it('refuses a Linux path another distro spells identically', () => {
-    expect(
-      isWslUncPathForCallerLinuxPath(
-        '\\\\wsl.localhost\\Debian\\home\\neil\\qa-repo',
-        '/home/neil/qa-repo',
-        UBUNTU
-      )
-    ).toBe(false)
-  })
-
-  it('keeps the Linux tail case-sensitive and refuses a non-WSL path', () => {
-    expect(
-      isWslUncPathForCallerLinuxPath(
-        '\\\\wsl.localhost\\Ubuntu-24.04\\home\\Neil\\qa-repo',
-        '/home/neil/qa-repo',
-        UBUNTU
-      )
-    ).toBe(false)
-    expect(isWslUncPathForCallerLinuxPath('/home/neil/qa-repo', '/home/neil/qa-repo', UBUNTU)).toBe(
-      false
-    )
-    expect(isWslUncPathForCallerLinuxPath('C:\\repos\\qa-repo', '/home/neil/qa-repo', UBUNTU)).toBe(
-      false
-    )
-  })
-})
-
-describe('isWslUncPathForLinuxMountedPath', () => {
-  it('matches a shared /mnt drive regardless of distro', () => {
-    expect(
-      isWslUncPathForLinuxMountedPath(
-        '\\\\wsl.localhost\\Ubuntu\\mnt\\c\\Users\\Neil\\repo',
-        '/mnt/c/users/neil/repo'
-      )
-    ).toBe(true)
-    expect(
-      isWslUncPathForLinuxMountedPath(
-        '\\\\wsl.localhost\\Debian\\mnt\\c\\Users\\Neil\\repo',
-        '/mnt/c/users/neil/repo'
-      )
-    ).toBe(true)
-  })
-
-  it('keeps non-mounted Linux paths out of the distro-independent match', () => {
-    expect(
-      isWslUncPathForLinuxMountedPath(
-        '\\\\wsl.localhost\\Ubuntu\\home\\Neil\\repo',
-        '/home/neil/repo'
-      )
-    ).toBe(false)
-  })
-})
 
 describe('cross-platform path containment', () => {
   it('keeps POSIX sibling prefixes outside the root', () => {

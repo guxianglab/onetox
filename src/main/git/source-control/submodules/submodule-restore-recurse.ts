@@ -3,7 +3,7 @@ import { isWorktreeUndiscardableGitlink } from '../../../../shared/source-contro
 
 import {
   type GitRuntimeOptions,
-  gitReadOptionsForWorktree
+  gitOptionsForWorktree
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 
@@ -31,7 +31,7 @@ async function readSubmoduleRecurse(
   try {
     const { stdout } = await gitExecFileAsync(
       ['config', '--bool', '--get', 'submodule.recurse'],
-      gitReadOptionsForWorktree(worktreePath, options)
+      gitOptionsForWorktree(worktreePath, options)
     )
     return stdout.trim() === 'true'
   } catch {

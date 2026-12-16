@@ -1,6 +1,5 @@
 import { lstat } from 'node:fs/promises'
 import { basename, dirname, sep } from 'node:path'
-import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import { isENOENT } from './local-file-io/filesystem-path-containment'
 
 // Follow the injected path flavor so Windows rules are testable on every host.
@@ -23,7 +22,7 @@ export function isWindowsReservedDeviceName(filePath: string): boolean {
 // Why: Node creates through `\\?\`, so Windows keeps these as entries Explorer, cmd and Git can't open,
 // and a `:` writes a hidden stream (`notes.md:draft` lands inside notes.md).
 export function isWindowsUnusableEntryName(targetPath: string): boolean {
-  if (!usesWindowsPaths() || parseWslUncPath(targetPath)) {
+  if (!usesWindowsPaths()) {
     return false
   }
   return isWindowsReservedDeviceName(targetPath) || /[. ]$|[<>:"|?*]/.test(basename(targetPath))
@@ -37,7 +36,7 @@ export function assertWindowsUsableEntryName(targetPath: string): void {
 
 /** Checks the new entry and every missing parent a recursive create would add (`aux/notes.md`). */
 export async function assertWindowsUsableNewPath(targetPath: string): Promise<void> {
-  if (!usesWindowsPaths() || parseWslUncPath(targetPath)) {
+  if (!usesWindowsPaths()) {
     return
   }
   // An existing entry keeps its name: creating over it fails later with "already exists".

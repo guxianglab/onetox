@@ -28,16 +28,10 @@ export async function resolveLegacyRemoteBranch(args: {
     args.request.branchNameOverride,
     args.sanitizedName,
     args.settings,
-    args.username,
-    args.localWorktreeGitOptions
+    args.username
   )
   try {
-    const conflict = await getBranchConflictKind(
-      args.repo.path,
-      branch,
-      args.baseBranch,
-      args.localWorktreeGitOptions
-    )
+    const conflict = await getBranchConflictKind(args.repo.path, branch, args.baseBranch)
     return conflict === null ? branch : null
   } catch (error) {
     if (error instanceof BranchNamespaceConflictError) {

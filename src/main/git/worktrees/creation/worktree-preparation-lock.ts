@@ -72,9 +72,7 @@ async function readPreparationLockPath(
             return result.stdout
           })
         )
-  return toHostFilesystemPath(
-    resolveWorktreePreparationLockPath(worktreePath, rawLock, rawCommon, options)
-  )
+  return toHostFilesystemPath(resolveWorktreePreparationLockPath(worktreePath, rawLock, rawCommon))
 }
 
 const CHECKOUT_IDENTITY_FILE = 'orca-checkout-identity'
@@ -154,7 +152,7 @@ export async function lockWorktreePreparation(
     }
     throw error
   }
-  const hostPath = resolveWorktreeHostPath(worktreePath, options)
+  const hostPath = resolveWorktreeHostPath(worktreePath)
   if (hostPath) {
     const identity = await readCheckoutIdentity(hostPath, options.signal).catch(() => null)
     if (identity) {

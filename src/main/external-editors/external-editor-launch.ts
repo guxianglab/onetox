@@ -4,8 +4,6 @@ import { spawnProcess } from '@orca/process-host'
 import { quoteWindowsCmdArgument } from '@orca/process-host/windows-command-line'
 import { existsSync } from 'node:fs'
 import { posix, win32 } from 'node:path'
-import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
-import { isVsCodeLauncherExecutable } from '../../shared/editor/launch/remote-ssh-editor-launcher'
 import { resolveCliCommand } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 import { envWithoutAppImageRuntime } from '../pty/shell-startup/appimage-terminal-env'
 import {
@@ -90,29 +88,10 @@ function shouldShowWindowsConsole(
   return platform === 'win32' && WINDOWS_CONSOLE_EDITORS.has(getLauncherBaseName(command, options))
 }
 
-function buildExecutableArgs(
-  editorCommand: string,
-  pathValue: string,
-  platform: NodeJS.Platform
-): string[] {
+function buildExecutableArgs(editorCommand: string, pathValue: string): string[] {
   const isCursor = getLauncherBaseName(editorCommand) === 'cursor'
-  const targetArgs = buildWslRemoteTargetArgs(editorCommand, pathValue, platform, isCursor)
   // Cursor may reuse the last workbench; a new window preserves this workspace target.
-  return isCursor ? ['--new-window', ...targetArgs] : targetArgs
-}
-
-function buildWslRemoteTargetArgs(
-  editorCommand: string,
-  pathValue: string,
-  platform: NodeJS.Platform,
-  isCursor: boolean
-): string[] {
-  if (platform !== 'win32' || !(isCursor || isVsCodeLauncherExecutable(editorCommand))) {
-    return [pathValue]
-  }
-  const wslPath = parseWslUncPath(pathValue)
-  // Both editors interpret WSL UNC paths as local Windows folders without --remote.
-  return wslPath ? ['--remote', `wsl+${wslPath.distro}`, wslPath.linuxPath] : [pathValue]
+  return isCursor ? ['--new-window', pathValue] : [pathValue]
 }
 
 function isCompoundShellCommand(command: string): boolean {
@@ -162,7 +141,7 @@ function buildExecutableLaunchSpec(
     kind: 'executable',
     hideWindowsConsole: !shouldShowWindowsConsole(editorCommand, platform),
     spawnCmd: editorCommand,
-    spawnArgs: buildExecutableArgs(editorCommand, pathValue, platform)
+    spawnArgs: buildExecutableArgs(editorCommand, pathValue)
   }
   if (spec.hideWindowsConsole && isJetBrainsConsoleShim(editorCommand, platform)) {
     spec.detachedGui = true

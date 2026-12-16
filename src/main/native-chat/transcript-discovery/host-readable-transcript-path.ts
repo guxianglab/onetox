@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
-import { isWslUncPath, normalizeWindowsTranscriptPath } from '../../../shared/file-access/wsl-paths'
+import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
+import { normalizeWindowsTranscriptPath } from '../../../shared/file-access/unc-paths'
 
 export function isGuestAbsoluteLinuxPath(path: string): boolean {
   if (!path.startsWith('/') || path.startsWith('//')) {

@@ -4,7 +4,7 @@ import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import { InFlightPromiseDedupe } from '../../../../shared/concurrency/in-flight-promise-dedupe'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import {
-  gitReadOptionsForWorktree,
+  gitOptionsForWorktree,
   type GitRuntimeOptions
 } from '../../command-runner/git-runtime-options'
 import { readGlobalAndSystemGitConfigSignature } from '../../remotes/effective-git-config-signature'
@@ -132,7 +132,7 @@ export async function verifyWorktreeGitDirOwnership(
         const { stdout } = await gitExecFileAsync(
           ['-c', 'core.fsmonitor=false', 'rev-parse', '--git-dir', '--git-common-dir'],
           {
-            ...gitReadOptionsForWorktree(worktreePath, sharedOptions),
+            ...gitOptionsForWorktree(worktreePath, sharedOptions),
             timeout: OWNERSHIP_VERIFY_TIMEOUT_MS
           }
         )

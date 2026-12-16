@@ -90,11 +90,10 @@ function readSharedRawWorktreeGraph(
   // Strip per-caller signals so one caller aborting never cancels or splits the shared Git scan.
   // Rows are translated against the creator's repoPath spelling (WSL UNC prefix), so spellings stay
   // separate; the canonical prefix keeps generation fencing shared across them.
-  const key = `${canonicalRepo}\0${repoPath}\0${options.wslDistro ?? ''}\0${generation}\0${admissionTier}\0${effectiveTimeout}`
+  const key = `${canonicalRepo}\0${repoPath}\0${generation}\0${admissionTier}\0${effectiveTimeout}`
   let scan = inFlightRawWorktreeGraphs.get(key)
   if (!scan) {
     const sharedOptions: GitWorktreeExecOptions = {
-      ...(options.wslDistro !== undefined ? { wslDistro: options.wslDistro } : {}),
       ...(options.admissionTier !== undefined ? { admissionTier: options.admissionTier } : {}),
       // Keep darwin removal flows' worker-thread spawn; it changes only where uv_spawn runs.
       ...(options.spawnOnWorkerThread ? { spawnOnWorkerThread: true } : {}),

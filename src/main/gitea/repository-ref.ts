@@ -12,10 +12,6 @@ export type GiteaRepoRef = {
   explicitHttpRemote: boolean
 }
 
-type LocalGitExecOptions = {
-  wslDistro?: string
-}
-
 const repoRefProbeCache = createRemoteRefProbeCache(parseGiteaRepoRef)
 
 /** @internal - exposed for tests only */
@@ -132,16 +128,14 @@ export function parseGiteaRepoRef(remoteUrl: string): GiteaRepoRef | null {
 export async function getGiteaRepoRefForRemote(
   repoPath: string,
   remoteName: string,
-  connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {}
+  connectionId?: string | null
 ): Promise<GiteaRepoRef | null> {
-  return repoRefProbeCache.get(repoPath, remoteName, connectionId, localGitOptions)
+  return repoRefProbeCache.get(repoPath, remoteName, connectionId)
 }
 
 export async function getGiteaRepoRef(
   repoPath: string,
-  connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {}
+  connectionId?: string | null
 ): Promise<GiteaRepoRef | null> {
-  return getGiteaRepoRefForRemote(repoPath, 'origin', connectionId, localGitOptions)
+  return getGiteaRepoRefForRemote(repoPath, 'origin', connectionId)
 }

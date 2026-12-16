@@ -5,7 +5,6 @@ import {
   resolveRuntimePath
 } from '../../file-access/cross-platform-path'
 import type { Repo } from '../../repository/repo-types'
-import { resolveWslRepoWorktreeBasePath } from '../../file-access/wsl-paths'
 
 export function isRuntimePathAbsoluteForRepo(repoPath: string, layoutPath: string): boolean {
   const pathFlavor =
@@ -29,6 +28,5 @@ export function resolveConfiguredWorktreeBasePaths(
   if (!repo || !configured) {
     return []
   }
-  const runtimeBase = resolveWslRepoWorktreeBasePath(repo.path, configured)
-  return [resolveWorkspaceLayoutPath(repo.path, runtimeBase)]
+  return [resolveWorkspaceLayoutPath(repo.path, configured)]
 }

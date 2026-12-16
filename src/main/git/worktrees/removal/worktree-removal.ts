@@ -83,7 +83,7 @@ export async function removeWorktree(
     if ((await readCheckoutMarkerState(worktreePath, workerOptions)).kind !== 'absent') {
       throw differentCheckoutAtPathError(worktreePath)
     }
-  } else if (usesNativeWindowsRemoval(worktreePath, workerOptions)) {
+  } else if (usesNativeWindowsRemoval()) {
     await assertWindowsCheckoutMissing(worktreePath)
   }
   return result
@@ -143,7 +143,7 @@ async function performRemoveWorktree(
       return
     }
     detachedHead = await readDetachedHeadBeforeRemoval(targetPath, detachedHead, options)
-    if (usesNativeWindowsRemoval(worktreePath, options)) {
+    if (usesNativeWindowsRemoval()) {
       await removeWindowsCheckout(repoPath, worktreePath, force, {
         ...options,
         knownRemovedWorktree: removedWorktree
@@ -158,7 +158,7 @@ async function performRemoveWorktree(
         await removeMissingWorktreeRegistration(repoPath, worktreePath, { ...options, force })
       }
     } else {
-      const { hadMarker, expectedRoot } = await captureHostPreGitRemoveState(targetPath, options)
+      const { hadMarker, expectedRoot } = await captureHostPreGitRemoveState(targetPath)
       try {
         await gitExecFileAsync(args, execOptions)
       } catch (error) {
@@ -286,10 +286,6 @@ async function removeCheckoutLeftByGit(
   options: RemoveWorktreeOptions,
   expectedRoot?: string
 ): Promise<void> {
-  // WSL-owned checkouts must be removed inside the distro.
-  if (options.wslDistro) {
-    return
-  }
   try {
     await lstat(worktreePath)
   } catch (error) {

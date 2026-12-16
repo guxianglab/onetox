@@ -144,7 +144,7 @@ export function execFileCapture(
           return
         }
         const spawnStartedAt = performance.now()
-        // Why: our abort listener owns tree cleanup; Node's signal handler could kill wsl.exe before taskkill sees its children.
+        // Why: our abort listener owns tree cleanup; Node's signal handler could kill the child before the tree terminator sees its children.
         const captureOptions = {
           cwd: options.cwd,
           // Hide console-subsystem children so frequent Git calls cannot flash or take focus.

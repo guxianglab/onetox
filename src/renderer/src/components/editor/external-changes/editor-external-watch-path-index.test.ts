@@ -88,8 +88,7 @@ describe('indexEditorExternalWatchBatchPaths', () => {
       {
         worktreeId: 'wt',
         worktreePath,
-        runtimeEnvironmentId: null,
-        allowLocalWindowsWslAliases: true
+        runtimeEnvironmentId: null
       }
     )
     expect(index.openEditorsBelowDeletedFolders.map(({ file }) => file.id)).toEqual(['inside'])

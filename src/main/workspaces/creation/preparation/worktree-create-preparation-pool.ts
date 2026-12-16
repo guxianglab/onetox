@@ -143,7 +143,7 @@ function reusePreparation(
     preparationPathKey(args.repoPath),
     preparationPathKey(args.workspaceRoot),
     args.canonicalBase,
-    args.options.wslDistro ?? ''
+    ''
   )
   if (existing) {
     if (kind === 'explicit') {
@@ -162,9 +162,7 @@ export function startPreparation(
 ): Promise<void> {
   const full = preparationCapacityUsed() >= WORKTREE_CREATE_PREPARATION_LIMIT
   const retries = retryPendingPreparationDiscards(
-    full
-      ? undefined
-      : preparationHostKey(preparationPathKey(args.repoPath), args.options.wslDistro ?? '')
+    full ? undefined : preparationHostKey(preparationPathKey(args.repoPath), '')
   )
   void retries.catch((error) =>
     console.warn('[worktree-create] preparation cleanup retry failed', error)
@@ -228,7 +226,7 @@ function startBackgroundPreparation(
   } = args
   const repoPathKey = preparationPathKey(repoPath)
   const workspaceRootKey = preparationPathKey(workspaceRoot)
-  const wslDistro = options.wslDistro ?? ''
+  const wslDistro = ''
   const key = preparationEntryKey(repoPathKey, workspaceRootKey, canonicalBase, wslDistro)
   if (!canPrepare(args) || preparationCapacityUsed() >= WORKTREE_CREATE_PREPARATION_LIMIT) {
     return Promise.resolve()

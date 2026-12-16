@@ -96,7 +96,7 @@ export async function prepareRegisteredLocalWorktreeRemoval(args: {
   const ignoredLinkedPaths = force
     ? []
     : await findExistingWorktreeSymlinkPaths(canonicalWorktreePath, linkedPaths, localOptions)
-  const markerMissing = await nativeWindowsMarkerMissing(canonicalWorktreePath, localOptions)
+  const markerMissing = await nativeWindowsMarkerMissing(canonicalWorktreePath)
   await assertRegisteredLocalWorktreePreflight(
     repo.path,
     canonicalWorktreePath,
@@ -145,7 +145,7 @@ export async function assertRegisteredLocalWorktreePreflight(
       }
       return
     }
-    if (usesNativeWindowsRemoval(canonicalWorktreePath, localOptions)) {
+    if (usesNativeWindowsRemoval()) {
       await authorizeWindowsCheckout(
         repoPath,
         canonicalWorktreePath,

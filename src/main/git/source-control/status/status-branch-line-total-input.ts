@@ -8,10 +8,7 @@ import {
   GIT_BRANCH_LINE_TOTAL_TIMEOUT_MS
 } from '../../../../shared/git/status/git-branch-line-total'
 
-import {
-  type GitRuntimeOptions,
-  gitReadOptionsForWorktree
-} from '../../command-runner/git-runtime-options'
+import { gitOptionsForWorktree } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { gitOptionalLocksDisabledEnv } from '../../command-runner/git-environment/git-process-env'
 import { resolveWorktreeFilesystemPath } from '../worktree-filesystem-path'
@@ -36,16 +33,15 @@ export function createBranchLineTotalInput(
       computeGitBranchLineTotal({
         worktreePath,
         // Direct file reads need Node's path spelling.
-        filesystemWorktreePath: resolveWorktreeFilesystemPath(worktreePath, options),
-        // Identical paths can name different filesystems in different WSL distros.
-        hostKey: options.wslDistro ?? 'native',
+        filesystemWorktreePath: resolveWorktreeFilesystemPath(worktreePath),
+        hostKey: 'native',
         mergeBase,
         untrackedPaths: entries
           .filter((entry) => entry.area === 'untracked')
           .map((entry) => entry.path),
         runDiffNumstat: (args, signal) =>
           gitExecFileAsync(args, {
-            ...gitReadOptionsForWorktree(worktreePath, options),
+            ...gitOptionsForWorktree(worktreePath, options),
             // The shared lease owns cancellation, not this individual caller.
             signal,
             env: gitOptionalLocksDisabledEnv(),
@@ -62,10 +58,6 @@ export function isStatusKeyForWorktreePath(key: string, worktreePath: string): b
   return scoped === worktreePath || scoped.startsWith(`${worktreePath}\0`)
 }
 
-export function getStatusLineStatsCacheKey(
-  worktreePath: string,
-  options: GitRuntimeOptions = {}
-): string {
-  // Scope filesystem stats to Git's execution host, including the WSL distro.
-  return `${options.wslDistro ?? 'native'}\0${worktreePath}`
+export function getStatusLineStatsCacheKey(worktreePath: string): string {
+  return worktreePath
 }

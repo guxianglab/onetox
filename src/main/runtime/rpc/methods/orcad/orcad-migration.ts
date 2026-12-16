@@ -8,7 +8,6 @@ import { parseOrcadMigrationManifest } from '../../../../../shared/orcad-migrati
 import { OrcadMigrationSnapshotChunkRequestSchema } from '../../../../../shared/orcad-migration/orcad-migration-scrollback'
 import { OrcadMigrationBlobChunkRequestSchema } from '../../../../../shared/orcad-migration/orcad-migration-blob-transfer'
 import { assertOrcadMigrationManifestDigest } from '../../../../orcad/migration/orcad-migration-manifest-digest'
-import { assertOrcadMigrationSourceServedHere } from '../../../../orcad/migration/orcad-migration-wsl-destination'
 import { defineMethod, type RpcContext } from '../../core'
 
 export const ORCAD_MIGRATION_METHODS = [
@@ -100,7 +99,6 @@ function migrationManifest(params: z.infer<typeof OrcadMigrationCatalogParams>) 
   const manifest = parseOrcadMigrationManifest(params.manifest)
   // Raw, not parsed: parsing drops fields this host predates, which a newer client signed.
   assertOrcadMigrationManifestDigest(params.manifest)
-  assertOrcadMigrationSourceServedHere(manifest.source)
   return manifest
 }
 

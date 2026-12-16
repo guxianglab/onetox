@@ -4,7 +4,6 @@ import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { stageClientFilesForAgent } from '@/runtime/files/imports/agent-file-staging'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
-import { parseWslUncPath, toWindowsWslPath } from '../../../../../../shared/file-access/wsl-paths'
 import { layoutContainsLeafId } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
 import { recordTerminalUserInputForLeaf } from '../terminal-input-activity'
@@ -149,27 +148,6 @@ async function pasteLocalDropPaths(
     targetShell: 'posix' | 'windows'
   }
 ): Promise<void> {
-  // Local WSL shells need distro-aware POSIX paths despite their Windows host.
-  const wsl = parseWslUncPath(args.worktreePath)
-  if (wsl) {
-    try {
-      const { resolvedPaths, skipped, failed } = await window.api.fs.resolveDroppedPathsForAgent({
-        paths: args.dataPaths,
-        worktreePath: args.worktreePath
-      })
-      await pasteResolvedDropPaths({
-        ...args,
-        paths: resolvedPaths,
-        targetShell: 'posix',
-        previewPaths: resolvedPaths.map((path) => toWindowsWslPath(path, wsl.distro))
-      })
-      reportTerminalDropUploadSkipsAndFailures(skipped, failed)
-    } catch (err) {
-      toast.error(terminalFileDropErrorMessage(err, 'resolve'))
-    }
-    return
-  }
-
   // Keep local paths in place; trailing spaces separate multiple dropped paths.
   await pasteResolvedDropPaths({
     ...args,

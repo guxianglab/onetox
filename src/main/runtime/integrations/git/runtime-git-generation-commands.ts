@@ -30,11 +30,7 @@ import {
   CANCELED_GENERATION_RESULT,
   runCancelableLocalGeneration
 } from '../../../text-generation/execution/source-control-generation-lanes'
-import {
-  localGitOptionsForTarget,
-  runtimeGitRouteForTarget,
-  type RuntimeGitCommandHost
-} from './runtime-git-command-target'
+import { runtimeGitRouteForTarget, type RuntimeGitCommandHost } from './runtime-git-command-target'
 import {
   getRuntimeGitGenerationSettings,
   linkedIssueForTarget,
@@ -91,7 +87,6 @@ export class RuntimeGitGenerationCommands {
         let context: CommitMessageDraftContext | null
         try {
           context = await getStagedCommitContext(target.worktree.path, {
-            ...localGitOptionsForTarget(target),
             admissionTier: 'interactive'
           })
         } catch (error) {
@@ -185,7 +180,6 @@ export class RuntimeGitGenerationCommands {
       provider: input.provider,
       repoPath: target.worktree.path,
       localGitOptions: {
-        ...localGitOptionsForTarget(target),
         admissionTier: 'interactive'
       }
     })
@@ -270,12 +264,8 @@ export class RuntimeGitGenerationCommands {
     if (!localEnv.ok) {
       return { success: false, error: localEnv.error }
     }
-    const { wslDistro } = localGitOptionsForTarget(target)
-    return discoverCommitMessageModelsLocal(
-      typedAgentId,
-      localEnv.env,
-      agentCommandOverride,
-      wslDistro ? { cwd: target.worktree.path, wslDistro } : undefined
-    )
+    return discoverCommitMessageModelsLocal(typedAgentId, localEnv.env, agentCommandOverride, {
+      cwd: target.worktree.path
+    })
   }
 }

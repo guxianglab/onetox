@@ -1,5 +1,4 @@
 import { resolveWorktreeHostPath } from '../../../shared/git/metadata/git-metadata-path'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { loadGitHistoryRefs } from '../../../shared/git/history/git-history-revisions'
 import type {
   GitHistoryOptions,
@@ -49,10 +48,7 @@ export async function getHistoryRefs(
       ref.worktreePath
         ? {
             ...ref,
-            worktreePath:
-              resolveWorktreeHostPath(ref.worktreePath, {
-                wslDistro: parseWslUncPath(worktreePath)?.distro ?? options.wslDistro
-              }) ?? ref.worktreePath
+            worktreePath: resolveWorktreeHostPath(ref.worktreePath, {}) ?? ref.worktreePath
           }
         : ref
     )

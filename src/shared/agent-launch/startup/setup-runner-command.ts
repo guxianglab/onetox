@@ -4,7 +4,6 @@ import {
   quotePosixShellUnlessPlainNoAt
 } from '../../shell/launch/shell-argument-quoting'
 import { isWindowsAbsolutePathLike } from '../../file-access/cross-platform-path'
-import { parseWslUncPath } from '../../file-access/wsl-paths'
 import {
   buildWindowsCmdRunnerDelayedLaunchCommand,
   windowsRunnerPathNeedsCmdGuard
@@ -61,14 +60,6 @@ export function resolveSetupRunnerCommand(
   shell?: SetupRunnerShell
 ): SetupRunnerCommandResolution {
   if (platform === 'windows') {
-    if (isWslUncPath(runnerScriptPath)) {
-      const linuxPath = wslUncToLinuxPath(runnerScriptPath)
-      return {
-        command: `bash ${quotePosixShellUnlessPlainNoAt(linuxPath)}`,
-        runnerScriptPathForShell: linuxPath,
-        shell: 'posix'
-      }
-    }
     if (runnerScriptPath.startsWith('/') && !isWindowsAbsolutePathLike(runnerScriptPath)) {
       return {
         command: `bash ${quotePosixShellUnlessPlainNoAt(runnerScriptPath)}`,
@@ -131,16 +122,6 @@ export function resolveSetupRunnerCommand(
 /** True when the runner file is a batch script, which only cmd can execute. */
 export function isWindowsCmdRunnerPath(runnerScriptPath: string): boolean {
   return /\.(cmd|bat)$/i.test(runnerScriptPath)
-}
-
-export function isWslUncPath(path: string): boolean {
-  const normalized = path.replace(/\\/g, '/')
-  return /^\/\/(wsl\.localhost|wsl\$)\//i.test(normalized)
-}
-
-export function wslUncToLinuxPath(windowsPath: string): string {
-  // Shared parser: it also decodes WSL's stand-ins, so `proj\uF03Av2` is `proj:v2` in the guest.
-  return parseWslUncPath(windowsPath)?.linuxPath ?? '/'
 }
 
 export function nativeWindowsPathToPosixShellPath(value: string): string {

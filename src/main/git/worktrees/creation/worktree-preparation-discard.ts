@@ -55,8 +55,8 @@ async function verifyDiscardPreparationOwner(
     )
     return gitDir
   } catch (error) {
-    const hostPath = resolveWorktreeHostPath(worktreePath, options)
-    const hostRepo = resolveWorktreeHostPath(repoPath, options)
+    const hostPath = resolveWorktreeHostPath(worktreePath)
+    const hostRepo = resolveWorktreeHostPath(repoPath)
     if (!hostPath || !hostRepo) {
       throw error
     }
@@ -137,15 +137,15 @@ export async function reconcilePreparationLocation(
     }
     await read(verifyWorktreePreparationLockAtPath(lockPath, lockReason, signal))
     const backlink = await read(readFile(join(gitDir, 'gitdir'), 'utf8'))
-    const gitFile = resolveGitMetadataPath(gitDir, backlink, options)
+    const gitFile = resolveGitMetadataPath(gitDir, backlink)
     if (!gitFile) {
       return 'unknown'
     }
     const path = dirname(gitFile)
     const key = async (value: string): Promise<string> =>
       canonicalWorktreePath(await read(realpath(toHostFilesystemPath(value))).catch(() => value))
-    const hidden = resolveWorktreeHostPath(hiddenPath, options)
-    const target = resolveWorktreeHostPath(targetPath, options)
+    const hidden = resolveWorktreeHostPath(hiddenPath)
+    const target = resolveWorktreeHostPath(targetPath)
     const location =
       hidden && (await key(path)) === (await key(hidden))
         ? 'hidden'
@@ -157,7 +157,7 @@ export async function reconcilePreparationLocation(
     }
     const pointer = await read(readFile(toHostFilesystemPath(gitFile), 'utf8'))
     const marker = parseGitdirMarkerPayload(pointer)
-    const pointedAdmin = marker && resolveGitMetadataPath(path, marker, options)
+    const pointedAdmin = marker && resolveGitMetadataPath(path, marker)
     if (!pointedAdmin || (await key(pointedAdmin)) !== (await key(gitDir))) {
       return 'unknown'
     }

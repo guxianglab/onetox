@@ -1,11 +1,8 @@
 import type { GenerationArgument } from '../../../shared/source-control/ai/generation/generation-argument'
-import { randomUUID } from 'node:crypto'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { getUtf8ChunkEndIndex } from '../../../shared/text/utf8-byte-limits'
-import { encodePosixPrintfRecords } from '../../../shared/shell/launch/posix-printf-encoding'
-import { toWindowsWslUncPath } from '../../../shared/file-access/wsl-paths'
 import type { CommitMessagePlan } from '../../../shared/source-control/ai/generation/commit-message-plan'
 
 // Reserve the transport signature under the native text attachment cap.
@@ -98,115 +95,4 @@ export function stageLocalPromptFiles<T extends GenerationArgument>(
     writeFileSync(join(directory, file.name), policyContent(file, directory), { mode: 0o600 })
   }
   return materializedPlan(plan, directory, files)
-}
-
-// Preparation precedes profiles; only a proved empty allocation may roll back before ACK.
-export const WSL_PROMPT_PREPARATION = `
-nonce=$1; count=$2; shift 2
-custom_names=0
-if [ "\${1-}" = --task-files ]; then custom_names=1; shift; fi
-dir=/tmp/orca-generation-$nonce
-old_umask=$(umask)
-umask 077
-mkdir "$dir" || exit 1
-trap 'rmdir "$dir" 2>/dev/null' EXIT
-printf '\\nORCA_GENERATION_READY:%s\\n' "$nonce" >&2 || exit 1
-IFS= read -r record && [ "$record" = "A$nonce" ] || exit 1
-trap - EXIT
-index=1
-while [ "$index" -le "$count" ]; do
-  if [ "$custom_names" = 1 ]; then file=$dir/$1; shift; else file=$dir/prompt-$index.txt; fi
-  : > "$file" || exit 1
-  while :; do
-    IFS= read -r record || exit 1
-    case "$record" in
-      D*) printf '%b' "\${record#D}" >> "$file" || exit 1 ;;
-      *) [ "$record" = "F$nonce:$index" ] || exit 1; break ;;
-    esac
-  done
-  index=$((index + 1))
-done
-IFS= read -r record && [ "$record" = "X$nonce" ] || exit 1
-umask "$old_umask"
-exec "$@"
-`
-
-export function prepareWslPrompt<T extends GenerationArgument>(
-  plan: CommitMessagePlan<T>,
-  distro: string
-) {
-  const nonce = randomUUID()
-  const directory = `/tmp/orca-generation-${nonce}`
-  const files = generationFiles(plan)
-  const proof = `ORCA_GENERATION_READY:${nonce}`
-  let partial = ''
-  let oversized = false
-  let proved = false
-  return {
-    plan: materializedPlan(plan, directory, files),
-    preparation: {
-      script: WSL_PROMPT_PREPARATION,
-      args: [
-        nonce,
-        String(files.length),
-        ...(plan.taskFiles?.length ? ['--task-files', ...files.map((file) => file.name)] : [])
-      ]
-    },
-    cleanupPath: toWindowsWslUncPath(directory, distro),
-    observe(chunk: Buffer, diagnostic?: (bytes: Buffer) => void): boolean {
-      let firstProof = false
-      let passthrough = 0
-      for (let index = 0; index < chunk.length; index++) {
-        const byte = chunk[index]
-        if (oversized) {
-          const end = chunk.indexOf(10, index)
-          if (end === -1) {
-            diagnostic?.(chunk.subarray(passthrough))
-            return firstProof
-          }
-          diagnostic?.(chunk.subarray(passthrough, end + 1))
-          index = end
-          oversized = false
-        } else if (byte === 10) {
-          if (partial === proof) {
-            if (!proved) {
-              proved = true
-              firstProof = true
-            }
-          } else {
-            diagnostic?.(Buffer.from(`${partial}\n`, 'latin1'))
-          }
-          partial = ''
-        } else if (partial.length < proof.length && byte === proof.charCodeAt(partial.length)) {
-          partial += String.fromCharCode(byte)
-        } else {
-          if (partial) {
-            diagnostic?.(Buffer.from(partial, 'latin1'))
-          }
-          partial = ''
-          oversized = true
-          passthrough = index
-          index--
-        }
-        if (!oversized) {
-          passthrough = index + 1
-        }
-      }
-      return firstProof
-    },
-    *records(): Generator<string> {
-      yield `A${nonce}\n`
-      let index = 0
-      for (const file of files) {
-        for (const encoded of encodePosixPrintfRecords(policyContent(file, directory))) {
-          yield `D${encoded}\n`
-        }
-        yield `F${nonce}:${++index}\n`
-      }
-      yield `X${nonce}\n`
-      if (plan.stdinPayload) {
-        yield plan.stdinPayload
-      }
-    }
-  }
 }

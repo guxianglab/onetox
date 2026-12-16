@@ -1,9 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import * as path from 'node:path'
-import { joinWslUncGitPath } from '../../../../shared/file-access/wsl-paths'
 import { resolveWorktreeHostPath } from '../../../../shared/git/metadata/git-metadata-path'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
-import { gitReportedPath } from '../git-pathspec'
 import { findEnclosingGitDir, resolveGitCommonDir, resolveGitDir } from '../resolve-git-dir'
 
 /** Stamp HEAD, index, routing metadata and working-file inputs without Git; null forbids caching. */
@@ -37,7 +35,7 @@ export function isDiffStampClockSkewed(stamp: WorktreeDiffStamp): boolean {
 export async function readWorktreePathsDiffStamp(
   worktreePath: string,
   filePaths: readonly string[],
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {},
+  options: GitRuntimeOptions = {},
   hostFilePaths: readonly string[] = []
 ): Promise<WorktreeDiffStamp | null> {
   return readStamp(worktreePath, [filePaths, hostFilePaths], filePaths, options, hostFilePaths)
@@ -69,7 +67,7 @@ export async function readHeadAndIndexStampForGitDir(
 /** Stamp HEAD and index (including inode/ctime and freshness margin) without Git; null when unstampable. */
 export async function readWorktreeHeadAndIndexStamp(
   worktreePath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  options: GitRuntimeOptions = {}
 ): Promise<WorktreeDiffStamp | null> {
   try {
     const located = await findEnclosingGitDir(worktreePath, options)
@@ -106,17 +104,15 @@ async function readStamp(
   worktreePath: string,
   readIdentity: unknown,
   workingTreePaths: readonly string[],
-  options: Pick<GitRuntimeOptions, 'wslDistro'>,
+  options: GitRuntimeOptions,
   hostFilePaths: readonly string[] = []
 ): Promise<WorktreeDiffStamp | null> {
   const capturedAtMs = Date.now()
   try {
-    // Git can run in the distro against a raw Linux worktree path while Node stats it through Win32.
-    const hostWorktreePath = resolveWorktreeHostPath(worktreePath, options)
+    const hostWorktreePath = resolveWorktreeHostPath(worktreePath)
     if (!hostWorktreePath) {
       return null
     }
-    // Retain distro options for non-drvfs gitdir pointers even after the worktree becomes a drive path.
     const gitDir = await resolveGitDir(hostWorktreePath, options)
     const [head, index, gitmodules, ...workingTree] = await Promise.all([
       readHeadComponent(gitDir),
@@ -125,12 +121,7 @@ async function readStamp(
       readFileStampComponent(path.join(hostWorktreePath, '.gitmodules')),
       ...(workingTreePaths.length > 0
         ? workingTreePaths.map((filePath) =>
-            readWorkingTreeComponent(
-              joinWslUncGitPath(
-                hostWorktreePath,
-                gitReportedPath(filePath, worktreePath, options)
-              ) ?? path.join(hostWorktreePath, filePath)
-            )
+            readWorkingTreeComponent(path.join(hostWorktreePath, filePath))
           )
         : [Promise.resolve(ABSENT)]),
       ...hostFilePaths.map(readWorkingTreeComponent)

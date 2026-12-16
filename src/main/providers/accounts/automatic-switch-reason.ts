@@ -13,7 +13,6 @@ import { samePausedAccountIds } from '../../../shared/settings/paused-accounts'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { OrderedAccountProvider } from '../../../shared/agent-accounts/provider-account-order'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 const MAX_HANDLED_SWITCH_CUTS = 64
@@ -165,8 +164,7 @@ export function otherHostAccountsSkipReason(
   const other = accounts.filter(
     (a) =>
       a.id !== activeId &&
-      ('managedAuthPath' in a ? a.managedAuthRuntime : a.managedHomeRuntime) !== 'wsl' &&
-      !('managedHomePath' in a && parseWslUncPath(a.managedHomePath))
+      ('managedAuthPath' in a ? a.managedAuthRuntime : a.managedHomeRuntime) !== 'wsl'
   )
   return other.some((a) => !paused.has(a.id))
     ? undefined

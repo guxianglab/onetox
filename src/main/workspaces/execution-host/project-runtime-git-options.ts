@@ -3,12 +3,9 @@ import type { ProjectRuntimeResolutionStore } from './local-project-runtime-reso
 
 export type LocalProjectGitExecOptions = {
   cwd: string
-  wslDistro?: string
 }
 
-export type LocalProjectWorktreeGitOptions = {
-  wslDistro?: string
-}
+export type LocalProjectWorktreeGitOptions = {}
 
 export type LocalProjectGhExecOptions = LocalProjectWorktreeGitOptions
 

@@ -2,7 +2,8 @@ import {
   isPosixAbsolutePath,
   isWindowsAbsolutePathLike
 } from '../../file-access/cross-platform-path'
-import { isWslUncPath, normalizeWindowsTranscriptPath } from '../../file-access/wsl-paths'
+import { isWslUncPath } from '../../file-access/wsl-paths'
+import { normalizeWindowsTranscriptPath } from '../../file-access/unc-paths'
 
 // Git Bash reports `/c/...` for a native Windows process; that is still this OS.
 const MSYS_DRIVE_PATH = /^\/[A-Za-z](?:\/|$)/

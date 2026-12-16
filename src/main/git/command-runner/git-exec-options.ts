@@ -23,10 +23,6 @@ export type GitExecOptions = {
   canStart?: () => boolean
   /** Like canStart, awaited once admitted; it must not run Git itself, which could wait on this slot. */
   beforeStart?: () => Promise<boolean>
-  wslDistro?: string
-  /** Runs the host's Git even in a WSL-runtime project (local-git-runtime-route.ts); say why. */
-  hostGit?: true
-  preferWslDirectGit?: boolean
   useConfiguredSshCommandForNetwork?: boolean
   terminationBarrier?: boolean | 'wait-for-posix-group'
   observeChildTermination?: (terminated: Promise<void>, writes: boolean) => void
@@ -52,8 +48,6 @@ export type GitBufferExecOptions = {
   timeout?: number
   timeoutMsForTest?: number
   env?: NodeJS.ProcessEnv
-  wslDistro?: string
-  preferWslDirectGit?: boolean
   admissionTier?: GitAdmissionTier
   signal?: AbortSignal
   stdin?: string
@@ -67,10 +61,6 @@ export type GitStreamOptions = {
   env?: NodeJS.ProcessEnv
   /** Set GIT_OPTIONAL_LOCKS=0 without copying process.env on main when `env` is omitted. */
   optionalLocksDisabled?: true
-  wslDistro?: string
-  /** Runs the host's Git even in a WSL-runtime project (local-git-runtime-route.ts); say why. */
-  hostGit?: true
-  preferWslDirectGit?: boolean
   signal?: AbortSignal
   /** Byte backstop; defaults to DEFAULT_GIT_MAX_BUFFER. */
   maxBuffer?: number

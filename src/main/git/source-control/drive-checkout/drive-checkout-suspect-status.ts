@@ -130,19 +130,12 @@ async function readTargetedStatus(
   options: GetStatusOptions
 ): Promise<GitStatusEntry[]> {
   const parser = new StatusPorcelainParser()
-  const commands = bulkPathspecCommands(
-    TARGETED_STATUS_ARGS,
-    relativePaths,
-    worktreePath,
-    options.wslDistro ? { wslDistro: options.wslDistro } : {}
-  )
+  const commands = bulkPathspecCommands(TARGETED_STATUS_ARGS, relativePaths, worktreePath, {})
   // Why sequential: chunks exist only past the command-line cap, and each one already walks drvfs.
   for (const args of commands) {
     await gitStreamStdout(args, {
       cwd: worktreePath,
-      wslDistro: options.wslDistro,
       admissionTier: options.admissionTier,
-      preferWslDirectGit: true,
       env: gitOptionalLocksDisabledEnv(),
       signal: options.signal,
       onStdout: (chunk) => parser.update(chunk, 0)

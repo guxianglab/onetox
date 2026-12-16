@@ -2,9 +2,7 @@ import { StringDecoder } from 'node:string_decoder'
 import { generationArgumentText } from '../../../shared/source-control/ai/generation/generation-argument'
 import { textGenerationFailure } from '../../../shared/text-generation/text-generation-failure-copy'
 import { killSourceControlAgentProcess } from './source-control-agent-termination'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
-import { prepareWslPrompt, stageLocalPromptFiles } from '../prompts/source-control-prompt-files'
-import { producePromptRecords } from '../prompts/source-control-prompt-producer'
+import { stageLocalPromptFiles } from '../prompts/source-control-prompt-files'
 import { argumentBudgetFailure } from './source-control-command-line-budget'
 import { removeTree } from '../../../shared/file-write/windows-transient-lock-removal'
 import { WindowsCmdLineBreakError } from '@orca/process-host/windows-command-line'
@@ -34,15 +32,10 @@ export function runLocalSourceControlPlan(
 ): LocalProcessExecution<InternalTextGenerationResult> {
   let { plan } = input
   const { cwd, operation, laneId } = input
-  const distro =
-    plan.promptFile || plan.taskFiles?.length ? wslDistroForCommand(cwd, input.wslDistro) : null
-  const guest = distro ? prepareWslPrompt(plan, distro) : undefined
-  let closed = false
   let promptDirectory: string | undefined
   let markProcessClosed!: () => void
   const processClosed = new Promise<void>((resolve) => {
     markProcessClosed = () => {
-      closed = true
       if (promptDirectory) {
         const directory = promptDirectory
         promptDirectory = undefined
@@ -58,11 +51,9 @@ export function runLocalSourceControlPlan(
   const result = new Promise<InternalTextGenerationResult>((resolve) => {
     let child: ReturnType<LocalSourceControlPlanInput['spawnAgent']>
     try {
-      plan =
-        guest?.plan ??
-        stageLocalPromptFiles(plan, (directory) => {
-          promptDirectory = directory
-        })
+      plan = stageLocalPromptFiles(plan, (directory) => {
+        promptDirectory = directory
+      })
       // Reject oversized argv before opaque E2BIG spawn failure so users can act on the prompt-size limit.
       const budgetFailure = argumentBudgetFailure(plan)
       if (budgetFailure) {
@@ -79,8 +70,7 @@ export function runLocalSourceControlPlan(
         cwd,
         env: input.env,
         commandEnv: plan.env,
-        wslDistro: distro ?? input.wslDistro,
-        ...(guest ? { preparation: guest.preparation } : {}),
+        wslDistro: input.wslDistro,
         stdinMode: 'pipe',
         useCwdForNative: true
       })
@@ -249,35 +239,13 @@ export function runLocalSourceControlPlan(
       }
     })
     child.stdin?.on?.('close', () => {
-      if (guest && active() && !child.stdin?.writableEnded) {
+      if (active() && !child.stdin?.writableEnded && plan.stdinPayload) {
         startTermination()
         onError(new Error('Generation input closed.'))
       }
     })
     child.stdout?.on('data', onStdoutData)
-    if (guest) {
-      child.stderr?.on('data', (chunk: Buffer) => {
-        const proved = guest.observe(chunk, onStderrData)
-        if (proved) {
-          promptDirectory = guest.cleanupPath
-          if (closed) {
-            markProcessClosed()
-          }
-          if (active() && child.stdin) {
-            void producePromptRecords(child.stdin, guest.records(), stop.signal, active).catch(
-              (error: unknown) => {
-                if (active()) {
-                  startTermination()
-                  onError(error instanceof Error ? error : new Error(String(error)))
-                }
-              }
-            )
-          }
-        }
-      })
-    } else {
-      child.stderr?.on('data', onStderrData)
-    }
+    child.stderr?.on('data', onStderrData)
     child.on('error', onError)
     child.on('close', onClose)
     child.on('exit', () => {
@@ -290,11 +258,7 @@ export function runLocalSourceControlPlan(
       child.stderr?.off?.('data', onStderrData)
     }
     try {
-      if (!guest) {
-        child.stdin?.end(plan.stdinPayload ?? undefined)
-      } else if (!child.stdin) {
-        throw new Error('Generation input is unavailable.')
-      }
+      child.stdin?.end(plan.stdinPayload ?? undefined)
     } catch (error) {
       startTermination()
       onError(error instanceof Error ? error : new Error(String(error)))

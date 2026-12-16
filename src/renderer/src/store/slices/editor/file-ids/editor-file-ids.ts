@@ -1,11 +1,7 @@
-import type { AppState } from '../../../types'
 import type { EditorSlice } from '../types/editor-slice'
 import type { EditorOpenTargetOptions, OpenFile } from '../types/open-file'
 import type { DiffSource } from '../../../../../../shared/editor/views/editor-tab-view-types'
 import { toSshExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { areLocalWindowsWslPathAliases } from '../../../../../../shared/file-access/wsl-path-aliases'
-import { getConnectionIdForFileFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
-import { isLocalWindowsDesktopClient } from '@/app-shell/chrome/desktop-window-chrome'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../../shared/workspace/identity/floating-workspace-id'
 import { diffEditorFileId } from '../../../../../../shared/workspace-session/workspace-session-pane-ownership'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
@@ -42,23 +38,6 @@ export function mayShareEditorBackingFile(candidate: OpenFile, file: OpenFile): 
     (file.externalSshTargetId ? toSshExecutionHostId(file.externalSshTargetId) : undefined)
   // Missing provenance cannot prove that a retained view uses a different backing file.
   return !candidateHost || !fileHost || candidateHost === fileHost
-}
-
-export function canReuseLocalWslAlias(
-  state: AppState,
-  existing: OpenFile,
-  file: Pick<OpenFile, 'filePath' | 'worktreeId' | 'runtimeEnvironmentId' | 'externalSshTargetId'>,
-  runtimeEnvironmentId: string | null | undefined
-): boolean {
-  return (
-    isLocalWindowsDesktopClient() &&
-    runtimeOwnerKey(runtimeEnvironmentId) === null &&
-    !existing.externalSshTargetId?.trim() &&
-    !file.externalSshTargetId?.trim() &&
-    areLocalWindowsWslPathAliases(existing.filePath, file.filePath) &&
-    getConnectionIdForFileFromState(state, file.worktreeId, file.filePath) === null &&
-    getConnectionIdForFileFromState(state, existing.worktreeId, existing.filePath) === null
-  )
 }
 
 export function buildOwnedEditorFileId(

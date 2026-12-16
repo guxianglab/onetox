@@ -153,12 +153,11 @@ export async function executeWorktreeRemoval(
   // Stale registrations have no checkout to archive; missing cwd must not block metadata cleanup.
   if (
     missingPrunableRegistration ||
-    (!usesNativeWindowsRemoval(canonicalWorktreePath, localWorktreeGitOptions) &&
+    (!usesNativeWindowsRemoval() &&
       ((await isPrunableGitFileWorktree(registeredWorktree, localWorktreeGitOptions)) ||
         (args.force === true &&
           process.platform === 'win32' &&
-          (isWindowsAbsolutePathLike(canonicalWorktreePath) ||
-            !!localWorktreeGitOptions.wslDistro) &&
+          isWindowsAbsolutePathLike(canonicalWorktreePath) &&
           removedMeta &&
           (await isAlreadyRemovedWorktreePath(canonicalWorktreePath, localWorktreeGitOptions)))))
   ) {
@@ -203,8 +202,7 @@ export async function executeWorktreeRemoval(
       repo.path,
       args.worktreeId,
       removedPushTarget,
-      store,
-      localWorktreeGitOptions
+      store
     )
     rememberPreservedBranchCleanupTarget(
       args.worktreeId,
@@ -251,7 +249,7 @@ export async function executeWorktreeRemoval(
     if (args.skipArchive) {
       archiveHookSkipped = { reason: 'skipped' }
     } else if (
-      (await nativeWindowsMarkerMissing(canonicalWorktreePath, localWorktreeGitOptions)) ||
+      (await nativeWindowsMarkerMissing(canonicalWorktreePath)) ||
       (await isCheckoutMarkerAbsentForArchiveHook(canonicalWorktreePath, localWorktreeGitOptions))
     ) {
       archiveHookSkipped = { reason: 'checkout-missing' }

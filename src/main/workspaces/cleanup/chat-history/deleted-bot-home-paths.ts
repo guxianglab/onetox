@@ -2,7 +2,6 @@ import { basename, dirname, isAbsolute } from 'node:path'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { normalizeRuntimePathForLocalPlatform } from '../../../../shared/file-access/cross-platform-path'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { botHomeFolder, botsRootFolder } from '../../../bots/bot-home'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 
@@ -21,8 +20,6 @@ export function isDirectChildOfFolder(candidate: string, parent: string): boolea
   if (
     !isAbsolute(candidate) ||
     !isAbsolute(parent) ||
-    parseWslUncPath(candidate) ||
-    parseWslUncPath(parent) ||
     candidate.split(/[\\/]/u).some((segment) => segment === '.' || segment === '..')
   ) {
     return false
@@ -67,7 +64,7 @@ export function isLocalBotHomeDirectory(
 /** Home folders of every local live or pending bot so they remain protected even before workspace registration. */
 export function listedBotHomePaths(store: RuntimeStore, botsRoot?: string | null): string[] {
   const root = resolveChatHistoryBotsRoot(botsRoot)
-  if (!root || parseWslUncPath(root)) {
+  if (!root) {
     return []
   }
   return (store.getBotsIncludingPending?.() ?? store.getBots?.() ?? [])

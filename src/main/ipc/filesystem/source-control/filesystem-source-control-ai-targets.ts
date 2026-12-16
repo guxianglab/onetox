@@ -133,11 +133,9 @@ export async function getRepoForSourceControlAi(
 }
 
 export function getLocalAgentRuntimeTarget(
-  gitOptions: LocalProjectWorktreeGitOptions
+  _gitOptions: LocalProjectWorktreeGitOptions
 ): CommitMessageAgentRuntimeTarget {
-  return gitOptions.wslDistro
-    ? { runtime: 'wsl', wslDistro: gitOptions.wslDistro }
-    : { runtime: 'host' }
+  return { runtime: 'host' }
 }
 
 export async function resolveModelDiscoveryLocalPath(
@@ -162,13 +160,12 @@ export async function resolveModelDiscoveryLocalPath(
 
 export function getLocalTextGenerationTarget(
   worktreePath: string,
-  gitOptions: LocalProjectWorktreeGitOptions,
+  _gitOptions: LocalProjectWorktreeGitOptions,
   env?: NodeJS.ProcessEnv
 ): Extract<CommitMessageGenerationTarget, { kind: 'local' }> {
   return {
     kind: 'local',
     cwd: worktreePath,
-    ...(gitOptions.wslDistro ? { wslDistro: gitOptions.wslDistro } : {}),
     ...(env ? { env } : {})
   }
 }

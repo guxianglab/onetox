@@ -1,11 +1,10 @@
-import { isAbsolute, normalize, resolve, win32 } from 'node:path'
+import { isAbsolute, normalize, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseRoutableExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { isPathInsideOrEqual } from '../../../shared/file-access/cross-platform-path'
 import { extractUncShareHost } from '../../../shared/file-access/unc-host'
 import { statWithoutArchiveLock } from '../../filesystem/asar-transparent-fs'
 import type { ShellOpenLocalPathFailureReason } from '../../../shared/shell/opening/shell-open-types'
-import { resolveWindowsPathAccess } from '../../windows/windows-path-access-host'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import {
   isDeviceNamespacePath,
@@ -47,7 +46,7 @@ async function isPermittedLocalUncTarget(
 
 export async function validateLocalPathTarget(
   pathValue: string,
-  // Injectable path rules allow checking Windows-only WSL UNC paths.
+  // Injectable path rules allow checking Windows-only paths.
   pathApi: { normalize: (path: string) => string; isAbsolute: (path: string) => boolean } = {
     normalize,
     isAbsolute
@@ -74,23 +73,16 @@ export function isLocallyOwned(ownerHostId: unknown): boolean {
   )
 }
 
-/** Resolve local paths or WSL-owner UNC paths; refuse other owners. */
+/** Resolve local paths; refuse other owners. */
 export async function resolveOwnedPathTarget(
   pathValue: string,
   ownerHostId: unknown,
   store?: RuntimeStore
 ): Promise<{ ok: true; path: string } | { ok: false; reason: ShellOpenLocalPathFailureReason }> {
-  if (isLocallyOwned(ownerHostId)) {
-    return validateLocalPathTarget(pathValue, { normalize, isAbsolute }, store)
-  }
-  const access = await resolveWindowsPathAccess(ownerHostId)
-  if (!access) {
+  if (!isLocallyOwned(ownerHostId)) {
     return { ok: false, reason: 'remote-runtime-unsupported' }
   }
-  const windowsPath = access.toWindows(pathValue)
-  return windowsPath
-    ? validateLocalPathTarget(windowsPath, win32, store)
-    : { ok: false, reason: 'not-absolute' }
+  return validateLocalPathTarget(pathValue, { normalize, isAbsolute }, store)
 }
 
 /** The path of a `file:` URI on this computer; null for other schemes and remote hosts. */

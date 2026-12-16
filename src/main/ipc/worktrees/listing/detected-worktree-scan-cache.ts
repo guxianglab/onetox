@@ -170,13 +170,13 @@ export function readDesktopWorktreeCatalog(
       scan: async () => {
         const worktrees = await withRepositoryGitCause(
           repo.path,
-          gitOptions,
+          {},
           { family: 'catalog', reason: 'desktop-catalog', cache: 'refresh' },
-          () => listRepoWorktreesForDetectedScan(repo, gitOptions)
+          () => listRepoWorktreesForDetectedScan(repo)
         )
         return worktrees.length > 0 ? { kind: 'rows', worktrees } : { kind: 'true-empty' }
       },
-      ...worktreeCatalogHygienePlan(store, repo, gitOptions, claimsHygiene)
+      ...worktreeCatalogHygienePlan(store, repo, claimsHygiene)
     }
   )
 }

@@ -17,7 +17,7 @@ export function resolveRepoPathArgument(
   remotePathSubject = 'Remote repo path'
 ): string {
   if (!isRemote) {
-    return resolveCallerLocalPath(inputPath, cwd, null)
+    return resolveCallerLocalPath(inputPath, cwd)
   }
   // The client cwd belongs to a different filesystem from a paired runtime's relative paths.
   if (!isAbsoluteServerPath(inputPath)) {

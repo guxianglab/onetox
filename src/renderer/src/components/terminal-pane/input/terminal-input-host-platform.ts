@@ -1,5 +1,4 @@
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import '@/lib/workspace/ownership/connection-context'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { getRemoteRuntimePtyEnvironmentId } from '@/runtime/hosted-terminals/identity/remote-runtime-pty-owner'
@@ -54,9 +53,7 @@ export function resolveTerminalInputHostPlatform(args: {
   }
   const localSessionMetadata = args.transport?.getLocalSessionMetadata?.()
   if (ptyId !== null && localSessionMetadata != null) {
-    const isWslSession =
-      isWslUncPath(localSessionMetadata.cwd ?? '') ||
-      isWslShellOverride(localSessionMetadata.shellOverride)
+    const isWslSession = isWslShellOverride(localSessionMetadata.shellOverride)
     return args.clientPlatform === 'win32' && isWslSession ? 'linux' : args.clientPlatform
   }
 

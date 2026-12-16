@@ -40,7 +40,7 @@ export async function readStatusPorcelain(
   if (options.includeIgnored) {
     return streamAllUntracked(worktreePath, options, limit, sharedLinks, ['--ignored=matching'])
   }
-  const worktreeKey = JSON.stringify([worktreePath, options.wslDistro ?? ''])
+  const worktreeKey = worktreePath
   const fallbackAtMs = expansionFallbackAtMs.get(worktreeKey)
   if (
     !isUntrackedExpansionEnabled() ||
@@ -133,9 +133,7 @@ async function streamStatusPorcelain(
   try {
     const result = await gitStreamStdout(args, {
       cwd: worktreePath,
-      wslDistro: options.wslDistro,
       admissionTier: options.admissionTier,
-      preferWslDirectGit: true,
       // Read-only polls must not compete with terminal Git for index.lock.
       optionalLocksDisabled: true,
       signal: options.signal,

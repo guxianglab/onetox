@@ -120,7 +120,7 @@ it('stops the owning device’s stalled Git clone before releasing its destinati
     expect(repos).toEqual([])
 
     const source = join(parent, 'source.git')
-    await gitExecFileAsync(['init', '--bare', source], { cwd: parent, hostGit: true })
+    await gitExecFileAsync(['init', '--bare', source], { cwd: parent })
     const repo = await controller.cloneForDevice('phone-a', 'retry-a', source, parent, 'incoming')
     expect(repo.path).toBe(target)
     expect(repos.map((registered) => registered.id)).toEqual([repo.id])
@@ -398,7 +398,7 @@ it('preserves independent files placed at destination during active clone cancel
 
     vi.mocked(gitExecFileAsync).mockImplementation(realGitExecFileAsync)
     const source = join(parent, 'source.git')
-    await realGitExecFileAsync(['init', '--bare', source], { cwd: parent, hostGit: true })
+    await realGitExecFileAsync(['init', '--bare', source], { cwd: parent })
     const retried = await controller.cloneForDevice('phone', 'op-retry', source, parent, 'incoming')
     expect(retried.path).toBe(target)
     expect(repos.map((r) => r.id)).toEqual([retried.id])

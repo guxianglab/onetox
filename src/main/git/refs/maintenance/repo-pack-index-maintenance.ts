@@ -28,7 +28,6 @@ type PackIndexMaintenanceArgs = {
   repoPath: string
   /** Common directory in the spelling the main process can open. */
   commonDir: string
-  wslDistro?: string
   signal: AbortSignal
   span: RefMaintenanceSpan
   canWrite: () => boolean
@@ -47,7 +46,6 @@ export async function maintainRepoPackIndex(
   }
   const gitOptions = {
     cwd: args.repoPath,
-    ...(args.wslDistro ? { wslDistro: args.wslDistro } : {}),
     admissionTier: 'background' as const,
     signal
   }
@@ -78,7 +76,7 @@ export async function maintainRepoPackIndex(
     if (!stamp) {
       return outcome('below_threshold')
     }
-    const key = `${args.wslDistro ? `wsl:${args.wslDistro}` : 'local'}::${args.commonDir}`
+    const key = `local::${args.commonDir}`
     const previous = indexedDirectories.get(key)
     if (
       previous?.stamp === stamp &&
@@ -111,7 +109,6 @@ export async function maintainRepoPackIndex(
       try {
         await gitExecFileAsync(['multi-pack-index', 'write'], {
           cwd: args.repoPath,
-          ...(args.wslDistro ? { wslDistro: args.wslDistro } : {}),
           admissionTier: 'background',
           timeout: PACK_INDEX_TIMEOUT_MS,
           admissionSignal: signal,

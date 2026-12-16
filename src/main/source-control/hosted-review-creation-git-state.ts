@@ -297,9 +297,7 @@ async function anyRecordIsUserDirt(
     return true
   }
   // Exclude configured real symlinks only; translate guest paths before lstat or Orca-owned WSL links look like user dirt.
-  const sharedLinks = await findExistingWorktreeSymlinkPaths(worktreePath, sharedLinkPaths, {
-    wslDistro: getHostedReviewLocalGitOptions(options).wslDistro
-  })
+  const sharedLinks = await findExistingWorktreeSymlinkPaths(worktreePath, sharedLinkPaths, {})
   return records.some((record) => record.xy !== '??' || !isAtOrInsideLink(record.path, sharedLinks))
 }
 

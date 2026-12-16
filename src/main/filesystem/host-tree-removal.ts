@@ -6,7 +6,6 @@ import { differentCheckoutAtPathError } from '../../shared/worktree/removal/remo
 import { join, win32 } from 'node:path'
 import { lstat, lstatBigInt, readUtf8File, readdir, rm, rmdir, unlink } from './asar-transparent-fs'
 import { isWindowsAbsolutePathLike } from '../../shared/file-access/cross-platform-path'
-import { isWslUncPath } from '../../shared/file-access/wsl-paths'
 import { removeTree } from '../../shared/file-write/windows-transient-lock-removal'
 import {
   describeRemovalFailure,
@@ -16,10 +15,7 @@ import {
 
 /** Convert a native host filesystem path to the Win32 long-path namespace. */
 export function toHostFilesystemPath(targetPath: string): string {
-  // WSL callers supply POSIX paths even on Windows; do not interpret them as drive-relative paths.
-  return process.platform === 'win32' &&
-    isWindowsAbsolutePathLike(targetPath) &&
-    !isWslUncPath(targetPath)
+  return process.platform === 'win32' && isWindowsAbsolutePathLike(targetPath)
     ? win32.toNamespacedPath(targetPath)
     : targetPath
 }

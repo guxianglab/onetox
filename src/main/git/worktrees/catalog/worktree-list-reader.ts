@@ -1,6 +1,5 @@
 import { annotateWorktreeLocksFromAdmin } from '../../../../shared/git/worktrees/git-worktree-admin'
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
-import { toWslExecutionSpace } from '../../../../shared/file-access/wsl-paths'
 import {
   hasUnsupportedRevParsePathFormatEcho,
   isUnsupportedRevParsePathFormatError,
@@ -44,7 +43,7 @@ export async function readRepoLocation(
 ): Promise<RepoLocation | undefined> {
   try {
     return await withLocalGitCapabilityCacheForExecution(
-      { cwd: repoPath, wslDistro: options.wslDistro, signal: options.signal },
+      { cwd: repoPath, signal: options.signal },
       (capabilities) =>
         capabilities.runWithFallback(
           'rev-parse-path-format',
@@ -85,7 +84,7 @@ export async function readRepoCommonDirFromGit(
   repoPath: string,
   options: GitWorktreeExecOptions = {}
 ): Promise<string | undefined> {
-  const resolveBasePath = toWslExecutionSpace(repoPath)
+  const resolveBasePath = repoPath
   const readCommonDir = (stdout: string): string | undefined => {
     const commonDir = stdout
       .split('\n')
@@ -95,7 +94,7 @@ export async function readRepoCommonDirFromGit(
   }
   try {
     return await withLocalGitCapabilityCacheForExecution(
-      { cwd: repoPath, wslDistro: options.wslDistro, signal: options.signal },
+      { cwd: repoPath, signal: options.signal },
       (capabilities) =>
         capabilities.runWithFallback(
           'rev-parse-path-format',
@@ -162,8 +161,7 @@ async function normalizeMainWorktreePath(
 ): Promise<GitWorktreeInfo[]> {
   const mainIndex = worktrees.findIndex((worktree) => worktree.isMainWorktree)
   const mainWorktree = worktrees[mainIndex]
-  // Compare WSL output and repo paths in the same execution space to avoid a needless rev-parse.
-  const comparablePath = toWslExecutionSpace(repoPath)
+  const comparablePath = repoPath
   if (!mainWorktree || areWorktreePathsEqual(mainWorktree.path, comparablePath)) {
     return worktrees
   }
@@ -197,7 +195,7 @@ export async function readWorktreeList(
     timeout: options.timeout ?? WORKTREE_LIST_TIMEOUT_MS
   }
   return withLocalGitCapabilityCacheForExecution(
-    { cwd: repoPath, wslDistro: options.wslDistro, signal: options.signal },
+    { cwd: repoPath, signal: options.signal },
     (capabilities) =>
       capabilities.runWithFallback(
         'worktree-list-z',

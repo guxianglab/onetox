@@ -33,22 +33,16 @@ function matchesWorktreeAddStderr(error: unknown, pattern: RegExp): boolean {
   return stderr !== null && pattern.test(stderr)
 }
 
-/** Drop signal/canStart/timeout so an abort cannot kill cleanup mid-way, e.g. a ref write mid-lock. */
-function detachedCleanupOptions(options: GitWorktreeExecOptions): GitWorktreeExecOptions {
-  return options.wslDistro ? { wslDistro: options.wslDistro } : {}
-}
-
 async function resolveExpectedBranchOid(
   repoPath: string,
   branchRef: string,
   effectiveBase: string | undefined,
-  effectiveBaseOid: string | undefined,
-  cleanupOptions: GitWorktreeExecOptions
+  effectiveBaseOid: string | undefined
 ): Promise<string | null> {
   if (effectiveBaseOid) {
     return effectiveBaseOid
   }
-  const execOptions = gitExecOptions(repoPath, cleanupOptions)
+  const execOptions = gitExecOptions(repoPath, {})
   const expectedStart = effectiveBase ?? 'HEAD'
   try {
     const { stdout } = await gitExecFileAsync(
@@ -86,10 +80,10 @@ async function deleteStrayCreatedBranch(
   repoPath: string,
   branch: string,
   effectiveBase: string | undefined,
-  effectiveBaseOid: string | undefined,
-  options: GitWorktreeExecOptions
+  effectiveBaseOid: string | undefined
 ): Promise<boolean> {
-  const cleanupOptions = detachedCleanupOptions(options)
+  // Drop signal/canStart/timeout so an abort cannot kill cleanup mid-way, e.g. a ref write mid-lock.
+  const cleanupOptions: GitWorktreeExecOptions = {}
   const execOptions = gitExecOptions(repoPath, cleanupOptions)
   const branchRef = `refs/heads/${branch}`
   try {
@@ -106,8 +100,7 @@ async function deleteStrayCreatedBranch(
     repoPath,
     branchRef,
     effectiveBase,
-    effectiveBaseOid,
-    cleanupOptions
+    effectiveBaseOid
   )
   if (!baseOid) {
     console.warn(
@@ -150,7 +143,7 @@ export async function runWorktreeAddWithMissingRegistrationRecovery(args: {
   const createsNewBranch =
     !options.checkoutExistingBranch && addArgs.includes('-b') && branch.length > 0
   const clearStrayBranch = (): Promise<boolean> =>
-    deleteStrayCreatedBranch(repoPath, branch, base?.effectiveBase, base?.effectiveBaseOid, options)
+    deleteStrayCreatedBranch(repoPath, branch, base?.effectiveBase, base?.effectiveBaseOid)
   /** Undo a `git worktree add -b` that failed halfway, e.g. a failing checkout filter or post-checkout hook. */
   const rollBackFailedAdd = async (error: unknown): Promise<void> => {
     // A refused `git branch` step, e.g. the branch already exists, exits 255 and created nothing.
@@ -169,7 +162,7 @@ export async function runWorktreeAddWithMissingRegistrationRecovery(args: {
         if (getErrorCode(error) === '128') {
           // No OID shortcut: the branch must also have the single "Created from <start>" reflog entry.
           const startPoint = base?.effectiveBaseOid ?? base?.effectiveBase
-          await deleteStrayCreatedBranch(repoPath, branch, startPoint, undefined, options)
+          await deleteStrayCreatedBranch(repoPath, branch, startPoint, undefined)
         }
         return
       }
@@ -177,7 +170,8 @@ export async function runWorktreeAddWithMissingRegistrationRecovery(args: {
       if (!options.pathProvenAbsent) {
         return
       }
-      const cleanupOptions = detachedCleanupOptions(options)
+      // Drop signal/canStart/timeout so an abort cannot kill cleanup mid-way, e.g. a ref write mid-lock.
+      const cleanupOptions: GitWorktreeExecOptions = {}
       const created = await findRegisteredWorktreeAtPath(repoPath, worktreePath, cleanupOptions)
       // `-b` refuses an existing branch, so a new checkout on this branch is the one this call just made.
       if (!created || normalizeLocalBranchRef(created.branch) !== branch) {

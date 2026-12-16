@@ -201,8 +201,6 @@ export class RuntimeRepositoryCloneController {
       cancellation?.signal.throwIfAborted()
       await gitExecFileAsync(['clone', '--', trimmedUrl, gitTargetPath], {
         cwd: trimmedDestination,
-        // This checkout has no project owner and must use the host's Git.
-        hostGit: true,
         admissionTier: 'interactive',
         env: promptGuardGitEnv(),
         allowTruncatedOutput: true,

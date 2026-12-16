@@ -1,5 +1,4 @@
 import { commandExecFileAsync } from '../../../main/git/command-runner/process-capture/command-exec-file'
-import { wslDistroForCommand } from '../../file-access/wsl-paths'
 
 const SSH_HOSTNAME_CACHE_TTL_MS = 60_000
 const SSH_HOSTNAME_FAILURE_CACHE_TTL_MS = 5_000
@@ -9,7 +8,6 @@ const SSH_G_TIMEOUT_MS = 5_000
 export type SshConfigResolutionContext = {
   repoPath: string
   connectionId?: string | null
-  wslDistro?: string
 }
 
 type SshHostnameCacheEntry = {
@@ -46,8 +44,7 @@ function sshRuntimeCacheKey(context: SshConfigResolutionContext): string {
   if (context.connectionId) {
     return `ssh:${context.connectionId}`
   }
-  const distro = context.wslDistro ?? wslDistroForCommand(context.repoPath)
-  return `local:${distro?.toLowerCase() ?? 'host'}`
+  return 'local:host'
 }
 
 function parseSshGHostname(stdout: string): string | null {
@@ -89,8 +86,7 @@ export async function resolveSshConfigHostname(
     try {
       const { stdout } = await commandExecFileAsync('ssh', ['-G', '--', host], {
         cwd: context.repoPath,
-        timeout: SSH_G_TIMEOUT_MS,
-        ...(context.wslDistro ? { wslDistro: context.wslDistro } : {})
+        timeout: SSH_G_TIMEOUT_MS
       })
       hostname = parseSshGHostname(stdout)
     } catch {

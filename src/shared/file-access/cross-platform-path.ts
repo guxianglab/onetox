@@ -1,5 +1,3 @@
-import { isWslUncPath } from './wsl-paths'
-
 const SLASH_CHAR_CODE = '/'.charCodeAt(0)
 
 export function isWindowsAbsolutePathLike(value: string): boolean {
@@ -42,9 +40,9 @@ export function msysDrivePathToWindows(path: string): string {
   return rest ? `${driveLetter}:\\${rest}` : `${driveLetter}:\\`
 }
 
-/** Use path syntax, never client OS: Windows drive/UNC roots fold case; WSL UNC and POSIX/macOS stay case-sensitive to avoid merging distinct SSH/WSL files. */
+/** Use path syntax, never client OS: Windows drive/UNC roots fold case; POSIX/macOS stay case-sensitive to avoid merging distinct SSH files. */
 export function isCaseInsensitiveRuntimeRoot(rootPath: string): boolean {
-  return isWindowsAbsolutePathLike(rootPath) && !isWslUncPath(rootPath)
+  return isWindowsAbsolutePathLike(rootPath)
 }
 
 export function normalizeRelativePath(path: string, rootPath?: string | null): string {

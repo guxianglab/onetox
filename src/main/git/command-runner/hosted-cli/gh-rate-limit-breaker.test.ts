@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 describe('gh-rate-limit-breaker account scope codec and isolation', () => {
-  it('round-trips native and WSL scopes while preserving login casing and LDAP @ logins', () => {
+  it('round-trips native scopes while preserving login casing and LDAP @ logins', () => {
     const cases = [
       {
         scope: ghRateLimitScopeKey('native', 'GitHub.com'),
@@ -21,15 +21,6 @@ describe('gh-rate-limit-breaker account scope codec and isolation', () => {
       {
         scope: ghRateLimitScopeKey('native', 'GitHub.com', 'AmethystLiang'),
         expected: { runtime: 'native', host: 'github.com', accountUser: 'AmethystLiang' }
-      },
-      {
-        scope: ghRateLimitScopeKey('wsl:ubuntu', 'GHE.Corp.Com:8443', 'Alice@Corp.Com'),
-        expected: {
-          runtime: 'wsl',
-          wslDistro: 'ubuntu',
-          host: 'ghe.corp.com:8443',
-          accountUser: 'Alice@Corp.Com'
-        }
       }
     ]
     for (const { scope, expected } of cases) {

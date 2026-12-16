@@ -1,7 +1,6 @@
 import { access } from 'node:fs/promises'
 import * as path from 'node:path'
 import { InFlightPromiseDedupe } from '../../../../shared/concurrency/in-flight-promise-dedupe'
-import { wslDistroForCommand } from '../../../../shared/file-access/wsl-paths'
 import { resolveWorktreeHostPath } from '../../../../shared/git/metadata/git-metadata-path'
 
 import {
@@ -179,9 +178,7 @@ export async function listSubmodulePaths(
     const cacheGeneration = submodulePathsCacheGeneration
     let paths: string[] = []
     let shouldCache = false
-    const routed = gitOptionsForWorktree(worktreePath, sharedOptions)
-    const usesWsl = Boolean(routed.wslDistro || wslDistroForCommand(worktreePath))
-    const hostWorktreePath = usesWsl ? null : resolveWorktreeHostPath(worktreePath, sharedOptions)
+    const hostWorktreePath = resolveWorktreeHostPath(worktreePath)
     let missingGitmodules = false
     // Never probe Win32 UNC/9P paths with host fs.access(): it can falsely report ENOENT, hang, or wake stopped WSL distros.
     if (hostWorktreePath && !WIN32_UNC_PATH_RE.test(hostWorktreePath)) {

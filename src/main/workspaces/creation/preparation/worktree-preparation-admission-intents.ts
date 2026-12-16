@@ -24,7 +24,7 @@ export function selectPreparationVictim(
       (entry) =>
         entry.repoPathKey === preparationPathKey(args.repoPath) &&
         entry.workspaceRootKey === preparationPathKey(args.workspaceRoot) &&
-        entry.wslDistro === (args.options.wslDistro ?? '')
+        entry.wslDistro === ''
     ) ?? byAge[0]
   )
 }
@@ -53,7 +53,7 @@ function joinPreparationAdmission(
     preparationPathKey(args.repoPath),
     preparationPathKey(args.workspaceRoot),
     args.canonicalBase,
-    args.options.wslDistro ?? ''
+    ''
   )
   const existing = intents.get(key)
   if (existing) {

@@ -55,8 +55,7 @@ export async function resolveExplicitReuseBranch(args: {
     const conflict = await getBranchConflictKind(
       args.repo.path,
       branchName,
-      args.remoteTrackingBase.ref,
-      args.localWorktreeGitOptions
+      args.remoteTrackingBase.ref
     )
     if (conflict) {
       throw new WorktreeCreateCollisionError(

@@ -35,8 +35,6 @@ async function getGitPath(cwd: string, relativePath: string): Promise<string> {
     () =>
       gitExecFileAsync(['rev-parse', '--git-path', relativePath], {
         cwd,
-        // Preserve the native fallback even for a Windows-drive WSL-runtime project.
-        hostGit: true,
         timeout: 15_000
       })
   )

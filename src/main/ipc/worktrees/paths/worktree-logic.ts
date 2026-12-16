@@ -6,7 +6,6 @@ import {
   isWindowsAbsolutePathLike,
   resolveRuntimePath
 } from '../../../../shared/file-access/cross-platform-path'
-import { resolveWslRepoWorktreeBasePath } from '../../../../shared/file-access/wsl-paths'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
 
 type WorktreeBasePathRepo = Pick<Repo, 'path' | 'worktreeBasePath'>
@@ -180,7 +179,7 @@ function getEffectiveWorktreeBasePath(
   if (basePath === undefined) {
     return settings.workspaceDir
   }
-  return resolveWslRepoWorktreeBasePath(repo.path, basePath)
+  return basePath
 }
 
 function getRepoWorktreeBasePath(repo: Pick<Repo, 'worktreeBasePath'>): string | undefined {

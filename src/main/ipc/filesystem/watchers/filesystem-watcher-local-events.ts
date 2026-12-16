@@ -13,7 +13,7 @@ import {
 // Filter high-churn events at source; Explorer display filters only hide rows.
 import { buildParcelWatcherIgnoreOptions } from './filesystem-watcher-ignore'
 import { WATCHER_IGNORE_DIRS } from '../../../../shared/file-watch/watcher-ignore-dirs'
-import type { WatchedRoot } from './filesystem-watcher-wsl'
+import type { WatchedRoot } from './watched-root'
 import {
   setSharedWatcherDeliveryStallListener,
   subscribeViaWatcherProcess

@@ -91,14 +91,14 @@ export async function getProjectRefForRemoteWithSignature(
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<ProjectRef | null> {
   // Authenticated host inventory participates in cache identity so new logins invalidate old misses.
-  const runtimeKey = connectionId ?? `local:${localGitOptions.wslDistro ?? 'host'}`
+  const runtimeKey = connectionId ?? 'local:host'
   const cacheKey = `${runtimeKey}\0${repoPath}\0${remoteName}\0${knownHosts.join(',')}`
   const configSignature = await initialSignature
   const cached = projectRefCache.get(cacheKey)
   if (cached) {
     if (
       cached.expiresAt > Date.now() &&
-      (configSignature !== undefined || (!connectionId && !localGitOptions.wslDistro)) &&
+      (configSignature !== undefined || !connectionId) &&
       cached.configSignature === configSignature
     ) {
       return cached.value
@@ -141,7 +141,6 @@ async function resolveProjectRefForRemote(
       {
         repoPath,
         connectionId,
-        ...(localGitOptions.wslDistro ? { wslDistro: localGitOptions.wslDistro } : {}),
         ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {})
       },
       remoteName,
@@ -223,12 +222,11 @@ export function glabRepoExecOptions(
   repoPath: string,
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {}
-): { cwd?: string; wslDistro?: string; admissionTier?: GitAdmissionTier } {
+): { cwd?: string; admissionTier?: GitAdmissionTier } {
   return connectionId
     ? {}
     : {
         cwd: repoPath,
-        ...(localGitOptions.wslDistro ? { wslDistro: localGitOptions.wslDistro } : {}),
         ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {})
       }
 }

@@ -16,8 +16,7 @@ import {
 import {
   getTerminalFileContext,
   mapTerminalFilePath,
-  shouldOpenTerminalFileWithSystemDefault,
-  terminalLinkWslDistro
+  shouldOpenTerminalFileWithSystemDefault
 } from '../../host-files/terminal-file-path-mapping'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -51,11 +50,7 @@ export function openDetectedFilePath(
   const { runtimeEnvironmentId } = deps
   const openWithSystemDefault = deps.openWithSystemDefault === true || deps.downloadOnly === true
   let { worktreeId, worktreePath } = deps
-  let mappedFilePath = mapTerminalFilePath(
-    filePath,
-    worktreePath,
-    terminalLinkWslDistro(deps.wslDistro, runtimeEnvironmentId)
-  )
+  let mappedFilePath = mapTerminalFilePath(filePath, worktreePath)
   const isCurrentRequest = reserveDetectedFilePathOpenTurn()
   const explicitGroupRequest =
     deps.openInSourceGroup === true || deps.openInSourceGroupSurface !== undefined

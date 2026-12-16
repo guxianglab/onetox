@@ -1,4 +1,3 @@
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { extractUncShareHost, isSameUncHost } from '../../../shared/file-access/unc-host'
 import { escapeLiteralPercent } from '../../../shared/file-links/file-uri-path'
 import { hasNulCharacter } from '../../../shared/terminal/output/osc7-path-text'
@@ -75,19 +74,14 @@ export function parseFileUriPathParts(
       if (/^\\\\[?.]\\/.test(uncCandidate.replace(/\//g, '\\'))) {
         return null
       }
-      if (parseWslUncPath(uncCandidate) !== null) {
-        return { path: uncCandidate, hostname }
-      }
       const uncHost = extractUncShareHost(uncCandidate)
       return uncHost && isSameUncHost(uncHost, options.uncHost)
         ? { path: uncCandidate, hostname: uncHost.toLowerCase() }
         : null
     }
-    // Local and remote-POSIX authorities keep POSIX paths; nonlocal Windows authorities require WSL or the launch SMB host.
+    // Local and remote-POSIX authorities keep POSIX paths; nonlocal Windows authorities require the launch SMB host.
     if (hostname && hostname !== 'localhost' && !options.remotePosixAuthority) {
-      const isAllowedUnc =
-        parseWslUncPath(`\\\\${url.hostname}\\x`) !== null ||
-        isSameUncHost(url.hostname, options.uncHost)
+      const isAllowedUnc = isSameUncHost(url.hostname, options.uncHost)
       if (!isAllowedUnc) {
         return null
       }

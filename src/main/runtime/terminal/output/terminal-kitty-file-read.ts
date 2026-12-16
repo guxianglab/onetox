@@ -2,7 +2,6 @@ import { constants } from 'node:fs'
 import { lstat, open, realpath } from 'node:fs/promises'
 import { isAbsolute, win32 } from 'node:path'
 import { isDescendantOrEqual } from '../../../filesystem/local-file-io/filesystem-path-containment'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { readNodeFileHandleWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
 import {
   TERMINAL_KITTY_FILE_MAX_BYTES,
@@ -61,18 +60,6 @@ export async function readTerminalKittyFile(
 }
 
 function kittyFileInsideRoot(root: string, path: string): boolean {
-  // UNC roots (including \\wsl.localhost shares) contain only paths under the same share.
-  const rootWsl = process.platform === 'win32' ? parseWslUncPath(root) : null
-  const pathWsl = process.platform === 'win32' ? parseWslUncPath(path) : null
-  if (rootWsl || pathWsl) {
-    return Boolean(
-      rootWsl &&
-      pathWsl &&
-      rootWsl.distro.toLowerCase() === pathWsl.distro.toLowerCase() &&
-      (pathWsl.linuxPath === rootWsl.linuxPath ||
-        pathWsl.linuxPath.startsWith(`${rootWsl.linuxPath.replace(/\/$/, '')}/`))
-    )
-  }
   return isDescendantOrEqual(path, root)
 }
 

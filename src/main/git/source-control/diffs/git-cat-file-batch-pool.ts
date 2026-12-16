@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
-import { gitReadOptionsForWorktree } from '../../command-runner/git-runtime-options'
+import { gitOptionsForWorktree } from '../../command-runner/git-runtime-options'
 import { offlineGitEnv } from '../../command-runner/git-environment/git-process-env'
 import { resolveGitCommand } from '../../command-runner/host-routing/git-command-resolution'
 import { prepareWindowsHostGitEnvironment } from '../../command-runner/host-routing/windows-host-git-environment'
@@ -145,7 +145,7 @@ export async function tryReadGitBlobFromBatchPool(params: {
   const termGenBefore = terminationGeneration
 
   try {
-    const routed = gitReadOptionsForWorktree(worktreePath, options)
+    const routed = gitOptionsForWorktree(worktreePath, options)
     // Disable fsmonitor so workers running from tmpdir() never attach watchman/fsmonitor--daemon to the OS temp dir.
     const rawBaseArgs = ['--no-optional-locks', '-c', 'core.fsmonitor=false', 'cat-file', '--batch']
     const offlineRoute = () => ({ ...routed, env: offlineGitEnv() })

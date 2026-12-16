@@ -57,9 +57,6 @@ export abstract class OrcaRuntimeWithFileCommands extends OrcaRuntimeWithPreserv
     worktree: ResolvedWorktree
     repo?: Repo
     executionHostId: ExecutionHostId
-    localGitOptions?: {
-      wslDistro?: string
-    }
   }>
   protected abstract resolveHostedReviewTarget(args: {
     repoSelector: string

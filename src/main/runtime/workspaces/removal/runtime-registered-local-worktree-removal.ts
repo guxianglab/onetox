@@ -117,7 +117,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
       console.warn(`[hooks] ${warning}`)
       archiveHookSkipped = { reason: 'skipped' }
     } else if (
-      (await nativeWindowsMarkerMissing(canonicalPath, localOptions)) ||
+      (await nativeWindowsMarkerMissing(canonicalPath)) ||
       (await isCheckoutMarkerAbsentForArchiveHook(canonicalPath, localOptions))
     ) {
       archiveHookSkipped = { reason: 'checkout-missing' }

@@ -30,12 +30,11 @@ export async function getForgeProviderForRepository(
 }
 
 function isOriginKnownMissing(context: ForgeProviderRepositoryContext): Promise<boolean> {
-  const { wslDistro } = getHostedReviewLocalGitOptions(context)
   return isRemoteListedAbsent(
     context.repoPath,
     'origin',
     hostedReviewSshConnectionId(context.executionHostId),
-    wslDistro ? { wslDistro } : {}
+    getHostedReviewLocalGitOptions(context)
   )
 }
 

@@ -21,7 +21,7 @@ const WORKTREE_NEUTRAL_SUBCOMMANDS = new Set([
   'update-ref'
 ])
 
-const pending = new Set<{ path: string; gitDir?: string; wslDistro?: string }>()
+const pending = new Set<{ path: string; gitDir?: string }>()
 
 export function trackGitWorktreeMutation(
   args: readonly string[],
@@ -34,7 +34,7 @@ export function trackGitWorktreeMutation(
     return () => {}
   }
   const command = resolveGitFetchHeadCommand(args, options.cwd)
-  const entry = { path: command.cwd, gitDir: command.gitDir, wslDistro: options.wslDistro }
+  const entry = { path: command.cwd, gitDir: command.gitDir }
   pending.add(entry)
   return () => pending.delete(entry)
 }
@@ -44,12 +44,12 @@ export async function isGitWorktreeMutationInFlight(
   worktreePath: string,
   options: GitRuntimeOptions
 ): Promise<boolean> {
-  const candidates = [...pending].filter((entry) => entry.wslDistro === options.wslDistro)
+  const candidates = [...pending]
   if (candidates.length === 0) {
     return false
   }
   const canonical = async (value: string): Promise<string> => {
-    const hostPath = resolveWorktreeHostPath(value, options) ?? value
+    const hostPath = resolveWorktreeHostPath(value) ?? value
     return normalizeRuntimePathForComparison(
       await realpath(hostPath).catch(() => resolve(hostPath))
     )

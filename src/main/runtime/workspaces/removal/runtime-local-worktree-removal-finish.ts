@@ -64,7 +64,7 @@ async function runFinishRuntimeLocalWorktreeRemoval(
 ): Promise<{ result: RemoveWorktreeResult; notifyRemoved: boolean }> {
   const { repo, localOptions } = args
   const canonicalPath = refreshed.path
-  const native = usesNativeWindowsRemoval(canonicalPath, localOptions)
+  const native = usesNativeWindowsRemoval()
   const hasInlineGuard =
     markerOptions.expectedMarker !== undefined || markerOptions.forbidAnyMarker === true
   let removalResult: RemoveWorktreeResult | undefined

@@ -6,7 +6,6 @@ import {
   type ExecutionHostId
 } from '../../shared/execution-host/execution-host'
 import type { WorktreeMeta } from '../../shared/worktree/meta-types'
-import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import type { ScopedWorktreeReads } from '../runtime/workspaces/catalog/scoped-worktree-row-resolution'
 import type { ExternalConversationLinkStore } from '../external-conversations/external-conversation-links'
 import type { BotWorkWorkspace } from './bot-work-types'
@@ -64,17 +63,14 @@ function existsOnce(
   return pending
 }
 
-/** Only this machine's own disk proves a deletion, with the repository still there: an SSH host,
- *  a stopped WSL distro or an unmounted drive proves nothing. */
+/** Only this machine's own disk proves a deletion, with the repository still there: an SSH host
+ *  or an unmounted drive proves nothing. */
 export async function isLocalWorkspaceGone(
   repo: BotWorkRepo,
   parsed: { worktreePath: string },
   exists: Map<string, Promise<boolean>>
 ): Promise<boolean> {
-  if (
-    getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID ||
-    parseWslUncPath(parsed.worktreePath)
-  ) {
+  if (getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID) {
     return false
   }
   if (

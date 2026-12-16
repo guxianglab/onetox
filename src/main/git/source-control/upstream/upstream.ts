@@ -26,9 +26,9 @@ import {
 import { resolveGitCommonDir, resolveGitDir } from '../resolve-git-dir'
 import { nativeAndWslGitUpstreamStatusReadOwner } from './git-upstream-status-read-owner'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
+import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 
 type GitExecOptions = {
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
 }
 
@@ -41,10 +41,9 @@ export function invalidateGitUpstreamStatusReads(): void {
 function gitExecOptions(
   cwd: string,
   options: GitExecOptions = {}
-): { cwd: string; wslDistro?: string; admissionTier?: GitAdmissionTier } {
+): { cwd: string; admissionTier?: GitAdmissionTier } {
   return {
     cwd,
-    ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
     ...(options.admissionTier ? { admissionTier: options.admissionTier } : {})
   }
 }
@@ -64,7 +63,7 @@ const COMMIT_OID_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
 
 async function readDivergedProbeScope(
   worktreePath: string,
-  options: { wslDistro?: string }
+  options: GitRuntimeOptions
 ): Promise<string | null> {
   if (process.env.GIT_ATTR_SOURCE) {
     return null
@@ -76,7 +75,7 @@ async function readDivergedProbeScope(
     if (pairScope === null) {
       return null
     }
-    const hostWorktreePath = resolveWorktreeHostPath(worktreePath, options)
+    const hostWorktreePath = resolveWorktreeHostPath(worktreePath)
     if (!hostWorktreePath) {
       return null
     }
@@ -93,7 +92,6 @@ async function readDivergedProbeScope(
     }
     const value = JSON.stringify([
       epoch,
-      options.wslDistro ?? null,
       worktreePath,
       pairScope,
       ...components.map((component) => component.text)
@@ -107,7 +105,7 @@ async function readDivergedProbeScope(
 
 async function readDivergedProbeScopeBounded(
   worktreePath: string,
-  options: { wslDistro?: string }
+  options: GitRuntimeOptions
 ): Promise<string | null> {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
@@ -175,9 +173,8 @@ async function probeDivergedUpstream(
   options: GitExecOptions = {}
 ): Promise<DivergedUpstreamProbe> {
   try {
-    const scopeOptions = options.wslDistro ? { wslDistro: options.wslDistro } : {}
     const readScope = (): Promise<string | null> =>
-      readDivergedProbeScopeBounded(worktreePath, scopeOptions)
+      readDivergedProbeScopeBounded(worktreePath, options)
     const scope = await readScope()
     const tips =
       scope === null ? null : await readDivergedTipOids(worktreePath, upstreamName, options)
@@ -249,11 +246,8 @@ export function getUpstreamStatus(
   pushTarget?: GitPushTarget,
   options: GitExecOptions = {}
 ): Promise<GitUpstreamStatus> {
-  const executionIdentity = options.wslDistro
-    ? ({ kind: 'wsl', distro: options.wslDistro } as const)
-    : ({ kind: 'native' } as const)
   return nativeAndWslGitUpstreamStatusReadOwner.read(
-    executionIdentity,
+    { kind: 'native' } as const,
     worktreePath,
     pushTarget,
     () => readUpstreamStatus(worktreePath, pushTarget, options)

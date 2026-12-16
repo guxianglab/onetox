@@ -42,11 +42,8 @@ export function isGitFileWorktreePath(worktreePath: string): boolean {
 /** Capture host marker presence and root `dev:ino` right before `git worktree remove`. */
 export async function captureHostPreGitRemoveState(
   targetPath: string,
-  options: GitWorktreeExecOptions = {}
+  _options: GitWorktreeExecOptions = {}
 ): Promise<{ hadMarker: boolean; expectedRoot?: string }> {
-  if (options.wslDistro) {
-    return { hadMarker: false }
-  }
   const [hadMarker, expectedRoot] = await Promise.all([
     lstat(join(targetPath, '.git')).then(
       () => true,
@@ -98,9 +95,6 @@ export async function tryRemoveEmptyHostDirectory(
   options: GitWorktreeExecOptions = {}
 ): Promise<EmptyHostDirectoryRemovalResult> {
   throwIfSignalAborted(options.signal)
-  if (options.wslDistro) {
-    return 'skipped'
-  }
   let entry
   try {
     entry = await waitForPromiseWithSignal(lstat(worktreePath), options.signal)

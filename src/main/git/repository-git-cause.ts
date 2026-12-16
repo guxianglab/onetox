@@ -25,7 +25,7 @@ export type GitOperationCause = {
 /** Runs the command; the cause stays part of the call sites' contract. */
 export function withRepositoryGitCause<T>(
   _repoPath: string,
-  _options: { wslDistro?: string },
+  _options: unknown,
   _cause: GitOperationCause,
   run: () => Promise<T>
 ): Promise<T> {

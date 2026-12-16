@@ -11,7 +11,6 @@ import {
 } from './gh-rate-limit-breaker'
 import { extractExecError, parseRetryAfterMs } from '../process-capture/exec-error'
 import { execFileCaptureToTermination } from '../process-capture/exec-file-capture'
-import { withBridgeCliDistroSlot } from './bridge-cli-distro-gate'
 import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
 import { logHostedCliDeadlineKill } from './hosted-cli-deadline-log'
 import type { GitExecOptions } from '../git-exec-options'
@@ -39,12 +38,10 @@ export type ResolvedCommand = {
   cwd?: string
 }
 
-// cwd is optional; wslDistro routes global calls when Windows has no host gh binary.
 // Retry only idempotent calls: a failed response can follow a completed write.
 export type GhExecOptions = Omit<GitExecOptions, 'cwd' | 'stdin'> & {
   stdin?: string | Uint8Array
   cwd?: string
-  wslDistro?: string
   idempotent?: boolean
   // Pin API/repo shorthand to its host, including GHES, and scope rate-limit state there.
   host?: string
@@ -170,25 +167,20 @@ export async function ghExecFileWithScopeAsync(
       if (availability) {
         await availability
       }
-      const { stdout, stderr } = await withBridgeCliDistroSlot(
-        { binary: command.binary, wsl: null },
-        { signal: options.signal, timeoutMs, urgent: !idempotent },
-        (remainingMs) =>
-          // gh may be a shim chain; terminate the whole tree so descendants cannot outlive the deadline.
-          execFileCaptureToTermination(command.binary, command.args, {
-            cwd: command.cwd,
-            encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
-            maxBuffer: options.maxBuffer,
-            timeout: remainingMs,
-            env: nonInteractiveGhEnv(withConfiguredProxyEnv(boundEnv ?? options.env)),
-            signal: options.signal,
-            stdin: options.stdin,
-            // gh holds no mutation fence, so a lost worker ends its lifetime as a termination does.
-            onChildTerminated: lifetime?.capture(),
-            workerLossEndsLifetime: true,
-            onDeadlineKill: () => logHostedCliDeadlineKill('gh', command.binary, args, timeoutMs)
-          })
-      )
+      const { stdout, stderr } = await execFileCaptureToTermination(command.binary, command.args, {
+        cwd: command.cwd,
+        encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
+        maxBuffer: options.maxBuffer,
+        timeout: timeoutMs,
+        env: nonInteractiveGhEnv(withConfiguredProxyEnv(boundEnv ?? options.env)),
+        signal: options.signal,
+        stdin: options.stdin,
+        // gh holds no mutation fence, so a lost worker ends its lifetime as a termination does.
+        onChildTerminated: lifetime?.capture(),
+        workerLossEndsLifetime: true,
+        // gh may be a shim chain; terminate the whole tree so descendants cannot outlive the deadline.
+        onDeadlineKill: () => logHostedCliDeadlineKill('gh', command.binary, args, timeoutMs)
+      })
       if (lifetime) {
         await lifetime.waitPending(options.signal)
       }

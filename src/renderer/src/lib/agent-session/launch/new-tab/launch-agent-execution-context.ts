@@ -69,7 +69,7 @@ export function resolveAgentLaunchExecutionContext(
   return {
     worktreeSshConnectionId,
     resolvedLaunchPlatform: launchHost.platform,
-    isRemote: launchHostIsRemote(launchHost.hostKind, workspacePath),
+    isRemote: launchHostIsRemote(launchHost.hostKind),
     queuedShell: resolveExecutionHostAgentStartupShell(
       launchHost,
       store.settings?.terminalWindowsShell

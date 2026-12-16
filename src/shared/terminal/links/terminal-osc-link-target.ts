@@ -1,5 +1,4 @@
 import { isWindowsAbsolutePathLike } from '../../file-access/cross-platform-path'
-import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { extractUncShareHost, isSameUncHost } from '../../file-access/unc-host'
 import {
   resolveTerminalFileUrlTarget,
@@ -17,7 +16,7 @@ export type TerminalOscLinkTargetOptions = {
   /** URL parsing reads a drive letter as a scheme, so Windows hosts try the path reading first. */
   windowsPathsFirst: boolean
   allowUncHost: boolean
-  /** Permit only this specific non-WSL UNC server (the workspace's own SMB host). */
+  /** Permit only this specific UNC server (the workspace's own SMB host). */
   allowedUncHost?: string | null
   /** This machine's hostname, passed only for terminals whose files live on this machine. */
   localHostname?: string | null
@@ -33,8 +32,8 @@ export function classifyTerminalOscLinkTarget(
     if (rawText.includes('://')) {
       return null
     }
-    // Raw UNC paths in OSC 8 must respect the same external-host gate as file:// URLs; WSL stays allowed.
-    if (/^[\\/]{2}/.test(rawText) && parseWslUncPath(rawText) === null) {
+    // Raw UNC paths in OSC 8 must respect the same external-host gate as file:// URLs.
+    if (/^[\\/]{2}/.test(rawText)) {
       const targetHost = extractUncShareHost(rawText)
       const permitted =
         options.allowUncHost ||

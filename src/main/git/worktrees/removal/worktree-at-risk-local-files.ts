@@ -142,9 +142,7 @@ async function listIgnoredPaths(
   try {
     const result = await gitStreamStdout(LIST_IGNORED_ARGS, {
       cwd: worktreePath,
-      wslDistro: options.wslDistro,
       admissionTier: options.admissionTier ?? 'background',
-      preferWslDirectGit: true,
       env: gitOptionalLocksDisabledEnv(),
       ...(options.signal ? { signal: options.signal } : {}),
       timeoutMs,

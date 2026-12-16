@@ -70,8 +70,7 @@ async function resolveGitLabMrBaseInRepo(
     try {
       discoveryRemote = await resolveRuntimeGitLabIssueSourceRemote(
         repo.path,
-        repo.issueSourcePreference,
-        localWorktreeGitOptions
+        repo.issueSourcePreference
       )
     } catch (error) {
       return { error: error instanceof Error ? error.message : 'Could not resolve git remote.' }
@@ -109,11 +108,7 @@ async function resolveGitLabMrBaseInRepo(
   }
   let remote: string
   try {
-    remote = await resolveRuntimeGitLabIssueSourceRemote(
-      repo.path,
-      repo.issueSourcePreference,
-      localWorktreeGitOptions
-    )
+    remote = await resolveRuntimeGitLabIssueSourceRemote(repo.path, repo.issueSourcePreference)
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Could not resolve git remote.' }
   }

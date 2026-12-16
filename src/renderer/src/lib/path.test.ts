@@ -42,13 +42,6 @@ it('treats a backslash as a name character only in absolute POSIX paths', () => 
 })
 
 describe('joinGitFilePath', () => {
-  it('names a file under a WSL worktree the way the share lists it', () => {
-    const root = String.raw`\\wsl.localhost\Ubuntu\home\u\repo`
-    expect(joinGitFilePath(root, 'docs/What is this?.md')).toBe(
-      `${root}\\docs\\What is this\uF03F.md`
-    )
-  })
-
   it.each([
     ['C:\\Users\\u\\repo', 'docs/what?.md'],
     [String.raw`\\server\share\repo`, 'docs/what?.md'],
@@ -59,16 +52,6 @@ describe('joinGitFilePath', () => {
 })
 
 describe('joinHostRelativeFilePath', () => {
-  const wslRoot = String.raw`\\wsl.localhost\Ubuntu\home\u\repo`
-
-  it.each([
-    ['sub\\new?.md', `${wslRoot}\\sub\\new\uF03F.md`],
-    ['sub/new?.md', `${wslRoot}\\sub\\new\uF03F.md`],
-    ['sub\\deeper\\new.md', `${wslRoot}\\sub\\deeper\\new.md`]
-  ])('joins %s under a WSL worktree', (relativePath, joined) => {
-    expect(joinHostRelativeFilePath(wslRoot, relativePath)).toBe(joined)
-  })
-
   it.each([
     ['C:\\Users\\u\\repo', 'sub\\new.md'],
     ['/home/u/repo', 'sub\\new.md']

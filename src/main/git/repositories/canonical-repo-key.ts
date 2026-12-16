@@ -1,6 +1,5 @@
 import type { LocalGitExecOptions } from '../refs/resolution/repo-default-base-ref'
 import type { GitExecOptions } from '../command-runner/git-exec-options'
-import { parseWslUncPath, toWslExecutionSpace } from '../../../shared/file-access/wsl-paths'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
 import { resolveRevParsePath } from '../worktrees/catalog/worktree-path-comparison'
 
@@ -19,7 +18,7 @@ export function readGitCommonDir(stdout: string, repoPath: string): string | und
     .split('\n')
     .map((line) => (line.endsWith('\r') ? line.slice(0, -1) : line))
     .findLast((line) => line.length > 0 && !line.startsWith('-'))
-  return commonDir ? resolveRevParsePath(toWslExecutionSpace(repoPath), commonDir) : undefined
+  return commonDir ? resolveRevParsePath(repoPath, commonDir) : undefined
 }
 
 function remember(cacheKey: string, value: CachedRepoKey): string {
@@ -36,12 +35,8 @@ function remember(cacheKey: string, value: CachedRepoKey): string {
 }
 
 /** A missing answer or caller-path fallback is not a verified shared repository identity. */
-export function peekGitCommonDir(
-  repoPath: string,
-  options: Pick<CanonicalRepoKeyOptions, 'wslDistro'> = {}
-): string | undefined {
-  const runtimeKey = options.wslDistro ? `wsl:${options.wslDistro}` : 'local'
-  return cache.get(`${runtimeKey}::${repoPath}`)?.commonDir
+export function peekGitCommonDir(repoPath: string): string | undefined {
+  return cache.get(`local::${repoPath}`)?.commonDir
 }
 
 /** `${runtimeKey}::${gitCommonDir}`, falling back to the caller's path. */
@@ -49,8 +44,7 @@ export async function getCanonicalRepoKey(
   repoPath: string,
   options: CanonicalRepoKeyOptions = {}
 ): Promise<string> {
-  const runtimeKey = options.wslDistro ? `wsl:${options.wslDistro}` : 'local'
-  const cacheKey = `${runtimeKey}::${repoPath}`
+  const cacheKey = `local::${repoPath}`
   const cached = cache.get(cacheKey)
   if (cached !== undefined) {
     return remember(cacheKey, cached)
@@ -63,9 +57,9 @@ export async function getCanonicalRepoKey(
     const commonDir = readGitCommonDir(stdout, repoPath)
     if (commonDir) {
       return remember(cacheKey, {
-        key: `${runtimeKey}::${commonDir}`,
+        key: `local::${commonDir}`,
         // Drive-path routing may change Git hosts; only unambiguous namespaces prove provenance.
-        ...(process.platform !== 'win32' || parseWslUncPath(repoPath) ? { commonDir } : {})
+        ...(process.platform !== 'win32' ? { commonDir } : {})
       })
     }
   } catch (error) {

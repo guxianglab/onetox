@@ -4,7 +4,6 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { isFloatingWorkspaceId } from '../../../../shared/workspace/identity/floating-workspace-worktree'
 import { WORKSPACE_CLEANUP_RULE_GRACE_MS } from '../../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
@@ -44,7 +43,7 @@ export function classifyNativeChatForSweep(
   let path: string | undefined
   if (location.workspaceKind === 'git-worktree') {
     const worktreePath = splitWorktreeId(location.workspaceId)?.worktreePath
-    if (worktreePath && !parseWslUncPath(worktreePath)) {
+    if (worktreePath) {
       path = worktreePath
     }
   } else if (location.workspaceKind === 'folder' && !isFloatingWorkspaceId(location.workspaceId)) {

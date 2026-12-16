@@ -12,13 +12,10 @@ export async function initializeCreatedGitRepo(
 ): Promise<RepoCreateFailure | null> {
   let step: 'init' | 'commit' = 'init'
   try {
-    // Host Git on purpose: the new repo has no project yet, even inside one.
-    await gitExecFileAsync(['init'], { cwd: targetPath, hostGit: true })
+    await gitExecFileAsync(['init'], { cwd: targetPath })
     step = 'commit'
     await gitExecFileAsync(['commit', '--allow-empty', '-m', 'Initial commit'], {
-      cwd: targetPath,
-      // Host Git on purpose: the new repo has no project yet, even inside one.
-      hostGit: true
+      cwd: targetPath
     })
     return null
   } catch (error) {

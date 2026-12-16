@@ -1,5 +1,5 @@
 import type { WebContents } from 'electron'
-import type { WatchedRoot } from './filesystem-watcher-wsl'
+import type { WatchedRoot } from './watched-root'
 
 export type LocalWatcherInstallToken = {
   cancelled: boolean

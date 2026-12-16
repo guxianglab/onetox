@@ -112,10 +112,10 @@ async function lookupTrackedUpstreamSnapshot(
   includeReviewSources: boolean,
   force: boolean
 ): Promise<TrackedUpstreamSnapshotProbeResult> {
-  const route = getTrackedUpstreamRoute(repoPath, connectionId, localGitOptions)
+  const route = getTrackedUpstreamRoute(repoPath, connectionId)
   const { cacheKey } = route
   const routeIsCurrent = () =>
-    getTrackedUpstreamRoute(repoPath, connectionId, localGitOptions).runsIn === route.runsIn
+    getTrackedUpstreamRoute(repoPath, connectionId).runsIn === route.runsIn
   const serves = (
     value: Pick<
       TrackedUpstreamSnapshotProbeResult,

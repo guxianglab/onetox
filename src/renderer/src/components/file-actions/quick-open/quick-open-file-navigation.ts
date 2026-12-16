@@ -10,7 +10,6 @@ import { isMissingRuntimePathError } from '@/runtime/files/metadata/runtime-file
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import type { RuntimeTerminalPathResolution } from '../../../../../shared/terminal/runtime-terminal-file-path'
-import { resolveWslRepoWorktreeBasePath } from '../../../../../shared/file-access/wsl-paths'
 import {
   isQuickOpenAbsolutePath,
   type QuickOpenQueryTarget
@@ -43,14 +42,8 @@ export async function openQuickOpenFile(
   assertCurrent()
   const route = guard.route
   const target = route.target
-  const resolvePastedPath = (path: string): string =>
-    target.kind !== 'environment' &&
-    !route.connectionId &&
-    window.api.platform?.get().platform === 'win32'
-      ? resolveWslRepoWorktreeBasePath(root, path)
-      : path
   const isAbsolute = isQuickOpenAbsolutePath(selectedPath)
-  let filePath = isAbsolute ? resolvePastedPath(selectedPath) : joinPath(root, selectedPath)
+  let filePath = isAbsolute ? selectedPath : joinPath(root, selectedPath)
   let relativePath = getRelativePathInsideRoot(filePath, root) ?? filePath
   const context = { ...route, worktreeId, worktreePath: root }
   const literalQuery = rawQuery?.trim().replace(/\\/g, '/')
@@ -66,7 +59,7 @@ export async function openQuickOpenFile(
   )
   if (isAbsolute && rawQuery && rawQuery.trim() !== selectedPath && target.kind !== 'environment') {
     try {
-      const literalPath = resolvePastedPath(rawQuery.trim())
+      const literalPath = rawQuery.trim()
       const literalStats = await statUserOpenedPath(context, literalPath)
       assertCurrent()
       if (literalStats.isDirectory) {

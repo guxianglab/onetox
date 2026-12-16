@@ -242,10 +242,7 @@ export async function forceDeleteLocalBranch(
       const restoreArgs = ['update-ref', '--no-deref', `refs/heads/${branchName}`, expectedHead, '']
       // Omit caller abort signal so a mid-flight cancellation cannot strand the deleted ref.
       await (options.signal
-        ? gitExecFileAsync(
-            restoreArgs,
-            gitExecOptions(repoPath, options.wslDistro ? { wslDistro: options.wslDistro } : {})
-          )
+        ? gitExecFileAsync(restoreArgs, gitExecOptions(repoPath))
         : runGit(restoreArgs, repoPath))
     } catch (restoreError) {
       console.warn(

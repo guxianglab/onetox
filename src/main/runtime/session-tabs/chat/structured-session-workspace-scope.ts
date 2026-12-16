@@ -7,12 +7,10 @@ import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
   isFloatingWorkspaceId,
   isFloatingWorkspaceSelector
 } from '../../../../shared/workspace/identity/floating-workspace-worktree'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { composeWorktreeId, splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import { resolveWorktreeHostRouting } from '../../workspaces/catalog/worktree-launch-host-repo'
@@ -135,22 +133,10 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithStr
     workspacePath: string
     folderWorkspace: boolean
   }): AgentSessionExecutionLocation {
-    const { repo, folderWorkspace } = place
-    // WSL routing describes *this* machine; no remote or runtime host may inherit
-    // it. Both branches key on executionHostId: the target no longer carries a
-    // connectionId, which used to spell remote, unresolved and local alike.
-    const isLocalHost = place.executionHostId === LOCAL_EXECUTION_HOST_ID
-    const configuredWslDistro =
-      repo && isLocalHost
-        ? (getLocalProjectWorktreeGitOptions(this.requireStore(), repo).wslDistro ?? null)
-        : null
-    // Folder workspaces have no repo Git options, so a WSL UNC path is the only
-    // durable signal that native Windows structured Codex cannot safely use it.
-    const wslDistro =
-      configuredWslDistro ??
-      (folderWorkspace && isLocalHost
-        ? (parseWslUncPath(place.workspacePath)?.distro ?? null)
-        : null)
+    const { folderWorkspace } = place
+    // WSL routing described *this* machine only; the target no longer carries a connectionId,
+    // which used to spell remote, unresolved and local alike. Local Git runs on the Windows host.
+    const wslDistro: string | null = null
     return {
       executionHostId: place.executionHostId,
       wslDistro,

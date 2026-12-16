@@ -74,7 +74,7 @@ export async function listUntrackedDirectoryFiles(
     [...LIST_OTHER_FILES_ARGS, ...sharedLinks.map((link) => `:(exclude,literal)${link}`)],
     directories,
     worktreePath,
-    options.wslDistro ? { wslDistro: options.wslDistro } : {}
+    {}
   )
   // Each extra chunk rereads the index; that many directories favour one -uall scan.
   if (commands.length !== 1) {
@@ -93,9 +93,7 @@ export async function listUntrackedDirectoryFiles(
   let carry = ''
   const result = await gitStreamStdout(commands[0], {
     cwd: worktreePath,
-    wslDistro: options.wslDistro,
     admissionTier: options.admissionTier,
-    preferWslDirectGit: true,
     env: gitOptionalLocksDisabledEnv(),
     signal: options.signal,
     onStdout: (chunk) => {

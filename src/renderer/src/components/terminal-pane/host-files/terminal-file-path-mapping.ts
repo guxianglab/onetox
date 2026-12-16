@@ -7,7 +7,6 @@ import {
 } from '@/runtime/files/workspace-file-host-routing'
 import { getRuntimeTargetForWorktreeOwner } from '@/lib/files/access/file-owner-runtime-target'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { parseWslUncPath, toWindowsWslPath } from '../../../../../shared/file-access/wsl-paths'
 import { msysDrivePathToWindows } from '../../../../../shared/file-access/cross-platform-path'
 import { terminalFileSourceHost } from '../links/files/terminal-worktree-path-link'
 
@@ -57,42 +56,16 @@ export function getTerminalFileContext(
   return { ...context, sourceHostResolved: true }
 }
 
-/** The WSL distro a workspace's paths live in; `null` from the pane runtime means none. */
-export function terminalPathWslDistro(
-  worktreePath: string,
-  wslDistro?: string | null
-): string | null {
-  return wslDistro === null
-    ? null
-    : wslDistro?.trim() || parseWslUncPath(worktreePath)?.distro || null
+/** The WSL distro the pane's runtime names; blank or absent reads as none. */
+export function terminalPathWslDistro(wslDistro?: string | null): string | null {
+  return wslDistro?.trim() || null
 }
 
-// WSL panes print POSIX paths even for Windows-drive worktrees; use the pane’s distro, not path shape.
-export function mapTerminalFilePath(
-  filePath: string,
-  worktreePath: string,
-  wslDistro?: string | null
-): string {
-  const distro = terminalPathWslDistro(worktreePath, wslDistro)
-  if (!distro) {
-    // Why: Windows hosts' Git Bash prints `/c/...`; a bare `/c` stays literal so `cmd /c` never links to C:\.
-    return /^[A-Za-z]:[\\/]/.test(worktreePath) && /^\/[A-Za-z]\/[^/]/.test(filePath)
-      ? msysDrivePathToWindows(filePath)
-      : filePath
-  }
-  if (!filePath.startsWith('/')) {
-    return filePath
-  }
-  // Why: only a proven local WSL pane may reinterpret this POSIX-looking path; SSH/runtime paths stay literal.
-  const alreadyUnc = parseWslUncPath(filePath)
-  if (alreadyUnc) {
-    return toWindowsWslPath(alreadyUnc.linuxPath, alreadyUnc.distro)
-  }
-  if (filePath.startsWith('//')) {
-    return filePath
-  }
-  // Reach /mnt/<drive> directly as a Windows drive instead of through the WSL 9P share.
-  return toWindowsWslPath(filePath, distro)
+// Why: Windows hosts' Git Bash prints `/c/...`; a bare `/c` stays literal so `cmd /c` never links to C:\.
+export function mapTerminalFilePath(filePath: string, worktreePath: string): string {
+  return /^[A-Za-z]:[\\/]/.test(worktreePath) && /^\/[A-Za-z]\/[^/]/.test(filePath)
+    ? msysDrivePathToWindows(filePath)
+    : filePath
 }
 
 // Remote-runtime POSIX paths must never be rewritten through the client’s WSL distro.

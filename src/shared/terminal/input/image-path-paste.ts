@@ -1,7 +1,6 @@
 import { isWindowsAbsolutePathLike } from '../../file-access/cross-platform-path'
 import { IMAGE_FILE_EXTENSIONS } from '../../file-preview/image-mime-types'
 import { shellEscapePath } from '../../shell/launch/shell-path-quoting'
-import { isWslUncPath } from '../../file-access/wsl-paths'
 
 type TerminalTargetShell = 'posix' | 'windows'
 
@@ -25,9 +24,6 @@ export function isImageDropPath(path: string): boolean {
 }
 
 export function isTerminalDropWindowsPathLike(path: string): boolean {
-  if (isWslUncPath(path)) {
-    return false
-  }
   return isWindowsAbsolutePathLike(path) || path.includes('\\')
 }
 

@@ -231,9 +231,7 @@ export async function recoverPartialLocalWorktreeRemoval(
           signal: args.signal
         })
       } else {
-        const canRenameToTrash =
-          !args.localWorktreeGitOptions.wslDistro &&
-          verifiedMarkerOptions.expectedMarker !== undefined
+        const canRenameToTrash = verifiedMarkerOptions.expectedMarker !== undefined
         if (canRenameToTrash) {
           const trashPath = await renameDirectoryToWorktreeTrash(args.canonicalWorktreePath, {
             expectedRoot: verifiedMarkerOptions.expectedRoot,

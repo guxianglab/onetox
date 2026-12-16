@@ -12,7 +12,6 @@ export function configureWindowsHostGitEnvironmentReadiness(
 
 export async function awaitWindowsHostGitEnvironmentReady(options: {
   cwd: string
-  wslDistro?: string
   signal?: AbortSignal
 }): Promise<void> {
   const resolved = resolveGitCommand(['--version'], options)

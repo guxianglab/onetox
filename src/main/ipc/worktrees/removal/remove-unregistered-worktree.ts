@@ -68,7 +68,7 @@ export async function removeUnregisteredWorktree(
     }
   }
   const canCleanOrphanedDirectory = orphanGuard !== null
-  const native = usesNativeWindowsRemoval(worktreePath, localWorktreeGitOptions)
+  const native = usesNativeWindowsRemoval()
   const markerAbsent =
     !args.requireMissingCheckout &&
     !canCleanOrphanedDirectory &&
@@ -92,7 +92,7 @@ export async function removeUnregisteredWorktree(
       await stopPtysForDestructiveWorktreeRemoval(runtime, args.worktreeId, {
         allowUnverifiedStop: args.allowUnverifiedPtyStop
       })
-      await (usesNativeWindowsRemoval(worktreePath, localWorktreeGitOptions)
+      await (usesNativeWindowsRemoval()
         ? removeWorktree(repo.path, worktreePath, args.force ?? false, {
             ...localWorktreeGitOptions,
             ...deletionGuard,
@@ -109,8 +109,7 @@ export async function removeUnregisteredWorktree(
       repo.path,
       args.worktreeId,
       removedPushTarget,
-      store,
-      localWorktreeGitOptions
+      store
     )
     invalidateAuthorizedRootsCache()
     runtime.clearOptimisticReconcileToken(args.worktreeId)
@@ -163,8 +162,7 @@ export async function removeUnregisteredWorktree(
       repo.path,
       args.worktreeId,
       removedPushTarget,
-      store,
-      localWorktreeGitOptions
+      store
     )
     invalidateAuthorizedRootsCache()
     runtime.clearOptimisticReconcileToken(args.worktreeId)
@@ -213,8 +211,7 @@ export async function removeUnregisteredWorktree(
       repo.path,
       args.worktreeId,
       removedPushTarget,
-      store,
-      localWorktreeGitOptions
+      store
     )
     invalidateAuthorizedRootsCache()
     runtime.clearOptimisticReconcileToken(args.worktreeId)

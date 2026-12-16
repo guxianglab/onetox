@@ -37,7 +37,7 @@ async function resolveGatedGitTarget(
   worktreeSelector: string
 ): Promise<RuntimeGitTarget> {
   const target = await host.resolveRuntimeGitTarget(worktreeSelector)
-  await assertRuntimeReadWslDistroRunning(target, localGitOptionsForTarget(target).wslDistro)
+  await assertRuntimeReadWslDistroRunning(target, null)
   return target
 }
 

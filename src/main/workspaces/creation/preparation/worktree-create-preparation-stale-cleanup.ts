@@ -43,7 +43,6 @@ const defaultOwnerProbe: PreparationOwnerProbe = {
 export function preparationOwnerExitedHere(
   lockReason: string,
   repoPath: string,
-  options: Pick<AddWorktreeOptions, 'wslDistro'>,
   probe: PreparationOwnerProbe = defaultOwnerProbe
 ): boolean {
   const ownerPid = parseWorktreePreparationOwnerPid(lockReason)
@@ -54,7 +53,7 @@ export function preparationOwnerExitedHere(
   // Older reasons name no machine: their pid is evidence only where no other host sees the repo.
   const judgeable = ownerMachine
     ? ownerMachine === probe.machineIdentity()
-    : Boolean(options.wslDistro) || probe.repoIsOnLocalDisk(repoPath)
+    : probe.repoIsOnLocalDisk(repoPath)
   return judgeable && !probe.isProcessAlive(ownerPid)
 }
 
@@ -89,7 +88,7 @@ export async function startStalePreparationCleanup(
         if (
           !worktree.lockReason ||
           !lockOwnerPid ||
-          !preparationOwnerExitedHere(worktree.lockReason, repoPath, options)
+          !preparationOwnerExitedHere(worktree.lockReason, repoPath)
         ) {
           continue
         }

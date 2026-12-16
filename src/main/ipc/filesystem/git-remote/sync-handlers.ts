@@ -68,7 +68,6 @@ export function registerGitRemoteSyncHandlers(
             args.pushTarget,
             store,
             undefined,
-            gitOptions,
             ipcGitWorktreeTarget(args)
           )
         : undefined

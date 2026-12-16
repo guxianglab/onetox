@@ -1,8 +1,6 @@
 import { runProcess } from '@orca/process-host'
-import type { ChildProcess } from 'node:child_process'
 import type { ProcessSpec } from '@orca/process-host/process-spec'
 import { resolveSelectedLocalCommand } from '../../../ipc/command-path/command-path-resolver'
-import type { WslProcessGroupTermination } from './wsl-process-group-termination'
 import { DEFAULT_GIT_MAX_BUFFER } from '../git-exec-options'
 import { applyGitEnvRecipe } from '../git-environment/git-process-env'
 import { createAbortError } from './abort-error'
@@ -19,8 +17,7 @@ export async function execFileCaptureToTermination(
     stdin?: string | Uint8Array
     allowTruncatedOutput?: boolean
     onTreeTerminationVerified?: () => void
-  },
-  termination?: WslProcessGroupTermination
+  }
 ): Promise<{ stdout: string | Buffer; stderr: string | Buffer }> {
   // runProcess already reports spawn cost through spawnProcess.
   const env =
@@ -61,11 +58,7 @@ export async function execFileCaptureToTermination(
       options.onTreeTerminationVerified?.()
     }
   }
-  // A worker loss during a stop could otherwise force the guest group twice, each a wsl.exe launch.
-  let guestForce: Promise<boolean> | undefined
-  const barrier = termination
-    ? { ...termination, force: (child: ChildProcess) => (guestForce ??= termination.force(child)) }
-    : (options.terminationBarrier ?? true)
+  const barrier = options.terminationBarrier ?? true
   const outputCapture = options.allowTruncatedOutput ? 'tail' : 'head'
   const pending = runProcess(
     {
@@ -99,13 +92,7 @@ export async function execFileCaptureToTermination(
   )
   const result = await pending
   const stdout = captureBytes ? (result.stdoutBytes ?? Buffer.alloc(0)) : result.stdout
-  const stderrBytes = result.stderrBytes ?? Buffer.alloc(0)
-  const stderr = captureBytes
-    ? termination
-      ? // Why: Latin-1 strips ASCII control markers without changing arbitrary bytes.
-        Buffer.from(termination.stripControlOutput(stderrBytes.toString('latin1')), 'latin1')
-      : stderrBytes
-    : (termination?.stripControlOutput(result.stderr) ?? result.stderr)
+  const stderr = captureBytes ? (result.stderrBytes ?? Buffer.alloc(0)) : result.stderr
   const truncatedError = result.outputTruncated === true && !options.allowTruncatedOutput
   if (result.code === 0 && !result.timedOut && !truncatedError && !options.signal?.aborted) {
     return { stdout, stderr }

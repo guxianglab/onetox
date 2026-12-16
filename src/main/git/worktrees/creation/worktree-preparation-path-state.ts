@@ -5,9 +5,9 @@ import { getErrorCode, type GitWorktreeExecOptions } from '../worktree-operation
 
 export async function preparationPathAbsent(
   path: string,
-  options: GitWorktreeExecOptions = {}
+  _options: GitWorktreeExecOptions = {}
 ): Promise<boolean> {
-  const hostPath = resolveWorktreeHostPath(path, options)
+  const hostPath = resolveWorktreeHostPath(path)
   if (!hostPath) {
     throw new Error('Cannot resolve the prepared checkout path.')
   }

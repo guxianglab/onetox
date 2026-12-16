@@ -33,7 +33,7 @@ function matchingClaim(args: StartPreparationArgs): PreparationClaim | undefined
     preparationPathKey(args.repoPath),
     preparationPathKey(args.workspaceRoot),
     args.canonicalBase,
-    args.options.wslDistro ?? ''
+    ''
   )
   return [...claims]
     .toReversed()
@@ -53,7 +53,7 @@ export function deferPreparationForClaim(
     preparationPathKey(args.repoPath),
     preparationPathKey(args.workspaceRoot),
     args.canonicalBase,
-    args.options.wslDistro ?? ''
+    ''
   )
   if (kind === 'explicit' || !matching.pendingPreparations.has(key)) {
     matching.pendingPreparations.set(key, { args, kind })

@@ -12,7 +12,6 @@ export type CommandExecOptions = {
   timeout?: number
   env?: NodeJS.ProcessEnv
   signal?: AbortSignal
-  wslDistro?: string
 }
 
 export async function spawnCommandCapture(

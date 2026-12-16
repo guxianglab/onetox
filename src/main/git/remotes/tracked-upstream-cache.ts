@@ -7,7 +7,6 @@ import type { GitHubRepositoryIdentity as OwnerRepo } from '../../../shared/sour
 import { readLocalGitConfigSignature } from '../../../shared/git/config/local-git-config-signature'
 import { githubRepoIdentityKey } from '../../../shared/git/remotes/repository-identity-key'
 import { stripWin32LongPathPrefix } from '../../../shared/file-access/windows-path-access'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 export type TrackedUpstreamBranch = {
   remoteName: string
   branchName: string
@@ -156,28 +155,22 @@ export function canUseCachedTrackedUpstreamBranch(
 
 export type TrackedUpstreamRoute = {
   cacheKey: string
-  /** `ssh:<id>`, `host` or `wsl:<distro>`: the Git that runs this worktree's commands. */
+  /** `ssh:<id>` or `host`: the Git that runs this worktree's commands. */
   runsIn: string
-  /** Host filesystem signatures describe only host Git on a host path; UNC and WSL rely on TTL. */
+  /** Host filesystem signatures describe only host Git on a host path; UNC relies on TTL. */
   signed: boolean
 }
 
-/** Which Git a local call would run right now; pure, so caches can key on the route without launching Git. */
-function predictLocalGitRunsIn(repoPath: string, wslDistro?: string): string {
-  const distro = wslDistroForCommand(repoPath, wslDistro)
-  // Distro names are case-insensitive in WSL, so they are lowercased.
-  return distro ? `wsl:${distro.toLowerCase()}` : 'host'
+function predictLocalGitRunsIn(): string {
+  return 'host'
 }
 
 /** Effective config is per worktree and per Git runtime, so both name the entry. */
 export function getTrackedUpstreamRoute(
   repoPath: string,
-  connectionId?: string | null,
-  localGitOptions: { wslDistro?: string } = {}
+  connectionId?: string | null
 ): TrackedUpstreamRoute {
-  const runsIn = connectionId
-    ? `ssh:${connectionId}`
-    : predictLocalGitRunsIn(repoPath, localGitOptions.wslDistro)
+  const runsIn = connectionId ? `ssh:${connectionId}` : predictLocalGitRunsIn()
   const unc = process.platform === 'win32' && /^[\\/]{2}/.test(stripWin32LongPathPrefix(repoPath))
   return {
     cacheKey: [runsIn, repoPath].join('\0'),

@@ -5,7 +5,7 @@ import { readGitCommandFailureStderr } from '../../../../shared/git/commands/git
 
 import {
   type GitRuntimeOptions,
-  gitReadOptionsForWorktree
+  gitOptionsForWorktree
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsyncBuffer } from '../../command-runner/git-exec-file'
 import { offlineGitEnv } from '../../command-runner/git-environment/git-process-env'
@@ -133,7 +133,7 @@ async function readGitBlob(
   const rev = oid === undefined ? undefined : `${oid}^{tree}`
   const spec = `${rev ?? ''}:${gitPath}`
   const readOptions = {
-    ...gitReadOptionsForWorktree(worktreePath, options),
+    ...gitOptionsForWorktree(worktreePath, options),
     maxBuffer: MAX_GIT_SHOW_BYTES
   }
   const selectedConversion = conversion ?? blobConversion(worktreePath, filePath, options)
@@ -232,7 +232,7 @@ async function listPathEntry(
       rev === undefined
         ? ['ls-files', '--stage', '-z', '--', pathspec]
         : ['ls-tree', '-z', rev, '--', pathspec],
-      { ...gitReadOptionsForWorktree(worktreePath, options), env, maxBuffer: MAX_GIT_SHOW_BYTES }
+      { ...gitOptionsForWorktree(worktreePath, options), env, maxBuffer: MAX_GIT_SHOW_BYTES }
     )
     return stdout
   } catch {

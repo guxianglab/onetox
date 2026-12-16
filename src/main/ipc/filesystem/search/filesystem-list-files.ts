@@ -54,9 +54,6 @@ export async function listQuickOpenFiles(
 ): Promise<string[]> {
   listingCancellation.throwIfFileListingCancelled(signal)
   const authorizedRootPath = await resolveAuthorizedPath(rootPath, store)
-  const wslDistro: string | undefined = undefined
-  const wslDistroForOutput: string | undefined = undefined
-
   // Exclude nested linked worktrees so listing the main repo root cannot traverse every checkout.
   const excludePathPrefixes = quickOpenListingExcludePrefixes(
     rootPath,
@@ -87,7 +84,7 @@ export async function listQuickOpenFiles(
       const filenameDecoder = new RipgrepFilenameDecoder((error) => {
         killSpawnedRipgrepProcess(child)
         finish(error)
-      }, Boolean(wslDistroForOutput))
+      })
       let done = false
       let parseablePathCount = 0
       let processErrorObserved = false
@@ -98,7 +95,7 @@ export async function listQuickOpenFiles(
         chunkIsLowercase = false,
         chunkIsComposed = false
       ): boolean => {
-        const relPath = resolveListingRelativePath(rawLine, authorizedRootPath, wslDistroForOutput)
+        const relPath = resolveListingRelativePath(rawLine, authorizedRootPath)
         if (relPath === null) {
           return false
         }
@@ -141,8 +138,6 @@ export async function listQuickOpenFiles(
       try {
         child = spawnBundledRipgrep(args, {
           cwd: authorizedRootPath,
-          wslDistro,
-          wslDistroForOutput,
           stdio: ['ignore', 'pipe', 'pipe']
         })
       } catch (error) {

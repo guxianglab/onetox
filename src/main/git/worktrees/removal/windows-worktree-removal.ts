@@ -21,15 +21,12 @@ import { listWorktreeGraphSharedStrict } from '../catalog/worktree-scan-cache'
 import { assertWorktreeCleanForRemoval } from './worktree-removal-preflight'
 import { getErrorCode, type RemoveWorktreeOptions } from '../worktree-operation-options'
 
-export function usesNativeWindowsRemoval(_path: string, options: { wslDistro?: string }): boolean {
-  return process.platform === 'win32' && !options.wslDistro
+export function usesNativeWindowsRemoval(): boolean {
+  return process.platform === 'win32'
 }
 
-export async function nativeWindowsMarkerMissing(
-  path: string,
-  options: { wslDistro?: string }
-): Promise<boolean> {
-  if (!usesNativeWindowsRemoval(path, options)) {
+export async function nativeWindowsMarkerMissing(path: string): Promise<boolean> {
+  if (!usesNativeWindowsRemoval()) {
     return false
   }
   try {
@@ -79,7 +76,7 @@ export async function removeWindowsCheckout(
     options.checkoutDeleteSignal,
     async (): Promise<boolean> => {
       if (forbidMarker) {
-        if (!(await nativeWindowsMarkerMissing(root, options))) {
+        if (!(await nativeWindowsMarkerMissing(root))) {
           throw differentCheckoutAtPathError(root)
         }
         return false
@@ -95,7 +92,7 @@ export async function removeWindowsCheckout(
         }
         return true
       }
-      const markerMissing = await nativeWindowsMarkerMissing(root, options)
+      const markerMissing = await nativeWindowsMarkerMissing(root)
       throwIfSignalAborted(options.checkoutDeleteSignal)
       return !markerMissing
     }
@@ -111,7 +108,7 @@ export async function authorizeUnregisteredWindowsRemoval(
   options: RemoveWorktreeOptions,
   hasPersistedMetadata = false
 ): Promise<void> {
-  if (!registered && usesNativeWindowsRemoval(root, options)) {
+  if (!registered && usesNativeWindowsRemoval()) {
     // Metadata-backed markerless folders use metadata-only + empty-rmdir cleanup without deleting files.
     if (hasPersistedMetadata && (await readCheckoutMarkerState(root, options)).kind === 'absent') {
       return
@@ -205,7 +202,7 @@ async function authorizeWindowsCheckoutReads(
   if (!entry.isDirectory() || entry.isSymbolicLink()) {
     throw new Error(`Refusing to delete unregistered worktree path: ${root}`)
   }
-  const markerMissing = await nativeWindowsMarkerMissing(root, options)
+  const markerMissing = await nativeWindowsMarkerMissing(root)
   checkStopped()
   if (markerMissing) {
     // Reject only; an empty observation never authorizes recursive deletion after teardown.
@@ -220,7 +217,7 @@ async function authorizeWindowsCheckoutReads(
   }
   const verifyPinnedMarker = async (): Promise<boolean> => {
     if (options.forbidAnyMarker) {
-      if (!(await nativeWindowsMarkerMissing(root, options))) {
+      if (!(await nativeWindowsMarkerMissing(root))) {
         throw differentCheckoutAtPathError(root)
       }
       return false

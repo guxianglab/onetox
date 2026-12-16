@@ -1,4 +1,4 @@
-import { uncRouteKey } from '../../file-access/wsl-paths'
+import { uncRouteKey } from '../../file-access/unc-paths'
 import { classifyGitCommand } from '../commands/git-command-classification'
 import { GitAdmissionWaiterQueue } from './git-admission-waiter-queue'
 import {
@@ -15,8 +15,7 @@ import {
 } from './git-admission-state'
 
 function routeKey(request: GitAdmissionRequest): string | null {
-  const distro = request.wslDistro?.trim().toLowerCase()
-  return distro ? `wsl:${distro}` : uncRouteKey(request.cwd)
+  return uncRouteKey(request.cwd)
 }
 
 export class GitAdmissionScheduler {

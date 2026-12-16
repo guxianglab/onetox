@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { uncRouteKey } from './wsl-paths'
+import { uncRouteKey } from './unc-paths'
 
 const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
 
@@ -18,7 +18,8 @@ describe('uncRouteKey', () => {
     setPlatform('win32')
     expect(uncRouteKey('//NAS/share/repo')).toBe('unc:nas')
     expect(uncRouteKey('\\\\nas\\share\\repo')).toBe('unc:nas')
-    expect(uncRouteKey('//wsl.localhost/Ubuntu/home/a')).toBe('wsl:ubuntu')
+    // A \\wsl.localhost share is an ordinary UNC folder: one server lane, no distro split.
+    expect(uncRouteKey('//wsl.localhost/Ubuntu/home/a')).toBe('unc:wsl.localhost')
 
     setPlatform('linux')
     expect(uncRouteKey('//nas/share/repo')).toBeNull()

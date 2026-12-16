@@ -1,5 +1,4 @@
 import { materializeWorktreePushTargetRemote } from '../../../ipc/worktrees/worktree-remote'
-import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import type { GitPushTarget } from '../../../../shared/worktree/types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
@@ -32,7 +31,6 @@ export function triggerTerminalSpawnPushTargetMaterialization(
     pushTarget,
     store,
     repoId,
-    localGitOptionsForTerminalSpawn(store, repo),
     worktreeId ? hostWorktreeTarget({ id: worktreeId, hostId }) : undefined
   ).catch((error: unknown) => {
     console.warn(
@@ -40,20 +38,4 @@ export function triggerTerminalSpawnPushTargetMaterialization(
       error
     )
   })
-}
-
-function localGitOptionsForTerminalSpawn(
-  store: ProjectRuntimeResolutionStore | null | undefined,
-  repo: Repo | null | undefined
-): { wslDistro?: string } {
-  if (!store || !repo) {
-    return {}
-  }
-  try {
-    // Use the terminal's WSL distro for remote mutation; repair-required runtime failures fall back to host Git rather than crash spawn.
-    return getLocalProjectWorktreeGitOptions(store, repo)
-  } catch (error) {
-    console.warn(`[terminal-spawn] failed to resolve local git options for ${repo.path}:`, error)
-    return {}
-  }
 }

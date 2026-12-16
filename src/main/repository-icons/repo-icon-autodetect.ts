@@ -95,9 +95,7 @@ export async function detectRepoLocalMetadata({
   executionHostId: ExecutionHostId
 }) {
   const gitRemoteIdentity =
-    kind === 'git'
-      ? await detectGitRemoteIdentity(repoPath, executionHostId, { hostGit: true })
-      : null
+    kind === 'git' ? await detectGitRemoteIdentity(repoPath, executionHostId, {}) : null
   const repoIcon = await detectRepoLocalIcon(repoPath, executionHostId)
   return {
     ...(repoIcon ? { repoIcon } : {}),

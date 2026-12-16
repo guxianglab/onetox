@@ -5,7 +5,7 @@ import { resolveFileLinkPath } from '@/components/terminal-pane/links/files/term
 import { resolveNativeChatFileLink } from './native-chat-file-link'
 
 describe('resolveNativeChatFileLink', () => {
-  it.each(['E:\\repo', '\\\\wsl.localhost\\Ubuntu\\home\\u\\p', '\\\\nas\\share\\repo'])(
+  it.each(['E:\\repo', '\\\\nas\\share\\repo'])(
     'opens detected /E:/ text in %s where the existence check looked',
     (worktreePath) => {
       const [link] = extractTerminalFileLinks('/E:/proj/a.ts', true)
@@ -31,12 +31,6 @@ describe('resolveNativeChatFileLink', () => {
     ['c:..\\notes.md', 'C:\\workspace\\app', undefined, 'C:/workspace/notes.md'],
     ['D:reports/a.txt', 'C:\\workspace', undefined, undefined],
     ['C:reports/a.txt', '\\\\nas\\share\\repo', undefined, undefined],
-    [
-      'a:b.txt',
-      '\\\\wsl.localhost\\Ubuntu\\home\\u\\repo',
-      undefined,
-      '//wsl.localhost/Ubuntu/home/u/repo/a:b.txt'
-    ],
     ['C:reports/a.txt', 'C:\\workspace', '/c/workspace', 'C:/workspace/reports/a.txt'],
     ['D:reports/a.txt', 'C:\\workspace', '/c/workspace', undefined],
     ['a:b.txt', '/home/u/workspace', undefined, '/home/u/workspace/a:b.txt'],

@@ -102,8 +102,7 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
     args.repo.path,
     args.removalTarget.id,
     args.removedPushTarget,
-    args.store,
-    args.localWorktreeGitOptions
+    args.store
   )
   args.rememberPreservedBranch(removalResult)
   clearFailedWorktreeRemovalRecord(args.removalTarget.id)
@@ -133,12 +132,12 @@ export async function isStaleLocalWorktreeRegistration(
     throw new Error(formatWorktreeRemovalError(error, canonicalWorktreePath, force))
   }
   return (
-    !usesNativeWindowsRemoval(canonicalWorktreePath, localWorktreeGitOptions) &&
+    !usesNativeWindowsRemoval() &&
     ((await isPrunableGitFileWorktree(registeredWorktree, localWorktreeGitOptions)) ||
       (force === true &&
         process.platform === 'win32' &&
-        (isWindowsAbsolutePathLike(canonicalWorktreePath) || !!localWorktreeGitOptions.wslDistro) &&
-        removedMeta &&
-        (await isLocalRuntimeWorktreePathMissing(canonicalWorktreePath, localWorktreeGitOptions))))
+        isWindowsAbsolutePathLike(canonicalWorktreePath) &&
+        removedMeta,
+      await isLocalRuntimeWorktreePathMissing(canonicalWorktreePath, localWorktreeGitOptions)))
   )
 }

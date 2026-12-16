@@ -7,15 +7,11 @@ import { resolveGitCommand } from './host-routing/git-command-resolution'
 // Bound synchronous Git: a dead network drive can freeze the main thread.
 const GIT_EXEC_SYNC_TIMEOUT_MS = 15_000
 
-type HostGitOnly = true
-
 /** Return trimmed stdout; prefer async execution to avoid blocking main. */
 export function gitExecFileSync(
   args: string[],
   options: {
     cwd: string
-    /** Every caller is host-only; see the routing guard test. */
-    hostGit: HostGitOnly
     encoding?: BufferEncoding
     stdio?: SpawnOptions['stdio']
     timeout?: number

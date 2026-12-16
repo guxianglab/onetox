@@ -141,7 +141,7 @@ function localHostnameFor(deps: OscLinkDeps, isWindows: boolean): string | null 
   if (
     !hostname ||
     // Why: native Windows reads file://<this PC>/share as its own SMB share, not a local root path.
-    (isWindows && !terminalPathWslDistro(deps.worktreePath, deps.wslDistro))
+    (isWindows && !terminalPathWslDistro(deps.wslDistro))
   ) {
     return null
   }

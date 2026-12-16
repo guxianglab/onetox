@@ -1,10 +1,8 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getDefaultBaseRefAsync as getBaseRefDefault } from '../../../git/refs/resolution/repo-default-base-ref'
 import { getRecentDriftSubjects, getRemoteDrift } from '../../../git/remotes/repo-remote-queries'
-import {
-  getLocalProjectGitExecOptions,
-  getLocalProjectWorktreeGitOptions
-} from '../../../workspaces/execution-host/project-runtime-git-options'
+import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
+import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RemoteTrackingBase } from '../../repositories/runtime-remote-fetch-controller'
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
@@ -18,9 +16,9 @@ export async function probeRuntimeWorktreeDrift(args: {
   resolveRemoteTrackingBase: (
     repoPath: string,
     baseBranch: string,
-    options: { wslDistro?: string }
+    options?: LocalGitExecOptions
   ) => Promise<RemoteTrackingBase | null>
-  fetchRemote: (repoPath: string, remote: string, options: { wslDistro?: string }) => Promise<void>
+  fetchRemote: (repoPath: string, remote: string, options?: LocalGitExecOptions) => Promise<void>
 }): Promise<{ base: string; behind: number; recentSubjects: string[] } | null> {
   const worktree = await args.resolveWorktree(args.selector)
   if (!args.store) {
@@ -30,7 +28,6 @@ export async function probeRuntimeWorktreeDrift(args: {
   if (!repo || null) {
     return null
   }
-  const gitExecOptions = getLocalProjectGitExecOptions(args.store, repo)
   const worktreeGitOptions = getLocalProjectWorktreeGitOptions(args.store, repo)
   const meta = args.store.getWorktreeMeta(worktree.id)
   const base =
@@ -50,19 +47,13 @@ export async function probeRuntimeWorktreeDrift(args: {
     return null
   }
   await args.fetchRemote(repo.path, remoteTrackingBase.remote, worktreeGitOptions)
-  const drift = await getRemoteDrift(worktree.path, 'HEAD', base, gitExecOptions)
+  const drift = await getRemoteDrift(worktree.path, 'HEAD', base, {})
   if (!drift) {
     return null
   }
   const recentSubjects =
     drift.behind > 0
-      ? await getRecentDriftSubjects(
-          worktree.path,
-          'HEAD',
-          base,
-          DRIFT_PROBE_SUBJECT_LIMIT,
-          gitExecOptions
-        )
+      ? await getRecentDriftSubjects(worktree.path, 'HEAD', base, DRIFT_PROBE_SUBJECT_LIMIT)
       : []
   return { base, behind: drift.behind, recentSubjects }
 }

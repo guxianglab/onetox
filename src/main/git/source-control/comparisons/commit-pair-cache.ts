@@ -38,14 +38,14 @@ const packedRefsWithoutReplaceRefs = new Map<string, string>()
 /** Read without spawning Git; null when replace refs or grafts could apply, or inputs are not provably stable. */
 export async function readCommitPairScope(
   worktreePath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  options: GitRuntimeOptions = {}
 ): Promise<CommitPairScope | null> {
   const capturedAtMs = Date.now()
   if (GRAPH_RELOCATING_ENV.some((name) => process.env[name])) {
     return null
   }
   try {
-    const hostWorktreePath = resolveWorktreeHostPath(worktreePath, options)
+    const hostWorktreePath = resolveWorktreeHostPath(worktreePath)
     if (!hostWorktreePath) {
       return null
     }

@@ -46,7 +46,7 @@ export async function refreshLocalBaseRefForWorktreeCreate(
   if (!parsed) {
     return undefined
   }
-  const key = `${options.wslDistro ?? ''}\0${normalizeRuntimePathForComparison(repoPath)}\0${parsed.fullRef}`
+  const key = `${normalizeRuntimePathForComparison(repoPath)}\0${parsed.fullRef}`
   const git = localBaseBranchGit(options)
   const outcome = await waitAtMost(
     // The shared run may outlive its create, so it owns cache invalidation.
@@ -80,7 +80,7 @@ export function fastForwardCheckedOutLocalBaseAfterCreate(
   if (!parsed) {
     return
   }
-  const key = `${options.wslDistro ?? ''}\0${normalizeRuntimePathForComparison(repoPath)}`
+  const key = normalizeRuntimePathForComparison(repoPath)
   // Admission-exempt (bounded by the per-repo runner) so a stalled checkout never holds a slot creates wait on; no deadline, since killing a merge mid-checkout strands a half-updated tree.
   const git = localBaseBranchGit(options, { admissionExempt: true })
   void runPerRepoCheckoutFastForward(key, parsed.fullRef, () =>
@@ -110,7 +110,7 @@ export async function getLocalBaseRefUpdateSuggestionForWorktreeCreate(
   const refs = { repoPath, fullRef: parsed.fullRef, remoteTrackingRef }
   // Advisory: a stalled file read must not hold the create; an abandoned inspection stops reading and runs no Git.
   const inspection = await checkWithDeadline(
-    `${options.wslDistro ?? ''}\0${normalizeRuntimePathForComparison(repoPath)}`,
+    normalizeRuntimePathForComparison(repoPath),
     LOCAL_BASE_REF_REFRESH_WAIT_MS,
     undefined,
     (_stop, signal) =>
@@ -122,11 +122,7 @@ export async function getLocalBaseRefUpdateSuggestionForWorktreeCreate(
 }
 
 /** `git rev-parse --git-common-dir` output as a path this process can open. */
-export function gitCommonDirPath(
-  raw: string,
-  repoPath: string,
-  _options: Pick<GitWorktreeExecOptions, 'wslDistro'>
-): string {
+export function gitCommonDirPath(raw: string, repoPath: string): string {
   return isAbsolute(raw) ? raw : join(repoPath, raw)
 }
 
@@ -139,7 +135,6 @@ export function localBaseBranchGit(
   // Shared refreshes cannot use any individual create's cancellation signal or timeout.
   const execOptions = (cwd: string): GitExecOptions => ({
     cwd,
-    ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
     ...(options.admissionTier ? { admissionTier: options.admissionTier } : {}),
     ...admission
   })
@@ -162,7 +157,7 @@ export function localBaseBranchGit(
     const { stdout } = await runGit(['rev-parse', '--git-common-dir'], execOptions(repoPath))
     // Only strip the line ending: a path may end in spaces.
     const raw = stdout.replace(/\r?\n$/, '')
-    return { raw, path: gitCommonDirPath(raw, repoPath, options) }
+    return { raw, path: gitCommonDirPath(raw, repoPath) }
   }
   // core.bare as the common dir reads it (a linked checkout's config could claim bare and hide the primary); unset, Git infers bare only for the git dir itself.
   const bareRepos = new Map<string, Promise<boolean>>()

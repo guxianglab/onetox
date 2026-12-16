@@ -12,7 +12,6 @@ export async function readCurrentReviewHead(
   try {
     const result = await runGit(['rev-parse', 'HEAD'], {
       cwd: repoPath,
-      ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
       ...(options.admissionTier ? { admissionTier: options.admissionTier } : {})
     })
     return result.stdout.trim() || null

@@ -7,11 +7,7 @@ import {
   resolvedEditorModelOwnerKey
 } from '../model-lifetime/identity/editor-model-owner'
 import type { EditorModelOwner } from '../model-lifetime/identity/editor-model-owner'
-import {
-  editorBufferOwnerPathKey,
-  isLocalWindowsEditorOwner
-} from '@/store/slices/editor/buffers/editor-buffer-identity'
-import { parseWslUncPath } from '../../../../../shared/file-access/wsl-paths'
+import { editorBufferOwnerPathKey } from '@/store/slices/editor/buffers/editor-buffer-identity'
 
 // Use host path rules: Windows model-URI normalization would conflate distinct backslash/slash paths on POSIX hosts.
 function physicalFileKey(owner: EditorModelOwner, filePath: string): string | null {
@@ -19,11 +15,7 @@ function physicalFileKey(owner: EditorModelOwner, filePath: string): string | nu
   if (ownerKey === null) {
     return null
   }
-  // Unify WSL UNC aliases using a tuple so a real share named wsl cannot collide.
-  const wsl = isLocalWindowsEditorOwner(owner) ? parseWslUncPath(filePath) : null
-  const pathKey = wsl
-    ? ['wsl', wsl.distro.toLowerCase(), wsl.linuxPath]
-    : editorBufferOwnerPathKey(filePath, owner)
+  const pathKey = editorBufferOwnerPathKey(filePath, owner)
   return JSON.stringify([ownerKey, pathKey])
 }
 

@@ -1,6 +1,5 @@
 import type { Project, ProjectHostSetup } from '../../project/project-types'
 import type { Repo } from '../../repository/repo-types'
-import { parseWslUncPath } from '../../file-access/wsl-paths'
 import {
   isWindowsAbsolutePathLike,
   normalizeRuntimePathForComparison
@@ -88,10 +87,6 @@ function getCheckoutIdentity(setup: ProjectSectionSetup): string {
 }
 
 function getPathSurface(setup: ProjectSectionSetup): string {
-  const wslPath = parseWslUncPath(setup.path)
-  if (wslPath) {
-    return `wsl:${wslPath.distro.toLowerCase()}`
-  }
   if (isWindowsAbsolutePathLike(setup.path)) {
     return 'windows-host'
   }

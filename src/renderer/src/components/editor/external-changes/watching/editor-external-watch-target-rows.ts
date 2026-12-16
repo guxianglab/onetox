@@ -1,8 +1,6 @@
 import type { AppState } from '@/store/types'
 import type { ExecutionHostOwnerRow } from '../../../../../../shared/execution-host/worktree-execution-host-resolution'
-import { isWindowsAbsolutePathLike } from '../../../../../../shared/file-access/cross-platform-path'
 import {
-  isLocalExecutionHost,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
@@ -68,33 +66,4 @@ export function resolveEditorExternalWatchTargetRows(
       ? worktreeOwner.connectionId
       : undefined
   return { worktree, repo, folderWorkspace, projectGroup, connectionId }
-}
-
-/** Only a proven-local Windows owner may match WSL alias paths for its watch root. */
-export function canWatchLocalWindowsWslAliases(
-  args: EditorExternalWatchTargetRows & {
-    worktreePath: string
-    runtimeEnvironmentId: string | null
-  }
-): boolean {
-  if (
-    args.runtimeEnvironmentId !== null ||
-    args.connectionId !== null ||
-    !isWindowsAbsolutePathLike(args.worktreePath)
-  ) {
-    return false
-  }
-  if (args.worktree) {
-    return (
-      !!args.repo &&
-      !args.worktree.runtimeOwnerEnvironmentId?.trim() &&
-      isLocalExecutionHost(args.worktree.hostId) &&
-      isLocalExecutionHost(args.repo.executionHostId)
-    )
-  }
-  return (
-    !!args.folderWorkspace &&
-    isLocalExecutionHost(args.folderWorkspace.executionHostId) &&
-    isLocalExecutionHost(args.projectGroup?.executionHostId)
-  )
 }

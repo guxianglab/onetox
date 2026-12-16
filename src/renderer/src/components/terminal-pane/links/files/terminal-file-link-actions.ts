@@ -3,8 +3,7 @@ import { openDetectedFilePath } from './terminal-file-open-routing'
 import {
   getTerminalFileContext,
   mapTerminalFilePath,
-  shouldOpenTerminalFileWithSystemDefault,
-  terminalLinkWslDistro
+  shouldOpenTerminalFileWithSystemDefault
 } from '../../host-files/terminal-file-path-mapping'
 import { isHtmlFilePath, localHtmlFileDestinations } from './local-html-file-destinations'
 import { isTerminalLinkDirectActivation } from '../gestures/terminal-link-activation'
@@ -85,11 +84,7 @@ export function buildFileLinkActions(
   t: Translate = translate,
   options?: { directoryHint?: boolean }
 ): FileLinkActions {
-  const mappedPath = mapTerminalFilePath(
-    filePath,
-    deps.worktreePath,
-    terminalLinkWslDistro(deps.wslDistro, deps.runtimeEnvironmentId)
-  )
+  const mappedPath = mapTerminalFilePath(filePath, deps.worktreePath)
   const fileContext = getTerminalFileContext(
     deps.worktreeId,
     deps.worktreePath,

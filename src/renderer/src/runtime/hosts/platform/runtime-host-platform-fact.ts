@@ -1,7 +1,6 @@
 // A runtime host's OS, from its own status entry: a paired server's.
 import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { runtimeHostContactForEntry } from '../../../../../shared/remote-runtime/host-status/runtime-host-contact'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { translate } from '@/i18n/i18n'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
@@ -34,8 +33,7 @@ export function runtimeContactPending(
 
 export function runtimeHostPlatformFact(
   statuses: RuntimeStatuses,
-  environmentId: string,
-  workspacePath: string | null | undefined
+  environmentId: string
 ): ExecutionHostPlatformFact {
   const status = lastVerifiedRuntimeStatus(runtimeHostStatusEntry(statuses, environmentId))
   const hostPlatform = status?.hostPlatform
@@ -48,14 +46,9 @@ export function runtimeHostPlatformFact(
       pending: runtimeContactPending(statuses, environmentId)
     }
   }
-  // Why: a WSL UNC workspace on a Windows server runs its agents inside that distro.
-  const platform =
-    hostPlatform === 'win32' && workspacePath && isWslUncPath(workspacePath)
-      ? 'linux'
-      : hostPlatform
   return {
     kind: 'known',
-    platform,
+    platform: hostPlatform,
     hostKind: 'runtime',
     ...(status?.terminalWindowsShell ? { terminalWindowsShell: status.terminalWindowsShell } : {}),
     ...(status?.gitBashAvailable !== undefined ? { gitBashAvailable: status.gitBashAvailable } : {})

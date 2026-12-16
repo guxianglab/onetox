@@ -1,7 +1,6 @@
 import { realpath } from 'node:fs/promises'
 import { posix, win32 } from 'node:path'
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
-import { getLocalWorktreePathAccess } from '../../../workspaces/removal/local-worktree-filesystem'
 import { listWorktreesStrict } from '../catalog/worktree-listing'
 import { areWorktreePathsEqual } from '../catalog/worktree-path-comparison'
 import { getErrorCode, type GitWorktreeExecOptions } from '../worktree-operation-options'
@@ -37,24 +36,7 @@ async function resolveExistingAncestorRealpath(
   }
 }
 
-async function resolveWorktreeTargetPath(
-  repoPath: string,
-  worktreePath: string,
-  options: GitWorktreeExecOptions
-): Promise<string> {
-  if (options.wslDistro) {
-    const access = getLocalWorktreePathAccess(options, worktreePath)
-    const pathLib = /^[A-Za-z]:[\\/]/.test(worktreePath) ? win32 : posix
-    return resolveExistingAncestorRealpath(
-      worktreePath,
-      [],
-      worktreePath,
-      access.realPath,
-      pathLib,
-      (realGuest, segments) =>
-        segments.length > 0 ? posix.join(realGuest, ...segments) : realGuest
-    )
-  }
+async function resolveWorktreeTargetPath(repoPath: string, worktreePath: string): Promise<string> {
   const pathLib = process.platform === 'win32' ? win32 : posix
   const absolute = pathLib.resolve(repoPath, worktreePath)
   return resolveExistingAncestorRealpath(absolute, [], absolute, realpath, pathLib, (real, parts) =>
@@ -68,7 +50,7 @@ export async function findRegisteredWorktreeAtPath(
   worktreePath: string,
   options: GitWorktreeExecOptions
 ): Promise<GitWorktreeInfo | null> {
-  const resolvedTarget = await resolveWorktreeTargetPath(repoPath, worktreePath, options)
+  const resolvedTarget = await resolveWorktreeTargetPath(repoPath, worktreePath)
   const listed = await listWorktreesStrict(repoPath, options)
   return (
     listed.find(

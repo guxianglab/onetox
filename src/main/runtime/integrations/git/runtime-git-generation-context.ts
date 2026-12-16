@@ -62,21 +62,18 @@ export function getRuntimeGitGenerationSettings(
 }
 
 export function localAgentRuntimeTargetForTarget(
-  target: RuntimeGitTarget
+  _target: RuntimeGitTarget
 ): CommitMessageAgentRuntimeTarget {
-  const wslDistro = localGitOptionsForTarget(target).wslDistro
-  return wslDistro ? { runtime: 'wsl', wslDistro } : { runtime: 'host' }
+  return { runtime: 'host' }
 }
 
 export function localTextGenerationTargetForTarget(
   target: RuntimeGitTarget,
   env?: NodeJS.ProcessEnv
 ): Extract<CommitMessageGenerationTarget, { kind: 'local' }> {
-  const wslDistro = localGitOptionsForTarget(target).wslDistro
   return {
     kind: 'local',
     cwd: target.worktree.path,
-    ...(wslDistro ? { wslDistro } : {}),
     ...(env ? { env } : {})
   }
 }

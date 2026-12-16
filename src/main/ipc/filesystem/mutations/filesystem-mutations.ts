@@ -12,17 +12,13 @@ import {
 } from '../access/local-file-access-resolution'
 import type { LocalFileAccess } from '../../../../shared/file-access/local-file-access'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
-import { resolveLocalDroppedPathsForAgent } from './dropped-path-resolution'
 import type { SshMutationExpectation } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { renameLocalPathSerializedByDestination } from '../../../filesystem/destination-serialized-local-rename'
 import {
   createLocalDir,
   createLocalFile
 } from '../../../filesystem/local-file-io/filesystem-create-path'
-import type {
-  ImportItemResult,
-  ResolveDroppedPathsResult
-} from '../../../../shared/file-import/filesystem-import-result'
+import type { ImportItemResult } from '../../../../shared/file-import/filesystem-import-result'
 import type {
   StagedRuntimeUploadSource as StagedExternalImportSource,
   RuntimeUploadFileStreamRequest
@@ -205,29 +201,6 @@ export function registerFilesystemMutationHandlers(
       } finally {
         lifetime.dispose()
       }
-    }
-  )
-
-  // Terminal drops reference local paths in place; explorer imports copy into a picked destination.
-  ipc.handle(
-    'fs:resolveDroppedPathsForAgent',
-    async (
-      _event,
-      args: {
-        paths: string[]
-        worktreePath: string
-        connectionId?: string
-      } & SshMutationExpectation
-    ): Promise<ResolveDroppedPathsResult> => {
-      // Empty connection IDs are errors; only null/undefined selects local routing.
-      if (args.connectionId == null) {
-        return {
-          resolvedPaths: resolveLocalDroppedPathsForAgent(args.paths, args.worktreePath),
-          skipped: [],
-          failed: []
-        }
-      }
-      throw new SshHostNotServedError(args.connectionId)
     }
   )
 }

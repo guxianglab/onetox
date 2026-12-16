@@ -18,7 +18,6 @@ import {
 } from './tracked-upstream-cache'
 
 export type TrackedUpstreamLocalGitOptions = {
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
 }
 
@@ -37,7 +36,7 @@ export async function probeTrackedUpstreamSnapshot(
   connectionId?: string | null,
   localGitOptions: TrackedUpstreamLocalGitOptions = {},
   reviewBranchName?: string,
-  route: TrackedUpstreamRoute = getTrackedUpstreamRoute(repoPath, connectionId, localGitOptions)
+  route: TrackedUpstreamRoute = getTrackedUpstreamRoute(repoPath, connectionId)
 ): Promise<TrackedUpstreamSnapshotProbeResult> {
   let routeChanged = false
   const observeGitRuntime = (runsIn: string): void => {
@@ -45,7 +44,7 @@ export async function probeTrackedUpstreamSnapshot(
   }
   const routeIsCurrent = (): boolean => {
     if (!routeChanged) {
-      observeGitRuntime(getTrackedUpstreamRoute(repoPath, connectionId, localGitOptions).runsIn)
+      observeGitRuntime(getTrackedUpstreamRoute(repoPath, connectionId).runsIn)
     }
     return !routeChanged
   }

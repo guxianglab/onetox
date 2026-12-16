@@ -158,13 +158,9 @@ export async function getGiteaPullRequest(
   repoPath: string,
   prNumber: number,
   connectionId?: string | null,
-  options: HostedReviewExecutionOptions = {}
+  _options: HostedReviewExecutionOptions = {}
 ): Promise<GiteaPullRequestInfo | null> {
-  const repo = await getGiteaRepoRef(
-    repoPath,
-    connectionId,
-    getHostedReviewLocalGitOptions(options)
-  )
+  const repo = await getGiteaRepoRef(repoPath, connectionId)
   if (!repo) {
     return null
   }
@@ -189,11 +185,7 @@ export async function getGiteaPullRequestForBranch(
     return null
   }
 
-  const repo = await getGiteaRepoRef(
-    repoPath,
-    connectionId,
-    getHostedReviewLocalGitOptions(options)
-  )
+  const repo = await getGiteaRepoRef(repoPath, connectionId)
   if (!repo) {
     if (creationBase) {
       throw new Error('Gitea repository could not be resolved')
@@ -316,7 +308,7 @@ export function getGiteaPullRequestForBranchOrThrow(
 export async function getGiteaRepoSlug(
   repoPath: string,
   connectionId?: string | null,
-  options: HostedReviewExecutionOptions = {}
+  _options: HostedReviewExecutionOptions = {}
 ): Promise<GiteaRepoRef | null> {
-  return getGiteaRepoRef(repoPath, connectionId, getHostedReviewLocalGitOptions(options))
+  return getGiteaRepoRef(repoPath, connectionId)
 }

@@ -27,24 +27,23 @@ export async function commandExecFileAsync(
   args: string[],
   options: CommandExecOptions = {}
 ): Promise<{ stdout: string; stderr: string }> {
-  const { wslDistro: _wslDistro, ...execOptions } = options
   const windowsCommand = resolveWindowsCommand(command, options.env)
   const binary =
     windowsCommand === command ? resolveWindowsPathExecutable(command, options.env) : windowsCommand
   if (isWindowsBatchScript(binary)) {
     return spawnCommandCapture(binary, args, {
-      ...execOptions,
+      ...options,
       cwd: options.cwd
     })
   }
   try {
     const { stdout, stderr } = await execFileCapture(binary, args, {
       cwd: options.cwd,
-      encoding: execOptions.encoding ?? 'utf-8',
-      maxBuffer: execOptions.maxBuffer,
-      timeout: execOptions.timeout,
-      env: execOptions.env,
-      signal: execOptions.signal
+      encoding: options.encoding ?? 'utf-8',
+      maxBuffer: options.maxBuffer,
+      timeout: options.timeout,
+      env: options.env,
+      signal: options.signal
     })
     return { stdout: stdout as string, stderr: stderr as string }
   } catch (error) {
@@ -54,7 +53,7 @@ export async function commandExecFileAsync(
       : null
     if (shim !== null) {
       return spawnCommandCapture(shim, args, {
-        ...execOptions,
+        ...options,
         cwd: options.cwd
       })
     }

@@ -27,10 +27,6 @@ export function releaseWorktreeCreatePreparationsForRepo(
     return
   }
   void worktreePreparationGit.run(async () => {
-    await startStalePreparationCleanup(
-      preparationHostKey(repoPathKey, options.wslDistro ?? ''),
-      repo.path,
-      options
-    )
+    await startStalePreparationCleanup(preparationHostKey(repoPathKey, ''), repo.path, options)
   })
 }

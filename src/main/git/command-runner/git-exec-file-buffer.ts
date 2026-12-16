@@ -30,7 +30,6 @@ async function gitExecFileAsyncBufferResolved(
   const grant = await acquireGitAdmission({
     args,
     cwd: options.cwd,
-    wslDistro: options.wslDistro,
     tier: options.admissionTier,
     signal: options.signal
   })

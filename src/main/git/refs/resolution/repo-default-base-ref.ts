@@ -3,7 +3,6 @@ import * as path from 'node:path'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import { InFlightPromiseDedupe } from '../../../../shared/concurrency/in-flight-promise-dedupe'
-import { wslDistroForCommand } from '../../../../shared/file-access/wsl-paths'
 import {
   DEFAULT_BASE_REF_PROBES,
   readDefaultBaseRefViaExec,
@@ -20,7 +19,6 @@ import {
 } from '../../source-control/input-stamps/worktree-diff-stamp'
 
 export type LocalGitExecOptions = {
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
   /** Checked at admission; a bounded optional read refuses git that would start past its deadline. */
   canStart?: () => boolean
@@ -28,7 +26,6 @@ export type LocalGitExecOptions = {
 
 export type LocalDefaultBaseRefGitOptions = {
   cwd: string
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
   canStart?: () => boolean
 }
@@ -61,7 +58,6 @@ export function gitExecOptions(
 ): LocalDefaultBaseRefGitOptions {
   return {
     cwd,
-    ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
     ...(options.admissionTier ? { admissionTier: options.admissionTier } : {}),
     ...(options.canStart ? { canStart: options.canStart } : {})
   }
@@ -129,9 +125,6 @@ async function readReftableStamp(commonDir: string): Promise<string | null> {
 async function readDefaultBaseRefStamp(
   options: LocalDefaultBaseRefGitOptions
 ): Promise<string | null> {
-  if (options.wslDistro || wslDistroForCommand(options.cwd)) {
-    return null
-  }
   try {
     const located = await findEnclosingGitDir(options.cwd, {})
     if (!located) {
@@ -198,7 +191,7 @@ export async function readDefaultBaseRefWithLocalGit(
   if (stampBefore === null) {
     return readDefaultBaseRefViaExec(defaultBaseRefProbeExec(options))
   }
-  const cacheKey = `${options.wslDistro ?? 'host'}\0${options.cwd}`
+  const cacheKey = `host\0${options.cwd}`
   const cached = defaultBaseRefCache.get(cacheKey)
   if (cached && cached.expiresAt > Date.now() && cached.stamp === stampBefore) {
     return cached.value

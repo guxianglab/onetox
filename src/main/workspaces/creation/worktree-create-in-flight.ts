@@ -1,6 +1,5 @@
 import { realpath } from 'node:fs/promises'
 import { basename, dirname, resolve } from 'node:path'
-import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import {
   getRepoHostIdentity,
@@ -110,16 +109,11 @@ export async function resolveCreatePathAlias(worktreePath: string): Promise<stri
 /** Hide untagged checkouts until metadata makes sidebar filters reliable. */
 export async function holdInFlightWorktreeCreate(
   repoId: string,
-  worktreePath: string,
-  options: { wslDistro?: string } = {}
+  worktreePath: string
 ): Promise<() => void> {
-  const hostPath =
-    process.platform === 'win32' && options.wslDistro && worktreePath.startsWith('/')
-      ? toWindowsWslPath(worktreePath, options.wslDistro)
-      : worktreePath
   const entry: InFlightWorktreeCreate = {
     repoId,
-    paths: [worktreePath, hostPath, await resolveCreatePathAlias(hostPath)]
+    paths: [worktreePath, await resolveCreatePathAlias(worktreePath)]
   }
   inFlightCreates.add(entry)
   return () => {

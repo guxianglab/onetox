@@ -3,7 +3,6 @@
 import { homedir } from 'node:os'
 import { posix, win32 } from 'node:path'
 import { isWindowsAbsolutePathLike } from '../../../shared/file-access/cross-platform-path'
-import { parseWslUncPath, toWindowsWslDrivePath } from '../../../shared/file-access/wsl-paths'
 
 export type PathOps = typeof posix
 
@@ -69,8 +68,7 @@ function isHomeUnderPathOps(
   }
   return (
     isLikelyPosixHomeDirectory(resolvedWorktreePath, pathOps) ||
-    isLikelyWindowsUserProfileDirectory(resolvedWorktreePath, pathOps) ||
-    isLikelyWslDistroHomeDirectory(resolvedWorktreePath, pathOps)
+    isLikelyWindowsUserProfileDirectory(resolvedWorktreePath, pathOps)
   )
 }
 
@@ -101,7 +99,7 @@ function isLikelyWindowsUserProfileDirectory(
   resolvedWorktreePath: string,
   pathOps: PathOps
 ): boolean {
-  if (pathOps !== win32 || isWslUncRemovalPath(resolvedWorktreePath)) {
+  if (pathOps !== win32) {
     return false
   }
   const parsed = win32.parse(resolvedWorktreePath)
@@ -113,37 +111,6 @@ function isLikelyWindowsUserProfileDirectory(
     equalsWindowsPath(resolvedWorktreePath, usersRoot) ||
     (equalsWindowsPath(parsed.dir, usersRoot) && parsed.base.length > 0)
   )
-}
-
-/** WSL uses Linux home shapes except under /mnt/<drive>, which names a Windows volume. */
-function isLikelyWslDistroHomeDirectory(resolvedWorktreePath: string, pathOps: PathOps): boolean {
-  if (pathOps !== win32) {
-    return false
-  }
-  const wsl = parseWslUncPath(resolvedWorktreePath)
-  if (!wsl) {
-    return false
-  }
-  const linuxPath = trimTrailingSlash(wsl.linuxPath)
-  const drivePath = toWindowsWslDrivePath(linuxPath)
-  if (drivePath) {
-    const resolvedDrivePath = win32.resolve(drivePath)
-    // The UNC root is the distro share, so explicitly protect the drvfs volume root too.
-    return (
-      win32.parse(resolvedDrivePath).root === resolvedDrivePath ||
-      isLikelyWindowsUserProfileDirectory(resolvedDrivePath, win32)
-    )
-  }
-  // /mnt contains every mounted Windows volume and its profiles.
-  return wsl.linuxPath === '/' || linuxPath === '/mnt' || isPosixHomeRoot(linuxPath)
-}
-
-function isWslUncRemovalPath(resolvedWorktreePath: string): boolean {
-  return parseWslUncPath(resolvedWorktreePath) !== null
-}
-
-function trimTrailingSlash(linuxPath: string): string {
-  return linuxPath.length > 1 ? linuxPath.replace(/\/+$/, '') : linuxPath
 }
 
 function equalsWindowsPath(left: string, right: string): boolean {

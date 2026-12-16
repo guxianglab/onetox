@@ -10,10 +10,7 @@ import type {
   FsWatchPausedPayload
 } from '../../../shared/file-watch/filesystem-change-event'
 import type { MarkdownDocument } from '../../../shared/file-listing/file-document'
-import type {
-  ImportItemResult,
-  ResolveDroppedPathsResult
-} from '../../../shared/file-import/filesystem-import-result'
+import type { ImportItemResult } from '../../../shared/file-import/filesystem-import-result'
 import type {
   StagedRuntimeUploadSource as StagedExternalImportSource,
   RuntimeUploadFileStreamRequest
@@ -248,13 +245,6 @@ export type FilesystemApi = {
     uploadExternalFileToRuntime: (
       args: RuntimeUploadFileStreamRequest
     ) => Promise<{ byteLength: number }>
-    resolveDroppedPathsForAgent: (
-      args: {
-        paths: string[]
-        worktreePath: string
-        connectionId?: string
-      } & SshMutationExpectation
-    ) => Promise<ResolveDroppedPathsResult>
     /** Uploads client-local files to the paired server owning the chat. */
     uploadPathsToAgentSessionAttachments: (
       args: AgentSessionAttachmentUploadTarget & { paths: string[]; requestId?: string }
