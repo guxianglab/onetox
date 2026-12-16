@@ -138,11 +138,9 @@ jobs:
           writeAssignment("ci-shards/unit-discovery.json", { files: discoverUnitFiles() });'
 
       - name: Test shard
-        # TEMPORARY (enterprise hard-slim): the trim retired many features whose unit tests still
-        # assert them (~1100 failures across 24 shards). Until the dedicated test-suite cleanup
-        # lands, shard failures are advisory only: they warn (never block "PR checks passed").
-        # To re-gate, remove continue-on-error and the report step below.
-        continue-on-error: true
+        # Gated again (enterprise hard-slim): the temporary advisory carve-out existed while the
+        # trim's ~1100 stale unit failures were being cleared; the dedicated cleanup landed, and
+        # the local full suite is green (one cross-version extraction case excepted on cold caches).
         shell: bash
         env:
           NODE_COMPILE_CACHE: ${{ runner.temp }}/orca-node-compile-cache-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.node }}-${{ matrix.shard.index }}
@@ -157,39 +155,6 @@ jobs:
             --shard=${{ matrix.shard.index }}/${{ matrix.shard.count }} \
             ${{ (runner.arch == 'ARM64' || inputs.runner == 'ubuntu-24.04') && '--maxWorkers=4' || '' }} \
             2>&1 | tee ci-shards/shard-log.txt
-
-      - name: Report shard outcome
-        # Advisory summary: surfaces pass/fail counts and the failing cases as a warning, even
-        # though the shard above cannot fail the job (see the temporary note on "Test shard").
-        if: always()
-        shell: bash
-        run: |
-          mkdir -p ci-shards
-          log="ci-shards/shard-log.txt"
-          if [ ! -f "$log" ]; then
-            echo "::warning::Unit shard report: no shard log found (the test step may not have run)."
-            exit 0
-          fi
-          esc="$(printf '\033')"
-          strip_ansi() { sed "s/${esc}\[[0-9;]*m//g"; }
-          # Vitest wraps its summary in ANSI, so strip first, then match the totals and FAIL headers.
-          summary="$(strip_ansi <"$log" | grep -aE '(Test Files|Tests)[[:space:]]+[0-9]+ (failed|passed)' | tail -n 2 | tr '\n' ' ' || true)"
-          strip_ansi <"$log" | grep -aE '[[:space:]]FAIL[[:space:]]' > ci-shards/failing-tests.txt || true
-          failed_count="$(grep -aoE '[0-9]+ failed' <<<"$summary" | tail -n 1 | grep -oE '[0-9]+' || echo 0)"
-          if [ -n "$summary" ] && [ "$failed_count" != "0" ]; then
-            echo "::warning::Unit tests are advisory only (temporary, see Test shard note). Shard ${{ matrix.shard.index }}/${{ matrix.shard.count }}: $summary"
-          fi
-          {
-            echo "### Unit shard ${{ matrix.shard.index }}/${{ matrix.shard.count }} (advisory, temporary)"
-            echo ''
-            echo "${summary:-no vitest summary found in the shard log}"
-            echo ''
-            echo '<details><summary>Failing cases</summary>'
-            echo ''
-            if [ -s ci-shards/failing-tests.txt ]; then cat ci-shards/failing-tests.txt; else echo '(none)'; fi
-            echo ''
-            echo '</details>'
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Seal unit module cache
         id: module-cache-seal
