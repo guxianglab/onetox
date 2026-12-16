@@ -57,7 +57,7 @@ function rejectLifecycleGroupRecipient(type: string | undefined, to: string): vo
 export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
   'orchestration send': async (ctx) => {
     const { flags, client, cwd, json } = ctx
-    // An empty --type/--to/--chat/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this Orca.
+    // An empty --type/--to/--chat/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this OneTox.
     const type = getPresentStringFlag(flags, 'type')
     const toFlag = getPresentStringFlag(flags, 'to')
     const chat = getPresentStringFlag(flags, 'chat')
@@ -75,7 +75,7 @@ export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
     }
     await refuseAgentServerRoute('send', ctx)
     await requirePeerMailCarrier(ctx)
-    // With --on the recipient lives on that server, so this Orca's tabs cannot name it.
+    // With --on the recipient lives on that server, so this OneTox's tabs cannot name it.
     const to = toFlag
       ? await resolveRecipientReference(client, toFlag, {
           remote: Boolean(on)

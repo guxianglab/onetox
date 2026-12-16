@@ -156,9 +156,9 @@ it('selects the check-changed suite when only the mobile test helper changes', (
 
 it('compares Windows report paths across different separators and drive/path casing', () => {
   const missing = unreportedMobileTests(
-    'C:\\Dev\\Orca\\mobile',
+    'C:\\Dev\\OneTox\\mobile',
     [mobileTest, 'src/dropped.test.ts'],
-    { testResults: [{ name: 'c:/dev/ORCA/mobile/SRC/device-key-proof.test.ts' }] },
+    { testResults: [{ name: 'c:/dev/ONETOX/mobile/SRC/device-key-proof.test.ts' }] },
     'win32'
   )
   expect(missing).toEqual(['src/dropped.test.ts'])

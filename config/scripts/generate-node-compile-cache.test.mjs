@@ -98,7 +98,7 @@ describe('generate-node-compile-cache', () => {
     ).toBeNull()
 
     const root = makeTempDir('orca-cache-darwin-')
-    const resourcesDir = join(root, 'Orca.app', 'Contents', 'Resources')
+    const resourcesDir = join(root, 'OneTox.app', 'Contents', 'Resources')
     const staleTag = join(resourcesDir, 'node-compile-cache', 'v24.23.0-arm64-540de6a9')
     mkdirSync(staleTag, { recursive: true })
     writeFileSync(join(staleTag, 'deadbeef'), 'stale')
@@ -108,7 +108,7 @@ describe('generate-node-compile-cache', () => {
       resourcesDir,
       platform: 'darwin',
       arch: 'arm64',
-      productFilename: 'Orca'
+      productFilename: 'OneTox'
     })
 
     expect(result).toEqual({ skipped: true })
@@ -177,7 +177,7 @@ setInterval(() => {}, 1000)
           resourcesDir,
           platform: 'linux',
           arch: process.arch,
-          productFilename: 'Orca',
+          productFilename: 'OneTox',
           executableName: 'orca-ide',
           timeoutMs: 1_200,
           killEscalationMs: 250
@@ -223,7 +223,7 @@ setInterval(() => {}, 1000)
           resourcesDir,
           platform: 'linux',
           arch: process.arch,
-          productFilename: 'Orca',
+          productFilename: 'OneTox',
           executableName: 'orca-ide',
           timeoutMs: 1_200,
           killEscalationMs: 250
@@ -267,7 +267,7 @@ generateNodeCompileCache({
   resourcesDir: ${JSON.stringify(resourcesDir)},
   platform: 'linux',
   arch: process.arch,
-  productFilename: 'Orca',
+  productFilename: 'OneTox',
   executableName: 'orca-ide',
   timeoutMs: 30000
 }).catch(() => process.exit(1))`

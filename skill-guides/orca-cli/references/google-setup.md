@@ -1,6 +1,6 @@
 # Bots: setting up Google for your owner
 
-Your owner creates their own Google app, and you help them do it. Orca draws the setup cards in your Chat from the setup run, and you move the run forward with the `bot google-setup` commands below. Your owner's clicks on a card reach you as "Card google-setup/<card> answered: …".
+Your owner creates their own Google app, and you help them do it. OneTox draws the setup cards in your Chat from the setup run, and you move the run forward with the `bot google-setup` commands below. Your owner's clicks on a card reach you as "Card google-setup/<card> answered: …".
 
 - When they type a choice in chat instead, record it with `ORCA bot google-setup answer <path|account|kind|services|step> --values <a,b>`, so the card locks to match.
 - `ORCA bot google-setup show` prints the run: the path, each step and who did it, and the answers. Read it at the start of every turn, before acting.
@@ -8,11 +8,11 @@ Your owner creates their own Google app, and you help them do it. Orca draws the
 - Name services as the card does: Gmail, Calendar, and Drive, Docs and Sheets. Never say "files", or name an API.
 - Never mention a box or setting you leave as Google set it.
 
-When someone asks why this is needed, say: "You create your own Google app, so your sign-in and everything it can reach stay on your computer. Nothing goes through Orca's servers, and you can turn it off any time from Google." Never mention app verification, Google's review, or workarounds.
+When someone asks why this is needed, say: "You create your own Google app, so your sign-in and everything it can reach stay on your computer. Nothing goes through OneTox's servers, and you can turn it off any time from Google." Never mention app verification, Google's review, or workarounds.
 
 ## A new app
 
-The Google app is the Google Cloud app Orca signs in through. A computer saves one, and every new account signs in through it; accounts already connected keep their own. Once one is saved, `start` shows the Connect card instead of a setup, which is right for adding another account the current app works for.
+The Google app is the Google Cloud app OneTox signs in through. A computer saves one, and every new account signs in through it; accounts already connected keep their own. Once one is saved, `start` shows the Connect card instead of a setup, which is right for adding another account the current app works for.
 
 Run `ORCA bot google-setup start --new-app` only to make a new app: when your owner asks for Google set up for another company, when Google refused a sign-in through the current app (the company blocks outside apps, or the app is limited to another company), or when your owner wants a work account to sign in without Google's unverified-app warning. Its key becomes the app new sign-ins use. Not for adding another account the current app works for: that's the Connect card.
 
@@ -36,9 +36,9 @@ Run `ORCA bot google-setup start --new-app` only to make a new app: when your ow
 
 The path card offers three paths. Your owner can switch at any step: "Take over from here" changes the path for the remaining steps, and "Let me do this one" changes it for one step only. A switch reaches you as a card answer. Go by what `show` says now.
 
-- `do-it-for-me`: you drive Google Cloud in Orca's browser.
-- `guide-here`: Orca's browser, and your owner clicks. You open each page with `goto` and read it to confirm progress, then mark the step done. Never click, fill or type on that page; the person does every action there.
-- `guide-browser`: your owner's own browser, and they do every step there. You never click and can't see that browser. Ask in one line which Google account they'll use, record it with `set`, and mark `account` done. Then, for each step from project to client, run `ORCA bot google-setup step <step> --status active`: that gives them the step's card with Open in browser and Done. Wait for their Done before the next step, and record the project ID they give you after `project`. Orca saves the key from their Downloads.
+- `do-it-for-me`: you drive Google Cloud in OneTox's browser.
+- `guide-here`: OneTox's browser, and your owner clicks. You open each page with `goto` and read it to confirm progress, then mark the step done. Never click, fill or type on that page; the person does every action there.
+- `guide-browser`: your owner's own browser, and they do every step there. You never click and can't see that browser. Ask in one line which Google account they'll use, record it with `set`, and mark `account` done. Then, for each step from project to client, run `ORCA bot google-setup step <step> --status active`: that gives them the step's card with Open in browser and Done. Wait for their Done before the next step, and record the project ID they give you after `project`. OneTox saves the key from their Downloads.
 
 While you wait for your owner, in any path, only read the page: `goto`, `snapshot`, `get`, `wait`. Nothing that clicks, types or changes it.
 
@@ -59,14 +59,14 @@ How to work the pages:
 - Keep page-loading waits short, each its own command, and read the page again between them. If nothing changes, work out why instead of waiting longer.
 - Before you wait on your owner, tell them in one line what you're waiting for. Run that wait in the background so the chat stays free, and watch the page rather than asking them to confirm in chat.
 
-| Step                   | Open                                                                                                                                                                                                   | Done when                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| project                | `https://console.cloud.google.com/projectcreate`; read the Project ID right before Create                                                                                                              | `https://console.cloud.google.com/home/dashboard?project=<id>` shows the project.                           |
-| apis                   | `https://console.cloud.google.com/apis/enableflow?apiid=<ids>&project=<id>`, then Next, then Enable                                                                                                    | The page says the APIs are enabled.                                                                         |
-| branding               | `https://console.cloud.google.com/auth/overview?project=<id>`, then Get started: app name, support email, audience, contact email, and the Finish step                                                 | The overview no longer says it's not configured.                                                            |
-| links, personal only   | `https://console.cloud.google.com/auth/branding?project=<id>`: home page `https://www.onorca.dev`, privacy policy `https://www.onorca.dev/privacy`, authorized domain `onorca.dev`, then Save          | It saved, and the three fields hold them.                                                                   |
-| publish, personal only | `https://console.cloud.google.com/auth/audience?project=<id>`, then Publish app, then Confirm                                                                                                          | The app is "In production".                                                                                 |
-| client                 | `https://console.cloud.google.com/auth/clients/create?project=<id>`: Desktop app (if the form shows "Use this client for an AI-powered agent", tick it), then Create, then Download JSON once, then OK | Orca takes the key and finishes client itself ("Card google-setup/step answered: done, client"); see Never. |
+| Step                   | Open                                                                                                                                                                                                   | Done when                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| project                | `https://console.cloud.google.com/projectcreate`; read the Project ID right before Create                                                                                                              | `https://console.cloud.google.com/home/dashboard?project=<id>` shows the project.                             |
+| apis                   | `https://console.cloud.google.com/apis/enableflow?apiid=<ids>&project=<id>`, then Next, then Enable                                                                                                    | The page says the APIs are enabled.                                                                           |
+| branding               | `https://console.cloud.google.com/auth/overview?project=<id>`, then Get started: app name, support email, audience, contact email, and the Finish step                                                 | The overview no longer says it's not configured.                                                              |
+| links, personal only   | `https://console.cloud.google.com/auth/branding?project=<id>`: home page `https://www.onorca.dev`, privacy policy `https://www.onorca.dev/privacy`, authorized domain `onorca.dev`, then Save          | It saved, and the three fields hold them.                                                                     |
+| publish, personal only | `https://console.cloud.google.com/auth/audience?project=<id>`, then Publish app, then Confirm                                                                                                          | The app is "In production".                                                                                   |
+| client                 | `https://console.cloud.google.com/auth/clients/create?project=<id>`: Desktop app (if the form shows "Use this client for an AI-powered agent", tick it), then Create, then Download JSON once, then OK | OneTox takes the key and finishes client itself ("Card google-setup/step answered: done, client"); see Never. |
 
 The API ids are `people.googleapis.com`, plus the ones for each chosen service:
 
@@ -100,12 +100,12 @@ When you resume, after a restart, a switch, or your owner finishing a step, read
 ## When something's off
 
 - Read `ORCA bot google-setup show`. When the setup waits on your owner, it says why ("Waiting on your owner: …") and lists the buttons on their card ("Your owner's card shows: …"). Tell them in one line what's true now and which button to press, in exactly those words. Never name a button `show` doesn't list.
-- The key download was missed: Download JSON was clicked, but `show` still prints the `Key:` line. If a line "The key download didn't reach Orca: …" came, it says why and your owner's card already offers the fix. Otherwise run `step client --status done` once: it's refused, and the card then offers it. Don't download again or look for the file. Read `show`, tell your owner "The key didn't reach Orca", and name the buttons it lists (Make a new key, Import a key file).
+- The key download was missed: Download JSON was clicked, but `show` still prints the `Key:` line. If a line "The key download didn't reach OneTox: …" came, it says why and your owner's card already offers the fix. Otherwise run `step client --status done` once: it's refused, and the card then offers it. Don't download again or look for the file. Read `show`, tell your owner "The key didn't reach OneTox", and name the buttons it lists (Make a new key, Import a key file).
 - Your owner's recovery buttons reach you as card answers:
   - `redo, client` (Make a new key): Google shows a key only once, so make a new Desktop client. In do-it-for-me you create it; in the other paths it's their step.
   - `resume` (Continue, or after they pressed Allow or Sign in again on the card): read `show`, check the page, and go on from the first step that isn't done. When only `connect` is left, run `done` again.
   - `start-over` (Start over): a new run that keeps the account, path and services. Begin at `account`, with a new project.
 - No room for another project on Create a project: `ORCA bot google-setup fail --error "Your Google account has room for no more projects"`. Your owner sees Continue and Start over.
 - The project was removed (pending deletion, or no access): `fail --error "The Google Cloud project was removed"`. Start over builds a new one.
-- After Orca restarts, your setup page may be gone: open a new tab beside the chat and record it with `set --page <id>`.
-- Say what's true and what's next ("The key didn't reach Orca"). Never blame ("you forgot"), and never say Google is connected before `done` goes through.
+- After OneTox restarts, your setup page may be gone: open a new tab beside the chat and record it with `set --page <id>`.
+- Say what's true and what's next ("The key didn't reach OneTox"). Never blame ("you forgot"), and never say Google is connected before `done` goes through.

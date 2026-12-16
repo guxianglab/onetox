@@ -74,7 +74,7 @@ jobs:
           node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
           pnpm run build:desktop:ci
           pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
-          mv dist/orca-windows-setup.exe "dist/orca-windows-setup-${OLD_VERSION}.exe"
+          mv dist/OneTox-windows-setup.exe "dist/OneTox-windows-setup-${OLD_VERSION}.exe"
           # Only the NEW build's latest.yml may survive into the feed step.
           rm -f dist/latest.yml dist/*.blockmap
 
@@ -92,8 +92,8 @@ jobs:
         run: |
           mkdir -p artifacts/intranet-update
           node tests/tools/win-update-e2e/intranet-update.mjs \
-            --installer-old "dist/orca-windows-setup-${OLD_VERSION}.exe" \
-            --installer-new dist/orca-windows-setup.exe \
+            --installer-old "dist/OneTox-windows-setup-${OLD_VERSION}.exe" \
+            --installer-new dist/OneTox-windows-setup.exe \
             --manifest dist/latest.yml \
             --out artifacts/intranet-update 2>&1 | tee artifacts/intranet-update/run.log
           exit "${PIPESTATUS[0]}"

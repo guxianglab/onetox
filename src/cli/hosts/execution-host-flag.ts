@@ -100,13 +100,13 @@ export async function resolveHostFlagEnvironmentId(
     const sshTargets = await selection.listSshTargets()
     throw new RuntimeClientError(
       'invalid_argument',
-      `Unknown Orca server in ${flagSpelling}: no paired Orca server is named or has id ${wanted}.`,
+      `Unknown OneTox server in ${flagSpelling}: no paired OneTox server is named or has id ${wanted}.`,
       {
         knownEnvironments: environments,
         knownSshTargets: sshTargets,
         nextSteps: [
           ...crossKindNextSteps(wanted, { environments, sshTargets }, 'environment'),
-          'Run `orca environment list` to see paired Orca servers.',
+          'Run `orca environment list` to see paired OneTox servers.',
           'Use --host local to target this machine.'
         ]
       }
@@ -116,12 +116,12 @@ export async function resolveHostFlagEnvironmentId(
     if (isLocalHostListName(host.alias)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `Ambiguous --host ${host.alias}: it names both this machine and a paired Orca server.`,
+        `Ambiguous --host ${host.alias}: it names both this machine and a paired OneTox server.`,
         {
           knownEnvironments: [environment],
           nextSteps: [
             'Use --host local for this machine.',
-            `Use --host runtime:${environment.id} for the paired Orca server named ${environment.name}.`
+            `Use --host runtime:${environment.id} for the paired OneTox server named ${environment.name}.`
           ]
         }
       )
@@ -131,7 +131,7 @@ export async function resolveHostFlagEnvironmentId(
   if (selection.pairingCode) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `${flagSpelling} already selects a paired Orca server; use either --host runtime:<id> or --pairing-code, not both.`
+      `${flagSpelling} already selects a paired OneTox server; use either --host runtime:<id> or --pairing-code, not both.`
     )
   }
   if (selection.environmentSelector) {
@@ -143,7 +143,7 @@ export async function resolveHostFlagEnvironmentId(
     if (selected?.id !== environment.id) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `${flagSpelling} and ${selection.environmentSelector.label} ${selection.environmentSelector.value} name different Orca servers.`
+        `${flagSpelling} and ${selection.environmentSelector.label} ${selection.environmentSelector.value} name different OneTox servers.`
       )
     }
   }
@@ -162,11 +162,11 @@ async function assertAliasNamesOneHost(
   } catch {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Cannot verify --host ${alias}: it names a paired Orca server, but this machine's SSH targets could not be read to rule out one with the same name.`,
+      `Cannot verify --host ${alias}: it names a paired OneTox server, but this machine's SSH targets could not be read to rule out one with the same name.`,
       {
         knownEnvironments: [environment],
         nextSteps: [
-          `Use --host runtime:${environment.id} for the paired Orca server named ${environment.name}.`
+          `Use --host runtime:${environment.id} for the paired OneTox server named ${environment.name}.`
         ]
       }
     )
@@ -181,12 +181,12 @@ async function assertAliasNamesOneHost(
     conflicts.length === 1 ? 'an SSH target' : `${conflicts.length} SSH targets sharing that label`
   throw new RuntimeClientError(
     'invalid_argument',
-    `Ambiguous --host ${alias}: it names both a paired Orca server and ${sshCount} on this machine.`,
+    `Ambiguous --host ${alias}: it names both a paired OneTox server and ${sshCount} on this machine.`,
     {
       knownEnvironments: [environment],
       knownSshTargets: conflicts,
       nextSteps: [
-        `Use --host runtime:${environment.id} for the paired Orca server named ${environment.name}.`,
+        `Use --host runtime:${environment.id} for the paired OneTox server named ${environment.name}.`,
         ...conflicts.map(
           (target) => `Use --host ssh:${target.id} for the SSH target labeled ${target.label}.`
         )
@@ -245,7 +245,7 @@ export async function resolveHostFlagTarget(
     {
       knownSshTargets: [{ id: targetId, label: wanted }],
       nextSteps: [
-        'Run the command against a paired Orca server with --host runtime:<environment-id> or --environment.',
+        'Run the command against a paired OneTox server with --host runtime:<environment-id> or --environment.',
         'Drop --host to answer for this machine.'
       ]
     }
@@ -289,7 +289,7 @@ function assertEnvironmentNameUnambiguous(
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    `Ambiguous Orca server in ${flag}: ${ambiguous.length} paired servers are named ${name}. Use the environment id.`,
+    `Ambiguous OneTox server in ${flag}: ${ambiguous.length} paired servers are named ${name}. Use the environment id.`,
     {
       knownEnvironments: ambiguous,
       nextSteps: ambiguous.map(
@@ -313,7 +313,7 @@ export async function resolveEnvironmentSelectorForStore(
   const sshTargets = await listSshTargetsForSuggestion()
   throw new RuntimeClientError(
     'invalid_argument',
-    `Unknown Orca server in --environment ${selector}: no paired Orca server is named or has id ${selector}.`,
+    `Unknown OneTox server in --environment ${selector}: no paired OneTox server is named or has id ${selector}.`,
     {
       knownEnvironments: environments,
       knownSshTargets: sshTargets,

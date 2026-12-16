@@ -54,7 +54,7 @@ async function getEnforceableExpectUrl(
   if (!capabilities?.includes(requiredCapability)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This Orca runtime cannot check --expect-url yet. Update Orca on it or drop the flag.'
+      'This OneTox runtime cannot check --expect-url yet. Update OneTox on it or drop the flag.'
     )
   }
   return expectUrl

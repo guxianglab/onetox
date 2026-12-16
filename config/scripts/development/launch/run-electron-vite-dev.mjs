@@ -93,7 +93,7 @@ function formatDevInstanceLabel(branch, worktreeName) {
 }
 
 function createDockTitle(branch, label) {
-  return `Orca: ${branch || label || 'dev'}`
+  return `OneTox: ${branch || label || 'dev'}`
 }
 
 function seedDevInstanceIdentityEnv() {

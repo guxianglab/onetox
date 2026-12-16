@@ -1,15 +1,15 @@
 ---
 name: orchestration
 description: >-
-  Run work in separate Orca worker agents and get their results back. Use when
-  the user invokes /orchestration, asks for Orca workers or supervision
+  Run work in separate OneTox worker agents and get their results back. Use when
+  the user invokes /orchestration, asks for OneTox workers or supervision
   (monitor, task DAGs, ask/reply, decision gates), or asks to split,
   parallelize or fan out code changes across agents, worktrees or branches;
-  use Orca workers for those. Also use when the work needs a different agent
-  (such as Codex from Claude) or its own Orca workspace: "Have Codex (or
-  Claude) review this and report back" means an Orca worker of that agent.
+  use OneTox workers for those. Also use when the work needs a different agent
+  (such as Codex from Claude) or its own OneTox workspace: "Have Codex (or
+  Claude) review this and report back" means an OneTox worker of that agent.
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
-  IDs: ask, worker_done). Unless the user asks for Orca workers or a named
+  IDs: ask, worker_done). Unless the user asks for OneTox workers or a named
   agent, searches, reads and research in your workspace stay with your own
   subagents, even in parallel. Use `orca-cli` to hand work off
   with nothing expected back ("hand off", "handover", "give this to another
@@ -17,11 +17,11 @@ description: >-
   worktree management, and reading or waiting on terminals.
 ---
 
-# Orca orchestration
+# OneTox orchestration
 
 If your prompt has a preamble with Task and Dispatch IDs, you are a worker:
 follow the preamble. To ask your coordinator, run `ask`, then end your turn;
-Orca wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
+OneTox wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
 When you report your effort, take it from the dispatch's `--effort` or your process
 argv, not from a numeric `reasoning_effort`: that number is not on a 0–100 scale
 (claude-opus-5-5: low=5, medium=10, high=15, xhigh=40).
@@ -39,14 +39,14 @@ If send, reply or worker-start fails, do only what the CLI prints and keep that 
 ORCA orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
 ```
 
-`--environment local` keeps a command on this machine's Orca whatever
+`--environment local` keeps a command on this machine's OneTox whatever
 `ORCA_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
 start you mean to run here, and on the commands that create or list that
 Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
-`worker-list`) so they reach the same Orca; a start on a paired server takes
+`worker-list`) so they reach the same OneTox; a start on a paired server takes
 `--on <server>` instead.
 
-`<agent>` is an Orca agent id: one the user named, else the agent you are
+`<agent>` is an OneTox agent id: one the user named, else the agent you are
 running as when the worker shares your execution host. Otherwise, such as a
 different SSH host or `--on`, ask the user. `worker-start` does not check
 that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
@@ -56,9 +56,9 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   another, so start each group from one shell command: load
   `references/parallel-start.md` for the POSIX and PowerShell forms.
   Then **end your turn**. "Report back" and
-  "tell me when it's done" still mean end your turn; Orca wakes you and you
+  "tell me when it's done" still mean end your turn; OneTox wakes you and you
   report then.
-- If a receipt has `next`, follow it. When Orca has nothing for you, end your
+- If a receipt has `next`, follow it. When OneTox has nothing for you, end your
   turn.
 - `--worktree current` uses your workspace (folder projects stay in `current` or
   an existing workspace selector; `new-child` and `new-top-level` create Git
@@ -105,14 +105,14 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
 Never:
 
 - Poll or run watch scripts: a script's plain `check` takes your mail, so it is
-  hidden from you and Orca has nothing to wake you with. Orca wakes you.
+  hidden from you and OneTox has nothing to wake you with. OneTox wakes you.
 - Steer or read through a worker's terminal: a worker may be a chat with none.
   Use `send` to steer and
   `ORCA orchestration worker-read --dispatch <dispatch_id>` to read its recent
   output; both work for every worker.
 - Make checkouts yourself; let `worker-start` create a worker's workspace.
 
-## When Orca wakes you
+## When OneTox wakes you
 
 - In a chat, each message arrives whole as its own message: act on it. A wake
   that names a `check` command (a terminal, or one message too large for a chat

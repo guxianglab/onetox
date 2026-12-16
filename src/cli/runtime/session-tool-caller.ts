@@ -48,7 +48,7 @@ async function readPluginPublishedSessions(
       continue
     }
     const given = env[place.homeEnv]?.trim() || join(homedir(), ...place.defaultHome.split('/'))
-    // Hermes root homes run their active profile, where Orca published the session.
+    // Hermes root homes run their active profile, where OneTox published the session.
     const homes = [given]
     for (const name of place.sessionIdEnvs) {
       const sessionId = env[name]?.trim()
@@ -86,7 +86,7 @@ async function readRequiredSharedProviderSession(
   if (!sessionId || !SESSION_ID_RE.test(sessionId)) {
     throw new RuntimeClientError(
       'session_tool_caller_missing',
-      'Orca could not identify which shared chat session ran this command (missing session id), so it ran nothing.'
+      'OneTox could not identify which shared chat session ran this command (missing session id), so it ran nothing.'
     )
   }
   const path = join(home, place.dir, `${sessionId}.json`)
@@ -98,19 +98,19 @@ async function readRequiredSharedProviderSession(
     if (code === 'EPERM' || code === 'EACCES') {
       throw new RuntimeClientError(
         'session_tool_caller_unreadable',
-        `Orca could not read this session's caller identity file (${code}, likely blocked by the agent sandbox), so it ran nothing. Re-run with BypassSandbox: true or outside the sandbox.`
+        `OneTox could not read this session's caller identity file (${code}, likely blocked by the agent sandbox), so it ran nothing. Re-run with BypassSandbox: true or outside the sandbox.`
       )
     }
     throw new RuntimeClientError(
       'session_tool_caller_missing',
-      'This command ran inside a shared Orca chat without a readable session identity file (the chat may have ended), so it ran nothing. Start a new chat and try again.'
+      'This command ran inside a shared OneTox chat without a readable session identity file (the chat may have ended), so it ran nothing. Start a new chat and try again.'
     )
   }
   const published = safeJson(raw)
   if (!isRecord(published)) {
     throw new RuntimeClientError(
       'session_tool_caller_missing',
-      "This command's Orca session identity file was unreadable, so it ran nothing. Start a new chat and try again."
+      "This command's OneTox session identity file was unreadable, so it ran nothing. Start a new chat and try again."
     )
   }
   const fileToken = readNonEmptyString(published[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV])
@@ -118,8 +118,8 @@ async function readRequiredSharedProviderSession(
     throw new RuntimeClientError(
       'session_tool_caller_missing',
       published[SHARED_TOOL_PROCESS_BOT_FIELD] === '1'
-        ? "This bot's tool ran without its Orca identity (its chat closed, or Orca's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
-        : "This command's shared chat session has ended in Orca, so it ran nothing. Start a new chat and try again."
+        ? "This bot's tool ran without its OneTox identity (its chat closed, or OneTox's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
+        : "This command's shared chat session has ended in OneTox, so it ran nothing. Start a new chat and try again."
     )
   }
   return { token: fileToken, record: published }
@@ -171,7 +171,7 @@ function readNonEmptyString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null
 }
 
-/** Synced `orca mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where Orca delivers host servers directly. */
+/** Synced `orca mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where OneTox delivers host servers directly. */
 export function isInertAntigravityMcpConnect(
   commandPath: readonly string[],
   flags: ReadonlyMap<string, string | boolean>,
@@ -222,7 +222,7 @@ export async function adoptSessionToolCaller(
     if (entries.some((entry) => entry.record[SHARED_TOOL_PROCESS_BOT_FIELD] === '1')) {
       throw new RuntimeClientError(
         'session_tool_caller_missing',
-        "This bot's tool ran without its Orca identity (its chat closed, or Orca's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
+        "This bot's tool ran without its OneTox identity (its chat closed, or OneTox's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
       )
     }
     return
@@ -233,7 +233,7 @@ export async function adoptSessionToolCaller(
       (entry) => entry.record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV] === token
     )?.record
   }
-  // Load the session's CLI routing env before trading the token so the local client connects to this session's Orca.
+  // Load the session's CLI routing env before trading the token so the local client connects to this session's OneTox.
   applyPublishedSessionCliEnv(env, matched)
   // The token stays: a CLI that runs itself again (packaged re-entry) trades it again.
   // The shared process's own identity is whichever chat started it.
@@ -243,14 +243,14 @@ export async function adoptSessionToolCaller(
   const answer = await trade(token).catch((error: unknown) => {
     throw new RuntimeClientError(
       'session_tool_caller_unavailable',
-      `Orca could not confirm which chat ran this command, so it ran nothing: ${error instanceof Error ? error.message : String(error)}`
+      `OneTox could not confirm which chat ran this command, so it ran nothing: ${error instanceof Error ? error.message : String(error)}`
     )
   })
   const caller = isRecord(answer) && isRecord(answer.env) ? answer.env : null
   if (!caller) {
     throw new RuntimeClientError(
       'session_tool_caller_ended',
-      "This command's chat process has ended in Orca (the chat closed or restarted, or Orca did), so it ran nothing. Run it again from the chat."
+      "This command's chat process has ended in OneTox (the chat closed or restarted, or OneTox did), so it ran nothing. Run it again from the chat."
     )
   }
   for (const key of CALLER_IDENTITY_ENV) {

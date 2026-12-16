@@ -7,8 +7,8 @@
 ; #10138/#23225: electron-builder’s APP_ASSOCIATE overwrites the extension’s default without backup,
 ; and APP_UNASSOCIATE never restores it. Register only additive ProgID/OpenWithProgids/SupportedTypes
 ; entries; never write the extension’s default handler. Sync extensions with isOsOpenedDocumentName().
-!define MARKDOWN_PROGID "Orca.Markdown"
-!define TABULAR_PROGID "Orca.Tabular"
+!define MARKDOWN_PROGID "OneTox.Markdown"
+!define TABULAR_PROGID "OneTox.Tabular"
 
 !macro ORCA_REGISTER_DOCUMENT_OPEN_WITH EXT PROGID
   WriteRegNone SHELL_CONTEXT "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
@@ -108,7 +108,8 @@
 
 ; Relocated hosts escape $INSTDIR’s process/file sweep, surviving updates but requiring real-uninstall cleanup.
 ; Keep ${isUpdated}: uninstallOldVersion runs this hook on every update and must preserve terminals.
-; Sync LOCALAPPDATA root with LOCAL_HOST_ROOT_NAME in src/main/daemon/daemon-host-relocation.ts;
+; Sync LOCALAPPDATA root with LOCAL_HOST_ROOT_NAME in
+; src/main/daemon/executable-host/windows/daemon-host-relocation.ts;
 ; see docs/reference/windows-daemon-host-relocation.md.
 !macro customUnInstall
   ${ifNot} ${isUpdated}
@@ -164,6 +165,14 @@
         StrCpy $2 "1"
       ${endIf}
     !endif
+    ; Enterprise brand keeps runtime userData at %APPDATA%\onetox (enterprise-brand-config.ts);
+    ; none of the electron-builder name macros above expand to it.
+    ${if} ${FileExists} "$APPDATA\onetox\wsl-distro-holders\*.json"
+      StrCpy $1 "1"
+    ${endIf}
+    ${if} ${FileExists} "$APPDATA\onetox\orca-wsl-host-deployments.json"
+      StrCpy $2 "1"
+    ${endIf}
     ${if} $installMode == "all"
       SetShellVarContext all
     ${endIf}
@@ -198,8 +207,8 @@
       ${if} $installMode == "all"
         SetShellVarContext current
       ${endIf}
-      RMDir /r "$LOCALAPPDATA\Orca\daemon-host"
-      RMDir /r "$LOCALAPPDATA\Orca\daemon-host-profiles"
+      RMDir /r "$LOCALAPPDATA\OneTox\daemon-host"
+      RMDir /r "$LOCALAPPDATA\OneTox\daemon-host-profiles"
       ${if} $installMode == "all"
         SetShellVarContext all
       ${endIf}
