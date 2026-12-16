@@ -1,25 +1,27 @@
 ---
 title: Managed Configuration (MDM)
-description: Configure Orca Desktop, orcad, and the Orca CLI via OS-level managed policies on macOS, Windows, and Linux.
+description: Configure OneTox Desktop, orcad, and the OneTox CLI via OS-level managed policies on macOS, Windows, and Linux.
 ---
 
-By default, Orca is local-first and sign-in is optional. Administrators can optionally deploy a read-only OS-level managed configuration via MDM (Jamf Pro, Kandji, Microsoft Intune, Fleet, Group Policy, or Linux `/etc`) to disable telemetry or require signing in with an approved organization.
+By default, OneTox is local-first and sign-in is optional. Administrators can optionally deploy a read-only OS-level managed configuration via MDM (Jamf Pro, Kandji, Microsoft Intune, Fleet, Group Policy, or Linux `/etc`) to disable telemetry or require signing in with an approved organization.
 
-Unmanaged machines are unaffected and keep Orca's default local-first behavior.
+Unmanaged machines are unaffected and keep OneTox's default local-first behavior.
 
 ## Policy locations
 
 | Platform    | Location                                                                                       |
 | ----------- | ---------------------------------------------------------------------------------------------- |
 | **macOS**   | `/Library/Managed Preferences/com.stablyai.orca.plist` (preference domain `com.stablyai.orca`) |
-| **Windows** | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\Orca`                                           |
-| **Linux**   | `/etc/orca/managed-policy.json` (owned by `root:root`, mode `0644`, no symlinks)               |
+| **Windows** | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\OneTox`                                         |
+
+The Windows key path keeps its company segment (`StablyAI`) unchanged across the OneTox rename; only the product segment changed. `requireSignIn` and the other policies below are read from this key.
+| **Linux** | `/etc/orca/managed-policy.json` (owned by `root:root`, mode `0644`, no symlinks) |
 
 ## Configuration keys
 
 | Key                 | Type                                 | Default                            | Behavior                                                                                                  |
 | ------------------- | ------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `requireSignIn`     | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using Orca Desktop, `orcad`, or `orca` CLI.      |
+| `requireSignIn`     | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using OneTox Desktop, `orcad`, or `orca` CLI.    |
 | `allowedOrgIds`     | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).                    |
 | `ssoDomainHint`     | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                       |
 | `offlineGraceHours` | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.                 |
@@ -29,9 +31,9 @@ Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` ar
 
 ## Security model
 
-- **Fail-closed:** If an OS managed policy exists but is malformed, symlinked, or unreadable, Orca locks with a policy error rather than falling back to unmanaged mode.
+- **Fail-closed:** If an OS managed policy exists but is malformed, symlinked, or unreadable, OneTox locks with a policy error rather than falling back to unmanaged mode.
 - **Endpoint pinning:** On packaged builds with an active managed policy, `ORCA_CLOUD_*` environment overrides are ignored.
-- **Full-surface gating:** While non-compliant, Orca blocks the workspace shell, direct PTY IPC, and non-auth `orcad` / CLI RPCs.
+- **Full-surface gating:** While non-compliant, OneTox blocks the workspace shell, direct PTY IPC, and non-auth `orcad` / CLI RPCs.
 
 ## Deploying with Orca Cloud
 
