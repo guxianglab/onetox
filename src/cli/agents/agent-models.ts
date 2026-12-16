@@ -68,7 +68,7 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   ) {
     throw new RuntimeClientError(
       'worktree_execution_host_unresolved',
-      'Orca could not verify the execution host for this workspace. Check its address with orca worktree show.'
+      'OneTox could not verify the execution host for this workspace. Check its address with orca worktree show.'
     )
   }
   return response
@@ -146,13 +146,13 @@ async function readModelCatalogResponse(
           ) {
             throw new RuntimeClientError(
               'incompatible_runtime',
-              'Update Orca on the connected host to discover provider model IDs.'
+              'Update OneTox on the connected host to discover provider model IDs.'
             )
           }
           if (status.data.runtimeId !== runtimeId) {
             throw new RuntimeClientError(
               'runtime_unavailable',
-              'The connected Orca runtime changed after selecting the agent or workspace. Run the command again.'
+              'The connected OneTox runtime changed after selecting the agent or workspace. Run the command again.'
             )
           }
           return params
@@ -214,7 +214,7 @@ export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
       if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'Update Orca on the connected host and the workspace host to list agent models.'
+          'Update OneTox on the connected host and the workspace host to list agent models.'
         )
       }
       throw error

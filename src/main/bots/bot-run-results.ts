@@ -86,8 +86,8 @@ const COPY = {
     edited: "This run's message was edited in the Chat before it was sent, so no result was sent.",
     shared: ANSWERED_TOGETHER_NOTICE,
     unattributed:
-      "Orca couldn't tell which reply in the Chat was this run's, so no result was sent.",
-    unread: "Orca couldn't read how this run's turn ended, so no result was sent."
+      "OneTox couldn't tell which reply in the Chat was this run's, so no result was sent.",
+    unread: "OneTox couldn't read how this run's turn ended, so no result was sent."
   } satisfies Record<BotRunUnavailable, string>
 }
 

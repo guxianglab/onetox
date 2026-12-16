@@ -51,7 +51,7 @@ import type {
 } from '../../../shared/remote-runtime/pairing/ticket-exchange-contract'
 
 // Bind key rotation to the authenticated socket so callers can re-key only themselves.
-/** A paired desktop's claimed Orca account (null: none); a plain claim, not proof. */
+/** A paired desktop's claimed OneTox account (null: none); a plain claim, not proof. */
 export type DeviceOrcaAccountClaim = {
   id: string
   name: string
@@ -61,7 +61,7 @@ export type DeviceOrcaAccountClaim = {
 export type DeviceSelfRpcContext = {
   registerDeviceKey(params: RegisterDeviceKeyParams): RegisterDeviceKeyResult
   exchangePairingTicket(params: ExchangePairingTicketParams): ExchangePairingTicketResult
-  /** A paired desktop's claimed Orca account; ignored for any other device. */
+  /** A paired desktop's claimed OneTox account; ignored for any other device. */
   declareOrcaAccount(account: DeviceOrcaAccountClaim, clientInstanceId?: string): void
   /** What this connection declared, so desktops sharing one paired row each name their own. */
   orcaAccount(): DeviceOrcaAccountClaim
@@ -118,7 +118,7 @@ export type RpcRequest = {
   params?: unknown
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  // Untrusted wire input; only a paired Orca's runtime pairing admits it (orchestration-peer-caller).
+  // Untrusted wire input; only a paired OneTox's runtime pairing admits it (orchestration-peer-caller).
   orchestrationPeerRun?: unknown
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
@@ -196,7 +196,7 @@ export type RpcContext = {
   replayedMutationReceipt?: unknown
   // Compare declared Run handles against request attestation.
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
-  // Resolved once at dispatch from a session's environment or a paired Orca's pairing; it wins.
+  // Resolved once at dispatch from a session's environment or a paired OneTox's pairing; it wins.
   orchestrationCaller?: OrchestrationEntryCaller
   // Only the trusted compatibility router sets this; params cannot bypass Run consumer binding.
   legacyCoordinatorRunId?: string

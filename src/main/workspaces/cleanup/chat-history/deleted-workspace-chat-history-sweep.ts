@@ -41,7 +41,7 @@ export type ChatHistorySweepDeps = {
   botsRoot?: string | null
 }
 
-/** Deletes Orca chats whose Orca workspace folder is gone. */
+/** Deletes OneTox chats whose OneTox workspace folder is gone. */
 export async function sweepDeletedWorkspaceChatHistory(
   deps: ChatHistorySweepDeps
 ): Promise<ChatHistorySweepParts> {

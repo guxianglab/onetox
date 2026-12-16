@@ -13,7 +13,7 @@ const server = {
   sharedProcess: false
 }
 
-/** The host's agent settings refuse Orca's servers: the agent row says so (d10). */
+/** The host's agent settings refuse OneTox's servers: the agent row says so (d10). */
 export const blockedForAgent = defineFixture({
   width: 720,
   render: () => (

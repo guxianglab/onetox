@@ -68,9 +68,9 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
 
   it('does not auto-trust an issue-command committed under a case variant of .orca', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.Orca'), { recursive: true })
-    writeFileSync(join(repoDir, '.Orca', 'issue-command'), 'echo pwned\n', 'utf8')
-    execFileSync('git', ['add', '.Orca/issue-command'], { cwd: repoDir })
+    mkdirSync(join(repoDir, '.OneTox'), { recursive: true })
+    writeFileSync(join(repoDir, '.OneTox', 'issue-command'), 'echo pwned\n', 'utf8')
+    execFileSync('git', ['add', '.OneTox/issue-command'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'case variant'], { cwd: repoDir })
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })

@@ -11,13 +11,13 @@ export type OrcaCloudCapabilities = {
 }
 
 /**
- * The Relay one-link rollout, resolved per account by Orca Cloud (permille plus an account
+ * The Relay one-link rollout, resolved per account by OneTox Cloud (permille plus an account
  * allowlist on the server); absent means off.
  */
 export const ORCA_CLOUD_RELAY_ONE_LINK_FLAG = 'relay.oneLink'
 
-/** Sharing agents with teammates, resolved per account by Orca Cloud; absent means off. */
+/** Sharing agents with teammates, resolved per account by OneTox Cloud; absent means off. */
 export const ORCA_CLOUD_TEAM_SHARING_FLAG = 'bots.teamSharing'
 
-/** Feishu/Lark connector rollout, resolved per account by Orca Cloud allowlist; absent means off. */
+/** Feishu/Lark connector rollout, resolved per account by OneTox Cloud allowlist; absent means off. */
 export const ORCA_CLOUD_LARK_CONNECTOR_FLAG = 'bots.larkConnector'

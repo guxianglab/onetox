@@ -20,10 +20,10 @@ function formatOutcome(
   kept: ReturnType<typeof keptCheckoutCertainty>
 ): string {
   if (kept === 'unconfirmed') {
-    return "removed: false\nCouldn't check with Git, so Orca kept the workspace."
+    return "removed: false\nCouldn't check with Git, so OneTox kept the workspace."
   }
   if (kept === 'listed') {
-    return 'removed: false\nGit lists a checkout at this path, so Orca kept the workspace.'
+    return 'removed: false\nGit lists a checkout at this path, so OneTox kept the workspace.'
   }
   // Hosts that predate waiting answer on acceptance.
   if (value.removing) {

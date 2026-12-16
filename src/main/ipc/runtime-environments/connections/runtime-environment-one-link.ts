@@ -12,7 +12,7 @@ import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from '../../../../shared/remote-ru
 
 /**
  * Whether a host gets one link for everything; the one place this is decided. Support's local off
- * switch wins over all. A host paired over Relay: when Orca Cloud's rollout includes this account
+ * switch wins over all. A host paired over Relay: when OneTox Cloud's rollout includes this account
  * (or the test switch is on in a dev build), and then always, since that link is its only way
  * there. A direct host: only under the test switch, never in a shipped build.
  */

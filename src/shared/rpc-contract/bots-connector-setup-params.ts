@@ -47,13 +47,13 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
     addAccess: z
       .object({ workspace: z.string().regex(GITHUB_LOGIN_PATTERN).optional() })
       .optional(),
-    /** The asking device opens the page in its own browser and brings "Open Orca"'s link back here. */
+    /** The asking device opens the page in its own browser and brings "Open OneTox"'s link back here. */
     returnTo: z.literal('client').optional()
   })
 )
 export const ConnectorConnectWait = lazyZodSchema(() => z.object({ tripId: z.uuid() }))
 export const ConnectorConnectCancel = lazyZodSchema(() => z.object({ source: Source }))
-/** The "Open Orca" fallback's result, from orca://<source>/link; the host checks its shape. */
+/** The "Open OneTox" fallback's result, from orca://<source>/link; the host checks its shape. */
 export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   z.object({
     source: Source,

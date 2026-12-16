@@ -27,7 +27,7 @@ export function DeepSeekAccountsSection(): React.JSX.Element {
   const apiKeyConfigured = status?.apiKeyConfigured === true
   const envKeyConfigured = status?.envKeyConfigured === true
   const unreadable = status?.apiKeyUnreadable
-  // A key another Orca app sealed cannot be replaced here; forgetting it stays allowed.
+  // A key another OneTox app sealed cannot be replaced here; forgetting it stays allowed.
   const sealedElsewhere = !detailsUnavailable && unreadable === 'sealed-elsewhere'
   const keyEditable = !webClient && !credentialBusy && !sealedElsewhere
 
@@ -87,7 +87,7 @@ export function DeepSeekAccountsSection(): React.JSX.Element {
                 <p className="text-xs text-muted-foreground">
                   {t(
                     'auto.components.settings.DeepSeekAccountsSection.usingEnvHelp',
-                    'Orca reads DEEPSEEK_API_KEY from this computer’s environment. Save a key below to override it.'
+                    'OneTox reads DEEPSEEK_API_KEY from this computer’s environment. Save a key below to override it.'
                   )}
                 </p>
               </>
@@ -114,7 +114,7 @@ export function DeepSeekAccountsSection(): React.JSX.Element {
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.settings.DeepSeekAccountsSection.hostOnly',
-              'Change the DeepSeek API key in the desktop app on the computer running Orca.'
+              'Change the DeepSeek API key in the desktop app on the computer running OneTox.'
             )}
           </p>
         ) : null}
@@ -152,14 +152,14 @@ export function DeepSeekAccountsSection(): React.JSX.Element {
             <p className="text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.DeepSeekAccountsSection.sealedElsewhere',
-                'Saved by another Orca app on this computer, which this one cannot read. Change it in that app, or forget it here.'
+                'Saved by another OneTox app on this computer, which this one cannot read. Change it in that app, or forget it here.'
               )}
             </p>
           ) : unreadable === 'unreadable' ? (
             <p className="text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.DeepSeekAccountsSection.unreadableKey',
-                'Orca cannot read the saved key. Replace it or forget it.'
+                'OneTox cannot read the saved key. Replace it or forget it.'
               )}
             </p>
           ) : null}

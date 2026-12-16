@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { DeepSeekCredentialsStatus } from '../../../../../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
 
 const HOST_ONLY_KEY_ERROR =
-  'DeepSeek API keys can only be changed in the desktop app on the computer running Orca.'
+  'DeepSeek API keys can only be changed in the desktop app on the computer running OneTox.'
 
 type CredentialOutcome =
   | { ok: true; status: DeepSeekCredentialsStatus }

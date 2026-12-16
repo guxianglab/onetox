@@ -6,7 +6,7 @@
 // - Match by ExecutablePath/Name, never by CommandLine: this query runs through pwsh/-Command,
 //   whose own command line contains the literals it filters on, so a CommandLine match finds
 //   the query process every poll (run 49419120278) and never settles. $PID is excluded too.
-// - The NSIS installer relaunches the updated app with `--updated` (Orca.exe --updated) when it
+// - The NSIS installer relaunches the updated app with `--updated` (OneTox.exe --updated) when it
 //   finishes; that app is NOT an installer — it is the completion signal, and it must be closed
 //   (real profile, single-instance lock) before the harness launches its own isolated instance.
 // - Parentheses: -and ( ... ) wraps the three conditions and must be closed before }) (run
@@ -16,9 +16,10 @@ export function buildUpdateProcessQuery() {
   return [
     '$procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {',
     '  $_.ProcessId -ne $PID -and (',
+    "    ($_.Name -like 'OneTox-windows-setup*') -or",
     "    ($_.Name -like 'orca-windows-setup*') -or",
     "    ($_.ExecutablePath -like '*onetox-updater*') -or",
-    "    ($_.Name -eq 'Orca.exe' -and $_.CommandLine -like '*--updated*')",
+    "    ($_.Name -eq 'OneTox.exe' -and $_.CommandLine -like '*--updated*')",
     '  )',
     '})',
     '$out = @($procs | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; name = $_.Name; commandLine = $_.CommandLine } })',
@@ -37,15 +38,16 @@ export function parseUpdateProcesses(stdout) {
   const trimmed = stdout.trim()
   const parsed = trimmed ? JSON.parse(trimmed) : { processes: [] }
   const processes = asArray(parsed?.processes ?? [])
-  const installerBusy = processes.some(
-    (proc) =>
-      String(proc?.name ?? '')
-        .toLowerCase()
-        .startsWith('orca-windows-setup') ||
+  const installerBusy = processes.some((proc) => {
+    const name = String(proc?.name ?? '').toLowerCase()
+    return (
+      name.startsWith('onetox-windows-setup') ||
+      name.startsWith('orca-windows-setup') ||
       String(proc?.commandLine ?? '').includes('onetox-updater')
-  )
+    )
+  })
   const updatedAppPids = processes
-    .filter((proc) => String(proc?.name ?? '').toLowerCase() === 'orca.exe')
+    .filter((proc) => String(proc?.name ?? '').toLowerCase() === 'onetox.exe')
     .map((proc) => Number(proc?.pid))
     .filter((pid) => Number.isInteger(pid) && pid > 0)
   return { installerBusy, updatedAppPids, processes }

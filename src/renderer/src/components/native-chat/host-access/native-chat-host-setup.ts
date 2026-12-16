@@ -78,7 +78,7 @@ type NativeChatInstall = {
 export type NativeChatHostSetup = {
   signIn: NativeChatSignIn | null
   install: NativeChatInstall | null
-  /** The user's own CLI update on the chat's host; null for agents Orca can't update. */
+  /** The user's own CLI update on the chat's host; null for agents OneTox can't update. */
   update?: AgentCliUpdateView | null
   /** The chat's host, so setup links open Settings on it. */
   host?: RuntimeClientTarget

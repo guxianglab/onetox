@@ -183,7 +183,7 @@ describe('paired-server durable workspace botOwner forwarding', () => {
         }),
         stub({ runtime: {}, orchestrationCaller: undefined })
       )
-    ).rejects.toThrow(/Only the paired Orca/)
+    ).rejects.toThrow(/Only the paired OneTox/)
 
     expect(
       await resolveWorkerWorktreeCreationTarget({

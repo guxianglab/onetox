@@ -2,7 +2,7 @@ import type { Automation } from '../../../shared/automations/automation-definiti
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
 
-export const ORCAD_FENCED_AUTOMATION = "This automation now runs on its SSH host's Orca server."
+export const ORCAD_FENCED_AUTOMATION = "This automation now runs on its SSH host's OneTox server."
 
 export function isOrcadFencedAutomation(
   _store: Partial<Store>,

@@ -130,7 +130,7 @@ it('shows the sealed-elsewhere notice and blocks replace, but keeps forget avail
 
   expect(
     await screen.findByText(
-      'Saved by another Orca app on this computer, which this one cannot read. Change it in that app, or forget it here.'
+      'Saved by another OneTox app on this computer, which this one cannot read. Change it in that app, or forget it here.'
     )
   ).toBeTruthy()
   expect(screen.getByLabelText('API key')).toHaveProperty('disabled', true)

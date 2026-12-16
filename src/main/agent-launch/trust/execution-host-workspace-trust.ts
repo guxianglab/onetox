@@ -32,7 +32,7 @@ export const AGENT_TRUST_KEYED_BY_START_FOLDER: Record<AgentTrustPreset, boolean
 }
 
 /** Every preset belongs to a deleted agent, so there is nothing to prewrite on any host;
- *  the agent simply asks for trust on first launch as it would without Orca. */
+ *  the agent simply asks for trust on first launch as it would without OneTox. */
 export async function applyWorkspaceTrustOnThisHost(
   preset: AgentTrustPreset,
   workspacePath: string,

@@ -6,7 +6,7 @@ import { withTeamSharingOn } from '../../../bots/team-share/team-sharing-switch.
 withTeamSharingOn()
 
 describe('bots.teamShares.add', () => {
-  it('adds invites without emailing them; the share stands on a host without Orca Cloud', async () => {
+  it('adds invites without emailing them; the share stands on a host without OneTox Cloud', async () => {
     let bot: Partial<Bot> = { id: 'b1', name: 'Ada', shares: [] }
     const add = BOT_TEAM_SHARES_METHODS.find((method) => method.name === 'bots.teamShares.add')!
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler reads only these runtime fields.

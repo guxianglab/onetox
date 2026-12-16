@@ -143,7 +143,7 @@ describe.each<Mode>(['existing', 'new_per_run'])(
         const { delivery } = await launch(prompt)
 
         await expect(delivery).resolves.toEqual({
-          error: "OpenCode started, but Orca could not send this run's prompt."
+          error: "OpenCode started, but OneTox could not send this run's prompt."
         })
         // Exactly one paste: the caller's checked one, not also the host's unobserved one.
         expect(deliverStartupFollowup).toHaveBeenCalledTimes(1)

@@ -37,7 +37,7 @@ export type SharedToolProcessSessionEnvGap = (input: {
 }) => Promise<string | null>
 
 /** A sealed child's caller identity, and the environment a shared process gives that session's
- *  tools instead: this app's CLI, the token Orca trades for the identity, and the identity unset. */
+ *  tools instead: this app's CLI, the token OneTox trades for the identity, and the identity unset. */
 export function sharedToolProcessSessionEnv(
   sealed: Readonly<Record<string, string>>,
   token: string

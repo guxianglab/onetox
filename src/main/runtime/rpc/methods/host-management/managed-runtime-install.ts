@@ -41,7 +41,7 @@ import { removeTree } from '../../../../../shared/file-write/windows-transient-l
 const installations = new Map<string, ManagedRuntimeInstallation>()
 const revisionClocks = new Map<string, RevisionClock>()
 
-/** What Orca keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
+/** What OneTox keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
 function installationPrograms(agent: string): ManagedRuntimeProgram[] {
   const kinds: ManagedRuntimeProgram[] = []
   if (acpLaunchSpecFor(agent)?.managedRuntime || !isManagedAgentCli(agent)) {
@@ -91,13 +91,13 @@ function selectedInstallation(
   return installationOf(agent, programs.includes('cli') ? 'cli' : 'server', runtime)
 }
 
-// An older client may still offer Install for agy, which Orca no longer downloads.
+// An older client may still offer Install for agy, which OneTox no longer downloads.
 function noRuntimeError(agent: string): Error {
   const command = agent === 'antigravity' && agentSessionInstallCommand(agent, process.platform)
   return new Error(
     command
-      ? `Orca no longer installs agy. Install it with: ${command}`
-      : `Orca installs no runtime for ${agent}.`
+      ? `OneTox no longer installs agy. Install it with: ${command}`
+      : `OneTox installs no runtime for ${agent}.`
   )
 }
 
@@ -165,7 +165,7 @@ function acpInstallation(
   })
 }
 
-/** These chats run the user's own install when the host has one, so Orca's copy is the fallback. */
+/** These chats run the user's own install when the host has one, so OneTox's copy is the fallback. */
 function agentCliInstallation(
   agent: ManagedAgentCliId,
   runtime: OrcaRuntimeService,
@@ -217,11 +217,11 @@ export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeServic
   noteManagedReleasesRead()
 }
 
-/** Orca's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
+/** OneTox's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
 async function removeRetiredAgyCopies(dataDirectory: string): Promise<void> {
   for (const name of ['agy', 'antigravity']) {
     await removeTree(join(dataDirectory, 'agent-runtimes', name)).catch((error: unknown) => {
-      console.warn(`[managed-runtime] Orca's old ${name} copy not removed yet:`, error)
+      console.warn(`[managed-runtime] OneTox's old ${name} copy not removed yet:`, error)
     })
   }
 }
@@ -249,7 +249,7 @@ function checkForUpdate(key: string): void {
     })
 }
 
-/** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
+/** Keep OneTox's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
   if (autoUpdatesStarted) {

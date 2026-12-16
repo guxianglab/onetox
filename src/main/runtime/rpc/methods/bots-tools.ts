@@ -82,7 +82,7 @@ export async function toolsHomeFor(
 }
 
 /**
- * Moves saved values an older Orca left in the bot's tools file to the credential store.
+ * Moves saved values an older OneTox left in the bot's tools file to the credential store.
  */
 export async function scrubBotToolSecrets(_runtime: OrcaRuntimeService, bot: Bot): Promise<void> {
   await readBotToolServers(botHomeFolder(bot))

@@ -153,7 +153,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
     if (params.on !== undefined) {
       throw new OrchestrationError(
         'invalid_argument',
-        `${params.id} did not come from another server, so its reply stays on this Orca. Drop --on. No reply was sent.`,
+        `${params.id} did not come from another server, so its reply stays on this OneTox. Drop --on. No reply was sent.`,
         { effectsApplied: false }
       )
     }
@@ -227,7 +227,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
   }
 })
 
-// The answer turn awaited: a bare sender may have taken another Orca's Task meanwhile, wherever it routed.
+// The answer turn awaited: a bare sender may have taken another OneTox's Task meanwhile, wherever it routed.
 function refuseNewlyLegacyAttachedSender(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,

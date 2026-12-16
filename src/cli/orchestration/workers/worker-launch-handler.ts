@@ -43,7 +43,7 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       ) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'The connected Orca runtime does not support worker model or effort overrides. Update or restart Orca and try again.'
+          'The connected OneTox runtime does not support worker model or effort overrides. Update or restart OneTox and try again.'
         )
       }
     }

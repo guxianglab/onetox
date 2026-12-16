@@ -161,7 +161,7 @@ export function botGroupTurnOperation(
   return submission ? botGroupSendOperation(submission) : null
 }
 
-/** Any host send naming no sender and not a queued card: in a group seat, Orca's own continue of
+/** Any host send naming no sender and not a queued card: in a group seat, OneTox's own continue of
  *  the work before it (after a usage limit or a restart, an idle compaction). Room deliveries name
  *  the person and mail its sender, so neither matches. */
 export const botGroupOrcaContinue = (
@@ -172,7 +172,7 @@ export const botGroupOrcaContinue = (
   submission.queuedMessageId === undefined
 
 /** The group operation of the newest turn through this one that a message opened: a turn the agent
- *  opened on its own, as a background task's end wakes it, or Orca's continue opened, continues
+ *  opened on its own, as a background task's end wakes it, or OneTox's continue opened, continues
  *  the one before it. */
 export function botGroupLatestOperation(snapshot: GroupJournal, turnItemId: string): string | null {
   const anchors = structuredAgentTurnAnchors(snapshot.items, snapshot.submissions)

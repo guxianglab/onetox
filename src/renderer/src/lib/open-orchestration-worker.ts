@@ -62,7 +62,7 @@ function revealWorkspaceOfGoneTerminal(worker: OpenableWorker, target: RuntimeCl
   }
 }
 
-/** Opens the worker through its Dispatch, so a terminal Orca closed reopens; a terminal that is gone
+/** Opens the worker through its Dispatch, so a terminal OneTox closed reopens; a terminal that is gone
  *  for good (its workspace removed, say) shows the worker's workspace. */
 export function openOrchestrationWorker(worker: OpenableWorker, target: RuntimeClientTarget): void {
   // The host finds the terminal gone at lookup (no pane for its handle), or focus finds it gone.

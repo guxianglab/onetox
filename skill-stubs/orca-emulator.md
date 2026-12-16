@@ -1,13 +1,13 @@
-# Orca Emulator
+# OneTox Emulator
 
-This discovery stub loads the version-matched guide from the Orca executable used for this session.
+This discovery stub loads the version-matched guide from the OneTox executable used for this session.
 
-Prefer Orca over raw `serve-sim` or direct `simctl` for simulator control inside Orca; it
+Prefer OneTox over raw `serve-sim` or direct `simctl` for simulator control inside OneTox; it
 handles device scoping, helper lifecycle, and worktree context.
 
 <!-- shared: resolver -->
 
-## Load the version-matched guide before running Orca commands
+## Load the version-matched guide before running OneTox commands
 
 ```text
 ORCA skills get orca-emulator

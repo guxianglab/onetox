@@ -26,7 +26,7 @@ export function formatAutomationTriggerOptions(
 ): string {
   return [
     '"You" below is the bot\'s owner.',
-    'No event starts an automation on this build: its connector relays (Slack, GitHub, Linear and webhooks) are retired. Only a time starts one: `--trigger` for a schedule, or `--once --by <ISO time>` alone for a one-time reminder ("in 10 minutes"). Run this again before saying an event can\'t start one: the list grows as connectors and Orca update.',
+    'No event starts an automation on this build: its connector relays (Slack, GitHub, Linear and webhooks) are retired. Only a time starts one: `--trigger` for a schedule, or `--once --by <ISO time>` alone for a one-time reminder ("in 10 minutes"). Run this again before saying an event can\'t start one: the list grows as connectors and OneTox update.',
     'A run gets your prompt, then what started it. `orca skills get orca-cli --reference automations` has the flags, where a run happens, and where its results go.'
   ].join('\n\n')
 }

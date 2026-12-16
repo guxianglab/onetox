@@ -135,7 +135,7 @@ export function PluginManager({
   })
   const prefetch = usePluginHoverPrefetch(catalog.fetchPreview)
   // Why: the auto-updater that exposed the app version was removed, so the host version is unknown
-  // to the renderer and the "Needs Orca X" gates never fire.
+  // to the renderer and the "Needs OneTox X" gates never fire.
   const orcaVersion = null
   const entries = usePluginManagerEntries(
     plugins,

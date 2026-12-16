@@ -8,7 +8,7 @@ const CAPABILITIES = [
   },
   {
     key: 'components.onboarding.integrations.capabilities.browseIssues',
-    fallback: 'Browse issues and pull requests in the Tasks view without leaving Orca'
+    fallback: 'Browse issues and pull requests in the Tasks view without leaving OneTox'
   },
   {
     key: 'components.onboarding.integrations.capabilities.reviewStatus',
@@ -16,7 +16,7 @@ const CAPABILITIES = [
   },
   {
     key: 'components.onboarding.integrations.capabilities.managePullRequests',
-    fallback: 'Read, comment on, and merge pull requests without leaving Orca'
+    fallback: 'Read, comment on, and merge pull requests without leaving OneTox'
   }
 ] as const
 

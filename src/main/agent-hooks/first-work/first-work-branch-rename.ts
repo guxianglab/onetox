@@ -72,7 +72,7 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
   getCurrentDisplayName: (worktreeId: string) => string | undefined
   getFolderWorkspacePath?: (worktreeId: string) => string | undefined
   isPendingFirstAgentMessageRename?: (worktreeId: string) => boolean
-  /** Require Orca creation provenance before renaming a branch. */
+  /** Require OneTox creation provenance before renaming a branch. */
   canRenameOrcaCreatedBranch: (worktreeId: string) => boolean
   setDisplayName: (worktreeId: string, displayName: string) => void
   /** Best-effort local folder alignment after the branch rename. */

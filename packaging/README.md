@@ -35,7 +35,7 @@ app's Check for Updates entry only says no source is configured and makes no req
 
 One packaging run produces the two files a feed directory needs:
 
-- the installer (for example `orca-windows-setup.exe`; the enterprise wrapper names it
+- the installer (for example `OneTox-windows-setup.exe`; the enterprise wrapper names it
   `<ProductName>-Setup-<Version>-<Arch>.exe`)
 - `latest.yml` next to it, which electron-builder writes with that installer's exact file name
   and SHA-512.
@@ -46,8 +46,8 @@ To publish version N+1:
    it) from the packaging output into the feed directory. Keep the file names **exactly** as
    electron-builder wrote them: `latest.yml`'s `path` field names the installer, and the updater
    downloads `<feed URL>/<path>`. **Delivering an installer renamed by commit (for example
-   `orca-windows-setup-aecd7451f1.exe`) is fine for hand-off, but the publish directory itself
-   must keep the manifest's name** (`orca-windows-setup.exe`), or the updater will request a
+   `OneTox-windows-setup-aecd7451f1.exe`) is fine for hand-off, but the publish directory itself
+   must keep the manifest's name** (`OneTox-windows-setup.exe`), or the updater will request a
    missing file.
 2. Overwrite the previous version's files. Do not keep two `latest.yml` versions: the manifest
    is the single source of truth for "what is latest".

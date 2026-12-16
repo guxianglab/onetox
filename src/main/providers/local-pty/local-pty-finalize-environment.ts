@@ -41,7 +41,7 @@ export function finalizeLocalPtySpawnEnvironment(args: {
     historyResult = injectHistoryEnv(env, worktreeId, plan.shellPath, plan.cwd)
     logHistoryInjection(worktreeId, historyResult)
   } else {
-    // History-off bypasses injectHistoryEnv, so clear inherited Orca history explicitly (#11146).
+    // History-off bypasses injectHistoryEnv, so clear inherited OneTox history explicitly (#11146).
     delete env.ORCA_HISTFILE
     // Exported fish_history must not select the launching workspace history when isolation is off.
     dropInheritedOrcaFishHistory(env)
@@ -51,7 +51,7 @@ export function finalizeLocalPtySpawnEnvironment(args: {
 
   if (process.platform !== 'win32') {
     // Wrap after history injection so zsh can repair HISTFILE clobbered by system zshrc.
-    // Only this shell launch config may choose Orca-owned features.
+    // Only this shell launch config may choose OneTox-owned features.
     delete env.ORCA_SHELL_FEATURES
     delete env[POSIX_SHELL_STARTUP_COMMAND_ENV]
     const userShellArgs = !spawn.command && !spawn.launchAgent ? spawn.terminalShellArgs : undefined

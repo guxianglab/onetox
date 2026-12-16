@@ -90,13 +90,13 @@ function scopedDaemonPids(userDataDir) {
   return [...new Set(pids)]
 }
 
-// The updater-spawned NSIS installer replaces Orca.exe long before the payload finishes
+// The updater-spawned NSIS installer replaces OneTox.exe long before the payload finishes
 // copying, so a version match alone relaunches into a half-written install (run 49404085968:
 // ENOENT on an app.asar.unpacked chunk). Wait until no installer process is alive and the
 // install dir's file count is stable across two samples, then trust it.
 //
 // The installer itself relaunches the updated app with `--updated` when it finishes
-// (owner's machine shows Orca.exe --updated), so that app process is NOT an installer: it is
+// (owner's machine shows OneTox.exe --updated), so that app process is NOT an installer: it is
 // the completion signal, and it must be closed before the harness launches its own isolated
 // instance (it runs on the real profile and holds the single-instance lock).
 function listUpdateProcesses() {

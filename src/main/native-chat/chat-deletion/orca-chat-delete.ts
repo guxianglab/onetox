@@ -240,7 +240,7 @@ export async function deleteOrcaChat(
     // An agent the terminal host still keeps for it (or its kept output) goes with it.
     dropListedProviderRelay(record.sessionId)
   }
-  // Remove Orca-owned per-chat files sequentially in the background to bound filesystem concurrency.
+  // Remove OneTox-owned per-chat files sequentially in the background to bound filesystem concurrency.
   void (async () => {
     for (const record of chat.records) {
       await forgetHostChatFiles(host, record).catch(() => {})

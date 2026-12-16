@@ -94,7 +94,7 @@ function applyTrayImage(): void {
         tray.setToolTip(
           devIndicator || isEnterpriseEdition()
             ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
-            : translateMain('tray.activityWaiting', 'Orca - activity waiting')
+            : translateMain('tray.activityWaiting', 'OneTox - activity waiting')
         )
         return
       } catch (error) {
@@ -272,7 +272,7 @@ function buildTrayMenu(opts: SystemTrayOptions): TrayMenuItem[] {
       id: 'open',
       label: isEnterpriseEdition()
         ? `Open ${getEnterpriseBrandConfig().appName}`
-        : translateMain('tray.openOrca', 'Open Orca'),
+        : translateMain('tray.openOrca', 'Open OneTox'),
       click: safeMenuAction(() => opts.onOpen())
     },
     { type: 'separator' }

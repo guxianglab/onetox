@@ -11,7 +11,7 @@ import type { BackendRuntimeControlClient } from './backend-runtime-forwarding'
 
 export type BackendCoreIpcForwarder = { register(): void; dispose(): void }
 
-const PORT_DISCONNECTED_MESSAGE = 'Orca disconnected. Try again after it reconnects.'
+const PORT_DISCONNECTED_MESSAGE = 'OneTox disconnected. Try again after it reconnects.'
 
 /** Forwards Row 7a IPC channels from Electron main to the backend utility process. */
 export function createBackendCoreIpcForwarder(

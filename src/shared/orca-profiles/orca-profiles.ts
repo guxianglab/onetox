@@ -99,7 +99,7 @@ export type SwitchOrcaProfileArgs = {
   profileId: string
 }
 
-/** A committed switch or move always quits; relaunch-failed means the user must reopen Orca. */
+/** A committed switch or move always quits; relaunch-failed means the user must reopen OneTox. */
 export type OrcaProfileAppExit = 'relaunching' | 'relaunch-failed'
 
 export type SwitchOrcaProfileResult = {

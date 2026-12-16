@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-const PAGE_BYTES = Buffer.from('<!doctype html><meta charset="utf-8"><title>Orca</title>\n', 'utf8')
+const PAGE_BYTES = Buffer.from(
+  '<!doctype html><meta charset="utf-8"><title>OneTox</title>\n',
+  'utf8'
+)
 
 function protocolInteger(name) {
   const source = readFileSync(

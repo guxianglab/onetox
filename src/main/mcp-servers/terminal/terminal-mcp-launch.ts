@@ -99,7 +99,7 @@ export async function currentTerminalMcpFingerprints<Pane extends FingerprintedP
     return answers
   }
   const hostFolder = deps.hostFolder ?? mcpHostListFolder()
-  // Fresh for each count: an edit made outside Orca moves no epoch, and a restart stops agents on it.
+  // Fresh for each count: an edit made outside OneTox moves no epoch, and a restart stops agents on it.
   const snapshot = await readBotToolsSnapshot(hostFolder).catch(() => null)
   const bySettings = new Map<string, Promise<string | null>>()
   for (const pane of panes) {
@@ -192,7 +192,7 @@ export async function withTerminalMcpServers(
   const { tools, skipped } = offered.tools.beside([...ownConfig.names, ...ownConfig.bridged])
   if (skipped.length > 0) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s own settings already have ${skipped.join(', ')}; this terminal uses those instead of Orca's`
+      `[mcp-servers] ${adapter.agent}'s own settings already have ${skipped.join(', ')}; this terminal uses those instead of OneTox's`
     )
   }
   if (tools.servers.length === 0) {
@@ -227,7 +227,7 @@ export async function withTerminalMcpServers(
   )
   if (!delivery.delivered) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s terminal starts without Orca's servers: ${delivery.reason}`
+      `[mcp-servers] ${adapter.agent}'s terminal starts without OneTox's servers: ${delivery.reason}`
     )
     return { command: input.command, pane: pane(null) }
   }

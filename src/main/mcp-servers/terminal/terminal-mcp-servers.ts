@@ -22,7 +22,7 @@ function cmdShimArgument(arg: string): string {
   return arg === '' || /[\s"]/.test(arg) ? arg : arg.replace(CMD_SPECIAL, '^^^$&')
 }
 
-/** The `orca` launcher this host's terminals run, and the user data it names its Orca by; null when
+/** The `orca` launcher this host's terminals run, and the user data it names its OneTox by; null when
  *  this host has none to run (a dev serve never installs one). */
 async function orcaCliLauncher(): Promise<{ launcher: string; userDataPath: string } | null> {
   if (!hasAppEnvironment()) {
@@ -41,7 +41,7 @@ async function orcaCliLauncher(): Promise<{ launcher: string; userDataPath: stri
 
 /**
  * A command server with saved env as `orca mcp exec <id>`: the CLI fetches the env from the running
- * Orca and execs the real command, so no saved value sits in the agent's config, argv or env.
+ * OneTox and execs the real command, so no saved value sits in the agent's config, argv or env.
  * `ORCA_USER_DATA_PATH` is named outright since agents start servers with a trimmed environment.
  */
 function throughOrcaExec(
@@ -75,7 +75,7 @@ function throughOrcaExec(
 }
 
 /**
- * The servers a pane of `agent` gets, shaped for a terminal. A command server Orca runs once for
+ * The servers a pane of `agent` gets, shaped for a terminal. A command server OneTox runs once for
  * every session stays as it is here: SessionMcpTools points the agent at it through the relay.
  */
 export async function terminalServers(

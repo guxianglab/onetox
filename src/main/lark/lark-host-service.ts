@@ -87,7 +87,7 @@ export class LarkHostService {
         return (
           (app && this.deps.getBots().find((b) => b.id === app.botId)?.name) ??
           app?.botName ??
-          'Orca'
+          'OneTox'
         )
       },
       getRouter: () => this.router,

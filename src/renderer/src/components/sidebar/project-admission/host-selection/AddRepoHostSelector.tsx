@@ -123,14 +123,14 @@ export function AddRepoHostSelector({
                   <Popover open={addHostOpen} onOpenChange={setAddHostOpen}>
                     <PopoverTrigger asChild>
                       <CommandItem
-                        value="Add remote host SSH host Orca server"
+                        value="Add remote host SSH host OneTox server"
                         density="flush"
                         onSelect={() => setAddHostOpen(true)}
                       >
                         <FilePathCursorTooltip
                           path={t(
                             'auto.components.sidebar.AddRepoHostSelector.addRemoteHostDetail',
-                            'SSH host or Orca server'
+                            'SSH host or OneTox server'
                           )}
                         >
                           <div className={cn(COMBOBOX_MENU_ROW, 'w-full text-muted-foreground')}>
@@ -179,7 +179,7 @@ export function AddRepoHostSelector({
                         <FilePathCursorTooltip
                           path={t(
                             'auto.components.sidebar.AddRepoHostSelector.addRemoteServerDetail',
-                            'Orca on another computer, no SSH needed.'
+                            'OneTox on another computer, no SSH needed.'
                           )}
                         >
                           <button

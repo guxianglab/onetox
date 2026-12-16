@@ -1,4 +1,4 @@
-// A linked chat deleted in Orca: its conversation's link goes, and a cloud that frees threads
+// A linked chat deleted in OneTox: its conversation's link goes, and a cloud that frees threads
 // (threads.owner) is told, so the thread's next message starts a new chat.
 import { linkedChat, type LinkableChat } from './external-conversation-chat-delivery'
 import type { ExternalConversationHost } from './external-conversation-host'

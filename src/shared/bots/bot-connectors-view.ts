@@ -1,5 +1,5 @@
 // `orca bot connectors`: per service, the tool a bot uses, who it acts as, whether it is signed in on
-// this computer, and whether Orca wakes it there; with the workspaces it is in, as refs.
+// this computer, and whether OneTox wakes it there; with the workspaces it is in, as refs.
 import {
   CONNECTOR_SOURCE_NAMES,
   type ConnectorSource
@@ -14,7 +14,7 @@ export type BotConnectorService = {
   connectionUnknown?: true
   /** The one line to tell the owner when it isn't signed in. */
   gap?: string
-  /** Connected so Orca wakes the bot there. */
+  /** Connected so OneTox wakes the bot there. */
   wakes: boolean
   /** A link the owner opens to approve what the bot's app newly needs. */
   approveUrl?: string
@@ -47,7 +47,7 @@ function serviceLines(service: BotConnectorService, botName: string): string[] {
         : 'Signed in.'
       : `${service.actsAs === 'bot' ? 'Not connected.' : 'Not signed in.'} ${service.gap ?? ''}`.trim()
   const wakes = service.wakes
-    ? `  Connected: Orca wakes ${botName} on @mentions and watched events here.`
+    ? `  Connected: OneTox wakes ${botName} on @mentions and watched events here.`
     : `  Not connected for wakes: \`orca bot connectors --offer ${service.source}\` to be @mentioned or to watch.`
   return [
     `${name}: \`${service.tool}\`, ${as}. ${state}`,

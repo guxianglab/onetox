@@ -32,7 +32,7 @@ export type BotSettingsComputer = {
   /** The computer's name: this one's local label, or the paired server's name in Settings. */
   name: string
   local: boolean
-  /** `update-needed`: its Orca can't list bots, or can't set up their connectors from here. */
+  /** `update-needed`: its OneTox can't list bots, or can't set up their connectors from here. */
   state: 'live' | 'offline' | 'update-needed'
 }
 

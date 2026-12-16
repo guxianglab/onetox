@@ -1,7 +1,7 @@
 // Grok's, Cursor's and Droid's terminal CLIs read MCP servers only from their own file, so once the
-// user allows it per agent, Orca keeps one `orca mcp connect` entry per server there (on for that
+// user allows it per agent, OneTox keeps one `orca mcp connect` entry per server there (on for that
 // agent), and takes them back out when the server goes, is turned off for the agent, or the consent
-// is withdrawn. Entries another Orca or the user owns are never touched.
+// is withdrawn. Entries another OneTox or the user owns are never touched.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -66,7 +66,7 @@ export async function syncMcpAgentFiles(deps: McpAgentFileSyncDeps): Promise<voi
   const agentFiles = agentFilesOf(file)
   for (const agent of MCP_FILE_AGENTS) {
     if (agentFiles[agent] && deps.launcher === null) {
-      deps.log(`[mcp-servers] Orca's CLI wasn't found, so ${agent}'s MCP file is left as it is`)
+      deps.log(`[mcp-servers] OneTox's CLI wasn't found, so ${agent}'s MCP file is left as it is`)
       continue
     }
     const launcher = deps.launcher
@@ -107,7 +107,7 @@ async function syncAgentFile(
     format: location.format,
     markers: mcpAgentFileMarkers(deps.userDataPath)
   }
-  // A file Orca wrote where GROK_HOME (or the others) used to point loses its entries too.
+  // A file OneTox wrote where GROK_HOME (or the others) used to point loses its entries too.
   const retired = Object.entries((await deps.ledger.read()).files)
     .filter(([path, record]) => record.agent === agent && path !== location.path)
     .map(([path]) => path)
@@ -131,7 +131,7 @@ async function syncFile(
   deps.log(`[mcp-servers] ${path} kept changing; it syncs again on the next change`)
 }
 
-/** Unrecorded files already proven to have no orphaned entries for this Orca this run. */
+/** Unrecorded files already proven to have no orphaned entries for this OneTox this run. */
 const checkedUnrecordedClean = new Set<string>()
 const MAX_CHECKED_CLEAN = 64
 
@@ -151,7 +151,7 @@ function editBase(
   if (current === null || !isBlankFileContent(current)) {
     return current
   }
-  // A crash can leave a file holding only NULs (#18766): Orca's last write keeps the user's text
+  // A crash can leave a file holding only NULs (#18766): OneTox's last write keeps the user's text
   // in its `before`; without one it is as if there were no file (empty text for TOML).
   if (current.includes('\0')) {
     return lastWritten ?? (edit.format === 'toml' ? '' : null)
@@ -203,14 +203,14 @@ async function syncFileOnce(
     return true
   }
   if (base !== null && mcpAgentFileServerNames(edit, base) === null) {
-    deps.log(`[mcp-servers] ${path} doesn't parse, so Orca leaves it as it is`)
+    deps.log(`[mcp-servers] ${path} doesn't parse, so OneTox leaves it as it is`)
     return true
   }
   const recognized = new Map(
     [...wanted].map(([name, entry]) => [name, mcpAgentFileValue(edit.agent, entry)] as const)
   )
-  // Untouched since Orca's last write, the file goes back to exactly what it was; edited since,
-  // only Orca's own entries come out and the user's edits stay.
+  // Untouched since OneTox's last write, the file goes back to exactly what it was; edited since,
+  // only OneTox's own entries come out and the user's edits stay.
   const before =
     record && base === record.written
       ? record.before
@@ -226,9 +226,9 @@ async function syncFileOnce(
           )
   const created = base === null || (record?.created ?? false)
   const taken = before === null ? new Set<string>() : mcpAgentFileServerNames(edit, before)
-  // A name the user (or another Orca) already uses stays theirs, and so does a server name the user
-  // keeps in the agent itself: that server runs from there, not twice. Another Orca's bridge entry
-  // under the bare name (an older build) doesn't count as the user's; a copy of this Orca's own entry
+  // A name the user (or another OneTox) already uses stays theirs, and so does a server name the user
+  // keeps in the agent itself: that server runs from there, not twice. Another OneTox's bridge entry
+  // under the bare name (an older build) doesn't count as the user's; a copy of this OneTox's own entry
   // the user renamed does.
   const orcaNames =
     before === null ? new Set<string>() : otherOrcasServerNames(edit, before, deps.userDataPath)
@@ -240,14 +240,14 @@ async function syncFileOnce(
   )
   const added = adding.size > 0 ? withOrcaEntries(edit, before, adding) : before
   if (taken === null || (added !== null && mcpAgentFileServerNames(edit, added) === null)) {
-    deps.log(`[mcp-servers] Orca's entries wouldn't fit ${path}, so it's left as it is`)
+    deps.log(`[mcp-servers] OneTox's entries wouldn't fit ${path}, so it's left as it is`)
     return true
   }
   if (adding.size > 0 && added === null) {
-    deps.log(`[mcp-servers] ${path} has no object to hold Orca's entries, so it's left as it is`)
+    deps.log(`[mcp-servers] ${path} has no object to hold OneTox's entries, so it's left as it is`)
     return true
   }
-  // A file Orca made goes once nothing of the user's is in it.
+  // A file OneTox made goes once nothing of the user's is in it.
   const next =
     added !== null && adding.size === 0 && created && isEmptyMcpAgentFile(edit, added)
       ? null
@@ -307,7 +307,7 @@ async function publish(
 export function startMcpAgentFileSync(): () => void {
   const folder = mcpHostListFolder()
   const userDataPath = getAppEnvironment().getPath('userData')
-  // Once: this run of Orca's launcher doesn't move.
+  // Once: this run of OneTox's launcher doesn't move.
   const launcher = thisAppOrcaCliLauncher(userDataPath)
   const deps = (): McpAgentFileSyncDeps => ({
     folder,

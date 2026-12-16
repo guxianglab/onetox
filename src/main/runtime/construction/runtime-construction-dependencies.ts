@@ -97,7 +97,7 @@ export type RuntimeConstructionDependencies = {
   skillTransactionRecovery?: Promise<unknown>
   orchestrationEnvironmentTransport?: OrchestrationEnvironmentTransport
   workspaceSleepPlatform?: WorkspaceSleepPlatform
-  /** The Orca profile whose store this runtime serves; fixed for the process, unlike the active one. */
+  /** The OneTox profile whose store this runtime serves; fixed for the process, unlike the active one. */
   servedOrcaProfileId?: string
 }
 

@@ -1,4 +1,4 @@
-// The Connect card a bot asks Orca to put in its chat (`orca bot connectors --offer`). Older clients and
+// The Connect card a bot asks OneTox to put in its chat (`orca bot connectors --offer`). Older clients and
 // the phone paint its `text` as a plain line.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
@@ -33,7 +33,7 @@ export const ConnectorOfferSchema = lazyZodSchema(() =>
     workspace: z.string().trim().min(1).max(200).optional(),
     /** Already connected: the card adds access (another Slack or Linear workspace). */
     addAccess: z.literal(true).optional(),
-    /** The host is signed out of Orca: the card is a Sign in line for the source's events. */
+    /** The host is signed out of OneTox: the card is a Sign in line for the source's events. */
     signIn: z.literal(true).optional()
   })
 )
@@ -59,15 +59,15 @@ export function connectorOfferText(
   if (offer.signIn) {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
-      ? `${signInWhat(offer.source)} need Orca Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
-      : `${signInWhat(offer.source)} need Orca Cloud sign-in. Sign in to Orca Cloud on your computer, then tell ${botName}.`
+      ? `${signInWhat(offer.source)} need OneTox Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
+      : `${signInWhat(offer.source)} need OneTox Cloud sign-in. Sign in to OneTox Cloud on your computer, then tell ${botName}.`
   }
   const name = CONNECTOR_OFFER_NAMES[offer.source]
   if (offer.addAccess) {
-    return `${botName} asks to add ${addAccessWhat(offer.source)}. Add them from ${name} on ${botName}'s page in Orca on your computer.`
+    return `${botName} asks to add ${addAccessWhat(offer.source)}. Add them from ${name} on ${botName}'s page in OneTox on your computer.`
   }
   const what = offer.workspace ? `${name} (${offer.workspace})` : name
-  return `${botName} asks to connect ${what}. Connect it from Add connector on ${botName}'s page in Orca on your computer.`
+  return `${botName} asks to connect ${what}. Connect it from Add connector on ${botName}'s page in OneTox on your computer.`
 }
 
 export function connectorOfferBody(
@@ -108,7 +108,7 @@ function inNamedLinearWorkspace(bot: OfferingBot, workspace: string): boolean {
 }
 
 /**
- * A host signed out of Orca offers Sign in for a connector it already has (one it lacks gets the
+ * A host signed out of OneTox offers Sign in for a connector it already has (one it lacks gets the
  * Connect card, whose setup asks for sign-in first). Null when the offer isn't a sign-in one.
  */
 export function signInOfferReply(

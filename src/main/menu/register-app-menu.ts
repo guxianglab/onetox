@@ -112,10 +112,10 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     enabled: boolean,
     ...items: Electron.MenuItemConstructorOptions[]
   ): Electron.MenuItemConstructorOptions[] => (enabled ? items : [])
-  const aboutLabel = brand ? `About ${brand}` : 'About Orca'
+  const aboutLabel = brand ? `About ${brand}` : 'About OneTox'
   const gettingStartedLabel = brand
     ? `Getting Started with ${brand}`
-    : translateMain('menu.gettingStarted', 'Getting Started with Orca')
+    : translateMain('menu.gettingStarted', 'Getting Started with OneTox')
 
   const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
@@ -136,7 +136,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   const featureTourItem: Electron.MenuItemConstructorOptions = {
-    label: brand ? `Explore ${brand}` : translateMain('menu.exploreOrca', 'Explore Orca'),
+    label: brand ? `Explore ${brand}` : translateMain('menu.exploreOrca', 'Explore OneTox'),
     click: (_menuItem, window) => onOpenFeatureTour(window)
   }
 
@@ -159,7 +159,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
       { type: 'separator' },
       labeledAppMenuRole('services', 'menu.services', 'Services'),
       { type: 'separator' },
-      labeledAppMenuRole('hide', 'menu.hide', brand ? `Hide ${brand}` : 'Hide Orca'),
+      labeledAppMenuRole('hide', 'menu.hide', brand ? `Hide ${brand}` : 'Hide OneTox'),
       labeledAppMenuRole('hideOthers', 'menu.hideOthers', 'Hide Others'),
       labeledAppMenuRole('unhide', 'menu.unhide', 'Show All'),
       { type: 'separator' },
@@ -192,7 +192,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         label: translateMain('menu.paste', 'Paste'),
         accelerator: 'CmdOrCtrl+V',
         click: () => {
-          // Electron paste cannot resolve ownership among Orca terminal/chat surfaces.
+          // Electron paste cannot resolve ownership among OneTox terminal/chat surfaces.
           const focusedWindow = BrowserWindow.getFocusedWindow()
           if (focusedWindow) {
             // Focused DevTools must own paste over the renderer's last-focused terminal (#16285).
@@ -251,7 +251,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         click: () => onToggleAppearance('showAutomationsButton')
       },
       ...opt(isEnterpriseFeatureEnabled('mobileClient'), {
-        label: translateMain('menu.showMobileButton', 'Show Orca Mobile Button'),
+        label: translateMain('menu.showMobileButton', 'Show OneTox Mobile Button'),
         type: 'checkbox',
         checked: appearance.showMobileButton,
         click: () => onToggleAppearance('showMobileButton')

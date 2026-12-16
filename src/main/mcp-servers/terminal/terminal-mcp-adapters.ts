@@ -1,4 +1,4 @@
-// How each terminal agent's CLI takes servers for one run without Orca editing its own config: a
+// How each terminal agent's CLI takes servers for one run without OneTox editing its own config: a
 // config file passed by path, `-c` overrides, an inline config variable, or a Pi extension.
 // Nothing here puts a saved value or the relay token on the command line.
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
@@ -130,7 +130,7 @@ const ADAPTERS: Partial<Record<TuiAgent, TerminalMcpAdapter>> = {
   opencode2: opencode
 }
 
-/** The adapter for a launched agent; null for one whose terminal takes no servers from Orca here. */
+/** The adapter for a launched agent; null for one whose terminal takes no servers from OneTox here. */
 export function terminalMcpAdapterFor(agent: TuiAgent): TerminalMcpAdapter | null {
   return ADAPTERS[agent] ?? null
 }

@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import type { AgentMcpConfigDialect } from '../../../shared/mcp/agent-mcp-config-entry'
 
-/** The agents whose own MCP config Orca reads, in the order merged rows name them. */
+/** The agents whose own MCP config OneTox reads, in the order merged rows name them. */
 export const MCP_CONFIG_AGENTS = ['opencode'] as const
 export type McpConfigAgent = (typeof MCP_CONFIG_AGENTS)[number]
 
@@ -10,7 +10,7 @@ export type AgentMcpConfigLocation = {
   agent: McpConfigAgent
   path: string
   format: 'json' | 'toml'
-  /** A repo's own file is shared with the team, so Orca never moves servers out of it. */
+  /** A repo's own file is shared with the team, so OneTox never moves servers out of it. */
   scope: 'user' | 'project'
 }
 
@@ -18,7 +18,7 @@ export type AgentMcpConfigContext = {
   homeDir: string
   env: NodeJS.ProcessEnv
   platform: NodeJS.Platform
-  /** `env` is one session's launch environment, not Orca's own. */
+  /** `env` is one session's launch environment, not OneTox's own. */
   forLaunch?: boolean
 }
 

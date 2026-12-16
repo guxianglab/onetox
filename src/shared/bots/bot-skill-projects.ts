@@ -34,5 +34,5 @@ export type BotOwnSkillsView = {
   }[]
 }
 
-/** Agents that skip the linked skill folders Orca loads project skills from, so their bots get a list instead. */
+/** Agents that skip the linked skill folders OneTox loads project skills from, so their bots get a list instead. */
 export const BOT_AGENTS_LISTING_LINKED_SKILLS: readonly string[] = ['antigravity', 'dsh']

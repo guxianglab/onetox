@@ -108,7 +108,7 @@ describe('runAgentCliUpdate', () => {
     expect(await runAgentCliUpdate('opencode', {})).toEqual({ ok: true })
   })
 
-  it('names the CLI Orca reads when the update landed in a copy shadowed by it', async () => {
+  it('names the CLI OneTox reads when the update landed in a copy shadowed by it', async () => {
     onDisk = new Map([
       ['/npm/bin/opencode', '1.0.0'],
       ['/home/bin/opencode', '1.0.0']
@@ -120,7 +120,7 @@ describe('runAgentCliUpdate', () => {
 
     expect(failed).toMatchObject({ ok: false })
     expect(failed.ok ? '' : failed.output).toContain(
-      'Orca reads OpenCode 1.0.0 from /npm/bin/opencode; the latest release is 2.0.0.'
+      'OneTox reads OpenCode 1.0.0 from /npm/bin/opencode; the latest release is 2.0.0.'
     )
     // The user drops the shadowing PATH entry; the check now reads the updated copy at its latest release.
     found = '/home/bin/opencode'

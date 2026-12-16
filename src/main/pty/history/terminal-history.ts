@@ -202,7 +202,7 @@ export function injectHistoryEnv(
   shellPath: string,
   _cwd: string
 ): HistoryInjectionResult {
-  // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
+  // Nested OneTox launches inherit this value; clear it before any early return to prevent history leaks.
   delete spawnEnv.ORCA_HISTFILE
   dropInheritedOrcaFishHistory(spawnEnv)
   dropInheritedOrcaHistFile(spawnEnv)
@@ -220,7 +220,7 @@ export function injectHistoryEnv(
     return result
   }
 
-  // Preserve caller-provided history settings after dropping inherited Orca values.
+  // Preserve caller-provided history settings after dropping inherited OneTox values.
   if (shell === 'fish' ? spawnEnv.fish_history : spawnEnv.HISTFILE) {
     return result
   }

@@ -104,7 +104,7 @@ export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): s
     join(paths.appData, 'orca'),
     join(paths.appData, 'orca-dev'),
     join(paths.home, '.orca'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Orca')] : [])
+    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'OneTox')] : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&
@@ -152,7 +152,7 @@ export const BOT_SHELL_QUOTING =
     ? "write an apostrophe as `''` in PowerShell or `'\\''` in Bash; cmd.exe has no single quotes, so use double quotes there"
     : "write an apostrophe as `'\\''`"
 
-/** Orca owns these and rewrites them whenever they differ. */
+/** OneTox owns these and rewrites them whenever they differ. */
 export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
   const clearedLook = bot.avatarRevision ? null : undefined
   return [
@@ -161,13 +161,13 @@ export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
       text: [
         `# ${bot.name}`,
         '',
-        `You are ${bot.name}, a bot that runs in Orca. This folder is your home.`,
+        `You are ${bot.name}, a bot that runs in OneTox. This folder is your home.`,
         '',
         '- SOUL.md says who you are and how you work. Change it only when your owner asks.',
         '- MEMORY.md is your memory: one line per fact, details in memory/<topic>.md.',
         `- Keep it current: date new lines, never store secrets. Remove or replace a line with \`orca bot memory forget --fact '<its words>'\` (single quotes, so the shell runs nothing in them; ${BOT_SHELL_QUOTING}); a line taken out any other way is put back.`,
         '',
-        'Orca writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
+        'OneTox writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
         ''
       ].join('\n')
     },

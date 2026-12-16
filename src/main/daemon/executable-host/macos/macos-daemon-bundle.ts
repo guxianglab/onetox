@@ -10,7 +10,7 @@ import { withMacBundlePublishLock } from './macos-bundle-publish-lock'
 
 /** Plain Node helper packaged by config/scripts/macos/terminal-host-bundle/macos-terminal-host-bundle.cjs. */
 export const MAC_TERMINAL_HOST_BUNDLE = 'Orca Agents.app'
-export const MAC_TERMINAL_HOST_EXECUTABLE = 'Orca Agents'
+export const MAC_TERMINAL_HOST_EXECUTABLE = 'OneTox Agents'
 export const MAC_DAEMON_COPY_PREFIX = 'terminal-host-'
 
 export type MacDaemonBundle = {

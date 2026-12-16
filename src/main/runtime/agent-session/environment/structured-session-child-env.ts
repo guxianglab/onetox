@@ -1,6 +1,6 @@
-/** Name children by stable Orca session id; provider ids rotate on clear. Reject cross-host claims; retain worker handles for non-orchestration surfaces.
+/** Name children by stable OneTox session id; provider ids rotate on clear. Reject cross-host claims; retain worker handles for non-orchestration surfaces.
  * Pin the CLI by absolute launcher and user-data path because login shells can reorder PATH; older CLIs refuse the structured marker.
- * Reuse the PTY CLI-path rule: Linux installs as orca-ide to avoid GNOME Orca (#7904). Never fall back to bare or inherited launchers.
+ * Reuse the PTY CLI-path rule: Linux installs as orca-ide to avoid GNOME OneTox (#7904). Never fall back to bare or inherited launchers.
  * Empty remote selectors to mask the parent env; explicit flags still work, and login profiles can re-export selectors.
  * Omit pane identity: hooks and mobile status assume a live PTY leaf. Resolve worker identity at every spawn, including recovery and clear. */
 
@@ -41,7 +41,7 @@ export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
   ORCA_SCRUB_SAFE_PANE_ENV,
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ...AGENT_HOOK_RUNTIME_ENV_KEYS,
-  // Orca's own layout path, as in terminals (build-mode-env.ts).
+  // OneTox's own layout path, as in terminals (build-mode-env.ts).
   // oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared outside dark builds; a bare read throws.
   ...(typeof ORCA_LAYOUT_OWNER !== 'undefined' && ORCA_LAYOUT_OWNER === 'main'
     ? LAYOUT_OWNER_ENV_KEYS
@@ -144,7 +144,7 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
 }
 
 /** A sealed child's environment without its caller identity; the structured marker stays, so
- *  Orca's CLI refuses to guess a caller rather than name another chat. */
+ *  OneTox's CLI refuses to guess a caller rather than name another chat. */
 export function withoutCallerIdentity(
   env: Readonly<Record<string, string>>,
   envToDelete: readonly string[]

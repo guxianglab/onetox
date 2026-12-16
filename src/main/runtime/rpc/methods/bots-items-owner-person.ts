@@ -15,7 +15,7 @@ import { actingTeammateOf } from '../../../bots/team-share/bot-share-chats'
 import type { RpcContext } from '../core'
 import { ownerOnly } from './bots-caller-gates'
 
-const REFUSAL = 'Only your owner changes items this way, in Orca.'
+const REFUSAL = 'Only your owner changes items this way, in OneTox.'
 
 function pairedPersonOf(_context: RpcContext): BotChatPerson | null {
   return null

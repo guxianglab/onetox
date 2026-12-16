@@ -1,12 +1,12 @@
 import { providerDiagnostic } from '../../shared/agent-session/failures/agent-session-failure'
 const KEPT_UNREACHABLE_START_DETAIL =
-  "Orca can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Orca reconnects to it."
+  "OneTox can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once OneTox reconnects to it."
 const KEPT_UNDER_NEWER_ORCA_START_DETAIL =
-  "This chat's agent may still be running under a newer version of Orca, so this version won't start a second one. Update Orca to reconnect to it."
+  "This chat's agent may still be running under a newer version of OneTox, so this version won't start a second one. Update OneTox to reconnect to it."
 const KEPT_UNROUTED_START_DETAIL =
   "This chat's agent may still be running from an earlier session. Send again once it stops."
 const KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL =
-  "This chat's previous agent exited, but Orca couldn't confirm all of its subprocesses stopped, so it won't start a second one yet. Send again in a moment. If it keeps happening, restart the terminal daemon on the computer running this chat."
+  "This chat's previous agent exited, but OneTox couldn't confirm all of its subprocesses stopped, so it won't start a second one yet. Send again in a moment. If it keeps happening, restart the terminal daemon on the computer running this chat."
 
 export type KeptProviderRelayUnreachableReason =
   | 'unreachable'
@@ -16,7 +16,7 @@ export type KeptProviderRelayUnreachableReason =
   | 'held-by-other'
   | 'attach-failed'
 
-/** Chats whose run a newer Orca holds out of this build's reach; cleared with their run verdict. */
+/** Chats whose run a newer OneTox holds out of this build's reach; cleared with their run verdict. */
 const underNewerOrca = new Set<string>()
 
 export function noteKeptProviderRelayUnderNewerOrca(chatKey: string, held: boolean): void {

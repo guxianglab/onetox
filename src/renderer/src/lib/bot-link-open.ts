@@ -1,4 +1,4 @@
-// "Open in Orca" and "Review in Orca" across this computer and every paired server, as the phone resolves them.
+// "Open in OneTox" and "Review in OneTox" across this computer and every paired server, as the phone resolves them.
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -202,7 +202,7 @@ async function resolveBotLinkHome(
               toast.error(
                 translate(
                   'auto.lib.activateAiVaultStructuredSession.hostCannotOpen',
-                  "This chat can't be reopened until Orca is updated."
+                  "This chat can't be reopened until OneTox is updated."
                 )
               )
             } else if (outcome === 'unavailable') {
@@ -249,15 +249,19 @@ function sayNotOpened(
       return
     case 'update-needed':
       toast.info(
-        translate('bots.deepLink.updateNeeded', 'Update Orca on {{hosts}} to open this bot here.', {
-          hosts: hostNames(resolution.hostIds)
-        })
+        translate(
+          'bots.deepLink.updateNeeded',
+          'Update OneTox on {{hosts}} to open this bot here.',
+          {
+            hosts: hostNames(resolution.hostIds)
+          }
+        )
       )
   }
 }
 
 /** An agent's link to its tracked work: that item in its bot's Items tab, on whichever computer
- *  lists the bot. Anyone else's Orca has no such bot: only its owner can open it. */
+ *  lists the bot. Anyone else's OneTox has no such bot: only its owner can open it. */
 export function openBotLinkItem(botId: string, number: number): Promise<void> {
   // A newer navigation cancels it as it does a thread link, so a late read can't pull focus back.
   return runBotThreadOpen(JSON.stringify([botId, 'item', number]), (signal) =>
@@ -275,7 +279,7 @@ async function openLinkedItem(botId: string, number: number, signal: AbortSignal
     toast.info(
       translate(
         'bots.deepLink.itemNotOwner',
-        "This work is tracked in its owner's Orca. Only the agent's owner can open it."
+        "This work is tracked in its owner's OneTox. Only the agent's owner can open it."
       )
     )
     return

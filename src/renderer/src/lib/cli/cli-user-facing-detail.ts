@@ -12,9 +12,9 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'Development mode uses a generated launcher for validation only.'
   },
   {
-    test: 'The bundled CLI launcher is missing from this Orca build.',
+    test: 'The bundled CLI launcher is missing from this OneTox build.',
     key: 'auto.lib.cli.detail.launcherMissing',
-    fallback: 'The bundled CLI launcher is missing from this Orca build.'
+    fallback: 'The bundled CLI launcher is missing from this OneTox build.'
   },
   {
     test: 'CLI registration is not implemented on this platform.',
@@ -27,14 +27,14 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'CLI registration is unavailable on this build.'
   },
   {
-    test: 'The Windows Orca CLI launcher is missing.',
+    test: 'The Windows OneTox CLI launcher is missing.',
     key: 'auto.lib.cli.detail.windowsLauncherMissing',
-    fallback: 'The Windows Orca CLI launcher is missing.'
+    fallback: 'The Windows OneTox CLI launcher is missing.'
   },
   {
-    test: 'The Orca launcher exists, but Orca could not check your Windows user PATH.',
+    test: 'The OneTox launcher exists, but OneTox could not check your Windows user PATH.',
     key: 'auto.lib.cli.detail.windowsPathCheckFailed',
-    fallback: 'The Orca launcher exists, but Orca could not check your Windows user PATH.'
+    fallback: 'The OneTox launcher exists, but OneTox could not check your Windows user PATH.'
   },
   {
     test: /Windows PATH command timed out after (\d+)ms\.?/i,
@@ -46,7 +46,7 @@ const KNOWN_CLI_DETAILS: {
     test: /^EACCES:\s*permission denied,\s*readlink\s+['"](.+)['"]$/i,
     key: 'auto.lib.cli.detail.readlinkPermissionDenied',
     fallback:
-      'Orca does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.',
+      'OneTox does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.',
     vars: (match) => ({ path: match?.[1] ?? 'orca' })
   },
   {
@@ -56,15 +56,15 @@ const KNOWN_CLI_DETAILS: {
     vars: (match) => ({ path: (match?.[1] ?? '').replace(/\.$/, '') })
   },
   {
-    test: /(.+) exists but is not an Orca launcher script\.?$/,
+    test: /(.+) exists but is not an OneTox launcher script\.?$/,
     key: 'auto.lib.cli.detail.notOrcaLauncherScript',
-    fallback: '{{path}} exists but is not an Orca launcher script.',
+    fallback: '{{path}} exists but is not an OneTox launcher script.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
-    test: /(.+) exists but is not an Orca symlink\.?$/,
+    test: /(.+) exists but is not an OneTox symlink\.?$/,
     key: 'auto.lib.cli.detail.notOrcaSymlink',
-    fallback: '{{path}} exists but is not an Orca symlink.',
+    fallback: '{{path}} exists but is not an OneTox symlink.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
@@ -74,9 +74,9 @@ const KNOWN_CLI_DETAILS: {
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
-    test: /(.+) contains an older Orca launcher\.?$/,
+    test: /(.+) contains an older OneTox launcher\.?$/,
     key: 'auto.lib.cli.detail.olderLauncher',
-    fallback: '{{path}} contains an older Orca launcher.',
+    fallback: '{{path}} contains an older OneTox launcher.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
@@ -98,23 +98,23 @@ function registerPathToken(raw: string | undefined): string {
   return trimmed.length > 0 ? trimmed : 'orca'
 }
 
-/** Map stable English "Register … to use Orca from …" status details. */
+/** Map stable English "Register … to use OneTox from …" status details. */
 function formatRegisterCliDetail(normalized: string): string | null {
-  const terminal = normalized.match(/^Register\s*(.*?)\s+to use Orca from the terminal\.?$/i)
+  const terminal = normalized.match(/^Register\s*(.*?)\s+to use OneTox from the terminal\.?$/i)
   if (terminal) {
     return translate(
       'auto.lib.cli.detail.registerForTerminal',
-      'Register {{path}} to use Orca from the terminal.',
+      'Register {{path}} to use OneTox from the terminal.',
       { path: registerPathToken(terminal[1]) }
     )
   }
   const windowsShell = normalized.match(
-    /^Register\s*(.*?)\s+to use Orca from Command Prompt or PowerShell\.?$/i
+    /^Register\s*(.*?)\s+to use OneTox from Command Prompt or PowerShell\.?$/i
   )
   if (windowsShell) {
     return translate(
       'auto.lib.cli.detail.registerForWindowsShell',
-      'Register {{path}} to use Orca from Command Prompt or PowerShell.',
+      'Register {{path}} to use OneTox from Command Prompt or PowerShell.',
       { path: registerPathToken(windowsShell[1]) }
     )
   }

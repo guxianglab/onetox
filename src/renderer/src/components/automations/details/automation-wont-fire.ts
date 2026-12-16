@@ -18,8 +18,8 @@ type ListedAutomation = {
   dtstart: number
 }
 
-/** "Paused while signed out of Orca" when the bot's host isn't signed in, so its events reach it
- *  through no Orca Cloud. A missing connector isn't known here: the host's bot record no longer
+/** "Paused while signed out of OneTox" when the bot's host isn't signed in, so its events reach it
+ *  through no OneTox Cloud. A missing connector isn't known here: the host's bot record no longer
  *  carries per-connector state, so a rule the cloud can't deliver just never fires. */
 export function automationWontFire<B extends ListedBot>(
   automation: ListedAutomation,
@@ -36,9 +36,9 @@ export function automationWontFire<B extends ListedBot>(
     const label = hasAutomationSchedule(automation)
       ? translate(
           'bots.cloudSignIn.automationScheduledOnly',
-          'Runs on its schedule only: its events are paused while signed out of Orca'
+          'Runs on its schedule only: its events are paused while signed out of OneTox'
         )
-      : translate('bots.cloudSignIn.automationPaused', 'Paused while signed out of Orca')
+      : translate('bots.cloudSignIn.automationPaused', 'Paused while signed out of OneTox')
     return { bot: owner, label, needsConnector: false }
   }
   return null

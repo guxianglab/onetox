@@ -208,7 +208,7 @@ export class ChatTurns {
     this.news({ kind: 'prompt', sessionId })
   }
 
-  /** A delivery an already linked chat took joins the turn begun in Orca it runs, which is the
+  /** A delivery an already linked chat took joins the turn begun in OneTox it runs, which is the
    *  conversation's from then. An ended turn is never told again. */
   delivered(paneKey: string, sessionId: string): void {
     const at = this.startedAt.get(paneKey)
@@ -285,14 +285,14 @@ export class ChatTurns {
       end.leave.settle()
       return endAdoptedTurn(end, this.deps.promptsAudience)
     }
-    // A turn begun in Orca never reached the conversation, so its end doesn't either.
+    // A turn begun in OneTox never reached the conversation, so its end doesn't either.
     if (shared && !heard && !persistedAdopted) {
       return end.leave.settle()
     }
     void news.readTurn().then(async (turn) => {
       const links = readOnce(() => this.toldLinks.next(paneKey, linked.link))
       // Mail finishing what its conversation asked (its workers' reports, another bot's answer to its
-      // request) woke the chat, so the answer goes back there; other mail is answered in Orca.
+      // request) woke the chat, so the answer goes back there; other mail is answered in OneTox.
       const originEnd = resolveOriginTurnEnd({ turn, linked, origin, paneKey, ended })
       const { reported } = originEnd
       const fill = this.deps.replyFill?.()

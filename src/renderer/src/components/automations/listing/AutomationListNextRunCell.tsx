@@ -18,7 +18,7 @@ export function AutomationListNextRunCell({
   nextRunLabel: string
   /** The full date behind the compact label. */
   nextRunTitle?: string
-  /** A copy its host's Orca server now serves: it runs only once migrated. */
+  /** A copy its host's OneTox server now serves: it runs only once migrated. */
   needsMigration?: boolean
   /** The last run skipped setup whose commands changed and still need approval. */
   setupSkipped?: boolean

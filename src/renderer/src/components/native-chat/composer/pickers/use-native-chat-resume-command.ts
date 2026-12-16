@@ -14,8 +14,8 @@ import type { NativeChatStructuredComposerTransport } from '@/components/native-
 const FORK_DRAFT = /^\/fork(?:\s+([\s\S]*))?$/i
 const MCP_DRAFT = /^\/mcp\s*$/i
 
-/** Orca's /resume, /fork and /mcp rows in this app's words; a typed /resume runs the agent's own
- *  session picker, since Orca keeps none of its own. */
+/** OneTox's /resume, /fork and /mcp rows in this app's words; a typed /resume runs the agent's own
+ *  session picker, since OneTox keeps none of its own. */
 export function withNativeChatResumeCommand(
   commands: readonly SlashCommandSuggestion[],
   fork = false,
@@ -37,15 +37,15 @@ export function withNativeChatResumeCommand(
 
 export type NativeChatResumeCommand = {
   matchesDraft: (draft: string) => boolean
-  /** Runs a `/fork` or `/mcp` draft; false means the draft is not Orca's. */
+  /** Runs a `/fork` or `/mcp` draft; false means the draft is not OneTox's. */
   consume: (draft: string) => boolean
-  /** Choosing the draft-leading Orca row runs it; mid-prompt it stays an ordinary completion. */
+  /** Choosing the draft-leading OneTox row runs it; mid-prompt it stays an ordinary completion. */
   interceptPick: <TItem extends NativeChatPickerItem>(
     pick: (item: TItem) => void
   ) => (item: TItem) => void
 }
 
-/** In a structured chat, `/fork` and `/mcp` are Orca's own; neither reaches the agent. */
+/** In a structured chat, `/fork` and `/mcp` are OneTox's own; neither reaches the agent. */
 export function useNativeChatResumeCommand(args: {
   structuredTransport: Pick<NativeChatStructuredComposerTransport, 'fork' | 'mcpPanel'> | undefined
   picker: Pick<NativeChatPickerState, 'autocomplete' | 'isPickedSkill' | 'clearSkillOrigin'>
@@ -134,7 +134,7 @@ export function useNativeChatResumeCommand(args: {
     <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
       (item: TItem) => {
         const leading = autocomplete.mode === 'slash' && autocomplete.dispatchable
-        // An explicit Orca command pick overrides an earlier same-named skill pick.
+        // An explicit OneTox command pick overrides an earlier same-named skill pick.
         if (leading && item.kind === 'command' && item.orcaOwned) {
           if (!(item.name === 'mcp' && mcp) && !(item.name === 'fork' && fork)) {
             pick(item)

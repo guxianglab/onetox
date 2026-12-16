@@ -46,7 +46,7 @@ type AgentStartupPlanArgs = {
   sessionOptionsOverrideAgentArgs?: boolean
   /** Remote Linux deploys orca, so skip the local-only orca-ide rename. */
   isRemote?: boolean
-  /** Orca types into this launch after start, so a startup update prompt would take that input. */
+  /** OneTox types into this launch after start, so a startup update prompt would take that input. */
   suppressStartupUpdatePrompt?: boolean
 }
 

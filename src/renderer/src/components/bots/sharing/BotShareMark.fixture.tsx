@@ -44,7 +44,7 @@ function bot(id: string, name: string, hostId: ExecutionHostId, fields: Partial<
   })
 }
 
-// Alice's Orca: Jinwoo's Ivy, shared with her. Jinwoo's Orca: his Release manager, shared with two people.
+// Alice's OneTox: Jinwoo's Ivy, shared with her. Jinwoo's OneTox: his Release manager, shared with two people.
 const ivy = bot('ivy', 'Ivy', SHARED_HOST)
 const docs = bot('docs', 'Docs bot', LOCAL_EXECUTION_HOST_ID)
 const release = bot('release', 'Release manager', LOCAL_EXECUTION_HOST_ID, {

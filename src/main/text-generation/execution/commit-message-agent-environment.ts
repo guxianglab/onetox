@@ -36,7 +36,7 @@ function readInheritedOrShellEnvVar(
   sourceName: string | undefined,
   base: Record<string, string> | undefined
 ): string | undefined {
-  // Prefer saved overlay source, then chat login-shell base, over inherited Orca values.
+  // Prefer saved overlay source, then chat login-shell base, over inherited OneTox values.
   return (
     (sourceName ? process.env[sourceName] : undefined) ??
     base?.[name] ??

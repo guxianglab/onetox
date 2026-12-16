@@ -7,7 +7,7 @@ import { containsSecretLike } from '../secure-storage/secret-redaction'
 import type { BotAgent } from '../bot-types'
 import { startOfLocalDay } from '../automations/scheduling/automation-cron-occurrence'
 
-/** Only these agents have a place where Orca can hold a run to reads. */
+/** Only these agents have a place where OneTox can hold a run to reads. */
 export const LOOK_AROUND_AGENTS = [] as const satisfies readonly BotAgent[]
 
 export function lookAroundSupported(agent: string): boolean {

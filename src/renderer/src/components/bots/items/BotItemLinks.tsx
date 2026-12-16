@@ -1,6 +1,6 @@
 // An item's links, one row layout for all: workers as the Chats tab draws them, then PRs and issues,
 // other links, files. Every link opens on click or Enter: web links as the workspace card's
-// linked PR does (the link setting's popover or browser), files in Orca's editor, only from the bot's folder.
+// linked PR does (the link setting's popover or browser), files in OneTox's editor, only from the bot's folder.
 import { CircleDot, FileText, GitPullRequest, Hourglass, Link2 } from 'lucide-react'
 import { useMemo, useState, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { useTranslate } from '@/i18n/use-translate'

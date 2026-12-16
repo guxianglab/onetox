@@ -1,4 +1,4 @@
-// Perf contract for STA-18558 (#48774's attribution reads): who a turn acts for reads Orca's record
+// Perf contract for STA-18558 (#48774's attribution reads): who a turn acts for reads OneTox's record
 // of each message's send. One index of the read's submissions serves every message a turn took; a
 // search per message re-read every submission for each one, and a turn a bot request opened checked
 // its messages for a paired device's stamp twice.

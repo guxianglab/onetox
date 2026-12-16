@@ -19,7 +19,7 @@ function unavailable<T>(): ArtifactCloudOperation<T> {
 }
 
 /**
- * Enterprise hard-slim build: the Orca Cloud artifact share service was removed (Wave 3).
+ * Enterprise hard-slim build: the OneTox Cloud artifact share service was removed (Wave 3).
  * The method surface stays so the runtime artifact controller and IPC keep typechecking;
  * every operation answers `unconfigured` and nothing in this class touches the network.
  */

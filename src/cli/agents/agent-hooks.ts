@@ -122,7 +122,7 @@ async function updateRunningRuntime(client: RuntimeClient, enabled: boolean): Pr
     if (status.legacyPidRunning) {
       throw new RuntimeClientError(
         'runtime_error',
-        'Orca is running but unavailable. Retry when it responds, or stop Orca before changing agent hooks offline.'
+        'OneTox is running but unavailable. Retry when it responds, or stop OneTox before changing agent hooks offline.'
       )
     }
     return false

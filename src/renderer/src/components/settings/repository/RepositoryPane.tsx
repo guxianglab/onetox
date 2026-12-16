@@ -55,7 +55,7 @@ type RepositoryPaneProps = {
   ) => void | Promise<boolean>
   removeProject: () => void
   project?: Project | null
-  /** Every checkout the remove action takes out of Orca. */
+  /** Every checkout the remove action takes out of OneTox. */
   removalSetups?: readonly ProjectHostSetup[]
   isLocalWindowsProject?: boolean
   updateProject?: (

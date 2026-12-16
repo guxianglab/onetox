@@ -67,7 +67,7 @@ describe('formatBotItemShow', () => {
     expect(rendered).not.toContain('e2')
     expect(rendered).not.toContain('a wait ended')
     expect(rendered).toContain('e1  made "Header polish"')
-    expect(rendered).toContain('e3  Orca: Wait on PR #48061 woke when event · chat item-chat')
+    expect(rendered).toContain('e3  OneTox: Wait on PR #48061 woke when event · chat item-chat')
   })
 
   it('counts one link past the shown 50 in the singular', () => {

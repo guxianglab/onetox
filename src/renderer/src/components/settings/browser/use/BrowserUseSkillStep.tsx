@@ -34,7 +34,7 @@ export function BrowserUseSkillStep({
       title={t('auto.components.settings.BrowserUseSkillStep.459e24eebc', 'Browser Use skill')}
       description={t(
         'auto.components.settings.BrowserUseSkillStep.0871b6998d',
-        "Enables agents to navigate and verify pages in Orca's browser."
+        "Enables agents to navigate and verify pages in OneTox's browser."
       )}
       skillNames={[ORCA_CLI_SKILL_NAME]}
       target={target}

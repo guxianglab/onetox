@@ -1,4 +1,4 @@
-// Orca's own copies of agent CLIs, for hosts without the user's own; the user's install always wins.
+// OneTox's own copies of agent CLIs, for hosts without the user's own; the user's install always wins.
 
 import { basename, delimiter, dirname } from 'node:path'
 import type { ManagedAgentCli } from '../node-runtime/managed-runtime-release'
@@ -68,24 +68,24 @@ export function launchReleasesPending(): Promise<void> | null {
   return launchReleasesRecorded ? null : launchReleases.promise
 }
 
-/** Orca's copy of `agent` for a launch when the user has none; null without one. */
+/** OneTox's copy of `agent` for a launch when the user has none; null without one. */
 export function managedAgentCommandFor(agent: string): string | null {
   return isManagedAgentCli(agent) ? managedAgentCommand(agent) : null
 }
 
-/** Orca's installed copy of `agent`, read without counting as use. */
+/** OneTox's installed copy of `agent`, read without counting as use. */
 export function installedManagedAgentCommand(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   return folder ? MANAGED_AGENT_CLIS[agent].executable(folder) : null
 }
 
-/** The version of Orca's installed copy of `agent`; each release folder is named for it. */
+/** The version of OneTox's installed copy of `agent`; each release folder is named for it. */
 export function installedManagedAgentVersion(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   return folder ? basename(folder) : null
 }
 
-/** Orca's installed copy of `agent` on this host, used only when the user has none of their own. */
+/** OneTox's installed copy of `agent` on this host, used only when the user has none of their own. */
 export function managedAgentCommand(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   if (!folder) {
@@ -97,12 +97,12 @@ export function managedAgentCommand(agent: ManagedAgentCliId): string | null {
 
 let managedUseListener: ((agent: ManagedAgentCliId) => void) | null = null
 
-/** Told each time a launch resolves to Orca's copy, so updates follow real use instead of a timer. */
+/** Told each time a launch resolves to OneTox's copy, so updates follow real use instead of a timer. */
 export function onManagedAgentUse(listener: (agent: ManagedAgentCliId) => void): void {
   managedUseListener = listener
 }
 
-/** Last on PATH, so sign-in commands and CLI tabs reach Orca's copies and never shadow the user's own. */
+/** Last on PATH, so sign-in commands and CLI tabs reach OneTox's copies and never shadow the user's own. */
 export function appendManagedAgentDirsToChildPath(
   env: Record<string, string>,
   platform: NodeJS.Platform = process.platform

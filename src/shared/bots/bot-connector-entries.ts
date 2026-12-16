@@ -56,7 +56,7 @@ export function isBotAppTool(tool: AppTool): boolean {
   )
 }
 
-/** Saved values go through Orca's relay, so neither Orca nor its agent's CLI signs in. */
+/** Saved values go through OneTox's relay, so neither OneTox nor its agent's CLI signs in. */
 export function botToolAppSignsIn({
   tool,
   app

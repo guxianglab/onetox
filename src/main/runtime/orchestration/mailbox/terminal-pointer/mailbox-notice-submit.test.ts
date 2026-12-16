@@ -56,7 +56,7 @@ async function deliverToCodex(options: {
     foregroundProcess: 'opencode',
     size: { cols: 240, rows: 40 }
   })
-  // Orca started this process, so its own typed notice is not a person's draft.
+  // OneTox started this process, so its own typed notice is not a person's draft.
   runtime.terminalRunFacts.recordSpawnCommit({ id: PTY_ID, incarnationId: 'mailbox-incarnation' })
   let sequence = 10
   const paint = (draft: string) =>

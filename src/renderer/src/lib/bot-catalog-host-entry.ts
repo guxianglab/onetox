@@ -9,7 +9,7 @@ import { readKeptBotHostList } from './bot-host-kept-lists'
 import { reuseEqualJson } from '../../../shared/reuse-equal-json'
 import type { BotNeedsYouCounts } from '../../../shared/bots/bot-change-scope'
 
-/** What a host's bots.list says of its link to Orca Cloud. */
+/** What a host's bots.list says of its link to OneTox Cloud. */
 export type BotHostConnectorStatus =
   | 'signed-out'
   | 'needs-sign-in'
@@ -27,11 +27,11 @@ export type BotHostEntry = {
   // Until the first full read, an empty list says nothing about whether the host has a bot. A list kept
   // from an earlier launch shows, but only this session's read says a bot missing from it is gone.
   listed: 'pending' | 'kept' | 'read' | 'failed'
-  // Whether the host's Orca Cloud binds an event's run to its thread, from the last full read.
+  // Whether the host's OneTox Cloud binds an event's run to its thread, from the last full read.
   threadReplies: boolean
-  // Whether Orca Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
+  // Whether OneTox Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
   connectorNeedsSignIn: boolean
-  // The host's link to Orca Cloud as its bots.list says it; undefined from an older host, or without Orca Cloud.
+  // The host's link to OneTox Cloud as its bots.list says it; undefined from an older host, or without OneTox Cloud.
   connectorStatus: BotHostConnectorStatus | undefined
   // Each bot's waits from the last full read; an older host sends none.
   waits: BotListWaits

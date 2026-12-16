@@ -25,7 +25,7 @@ export function TaskFolderStatusError({
   )
   const updateMessage = t(
     'sourceControl.multiRepo.updateHost',
-    "Update Orca on {{host}} (and on the computer it's reached through) to see all of this Task Folder's repositories here",
+    "Update OneTox on {{host}} (and on the computer it's reached through) to see all of this Task Folder's repositories here",
     { host: hostLabel ?? t('gitGraph.thisHost', 'this host') }
   )
   if (inline) {

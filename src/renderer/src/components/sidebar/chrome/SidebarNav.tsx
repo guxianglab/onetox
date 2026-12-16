@@ -74,7 +74,7 @@ const SidebarNav = React.memo(function SidebarNav() {
   const showArtifactsButton = useAppStore((s) => shouldShowArtifactsButton(s.settings))
   const showSkillsButton = useAppStore((s) => shouldShowSkillsButton(s.settings))
   const automationsActive = activeView === 'automations'
-  // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
+  // With the experimental rail on, Tasks, Automations, Artifacts, Skills and OneTox Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'

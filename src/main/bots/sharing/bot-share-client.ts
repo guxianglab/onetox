@@ -1,4 +1,4 @@
-// Enterprise hard-slim build: the Orca Cloud package routes (/v1/bot-packages, /v1/bot-shares)
+// Enterprise hard-slim build: the OneTox Cloud package routes (/v1/bot-packages, /v1/bot-shares)
 // were removed (Wave 3). The client surface stays so the share service, receive flow and runtime
 // wiring keep typechecking; every signed-in operation answers `unconfigured` and the signed-out
 // reads refuse, so no code path here touches the network.
@@ -76,7 +76,7 @@ export function botShareCloudRefusal(error: unknown): unknown {
 export class BotShareClient {
   constructor(_options: { auth: BotCloudAuth; apiUrl?: string; fetcher?: typeof fetch }) {}
 
-  /** Signed in through the active Orca profile, as skill sharing is. */
+  /** Signed in through the active OneTox profile, as skill sharing is. */
   static forProfile(_userDataPath: string, _options: SkillCloudOptions = {}): BotShareClient {
     return new BotShareClient({
       auth: () =>

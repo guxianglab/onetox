@@ -32,7 +32,7 @@ async function provenIdentityOf(path: string): Promise<Identity | null | undefin
   )
 }
 
-/** What Orca still lists: checkouts, folder projects, bots, workspaces and renamed workspaces' earlier paths. */
+/** What OneTox still lists: checkouts, folder projects, bots, workspaces and renamed workspaces' earlier paths. */
 function listedPaths(store: RuntimeStore, botsRoot?: string | null): string[] {
   const paths = store.getRepos().map((repo) => repo.path)
   for (const folderWorkspace of store.getFolderWorkspaces?.() ?? []) {
@@ -55,7 +55,7 @@ function listedPaths(store: RuntimeStore, botsRoot?: string | null): string[] {
   return paths
 }
 
-/** Changes whenever what Orca lists, or where it nests workspaces, changes: archive and rename both write rows. */
+/** Changes whenever what OneTox lists, or where it nests workspaces, changes: archive and rename both write rows. */
 export function listedCatalogFingerprint(store: RuntimeStore, botsRoot?: string | null): string {
   const { workspaceDir, nestWorkspaces, workspaceDirHistory } = store.getSettings()
   return JSON.stringify([
@@ -193,7 +193,7 @@ export async function readListedFolders(
   return listed
 }
 
-/** Whether the folder or any ancestor is something Orca still lists, such as a flat workspace named like a repo. */
+/** Whether the folder or any ancestor is something OneTox still lists, such as a flat workspace named like a repo. */
 async function isInsideListedFolder(directory: string, listed: ListedFolders): Promise<boolean> {
   // Walk the physical ancestors: a symlinked folder can sit inside a listed checkout elsewhere.
   let current = await realpath(directory).catch(() => null)
@@ -214,8 +214,8 @@ async function isInsideListedFolder(directory: string, listed: ListedFolders): P
 }
 
 /**
- * `<workspaces root>/<repo name>` for each nested layout Orca has used: the only folders whose
- * children are Orca workspaces. Flat roots and a project's flat base also hold folders Orca never
+ * `<workspaces root>/<repo name>` for each nested layout OneTox has used: the only folders whose
+ * children are OneTox workspaces. Flat roots and a project's flat base also hold folders OneTox never
  * made (other tools' worktrees, the user's projects), and a folder with `.git` is a checkout.
  */
 export async function readWorkspaceParents(

@@ -96,7 +96,7 @@ async function createRetryAndScheduledFixture() {
     launchedAt: eventAt,
     notStarted: true,
     retryableStartFailure: true,
-    error: "Orca can't reach this chat's agent"
+    error: "OneTox can't reach this chat's agent"
   })
 
   const scheduled = store.createAutomation({

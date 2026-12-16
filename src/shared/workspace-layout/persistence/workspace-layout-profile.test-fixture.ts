@@ -204,7 +204,7 @@ export function localDesktopSession(): WorkspaceSessionState {
   }
 }
 
-/** A remote Orca server's partition (`runtime:<env>`), mirrored by the desktop. */
+/** A remote OneTox server's partition (`runtime:<env>`), mirrored by the desktop. */
 export function serverRuntimeSession(environmentId: string): WorkspaceSessionState {
   return addWorkspace(
     emptySession(),

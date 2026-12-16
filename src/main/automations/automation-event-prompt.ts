@@ -58,16 +58,16 @@ export function automationEventAsker(
   return member ? 'member' : 'other'
 }
 
-// Orca's own words, outside the fence: who asked can't be claimed from inside it.
+// OneTox's own words, outside the fence: who asked can't be claimed from inside it.
 const ASKER_LINES: Record<AutomationEventAsker, string> = {
-  owner: '[Orca: this came from your owner.]',
-  member: '[Orca: this came from someone on your Who can ask.]',
+  owner: '[OneTox: this came from your owner.]',
+  member: '[OneTox: this came from someone on your Who can ask.]',
   other:
-    "[Orca: this came from someone who is not on your Who can ask, or whose access Orca can't tell.]"
+    "[OneTox: this came from someone who is not on your Who can ask, or whose access OneTox can't tell.]"
 }
 
 /**
- * The owner's prompt, then the event. Only what Orca itself knows (source, kind, time, and a Slack
+ * The owner's prompt, then the event. Only what OneTox itself knows (source, kind, time, and a Slack
  * event's checked channel id and ts) is outside the fence; everything another person wrote or named
  * is quoted inside it, as information.
  */
@@ -80,7 +80,7 @@ export function automationRunPrompt(
     return prompt
   }
   const header = [
-    `[Orca event: ${AUTOMATION_EVENT_SOURCE_NAMES[event.source]} · ${event.event.replaceAll('_', ' ')} · ${new Date(event.occurredAt).toISOString()}]`,
+    `[OneTox event: ${AUTOMATION_EVENT_SOURCE_NAMES[event.source]} · ${event.event.replaceAll('_', ' ')} · ${new Date(event.occurredAt).toISOString()}]`,
     ...(event.source === 'slack' ? slackLines(event) : []),
     ...(asker ? [ASKER_LINES[asker]] : [])
   ].join('\n')
@@ -108,7 +108,7 @@ export function automationRunPrompt(
   ].join('\n')
 }
 
-/** A wait's run at its deadline or 7-day expiry: no event came, and the bot is told so in Orca's words. */
+/** A wait's run at its deadline or 7-day expiry: no event came, and the bot is told so in OneTox's words. */
 export function automationDeadlinePrompt(
   prompt: string,
   by: number,
@@ -116,9 +116,9 @@ export function automationDeadlinePrompt(
   expired = false
 ): string {
   const line = expired
-    ? `[Orca: nothing you were waiting for came within 7 days (expired ${new Date(by).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
+    ? `[OneTox: nothing you were waiting for came within 7 days (expired ${new Date(by).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
     : waitedForEvent
-      ? `[Orca: the deadline ${new Date(by).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
-      : `[Orca: it is ${new Date(by).toISOString()}, the time you were asked to act at. This is the only run.]`
+      ? `[OneTox: the deadline ${new Date(by).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
+      : `[OneTox: it is ${new Date(by).toISOString()}, the time you were asked to act at. This is the only run.]`
   return [prompt, '', line].join('\n')
 }

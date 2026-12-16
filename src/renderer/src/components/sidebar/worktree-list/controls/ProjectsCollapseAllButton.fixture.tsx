@@ -33,7 +33,7 @@ function AnnouncedProjects() {
           announceProjectCollapse('repo:orca')
         }}
       >
-        Orca
+        OneTox
       </Button>
       <ContextualTourOverlay />
     </div>

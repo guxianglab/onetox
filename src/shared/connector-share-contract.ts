@@ -5,7 +5,7 @@ import { BotShareEmailSchema, BotShareIdSchema } from './bots/bot-team-shares'
 import { AgentCardSchema } from './bots/agent-card-contract'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 
-// Bot share routes on Orca Cloud (the `bots`/`shares` prefixes of the old CONNECTOR_PATHS).
+// Bot share routes on OneTox Cloud (the `bots`/`shares` prefixes of the old CONNECTOR_PATHS).
 const CONNECTOR_BOTS_PATH = '/v1/connector/bots'
 const CONNECTOR_SHARES_PATH = '/v1/shares'
 
@@ -14,7 +14,7 @@ const Name = lazyZodSchema(() => z.string().min(1).max(200))
 // Canonical padded base64 of 32 bytes (the contract's CANONICAL_KEY_B64).
 const PublicKey = lazyZodSchema(() => z.string().regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/))
 
-/** One person in a bot's hello sharedWith: an Orca account, or an email not yet resolved to one. */
+/** One person in a bot's hello sharedWith: an OneTox account, or an email not yet resolved to one. */
 export const ConnectorBotShareSchema = lazyZodSchema(() =>
   z.union([
     z.object({ shareId: BotShareIdSchema, accountId: Id }),
@@ -38,7 +38,7 @@ const ShareDeliveryFields = {
 const isOnItsShare = (delivery: { shareId: string; conversation: { externalId: string } }) =>
   delivery.conversation.externalId === delivery.shareId
 
-// An invited email signed in to Orca: the host rewrites that invite as this account.
+// An invited email signed in to OneTox: the host rewrites that invite as this account.
 export const ShareResolvedDelivery = lazyZodSchema(() =>
   z
     .object({

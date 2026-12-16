@@ -23,7 +23,7 @@ afterEach(async () => {
 type Rig = Awaited<ReturnType<typeof rig>>
 type Hooks = Awaited<ReturnType<typeof agentHooks>>
 
-/** A Claude-shaped PreToolUse post from a terminal's pane, waiting on Orca's answer. It posts to
+/** A Claude-shaped PreToolUse post from a terminal's pane, waiting on OneTox's answer. It posts to
  *  the retained Claude-shaped bridge route: `/hook/claude` was the Claude provider's own path and
  *  is gone with the provider. */
 const preToolUse = (r: Rig, hooks: Hooks, terminalTabId: string, session: string) => {

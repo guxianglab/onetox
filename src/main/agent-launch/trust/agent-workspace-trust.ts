@@ -15,7 +15,7 @@ export type AgentTrustSpawnFields = {
 }
 
 /** Best-effort trust on the execution host. Every preset belongs to a deleted agent, so this
- *  resolves to nothing and the agent asks for trust on first launch as it would without Orca. */
+ *  resolves to nothing and the agent asks for trust on first launch as it would without OneTox. */
 export async function applyAgentWorkspaceTrust(
   preset: AgentTrustPreset,
   workspacePath: string,

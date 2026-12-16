@@ -30,7 +30,7 @@ export function BotAppLogo({
   size = 'md'
 }: {
   logo?: string | null
-  /** An Orca connector's own icon. */
+  /** An OneTox connector's own icon. */
   icon?: React.ReactNode
   /** A muted tile for a generic icon (Add by URL). */
   plain?: boolean

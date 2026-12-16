@@ -1,4 +1,4 @@
-// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
+// Where the bot runs, read-only: its computer, the OneTox account that computer runs as, and its folder.
 import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -40,7 +40,7 @@ export function BotComputerPage({
     if (!ownAccount) {
       return offline ? undefined : t('bots.settingsView.accountChecking', 'Checking…')
     }
-    return ownAccount.cloud?.email ?? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    return ownAccount.cloud?.email ?? t('settings.bots.group.signedOut', 'Signed out of OneTox')
   }
   const copyPath = (): void => {
     if (folderPath) {
@@ -77,7 +77,7 @@ export function BotComputerPage({
       />
       <SettingsInsetRow
         icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Orca account')}
+        title={t('bots.settingsView.orcaAccount', 'OneTox account')}
         detail={accountLine()}
       />
       <SettingsInsetRow

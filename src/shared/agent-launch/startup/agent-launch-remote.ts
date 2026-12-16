@@ -5,7 +5,7 @@ import {
   type ParsedExecutionHost
 } from '../../execution-host/execution-host'
 
-/** SSH relays and Orca servers put plain `orca` on PATH; the Linux `orca-ide` rename is for local desktops. */
+/** SSH relays and OneTox servers put plain `orca` on PATH; the Linux `orca-ide` rename is for local desktops. */
 export function launchHostIsRemote(hostKind: ParsedExecutionHost['kind']): boolean {
   return hostKind !== 'local'
 }

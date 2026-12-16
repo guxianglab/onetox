@@ -12,12 +12,12 @@ afterEach(() => {
 })
 
 describe('the server names an agent already uses', () => {
-  it('counts an entry Orca can’t carry, so a same-named server from Orca never merges into it', async () => {
+  it('counts an entry OneTox can’t carry, so a same-named server from OneTox never merges into it', async () => {
     const home = mkdtempSync(join(tmpdir(), 'agent-names-'))
     dirs.push(home)
     const configDir = join(home, 'opencode-config')
     mkdirSync(configDir)
-    // `enabled` is an OpenCode 1.x flag a 2.x file can still carry; Orca doesn't import it, so the
+    // `enabled` is an OpenCode 1.x flag a 2.x file can still carry; OneTox doesn't import it, so the
     // entry stays in OpenCode — and its name still stops a same-named server from merging in.
     writeFileSync(
       join(configDir, 'opencode.json'),

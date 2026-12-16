@@ -17,8 +17,19 @@ function validateWindowsPackageArchitecture(platform, architecture, env = proces
   }
 }
 
+const WINDOWS_EXECUTABLE_NAME = 'OneTox'
+
+// Single source for the packaged Windows main-program file name: electron-builder's
+// win.executableName and every script/tool that must find, launch, or kill the main
+// process (the CLI launcher crate receives it via ORCA_TARGET_EXE_FILENAME) read it here.
+function getWindowsExecutableName() {
+  return WINDOWS_EXECUTABLE_NAME
+}
+
 function getWindowsInstallerArtifactName(env = process.env) {
-  return isWindowsArm64Build(env) ? 'orca-windows-setup-arm64.${ext}' : 'orca-windows-setup.${ext}'
+  return isWindowsArm64Build(env)
+    ? 'OneTox-windows-setup-arm64.${ext}'
+    : 'OneTox-windows-setup.${ext}'
 }
 
 // Why: electron-updater reads latest.yml on every Windows arch; arm64 installs need their own manifest.
@@ -35,7 +46,9 @@ function applyWindowsInstallerArchiveFilter(env = process.env) {
 
 module.exports = {
   WINDOWS_ARM64_BUILD_ENV,
+  WINDOWS_EXECUTABLE_NAME,
   applyWindowsInstallerArchiveFilter,
+  getWindowsExecutableName,
   getWindowsInstallerArtifactName,
   getWindowsUpdateChannelPublishOptions,
   isWindowsArm64Build,

@@ -134,10 +134,10 @@ export async function reuseSavedCloneTarget(
     return null
   }
   throw new Error(
-    `"${saved.displayName}" is already an Orca project at ${saved.path}, and Orca couldn't confirm that folder is a clone of this URL: ${
+    `"${saved.displayName}" is already an OneTox project at ${saved.path}, and OneTox couldn't confirm that folder is a clone of this URL: ${
       storedOrigin
-        ? 'Orca has that project recorded as a different repository'
-        : 'Orca has no record of which repository that project holds, so it cannot tell whether the folder is missing or holds something else'
-    }. Clone into a different folder name, or remove the project from Orca.`
+        ? 'OneTox has that project recorded as a different repository'
+        : 'OneTox has no record of which repository that project holds, so it cannot tell whether the folder is missing or holds something else'
+    }. Clone into a different folder name, or remove the project from OneTox.`
   )
 }

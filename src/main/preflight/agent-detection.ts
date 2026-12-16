@@ -91,7 +91,7 @@ export type RefreshAgentsResult = {
   pathFailureReason: ShellHydrationFailureReason
 }
 
-/** Refresh login-shell PATH so newly installed CLIs appear without restarting Orca. */
+/** Refresh login-shell PATH so newly installed CLIs appear without restarting OneTox. */
 export async function refreshShellPathAndDetectAgents(
   options?: InstalledAgentDetectionOptions
 ): Promise<RefreshAgentsResult> {
@@ -156,7 +156,7 @@ async function readPreflightStatus(force: boolean): Promise<PreflightStatus> {
       latestPreflightRun.get(LOCAL_PREFLIGHT_CACHE_KEY) === runId &&
       epochAtStart === preflightCacheEpoch
     if (isCurrent) {
-      // Installation and sign-in can change outside Orca while the host stays up.
+      // Installation and sign-in can change outside OneTox while the host stays up.
       cachedLocal = {
         result,
         expiresAt:

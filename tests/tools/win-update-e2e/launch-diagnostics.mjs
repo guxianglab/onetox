@@ -260,7 +260,7 @@ function logStreams(state) {
   }
 }
 
-// Application event log errors for Orca.exe since the launch attempt: faulting
+// Application event log errors for OneTox.exe since the launch attempt: faulting
 // module and exception code prove a hard crash the app's own logs cannot.
 function collectOrcaCrashEvents(sinceMs) {
   const startMs = Math.max(0, Math.floor(sinceMs) - 5000)

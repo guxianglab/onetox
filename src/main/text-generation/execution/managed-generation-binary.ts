@@ -9,9 +9,9 @@ import {
 } from '../../managed-agent-cli/managed-agent-cli-registry'
 import type { LocalGenerationTarget } from '../source-control-text-generation-types'
 
-/** The user's own resolved executable, else Orca's installed copy; null keeps the planned command.
+/** The user's own resolved executable, else OneTox's installed copy; null keeps the planned command.
  *  `useCwdForNative` must match the spawn's flag: a spawn that ignores the workspace cwd resolves
- *  relative PATH entries from Orca's cwd, never from checkout content. */
+ *  relative PATH entries from OneTox's cwd, never from checkout content. */
 export async function managedGenerationBinary(
   agentId: string,
   plan: { binary: string; env?: Record<string, string> },
