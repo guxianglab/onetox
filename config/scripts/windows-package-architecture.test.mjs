@@ -4,11 +4,15 @@ import { describe, expect, it } from 'vitest'
 const require = createRequire(import.meta.url)
 const {
   applyWindowsInstallerArchiveFilter,
+  getWindowsExecutableName,
   getWindowsInstallerArtifactName,
   getWindowsUpdateChannelPublishOptions
 } = require('../windows-package-architecture.cjs')
 
 describe('Windows package architecture', () => {
+  it('names the packaged main program from the single shared source', () => {
+    expect(getWindowsExecutableName()).toBe('OneTox')
+  })
   it('gives native ARM64 installers a distinct name', () => {
     expect(getWindowsInstallerArtifactName({ ORCA_WINDOWS_ARM64_BUILD: '1' })).toBe(
       'OneTox-windows-setup-arm64.${ext}'

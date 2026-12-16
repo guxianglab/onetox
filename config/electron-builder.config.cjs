@@ -69,6 +69,7 @@ const {
 const { assertNotDarkBuild } = require('./dark-build-switches.cjs')
 const {
   applyWindowsInstallerArchiveFilter,
+  getWindowsExecutableName,
   getWindowsInstallerArtifactName
 } = require('./windows-package-architecture.cjs')
 
@@ -500,7 +501,7 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'OneTox',
+    executableName: getWindowsExecutableName(),
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.

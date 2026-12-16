@@ -12,6 +12,14 @@ fn main() {
     println!("cargo:rerun-if-env-changed=ORCA_LAUNCHER_VERSION");
     println!("cargo:rerun-if-env-changed=ORCA_LAUNCHER_ICON");
     println!("cargo:rerun-if-env-changed=ORCA_LAUNCHER_FILENAME");
+    println!("cargo:rerun-if-env-changed=ORCA_TARGET_EXE_FILENAME");
+
+    // The packaged main-program file name, from the same source as electron-builder's
+    // win.executableName (ORCA_TARGET_EXE_FILENAME in build-windows-cli-launcher.mjs).
+    // Emitted on every target so main.rs's env!() compiles cross-platform too.
+    let target_exe_filename =
+        env::var("ORCA_TARGET_EXE_FILENAME").unwrap_or_else(|_| "OneTox.exe".into());
+    println!("cargo:rustc-env=ORCA_TARGET_EXE_FILENAME={target_exe_filename}");
 
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
@@ -24,12 +32,12 @@ fn main() {
     let (major, minor, patch) = numeric_version_parts(&version);
 
     let mut resource = winresource::WindowsResource::new();
-    resource.set("ProductName", "Orca");
-    resource.set("FileDescription", "Orca CLI Launcher");
-    resource.set("CompanyName", "Stably AI");
+    resource.set("ProductName", "OneTox");
+    resource.set("FileDescription", "OneTox CLI Launcher");
+    resource.set("CompanyName", "guxianglab");
     resource.set(
         "LegalCopyright",
-        "Copyright (C) Stably AI. All rights reserved.",
+        "Copyright (C) guxianglab. All rights reserved.",
     );
     let filename = env::var("ORCA_LAUNCHER_FILENAME").unwrap_or_else(|_| "orca.exe".into());
     resource.set("InternalName", &filename);

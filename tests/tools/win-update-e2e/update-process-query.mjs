@@ -6,7 +6,7 @@
 // - Match by ExecutablePath/Name, never by CommandLine: this query runs through pwsh/-Command,
 //   whose own command line contains the literals it filters on, so a CommandLine match finds
 //   the query process every poll (run 49419120278) and never settles. $PID is excluded too.
-// - The NSIS installer relaunches the updated app with `--updated` (Orca.exe --updated) when it
+// - The NSIS installer relaunches the updated app with `--updated` (OneTox.exe --updated) when it
 //   finishes; that app is NOT an installer — it is the completion signal, and it must be closed
 //   (real profile, single-instance lock) before the harness launches its own isolated instance.
 // - Parentheses: -and ( ... ) wraps the three conditions and must be closed before }) (run

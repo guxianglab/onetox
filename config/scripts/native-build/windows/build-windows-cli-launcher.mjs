@@ -4,6 +4,8 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { compileWindowsRustExecutable } from './windows-rust-executable-build.mjs'
 
+import { getWindowsExecutableName } from '../../../windows-package-architecture.cjs'
+
 function readArg(name) {
   const index = process.argv.indexOf(name)
   return index !== -1 ? process.argv[index + 1] : undefined
@@ -32,7 +34,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       buildEnv: (version) => ({
         ORCA_LAUNCHER_VERSION: version,
         ORCA_LAUNCHER_ICON: iconPath,
-        ORCA_LAUNCHER_FILENAME: `${binName}.exe`
+        ORCA_LAUNCHER_FILENAME: `${binName}.exe`,
+        // Single source with electron-builder's win.executableName: the launcher finds the
+        // packaged main program (OneTox.exe) by this name (see native/windows-cli-launcher).
+        ORCA_TARGET_EXE_FILENAME: `${getWindowsExecutableName()}.exe`
       })
     })
   }

@@ -1,4 +1,4 @@
-//! Launches the Orca CLI by running the packaged Electron binary as Node.
+//! Launches the OneTox CLI by running the packaged Electron binary as Node.
 //!
 //! Why a native binary rather than the `.cmd` alone: `cmd.exe` reparses `%*` and
 //! executes or truncates embedded newlines, so orchestration message bodies
@@ -19,6 +19,10 @@ use std::path::{Path, PathBuf};
 use std::process::{exit, Command};
 
 const SERVER_CONFIG_FILENAME: &str = "orca-launcher.cfg";
+// The packaged main-program file name, compiled from ORCA_TARGET_EXE_FILENAME (build.rs),
+// which build-windows-cli-launcher.mjs sets from the same source as electron-builder's
+// win.executableName. Never hardcode a second copy of it here.
+const TARGET_EXE_FILENAME: &str = env!("ORCA_TARGET_EXE_FILENAME");
 
 #[cfg(windows)]
 mod administrator_status;
@@ -40,21 +44,21 @@ fn main() {
 
     let Some(resources_directory) = launcher.parent().and_then(Path::parent) else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate {TARGET_EXE_FILENAME} next to \"{}\"",
             launcher.display()
         ))
     };
     let Some(app_directory) = resources_directory.parent() else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate {TARGET_EXE_FILENAME} next to \"{}\"",
             resources_directory.display()
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let electron_path = app_directory.join(TARGET_EXE_FILENAME);
     if !electron_path.is_file() {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate {TARGET_EXE_FILENAME} next to \"{}\"",
             resources_directory.display()
         ));
     }
