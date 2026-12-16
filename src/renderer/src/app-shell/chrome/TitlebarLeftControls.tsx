@@ -180,13 +180,13 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                 aria-label={
                   isEnterpriseEdition()
                     ? getEnterpriseBrandConfig().appName
-                    : t('auto.App.5096cbbc86', 'Orca')
+                    : t('auto.App.5096cbbc86', 'OneTox')
                 }
               >
                 <span className="titlebar-app-name-main">
                   {isEnterpriseEdition()
                     ? getEnterpriseBrandConfig().appName
-                    : t('auto.App.5096cbbc86', 'Orca')}
+                    : t('auto.App.5096cbbc86', 'OneTox')}
                 </span>
               </div>
             </ContextMenuTrigger>

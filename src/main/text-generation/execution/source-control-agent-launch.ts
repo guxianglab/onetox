@@ -20,7 +20,7 @@ const BACKGROUND_HOOK_ENV_KEYS = new Set<string>([
 ])
 
 export const spawnSourceControlAgent: SpawnSourceControlAgent = (input) => {
-  // Background agents cannot report hooks against the terminal that launched Orca.
+  // Background agents cannot report hooks against the terminal that launched OneTox.
   const spawnEnv = { ...(input.env ?? processEnvWithoutAgentSession()) }
   for (const key of Object.keys(spawnEnv)) {
     if (BACKGROUND_HOOK_ENV_KEYS.has(process.platform === 'win32' ? key.toUpperCase() : key)) {

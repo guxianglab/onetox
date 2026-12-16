@@ -16,7 +16,7 @@ export function spawnSupervisedAgent(
   spawnEnv: NodeJS.ProcessEnv
 ): SpawnedSourceControlAgentProcess {
   const cwd = input.useCwdForNative ? input.cwd : undefined
-  // Match native chats' install discovery from the agent's cwd, not Orca's.
+  // Match native chats' install discovery from the agent's cwd, not OneTox's.
   const binary = input.binary.includes('/')
     ? input.binary
     : (resolveCliCommand(input.binary, {

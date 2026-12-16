@@ -9,7 +9,7 @@ import { preparationPathKey } from './worktree-create-preparation-claim'
 import { preparationHostKey } from './worktree-preparation-discard-retry'
 import { startStalePreparationCleanup } from './worktree-create-preparation-stale-cleanup'
 
-/** Removal is the last point Orca knows this repo, so reclaim its armed and crash-left checkouts now. */
+/** Removal is the last point OneTox knows this repo, so reclaim its armed and crash-left checkouts now. */
 export function releaseWorktreeCreatePreparationsForRepo(
   store: ProjectRuntimeResolutionStore,
   repo: Repo

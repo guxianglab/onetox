@@ -88,7 +88,7 @@ export function getServeOptions(argv: readonly string[]): ServeOptions {
   const retired = optionsArgv.filter((token) => RETIRED_NETWORK_FLAGS.includes(optionName(token)))
   if (retired.length > 0) {
     throw new Error(
-      `${retired.join(', ')}: network access isn't available in this build of Orca. ` +
+      `${retired.join(', ')}: network access isn't available in this build of OneTox. ` +
         'orca serve answers its local IPC only; websocket serving and client pairing are retired.'
     )
   }

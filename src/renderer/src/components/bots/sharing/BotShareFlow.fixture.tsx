@@ -8,7 +8,7 @@ import { ORCA_CONNECTED, ORCA_SIGNED_OUT, orcaSignIn } from '../orca-sign-in.tes
 import { BotShareFlow } from './BotShareFlow'
 import type { BotShareLink } from './use-bot-share-link'
 
-/** Signed out of Orca, with Sign in working, for the one signed-out share fixture. */
+/** Signed out of OneTox, with Sign in working, for the one signed-out share fixture. */
 const signedOutStore = (): Partial<AppState> => ({
   orcaProfileAuthStatus: ORCA_SIGNED_OUT,
   orcaProfileSignInProgress: null,
@@ -52,7 +52,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
     bot: {
       schemaVersion: 1,
       name: 'Bot builder',
-      purpose: 'Builds and maintains Orca bots for the team.',
+      purpose: 'Builds and maintains OneTox bots for the team.',
       agentHint: 'opencode',
       skills: [{ name: 'orca' }, { name: 'website' }],
       tools: [],
@@ -70,7 +70,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
       skills: [
         {
           name: 'orca',
-          description: 'Drive Orca worktrees, terminals and the browser',
+          description: 'Drive OneTox worktrees, terminals and the browser',
           homePath: 'skills/orca'
         },
         { name: 'website', description: 'Edit and deploy the site', homePath: 'skills/website' },
@@ -259,13 +259,13 @@ export const linkMoved = defineFixture({
     await settle()
   }
 })
-/** (d) Orca Cloud unreachable. */
+/** (d) OneTox Cloud unreachable. */
 export const offline = defineFixture({
   ...base,
   setup: () => stub({ status: async () => refused('fetch failed') }),
   render: flow(builder)
 })
-/** Signed out of Orca. */
+/** Signed out of OneTox. */
 export const signedOut = defineFixture({
   ...base,
   store: signedOutStore(),

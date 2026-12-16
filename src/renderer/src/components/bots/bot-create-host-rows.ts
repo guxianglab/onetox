@@ -11,7 +11,7 @@ export type BotCreateHostAction = 'reconnect' | 'reconnecting'
 export type BotCreateHostRow = {
   host: BotCreateHost
   group: 'ready' | 'unavailable'
-  /** OS and other Orca account. */
+  /** OS and other OneTox account. */
   meta: string | null
   /** Not-available rows: the fix, when there is one. */
   action: BotCreateHostAction | null

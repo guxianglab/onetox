@@ -27,7 +27,7 @@ type AutomationBotTargetFieldsProps = {
   bot: Pick<Bot, 'name'> | null
   /** Whether an event starts it, so each run has a thread to answer in. */
   hasEventThread: boolean
-  /** This computer's Orca Cloud binds an event's run to its thread. */
+  /** This computer's OneTox Cloud binds an event's run to its thread. */
   threadReplies: boolean
   /** Shown after Runs in, which decides whether a run can pick its own agent. */
   agentField?: React.ReactNode
@@ -118,7 +118,7 @@ export function AutomationBotTargetFields({
                     )
                   : t(
                       'automations.botTarget.resultsToThreadUnsupported',
-                      "The event's thread (Orca Cloud doesn't support this yet)"
+                      "The event's thread (OneTox Cloud doesn't support this yet)"
                     )}
             </SelectItem>
             <SelectItem value="none">

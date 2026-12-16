@@ -82,11 +82,11 @@ describe('managed agent copies in text tasks', () => {
     versionProbe.mockReset()
   })
 
-  // #53795: chats ran Orca's copy while naming spawned a bare `opencode2` that PATH lacks.
+  // #53795: chats ran OneTox's copy while naming spawned a bare `opencode2` that PATH lacks.
   it.each([
     ['opencode2', process.platform === 'win32' ? 'opencode.exe' : 'opencode'],
     ['opencode', process.platform === 'win32' ? 'opencode.exe' : 'opencode']
-  ] as const)("runs Orca's %s when the user has none of their own", async (agent, executable) => {
+  ] as const)("runs OneTox's %s when the user has none of their own", async (agent, executable) => {
     rememberManagedAgentRelease(agent, release)
     lookup.mockImplementation(async (name) => name)
     expect(await spawnedBinary(agent)).toBe(join(release, executable))
@@ -126,7 +126,7 @@ describe('managed agent copies in text tasks', () => {
   })
 
   // #54240: the model picker probed a bare `opencode2` and reported the CLI missing.
-  it("lists models from Orca's copy when the user has none of their own", async () => {
+  it("lists models from OneTox's copy when the user has none of their own", async () => {
     rememberManagedAgentRelease('opencode2', release)
     lookup.mockImplementation(async (name) => name)
     await discoverCommitMessageModelsLocal('opencode2', { PATH: '/empty', HOME: '/home' })

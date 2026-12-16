@@ -129,9 +129,9 @@ afterEach(() => {
 })
 
 describe('the Share dialog', () => {
-  it('adds Orca people only: no Slack or GitHub people, search or link marks', async () => {
+  it('adds OneTox people only: no Slack or GitHub people, search or link marks', async () => {
     await open()
-    expect(field().getAttribute('placeholder')).toBe('Email or Orca account')
+    expect(field().getAttribute('placeholder')).toBe('Email or OneTox account')
     expect(screen.queryByText('Sam Slack')).toBeNull()
     expect(screen.queryByRole('img', { name: 'Slack' })).toBeNull()
     await act(async () => {

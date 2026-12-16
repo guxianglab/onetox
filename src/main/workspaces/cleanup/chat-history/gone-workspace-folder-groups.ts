@@ -17,7 +17,7 @@ export type ChatHistorySweepResult = {
   deleted: number
   failed: number
   freedBytes: number
-  /** Chats left for a later try: an older Orca's copy of each is still being converted. */
+  /** Chats left for a later try: an older OneTox's copy of each is still being converted. */
   skipped?: string[]
   /** Last finished folder key when a pass stopped on budget; omitted once the pass reaches the end. */
   resumeAfter?: string
@@ -61,7 +61,7 @@ export async function groupChatsByGoneFolder<T>(
       goneByPath.set(path, pending)
     }
     const folder = await pending
-    // Deleted means: the first missing folder sits directly in an Orca workspace parent, and Orca no
+    // Deleted means: the first missing folder sits directly in an OneTox workspace parent, and OneTox no
     // longer lists it or anything inside it. A missing parent (unmounted volume) never qualifies.
     if (!folder) {
       if (scope.kept) {
@@ -106,7 +106,7 @@ export async function sweepGoneWorkspaceFolderGroups<T>(
   const result: ChatHistorySweepResult = { deleted: 0, failed: 0, freedBytes: 0 }
   const byFolder = await groupChatsByGoneFolder(scope, chats)
 
-  // Re-read Orca's rows after each folder was seen gone, but stat them again only when they changed.
+  // Re-read OneTox's rows after each folder was seen gone, but stat them again only when they changed.
   type CurrentRows = {
     fingerprint: string
     revision: number | null

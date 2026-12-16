@@ -170,7 +170,7 @@ function scene(
   })
 }
 
-/** Orca people only: the owner, accounts with access, and an invite not in yet. */
+/** OneTox people only: the owner, accounts with access, and an invite not in yet. */
 export const people = scene(['alice', 'bo', 'dana'])
 
 /** A typed email offers an invite. */
@@ -194,7 +194,7 @@ export const giveAccessSeveral = scene(['alice', 'bo'], {
 /** After Share: the invite is greyed out as Invited until they accept. */
 export const invited = scene(['alice', 'bo', 'dana'])
 
-/** The invite resolved: Dana has access as her Orca account. */
+/** The invite resolved: Dana has access as her OneTox account. */
 export const hasAccess = scene(['alice', 'bo', 'danaJoined'])
 
 /** × on a person turns the dialog into the remove confirm, in place. */

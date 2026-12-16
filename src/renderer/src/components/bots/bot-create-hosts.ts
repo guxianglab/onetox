@@ -93,7 +93,7 @@ export function botCreateHostBlockedHint(
     return t('bots.new.hostUnreachable', 'Can’t reach {{host}}', { host: host.label })
   }
   if (host.blocked === 'no-bots') {
-    return t('bots.new.hostNoBots', 'Orca on {{host}} can’t run bots yet', { host: host.label })
+    return t('bots.new.hostNoBots', 'OneTox on {{host}} can’t run bots yet', { host: host.label })
   }
   return null
 }

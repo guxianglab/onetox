@@ -39,8 +39,8 @@ export function dashboardHostTooltipLabel(
   }
   const label = hostLabel?.trim() || fallbackHostLabel(executionHostId)
   return label
-    ? t('dashboardPopout.host.remoteNamed', 'Remote Orca host · {{host}}', { host: label })
-    : t('dashboardPopout.host.remote', 'Remote Orca host')
+    ? t('dashboardPopout.host.remoteNamed', 'Remote OneTox host · {{host}}', { host: label })
+    : t('dashboardPopout.host.remote', 'Remote OneTox host')
 }
 
 export function DashboardHostBadge({

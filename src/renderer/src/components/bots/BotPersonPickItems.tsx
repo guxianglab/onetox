@@ -12,7 +12,7 @@ import {
 } from '../../../../shared/bots/bot-chat-people'
 import { BotOwnerAvatar } from './bot-connector-people'
 
-/** The owner as the pick names them: "<name> (you)" from this window's Orca account, else "You". */
+/** The owner as the pick names them: "<name> (you)" from this window's OneTox account, else "You". */
 export function useBotOwnPersonLabel(read = true): string {
   const t = useTranslate()
   const ownName = useAppStore((state) =>

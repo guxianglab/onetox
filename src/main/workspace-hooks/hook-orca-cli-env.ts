@@ -1,7 +1,7 @@
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { prependOrcaCliDirToChildPath } from '../cli/launchers/orca-cli-child-path'
 
-// A hook isn't a pane: an Orca started from an Orca terminal must not lend that pane's identity.
+// A hook isn't a pane: an OneTox started from an OneTox terminal must not lend that pane's identity.
 const INHERITED_PANE_IDENTITY_KEYS = [
   'ORCA_TERMINAL_HANDLE',
   'ORCA_PANE_KEY',
