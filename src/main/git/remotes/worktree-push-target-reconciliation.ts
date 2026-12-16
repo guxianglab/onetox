@@ -14,7 +14,7 @@ import {
   type WorktreePushTargetStore
 } from './worktree-push-target-cleanup'
 
-// Orca-shaped names only narrow candidates; provenance must independently prove ownership.
+// OneTox-shaped names only narrow candidates; provenance must independently prove ownership.
 const ORCA_PR_REMOTE_NAME_PATTERN =
   /^pr-(?:head|[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)(?:-[0-9]{1,2})?$/
 
@@ -144,7 +144,7 @@ export async function reconcileOrphanedPrRemotes(
   repoId: string,
   store: WorktreePushTargetStore
 ): Promise<void> {
-  // Without Orca-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
+  // Without OneTox-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
   if (!shouldReconcileNow(repoId) || !hasRepoRemoteCreatedPushTarget(store, repoId)) {
     return
   }

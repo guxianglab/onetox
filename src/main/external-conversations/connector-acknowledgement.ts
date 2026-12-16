@@ -68,7 +68,7 @@ export function observeSlackAction(cloud: ConnectorTransport, signal?: AbortSign
   return { transport, delivered: () => delivered, uncertain: () => uncertain }
 }
 
-/** Only a ref whose destination Orca can already prove is this conversation. */
+/** Only a ref whose destination OneTox can already prove is this conversation. */
 function postsToSlackConversation(_target: ReplyTarget | null | undefined, _ref?: string): boolean {
   return false
 }

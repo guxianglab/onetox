@@ -45,7 +45,7 @@ export function offlineGitEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.Proc
   return { ...env, ...OFFLINE_GIT_ENV }
 }
 
-/** An inherited pathspec mode would reinterpret every pathspec Orca writes; GIT_LITERAL_PATHSPECS=1 makes `:(literal)` match nothing. */
+/** An inherited pathspec mode would reinterpret every pathspec OneTox writes; GIT_LITERAL_PATHSPECS=1 makes `:(literal)` match nothing. */
 export const PATHSPEC_MODE_RESET_GIT_ENV = {
   GIT_LITERAL_PATHSPECS: '0',
   GIT_GLOB_PATHSPECS: '0',

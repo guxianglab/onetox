@@ -54,7 +54,7 @@ describe('browser-session-file-protocol-guard', () => {
         initiatorOrigin?: string
       ): Promise<boolean> =>
         isAllowedBrowserFileRequest({ url, resourceType: 'mainFrame', pageUrl, initiatorOrigin })
-      // Orca or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
+      // OneTox or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
       expect(await mainFrame(indexUrl, '')).toBe(true)
       expect(await mainFrame(indexUrl, 'http://localhost:3000/')).toBe(true)
       expect(await mainFrame(secretUrl, 'http://localhost:3000/')).toBe(true)

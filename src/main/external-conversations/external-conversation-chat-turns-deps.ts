@@ -27,7 +27,7 @@ export type ChatTurnsDeps = ConversationWorkersDeps &
     runningTurnReported: (sessionId: string) => boolean
     /** Read once per ended turn of a bot conversation. */
     workLinks: (link: ExternalConversationLink) => Promise<ConnectorWorkLink[]>
-    /** Whom a chat's conversation acts for, as Orca recorded it (ConnectorActsFor). */
+    /** Whom a chat's conversation acts for, as OneTox recorded it (ConnectorActsFor). */
     actsForOf?: (sessionId: string) => string | undefined
     /** Whether the cloud routes or masks a prompt by who raised it (prompts.audience). Without
      *  it a prompt of a turn its conversation didn't ask for goes nowhere, as before. */
