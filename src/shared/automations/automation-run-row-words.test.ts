@@ -39,7 +39,7 @@ describe('a reused event', () => {
   it('lowercases only the event word, keeping acronyms', () => {
     const acronym: SayAutomationRun = (key, params) =>
       key === 'what.other' ? 'CI failed' : sayAutomationRunEnglish(key, params)
-    const run = reused({ source: 'github', event: 'ci_failed', place: 'Stablyai/Orca#41979' })
+    const run = reused({ source: 'github', event: 'ci_failed', place: 'Stablyai/OneTox#41979' })
     expect(automationRunReason(run, 'ran', 0, wording(acronym))).toBe('Reused CI failed · #41979')
   })
 
@@ -51,7 +51,7 @@ describe('a reused event', () => {
           ? 'Issue 作成'
           : sayAutomationRunEnglish(key, params)
     const mention = reused({ source: 'linear', event: 'mentioned', place: 'ENG-123' })
-    const issue = reused({ source: 'github', event: 'issue_opened', place: 'Stablyai/Orca#1' })
+    const issue = reused({ source: 'github', event: 'issue_opened', place: 'Stablyai/OneTox#1' })
     expect(automationRunFacts(mention, 0, wording(placeFirst))).toBe(
       'Reused event: ENG-123 の Issue 作成 · from 10:30'
     )

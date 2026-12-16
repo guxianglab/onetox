@@ -71,7 +71,7 @@ export function automationEventKind(source: string, event: string): AutomationEv
   return { source, event } as AutomationEventKind
 }
 
-/** The sources Orca Cloud delivers: a connector app's events. */
+/** The sources OneTox Cloud delivers: a connector app's events. */
 export type ConnectorEventSource = AutomationEventSource
 
 /** One rule that starts the automation; the filters narrow where it listens. */
@@ -139,16 +139,16 @@ export type AutomationRunEvent = {
   }
 }
 
-// Said where --results-to thread is refused because the host's Orca Cloud can't bind the thread.
+// Said where --results-to thread is refused because the host's OneTox Cloud can't bind the thread.
 export const THREAD_REPLIES_UNSUPPORTED =
-  "Orca Cloud doesn't support this yet: results can't go to the event's thread. Send them to the Chat or a channel instead."
+  "OneTox Cloud doesn't support this yet: results can't go to the event's thread. Send them to the Chat or a channel instead."
 
 export const MAX_AUTOMATION_EVENT_TRIGGERS = 20
 // A run remembers this many folded events; a resend older than that is past any source's retries.
 const MAX_RUN_EVENT_KEYS = 50
 export const MAX_AUTOMATION_EVENT_TEXT_LENGTH = 4096
 
-/** An automation that starts only on events keeps a schedule no Orca reaches, so an older Orca never runs it. */
+/** An automation that starts only on events keeps a schedule no OneTox reaches, so an older OneTox never runs it. */
 export const EVENT_ONLY_SCHEDULE = {
   rrule: 'FREQ=DAILY;BYHOUR=0;BYMINUTE=0',
   dtstart: Date.UTC(9999, 0, 1)

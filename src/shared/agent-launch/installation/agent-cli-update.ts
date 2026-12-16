@@ -18,7 +18,7 @@ export function isAgentCliUpdateAgent(agent: string): agent is AgentCliUpdateAge
   return AGENT_CLI_UPDATE_AGENTS.some((known) => known === agent)
 }
 
-/** A model on Orca's list that the installed CLI is too old to offer. */
+/** A model on OneTox's list that the installed CLI is too old to offer. */
 export type AgentCliModelRequirement = {
   /** As the CLI lists it once supported. */
   id: string
@@ -26,7 +26,7 @@ export type AgentCliModelRequirement = {
   minVersion: string
 }
 
-/** The user's own CLI on a host, with a newer release out; Orca's own copies never appear here. */
+/** The user's own CLI on a host, with a newer release out; OneTox's own copies never appear here. */
 export type AgentCliUpdate = {
   agent: AgentCliUpdateAgent
   installedVersion: string
@@ -38,7 +38,7 @@ export type AgentCliUpdate = {
   models?: AgentCliModelRequirement[]
 }
 
-/** What the user does for an update Orca can't run: run a command, or open a page. */
+/** What the user does for an update OneTox can't run: run a command, or open a page. */
 export type AgentCliManualUpdate = { command: string } | { url: string }
 
 export function agentCliManualUpdate(update: AgentCliUpdate): AgentCliManualUpdate | null {
@@ -52,7 +52,7 @@ export function agentCliManualUpdate(update: AgentCliUpdate): AgentCliManualUpda
 
 export type AgentCliUpdateRunResult =
   | { ok: true }
-  /** `command` is set once Orca ran one; absent when nothing ran or the host predates it. */
+  /** `command` is set once OneTox ran one; absent when nothing ran or the host predates it. */
   | { ok: false; output: string; command?: string }
 
 /** `agentCliUpdate.check`'s answer; `current` (absent from older hosts) names agents read at their latest release. */

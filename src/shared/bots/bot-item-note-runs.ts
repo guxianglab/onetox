@@ -8,7 +8,7 @@ import { nativeChatBotNoteAskedItems } from '../native-chat/transcript/bot-chat/
 import { isBotItemMailSource } from './bot-item-owner'
 import type { BotItemNoteItem, BotItemNoteView } from './bot-item-note'
 
-/** Item mail ids: only Orca's item code mints one, as no send, ask or reply takes a caller's message id. */
+/** Item mail ids: only OneTox's item code mints one, as no send, ask or reply takes a caller's message id. */
 export const BOT_ITEM_MAIL_ID_PREFIX = 'msg_item_'
 
 export function isBotItemMail(message: NativeChatMessage): boolean {

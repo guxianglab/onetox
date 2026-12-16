@@ -14,7 +14,7 @@ import { TUI_AGENT_DISPLAY_NAMES } from '../catalog/tui-agent-display-names'
 
 export const EXTRA_AGENT_ARGS_MAX_BYTES = 4096
 export const EXTRA_AGENT_ARGS_HOST_UPDATE_REQUIRED =
-  'Update Orca on this host to use extra arguments.'
+  'Update OneTox on this host to use extra arguments.'
 export const EXTRA_AGENT_ARGS_REQUIRE_FRESH_SESSION =
   'Extra arguments require a fresh session for every run.'
 
@@ -31,7 +31,7 @@ type ExtraAgentArgOption = {
   separateValue?: true
 }
 
-// Allowlist paired-client extras so they cannot alter permissions or Orca-owned prompt/resume/cwd/print/config/MCP flags.
+// Allowlist paired-client extras so they cannot alter permissions or OneTox-owned prompt/resume/cwd/print/config/MCP flags.
 const EXTRA_AGENT_ARG_OPTIONS: Partial<Record<TuiAgent, readonly ExtraAgentArgOption[]>> = {}
 
 export function supportsExtraAgentArgs(agent: TuiAgent): boolean {

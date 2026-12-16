@@ -1,22 +1,22 @@
 // One English table for automation run skip/failure reasons: main persists `error`, the renderer translates by code.
 // Skip coalescing keys on exact `error` text, so wording changes here also split folded runs.
 export const AUTOMATION_RUN_FAILURE_COPY = {
-  noDispatchHost: 'No Orca window was available to launch the automation.',
-  unevaluableSchedule: 'Orca could not evaluate this automation and skipped the occurrence.',
+  noDispatchHost: 'No OneTox window was available to launch the automation.',
+  unevaluableSchedule: 'OneTox could not evaluate this automation and skipped the occurrence.',
   noRunnableHost: 'This automation has no host to run on.',
   managedHostServer: 'Needs migration to {{host}}',
-  missedGraceWindow: 'This run was past its missed-run grace window when Orca next checked.',
+  missedGraceWindow: 'This run was past its missed-run grace window when OneTox next checked.',
   targetMissing:
     'The automation host is no longer registered, so this automation has nowhere to run.',
   targetReplaced:
     'The automation host was removed and re-registered, so this automation must be re-adopted before it can run.',
   workspaceHostAmbiguous:
-    'The automation workspace spans more than one host, so Orca cannot tell which one to run it on.',
+    'The automation workspace spans more than one host, so OneTox cannot tell which one to run it on.',
   legacyTwinHosts:
-    'This automation was saved before Orca tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.',
+    'This automation was saved before OneTox tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.',
   targetUnavailable: 'Automation run target is no longer available.',
   remoteSchedulingUnavailable:
-    'Remote-server automation scheduling is not available from this Orca client yet. Run this automation on the remote server or update Orca when durable remote scheduling is available.',
+    'Remote-server automation scheduling is not available from this OneTox client yet. Run this automation on the remote server or update OneTox when durable remote scheduling is available.',
   projectSetupMissing: 'Project is not set up on the selected automation host anymore.',
   projectSetupNotReady: 'Project setup on the selected automation host is {{setupState}}.',
   targetSetupMismatch: 'Automation run target no longer matches the selected project host setup.',
@@ -30,15 +30,15 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   agentNeverStarted: 'Automation agent never started after the prompt was submitted.',
   agentNoCompletion: 'Automation agent did not report completion.',
   agentInterrupted: 'The agent was interrupted before it finished this run.',
-  watchTimedOut: 'Orca stopped watching this run after 6h without a completion signal.',
-  runCancelled: 'Cancelled before Orca saw it finish.',
-  botsOff: 'Bots are turned off in Settings, so Orca skipped this run.',
-  botsOffByTeam: 'Bots are turned off by your team, so Orca skipped this run.',
+  watchTimedOut: 'OneTox stopped watching this run after 6h without a completion signal.',
+  runCancelled: 'Cancelled before OneTox saw it finish.',
+  botsOff: 'Bots are turned off in Settings, so OneTox skipped this run.',
+  botsOffByTeam: 'Bots are turned off by your team, so OneTox skipped this run.',
   botMissing: 'The bot this automation runs as no longer exists.',
   botFolderMissing: "The bot's folder is no longer available.",
-  botPaused: '{{bot}} is paused, so Orca skipped this run.',
+  botPaused: '{{bot}} is paused, so OneTox skipped this run.',
   earlierRunQueued:
-    'An earlier scheduled run was still waiting to start, so Orca skipped this one.',
+    'An earlier scheduled run was still waiting to start, so OneTox skipped this one.',
   precheckDidNotExit: 'Precheck did not exit within {{seconds}} s.',
   newWorkspaceDidNotStart: 'The new workspace and its agent did not start within {{seconds}} s.',
   chatDidNotTakeRun: "The agent's chat did not take this run within {{seconds}} s.",

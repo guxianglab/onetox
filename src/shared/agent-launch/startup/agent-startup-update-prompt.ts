@@ -11,7 +11,7 @@ export const STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV: Partial<
   opencode2: { OPENCODE_DISABLE_AUTOUPDATE: 'true' }
 }
 
-/** What keeps an agent's update screen from taking the first Enter Orca sends. */
+/** What keeps an agent's update screen from taking the first Enter OneTox sends. */
 export function startupUpdatePromptSuppression(agent: TuiAgent): {
   args: readonly string[]
   env?: Readonly<Record<string, string>>

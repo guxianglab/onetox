@@ -76,7 +76,7 @@ export const BotSlackAppSchema = lazyZodSchema(() =>
   z.object({ appId: z.string().min(1), teamId: z.string().min(1) })
 )
 
-/** The Linear workspace the bot takes requests in, through Orca's one shared Linear app. */
+/** The Linear workspace the bot takes requests in, through OneTox's one shared Linear app. */
 export const BotLinearSchema = lazyZodSchema(() =>
   z.object({
     workspaceId: z.string().min(1),
@@ -94,7 +94,7 @@ export const BotDiscordServerSchema = lazyZodSchema(() =>
   })
 )
 
-/** A local Telegram bot bound 1:1 to this Orca bot (contains zero secrets). */
+/** A local Telegram bot bound 1:1 to this OneTox bot (contains zero secrets). */
 export const BotTelegramBotSchema = lazyZodSchema(() =>
   z.object({
     telegramBotId: z.string().regex(TELEGRAM_NUMERIC_ID_PATTERN),
@@ -173,7 +173,7 @@ export const BotSchema = lazyZodSchema(() =>
     launch: BotLaunchSchema.optional().catch(undefined),
     notifications: BotNotificationsSchema,
     members: z.array(BotMemberSchema).max(BOT_MAX_MEMBERS),
-    shares: BotSharesSchema.optional().catch(undefined), // Orca accounts and invites; members: Slack/GitHub/Linear-only
+    shares: BotSharesSchema.optional().catch(undefined), // OneTox accounts and invites; members: Slack/GitHub/Linear-only
     /** Every Slack workspace the bot is in, first one first; absent on bots saved before several. */
     slackApps: z.array(BotSlackLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
     linearWorkspaces: z.array(BotLinearLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
@@ -189,7 +189,7 @@ export const BotSchema = lazyZodSchema(() =>
       .max(BOT_MAX_CONNECTOR_WORKSPACES)
       .optional()
       .catch(undefined),
-    /** Whether Orca Home-chat turns mirror to the owner's Telegram DM; absent is off. */
+    /** Whether OneTox Home-chat turns mirror to the owner's Telegram DM; absent is off. */
     telegramMirror: z.boolean().optional().catch(undefined),
     /** Connected local Feishu/Lark apps; absent on older records, dropped cleanly if malformed. */
     larkApps: z
@@ -197,7 +197,7 @@ export const BotSchema = lazyZodSchema(() =>
       .max(BOT_MAX_CONNECTOR_WORKSPACES)
       .optional()
       .catch(undefined),
-    /** Whether a new Slack thread's chat posts the owner's Orca messages back to it; absent is on.
+    /** Whether a new Slack thread's chat posts the owner's OneTox messages back to it; absent is on.
      *  Teammates' DMs and group DMs start off whatever this says. */
     slackMirror: z.boolean().optional().catch(undefined),
     /** The bot may use the Google accounts signed in on its host, for its owner's own requests. Absent is off. */
