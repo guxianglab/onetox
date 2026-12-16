@@ -1,5 +1,4 @@
 import type { AppState } from '@/store/types'
-import { deriveGlobalWindowsRuntimeDefaultFromLegacySettings } from '../../../../../shared/execution-host/project-runtime-legacy-migration'
 import {
   resolveProjectExecutionRuntime,
   type ProjectExecutionRuntimeResolution
@@ -8,7 +7,6 @@ import { localMultiRepoFolderRuntimePreference } from '../../../../../shared/fol
 import { resolveQualifiedFolderWorkspaceResult } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import type { LocalProjectRuntimeWslContext } from './local-preflight-context-cache'
 
 type FolderRuntimeState = Pick<
   AppState,
@@ -62,8 +60,7 @@ export function getMultiRepoFolder(
 export function getMultiRepoFolderRuntime(
   state: FolderRuntimeState,
   worktreeId: string | null | undefined,
-  appPlatform: NodeJS.Platform,
-  wslContext: LocalProjectRuntimeWslContext
+  appPlatform: NodeJS.Platform
 ): ProjectExecutionRuntimeResolution | undefined {
   const folder = getMultiRepoFolder(state, worktreeId)
   return folder
@@ -72,11 +69,7 @@ export function getMultiRepoFolderRuntime(
         // The id a runtime resolved without a project uses.
         projectId: 'local-project',
         projectRuntimePreference: folder.preference,
-        globalWindowsRuntimeDefault:
-          state.settings?.localWindowsRuntimeDefault ??
-          deriveGlobalWindowsRuntimeDefaultFromLegacySettings(state.settings).defaultRuntime,
-        wslAvailable: wslContext.wslAvailable,
-        availableWslDistros: wslContext.availableWslDistros
+        globalWindowsRuntimeDefault: state.settings?.localWindowsRuntimeDefault
       })
     : undefined
 }

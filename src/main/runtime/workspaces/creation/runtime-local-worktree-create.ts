@@ -104,7 +104,7 @@ async function performRuntimeLocalWorktreeCreate<T>(
   const pathSettings = getWorktreePathSettings(repo, settings, getWorktreeMirrorDistro(store, repo))
   const gitExecOptions = getLocalProjectGitExecOptions(store, repo)
   const worktreeGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
-  args.timing.recordExecutionHost(localWorktreeCreateExecutionHost(gitExecOptions))
+  args.timing.recordExecutionHost(localWorktreeCreateExecutionHost())
   // Resolve ask setup before Git work; checking after add formerly orphaned refused worktrees.
   if (getEffectiveHooks(repo)?.scripts.setup) {
     try {
@@ -203,11 +203,7 @@ async function performRuntimeLocalWorktreeCreate<T>(
     multiMemberPlan && taskFolderRootPath
       ? path.join(taskFolderRootPath, multiMemberPlan.anchor.segment)
       : candidate.worktreePath
-  const releaseInFlightHold = await holdInFlightWorktreeCreate(
-    repo.id,
-    effectiveWorktreePath,
-    worktreeGitOptions
-  )
+  const releaseInFlightHold = await holdInFlightWorktreeCreate(repo.id, effectiveWorktreePath)
   try {
     const git = await createRuntimeLocalGitWorktree({
       request,

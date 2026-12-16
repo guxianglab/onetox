@@ -29,11 +29,7 @@ export async function commitPtyIpcSpawn(ctx: PtyIpcSpawnState): Promise<PtySpawn
     const response = ipcSpawnResponse(ctx)
     const freshSpawn = ctx.result.isReattach !== true && ctx.stablePaneOwner === null
     if (!args.connectionId) {
-      const shellToRecord = ctx.result.wslDistro
-        ? 'wsl.exe'
-        : freshSpawn
-          ? ctx.effectiveShellOverride
-          : undefined
+      const shellToRecord = freshSpawn ? ctx.effectiveShellOverride : undefined
       recordPtyEffectiveShell(ctx.result.id, shellToRecord)
     }
     return commitPtySpawn({
@@ -114,15 +110,11 @@ function ipcSpawnResponse(ctx: PtyIpcSpawnState) {
   const startupCwdFallback = startupCwdFallbackOutcome(ctx.startupCwdFallback, ctx.result)
   const cachedShell = getPtyEffectiveShell(ctx.result.id)
   const effectiveShellOverride = !args.connectionId
-    ? ctx.result.wslDistro
-      ? 'wsl.exe'
-      : ctx.result.isReattach
-        ? ctx.result.wslDistro === null
-          ? cachedShell && !/(?:^|[/\\])wsl(?:\.exe)?$/i.test(cachedShell)
-            ? cachedShell
-            : undefined
-          : cachedShell
-        : ctx.effectiveShellOverride
+    ? ctx.result.isReattach
+      ? cachedShell && !/(?:^|[/\\])wsl(?:\.exe)?$/i.test(cachedShell)
+        ? cachedShell
+        : undefined
+      : ctx.effectiveShellOverride
     : undefined
   return {
     ...provenSpawnResponse(providerResult, ctx.provedSnapshotSeq),

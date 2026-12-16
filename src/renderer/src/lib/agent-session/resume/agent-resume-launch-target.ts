@@ -6,7 +6,6 @@ import { CLIENT_PLATFORM } from '@/lib/workspace/creation/new-workspace'
 import { REMOTE_RUNTIME_PTY_HONOURS_TAB_SHELL_OVERRIDE } from '@/components/terminal-pane/pty-transport/remote-runtime/remote-runtime-pty-shell'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { isWindowsAbsolutePathLike } from '../../../../../shared/file-access/cross-platform-path'
 import { resolveHostAgentStartupShell } from '../../../../../shared/shell/launch/windows-terminal-shell'
 import { getHostShellForProjectRuntime } from '../../../../../shared/shell/launch/local-windows-terminal-runtime'
@@ -79,18 +78,9 @@ function reportedRemotePlatform(args: AgentResumeLaunchTargetArgs): NodeJS.Platf
 }
 
 function resolveResumeLaunchPlatform(args: AgentResumeLaunchTargetArgs): NodeJS.Platform {
-  if (args.projectRuntime?.status === 'repair-required') {
-    return args.projectRuntime.repair.preferredRuntime.kind === 'wsl' ? 'linux' : CLIENT_PLATFORM
-  }
-  if (args.projectRuntime?.status === 'resolved' && args.projectRuntime.runtime.kind === 'wsl') {
-    return 'linux'
-  }
   const reported = reportedRemotePlatform(args)
   if (reported && isRemoteResumeTarget(args)) {
-    // Why: a WSL UNC cwd on a Windows host still launches inside that distro.
-    return reported === 'win32' && args.worktreePath && isWslUncPath(args.worktreePath)
-      ? 'linux'
-      : reported
+    return reported
   }
   const hostKind = parseExecutionHostId(args.executionHostId)?.kind
   // Why: an older server omits its OS, but a drive-letter workspace path still proves Windows.
@@ -98,17 +88,12 @@ function resolveResumeLaunchPlatform(args: AgentResumeLaunchTargetArgs): NodeJS.
     hostKind === 'runtime' &&
     !args.connectionId &&
     args.worktreePath &&
-    isWindowsAbsolutePathLike(args.worktreePath) &&
-    !isWslUncPath(args.worktreePath)
+    isWindowsAbsolutePathLike(args.worktreePath)
   ) {
     return 'win32'
   }
   // Why POSIX when a remote host has not reported its OS: such hosts are almost always POSIX, as launches assume.
-  if (
-    args.connectionId ||
-    hostKind === 'runtime' ||
-    (args.worktreePath && isWslUncPath(args.worktreePath))
-  ) {
+  if (args.connectionId || hostKind === 'runtime') {
     return 'linux'
   }
   return CLIENT_PLATFORM

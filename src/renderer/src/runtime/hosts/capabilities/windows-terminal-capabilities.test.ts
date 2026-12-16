@@ -3,8 +3,6 @@ import { useAppStore } from '@/store/index'
 
 const { readWindowsTerminalCapabilities } = vi.hoisted(() => ({
   readWindowsTerminalCapabilities: vi.fn(async () => ({
-    wslAvailable: true,
-    wslDistros: ['Ubuntu'],
     pwshAvailable: true,
     gitBashAvailable: true,
     hostPlatform: 'win32' as const,

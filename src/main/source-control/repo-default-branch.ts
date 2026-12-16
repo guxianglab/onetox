@@ -25,12 +25,10 @@ const repoDefaultBranchInFlight = new Map<string, Promise<string | null>>()
 function getRepoDefaultBranchCacheKey(
   repoPath: string,
   connectionId?: string | null,
-  localGitOptions: HostedReviewLocalGitOptions = {}
+  _localGitOptions: HostedReviewLocalGitOptions = {}
 ): string {
-  // Namespace by native/WSL/SSH host so identical paths in different clones cannot share answers.
-  const runtimeKey = connectionId
-    ? `ssh:${connectionId}`
-    : `local:${localGitOptions.wslDistro ?? 'host'}`
+  // Namespace by native/SSH host so identical paths in different clones cannot share answers.
+  const runtimeKey = connectionId ? `ssh:${connectionId}` : 'local:host'
   const scope = hostedReviewRepoScope(repoPath, getRepoExecutionHostId({ connectionId }))
   return [runtimeKey, repoPath, scopeGeneration(scope)].join('\0')
 }
@@ -68,7 +66,6 @@ function createRepoGitExec(
     }
     return gitExecFileAsync(argv, {
       cwd: repoPath,
-      ...(localGitOptions.wslDistro ? { wslDistro: localGitOptions.wslDistro } : {}),
       ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {}),
       timeout: timeoutMs
     })

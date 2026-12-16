@@ -4,17 +4,12 @@ import {
   isPosixAbsolutePath,
   isWindowsAbsolutePathLike
 } from '../../../../shared/file-access/cross-platform-path'
-import { foldWslUncPathCaseInsensitiveParts } from '../../../../shared/file-access/wsl-paths'
 import type { GitWorktreeExecOptions } from '../worktree-operation-options'
 
-/** Path syntax determines case folding: preserve POSIX and WSL ext4 tails even on Windows to avoid merging checkouts. */
+/** Path syntax determines case folding: preserve POSIX tails even on Windows to avoid merging checkouts. */
 export function canonicalWorktreePath(pathValue: string, platform = process.platform): string {
   if (isPosixAbsolutePath(pathValue)) {
     return canonicalPosixPath(pathValue, platform)
-  }
-  const wslKey = wslUncComparisonKey(pathValue)
-  if (wslKey) {
-    return wslKey
   }
   return platform === 'win32' || looksLikeWindowsPath(pathValue)
     ? win32.normalize(win32.resolve(pathValue)).toLowerCase()
@@ -61,18 +56,6 @@ function canonicalPosixPath(pathValue: string, platform: NodeJS.Platform): strin
     ? pathValue
     : posix.resolve(pathValue)
   return foldDarwinPrivateTmp(normalized, platform)
-}
-
-/** Normalize WSL UNC paths on every host, folding only the Windows-insensitive parts. */
-function wslUncComparisonKey(pathValue: string): string | null {
-  const folded = foldWslUncPathCaseInsensitiveParts(pathValue)
-  if (!folded) {
-    return null
-  }
-  return (foldWslUncPathCaseInsensitiveParts(win32.normalize(pathValue)) ?? folded).replace(
-    /\/+$/,
-    ''
-  )
 }
 
 /** The platform whose comparison keys both paths share, or null when they name different filesystems. */

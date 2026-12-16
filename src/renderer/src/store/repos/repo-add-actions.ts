@@ -20,7 +20,6 @@ import { fetchRuntimeAddProjectPathStatus, getRuntimeEnvironmentDisplayName } fr
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { mergeProjectCompatibilityForHostRepoChange } from './repo-catalog-identity'
 import { warnIfProjectKnownInAnotherProfile } from '../projects/project-profile-presence'
-import { warnIfProjectCrossesWslFilesystemBoundary } from '../projects/project-wsl-filesystem-boundary-advisory'
 import { selectWorktreesByRepo } from '../workspaces/catalog/workspace-record-fields'
 import {
   clearPendingRuntimeRepoRemoval,
@@ -148,12 +147,6 @@ export function createRepoAddActions(
           )
           // Why: the cross-profile advisory applies to SSH-added projects too; the presence lookup already keys on connection/host.
           await warnIfProjectKnownInAnotherProfile(repo, get().activeOrcaProfileId)
-          // Why after the set(): the project row carrying the runtime override only exists once the repo is in state.
-          void warnIfProjectCrossesWslFilesystemBoundary(
-            repo,
-            () => window.api.projects.list(),
-            get().settings
-          )
         }
         return repo
       } catch (err) {

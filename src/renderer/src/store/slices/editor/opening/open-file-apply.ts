@@ -11,7 +11,6 @@ import {
   type OpenFile
 } from '../types/open-file'
 import {
-  canReuseLocalWslAlias,
   getReusableOpenFileModes,
   isSameEditorOwner,
   matchesEditorMode,
@@ -88,7 +87,7 @@ export function applyOpenFileToState(
     (f) =>
       matchesEditorMode(f, reusableOpenFileModes) &&
       isSameEditorOwner(f, worktreeId, runtimeEnvironmentId) &&
-      (f.filePath === file.filePath || canReuseLocalWslAlias(s, f, file, runtimeEnvironmentId))
+      f.filePath === file.filePath
   )
   // Already-open owner tabs outrank stale reopenId shapes; bare/namespaced drift otherwise points selection at no OpenFile.
   const id = existing

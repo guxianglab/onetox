@@ -46,7 +46,6 @@ const unclaimedExpectationByRepo = new Map<string, UnclaimedExpectationCacheEntr
 export function worktreeCatalogHygienePlan(
   store: Store,
   repo: Repo,
-  gitOptions: { wslDistro?: string },
   claimsHygiene: boolean
 ): Pick<WorktreeCatalogFlightPlan, 'captureWitness' | 'observed'> {
   return {
@@ -64,7 +63,7 @@ export function worktreeCatalogHygienePlan(
       }
       // WSL/UNC aliases cannot establish native destructive expectations.
       let expectation: NativeLocalWorktreeMetadataScanExpectation | undefined
-      if (hygieneDue && !gitOptions.wslDistro) {
+      if (hygieneDue) {
         const settings = store.getSettings?.()
         const repoHostId = getRepoExecutionHostId(repo)
         const cached = !claimsHygiene ? unclaimedExpectationByRepo.get(repo.id) : undefined
@@ -127,12 +126,10 @@ export function worktreeCatalogHygienePlan(
         return
       }
       // Reuse listing roots for authorization to avoid another Git scan and macOS folder-permission prompts.
-      registerWorktreeRootsForRepo(
-        store,
-        repo,
-        [repo.path, ...worktrees.map((worktree) => worktree.path)],
-        gitOptions
-      )
+      registerWorktreeRootsForRepo(store, repo, [
+        repo.path,
+        ...worktrees.map((worktree) => worktree.path)
+      ])
       witness.rootsRevision = getRegisteredWorktreeRootsRevision(repo.id)
     }
   }

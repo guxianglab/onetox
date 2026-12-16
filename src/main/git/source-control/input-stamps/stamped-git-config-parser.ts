@@ -259,7 +259,7 @@ export async function resolveConfigLocations(
   worktreePath: string,
   options: GitRuntimeOptions
 ): Promise<ConfigLocations | null> {
-  const hostWorktreePath = resolveWorktreeHostPath(worktreePath, options)
+  const hostWorktreePath = resolveWorktreeHostPath(worktreePath)
   if (!hostWorktreePath) {
     return null
   }

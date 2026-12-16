@@ -1,17 +1,15 @@
 import type { ProjectExecutionRuntimeResolution } from '../../execution-host/project-execution-runtime'
-import { terminalSpawnRepairRefusal } from '../../execution-host/project-runtime-terminal-refusal'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 
 type LocalWindowsTerminalRuntimeSettings =
-  | Partial<Pick<GlobalSettings, 'terminalWindowsShell' | 'terminalWindowsWslDistro'>>
+  | Partial<Pick<GlobalSettings, 'terminalWindowsShell'>>
   | undefined
 
 export type LocalWindowsTerminalRuntimeOptions = {
   shellOverride: string | undefined
-  terminalWindowsWslDistro: string | null
 }
 
-export function isWslShellName(shellPath: string | undefined): boolean {
+function isWslShellName(shellPath: string | undefined): boolean {
   const shellName = shellPath?.trim().replaceAll('\\', '/').split('/').pop()?.toLowerCase()
   return shellName === 'wsl.exe' || shellName === 'wsl'
 }
@@ -19,7 +17,8 @@ export function isWslShellName(shellPath: string | undefined): boolean {
 /** What a Windows-host spawn falls back to when neither the tab nor the setting names a Windows shell. */
 export const WINDOWS_HOST_LAST_RESORT_SHELL = 'powershell.exe'
 
-/** A Windows-host runtime's shell: the tab's, else the setting's, skipping WSL choices it can't run. */
+/** A Windows-host runtime's shell: the tab's, else the setting's; a stored `wsl.exe` name falls back
+ *  like any other shell this host cannot run (no local WSL runtime exists to serve it). */
 export function getHostShellForProjectRuntime(
   requestedShell: string | undefined,
   settingsShell: string | undefined
@@ -44,49 +43,21 @@ export function resolveLocalWindowsTerminalRuntimeOptions(args: {
     args.sshLoginShell && (!configuredShell || configuredShell === 'powershell.exe')
       ? args.sshLoginShell
       : configuredShell
-  const settingsWslDistro = args.settings?.terminalWindowsWslDistro ?? null
-  const projectRuntime = args.projectRuntime
-  if (!projectRuntime) {
-    return {
-      shellOverride: args.requestedShellOverride ?? settingsShell,
-      terminalWindowsWslDistro: settingsWslDistro
-    }
-  }
-
-  if (projectRuntime.status === 'repair-required') {
-    throw new Error(terminalSpawnRepairRefusal(projectRuntime.repair))
-  }
-
-  if (projectRuntime.runtime.kind === 'wsl') {
-    return {
-      shellOverride: 'wsl.exe',
-      terminalWindowsWslDistro: projectRuntime.runtime.distro
-    }
-  }
-
   return {
-    shellOverride: getHostShellForProjectRuntime(args.requestedShellOverride, settingsShell),
-    terminalWindowsWslDistro: null
+    shellOverride: getHostShellForProjectRuntime(args.requestedShellOverride, settingsShell)
   }
 }
 
 export function resolveLocalWindowsTerminalShellOverrideForTab(args: {
   explicitShellOverride: string | undefined
   defaultWindowsShell: string | undefined
-  isWslWorktree: boolean
   projectRuntime: ProjectExecutionRuntimeResolution | undefined
 }): string | undefined {
-  if (args.projectRuntime?.status === 'repair-required') {
-    // Repair-required WSL still owns the runtime; advertise it rather than host metadata.
-    return 'wsl.exe'
-  }
-
   if (args.projectRuntime) {
     return resolveLocalWindowsTerminalRuntimeOptions({
       requestedShellOverride: args.explicitShellOverride,
       settings: {
-        terminalWindowsShell: args.defaultWindowsShell,
-        terminalWindowsWslDistro: null
+        terminalWindowsShell: args.defaultWindowsShell
       },
       projectRuntime: args.projectRuntime
     }).shellOverride
@@ -94,9 +65,6 @@ export function resolveLocalWindowsTerminalShellOverrideForTab(args: {
 
   if (args.explicitShellOverride !== undefined) {
     return args.explicitShellOverride
-  }
-  if (args.isWslWorktree) {
-    return 'wsl.exe'
   }
   return args.defaultWindowsShell
 }

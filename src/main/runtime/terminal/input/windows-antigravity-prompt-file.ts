@@ -5,14 +5,12 @@ import {
   buildAgentPromptPasteBytes,
   getTerminalPasteIngestMs
 } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { reportSecurePathHardening } from '../../../../shared/secure-storage/secure-path-hardening-report'
 import { restrictWindowsDirectoryAsync } from '../../../../shared/secure-storage/secure-path-windows-acl'
 import { createWindowsCredentialStage } from '../../../../shared/secure-storage/windows-credential-file-io'
 import { loadWindowsSecurityAsync } from '../../../../shared/secure-storage/windows-security-addon'
 import { wrapTerminalBracketedPasteText } from '../../../../shared/terminal/input/terminal-bracketed-paste-text'
 import type { TerminalInputKind } from '../../../../shared/terminal/input/terminal-input-kind'
-import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import {
   discardWindowsAntigravityPromptFile,
@@ -45,32 +43,10 @@ export type ResolvedTerminalAgentPromptWrite = {
 
 type AntigravityPromptTargetPty = Pick<
   RuntimePtyWorktreeRecord,
-  | 'connectionId'
-  | 'isWsl'
-  | 'wslDistro'
-  | 'worktreeId'
-  | 'foregroundAgent'
-  | 'launchAgent'
-  | 'launchCommandAgent'
+  'connectionId' | 'worktreeId' | 'foregroundAgent' | 'launchAgent' | 'launchCommandAgent'
 >
 
 let reportedMissingWindowsAcl = false
-
-export function isWslTerminalPty(
-  pty: Pick<RuntimePtyWorktreeRecord, 'isWsl' | 'wslDistro' | 'worktreeId'> | undefined
-): boolean {
-  if (!pty) {
-    return false
-  }
-  if (pty.isWsl !== null) {
-    return pty.isWsl
-  }
-  if (pty.wslDistro) {
-    return true
-  }
-  const worktreePath = splitWorktreeIdForFilesystem(pty.worktreeId)?.worktreePath
-  return Boolean(worktreePath && isWslUncPath(worktreePath))
-}
 
 export function shouldOffloadWindowsAntigravityPrompt(args: {
   platform: NodeJS.Platform
@@ -81,8 +57,8 @@ export function shouldOffloadWindowsAntigravityPrompt(args: {
   if (args.platform !== 'win32' || !args.pty || args.prompt === undefined) {
     return false
   }
-  // Only native Windows agy on this host can read a local temp file; WSL runs Linux agy.
-  if (args.pty.connectionId || isWslTerminalPty(args.pty)) {
+  // Only native Windows agy on this host can read a local temp file; remote panes cannot.
+  if (args.pty.connectionId) {
     return false
   }
   return false

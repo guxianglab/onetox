@@ -136,8 +136,7 @@ function shouldMigrateNow(repoId: string): boolean {
 export async function migrateForkRemoteRefspecs(
   repoPath: string,
   repoId: string,
-  store: WorktreePushTargetStore,
-  gitOptions: { wslDistro?: string } = {}
+  store: WorktreePushTargetStore
 ): Promise<void> {
   if (!shouldMigrateNow(repoId)) {
     return
@@ -145,7 +144,7 @@ export async function migrateForkRemoteRefspecs(
   lastMigratedAtByRepoId.set(repoId, Date.now())
   try {
     const migrated = await migrateForkRemoteRefspecsWithExec(repoPath, repoId, store, (args, cwd) =>
-      gitExecFileAsync(args, { cwd, ...gitOptions })
+      gitExecFileAsync(args, { cwd })
     )
     if (migrated.length > 0) {
       console.log(

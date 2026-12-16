@@ -2,11 +2,9 @@ import type { LocalScrollbackSnapshots } from '@/runtime/hosted-terminals/hydrat
 import type { HttpLinkActionDestinations as TerminalHttpLinkActionDestinations } from '@/lib/browser/navigation/http-link-destinations'
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { useAppStore } from '@/store/index'
-import { getConnectionId } from '@/lib/workspace/ownership/connection-context'
 import { httpLinkActionDestinationsFor } from '@/lib/browser/navigation/http-link-destinations'
 import '@/lib/browser/workspace/workspace-browser-tab-open'
 import { canOpenRemoteLinkInWorkspaceBrowser } from '@/lib/browser/workspace/workspace-browser-route-eligibility'
-import { resolvePaneWslDistro } from '../host-state/terminal-pane-wsl-distro'
 import {
   resolveTerminalHttpLinkSourceOwner,
   resolveTerminalLinkRuntimeEnvironmentId,
@@ -103,9 +101,8 @@ export function prepareTerminalPaneMount(
   refs.queuedInitialCwdRef.current = initialCwdResolution.queuedInitialCwd
   const startupCwd = initialCwdResolution.startupCwd
   const terminalHomePath = resolveTerminalHomePathFromEnv(deps.startup?.env)
-  const wslDistro = getConnectionId(deps.worktreeId)
-    ? null
-    : resolvePaneWslDistro(useAppStore.getState(), deps.worktreeId, worktreePath)
+  // Local panes run on the host; only remote (connectionId) panes carried a distro, and they never did locally.
+  const wslDistro = null
   const getPaneLinkCwd = (paneId: number): string =>
     resolvePaneLinkCwd(deps.paneCwdRef.current, paneId, startupCwd)
   const getHttpLinkSourceOwnerForPane = (

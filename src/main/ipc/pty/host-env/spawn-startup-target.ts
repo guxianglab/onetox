@@ -44,7 +44,7 @@ export type PtySpawnStartupTarget = {
   /** The cwd before any fallback; a reattach keeps it as the saved start folder. */
   requestedCwd: string | undefined
   terminalRuntimeOptions: LocalWindowsTerminalRuntimeOptions
-  expectedWslDistro: string | null
+
   codexSelectionTarget: CodexAccountSelectionTarget
   /** Resolved once for local Windows Git Bash spawns so later spawn steps reuse it. */
   gitBashAvailable?: boolean
@@ -120,7 +120,7 @@ export async function resolvePtySpawnStartupTarget(
     ? { cwd: args.cwd }
     : await resolveStartupCwdWithFallback(startupArgs)
   const rawShellOverride = rawTerminalRuntimeOptions.shellOverride
-  const codexSelectionTarget = getCodexSelectionTargetForPty(rawShellOverride, startup.cwd, null)
+  const codexSelectionTarget = getCodexSelectionTargetForPty()
   // Check Git Bash only for local Windows host shells.
   const gitBashAvailable =
     process.platform === 'win32' && !isRemoteConnection && isWindowsGitBashShell(rawShellOverride)
@@ -138,7 +138,7 @@ export async function resolvePtySpawnStartupTarget(
       ? startupArgs.resolveStartupCwd(args.worktreeId, args.cwd)
       : startup.cwd,
     terminalRuntimeOptions,
-    expectedWslDistro: null,
+
     ...(gitBashAvailable === undefined ? {} : { gitBashAvailable }),
     codexSelectionTarget
   }

@@ -1,4 +1,3 @@
-import { win32 as pathWin32 } from 'node:path'
 import { expandWindowsPathEnvironmentVariables } from '../../../shared/shell/launch/windows-environment-expansion'
 import { dropInheritedOrcaFishHistory } from '../../pty/history/fish-history-session'
 import { dropIncoherentCondaActivationEnv } from '../../pty/shell-startup/conda-activation-env'
@@ -37,16 +36,9 @@ export function finalizeLocalPtySpawnEnvironment(args: {
   // Scope history per workspace to avoid sharing a global shell history.
   const worktreeId = spawn.worktreeId
   const historyEnabled = worktreeId && (getOptions().isHistoryEnabled?.() ?? true)
-  // WSL launches wsl.exe outside, but history targets the inner bash shell.
-  const isWslTerminal =
-    Boolean(plan.wslInfo || plan.worktreeWslContext || plan.preferredWslContext) ||
-    pathWin32.basename(plan.shellPath).toLowerCase() === 'wsl.exe'
-  const effectiveShellPath = isWslTerminal ? 'bash' : plan.shellPath
   let historyResult: ReturnType<typeof injectHistoryEnv> | null = null
   if (historyEnabled) {
-    historyResult = injectHistoryEnv(env, worktreeId, effectiveShellPath, plan.cwd, {
-      wslDistro: plan.launchWslDistro
-    })
+    historyResult = injectHistoryEnv(env, worktreeId, plan.shellPath, plan.cwd)
     logHistoryInjection(worktreeId, historyResult)
   } else {
     // History-off bypasses injectHistoryEnv, so clear inherited Orca history explicitly (#11146).
@@ -57,7 +49,7 @@ export function finalizeLocalPtySpawnEnvironment(args: {
     dropInheritedOrcaHistFile(env)
   }
 
-  if (!plan.wslInfo && process.platform !== 'win32') {
+  if (process.platform !== 'win32') {
     // Wrap after history injection so zsh can repair HISTFILE clobbered by system zshrc.
     // Only this shell launch config may choose Orca-owned features.
     delete env.ORCA_SHELL_FEATURES

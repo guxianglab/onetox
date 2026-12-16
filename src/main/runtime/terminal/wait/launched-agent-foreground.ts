@@ -22,18 +22,17 @@ export type ExactAgentName = { named: boolean }
 export type LaunchedAgentHost = {
   remote: boolean
   windows: boolean
-  /** Only a local non-WSL Windows pane can prove its shell alone in its job; wsl.exe and SSH reads stay unknown. */
+  /** Only a local Windows pane can prove its shell alone in its job; SSH reads stay unknown. */
   shellAloneProvable: boolean
 }
 
 export function describeLaunchedAgentHost(
-  pty: { connectionId: string | null; isWsl: boolean | null } | undefined,
+  pty: { connectionId: string | null } | undefined,
   remotePathFlavor: () => 'posix' | 'win32'
 ): LaunchedAgentHost {
   const remote = !!pty?.connectionId
-  // A local WSL pane still runs on a Windows host, whose process reads cannot see into it.
   const windows = remote ? remotePathFlavor() === 'win32' : process.platform === 'win32'
-  return { remote, windows, shellAloneProvable: windows && !remote && pty?.isWsl === false }
+  return { remote, windows, shellAloneProvable: windows && !remote }
 }
 
 /** Unverifiable reasons that still saw an agent row in the pane's foreground group. Anything else (an unreadable

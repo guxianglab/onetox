@@ -235,7 +235,6 @@ export abstract class RuntimeConstructionServices extends RuntimeAgentStatusRead
       immediate?: boolean
     }
   ): void
-  protected abstract wslDistroByPtyId: Map<string, string>
   protected abstract runAfterPendingTerminalSideEffectFacts(ptyId: string, run: () => void): void
   protected abstract emitTerminalAgentStatusEvents(
     ptyId: string,

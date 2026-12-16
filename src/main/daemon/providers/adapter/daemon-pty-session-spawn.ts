@@ -15,17 +15,12 @@ import { resolveDaemonPtyStartupBarrier } from './daemon-pty-startup-barrier-req
 import { resolveHistorySeedSegments } from '../../history/seed-transfer/terminal-history-seed-segments'
 
 import type { DaemonCreateOrAttachResult as CreateOrAttachResult } from '../../protocol/daemon-create-or-attach-result'
-import { resolveWslSessionContext } from '../../pty-subprocess/wsl-session-context'
 import { resolveSafePtyDefaultCwd } from '../../../providers/working-directory/default-cwd'
 import { probeRecoveredStartupCwdDirectory } from '../../../ipc/pty/host-env/startup-cwd-directory-exists'
 import { resolveUnixShellPath } from '../../../providers/local-pty/local-pty-executable-spawn'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
-import {
-  injectHistoryEnv,
-  injectWslFishHistoryEnv,
-  logHistoryInjection
-} from '../../../pty/history/terminal-history'
+import { injectHistoryEnv, logHistoryInjection } from '../../../pty/history/terminal-history'
 
 export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
   // Checked again in doSpawn: retirement can close admission while spawn awaits.
@@ -79,38 +74,24 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
   }
 
   protected withHistoryIsolation(opts: PtySpawnOptions): PtySpawnOptions {
-    const wslContext = resolveWslSessionContext({
-      cwd: opts.cwd,
-      sessionId: opts.sessionId,
-      shellOverride: opts.shellOverride,
-      terminalWindowsWslDistro: opts.terminalWindowsWslDistro
-    })
     if (
       opts.attachOnly === true ||
       (opts.sessionId !== undefined && opts.isNewSession !== true) ||
       !opts.worktreeId ||
       opts.historyIsolationEnabled !== true ||
-      (process.platform === 'win32' && !wslContext)
+      process.platform === 'win32'
     ) {
       return opts
     }
     const env = { ...opts.env }
-    const preferredShell = wslContext
-      ? 'bash'
-      : opts.shellOverride || env.SHELL || process.env.SHELL || '/bin/zsh'
+    const preferredShell = opts.shellOverride || env.SHELL || process.env.SHELL || '/bin/zsh'
     const shellPath = resolveUnixShellPath(preferredShell)
-    const historyArgs = [
+    const result = injectHistoryEnv(
       env,
       opts.worktreeId,
       shellPath,
       opts.cwd ?? resolveSafePtyDefaultCwd()
-    ] as const
-    const result = wslContext
-      ? injectHistoryEnv(...historyArgs, { wslDistro: wslContext.distro })
-      : injectHistoryEnv(...historyArgs)
-    if (wslContext) {
-      injectWslFishHistoryEnv(env, opts.worktreeId, wslContext.distro)
-    }
+    )
     logHistoryInjection(opts.worktreeId, result)
     return { ...opts, env }
   }
@@ -134,12 +115,6 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
     const emulateLegacyAttachOnly =
       attachOnly && this.protocolVersion < STABLE_PANE_ATTACH_ONLY_DAEMON_PROTOCOL_VERSION
     let sessionId = requestedSessionId
-    let wslDistro = resolveWslSessionContext({
-      cwd: opts.cwd,
-      sessionId,
-      shellOverride: opts.shellOverride,
-      terminalWindowsWslDistro: opts.terminalWindowsWslDistro
-    })?.distro
     let activeSpawnContext: DaemonPtySpawnContext | null = null
     const freezeHistory = async (): Promise<void> => {
       if (!this.historyManager) {
@@ -163,11 +138,7 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
       }
       await freezeHistory()
       const recoverySessionId = activeSpawnContext?.sessionId ?? sessionId
-      const recoveryWslDistro = activeSpawnContext?.wslDistro ?? wslDistro
-      const detection = await this.historyReader.detectColdRestoreState(recoverySessionId, {
-        ...options,
-        wslDistro: recoveryWslDistro
-      })
+      const detection = await this.historyReader.detectColdRestoreState(recoverySessionId, options)
       if (detection.status === 'unreadable') {
         historyRecovery.unreadableSessionId = detection.sessionId
         return null
@@ -228,7 +199,7 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
     let effectiveCols = restoreInfo?.cols ?? opts.cols
     let effectiveRows = restoreInfo?.rows ?? opts.rows
 
-    const barrier = resolveDaemonPtyStartupBarrier(opts, wslDistro, resolveUnixShellPath)
+    const barrier = resolveDaemonPtyStartupBarrier(opts, resolveUnixShellPath)
     const context: DaemonPtySpawnContext = {
       opts: barrier.opts,
       operation,
@@ -237,7 +208,6 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
       attachOnly,
       emulateLegacyAttachOnly,
       sessionId,
-      wslDistro,
       restoreInfo,
       restoreSkippedForLiveSession,
       effectiveCwd,

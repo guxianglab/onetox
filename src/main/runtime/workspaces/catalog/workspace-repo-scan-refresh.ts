@@ -8,7 +8,6 @@ import {
   resolveWorktreeScanCacheTtlMs,
   resolveWorktreeScanRuntime
 } from './runtime-worktree-scan-cache'
-import { getLocalProjectWorktreeGitOptionsForRuntime } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { createLocalAdminFingerprintVerifier } from './repo-worktree-admin-fingerprint'
 import type { RuntimeWorktreeScanResult } from './repo-worktree-resolution-scan'
 import { scanLocalRepoWorktreesForResolution } from './repo-worktree-resolution-scan'
@@ -56,16 +55,11 @@ export abstract class RuntimeWorkspaceRepoScanRefresh extends RuntimeWorkspaceCa
     runtimeKey: string,
     claimsHygiene: boolean
   ): Promise<RuntimeWorktreeScanResult> {
-    const gitOptions = getLocalProjectWorktreeGitOptionsForRuntime(repo, projectRuntime)
-    // Admission and the owner route must agree: a route replaced while the distro check ran is not read.
+    // Admission and the owner route must agree: a route replaced while the scan ran is not read.
     const live = this.store
       ? resolveWorktreeScanRuntime(this.requireStore(), repo)
       : { runtimeKey, projectRuntime }
-    if (
-      live.runtimeKey !== runtimeKey ||
-      getLocalProjectWorktreeGitOptionsForRuntime(repo, live.projectRuntime).wslDistro !==
-        gitOptions.wslDistro
-    ) {
+    if (live.runtimeKey !== runtimeKey) {
       return { ok: false, worktrees: this.listStoredWorktreesForResolution(repo), storedRows: true }
     }
     const known = peekWorktreeCatalog(repo, runtimeKey)
@@ -89,10 +83,7 @@ export abstract class RuntimeWorkspaceRepoScanRefresh extends RuntimeWorkspaceCa
       known?.observation,
       MAX_ADAPTIVE_RUNTIME_SCAN_TTL_MS
     )
-    // WSL execution cannot be described by local admin reads; a TTL at the ceiling could never reuse a probe.
-    const adminVerifier = gitOptions.wslDistro
-      ? undefined
-      : createLocalAdminFingerprintVerifier(repo)
+    const adminVerifier = createLocalAdminFingerprintVerifier(repo)
     const verifier = adminVerifier && ttlMs < adminVerifier.ceilingMs ? adminVerifier : undefined
     const store = this.store
     const { observation, superseded } = await readWorktreeCatalog(
@@ -112,9 +103,9 @@ export abstract class RuntimeWorkspaceRepoScanRefresh extends RuntimeWorkspaceCa
         scan: async () => {
           const scan = await withRepositoryGitCause(
             repo.path,
-            gitOptions,
+            {},
             { family: 'catalog', reason: 'runtime-catalog', cache: 'refresh' },
-            () => scanLocalRepoWorktreesForResolution(repo.path, gitOptions)
+            () => scanLocalRepoWorktreesForResolution(repo.path)
           )
           if (scan.ok) {
             return { kind: 'rows', worktrees: scan.worktrees }
@@ -127,9 +118,7 @@ export abstract class RuntimeWorkspaceRepoScanRefresh extends RuntimeWorkspaceCa
                 error: scan.error ?? new Error(`worktree list failed for ${repo.path}`)
               }
         },
-        ...(store
-          ? worktreeCatalogHygienePlan(store as unknown as Store, repo, gitOptions, claimsHygiene)
-          : {})
+        ...(store ? worktreeCatalogHygienePlan(store as unknown as Store, repo, claimsHygiene) : {})
       }
     )
     if (!observation) {

@@ -5,12 +5,8 @@ import {
   type ParsedTerminalFileLink,
   type ResolvedTerminalFileLink
 } from '../../../../../../shared/terminal/links/terminal-links'
-import {
-  normalizeAbsolutePath,
-  normalizeWindowsHostMsysCwd
-} from '../../../../../../shared/file-links/file-link-path-normalization'
+import { normalizeWindowsHostMsysCwd } from '../../../../../../shared/file-links/file-link-path-normalization'
 import { toWindowsHostDrivePath } from '../../../../../../shared/file-links/file-uri-path'
-import { parseWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import { isRemoteRuntimeFileOperation } from '@/runtime/files/runtime-file-routing'
 import {
   getTerminalFileContext,
@@ -60,7 +56,7 @@ export type FileLinkTarget = {
 
 export type FileLinkPathExistence = ReturnType<typeof createTerminalPathExistenceBatch>
 
-/** Without the pane's own HOME, a paired server's home beats a guess from the cwd, which can name another user's file. WSL and SSH homes stay client-expanded: the server knows neither. */
+/** Without the pane's own HOME, a paired server's home beats a guess from the cwd, which can name another user's file. SSH homes stay client-expanded: the server knows neither. */
 function hostExpandsTilde(
   pathText: string,
   host: FileLinkHost,
@@ -71,8 +67,7 @@ function hostExpandsTilde(
     host.homeOnHost === true &&
     !host.homePath &&
     Boolean(host.runtimeEnvironmentId) &&
-    !connectionId &&
-    !parseWslUncPath(host.worktreePath)
+    !connectionId
   )
 }
 
@@ -96,7 +91,6 @@ export function resolveFileLinkPath(
   }
   const pathText = toWindowsHostDrivePath(parsed.pathText, host.cwd, host.worktreePath)
   const effectiveCwd = terminalPathWslDistro(
-    host.worktreePath,
     terminalLinkWslDistro(host.wslDistro, host.runtimeEnvironmentId)
   )
     ? host.cwd
@@ -119,11 +113,7 @@ export function resolveFileLinkTarget(
   if (!resolved) {
     return null
   }
-  const absolutePath = mapTerminalFilePath(
-    resolved.absolutePath,
-    host.worktreePath,
-    terminalLinkWslDistro(host.wslDistro, host.runtimeEnvironmentId)
-  )
+  const absolutePath = mapTerminalFilePath(resolved.absolutePath, host.worktreePath)
   const isKnownWorktreeRoot = Boolean(
     resolveKnownWorktreeRootPathLink(absolutePath, useAppStore.getState(), fileContext)
   )
@@ -153,21 +143,12 @@ export function mayCheckFileLinkTargetUnprompted(
   host: FileLinkHost
 ): boolean {
   const { absolutePath } = target
-  if (
+  return (
     target.isKnownWorktreeRoot ||
     target.isRemoteRuntimePath ||
     !/^[\\/]{2}/.test(absolutePath) ||
     isPathInsideWorktree(absolutePath, host.worktreePath)
-  ) {
-    return true
-  }
-  const ownDistro = terminalPathWslDistro(
-    host.worktreePath,
-    terminalLinkWslDistro(host.wslDistro, host.runtimeEnvironmentId)
   )
-  // Why normalized: `..` must not stand in for a distro name.
-  const wsl = parseWslUncPath(normalizeAbsolutePath(absolutePath)?.normalized ?? absolutePath)
-  return Boolean(ownDistro && wsl && wsl.distro.toLowerCase() === ownDistro.toLowerCase())
 }
 
 /** Rejects when the host cannot answer, so callers never mistake an outage for a missing file. */

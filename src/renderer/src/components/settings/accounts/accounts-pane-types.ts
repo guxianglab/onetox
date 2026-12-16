@@ -18,10 +18,6 @@ export type AccountsPaneProps = {
   hostScope: SettingsHostScope
   nativeAccounts?: boolean
   onAccountLocationChange?: () => void
-  wslSupportedPlatform?: boolean
-  wslAvailable?: boolean
-  wslDistros?: string[]
-  wslCapabilitiesLoading?: boolean
   accountOwnerPlatform?: NodeJS.Platform | null
 }
 
@@ -39,10 +35,6 @@ export type AccountsPaneSectionModel = {
   onAccountLocationChange?: () => void
   searchQuery: string
   recordFeatureInteraction: (featureId: FeatureInteractionId) => void
-  wslSupportedPlatform: boolean
-  wslAvailable: boolean
-  wslDistros: string[]
-  wslCapabilitiesLoading: boolean
   localAccountRuntime: LocalAccountRuntime
   localAccountRuntimeSentenceLabel: string
   isRemoteAccountScope: boolean
@@ -50,7 +42,6 @@ export type AccountsPaneSectionModel = {
   remoteAccountScopeNotice: ReactNode
   accountRuntime: LocalAccountRuntime
   accountRuntimeSentenceLabel: string
-  accountRuntimeUnavailable: boolean
   accountVisibilityOptions: ProviderAccountVisibilityOptions
   recordOpenCodeSettingEdit: (field: 'cookie' | 'workspaceId' | 'apiKey') => void
 }

@@ -17,8 +17,6 @@ export type DaemonCreateOrAttachResult = {
   launchAgent?: TuiAgent
   /** The launch main armed and has not retired, null for none; older daemons omit it. */
   launchNote?: DaemonLaunchNote | null
-  /** Undefined only when talking to a daemon predating WSL session context. */
-  wslDistro?: string | null
   agentSessionEnsure?: AgentSessionClaimedSpawnResult
   incarnationId?: PtyIncarnationId
   /** Daemon-side cwd access only; app-side TCC access is independent. Older daemons omit this field. */
@@ -38,13 +36,11 @@ export function getDaemonSessionResultMetadata(session: {
   launchNote: { current: DaemonLaunchNote | null }
   historySeeded: boolean | undefined
   historySeedShellPosition?: string | undefined
-  wslDistro: string | null
 }): {
   launchAgent?: TuiAgent
   launchNote: DaemonLaunchNote | null
   historySeeded?: boolean
   historySeedShellPosition?: string
-  wslDistro: string | null
 } {
   return {
     ...(session.launchAgent ? { launchAgent: session.launchAgent } : {}),
@@ -52,8 +48,6 @@ export function getDaemonSessionResultMetadata(session: {
     ...(session.historySeeded !== undefined ? { historySeeded: session.historySeeded } : {}),
     ...(session.historySeedShellPosition
       ? { historySeedShellPosition: session.historySeedShellPosition }
-      : {}),
-    // Null identifies native sessions; only older daemons omit the field.
-    wslDistro: session.wslDistro
+      : {})
   }
 }

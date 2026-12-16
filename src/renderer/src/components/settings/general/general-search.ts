@@ -6,7 +6,6 @@ import { getGeneralEditorSearchEntries } from '../editor/general-editor-search'
 import { translate } from '@/i18n/i18n'
 import { searchKeywords, translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.folder, {
@@ -179,19 +178,12 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   }
 ])
 
-type GeneralPaneSearchOptions = {
-  includeProjectRuntime?: boolean
-}
-
-export function getGeneralPaneSearchEntries(
-  options: GeneralPaneSearchOptions = {}
-): SettingsSearchEntry[] {
+export function getGeneralPaneSearchEntries(): SettingsSearchEntry[] {
   return [
     ...getGeneralWorkspaceSearchEntries(),
     ...getGeneralNavigationSearchEntries(),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),
-    ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
     ...getGeneralEditorSearchEntries(),
     ...getGeneralCliSearchEntries()
   ]

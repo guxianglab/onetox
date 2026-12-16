@@ -11,7 +11,7 @@ import {
 } from '../../../../shared/git/status/git-status-porcelain-parser'
 import type { GitStatusEntry } from '../../../../shared/git/status/git-status-types'
 import { gitOptionalLocksDisabledEnv } from '../../command-runner/git-environment/git-process-env'
-import { gitReadOptionsForWorktree } from '../../command-runner/git-runtime-options'
+import { gitOptionsForWorktree } from '../../command-runner/git-runtime-options'
 import { withLocalGitCapabilityCacheForExecution } from '../../command-runner/host-routing/git-capability-state'
 import { gitStreamStdout, type GitStreamOptions } from '../../command-runner/git-stream-stdout'
 import type { GetStatusOptions } from './get-status-options'
@@ -46,7 +46,7 @@ export async function readIndexRowsPastLimit(
   limit: number
 ): Promise<GitStatusEntry[]> {
   const gitOptions: IndexReadOptions = {
-    ...gitReadOptionsForWorktree(worktreePath, options),
+    ...gitOptionsForWorktree(worktreePath, options),
     // Read-only polls must not compete with terminal Git for index.lock.
     env: gitOptionalLocksDisabledEnv()
   }

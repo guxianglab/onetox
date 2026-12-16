@@ -14,10 +14,7 @@ import {
   windowsShellMenuEntriesFor
 } from './tab-bar-windows-shell-options'
 import type { BuiltInWindowsTerminalShell } from '../../../../../shared/shell/launch/windows-terminal-shell'
-import type {
-  getProjectRuntimeShellMenuMode,
-  resolveWindowsPowerShellImplementationSetting
-} from '../model/use-tab-bar-runtime-model'
+import type { resolveWindowsPowerShellImplementationSetting } from '../model/use-tab-bar-runtime-model'
 import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
 import type { TabBarCreateMenuShell } from './use-tab-bar-create-menu-shell'
 import { usePluginNewFileMenuOptions } from './use-plugin-new-file-menu-options'
@@ -30,7 +27,6 @@ export function useTabBarCreateMenuController({
   showAgentLaunchItems = true,
   managedBrowserCreationEnabled,
   showWindowsShellMenu,
-  projectRuntimeShellMenuMode,
   defaultWindowsShell,
   defaultWindowsPowerShellImplementation,
   windowsTerminalCapabilities,
@@ -51,7 +47,6 @@ export function useTabBarCreateMenuController({
   showAgentLaunchItems?: boolean
   managedBrowserCreationEnabled: boolean
   showWindowsShellMenu: boolean
-  projectRuntimeShellMenuMode: ReturnType<typeof getProjectRuntimeShellMenuMode>
   defaultWindowsShell: string
   defaultWindowsPowerShellImplementation: ReturnType<
     typeof resolveWindowsPowerShellImplementationSetting
@@ -106,19 +101,15 @@ export function useTabBarCreateMenuController({
     return buildWindowsShellMenuEntries({
       showWindowsShellMenu,
       hasShellLauncher: Boolean(onNewTerminalWithShell),
-      projectRuntimeShellMenuMode,
       defaultWindowsShell,
-      gitBashAvailable: windowsTerminalCapabilities.gitBashAvailable,
-      wslAvailable: windowsTerminalCapabilities.wslAvailable
+      gitBashAvailable: windowsTerminalCapabilities.gitBashAvailable
     })
   }, [
     defaultWindowsShell,
     hostShells,
     onNewTerminalWithShell,
-    projectRuntimeShellMenuMode,
     showWindowsShellMenu,
-    windowsTerminalCapabilities.gitBashAvailable,
-    windowsTerminalCapabilities.wslAvailable
+    windowsTerminalCapabilities.gitBashAvailable
   ])
   const baseCreateMenuOptions = useMemo(
     () =>

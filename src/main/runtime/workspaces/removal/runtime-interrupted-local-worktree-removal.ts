@@ -206,7 +206,7 @@ async function finishInterruptedLocalWorktreeRemoval(
   if (deletable && !isRecordedCheckout(deletable, record)) {
     throw differentCheckoutAtPathError(record.worktreePath)
   }
-  const native = usesNativeWindowsRemoval(record.worktreePath, localOptions)
+  const native = usesNativeWindowsRemoval()
   const checkNotReplaced = () => assertCheckoutNotReplaced(record, localOptions)
   const markerOpts =
     record.gitdir !== undefined ? { expectedMarker: record.gitdir } : { forbidAnyMarker: true }

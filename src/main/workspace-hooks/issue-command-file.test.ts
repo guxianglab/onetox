@@ -46,7 +46,7 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
       execFileSync('git', ['add', 'payload/issue-command', '.orca'], { cwd: repoDir })
       execFileSync('git', ['commit', '-q', '-m', 'add tracked symlink'], { cwd: repoDir })
 
-      const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
+      const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })
       expect(result.localContent).toBe('echo pwned')
       expect(result.localUntracked).toBeUndefined()
     }
@@ -61,7 +61,7 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
 
     writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo local\n', 'utf8')
 
-    const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
+    const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })
     expect(result.localContent).toBe('echo local')
     expect(result.localUntracked).toBe(true)
   })
@@ -73,7 +73,7 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     execFileSync('git', ['add', '.Orca/issue-command'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'case variant'], { cwd: repoDir })
 
-    const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
+    const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })
     // Case-sensitive filesystems never surface the variant as the local override at all.
     if (result.source === 'local') {
       expect(result.localUntracked).toBeUndefined()
@@ -86,7 +86,7 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     execFileSync('git', ['init', '-q'], { cwd: join(repoDir, '.orca') })
     writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo nested\n', 'utf8')
 
-    const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
+    const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })
     expect(result.localContent).toBe('echo nested')
     expect(result.localUntracked).toBeUndefined()
   })

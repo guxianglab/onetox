@@ -68,10 +68,9 @@ export function stripElectronRunAsNode(env: NodeJS.ProcessEnv): NodeJS.ProcessEn
   return next
 }
 
-/** The WSL CLI bridge sets these for one call; app terminals that inherit them misread their caller. */
+/** The CLI sets ORCA_CLI_CWD for one call; app terminals that inherit it misread their caller. */
 export function appLaunchEnv(): NodeJS.ProcessEnv {
   const env = stripElectronRunAsNode(process.env)
   delete env.ORCA_CLI_CWD
-  delete env.ORCA_CLI_WSL_DISTRO
   return env
 }

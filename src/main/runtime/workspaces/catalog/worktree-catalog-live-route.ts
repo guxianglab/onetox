@@ -32,8 +32,9 @@ function buildRoutes(store: RuntimeStore): Map<string, WorktreeCatalogRoute> {
       repo,
       projectRuntimeByRepoId
     )
-    // SSH rows answer from stored metadata and repair states cannot run local Git.
-    if (sshConnectionId || projectRuntime?.status === 'repair-required') {
+    // SSH rows answer from stored metadata. A repo without a project record follows the global
+    // default runtime (the Windows host), so only a non-resolved resolution skips local Git.
+    if (sshConnectionId || (projectRuntime !== undefined && projectRuntime.status !== 'resolved')) {
       continue
     }
     routes.set(`${repo.id}\0${getRepoExecutionHostId(repo)}`, { repoPath: repo.path, runtimeKey })

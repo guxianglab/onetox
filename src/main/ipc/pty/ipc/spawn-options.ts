@@ -29,7 +29,7 @@ export async function buildPtyIpcSpawnOptions(ctx: PtyIpcSpawnState): Promise<vo
     preAdoptedStablePane: ctx.preAdoptedStablePane !== null,
     isNewSession: ctx.ownsNewIncarnation,
     codexRuntime: ctx.codexSelectionTarget.runtime,
-    expectedWslDistro: ctx.expectedWslDistro,
+
     requestedAgentTeamsPath: ctx.requestedAgentTeamsPath,
     selectedCodexHomePath: ctx.selectedCodexHomePath,
     shellOverride: ctx.effectiveShellOverride,

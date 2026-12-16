@@ -1,9 +1,8 @@
 import * as path from 'node:path'
 import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import { InFlightPromiseDedupe } from '../../../../shared/concurrency/in-flight-promise-dedupe'
-import { wslDistroForCommand } from '../../../../shared/file-access/wsl-paths'
 import {
-  gitReadOptionsForWorktree,
+  gitOptionsForWorktree,
   type GitRuntimeOptions
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
@@ -79,7 +78,6 @@ function readConfigLocations(
 ): Promise<ConfigLocations | null> {
   const probeKey = JSON.stringify([
     worktreePath,
-    options.wslDistro ?? '',
     process.env.GIT_DIR ?? '',
     process.env.GIT_COMMON_DIR ?? ''
   ])
@@ -97,20 +95,12 @@ function readConfigFilesStamp(
   )
 }
 
-/** True where Node cannot stamp what Git reads: WSL Git uses the distro's files, not the host's. */
-function runsGitInWsl(worktreePath: string, options: GitRuntimeOptions): boolean {
-  return Boolean(options.wslDistro || wslDistroForCommand(worktreePath))
-}
-
 /** Read config once and reuse it while every stamped input is unchanged, so polls spawn nothing; null when unstampable. */
 export async function readStampedGitConfig(
   worktreePath: string,
   options: GitRuntimeOptions,
   readOptions: { revalidateAgedByStat?: boolean } = {}
 ): Promise<StampedGitConfig | null> {
-  if (runsGitInWsl(worktreePath, options)) {
-    return null
-  }
   const key = worktreePath
   const cached = cachedConfigs.get(key)
   if (
@@ -261,7 +251,7 @@ async function readUncachedConfig(
     stdout = (
       await gitExecFileAsync(
         ['config', '--list', '--show-origin', '-z'],
-        gitReadOptionsForWorktree(worktreePath, options)
+        gitOptionsForWorktree(worktreePath, options)
       )
     ).stdout
   } catch {

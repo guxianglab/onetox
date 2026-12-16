@@ -211,15 +211,6 @@ async function recoverPendingSkillTransactionsUnobserved(
       const deleteJournal = pendingTransaction.delete
         ? await readSkillDeleteRecoveryJournal(stateDirectory, pendingTransaction.canonicalPath)
         : null
-      // WSL install transactions cannot exist anymore; a journal claiming one is unrecoverable.
-      const legacyWslReceipt =
-        installJournal?.receipt.wslDistro !== undefined ||
-        removalJournal?.receipt.wslDistro !== undefined ||
-        placementJournal?.wslDistro !== undefined ||
-        deleteJournal?.wslDistro !== undefined
-      if (legacyWslReceipt) {
-        throw new Error('skill-transaction-wsl-recovery-unavailable')
-      }
       const filesystem = nativeSkillInstallFilesystem
       // Authorize replay from journal roots before touching disk; they are its sole containment evidence.
       if (deleteJournal) {

@@ -24,10 +24,6 @@ import type { PtyProcessInfo } from '../../../providers/pty/process-info'
 const MAX_TARGET_ID_CHARS = 64 * 1024
 
 export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspection {
-  hasProvenWslPty(id: string, expectedIncarnationId?: string): boolean {
-    return this.client.isConnected() && this.ptyInventory.hasProvenWslPty(id, expectedIncarnationId)
-  }
-
   async listProcesses(opts?: {
     deadlineMs?: number
     ptyIds?: readonly string[]

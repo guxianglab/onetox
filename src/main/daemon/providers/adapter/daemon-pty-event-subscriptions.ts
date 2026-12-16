@@ -268,8 +268,6 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
     this.dirtySessionVersions.clear()
     this.lastFullCheckpointAt.clear()
     this.coldRestoreCache.clear()
-    this.wslDistrosBySessionId.clear()
-    this.wslPaneKeysBySessionId.clear()
     // Daemon PTYs survive disconnect; resume producers so warm reattach does not wait for a pause failsafe.
     for (const id of this.pausedProducerSessionIds) {
       this.client.notify('resumePty', { sessionId: id })

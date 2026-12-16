@@ -183,16 +183,5 @@ export function restoreShedStatusFields(
 /** Request cache replay after wiring handlers; eager setWrite pushes can arrive before listeners and be lost. */
 export const AGENT_HOOK_REQUEST_REPLAY_METHOD = 'agent_hook.requestReplay' as const
 
-/** A WSL relay asks which guest shell roots a pane's Windows-owned PTY; older desktops lack it. */
-export const AGENT_HOOK_PANE_ROOT_METHOD = 'agent_hook.paneRoot' as const
-
 /** Ship OpenCode/Pi plugin sources at session-ready so the relay can materialize remote overlays. */
 export const AGENT_HOOK_INSTALL_PLUGINS_METHOD = 'agent_hook.installPlugins' as const
-
-/** Read each WSL relay start; 0 disables remote hooks. */
-export const ORCA_FEATURE_REMOTE_AGENT_HOOKS_ENV = 'ORCA_FEATURE_REMOTE_AGENT_HOOKS' as const
-
-export function isWslAgentHookRelayEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  const raw = env[ORCA_FEATURE_REMOTE_AGENT_HOOKS_ENV]
-  return raw === undefined || !['', '0'].includes(raw.trim())
-}

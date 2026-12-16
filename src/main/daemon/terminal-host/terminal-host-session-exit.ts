@@ -11,7 +11,7 @@ const REMOTE_FOREGROUND_TOMBSTONE_RETENTION_MS = 2_000
 export function recordTerminalHostSessionExit(
   sessionId: string,
   session:
-    | Pick<Session, 'hasAttachedClients' | 'exitCode' | 'exitCause' | 'incarnationId' | 'wslDistro'>
+    | Pick<Session, 'hasAttachedClients' | 'exitCode' | 'exitCause' | 'incarnationId'>
     | undefined,
   retiredIncarnations: Map<string, RetiredPtyIncarnation>,
   log: ((event: string, details: Record<string, unknown>) => void) | undefined
@@ -26,8 +26,7 @@ export function recordTerminalHostSessionExit(
       sessionId,
       code: session.exitCode ?? 0,
       ...sessionExitCauseLogFields(session.exitCause),
-      attached: false,
-      ...(session.wslDistro ? { wslBridge: true } : {})
+      attached: false
     })
   }
   pruneRetiredPtyIncarnations(retiredIncarnations)

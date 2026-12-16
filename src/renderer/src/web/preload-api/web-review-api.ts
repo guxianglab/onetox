@@ -2,7 +2,6 @@ import type { PreloadApi } from '../../../../preload/api-types'
 import { createFallbackProxy } from './web-fallback-api'
 import { callRuntimeResult } from '../runtime/client/web-runtime-calls'
 import { mapRepoPathArg } from '@/runtime/source-control/forge/runtime-repo-selector-params'
-import { repoHooksCheckWakeParams } from '../../../../shared/workspace-setup/hooks/repo-hooks-check-wake'
 
 export function createRuntimeNamespaceApi(prefix: string): never {
   return createFallbackProxy([prefix], (path, args) => {
@@ -16,21 +15,19 @@ export function createHooksApi(): NonNullable<Partial<PreloadApi>['hooks']> {
     check: async ({ repoId, background, createSource }) =>
       callRuntimeResult('repo.hooksCheck', {
         repo: repoId,
-        ...repoHooksCheckWakeParams(background),
+        ...(background ? { background: true } : {}),
         ...(createSource ? { createSource } : {})
       }),
     inspectSetupScriptImports: async ({ repoId }) =>
       callRuntimeResult('repo.setupScriptImports', { repo: repoId }),
-    readIssueCommand: async ({ repoId, wakeWslDistro }) =>
+    readIssueCommand: async ({ repoId }) =>
       callRuntimeResult('repo.issueCommandRead', {
-        repo: repoId,
-        ...(wakeWslDistro ? { wakeWslDistro } : {})
+        repo: repoId
       }),
-    writeIssueCommand: async ({ repoId, content, wakeWslDistro }) => {
+    writeIssueCommand: async ({ repoId, content }) => {
       await callRuntimeResult('repo.issueCommandWrite', {
         repo: repoId,
-        content,
-        ...(wakeWslDistro ? { wakeWslDistro } : {})
+        content
       })
     }
   }

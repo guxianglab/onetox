@@ -8,7 +8,6 @@ import {
   getGlobalWindowsExecutionRuntimeContext,
   getLocalProjectExecutionRuntimeContext
 } from '@/runtime/hosts/preflight/local-preflight-context'
-import type { LocalProjectRuntimeWslContext } from '@/runtime/hosts/preflight/local-preflight-context-cache'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import {
   getProjectAgentSkillRuntime,
@@ -45,7 +44,6 @@ type ProjectSkillRuntimeInput = {
   /** The focused runtime owner; null while unresolved. */
   runtimeTarget: RuntimeClientTarget | null
   currentPlatform: NodeJS.Platform
-  wslContext: LocalProjectRuntimeWslContext
   /** A host the caller picked; the active workspace counts only when it lives there. */
   hostId?: ExecutionHostId
   /** On a paired web client, the server its `local` host is. */
@@ -54,26 +52,9 @@ type ProjectSkillRuntimeInput = {
 
 const LOCAL_RUNTIME_TARGET = { kind: 'local' } as const
 
-/** Whether setup surfaces show the plan's pill: this machine or a paired host, not WSL yet. */
-function shouldUseSkillFreshness(
-  runtimeTarget: RuntimeClientTarget | null,
-  agentRuntime?: ProjectAgentSkillRuntime
-): boolean {
-  return (
-    runtimeTarget?.kind === 'environment' ||
-    (runtimeTarget?.kind === 'local' && agentRuntime?.runtime !== 'wsl')
-  )
-}
-
-/** Keeps only a WSL-targeting resolution; a windows-host one is the same as having none here. */
-function wslOnly(
-  resolution: ProjectExecutionRuntimeResolution | undefined
-): ProjectExecutionRuntimeResolution | undefined {
-  if (!resolution) {
-    return undefined
-  }
-  const targetsWsl = resolution.status === 'repair-required' || resolution.runtime.kind === 'wsl'
-  return targetsWsl ? resolution : undefined
+/** Whether setup surfaces show the plan's pill: this machine or a paired host. */
+function shouldUseSkillFreshness(runtimeTarget: RuntimeClientTarget | null): boolean {
+  return runtimeTarget?.kind === 'environment' || runtimeTarget?.kind === 'local'
 }
 
 function runtimeTargetForHost(
@@ -102,7 +83,7 @@ function activeProjectIsElsewhere(
 }
 
 export function resolveProjectSkillRuntime(input: ProjectSkillRuntimeInput): ProjectSkillRuntime {
-  const { activeWorkspaceHostId, currentPlatform, wslContext, hostId } = input
+  const { activeWorkspaceHostId, currentPlatform, hostId } = input
   const runtimeTarget =
     hostId === undefined
       ? input.runtimeTarget
@@ -119,11 +100,8 @@ export function resolveProjectSkillRuntime(input: ProjectSkillRuntimeInput): Pro
     ownerRuntimeTarget?.kind === 'local' &&
     (!state.activeWorktreeId || activeWorkspaceHostId === LOCAL_EXECUTION_HOST_ID)
   const projectRuntime = localAuthority
-    ? (getLocalProjectExecutionRuntimeContext(state, undefined, currentPlatform, wslContext) ??
-      // Global WSL is the only no-project default that changes the install target (#12103).
-      wslOnly(
-        getGlobalWindowsExecutionRuntimeContext(state, undefined, currentPlatform, wslContext)
-      ))
+    ? (getLocalProjectExecutionRuntimeContext(state, undefined, currentPlatform) ??
+      getGlobalWindowsExecutionRuntimeContext(state, undefined, currentPlatform))
     : undefined
   const bundledSkillTarget = resolveBundledSkillTarget(
     ownerRuntimeTarget,
@@ -152,11 +130,10 @@ export function resolveProjectSkillRuntime(input: ProjectSkillRuntimeInput): Pro
     // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
     terminalShellOverride: getProjectAgentSkillTerminalShellOverride(
       currentPlatform,
-      state.settings,
-      agentRuntime
+      state.settings
     ),
     installDisabledReason: getProjectSkillInstallDisabledReason(projectRuntime),
-    canUseSkillFreshness: shouldUseSkillFreshness(discoveryRuntimeTarget, agentRuntime),
+    canUseSkillFreshness: shouldUseSkillFreshness(discoveryRuntimeTarget),
     bundledSkillTarget
   }
 }

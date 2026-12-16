@@ -228,8 +228,6 @@ const MANAGED_HOOK_PREFIXES = [
   'config/scripts/packaged-process-host-fixture',
   'config/scripts/desktop-distribution/runtime-verification/packaged-process-host-fixture',
   'src/packages/process-host/',
-  'config/scripts/build-wsl-guest',
-  'config/scripts/remote-host-build/wsl-guest/build-wsl-guest',
   'src/shared/agent-hook',
   'src/main/agent-hooks/'
 ]

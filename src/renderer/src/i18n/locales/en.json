@@ -2850,8 +2850,6 @@
           "2dcd706774": "Project also exists in another profile",
           "presenceProfileOverflow": "{{names}} +{{count}} more",
           "removeProjectFailed": "Failed to remove project",
-          "wslFilesystemBoundaryTitle": "This project is stored on a Windows drive",
-          "wslFilesystemBoundaryDescription": "Git for this project runs in {{distro}}, which reaches Windows drives over the WSL filesystem bridge. Expect git to be roughly 20x slower than it would be on a copy stored inside {{distro}}.",
           "moveProjectFailed": "Could not move project",
           "moveToGroupOtherHost": "Could not move project to group",
           "moveToGroupOtherHostDesc": "The computer this project runs on does not have this group. A project can only join groups saved on its own computer.",
@@ -3197,12 +3195,7 @@
           }
         }
       },
-      "projectSkillRuntime": {
-        "wslUnavailable": "Project runtime needs WSL before this skill can be installed.",
-        "distroRequired": "Select a WSL distro for this project before installing this skill.",
-        "distroMissing": "The selected WSL distro is unavailable. Choose an available distro or switch this project to Windows.",
-        "wslDefault": "WSL default"
-      },
+      "projectSkillRuntime": {},
       "ephemeralVmWorkspaceTarget": {
         "projectRootRegistrationFailed": "Failed to register the recipe-created project root on the runtime.",
         "provisionedRootRequiresSsh": "Provisioned-root recipes currently require a direct SSH connection."
@@ -3371,31 +3364,22 @@
       },
       "cli": {
         "detail": {
-          "registerForWsl": "Register {{path}} to use Orca from WSL.",
           "registerForTerminal": "Register {{path}} to use Orca from the terminal.",
           "registerForWindowsShell": "Register {{path}} to use Orca from Command Prompt or PowerShell.",
           "devLauncherOnly": "Development mode uses a generated launcher for validation only.",
           "differentLauncher": "{{path}} points to a different launcher.",
           "launcherMissing": "The bundled CLI launcher is missing from this Orca build.",
-          "noWslDistro": "No WSL distribution is available.",
           "notOrcaLauncherScript": "{{path}} exists but is not an Orca launcher script.",
           "notOrcaSymlink": "{{path}} exists but is not an Orca symlink.",
           "olderLauncher": "{{path}} contains an older Orca launcher.",
           "platformUnsupported": "CLI registration is not implemented on this platform.",
           "readlinkPermissionDenied": "Orca does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.",
           "registeredAt": "Registered at {{path}}.",
-          "registeredInDistroAt": "Registered in {{distro}} at {{path}}.",
           "registrationUnavailable": "CLI registration is unavailable on this build.",
           "unreadableSymlink": "{{path}} cannot be read. Register again to repair it.",
           "windowsLauncherMissing": "The Windows Orca CLI launcher is missing.",
           "windowsPathCheckFailed": "The Orca launcher exists, but Orca could not check your Windows user PATH.",
-          "windowsPathTimedOut": "Windows PATH command timed out after {{ms}}ms.",
-          "wslCommandTimedOut": "WSL command timed out after {{ms}}ms.",
-          "wslDistroUnreachable": "Could not reach the WSL distro. Try again.",
-          "wslHomeUnresolved": "Unable to resolve the WSL home directory.",
-          "wslInteropUnavailable": "WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.",
-          "wslRegistrationUnavailable": "WSL CLI registration is unavailable.",
-          "wslWindowsOnly": "WSL CLI registration is only available on Windows."
+          "windowsPathTimedOut": "Windows PATH command timed out after {{ms}}ms."
         }
       },
       "ephemeralVm": {
@@ -4505,7 +4489,6 @@
             "4833fb2cbe": "New Browser Tab",
             "d364f3c8d4": "New Terminal",
             "7c1313d237": "New Terminal:",
-            "d1afac112b": "WSL",
             "efb33546ff": "Git Bash",
             "1a8af49530": "CMD Prompt",
             "2148f65e04": "PowerShell",
@@ -5086,9 +5069,6 @@
           "d628c416a2": "Git worktree",
           "5845cfe543": "Choose a worktree or folder",
           "0e5b43a9e3": "Workspace",
-          "0c10a406fb": "WSL ·",
-          "e5b0d15e64": "Host operating system",
-          "cb47652227": "Execution environment",
           "a4dfd33095": "One workspace",
           "c779621aa0": "Global skills",
           "63cc9e31fe": "Destination",
@@ -5567,7 +5547,6 @@
           "errorDetailsAt": "Error details · {{time}}",
           "reasonNothingYet": "No changes to name this branch from yet.",
           "reasonBranchChanged": "The branch changed while Orca was naming it.",
-          "reasonProjectMoving": "A project move is in progress.",
           "reasonHistoryUnreadable": "Orca couldn't read this workspace's history. Try again.",
           "reasonInterrupted": "Orca couldn't finish naming the branch. Try again.",
           "reasonBranchPushed": "The branch was pushed, so Orca kept its name.",
@@ -6805,7 +6784,6 @@
           }
         },
         "AccountsPane": {
-          "locationSaveFailed": "Account location could not be saved. Try again.",
           "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
           "51c9104e13": "Find this in the URL after logging into opencode.ai (e.g.",
           "b398b834c9": "Clear",
@@ -6820,22 +6798,13 @@
           "ea631977b5": "Configure OpenCode Go provider settings.",
           "4ac10b4d08": "OpenCode Go",
           "e74831fb6b": "Active",
-          "fcc4093fc1": "Use your current {{value0}} Codex login.",
           "2743cdc0af": "Claude account update failed.",
           "9baf45d071": "This device",
           "2358ac71d2": "WSL default",
-          "ad47a33f72": "Loading WSL",
-          "8619f9afa9": "WSL",
-          "46cf7e7495": "Account location",
-          "0b4591ff93": "Choose which local environment to inspect and where new managed Claude and Codex accounts are added.",
-          "0c67a2a1aa": "WSL is not available on this machine.",
-          "2cd197025c": "Choose whether provider accounts are inspected and added in {{value0}} or WSL.",
           "remoteServerFallback": "the remote server",
           "accountScopePrefix": "Account scope",
           "accountScopeRemoteServerUnnamed": "Remote server",
-          "codexSystemDefaultCustomProvider": "Custom provider — no usage tracked.",
           "remoteScopeLocalAccountsKeptHostPicker": "Accounts managed on this desktop are unchanged. Choose this computer in the Host menu at the top of Settings to view them.",
-          "91a1b78e67": "Account location",
           "4d274a02f0": "OpenCode Go session cookie",
           "109431f707": "OpenCode Go workspace id"
         },
@@ -6853,7 +6822,6 @@
         },
         "AgentSkillSetupPanel": {
           "5289300939": "Not installed",
-          "9fcebceb2a": "Installed",
           "68a468752e": "Checking...",
           "c689392435": "Re-check",
           "installLabel": "Install",
@@ -6864,12 +6832,6 @@
           "replaceWithOrcaCopy": "Replace with Orca’s",
           "copyCommandAria": "Copy command",
           "ed197f59a2": "Copy command",
-          "failedToCopyCommand": "Failed to copy command.",
-          "copiedCommand": "Copied command.",
-          "5f818f12ab": "Preparing...",
-          "setupFailed": "Setup failed",
-          "runCommandDescription": "Press Enter to run the command.",
-          "4c05b9d7cb": "Preparing setup terminal.",
           "setupCommandFailed": "The setup command exited with code {{value0}}. This error will clear after a successful retry."
         },
         "AgentsPane": {
@@ -7088,9 +7050,7 @@
           "cbe55e4d48": "Show in Explorer",
           "71e5d9feae": "Show in file manager"
         },
-        "CliSkillRuntimeSetup": {
-          "c47127f222": "WSL default"
-        },
+        "CliSkillRuntimeSetup": {},
         "CommitMessageAiPane": {
           "ad66ff886d": "Source Control AI defaults",
           "347094560b": "Used by repositories that inherit global hosted-review defaults.",
@@ -7601,7 +7561,6 @@
           "coordinatorApprovalsDescriptionOnHost": "A coordinator agent can allow a worker's permission prompt, with a reason. You still see Allow and Deny, and the first answer wins. Applies to workers {{host}} starts.",
           "coordinatorApprovalsKeywordApprove": "approve",
           "coordinatorApprovalsKeywordPermission": "permission",
-          "7bc082f4de": "Copy install command",
           "8a94078d05": "Agent orchestration"
         },
         "OrchestrationSetupCard": {
@@ -7758,7 +7717,6 @@
           "issueCommandSharedDefault": "Leave blank to use the repo default from <yaml>orca.yaml</yaml>.",
           "issueCommandOptionalDefault": "Leave blank to use the repo default from <yaml>orca.yaml</yaml> when one exists.",
           "commandSourceDescription": "When both <yaml>orca.yaml</yaml> and local commands exist, choose which run.",
-          "issueCommandWslStopped": "WSL distro {{distro}} is stopped. Open a terminal in it to see or edit this command.",
           "bfdb1266ce": "Archive script",
           "1c17e751c4": "When to run setup",
           "da00f141c2": "Custom GitHub issue command",
@@ -8155,7 +8113,6 @@
           "f07dfb4466": "Controls whether the terminal uses xterm.js WebGL rendering. Auto tries WebGL when the renderer is supported, with a conservative Linux fallback for software or unknown GPU renderers.",
           "72bc9334a0": "Terminal renderer behavior for live panes and new panes.",
           "2fba319f21": "Rendering",
-          "b637dd57a7": "WSL",
           "f61ac77f16": "Git Bash",
           "0f1b8669e6": "Command Prompt",
           "eb7fc4d98a": "PowerShell",
@@ -8336,30 +8293,6 @@
           "9a7cd44772": "Add path",
           "a995ebf5ab": "Worktree shared paths"
         },
-        "WslCliRegistration": {
-          "c6f6f89d7c": "Cancel",
-          "119fef6cd2": "Target path:",
-          "1dbb0377d9": "Existing launcher target:",
-          "554305956d": "Command path:",
-          "9b6627522c": "Refresh",
-          "ab6b022a5c": "Refresh WSL CLI status",
-          "d9c6880dbd": "WSL shell command",
-          "52d990420e": "Failed to remove `{{value0}}` from WSL.",
-          "89c7414cf5": "Removed `{{value0}}` from WSL.",
-          "6f91ad1333": "Failed to register `{{value0}}` in WSL.",
-          "951536dda5": "Registered `{{value0}}` in WSL.",
-          "26b4b3b00f": "Failed to load WSL CLI status.",
-          "290bfff3ab": "Register",
-          "f951f85196": "Remove",
-          "4c4a9178a3": "Registering...",
-          "4598b18464": "Removing...",
-          "7ee4e52b99": "Orca will register {{value0}} so the command works from WSL terminals.",
-          "d8216eb22e": "This removes the WSL shell command. Orca itself remains installed on Windows.",
-          "e49688f67f": "Register `{{value0}}` in WSL?",
-          "61ac55278e": "Remove `{{value0}}` from WSL?",
-          "7aa456a460": "Register `orca-ide` in ~/.local/bin inside WSL.",
-          "0307677bb9": "Checking WSL CLI registration..."
-        },
         "accounts": {
           "search": {
             "86edc96bc9": "status bar",
@@ -8373,15 +8306,6 @@
             "61f7d1fcbe": "cookie",
             "37020a02c2": "console",
             "25591bf95b": "Paste the full opencode.ai Cookie header, including __Host-console_session, for rate limit fetching.",
-            "06662af91e": "account",
-            "e02c136ad0": "auth",
-            "9f70aa706c": "provider",
-            "488a7e9206": "linux",
-            "0b4d948eb5": "wsl",
-            "bdbd1e668e": "windows",
-            "593720c17f": "location",
-            "b84a5b0c8a": "Choose whether provider accounts are inspected and added on this device or in WSL.",
-            "5e2101f61f": "Account location",
             "f0e6678f99": "OpenCode Go session cookie",
             "8eef999193": "OpenCode Go workspace id",
             "deepseek": {
@@ -9044,7 +8968,6 @@
             "7887a2c262": "folder",
             "7baf524b04": "workspace",
             "d0bc793689": "Root directory where workspace folders are created.",
-            "defaultProjectRuntimeDescription": "Choose the runtime inherited by local Windows projects.",
             "4497e2e2bb": "Show browser spelling underlines and suggestions while editing rich Markdown.",
             "005be5c699": "Wrap long lines in file editors instead of requiring horizontal scrolling.",
             "editorFontFamilyDesc": "Font used by file editors and diff views, and by Markdown code when set. Leave empty to follow the terminal font.",
@@ -9059,12 +8982,6 @@
             "a51d23f4a1": "spell check",
             "641358460a": "spelling",
             "d755962089": "red underline",
-            "projectRuntime": "project runtime",
-            "runtime": "runtime",
-            "windowsHost": "windows host",
-            "wsl": "wsl",
-            "distro": "distro",
-            "execution": "execution",
             "externalKeyword": "external",
             "visibility": "visibility",
             "sidebar": "sidebar",
@@ -9086,7 +9003,6 @@
             "b8e1e1ac68": "Default diff file tree",
             "0e030ce4e3": "Workspace directory",
             "11003cbcbd": "Nest workspaces",
-            "a361519c97": "Default project runtime",
             "e2947b3723": "Editor word wrap",
             "aa367d753d": "Collapse unchanged regions",
             "b180c1041b": "Tab order",
@@ -9968,21 +9884,9 @@
           "1b00dcc746": "Keep fork up to date"
         },
         "DefaultWindowsProjectRuntimeSetting": {
-          "defaultRuntime": "Default project runtime",
-          "windows": "Windows",
-          "wsl": "WSL",
-          "selectDistro": "Select distro",
-          "windowsDescription": "Projects inherit Windows unless a project overrides it.",
-          "wslUnavailable": "WSL is not available. Projects that inherit WSL will need repair.",
-          "distroRequired": "Choose a WSL distro before projects can inherit WSL.",
-          "wslDescription": "Projects inherit {{value0}} via WSL unless a project overrides it."
+          "windows": "Windows"
         },
-        "ProjectWindowsRuntimeSetting": {
-          "wslUnavailable": "WSL is not available. Switch this project to Windows or repair WSL.",
-          "distroMissing": "{{value0}} is not installed in WSL. Choose an installed distro or switch this project to Windows.",
-          "distroRequired": "Choose a WSL distro or switch this project to Windows.",
-          "followsGlobalDefault": "This project follows the default in Settings > Project Runtime."
-        },
+        "ProjectWindowsRuntimeSetting": {},
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 is set — creating and sending diagnostic files is disabled.",
           "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 is set — creating and sending diagnostic files is disabled.",
@@ -10025,16 +9929,7 @@
           "1db3c8b983": "Open workspace ports as worktree-specific Orca localhost URLs so browser tabs are easier to tell apart.",
           "1af20fbf51": "Localhost worktree labels"
         },
-        "AgentRuntimeSetting": {
-          "label": "Agent runtime",
-          "wsl": "WSL",
-          "loadingWsl": "Loading WSL",
-          "selectDistro": "Select distro",
-          "windowsDescription": "Detect and launch agents on Windows for projects that do not override their runtime.",
-          "wslUnavailable": "WSL is not available on this machine.",
-          "distroRequired": "Choose a WSL distro before projects can inherit WSL.",
-          "wslDescription": "Detect and launch agents in {{value0}} via WSL for projects that do not override their runtime."
-        },
+        "AgentRuntimeSetting": {},
         "AppearanceAdvancedDisclosure": {
           "advanced": "Advanced"
         },
@@ -10659,15 +10554,7 @@
           "updateServer": "Update Orca on the server to install its skills.",
           "connectHost": "Connect to this SSH host to install its skills."
         },
-        "OrchestrationSkillPromptDialog": {
-          "d3dc559225": "Failed to copy install command.",
-          "f08d45293d": "Copy command",
-          "b99f375eb2": "Run this command in a terminal to install the orchestration skill for your agents.",
-          "35550f3b3b": "Done",
-          "2914abcfa2": "Install orchestration skill",
-          "1bdce1911e": "Copy orchestration skill install command",
-          "239bf9132b": "Copied install command."
-        },
+        "OrchestrationSkillPromptDialog": {},
         "bundledSkillSetupCopy": {
           "installForAgent": "Install for {{value0}}",
           "installForMore": "Install for {{value0}} more agents",
@@ -12605,9 +12492,7 @@
           "ba58547306": "Back",
           "111d3f8d92": "Set up later"
         },
-        "OnboardingInlineCommandTerminal": {
-          "4123609efd": "Starting terminal..."
-        },
+        "OnboardingInlineCommandTerminal": {},
         "OnboardingSkipConfirmationDialog": {
           "9f47f345a4": "It won't take long!",
           "e4726b2d50": "Skip onboarding?"
@@ -12651,9 +12536,6 @@
           "gitBash": "Git Bash",
           "gitBashDescription": "Uses Git for Windows bash.exe for Unix-style shell workflows.",
           "gitBashUnavailable": "Selected, but Git Bash was not detected on this machine.",
-          "wsl": "WSL",
-          "wslDescription": "Starts new terminal panes inside your Windows Subsystem for Linux default.",
-          "wslUnavailable": "Selected, but WSL was not detected on this machine.",
           "rightClickPaste": "Paste on right-click",
           "rightClickPasteDescription": "Right-click pastes the clipboard. Ctrl+right-click opens the context menu.",
           "rightClickMenu": "Open context menu",
@@ -12661,10 +12543,6 @@
           "loading": "Loading terminal settings...",
           "defaultShell": "Default Shell",
           "defaultShellDescription": "Choose the shell Orca opens for new Windows terminal panes.",
-          "wslDistribution": "WSL Distribution",
-          "wslDistributionDescription": "Use the Windows default distribution or choose a specific installed distro.",
-          "loadingDistros": "Loading distributions",
-          "windowsDefault": "Windows default",
           "rightClickBehavior": "Right-click behavior",
           "rightClickBehaviorDescription": "Pick the terminal mouse behavior that matches your Windows muscle memory."
         },
@@ -12678,11 +12556,7 @@
             }
           }
         },
-        "FeatureSetupInlineTerminal": {
-          "789b59936e": "Press Enter to run the command and confirm npx if asked. You can also set this up later in Settings.",
-          "47fc6cc6dc": "Skill setup command",
-          "c767ab7061": "Skill setup"
-        }
+        "FeatureSetupInlineTerminal": {}
       },
       "new": {
         "workspace": {
@@ -13019,15 +12893,7 @@
             "title": "Skill setup",
             "description": "Install the Orca CLI and orchestration skills for your agents."
           },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "Failed to copy skill command.",
-            "1953e90447": "Press Enter to install the Orca CLI orchestration skill for your agents.",
-            "84e9576dac": "Skill setup",
-            "43b60ec5c3": "Orca CLI and orchestration skill install terminal",
-            "5c3aee22c0": "Copy command",
-            "5eca672aac": "Copy skill install command",
-            "b8ad063571": "Copied the skill install command."
-          },
+          "CliSkillSetupTerminal": {},
           "feature": {
             "tip": {
               "copy": {
@@ -20033,10 +19899,7 @@
         "failed": "Sign-in failed. Try again."
       }
     },
-    "selection": {
-      "codexSystemDefaultIncludingWsl": "Use your current {{value0}} Codex login, including WSL.",
-      "systemDefaultIncludingWsl": "{{value0}} · including WSL"
-    },
+    "selection": {},
     "rename": {
       "action": "Rename",
       "inputLabel": "Account name"

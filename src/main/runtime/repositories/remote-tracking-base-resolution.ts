@@ -26,10 +26,9 @@ export async function resolveRemoteTrackingBase(
     return null
   }
   try {
-    const listingOptions = {
-      ...(gitOptions.wslDistro ? { wslDistro: gitOptions.wslDistro } : {}),
-      ...(gitOptions.admissionTier ? { admissionTier: gitOptions.admissionTier } : {})
-    }
+    const listingOptions = gitOptions.admissionTier
+      ? { admissionTier: gitOptions.admissionTier }
+      : {}
     const { remotes: cached, configSignature } = await readSignedCachedRemoteNames(
       repoPath,
       listingOptions

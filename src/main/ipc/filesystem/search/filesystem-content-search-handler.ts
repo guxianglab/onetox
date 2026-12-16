@@ -42,19 +42,14 @@ export function registerFilesystemContentSearchHandler(
         )
         throwIfSignalAborted(signal)
         const searchKey = `${event.sender.id}:${rootPath}`
-        const wslDistro: string | undefined = undefined
-        const wslDistroForOutput: string | undefined = undefined
-
         const previousChild = activeTextSearches.get(searchKey)
         if (previousChild) {
-          stopBundledRipgrep(previousChild, Boolean(wslDistroForOutput))
+          stopBundledRipgrep(previousChild)
         }
         return await runBundledRipgrepTextSearch({
           options,
           rootPath,
           resultRootPath: args.rootPath,
-          wslDistro,
-          wslDistroForOutput,
           signal,
           onSpawn: (child) => {
             activeTextSearches.set(searchKey, child)

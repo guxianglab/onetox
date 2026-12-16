@@ -108,19 +108,4 @@ describe('spawnDetachedWithoutInheritance', () => {
     expect(child.pid).toBeUndefined()
     expect(String(error)).toContain('Win32 error 2')
   })
-
-  it('rejects a WSL distro outside the allowlist before spawning', () => {
-    onPlatform('win32')
-    vi.stubEnv('ORCA_INTERNAL_WSL_DISTRO_ALLOWLIST', 'allowed-distro')
-    const spawner = vi.fn<IsolatedSpawner>()
-    setIsolatedSpawner(spawner)
-
-    expect(() =>
-      spawnDetachedWithoutInheritance({
-        program: 'C:\\Windows\\System32\\wsl.exe',
-        args: ['-d', 'not-allowed-distro', '--exec', 'true']
-      })
-    ).toThrow()
-    expect(spawner).not.toHaveBeenCalled()
-  })
 })

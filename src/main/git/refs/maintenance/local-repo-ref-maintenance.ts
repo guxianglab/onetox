@@ -139,7 +139,6 @@ export type LocalRepoRefMaintenanceTargetArgs = {
   /** `${runtimeKey}::${gitCommonDir}` -- already scoped to the execution host. */
   readonly key: string
   readonly repoPath: string
-  readonly wslDistro?: string
 }
 
 /** Retain an idle opportunity after a write; check the kill switch before arming timers. */
@@ -153,14 +152,10 @@ export function armLocalRepoRefMaintenance(args: LocalRepoRefMaintenanceTargetAr
 export function createLocalRepoRefMaintenanceTarget(
   args: LocalRepoRefMaintenanceTargetArgs
 ): RepoRefMaintenanceTarget {
-  const gitOptions = args.wslDistro ? { wslDistro: args.wslDistro } : {}
   // Reuse the required pre-pack probe instead of spending another rev-parse.
   let commonDir: string | undefined
   const resolveCommonDir = async (signal?: AbortSignal): Promise<string | undefined> => {
-    commonDir ??= await readRepoCommonDirFromGit(args.repoPath, {
-      ...gitOptions,
-      ...(signal ? { signal } : {})
-    })
+    commonDir ??= await readRepoCommonDirFromGit(args.repoPath, signal ? { signal } : undefined)
     return commonDir
   }
   return {
@@ -174,7 +169,7 @@ export function createLocalRepoRefMaintenanceTarget(
       try {
         const { stdout } = await gitExecFileAsync(
           ['config', '--get-regexp', '^(maintenance\\.auto|gc\\.auto)$'],
-          { cwd: args.repoPath, ...gitOptions, admissionTier: 'background', signal }
+          { cwd: args.repoPath, admissionTier: 'background', signal }
         )
         return isGitAutoMaintenanceDisabled(stdout)
       } catch (error) {
@@ -191,7 +186,6 @@ export function createLocalRepoRefMaintenanceTarget(
         return maintainRepoPackIndex({
           repoPath: args.repoPath,
           commonDir: gitCommonDirForMainProcess(resolved),
-          ...gitOptions,
           signal,
           span,
           canWrite
@@ -218,7 +212,6 @@ export function createLocalRepoRefMaintenanceTarget(
       try {
         await gitExecFileAsync([...PACK_REFS_ARGS], {
           cwd: args.repoPath,
-          ...gitOptions,
           admissionTier: 'background',
           timeout: PACK_REFS_TIMEOUT_MS,
           admissionSignal,

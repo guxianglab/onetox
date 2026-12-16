@@ -28,10 +28,7 @@ import type { GitWorktreeExecOptions } from '../worktree-operation-options'
 
 export function buildWorktreeAdminOptions(_repoPath: string, options: GitWorktreeExecOptions) {
   return {
-    adminOptions: {
-      ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
-      ...(options.signal ? { signal: options.signal } : {})
-    }
+    adminOptions: options.signal ? { signal: options.signal } : {}
   }
 }
 
@@ -41,15 +38,7 @@ export async function resolveLinkedWorktreeAdminDir(
   options: GitWorktreeExecOptions
 ) {
   const { adminOptions } = buildWorktreeAdminOptions(repoPath, options)
-  let adminDir = await findLinkedWorktreeGitDirectory(repoPath, worktreePath, adminOptions)
-  // A direct cold-start call on a Windows-drive repo may miss a just-created admin dir; listing settles it via Git routing.
-  if (!adminDir && options.wslDistro && process.platform === 'win32') {
-    const listed = await listWorktreesStrict(repoPath, options)
-    if (!listed.some((row) => areWorktreePathsEqual(row.path, worktreePath))) {
-      return { adminDir: null, adminOptions }
-    }
-    adminDir = await findLinkedWorktreeGitDirectory(repoPath, worktreePath, adminOptions)
-  }
+  const adminDir = await findLinkedWorktreeGitDirectory(repoPath, worktreePath, adminOptions)
   return { adminDir, adminOptions }
 }
 

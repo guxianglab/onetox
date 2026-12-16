@@ -34,7 +34,6 @@ const FILESYSTEM_WRITE_CHANNELS = [
   'fs:importExternalPaths',
   'fs:stageExternalPathsForRuntimeUpload',
   'fs:uploadExternalFileToRuntime',
-  'fs:resolveDroppedPathsForAgent',
   'fs:uploadPathsToAgentSessionAttachments',
   'fs:abortAgentSessionAttachmentUpload'
 ] as const

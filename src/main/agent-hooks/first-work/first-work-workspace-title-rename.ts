@@ -17,10 +17,7 @@ export async function runFolderWorkspaceTitleAutoRename(
   attempt: FirstWorkAttempt,
   verdicts: FirstWorkVerdictBuilders
 ): Promise<FirstWorkRenameVerdict> {
-  const { stop, defer, failed } = verdicts
-  if (deps.isFolderWorkspaceWslMoveBlocked?.(worktreeId) === true) {
-    return defer('project-moving', 'a WSL move is taking the workspace')
-  }
+  const { stop, failed } = verdicts
   if (deps.isPendingFirstAgentMessageRename?.(worktreeId) !== true) {
     return stop('already-named', 'folder workspace is not pending title rename', true)
   }
@@ -63,9 +60,6 @@ export async function runFolderWorkspaceTitleAutoRename(
     deps.getCurrentDisplayName(worktreeId) !== originalDisplayName
   ) {
     return stop('already-named', 'folder workspace changed during generation', true)
-  }
-  if (deps.isFolderWorkspaceWslMoveBlocked?.(worktreeId) === true) {
-    return defer('project-moving', 'a WSL move started during generation')
   }
   if (!generated.success) {
     return failedGenerationVerdict(worktreeId, generated, deps, verdicts)

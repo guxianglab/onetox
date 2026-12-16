@@ -1,7 +1,6 @@
 import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
 import { extractExecError, parseRetryAfterMs } from '../process-capture/exec-error'
 import { execFileCaptureToTermination } from '../process-capture/exec-file-capture'
-import { withBridgeCliDistroSlot } from './bridge-cli-distro-gate'
 import { logHostedCliDeadlineKill } from './hosted-cli-deadline-log'
 import type { GitExecOptions } from '../git-exec-options'
 import { argsLookIdempotent } from './gh-idempotency'
@@ -16,9 +15,7 @@ const DEFAULT_GLAB_EXEC_TIMEOUT_MS = 30_000
 
 export type GlabExecOptions = Omit<GitExecOptions, 'cwd'> & {
   cwd?: string
-  wslDistro?: string
   idempotent?: boolean
-  allowDefaultWslFallback?: boolean
 }
 
 /** glab rejects --hostname host:port; use GITLAB_HOST for ported self-hosted instances. */
@@ -57,25 +54,16 @@ export async function glabExecFileAsync(
   let lastError: unknown
   for (let attempt = 0; attempt <= GH_RETRY_DELAYS_MS.length; attempt++) {
     try {
-      const { stdout, stderr } = await withBridgeCliDistroSlot(
-        command,
-        {
-          signal: options.signal,
-          timeoutMs,
-          urgent: !(options.idempotent ?? argsLookIdempotent(args))
-        },
-        (remainingMs) =>
-          // Kill the whole shim tree so descendants cannot outlive the deadline.
-          execFileCaptureToTermination(command.binary, command.args, {
-            cwd: command.cwd,
-            encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
-            maxBuffer: options.maxBuffer,
-            timeout: remainingMs,
-            env,
-            signal: options.signal,
-            onDeadlineKill: () => logHostedCliDeadlineKill('glab', command.binary, args, timeoutMs)
-          })
-      )
+      const { stdout, stderr } = await execFileCaptureToTermination(command.binary, command.args, {
+        cwd: command.cwd,
+        encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
+        maxBuffer: options.maxBuffer,
+        timeout: timeoutMs,
+        env,
+        signal: options.signal,
+        // Kill the whole shim tree so descendants cannot outlive the deadline.
+        onDeadlineKill: () => logHostedCliDeadlineKill('glab', command.binary, args, timeoutMs)
+      })
       return { stdout: stdout as string, stderr: stderr as string }
     } catch (err) {
       lastError = err

@@ -209,7 +209,6 @@ function BrowserUseSetupContent({
             skillError={skillRuntime.installDisabledReason ?? skillError}
             disabled={skillDisabled}
             target={skillRuntime.bundledSkillTarget}
-            terminalRuntime={skillRuntime.agentRuntime}
             onBeforeInstall={() => {
               useAppStore.getState().recordFeatureInteraction('agent-browser-setup')
             }}

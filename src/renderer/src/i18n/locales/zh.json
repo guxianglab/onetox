@@ -1699,8 +1699,6 @@
           "2dcd706774": "该项目也存在于另一个配置文件中",
           "presenceProfileOverflow": "{{names}} 及另外 {{count}} 个",
           "removeProjectFailed": "移除项目失败",
-          "wslFilesystemBoundaryTitle": "此项目存储在 Windows 驱动器上",
-          "wslFilesystemBoundaryDescription": "此项目的 Git 在 {{distro}} 中运行，并通过 WSL 文件系统桥访问 Windows 驱动器，其速度预计比存储在 {{distro}} 内部的副本慢约 20 倍",
           "moveToGroupOtherHost": "无法将项目移动到分组",
           "moveToGroupOtherHostDesc": "运行此项目的计算机上没有此分组，项目只能加入保存在其所在计算机上的分组",
           "pendingRemovalRefused": "服务器保留了你在其离线期间移除的项目",
@@ -2037,12 +2035,7 @@
           }
         }
       },
-      "projectSkillRuntime": {
-        "wslUnavailable": "项目运行时需要 WSL 才能安装此技能",
-        "distroRequired": "安装此技能前，请为此项目选择一个 WSL 发行版",
-        "distroMissing": "所选 WSL 发行版不可用，请选择可用发行版，或将此项目切换到 Windows",
-        "wslDefault": "WSL"
-      },
+      "projectSkillRuntime": {},
       "ephemeralVmWorkspaceTarget": {
         "projectRootRegistrationFailed": "在运行时上注册环境模板创建的项目根目录失败",
         "provisionedRootRequiresSsh": "Provisioned-root 配方目前需要直接 SSH 连接"
@@ -2201,31 +2194,22 @@
       },
       "cli": {
         "detail": {
-          "registerForWsl": "注册 {{path}} 以从 WSL 使用 Orca",
           "registerForTerminal": "注册 {{path}} 以从终端使用 Orca",
           "registerForWindowsShell": "注册 {{path}} 以从命令提示符或 PowerShell 使用 Orca",
           "devLauncherOnly": "开发模式仅使用生成的启动器进行验证",
           "differentLauncher": "{{path}} 指向其他启动器",
           "launcherMissing": "此 Orca 构建缺少捆绑的 CLI 启动器",
-          "noWslDistro": "没有可用的 WSL 发行版",
           "notOrcaLauncherScript": "{{path}} 已存在，但不是 Orca 启动器脚本",
           "notOrcaSymlink": "{{path}} 已存在，但不是 Orca 符号链接",
           "olderLauncher": "{{path}} 包含旧版 Orca 启动器",
           "platformUnsupported": "此平台尚未实现 CLI 注册",
           "readlinkPermissionDenied": "Orca 没有权限检查 {{path}}，请检查该路径及其父目录的权限，然后重试",
           "registeredAt": "已注册到 {{path}}",
-          "registeredInDistroAt": "已在 {{distro}} 中注册到 {{path}}",
           "registrationUnavailable": "此构建版本不支持 CLI 注册",
           "unreadableSymlink": "无法读取 {{path}}，请重新注册以修复",
           "windowsLauncherMissing": "缺少 Windows 版 Orca CLI 启动器",
           "windowsPathCheckFailed": "Orca 启动器已存在，但 Orca 无法检查你的 Windows 用户 PATH",
-          "windowsPathTimedOut": "Windows PATH 命令在 {{ms}} 毫秒后超时",
-          "wslCommandTimedOut": "WSL 命令在 {{ms}} 毫秒后超时",
-          "wslDistroUnreachable": "无法连接到 WSL 发行版，请重试",
-          "wslHomeUnresolved": "无法解析 WSL 主目录",
-          "wslInteropUnavailable": "WSL 的 Windows 互操作功能不可用，Orca 无法从 WSL 启动 Windows CLI",
-          "wslRegistrationUnavailable": "WSL CLI 注册不可用",
-          "wslWindowsOnly": "WSL CLI 注册仅适用于 Windows"
+          "windowsPathTimedOut": "Windows PATH 命令在 {{ms}} 毫秒后超时"
         }
       },
       "ephemeralVm": {
@@ -3300,7 +3284,6 @@
             "4833fb2cbe": "新浏览器选项卡",
             "d364f3c8d4": "新终端",
             "7c1313d237": "新终端：",
-            "d1afac112b": "WSL",
             "efb33546ff": "git bash",
             "1a8af49530": "命令提示符",
             "2148f65e04": "PowerShell",
@@ -3949,9 +3932,6 @@
           "d628c416a2": "Git 工作树",
           "5845cfe543": "选择工作树或文件夹",
           "0e5b43a9e3": "工作区",
-          "0c10a406fb": "WSL ·",
-          "e5b0d15e64": "主机操作系统",
-          "cb47652227": "执行环境",
           "a4dfd33095": "单个工作区",
           "c779621aa0": "全局技能",
           "63cc9e31fe": "目标位置",
@@ -4279,7 +4259,6 @@
           "errorDetailsAt": "错误详情 · {{time}}",
           "reasonNothingYet": "暂无可用于命名此分支的更改",
           "reasonBranchChanged": "在 Orca 命名期间，该分支发生了变化",
-          "reasonProjectMoving": "项目正在移动中",
           "reasonHistoryUnreadable": "Orca 无法读取此工作区的历史记录。请重试",
           "reasonInterrupted": "Orca 未能完成分支命名。请重试",
           "reasonBranchPushed": "该分支已推送，因此 Orca 保留了其名称",
@@ -5470,7 +5449,6 @@
       },
       "settings": {
         "AccountsPane": {
-          "locationSaveFailed": "无法保存账户位置。请重试",
           "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
           "51c9104e13": "登录 opencode.ai 后在 URL 中找到此内容(例如",
           "b398b834c9": "清除",
@@ -5481,26 +5459,17 @@
           "ea631977b5": "配置 OpenCode Go 提供商设置",
           "4ac10b4d08": "OpenCode Go",
           "e74831fb6b": "当前",
-          "fcc4093fc1": "使用你当前 {{value0}} Codex 登录名",
           "2743cdc0af": "Claude 账户更新失败",
           "9baf45d071": "当前设备",
           "2358ac71d2": "WSL",
-          "ad47a33f72": "正在加载 WSL",
-          "8619f9afa9": "WSL",
-          "46cf7e7495": "账户位置",
-          "0b4591ff93": "选择要检查的本地环境以及添加新的托管 Claude 和 Codex 账户的位置",
-          "0c67a2a1aa": "WSL 在此计算机上不可用",
-          "2cd197025c": "选择是否在 {{value0}} 或 WSL 中检查并添加提供商账户",
           "remoteServerFallback": "远程服务器",
           "accountScopePrefix": "账户范围",
           "accountScopeRemoteServerUnnamed": "远程服务器",
-          "codexSystemDefaultCustomProvider": "自定义提供商 — 不跟踪使用情况",
           "d5267cce63": "），身份验证 Cookie 仍可用于发现工作区，仅有 auth 不足以查询用量，OpenCode Go 的身份验证基于网页，并由 Windows 与 WSL 终端共享",
           "62ab430f94": "请从浏览器开发者工具 → 网络 → 任意 opencode.ai 请求中粘贴完整的 Cookie 请求头，其中应包含 __Host-console_session（例如",
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "0335bd31d5": "请粘贴完整的 opencode.ai Cookie 请求头（包括 __Host-console_session），以获取速率限制信息",
           "remoteScopeLocalAccountsKeptHostPicker": "在此桌面上管理的账户保持不变，请在设置顶部的“主机”菜单中选择此计算机以查看它们",
-          "91a1b78e67": "账户位置",
           "4d274a02f0": "OpenCode Go 会话 Cookie",
           "109431f707": "OpenCode Go 工作区 ID"
         },
@@ -5518,7 +5487,6 @@
         },
         "AgentSkillSetupPanel": {
           "5289300939": "未安装",
-          "9fcebceb2a": "已安装",
           "68a468752e": "检查中...",
           "c689392435": "重新检查",
           "installLabel": "安装",
@@ -5529,12 +5497,6 @@
           "replaceWithOrcaCopy": "替换为 Orca 版本",
           "copyCommandAria": "复制命令",
           "ed197f59a2": "复制命令",
-          "failedToCopyCommand": "复制命令失败",
-          "copiedCommand": "已复制命令",
-          "5f818f12ab": "正在准备...",
-          "setupFailed": "安装失败",
-          "runCommandDescription": "按 Enter 运行命令",
-          "4c05b9d7cb": "正在准备设置终端",
           "setupCommandFailed": "安装命令以代码 {{value0}} 退出，成功重试后此错误将清除"
         },
         "AgentsPane": {
@@ -5753,9 +5715,7 @@
           "installFailureConflictRemedy": "如果不再需要 {{value0}}，请将其移除后重新注册",
           "71e5d9feae": "在文件管理器中显示"
         },
-        "CliSkillRuntimeSetup": {
-          "c47127f222": "WSL"
-        },
+        "CliSkillRuntimeSetup": {},
         "CommitMessageAiPane": {
           "ad66ff886d": "源代码控制 AI 默认值",
           "347094560b": "由继承全局托管评审默认值的仓库使用",
@@ -6218,7 +6178,6 @@
           "2aacdb0517": "跨切换、工作树切换和子代理工作协调编码代理",
           "nestedWorkerDepthTitle": "嵌套工作进程深度",
           "nestedWorkerDepthDescription": "工作进程的最大派生代数，设为 1 时代理树扁平，工作进程不再派发子进程",
-          "7bc082f4de": "复制安装命令",
           "workerAutoReleaseTitle": "自动关闭已完成的工作者",
           "workerAutoReleaseDescription": "除非选择“保持打开”，否则工作者完成后 2 分钟会关闭其终端或聊天。如果它再次开始工作，完成后将重新计时 2 分钟",
           "workerAutoReleaseKeywordClose": "关闭",
@@ -6378,7 +6337,6 @@
           "issueCommandSharedDefault": "留空则使用 <yaml>orca.yaml</yaml> 中的仓库默认值",
           "issueCommandOptionalDefault": "留空则使用 <yaml>orca.yaml</yaml> 中的仓库默认值（如果有）",
           "commandSourceDescription": "当 <yaml>orca.yaml</yaml> 和本地命令同时存在时，选择要运行哪些命令",
-          "issueCommandWslStopped": "WSL 发行版 {{distro}} 已停止。请在其中打开终端以查看或编辑此命令",
           "bfdb1266ce": "归档脚本",
           "1c17e751c4": "何时运行安装程序",
           "da00f141c2": "自定义 GitHub 议题命令",
@@ -6771,7 +6729,6 @@
           "f07dfb4466": "控制终端是否使用 xterm.js WebGL，“自动”在支持时启用，否则回退",
           "72bc9334a0": "实时窗格和新窗格的终端渲染器行为",
           "2fba319f21": "渲染",
-          "b637dd57a7": "WSL",
           "f61ac77f16": "git bash",
           "0f1b8669e6": "命令提示符",
           "eb7fc4d98a": "PowerShell",
@@ -6952,30 +6909,6 @@
           "9a7cd44772": "添加路径",
           "a995ebf5ab": "工作树共享路径"
         },
-        "WslCliRegistration": {
-          "c6f6f89d7c": "取消",
-          "119fef6cd2": "目标路径：",
-          "1dbb0377d9": "现有启动器目标：",
-          "554305956d": "命令路径：",
-          "9b6627522c": "刷新",
-          "ab6b022a5c": "刷新 WSL CLI 状态",
-          "d9c6880dbd": "WSL shell 命令",
-          "52d990420e": "无法从 WSL 中删除“{{value0}}”",
-          "89c7414cf5": "从 WSL 中删除了 `{{value0}}`",
-          "6f91ad1333": "无法在 WSL 中注册“{{value0}}”",
-          "951536dda5": "在 WSL 中注册了 `{{value0}}`",
-          "26b4b3b00f": "无法加载 WSL CLI 状态",
-          "290bfff3ab": "注册",
-          "f951f85196": "移除",
-          "4c4a9178a3": "注册...",
-          "4598b18464": "正在删除...",
-          "7ee4e52b99": "Orca 将注册 {{value0}} ，以便该命令在 WSL 终端上运行",
-          "d8216eb22e": "这会删除 WSL shell 命令，Orca 本身仍安装在 Windows 上",
-          "e49688f67f": "在 WSL 中注册 `{{value0}}`？",
-          "61ac55278e": "从 WSL 中删除“{{value0}}”？",
-          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `orca-ide`",
-          "0307677bb9": "正在检查 WSL CLI 注册..."
-        },
         "accounts": {
           "search": {
             "86edc96bc9": "状态栏",
@@ -6987,17 +6920,8 @@
             "38d22ff8d6": "如果自动查找失败，可选的工作区 ID 覆盖",
             "9c4e40cf6b": "会话",
             "61f7d1fcbe": "cookies",
-            "06662af91e": "账户",
-            "e02c136ad0": "授权",
-            "9f70aa706c": "提供者",
-            "488a7e9206": "操作系统",
-            "0b4d948eb5": "wsl",
-            "bdbd1e668e": "视窗",
-            "593720c17f": "位置",
-            "b84a5b0c8a": "选择是否在此设备上或 WSL 中检查和添加提供商账户",
             "37020a02c2": "控制台",
             "25591bf95b": "请粘贴完整的 opencode.ai Cookie 请求头（包括 __Host-console_session），以获取速率限制信息",
-            "5e2101f61f": "账户位置",
             "f0e6678f99": "OpenCode Go 会话 Cookie",
             "8eef999193": "OpenCode Go 工作区 ID",
             "deepseek": {
@@ -7653,7 +7577,6 @@
             "7887a2c262": "文件夹",
             "7baf524b04": "工作区",
             "d0bc793689": "创建工作区文件夹的根目录",
-            "defaultProjectRuntimeDescription": "选择本地 Windows 项目继承的运行时",
             "4497e2e2bb": "在编辑富 Markdown 时显示浏览器拼写下划线和建议",
             "005be5c699": "在文件编辑器中自动换行长行，而无需水平滚动",
             "editorFontFamilyDesc": "文件编辑器和差异视图使用的字体，留空则跟随终端字体",
@@ -7674,12 +7597,6 @@
             "a51d23f4a1": "拼写检查",
             "641358460a": "拼写",
             "d755962089": "红色下划线",
-            "projectRuntime": "项目运行时",
-            "runtime": "运行时",
-            "windowsHost": "Windows 主机",
-            "wsl": "WSL",
-            "distro": "发行版",
-            "execution": "执行",
             "externalKeyword": "外部",
             "visibility": "可见性",
             "sidebar": "侧边栏",
@@ -7698,7 +7615,6 @@
             "b8e1e1ac68": "默认差异文件树",
             "0e030ce4e3": "工作区目录",
             "11003cbcbd": "嵌套工作区",
-            "a361519c97": "默认项目运行时",
             "e2947b3723": "编辑器自动换行",
             "aa367d753d": "折叠未更改的区域",
             "b180c1041b": "标签页顺序",
@@ -8641,21 +8557,9 @@
           "1b00dcc746": "保持 Fork 最新"
         },
         "DefaultWindowsProjectRuntimeSetting": {
-          "defaultRuntime": "默认项目运行时",
-          "windows": "Windows",
-          "wsl": "WSL",
-          "selectDistro": "选择发行版",
-          "windowsDescription": "除非项目覆盖，否则项目继承 Windows",
-          "wslUnavailable": "WSL 不可用，继承 WSL 的项目需要修复",
-          "distroRequired": "在项目可继承 WSL 之前，请选择一个 WSL 发行版",
-          "wslDescription": "除非项目覆盖，否则项目通过 WSL 继承 {{value0}}"
+          "windows": "Windows"
         },
-        "ProjectWindowsRuntimeSetting": {
-          "wslUnavailable": "WSL 不可用，请将此项目切换到 Windows 或修复 WSL",
-          "distroMissing": "WSL 中未安装 {{value0}}，请选择已安装的发行版，或将此项目切换到 Windows",
-          "distroRequired": "选择一个 WSL 发行版，或将此项目切换到 Windows",
-          "followsGlobalDefault": "此项目遵循“设置 > 项目运行时”中的默认值"
-        },
+        "ProjectWindowsRuntimeSetting": {},
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建和发送诊断文件已停用",
           "63d03261d1": "已设置 ORCA_TELEMETRY_DISABLED=1，创建和发送诊断文件已停用",
@@ -8698,16 +8602,7 @@
           "1db3c8b983": "将工作区端口打开为特定于工作区的 Orca localhost URL，便于区分浏览器标签页",
           "1af20fbf51": "localhost 工作树标签"
         },
-        "AgentRuntimeSetting": {
-          "label": "代理运行时",
-          "wsl": "WSL",
-          "loadingWsl": "正在加载 WSL",
-          "selectDistro": "选择发行版",
-          "windowsDescription": "对于未覆盖运行时的项目，在 Windows 上检测并启动代理",
-          "wslUnavailable": "此机器上不可用 WSL",
-          "distroRequired": "项目继承 WSL 前，请先选择一个 WSL 发行版",
-          "wslDescription": "对于未覆盖运行时的项目，通过 WSL 在 {{value0}} 中检测并启动代理"
-        },
+        "AgentRuntimeSetting": {},
         "AppearanceAdvancedDisclosure": {
           "advanced": "高级"
         },
@@ -9392,15 +9287,7 @@
           "updateServer": "请更新服务器上的 Orca 以安装其技能",
           "connectHost": "请连接此 SSH 主机，才能安装其技能"
         },
-        "OrchestrationSkillPromptDialog": {
-          "d3dc559225": "无法复制安装命令",
-          "f08d45293d": "复制命令",
-          "b99f375eb2": "在终端中运行此命令来为你的代理安装编排技能",
-          "35550f3b3b": "完成",
-          "2914abcfa2": "安装编排技能",
-          "1bdce1911e": "复制编排技能安装命令",
-          "239bf9132b": "复制安装命令"
-        },
+        "OrchestrationSkillPromptDialog": {},
         "bundledSkillSetupCopy": {
           "installForAgent": "为 {{value0}} 安装",
           "installForMore": "为另外 {{value0}} 个智能体安装",
@@ -11231,9 +11118,7 @@
           "ba58547306": "返回",
           "111d3f8d92": "稍后设置"
         },
-        "OnboardingInlineCommandTerminal": {
-          "4123609efd": "启动终端..."
-        },
+        "OnboardingInlineCommandTerminal": {},
         "OnboardingSkipConfirmationDialog": {
           "9f47f345a4": "不会花很长时间的！",
           "e4726b2d50": "跳过入门引导？"
@@ -11277,9 +11162,6 @@
           "gitBash": "git bash",
           "gitBashDescription": "使用 Git for Windows 的 bash.exe 进行 Unix 风格的 shell 工作流",
           "gitBashUnavailable": "已选择，但此电脑未检测到 Git Bash",
-          "wsl": "WSL",
-          "wslDescription": "在 Windows Subsystem for Linux 的默认环境中启动新的终端面板",
-          "wslUnavailable": "已选择，但此电脑未检测到 WSL",
           "rightClickPaste": "右键单击时粘贴",
           "rightClickPasteDescription": "右键单击会粘贴剪贴板内容，Ctrl+右键单击会打开上下文菜单",
           "rightClickMenu": "打开上下文菜单",
@@ -11287,10 +11169,6 @@
           "loading": "正在加载终端设置...",
           "defaultShell": "默认 Shell",
           "defaultShellDescription": "选择 Orca 在新的 Windows 终端面板中打开的 shell",
-          "wslDistribution": "WSL 发行版",
-          "wslDistributionDescription": "使用 Windows 默认发行版，或选择一个已安装的特定发行版",
-          "loadingDistros": "正在加载发行版",
-          "windowsDefault": "Windows 默认值",
           "rightClickBehavior": "右键单击行为",
           "rightClickBehaviorDescription": "选择符合你在 Windows 上使用习惯的终端鼠标行为"
         },
@@ -11304,11 +11182,7 @@
             }
           }
         },
-        "FeatureSetupInlineTerminal": {
-          "789b59936e": "按 Enter 运行命令并在询问时确认 npx，你也可以稍后在“设置”中进行设置",
-          "47fc6cc6dc": "技能设置命令",
-          "c767ab7061": "技能设置"
-        }
+        "FeatureSetupInlineTerminal": {}
       },
       "new": {
         "workspace": {
@@ -11639,15 +11513,7 @@
             "title": "技能设置",
             "description": "为你的智能体安装 Orca CLI 和编排技能"
           },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "复制技能命令失败",
-            "1953e90447": "按 Enter 为你的代理安装 Orca CLI 编排技能",
-            "84e9576dac": "技能设置",
-            "43b60ec5c3": "Orca CLI 和编排技能安装终端",
-            "5c3aee22c0": "复制命令",
-            "5eca672aac": "复制技能安装命令",
-            "b8ad063571": "复制技能安装命令"
-          },
+          "CliSkillSetupTerminal": {},
           "feature": {
             "tip": {
               "copy": {
@@ -18708,10 +18574,7 @@
     "rename": {
       "action": "重命名"
     },
-    "selection": {
-      "codexSystemDefaultIncludingWsl": "使用你当前 {{value0}} 的 Codex 登录（包括 WSL）",
-      "systemDefaultIncludingWsl": "{{value0}} · 包括 WSL"
-    },
+    "selection": {},
     "automaticSwitch": {
       "saveFailed": "无法保存自动切换账户设置",
       "title": "自动切换账户"

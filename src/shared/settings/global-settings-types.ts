@@ -146,16 +146,10 @@ export type GlobalSettings = GlobalSettingsBase & {
   terminalDefaultShell?: string
   /** Optional argv passed to the configured Unix shell for ordinary interactive panes. */
   terminalDefaultShellArgs?: string[]
-  /** Pins the WSL distro for terminals/agent scans instead of WSL's current global default. */
-  terminalWindowsWslDistro?: string | null
-  /** Account/auth location; auto follows the global Windows runtime while host/wsl pin it. */
-  localAccountRuntime: 'auto' | 'host' | 'wsl'
-  localAccountWslDistro?: string | null
+  /** Account/auth location; auto follows the global Windows runtime while host pins it. */
+  localAccountRuntime: 'auto' | 'host'
   /** One-shot guard for migrating the legacy host default to auto. */
   localAccountRuntimeDefaultedToAutoForAllUsers?: boolean
-  /** Independent from the terminal shell so users can inspect Windows vs WSL agent PATH state without changing it. */
-  localAgentRuntime?: 'host' | 'wsl'
-  localAgentWslDistro?: string | null
   /** Why: global is only the default policy; project-level runtime preference wins. */
   localWindowsRuntimeDefault: GlobalWindowsRuntimeDefault
   /** 'auto' resolves to PowerShell 7+ when present, else falls back to inbox Windows PowerShell. */

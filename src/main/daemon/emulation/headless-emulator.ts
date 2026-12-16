@@ -51,7 +51,6 @@ export type HeadlessEmulatorOptions = Pick<ITerminalOptions, 'windowsPty'> & {
   onQueryReply?: (reply: string) => void
   pathFlavor?: 'posix' | 'win32'
   remotePosixFileUriAuthority?: boolean
-  wslDistro?: string
   uncHost?: string | null
 }
 
@@ -89,7 +88,6 @@ export class HeadlessEmulator {
     this.oscText = new TerminalOscCwdTitleScanner({
       pathFlavor: this.pathFlavor,
       remotePosixAuthority: this.remotePosixFileUriAuthority,
-      wslDistro: opts.wslDistro,
       uncHost: opts.uncHost
     })
     this.terminal = new Terminal({

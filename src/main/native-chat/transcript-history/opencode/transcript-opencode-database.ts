@@ -28,9 +28,6 @@ export async function discoverOpenCodeTranscriptDatabase(
   timer.unref?.()
   const boundedSignal = signal ? AbortSignal.any([signal, deadline.signal]) : deadline.signal
   const refusals: Error[] = []
-  const onRefusal = (_path: string, error: Error): void => {
-    refusals.push(error)
-  }
   const probed = new Set<string>()
   async function findSession(paths: readonly string[]): Promise<string | null> {
     for (const dbPath of [...new Set(paths)].sort(compareOpenCodeClaimPriority)) {
@@ -93,7 +90,7 @@ export async function discoverOpenCodeTranscriptDatabase(
       return null
     }
     const primary = await waitForPromiseWithSignal(
-      listOpenCodeDatabases(onRefusal, undefined, boundedSignal),
+      listOpenCodeDatabases(undefined, boundedSignal),
       boundedSignal
     )
     const native = await findSession(primary)

@@ -1,4 +1,3 @@
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { readEffectiveLocalGitConfigSignature } from './effective-git-config-signature'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
@@ -17,8 +16,6 @@ type CachedRemoteVerbose = {
 }
 
 export type RemoteVerboseReadOptions = {
-  wslDistro?: string
-  hostGit?: true
   admissionTier?: GitAdmissionTier
   timeoutMs?: number
   signal?: AbortSignal
@@ -34,12 +31,8 @@ export function _resetRemoteVerboseCache(): void {
   remoteVerboseInFlight.clear()
 }
 
-function remoteVerboseCacheKey(
-  repoPath: string,
-  effectiveWslDistro: string | undefined,
-  hostGit: boolean
-): string {
-  return `local:${effectiveWslDistro ?? 'host'}\0${hostGit ? 'hostGit' : 'auto'}\0${repoPath}`
+function remoteVerboseCacheKey(repoPath: string): string {
+  return `local:\0${repoPath}`
 }
 
 function pruneRemoteVerboseCache(now: number): void {
@@ -59,29 +52,20 @@ function pruneRemoteVerboseCache(now: number): void {
 
 /**
  * Reads `git remote -v` with config-signature caching (5m TTL) and in-flight coalescing across callers.
- * Unsigned runtimes (WSL/UNC/hostGit) share in-flight reads only and never cache stale results.
  */
 export async function readCachedRemoteVerbose(
   repoPath: string,
   options: RemoteVerboseReadOptions = {}
 ): Promise<string> {
   options.signal?.throwIfAborted()
-  const effectiveWslDistro = options.hostGit
-    ? undefined
-    : (wslDistroForCommand(repoPath) ?? options.wslDistro ?? undefined)
-  const hostGit = options.hostGit === true
   const configContext = {
     repoPath,
-    connectionId: null,
-    ...(effectiveWslDistro ? { wslDistro: effectiveWslDistro } : {})
+    connectionId: null
   }
-  const cacheKey = remoteVerboseCacheKey(repoPath, effectiveWslDistro, hostGit)
+  const cacheKey = remoteVerboseCacheKey(repoPath)
   const now = Date.now()
   pruneRemoteVerboseCache(now)
-  const configSignatureBefore =
-    effectiveWslDistro || hostGit
-      ? undefined
-      : await readEffectiveLocalGitConfigSignature(configContext)
+  const configSignatureBefore = await readEffectiveLocalGitConfigSignature(configContext)
   options.signal?.throwIfAborted()
   const cached = remoteVerboseCache.get(cacheKey)
   if (cached && cached.expiresAt > now) {
@@ -92,7 +76,7 @@ export async function readCachedRemoteVerbose(
   }
 
   // When a local repo already has a fresh config-signed empty remote listing, skip spawning `remote -v`.
-  if (!effectiveWslDistro && !hostGit && !options.signal) {
+  if (!options.signal) {
     const knownEmpty = await isRemoteListingKnownEmpty(
       repoPath,
       null,
@@ -107,19 +91,13 @@ export async function readCachedRemoteVerbose(
   const runRead = async (): Promise<string> => {
     const { stdout } = await withRepositoryGitCause(
       repoPath,
-      {
-        ...(effectiveWslDistro ? { wslDistro: effectiveWslDistro } : {}),
-        ...(hostGit ? { hostGit: true as const } : {}),
-        ...(options.admissionTier ? { admissionTier: options.admissionTier } : {})
-      },
+      options.admissionTier ? { admissionTier: options.admissionTier } : {},
       { family: options.causeFamily ?? 'refs', reason: 'remote-probe', cache: 'miss' },
       () =>
         gitExecFileAsync(['remote', '-v'], {
           cwd: repoPath,
           timeout: effectiveTimeoutMs,
           ...(options.signal ? { signal: options.signal } : {}),
-          ...(effectiveWslDistro ? { wslDistro: effectiveWslDistro } : {}),
-          ...(hostGit ? { hostGit: true as const } : {}),
           ...(options.admissionTier ? { admissionTier: options.admissionTier } : {})
         })
     )

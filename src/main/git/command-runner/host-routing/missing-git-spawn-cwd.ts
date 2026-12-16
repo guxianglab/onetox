@@ -7,12 +7,11 @@ const MAX_KNOWN_MISSING_CWDS = 256
 // Remember missing folders in memory to avoid a failing Git spawn on every sweep.
 const knownMissingCwds = new Set<string>()
 
-type GitCwdOptions = { cwd?: string; wslDistro?: string; signal?: AbortSignal }
+type GitCwdOptions = { cwd?: string; signal?: AbortSignal }
 
 // Cache native absence only; unreachable WSL/UNC paths do not prove deletion.
-function recordableCwd({ cwd, wslDistro }: GitCwdOptions): string | null {
-  const routesThroughWsl = process.platform === 'win32' && Boolean(wslDistro)
-  return cwd && !routesThroughWsl && !/^[\\/]{2}/.test(cwd) ? cwd : null
+function recordableCwd({ cwd }: GitCwdOptions): string | null {
+  return cwd && !/^[\\/]{2}/.test(cwd) ? cwd : null
 }
 
 // Match spawn chdir semantics: stat follows symlinked roots.

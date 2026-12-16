@@ -9,7 +9,6 @@ import { resolveNativeChatTranscriptAgent } from '../../shared/native-chat/nativ
 import { errorMessage } from '../../shared/errors/error-message'
 import { resolveSessionFilePath, type ResolveSessionFileOptions } from './session-file-resolver'
 import { openTranscriptReadStream } from './transcript-filesystem/wsl-transcript-fs-access'
-import { wslTranscriptFsRefusal } from './transcript-filesystem/wsl-transcript-fs-error'
 import { nativeChatLineDecoderForAgent } from './transcript-decoding/transcript-line-decoder-for-agent'
 import { decodeTranscriptStream } from './transcript-streaming/transcript-stream-lines'
 import {
@@ -48,14 +47,8 @@ export async function readNativeChatTranscript(
       agent === 'zcode' ? 'zcode' : undefined
     )
   }
-  let filePath: string | null
-  try {
-    const opts = { ...options, includeCompressedCodex: options.includeCompressedCodex ?? true }
-    filePath = options.filePath ?? (await resolveSessionFilePath(agent, sessionId, opts))
-  } catch (err) {
-    // Gate refusal is unavailable, never evidence that the transcript is missing.
-    return { error: wslTranscriptFsRefusal(err).message }
-  }
+  const opts = { ...options, includeCompressedCodex: options.includeCompressedCodex ?? true }
+  const filePath = options.filePath ?? (await resolveSessionFilePath(agent, sessionId, opts))
   if (!filePath) {
     return { error: `No transcript found for ${agent} session ${sessionId}`, notFound: true }
   }

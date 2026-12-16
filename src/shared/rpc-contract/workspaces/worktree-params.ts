@@ -177,9 +177,7 @@ export const WorktreeResolvePrBase = lazyZodSchema(() =>
       .pipe(z.number().int().positive('Missing PR number')),
     headRefName: OptionalString,
     baseRefName: OptionalString,
-    isCrossRepository: OptionalBoolean,
-    /** The user creating or launching from the PR; older hosts drop it. */
-    wakeWslDistro: OptionalBoolean
+    isCrossRepository: OptionalBoolean
   })
 )
 
@@ -195,8 +193,6 @@ export const WorktreeResolveMrBase = lazyZodSchema(() =>
       .pipe(z.number().int().positive('Missing MR number')),
     sourceBranch: OptionalString,
     targetBranch: OptionalString,
-    isCrossRepository: OptionalBoolean,
-    /** The user creating from the MR; older hosts drop it. */
-    wakeWslDistro: OptionalBoolean
+    isCrossRepository: OptionalBoolean
   })
 )

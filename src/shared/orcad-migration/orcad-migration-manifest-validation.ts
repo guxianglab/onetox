@@ -5,10 +5,6 @@ import type {
   OrcadMigrationManifest,
   OrcadMigrationManifestSource
 } from './orcad-migration-manifest'
-import {
-  assertLocalWslScopeMatchesPayload,
-  parseLocalWslSource
-} from './orcad-migration-wsl-source-validation'
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { Repo } from '../repository/repo-types'
 import {
@@ -69,7 +65,6 @@ export function parseOrcadMigrationManifest(value: unknown): OrcadMigrationManif
   if (bytes > MAX_ORCAD_MIGRATION_MANIFEST_BYTES) {
     throw new Error('orcad_migration_manifest_too_large')
   }
-  assertLocalWslScopeMatchesPayload(manifest)
   return manifest
 }
 
@@ -150,9 +145,6 @@ export function parseOrcadMigrationCatalogPayload(value: unknown): OrcadMigratio
 function parseSource(value: unknown): OrcadMigrationManifestSource {
   if (!isRecord(value)) {
     throw new Error('orcad_migration_manifest_source_invalid')
-  }
-  if (value.kind === 'local-wsl') {
-    return parseLocalWslSource(value)
   }
   // An explicit 'ssh-relay' is refused too: SSH has exactly one encoding, so one digest.
   if (value.kind !== undefined) {

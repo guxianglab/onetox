@@ -10,7 +10,6 @@ import {
 } from '../../../../shared/worktree/host-qualified-identity'
 import type { TaskFolderMemberCheckout } from '../../../../shared/project/task-folder/task-folder-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { deleteBranchAfterWorktreeRemoval } from '../../../git/worktrees/removal/worktree-branch-removal'
 import { getGitCurrentBranchName } from '../../../../shared/git/refs/git-current-branch'
 import {
@@ -219,10 +218,7 @@ export async function cleanupCompanionMembersForWorktree(args: {
             : ['worktree', 'remove', '--', member.checkoutPath]
           await runTaskFolderGit(member.sourcePath, removeArgs)
         } else if (await pathExists(member.sourcePath)) {
-          const wslDistro = parseWslUncPath(member.sourcePath)?.distro
-          const companionGitOptions = wslDistro ? { wslDistro } : {}
           await removeMissingWorktreeRegistration(member.sourcePath, member.checkoutPath, {
-            ...companionGitOptions,
             force: args.force,
             beforeDisposeStaged: async (stagedDir) => {
               await preserveStagedWorktreeDetachedHead(
@@ -230,7 +226,7 @@ export async function cleanupCompanionMembersForWorktree(args: {
                 member.sourcePath,
                 member.checkoutPath,
                 { branch: member.branch ?? '', head: '' },
-                companionGitOptions
+                {}
               )
             }
           })
@@ -243,14 +239,12 @@ export async function cleanupCompanionMembersForWorktree(args: {
           member.branchCreatedByOrca === true &&
           checkedOutBranch === member.branch
         ) {
-          const wslDistro = parseWslUncPath(member.sourcePath)?.distro
           const controller = new AbortController()
           const timer = setTimeout(() => controller.abort(), COMPANION_BRANCH_DELETE_TIMEOUT_MS)
           try {
             await deleteBranchAfterWorktreeRemoval(member.sourcePath, member.branch, '', {
               forceBranchDelete: args.forceBranchDelete === true,
-              signal: controller.signal,
-              ...(wslDistro ? { wslDistro } : {})
+              signal: controller.signal
             }).catch(() => undefined)
           } finally {
             clearTimeout(timer)

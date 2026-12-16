@@ -39,7 +39,6 @@ export function inheritedLocalObjectStore(
 export function createLocalGitObjectQuarantine(
   repoPath: string,
   options: {
-    wslDistro?: string
     signal?: AbortSignal
     admissionTier?: GitAdmissionTier
     spawnOnWorkerThread?: boolean

@@ -31,14 +31,7 @@ export abstract class OrcaRuntimeWithReadKittyFile extends RuntimeWorkspaceSelec
     const workspacePath = isFloatingWorkspaceId(pty.worktreeId)
       ? null
       : (await this.resolveWorkspaceSelector(`id:${physicalWorkspaceOf(pty.worktreeId)}`)).path
-    const result = await readTerminalKittyFile(
-      request,
-      {
-        workspacePath,
-        wslDistro: this.wslDistroByPtyId.get(ptyId) ?? pty.wslDistro
-      },
-      signal
-    )
+    const result = await readTerminalKittyFile(request, { workspacePath }, signal)
     if (
       this.resolveLiveLeafForHandle(handle)?.ptyId !== ptyId ||
       !pty.connected ||

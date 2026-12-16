@@ -48,7 +48,6 @@ export function registerGitRemoteBranchMutationHandlers(
             args.pushTarget,
             store,
             undefined,
-            gitOptions,
             ipcGitWorktreeTarget(args)
           )
         : undefined
@@ -90,7 +89,6 @@ export function registerGitRemoteBranchMutationHandlers(
             args.pushTarget,
             store,
             undefined,
-            gitOptions,
             ipcGitWorktreeTarget(args)
           )
         : undefined
@@ -131,7 +129,6 @@ export function registerGitRemoteBranchMutationHandlers(
             args.pushTarget,
             store,
             undefined,
-            gitOptions,
             ipcGitWorktreeTarget(args)
           )
         : undefined

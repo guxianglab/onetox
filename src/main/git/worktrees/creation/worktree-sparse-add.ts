@@ -72,8 +72,7 @@ export async function addSparseWorktree(
         await removeWorktree(repoPath, worktreePath, true, {
           deleteBranch: !options.checkoutExistingBranch,
           // Roll back only the new branch, which has no user commits.
-          forceBranchDelete: !options.checkoutExistingBranch,
-          ...(options.wslDistro ? { wslDistro: options.wslDistro } : {})
+          forceBranchDelete: !options.checkoutExistingBranch
         })
       } catch {
         wrapped.cleanupFailed = true

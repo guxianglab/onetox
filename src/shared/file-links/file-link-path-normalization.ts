@@ -2,7 +2,6 @@ import {
   isWindowsAbsolutePathLike,
   msysDrivePathToWindows
 } from '../file-access/cross-platform-path'
-import { isWslUncPath } from '../file-access/wsl-paths'
 
 export type NormalizedAbsolutePath = {
   normalized: string
@@ -170,21 +169,17 @@ export function joinAbsolutePath(basePath: string, relativePath: string): string
   return joinNormalizedAbsolutePath(normalizedBase, relativePath)
 }
 
-/** True for POSIX roots and WSL UNC roots (Linux guest filesystems where `:` is a legal filename character). */
+/** True for POSIX roots (`:` is a legal filename character there). */
 export function isPosixPathRoot(normalizedBase: NormalizedAbsolutePath): boolean {
-  return (
-    normalizedBase.rootKind === 'posix' ||
-    (normalizedBase.rootKind === 'unc' && isWslUncPath(normalizedBase.normalized))
-  )
+  return normalizedBase.rootKind === 'posix'
 }
 
-/** Convert a Git Bash/MSYS `/c/...` cwd to `C:\...` only when the workspace proves a non-WSL Windows host. */
+/** Convert a Git Bash/MSYS `/c/...` cwd to `C:\...` only when the workspace proves a Windows host. */
 export function normalizeWindowsHostMsysCwd(cwd: string, worktreePath?: string | null): string {
   if (
     cwd.charCodeAt(0) === 47 &&
     worktreePath &&
     isWindowsAbsolutePathLike(worktreePath) &&
-    !isWslUncPath(worktreePath) &&
     /^\/[A-Za-z](?:\/|$)/.test(cwd)
   ) {
     return msysDrivePathToWindows(cwd)

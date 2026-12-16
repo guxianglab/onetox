@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
-import { getWslCallerDistro } from '../hosts/wsl-caller-distro'
 import { resolveCallerFilePath } from './caller-file-path'
 import { decodeInputText, readStdin } from './flag-or-stdin-payload'
 import { getRequiredStringFlag, getRequiredStringFlagAllowingEmpty } from './flags'
@@ -68,11 +67,7 @@ export async function readTextOrFileFlag(
 
 async function readBodyFile(path: string, cwd: string): Promise<string> {
   if (path !== '-') {
-    const isWslLinuxPath = Boolean(
-      getWslCallerDistro(cwd) && path.startsWith('/') && !path.startsWith('//')
-    )
-    // Native absolute paths stay verbatim as before; WSL Linux paths are normalized while translating.
-    const resolved = !isWslLinuxPath && isAbsolute(path) ? path : resolveCallerFilePath(path, cwd)
+    const resolved = isAbsolute(path) ? path : resolveCallerFilePath(path, cwd)
     const bytes = await readFile(resolved).catch((error: unknown) => {
       const reason = error instanceof Error && 'code' in error ? String(error.code) : String(error)
       throw new RuntimeClientError('invalid_argument', `Could not read ${resolved}: ${reason}`)

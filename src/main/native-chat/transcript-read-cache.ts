@@ -8,11 +8,6 @@ import {
 import { resolveSessionFilePath } from './session-file-resolver'
 import { readNativeChatTranscript, type ReadTranscriptResult } from './transcript-reader'
 import { wslGatedStat } from './transcript-filesystem/wsl-transcript-fs-access'
-import {
-  isWslTranscriptFsRefusalMessage,
-  WslTranscriptFsError,
-  wslTranscriptFsRefusal
-} from './transcript-filesystem/wsl-transcript-fs-error'
 import { isZstdTranscriptPath } from './transcript-streaming/transcript-zstd-decompression'
 
 // Share one unwindowed parse per resolved path across desktop and paired clients.
@@ -63,11 +58,7 @@ async function fileStat(filePath: string): Promise<{ mtimeMs: number; bytes: num
   try {
     const stats = await wslGatedStat(filePath, 'exact')
     return { mtimeMs: stats.mtimeMs, bytes: stats.size }
-  } catch (err) {
-    // Preserve gate refusal; falling through would spend another deadline on a full read.
-    if (err instanceof WslTranscriptFsError) {
-      throw err
-    }
+  } catch {
     return { mtimeMs: Number.NaN, bytes: 0 }
   }
 }
@@ -87,37 +78,16 @@ export async function readNativeChatTranscriptCached(
     )
   }
   const epoch = cacheEpoch
-  let filePath: string | null
-  try {
-    filePath = await resolveSessionFilePath(agent, sessionId, {
-      transcriptPath,
-      includeCompressedCodex: true
-    })
-  } catch (err) {
-    // Unavailability is neither cached nor marked missing; the next call must resolve again.
-    return { error: wslTranscriptFsRefusal(err).message }
-  }
+  const opts = { transcriptPath, includeCompressedCodex: true }
+  const filePath = await resolveSessionFilePath(agent, sessionId, opts)
   if (!filePath) {
     // First flush may not have happened; never cache a missing transcript.
     return { error: `No transcript found for ${agent} session ${sessionId}`, notFound: true }
   }
 
   const key = cacheKey(agent, filePath)
-  let cached = epoch === cacheEpoch ? cache.get(key) : undefined
-  let mtimeMs: number
-  let bytes: number
-  try {
-    ;({ mtimeMs, bytes } = await fileStat(filePath))
-  } catch (err) {
-    // Failed stat cannot prove the cached parse stale; keep complete content visible through a distro stall.
-    cached = epoch === cacheEpoch ? (cache.get(key) ?? cached) : undefined
-    if (cached) {
-      setCached(key, cached)
-      return cached.result
-    }
-    return { error: wslTranscriptFsRefusal(err).message }
-  }
-  cached = epoch === cacheEpoch ? cache.get(key) : undefined
+  const { mtimeMs, bytes } = await fileStat(filePath)
+  const cached = epoch === cacheEpoch ? cache.get(key) : undefined
   if (cached && Number.isFinite(mtimeMs) && cached.mtimeMs === mtimeMs && cached.bytes === bytes) {
     setCached(key, cached)
     return cached.result
@@ -154,9 +124,7 @@ export async function readNativeChatTranscriptCached(
 }
 
 function isRetryableReadError(result: ReadTranscriptResult): boolean {
-  return (
-    'error' in result && (result.notFound === true || isWslTranscriptFsRefusalMessage(result.error))
-  )
+  return 'error' in result && result.notFound === true
 }
 
 export function clearNativeChatTranscriptCache(): void {

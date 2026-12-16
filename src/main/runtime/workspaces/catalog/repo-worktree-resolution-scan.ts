@@ -19,13 +19,11 @@ export type RuntimeWorktreeScanResult =
  */
 export async function scanLocalRepoWorktreesForResolution(
   repoPath: string,
-  options: LocalProjectWorktreeGitOptions
+  _options: LocalProjectWorktreeGitOptions = {}
 ): Promise<RuntimeWorktreeScanResult> {
   try {
     // Equivalent requests from other registrations of this path join one Git process.
-    const worktrees = options.wslDistro
-      ? await listRegisteredWorktreeCatalog(repoPath, options)
-      : await listRegisteredWorktreeCatalog(repoPath)
+    const worktrees = await listRegisteredWorktreeCatalog(repoPath)
     return worktrees.length > 0
       ? { ok: true, worktrees }
       : { ok: false, worktrees: [], trueEmpty: true }

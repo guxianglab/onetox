@@ -1,7 +1,7 @@
 import { existsSync, statSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { release } from 'node:os'
-import { uncRouteKey } from '../../../shared/file-access/wsl-paths'
+import { uncRouteKey } from '../../../shared/file-access/unc-paths'
 import { PrioritySemaphore } from '../../../shared/concurrency/priority-semaphore'
 
 const pendingWorkingDirectoryValidations = new Map<string, Promise<void>>()

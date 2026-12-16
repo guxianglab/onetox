@@ -63,11 +63,11 @@ describe('a Windows-host resume quotes for the shell its pane spawns', () => {
     }).shell
   }
 
-  it('matches the spawn of a restored wsl.exe tab', () => {
+  it('matches the spawn of a restored tab whose saved shell names wsl.exe', () => {
     for (const setting of settings) {
       const spawned = resolveLocalWindowsTerminalRuntimeOptions({
         requestedShellOverride: 'wsl.exe',
-        settings: { terminalWindowsShell: setting, terminalWindowsWslDistro: null },
+        settings: { terminalWindowsShell: setting },
         projectRuntime: WINDOWS_HOST
       }).shellOverride
       expect(spawned).not.toBe('wsl.exe')
@@ -80,7 +80,6 @@ describe('a Windows-host resume quotes for the shell its pane spawns', () => {
       const created = resolveLocalWindowsTerminalShellOverrideForTab({
         explicitShellOverride: undefined,
         defaultWindowsShell: setting,
-        isWslWorktree: false,
         projectRuntime: WINDOWS_HOST
       })
       expect(resolveWindowsShellStartupFamily(created)).toBe(resumeShell(undefined, setting))

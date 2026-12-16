@@ -3,7 +3,7 @@ import { lstat, stat, readFile, realpath } from 'node:fs/promises'
 import { removeHostTree, removeUnregisteredHostCheckout } from '../../filesystem/host-tree-removal'
 import type { WorktreeProofAccess } from './worktree-orphan-gitdir-proof'
 
-export type LocalWorktreeFilesystemOptions = { wslDistro?: string }
+export type LocalWorktreeFilesystemOptions = {}
 
 export type CheckoutMarkerState =
   | { kind: 'absent' }

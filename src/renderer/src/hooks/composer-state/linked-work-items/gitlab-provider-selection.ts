@@ -123,7 +123,6 @@ export function useGitLabProviderSelection(input: GitLabProviderSelectionInput) 
           ? window.api.worktrees.resolveMrBase({
               repoId: runRepo.id,
               mrIid: item.number,
-              wakeWslDistro: true,
               ...(item.branchName ? { sourceBranch: item.branchName } : {}),
               ...(item.baseRefName ? { targetBranch: item.baseRefName } : {}),
               ...(item.isCrossRepository !== undefined
@@ -139,7 +138,6 @@ export function useGitLabProviderSelection(input: GitLabProviderSelectionInput) 
               {
                 repo: runRepo.id,
                 mrIid: item.number,
-                wakeWslDistro: true,
                 ...(item.branchName ? { sourceBranch: item.branchName } : {}),
                 ...(item.baseRefName ? { targetBranch: item.baseRefName } : {}),
                 ...(item.isCrossRepository !== undefined

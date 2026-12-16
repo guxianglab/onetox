@@ -16,10 +16,10 @@ export async function isTaskRepositoryIneligible(
   }
   try {
     // Config-signed complete `remote -v` output covers upstream and extra remotes while avoiding repeated spawns.
-    const stdout = await readCachedRemoteVerbose(repoPath, {
-      ...(localGitOptions.wslDistro ? { wslDistro: localGitOptions.wslDistro } : {}),
-      ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {})
-    })
+    const stdout = await readCachedRemoteVerbose(
+      repoPath,
+      localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {}
+    )
     const remotes = parseGitRemoteVerboseOutput(stdout)
     if (remotes.length === 0) {
       return false

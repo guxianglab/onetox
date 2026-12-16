@@ -7,11 +7,10 @@ export abstract class OrcaRuntimeWithPreparePtyExecutionContext extends OrcaRunt
 
   preparePtyExecutionContext(
     ptyId: string,
-    wslDistro: string | null,
     options: { resetIncarnation?: boolean; preserveExisting?: boolean } = {}
   ): boolean {
     const pty = this.ptysById.get(ptyId)
-    const hadExistingContext = this.wslDistroByPtyId.has(ptyId) || pty !== undefined
+    const hadExistingContext = pty !== undefined
     if (options.preserveExisting && hadExistingContext) {
       // Why: attach-time settings are only a fallback; a live PTY's recorded
       // execution namespace remains authoritative until its provider replies.
@@ -25,25 +24,8 @@ export abstract class OrcaRuntimeWithPreparePtyExecutionContext extends OrcaRunt
       this.osc7ScanTailByPtyId.delete(ptyId)
       this.terminalCwdByPtyId.delete(ptyId)
       this.terminalFileUriHostnameByPtyId.delete(ptyId)
-      this.wslDistroByPtyId.delete(ptyId)
     }
-
-    const previous = this.wslDistroByPtyId.get(ptyId) ?? null
-    if (wslDistro) {
-      this.wslDistroByPtyId.set(ptyId, wslDistro)
-    } else {
-      this.wslDistroByPtyId.delete(ptyId)
-    }
-    if (pty) {
-      this.terminalIdentity.setPtyWslDistro(pty, wslDistro)
-    }
-    if (!options.resetIncarnation && previous !== wslDistro && this.headlessTerminals.has(ptyId)) {
-      // Why: bytes parsed with two distro namespaces would leave an internally
-      // inconsistent CWD; rebuild from the provider's authoritative snapshot.
-      this.terminalCwdByPtyId.delete(ptyId)
-      this.replaceHeadlessTerminalAfterExecutionContextChange(ptyId)
-    }
-    return options.resetIncarnation === true || !hadExistingContext || previous !== wslDistro
+    return options.resetIncarnation === true || !hadExistingContext
   }
 
   /** Arm Command Code from the spawn command; chunks arriving earlier fall back to banner detection. */

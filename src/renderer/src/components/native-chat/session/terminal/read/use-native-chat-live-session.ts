@@ -26,7 +26,6 @@ import { useNativeChatHookStatus } from '../../status/use-native-chat-hook-statu
 import { useNativeChatAssembledMessages } from '../assembly/use-native-chat-assembled-messages'
 import { createNativeChatReadRetryTimer } from './native-chat-read-retry-timer'
 import { openNativeChatTranscriptStream } from './native-chat-stream-teardown'
-import { takeNativeChatOpenWake } from '../../../pane/routing/native-chat-open-wake'
 import {
   EMPTY_NATIVE_CHAT_MESSAGES as EMPTY_MESSAGES,
   formatNativeChatSourceKey,
@@ -70,13 +69,11 @@ export function useNativeChatLiveSession(
   const [hookState, hookStateStartedAt, hookHasWorkingSubagents] = useNativeChatHookStatus(paneKey)
 
   const latestEnabled = useRef(enabled)
-  const latestPaneKey = useRef(paneKey)
   const latestBaseMessages = useRef(EMPTY_MESSAGES)
   useLayoutEffect(() => {
     latestEnabled.current = enabled
-    latestPaneKey.current = paneKey
     latestBaseMessages.current = read.phase === 'ready' ? read.messages : EMPTY_MESSAGES
-  }, [enabled, paneKey, read])
+  }, [enabled, read])
   const latestSessionId = useRef<string | null>(sessionId)
   latestSessionId.current = sessionId
   // Owner flips can retain sessionId; transport identity must also fence stale pagination.
@@ -118,7 +115,6 @@ export function useNativeChatLiveSession(
     const retryTimer = createNativeChatReadRetryTimer()
     const retryStartedAt = Date.now()
     const activeSessionId = sessionId
-    const wake = { wakeWslDistro: takeNativeChatOpenWake(latestPaneKey.current, sourceKey) }
 
     // Seed independently for silent streams, but never overwrite an authoritative frame.
     function loadSession(attempt: number): void {
@@ -126,7 +122,7 @@ export function useNativeChatLiveSession(
         return
       }
       void transport
-        .readSession(agent, activeSessionId, limitRef.current, transcriptPath ?? undefined, wake)
+        .readSession(agent, activeSessionId, limitRef.current, transcriptPath ?? undefined)
         .then((result) => {
           if (cancelled || !latestEnabled.current || frameArrived) {
             return
@@ -165,8 +161,7 @@ export function useNativeChatLiveSession(
         agent,
         sessionId,
         transcriptPath: transcriptPath ?? undefined,
-        limit: limitRef.current,
-        wakeWslDistro: wake.wakeWslDistro
+        limit: limitRef.current
       },
       (frame) => {
         if (cancelled || !latestEnabled.current) {

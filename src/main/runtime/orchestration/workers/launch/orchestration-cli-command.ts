@@ -1,9 +1,6 @@
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
-import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
-import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
 import {
   getAppEnvironment,
   hasAppEnvironment
@@ -23,17 +20,14 @@ export function runtimeOrchestrationCliCommand(): OrchestrationCliCommand | unde
   return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? 'orca-dev' : undefined
 }
 
-/** What a local, non-WSL terminal is told to run; a structured session is always one. */
+/** What a local terminal is told to run; a structured session is always one. */
 export function localOrchestrationCliCommand(): OrchestrationCliCommand {
   return runtimeOrchestrationCliCommand() ?? 'orca'
 }
 
 export function resolveTerminalOrchestrationCliCommand(args: {
   connectionId: string | null
-  isWsl: boolean | null | undefined
   worktreeId: string
-  /** Read only when nothing cheaper decides: it searches the project catalog. */
-  getProjectRuntime?: () => ProjectExecutionRuntimeResolution | undefined
   runtimeCliCommand?: OrchestrationCliCommand
 }): OrchestrationCliCommand {
   if (args.connectionId) {
@@ -42,16 +36,7 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   if (args.runtimeCliCommand) {
     return args.runtimeCliCommand
   }
-  if (args.isWsl !== null && args.isWsl !== undefined) {
-    return args.isWsl ? 'orca-ide' : 'orca'
-  }
-  const projectRuntime = args.getProjectRuntime?.()
-  if (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl') {
-    return 'orca-ide'
-  }
-
-  const worktreePath = splitWorktreeIdForFilesystem(args.worktreeId)?.worktreePath
-  return worktreePath && isWslUncPath(worktreePath) ? 'orca-ide' : 'orca'
+  return 'orca'
 }
 
 export type OrchestrationCliTarget = {
@@ -129,9 +114,6 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   source: {
     resolvePtyId: (handle: string) => string | null | undefined
     getPty: (ptyId: string) => RuntimePtyWorktreeRecord | undefined
-    getProjectRuntime: (
-      pty: RuntimePtyWorktreeRecord
-    ) => ProjectExecutionRuntimeResolution | undefined
     orchestrationDb?: OrchestrationDb | null
     getStructuredAgent?: (handle: string) => string | null | undefined
   }
@@ -159,9 +141,7 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   }
   const terminal = {
     connectionId: pty.connectionId,
-    isWsl: pty.isWsl,
-    worktreeId: pty.worktreeId,
-    getProjectRuntime: () => source.getProjectRuntime(pty)
+    worktreeId: pty.worktreeId
   }
   const cliCommand = resolveTerminalOrchestrationCliCommand({
     ...terminal,
@@ -170,7 +150,7 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   const terminalAgent = pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent
   return {
     cliCommand,
-    // Native means this host, not SSH or WSL; dev builds name every pane orca-dev, so WSL is resolved without it.
+    // Native means this host, not SSH; dev builds name every pane orca-dev.
     runsOnNativeWindows:
       process.platform === 'win32' &&
       !pty.connectionId &&

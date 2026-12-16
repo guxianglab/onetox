@@ -1,5 +1,3 @@
-import { parseWslUncPath } from './wsl-paths'
-
 export type UncHostConfirmDecision = 'allow-once' | 'always-allow' | 'cancel'
 
 export type UncHostGlobalSettings = {
@@ -93,20 +91,16 @@ export function normalizeAllowedUncHosts(value: unknown): string[] | undefined {
 
 /**
  * Extract the remote server host from a Windows UNC / WebDAV share path (`\\host\share`,
- * `//host/share`, `\\?\UNC\host\share`, `\\host@SSL\share`), or null for non-UNC and WSL paths.
+ * `//host/share`, `\\?\UNC\host\share`, `\\host@SSL\share`), or null for non-UNC paths.
  */
 export function extractUncShareHost(filePath: string): string | null {
-  if (!filePath || parseWslUncPath(filePath) !== null) {
+  if (!filePath) {
     return null
   }
   const normalized = filePath.replace(/\//g, '\\')
   const deviceUnc = /^\\\\[?.]\\UNC\\([^\\]+)(?:\\|$)/i.exec(normalized)
   if (deviceUnc) {
-    const host = deviceUnc[1]?.trim() ?? ''
-    if (!host || parseWslUncPath(`\\\\${host}\\x`) !== null) {
-      return null
-    }
-    return host
+    return deviceUnc[1]?.trim() || null
   }
   if (/^\\\\[?.]\\/.test(normalized)) {
     return null

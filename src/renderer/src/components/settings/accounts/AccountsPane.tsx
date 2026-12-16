@@ -2,10 +2,7 @@ import { useRef } from 'react'
 import { useAppStore } from '../../../store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import {
-  getAccountsLocationSearchEntries,
-  getAccountsOpencodeSearchEntries
-} from './accounts-search'
+import { getAccountsOpencodeSearchEntries } from './accounts-search'
 import { getAccountsDeepSeekSearchEntries } from './accounts-deepseek-search'
 import { getRemoteAccountsPaneScope } from '../../provider-accounts/provider-account-scope'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
@@ -13,9 +10,8 @@ import { SettingsSectionStack } from '../section-layout/SettingsSectionStack'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { AccountsPaneProps, AccountsPaneSectionModel } from './accounts-pane-types'
-import { EMPTY_WSL_DISTROS, getSelectedAccountRuntime } from './scope/accounts-pane-runtime'
+import { getSelectedAccountRuntime } from './scope/accounts-pane-runtime'
 import { getRuntimeSentenceLabel } from '../../../lib/provider-accounts/account-runtime-label'
-import { renderAccountsLocationSection } from './scope/accounts-pane-location-section'
 import { renderOpenCodeAccountsSection } from './providers/accounts-pane-opencode-section'
 import { DeepSeekAccountsSection } from './providers/accounts-pane-deepseek-section'
 import { ManagedDataAccountsSection } from './providers/ManagedDataAccountsSection'
@@ -31,10 +27,6 @@ export function AccountsPane({
   hostScope,
   nativeAccounts = false,
   onAccountLocationChange,
-  wslSupportedPlatform = false,
-  wslAvailable = false,
-  wslDistros = EMPTY_WSL_DISTROS,
-  wslCapabilitiesLoading = false,
   accountOwnerPlatform = null
 }: AccountsPaneProps): React.JSX.Element {
   const t = useTranslate()
@@ -46,10 +38,6 @@ export function AccountsPane({
   )
   const localAccountRuntime = getSelectedAccountRuntime(
     nativeAccounts ? { ...settings, localAccountRuntime: 'host' } : settings,
-    wslSupportedPlatform,
-    wslAvailable,
-    wslDistros,
-    wslCapabilitiesLoading,
     t
   )
   // Route all account actions to the Settings-selected owner, independent of focused host (#7973).
@@ -88,9 +76,6 @@ export function AccountsPane({
     updateSettingsOrThrow
   })
 
-  const accountRuntimeUnavailable =
-    accountRuntime.runtime === 'wsl' && !wslAvailable && !wslCapabilitiesLoading
-
   const recordOpenCodeSettingEdit = (field: 'cookie' | 'workspaceId' | 'apiKey'): void => {
     if (!recordedOpenCodeSettingEditsRef.current.has(field)) {
       recordedOpenCodeSettingEditsRef.current.add(field)
@@ -106,10 +91,6 @@ export function AccountsPane({
     onAccountLocationChange,
     searchQuery,
     recordFeatureInteraction,
-    wslSupportedPlatform,
-    wslAvailable,
-    wslDistros,
-    wslCapabilitiesLoading,
     localAccountRuntime,
     localAccountRuntimeSentenceLabel,
     isRemoteAccountScope,
@@ -117,7 +98,6 @@ export function AccountsPane({
     remoteAccountScopeNotice,
     accountRuntime,
     accountRuntimeSentenceLabel,
-    accountRuntimeUnavailable,
     accountVisibilityOptions: {
       remoteOwner: isRemoteAccountScope,
       ownerPlatform: accountOwnerPlatform
@@ -125,9 +105,9 @@ export function AccountsPane({
     recordOpenCodeSettingEdit
   }
   const managedDataShown = !searchQuery || /opencode|account/i.test(searchQuery)
-  const matches = (entries: ReturnType<typeof getAccountsLocationSearchEntries>): boolean =>
-    matchesSettingsSearch(searchQuery, entries)
   const automaticSwitchLabel = t('accounts.automaticSwitch.title', 'Switch accounts automatically')
+  const matches = (entries: ReturnType<typeof getAccountsOpencodeSearchEntries>): boolean =>
+    matchesSettingsSearch(searchQuery, entries)
   const visibleSections = [
     automaticSwitching && matchesSettingsSearch(searchQuery, { title: automaticSwitchLabel }) ? (
       <AutomaticAccountSwitchingSetting
@@ -136,11 +116,6 @@ export function AccountsPane({
         switching={automaticSwitching}
       />
     ) : null,
-    wslSupportedPlatform &&
-    !isRemoteAccountScope &&
-    matches(getAccountsLocationSearchEntries())
-      ? renderAccountsLocationSection(model, t)
-      : null,
     managedDataShown ? (
       <ManagedDataAccountsSection
         key={scopeEnvironmentId ?? 'local'}

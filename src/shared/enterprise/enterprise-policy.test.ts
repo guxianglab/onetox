@@ -40,7 +40,6 @@ describe('enterprise edition and feature flags', () => {
       autoUpdater: false,
       upstreamCloud: false,
       aiVault: false,
-      wslHosts: false,
       sshAndRemoteHosts: false,
       mobileClient: false,
       githubIntegration: false,

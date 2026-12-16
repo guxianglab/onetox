@@ -19,15 +19,15 @@ export async function resolveBranchSnapshotIdentity(
   cwd: string,
   git: LocalGitExecOptions
 ): Promise<BranchSnapshotIdentity | null> {
-  let hostRoot = await realpath(resolveWorktreeHostPath(cwd, git) ?? cwd)
-  let commonDir = await resolveGitCommonDirectory(hostRoot, git)
+  let hostRoot = await realpath(resolveWorktreeHostPath(cwd) ?? cwd)
+  let commonDir = await resolveGitCommonDirectory(hostRoot)
   while (!commonDir) {
     const parent = dirname(hostRoot)
     if (parent === hostRoot) {
       return null
     }
     hostRoot = parent
-    commonDir = await resolveGitCommonDirectory(parent, git)
+    commonDir = await resolveGitCommonDirectory(parent)
   }
   const foundCommonDir = commonDir
   const foundRoot = hostRoot

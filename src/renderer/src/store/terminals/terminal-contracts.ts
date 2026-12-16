@@ -10,7 +10,6 @@ export type TerminalCreationExecutionFacts = {
   connectionId: string | null
   platform: NodeJS.Platform
   isRemote: boolean
-  isWsl: boolean
   projectRuntime?: ProjectExecutionRuntimeResolution
 }
 

@@ -1,7 +1,6 @@
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import { deriveGlobalWindowsRuntimeDefaultFromLegacySettings } from '../../../../shared/execution-host/project-runtime-legacy-migration'
 import { normalizeTaskProviderSettings } from '../../../../shared/work-items/task-providers'
 import { normalizeAutoRenameBranchFromWorkDefaultOn } from '../../../../shared/source-control/ai/settings/auto-rename-branch-from-work-settings'
 import { normalizePluginSystemEnabledDefaultOn } from '../../../../shared/plugins/plugin-system-settings'
@@ -165,25 +164,19 @@ export function prepareLoadedProfileSettings(
   ) {
     markNeedsSave()
   }
-  const migratedWindowsRuntimeDefault =
-    parsed.settings?.localWindowsRuntimeDefault === undefined
-      ? deriveGlobalWindowsRuntimeDefaultFromLegacySettings(parsed.settings).defaultRuntime
-      : parsed.settings.localWindowsRuntimeDefault
-  if (
-    parsed.settings?.localWindowsRuntimeDefault === undefined &&
-    migratedWindowsRuntimeDefault.kind === 'wsl'
-  ) {
+  // The runtime default always resolves to the Windows host; a stored WSL spelling is rewritten untouched in value-shape but only after a legacy profile lacked the key.
+  const hadRuntimeDefault = parsed.settings?.localWindowsRuntimeDefault !== undefined
+  const migratedWindowsRuntimeDefault = { kind: 'windows-host' as const }
+  if (!hadRuntimeDefault) {
     markNeedsSave()
   }
-  // Replace the ambiguous legacy host default once so WSL users follow their selected runtime.
+  // Replace the ambiguous legacy host default once; a stored WSL pin falls back to auto (the host).
   const localAccountRuntimeAlreadyMigrated =
     parsed.settings?.localAccountRuntimeDefaultedToAutoForAllUsers === true
   const migratedLocalAccountRuntime: GlobalSettings['localAccountRuntime'] =
-    localAccountRuntimeAlreadyMigrated
-      ? (parsed.settings?.localAccountRuntime ?? defaults.settings.localAccountRuntime)
-      : parsed.settings?.localAccountRuntime === 'wsl'
-        ? 'wsl'
-        : 'auto'
+    localAccountRuntimeAlreadyMigrated && parsed.settings?.localAccountRuntime === 'host'
+      ? 'host'
+      : 'auto'
   if (!localAccountRuntimeAlreadyMigrated) {
     markNeedsSave()
   }

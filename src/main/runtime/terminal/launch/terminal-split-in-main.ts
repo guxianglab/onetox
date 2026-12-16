@@ -42,8 +42,6 @@ export type SplitPaneInMainOptions = Pick<TerminalCreateOptions, 'terminalImageV
   activate?: boolean
   /** The window's own split keeps a pane whose start failed, showing why, as its spawn did. */
   keepPaneOnStartFailure?: boolean
-  /** The user's own act (a CLI or window split); without it a stopped WSL distro holds the start. */
-  wslUserAct?: true
   /** The new terminal's handle, drawn by a caller that must know it before the process starts. */
   preAllocatedHandle?: string
 }
@@ -158,7 +156,6 @@ export abstract class OrcaRuntimeWithSplitPaneInMain extends OrcaRuntimeWithSpli
       command: opts.command,
       commandDelivery: 'provider',
       envToDelete: opts.envToDelete,
-      ...(opts.wslUserAct ? { wslUserAct: true } : {}),
       connectionId,
       worktreeId: source.worktreeId,
       ...teammateTerminalStart(source.worktreeId),
@@ -173,9 +170,7 @@ export abstract class OrcaRuntimeWithSplitPaneInMain extends OrcaRuntimeWithSpli
       afterAdmission: async () => {
         // A teammate's pane splits in their own workspace (`source.worktreeId`) and runs in its Home.
         const workspace = await this.resolveTerminalWorkspaceLaunchScope(
-          `id:${physicalWorkspaceOf(source.worktreeId)}`,
-          undefined,
-          { wslUserAct: opts.wslUserAct === true }
+          `id:${physicalWorkspaceOf(source.worktreeId)}`
         )
         launch.workspace = workspace
         const cwd = opts.cwd ?? (await this.inheritedSplitCwd(source, opts.inheritCwd))
@@ -196,9 +191,6 @@ export abstract class OrcaRuntimeWithSplitPaneInMain extends OrcaRuntimeWithSpli
       throw new Error('terminal_exited')
     }
     this.registerPreAllocatedHandleForPty(result.id, preAllocatedHandle)
-    if (result.wslDistro) {
-      this.preparePtyExecutionContext(result.id, result.wslDistro)
-    }
     this.registerPty(result.id, source.worktreeId, workspace.connectionId)
     const createdPty = this.getOrCreatePtyWorktreeRecord(result.id)
     if (!createdPty) {

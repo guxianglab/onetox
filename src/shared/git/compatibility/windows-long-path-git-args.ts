@@ -1,16 +1,14 @@
-import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { findGitSubcommandIndex, hasLeadingGitConfig } from '../commands/git-command-classification'
 
 const WINDOWS_LONG_PATH_GIT_ARGS = ['-c', 'core.longpaths=true'] as const
 const LONG_PATHS_CONFIG_KEY = /^core\.longpaths(?:=|$)/i
 
-/** Enable core.longpaths per invocation without changing user config (supported since Git 1.9).
- * Use cwd, not configured distro: Windows paths may still use git.exe; only real WSL UNC paths opt out. */
+/** Enable core.longpaths per invocation without changing user config (supported since Git 1.9). */
 export function windowsLongPathGitArgs(
-  cwd: string,
+  _cwd: string,
   platform: NodeJS.Platform = process.platform
 ): string[] {
-  if (platform !== 'win32' || parseWslUncPath(cwd)) {
+  if (platform !== 'win32') {
     return []
   }
   return [...WINDOWS_LONG_PATH_GIT_ARGS]

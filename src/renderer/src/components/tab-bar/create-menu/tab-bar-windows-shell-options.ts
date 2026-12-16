@@ -3,7 +3,6 @@ import { WINDOWS_GIT_BASH_SHELL } from '../../../../../shared/shell/launch/windo
 import { listWindowsTerminalShellChoices } from '../../../../../shared/shell/launch/windows-terminal-shell-choices'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { getProjectRuntimeShellMenuMode } from '../model/use-tab-bar-runtime-model'
 
 export type WindowsShellMenuEntry = {
   label: string
@@ -14,17 +13,13 @@ export function buildWindowsShellMenuEntries(
   {
     showWindowsShellMenu,
     hasShellLauncher,
-    projectRuntimeShellMenuMode,
     defaultWindowsShell,
-    gitBashAvailable,
-    wslAvailable
+    gitBashAvailable
   }: {
     showWindowsShellMenu: boolean
     hasShellLauncher: boolean
-    projectRuntimeShellMenuMode: ReturnType<typeof getProjectRuntimeShellMenuMode>
     defaultWindowsShell: string
     gitBashAvailable: boolean
-    wslAvailable: boolean
   },
   t: Translate = translate
 ): WindowsShellMenuEntry[] | undefined {
@@ -34,10 +29,7 @@ export function buildWindowsShellMenuEntries(
   return windowsShellMenuEntriesFor(
     listWindowsTerminalShellChoices({
       defaultWindowsShell,
-      gitBashAvailable,
-      wslAvailable,
-      includeHostShells: projectRuntimeShellMenuMode !== 'wsl',
-      includeWslShell: projectRuntimeShellMenuMode !== 'host'
+      gitBashAvailable
     }),
     t
   )
@@ -51,8 +43,7 @@ export function windowsShellMenuEntriesFor(
   const labels: Record<BuiltInWindowsTerminalShell, string> = {
     'powershell.exe': t('auto.components.tab.bar.TabBar.2148f65e04', 'PowerShell'),
     'cmd.exe': t('auto.components.tab.bar.TabBar.1a8af49530', 'CMD Prompt'),
-    [WINDOWS_GIT_BASH_SHELL]: t('auto.components.tab.bar.TabBar.efb33546ff', 'Git Bash'),
-    'wsl.exe': t('auto.components.tab.bar.TabBar.d1afac112b', 'WSL')
+    [WINDOWS_GIT_BASH_SHELL]: t('auto.components.tab.bar.TabBar.efb33546ff', 'Git Bash')
   }
   return shells.length === 0 ? undefined : shells.map((shell) => ({ label: labels[shell], shell }))
 }

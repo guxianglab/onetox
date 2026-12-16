@@ -65,7 +65,7 @@ export async function executePtySpawn(
     }
     if (ctx.isDaemonHostSpawn && expectedPtyId) {
       ctx.preparedProvisionalExecutionContext =
-        ctx.deps.runtime?.preparePtyExecutionContext?.(expectedPtyId, ctx.expectedWslDistro, {
+        ctx.deps.runtime?.preparePtyExecutionContext?.(expectedPtyId, {
           resetIncarnation: ctx.ownsNewIncarnation && !stablePaneOwnerCandidate,
           preserveExisting: !ctx.ownsNewIncarnation || Boolean(stablePaneOwnerCandidate)
         }) ?? false
@@ -254,9 +254,7 @@ export async function executePtySpawn(
           ? translatedSnapshotSeq + providerSnapshotLead(ctx.result.providerSequence)
           : undefined)
     }
-    const spawnedWslDistro =
-      ctx.result.wslDistro === undefined ? ctx.expectedWslDistro : ctx.result.wslDistro
-    ctx.deps.runtime?.preparePtyExecutionContext?.(ctx.result.id, spawnedWslDistro)
+    ctx.deps.runtime?.preparePtyExecutionContext?.(ctx.result.id)
     ctx.spawnTiming?.mark('provider_spawn')
   } catch (err) {
     throw failPtySpawnExecute(ctx, err, {

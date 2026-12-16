@@ -33,9 +33,7 @@ type PreparedFolderSetup = Awaited<ReturnType<typeof prepareRuntimeLocalWorktree
  * The workspace already exists, so a setup problem becomes a warning, never a failed create.
  */
 export async function prepareFolderWorktreeSetup(args: {
-  request: Parameters<typeof prepareRuntimeLocalWorktreeSetup>[0]['request'] & {
-    wslUserAct?: true
-  }
+  request: Parameters<typeof prepareRuntimeLocalWorktreeSetup>[0]['request']
   repo: Repo
   worktree: Pick<Worktree, 'id' | 'path' | 'displayName'>
   settings: ReturnType<RuntimeStore['getSettings']>

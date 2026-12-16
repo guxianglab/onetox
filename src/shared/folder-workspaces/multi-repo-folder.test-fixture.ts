@@ -46,11 +46,11 @@ export const multiRepoFolderState = {
   repos: [repo('a'), repo('b')]
 }
 
-/** A local Windows-drive folder spanning two repos, with the global runtime set to WSL. */
-export function multiRepoFolderStore(distro: string) {
+/** A local Windows-drive folder spanning two repos, with the global runtime on the Windows host. */
+export function multiRepoFolderStore() {
   const { repos } = multiRepoFolderState
   return {
-    getSettings: () => ({ localWindowsRuntimeDefault: { kind: 'wsl' as const, distro } }),
+    getSettings: () => ({ localWindowsRuntimeDefault: { kind: 'windows-host' as const } }),
     getProjects: () => [],
     getRepos: () => repos,
     getRepo: (id: string) => repos.find((entry) => entry.id === id),

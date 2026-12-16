@@ -64,8 +64,6 @@ describe('TerminalIdentitySource', () => {
       worktreeId: 'repo::/wt-1',
       connectionId: null,
       runtimeSessionOwned: false,
-      isWsl: null,
-      wslDistro: null,
       launchConfig: null,
       launchToken: null,
       launchIncarnationId: null,

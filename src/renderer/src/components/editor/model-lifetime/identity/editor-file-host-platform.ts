@@ -11,7 +11,6 @@ import {
   type HostAuthority
 } from '../../../../../../shared/execution-host/host-authority'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import { resolveEditorModelOwner } from './editor-model-owner'
 
 type EditorFileHostRef = Pick<
@@ -52,7 +51,7 @@ export function resolveEditorFileHostPlatform(
   const environmentId =
     authority.endpoint.kind === 'environment' ? authority.endpoint.environmentId : null
   if (environmentId) {
-    return resolveServerPlatform(statuses, environmentId, file.filePath)
+    return resolveServerPlatform(statuses, environmentId)
   }
   const local = resolveHostPlatform(state, statuses, {
     host: { kind: 'local', id: 'local' },
@@ -66,14 +65,12 @@ export function resolveEditorFileHostPlatform(
 
 function resolveServerPlatform(
   statuses: RuntimeStatuses,
-  environmentId: string,
-  filePath: string
+  environmentId: string
 ): NodeJS.Platform | null {
   const status = lastVerifiedRuntimeStatus(runtimeHostStatusEntry(statuses, environmentId))
   const hostPlatform = status?.hostPlatform
   if (hostPlatform) {
-    // Why: a WSL UNC path on a Windows server lives inside that distro.
-    return hostPlatform === 'win32' && isWslUncPath(filePath) ? 'linux' : hostPlatform
+    return hostPlatform
   }
   return null
 }

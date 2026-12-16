@@ -61,8 +61,7 @@ export class RuntimeGitSyncCommands {
           target.worktree.path,
           pushTarget,
           undefined,
-          target.repo?.id,
-          localGitOptionsForTarget(target)
+          target.repo?.id
         )
       : undefined
     if (materialized?.remoteCreated) {
@@ -97,7 +96,7 @@ export class RuntimeGitSyncCommands {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
     // inspect is sent by an effect no user asked for: never start a stopped WSL distro. Continue is a user act.
     if (action === 'inspect') {
-      await assertRuntimeReadWslDistroRunning(target, localGitOptionsForTarget(target).wslDistro)
+      await assertRuntimeReadWslDistroRunning(target, null)
     }
     return requireRuntimeGitProvider(target).continueRebase(target.worktree.path, action, request)
   }
@@ -105,7 +104,7 @@ export class RuntimeGitSyncCommands {
   async readRuntimeGitRebaseAutoStash(worktreeSelector: string): Promise<{ autoStash: boolean }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
     // A read no user mutation asked for: never start a stopped WSL distro.
-    await assertRuntimeReadWslDistroRunning(target, localGitOptionsForTarget(target).wslDistro)
+    await assertRuntimeReadWslDistroRunning(target, null)
     return {
       autoStash: await requireRuntimeGitProvider(target).readRebaseAutoStash(target.worktree.path)
     }
@@ -117,7 +116,7 @@ export class RuntimeGitSyncCommands {
   ): Promise<GitUpstreamStatus> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
     // A poll no user asked for: never start a stopped WSL distro (E9).
-    await assertRuntimeReadWslDistroRunning(target, localGitOptionsForTarget(target).wslDistro)
+    await assertRuntimeReadWslDistroRunning(target, null)
     return requireRuntimeGitProvider(target).getUpstreamStatus(target.worktree.path, pushTarget)
   }
 

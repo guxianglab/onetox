@@ -23,13 +23,12 @@ export type PreflightSlice = {
   preflightStatusError: string | null
   preflightStatusHost: PreflightStatusHost | null
 
-  /** `wakeWslDistro`: a click meant to start the focused workspace's stopped WSL distro; focus is not one. */
-  refreshPreflightStatus: (options?: { force?: boolean; wakeWslDistro?: boolean }) => Promise<void>
+  refreshPreflightStatus: (options?: { force?: boolean }) => Promise<void>
   invalidatePreflightStatus: () => void
 }
 
 let nonForcedPreflightRequest: { key: string; promise: Promise<void> } | null = null
-let forcedPreflightRequest: { key: string; promise: Promise<void>; wake: boolean } | null = null
+let forcedPreflightRequest: { key: string; promise: Promise<void> } | null = null
 let latestPreflightRequestId = 0
 
 function getErrorMessage(error: unknown): string {
@@ -38,25 +37,15 @@ function getErrorMessage(error: unknown): string {
 
 function buildPreflightArgs(
   force: boolean,
-  wake: boolean,
   context: LocalPreflightContext
-): (PreflightRuntimeContext & { force?: boolean; wakeWslDistro?: boolean }) | undefined {
-  const wslDistro = context?.wslDistro
-  const wslDefault = context?.wslDefault === true
+): (PreflightRuntimeContext & { force?: boolean }) | undefined {
   const projectRuntime = context?.projectRuntime
-  if (!force && !wslDistro && !wslDefault && !projectRuntime) {
+  if (!force && !projectRuntime) {
     return undefined
   }
-  // Only a focused WSL workspace's own distro may wake; a native workspace wakes nothing.
-  const wslWorkspace =
-    Boolean(wslDistro) ||
-    (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl')
   return {
     ...(force ? { force: true } : {}),
-    ...(wake && wslWorkspace ? { wakeWslDistro: true } : {}),
-    ...(projectRuntime ? { projectRuntime } : {}),
-    ...(wslDistro ? { wslDistro } : {}),
-    ...(wslDefault ? { wslDefault: true } : {})
+    ...(projectRuntime ? { projectRuntime } : {})
   }
 }
 
@@ -84,7 +73,7 @@ export const createPreflightSlice: StateCreator<AppState, [], [], PreflightSlice
 
   refreshPreflightStatus: async (options) => {
     const force = options?.force === true
-    const wake = options?.wakeWslDistro === true
+
     const context = getLocalPreflightContext(get())
     const contextKey = localPreflightContextKey(context)
     if (!force && forcedPreflightRequest?.key === contextKey) {
@@ -93,12 +82,7 @@ export const createPreflightSlice: StateCreator<AppState, [], [], PreflightSlice
     if (!force && nonForcedPreflightRequest?.key === contextKey) {
       return nonForcedPreflightRequest.promise
     }
-    // A background probe in flight may be refused for a stopped distro; a wake must not join it.
-    if (
-      force &&
-      forcedPreflightRequest?.key === contextKey &&
-      (forcedPreflightRequest.wake || !wake)
-    ) {
+    if (force && forcedPreflightRequest?.key === contextKey) {
       return forcedPreflightRequest.promise
     }
 
@@ -108,7 +92,7 @@ export const createPreflightSlice: StateCreator<AppState, [], [], PreflightSlice
     const workspaceTarget = getActiveWorkspaceOwnerTarget(get())
     const runtimeTarget = workspaceTarget ?? defaultScopeHost(get().settings)
     const statusHost = { target: runtimeTarget, followsWorkspace: workspaceTarget !== null }
-    const preflightArgs = buildPreflightArgs(force, wake, context)
+    const preflightArgs = buildPreflightArgs(force, context)
     // A background re-ask keeps the shown answer; only a Re-check or a new context shows checking.
     const revalidating =
       !force && !contextChanged && get().preflightStatus !== null && !get().preflightStatusError
@@ -165,7 +149,7 @@ export const createPreflightSlice: StateCreator<AppState, [], [], PreflightSlice
     if (!force) {
       nonForcedPreflightRequest = { key: contextKey, promise: request }
     } else {
-      forcedPreflightRequest = { key: contextKey, promise: request, wake }
+      forcedPreflightRequest = { key: contextKey, promise: request }
     }
 
     return request

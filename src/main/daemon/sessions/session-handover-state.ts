@@ -53,7 +53,6 @@ export type HandoverSessionRecord = {
   incarnationId: string
   terminalHandle?: string
   launchAgent?: TuiAgent
-  wslDistro?: string
   ownerBackend?: PtyOwnerBackend
   cols: number
   rows: number
@@ -203,7 +202,6 @@ export function buildHandoverSessionRecord(params: {
   incarnationId: string
   terminalHandle: string | null
   launchAgent: TuiAgent | null
-  wslDistro: string | null
   ownerBackend?: PtyOwnerBackend
   appliedSize: { cols: number; rows: number } | null
   output: OutputPlaneHandoverState
@@ -217,7 +215,6 @@ export function buildHandoverSessionRecord(params: {
     incarnationId: params.incarnationId,
     ...(params.terminalHandle ? { terminalHandle: params.terminalHandle } : {}),
     ...(params.launchAgent ? { launchAgent: params.launchAgent } : {}),
-    ...(params.wslDistro ? { wslDistro: params.wslDistro } : {}),
     ...(params.ownerBackend ? { ownerBackend: params.ownerBackend } : {}),
     cols: params.appliedSize?.cols ?? output.checkpoint.cols,
     rows: params.appliedSize?.rows ?? output.checkpoint.rows,

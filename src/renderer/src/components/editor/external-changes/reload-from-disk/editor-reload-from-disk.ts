@@ -85,7 +85,7 @@ async function reconcileAfterFlush(
   const baselineAtStart = modelBaseline(state, decider)
   let disk: { content: string; isBinary: boolean }
   try {
-    disk = await readDisk(state, decider, !deps.background)
+    disk = await readDisk(state, decider)
     // An edit typed into a custom editor frame during the read must reach the store before deciding.
     const reflushed = await flushEditorFrames(useAppStore.getState(), decider.id)
     if (deps.isSuperseded?.()) {

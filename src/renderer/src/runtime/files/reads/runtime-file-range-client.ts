@@ -98,8 +98,7 @@ export async function statRuntimeReadTarget(
     return window.api.fs.stat({
       filePath: args.filePath,
       connectionId: args.connectionId,
-      access: args.access,
-      ...(args.wakeWslDistro && !args.connectionId ? { wakeWslDistro: true } : {})
+      access: args.access
     })
   }
   return statRemoteRuntimeFile(remote)
@@ -119,8 +118,7 @@ export function readRuntimeFileChunk(
         connectionId: args.connectionId,
         access: args.access,
         offset,
-        length,
-        ...(args.wakeWslDistro && !args.connectionId ? { wakeWslDistro: true } : {})
+        length
       })
 }
 

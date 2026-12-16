@@ -8,7 +8,6 @@ type InventoryRequest = {
 
 export class DaemonPtyInventoryObservation {
   private sessions: Map<string, string | undefined> | null = null
-  private wslIncarnations = new Map<string, string>()
   private sequence = 0
   private committedSequence = 0
   private transportEpoch = 0
@@ -29,15 +28,6 @@ export class DaemonPtyInventoryObservation {
       : (this.sessions?.get(id) ?? this.incarnations.get(id))
   }
 
-  hasProvenWslPty(id: string, expectedIncarnationId?: string): boolean {
-    const incarnation = this.wslIncarnations.get(id)
-    return (
-      incarnation !== undefined &&
-      (expectedIncarnationId === undefined || expectedIncarnationId === incarnation) &&
-      (this.incarnations.get(id) ?? this.sessions?.get(id)) === incarnation
-    )
-  }
-
   begin(): InventoryRequest {
     const request: InventoryRequest = {
       sequence: ++this.sequence,
@@ -56,17 +46,11 @@ export class DaemonPtyInventoryObservation {
 
   reset(): void {
     this.sessions = null
-    this.wslIncarnations.clear()
     this.transportEpoch += 1
   }
 
-  spawned(id: string, incarnation: string | undefined, wslDistro: string | null | undefined): void {
+  spawned(id: string, incarnation: string | undefined): void {
     this.sessions?.delete(id)
-    if (incarnation && wslDistro?.trim()) {
-      this.wslIncarnations.set(id, incarnation)
-    } else if (wslDistro !== undefined || this.wslIncarnations.get(id) !== incarnation) {
-      this.wslIncarnations.delete(id)
-    }
     for (const request of this.pending) {
       request.replacements.set(id, incarnation)
     }
@@ -81,7 +65,6 @@ export class DaemonPtyInventoryObservation {
     if (incarnation === undefined || listed === undefined || listed === incarnation) {
       this.sessions?.delete(id)
     }
-    this.wslIncarnations.delete(id)
     for (const request of this.pending) {
       const retired = request.retirements.get(id) ?? new Set()
       retired.add(incarnation)
@@ -93,11 +76,7 @@ export class DaemonPtyInventoryObservation {
     return true
   }
 
-  commit(
-    request: InventoryRequest,
-    alive: ReadonlyMap<string, string | undefined>,
-    wslIncarnations?: Map<string, string>
-  ): void {
+  commit(request: InventoryRequest, alive: ReadonlyMap<string, string | undefined>): void {
     if (
       request.transportEpoch !== this.transportEpoch ||
       request.sequence <= this.committedSequence
@@ -125,24 +104,6 @@ export class DaemonPtyInventoryObservation {
       ) {
         this.activeIds.delete(id)
       }
-    }
-    if (wslIncarnations) {
-      for (const [id, incarnation] of wslIncarnations) {
-        if (sessions.get(id) !== incarnation) {
-          wslIncarnations.delete(id)
-        }
-      }
-      // A spawn that completed while the listing was in flight can be newer than its row.
-      for (const [id, incarnation] of request.replacements) {
-        if (
-          incarnation &&
-          alive.get(id) !== incarnation &&
-          this.wslIncarnations.get(id) === incarnation
-        ) {
-          wslIncarnations.set(id, incarnation)
-        }
-      }
-      this.wslIncarnations = wslIncarnations
     }
     this.sessions = sessions
     this.committedSequence = request.sequence

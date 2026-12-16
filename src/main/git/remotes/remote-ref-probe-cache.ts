@@ -5,13 +5,12 @@ import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-contr
 
 const REPO_REF_CACHE_MAX_ENTRIES = 512
 
-// Expire negatives and unsigned (WSL) answers so remote changes appear without restart or config watchers.
+// Expire negative and unsigned answers so remote changes appear without restart or config watchers.
 export const NEGATIVE_ENTRY_TTL_MS = 5 * 60_000
 
 type CachedRepoRef<Ref> = { value: Ref | null; expiresAt: number; configSignature?: string }
 
 export type RemoteRefLocalGitOptions = {
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
 }
 
@@ -71,7 +70,6 @@ export function createRemoteRefProbeCache<Ref>(
         {
           repoPath,
           connectionId,
-          ...(localGitOptions.wslDistro ? { wslDistro: localGitOptions.wslDistro } : {}),
           ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {})
         },
         remoteName,
@@ -96,13 +94,12 @@ export function createRemoteRefProbeCache<Ref>(
 
   return {
     async get(repoPath, remoteName, connectionId, localGitOptions = {}) {
-      const runtimeKey = connectionId || `local:${localGitOptions.wslDistro ?? 'host'}`
+      const runtimeKey = connectionId || 'local:host'
       const cacheKey = `${runtimeKey}\0${repoPath}\0${remoteName}`
       // Signed before the read, so a config edit during the probe forces the next hit to re-probe.
       const configSignature = await readLocalGitConfigSignature({
         repoPath,
-        connectionId,
-        wslDistro: localGitOptions.wslDistro
+        connectionId
       })
       const cached = repoRefCache.get(cacheKey)
       if (cached) {

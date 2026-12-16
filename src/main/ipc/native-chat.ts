@@ -24,8 +24,6 @@ export type NativeChatReadSessionArgs = {
   limit?: number
   /** Hook-authoritative path when session IDs no longer identify transcript filenames. */
   transcriptPath?: string
-  /** The user opened or paged this chat: may start its stopped WSL distro (E9). Absent never does. */
-  wakeWslDistro?: boolean
   /** Provider row cursor for an older page; absent reads the newest window. */
   beforeOffset?: number
 }
@@ -36,9 +34,7 @@ const isTranscriptCursor = (value: unknown): value is number =>
 async function readSession(args: NativeChatReadSessionArgs) {
   const { agent, sessionId } = args
   const limit = args.limit && args.limit > 0 ? Math.floor(args.limit) : DESKTOP_READ_WINDOW
-  const wake = args.wakeWslDistro === true
-  const { transcriptPath, waking } = openNativeChatTranscript(sessionId, args.transcriptPath, wake)
-  await waking
+  const { transcriptPath } = openNativeChatTranscript(sessionId, args.transcriptPath)
   return readNativeChatTranscriptTail({
     agent,
     sessionId,
@@ -57,8 +53,6 @@ export type NativeChatSubscribeArgs = {
   /** Authoritative transcript path from the agent hook (providerSession). */
   transcriptPath?: string
   limit?: number
-  /** The user opened this chat: may start its stopped WSL distro (E9). Absent never does. */
-  wakeWslDistro?: boolean
 }
 
 export type NativeChatAppendedPayload = {
@@ -200,8 +194,7 @@ async function handleSubscribe(event: IpcMainEvent, args: NativeChatSubscribeArg
     }
   }
 
-  // Only the user's open may start the distro; the watch that follows stays background.
-  const opened = openNativeChatTranscript(sessionId, transcriptPath, args.wakeWslDistro === true)
+  const opened = openNativeChatTranscript(sessionId, transcriptPath)
   const subscribeArgs: SubscribeNativeChatTranscriptArgs = {
     agent,
     sessionId,
@@ -228,9 +221,6 @@ async function handleSubscribe(event: IpcMainEvent, args: NativeChatSubscribeArg
   }
   let subscription: NativeChatTranscriptSubscription
   try {
-    if (opened.waking) {
-      await opened.waking
-    }
     subscription = await subscribeNativeChatTranscript(subscribeArgs, pending.controller.signal)
   } catch {
     takePendingSubscription(sender.id, subscriptionId, pending)

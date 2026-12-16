@@ -5,8 +5,7 @@ import { resolveGitDir } from '../../source-control/resolve-git-dir'
 
 export async function detectSparseCheckout(
   worktreePath: string,
-  // WSL writes guest-spelled gitdir pointers that require the caller's distro for Windows I/O.
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  options: GitRuntimeOptions = {}
 ): Promise<boolean> {
   // Filesystem probes avoid a Git subprocess per worktree on each poll.
   try {
@@ -43,7 +42,7 @@ export async function resolveGitCommonDir(gitDir: string): Promise<string> {
  */
 export async function isRepoSparseCheckoutDisabled(
   repoPath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  options: GitRuntimeOptions = {}
 ): Promise<boolean> {
   try {
     const gitDir = await resolveGitDir(repoPath, options)

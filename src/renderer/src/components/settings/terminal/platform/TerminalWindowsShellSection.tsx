@@ -28,8 +28,6 @@ export function TerminalWindowsShellSection({
 }: TerminalWindowsShellSectionProps): React.JSX.Element {
   const t = useTranslate()
   const showGitBashOption = gitBashAvailable || windowsShell === WINDOWS_GIT_BASH_SHELL
-  // New WSL choices need a distro; retain only existing WSL defaults here.
-  const showWslOption = windowsShell === 'wsl.exe'
 
   return (
     <SettingsGroup
@@ -104,19 +102,6 @@ export function TerminalWindowsShellSection({
                           'Git Bash'
                         ),
                         disabled: !gitBashAvailable
-                      }
-                    ]
-                  : []),
-                ...(showWslOption
-                  ? [
-                      {
-                        value: 'wsl.exe',
-                        label: windowsShellLabel(
-                          'wsl.exe',
-                          t('auto.components.settings.TerminalPane.b637dd57a7', 'WSL')
-                        ),
-                        ariaLabel: t('auto.components.settings.TerminalPane.b637dd57a7', 'WSL'),
-                        disabled: true
                       }
                     ]
                   : [])

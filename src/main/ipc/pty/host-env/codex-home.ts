@@ -1,26 +1,6 @@
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { CodexAccountSelectionTarget, CodexPaneHomeRoute } from './types'
-import { isWslTerminalSpawn } from './wsl-terminal-spawn'
-
-export function shouldSkipCodexHomeEnvForWindowsShell(
-  shellPath: string | undefined,
-  cwd: string | undefined
-): boolean {
-  return isWslTerminalSpawn(shellPath, cwd)
-}
-
-export function shouldStripInheritedOrcaCodexHome(args: {
-  target: CodexAccountSelectionTarget
-  selectedCodexHomePath: string | null
-  skipCodexHomeEnv: boolean
-  settings: GlobalSettings | undefined
-}): boolean {
-  return (
-    args.target.runtime === 'host' && args.selectedCodexHomePath === null && !args.skipCodexHomeEnv
-  )
-}
-
 export const CODEX_HOME_ENV_KEYS = ['CODEX_HOME', 'ORCA_CODEX_HOME'] as const
 
 export function stripInheritedOrcaCodexHomeOverride(baseEnv: Record<string, string>): void {
@@ -39,11 +19,7 @@ export function getLocalOrcaCodexHomeEnvKeysToDelete(env: Record<string, string>
   return keysToDelete
 }
 
-export function getCodexSelectionTargetForPty(
-  _shellPath: string | undefined,
-  _cwd: string | undefined,
-  _wslDistro?: string | null
-): CodexAccountSelectionTarget {
+export function getCodexSelectionTargetForPty(): CodexAccountSelectionTarget {
   return { runtime: 'host' }
 }
 

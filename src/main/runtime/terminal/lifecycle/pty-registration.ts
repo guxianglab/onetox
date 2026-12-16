@@ -60,8 +60,7 @@ export abstract class OrcaRuntimeWithRegisterPty extends OrcaRuntimeWithDaemonLa
       freshSpawn?: true
       /** A reattach, with its host's launch note; none when the host keeps no notes (an older daemon, SSH). */
       reattach?: { launchNote?: DaemonLaunchNote | null }
-    },
-    isWsl?: boolean
+    }
   ): void {
     this.assertPtyDidNotExitBeforeRegistration(ptyId, binding?.incarnationId)
     const existingPty = this.ptysById.get(ptyId)
@@ -121,7 +120,6 @@ export abstract class OrcaRuntimeWithRegisterPty extends OrcaRuntimeWithDaemonLa
       ...(binding && this.pendingMobileTerminalCreatesByKey.has(`${worktreeId}::${binding.tabId}`)
         ? { runtimeSessionOwned: true }
         : {}),
-      ...(isWsl !== undefined ? { isWsl } : {}),
       ...(binding && paneKey
         ? {
             tabId: binding.tabId,

@@ -1,6 +1,5 @@
 import { win32 as pathWin32 } from 'node:path'
 import { isShellProcess } from '../../../shared/agent-status/process/shell-process-detection'
-import { isWslShellName } from '../../../shared/shell/launch/local-windows-terminal-runtime'
 import { recognizeAgentProcess } from '../../../shared/agent-status/process/agent-process-recognition'
 import type {
   HostProcessInspection,
@@ -163,9 +162,7 @@ export async function inspectTerminalHostProcess(args: {
     if (decidingRunningWork) {
       // A job can miss guest work and packaged shells' children; a Git Bash census accepts any bash chain.
       if (
-        !session.wslDistro &&
         !/(?:^|[\\/])WindowsApps[\\/]/i.test(session.shellPath ?? '') &&
-        !isWslShellName(session.shellPath) &&
         !mayBeGitBashLauncher(session)
       ) {
         childProcessEvidence = await session.inspectChildProcesses(
@@ -198,7 +195,7 @@ export async function inspectTerminalHostProcess(args: {
       childProcessEvidence = await session.inspectChildProcesses(
         args.steadyState !== true,
         args.ignoreDetached === true,
-        // A pane the proof refuses (wsl.exe, a command, Git Bash, a busy shell) keeps main's job-only read.
+        // A pane the proof refuses (a command, Git Bash, a busy shell) keeps main's job-only read.
         steadyPollJudgesByJobMembership(args, foregroundProcess) ||
           (args.jobMembershipOnly === true &&
             !(
@@ -208,7 +205,7 @@ export async function inspectTerminalHostProcess(args: {
               proofEligible
             ))
       )
-      // A full census (escaped children included) is the only Windows proof; wsl.exe cannot prove its guest idle.
+      // A full census (escaped children included) is the only Windows proof of an idle shell.
       // A cached census may predate recent input or output, so prove only a pane quiet since before it could start.
       idleShellProven =
         childProcessEvidence === 'no-children' &&

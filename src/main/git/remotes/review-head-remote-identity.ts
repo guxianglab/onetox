@@ -4,7 +4,6 @@ import { reviewHeadRemoteRefComponent } from '../../../shared/worktree/hosted-re
 
 type LocalGitExecOptions = {
   cwd: string
-  wslDistro?: string
 }
 
 // Resolve remote identity fresh before constructing its durable review ref (global URL rewrites can change it),

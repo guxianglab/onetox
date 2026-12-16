@@ -235,7 +235,6 @@ function launchProcessSpecOnWorker(
         ? stopping.settled.then((verdict) => verdict === 'exited')
         : killAbandonedWorkerChildTree(child)
     const barrier = spec.terminationBarrier
-    // Ending wsl.exe proves nothing about the Linux process group; the guest barrier's kill does.
     const proven =
       typeof barrier === 'object'
         ? Promise.all([treeEnded, barrier.force(launched).catch(() => false)]).then(

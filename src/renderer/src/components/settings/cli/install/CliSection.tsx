@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FolderOpen, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
@@ -16,11 +15,7 @@ import { Switch } from '../../../ui/switch'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../ui/tooltip'
 import { AgentSkillSetupPanel } from '../../../skills/setup/AgentSkillSetupPanel'
 import { CliRegistrationDialog } from './CliRegistrationDialog'
-import {
-  getSelectedAgentRuntime,
-  getSkillDiscoveryTargetForRuntime
-} from '../../../../lib/skills/runtime/skill-runtime-command'
-import { WslCliRegistration } from './WslCliRegistration'
+import { getSelectedAgentRuntime } from '../../../../lib/skills/runtime/skill-runtime-command'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { GENERAL_SETTING_ANCHORS } from '../../general/general-setting-anchors'
 import { useCliRegistrationActions } from './use-cli-registration-actions'
@@ -32,10 +27,6 @@ import { getShowInFileManagerLabel } from '@/lib/files/os-open/local-file-manage
 
 type CliSectionProps = {
   currentPlatform: string
-  settings: GlobalSettings
-  wslSupportedPlatform?: boolean
-  wslAvailable?: boolean
-  wslCapabilitiesLoading?: boolean
 }
 
 function getInstallDescription(platform: string): string {
@@ -55,31 +46,20 @@ function getFallbackCommandName(platform: string): string {
   return platform === 'linux' ? 'orca-ide' : 'orca'
 }
 
-export function CliSection({
-  currentPlatform,
-  settings,
-  wslSupportedPlatform = false,
-  wslAvailable = false,
-  wslCapabilitiesLoading = false
-}: CliSectionProps): React.JSX.Element {
+export function CliSection({ currentPlatform }: CliSectionProps): React.JSX.Element {
   const t = useTranslate()
   const [status, setStatus] = useState<CliInstallStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const mountedRef = useMountedRef()
-  const agentRuntime = useMemo(
-    () =>
-      getSelectedAgentRuntime(settings, wslSupportedPlatform, wslAvailable, wslCapabilitiesLoading),
-    [settings, wslAvailable, wslCapabilitiesLoading, wslSupportedPlatform]
-  )
+  const agentRuntime = useMemo(() => getSelectedAgentRuntime(), [])
   const cliSkillFreshnessName = useLocalCliSkillFreshnessName(agentRuntime)
   const skillRuntime = useMemo(
     () => ({
-      discoveryTarget: getSkillDiscoveryTargetForRuntime(agentRuntime),
       discoveryRuntimeTarget: { kind: 'local' } as const,
-      bundledSkillTarget: agentRuntime.runtime === 'wsl' ? null : ({ kind: 'local' } as const)
+      bundledSkillTarget: { kind: 'local' } as const
     }),
-    [agentRuntime]
+    []
   )
   const {
     installed: cliSkillDetected,
@@ -87,7 +67,6 @@ export function CliSection({
     error: cliSkillError,
     refresh: refreshCliSkill
   } = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
-    discoveryTarget: skillRuntime.discoveryTarget,
     runtimeTarget: skillRuntime.discoveryRuntimeTarget,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
   })
@@ -305,8 +284,6 @@ export function CliSection({
               )}
               skillNames={[ORCA_CLI_SKILL_NAME]}
               target={skillRuntime.bundledSkillTarget}
-              // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
-              terminalRuntime={agentRuntime}
               installed={cliSkillDetected}
               loading={cliSkillLoading}
               error={cliSkillError}
@@ -315,8 +292,6 @@ export function CliSection({
             />
           </div>
         ) : null}
-
-        <WslCliRegistration currentPlatform={currentPlatform} />
       </SettingsGroup>
 
       <CliRegistrationDialog

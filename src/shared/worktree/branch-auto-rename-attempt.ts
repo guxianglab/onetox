@@ -10,11 +10,7 @@ export type BranchAutoRenameIneligibleReason =
   | 'unavailable'
 
 /** Retryable: the dialog keeps Try again. */
-export type BranchAutoRenameDeferredReason =
-  | 'branch-changed'
-  | 'project-moving'
-  | 'history-unreadable'
-  | 'interrupted'
+export type BranchAutoRenameDeferredReason = 'branch-changed' | 'history-unreadable' | 'interrupted'
 
 export type BranchAutoRenameOutcome =
   | { kind: 'renamed' }

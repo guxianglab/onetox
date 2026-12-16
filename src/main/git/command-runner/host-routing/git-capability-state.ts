@@ -2,7 +2,6 @@ import { GitCapabilityCache } from '../../../../shared/git/commands/git-capabili
 
 type LocalGitCapabilityTarget = {
   cwd?: string
-  wslDistro?: string
   signal?: AbortSignal
 }
 

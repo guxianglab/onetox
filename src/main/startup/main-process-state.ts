@@ -78,10 +78,6 @@ export const mainProcessState = {
   initialProxyApplicationReady: Promise.resolve(),
   // Parallel i18n gates the translated failure dialog only; phase failures are handled by readiness composition.
   mainProcessI18nReady: Promise.resolve(),
-  managedWslCliReconciliationReady: Promise.resolve(),
-  managedWslCliStartupBarrierReady: Promise.resolve(),
-  // Fail-open serve barrier exposes pending migration to headless clients; settled is the off-Windows no-op.
-  managedWslCliReconciliationStatus: 'settled' as 'pending' | 'settled' | 'failed',
   activeGpuFallbackMarker: null as GpuFallbackMarker | null,
   gpuFallbackActiveThisLaunch: false,
   gpuFeatureStatus: null as Electron.GPUFeatureStatus | null,

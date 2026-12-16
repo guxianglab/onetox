@@ -33,7 +33,7 @@ import {
 import { getWorktreeSharedLinkPaths } from '../../../git/worktrees/content-paths/worktree-shared-directories'
 import { applyGitStatusUpstreamRefWatchRequest } from '../../worktrees/git/git-status-upstream-ref-watch-request'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
+import { readRegisteredWorktreeGit } from './registered-worktree-git-read'
 import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 
 export async function registerFilesystemGitStatusHandlers(
@@ -57,8 +57,6 @@ export async function registerFilesystemGitStatusHandlers(
         reuseLineStats?: boolean
         branchLineTotalMergeBase?: string
         requestToken?: string
-        /** The active workspace's first status: a user act that may start its WSL distro. */
-        wakeWslDistro?: boolean
       }
     ): Promise<GitStatusResult> => {
       const controller = gitStatusCancellations.begin(event, args.requestToken)
@@ -116,16 +114,11 @@ export async function registerFilesystemGitStatusHandlers(
       }
     ): Promise<GitStatusResult> => {
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      // Re-read on every status change: a background poll (E9).
-      return readWorktreeGitUnlessWslStopped(
-        store,
-        args.worktreePath,
-        false,
-        (worktreePath, gitOptions) =>
-          getSubmoduleStatus(worktreePath, args.submodulePath, {
-            ...gitOptions,
-            ...(args.area === 'staged' ? { staged: true } : {})
-          })
+      return readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
+        getSubmoduleStatus(worktreePath, args.submodulePath, {
+          ...gitOptions,
+          ...(args.area === 'staged' ? { staged: true } : {})
+        })
       )
     }
   )
@@ -137,16 +130,12 @@ export async function registerFilesystemGitStatusHandlers(
       args: { worktreePath: string; paths: string[]; connectionId?: string }
     ): Promise<string[]> => {
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      return readWorktreeGitUnlessWslStopped(
-        store,
-        args.worktreePath,
-        false,
-        (worktreePath, gitOptions) =>
-          checkIgnoredPaths(
-            worktreePath,
-            args.paths.map((p) => validateGitRelativeFilePath(worktreePath, p)),
-            gitOptions
-          )
+      return readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
+        checkIgnoredPaths(
+          worktreePath,
+          args.paths.map((p) => validateGitRelativeFilePath(worktreePath, p)),
+          gitOptions
+        )
       )
     }
   )
@@ -154,7 +143,7 @@ export async function registerFilesystemGitStatusHandlers(
   ipc.handle(
     'git:findHugeFoldersToIgnore',
     async (_event, args: { worktreePath: string }): Promise<string[]> =>
-      readWorktreeGitUnlessWslStopped(store, args.worktreePath, false, (worktreePath, gitOptions) =>
+      readRegisteredWorktreeGit(store, args.worktreePath, (worktreePath, gitOptions) =>
         findKnownHugeFolderPathsToIgnore(worktreePath, gitOptions)
       )
   )
@@ -214,16 +203,13 @@ export async function registerFilesystemGitStatusHandlers(
         encoding?: GitDiffEncodingOptions
         oldPath?: string
         connectionId?: string
-        /** Showing the diff tab or its Retry: a user act that may start a stopped WSL distro. */
-        wakeWslDistro?: boolean
         taskFolderWorktreeId?: string
       }
     ): Promise<GitDiffResult> => {
       requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-      return readWorktreeGitUnlessWslStopped(
+      return readRegisteredWorktreeGit(
         store,
         args.worktreePath,
-        args.wakeWslDistro,
         (worktreePath, gitOptions) =>
           getDiff(
             worktreePath,

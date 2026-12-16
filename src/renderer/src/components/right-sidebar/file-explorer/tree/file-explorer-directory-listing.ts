@@ -166,7 +166,6 @@ export async function readFileExplorerDirectory(
   worktreePath: string | null,
   dirPath: string,
   options: {
-    wakeWslDistro?: boolean
     paged?: boolean
     after?: DirEntryCursor
     minEntries?: number
@@ -184,12 +183,9 @@ export async function readFileExplorerDirectory(
     worktreePath,
     connectionId: route.connectionId
   }
-  const readOptions = {
-    ...(useAppStore.getState().settings?.followSymlinkedDirectories
-      ? { followSymlinks: true }
-      : {}),
-    ...(options.wakeWslDistro === undefined ? {} : { wakeWslDistro: options.wakeWslDistro })
-  }
+  const readOptions = useAppStore.getState().settings?.followSymlinkedDirectories
+    ? { followSymlinks: true }
+    : {}
   if (!options.paged && !options.after) {
     try {
       // Older remote hosts may return lexical order; adaptive sorting keeps already-sorted local listings cheap.

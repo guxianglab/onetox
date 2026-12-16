@@ -1,7 +1,6 @@
 import type { AppState } from '../../../types'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
-import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../../shared/execution-host/project-execution-runtime'
 import { resolveLocalWindowsTerminalShellOverrideForTab } from '../../../../../../shared/shell/launch/local-windows-terminal-runtime'
 import {
@@ -12,10 +11,7 @@ import { readLocalGitBashAvailability } from '@/runtime/hosts/capabilities/local
 import { getFolderWorkspaceConnectionId } from '@/lib/workspace/ownership/folder-workspace-connection'
 import { getIndexedRepoMap } from '../../../repos/repository-catalog-index'
 import { getIndexedWorktreeMap } from '../../../slices/worktrees/listing/worktree-catalog-index'
-import {
-  selectFolderWorkspaces,
-  selectWorktreesByRepo
-} from '../../../workspaces/catalog/workspace-record-fields'
+import { selectWorktreesByRepo } from '../../../workspaces/catalog/workspace-record-fields'
 
 export function isWindowsRendererRuntime(): boolean {
   return typeof navigator !== 'undefined' && navigator.userAgent.includes('Windows')
@@ -26,7 +22,6 @@ export function isAllowedRemoteWindowsTerminalShell(shell: string | undefined): 
     shell === 'powershell.exe' ||
     shell === 'pwsh.exe' ||
     shell === 'cmd.exe' ||
-    shell === 'wsl.exe' ||
     shell === WINDOWS_GIT_BASH_SHELL
   )
 }
@@ -36,7 +31,6 @@ export function resolveCreatedTabShellOverride(
   defaultWindowsShell: string | undefined,
   isRemoteWorktree: boolean,
   remotePlatform: NodeJS.Platform | null,
-  isWslWorktree: boolean,
   projectRuntime: ProjectExecutionRuntimeResolution | undefined
 ): string | undefined {
   if (isRemoteWorktree) {
@@ -49,7 +43,6 @@ export function resolveCreatedTabShellOverride(
     const resolved = resolveLocalWindowsTerminalShellOverrideForTab({
       explicitShellOverride,
       defaultWindowsShell,
-      isWslWorktree,
       projectRuntime
     })
     return (
@@ -60,21 +53,6 @@ export function resolveCreatedTabShellOverride(
     return explicitShellOverride
   }
   return undefined
-}
-
-export function worktreeUsesWslPath(
-  state: Pick<AppState, 'folderWorkspaces' | 'worktreesByRepo'>,
-  worktreeId: string
-): boolean {
-  const parsed = parseWorkspaceKey(worktreeId)
-  if (parsed?.type === 'folder') {
-    const folderWorkspace = selectFolderWorkspaces(state).find(
-      (workspace) => workspace.id === parsed.folderWorkspaceId
-    )
-    return folderWorkspace ? isWslUncPath(folderWorkspace.folderPath) : false
-  }
-  const worktree = getIndexedWorktreeMap(selectWorktreesByRepo(state)).get(worktreeId)
-  return worktree ? isWslUncPath(worktree.path) : false
 }
 
 export function worktreeUsesRemoteConnection(

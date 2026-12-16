@@ -92,7 +92,6 @@ async function gitExecFileAsyncUnlocked(
     : await acquireGitAdmission({
         args,
         cwd: options.cwd,
-        wslDistro: options.wslDistro,
         tier: options.admissionTier,
         admissionClass: options.admissionClass,
         signal: options.admissionSignal ?? options.signal
@@ -146,16 +145,11 @@ async function gitExecFileAsyncUnlocked(
       })
     }
     const captured = options.terminationBarrier
-      ? execFileCaptureToTermination(
-          command.binary,
-          command.args,
-          {
-            ...captureOptions,
-            allowTruncatedOutput: options.allowTruncatedOutput,
-            onTreeTerminationVerified: reportTreeVerified
-          },
-          undefined
-        )
+      ? execFileCaptureToTermination(command.binary, command.args, {
+          ...captureOptions,
+          allowTruncatedOutput: options.allowTruncatedOutput,
+          onTreeTerminationVerified: reportTreeVerified
+        })
       : execFileCapture(command.binary, command.args, captureOptions)
     return captured
   }

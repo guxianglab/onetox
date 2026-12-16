@@ -3,7 +3,6 @@ import type { TerminalCreationWork } from '../terminal-host/terminal-creation-wo
 import { createDaemonPtyPhysicalOwner } from './daemon-pty-physical-owner'
 import type { DaemonPtyPhysicalOwner } from './subprocess-handle'
 import { dropInheritedNiceBoost } from '@orca/process-host/native-process-spawn'
-import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
 import type * as pty from 'node-pty'
 import {
   hostReportsChildExitStatus,
@@ -67,7 +66,6 @@ export async function spawnNativeDaemonPty(args: {
     cwd: string
   ): Promise<{ proc: pty.IPty; physicalOwner: DaemonPtyPhysicalOwner }> => {
     args.signal?.throwIfAborted()
-    assertWslDistroAllowed(shellPath, shellArgs)
     const tcc = wrapShellSpawnForMacosTccAttribution(shellPath, shellArgs, args.env)
     const wrapped = wrapPtySpawnInTerminalScope(tcc.file, tcc.args, args.env)
     // Establish the host job before spawning so Windows PTYs inherit membership.

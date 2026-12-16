@@ -64,9 +64,7 @@ export function resolveCallerPassthroughPaths(
 ): string[] {
   const cwd = caller?.cwd
   return cwd
-    ? resolveAgentBrowserPassthroughPaths(args, (path) =>
-        resolveCallerLocalPath(path, cwd, caller.wslDistro ?? null)
-      )
+    ? resolveAgentBrowserPassthroughPaths(args, (path) => resolveCallerLocalPath(path, cwd))
     : [...args]
 }
 

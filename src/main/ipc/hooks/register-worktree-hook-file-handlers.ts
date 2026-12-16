@@ -13,14 +13,16 @@ import type { WorktreeIpcContext } from '../worktrees/worktree-ipc-context'
 /** Route private command overrides to the owning host without changing shared hook settings. */
 export function registerWorktreeHookFileHandlers(
   context: Pick<WorktreeIpcContext, 'store'>,
-  ipc: IpcHandleRegistrar,
-  broadcastWhenWslDistroRunning?: (distro: string, key: string) => void
+  ipc: IpcHandleRegistrar
 ): void {
   const { store } = context
 
   ipc.handle(
     'hooks:readIssueCommand',
-    async (_event, args: { repoId: string; hostId?: ExecutionHostId; wakeWslDistro?: boolean }) => {
+    async (
+      _event,
+      args: { repoId: string; hostId?: ExecutionHostId; markLocalUntracked?: boolean }
+    ) => {
       const repo = resolveRepoForExecutionHost(store, args.repoId, args.hostId)
       if (!repo || isFolderRepo(repo)) {
         return {
@@ -43,34 +45,24 @@ export function registerWorktreeHookFileHandlers(
           source: 'none' as const
         }
       }
-      // Settings renders read this; only a launch (`wakeWslDistro`) may start a stopped distro.
+      // Only the launch trust probe marks a local override as untracked (approval-free).
       const result = await readIssueCommandUnlessWslStopped(repo.path, {
-        wakeWslDistro: args.wakeWslDistro,
+        markLocalUntracked: args.markLocalUntracked,
         gitOptions: () => getLocalProjectWorktreeGitOptions(store, repo)
       })
-      if (result.refusedWslDistro) {
-        // The Settings editor re-reads on this signal instead of staying read-only (#35778's pattern).
-        broadcastWhenWslDistroRunning?.(result.refusedWslDistro, `issue-command:${repo.id}`)
-      }
       return result
     }
   )
 
   ipc.handle(
     'hooks:writeIssueCommand',
-    async (
-      _event,
-      args: { repoId: string; content: string; hostId?: ExecutionHostId; wakeWslDistro?: boolean }
-    ) => {
+    async (_event, args: { repoId: string; content: string; hostId?: ExecutionHostId }) => {
       const repo = resolveRepoForExecutionHost(store, args.repoId, args.hostId)
       if (!repo || isFolderRepo(repo)) {
         return
       }
-      await writeIssueCommandUnlessWslStopped(
-        repo.path,
-        args.content,
-        () => getLocalProjectWorktreeGitOptions(store, repo),
-        { wakeWslDistro: args.wakeWslDistro }
+      await writeIssueCommandUnlessWslStopped(repo.path, args.content, () =>
+        getLocalProjectWorktreeGitOptions(store, repo)
       )
     }
   )

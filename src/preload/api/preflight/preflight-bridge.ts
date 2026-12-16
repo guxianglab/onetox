@@ -5,7 +5,6 @@ import type { PreloadApi } from '../../api-types'
 export const preflightApi = {
   check: (args?: {
     force?: boolean
-    wakeWslDistro?: boolean
   }): Promise<{
     git: { installed: boolean }
     gh: { installed: boolean; authenticated: boolean }
@@ -22,19 +21,12 @@ export const preflightApi = {
   detectAgents: (
     args?: PreflightRuntimeContext & {
       enabledOnly?: boolean
-      wakeWslDistro?: boolean
       userInitiated?: boolean
     }
   ): Promise<string[]> => ipcRenderer.invoke('preflight:detectAgents', args),
-  onWslDistroRunning: (callback: (distro: string) => void): (() => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, distro: string): void => callback(distro)
-    ipcRenderer.on('preflight:wslDistroRunning', listener)
-    return () => ipcRenderer.removeListener('preflight:wslDistroRunning', listener)
-  },
   refreshAgents: (
     args?: PreflightRuntimeContext & {
       enabledOnly?: boolean
-      wakeWslDistro?: boolean
       userInitiated?: boolean
     }
   ): Promise<RefreshAgentsResult> => ipcRenderer.invoke('preflight:refreshAgents', args),
@@ -43,8 +35,6 @@ export const preflightApi = {
   detectRemoteWindowsTerminalCapabilities: (args: {
     connectionId: string
   }): Promise<{
-    wslAvailable: boolean
-    wslDistros: string[]
     pwshAvailable: boolean
     gitBashAvailable: boolean
     hostPlatform: NodeJS.Platform | null

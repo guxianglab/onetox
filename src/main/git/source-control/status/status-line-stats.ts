@@ -9,7 +9,7 @@ import {
 
 import {
   type GitRuntimeOptions,
-  gitReadOptionsForWorktree
+  gitOptionsForWorktree
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { gitOptionalLocksDisabledEnv } from '../../command-runner/git-environment/git-process-env'
@@ -39,7 +39,7 @@ async function runNumstat(
         detectRenames ? '-M' : '--no-renames'
       ],
       {
-        ...gitReadOptionsForWorktree(worktreePath, options),
+        ...gitOptionsForWorktree(worktreePath, options),
         env: gitOptionalLocksDisabledEnv()
       }
     )
@@ -163,7 +163,7 @@ export async function attachLineStats(
       : Promise.resolve(emptyStats),
     // Node reads need host paths even when Git runs in WSL.
     collectUntrackedAdditions(
-      resolveWorktreeFilesystemPath(worktreePath, options),
+      resolveWorktreeFilesystemPath(worktreePath),
       untrackedPaths,
       options.signal
     )

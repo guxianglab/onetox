@@ -8,7 +8,6 @@ import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesy
 import { resolveGitMetadataPath } from '../../../../shared/git/metadata/git-metadata-path'
 import { parseGitdirMarkerPayload } from '../../../../shared/git/metadata/gitdir-marker-payload'
 import { isWorktreeCreatePreparation } from '../../../../shared/worktree/creation/create-preparation'
-import { toWslExecutionSpace } from '../../../../shared/file-access/wsl-paths'
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
 import {
   readCheckedOutBranchRef,
@@ -154,7 +153,7 @@ async function readRepoCommonDirFromDisk(
   const dotGit = join(repoPath, '.git')
   try {
     const commonDir = await withDeadline(resolveRepoCommonDirFromDisk(repoPath, dotGit), timeoutMs)
-    return commonDir ? toWslExecutionSpace(commonDir) : undefined
+    return commonDir
   } catch (error) {
     // A bare repo has no `.git`; do not fabricate a candidate for it.
     if (isDefinitiveAbsence(error)) {
@@ -275,7 +274,7 @@ export async function describeCreatedWorktree(
   const timeoutMs = options.timeout ?? WORKTREE_LIST_TIMEOUT_MS
   const deadlined: GitWorktreeExecOptions = { ...options, timeout: timeoutMs }
   const [created, repoGitCommonDir, checkedOutRef, head] = await Promise.all([
-    readRepoLocation(worktreePath, toWslExecutionSpace(worktreePath), deadlined),
+    readRepoLocation(worktreePath, worktreePath, deadlined),
     readRepoCommonDirFromGit(repoPath, deadlined),
     readCheckedOutBranchRef(worktreePath, deadlined),
     readWorktreeHeadOid(worktreePath, deadlined)

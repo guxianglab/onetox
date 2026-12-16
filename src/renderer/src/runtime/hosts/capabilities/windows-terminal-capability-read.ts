@@ -3,9 +3,6 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { WindowsTerminalCapabilities } from './windows-terminal-capabilities'
 
-// WSL hosts are gone; the capability shape keeps its fields until the shared type sheds them.
-const NO_WSL = { wslAvailable: false, wslDistros: [] as string[] }
-
 export async function readWindowsTerminalCapabilities(
   target: RuntimeClientTarget,
   sshConnectionId?: string | null
@@ -25,11 +22,9 @@ export async function readWindowsTerminalCapabilities(
     return remoteCapabilityPromise
       .then((capabilities) => ({
         ...capabilities,
-        wslDistros: capabilities.wslDistros ?? [],
         isLoading: false
       }))
       .catch(() => ({
-        ...NO_WSL,
         pwshAvailable: false,
         gitBashAvailable: false,
         hostPlatform: null,
@@ -44,7 +39,6 @@ export async function readWindowsTerminalCapabilities(
       window.api.runtime.getStatus().catch(() => null)
     ])
     return {
-      ...NO_WSL,
       pwshAvailable,
       gitBashAvailable,
       hostPlatform: runtimeStatus?.hostPlatform ?? null,
@@ -64,7 +58,6 @@ export async function readWindowsTerminalCapabilities(
       .catch(() => null)
   ])
   return {
-    ...NO_WSL,
     pwshAvailable,
     gitBashAvailable,
     hostPlatform,

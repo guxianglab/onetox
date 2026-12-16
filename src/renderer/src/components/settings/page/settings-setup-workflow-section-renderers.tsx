@@ -38,7 +38,7 @@ export function renderGeneralSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element {
-  const { model, interactions, navigation, terminal, view } = context
+  const { model, interactions, navigation, view } = context
   return (
     <SettingsSection
       id="general"
@@ -70,10 +70,6 @@ export function renderGeneralSettingsSection(
           hostScope={model.settingsHostScope}
           fontSuggestions={model.terminalFontSuggestions}
           onRequestFontSuggestions={interactions.requestFontSuggestions}
-          wslSupportedPlatform={terminal.localWslSupportedPlatform}
-          wslAvailable={terminal.localWindowsRuntimeCapabilities.wslAvailable}
-          wslDistros={terminal.localWindowsRuntimeCapabilities.wslDistros}
-          wslCapabilitiesLoading={terminal.localWindowsRuntimeCapabilities.isLoading}
         />
       ) : null}
     </SettingsSection>

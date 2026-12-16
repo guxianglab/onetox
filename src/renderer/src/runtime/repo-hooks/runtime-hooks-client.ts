@@ -5,7 +5,6 @@ import type { SetupScriptImportCandidate } from '../../../../shared/workspace-se
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../rpc/targets/runtime-client-target'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { repoHooksCheckWakeParams } from '../../../../shared/workspace-setup/hooks/repo-hooks-check-wake'
 import type { SetupHooksCreateSource } from '../../../../shared/worktree/setup-hooks-create-source'
 
 /** The repo's own host: a server's runtime, or this app (with `hostId`) for local and SSH repos. */
@@ -22,8 +21,6 @@ export type HookCheckResult = {
   hasHooks: boolean
   hooks: OrcaHooks | null
   mayNeedUpdate: boolean
-  /** A background check refused because the repo's WSL distro is stopped or didn't answer. */
-  unavailable?: 'wsl-distro-stopped' | 'wsl-distro-unverifiable'
 }
 
 export type IssueCommandReadResult = {
@@ -34,11 +31,9 @@ export type IssueCommandReadResult = {
   localFilePath: string
   source: 'local' | 'shared' | 'none'
   localUntracked?: true
-  /** A stopped WSL distro refused the read (E9); the content is unknown, not empty. */
-  refusedWslDistro?: string
 }
 
-/** `background`: a render-driven probe that must not boot a stopped WSL distro (E9); launches omit it. `createSource`: read the ref a create checks out. */
+/** `background`: a render-driven probe; launches omit it. `createSource`: read the ref a create checks out. */
 export async function checkRuntimeHooks(
   hostId: ExecutionHostId,
   repoId: string,
@@ -61,7 +56,11 @@ export async function checkRuntimeHooks(
   return callRuntimeRpc<HookCheckResult>(
     target,
     'repo.hooksCheck',
-    { repo: repoId, ...repoHooksCheckWakeParams(options.background), ...createSource },
+    {
+      repo: repoId,
+      ...(options.background ? { background: true } : {}),
+      ...createSource
+    },
     { timeoutMs: 15_000, ...(options.signal ? { signal: options.signal } : {}) }
   )
 }
@@ -83,42 +82,37 @@ export async function inspectRuntimeSetupScriptImports(
   )
 }
 
-/** `wakeWslDistro`: a launch, a user act that may start the repo's stopped WSL distro (E9). */
 export async function readRuntimeIssueCommand(
   hostId: ExecutionHostId,
   repoId: string,
-  options: { wakeWslDistro?: boolean } = {}
+  options: { markLocalUntracked?: boolean } = {}
 ): Promise<IssueCommandReadResult> {
-  const wake = options.wakeWslDistro ? { wakeWslDistro: true } : {}
   const target = getHookInspectionTarget(hostId)
   if (target.kind !== 'environment') {
-    return window.api.hooks.readIssueCommand({ repoId, hostId, ...wake })
+    return window.api.hooks.readIssueCommand({ repoId, hostId, ...options })
   }
   return callRuntimeRpc<IssueCommandReadResult>(
     target,
     'repo.issueCommandRead',
-    { repo: repoId, ...wake },
+    { repo: repoId, ...options },
     { timeoutMs: 15_000 }
   )
 }
 
-/** `wakeWslDistro`: the user saving their own edit, which may start the repo's stopped WSL distro. */
 export async function writeRuntimeIssueCommand(
   hostId: ExecutionHostId,
   repoId: string,
-  content: string,
-  options: { wakeWslDistro?: boolean } = {}
+  content: string
 ): Promise<void> {
-  const wake = options.wakeWslDistro ? { wakeWslDistro: true } : {}
   const target = getHookInspectionTarget(hostId)
   if (target.kind !== 'environment') {
-    await window.api.hooks.writeIssueCommand({ repoId, content, hostId, ...wake })
+    await window.api.hooks.writeIssueCommand({ repoId, content, hostId })
     return
   }
   await callRuntimeRpc(
     target,
     'repo.issueCommandWrite',
-    { repo: repoId, content, ...wake },
+    { repo: repoId, content },
     { timeoutMs: 15_000 }
   )
 }

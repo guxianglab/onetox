@@ -35,7 +35,7 @@ export function resetFileExplorerTree({
 }: Pick<UseFileExplorerTreeResult, 'loadDir' | 'refreshTree'> & {
   activeWorktreeId: string | null | undefined
   worktreePath: string | null
-  options?: { wakeWslDistro?: boolean }
+  options?: { userGesture?: boolean }
   dirLoadTracker: FileExplorerDirLoadTracker
   dirCacheRef: RefObject<Record<string, DirCache>>
   treeOwnerRef: RefObject<FileExplorerTreeOwner | null>
@@ -78,13 +78,13 @@ export function resetFileExplorerTree({
       }
     }
     // Nothing applied this workspace's file changes while it was away, so recheck the snapshot.
-    void refreshTree({ wakeWslDistro: options?.wakeWslDistro, restoredSnapshot: true }).then(
+    void refreshTree({ userGesture: options?.userGesture, restoredSnapshot: true }).then(
       settleRestore,
       () => settleRestore('failed')
     )
   } else if (worktreePath) {
     restoreVerificationRef.current = null
-    void loadDir(worktreePath, -1, { force: true, wakeWslDistro: options?.wakeWslDistro })
+    void loadDir(worktreePath, -1, { force: true, userGesture: options?.userGesture })
   } else {
     restoreVerificationRef.current = null
   }

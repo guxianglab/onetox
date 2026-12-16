@@ -1,5 +1,4 @@
 import { escapeWindowsDeviceName } from '../../../../shared/browser/downloads/browser-download-filename'
-import { wslDistroForCommand } from '../../../../shared/file-access/wsl-paths'
 import {
   containsEmoji,
   replaceKnownEmojiWithShortcodes,
@@ -36,14 +35,9 @@ export function finishWorktreeNameSegment(segment: string, gitPlatform: NodeJS.P
   )
 }
 
-/** WSL-backed repos keep device names: only Git for Windows rejects them, distro Git does not. */
-export function getWorktreeNameGitPlatform(
-  repoPath: string,
-  localWorktreeGitOptions: { wslDistro?: string }
-): NodeJS.Platform {
-  return wslDistroForCommand(repoPath, localWorktreeGitOptions.wslDistro)
-    ? 'linux'
-    : process.platform
+/** Worktree names are sanitized for the host's own Git platform. */
+export function getWorktreeNameGitPlatform(_repoPath: string): NodeJS.Platform {
+  return process.platform
 }
 
 export function sanitizeWorktreeBranchName(

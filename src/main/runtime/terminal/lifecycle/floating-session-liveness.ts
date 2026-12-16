@@ -159,7 +159,6 @@ export abstract class OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
     this.osc7ScanTailByPtyId.delete(ptyId)
     this.terminalCwdByPtyId.delete(ptyId)
     this.terminalFileUriHostnameByPtyId.delete(ptyId)
-    this.wslDistroByPtyId.delete(ptyId)
     this.orchestrationMailboxNotifications.forgetReleasedPointerPty(ptyId)
     this.retireTerminalTurnStop(ptyId)
     const handle = this.handleByPtyId.get(ptyId)

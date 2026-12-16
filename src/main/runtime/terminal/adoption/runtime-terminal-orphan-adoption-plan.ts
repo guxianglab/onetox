@@ -40,7 +40,6 @@ export type RuntimeTerminalOrphanAdoptionPlanArgs = {
   request: RuntimeTerminalOrphanAdoptionRequest
   workspace: TerminalWorkspaceLaunchScope
   inventory: PtyControllerInventory
-  worktreeWslDistro: string | null
   ports: RuntimeTerminalOrphanAdoptionPlanPorts
 }
 
@@ -97,15 +96,8 @@ export function planRuntimeTerminalOrphanAdoption(
     if (
       !worktreeIdsEqual(pty.worktreeId, workspace.id) ||
       !terminalOrphanExecutionOwnersEqual(
-        { connectionId: workspace.connectionId, wslDistro: args.worktreeWslDistro },
-        {
-          connectionId: pty.connectionId ?? null,
-          ...(controllerIdentity?.wslDistro !== undefined
-            ? { wslDistro: controllerIdentity.wslDistro }
-            : process.platform === 'win32' && !workspace.connectionId
-              ? {}
-              : { wslDistro: null })
-        }
+        { connectionId: workspace.connectionId },
+        { connectionId: pty.connectionId ?? null }
       )
     ) {
       throw new Error('terminal_orphan_owner_mismatch')

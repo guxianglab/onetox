@@ -154,9 +154,7 @@ export async function stageWorktreeChanges(
       scope === 'all' && options.sharedLinkPaths && options.sharedLinkPaths.length > 0
         ? await withoutPathsInsideSubmodules(
             worktreePath,
-            await findExistingWorktreeSymlinkPaths(worktreePath, options.sharedLinkPaths, {
-              wslDistro: options.wslDistro
-            }),
+            await findExistingWorktreeSymlinkPaths(worktreePath, options.sharedLinkPaths, {}),
             options
           )
         : []

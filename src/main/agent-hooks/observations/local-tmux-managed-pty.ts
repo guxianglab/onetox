@@ -99,24 +99,3 @@ export function createLocalHookPaneRootResolver(
       : 'legacy'
   }
 }
-
-/** Binds a returned root to the relay link that asked; undefined once that link was replaced. */
-export type RelayPaneRootIssuer = (
-  paneKey: string,
-  incarnation: string,
-  isCurrent: () => boolean
-) => string | undefined
-
-/** What a WSL relay may anchor a pane to: the guest root its bridge PTY recorded at launch, under a
- *  binding the relay echoes on the owner it proves. A PTY from an owner that records none keeps the
- *  relay on its legacy path; nothing but a returned root binds. */
-export function createWslBridgePaneRootReader(
-  _readInventory: LocalPtyInventoryReader,
-  _getPtyId: (paneKey: string) => string | undefined | null
-): (
-  issue: RelayPaneRootIssuer,
-  distro: string,
-  paneKey: string
-) => Promise<Record<string, unknown>> {
-  return async () => ({})
-}

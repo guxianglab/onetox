@@ -32,10 +32,7 @@ export type ProjectRuntimeResolutionStore = {
   getProjects?: Store['getProjects']
   getRepo?: Store['getRepo']
   getSettings?: () => Partial<
-    Pick<
-      GlobalSettings,
-      'localWindowsRuntimeDefault' | 'agentCmdOverrides' | 'wslDriveLegacyGitRepoIds'
-    >
+    Pick<GlobalSettings, 'localWindowsRuntimeDefault' | 'agentCmdOverrides'>
   >
 }
 
@@ -83,11 +80,10 @@ export function resolveLocalProjectRuntimeForRepo(
   return resolveLocalProjectRuntime(store, project)
 }
 
-/** Match renderer precedence: project preference, WSL-share distro, then global default. */
+/** Match renderer precedence: project preference, then the global default. */
 export function resolveLocalWorkspaceRuntime(
   store: ProjectRuntimeResolutionStore,
-  repo: Repo,
-  workspacePath: string | null | undefined
+  repo: Repo
 ): ProjectExecutionRuntimeResolution | undefined {
   if (
     getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID ||
@@ -96,17 +92,11 @@ export function resolveLocalWorkspaceRuntime(
     return undefined
   }
   const project = store.getProjects().find((entry) => projectMatchesRepo(entry, repo.id))
-  const preference = getWorkspaceRuntimePreference(
-    project?.localWindowsRuntimePreference,
-    workspacePath
-  )
-  // WSL-share paths supply their distro; ignore potentially stale discovery caches for inferred preferences.
-  return resolveLocalProjectRuntime(
-    store,
-    { id: project?.id ?? repo.id, localWindowsRuntimePreference: preference },
-    undefined,
-    Boolean(project?.localWindowsRuntimePreference) || preference.kind !== 'wsl'
-  )
+  const preference = getWorkspaceRuntimePreference(project?.localWindowsRuntimePreference)
+  return resolveLocalProjectRuntime(store, {
+    id: project?.id ?? repo.id,
+    localWindowsRuntimePreference: preference
+  })
 }
 
 export type LaunchScopeRuntimeStore = ProjectRuntimeResolutionStore & {
@@ -210,7 +200,7 @@ export function resolveLocalLaunchScopeRuntime(
         )
       : undefined)
   if (repo) {
-    return resolveLocalWorkspaceRuntime(store, repo, scope.path)
+    return resolveLocalWorkspaceRuntime(store, repo)
   }
   return scope.folderWorkspace
     ? resolveLocalMultiRepoFolderRuntime(store, scope.folderWorkspace.id, scope.folderWorkspace)

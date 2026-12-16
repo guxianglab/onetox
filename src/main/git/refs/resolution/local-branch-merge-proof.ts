@@ -63,8 +63,8 @@ export async function localBranchHasNoUnmergedChanges(args: {
   }
   // Per worktree: its config and attributes can steer merge-tree and diff.
   const readScope = async (): Promise<string | null> => {
-    const scope = await readCommitPairScope(cwd, { wslDistro: options.wslDistro })
-    return scope === null ? null : JSON.stringify([options.wslDistro ?? null, cwd, scope])
+    const scope = await readCommitPairScope(cwd, options)
+    return scope === null ? null : JSON.stringify([cwd, scope])
   }
   return withRepositoryGitCause(
     cwd,
@@ -78,7 +78,7 @@ export async function localBranchHasNoUnmergedChanges(args: {
         readScope()
       ])
       return withLocalGitCapabilityCacheForExecution(
-        { cwd, wslDistro: options.wslDistro, signal: options.signal },
+        { cwd, signal: options.signal },
         (capabilities) => {
           const memo =
             scope === null

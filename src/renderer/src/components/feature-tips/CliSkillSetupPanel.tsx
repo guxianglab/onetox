@@ -1,4 +1,3 @@
-import { CliSkillSetupTerminal } from './CliSkillSetupTerminal'
 import { AgentSkillSetupPanel } from '@/components/skills/setup/AgentSkillSetupPanel'
 import {
   ORCA_CLI_SKILL_NAME,
@@ -50,11 +49,5 @@ function BundledCliSkillSetupPanel(): React.JSX.Element {
 }
 
 export function CliSkillSetupPanel(): React.JSX.Element {
-  const runtime = useActiveProjectSkillRuntime()
-  // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
-  return runtime.agentRuntime?.runtime === 'wsl' ? (
-    <CliSkillSetupTerminal />
-  ) : (
-    <BundledCliSkillSetupPanel />
-  )
+  return <BundledCliSkillSetupPanel />
 }

@@ -38,15 +38,11 @@ export function createPreflightApi(): NonNullable<Partial<PreloadApi>['preflight
     pathFailureReason: 'spawn_error'
   }
   type WindowsTerminalCapabilityBridgeResult = {
-    wslAvailable: boolean
-    wslDistros: string[]
     pwshAvailable: boolean
     gitBashAvailable: boolean
     hostPlatform: NodeJS.Platform | null
   }
   const fallbackWindowsTerminalCapabilities = {
-    wslAvailable: false,
-    wslDistros: [],
     pwshAvailable: false,
     gitBashAvailable: false,
     hostPlatform: null
@@ -186,7 +182,6 @@ export function createSkillsApi(): NonNullable<Partial<PreloadApi>['skills']> {
       Promise.reject(new Error('Skill package management requires the desktop app.')),
     deletePackage: () =>
       Promise.reject(new Error('Skill package management requires the desktop app.')),
-    listWslDistros: () => Promise.resolve([]),
     onInstallProgress: () => () => {},
     onShareProgress: () => () => {}
   }

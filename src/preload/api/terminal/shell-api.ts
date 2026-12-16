@@ -33,8 +33,7 @@ export type ShellApi = {
   ) => Promise<boolean>
   openFileUri: (uri: string, ownerHostId: ExecutionHostId) => Promise<ShellOpenFileResult>
   pathsExist?: (paths: string[]) => Promise<ShellPathExistence[]>
-  /** `wakeWslDistro`: a click, a user act that may start a stopped WSL distro. */
-  pathExists: (path: string, options?: { wakeWslDistro?: boolean }) => Promise<boolean>
+  pathExists: (path: string) => Promise<boolean>
   confirmUncHostAccess?: (host: string) => Promise<'allow-once' | 'always-allow' | 'cancel'>
   pickAttachment: () => Promise<string | null>
   pickAttachments: () => Promise<string[]>

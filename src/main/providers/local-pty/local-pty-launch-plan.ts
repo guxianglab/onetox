@@ -17,28 +17,17 @@ import { resolveWindowsShellLaunchArgs } from '../shell-launch/windows/shell-arg
 import { assertSafeAgentStartupCwd } from '../working-directory/default-cwd'
 import type { PtySpawnOptions } from '../pty/provider-contract'
 
-type WslLaunchContext = { distro: string; treatPosixCwdAsWsl: true }
-/** Kept for plan-shape compatibility; WSL hosts are gone, so this is always null. */
-type WslPathInfo = { distro: string; linuxPath: string } | null
 type LocalPtyLaunchSeed = {
   args: PtySpawnOptions
   startupAgentRecognition: ReturnType<typeof recognizeAgentProcessFromCommandLine>
   defaultCwd: string
   cwd: string
-  wslInfo: WslPathInfo
-  worktreeWslContext: WslLaunchContext | undefined
-  preferredWslContext: WslLaunchContext | undefined
-  launchWslContext: WslLaunchContext | undefined
 }
 
 export type LocalPtyLaunchPlan = {
   startupAgentRecognition: ReturnType<typeof recognizeAgentProcessFromCommandLine>
   defaultCwd: string
   cwd: string
-  wslInfo: WslPathInfo
-  worktreeWslContext: WslLaunchContext | undefined
-  preferredWslContext: WslLaunchContext | undefined
-  launchWslContext: WslLaunchContext | undefined
   shellPath: string
   shellArgs: string[]
   effectiveCwd: string
@@ -51,8 +40,6 @@ export type LocalPtyLaunchPlan = {
     | undefined
   // Fallback must undo primary launch env without regenerating wrapper keys.
   primaryPreLaunchEnv: Record<string, string | undefined>
-  isWslShell: boolean
-  launchWslDistro: string | null
 }
 
 export class DeferredLocalPtyLaunchPlan {
@@ -74,16 +61,10 @@ function finalizeLocalPtyLaunchPlan(
   }
 ): LocalPtyLaunchPlan {
   ensureNodePtySpawnHelperExecutable()
-  const isWslShell =
-    Boolean(seed.wslInfo) || pathWin32.basename(shell.shellPath).toLowerCase() === 'wsl.exe'
   return {
     startupAgentRecognition: seed.startupAgentRecognition,
     defaultCwd: seed.defaultCwd,
     cwd: seed.cwd,
-    wslInfo: seed.wslInfo,
-    worktreeWslContext: seed.worktreeWslContext,
-    preferredWslContext: seed.preferredWslContext,
-    launchWslContext: seed.launchWslContext,
     shellPath: shell.shellPath,
     shellArgs: shell.shellArgs,
     effectiveCwd: shell.effectiveCwd,
@@ -92,9 +73,7 @@ function finalizeLocalPtyLaunchPlan(
     windowsFallbackAttempts: shell.windowsFallbackAttempts ?? [],
     shellReadyLaunch: null,
     getFallbackShellReadyConfig: undefined,
-    primaryPreLaunchEnv: {},
-    isWslShell,
-    launchWslDistro: isWslShell ? (seed.launchWslContext?.distro ?? null) : null
+    primaryPreLaunchEnv: {}
   }
 }
 
@@ -117,7 +96,7 @@ function createWindowsLocalPtyLaunchPlan(
   const resolvedShellFamily: WindowsPowerShellShellFamily =
     normalizedShellFamily === 'powershell.exe' || normalizedShellFamily === 'pwsh.exe'
       ? normalizedShellFamily
-      : normalizedShellFamily === 'cmd.exe' || normalizedShellFamily === 'wsl.exe'
+      : normalizedShellFamily === 'cmd.exe'
         ? normalizedShellFamily
         : undefined
   const shouldProbePwsh = shouldProbeWindowsPowerShellAvailability({
@@ -148,7 +127,6 @@ function createWindowsLocalPtyLaunchPlan(
       shellPath,
       cwd,
       defaultCwd,
-      wslContext: seed.launchWslContext,
       startupCommand: args.command
     })
     const primaryAttempt = windowsFallbackAttempts[0]
@@ -162,13 +140,7 @@ function createWindowsLocalPtyLaunchPlan(
         windowsFallbackAttempts
       })
     }
-    const resolved = resolveWindowsShellLaunchArgs(
-      shellPath,
-      cwd,
-      defaultCwd,
-      seed.launchWslContext,
-      args.command
-    )
+    const resolved = resolveWindowsShellLaunchArgs(shellPath, cwd, defaultCwd, args.command)
     return finalizeLocalPtyLaunchPlan(seed, {
       shellPath,
       shellArgs: resolved.shellArgs,
@@ -197,18 +169,11 @@ export function createLocalPtyLaunchPlan(
   if (args.command && startupAgentRecognition) {
     assertSafeAgentStartupCwd(cwd, args.command)
   }
-  const wslInfo: WslPathInfo = null
-  const worktreeWslContext: WslLaunchContext | undefined = undefined
-  const preferredWslContext: WslLaunchContext | undefined = undefined
   const seed: LocalPtyLaunchSeed = {
     args,
     startupAgentRecognition,
     defaultCwd,
-    cwd,
-    wslInfo,
-    worktreeWslContext,
-    preferredWslContext,
-    launchWslContext: undefined
+    cwd
   }
   if (process.platform === 'win32') {
     return createWindowsLocalPtyLaunchPlan(seed, getOptions)

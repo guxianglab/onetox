@@ -4,7 +4,6 @@ import { getRepoExecutionHostId } from '../../../shared/execution-host/execution
 import type { TaskSourceContext } from '../../../shared/work-items/task-source-context'
 import type { Store } from '../../persistence/loading-store/store'
 import type { LocalGitExecOptions } from '../../gitlab/projects/gitlab-known-host-probe'
-import { getLocalProjectWorktreeGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import type { HostedReviewExecutionOptions } from '../../source-control/hosted-review-git-options'
 
 export type GitLabRepoSelectorArgs = {
@@ -59,17 +58,13 @@ export function repoConnectionId(repo: Repo): string | null {
   return repo.connectionId ?? null
 }
 
-export function localGitOptionArgs(store: Store, repo: Repo): [] | [LocalGitExecOptions] {
-  const localGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
-  return localGitOptions.wslDistro ? [{ wslDistro: localGitOptions.wslDistro }] : []
+export function localGitOptionArgs(_store: Store, _repo: Repo): [] | [LocalGitExecOptions] {
+  return []
 }
 
 export function hostedReviewOptionArgs(
-  store: Store,
-  repo: Repo
+  _store: Store,
+  _repo: Repo
 ): [] | [HostedReviewExecutionOptions] {
-  const localGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
-  return localGitOptions.wslDistro
-    ? [{ localGitExecOptions: { wslDistro: localGitOptions.wslDistro } }]
-    : []
+  return []
 }

@@ -21,10 +21,7 @@ export async function commitRuntimePtySpawn(ctx: RuntimePtySpawnState) {
     const ensure = ctx.result.agentSessionEnsure
     if (!args.connectionId) {
       const isFreshSpawn = ctx.result.isReattach !== true && ensure?.disposition !== 'adopted'
-      recordPtyEffectiveShell(
-        ctx.result.id,
-        ctx.result.wslDistro ? 'wsl.exe' : isFreshSpawn ? ctx.daemonShellOverride : undefined
-      )
+      recordPtyEffectiveShell(ctx.result.id, isFreshSpawn ? ctx.daemonShellOverride : undefined)
     }
     return commitPtySpawn({
       state: ctx,

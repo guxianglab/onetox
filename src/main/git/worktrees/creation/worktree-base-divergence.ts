@@ -3,7 +3,6 @@ import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
 
 export type RetargetDivergenceOptions = {
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
   /** Cancel probes when their owning create is cancelled. */
   signal?: AbortSignal
@@ -26,7 +25,6 @@ function probeOptions(
   signal: AbortSignal
 ): {
   cwd: string
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
   signal: AbortSignal
   timeout: number
@@ -34,7 +32,6 @@ function probeOptions(
   // Exclude test-only keys; signals cover pre-spawn waits and command timeouts bound hung children.
   return {
     cwd: repoPath,
-    ...(options.wslDistro ? { wslDistro: options.wslDistro } : {}),
     ...(options.admissionTier ? { admissionTier: options.admissionTier } : {}),
     signal,
     timeout: RETARGET_DIVERGENCE_BUDGET_MS

@@ -94,18 +94,17 @@ export function readIssueCommand(repoPath: string): ResolvedIssueCommand {
 }
 
 /**
- * The issue-command read for Settings and launches. The stopped-WSL-distro gate is gone with WSL
- * hosts, so this reads like `readIssueCommand` and never reports a refused distro.
+ * The issue-command read for Settings and launches. Reads the local file and, on the trust probe,
+ * reports whether the local override is untracked (a user-owned command needs no approval).
  */
 export async function readIssueCommandUnlessWslStopped(
   repoPath: string,
-  options: { wakeWslDistro?: boolean; gitOptions?: IssueCommandGitOptions } = {}
-): Promise<ResolvedIssueCommand & { status?: 'error'; refusedWslDistro?: string }> {
+  options: { markLocalUntracked?: boolean; gitOptions?: IssueCommandGitOptions } = {}
+): Promise<ResolvedIssueCommand & { status?: 'error' }> {
   const result = readIssueCommand(repoPath)
-  // Only launches gate on trust, so Settings renders skip the Git spawn.
   if (
     result.source === 'local' &&
-    options.wakeWslDistro &&
+    options.markLocalUntracked &&
     (await isIssueCommandUntracked(repoPath, options.gitOptions))
   ) {
     return { ...result, localUntracked: true as const }
@@ -113,17 +112,12 @@ export async function readIssueCommandUnlessWslStopped(
   return result
 }
 
-/**
- * The issue-command save. The stopped-WSL-distro gate is gone with WSL hosts, so this writes
- * like `writeIssueCommand` whatever the options say.
- */
+/** The issue-command save. Writes the local override whatever the options say. */
 export async function writeIssueCommandUnlessWslStopped(
   repoPath: string,
   content: string,
-  gitOptions: IssueCommandGitOptions,
-  options: { wakeWslDistro?: boolean } = {}
+  gitOptions: IssueCommandGitOptions
 ): Promise<void> {
-  void options
   await writeIssueCommand(repoPath, content, gitOptions)
 }
 

@@ -26,7 +26,6 @@ import {
   readTranscriptFile,
   transcriptFileStat
 } from './transcript-filesystem/wsl-transcript-fs-access'
-import { wslTranscriptFsRefusal } from './transcript-filesystem/wsl-transcript-fs-error'
 import { isZstdTranscriptPath } from './transcript-streaming/transcript-zstd-decompression'
 import { readZstdNativeChatTranscriptTailFile } from './transcript-streaming/transcript-zstd-tail-reader'
 
@@ -266,16 +265,9 @@ export async function readNativeChatTranscriptTail(
   if (!decode) {
     return { error: 'Transcript unavailable' }
   }
-  let filePath: string | null
-  try {
-    const opts = { ...args, includeCompressedCodex: args.includeCompressedCodex ?? true }
-    filePath =
-      args.filePath ?? (await resolveSessionFilePath(args.agent, args.sessionId, opts, signal))
-  } catch (error) {
-    signal?.throwIfAborted()
-    // Gate refusal is unavailable, never proof of a missing transcript.
-    return { error: wslTranscriptFsRefusal(error).message }
-  }
+  const opts = { ...args, includeCompressedCodex: args.includeCompressedCodex ?? true }
+  const filePath =
+    args.filePath ?? (await resolveSessionFilePath(args.agent, args.sessionId, opts, signal))
   signal?.throwIfAborted()
   // Session IDs can arrive before the first flush; missing paths stay retryable.
   if (!filePath) {

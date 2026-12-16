@@ -3,7 +3,7 @@ import { assertValidGitPushTarget } from '../../../shared/git/remotes/git-push-t
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
 import type { GitExecOptions as GitCommandExecOptions } from '../command-runner/git-exec-options'
 
-type GitExecOptions = Pick<GitCommandExecOptions, 'wslDistro' | 'admissionTier'>
+type GitExecOptions = Pick<GitCommandExecOptions, 'admissionTier'>
 
 export async function validateGitPushTarget(
   repoPath: string,

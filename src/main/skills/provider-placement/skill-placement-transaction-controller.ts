@@ -36,7 +36,6 @@ export function createSkillPlacementTransaction(input: {
   detectedProviders: readonly string[]
   providerRootOverrides?: SkillProviderRootOverrides
   filesystem?: SkillInstallFilesystem
-  wslDistro?: string
   signal?: AbortSignal
 }): {
   prepare(previous: SkillInstallReceiptV1 | null, receipt: SkillInstallReceiptV1): Promise<void>
@@ -125,8 +124,7 @@ export function createSkillPlacementTransaction(input: {
           stagingPath: join(destination.rootPath, `.${name}.orca-placement-staging-${id}`),
           backupPath: join(destination.rootPath, `.${name}.orca-placement-backup-${id}`)
         })),
-        ...(providerRootOverrides ? { providerRootOverrides } : {}),
-        ...(input.wslDistro ? { wslDistro: input.wslDistro } : {})
+        ...(providerRootOverrides ? { providerRootOverrides } : {})
       }
       await writeSkillStateFile(
         skillPlacementJournalPath(input.stateDirectory, receipt.canonicalPath),

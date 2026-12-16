@@ -1,20 +1,8 @@
 import { createReadStream, type Dirent, type Stats } from 'node:fs'
-import { access, lstat, open, readdir, readFile, stat, type FileHandle } from 'node:fs/promises'
+import { access, open, readdir, stat, type FileHandle } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { StringDecoder } from 'node:string_decoder'
 import * as abort from '../../../shared/concurrency/abort-signal-reason'
-import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { runWslTranscriptFsTask, type WslTranscriptFsTaskPriority } from './wsl-transcript-fs-gate'
-import {
-  closeWslTranscriptFsProcess,
-  isWslTranscriptFsProcessHandle,
-  openWslTranscriptFsProcess,
-  readWslTranscriptFsProcess,
-  runWslTranscriptFsProcess
-} from './process/wsl-transcript-fs-process-dispatch'
-import type { WslTranscriptFsProcessHandle } from './process/wsl-transcript-fs-process-slot'
-import type { WslTranscriptFsReusableProcessCall } from './process/wsl-transcript-fs-process-protocol'
-import { wslTranscriptFsLaneKey } from './wsl-transcript-fs-route'
 import {
   readSshTranscript,
   statSshTranscript,
@@ -22,57 +10,47 @@ import {
 } from './ssh-transcript-fs-access'
 import { parseSshTranscriptPath } from './ssh-transcript-path'
 
-/** Never nest a gated call inside another — that deadlocks the scan slot. */
-
 // Deadline each chunk so healthy large files do not fail a whole-file timeout.
 export const WSL_TRANSCRIPT_READ_CHUNK_BYTES = 1024 * 1024
 
-export type TranscriptFileHandle = FileHandle | WslTranscriptFsProcessHandle | SshTranscriptHandle
+/** Surviving call sites still pass an exact/scan priority; no gate orders them any more. */
+export type WslTranscriptFsTaskPriority = 'exact' | 'scan'
+
+export type TranscriptFileHandle = FileHandle | SshTranscriptHandle
 export type TranscriptFileStats = Pick<Stats, 'size' | 'mtimeMs' | 'ctimeMs' | 'dev' | 'ino'>
 
 function isSshTranscriptHandle(handle: TranscriptFileHandle): handle is SshTranscriptHandle {
   return 'sshTranscript' in handle
 }
 
-// One request defines both route/dedup identity and child operation, preventing mismatches.
-function runReusableFsOperation<T>(
-  request: WslTranscriptFsReusableProcessCall,
-  priority: WslTranscriptFsTaskPriority,
-  signal: AbortSignal | undefined,
-  localTask: () => Promise<T>
-): Promise<T> {
-  abort.throwIfSignalAborted(signal)
-  const pending = isWslUncPath(request.path)
-    ? runWslTranscriptFsTask(
-        { operation: request.operation, path: request.path, priority, signal },
-        (taskSignal) =>
-          runWslTranscriptFsProcess<T>(
-            request,
-            taskSignal,
-            wslTranscriptFsLaneKey(request.path, priority)
-          )
-      )
-    : localTask()
-  return abort.waitForPromiseWithSignal(pending, signal)
-}
-
 export function wslGatedAccess(
   path: string,
-  priority: WslTranscriptFsTaskPriority,
+  _priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Promise<boolean> {
-  return runReusableFsOperation({ operation: 'access', path }, priority, signal, async () => {
-    await access(path)
-    return true
-  })
+  abort.throwIfSignalAborted(signal)
+  return abort.waitForPromiseWithSignal(
+    access(path).then(() => true),
+    signal
+  )
 }
 
 export function wslGatedStat(
   path: string,
-  priority: WslTranscriptFsTaskPriority,
+  _priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Promise<Stats> {
-  return runReusableFsOperation({ operation: 'stat', path }, priority, signal, () => stat(path))
+  abort.throwIfSignalAborted(signal)
+  return abort.waitForPromiseWithSignal(stat(path), signal)
+}
+
+export function wslGatedReaddir(
+  path: string,
+  _priority: WslTranscriptFsTaskPriority,
+  signal?: AbortSignal
+): Promise<Dirent[]> {
+  abort.throwIfSignalAborted(signal)
+  return abort.waitForPromiseWithSignal(readdir(path, { withFileTypes: true }), signal)
 }
 
 export function transcriptFileStat(
@@ -86,113 +64,45 @@ export function transcriptFileStat(
     : wslGatedStat(path, priority, signal)
 }
 
-export function wslGatedLstat(
-  path: string,
-  priority: WslTranscriptFsTaskPriority,
-  signal?: AbortSignal
-): Promise<Stats> {
-  return runReusableFsOperation({ operation: 'lstat', path }, priority, signal, () => lstat(path))
-}
-
-export function wslGatedReaddir(
-  path: string,
-  priority: WslTranscriptFsTaskPriority,
-  signal?: AbortSignal
-): Promise<Dirent[]> {
-  return runReusableFsOperation({ operation: 'readdir', path }, priority, signal, () =>
-    readdir(path, { withFileTypes: true })
-  )
-}
-
-export function wslGatedReadFile(
-  path: string,
-  encoding: BufferEncoding,
-  priority: WslTranscriptFsTaskPriority,
-  signal?: AbortSignal
-): Promise<string> {
-  return runReusableFsOperation({ operation: 'readfile', path, encoding }, priority, signal, () =>
-    readFile(path, encoding)
-  )
-}
-
 // Do not coalesce opens: joiners would share one handle and both close it.
 export function openTranscriptFile(
   path: string,
-  priority: WslTranscriptFsTaskPriority,
+  _priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Promise<TranscriptFileHandle> {
   const ssh = parseSshTranscriptPath(path)
   if (ssh) {
     return Promise.resolve({ sshTranscript: ssh })
   }
-  if (!isWslUncPath(path)) {
-    abort.throwIfSignalAborted(signal)
-    const pending = open(path, 'r')
-    return abort.waitForPromiseWithSignal(pending, signal).catch((error: unknown) => {
-      void pending
-        .then(
-          (handle) => handle.close(),
-          () => undefined
-        )
-        .catch(() => undefined)
-      throw error
-    })
-  }
-  return openAdmittedWslTranscriptFile(path, priority, signal)
+  abort.throwIfSignalAborted(signal)
+  const pending = open(path, 'r')
+  return abort.waitForPromiseWithSignal(pending, signal).catch((error: unknown) => {
+    void pending
+      .then(
+        (handle) => handle.close(),
+        () => undefined
+      )
+      .catch(() => undefined)
+    throw error
+  })
 }
 
-async function openAdmittedWslTranscriptFile(
-  path: string,
-  priority: WslTranscriptFsTaskPriority,
-  signal?: AbortSignal
-): Promise<TranscriptFileHandle> {
-  return runWslTranscriptFsTask<TranscriptFileHandle>(
-    {
-      operation: 'open',
-      path,
-      priority,
-      signal,
-      dedupe: false,
-      onAbandonedResult: (handle) => void closeTranscriptHandle(handle, path)
-    },
-    (taskSignal) =>
-      openWslTranscriptFsProcess(path, taskSignal, wslTranscriptFsLaneKey(path, priority))
-  )
-}
-
-/** path selects route/UNC policy without reopening the handle. Never coalesce caller-buffer reads:
- * a joiner’s allocUnsafe buffer would remain uninitialized while receiving another caller’s result. */
+/** Never coalesce caller-buffer reads: a joiner's allocUnsafe buffer would remain
+ * uninitialized while receiving another caller's result. */
 export function readTranscriptFile(
   handle: TranscriptFileHandle,
-  path: string,
+  _path: string,
   buffer: Buffer,
   offset: number,
   length: number,
   position: number,
-  priority: WslTranscriptFsTaskPriority,
+  _priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Promise<{ bytesRead: number; buffer: Buffer }> {
   if (isSshTranscriptHandle(handle)) {
     return abort.waitForPromiseWithSignal(readSshTranscript(handle), signal)
   }
-  // Process handle identity overrides path spelling; never route it into native FileHandle reads.
-  if (!isWslUncPath(path) && !isWslTranscriptFsProcessHandle(handle)) {
-    return abort.waitForPromiseWithSignal(
-      (handle as FileHandle).read(buffer, offset, length, position),
-      signal
-    )
-  }
-  return runWslTranscriptFsTask(
-    { operation: 'read', path, priority, signal, dedupe: false },
-    async (taskSignal) => {
-      if (!isWslTranscriptFsProcessHandle(handle)) {
-        return (handle as FileHandle).read(buffer, offset, length, position)
-      }
-      const body = await readWslTranscriptFsProcess(handle, position, length, taskSignal)
-      buffer.set(body, offset)
-      return { bytesRead: body.byteLength, buffer }
-    }
-  )
+  return abort.waitForPromiseWithSignal(handle.read(buffer, offset, length, position), signal)
 }
 
 /** An aborted close wait must not replace the read's own outcome or fail stream teardown. */
@@ -206,21 +116,11 @@ function closeTranscriptHandleWithSignal(
     .catch((error: unknown) => (signal?.aborted ? undefined : Promise.reject(error)))
 }
 
-/** Never gated; process-owned handles retire on the client's bounded deadline. */
-export function closeTranscriptHandle(handle: TranscriptFileHandle, path: string): Promise<void> {
+export function closeTranscriptHandle(handle: TranscriptFileHandle, _path: string): Promise<void> {
   if (isSshTranscriptHandle(handle)) {
     return Promise.resolve()
   }
-  if (isWslTranscriptFsProcessHandle(handle)) {
-    void closeWslTranscriptFsProcess(handle).catch(() => {})
-    return Promise.resolve()
-  }
-  if (!isWslUncPath(path)) {
-    return handle.close()
-  }
-  // Test-only UNC FileHandles mirror process close: fire-and-forget, swallowing failures.
-  void handle.close().catch(() => {})
-  return Promise.resolve()
+  return handle.close()
 }
 
 /** Admit open/read separately so a stalled mount fails at the blocking syscall. */
@@ -311,14 +211,14 @@ async function* gatedChunks(
   }
 }
 
-/** Deadline each UNC chunk separately; gate refusal reaches consumers as a stream error. */
+/** Remote transcript paths stream through bounded chunk reads; local paths use one native stream. */
 export function openTranscriptReadStream(
   path: string,
   options: TranscriptReadStreamOptions,
   priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Readable {
-  if (!isWslUncPath(path) && !parseSshTranscriptPath(path)) {
+  if (!parseSshTranscriptPath(path)) {
     return createReadStream(path, { ...options, signal })
   }
   return Readable.from(gatedChunks(path, options, priority, signal))

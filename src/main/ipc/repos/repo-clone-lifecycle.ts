@@ -123,8 +123,6 @@ export function registerRepoCloneHandlers(
                   ['clone', '--progress', '--', args.url, resolvedClonePath],
                   {
                     cwd: resolvedDestination,
-                    // Host Git on purpose: the clone makes a new repo no project owns, even inside one.
-                    hostGit: true,
                     admissionTier: 'interactive',
                     // Suppress Windows Git Credential Manager OAuth windows during noninteractive cloning (#7652).
                     env: promptGuardGitEnv(),

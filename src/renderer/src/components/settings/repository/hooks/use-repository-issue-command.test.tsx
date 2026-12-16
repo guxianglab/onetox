@@ -38,7 +38,9 @@ it('keeps a command typed while the saved one loads, and fills an untouched box'
   await secondLoad()
   expect(screen.getByRole('textbox')).toHaveProperty('value', 'My command')
   second.unmount()
-  expect(runtime.writeRuntimeIssueCommand).toHaveBeenCalledWith('ssh:box', 'repo-1', 'My command', {
-    wakeWslDistro: true
-  })
+  expect(runtime.writeRuntimeIssueCommand).toHaveBeenCalledWith(
+    'runtime:box',
+    'repo-1',
+    'My command'
+  )
 })

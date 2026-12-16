@@ -53,8 +53,7 @@ export async function cleanupLocalOrphanedWorktreeDirectory(
   if (guard) {
     await closeWatchers(path)
     throwIfSignalAborted(signal)
-    const canRenameToTrash =
-      !options.wslDistro && !guard.alreadyAbsent && guard.expectedMarker !== undefined
+    const canRenameToTrash = !guard.alreadyAbsent && guard.expectedMarker !== undefined
     if (canRenameToTrash) {
       const rootAfter = await readCheckoutRootState(path, options)
       throwIfSignalAborted(signal)

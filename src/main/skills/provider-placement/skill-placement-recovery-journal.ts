@@ -33,7 +33,6 @@ export type SkillPlacementJournalV1 = {
   providers: string[]
   providerRootOverrides?: SkillProviderRootOverrides
   actions: SkillPlacementJournalActionV1[]
-  wslDistro?: string
 }
 
 export function skillPlacementJournalPath(stateDirectory: string, canonicalPath: string): string {
@@ -130,9 +129,7 @@ function isJournal(value: unknown, canonicalPath: string): value is SkillPlaceme
         typeof action.stagingPath === 'string' &&
         typeof action.backupPath === 'string'
     ) ||
-    (journal.previousReceipt !== null &&
-      journal.previousReceipt?.canonicalPath !== canonicalPath) ||
-    (journal.wslDistro !== undefined && typeof journal.wslDistro !== 'string')
+    (journal.previousReceipt !== null && journal.previousReceipt?.canonicalPath !== canonicalPath)
   ) {
     return false
   }

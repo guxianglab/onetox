@@ -47,12 +47,7 @@ export function applyOpenCodeStatusPluginEnv(
   config: OpenCodeSourceConfig,
   options: Pick<
     BuildPtyHostEnvOptions,
-    | 'launchAgent'
-    | 'agentStatusHooksEnabled'
-    | 'disabledTuiAgents'
-    | 'isWsl'
-    | 'shellPath'
-    | 'agentsOnPath'
+    'launchAgent' | 'agentStatusHooksEnabled' | 'disabledTuiAgents' | 'shellPath' | 'agentsOnPath'
   >,
   command: string | undefined
 ): 'opencode' | 'opencode2' | null {
@@ -79,16 +74,13 @@ export function applyOpenCodeStatusPluginEnv(
   }
   const service = agent === 'opencode2' ? openCode2HookService : openCodeHookService
   env.ORCA_OPENCODE_AGENT = agent
-  // WSL owns its config writes; only the guest overlay may enter a WSL pane.
-  if (!options.isWsl) {
-    const executionEnv = { ...process.env, ...env }
-    const shellConfigHome = readSessionShellStartupEnvVar('XDG_CONFIG_HOME', env, options.shellPath)
-    const defaultConfigDir = resolveOpenCodeConfigDirectory({
-      ...executionEnv,
-      XDG_CONFIG_HOME: shellConfigHome ?? executionEnv.XDG_CONFIG_HOME
-    })
-    Object.assign(env, service.buildPtyEnv(id, config.directory, defaultConfigDir))
-  }
+  const executionEnv = { ...process.env, ...env }
+  const shellConfigHome = readSessionShellStartupEnvVar('XDG_CONFIG_HOME', env, options.shellPath)
+  const defaultConfigDir = resolveOpenCodeConfigDirectory({
+    ...executionEnv,
+    XDG_CONFIG_HOME: shellConfigHome ?? executionEnv.XDG_CONFIG_HOME
+  })
+  Object.assign(env, service.buildPtyEnv(id, config.directory, defaultConfigDir))
   if (env.OPENCODE_CONFIG_DIR) {
     // Shell startup can re-export the default; preserve this pane's overlay and original source.
     env.ORCA_OPENCODE_CONFIG_DIR = env.OPENCODE_CONFIG_DIR

@@ -91,8 +91,7 @@ export async function removeRegisteredLocalWorktree(
       repo.path,
       args.worktreeId,
       removedPushTarget,
-      context.store,
-      localWorktreeGitOptions
+      context.store
     )
   const purgeRemoved = (withStageSpans: boolean): Promise<void> => {
     clearFailedWorktreeRemovalRecord(args.worktreeId)
@@ -181,10 +180,7 @@ export async function removeRegisteredLocalWorktree(
             refreshedRegisteredWorktree.head
           )
         } catch (error) {
-          if (
-            error instanceof CheckoutIdentityRefusal ||
-            usesNativeWindowsRemoval(canonicalWorktreePath, localWorktreeGitOptions)
-          ) {
+          if (error instanceof CheckoutIdentityRefusal || usesNativeWindowsRemoval()) {
             throw error
           }
           let trashed = false

@@ -59,7 +59,7 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
   hostedReviewExecutionContext?: HostedReviewExecutionOptions
   pathClaim: WorktreeCreatePathClaim
 }): Promise<RuntimeLocalWorktreeCreateCandidate> {
-  const gitPlatform = getWorktreeNameGitPlatform(args.repo.path, args.localWorktreeGitOptions)
+  const gitPlatform = getWorktreeNameGitPlatform(args.repo.path)
   const sanitizedName = sanitizeWorktreeName(args.request.name, gitPlatform)
   const branchSafeName = sanitizeWorktreeBranchName(args.request.name, gitPlatform)
   let effectiveRequestedName = args.request.name

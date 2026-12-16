@@ -56,12 +56,9 @@ export type NativeChatSubscribeArgs = {
   transcriptPath?: string
   /** First snapshot size; later readSession calls grow this for pagination. */
   limit?: number
-  /** The user opened this chat: may start its stopped local WSL distro (E9). */
-  wakeWslDistro?: boolean
 }
 
 export type NativeChatReadSessionOptions = {
-  wakeWslDistro?: boolean
   /** Provider row cursor: read only rows strictly older than it. */
   beforeOffset?: number
 }

@@ -1,4 +1,3 @@
-import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import {
   BACKGROUND_WORKTREE_FS_PRIORITY,
   withBackgroundWorktreeFsSlot
@@ -12,8 +11,9 @@ const SPARSE_CHECKOUT_CACHE_RECONCILE_INTERVAL_MS = 5 * 60_000
 // Fleet-scale repos can carry thousands of linked worktrees; 512 thrashed at 0% hit rate on every scan.
 export const MAX_SPARSE_CHECKOUT_CACHE_ENTRIES = 16_384
 
-// Every probe option must join cacheKey: distro-less probes can resolve a different gitdir.
-type SparseCheckoutProbeOptions = Pick<GitRuntimeOptions, 'wslDistro'>
+type SparseCheckoutProbeOptions = {
+  signal?: AbortSignal
+}
 
 type SparseCheckoutCacheEntry = {
   isSparse: boolean
@@ -42,13 +42,8 @@ function retainSparseCheckoutCacheEntry(key: string, entry: SparseCheckoutCacheE
   }
 }
 
-// Distro last so the repo- and worktree-scoped prefix deletes below still match every variant.
-function cacheKey(
-  repoPath: string,
-  worktreePath: string,
-  options: SparseCheckoutProbeOptions
-): string {
-  return `${worktreeKeyPrefix(repoPath, worktreePath)}${options.wslDistro?.trim().toLowerCase() ?? ''}`
+function cacheKey(repoPath: string, worktreePath: string): string {
+  return worktreeKeyPrefix(repoPath, worktreePath)
 }
 
 function worktreeKeyPrefix(repoPath: string, worktreePath: string): string {
@@ -75,17 +70,14 @@ export async function detectSparseCheckoutCached(
   worktreePath: string,
   options: SparseCheckoutProbeOptions & { signal?: AbortSignal } = {}
 ): Promise<boolean> {
-  const key = cacheKey(repoPath, worktreePath, options)
+  const key = cacheKey(repoPath, worktreePath)
   const cached = sparseCheckoutStateCache.get(key)
   if (!cached) {
-    const isSparse = await withBackgroundWorktreeFsSlot(
-      () => detectSparseCheckout(worktreePath, options),
-      {
-        priority: BACKGROUND_WORKTREE_FS_PRIORITY.interactive,
-        signal: options.signal,
-        scopeKey: canonicalWorktreePath(repoPath)
-      }
-    )
+    const isSparse = await withBackgroundWorktreeFsSlot(() => detectSparseCheckout(worktreePath), {
+      priority: BACKGROUND_WORKTREE_FS_PRIORITY.interactive,
+      signal: options.signal,
+      scopeKey: canonicalWorktreePath(repoPath)
+    })
     retainSparseCheckoutCacheEntry(key, { isSparse, cachedAt: Date.now() })
     return isSparse
   }
@@ -94,9 +86,7 @@ export async function detectSparseCheckoutCached(
     return cached.isSparse
   }
   // Serve stale results while one background probe revalidates using this key's own options.
-  cached.revalidating ??= revalidateInBackground(key, repoPath, worktreePath, cached, {
-    wslDistro: options.wslDistro
-  })
+  cached.revalidating ??= revalidateInBackground(key, repoPath, worktreePath, cached)
   return cached.isSparse
 }
 
@@ -104,20 +94,16 @@ async function revalidateInBackground(
   key: string,
   repoPath: string,
   worktreePath: string,
-  startingEntry: SparseCheckoutCacheEntry,
-  options: SparseCheckoutProbeOptions
+  startingEntry: SparseCheckoutCacheEntry
 ): Promise<void> {
   try {
     // Route background revalidation through the shared semaphore at lower priority than awaited
     // cache misses so simultaneous 5-minute expiries across thousands of worktrees cannot starve
     // fresh listings or stampede the libuv threadpool.
-    const isSparse = await withBackgroundWorktreeFsSlot(
-      () => detectSparseCheckout(worktreePath, options),
-      {
-        priority: BACKGROUND_WORKTREE_FS_PRIORITY.background,
-        scopeKey: canonicalWorktreePath(repoPath)
-      }
-    )
+    const isSparse = await withBackgroundWorktreeFsSlot(() => detectSparseCheckout(worktreePath), {
+      priority: BACKGROUND_WORKTREE_FS_PRIORITY.background,
+      scopeKey: canonicalWorktreePath(repoPath)
+    })
     // An invalidate or remove/recreate can replace the entry while this probe is in flight.
     if (sparseCheckoutStateCache.get(key) === startingEntry) {
       retainSparseCheckoutCacheEntry(key, { isSparse, cachedAt: Date.now() })

@@ -79,14 +79,6 @@ describe('quoteCliCommandArgument on Windows', () => {
     expect(quoteCliCommandArgument("C:/it's `n $(x)")).toBe(`'C:/it'\\''s \`n $(x)'`)
   })
 
-  it('uses POSIX quoting for a WSL caller even with a Windows shell override', () => {
-    vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-    clearShellEnv()
-    process.env.ORCA_CLI_WSL_DISTRO = 'Ubuntu'
-    process.env.ORCA_WINDOWS_SHELL = 'powershell.exe'
-    expect(quoteCliCommandArgument("C:/it's `n $(x)")).toBe(`'C:/it'\\''s \`n $(x)'`)
-  })
-
   it('recognizes extensionless cmd and mixed-case Git-Bash shell overrides', () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     clearShellEnv()

@@ -89,7 +89,6 @@ export async function spawnPtyFromRuntimeController(
   }
   return {
     ...result,
-    wslDistro: result.wslDistro ?? undefined,
     ...(stablePaneOwner ? { stablePaneOwner } : {}),
     ...(result.agentSessionEnsure ? { agentSessionEnsure: result.agentSessionEnsure } : {}),
     ...(result.startupCwdFallback ? { startupCwdFallback: result.startupCwdFallback } : {})

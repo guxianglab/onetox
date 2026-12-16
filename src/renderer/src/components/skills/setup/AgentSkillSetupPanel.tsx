@@ -1,10 +1,6 @@
 import { skillPlanHasDetails } from '@/lib/skills/presentation/skill-freshness-display-status'
 import { SkillSetupRow } from './SkillSetupRow'
 import { bundledSkillSetupActionLabel } from './bundled-skill-setup-copy'
-import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
-import { buildAgentFeatureSkillInstallCommand } from '@/lib/skills/installation/agent-feature-install-commands'
-import { buildSkillCommandForRuntime } from '../../../lib/skills/runtime/skill-runtime-command'
-import { WslAgentSkillSetupPanel } from './WslAgentSkillSetupPanel'
 import { useCallback } from 'react'
 import { Download, Loader2, RefreshCw } from 'lucide-react'
 import { IntegrationStatusPill } from '../../integrations/presentation/integration-status-pill'
@@ -305,42 +301,5 @@ function BundledAgentSkillSetupPanel({
 }
 
 export function AgentSkillSetupPanel(props: AgentSkillSetupPanelProps): React.JSX.Element {
-  const activeRuntime = useActiveProjectSkillRuntime()
-  const runtime =
-    props.terminalRuntime ?? (props.target === undefined ? activeRuntime.agentRuntime : undefined)
-  // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
-  if (runtime?.runtime === 'wsl') {
-    return (
-      <WslAgentSkillSetupPanel
-        {...props}
-        leading={
-          typeof props.leading === 'function' ? props.leading(props.installed) : props.leading
-        }
-        footer={typeof props.footer === 'function' ? props.footer(undefined) : props.footer}
-        command={buildSkillCommandForRuntime(
-          buildAgentFeatureSkillInstallCommand(props.skillNames),
-          runtime
-        )}
-        installedCommand={
-          props.installedSkillNames
-            ? buildSkillCommandForRuntime(
-                buildAgentFeatureSkillInstallCommand(props.installedSkillNames),
-                runtime
-              )
-            : undefined
-        }
-        terminalTitle={props.title}
-        terminalAriaLabel={props.title}
-        terminalWorktreeId={`wsl-agent-skill-setup-${props.skillNames.join('-')}`}
-        terminalRuntime={runtime}
-        terminalShellOverride="powershell.exe"
-        installDisabled={
-          props.installDisabled ||
-          (props.terminalRuntime === undefined && Boolean(activeRuntime.installDisabledReason))
-        }
-        onBeforeOpenTerminal={props.onBeforeInstall}
-      />
-    )
-  }
   return <BundledAgentSkillSetupPanel {...props} />
 }

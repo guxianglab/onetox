@@ -107,8 +107,6 @@ export const skillsApi = {
     ipcRenderer.invoke('skills:revokeShare', shareId),
   deletePackage: (packageId: string): Promise<SkillCloudOperation<void>> =>
     ipcRenderer.invoke('skills:deletePackage', packageId),
-  listWslDistros: (environmentId?: string): Promise<string[]> =>
-    ipcRenderer.invoke('skills:listWslDistros', environmentId),
   onInstallProgress: (callback: (progress: SkillInstallProgress) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, progress: SkillInstallProgress): void =>
       callback(progress)

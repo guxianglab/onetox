@@ -178,9 +178,6 @@ export abstract class OrcaRuntimeWithVerifyOrchestrationCompatibilityCaller exte
     if (pty.connectionId) {
       return { kind: 'ssh', targetId: pty.connectionId }
     }
-    if (pty.isWsl || pty.wslDistro) {
-      return pty.wslDistro ? { kind: 'wsl', hostId: 'local', distro: pty.wslDistro } : null
-    }
     return { kind: 'local', hostId: 'local' }
   }
 

@@ -29,7 +29,6 @@ export const nativeChatApi = {
       sessionId,
       limit,
       transcriptPath,
-      wakeWslDistro: options?.wakeWslDistro,
       beforeOffset: options?.beforeOffset
     }),
   subscribe: (
@@ -39,7 +38,6 @@ export const nativeChatApi = {
       sessionId: string
       transcriptPath?: string
       limit?: number
-      wakeWslDistro?: boolean
     },
     onFrame: (frame: NativeChatSubscriptionFrame) => void
   ): (() => void) => {

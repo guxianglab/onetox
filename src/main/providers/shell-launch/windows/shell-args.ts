@@ -17,7 +17,6 @@ const STARTUP_COMMAND_TEXT_MAX_CHARS = 6000
 // Includes ~400 encoded chars for the startup command mark so real commands keep the prior budget.
 const POWERSHELL_ENCODED_COMMAND_ARG_MAX_CHARS = 28_400
 const CMD_UTF8_SETUP_COMMAND = 'chcp 65001 > nul'
-export const ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV = 'ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE'
 // Git Bash inherits OEM codepage; select UTF-8 before TUIs write bytes, but keep startup working if chcp.com is missing.
 const GIT_BASH_UTF8_LOGIN_COMMAND = 'chcp.com 65001 >/dev/null 2>&1; exec "$BASH" --login -i'
 
@@ -39,15 +38,9 @@ export type WindowsShellLaunchArgs = {
   shellArgs: string[]
   /** Startup is already in argv; suppress a second stdin write. */
   startupCommandDeliveredInShellArgs?: boolean
-  /** Native node-pty cwd; WSL launches from Windows home and performs guest cd through argv. */
   effectiveCwd: string
-  /** Requested path to validate even when WSL launches from a different native cwd. */
+  /** The requested path, kept separate from the cwd the shell actually starts in. */
   validationCwd: string
-}
-
-export type WindowsShellWslContext = {
-  distro: string
-  treatPosixCwdAsWsl?: boolean
 }
 
 function getCmdShellArgStartupCommand(command?: string): string | null {
@@ -104,9 +97,7 @@ export function resolveWindowsShellLaunchArgs(
   shellPath: string,
   cwd: string,
   _defaultCwd: string,
-  _wslContext?: WindowsShellWslContext,
-  startupCommand?: string,
-  _codexLaunchPreflightCommand?: string
+  startupCommand?: string
 ): WindowsShellLaunchArgs {
   const shellBasename = pathWin32.basename(shellPath).toLowerCase()
   const nativeCwd = msysDrivePathToWindows(cwd)

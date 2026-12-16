@@ -60,7 +60,7 @@ export async function getStatus(
 // Led by the worktree's line-stats key so an outside change can detach just that checkout's reads.
 function getStatusReadKey(worktreePath: string, options: GetStatusOptions): string {
   const limit = resolveGitStatusLimit(options.limit)
-  return `${getStatusLineStatsCacheKey(worktreePath, options)}\0${stableInFlightKey([
+  return `${getStatusLineStatsCacheKey(worktreePath)}\0${stableInFlightKey([
     options.admissionTier ?? 'status',
     options.includeIgnored === true,
     options.includeLineStats !== false,
@@ -87,7 +87,7 @@ async function runGetStatus(
   worktreePath: string,
   options: GetStatusOptions = {}
 ): Promise<GitStatusResult> {
-  const lineStatsCacheKey = getStatusLineStatsCacheKey(worktreePath, options)
+  const lineStatsCacheKey = getStatusLineStatsCacheKey(worktreePath)
   const lineStatsWriteToken =
     options.includeLineStats === false ? null : beginGitStatusLineStatsCacheWrite(lineStatsCacheKey)
   let effectiveUpstreamStatus: GitUpstreamStatus | undefined
@@ -100,9 +100,7 @@ async function runGetStatus(
   // Verified before the read so a link's rows (a junction's whole tree on Windows) never use up the cap;
   // directory-only Git ignore rules cannot hide a link.
   const [sharedLinks, conflictOperation] = await Promise.all([
-    findExistingWorktreeSymlinkPaths(worktreePath, options.sharedLinkPaths ?? [], {
-      wslDistro: options.wslDistro
-    }),
+    findExistingWorktreeSymlinkPaths(worktreePath, options.sharedLinkPaths ?? [], {}),
     detectConflictOperation(worktreePath, options)
   ])
   // The paused run's identity is read before the porcelain snapshot starts and again after it ends
@@ -134,7 +132,7 @@ async function runGetStatus(
   let entries: GitStatusEntry[] = []
   const { head, branch, upstreamName, upstreamAheadBehind } = parser.branch
   // Node filesystem probes need host paths even when Git reports guest spellings.
-  const hostWorktreePath = resolveWorktreeHostPath(worktreePath, options) ?? worktreePath
+  const hostWorktreePath = resolveWorktreeHostPath(worktreePath) ?? worktreePath
 
   // Resolve conflicts in Git output order so the cap cannot hide early conflicts behind later ordinary rows.
   for (const record of parser.statusRecords) {
@@ -169,12 +167,7 @@ async function runGetStatus(
   if (statusSucceeded && !didHitLimit && shouldProbeEffectiveUpstreamStatus(branch, upstreamName)) {
     const branchName = getShortBranchName(branch)
     if (branchName) {
-      const cacheKey = getEffectiveUpstreamStatusCacheKey(
-        worktreePath,
-        branchName,
-        upstreamName,
-        options
-      )
+      const cacheKey = getEffectiveUpstreamStatusCacheKey(worktreePath, branchName, upstreamName)
       try {
         // Shared probes outlive individual callers; one abort must not reject other readers.
         const { signal: _requestSignal, ...sharedProbeOptions } = options

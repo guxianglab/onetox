@@ -104,20 +104,12 @@ export type PtySpawnOptions = {
   shellOverride?: string
   /** Optional Unix interactive profile args; ignored for command and agent launches. */
   terminalShellArgs?: string[]
-  /** Default WSL distro for generic wsl.exe; workspace/session cwd identity takes precedence. */
-  terminalWindowsWslDistro?: string | null
   /** Persisted inbox/pwsh choice keeps local and daemon PowerShell-family launches aligned. */
   terminalWindowsPowerShellImplementation?: 'auto' | 'powershell.exe' | 'pwsh.exe'
   /** Fresh-spawn-only source authority installed before any PTY output is released. */
   startupIngress?: PtyStartupIngressIntent
   /** Why the caller is starting this terminal; presence lets the host defer an automatic restore. */
   spawnIntent?: SpawnIntent
-  /** A restore no user act asked for: a WSL bridge pane whose distro is stopped is held, not started. */
-  wslPassiveRestore?: true
-  /** A main-side start no user act asked for (orchestration, automations, recovery): held like a passive restore. */
-  wslBackgroundStart?: true
-  /** performance.now() before this spawn's startup-target hold read: the provider hold reuses only that read. */
-  wslHoldReadAnchor?: number
   agentSessionEnsure?: {
     claim: AgentSessionExecutionClaim
     surface: AgentSessionSurfaceBinding
@@ -229,8 +221,6 @@ export type IPtyProvider = {
   setLaunchNote?: (id: string, change: DaemonLaunchNoteChange) => void
   serialize(ids: string[]): Promise<string>
   revive(state: string): Promise<void>
-  /** Positive WSL launch evidence for the current PTY owner, without querying the host. */
-  hasProvenWslPty?(id: string, expectedIncarnationId?: string): boolean
   listProcesses(opts?: {
     deadlineMs?: number
     includeForegroundProcessEvidence?: boolean

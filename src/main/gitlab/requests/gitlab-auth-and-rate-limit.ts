@@ -52,10 +52,7 @@ export async function diagnoseAuth(): Promise<GitLabAuthDiagnostic> {
       ? 'GLAB_TOKEN'
       : null
   try {
-    // A host-global auth diagnostic must not wake the default WSL distro.
-    const { stdout, stderr } = await glabExecFileAsync(['auth', 'status'], {
-      allowDefaultWslFallback: false
-    })
+    const { stdout, stderr } = await glabExecFileAsync(['auth', 'status'])
     const output = `${stdout}\n${stderr}`
     const hosts = parseGlabAuthStatusHosts(output)
     // Advance provider cache identity after auth refresh so stale negative results cannot persist.

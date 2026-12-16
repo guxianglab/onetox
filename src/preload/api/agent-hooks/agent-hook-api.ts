@@ -22,11 +22,10 @@ export type HooksApi = {
     repoId: string
     hostId?: ExecutionHostId
   }) => Promise<SetupScriptImportCandidate[]>
-  /** `wakeWslDistro`: a launch, a user act that may start the repo's stopped WSL distro. */
   readIssueCommand: (args: {
     repoId: string
     hostId?: ExecutionHostId
-    wakeWslDistro?: boolean
+    markLocalUntracked?: boolean
   }) => Promise<{
     status?: 'ok' | 'error'
     localContent: string | null
@@ -35,12 +34,10 @@ export type HooksApi = {
     localFilePath: string
     source: 'local' | 'shared' | 'none'
     localUntracked?: true
-    refusedWslDistro?: string
   }>
   writeIssueCommand: (args: {
     repoId: string
     content: string
     hostId?: ExecutionHostId
-    wakeWslDistro?: boolean
   }) => Promise<void>
 }

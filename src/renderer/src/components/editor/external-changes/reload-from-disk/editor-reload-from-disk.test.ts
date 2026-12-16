@@ -111,7 +111,7 @@ describe('reloadEditorFileFromDisk', () => {
     mocks.read.mockResolvedValue({ content: BASE, isBinary: false })
     expect(await reloadEditorFileFromDisk('/repo/a.md', shownText)).toEqual({ kind: 'unchanged' })
     expect(mocks.notify).not.toHaveBeenCalled()
-    expect(mocks.read).toHaveBeenCalledWith(expect.objectContaining({ wakeWslDistro: true }))
+    expect(mocks.read).toHaveBeenCalled()
   })
 
   it('reloads a clean tab through the watcher path when the disk differs', async () => {

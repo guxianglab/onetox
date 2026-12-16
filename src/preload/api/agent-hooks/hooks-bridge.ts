@@ -17,7 +17,6 @@ export const hooksApi = {
   readIssueCommand: (args: {
     repoId: string
     hostId?: ExecutionHostId
-    wakeWslDistro?: boolean
   }): Promise<{
     status?: 'ok' | 'error'
     localContent: string | null
@@ -26,13 +25,11 @@ export const hooksApi = {
     localFilePath: string
     source: 'local' | 'shared' | 'none'
     localUntracked?: true
-    refusedWslDistro?: string
   }> => ipcRenderer.invoke('hooks:readIssueCommand', args),
 
   writeIssueCommand: (args: {
     repoId: string
     content: string
     hostId?: ExecutionHostId
-    wakeWslDistro?: boolean
   }): Promise<void> => ipcRenderer.invoke('hooks:writeIssueCommand', args)
 } satisfies PreloadApi['hooks']

@@ -111,14 +111,7 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
     const reclaim: AgentSessionCreateOperation['reclaim'] = {}
     const operation = (async (): Promise<RuntimeCreateAgentSessionResult> => {
       // Reserve before async preflight so racing retries cannot independently dispatch.
-      // Only the agent-session RPC reaches here: the caller's own act, as its spawn below.
-      const workspace = await this.resolveTerminalWorkspaceLaunchScope(
-        request.worktree,
-        undefined,
-        {
-          wslUserAct: true
-        }
-      )
+      const workspace = await this.resolveTerminalWorkspaceLaunchScope(request.worktree)
       if (
         !(await this.executionOwnerSupportsAgentSessionOperation(
           workspace,
@@ -183,8 +176,6 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
       try {
         terminal = await this.createTerminal(`id:${workspace.id}`, {
           ...(caller.holder ? { holder: caller.holder } : {}),
-          // Only the agent-session RPC reaches here: the caller's own act.
-          wslUserAct: true,
           // No requested surface: the host-planned launch uses unknown.
           startupAgent: request.agent,
           ...(request.prompt ? { startupPrompt: request.prompt } : {}),

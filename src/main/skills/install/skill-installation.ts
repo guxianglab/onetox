@@ -27,7 +27,6 @@ export type SkillInstallServiceInput = Omit<
   detectedProviders: readonly string[]
   providerRootOverrides?: SkillProviderRootOverrides
   filesystem?: SkillInstallFilesystem
-  wslDistro?: string
   signal?: AbortSignal
 }
 
@@ -47,7 +46,6 @@ export function skillInstallLocalInput(input: SkillInstallServiceInput): LocalSk
     sourceBundleDigest: input.sourceBundleDigest,
     conflictResolution: input.conflictResolution,
     filesystem: input.filesystem,
-    wslDistro: input.wslDistro,
     signal: input.signal
   }
 }
@@ -61,7 +59,6 @@ function placementTransaction(input: SkillInstallServiceInput, request: LocalSki
     detectedProviders: input.detectedProviders,
     providerRootOverrides: input.providerRootOverrides,
     filesystem: input.filesystem,
-    wslDistro: input.wslDistro,
     signal: input.signal
   })
 }

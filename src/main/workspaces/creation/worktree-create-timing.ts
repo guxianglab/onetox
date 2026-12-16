@@ -8,7 +8,6 @@ import type {
   WorktreeCreatePhase
 } from '../../../shared/worktree/creation/create-timing-vocabulary'
 import type { PreparationWork, WorktreeCreateInFlightHandle } from './worktree-create-concurrency'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 
 type TimingClock = () => number
 
@@ -28,12 +27,9 @@ export type WorktreeCreateTimingRecorder = {
   finish(): WorktreeCreateTiming
 }
 
-/** WSL paths execute Git in WSL even without a project runtime. */
-export function localWorktreeCreateExecutionHost(gitExecOptions: {
-  cwd?: string
-  wslDistro?: string
-}): WorktreeCreateExecutionHost {
-  return wslDistroForCommand(gitExecOptions.cwd, gitExecOptions.wslDistro) ? 'wsl' : 'local'
+/** Local creates always execute Git on the Windows host. */
+export function localWorktreeCreateExecutionHost(): WorktreeCreateExecutionHost {
+  return 'local'
 }
 
 function defaultClock(): number {

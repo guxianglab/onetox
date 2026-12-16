@@ -1,6 +1,5 @@
 import { basename, join } from 'node:path'
 import { wslGatedReaddir, wslGatedStat } from '../transcript-filesystem/wsl-transcript-fs-access'
-import { WslTranscriptFsError } from '../transcript-filesystem/wsl-transcript-fs-error'
 import {
   resolveOpenCodeDataDirectory,
   resolveOpenCodeDatabasePath
@@ -22,11 +21,7 @@ function getOpenCodeDatabaseOverride(environment: NodeJS.ProcessEnv): OpenCodeDa
   }
 }
 
-// Gate UNC access so stalled WSL paths cannot hang the transcript discovery fan-out.
 export async function listOpenCodeDatabases(
-  /** Distinguish refused access from an unused provider. */
-  onRefusal?: (path: string, error: WslTranscriptFsError) => void,
-  /** Includes ENOENT; discovery otherwise returns an empty list. */
   onFsError?: (path: string, error: unknown) => void,
   signal?: AbortSignal,
   environment: NodeJS.ProcessEnv = process.env
@@ -43,17 +38,16 @@ export async function listOpenCodeDatabases(
         : []
     } catch (error) {
       signal?.throwIfAborted()
-      reportFailure(databaseOverride.path, error, onRefusal, onFsError)
+      onFsError?.(databaseOverride.path, error)
       return []
     }
   }
 
-  return listOpenCodeDatabasesInDirectory(dataDirectory, onRefusal, signal, onFsError)
+  return listOpenCodeDatabasesInDirectory(dataDirectory, signal, onFsError)
 }
 
 export async function listOpenCodeDatabasesInDirectory(
   dataDirectory: string,
-  onRefusal?: (path: string, error: WslTranscriptFsError) => void,
   signal?: AbortSignal,
   onFsError?: (path: string, error: unknown) => void
 ): Promise<string[]> {
@@ -65,21 +59,8 @@ export async function listOpenCodeDatabasesInDirectory(
       .sort()
   } catch (error) {
     signal?.throwIfAborted()
-    reportFailure(dataDirectory, error, onRefusal, onFsError)
+    onFsError?.(dataDirectory, error)
     return []
-  }
-}
-
-function reportFailure(
-  path: string,
-  error: unknown,
-  onRefusal?: (path: string, error: WslTranscriptFsError) => void,
-  onFsError?: (path: string, error: unknown) => void
-): void {
-  if (error instanceof WslTranscriptFsError) {
-    onRefusal?.(path, error)
-  } else {
-    onFsError?.(path, error)
   }
 }
 

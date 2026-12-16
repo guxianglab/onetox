@@ -9,8 +9,6 @@ export const inflightHostedReviewRequests = new Map<
   {
     promise: Promise<HostedReviewInfo | null>
     force: boolean
-    /** A poll's request is refused for a stopped WSL distro, so an explicit Refresh must not join it. */
-    wakeWslDistro: boolean
     /** A timer's flight is refused by an idle-stopped WSL host; a counted read must not join it. */
     background: boolean
     currentHeadOid: string | null
@@ -161,18 +159,16 @@ export function queueHostedReviewRevalidation(
   scheduleHostedReviewRevalidationLane(requestKey, lane)
 }
 
-/** A forced request needs a forced flight; an explicit Refresh (wake) needs one that may start the WSL distro (E9). */
+/** A forced request needs a forced flight; a user's own refresh must not join a poll's flight. */
 export function canJoinHostedReviewFlight(
   inflight: {
     force: boolean
-    wakeWslDistro: boolean
     background?: boolean
     currentHeadOid?: string | null
   },
   options:
     | {
         force?: boolean
-        wakeWslDistro?: boolean
         background?: boolean
         admissionTier?: string
         userRefresh?: boolean
@@ -188,7 +184,6 @@ export function canJoinHostedReviewFlight(
       options.currentHeadOid !== inflight.currentHeadOid
     ) &&
     (!options?.force || inflight.force) &&
-    (!options?.wakeWslDistro || inflight.wakeWslDistro) &&
     (!inflight.background || isBackgroundReviewRead(options))
   )
 }
@@ -211,7 +206,6 @@ export function registerInflightHostedReviewRequest(
     options:
       | {
           force?: boolean
-          wakeWslDistro?: boolean
           userRefresh?: boolean
           background?: boolean
           admissionTier?: string
@@ -225,7 +219,7 @@ export function registerInflightHostedReviewRequest(
   inflightHostedReviewRequests.set(requestKey, {
     ...entry,
     force: options?.force === true,
-    wakeWslDistro: options?.wakeWslDistro === true,
+
     background: isBackgroundReviewRead(options)
   })
   supersedeHostedReviewRevalidation(requestKey, {

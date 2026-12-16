@@ -14,7 +14,6 @@ import { installServeQuitHandling } from '../serve-launch/serve-quit-handling'
 import { registerCliForHeadlessServe } from '../serve-launch/serve-cli-registration'
 import { scheduleAllPendingHistoryTreeRemovals } from '../../pty/history/terminal-history-deletion'
 import { mainProcessState as state } from '../main-process-state'
-import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { emitServeBrowserIdentityActionLine } from '../../server/serve-stdout-boundary'
 import { getBrowserIdentityModeStatus } from '../../browser/identity/mode/browser-identity-mode-store'
@@ -35,12 +34,6 @@ export async function launchServeMode(
   )
   setGiteaApiBaseUrlResolver(() => state.store?.getSettings().giteaApiBaseUrl)
   await state.initialProxyApplicationReady
-  // Give WSL registration brief migration time without letting slow repair hold all RPC readiness.
-  logStartupMilestone('wsl-cli-barrier-start')
-  await state.managedWslCliStartupBarrierReady
-  logStartupMilestone('wsl-cli-barrier-resolved', {
-    reconciliation: state.managedWslCliReconciliationStatus
-  })
   // Headless PTYs must not use fallback before desktop activation swaps providers.
   await state.localPtyStartupReady
   await state.localPtyProviderStartupReady

@@ -138,11 +138,7 @@ export async function refuseUninstalledWorkerAgent(
     return
   }
   // Chat-only installs (e.g. official `dsh` without `dsh-tui`) still satisfy structured workers on the native host.
-  const localChatHost =
-    target.mode === 'structured' &&
-    context.executionContext.kind === 'host' &&
-    context.executionContext.projectRuntime.status === 'resolved' &&
-    context.executionContext.projectRuntime.runtime.kind !== 'wsl'
+  const localChatHost = target.mode === 'structured' && context.executionContext.kind === 'host'
   const requireStore = runtime.requireStore
   if (
     localChatHost &&

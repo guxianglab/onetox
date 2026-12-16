@@ -16,7 +16,6 @@ import { useAppStore } from '@/store/index'
 import { useActiveProjectSkillRuntime } from './useActiveProjectSkillRuntime'
 
 const LOCAL_RUNTIME = { kind: 'local' } as const
-const HOST_DISCOVERY = { runtime: 'host' } as const
 
 /** Onboarding's chat choice runs on this computer, independently of the selected project's terminal runtime. */
 export function useOnboardingSkillRuntime() {
@@ -56,7 +55,7 @@ export function useOnboardingSkillRuntime() {
     ? LOCAL_RUNTIME
     : project.discoveryRuntimeTarget
   const discoveryTarget: SkillDiscoveryTarget | undefined = chat
-    ? HOST_DISCOVERY
+    ? undefined
     : project.discoveryTarget
   return {
     ...project,

@@ -22,7 +22,6 @@ export type AdmissionSlotKind = 'base' | 'headroom'
 export type GitAdmissionRequest = {
   args: readonly string[]
   cwd: string
-  wslDistro?: string
   tier?: GitAdmissionTier
   admissionClass?: 'checkout'
   signal?: AbortSignal

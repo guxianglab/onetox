@@ -1,5 +1,4 @@
 import { isWindowsAbsolutePathLike } from '../../../shared/file-access/cross-platform-path'
-import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
 import {
   getLocalWorktreePathAccess,
   toLocalWorktreeRuntimePaths,
@@ -29,7 +28,6 @@ export async function provesLocalOrphanedWorktree(
     runtimePath !== worktreePath &&
     isWindowsAbsolutePathLike(worktreePath) &&
     isWindowsAbsolutePathLike(repoPath) &&
-    !isWslUncPath(repoPath) &&
     canSafelyRemoveOrphanedWorktreeDirectory(worktreePath, repoPath, home)
   )
 }

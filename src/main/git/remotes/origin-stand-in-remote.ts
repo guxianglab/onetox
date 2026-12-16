@@ -1,4 +1,3 @@
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import { deriveOriginStandInRemoteName } from '../../../shared/git/remotes/git-remote-identity'
 import { listCachedRemoteNames, type RemoteNameListingGitOptions } from './remote-name-listing'
 import { readCachedRemoteVerbose } from './remote-verbose-cache'
@@ -11,20 +10,15 @@ async function readOriginStandInRemoteName(
   if (connectionId) {
     return null
   }
-  const effectiveWslDistro = wslDistroForCommand(repoPath) ?? localGitOptions.wslDistro ?? undefined
-  const routedListingOptions: RemoteNameListingGitOptions = {
-    ...localGitOptions,
-    ...(effectiveWslDistro ? { wslDistro: effectiveWslDistro } : {})
-  }
-  const names = await listCachedRemoteNames(repoPath, connectionId, routedListingOptions)
+  const names = await listCachedRemoteNames(repoPath, connectionId, localGitOptions)
   if (!names?.some((name) => name !== 'origin' && name !== 'upstream')) {
     return null
   }
   try {
-    const stdout = await readCachedRemoteVerbose(repoPath, {
-      ...(effectiveWslDistro ? { wslDistro: effectiveWslDistro } : {}),
-      ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {})
-    })
+    const stdout = await readCachedRemoteVerbose(
+      repoPath,
+      localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {}
+    )
     return deriveOriginStandInRemoteName(stdout)
   } catch {
     return null

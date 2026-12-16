@@ -4,9 +4,7 @@ import {
   normalizeRuntimePathForComparison,
   resolveRuntimePath
 } from '../../file-access/cross-platform-path'
-import { isWslUncPathForCallerLinuxPath } from '../../file-access/wsl-path-aliases'
 import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
-import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../worktree/id'
 
 export type TerminalStartupCwdMissingDirFallback = {
@@ -85,7 +83,7 @@ export function resolveTerminalWorkspacePath(
 }
 
 /** Structured sessions run at the workspace root; only a distinct cwd requires a terminal.
- * Accept equivalent spellings (including Windows case/separators and WSL UNC/Linux aliases); an unknown root cannot prove equivalence, so stays custom. */
+ * Accept equivalent spellings (including Windows case/separators); an unknown root cannot prove equivalence, so stays custom. */
 export function requestsCwdOutsideWorkspaceRoot(
   workspacePath: string | null | undefined,
   requestedCwd: string | null | undefined
@@ -103,10 +101,7 @@ export function requestsCwdOutsideWorkspaceRoot(
   ) {
     return false
   }
-  // Why: an agent inside a WSL workspace records its cwd as a Linux path, which the workspace's
-  // own distro reads as the root.
-  const wslRoot = parseWslUncPath(workspacePath)
-  return !(wslRoot && isWslUncPathForCallerLinuxPath(workspacePath, trimmedCwd, wslRoot.distro))
+  return true
 }
 
 /** Use the caller’s known root before deriving it as terminal creation does; floating workspaces have no root, so every cwd is custom. */

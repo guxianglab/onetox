@@ -13,14 +13,6 @@ function resumeIn(spawnShell: string, cwd: string) {
   })
 }
 
-it('resumes a WSL chat from a local Windows pane whose spawn shell is wsl.exe', () => {
-  for (const cwd of ['/mnt/c/repo', '/home/me/repo']) {
-    expect(resumeIn('wsl.exe', cwd)!.launchCommand).toContain("'--session' 's-1'")
-  }
-  expect(localAgentHostPlatform('win32', 'powershell.exe')).toBe('win32')
-  expect(localAgentHostPlatform('darwin', 'bash')).toBe('darwin')
-})
-
 it('gives a bash pane no verdict, since bash may be Git Bash', () => {
   for (const shell of ['bash.exe', 'bash', 'C:\\Program Files\\Git\\bin\\bash.exe']) {
     expect(localAgentHostPlatform('win32', shell)).toBeNull()

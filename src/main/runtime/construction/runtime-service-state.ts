@@ -162,8 +162,8 @@ export abstract class OrcaRuntimeWithStopRequestedPtyIds extends OrcaRuntimeWith
         .includes('reversible'),
     isObservablePty: (ptyId) => {
       const pty = this.ptysById.get(ptyId)
-      // SSH/WSL foregrounds belong to the host/guest, not this process.
-      return !!pty && !pty.connectionId && !pty.wslDistro && !this.wslDistroByPtyId.has(ptyId)
+      // SSH foregrounds belong to the host, not this process.
+      return !!pty && !pty.connectionId
     },
     isStatusEnabled: (agent) =>
       isAgentStatusHooksEnabledForAgent(this.store?.getSettings?.(), agent),

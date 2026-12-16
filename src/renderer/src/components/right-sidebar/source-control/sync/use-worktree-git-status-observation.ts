@@ -16,7 +16,6 @@ import {
   isWindowVisible,
   windowPollSlowdown
 } from '@/lib/window-activity/window-visibility-interval'
-import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { useRefreshOnHostContact } from './use-refresh-on-host-contact'
 import { useGitStatusWindowPresence } from './use-git-status-window-presence'
 import {
@@ -145,9 +144,6 @@ export function useWorktreeGitStatusObservation(
         if (!copy) {
           return
         }
-        // Only the first status after the user's own switch here may start WSL (E9); polls, remounts
-        // and restores stay gated.
-        const wakeWslDistro = takeRecentWorkspaceSwitchWake(activeWorktreeId, 'git-status')
         await refreshGitStatusForWorktree({
           target: copy.transport,
           ownerHostId: copy.hostId,
@@ -161,8 +157,7 @@ export function useWorktreeGitStatusObservation(
             ...(request.reason === 'safety' ? { reuseLineStats: true } : {}),
             signal: request.signal,
             shouldApply: request.shouldApply,
-            onStatusAccepted: publishUpstreamRefWatch,
-            ...(wakeWslDistro ? { wakeWslDistro: true } : {})
+            onStatusAccepted: publishUpstreamRefWatch
           }
         })
       } catch {}

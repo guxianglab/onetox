@@ -26,19 +26,16 @@ const repoKeyLookups = new BoundedMap<string, Promise<string | null>>({
   maxEntries: MAX_EFFECTIVE_UPSTREAM_NEGATIVE_CACHE_ENTRIES
 })
 
-function getRepoKeyMemoKey(
-  worktreePath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
-): string {
-  return `${options.wslDistro ?? 'host'}\0${worktreePath}`
+function getRepoKeyMemoKey(worktreePath: string): string {
+  return worktreePath
 }
 
 // A worktree's common dir is fixed for its lifetime; resolve it once, not on every status poll.
 export function resolveEffectiveUpstreamRepoKey(
   worktreePath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  options: GitRuntimeOptions = {}
 ): Promise<string | null> {
-  const memoKey = getRepoKeyMemoKey(worktreePath, options)
+  const memoKey = getRepoKeyMemoKey(worktreePath)
   const memoized = repoKeyLookups.get(memoKey)
   if (memoized) {
     return memoized
@@ -59,7 +56,7 @@ export function resolveEffectiveUpstreamRepoKey(
         process.platform === 'win32'
           ? path.resolve(enclosing.commonDir).toLowerCase()
           : path.resolve(enclosing.commonDir)
-      return `${options.wslDistro ?? 'host'}\0${normalizedCommonDir}`
+      return normalizedCommonDir
     },
     (error: unknown) => {
       dropLookup()
@@ -101,10 +98,9 @@ export function getEffectiveUpstreamStatusWriteGeneration(
 export function getEffectiveUpstreamStatusCacheKey(
   worktreePath: string,
   branchName: string,
-  upstreamName: string | undefined,
-  options: GitRuntimeOptions = {}
+  upstreamName: string | undefined
 ): string {
-  return [worktreePath, options.wslDistro ?? 'host', branchName, upstreamName ?? ''].join('\0')
+  return [worktreePath, branchName, upstreamName ?? ''].join('\0')
 }
 
 export function clearEffectiveUpstreamStatusCaches(): void {
@@ -121,12 +117,11 @@ export function clearEffectiveUpstreamStatusCaches(): void {
 }
 
 export async function clearEffectiveUpstreamStatusCachesForWorktree(
-  worktreePath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  worktreePath: string
 ): Promise<void> {
   // Re-resolve on Pull/Fetch so a worktree path reused for another repository invalidates the new repo.
-  repoKeyLookups.delete(getRepoKeyMemoKey(worktreePath, options))
-  const repoKey = await resolveEffectiveUpstreamRepoKey(worktreePath, options)
+  repoKeyLookups.delete(getRepoKeyMemoKey(worktreePath))
+  const repoKey = await resolveEffectiveUpstreamRepoKey(worktreePath)
   if (!repoKey) {
     clearEffectiveUpstreamStatusCaches()
     return
@@ -145,7 +140,7 @@ export async function clearEffectiveUpstreamStatusCachesForWorktree(
     repoWriteGeneration.delete(oldest.value)
   }
 
-  const worktreePrefix = `${worktreePath}\0${options.wslDistro ?? 'host'}\0`
+  const worktreePrefix = `${worktreePath}\0`
   const matchesRepo = (cacheKey: string): boolean => {
     const trackedRepoKey = effectiveUpstreamStatusRepoKeys.get(cacheKey)
     return (

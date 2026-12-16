@@ -23,8 +23,8 @@ import {
   WorktreePreparationLockOwnershipError
 } from './worktree-preparation-lock'
 
-async function isAbsent(worktreePath: string, options: GitWorktreeExecOptions): Promise<boolean> {
-  const hostPath = resolveWorktreeHostPath(worktreePath, options)
+async function isAbsent(worktreePath: string): Promise<boolean> {
+  const hostPath = resolveWorktreeHostPath(worktreePath)
   if (!hostPath) {
     throw new Error('The prepared worktree path is empty')
   }
@@ -42,9 +42,9 @@ async function isAbsent(worktreePath: string, options: GitWorktreeExecOptions): 
 /** The owner has fenced its raw work and no add was issued for this unique path. */
 export async function discardUnmaterializedPreparation(
   path: string,
-  options: GitWorktreeExecOptions
+  _options: GitWorktreeExecOptions
 ): Promise<PreparationRemovalOutcome> {
-  return (await isAbsent(path, options)) ? 'removed' : 'revoked'
+  return (await isAbsent(path)) ? 'removed' : 'revoked'
 }
 
 export async function addLockedWorktreePreparation(
@@ -70,10 +70,10 @@ export async function addLockedWorktreePreparation(
     )
   }
   return withLocalGitCapabilityCacheForExecution(
-    { cwd: repoPath, wslDistro: options.wslDistro, signal: options.signal },
+    { cwd: repoPath, signal: options.signal },
     async (capabilities) => {
       options.signal?.throwIfAborted()
-      const initiallyAbsent = await isAbsent(worktreePath, options)
+      const initiallyAbsent = await isAbsent(worktreePath)
       options.signal?.throwIfAborted()
       let issued = false
       const add = async (lockArgs: string[]): Promise<void> => {

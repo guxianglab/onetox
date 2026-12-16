@@ -21,7 +21,6 @@ export function registerFilesystemChunkReadHandler(
         access?: LocalFileAccess
         offset: number
         length: number
-        wakeWslDistro?: boolean
       }
     ) => {
       validateFileRangeRequest(args.offset, args.length)

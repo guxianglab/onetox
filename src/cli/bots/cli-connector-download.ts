@@ -3,7 +3,6 @@ import { open, unlink, type FileHandle } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 import { escapeWindowsDeviceName } from '../../shared/browser/downloads/browser-download-filename'
 import { resolveCallerFilePath } from '../arguments/caller-file-path'
-import { toWslCallerPath } from '../hosts/wsl-caller-distro'
 import { RuntimeClientError } from '../runtime/connection/types'
 
 export type DownloadedFile = {
@@ -166,7 +165,7 @@ export async function saveDownload(
       await streamDownload(handle, file, link, request)
     }
     saved = true
-    return toWslCallerPath(path)
+    return path
   } finally {
     await handle.close()
     if (!saved) {

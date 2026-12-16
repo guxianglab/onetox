@@ -18,9 +18,7 @@ export function ghRateLimitScopeKey(runtime: string, host: string, accountUser?:
     : `${runtime}:${normalizedHost}`
 }
 
-export type GhRateLimitScopeParts =
-  | { runtime: 'native'; host: string; accountUser?: string }
-  | { runtime: 'wsl'; wslDistro: string; host: string; accountUser?: string }
+export type GhRateLimitScopeParts = { runtime: 'native'; host: string; accountUser?: string }
 
 function splitHostAndUser(value: string): { host: string; accountUser?: string } | null {
   const at = value.indexOf('@')
@@ -37,16 +35,6 @@ export function parseGhRateLimitScopeKey(scope: string): GhRateLimitScopeParts |
   if (scope.startsWith('native:')) {
     const parsed = splitHostAndUser(scope.slice('native:'.length))
     return parsed ? { runtime: 'native', ...parsed } : null
-  }
-  if (scope.startsWith('wsl:')) {
-    // Split only after the distro; host values may contain a port.
-    const rest = scope.slice('wsl:'.length)
-    const sep = rest.indexOf(':')
-    if (sep <= 0 || sep === rest.length - 1) {
-      return null
-    }
-    const parsed = splitHostAndUser(rest.slice(sep + 1))
-    return parsed ? { runtime: 'wsl', wslDistro: rest.slice(0, sep), ...parsed } : null
   }
   return null
 }

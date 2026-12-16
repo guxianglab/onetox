@@ -1,13 +1,9 @@
 import { isTerminalDropWindowsPathLike } from '../../../../../../shared/terminal/input/image-path-paste'
-import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import { isWindowsUserAgent } from '../../../../app-shell/platform/user-agent-platform'
 
 export type TerminalTargetShell = 'posix' | 'windows'
 
 export function getTerminalTargetShellForWorktreePath(worktreePath: string): TerminalTargetShell {
-  if (isWslUncPath(worktreePath)) {
-    return 'posix'
-  }
   return isTerminalDropWindowsPathLike(worktreePath) ? 'windows' : 'posix'
 }
 
@@ -27,9 +23,6 @@ export function resolveTerminalDropTargetShell({
   }
   // Why: only a relay-era SSH row still has a connectionId, and its pane cannot accept input.
   if (typeof connectionId === 'string') {
-    return 'posix'
-  }
-  if (worktreePath && isWslUncPath(worktreePath)) {
     return 'posix'
   }
   return isWindowsUserAgent(userAgent) ? 'windows' : 'posix'

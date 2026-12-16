@@ -51,8 +51,6 @@ export type MobileTerminalCreateOptions = {
 }
 
 export type OwnedMobileTerminalCreateOptions = {
-  /** A paired client's own create or tab open; without it a stopped WSL distro holds the start. */
-  wslUserAct?: true
   command?: string
   shellOverride?: string
   cwd?: string

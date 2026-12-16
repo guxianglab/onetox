@@ -4,7 +4,6 @@ import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { stageClientFilesForAgent } from '@/runtime/files/imports/agent-file-staging'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
-import { parseWslUncPath, toWindowsWslPath } from '../../../../../../shared/file-access/wsl-paths'
 import { layoutContainsLeafId } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
 import { recordTerminalUserInputForLeaf } from '../terminal-input-activity'
@@ -23,8 +22,6 @@ import {
 import { writeTerminalDropPathsToCapturedTarget } from './terminal-drop-path-writer'
 import { showTerminalDropWriteFailure } from './terminal-drop-write-failure'
 import type { captureTerminalDropTransportOwner } from './terminal-drop-transport-owner'
-import { toLocalWslDropPath } from './terminal-drop-local-wsl'
-import type { LocalWslDropTarget } from './terminal-drop-local-wsl'
 import { terminalFileDropErrorMessage } from './terminal-native-file-drop-error'
 import { recordRecentTerminalImage } from '../recent-terminal-images'
 
@@ -32,7 +29,6 @@ export async function deliverNativeTerminalFileDrop(
   args: NativeDropFlowArgs & {
     owner: ReturnType<typeof captureTerminalDropTransportOwner>
     worktreeId: string
-    localWslDrop: LocalWslDropTarget | null
   }
 ): Promise<void> {
   const {
@@ -44,8 +40,7 @@ export async function deliverNativeTerminalFileDrop(
     dataPaths,
     dropTarget,
     owner,
-    worktreePath,
-    localWslDrop
+    worktreePath
   } = args
   if (owner?.runtimeEnvironmentId) {
     await uploadRuntimeDropPaths({
@@ -82,13 +77,12 @@ export async function deliverNativeTerminalFileDrop(
   await pasteLocalDropPaths({
     dataPaths,
     dropTarget,
-    localWslDrop,
     manager,
     paneTransports,
     pane,
     assertCurrent: owner?.assertCurrent,
     tabId,
-    targetShell: localWslDrop ? 'posix' : targetShell,
+    targetShell,
     worktreePath
   })
 }
@@ -151,38 +145,13 @@ async function uploadRuntimeDropPaths(
 
 async function pasteLocalDropPaths(
   args: NativeDropFlowArgs & {
-    localWslDrop: LocalWslDropTarget | null
     targetShell: 'posix' | 'windows'
   }
 ): Promise<void> {
-  // Local WSL shells need distro-aware POSIX paths despite their Windows host.
-  const wsl = parseWslUncPath(args.worktreePath)
-  if (wsl) {
-    try {
-      const { resolvedPaths, skipped, failed } = await window.api.fs.resolveDroppedPathsForAgent({
-        paths: args.dataPaths,
-        worktreePath: args.worktreePath
-      })
-      await pasteResolvedDropPaths({
-        ...args,
-        paths: resolvedPaths,
-        targetShell: 'posix',
-        previewPaths: resolvedPaths.map((path) => toWindowsWslPath(path, wsl.distro))
-      })
-      reportTerminalDropUploadSkipsAndFailures(skipped, failed)
-    } catch (err) {
-      toast.error(terminalFileDropErrorMessage(err, 'resolve'))
-    }
-    return
-  }
-
-  // Keep non-WSL local paths in place; trailing spaces separate multiple dropped paths.
-  const { localWslDrop } = args
+  // Keep local paths in place; trailing spaces separate multiple dropped paths.
   await pasteResolvedDropPaths({
     ...args,
-    paths: localWslDrop
-      ? args.dataPaths.map((path) => toLocalWslDropPath(path, localWslDrop))
-      : args.dataPaths,
+    paths: args.dataPaths,
     targetShell: args.targetShell,
     previewPaths: args.dataPaths
   })

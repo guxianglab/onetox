@@ -61,9 +61,7 @@ export const WORKTREE_METHODS = [
     ...notShared('workspace'),
     params: WorktreeRunApprovedSetup,
     handler: async (params, { runtime }) =>
-      runApprovedCreatedWorktreeSetup(runtime, params.worktree, params.approvedSetupHash, {
-        wslUserAct: true
-      })
+      runApprovedCreatedWorktreeSetup(runtime, params.worktree, params.approvedSetupHash)
   }),
   defineMethod({
     name: 'worktree.lineageList',
@@ -193,8 +191,7 @@ export const WORKTREE_METHODS = [
         prNumber: params.prNumber,
         headRefName: params.headRefName,
         baseRefName: params.baseRefName,
-        isCrossRepository: params.isCrossRepository,
-        wakeWslDistro: params.wakeWslDistro
+        isCrossRepository: params.isCrossRepository
       })
   }),
   defineMethod({
@@ -207,8 +204,7 @@ export const WORKTREE_METHODS = [
         mrIid: params.mrIid,
         sourceBranch: params.sourceBranch,
         targetBranch: params.targetBranch,
-        isCrossRepository: params.isCrossRepository,
-        wakeWslDistro: params.wakeWslDistro
+        isCrossRepository: params.isCrossRepository
       })
   }),
   defineMethod({

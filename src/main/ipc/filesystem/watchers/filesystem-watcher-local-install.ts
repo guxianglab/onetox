@@ -3,7 +3,7 @@ import {
   isUnavailablePathError,
   watchForPathAvailability
 } from '../../../filesystem/path-availability-watch'
-import type { WatchedRoot } from './filesystem-watcher-wsl'
+import type { WatchedRoot } from './watched-root'
 import { WatcherChildCapacityError } from '../watcher-process/child-lifecycle/parcel-watcher-child-registry'
 import {
   isWatcherCrashFuseFailure,

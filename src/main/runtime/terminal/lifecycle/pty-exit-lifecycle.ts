@@ -198,7 +198,6 @@ export abstract class OrcaRuntimeWithOnPtyExit extends RuntimeTerminalWorkerMode
       this.osc7ScanTailByPtyId.delete(ptyId)
       this.terminalCwdByPtyId.delete(ptyId)
       this.terminalFileUriHostnameByPtyId.delete(ptyId)
-      this.wslDistroByPtyId.delete(ptyId)
       this.layouts.delete(ptyId)
       this.dropLayoutQueue(ptyId)
       this.freshSubscribeGuard.delete(ptyId)

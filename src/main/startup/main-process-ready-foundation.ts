@@ -96,10 +96,6 @@ export async function initializeReadyFoundation(): Promise<void> {
       usesMockKeychain: app.commandLine.hasSwitch('use-mock-keychain')
     })
   }
-  // Managed WSL launchers were removed with WSL hosting; the barriers stay resolved for retained readers.
-  state.managedWslCliReconciliationStatus = 'settled'
-  state.managedWslCliReconciliationReady = Promise.resolve()
-  state.managedWslCliStartupBarrierReady = Promise.resolve()
   const profile = ensureActiveOrcaProfile()
   state.activeOrcaProfile = profile
   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.

@@ -1,7 +1,6 @@
 import { OrcaRuntimeWithResolveWorktreeRemovalTarget } from '../../workspaces/workspace-removal-target'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import type {
   AgentLaunchPreferences,
   RuntimeAgentSessionRpcCaller,
@@ -38,15 +37,14 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       // SSH target ids are not execution-namespace proof; keep legacy launches until attested routes can join claims.
       return null
     }
-    const wsl = parseWslUncPath(workspace.path)
     const principal =
       typeof process.getuid === 'function'
         ? `uid:${process.getuid()}`
         : `user:${process.env.USERNAME ?? ''}`
     return {
-      machine: wsl ? 'wsl-host' : `native:${process.platform}`,
+      machine: `native:${process.platform}`,
       principal,
-      container: wsl ? `wsl:${wsl.distro.toLocaleLowerCase('en-US')}` : 'native',
+      container: 'native',
       // Merging account roots may conflict conservatively but cannot admit two TUIs owning one provider session.
       providerRoot: `profile-default:${agent}`
     }
@@ -143,9 +141,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       throw new Error('runtime_unavailable')
     }
     // An explicit ensure is the caller's own act (automatic is refused above), as its spawn below.
-    const workspace = await this.resolveTerminalWorkspaceLaunchScope(request.worktree, undefined, {
-      wslUserAct: true
-    })
+    const workspace = await this.resolveTerminalWorkspaceLaunchScope(request.worktree)
     const namespace = this.getAgentSessionExecutionNamespace(workspace, request.agent)
     if (
       !namespace ||
@@ -201,8 +197,6 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
     }
     const terminal = await this.createTerminal(`id:${workspace.id}`, {
       ...(_caller.holder ? { holder: _caller.holder } : {}),
-      // Only the agent-session RPC reaches here: the caller's own act.
-      wslUserAct: true,
       command: startup.launchCommand,
       env: withAgentSessionAccountEnv(startup.env, request.accountEnv),
       launchConfig: startup.launchConfig,

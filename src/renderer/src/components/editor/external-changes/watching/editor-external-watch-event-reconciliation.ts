@@ -17,7 +17,6 @@ import {
   type WorktreeFileChangeEventDetail
 } from '../../../../runtime/files/watching/worktree-file-change-event'
 import {
-  getLocalWindowsWslAliasOption,
   getOpenFileRuntimeOwner,
   type EditorExternalWatchTarget
 } from './editor-external-watch-targets'
@@ -144,8 +143,7 @@ export function buildEditorExternalWatchEventHandler(
     const batchPaths = indexEditorExternalWatchBatchPaths(payload, openFilesAtStart, {
       worktreeId: target.worktreeId,
       worktreePath: target.worktreePath,
-      runtimeEnvironmentId: target.runtimeEnvironmentId,
-      ...getLocalWindowsWslAliasOption(target)
+      runtimeEnvironmentId: target.runtimeEnvironmentId
     })
     supersedeOverflowProbesForBatch(batchPaths, openFilesAtStart)
     const createOrUpdatePaths = batchPaths.createOrUpdatePaths
@@ -258,8 +256,7 @@ export function buildEditorExternalWatchEventHandler(
         worktreeId: target.worktreeId,
         worktreePath: target.worktreePath,
         relativePath: change.relativePath,
-        runtimeEnvironmentId: target.runtimeEnvironmentId,
-        ...getLocalWindowsWslAliasOption(target)
+        runtimeEnvironmentId: target.runtimeEnvironmentId
       }
       Object.defineProperty(notification, 'indexedOpenFiles', {
         value: {

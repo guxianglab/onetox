@@ -5,7 +5,6 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { resolveHostAgentStartupShell } from '../../../../../shared/shell/launch/windows-terminal-shell'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import {
   getConnectionIdForWorktreeCopy,
   getConnectionIdFromState
@@ -50,19 +49,6 @@ const hostUnresolvedWithheld = (): string =>
     'Orca cannot tell which host owns this workspace yet.'
   )
 
-function resolveLocalPlatform(
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined,
-  workspacePath: string | null | undefined
-): NodeJS.Platform {
-  if (projectRuntime?.status === 'repair-required') {
-    return projectRuntime.repair.preferredRuntime.kind === 'wsl' ? 'linux' : CLIENT_PLATFORM
-  }
-  if (projectRuntime?.status === 'resolved') {
-    return projectRuntime.runtime.kind === 'wsl' ? 'linux' : CLIENT_PLATFORM
-  }
-  return workspacePath && isWslUncPath(workspacePath) ? 'linux' : CLIENT_PLATFORM
-}
-
 /** The host a terminal launch runs on, resolved from ownership alone; live facts are read separately. */
 export type ExecutionHostTarget = {
   host: ParsedExecutionHost | null
@@ -81,10 +67,9 @@ export function resolveHostPlatform(
   }
 ): ExecutionHostPlatformFact {
   if (args.host?.kind === 'local') {
-    const platform = resolveLocalPlatform(args.projectRuntime(), args.workspacePath)
-    return { kind: 'known', platform, hostKind: 'local' }
+    return { kind: 'known', platform: CLIENT_PLATFORM, hostKind: 'local' }
   }
-  return resolveRemoteHostPlatform(statuses, args, args.workspacePath)
+  return resolveRemoteHostPlatform(statuses, args)
 }
 
 /**
@@ -99,24 +84,23 @@ export function executionHostTerminalPending(
   if (!target.host || target.host.kind === 'local') {
     return false
   }
-  const fact = resolveRemoteHostPlatform(statuses, target, undefined)
+  const fact = resolveRemoteHostPlatform(statuses, target)
   return fact.kind === 'withheld' && fact.pending === true
 }
 
 /** A remote host's OS, from that host's own connection and contact facts only. */
 function resolveRemoteHostPlatform(
   statuses: RuntimeStatuses,
-  args: ExecutionHostTarget,
-  workspacePath: string | null | undefined
+  args: ExecutionHostTarget
 ): ExecutionHostPlatformFact {
   const { host } = args
   if (host?.kind !== 'runtime') {
     return { kind: 'withheld', reason: hostUnresolvedWithheld(), recovery: 'refreshProjects' }
   }
-  return runtimeHostPlatformFact(statuses, host.environmentId, workspacePath)
+  return runtimeHostPlatformFact(statuses, host.environmentId)
 }
 
-/** Read the repo owner’s execution platform; workspacePath refines it for host-local namespaces such as WSL, defaulting to repo path. */
+/** Read the repo owner’s execution platform, defaulting the workspace path to the repo path. */
 export function resolveRepoExecutionHostPlatform(
   _state: HostFactsState,
   statuses: RuntimeStatuses,

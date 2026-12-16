@@ -72,10 +72,7 @@ export async function readBranchRemoteNames(
   path: string,
   git: LocalGitExecOptions
 ): Promise<string[]> {
-  const listingOptions = {
-    ...(git?.wslDistro ? { wslDistro: git.wslDistro } : {}),
-    ...(git?.admissionTier ? { admissionTier: git.admissionTier } : {})
-  }
+  const listingOptions = git?.admissionTier ? { admissionTier: git.admissionTier } : {}
   const { remotes: cached, configSignature } = await readSignedCachedRemoteNames(
     path,
     listingOptions

@@ -50,7 +50,7 @@ type TabBarNewTabMenuBodyProps = {
   queueFocusAfterNewTabMenuClose: (focus: () => void, synchronous?: true) => void
   managedBrowserCreationEnabled: boolean
   showWindowsShellMenu: boolean
-  projectRuntimeShellMenuMode: TabBarRuntimeModel['projectRuntimeShellMenuMode']
+
   defaultWindowsShell: string
   defaultWindowsPowerShellImplementation: TabBarRuntimeModel['defaultWindowsPowerShellImplementation']
   windowsTerminalCapabilities: TabBarRuntimeModel['windowsTerminalCapabilities']
@@ -82,7 +82,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
   queueFocusAfterNewTabMenuClose,
   managedBrowserCreationEnabled,
   showWindowsShellMenu,
-  projectRuntimeShellMenuMode,
+
   defaultWindowsShell,
   defaultWindowsPowerShellImplementation,
   windowsTerminalCapabilities,
@@ -105,7 +105,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
     showAgentLaunchItems,
     managedBrowserCreationEnabled,
     showWindowsShellMenu,
-    projectRuntimeShellMenuMode,
+
     defaultWindowsShell,
     defaultWindowsPowerShellImplementation,
     windowsTerminalCapabilities,
@@ -265,7 +265,6 @@ export function TabBarNewTabMenuContent({
         queueFocusAfterNewTabMenuClose={createMenu.queueFocusAfterNewTabMenuClose}
         managedBrowserCreationEnabled={runtime.managedBrowserCreationEnabled}
         showWindowsShellMenu={runtime.showWindowsShellMenu}
-        projectRuntimeShellMenuMode={runtime.projectRuntimeShellMenuMode}
         defaultWindowsShell={runtime.defaultWindowsShell}
         defaultWindowsPowerShellImplementation={runtime.defaultWindowsPowerShellImplementation}
         windowsTerminalCapabilities={runtime.windowsTerminalCapabilities}

@@ -14,7 +14,6 @@ import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirm
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { resolveRepoWorktreeLaunchPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { normalizeGlobalWindowsRuntimeDefault } from '../../../../../../shared/execution-host/project-runtime-preference'
 import type { SourceControlAiWriteTarget } from '../../../../../../shared/source-control/ai/settings/source-control-ai-recipe-save'
 import { saveSourceControlAiActionRecipeForTarget } from '../../source-control/ai/recipe-persistence'
 import type {
@@ -235,14 +234,13 @@ export function useChecksPanelControllerState() {
   const ownerTarget = useWorktreeGitOwnerTarget(activeWorktreeId)
   const ownerCopyHostId = useWorktreeGitCopyHostId(activeWorktreeId)
   const repoConnectionId = repo?.connectionId?.trim() || null
-  // Separate local host/WSL distros; remote IDs already scope SSH/runtime contexts.
+  // Git status context keys separate local host from anything guest-scoped in stored rows.
   const localExecutionScope = useMemo<string | null>(() => {
     if (runtimeEnvironmentId != null || repoConnectionId != null) {
       return null
     }
-    const localRuntime = normalizeGlobalWindowsRuntimeDefault(settings?.localWindowsRuntimeDefault)
-    return localRuntime.kind === 'wsl' ? `wsl:${localRuntime.distro ?? ''}` : 'host'
-  }, [runtimeEnvironmentId, repoConnectionId, settings?.localWindowsRuntimeDefault])
+    return 'host'
+  }, [runtimeEnvironmentId, repoConnectionId])
   const panelContextKey = buildChecksPanelGitStatusContextKey({
     repoId: repo?.id,
     worktreeId: activeWorktreeId,

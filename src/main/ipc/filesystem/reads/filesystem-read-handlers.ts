@@ -79,8 +79,6 @@ export function registerFilesystemReadHandlers(
         connectionId?: string
         includeLocalLogMetadata?: boolean
         access?: LocalFileAccess
-        /** A user act (open, expand, Retry); may start a stopped WSL distro. */
-        wakeWslDistro?: boolean
         /** A viewer that reads images and PDFs by URL; other readers keep their base64. */
         rangePreview?: boolean
       }

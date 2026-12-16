@@ -5,7 +5,6 @@ import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
 } from '../../../shared/concurrency/abort-signal-reason'
-import { toWslExecutionSpace } from '../../../shared/file-access/wsl-paths'
 import { readGitCommandFailureText } from '../../../shared/git/commands/git-command-failure-text'
 import { isUnavailablePathError } from '../../filesystem/path-availability-watch'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
@@ -68,7 +67,7 @@ async function catalogProvesExternalBareStore(
       ['rev-parse', '--resolve-git-dir', '.git'],
       gitExecOptions(repoPath, options)
     )
-    const target = resolveRevParsePath(toWslExecutionSpace(repoPath), stdout.replace(/\r?\n$/, ''))
+    const target = resolveRevParsePath(repoPath, stdout.replace(/\r?\n$/, ''))
     const hostTarget = translateWorktreePath(target, repoPath, options)
     if (areWorktreePathsEqual(hostTarget, bareStore.path)) {
       return true

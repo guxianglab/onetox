@@ -70,7 +70,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
     }
   }
   const canCleanOrphanedDirectory = orphanGuard !== null
-  const native = usesNativeWindowsRemoval(target.path, args.localOptions)
+  const native = usesNativeWindowsRemoval()
   const markerAbsent =
     !args.requireMissingCheckout &&
     !canCleanOrphanedDirectory &&
@@ -199,7 +199,7 @@ async function deleteUnregisteredDirectory(
   try {
     await args.stopPtys(args.target.id, args.allowUnverifiedPtyStop)
     await assertRuntimeWorktreeRemovalTargetUnchanged(args.store, args.target)
-    await (usesNativeWindowsRemoval(args.target.path, args.localOptions)
+    await (usesNativeWindowsRemoval()
       ? removeWorktree(args.repo.path, args.target.path, args.force, {
           ...args.localOptions,
           ...deletionGuard,
@@ -227,7 +227,6 @@ async function cleanupPushTarget(
     args.repo.path,
     args.target.id,
     args.removedPushTarget,
-    args.store,
-    args.localOptions
+    args.store
   )
 }

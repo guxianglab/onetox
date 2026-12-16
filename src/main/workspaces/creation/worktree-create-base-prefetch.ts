@@ -5,9 +5,7 @@ import { hasLocalWorktreeBaseRef } from '../../git/worktrees/creation/worktree-b
 import { getDefaultBaseRefAsync as getBaseRefDefault } from '../../git/refs/resolution/repo-default-base-ref'
 import { resolveWorktreeCreateBase } from './worktree-create-base'
 
-type WorktreeCreateBaseGitOptions = {
-  wslDistro?: string
-}
+type WorktreeCreateBaseGitOptions = {}
 
 type RemoteTrackingBaseForPrefetch = {
   remote: string
@@ -47,7 +45,8 @@ async function prefetchLocalWorktreeCreateBase(
   prepareLocalCheckout: (base: string, beforeMaterialization?: Promise<void>) => void
 ): Promise<string | undefined> {
   // Omit options for host-routed calls so the runtime retains its own defaults.
-  const optionArgs: [] | [WorktreeCreateBaseGitOptions] = options.wslDistro ? [options] : []
+  const optionArgs: [] | [WorktreeCreateBaseGitOptions] =
+    Object.keys(options).length > 0 ? [options] : []
   const resolvedBaseBranch = await resolveWorktreeCreateBase({
     requestedBaseBranch: baseBranch,
     repoWorktreeBaseRef: repo.worktreeBaseRef,

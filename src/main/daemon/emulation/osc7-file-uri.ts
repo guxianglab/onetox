@@ -1,4 +1,3 @@
-import { parseWslUncPath, toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { extractUncShareHost, isSameUncHost } from '../../../shared/file-access/unc-host'
 import { escapeLiteralPercent } from '../../../shared/file-links/file-uri-path'
 import { hasNulCharacter } from '../../../shared/terminal/output/osc7-path-text'
@@ -11,7 +10,6 @@ export type ParsedFileUriPath = {
 export type ParseFileUriPathOptions = {
   pathFlavor?: 'posix' | 'win32'
   remotePosixAuthority?: boolean
-  wslDistro?: string
   uncHost?: string | null
 }
 
@@ -63,9 +61,6 @@ export function parseFileUriPathParts(
       return null
     }
     const hostname = url.hostname.toLowerCase()
-    if (options.wslDistro) {
-      return { path: toWindowsWslPath(decodedPath, options.wslDistro), hostname }
-    }
     const pathFlavor = options.pathFlavor ?? (process.platform === 'win32' ? 'win32' : 'posix')
     if (pathFlavor !== 'win32') {
       return { path: decodedPath, hostname }
@@ -79,19 +74,14 @@ export function parseFileUriPathParts(
       if (/^\\\\[?.]\\/.test(uncCandidate.replace(/\//g, '\\'))) {
         return null
       }
-      if (parseWslUncPath(uncCandidate) !== null) {
-        return { path: uncCandidate, hostname }
-      }
       const uncHost = extractUncShareHost(uncCandidate)
       return uncHost && isSameUncHost(uncHost, options.uncHost)
         ? { path: uncCandidate, hostname: uncHost.toLowerCase() }
         : null
     }
-    // Local and remote-POSIX authorities keep POSIX paths; nonlocal Windows authorities require WSL or the launch SMB host.
+    // Local and remote-POSIX authorities keep POSIX paths; nonlocal Windows authorities require the launch SMB host.
     if (hostname && hostname !== 'localhost' && !options.remotePosixAuthority) {
-      const isAllowedUnc =
-        parseWslUncPath(`\\\\${url.hostname}\\x`) !== null ||
-        isSameUncHost(url.hostname, options.uncHost)
+      const isAllowedUnc = isSameUncHost(url.hostname, options.uncHost)
       if (!isAllowedUnc) {
         return null
       }

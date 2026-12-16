@@ -191,12 +191,10 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
         const targetGroupId = snapshot?.tabGroups?.find((group) =>
           group.tabOrder.includes(tab.parentTabId)
         )?.id
-        // An explicit tab open is the user's act; an automatic probe never starts a stopped distro.
         const trigger = {
           automatic,
           targetsHost,
           targetGroupId,
-          ...(automatic ? {} : { wslUserAct: true as const }),
           // Only a user's open carries the client's saved conversation (#9827).
           ...(!automatic && opts.resumeHint ? { resumeHint: opts.resumeHint } : {})
         }

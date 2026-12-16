@@ -39,10 +39,6 @@ export const takeRuntimeWindowsFallbackSpawn = (ctx: RuntimePtySpawnState): bool
 
 export function rememberWindowsFallbackLockProvenPty(_ptyId: string): void {}
 
-export async function readCodexRestartOwner(_ptyId: string) {
-  return { record: null, isCurrent: () => false, wsl: false }
-}
-
 export async function prepareWindowsCodexAccountRestart(args: {
   replacesPtyId: string
   resumeProviderSession: AgentProviderSessionMetadata | undefined

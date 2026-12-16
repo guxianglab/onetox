@@ -3,10 +3,6 @@ import type { AgentLaunchModeReceipt } from '../../../../../../../../shared/agen
 import { executionRuntimePlatform } from '../../../../../../../../shared/agent-launch/startup/agent-launch-runtime'
 import { agentPromptRidesLaunchCommand } from '../../../../../../../../shared/agent-launch/startup/tui-agent-startup'
 import { buildWindowsDispatchBriefPointer } from '../../../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import {
-  isWslShellName,
-  resolveLocalWindowsTerminalRuntimeOptions
-} from '../../../../../../../../shared/shell/launch/local-windows-terminal-runtime'
 import { parseWorkspaceKey } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeIdForFilesystem } from '../../../../../../../../shared/worktree/id'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
@@ -91,11 +87,10 @@ async function isNativeWindowsTerminalLaunchTarget(args: {
   } catch {
     return false
   }
-  const settings = store.getSettings()
   if (args.creationTarget) {
     try {
       const repo = await args.runtime.showRepo(args.creationTarget.repoSelector)
-      const scope = newWorktreeLaunchScope(repo, settings)
+      const scope = newWorktreeLaunchScope(repo)
       if (scope.connectionId) {
         return false
       }
@@ -103,12 +98,8 @@ async function isNativeWindowsTerminalLaunchTarget(args: {
       if (executionRuntimePlatform(projectRuntime, scope.path, args.hostPlatform) !== 'win32') {
         return false
       }
-      const pty = resolveLocalWindowsTerminalRuntimeOptions({
-        requestedShellOverride: undefined,
-        settings,
-        projectRuntime
-      })
-      return !isWslShellName(pty.shellOverride)
+      // The resolved host shell never names wsl.exe, so the name check is gone.
+      return true
     } catch {
       return false
     }
@@ -144,10 +135,6 @@ async function isNativeWindowsTerminalLaunchTarget(args: {
   if (executionRuntimePlatform(projectRuntime, worktreePath, args.hostPlatform) !== 'win32') {
     return false
   }
-  const pty = resolveLocalWindowsTerminalRuntimeOptions({
-    requestedShellOverride: undefined,
-    settings,
-    projectRuntime
-  })
-  return !isWslShellName(pty.shellOverride)
+  // The resolved host shell never names wsl.exe, so the name check is gone.
+  return true
 }

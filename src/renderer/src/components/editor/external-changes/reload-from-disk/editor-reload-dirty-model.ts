@@ -75,7 +75,7 @@ export async function reconcileDirtyModel(
     const reports = watchEditorConflictReports(decider.filePath)
     let disk: { content: string; isBinary: boolean }
     try {
-      disk = await readDisk(state, decider, !deps.background)
+      disk = await readDisk(state, decider)
       reports.stop()
       if (deps.isSuperseded?.()) {
         return { kind: 'skipped' }

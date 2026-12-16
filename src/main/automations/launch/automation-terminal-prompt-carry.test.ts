@@ -22,7 +22,7 @@ import { createAutomationLaunchGate } from './automation-launch-gate'
 
 const CMD: AgentLaunchRuntime = {
   platform: 'win32',
-  pty: { shellOverride: 'cmd.exe', terminalWindowsWslDistro: null }
+  pty: { shellOverride: 'cmd.exe' }
 }
 const repo: Repo = {
   id: 'r1',

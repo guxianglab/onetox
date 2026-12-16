@@ -96,13 +96,7 @@ export async function forceDeletePreservedBranch(
         options
       )
     : forceDeleteLocalBranch(repo.path, target.branchName, target.head))
-  await cleanupUnusedWorktreePushTargetRemote(
-    repo.path,
-    removalTarget.id,
-    target.pushTarget,
-    store,
-    options
-  )
+  await cleanupUnusedWorktreePushTargetRemote(repo.path, removalTarget.id, target.pushTarget, store)
   deleteTarget(removalTarget.id, target.hostId)
   return { deleted: true }
 }

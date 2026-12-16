@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { removeSymlinkOrJunction } from './task-folder-symlink'
 
@@ -48,11 +47,7 @@ export async function rollbackTaskFolderItems(
 }
 
 export async function runTaskFolderGit(cwd: string, args: readonly string[]): Promise<string> {
-  const wslDistro = parseWslUncPath(cwd)?.distro
-  const result = await gitExecFileAsync([...args], {
-    cwd,
-    ...(wslDistro ? { wslDistro } : {})
-  })
+  const result = await gitExecFileAsync([...args], { cwd })
   return result.stdout.trim()
 }
 

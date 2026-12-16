@@ -52,8 +52,6 @@ export type SkillDiscoveryResult = {
 }
 
 export type SkillDiscoveryTarget = {
-  runtime?: 'host' | 'wsl'
-  wslDistro?: string | null
   /** Workspace path whose local .agents/.claude skill roots should be scanned. */
   cwd?: string | null
   /** Let the owning runtime resolve projectRuntime when a remote client cannot supply it. */
@@ -89,42 +87,17 @@ const ResolvedProjectRuntimeSchema = lazyZodSchema(() =>
         projectId: z.string(),
         reason: z.enum(['project-override', 'global-default', 'migration-fallback']),
         cacheKey: z.string()
-      }),
-      z.object({
-        kind: z.literal('wsl'),
-        hostPlatform: z.literal('wsl'),
-        projectId: z.string(),
-        distro: z.string(),
-        reason: z.enum(['project-override', 'global-default']),
-        cacheKey: z.string()
       })
     ])
-  })
-)
-
-const RepairProjectRuntimeSchema = lazyZodSchema(() =>
-  z.object({
-    status: z.literal('repair-required'),
-    repair: z.object({
-      projectId: z.string(),
-      preferredRuntime: z.object({ kind: z.literal('wsl'), distro: z.string().nullable() }),
-      reason: z.enum(['wsl-unavailable', 'wsl-distro-required', 'wsl-distro-missing']),
-      source: z.enum(['project-override', 'global-default']),
-      cacheKey: z.string()
-    })
   })
 )
 
 /** Both desktop IPC and runtime RPC parse the complete discovery target here. */
 export const SkillDiscoveryTargetSchema: z.ZodType<SkillDiscoveryTarget> = lazyZodSchema(() =>
   z.object({
-    runtime: z.enum(['host', 'wsl']).optional(),
-    wslDistro: z.string().nullable().optional(),
     cwd: z.string().nullable().optional(),
     worktreeId: z.string().nullable().optional(),
-    projectRuntime: z
-      .discriminatedUnion('status', [ResolvedProjectRuntimeSchema, RepairProjectRuntimeSchema])
-      .optional(),
+    projectRuntime: ResolvedProjectRuntimeSchema.optional(),
     refresh: z.boolean().optional(),
     names: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
     sourceKinds: z

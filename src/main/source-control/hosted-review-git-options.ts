@@ -1,7 +1,6 @@
 import type { GitAdmissionTier } from '../../shared/rpc-contract/source-control/git-admission-tier-params'
 
 export type HostedReviewLocalGitOptions = {
-  wslDistro?: string
   admissionTier?: GitAdmissionTier
 }
 
@@ -14,12 +13,8 @@ export type HostedReviewExecutionOptions = {
 export function getHostedReviewLocalGitOptions(
   options: HostedReviewExecutionOptions = {}
 ): HostedReviewLocalGitOptions {
-  const wslDistro = options.localGitExecOptions?.wslDistro
   const admissionTier = options.localGitExecOptions?.admissionTier
-  return {
-    ...(wslDistro ? { wslDistro } : {}),
-    ...(admissionTier ? { admissionTier } : {})
-  }
+  return admissionTier ? { admissionTier } : {}
 }
 
 export function hasHostedReviewLocalGitOptions(

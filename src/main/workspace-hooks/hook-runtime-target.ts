@@ -12,14 +12,7 @@ export function getHookRuntimeTarget(
   }
 
   if ('status' in projectRuntime) {
-    if (projectRuntime.status === 'repair-required') {
-      return projectRuntime.repair.preferredRuntime.kind === 'wsl'
-        ? { wslDistro: projectRuntime.repair.preferredRuntime.distro }
-        : undefined
-    }
-    return projectRuntime.runtime.kind === 'wsl'
-      ? { wslDistro: projectRuntime.runtime.distro }
-      : undefined
+    return undefined
   }
 
   return projectRuntime.wslDistro ? { wslDistro: projectRuntime.wslDistro } : undefined

@@ -20,7 +20,6 @@ export function createSessionOutputPipeline(
     cols: opts.cols,
     rows: opts.rows,
     scrollback: opts.scrollback,
-    wslDistro: opts.wslDistro,
     uncHost: opts.uncHost,
     historySeedChunks: opts.historySeedChunks,
     historySeedAfterContent: opts.historySeedAfterContent,

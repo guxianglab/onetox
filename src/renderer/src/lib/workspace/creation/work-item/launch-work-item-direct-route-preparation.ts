@@ -9,7 +9,6 @@ import type { KnownExecutionHostPlatform } from '@/runtime/hosts/platform/execut
 import { CLIENT_PLATFORM } from '@/lib/workspace/creation/new-workspace'
 import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { resolveLocalWindowsTerminalShellOverrideForTab } from '../../../../../../shared/shell/launch/local-windows-terminal-runtime'
-import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import { adoptAgentSessionLaunchVerdict } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import type {
   AgentSessionLaunchPlan,
@@ -80,12 +79,11 @@ function resolveDirectWorkItemLaunchHost(args: DirectLaunchHostArgs): KnownExecu
   )
 }
 
-/** The shell the local tab actually spawns, which a project runtime can override (e.g. WSL setting, Windows runtime). */
+/** The shell the local tab actually spawns, which the settings can override. */
 function resolveDirectWorkItemTabShell(args: DirectLaunchHostArgs): string | undefined {
   return resolveLocalWindowsTerminalShellOverrideForTab({
     explicitShellOverride: undefined,
     defaultWindowsShell: args.latestStore.settings?.terminalWindowsShell ?? undefined,
-    isWslWorktree: isWslUncPath(args.worktreePath),
     projectRuntime: directLaunchProjectRuntime(args)
   })
 }

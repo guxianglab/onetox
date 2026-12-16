@@ -3,9 +3,6 @@ import { useBundledSkillInstallAction } from '@/hooks/skills/installation/use-bu
 import { bundledSkillSetupActionLabel } from '../../../skills/setup/bundled-skill-setup-copy'
 import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { useOnboardingSkillRuntime } from '@/hooks/skills/runtime/use-onboarding-skill-runtime'
-import { FeatureSetupInlineTerminal } from '../../../onboarding/FeatureSetupInlineTerminal'
-import { buildAgentFeatureSkillInstallCommand } from '@/lib/skills/installation/agent-feature-install-commands'
-import { buildSkillCommandForRuntime } from '../../../../lib/skills/runtime/skill-runtime-command'
 import { useCallback, useState } from 'react'
 import { ArrowUpRight, Download, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -22,16 +19,15 @@ import {
 import { BundledSkillInstallStatus } from '../../../skills/setup/BundledSkillInstallStatus'
 import { BundledSkillReplaceHint } from '../../../skills/setup/BundledSkillReplaceHint'
 import {
+  type OnboardingFeatureSetupSelection,
   onboardingFeatureSetupRunTelemetry,
   runOnboardingFeatureSetup
 } from '../../../onboarding/onboarding-feature-setup'
-import type { OnboardingFeatureSetupSelection } from '../../../onboarding/onboarding-feature-setup'
 import {
   promptForSetupGuideProject,
   useSetupTargetWorktree
 } from '../FeatureWallSetupWorkflowActions'
 import { getClientCreationActionPolicy } from '@/lib/workspace/creation/surface-policy/client-creation-action-policy'
-import type { OnboardingFeatureSetupRuntimeContext } from '../../../onboarding/onboarding-feature-setup-runtime'
 
 export function BrowserAction(props: { done: boolean }): React.JSX.Element {
   const t = useTranslate()
@@ -113,15 +109,10 @@ function BrowserSkillInstallForRuntime({
   const t = useTranslate()
   const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
   const [busy, setBusy] = useState(false)
-  const [wslSetup, setWslSetup] = useState<{
-    command: string
-    runtime: OnboardingFeatureSetupRuntimeContext
-  } | null>(null)
-  const legacyWsl = activeRuntime.agentRuntime?.runtime === 'wsl'
   const skillInstall = useBundledSkillInstall({ target: activeRuntime.bundledSkillTarget })
   const installSkills = skillInstall.install
   const installAction = useBundledSkillInstallAction([ORCA_CLI_SKILL_NAME], {
-    enabled: !legacyWsl,
+    enabled: true,
     target: activeRuntime.bundledSkillTarget,
     refreshKey: skillInstall.state.kind
   })
@@ -134,15 +125,6 @@ function BrowserSkillInstallForRuntime({
     try {
       const result = await runOnboardingFeatureSetup(BROWSER_ONLY_FEATURE_SETUP)
       recordFeatureInteraction('agent-browser-setup')
-      // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
-      if (legacyWsl) {
-        const command = buildAgentFeatureSkillInstallCommand(result.skillNames)
-        await window.api.ui.writeClipboardText(
-          buildSkillCommandForRuntime(command, activeRuntime.agentRuntime)
-        )
-        setWslSetup({ command, runtime: activeRuntime })
-        return
-      }
       const installState = await installSkills(
         result.skillNames,
         installAction.kind === 'replace' ? installAction.paths : undefined
@@ -193,23 +175,13 @@ function BrowserSkillInstallForRuntime({
     } finally {
       setBusy(false)
     }
-  }, [activeRuntime, busy, installAction, installSkills, legacyWsl, recordFeatureInteraction])
+  }, [busy, installAction, installSkills, recordFeatureInteraction])
 
-  // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
-  if (wslSetup) {
-    return (
-      <FeatureSetupInlineTerminal
-        command={wslSetup.command}
-        runtimeContext={wslSetup.runtime}
-        selection={BROWSER_ONLY_FEATURE_SETUP}
-      />
-    )
-  }
   if (
     skillInstall.state.kind === 'unsupported' ||
-    (!legacyWsl && installAction.kind === 'unsupported') ||
+    installAction.kind === 'unsupported' ||
     bundledSkillInstallNeedsAttention(skillInstall.state) ||
-    (!legacyWsl && installAction.kind === 'attention')
+    installAction.kind === 'attention'
   ) {
     return (
       <BundledSkillInstallStatus
@@ -225,7 +197,7 @@ function BrowserSkillInstallForRuntime({
     )
   }
 
-  if (!legacyWsl && installAction.kind === 'none') {
+  if (installAction.kind === 'none') {
     if (skillInstall.state.kind === 'done') {
       return <BundledSkillInstallStatus install={skillInstall} />
     }
@@ -246,11 +218,7 @@ function BrowserSkillInstallForRuntime({
           size="sm"
           variant="outline"
           className="w-fit gap-2"
-          disabled={
-            (!legacyWsl && installAction.kind === 'loading') ||
-            busy ||
-            (legacyWsl ? Boolean(activeRuntime.installDisabledReason) : !skillInstall.ready)
-          }
+          disabled={installAction.kind === 'loading' || busy || !skillInstall.ready}
           onClick={() => void handleInstall()}
         >
           {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}

@@ -66,7 +66,6 @@ export abstract class OrcaRuntimeWithSplitTerminal extends OrcaRuntimeWithStopEx
           env: opts.env,
           envToDelete: opts.envToDelete,
           activate: opts.activate,
-          ...(opts.wslUserAct ? { wslUserAct: true } : {}),
           ...(opts.preAllocatedHandle ? { preAllocatedHandle: opts.preAllocatedHandle } : {})
         }
       )

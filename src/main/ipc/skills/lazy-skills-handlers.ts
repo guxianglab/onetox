@@ -22,7 +22,6 @@ const SKILLS_IPC_CHANNELS = [
   'skills:listOwnedShares',
   'skills:revokeShare',
   'skills:deletePackage',
-  'skills:listWslDistros',
   'skills:previewInstall',
   'skills:previewBundleInstall',
   'skills:removeInstall',

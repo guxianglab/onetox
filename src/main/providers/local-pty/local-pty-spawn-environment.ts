@@ -44,11 +44,7 @@ export function buildLocalPtySpawnEnvironment(args: {
     codexHomePathOverride: spawn.codexHomePathOverride,
     antigravityAccountPrepared: spawn.antigravityAccountPrepared === true,
     cwd: plan.cwd,
-    shellPath: plan.shellPath,
-    isWsl: plan.isWslShell,
-    wslDistro: plan.launchWslDistro,
-    // Main's background starts get the same E9 prep as a passive restore (STA-12870).
-    wslPassiveRestore: spawn.wslPassiveRestore === true || spawn.wslBackgroundStart === true
+    shellPath: plan.shellPath
   })
 }
 

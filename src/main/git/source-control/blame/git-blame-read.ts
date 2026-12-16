@@ -4,7 +4,7 @@ import { parseGitBlameIncremental } from '../../../../shared/git/blame/git-blame
 import { InFlightPromiseDedupe } from '../../../../shared/concurrency/in-flight-promise-dedupe'
 import {
   type GitRuntimeOptions,
-  gitReadOptionsForWorktree
+  gitOptionsForWorktree
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { isMaxBufferOverflowError } from '../../command-runner/process-capture/max-buffer-overflow'
@@ -72,7 +72,7 @@ async function resolveHead(
         '--quiet',
         'HEAD^{commit}'
       ],
-      gitReadOptionsForWorktree(fileDir, options)
+      gitOptionsForWorktree(fileDir, options)
     )
     // The prefix line is empty at the repo root, so split without trimming inner lines.
     const [commonDir, prefix, shallow, oid] = stdout
@@ -120,7 +120,7 @@ async function runBlame(
         fileName
       ],
       {
-        ...gitReadOptionsForWorktree(fileDir, options),
+        ...gitOptionsForWorktree(fileDir, options),
         ...(withoutGlobalConfig ? { env: withoutGlobalGitConfig() } : {})
       }
     )

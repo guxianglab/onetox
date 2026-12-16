@@ -77,9 +77,8 @@ it('refuses names Windows tools cannot open, including a missing parent folder',
     )
   }
   await createLocalFile('C:\\repo\\new\\.env')
-  // An existing folder keeps working, and WSL's Linux filesystem allows these names.
+  // An existing folder keeps working.
   await createLocalFile('C:\\repo\\aux\\helpers.ts')
-  await createLocalFile('\\\\wsl.localhost\\Ubuntu\\home\\me\\con.txt')
 
   expect([...entries].sort()).toEqual([
     'C:\\repo',
@@ -88,9 +87,7 @@ it('refuses names Windows tools cannot open, including a missing parent folder',
     'C:\\repo\\new',
     'C:\\repo\\new\\.env',
     'C:\\repo\\nul',
-    'C:\\repo\\sub',
-    '\\\\wsl.localhost\\Ubuntu\\home\\me',
-    '\\\\wsl.localhost\\Ubuntu\\home\\me\\con.txt'
+    'C:\\repo\\sub'
   ])
 })
 

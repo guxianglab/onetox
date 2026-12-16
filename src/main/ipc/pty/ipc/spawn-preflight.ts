@@ -34,7 +34,6 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
       args.worktreeId,
       args.sessionId,
       localPtySpawnCwd(args),
-      args.wslPassiveRestore === true,
       args.connectionId
     )
     if (admission) {
@@ -49,7 +48,6 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
       args.worktreeId,
       args.sessionId,
       localPtySpawnCwd(args),
-      args.wslPassiveRestore === true,
       args.connectionId
     )
     if (admission) {
@@ -102,7 +100,7 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
   ctx.correctStartupCwd = target.correctStartupCwd
   ctx.startupCwdFallback = target.startupCwdFallback
   ctx.terminalRuntimeOptions = target.terminalRuntimeOptions
-  ctx.expectedWslDistro = target.expectedWslDistro
+
   ctx.gitBashAvailable = target.gitBashAvailable
   ctx.codexSelectionTarget = target.codexSelectionTarget
   ctx.spawnTiming.mark('preflight')

@@ -118,8 +118,7 @@ export type RuntimeSkillCommandSurface = {
   listManagedSkillInstalls(connectionId?: string): Promise<ManagedSkillInstall[]>
   skillInstallDestinationUsesSsh(destination: SkillInstallRequest['destination']): Promise<boolean>
   resolveSkillDiscoveryProviderRoots(target: {
-    kind: 'native-host' | 'wsl'
-    distro?: string
+    kind: 'native-host'
   }): Promise<SkillProviderRootOverrides>
   beginSkillUpload(request: SkillUploadBeginRequest): ReturnType<SkillUploadSessionService['begin']>
   appendSkillUploadChunk(
@@ -170,11 +169,6 @@ export type RuntimeSkillCommandHost = {
   }[]
   listResolvedWorktrees(): Promise<{ id: string; path: string; hostId?: ExecutionHostId }[]>
   showManagedWorktree(selector: string): Promise<{ id: string; path: string }>
-  resolveProjectRuntimeForWorktree?(
-    worktreeId: string
-  ): { status: string; runtime?: { kind: string; distro?: string } } | undefined
-  getClaudeConfigDirectory?(
-    target: { runtime: 'host' } | { runtime: 'wsl'; wslDistro: string }
-  ): string | null
+  getClaudeConfigDirectory?(target: { runtime: 'host' }): string | null
   skillTransactionRecovery: Promise<unknown>
 }

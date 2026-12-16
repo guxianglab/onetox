@@ -10,13 +10,11 @@ export type ClaudeRuntimeAuthPreparation = {
 }
 
 export type ClaudeAccountSelectionTarget = {
-  runtime: 'host' | 'wsl'
-  wslDistro?: string | null
+  runtime: 'host'
 }
 
 export type CodexAccountSelectionTarget = {
-  runtime: 'host' | 'wsl'
-  wslDistro?: string | null
+  runtime: 'host'
 }
 
 export type CodexPaneHomeRoute = {
@@ -45,7 +43,6 @@ export type BuildPtyHostEnvOptions = {
   launchAgent?: TuiAgent
   /** Selected execution shell, which may differ from inherited SHELL. */
   shellPath?: string
-  isWsl?: boolean
   agentStatusHooksEnabled: boolean
   /** CLIs found on this host's PATH; a plain shell installs only these agents' plugins. */
   agentsOnPath?: ReadonlySet<TuiAgent>

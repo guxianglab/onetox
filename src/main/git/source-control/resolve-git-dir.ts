@@ -50,16 +50,16 @@ async function isValidGitDirectory(dirPath: string): Promise<boolean> {
 
 export async function resolveGitDir(
   worktreePath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  _options: GitRuntimeOptions = {}
 ): Promise<string> {
   // Translate guest paths before Node reads or resolves relative pointers in the Win32 namespace.
-  const hostWorktreePath = resolveWorktreeHostPath(worktreePath, options) ?? worktreePath
+  const hostWorktreePath = resolveWorktreeHostPath(worktreePath) ?? worktreePath
   const dotGitPath = path.join(hostWorktreePath, '.git')
 
   try {
     const gitDir = parseGitdirMarkerPayload(await readFile(dotGitPath, 'utf-8'))
     if (gitDir) {
-      return resolveGitMetadataPath(hostWorktreePath, gitDir, options) ?? dotGitPath
+      return resolveGitMetadataPath(hostWorktreePath, gitDir) ?? dotGitPath
     }
   } catch {}
 
@@ -72,12 +72,12 @@ export async function resolveGitDir(
  */
 export async function findEnclosingGitDir(
   startPath: string,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  _options: GitRuntimeOptions = {}
 ): Promise<{ worktreeRoot: string; gitDir: string; commonDir: string } | null> {
   if (hasRelocatingGitEnv()) {
     return null
   }
-  const hostStart = resolveWorktreeHostPath(startPath, options)
+  const hostStart = resolveWorktreeHostPath(startPath)
   if (!hostStart) {
     return null
   }
@@ -104,7 +104,7 @@ export async function findEnclosingGitDir(
       } else if (dotGitStat.isFile()) {
         try {
           const marker = parseGitdirMarkerPayload(await readFile(dotGitPath, 'utf-8'))
-          gitDir = marker ? (resolveGitMetadataPath(current, marker, options) ?? null) : null
+          gitDir = marker ? (resolveGitMetadataPath(current, marker) ?? null) : null
         } catch {
           return null
         }

@@ -34,10 +34,7 @@ export function getSafeRelativePath(rawPath: string): SafeRelativePathResult {
   return gitRel ? { safe: true, rel: gitRel } : { safe: false }
 }
 
-export type WorktreeSymlinkDetectionOptions = {
-  /** Distro that spelled `worktreePath`, for a Windows host reopening a guest path. */
-  wslDistro?: string
-}
+export type WorktreeSymlinkDetectionOptions = {}
 
 export async function findExistingWorktreeSymlinkPaths(
   worktreePath: string,

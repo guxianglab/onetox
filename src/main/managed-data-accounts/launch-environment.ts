@@ -10,7 +10,7 @@ import {
 
 export function applyManagedDataAccountEnvironment(
   environment: Record<string, string>,
-  options: { launchAgent?: TuiAgent; launchCommand?: string; isWsl?: boolean }
+  options: { launchAgent?: TuiAgent; launchCommand?: string }
 ): void {
   const requestedAccountId = environment[MANAGED_DATA_ACCOUNT_RESUME_ENV]
   delete environment[MANAGED_DATA_ACCOUNT_RESUME_ENV]
@@ -23,9 +23,6 @@ export function applyManagedDataAccountEnvironment(
     if (environment[key] === undefined && value !== undefined) {
       environment[key] = value
     }
-  }
-  if (options.isWsl) {
-    return
   }
   const agent = options.launchAgent ?? getAgentLaunchExecutableName(options.launchCommand)
   const provider = agent === 'opencode' || agent === 'opencode2' ? 'opencode' : null

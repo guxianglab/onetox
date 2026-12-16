@@ -60,19 +60,12 @@ export type ResumeSpawnAdmission =
 /** Saved-home policy only; ordinary terminal starts remain hook-observed. */
 export async function admitResumeSpawn(
   runtime: AdmissionRuntime | undefined,
-  args: ResumeSpawnArgs,
-  wslDistro: string | null
+  args: ResumeSpawnArgs
 ): Promise<ResumeSpawnAdmission | null> {
   const providerSession = normalizeAgentProviderSession(args.resumeProviderSession)
   const agent = args.launchAgent
-  // Native chats run only natively, so a remote or WSL conversation is never a chat's.
-  if (
-    args.resumeOrigin !== 'saved' ||
-    !providerSession ||
-    !agent ||
-    args.connectionId ||
-    wslDistro !== null
-  ) {
+  // Native chats run only natively, so a remote conversation is never a chat's.
+  if (args.resumeOrigin !== 'saved' || !providerSession || !agent || args.connectionId) {
     return null
   }
   if (!runtime) {
@@ -88,11 +81,10 @@ export async function admitColdRestoreReattach(
     | (AdmissionRuntime & { getAgentProviderSessionRows(): AgentStatusIpcPayload[] })
     | undefined,
   result: { coldRestore?: unknown; isReattach?: boolean },
-  pane: { paneKey: string | null; saved: SleepingAgentSessionRecord | undefined },
-  wslDistro: string | null
+  pane: { paneKey: string | null; saved: SleepingAgentSessionRecord | undefined }
 ): Promise<ResumeSpawnAdmission | null> {
   const { paneKey, saved } = pane
-  if (!runtime || !result.coldRestore || result.isReattach || !paneKey || wslDistro !== null) {
+  if (!runtime || !result.coldRestore || result.isReattach || !paneKey) {
     return null
   }
   const resumes = [
@@ -228,10 +220,9 @@ export function savedResumeRecord(
 export async function chooseSavedResumeFreshLaunch(
   runtime: AdmissionRuntime | undefined,
   args: ResumeSpawnArgs,
-  wslDistro: string | null,
   options: ResumeSpawnArgs & { startupCommandDelivery?: unknown; startupIngress?: unknown }
 ): Promise<ResumeSpawnAdmission | null> {
-  const admission = await admitResumeSpawn(runtime, args, wslDistro)
+  const admission = await admitResumeSpawn(runtime, args)
   if (resumeSpawnRefusal(admission)) {
     suppressSavedResumeLaunch(args, options)
   }

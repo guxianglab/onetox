@@ -10,7 +10,6 @@ export function RepositoryIssueCommandSetting({
   hasSharedIssueCommand,
   issueCommandSaveError,
   issueCommandReadOnly,
-  issueCommandStoppedDistro,
   commitIssueCommand
 }: {
   issueCommandDraft: string
@@ -18,7 +17,6 @@ export function RepositoryIssueCommandSetting({
   hasSharedIssueCommand: boolean
   issueCommandSaveError: string | null
   issueCommandReadOnly: boolean
-  issueCommandStoppedDistro: string | null
   commitIssueCommand: () => Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
@@ -79,15 +77,6 @@ export function RepositoryIssueCommandSetting({
           components={{ yaml: <code className="rounded bg-muted px-1 py-0.5" /> }}
         />
       </p>
-      {issueCommandStoppedDistro ? (
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'auto.components.settings.RepositoryHooksSection.issueCommandWslStopped',
-            'WSL distro {{distro}} is stopped. Open a terminal in it to see or edit this command.',
-            { distro: issueCommandStoppedDistro }
-          )}
-        </p>
-      ) : null}
       {issueCommandSaveError ? (
         <p className="text-xs text-destructive">{issueCommandSaveError}</p>
       ) : null}

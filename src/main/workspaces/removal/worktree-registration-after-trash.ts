@@ -5,7 +5,6 @@ import {
   type GitWorktreeExecOptions
 } from '../../git/worktrees/worktree-operation-options'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { parseWorktreeList } from '../../../shared/git/worktrees/git-worktree-porcelain-parser'
 import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 import { checkoutIdentityVerdict } from './worktree-removal-path-identity'
@@ -72,14 +71,6 @@ export function isHostNativeAbsolutePath(path: string, platform = process.platfo
   return path.startsWith('/') && !path.startsWith('//')
 }
 
-/** True for WSL UNC paths in any spelling, including the `\\?\` and `\\?\UNC\` namespaces. */
-export function isWslPathInAnySpelling(path: string): boolean {
-  const withoutNamespace = path
-    .replace(/^[\\/]{2}\?[\\/]UNC[\\/]/i, '\\\\')
-    .replace(/^[\\/]{2}\?[\\/]/, '')
-  return parseWslUncPath(withoutNamespace) !== null
-}
-
 /** Null when the listing cannot be certified complete and byte-exact; the caller treats it as unknown. */
 async function readCertifiedWorktreeGraph(
   record: RemovalCheckoutLocation,
@@ -87,11 +78,7 @@ async function readCertifiedWorktreeGraph(
   signal: AbortSignal,
   timeout: number
 ): Promise<GitWorktreeInfo[] | null> {
-  // WSL output is translated line by line, which is lossy, so only host Git can certify.
   if (
-    options.wslDistro ||
-    isWslPathInAnySpelling(record.repoPath) ||
-    isWslPathInAnySpelling(record.worktreePath) ||
     !isHostNativeAbsolutePath(record.repoPath) ||
     !isHostNativeAbsolutePath(record.worktreePath)
   ) {
@@ -110,13 +97,7 @@ async function readCertifiedWorktreeGraph(
   })
   signal.throwIfAborted()
   const worktrees = parseCertifiedWorktreeList(stdout)
-  if (
-    !worktrees ||
-    worktrees.some(
-      (worktree) =>
-        isWslPathInAnySpelling(worktree.path) || !isHostNativeAbsolutePath(worktree.path)
-    )
-  ) {
+  if (!worktrees || worktrees.some((worktree) => !isHostNativeAbsolutePath(worktree.path))) {
     return null
   }
   return worktrees

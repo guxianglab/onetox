@@ -426,11 +426,8 @@ async function spawnLocalStartupAndSetupTerminals(args: {
   setup: CreateWorktreeResult['setup']
   defaultTabs: CreateWorktreeResult['defaultTabs']
   createdWithAgent: CreateWorktreeArgs['createdWithAgent']
-  /** An automation's create is background work: its terminals never start a stopped WSL distro (E9). */
-  automationCreate: boolean
 }): Promise<StagedStartupResult> {
   const { runtime, worktree, startup, defaultTabs, createdWithAgent } = args
-  const userAct = args.automationCreate ? {} : { wslUserAct: true as const }
   let { setup } = args
   if (!startup || defaultTabs?.tabs.length) {
     return { didSpawnSetup: false }
@@ -476,8 +473,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
         startupCommandDelivery: sequencedStartup.startupCommandDelivery,
         telemetry: sequencedStartup.telemetry,
         // Submitting renderer owns activation; background completion must not yank users who moved on (#9944).
-        surfaceOwner: false,
-        ...userAct
+        surfaceOwner: false
       },
       worktree
     )
@@ -513,8 +509,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
           command: setupCommand,
           env: setup.envVars,
           activate: false,
-          surfaceOwner: false,
-          ...userAct
+          surfaceOwner: false
         },
         worktree
       )
@@ -549,8 +544,7 @@ async function resolveCreateBranchName(
   branchNameOverride: string | undefined,
   sanitizedName: string,
   settings: BranchPrefixSettings,
-  username: string | null,
-  gitOptions: { wslDistro?: string } = {}
+  username: string | null
 ): Promise<string> {
   if (!branchNameOverride) {
     return computeValidatedBranchName(sanitizedName, settings, username)
@@ -559,8 +553,7 @@ async function resolveCreateBranchName(
     throw new Error('Branch name must not start with "-"')
   }
   await gitExecFileAsync(['check-ref-format', '--branch', branchNameOverride], {
-    cwd: repoPath,
-    ...gitOptions
+    cwd: repoPath
   })
   return branchNameOverride
 }
@@ -656,17 +649,15 @@ export async function prepareWorktreePushTarget(
   target: GitPushTarget,
   store?: WorktreePushTargetStore | null,
   repoId?: string,
-  gitOptions: { wslDistro?: string } = {},
   // Ownership evidence comes only from the host this git runs on.
   hostId?: ExecutionHostId
 ): Promise<GitPushTarget> {
-  await validateGitPushTarget(repoPath, target, gitOptions)
+  await validateGitPushTarget(repoPath, target)
   const prepared = await prepareWorktreePushTargetWithExec(
     // Bound only network fetch; local remote/config probes retain normal untimed behavior.
     (args, cwd) =>
       gitExecFileAsync(args, {
         cwd,
-        ...gitOptions,
         ...(args[0] === 'fetch' ? { timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS } : {})
       }),
     repoPath,
@@ -685,7 +676,7 @@ export async function prepareWorktreePushTarget(
   )
   // Narrow legacy fork remotes opportunistically without adding migration latency to creation.
   if (store && repoId) {
-    void migrateForkRemoteRefspecs(repoPath, repoId, store, gitOptions)
+    void migrateForkRemoteRefspecs(repoPath, repoId, store)
   }
   return prepared
 }
@@ -708,24 +699,15 @@ export async function materializeWorktreePushTargetRemote(
   target: GitPushTarget,
   store?: WorktreePushTargetStore | null,
   repoId?: string,
-  gitOptions: { wslDistro?: string } = {},
   worktree?: HostWorktreeTarget
 ): Promise<GitPushTarget> {
   if (!target.remoteUrl || target.remoteCreated) {
     return target
   }
-  const execGit: GitRemoteExec = (args, cwd) => gitExecFileAsync(args, { cwd, ...gitOptions })
+  const execGit: GitRemoteExec = (args, cwd) => gitExecFileAsync(args, { cwd })
   if (await remoteAlreadyMatchesUrl(execGit, repoPath, target.remoteName, target.remoteUrl)) {
     return runForkRemoteAdoption(repoPath, target, () =>
-      adoptExistingForkRemoteForBranch(
-        execGit,
-        repoPath,
-        target,
-        gitOptions,
-        store,
-        repoId,
-        worktree
-      )
+      adoptExistingForkRemoteForBranch(execGit, repoPath, target, store, repoId, worktree)
     )
   }
   const key = worktreePushTargetMaterializeKey(repoPath, target.remoteName)
@@ -734,25 +716,10 @@ export async function materializeWorktreePushTargetRemote(
     // Join the remote mint, then adopt this caller's branch; failed mints roll back, so propagate rather than writing ghost config.
     await existing
     return runForkRemoteAdoption(repoPath, target, () =>
-      adoptExistingForkRemoteForBranch(
-        execGit,
-        repoPath,
-        target,
-        gitOptions,
-        store,
-        repoId,
-        worktree
-      )
+      adoptExistingForkRemoteForBranch(execGit, repoPath, target, store, repoId, worktree)
     )
   }
-  const promise = prepareWorktreePushTarget(
-    repoPath,
-    target,
-    store,
-    repoId,
-    gitOptions,
-    worktree?.hostId
-  )
+  const promise = prepareWorktreePushTarget(repoPath, target, store, repoId, worktree?.hostId)
     .then((prepared) => restoreUpstreamAfterMaterialize(execGit, repoPath, prepared))
     .then((prepared) => {
       persistMaterializedPushTargetIfCreated(store, worktree, prepared)
@@ -772,7 +739,6 @@ async function adoptExistingForkRemoteForBranch(
   execGit: GitRemoteExec,
   repoPath: string,
   target: GitPushTarget,
-  gitOptions: { wslDistro?: string },
   store: WorktreePushTargetStore | null | undefined,
   repoId: string | undefined,
   worktree: HostWorktreeTarget | undefined
@@ -789,7 +755,7 @@ async function adoptExistingForkRemoteForBranch(
         target.remoteName,
         buildNarrowForkFetchRefspec(target.remoteName, target.branchName)
       ],
-      { cwd: repoPath, ...gitOptions, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS }
+      { cwd: repoPath, timeout: DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS }
     )
   }
   const restored = await restoreUpstreamAfterMaterialize(execGit, repoPath, target)
@@ -880,8 +846,7 @@ export async function cleanupUnusedWorktreePushTargetRemote(
   repoPath: string,
   removedWorktreeId: string,
   target: GitPushTarget | undefined,
-  store: WorktreePushTargetStore,
-  gitOptions: { wslDistro?: string } = {}
+  store: WorktreePushTargetStore
 ): Promise<void> {
   try {
     await cleanupUnusedWorktreePushTargetRemoteWithExec(
@@ -889,25 +854,20 @@ export async function cleanupUnusedWorktreePushTargetRemote(
       removedWorktreeId,
       target,
       store,
-      (args, cwd) => gitExecFileAsync(args, { cwd, ...gitOptions })
+      (args, cwd) => gitExecFileAsync(args, { cwd })
     )
   } catch (error) {
     console.warn(`[worktrees] Failed to clean up fork PR remote for ${removedWorktreeId}`, error)
   }
   // Reclaim legacy/external-removal leaks asynchronously; per-repo rate limits bound subprocess cost.
-  void reconcileOrphanedPrRemotes(
-    repoPath,
-    getRepoIdFromWorktreeId(removedWorktreeId),
-    store,
-    gitOptions
-  )
+  void reconcileOrphanedPrRemotes(repoPath, getRepoIdFromWorktreeId(removedWorktreeId), store)
 }
 
 export async function configureCreatedWorktreePushTarget(
   worktreePath: string,
   branchName: string,
   target: GitPushTarget,
-  gitOptions: { wslDistro?: string; admissionTier?: GitAdmissionTier } = {}
+  gitOptions: { admissionTier?: GitAdmissionTier } = {}
 ): Promise<GitPushTarget> {
   return configureCreatedWorktreePushTargetWithExec(
     (args, cwd) => gitExecFileAsync(args, { cwd, ...gitOptions }),
@@ -1027,11 +987,8 @@ async function performLocalWorktreeCreate(
   )
   const localGitExecOptions = getLocalProjectGitExecOptions(store, repo)
   const localWorktreeGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
-  timing.recordExecutionHost(localWorktreeCreateExecutionHost(localGitExecOptions))
-  const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0
-  const localWorktreeGitOptionArgs: [] | [{ wslDistro?: string }] = hasLocalWorktreeGitOptions
-    ? [localWorktreeGitOptions]
-    : []
+  timing.recordExecutionHost(localWorktreeCreateExecutionHost())
+  const localWorktreeGitOptionArgs: [] = []
   const creationId = args.creationId
   const addProjectGitOptions = (options?: AddWorktreeOptions): AddWorktreeOptions => ({
     ...options,
@@ -1045,7 +1002,7 @@ async function performLocalWorktreeCreate(
   })
 
   const requestedName = args.name
-  const gitPlatform = getWorktreeNameGitPlatform(repo.path, localWorktreeGitOptions)
+  const gitPlatform = getWorktreeNameGitPlatform(repo.path)
   const sanitizedName = sanitizeWorktreeName(args.name, gitPlatform)
   const branchSafeName = sanitizeWorktreeBranchName(args.name, gitPlatform)
   const displayNameRequest = resolveWorktreeCreateDisplayNameRequest(
@@ -1077,7 +1034,7 @@ async function performLocalWorktreeCreate(
   const baseBranchPromise = resolveWorktreeCreateBase({
     requestedBaseBranch: anchorOverrideBase ?? args.baseBranch,
     repoWorktreeBaseRef: anchorDefaultBase ?? repo.worktreeBaseRef,
-    resolveDefaultBaseRef: () => readDefaultBaseRefWithLocalGit(localGitExecOptions),
+    resolveDefaultBaseRef: () => readDefaultBaseRefWithLocalGit({ cwd: repo.path }),
     isBaseUsable: async (baseBranchCandidate) => {
       if (runtime) {
         const remoteTrackingBase = await runtime.resolveRemoteTrackingBase(
@@ -1095,10 +1052,10 @@ async function performLocalWorktreeCreate(
           ) {
             return true
           }
-          return hasLocalWorktreeBaseRef(repo.path, baseBranchCandidate, localGitExecOptions)
+          return hasLocalWorktreeBaseRef(repo.path, baseBranchCandidate)
         }
       }
-      return hasLocalWorktreeBaseRef(repo.path, baseBranchCandidate, localGitExecOptions)
+      return hasLocalWorktreeBaseRef(repo.path, baseBranchCandidate)
     }
   })
   const [username, resolvedBaseBranch] = await Promise.all([usernamePromise, baseBranchPromise])
@@ -1127,11 +1084,11 @@ async function performLocalWorktreeCreate(
     if (remoteTrackingBase) {
       const [hasRemoteTrackingBaseRef, hasNamedLocalBaseRef] = await Promise.all([
         runtime.hasRemoteTrackingRef(repo.path, remoteTrackingBase, ...localWorktreeGitOptionArgs),
-        hasLocalWorktreeBaseRef(repo.path, baseBranch, localGitExecOptions)
+        hasLocalWorktreeBaseRef(repo.path, baseBranch)
       ])
       const hasFallbackLocalBaseRef =
         !hasNamedLocalBaseRef &&
-        (await hasLocalWorktreeBaseRef(repo.path, remoteTrackingBase.branch, localGitExecOptions))
+        (await hasLocalWorktreeBaseRef(repo.path, remoteTrackingBase.branch))
       const hasLocalBaseRef =
         hasRemoteTrackingBaseRef || hasNamedLocalBaseRef || hasFallbackLocalBaseRef
       if (!hasRemoteTrackingBaseRef && hasLocalBaseRef) {
@@ -1156,7 +1113,7 @@ async function performLocalWorktreeCreate(
           )
         }
       }
-    } else if (!(await hasLocalWorktreeBaseRef(repo.path, baseBranch, localGitExecOptions))) {
+    } else if (!(await hasLocalWorktreeBaseRef(repo.path, baseBranch))) {
       // Local bases retain best-effort origin refresh; verified review SHAs already have their objects.
       legacyFetchPromise = runtime
         .fetchRemoteWithCache(repo.path, 'origin', ...localWorktreeGitOptionArgs)
@@ -1165,7 +1122,7 @@ async function performLocalWorktreeCreate(
       emitCreateWorktreeProgress(mainWindow, 'fetching', args.creationId)
     }
   } else {
-    if (!(await hasLocalWorktreeBaseRef(repo.path, baseBranch, localGitExecOptions))) {
+    if (!(await hasLocalWorktreeBaseRef(repo.path, baseBranch))) {
       legacyFetchPromise = gitExecFileAsync(['fetch', 'origin'], {
         ...localGitExecOptions,
         timeout: CREATE_BASE_FALLBACK_FETCH_TIMEOUT_MS
@@ -1221,14 +1178,7 @@ async function performLocalWorktreeCreate(
             ),
       branch:
         args.branchNameOverride ||
-        (await resolveCreateBranchName(
-          repo.path,
-          undefined,
-          branchSafeName,
-          settings,
-          username,
-          localWorktreeGitOptions
-        ))
+        (await resolveCreateBranchName(repo.path, undefined, branchSafeName, settings, username))
     })
   }
   if (
@@ -1242,8 +1192,7 @@ async function performLocalWorktreeCreate(
       args.branchNameOverride,
       branchSafeName,
       settings,
-      username,
-      localWorktreeGitOptions
+      username
     )
     let conflict: 'local' | 'remote' | null
     try {
@@ -1274,8 +1223,7 @@ async function performLocalWorktreeCreate(
       args.branchNameOverride,
       branchSafeName,
       settings,
-      username,
-      localWorktreeGitOptions
+      username
     )
     checkoutExistingBranch = await canCheckoutExistingLocalBranch(
       repo.path,
@@ -1364,8 +1312,7 @@ async function performLocalWorktreeCreate(
           ? effectiveSanitizedName
           : getWorktreeCreateCandidate(branchSafeName, suffix),
         settings,
-        username,
-        localWorktreeGitOptions
+        username
       )
       const tryExistingBranch = async (candidateBranch: string): Promise<boolean> => {
         checkoutExistingBranch = await canCheckoutExistingLocalBranch(
@@ -1924,7 +1871,7 @@ async function performLocalWorktreeCreate(
           repo,
           worktreePath,
           setupScript,
-          localWorktreeGitOptionArgs[0],
+          undefined,
           resolveSetupRunnerShell(settings),
           createdYamlHooks?.setupAgentStartupPolicy
         )
@@ -1943,8 +1890,7 @@ async function performLocalWorktreeCreate(
       startup: args.startup,
       setup,
       defaultTabs,
-      createdWithAgent: args.createdWithAgent,
-      automationCreate: Boolean(args.automationProvenance)
+      createdWithAgent: args.createdWithAgent
     })
   )
 

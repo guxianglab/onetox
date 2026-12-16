@@ -7,8 +7,6 @@ import {
 import { getPtyExecutionHost } from '../../../../shared/terminal/pty/lifecycle/terminal-execution-host'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import { parseAppSshPtyId } from '../../../../shared/remote-runtime/ssh/ssh-pty-id'
-import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { cloneAgentSessionOwnerBinding } from '../../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner-snapshot'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'
 import { maxTimestamp } from '../../workspaces/process-listing/runtime-worktree-status-projection'
@@ -67,8 +65,6 @@ export abstract class OrcaRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceR
         | 'title'
         | 'connectionId'
         | 'runtimeSessionOwned'
-        | 'isWsl'
-        | 'wslDistro'
         | 'incarnationId'
         | 'agentSessionOwners'
         | 'worktreeInferredFromCwd'
@@ -86,15 +82,6 @@ export abstract class OrcaRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceR
     if (!pty) {
       const titleObservedAt = state.title ? this.nextTitleObservationSequence() : null
       const connectionId = state.connectionId ?? parseAppSshPtyId(ptyId)?.connectionId ?? null
-      const worktreePath = splitWorktreeIdForFilesystem(worktreeId)?.worktreePath
-      const fallbackWslDistro =
-        process.platform === 'win32' && connectionId === null && worktreePath
-          ? parseWslUncPath(worktreePath)?.distro
-          : undefined
-      const wslDistro =
-        connectionId === null
-          ? (state.wslDistro ?? this.wslDistroByPtyId.get(ptyId) ?? fallbackWslDistro ?? null)
-          : null
       pty = {
         ptyId,
         incarnationId: state.incarnationId ?? null,
@@ -102,8 +89,6 @@ export abstract class OrcaRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceR
         ...(state.worktreeInferredFromCwd ? { worktreeInferredFromCwd: true } : {}),
         connectionId,
         runtimeSessionOwned: state.runtimeSessionOwned ?? false,
-        isWsl: state.isWsl ?? null,
-        wslDistro,
         ...(ORCA_LAYOUT_OWNER_IS_MAIN
           ? {}
           : {
@@ -156,12 +141,6 @@ export abstract class OrcaRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceR
         this.setPtyManagementTitleFromObservedTitle(pty, state.title, titleObservedAt ?? 0)
       }
       pty = this.terminalIdentity.createPty(pty)
-      if (wslDistro) {
-        this.wslDistroByPtyId.set(ptyId, wslDistro)
-      } else if (connectionId !== null) {
-        // Restored SSH ids can collide with local parser state; establish connection ownership before parsing bytes.
-        this.wslDistroByPtyId.delete(ptyId)
-      }
       // Restored/discovered PTYs bypass registerPty, so bind URL enrichment here.
       advertisedUrlWatcher.bindPty(ptyId, worktreeId)
       if (prior !== null) {
@@ -200,24 +179,9 @@ export abstract class OrcaRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceR
     }
     if (state.connectionId !== undefined) {
       this.terminalIdentity.setPtyConnectionId(pty, state.connectionId)
-      if (state.connectionId !== null) {
-        this.terminalIdentity.setPtyWslDistro(pty, null)
-        this.wslDistroByPtyId.delete(ptyId)
-      }
     }
     if (state.runtimeSessionOwned !== undefined) {
       pty.runtimeSessionOwned = state.runtimeSessionOwned
-    }
-    if (state.isWsl !== undefined) {
-      this.terminalIdentity.setPtyIsWsl(pty, state.isWsl)
-    }
-    if (state.wslDistro !== undefined) {
-      this.terminalIdentity.setPtyWslDistro(pty, state.wslDistro)
-      if (state.wslDistro) {
-        this.wslDistroByPtyId.set(ptyId, state.wslDistro)
-      } else {
-        this.wslDistroByPtyId.delete(ptyId)
-      }
     }
     if (state.tabId !== undefined) {
       this.terminalIdentity.setPtyTabId(pty, state.tabId)

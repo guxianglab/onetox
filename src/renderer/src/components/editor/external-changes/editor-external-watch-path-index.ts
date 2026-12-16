@@ -8,12 +8,12 @@ import {
   isCaseInsensitiveRuntimeRoot,
   normalizeRuntimePathForComparison
 } from '../../../../../shared/file-access/cross-platform-path'
-import type { LocalWindowsWslPathIdentity } from '../../../../../shared/file-access/wsl-path-aliases'
 import {
   IndexedPathLookup,
   pathBelowFolderIn,
   pathIdentity,
-  type IndexedPath
+  type IndexedPath,
+  type PathIdentity
 } from './editor-external-watch-path-lookup'
 
 // NFC can only fold a spelling that has a non-ASCII code unit, so ASCII paths skip the cross-spelling index.
@@ -23,13 +23,12 @@ type WatchScope = {
   worktreeId: string
   worktreePath: string
   runtimeEnvironmentId: string | null
-  allowLocalWindowsWslAliases?: true
 }
 
 type IndexedOpenFile = {
   file: OpenFile
   index: number
-  identity: LocalWindowsWslPathIdentity | null
+  identity: PathIdentity | null
 }
 
 export type IndexedExternalWatchChange = IndexedPath & {
@@ -71,12 +70,11 @@ function addToListMap<T>(map: Map<string, T[]>, key: string, value: T): void {
 
 function collectMatchingFiles(
   direct: readonly IndexedOpenFile[],
-  aliases: readonly IndexedOpenFile[],
   diffs: readonly IndexedOpenFile[],
   otherSpellings: readonly IndexedOpenFile[]
 ): OpenFile[] {
   const byIndex = new Map<number, OpenFile>()
-  for (const entry of [...direct, ...aliases, ...diffs, ...otherSpellings]) {
+  for (const entry of [...direct, ...diffs, ...otherSpellings]) {
     byIndex.set(entry.index, entry.file)
   }
   return [...byIndex.entries()].sort(([left], [right]) => left - right).map(([, file]) => file)
@@ -84,8 +82,6 @@ function collectMatchingFiles(
 
 class IndexedOpenFileLookup {
   private readonly directEditors = new Map<string, IndexedOpenFile[]>()
-  private readonly aliasEditors = new Map<string, IndexedOpenFile[]>()
-  private readonly wslAliasEditors = new Map<string, IndexedOpenFile[]>()
   private readonly diffsByRelativePath = new Map<string, IndexedOpenFile[]>()
   // Why: macOS watchers report stored (often NFD) names while Git opens them NFC. Only clean tabs and
   // diffs join, so a distinct file on a byte-exact filesystem never marks unsaved edits changed on disk.
@@ -95,11 +91,7 @@ class IndexedOpenFileLookup {
 
   readonly directKey: (filePath: string) => string
 
-  constructor(
-    openFiles: OpenFile[],
-    scope: WatchScope,
-    private readonly allowAliases: boolean
-  ) {
+  constructor(openFiles: OpenFile[], scope: WatchScope) {
     this.directKey = externalChangePathKeyFor(scope.worktreePath)
     // NTFS keeps NFC and NFD names as two files, and normalizedPath folds Windows path case.
     const matchesOtherSpellings = !isCaseInsensitiveRuntimeRoot(scope.worktreePath)
@@ -135,32 +127,20 @@ class IndexedOpenFileLookup {
       if (file.mode !== 'edit' && file.mode !== 'markdown-preview') {
         continue
       }
-      const identity = pathIdentity(file.filePath, allowAliases)
+      const identity = pathIdentity(file.filePath)
       const indexedFile = { file, index, identity }
       this.indexedOpenFiles.set(file.id, indexedFile)
       addToListMap(this.directEditors, this.directKey(file.filePath), indexedFile)
       if (matchesOtherSpellings && !file.isDirty && NON_ASCII.test(file.filePath)) {
         addToListMap(this.reloadableByComposedPath, identity.normalizedPath, indexedFile)
       }
-      if (allowAliases) {
-        addToListMap(this.aliasEditors, identity.aliasComparisonPath, indexedFile)
-        if (identity.isWslUnc) {
-          addToListMap(this.wslAliasEditors, identity.aliasComparisonPath, indexedFile)
-        }
-      }
     }
     this.hasCombinedDiffConsumer = hasCombinedDiffConsumer
   }
 
   matchingOpenFiles(change: IndexedExternalWatchChange): OpenFile[] {
-    const aliases = !this.allowAliases
-      ? []
-      : change.identity.isWslUnc
-        ? (this.aliasEditors.get(change.identity.aliasComparisonPath) ?? [])
-        : (this.wslAliasEditors.get(change.identity.aliasComparisonPath) ?? [])
     return collectMatchingFiles(
       this.directEditors.get(this.directKey(change.absolutePath)) ?? [],
-      aliases,
       this.diffsByRelativePath.get(change.relativePath) ?? [],
       this.reloadableByComposedPath.get(change.identity.normalizedPath) ?? []
     )
@@ -172,10 +152,9 @@ export function indexEditorExternalWatchBatchPaths(
   openFiles: OpenFile[],
   scope: WatchScope
 ): EditorExternalWatchBatchPathIndex {
-  const allowAliases = scope.allowLocalWindowsWslAliases === true
-  const createOrUpdateLookup = new IndexedPathLookup<IndexedPath>(allowAliases)
-  const deleteLookup = new IndexedPathLookup<IndexedPath>(allowAliases)
-  const folderCreateLookup = new IndexedPathLookup<IndexedPath>(allowAliases)
+  const createOrUpdateLookup = new IndexedPathLookup<IndexedPath>()
+  const deleteLookup = new IndexedPathLookup<IndexedPath>()
+  const folderCreateLookup = new IndexedPathLookup<IndexedPath>()
   const createOrUpdatePaths = new Map<string, string>()
   let hasDeletes = false
   let hasFolderCreates = false
@@ -187,7 +166,7 @@ export function indexEditorExternalWatchBatchPaths(
     }
     const eventPath: IndexedPath = {
       absolutePath: event.absolutePath,
-      identity: pathIdentity(event.absolutePath, allowAliases)
+      identity: pathIdentity(event.absolutePath)
     }
     if (event.kind === 'delete') {
       deleteLookup.add(eventPath, eventPath)
@@ -218,7 +197,7 @@ export function indexEditorExternalWatchBatchPaths(
     }
   }
 
-  const initialOpenFileLookup = new IndexedOpenFileLookup(openFiles, scope, allowAliases)
+  const initialOpenFileLookup = new IndexedOpenFileLookup(openFiles, scope)
   const openFileLookups = new WeakMap<OpenFile[], IndexedOpenFileLookup>()
   openFileLookups.set(openFiles, initialOpenFileLookup)
   const getOpenFileLookup = (currentOpenFiles: OpenFile[]): IndexedOpenFileLookup => {
@@ -226,16 +205,15 @@ export function indexEditorExternalWatchBatchPaths(
     if (existing) {
       return existing
     }
-    const indexed = new IndexedOpenFileLookup(currentOpenFiles, scope, allowAliases)
+    const indexed = new IndexedOpenFileLookup(currentOpenFiles, scope)
     openFileLookups.set(currentOpenFiles, indexed)
     return indexed
   }
-  const identityOf = (file: OpenFile): LocalWindowsWslPathIdentity =>
-    initialOpenFileLookup.indexedOpenFiles.get(file.id)?.identity ??
-    pathIdentity(file.filePath, allowAliases)
+  const identityOf = (file: OpenFile): PathIdentity =>
+    initialOpenFileLookup.indexedOpenFiles.get(file.id)?.identity ?? pathIdentity(file.filePath)
   const matchesCreateOrUpdate = (file: OpenFile): boolean =>
     createOrUpdateLookup.get(identityOf(file)) !== undefined
-  const rootPrefix = `${pathIdentity(scope.worktreePath, allowAliases).normalizedPath}/`
+  const rootPrefix = `${pathIdentity(scope.worktreePath).normalizedPath}/`
   const isBelowCreatedFolder = (file: OpenFile): boolean =>
     pathBelowFolderIn(folderCreateLookup, identityOf(file), rootPrefix) !== undefined
   const deletedOpenEditors: DeletedOpenEditor[] = []

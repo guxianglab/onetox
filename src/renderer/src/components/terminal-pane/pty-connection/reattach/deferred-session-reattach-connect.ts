@@ -11,7 +11,6 @@ import { toProcessExitStartup } from '../startup/process-exit-startup'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { HeldPaneReopenOutcome } from '../../session-restore/newer-daemon/newer-daemon-hold-state'
 import { holdForNewerDaemon } from '../spawn/newer-daemon-hold-pane'
-import { wslRestoreStartArgs } from '../spawn/wsl-distro-stopped-hold-pane'
 import { NEWER_DAEMON_HOLD_ERROR } from '../../../../../../shared/terminal/daemon/newer-daemon-hold'
 import { PANE_NOT_LIVE_ERROR } from '../../../../../../shared/terminal/pty/lifecycle/pane-attach-only-view'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
@@ -32,7 +31,7 @@ const PANE_OWNER_UNVERIFIED_ERROR = 'terminal_pane_owner_unverified'
 const PANE_OWNER_CHANGED_ERROR = 'terminal_pane_owner_changed'
 
 /** Layout-owner build: `afterMainStart` attaches to the terminal main just started for the pane. */
-type ReattachOptions = { afterMainStart?: true; userAct?: true; wslUserAct?: true }
+type ReattachOptions = { afterMainStart?: true; userAct?: true }
 
 export function startDeferredSessionReattach(
   session: ConnectPanePtySession,
@@ -129,10 +128,6 @@ function connectDeferredSessionReattach(
   session.transportConnectInFlightSince = Date.now()
   session.pendingSpawnDeferral = null
   const requestedUserResume = session.deps.isVisibleRef.current === true || options.userAct === true
-  const wslArgs = wslRestoreStartArgs(
-    session,
-    options.userAct === true || options.wslUserAct === true
-  )
   const reattachPromise = session.transport.connect({
     url: '',
     cols: session.cols,
@@ -142,7 +137,6 @@ function connectDeferredSessionReattach(
       session,
       coldRestoreStartup,
       requestedUserResume,
-      wslArgs,
       attachOnlyView,
       afterMainStart: options.afterMainStart === true
     }),
@@ -175,15 +169,13 @@ function connectDeferredSessionReattach(
       if (deferral) {
         await abandonPendingSerializer()
         if (isCurrentReattach()) {
-          const extra =
-            wslArgs.wslPassiveRestore !== true ? { ...options, wslUserAct: true as const } : options
           session.enterSpawnDeferredSleep(
             deferral,
             coldRestoreStartup,
             {},
             requestedUserResume,
             () =>
-              retrySameTarget(extra).then((res) =>
+              retrySameTarget().then((res) =>
                 res.reopened ? (session.transport.getPtyId() ?? deferredReattachSessionId) : null
               )
           )

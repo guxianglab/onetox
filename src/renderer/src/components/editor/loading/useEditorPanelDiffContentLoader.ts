@@ -119,14 +119,12 @@ export function useEditorPanelDiffContentLoader({
             const effectiveDiffSource: typeof file.diffSource =
               file.mode === 'edit' ? 'unstaged' : file.diffSource
             const compareAgainstHead = file.mode === 'edit'
-            const wake = options?.wakeWslDistro ? { wakeWslDistro: true } : undefined
-            const readOptions = { ...wake, encoding }
-            // A background reload must not join (and inherit the refusal of) a wake, or vice versa.
+            const readOptions = { encoding }
             const key = `${inFlightDiffKey(
               { ...file, diffSource: effectiveDiffSource },
               gitScope ?? undefined,
               compareAgainstHead
-            )}${wake ? '::wake' : ''}::${encodingKey}`
+            )}::${encodingKey}`
             const registeredRead = inFlightDiffReads.get(key)
             if (
               options?.force &&

@@ -10,7 +10,6 @@ import {
 import { POWERSHELL_PROGRAM_CALL_OPERATOR } from '../../../../shared/agent-launch/startup/powershell-call-operator'
 import { stripSubmitTerminator } from '../../../../shared/shell/launch/startup-command-staging'
 import { CMD_EXE_COMMAND_LINE_MAX_CHARS, resolveWindowsShellLaunchArgs } from './shell-args'
-import type { WindowsShellWslContext } from './shell-args'
 import {
   resolveWindowsPowerShellSpawnChain,
   type WindowsPowerShellResolveOptions
@@ -78,16 +77,9 @@ function toAttempt(
   shellPath: string,
   cwd: string,
   defaultCwd: string,
-  wslContext: WindowsShellWslContext | undefined,
   startupCommand: string | undefined
 ): WindowsShellSpawnAttempt {
-  const resolved = resolveWindowsShellLaunchArgs(
-    shellPath,
-    cwd,
-    defaultCwd,
-    wslContext,
-    startupCommand
-  )
+  const resolved = resolveWindowsShellLaunchArgs(shellPath, cwd, defaultCwd, startupCommand)
   return {
     shellPath,
     shellArgs: resolved.shellArgs,
@@ -103,7 +95,6 @@ export function buildWindowsPowerShellSpawnAttempts(args: {
   shellPath: string
   cwd: string
   defaultCwd: string
-  wslContext?: WindowsShellWslContext
   startupCommand?: string
   resolveOptions?: WindowsPowerShellResolveOptions
 }): WindowsShellSpawnAttempt[] {
@@ -122,7 +113,6 @@ export function buildWindowsPowerShellSpawnAttempts(args: {
       candidate,
       args.cwd,
       args.defaultCwd,
-      args.wslContext,
       cmdStartupCommand ?? args.startupCommand
     )
     return cmdStartupCommand ? { ...attempt, startupCommand: cmdStartupCommand } : attempt

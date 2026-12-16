@@ -32,12 +32,12 @@ const unauthenticatedHostExpiries = new Map<string, number>()
 
 function knownHostsExecutionKey(
   connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {}
+  _localGitOptions: LocalGitExecOptions = {}
 ): string {
   if (connectionId) {
     return `connection:${connectionId}`
   }
-  return localGitOptions.wslDistro ? `wsl:${localGitOptions.wslDistro}` : 'native'
+  return 'native'
 }
 
 /** @internal - exposed for tests only */
@@ -227,11 +227,6 @@ async function probeGlabKnownHosts(
     // Isolate native, WSL and connection probe state; bound each auth subprocess.
     const { stdout, stderr } = await glabExecFileAsync(['auth', 'status'], {
       timeout: GLAB_KNOWN_HOSTS_TIMEOUT_MS,
-      // Native probes must not cache default-distro auth; connection-keyed API calls retain that same fallback.
-      ...(connectionId ? {} : { allowDefaultWslFallback: false }),
-      ...(!connectionId && localGitOptions.wslDistro
-        ? { wslDistro: localGitOptions.wslDistro }
-        : {}),
       ...(localGitOptions.admissionTier ? { admissionTier: localGitOptions.admissionTier } : {})
     })
     const output = `${stdout}\n${stderr}`

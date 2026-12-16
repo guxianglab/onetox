@@ -111,9 +111,9 @@ export async function readAndConfirmRuntimeIssueCommand(
 ): Promise<ConfirmedRuntimeIssueCommand> {
   let result: IssueCommandReadResult
   try {
-    // Creating a workspace is a user act: it may start the repo's stopped WSL distro.
+    // Creating a workspace is a user act: a local override it owns needs no approval.
     result = await readRuntimeIssueCommand(hookRepoOwnerHostId(state, repoId, hostId), repoId, {
-      wakeWslDistro: true
+      markLocalUntracked: true
     })
   } catch {
     result = {
@@ -256,11 +256,10 @@ export async function ensureHooksApproved(
     try {
       if (scriptKind === 'issueCommand') {
         // Repo-provided commands need trust; untracked user overrides do not. Pass hostId to disambiguate same-ID repos, as checkRuntimeHooks does.
-        // A launch is a user act: it may start the repo's stopped WSL distro.
         const result = await readRuntimeIssueCommand(
           hookRepoOwnerHostId(state, repoId, hostId, runtimeOwnerEnvironmentId),
           repoId,
-          { wakeWslDistro: true }
+          { markLocalUntracked: true }
         )
         if (isUserOwnedIssueCommand(result)) {
           return RUN_ANY

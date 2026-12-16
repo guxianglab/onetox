@@ -99,7 +99,7 @@ function isWeakReading(birthtimeNs: bigint, ...timesNs: bigint[]): boolean {
 export async function readOperationRunIdentity(
   worktreePath: string,
   operation: GitConflictOperation,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  options: GitRuntimeOptions = {}
 ): Promise<string | null> {
   if (operation === 'unknown') {
     return null
@@ -138,7 +138,7 @@ export async function assertOperationRunIdentity(
   worktreePath: string,
   operation: Exclude<GitConflictOperation, 'unknown'>,
   expectedRunIdentity: string | undefined,
-  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+  options: GitRuntimeOptions = {}
 ): Promise<void> {
   if (expectedRunIdentity === undefined) {
     return

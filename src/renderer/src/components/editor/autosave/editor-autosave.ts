@@ -1,7 +1,5 @@
 import { joinGitFilePath, joinPath } from '@/lib/path'
-import { areLocalWindowsWslPathAliases } from '../../../../../shared/file-access/wsl-path-aliases'
 import { externalChangePathKeyFor } from '@/store/slices/editor/buffers/editor-buffer-identity'
-import { isLocalWindowsDesktopClient } from '@/app-shell/chrome/desktop-window-chrome'
 import {
   DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS,
   MAX_EDITOR_AUTO_SAVE_DELAY_MS,
@@ -34,7 +32,6 @@ export type EditorPathMutationTarget = {
   worktreePath: string
   relativePath: string
   runtimeEnvironmentId?: string | null
-  allowLocalWindowsWslAliases?: true
   indexedOpenFiles?: {
     matches: (openFiles: OpenFile[]) => OpenFile[]
   }
@@ -164,12 +161,7 @@ export function getOpenFilesForExternalFileChange(
       return false
     }
     if (file.mode === 'edit' || file.mode === 'markdown-preview') {
-      return (
-        absolutePathKeys.has(pathKey(file.filePath)) ||
-        (target.allowLocalWindowsWslAliases === true &&
-          isLocalWindowsDesktopClient() &&
-          areLocalWindowsWslPathAliases(file.filePath, absolutePath))
-      )
+      return absolutePathKeys.has(pathKey(file.filePath))
     }
     if (file.mode === 'diff') {
       return (

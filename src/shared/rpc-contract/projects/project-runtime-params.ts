@@ -56,12 +56,7 @@ export const ProjectHostSetupClone = lazyZodSchema(() =>
 export const LocalWindowsRuntimePreference = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('inherit-global') }),
-    z.object({ kind: z.literal('windows-host') }),
-    z.object({
-      kind: z.literal('wsl'),
-      distro: requiredString('Missing WSL distro'),
-      git: z.literal('windows-host').optional()
-    })
+    z.object({ kind: z.literal('windows-host') })
   ])
 )
 

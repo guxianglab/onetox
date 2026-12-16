@@ -17,11 +17,6 @@ import {
 import { legacyWorkspaceAttachments } from '../../../../shared/workspace-attachments/workspace-attachment-legacy'
 import { getWorkspaceReferenceIdentity } from '../../../../shared/workspace-attachments/workspace-reference-identity'
 import { isPathInsideOrEqual } from '../../../../shared/file-access/cross-platform-path'
-import {
-  isWslUncPathForCallerLinuxPath,
-  isWslUncPathForLinuxMountedPath
-} from '../../../../shared/file-access/wsl-path-aliases'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { branchSelectorMatches, runtimePathsEqual } from '../catalog/runtime-worktree-path-identity'
 import { storedNameMatcher } from '../../../../shared/text/typed-name-normalization'
 
@@ -200,17 +195,7 @@ export function selectReferenceWorkspace(
     matches = workspaces.filter((row) => matchesName(row.name))
   } else if (selector.startsWith('path:')) {
     const path = selector.slice(5)
-    const distro = cwd ? parseWslUncPath(cwd)?.distro : undefined
-    const linuxPath = path.startsWith('/') && !path.startsWith('//') && !path.includes('\\')
-    matches = workspaces.filter(
-      (row) =>
-        runtimePathsEqual(row.path, path) ||
-        (cwd &&
-          linuxPath &&
-          row.hostId === 'local' &&
-          (isWslUncPathForLinuxMountedPath(row.path, path) ||
-            (distro && isWslUncPathForCallerLinuxPath(row.path, path, distro))))
-    )
+    matches = workspaces.filter((row) => runtimePathsEqual(row.path, path))
   } else if (selector.startsWith('branch:')) {
     matches = workspaces.filter(
       (row) => row.branch && branchSelectorMatches(row.branch, selector.slice(7))

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { OptionalBoolean, requiredString } from '../rpc-param-primitives'
+import { requiredString } from '../rpc-param-primitives'
 import { OptionalGitAdmissionTier } from './git-admission-tier-params'
 
 export const HostedReviewDetectProvider = lazyZodSchema(() =>
@@ -45,9 +45,7 @@ export const HostedReviewCreationEligibility = lazyZodSchema(() =>
     linkedBitbucketPR: z.number().int().positive().nullable().optional(),
     linkedAzureDevOpsPR: z.number().int().positive().nullable().optional(),
     linkedGiteaPR: z.number().int().positive().nullable().optional(),
-    currentHeadOid: z.string().nullable().optional(),
-    /** The user's Create PR; older hosts drop it. */
-    wakeWslDistro: OptionalBoolean
+    currentHeadOid: z.string().nullable().optional()
   })
 )
 

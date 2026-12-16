@@ -102,7 +102,7 @@ it("refuses a new workspace's chat worker whose agent the repo's computer lacks"
   expect(refused).toMatchObject({ code: 'worker_agent_unavailable' })
 })
 
-it('accepts a chat-only dsh install on the native host for structured workers while refusing terminal, WSL, and missing installs', async () => {
+it('accepts a chat-only dsh install on the native host for structured workers while refusing terminal and missing installs', async () => {
   const binDir = mkdtempSync(join(tmpdir(), 'orca-dsh-preflight-'))
   const emptyDir = mkdtempSync(join(tmpdir(), 'orca-dsh-empty-'))
   const binName = process.platform === 'win32' ? 'dsh.cmd' : 'dsh'
@@ -112,7 +112,7 @@ it('accepts a chat-only dsh install on the native host for structured workers wh
     chmodSync(binPath, 0o755)
   }
   const localHost = (
-    kind: 'local-host' | 'wsl',
+    kind: 'local-host' | 'windows-host',
     pathDir: string
   ): Parameters<typeof preflightWorkerAgentOnHost>[0]['runtime'] => ({
     getStructuredAgentSessionCreateSupport: async () => ({ supported: true }),
@@ -136,12 +136,11 @@ it('accepts a chat-only dsh install on the native host for structured workers wh
             : {
                 status: 'resolved',
                 runtime: {
-                  kind: 'wsl',
-                  hostPlatform: 'wsl',
+                  kind: 'windows-host',
+                  hostPlatform: 'win32',
                   projectId: 'repo',
-                  distro: 'Ubuntu',
                   reason: 'project-override',
-                  cacheKey: 'repo:wsl:Ubuntu'
+                  cacheKey: 'repo:windows-host'
                 }
               }
       }
@@ -190,14 +189,6 @@ it('accepts a chat-only dsh install on the native host for structured workers wh
       creationTarget: { repoSelector: 'repo' }
     }).catch((error: unknown) => error)
     expect(terminalRefused).toMatchObject({ code: 'worker_agent_unavailable' })
-
-    const wslRefused = await preflightWorkerAgentOnHost({
-      runtime: localHost('wsl', binDir),
-      mode: DEFAULT_CHAT,
-      agent: 'dsh',
-      creationTarget: { repoSelector: 'repo' }
-    }).catch((error: unknown) => error)
-    expect(wslRefused).toMatchObject({ code: 'worker_agent_unavailable' })
   } finally {
     rmSync(binDir, { recursive: true, force: true })
     rmSync(emptyDir, { recursive: true, force: true })

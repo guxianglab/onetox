@@ -1,80 +1,43 @@
 import type { Repo } from '../../../shared/repository/repo-types'
-import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import {
-  resolveLocalProjectRuntimeForRepo,
-  type ProjectRuntimeResolutionStore
-} from './local-project-runtime-resolution'
-import type { ProjectExecutionRuntimeResolution } from '../../../shared/execution-host/project-execution-runtime'
+import type { ProjectRuntimeResolutionStore } from './local-project-runtime-resolution'
 
 export type LocalProjectGitExecOptions = {
   cwd: string
-  wslDistro?: string
 }
 
-export type LocalProjectWorktreeGitOptions = {
-  wslDistro?: string
-}
+export type LocalProjectWorktreeGitOptions = {}
 
 export type LocalProjectGhExecOptions = LocalProjectWorktreeGitOptions
 
+/** Git always runs on the Windows host; no project runtime redirects it to a guest any more. */
 export function getLocalProjectGitExecOptions(
-  store: ProjectRuntimeResolutionStore,
+  _store: ProjectRuntimeResolutionStore,
   repo: Repo
 ): LocalProjectGitExecOptions {
-  // Keep Git aligned with agent/terminal runtimes; repair states must not silently select host Git.
-  return getLocalProjectGitExecOptionsForRuntime(
-    repo,
-    resolveLocalProjectRuntimeForRepo(store, repo)
-  )
-}
-
-function getLocalProjectGitExecOptionsForRuntime(
-  repo: Repo,
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined
-): LocalProjectGitExecOptions {
-  if (!projectRuntime) {
-    return { cwd: repo.path }
-  }
-  if (projectRuntime.status === 'repair-required') {
-    throw new Error(
-      `Project runtime requires repair before git execution: ${projectRuntime.repair.reason}`
-    )
-  }
-  if (projectRuntime.runtime.kind === 'wsl' && projectRuntime.runtime.git !== 'windows-host') {
-    return { cwd: repo.path, wslDistro: projectRuntime.runtime.distro }
-  }
   return { cwd: repo.path }
 }
 
 export function getLocalProjectWorktreeGitOptions(
-  store: ProjectRuntimeResolutionStore,
-  repo: Repo
+  _store: ProjectRuntimeResolutionStore,
+  _repo: Repo
 ): LocalProjectWorktreeGitOptions {
-  const { wslDistro } = getLocalProjectGitExecOptions(store, repo)
-  return wslDistro ? { wslDistro } : {}
+  return {}
 }
 
 /** Worktree Git options extended for gh/glab callers; the ambient login is used. */
 export function getLocalProjectGhExecOptions(
-  store: ProjectRuntimeResolutionStore,
-  repo: Repo
+  _store: ProjectRuntimeResolutionStore,
+  _repo: Repo
 ): LocalProjectGhExecOptions {
-  return getLocalProjectWorktreeGitOptions(store, repo)
+  return {}
 }
 
 /** Speculative prefetch falls back to host Git for unresolved runtimes instead of raising a repair error. */
 export function getWorktreeCreatePrefetchGitOptions(
-  store: ProjectRuntimeResolutionStore,
-  repo: Repo
+  _store: ProjectRuntimeResolutionStore,
+  _repo: Repo
 ): LocalProjectWorktreeGitOptions {
-  if (isFolderRepo(repo)) {
-    return {}
-  }
-  const projectRuntime = resolveLocalProjectRuntimeForRepo(store, repo)
-  if (!projectRuntime || projectRuntime.status !== 'resolved') {
-    return {}
-  }
-  return getLocalProjectWorktreeGitOptionsForRuntime(repo, projectRuntime)
+  return {}
 }
 
 /** Reads run on the host: no project runtime directs Git to a guest anymore. */
@@ -86,30 +49,20 @@ export function getProjectRuntimeReadGitOptions(
 }
 
 export function getLocalProjectWorktreeGitOptionsForRuntime(
-  repo: Repo,
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined
+  _repo: Repo,
+  _projectRuntime: unknown
 ): LocalProjectWorktreeGitOptions {
-  // Reuse batch-resolved runtimes to avoid rescanning projects per repo during polls.
-  const { wslDistro } = getLocalProjectGitExecOptionsForRuntime(repo, projectRuntime)
-  return wslDistro ? { wslDistro } : {}
+  return {}
 }
 
 /** Unresolved runtimes retain Windows-side worktree placement instead of blocking creation. */
 export function getWorktreeMirrorDistro(
-  store: ProjectRuntimeResolutionStore,
-  repo: Repo
+  _store: ProjectRuntimeResolutionStore,
+  _repo: Repo
 ): string | undefined {
-  return getWorktreeMirrorDistroForRuntime(resolveLocalProjectRuntimeForRepo(store, repo))
+  return undefined
 }
 
-export function getWorktreeMirrorDistroForRuntime(
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined
-): string | undefined {
-  if (!projectRuntime || projectRuntime.status !== 'resolved') {
-    return undefined
-  }
-  // Windows Git can't use a worktree WSL Git would create inside the distro.
-  return projectRuntime.runtime.kind === 'wsl' && projectRuntime.runtime.git !== 'windows-host'
-    ? projectRuntime.runtime.distro
-    : undefined
+export function getWorktreeMirrorDistroForRuntime(_projectRuntime: unknown): string | undefined {
+  return undefined
 }

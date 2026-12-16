@@ -108,8 +108,7 @@ export function reloadEditorFileThroughWatcherPath(file: OpenFile): void {
 
 export async function readDisk(
   state: AppState,
-  file: OpenFile,
-  wakeWslDistro: boolean
+  file: OpenFile
 ): Promise<{ content: string; isBinary: boolean }> {
   const clientLocal = isClientLocalReadOnlyTab(file) && file.runtimeEnvironmentId === undefined
   // Route exactly like the content loader: the file's captured owner, not the workspace's current host.
@@ -122,9 +121,7 @@ export async function readDisk(
     connectionId: acquisition?.context.connectionId,
     expectedExternalSshTargetId: file.externalSshTargetId,
     access: editorTabFileAccess(state, file),
-    terminalArtifactGrantId: file.terminalArtifactGrantId,
-    // Only an explicit reload is a user act that may start a stopped WSL distro.
-    wakeWslDistro
+    terminalArtifactGrantId: file.terminalArtifactGrantId
   })
   // An owner that changed during the read makes these bytes another host's.
   acquisition?.assertCurrent()

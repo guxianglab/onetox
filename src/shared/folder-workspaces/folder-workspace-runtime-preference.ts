@@ -53,24 +53,14 @@ export function localMultiRepoFolderRuntimePreference(
     )
   )
   const [first] = preferences
-  // Repos agree on where they run; Orca's own Git placement is kept only when they agree on it too.
-  const runsWith = (p: LocalWindowsRuntimePreference) =>
-    p.kind === 'wsl' ? `wsl:${p.distro}` : p.kind
+  // Repos agree on where they run; without WSL every explicit choice is the Windows host.
   const agreed =
     first.kind !== 'inherit-global' &&
-    preferences.every((preference) => runsWith(preference) === runsWith(first))
-  const sameGit = preferences.every(
-    (p) => p.kind !== 'wsl' || first.kind !== 'wsl' || p.git === first.git
-  )
-  const shared = !agreed
-    ? undefined
-    : sameGit || first.kind !== 'wsl'
-      ? first
-      : { kind: 'wsl' as const, distro: first.distro }
+    preferences.every((preference) => preference.kind === first.kind)
   const folderPath = result.value.workspace.folderPath
   return {
     folderPath,
-    preference: getWorkspaceRuntimePreference(shared, folderPath),
-    projectChosen: Boolean(shared)
+    preference: getWorkspaceRuntimePreference(agreed ? first : undefined),
+    projectChosen: agreed
   }
 }

@@ -11,7 +11,6 @@ import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtim
 import { sourceControlConnectionId, useSourceControlScope } from '../panel/worktree-scope'
 import { GIT_HISTORY_DEFAULT_LIMIT } from '../../../../../../shared/git/history/git-history-types'
 import { getRuntimeGitHistory } from '@/runtime/source-control/git/runtime-git-status-client'
-import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/workspace-switch-user-act'
 
 import {
   EMPTY_GIT_HISTORY_STATE,
@@ -31,10 +30,6 @@ import {
   type GitHistoryPanelState
 } from './git-history-page-store'
 export type { GitHistoryPanelState } from './git-history-page-store'
-
-/** `wakeWslDistro`: the user opening the scope menu, a user act that may start a stopped WSL distro. */
-type HistoryRefresh = { wakeWslDistro?: boolean }
-const SHOWN_HISTORY_LOAD: HistoryRefresh = { wakeWslDistro: true }
 
 /** Session-cached history per worktree and execution owner. */
 export function useSourceControlGitHistory({
@@ -68,7 +63,7 @@ export function useSourceControlGitHistory({
 }): {
   gitHistoryContextKey: string
   gitHistoryState: GitHistoryPanelState
-  refreshGitHistory: (options?: HistoryRefresh) => Promise<void>
+  refreshGitHistory: () => Promise<void>
   refreshGitHistoryRef: RefObject<() => Promise<void>>
 } {
   const scope = useSourceControlScope()
@@ -145,115 +140,100 @@ export function useSourceControlGitHistory({
     }
   }, [ownsWorktreeCatalog, slotKey, worktreeMap])
 
-  const refreshGitHistory = useCallback(
-    async (options?: HistoryRefresh): Promise<void> => {
-      if (
-        !activeWorktreeId ||
-        !worktreePath ||
-        isFolder ||
-        !isBranchVisible ||
-        !isGitHistoryNeeded ||
-        !isGitHistoryVisible
-      ) {
+  const refreshGitHistory = useCallback(async (): Promise<void> => {
+    if (
+      !activeWorktreeId ||
+      !worktreePath ||
+      isFolder ||
+      !isBranchVisible ||
+      !isGitHistoryNeeded ||
+      !isGitHistoryVisible
+    ) {
+      return
+    }
+    const worktreeId = activeWorktreeId
+    const requestId = nextGitHistoryRequestId()
+    latestGitHistoryRequest.set(slotKey, { worktreeId, id: requestId })
+    if (!mountedHistoryConsumers.has(slotKey)) {
+      // No consumer holds this slot, so the next switch may retire it.
+      releasedHistorySlots.add(slotKey)
+    }
+    const isLatest = (): boolean => latestGitHistoryRequest.get(slotKey)?.id === requestId
+    const previous = gitHistorySlots.get(slotKey)
+    // Keep the previous page while refreshing; the read fence hides it if it no longer applies.
+    publishGitHistory(
+      slotKey,
+      previous?.state.result
+        ? { ...previous, state: { status: 'refreshing', result: previous.state.result } }
+        : { key: null, state: LOADING_GIT_HISTORY_STATE }
+    )
+    const readPage = () =>
+      getRuntimeGitHistory(
+        {
+          // Read history on the repo owner, which may differ from the focused host.
+          target: requireGitOwnerTarget(activeRepoTarget),
+          worktreeId,
+          worktreePath,
+          connectionId
+        },
+        {
+          limit: GIT_HISTORY_DEFAULT_LIMIT,
+          baseRef: compareBaseRef,
+          // Commits the base lacks, without the pushed state, statistics or counts the menu never shows.
+          branchOnly: true,
+          branchListOnly: true
+        }
+      )
+    try {
+      const result = await readPage()
+      if (!isLatest()) {
         return
       }
-      const worktreeId = activeWorktreeId
-      const requestId = nextGitHistoryRequestId()
-      latestGitHistoryRequest.set(slotKey, { worktreeId, id: requestId })
-      if (!mountedHistoryConsumers.has(slotKey)) {
-        // No consumer holds this slot, so the next switch may retire it.
-        releasedHistorySlots.add(slotKey)
+      publishGitHistory(slotKey, {
+        key: pageKeyFor(result, historyFence),
+        state: { status: 'ready', result }
+      })
+    } catch (error) {
+      if (!isLatest()) {
+        return
       }
-      const isLatest = (): boolean => latestGitHistoryRequest.get(slotKey)?.id === requestId
-      const previous = gitHistorySlots.get(slotKey)
-      // Keep the previous page while refreshing; the read fence hides it if it no longer applies.
+      const message = error instanceof Error ? error.message : 'Failed to load commits'
+      const current = gitHistorySlots.get(slotKey)
       publishGitHistory(
         slotKey,
-        previous?.state.result
-          ? { ...previous, state: { status: 'refreshing', result: previous.state.result } }
-          : { key: null, state: LOADING_GIT_HISTORY_STATE }
+        current?.state.result
+          ? {
+              ...current,
+              state: { status: 'error', result: current.state.result, error: message }
+            }
+          : { key: null, state: { status: 'error', error: message } }
       )
-      const readPage = () =>
-        getRuntimeGitHistory(
-          {
-            // Read history on the repo owner, which may differ from the focused host.
-            target: requireGitOwnerTarget(activeRepoTarget),
-            worktreeId,
-            worktreePath,
-            connectionId
-          },
-          {
-            limit: GIT_HISTORY_DEFAULT_LIMIT,
-            baseRef: compareBaseRef,
-            // Commits the base lacks, without the pushed state, statistics or counts the menu never shows.
-            branchOnly: true,
-            branchListOnly: true,
-            ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
-          }
-        )
-      try {
-        const result = await readPage()
-        if (!isLatest()) {
-          return
-        }
-        publishGitHistory(slotKey, {
-          key: pageKeyFor(result, historyFence),
-          state: { status: 'ready', result }
-        })
-      } catch (error) {
-        if (!isLatest()) {
-          return
-        }
-        const message = error instanceof Error ? error.message : 'Failed to load commits'
-        const current = gitHistorySlots.get(slotKey)
-        publishGitHistory(
-          slotKey,
-          current?.state.result
-            ? {
-                ...current,
-                state: { status: 'error', result: current.state.result, error: message }
-              }
-            : { key: null, state: { status: 'error', error: message } }
-        )
-      }
-    },
-    [
-      activeRepoTarget,
-      activeWorktreeId,
-      compareBaseRef,
-      connectionId,
-      historyFence,
-      isBranchVisible,
-      isFolder,
-      isGitHistoryNeeded,
-      isGitHistoryVisible,
-      slotKey,
-      worktreePath
-    ]
-  )
+    }
+  }, [
+    activeRepoTarget,
+    activeWorktreeId,
+    compareBaseRef,
+    connectionId,
+    historyFence,
+    isBranchVisible,
+    isFolder,
+    isGitHistoryNeeded,
+    isGitHistoryVisible,
+    slotKey,
+    worktreePath
+  ])
   const refreshGitHistoryRef = useRef(refreshGitHistory)
   // Publish before consumer effects, never during render where discarded renders could install callbacks.
   useEffect(() => {
     refreshGitHistoryRef.current = refreshGitHistory
   }, [refreshGitHistory])
 
-  // Needed at mount, or restored with another worktree's view, is not a click: only a change
-  // within the same worktree counts as the user opening the scope menu.
-  const lastExpandedRef = useRef({ slotKey, expanded: isGitHistoryNeeded })
   useEffect(() => {
-    const last = lastExpandedRef.current
-    const userExpanded = isGitHistoryNeeded && !last.expanded && last.slotKey === slotKey
-    lastExpandedRef.current = { slotKey, expanded: isGitHistoryNeeded }
     // Defer Git subprocesses until the menu or a picked commit needs them, especially for large/remote repos.
     if (!isBranchVisible || !isGitHistoryNeeded || !isGitHistoryVisible) {
       return
     }
-    // Only the user's own act may start a stopped WSL distro: opening the scope menu, or switching to this
-    // workspace (once per switch). A remount, restore or Orca's own re-show stays background (E9).
-    const userAct =
-      userExpanded ||
-      (activeWorktreeId !== null && takeRecentWorkspaceSwitchWake(activeWorktreeId, 'git-history'))
-    void refreshGitHistoryRef.current(userAct ? SHOWN_HISTORY_LOAD : undefined)
+    void refreshGitHistoryRef.current()
   }, [
     // History uses compareBaseRef, which can move independently of effectiveBaseRef.
     activeWorktreeId,

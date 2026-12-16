@@ -29,50 +29,15 @@ describe('resolveGitMetadataPath', () => {
     ).toBe(String.raw`\\wsl.localhost\Debian\home\me\repo\.git`)
   })
 
-  it('maps a guest pointer through a caller-named distro when the base encodes none', () => {
-    expect(
-      resolveGitMetadataPath(String.raw`C:\Users\me\repo`, '/home/me/repo/.git', {
-        platform: 'win32',
-        wslDistro: 'Ubuntu'
-      })
-    ).toBe(String.raw`\\wsl.localhost\Ubuntu\home\me\repo\.git`)
-  })
-
   // Forward-slash UNC gitdirs are already host paths; translation would prepend the share twice.
   it('keeps a forward-slash UNC pointer verbatim rather than re-prefixing the share', () => {
     expect(
       resolveGitMetadataPath(
         String.raw`\\wsl.localhost\Ubuntu\home\me\repo\feature`,
         '//wsl.localhost/Ubuntu/home/me/repo/.git/worktrees/feature',
-        { platform: 'win32', wslDistro: 'Ubuntu' }
+        { platform: 'win32' }
       )
     ).toBe('//wsl.localhost/Ubuntu/home/me/repo/.git/worktrees/feature')
-  })
-
-  it('lets the distro encoded by a WSL UNC base outrank the caller-named one', () => {
-    expect(
-      resolveGitMetadataPath(
-        String.raw`\\wsl.localhost\Debian\home\me\repo`,
-        '/home/me/repo/.git',
-        { platform: 'win32', wslDistro: 'Ubuntu' }
-      )
-    ).toBe(String.raw`\\wsl.localhost\Debian\home\me\repo\.git`)
-  })
-
-  it('ignores a caller-named distro on a POSIX host', () => {
-    // A POSIX reader is already in the pointer's namespace; a UNC path there would be a filename.
-    expect(
-      resolveGitMetadataPath('/repo', '/home/me/repo/.git', {
-        platform: 'linux',
-        wslDistro: 'Ubuntu'
-      })
-    ).toBe('/home/me/repo/.git')
-    expect(
-      resolveGitMetadataPath('/repo', '/mnt/c/repo/.git', {
-        platform: 'darwin',
-        wslDistro: 'Ubuntu'
-      })
-    ).toBe('/mnt/c/repo/.git')
   })
 })
 

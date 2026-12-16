@@ -1,9 +1,5 @@
 import { posix, win32 } from 'node:path'
-import {
-  parseWslUncPath,
-  toWindowsWslDrivePath,
-  toWindowsWslPath
-} from '../../file-access/wsl-paths'
+import { parseWslUncPath, toWindowsWslPath } from '../../file-access/wsl-paths'
 
 // Only /x is guest-rooted; //x is already host UNC syntax. Match resolveWslRepoWorktreeBasePath to avoid double shares.
 export const GUEST_ROOTED_PATH = /^\/(?!\/)/
@@ -11,8 +7,6 @@ export const GUEST_ROOTED_PATH = /^\/(?!\/)/
 export type GitMetadataPathOptions = {
   /** Host that reads the pointer back. Defaults to the current process platform. */
   platform?: NodeJS.Platform
-  /** Distro that wrote the pointer, for callers whose base path does not encode one. Windows-only. */
-  wslDistro?: string
   /** Optional guest-path translator (e.g. distro automount-aware WSL output translation). */
   translateGuestPath?: (linuxPath: string) => string | null
 }
@@ -29,9 +23,7 @@ export function resolveGitMetadataPath(
     return null
   }
   if (GUEST_ROOTED_PATH.test(value)) {
-    const translated =
-      options.translateGuestPath?.(value) ??
-      translateGuestPointer(value, basePath, platform, options.wslDistro)
+    const translated = options.translateGuestPath?.(value) ?? translateGuestPointer(value, basePath)
     if (translated) {
       return translated
     }
@@ -42,20 +34,13 @@ export function resolveGitMetadataPath(
 
 /** A WSL UNC base identifies its namespace/distro and overrides platform or caller hints.
  * Otherwise translate only for Windows readers, using the supplied distro or derivable drvfs paths. */
-function translateGuestPointer(
-  value: string,
-  basePath: string,
-  platform: NodeJS.Platform,
-  wslDistro: string | undefined
-): string | null {
+function translateGuestPointer(value: string, basePath: string): string | null {
+  // A WSL UNC base still identifies its namespace for guest-spelled pointers left by earlier runs.
   const baseDistro = parseWslUncPath(basePath)?.distro
   if (baseDistro) {
     return toWindowsWslPath(value, baseDistro)
   }
-  if (platform !== 'win32') {
-    return null
-  }
-  return wslDistro ? toWindowsWslPath(value, wslDistro) : toWindowsWslDrivePath(value)
+  return null
 }
 
 /** Convert WSL-reported worktree directories to the reader’s drive/UNC namespace.

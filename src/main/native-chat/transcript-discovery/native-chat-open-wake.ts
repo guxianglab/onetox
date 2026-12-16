@@ -1,20 +1,16 @@
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { nativeChatTranscriptPathOnExecutionHost } from '../transcript-filesystem/ssh-transcript-path'
 
-/**
- * The host transcript path of a chat. Opening a chat no longer wakes anything: the WSL distro
- * wake went with WSL hosts, so `waking` is always null.
- */
+/** The host transcript path of a chat. */
 export function openNativeChatTranscript(
   sessionId: string,
-  requestedPath: string | undefined,
-  _wake: boolean
-): { transcriptPath: string | undefined; waking: Promise<void> | null } {
+  requestedPath: string | undefined
+): { transcriptPath: string | undefined } {
   const statusRows = agentHookServer.getProviderSessionSourceRowsForSessionId(sessionId)
   const transcriptPath = nativeChatTranscriptPathOnExecutionHost(
     statusRows,
     sessionId,
     requestedPath
   )
-  return { transcriptPath, waking: null }
+  return { transcriptPath }
 }

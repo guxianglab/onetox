@@ -12,10 +12,7 @@ import {
   HostedReviewApiRequestError,
   requestHostedReviewJson
 } from '../source-control/hosted-review-api-request'
-import {
-  getHostedReviewLocalGitOptions,
-  type HostedReviewExecutionOptions
-} from '../source-control/hosted-review-git-options'
+import type { HostedReviewExecutionOptions } from '../source-control/hosted-review-git-options'
 import { readHostedPullRequestTemplate } from '../source-control/pull-request-template'
 import {
   getGiteaAuthConfig,
@@ -110,11 +107,7 @@ async function findExistingPullRequest(
   options: HostedReviewExecutionOptions = {}
 ): Promise<{ number: number; url: string } | null> {
   // A create attempt may already have mutated the remote; discard pre-POST listings.
-  const repo = await getGiteaRepoRef(
-    repoPath,
-    connectionId,
-    getHostedReviewLocalGitOptions(options)
-  )
+  const repo = await getGiteaRepoRef(repoPath, connectionId)
   if (repo) {
     invalidateGiteaPullRequestScanForRepo(repo)
   }
@@ -140,11 +133,7 @@ export async function createGiteaPullRequest(
   // The Gitea REST calls run on this client; only the git reads under them are routed.
   const connectionId = hostedReviewSshConnectionId(executionHostId)
 
-  const repo = await getGiteaRepoRef(
-    repoPath,
-    connectionId,
-    getHostedReviewLocalGitOptions(options)
-  )
+  const repo = await getGiteaRepoRef(repoPath, connectionId)
   if (!repo) {
     return {
       ok: false,

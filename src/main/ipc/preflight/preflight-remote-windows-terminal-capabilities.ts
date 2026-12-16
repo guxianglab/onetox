@@ -1,8 +1,6 @@
 import { SshHostNotServedError } from '../../providers/ssh-host-not-served-error'
 
 export type RemoteWindowsTerminalCapabilities = {
-  wslAvailable: boolean
-  wslDistros: string[]
   pwshAvailable: boolean
   gitBashAvailable: boolean
   hostPlatform: NodeJS.Platform | null

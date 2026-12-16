@@ -31,13 +31,7 @@ export async function prepareSavedPtyResume(
   return async (inherited?: ResumeSpawnRefusal): Promise<void> => {
     ctx.spawnOptions.env = { ...ctx.spawnOptions.env }
     ctx.resumeAdmission =
-      inherited ??
-      (await chooseSavedResumeFreshLaunch(
-        ctx.deps.runtime,
-        args,
-        ctx.expectedWslDistro,
-        ctx.spawnOptions
-      ))
+      inherited ?? (await chooseSavedResumeFreshLaunch(ctx.deps.runtime, args, ctx.spawnOptions))
     if (captured && ctx.resumeAdmission) {
       ctx.resumeAdmission = {
         ...ctx.resumeAdmission,

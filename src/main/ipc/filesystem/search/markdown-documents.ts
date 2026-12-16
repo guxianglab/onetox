@@ -19,7 +19,7 @@ export async function listMarkdownDocuments(
     })
     return await collectMarkdownDocuments(child, rootPath, false, options.signal, {
       allowPartialListing: true,
-      stopProcess: () => stopBundledRipgrep(child, false)
+      stopProcess: () => stopBundledRipgrep(child)
     })
   } catch (error) {
     // Why: a missing root has no documents, however rg reported it (spawn ENOENT, exit 2, or a mid-walk delete).

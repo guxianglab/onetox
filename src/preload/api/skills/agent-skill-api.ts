@@ -85,7 +85,6 @@ export type SkillsApi = {
   listOwnedShares: () => Promise<SkillCloudOperation<SkillCloudOwnedShare[]>>
   revokeShare: (shareId: string) => Promise<SkillCloudOperation<void>>
   deletePackage: (packageId: string) => Promise<SkillCloudOperation<void>>
-  listWslDistros: (environmentId?: string) => Promise<string[]>
   onInstallProgress: (callback: (progress: SkillInstallProgress) => void) => () => void
   onShareProgress: (callback: (progress: SkillShareProgress) => void) => () => void
 }

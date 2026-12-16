@@ -74,15 +74,11 @@ export function SkillBundleInstallFlow(props: {
   // Null follows detection as targets change; storing the derived default would freeze the first machine’s choice.
   const [providerChoice, setProviderChoice] = useState<Set<SkillInstallProviderId> | null>(null)
   const [workspace, setWorkspace] = useState('')
-  const [executionTarget, setExecutionTarget] = useState<{ kind: 'wsl'; distro: string } | null>(
-    null
-  )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const installProgress = useSkillInstallProgress()
   const detectedAgents = useSkillInstallDetectedAgents({
-    environmentId,
-    wslDistro: executionTarget?.distro ?? null
+    environmentId
   })
   const providers = providerChoice ?? defaultSelectedSkillProviders(detectedAgents)
   const riskSummary = useMemo(
@@ -110,7 +106,7 @@ export function SkillBundleInstallFlow(props: {
         ? { scope: 'workspace', worktreeId: choice.id }
         : { scope: 'workspace', folderWorkspaceId: choice!.id }
     }
-    return { scope: 'global', ...(executionTarget ? { executionTarget } : {}) }
+    return { scope: 'global' }
   }
 
   const install = async (
@@ -289,11 +285,6 @@ export function SkillBundleInstallFlow(props: {
             workspace={workspace}
             onWorkspaceChange={(value) => {
               setWorkspace(value)
-              resetPreview()
-            }}
-            executionTarget={executionTarget}
-            onExecutionTargetChange={(value) => {
-              setExecutionTarget(value)
               resetPreview()
             }}
             providers={providers}

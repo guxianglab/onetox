@@ -23,10 +23,7 @@ import type {
   FsChangedPayload,
   FsWatchPausedPayload
 } from '../../../shared/file-watch/filesystem-change-event'
-import type {
-  ImportItemResult,
-  ResolveDroppedPathsResult
-} from '../../../shared/file-import/filesystem-import-result'
+import type { ImportItemResult } from '../../../shared/file-import/filesystem-import-result'
 import type {
   LocalLogTailChangedPayload,
   LocalLogTailReadArgs,
@@ -45,13 +42,11 @@ export const fsApi = {
     access?: LocalFileAccess
     offset: number
     length: number
-    wakeWslDistro?: boolean
   }) => ipcRenderer.invoke('fs:readFileChunk', args),
   readDir: (args: {
     dirPath: string
     connectionId?: string
     followSymlinks?: boolean
-    wakeWslDistro?: boolean
     access?: LocalFileAccess
   }): Promise<{ name: string; isDirectory: boolean; isSymlink: boolean }[]> =>
     ipcRenderer.invoke('fs:readDir', args),
@@ -60,7 +55,6 @@ export const fsApi = {
     connectionId?: string
     includeLocalLogMetadata?: boolean
     access?: LocalFileAccess
-    wakeWslDistro?: boolean
     rangePreview?: boolean
   }): Promise<{
     content: string
@@ -190,7 +184,6 @@ export const fsApi = {
     filePath: string
     connectionId?: string
     access?: LocalFileAccess
-    wakeWslDistro?: boolean
   }): Promise<PathStat> => ipcRenderer.invoke('fs:stat', args),
   saveConvertedImage: (args: {
     name: string
@@ -259,14 +252,6 @@ export const fsApi = {
   uploadExternalFileToRuntime: (
     args: RuntimeUploadFileStreamRequest
   ): Promise<{ byteLength: number }> => ipcRenderer.invoke('fs:uploadExternalFileToRuntime', args),
-  resolveDroppedPathsForAgent: (
-    args: {
-      paths: string[]
-      worktreePath: string
-      connectionId?: string
-    } & SshMutationExpectation
-  ): Promise<ResolveDroppedPathsResult> =>
-    ipcRenderer.invoke('fs:resolveDroppedPathsForAgent', args),
   uploadPathsToAgentSessionAttachments: (args) =>
     ipcRenderer.invoke('fs:uploadPathsToAgentSessionAttachments', args),
   abortAgentSessionAttachmentUpload: (args) =>

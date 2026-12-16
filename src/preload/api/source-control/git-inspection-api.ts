@@ -36,8 +36,6 @@ export type GitInspectionApi = {
     /** Merge-base OID to measure the branch line total against; omit to skip the work. */
     branchLineTotalMergeBase?: string
     requestToken?: string
-    /** The active workspace's first status: a user act that may start its WSL distro. */
-    wakeWslDistro?: boolean
   }) => Promise<GitStatusResult>
   cancelStatus: (args: { requestToken: string }) => Promise<void>
   setStatusUpstreamRefWatch: (args: {
@@ -76,7 +74,6 @@ export type GitInspectionApi = {
     args: {
       worktreePath: string
       connectionId?: string
-      wakeWslDistro?: boolean
     } & GitHistoryOptions
   ) => Promise<GitHistoryResult>
   conflictOperation: (args: {
@@ -95,7 +92,6 @@ export type GitInspectionApi = {
     encoding?: GitDiffEncodingOptions
     oldPath?: string
     connectionId?: string
-    wakeWslDistro?: boolean
     taskFolderWorktreeId?: string
   }) => Promise<GitDiffResult>
   branchCompare: (args: {
@@ -126,7 +122,6 @@ export type GitInspectionApi = {
     encoding?: GitDiffEncodingOptions
     oldPath?: string
     connectionId?: string
-    wakeWslDistro?: boolean
   }) => Promise<GitDiffResult>
   commitDiff: (args: {
     worktreePath: string
@@ -136,7 +131,6 @@ export type GitInspectionApi = {
     encoding?: GitDiffEncodingOptions
     oldPath?: string
     connectionId?: string
-    wakeWslDistro?: boolean
   }) => Promise<GitDiffResult>
   discoverCommitMessageModels: (args: {
     agentId: string

@@ -24,13 +24,12 @@ export const WORKTREE_HOST_UNRESOLVED_ERROR =
   "The host couldn't find this file's workspace. It may have been removed, or the host may not know about it yet. Retry, or close this tab from the tab strip."
 
 export type ReloadContentOptions = {
-  wakeWslDistro?: boolean
   /** Skip a file that is no longer failed, such as one already reloaded when its host answered. */
   onlyIfFailed?: boolean
 }
 
-/** A user's Retry may boot a stopped WSL distro. */
-export const USER_RETRY: ReloadContentOptions = { wakeWslDistro: true }
+/** A user's Retry: reload now, even if a prior reload already succeeded. */
+export const USER_RETRY: ReloadContentOptions = {}
 /** After Start: the host is already up, and the editor's retry may have reloaded the file. */
 export const HOST_STARTED: ReloadContentOptions = { onlyIfFailed: true }
 

@@ -12,10 +12,6 @@ import { buildNetworkSshPolicyEnv } from './git-environment/git-ssh-policy-env'
 
 export type GitSpawnOptions = SpawnOptions & {
   cwd: string
-  /** Kept for call-site compatibility; local Git always runs on the host. */
-  wslDistro?: string
-  /** Kept for call-site compatibility; there is no runtime routing anymore. */
-  hostGit?: true
   admissionTier?: GitAdmissionTier
 }
 
@@ -56,7 +52,6 @@ export async function withGitAdmission(
     grant = await acquireGitAdmission({
       args,
       cwd: options.cwd,
-      wslDistro: options.wslDistro,
       tier: options.admissionTier,
       signal: options.signal
     })
@@ -93,12 +88,7 @@ export async function withGitAdmission(
 }
 
 export function gitSpawn(args: string[], callerOptions: GitSpawnOptions): ChildProcess {
-  const {
-    wslDistro: _wslDistro,
-    admissionTier: _admissionTier,
-    hostGit: _hostGit,
-    ...spawnOptions
-  } = callerOptions
+  const { admissionTier: _admissionTier, ...spawnOptions } = callerOptions
   const resolved = resolveGitCommand(args, {
     cwd: callerOptions.cwd,
     ...(spawnOptions.env ? { env: spawnOptions.env } : {})

@@ -10,7 +10,7 @@ import type { TerminalCreateOptions } from '../../terminal/launch/terminal-creat
 type TerminalResult = { handle: string }
 type TerminalSurfacing = Pick<
   TerminalCreateOptions,
-  'surfaceOwner' | 'wslUserAct' | 'terminalImageViewerSupported' | 'signal'
+  'surfaceOwner' | 'terminalImageViewerSupported' | 'signal'
 >
 
 export type WorktreeProvisionTerminalOptions = TerminalSurfacing & {
@@ -200,7 +200,6 @@ export async function provisionWorktreeTerminals(
   }
   const surfacing: TerminalSurfacing = {
     ...(args.surfaceOwner === false ? { surfaceOwner: false as const } : {}),
-    ...(args.wslUserAct ? { wslUserAct: true as const } : {}),
     ...(args.signal ? { signal: args.signal } : {}),
     ...(args.terminalImageViewerSupported !== undefined
       ? { terminalImageViewerSupported: args.terminalImageViewerSupported }

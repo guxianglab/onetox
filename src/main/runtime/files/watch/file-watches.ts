@@ -11,7 +11,6 @@ import {
 import type { RuntimeFileCommandHost } from '../file-command-host'
 import { stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import {
   isUnavailablePathError,
@@ -96,7 +95,7 @@ export class RuntimeFileWatches {
         try {
           return await open()
         } catch (error) {
-          if (sshTargetId || isWslUncPath(target.path) || !isUnavailablePathError(error)) {
+          if (sshTargetId || !isUnavailablePathError(error)) {
             throw error
           }
         }

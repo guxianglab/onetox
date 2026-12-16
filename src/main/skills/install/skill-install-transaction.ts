@@ -73,7 +73,6 @@ export type LocalSkillInstallInput = {
   sourceBundleDigest?: string
   conflictResolution?: 'replace-unmodified' | 'replace-and-discard-local' | 'cancel'
   filesystem?: SkillInstallFilesystem
-  wslDistro?: string
   signal?: AbortSignal
   lockTimeoutMs?: number
 }

@@ -126,8 +126,6 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   readonly worktreeInferredFromCwd?: true
   readonly connectionId: string | null
   runtimeSessionOwned: boolean
-  readonly isWsl: boolean | null
-  readonly wslDistro: string | null
   /** Window-owned builds only (L80): read through paneOfPty; layout-owner records never carry it. */
   readonly tabId?: string | null
   /** Window-owned builds only (L80): read through paneOfPty; layout-owner records never carry it. */

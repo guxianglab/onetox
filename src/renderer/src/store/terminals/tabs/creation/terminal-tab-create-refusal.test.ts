@@ -54,8 +54,7 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({
 }))
 
 vi.mock('./terminal-workspace-routing', () => ({
-  getRemoteConnectionIdForWorktree: () => null,
-  worktreeUsesWslPath: () => false
+  getRemoteConnectionIdForWorktree: () => null
 }))
 
 import { recordCreatedTerminalTabInLayoutOwner } from './terminal-tab-create-through-layout-owner'

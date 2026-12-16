@@ -1,5 +1,4 @@
 import { resolveGitMetadataPath } from '../../../shared/git/metadata/git-metadata-path'
-import type { GitRuntimeOptions } from '../command-runner/git-runtime-options'
 
 const GUEST_ROOTED_PATH = /^\/(?!\/)/
 
@@ -9,12 +8,9 @@ function isRespellableGuestPath(worktreePath: string): boolean {
 }
 
 /** Convert WSL guest paths only for Node filesystem reads; Git keeps its execution-host spelling. */
-export function resolveWorktreeFilesystemPath(
-  worktreePath: string,
-  options: GitRuntimeOptions = {}
-): string {
+export function resolveWorktreeFilesystemPath(worktreePath: string): string {
   if (process.platform !== 'win32' || !isRespellableGuestPath(worktreePath)) {
     return worktreePath
   }
-  return resolveGitMetadataPath('', worktreePath, options) ?? worktreePath
+  return resolveGitMetadataPath('', worktreePath) ?? worktreePath
 }

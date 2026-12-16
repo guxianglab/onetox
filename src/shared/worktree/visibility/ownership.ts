@@ -2,7 +2,6 @@ import {
   normalizeRuntimePathForComparison,
   relativePathInsideRoot
 } from '../../file-access/cross-platform-path'
-import { parseWslUncPath } from '../../file-access/wsl-paths'
 import {
   isRuntimePathAbsoluteForRepo,
   resolveConfiguredWorktreeBasePaths,
@@ -51,9 +50,6 @@ export function buildKnownOrcaWorkspaceLayouts(
     )
   }
 
-  const wslLayouts = repo ? buildWslWorkspaceLayouts(repo.path, settings) : []
-  appendWorkspaceLayouts(layouts, wslLayouts)
-
   const seen = new Set<string>()
   return layouts.filter((layout) => {
     const key = `${normalizeRuntimePathForComparison(layout.path)}:${layout.nestWorkspaces}`
@@ -80,27 +76,6 @@ function shouldIncludeWorkspaceLayout(
   layoutPath: string
 ): boolean {
   return !repo?.connectionId || !isRuntimePathAbsoluteForRepo(repo.path, layoutPath)
-}
-
-function buildWslWorkspaceLayouts(
-  repoPath: string,
-  settings: Pick<GlobalSettings, 'nestWorkspaces' | 'workspaceDirHistory'>
-): OrcaWorkspaceLayout[] {
-  const parsed = parseWslUncPath(repoPath)
-  if (!parsed) {
-    return []
-  }
-  const homeMatch = parsed.linuxPath.match(/^\/home\/[^/]+(?:\/|$)/)
-  const linuxHome = homeMatch?.[0].replace(/\/$/, '')
-  if (!linuxHome) {
-    return []
-  }
-  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orca/workspaces`
-  const historicalModes = (settings.workspaceDirHistory ?? []).map(
-    (layout) => layout.nestWorkspaces
-  )
-  const modes = [settings.nestWorkspaces, ...historicalModes]
-  return [...new Set(modes)].map((nestWorkspaces) => ({ path: root, nestWorkspaces }))
 }
 
 export function classifyWorktreeOwnership(args: {

@@ -49,7 +49,6 @@ export type PtySpawnLaunchOptionsInput = {
   preAdoptedStablePane: boolean
   isNewSession: boolean
   codexRuntime: CodexAccountSelectionTarget['runtime']
-  expectedWslDistro: string | null
   requestedAgentTeamsPath: string | undefined
   selectedCodexHomePath: string | null
   shellOverride: string | undefined
@@ -77,7 +76,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   const connectionId = args.connectionId ?? undefined
   const launchAgent = isTuiAgent(args.launchAgent) ? args.launchAgent : undefined
   const isLocalHostShell = !connectionId
-  const shouldResolveLocalGitBash = isLocalHostShell && input.expectedWslDistro === null
+  const shouldResolveLocalGitBash = isLocalHostShell
   const resolveLocalShell = (shell: string | undefined) =>
     process.platform === 'win32' && input.gitBashAvailable !== undefined
       ? (resolveAvailableWindowsTerminalShell(shell, input.gitBashAvailable) ?? shell)
@@ -177,7 +176,6 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     isFreshLaunch: !input.preAdoptedStablePane && launchCommand !== undefined,
     settings: input.getSettings?.(),
     env,
-    wslDistro: input.expectedWslDistro,
     connectionId: connectionId ?? null,
     spawnOptions
   })
@@ -212,7 +210,6 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     })
     if (process.platform === 'win32') {
       // Preserve the PowerShell implementation choice across both provider paths.
-      spawnOptions.terminalWindowsWslDistro = input.expectedWslDistro
       spawnOptions.terminalWindowsPowerShellImplementation = input.getSettings
         ? (input.getSettings()?.terminalWindowsPowerShellImplementation ?? 'auto')
         : undefined

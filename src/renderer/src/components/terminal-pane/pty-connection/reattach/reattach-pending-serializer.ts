@@ -7,18 +7,10 @@ export function buildDeferredReattachConnectFields(args: {
   session: ConnectPanePtySession
   coldRestoreStartup: ColdRestoreAgentResumeStartup | null
   requestedUserResume: boolean
-  wslArgs: { wslPassiveRestore?: true }
   attachOnlyView: boolean
   afterMainStart: boolean
 }) {
-  const {
-    session,
-    coldRestoreStartup,
-    requestedUserResume,
-    wslArgs,
-    attachOnlyView,
-    afterMainStart
-  } = args
+  const { session, coldRestoreStartup, requestedUserResume, attachOnlyView, afterMainStart } = args
   return {
     ...(coldRestoreStartup?.command ? { command: coldRestoreStartup.command } : {}),
     ...(coldRestoreStartup?.env
@@ -40,8 +32,7 @@ export function buildDeferredReattachConnectFields(args: {
     ...(coldRestoreStartup?.agent ? { launchAgent: coldRestoreStartup.agent } : {}),
     ...(session.shouldDeclareHiddenAtSpawn() ? { initiallyHidden: true } : {}),
     ...(attachOnlyView ? { attachOnlyView: true as const } : {}),
-    ...(afterMainStart ? { verifyPreHandlerExitIncarnation: true as const } : {}),
-    ...wslArgs
+    ...(afterMainStart ? { verifyPreHandlerExitIncarnation: true as const } : {})
   }
 }
 

@@ -2,8 +2,6 @@ import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/ex
 
 type LocalPreflightContextKeyInput =
   | {
-      wslDistro?: string | null
-      wslDefault?: boolean
       runtimeContextKey?: string
       projectRuntime?: ProjectExecutionRuntimeResolution
     }
@@ -11,17 +9,9 @@ type LocalPreflightContextKeyInput =
 
 export function localPreflightContextKey(context: LocalPreflightContextKeyInput): string {
   if (context?.projectRuntime) {
-    return context.projectRuntime.status === 'resolved'
-      ? context.projectRuntime.runtime.cacheKey
-      : context.projectRuntime.repair.cacheKey
+    return context.projectRuntime.runtime.cacheKey
   }
-  if (context?.runtimeContextKey) {
-    return context.runtimeContextKey
-  }
-  if (context?.wslDistro) {
-    return `wsl:${context.wslDistro}`
-  }
-  return context?.wslDefault ? 'wsl:default' : 'host'
+  return context?.runtimeContextKey ?? 'host'
 }
 
 const ALL_AGENTS_SUFFIX = '\u0000all-agents'
@@ -36,9 +26,6 @@ export function localAgentInventoryContextKey(
   context: LocalPreflightContextKeyInput,
   includeDisabled = false
 ): string {
-  const key =
-    context?.projectRuntime?.status === 'resolved' && context.projectRuntime.runtime.kind !== 'wsl'
-      ? 'host'
-      : localPreflightContextKey(context)
+  const key = context?.projectRuntime ? 'host' : localPreflightContextKey(context)
   return includeDisabled ? `${key}${ALL_AGENTS_SUFFIX}` : key
 }

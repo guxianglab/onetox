@@ -1,11 +1,6 @@
 import { existsSync, statSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { normalizeRuntimePathSeparators } from '../../../../shared/file-access/cross-platform-path'
-import {
-  isWslUncPath,
-  parseWslUncPath,
-  toWindowsWslPath
-} from '../../../../shared/file-access/wsl-paths'
 import { scanGitMarkerSync } from './repo-git-marker-scan'
 import { resolveRealPathSync } from '../../../../shared/file-access/real-path-sync'
 import { extractExecError } from '../../command-runner/process-capture/exec-error'
@@ -104,11 +99,7 @@ function* probeGitRepo(path: string, includeLocation = false): GitRepoCommands<G
   }
 }
 
-function readGitOwnershipError(path: string, error: unknown): string | undefined {
-  // Why: detection runs host Git, but a folder whose Git runs in WSL may be trusted by that distro.
-  if (isWslUncPath(path)) {
-    return undefined
-  }
+function readGitOwnershipError(_path: string, error: unknown): string | undefined {
   const { stderr } = extractExecError(error)
   const fatal = /^fatal: /m.exec(stderr)
   const message = fatal ? stderr.slice(fatal.index + fatal[0].length).trimEnd() : ''
@@ -242,12 +233,7 @@ function mainRepoPathFromProbe(path: string, probe: GitRepoProbe): string | null
   return dirname(absoluteCommonDir)
 }
 
-export function normalizeGitRepoRootForInputPath(inputPath: string, rootPath: string): string {
-  const inputWsl = parseWslUncPath(inputPath)
-  if (inputWsl && rootPath.startsWith('/')) {
-    // Why: persist the UNC root so later Git calls keep routing through the WSL runner.
-    return toWindowsWslPath(rootPath, inputWsl.distro)
-  }
+export function normalizeGitRepoRootForInputPath(_inputPath: string, rootPath: string): string {
   // Why: on POSIX a backslash is a filename character, and git already reports `/` separators.
   return process.platform === 'win32' ? normalizeRuntimePathSeparators(rootPath) : rootPath
 }

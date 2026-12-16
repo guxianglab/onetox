@@ -38,16 +38,6 @@ export type RuntimeGroupFolderCreateInput = FolderWorkspaceCreateInput &
     signal?: AbortSignal
   }
 
-export function groupFolderCreationIsUserAct(input: RuntimeGroupFolderCreateInput): boolean {
-  return Boolean(
-    input.rendererOwnsSetup ||
-    input.startupAgent ||
-    input.startupCommand ||
-    input.agentLaunchMode ||
-    input.setupDecision !== undefined
-  )
-}
-
 export async function prepareGroupFolderCreation(args: {
   input: RuntimeGroupFolderCreateInput
   group: ProjectGroup

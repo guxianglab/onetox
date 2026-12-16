@@ -5,12 +5,10 @@ import { getGlabKnownHosts } from '../../../gitlab/projects/gitlab-known-host-pr
 
 export async function resolveRuntimeGitLabIssueSourceRemote(
   repoPath: string,
-  preference?: Repo['issueSourcePreference'],
-  localGitOptions: { wslDistro?: string } = {}
+  preference?: Repo['issueSourcePreference']
 ): Promise<string> {
-  const knownHosts = await getGlabKnownHosts(null, localGitOptions)
-  const localGitOptionArgs =
-    Object.keys(localGitOptions).length > 0 ? ([localGitOptions] as const) : []
+  const knownHosts = await getGlabKnownHosts(null, {})
+  const localGitOptionArgs: [] = []
   const resolveProject = (remote: string) =>
     getProjectRefForRemote(repoPath, remote, knownHosts, null, ...localGitOptionArgs)
   if (preference === 'origin') {
@@ -34,5 +32,5 @@ export async function resolveRuntimeGitLabIssueSourceRemote(
   if (await resolveProject('origin')) {
     return 'origin'
   }
-  return getDefaultRemote(repoPath, localGitOptions)
+  return getDefaultRemote(repoPath)
 }

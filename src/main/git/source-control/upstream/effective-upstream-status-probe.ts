@@ -7,7 +7,7 @@ import { splitRemoteBranchName } from '../../../../shared/git/remotes/git-remote
 
 import {
   type GitRuntimeOptions,
-  gitReadOptionsForWorktree
+  gitOptionsForWorktree
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import {
@@ -110,7 +110,7 @@ async function probeOrRevalidateEffectiveUpstreamStatus(
   } else if (cached) {
     try {
       const status = await getGitUpstreamStatusForUpstreamName(
-        (args) => gitExecFileAsync(args, gitReadOptionsForWorktree(worktreePath, options)),
+        (args) => gitExecFileAsync(args, gitOptionsForWorktree(worktreePath, options)),
         cached.upstreamName
       )
       return { status, probedSameNameOriginRef: false }
@@ -155,7 +155,7 @@ async function probeEffectiveUpstreamStatus(
     if (args[0] === 'rev-parse' && args.includes(`refs/remotes/origin/${branchName}`)) {
       probedSameNameOriginRef = true
     }
-    return gitExecFileAsync(args, gitReadOptionsForWorktree(worktreePath, options))
+    return gitExecFileAsync(args, gitOptionsForWorktree(worktreePath, options))
   })
   return { status, probedSameNameOriginRef }
 }

@@ -50,13 +50,10 @@ describe('sanitizeWorktreeName', () => {
     expect(sanitizeWorktreeBranchName('aux/nul.txt', 'linux')).toBe('aux/nul.txt')
   })
 
-  it('keeps Windows device names for WSL-backed repos on Windows', () => {
+  it('sanitizes names for the host Git platform', () => {
     const platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     try {
-      expect(getWorktreeNameGitPlatform('C:\\repo', {})).toBe('win32')
-      expect(getWorktreeNameGitPlatform('C:\\repo', { wslDistro: 'Ubuntu' })).toBe('linux')
-      expect(getWorktreeNameGitPlatform('\\\\wsl$\\Ubuntu\\home\\me\\repo', {})).toBe('linux')
-      expect(getWorktreeNameGitPlatform('//wsl.localhost/Ubuntu/home/me/repo', {})).toBe('linux')
+      expect(getWorktreeNameGitPlatform('C:\\repo')).toBe('win32')
     } finally {
       platform.mockRestore()
     }

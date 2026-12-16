@@ -5,7 +5,7 @@ import type { WorktreeAtRiskLocalFiles } from '../../../../shared/worktree/remov
 import { getLocalRepoForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import { requireReachableGitRouteForLegacyConnectionId } from '../../../providers/execution-host-provider-dispatch'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
-import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
+import { readRegisteredWorktreeGit } from './registered-worktree-git-read'
 
 /** Delete-preview ignored-file scans; a closed or retargeted preview cancels its queued or running scan. */
 export function registerFilesystemGitAtRiskLocalFilesHandlers(
@@ -27,10 +27,9 @@ export function registerFilesystemGitAtRiskLocalFilesHandlers(
       const controller = cancellations.begin(event, args.requestToken)
       try {
         requireReachableGitRouteForLegacyConnectionId(args.connectionId)
-        return await readWorktreeGitUnlessWslStopped(
+        return await readRegisteredWorktreeGit(
           store,
           args.worktreePath,
-          false,
           (worktreePath, gitOptions) =>
             readWorktreeAtRiskLocalFiles({
               worktreePath,

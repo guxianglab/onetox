@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { BoundedMap } from '../../collections/bounded-map'
-import { wslDistroForCommand } from '../../file-access/wsl-paths'
 import { runCoalescedProbe, type CoalescedProbes } from '../../../main/git/remotes/coalesced-probe'
 import { parseIncludedConfigPaths } from './local-git-config-include-parser'
 import {
@@ -15,7 +14,6 @@ import {
 export type LocalGitConfigContext = {
   repoPath: string
   connectionId?: string | null
-  wslDistro?: string
 }
 
 type CachedConfigIncludes = ConfigFileStats & { paths: readonly string[]; onBranch: boolean }
@@ -29,11 +27,8 @@ const cachedConfigIncludes = new BoundedMap<string, CachedConfigIncludes>({ maxE
 export async function readLocalGitConfigSignature(
   context: LocalGitConfigContext
 ): Promise<string | undefined> {
-  if (context.connectionId || context.wslDistro) {
+  if (context.connectionId) {
     // Remote runtimes have separate cache keys; this signature covers host filesystem config only.
-    return undefined
-  }
-  if (wslDistroForCommand(context.repoPath)) {
     return undefined
   }
   // Deadline only the caller: keep the in-flight read shared so a hung mount cannot accumulate more reads.

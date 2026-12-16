@@ -5,7 +5,7 @@ import {
 
 import {
   type GitRuntimeOptions,
-  gitReadOptionsForWorktree
+  gitOptionsForWorktree
 } from '../../command-runner/git-runtime-options'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { gitReportedPath } from '../git-pathspec'
@@ -26,7 +26,7 @@ export async function hasTextconvDriver(
     return false
   }
   const gitPath = gitReportedPath(filePath, worktreePath, options)
-  const readOptions = gitReadOptionsForWorktree(worktreePath, options)
+  const readOptions = gitOptionsForWorktree(worktreePath, options)
   try {
     // If effective Git config defines no `diff.<driver>.textconv`, no path can match a textconv driver.
     const stampedConfig = await readStampedGitConfig(worktreePath, options)

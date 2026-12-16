@@ -54,11 +54,7 @@ export function readLiveAgentSenderPanes(
     const processIncarnation = pty?.incarnationId ? `${pty.ptyId}:${pty.incarnationId}` : null
     const hostScope = pty?.connectionId
       ? JSON.stringify({ kind: 'ssh', targetId: pty.connectionId })
-      : pty?.isWsl || pty?.wslDistro
-        ? pty.wslDistro
-          ? JSON.stringify({ kind: 'wsl', hostId: 'local', distro: pty.wslDistro })
-          : 'unproven'
-        : null
+      : null
     let launchTokenHash = launchHashes.get(ptyId ?? '')
     if (launchTokenHash === undefined) {
       launchTokenHash =

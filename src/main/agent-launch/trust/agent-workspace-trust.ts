@@ -6,7 +6,6 @@ import { SHORT_AGENT_TRUST_WRITE_DEADLINE_MS } from './agent-trust-write-deadlin
 export type AgentTrustLaunchContext = {
   /** The final spawn env, before the host's own process env. */
   env: Record<string, string | undefined> | undefined
-  wslDistro: string | null
   /** SSH connection that runs the agent; null means this machine. */
   connectionId: string | null
 }

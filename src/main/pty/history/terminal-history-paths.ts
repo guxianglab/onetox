@@ -12,10 +12,6 @@ export function getHistoryRoot(): string {
   return join(getAppEnvironment().getPath('userData'), HISTORY_DIR_NAME)
 }
 
-export function getHistoryRootWsl(distro: string): string {
-  return join(getAppEnvironment().getPath('userData'), HISTORY_DIR_NAME_WSL, distro)
-}
-
 export function listWslHistoryRoots(): string[] {
   const wslRoot = join(getAppEnvironment().getPath('userData'), HISTORY_DIR_NAME_WSL)
   if (!existsSync(wslRoot)) {

@@ -137,7 +137,6 @@ export abstract class OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission 
       paneKeys,
       hookRows,
       connectionId: pty.connectionId,
-      wslDistro: pty.wslDistro,
       launchToken: pty.launchToken,
       titleObservedAtEpochMs: pty.lastOscTitleEpochMs,
       hasExplicitIdleTitle: hasExplicitIdleTitle(pty),

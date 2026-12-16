@@ -142,8 +142,7 @@ function logReclaimed(repoPath: string, reclaimed: string[]): void {
 export async function reconcileOrphanedPrRemotes(
   repoPath: string,
   repoId: string,
-  store: WorktreePushTargetStore,
-  gitOptions: { wslDistro?: string } = {}
+  store: WorktreePushTargetStore
 ): Promise<void> {
   // Without Orca-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
   if (!shouldReconcileNow(repoId) || !hasRepoRemoteCreatedPushTarget(store, repoId)) {
@@ -157,9 +156,9 @@ export async function reconcileOrphanedPrRemotes(
         repoPath,
         repoId,
         store,
-        (args, cwd) => gitExecFileAsync(args, { cwd, ...gitOptions }),
+        (args, cwd) => gitExecFileAsync(args, { cwd }),
         async () =>
-          (await listWorktreesSharedStrictAllowingTrueEmpty(repoPath, gitOptions)).map(
+          (await listWorktreesSharedStrictAllowingTrueEmpty(repoPath)).map(
             (worktree) => worktree.path
           )
       )

@@ -45,8 +45,6 @@ export const ptyLastRecognizedForeground = new Map<
 export const ptyTerminalHandle = new Map<string, string>()
 export const ptyWorktreeId = new Map<string, string>()
 export const ptyInitialCwd = new Map<string, string>()
-// Why: reattach carries current settings, not the live process's launch context; keep the first creator's WSL/native identity.
-export const ptyWslDistroById = new Map<string, string | null>()
 // Why: node-pty callbacks dispose before env teardown, but onExit separately owns physical-exit proof during termination.
 export const ptyDisposables = new Map<string, { dispose: () => void }[]>()
 export const ptyExitDisposables = new Map<string, { dispose: () => void }>()
@@ -115,7 +113,6 @@ export function clearPtyState(id: string): void {
   ptyTerminalHandle.delete(id)
   ptyWorktreeId.delete(id)
   ptyInitialCwd.delete(id)
-  ptyWslDistroById.delete(id)
   ptyLoadGeneration.delete(id)
   ptyTerminationMode.delete(id)
   ptyReportsChildExitStatus.delete(id)

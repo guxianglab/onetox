@@ -142,10 +142,6 @@ export class TerminalIdentitySource {
   }
   setPtyTabId = (record: RuntimePtyWorktreeRecord, value: string | null | undefined): void =>
     this.setPtyField(record, 'tabId', value)
-  setPtyIsWsl = (record: RuntimePtyWorktreeRecord, value: boolean | null): void =>
-    this.setPtyField(record, 'isWsl', value)
-  setPtyWslDistro = (record: RuntimePtyWorktreeRecord, value: string | null): void =>
-    this.setPtyField(record, 'wslDistro', value)
 
   setRecordedSurface(
     record: Pick<

@@ -24,11 +24,11 @@ export async function readRebaseIndexObservation(
     if (!rawPath || /[\r\n]/.test(rawPath)) {
       return null
     }
-    const hostWorktree = resolveWorktreeHostPath(worktreePath, options)
+    const hostWorktree = resolveWorktreeHostPath(worktreePath)
     if (!hostWorktree) {
       return null
     }
-    const indexPath = resolveGitMetadataPath(hostWorktree, rawPath, options)
+    const indexPath = resolveGitMetadataPath(hostWorktree, rawPath)
     if (!indexPath) {
       return null
     }

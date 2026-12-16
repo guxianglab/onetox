@@ -306,7 +306,7 @@ describe('repository identity', () => {
     const composed = '/tmp/caf\u00e9/.git\n'
     const decomposed = '/tmp/cafe\u0301/.git\n'
     const key = (stdout: string, platform: NodeJS.Platform) =>
-      localBaseBranchCommonDir(printing(stdout), '/tmp', {}, platform)
+      localBaseBranchCommonDir(printing(stdout), '/tmp', platform)
     expect(await key(composed, 'linux')).not.toBe(await key(decomposed, 'linux'))
     expect(await key(composed, 'darwin')).toBe(await key(decomposed, 'darwin'))
   })

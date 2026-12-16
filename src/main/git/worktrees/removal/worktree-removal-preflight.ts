@@ -45,7 +45,7 @@ export async function assertWorktreeCleanForRemoval(
   const hasSubmoduleCheckout = async (): Promise<boolean> =>
     !adminDirectory &&
     containsSubmoduleCheckout(
-      resolveWorktreeHostPath(worktreePath, gitOptions) ?? worktreePath,
+      resolveWorktreeHostPath(worktreePath) ?? worktreePath,
       execution,
       await resolveGitDir(worktreePath, gitOptions)
     ).catch(() => false)
@@ -108,7 +108,7 @@ async function containsSubmoduleCheckout(
 async function readGitlinkPaths(
   execution: Parameters<typeof gitExecFileAsync>[1]
 ): Promise<string[]> {
-  const { cwd, env, wslDistro, signal, admissionTier, timeout } = execution
+  const { cwd, env, signal, admissionTier, timeout } = execution
   const gitlinks: string[] = []
   const keepGitlink = (entry: string): void => {
     if (entry.startsWith('160000 ')) {
@@ -119,7 +119,6 @@ async function readGitlinkPaths(
   await gitStreamStdout(['ls-files', '--stage', '-z'], {
     cwd,
     env,
-    wslDistro,
     signal,
     admissionTier,
     timeoutMs: timeout,

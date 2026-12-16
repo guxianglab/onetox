@@ -86,8 +86,6 @@ export type PtyApi = PtyPaneAttachApi & {
     placement?: TerminalPanePlacement
     // Visible restores are `user-resume`, hidden ones `automatic-restore`; the fork gate validates.
     spawnIntent?: SpawnIntent
-    // A restore no user act asked for; main holds it for a stopped WSL distro. Older mains ignore it.
-    wslPassiveRestore?: true
     agentLaunch?: AgentPaneLaunchRequest
     // Main emits agent_started only after a successful spawn.
     telemetry?: { agent_kind: AgentKind; launch_source: LaunchSource; request_kind: RequestKind }
@@ -202,16 +200,6 @@ export type PtyApi = PtyPaneAttachApi & {
   /** Runs the fix with the pane's own Codex; true only once verified. Local panes only. */
   disableCodexSharedServerAutoStart: (id: string) => Promise<boolean>
   stopCodexSharedServer: (id: string) => Promise<boolean>
-  /** True only for local panes missing the daemon claude function and using a deselected account. */
-  openedBeforeClaudeAccounts: (
-    id: string,
-    target: { runtime: 'host' } | { runtime: 'wsl'; wslDistro: string }
-  ) => Promise<boolean>
-  /** Checks saved Claude config for local host panes; false for other panes. */
-  claudeDiffPanelMayAutoOpen: (
-    id: string,
-    target: { runtime: 'host' } | { runtime: 'wsl'; wslDistro: string }
-  ) => Promise<boolean>
   /** A held local session's last saved screen, read without spawning. */
   readNewerDaemonHeldScreen: (sessionId: string) => Promise<NewerDaemonHeldScreen | null>
   /** Stops the newer daemons; reopened only once each is confirmed exited. */

@@ -29,37 +29,26 @@ export type RefreshAgentsResult = {
 }
 
 export type PreflightRuntimeContext = {
-  wslDistro?: string | null
-  wslDefault?: boolean
   projectRuntime?: ProjectExecutionRuntimeResolution
 }
 
 export type PreflightApi = {
-  check: (
-    args?: PreflightRuntimeContext & { force?: boolean; wakeWslDistro?: boolean }
-  ) => Promise<PreflightStatus>
+  check: (args?: PreflightRuntimeContext & { force?: boolean }) => Promise<PreflightStatus>
   /** Complete by default; background callers opt into host-owned enabled preferences. */
   detectAgents: (
     args?: PreflightRuntimeContext & {
       enabledOnly?: boolean
-      wakeWslDistro?: boolean
       userInitiated?: boolean
     }
   ) => Promise<string[]>
-  /** A WSL distro a background check was refused for is running now; re-ask. Desktop only. */
-  onWslDistroRunning?: (callback: (distro: string) => void) => () => void
-  /** `wakeWslDistro`: a user act that may start a stopped WSL distro; background refreshes omit it. */
   refreshAgents: (
     args?: PreflightRuntimeContext & {
       enabledOnly?: boolean
-      wakeWslDistro?: boolean
       userInitiated?: boolean
     }
   ) => Promise<RefreshAgentsResult>
   detectRemoteAgents: (args: { connectionId: string }) => Promise<string[]>
   detectRemoteWindowsTerminalCapabilities: (args: { connectionId: string }) => Promise<{
-    wslAvailable: boolean
-    wslDistros: string[]
     pwshAvailable: boolean
     gitBashAvailable: boolean
     hostPlatform: NodeJS.Platform | null

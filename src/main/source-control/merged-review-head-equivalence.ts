@@ -65,13 +65,7 @@ export async function mergedReviewHeadIsEquivalent(args: {
         // Missing remote bases cannot establish equivalence.
       }
     }
-    const key = JSON.stringify([
-      args.localGitOptions.wslDistro ?? null,
-      args.repoPath,
-      baseTips,
-      reviewHead,
-      head
-    ])
+    const key = JSON.stringify([args.repoPath, baseTips, reviewHead, head])
     const proof = await proofMemo.read(key, async () => {
       try {
         return await proveEquivalence(
@@ -113,7 +107,7 @@ async function proveEquivalence(
       continue
     }
     const proven = await withLocalGitCapabilityCacheForExecution(
-      { cwd: repoPath, wslDistro: localGitOptions.wslDistro },
+      { cwd: repoPath },
       (capabilities) =>
         capabilities.runWithFallback(
           'merge-tree-write-tree',

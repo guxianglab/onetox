@@ -5,10 +5,9 @@ import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folde
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { RuntimeNavigationTarget } from '../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import type { RuntimeLocalWorktreeTerminalPorts } from '../startup/runtime-local-worktree-terminal-startup'
-import { wslUserAct } from '../startup/workspace-create-activation'
+import type { TerminalCreateOptions } from '../../terminal/launch/terminal-create-options'
 import { resolveStartupAgentLaunchRuntime } from '../../terminal/launch/agent-launch-scope-runtime'
 import { projectGroupHookOwner } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
-import type { TerminalCreateOptions } from '../../terminal/launch/terminal-create-options'
 
 export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGetWorktreeTerminalProvisioningHost {
   protected finishGroupFolderCreation = async (
@@ -18,20 +17,17 @@ export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGet
   ) => {
     const store = this.requireStore()
     const [
-      { prepareGroupFolderCreation, groupFolderCreationIsUserAct },
+      { prepareGroupFolderCreation },
       { buildWorktreeStartupForAgent, buildWorktreeStartupForDraft }
     ] = await Promise.all([
       import('./runtime-group-folder-setup'),
       import('../startup/runtime-worktree-agent-startup')
     ])
     const worktree = this.folderWorkspaceToResolvedWorktree(workspace)
-    const activation: { wslUserAct?: true } = groupFolderCreationIsUserAct(input)
-      ? { wslUserAct: true }
-      : {}
     const scope = await this.resolveTerminalWorkspaceLaunchScope(
       `id:${worktree.id}`,
       undefined,
-      activation,
+      {},
       worktree,
       workspace
     )
@@ -42,7 +38,7 @@ export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGet
       workspace,
       settings: store.getSettings(),
       ports: this.localWorktreeTerminalPorts(
-        { ...activation, terminalImageViewerSupported: input.terminalImageViewerSupported },
+        { terminalImageViewerSupported: input.terminalImageViewerSupported },
         () => {},
         worktree
       ),
@@ -86,7 +82,7 @@ export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGet
     })
   }
   protected localWorktreeTerminalPorts(
-    args: Pick<TerminalCreateOptions, 'terminalImageViewerSupported' | 'wslUserAct' | 'signal'> & {
+    args: Pick<TerminalCreateOptions, 'terminalImageViewerSupported' | 'signal'> & {
       navigation?: RuntimeNavigationTarget
     },
     activate: RuntimeLocalWorktreeTerminalPorts['activate'],
@@ -94,10 +90,7 @@ export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGet
   ): RuntimeLocalWorktreeTerminalPorts {
     const { signal } = args
     const launchContext = {
-      ...wslUserAct(args),
-      ...(args.terminalImageViewerSupported !== undefined
-        ? { terminalImageViewerSupported: args.terminalImageViewerSupported }
-        : {})
+      terminalImageViewerSupported: args.terminalImageViewerSupported
     }
     return {
       canSpawn: Boolean(this.ptyController?.spawn),

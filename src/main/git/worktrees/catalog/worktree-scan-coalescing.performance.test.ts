@@ -349,14 +349,14 @@ describe('worktree scan coalescing & catalog head-patching contract', () => {
         repo,
         'local:default',
         { kind: 'runtime', maxAgeMs: 60_000 },
-        { scan: runtimeScan, ...worktreeCatalogHygienePlan(typedStore, repo, {}, false) }
+        { scan: runtimeScan, ...worktreeCatalogHygienePlan(typedStore, repo, false) }
       )
       vi.advanceTimersByTime(61_000)
       await readWorktreeCatalog(
         repo,
         'local:default',
         { kind: 'runtime', maxAgeMs: 60_000 },
-        { scan: runtimeScan, ...worktreeCatalogHygienePlan(typedStore, repo, {}, false) }
+        { scan: runtimeScan, ...worktreeCatalogHygienePlan(typedStore, repo, false) }
       )
       expect(scanCount).toBe(2)
       expect(expectationCaptures).toBe(1)
@@ -371,7 +371,7 @@ describe('worktree scan coalescing & catalog head-patching contract', () => {
           maxAgeMs: 60_000,
           needsHygieneClaim: needsWorktreeCatalogHygieneClaim(repo)
         },
-        { scan: runtimeScan, ...worktreeCatalogHygienePlan(typedStore, repo, {}, true) }
+        { scan: runtimeScan, ...worktreeCatalogHygienePlan(typedStore, repo, true) }
       )
       expect(scanCount).toBe(2)
       const claim = desktopRead.observation

@@ -1,5 +1,4 @@
 import type { ITerminalOptions } from '@xterm/xterm'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -22,10 +21,6 @@ export type WindowsPtyCompatibilityContext = {
 
 function isWindowsUserAgent(userAgent: string | undefined): boolean {
   return userAgent?.includes('Windows') ?? false
-}
-
-function isWslCwd(cwd: string | null | undefined): boolean {
-  return isWslUncPath(cwd ?? '')
 }
 
 function isWslShellOverride(shellOverride: string | null | undefined): boolean {
@@ -79,14 +74,13 @@ export function resolveWindowsShellOverride(
 
 /**
  * Raw client-side heuristic for a native-Windows ConPTY pane (Windows UA, no SSH
- * connection, non-WSL cwd/shell). Necessary but not sufficient: it cannot tell a
+ * connection, non-WSL shell). Necessary but not sufficient: it cannot tell a
  * local pane from a serve pane, so callers gate it with `isLocalNativeWindowsConpty`.
  */
 export function isLocalNativeWindowsPty(context: WindowsPtyCompatibilityContext): boolean {
   return (
     isWindowsUserAgent(context.userAgent) &&
     context.connectionId === null &&
-    !isWslCwd(context.cwd) &&
     !isWslShellOverride(context.shellOverride)
   )
 }

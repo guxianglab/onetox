@@ -1,5 +1,4 @@
 import type { TerminalPasteRuntime } from './terminal-paste-model'
-import { parseWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import {
   isRemoteRuntimePtyId,
   parseRemoteRuntimePtyId
@@ -54,10 +53,6 @@ function resolveWslRuntimeKey(
     | null
     | undefined
 ): string | null {
-  const parsedCwd = metadata?.cwd ? parseWslUncPath(metadata.cwd) : null
-  if (parsedCwd?.distro) {
-    return `wsl:${parsedCwd.distro}`
-  }
   if (isWslShellOverride(metadata?.shellOverride)) {
     return 'wsl:default'
   }

@@ -13,10 +13,7 @@ import {
   buildWindowsPowerShellSpawnAttempts,
   type WindowsShellSpawnAttempt
 } from '../../providers/shell-launch/windows/shell-fallback-chain'
-import {
-  ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV,
-  resolveWindowsShellLaunchArgs
-} from '../../providers/shell-launch/windows/shell-args'
+import { resolveWindowsShellLaunchArgs } from '../../providers/shell-launch/windows/shell-args'
 import { resolveUnixShellPath } from '../../providers/local-pty/local-pty-executable-spawn'
 import { selectShellStartupFeatures } from '../../pty/shell-startup/shell-startup-features'
 import {
@@ -25,7 +22,6 @@ import {
 } from '../../../shared/agent-status/process/agent-process-recognition'
 import { isWindowsGitBashShell } from '../../../shared/shell/launch/windows-terminal-shell'
 import { getShellLaunchConfig, resolvePtyShellPath } from '../shell-readiness/shell-ready'
-import { resolveWslSessionContext } from './wsl-session-context'
 import { finalizeDaemonPtyEnvironment, rescrubDaemonPtyEnvironment } from './spawn-environment'
 import type { PtySubprocessOptions } from './pty-subprocess'
 
@@ -43,8 +39,7 @@ export function createPtyShellLaunchPlan(
   opts: PtySubprocessOptions,
   env: Record<string, string>
 ): PtyShellLaunchPlan {
-  const resolvedWslContext = resolveWslSessionContext(opts)
-  let shellPath = resolvedWslContext ? 'wsl.exe' : opts.shellOverride || resolvePtyShellPath(env)
+  let shellPath = opts.shellOverride || resolvePtyShellPath(env)
   let shellArgs: string[]
   let startupCommandDeliveredInShellArgs = false
   let windowsFallbackAttempts: WindowsShellSpawnAttempt[] = []
@@ -72,17 +67,10 @@ export function createPtyShellLaunchPlan(
           }) ?? shellPath)
         : shellPath
     }
-    if (
-      pathWin32.basename(shellPath).toLowerCase() === 'cmd.exe' &&
-      env.ORCA_CODEX_LAUNCH_PREFLIGHT
-    ) {
-      env[ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV] = '"'
-    }
     windowsFallbackAttempts = buildWindowsPowerShellSpawnAttempts({
       shellPath,
       cwd: spawnCwd,
       defaultCwd: resolveSafePtyDefaultCwd(),
-      wslContext: resolvedWslContext,
       startupCommand: opts.command,
       resolveOptions: { env }
     })
@@ -98,9 +86,7 @@ export function createPtyShellLaunchPlan(
         shellPath,
         spawnCwd,
         resolveSafePtyDefaultCwd(),
-        resolvedWslContext,
-        opts.command,
-        env.ORCA_CODEX_LAUNCH_PREFLIGHT
+        opts.command
       )
       shellArgs = resolved.shellArgs
       spawnCwd = resolved.effectiveCwd
