@@ -205,8 +205,15 @@ describe('skill install transaction', () => {
     const archive = await packageVersion(root, 'version_1', '# Concurrent')
 
     const results = await Promise.all([
-      installLocalSkillPackage(installInput(root, archive, { operationId: 'concurrent-a' })),
-      installLocalSkillPackage(installInput(root, archive, { operationId: 'concurrent-b' }))
+      installLocalSkillPackage(
+        // A generous explicit lock wait: the product's 5 s default is a busy-retryable budget that a
+        // loaded CI disk can exceed while the first install commits, which would turn the loser's
+        // expected 'unchanged' into 'failed' on the runner only. The serialization itself is the subject.
+        installInput(root, archive, { operationId: 'concurrent-a', lockTimeoutMs: 15_000 })
+      ),
+      installLocalSkillPackage(
+        installInput(root, archive, { operationId: 'concurrent-b', lockTimeoutMs: 15_000 })
+      )
     ])
 
     expect(results.map((result) => result.status).sort()).toEqual(['installed', 'unchanged'])
