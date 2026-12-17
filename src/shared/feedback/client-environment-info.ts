@@ -11,9 +11,11 @@ export type ClientEnvironmentInfo = {
 const FOOTER_MARKER = '---'
 const ORCA_LINE_PREFIX = 'OneTox:'
 
-// Strip the whole prefilled footer including optional Shell while retaining user-authored text above and below it.
+// A draft may carry a footer this build wrote (`OneTox:`) or one an older build wrote (`Orca:`);
+// both are the prefilled environment footer, so detection and stripping take either spelling while
+// new footers use the current one.
 const CLIENT_ENVIRONMENT_FOOTER_BLOCK =
-  /(^|\r?\n)---\r?\nOrca:[^\r\n]*\r?\nOS:[^\r\n]*(?:\r?\nShell:[^\r\n]*)?/
+  /(^|\r?\n)---\r?\n(?:Orca|OneTox):[^\r\n]*\r?\nOS:[^\r\n]*(?:\r?\nShell:[^\r\n]*)?/
 
 function normalizeEnvironmentValue(value: string): string {
   return value.trim().replace(/[\r\n]+/g, ' ')
