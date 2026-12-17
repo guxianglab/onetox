@@ -56,6 +56,7 @@ beforeEach(async () => {
 // database open until its process would exit.
 const runtimes = new Set<AuthorityRuntime>()
 
+// The removal's bounded retry can wait ~30 s on CI, past vitest's default hook timeout.
 afterEach(async () => {
   await chatTabCommandsSettled()
   await launchContinuationsSettled()
@@ -70,7 +71,7 @@ afterEach(async () => {
   closeBotsDbStores()
   vi.restoreAllMocks()
   await removeDirectory(root)
-})
+}, 40_000)
 
 export class AuthorityRuntime extends OrcaRuntimeService {
   constructor(...args: ConstructorParameters<typeof OrcaRuntimeService>) {
