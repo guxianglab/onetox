@@ -134,6 +134,11 @@ function resolveBase(root, requestedBase) {
   for (const candidate of [
     requestedBase,
     process.env.ORCA_CODE_QUALITY_BASE,
+    // Local runs (no argv/env) diff against the working line: origin/main's fork point predates the
+    // enterprise rename, so its merge-base produced a ~6.8k-file delta that died on Windows'
+    // command-line limit (ENAMETOOLONG) when every path was passed to oxlint in one spawn.
+    'origin/hard-slim',
+    'hard-slim',
     'origin/main',
     'main'
   ]) {

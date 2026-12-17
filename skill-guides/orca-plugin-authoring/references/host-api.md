@@ -13,9 +13,9 @@ Host API 1.10 (`"pluginApi": 1`). Call `host.call(method, params, { signal })`; 
 ## Worker API (`import type { OrcaWorkerApi } from 'orca/worker'`)
 
 - `api: HostApiVersion`
-- `commands.register(commandId: string, handler: (args: unknown, context: CommandContext) => unknown)`: A string result is shown as-is in OneTox; anything else as JSON.
+- `commands.register(commandId: string, handler: (args: unknown, context: CommandContext) => unknown)`: A string result is shown as-is in Orca; anything else as JSON.
 - `events.on(event: E, handler: (payload: PluginEvents[E]) => void | Promise<void>)`: Only events listed in the manifest's `contributes.events` arrive.
-- `hooks.on(hook: H, handler: HookHandler<H>)`: Only hooks listed in `contributes.hooks` run. Return `next(event)` to go on (with the fields the hook allows changed), a result such as `{ deny: reason }` to stop, or nothing to pass. Plugins run in turn, then OneTox acts; past 2 s, or on a throw, OneTox carries on as if this plugin passed and logs it.
+- `hooks.on(hook: H, handler: HookHandler<H>)`: Only hooks listed in `contributes.hooks` run. Return `next(event)` to go on (with the fields the hook allows changed), a result such as `{ deny: reason }` to stop, or nothing to pass. Plugins run in turn, then Orca acts; past 2 s, or on a throw, Orca carries on as if this plugin passed and logs it.
 - `host: HostApi<'worker'>`
 - `panels: PanelsApi`: This plugin's panels and custom editors.
 - `storage: StorageApi`: Same store as panels' `storage` (`storage:own`); `onDidChange` hears their writes too.
@@ -29,16 +29,16 @@ Host API 1.10 (`"pluginApi": 1`). Call `host.call(method, params, { signal })`; 
 - `api: HostApiVersion`
 - `host: HostApi<'panel' | 'editor'>`
 - `on(event: E, handler: (payload: FrameEvents[E]) => unknown)`
-- `locale: string`: OneTox's UI language as a BCP-47 tag.
+- `locale: string`: Orca's UI language as a BCP-47 tag.
 - `plugin: PluginBridgeApi`: Your plugin's own worker: `request` its handlers, hear what it `post`s.
 - `storage: StorageApi`: The plugin's own storage, the same its worker uses (`storage:own`).
 - `settings: SettingsApi`: The plugin's settings, declared ones with their defaults (`settings:own`).
 - `secrets: SecretsApi`: The plugin's encrypted secrets (`secrets:own`).
-- `shell.openExternal(url: string)`: `reason`: the person cancelled, or OneTox's window was hidden so nobody could confirm.
+- `shell.openExternal(url: string)`: `reason`: the person cancelled, or Orca's window was hidden so nobody could confirm.
 - `files.saveAs(options: SaveAsOptions)`: Desktop isolated frames only; `cancelled` when the person closes the dialog.
-- `document?: EditorDocumentApi`: Custom editors only. OneTox keeps no undo history for them: Cmd/Ctrl+Z reaches the frame.
+- `document?: EditorDocumentApi`: Custom editors only. Orca keeps no undo history for them: Cmd/Ctrl+Z reaches the frame.
 - `document.get()`: The latest document, with your accepted edits' content at the same version.
-- `document.onDidChange(handler: (document: EditorDocument) => void)`: Replays the current document, then each one OneTox sends when the file changes outside.
+- `document.onDidChange(handler: (document: EditorDocument) => void)`: Replays the current document, then each one Orca sends when the file changes outside.
 - `document.applyEdit(edit: EditorEdit)`: Rejects with `conflict`, `too_large` or `not_permitted` (read-only).
 - `document.session(options?: EditorSessionOptions<T>)`: Document sync in one call; resolves once theme, locale and the first document are in.
 
@@ -141,8 +141,8 @@ HTML panels and custom editors get these CSS variables from OneTox's active them
   `(params: { terminalId: string }) => { closed: true }`
 - `workspace.create` (capability `workspace:create`; `agent` also needs `agent:launch`; worker; since 1.8): Creates a workspace (a new branch and worktree) in a Git project, local or SSH, and returns its id; with `agent`, starts that agent there once setup has run, in the background unless `open`; if the agent fails after the workspace exists, the error names its id. OneTox's workspace-create and agent hooks run as for any create.
   `(params: { projectId: string; hostId?: string; name?: string; baseBranch?: string; agent?: string; prompt?: string; setup?: "skip"; open?: boolean }) => { workspaceId: string; terminalId?: string }`
-- `agent.resume` (capability `agent:launch`; worker; since 1.8): Resumes an agent's earlier session by its `sessionId` in a new terminal of a workspace, in the background; `started` is false when an OneTox terminal already runs it. From host API 1.9, a session no OneTox pane runs that Agent Session History lists on this computer (among the workspace's own sessions and the 200 newest) is prepared and started as OneTox's own Resume does, in the agent account OneTox would pick; only `agent:launch` is needed, since the plugin must already know the id. Other sessions, and workspaces on another host, resume by id.
-  `(params: { workspaceId: string; agent: "claude" | "codebuddy" | "codex" | "qoder" | "qoder-cn" | "qwen-code" | "gemini" | "antigravity" | "opencode" | "opencode2" | "pi" | "mimo-code" | "droid" | "grok" | "devin" | "omp" | "prime-agent" | "copilot" | "cursor" | "kimi" | "muse" | "zcode" | "dsh" | "jcode" | "kiro" | "hermes"; sessionId: string }) => { terminalId: string; started: boolean }`
+- `agent.resume` (capability `agent:launch`; worker; since 1.8): Resumes an agent's earlier session by its `sessionId` in a new terminal of a workspace, in the background; `started` is false when an OneTox terminal already runs it. From host API 1.9, a session no OneTox pane runs that Agent Session History lists on this computer (among the workspace's own sessions and the 200 newest) is prepared and started as OneTox's own Resume does, in the agent account OneTox would pick; only `agent:launch` is needed, since the plugin must already know the id. Other sessions, and workspaces on another host, resume by id. In WSL it uses the distro's default agent account, as `agent.launch` does.
+  `(params: { workspaceId: string; agent: "opencode" | "opencode2" | "dsh"; sessionId: string }) => { terminalId: string; started: boolean }`
 - `automation.list` (capability `automation:read`; worker; since 1.8): Lists the automations this OneTox schedules, at most 200, with each one's prompt cut to 4096 characters.
   `(params?: {}) => { automations: { id: string; name: string; agent: string; prompt: string; promptTruncated: boolean; projectId: string | null; hostId: string | null; workspaceId: string | null; workspaceMode: "existing" | "new-per-run"; schedule: string | null; timezone: string; enabled: boolean; nextRunAt: number | null; lastRunAt: number | null; createdByThisPlugin: boolean }[]; truncated: boolean }`
 - `automation.create` (capability `automation:write`; worker; since 1.8): Creates an automation that starts `agent` with `prompt` on `schedule`, even when the plugin is not running, with the person's settings for that agent; OneTox's Automations page shows it as created by the plugin.
@@ -151,7 +151,7 @@ HTML panels and custom editors get these CSS variables from OneTox's active them
   `(params: { automationId: string; name?: string; prompt?: string; schedule?: string; timezone?: string; enabled?: boolean }) => { updated: boolean; reason?: "cancelled" | "consent-unavailable" | "changed" }`
 - `automation.delete` (capability `automation:write`; worker; since 1.8): Deletes an automation. OneTox first asks the person about an automation this plugin did not create (or created before it was removed or disabled); if they decline or cannot be asked, or it changes while they are asked, nothing changes and `reason` says why.
   `(params: { automationId: string }) => { deleted: boolean; reason?: "cancelled" | "consent-unavailable" | "changed" }`
-- `agent.listSessions` (capability `history:read`; worker; since 1.9): Past agent sessions in OneTox's Agent Session History on this computer, newest first: title, agent, workspace, branch, times, message and token counts, and whether an OneTox terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id.
+- `agent.listSessions` (capability `history:read`; worker; since 1.9): Past agent sessions in OneTox's Agent Session History on this computer (WSL distributions included on Windows), newest first: title, agent, workspace, branch, times, message and token counts, and whether an OneTox terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id.
   `(params?: { workspaceId?: string; limit?: number }) => { sessions: { sessionId: string; agent: string; title: string; workspaceId: string | null; hostId: string; branch: string | null; createdAt: number | null; updatedAt: number; messageCount: number; totalTokens: number; running: boolean }[]; truncated: boolean }`
 - `editor.readTypography` (no capability; worker, panel, editor; since 1.6): The font family, size, weight, line height, ligatures, word wrap and minimap OneTox's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after.
   `(params?: {}) => { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }`
@@ -170,7 +170,7 @@ List each in `contributes.hooks` (`{ "event", "onError"? }`; `main` and `trusted
   event `{ agent: string; workspaceId: string | null; workspaceKind: "worktree" | "folder" | null; terminalId?: string; command: string; env: Record<string, string> }`; `next` may change `command`, `env`; stop with `{ deny: string }`
 - `agent.prompt.before` (since 1.4.248): OneTox is about to submit a prompt to an agent in a terminal: a launch prompt, an orchestration dispatch, an issue or task prompt, or a prompt sent with `orca terminal send`. A prompt a person submits is never hooked, and writes to one terminal stay in order while it decides. Rewrite `prompt` with `next`, or return `{ deny }` to refuse it.
   event `{ agent: string | null; terminalId: string; prompt: string; inputKind: "driving" | "orchestration" | "launch" }`; `next` may change `prompt`; stop with `{ deny: string }`
-- `agent.tool.before` (since 1.4.248): An agent in an OneTox terminal is about to run a tool. Claude Code waits for the answer: return `{ deny }` to refuse the call (the agent sees the reason) or change `input` with `next`; the person is still asked as usual. Other agents only report the call, so their results are ignored. Agents on SSH hosts are not hooked yet.
+- `agent.tool.before` (since 1.4.248): An agent in an OneTox terminal is about to run a tool. Claude Code waits for the answer: return `{ deny }` to refuse the call (the agent sees the reason) or change `input` with `next`; the person is still asked as usual. Other agents only report the call, so their results are ignored. Agents on SSH or WSL hosts are not hooked yet.
   event `{ agent: string; workspaceId: string | null; terminalId?: string; tool: string; input: JSON; callId?: string }`; `next` may change `input`; stop with `{ deny: string }`
 - `agent.tool.after` (since 1.4.248): An agent in an OneTox terminal finished a tool call (successfully or not). Observe only: OneTox does not wait for it.
   event `{ agent: string; workspaceId: string | null; terminalId?: string; tool: string; input: JSON; callId?: string; output?: JSON }`; `next` may change nothing; stop with nothing (observe only)
@@ -193,7 +193,7 @@ List each in `contributes.hooks` (`{ "event", "onError"? }`; `main` and `trusted
 - `workspace:create` (since 1.4.259): Create workspaces (new Git branches and worktrees) in your projects, local and SSH; a project's setup script runs as its settings say
 - `automation:read` (since 1.4.259): Read your automations: their names, prompts, agents, projects, workspaces and schedules
 - `automation:write` (since 1.4.259): Create automations that start agents in your projects on a schedule, even when the plugin is not running, and change or delete them (OneTox asks you first for ones the plugin did not create, and before it changes what one with extra agent settings runs)
-- `history:read` (since 1.4.259): Read the list of your past agent sessions on this computer, from the history files of the coding agents OneTox supports (not SSH or other machines, Antigravity IDE conversations or subagent transcripts): each session's title, which is often the start of its first message, agent, workspace, branch, times, and message and token counts; never the conversation itself
+- `history:read` (since 1.4.259): Read the list of your past agent sessions on this computer, from the history files of the coding agents OneTox supports, including running WSL distributions on Windows (not SSH or other machines, Antigravity IDE conversations or subagent transcripts): each session's title, which is often the start of its first message, agent, workspace, branch, times, and message and token counts; never the conversation itself
 
 ## Errors
 
