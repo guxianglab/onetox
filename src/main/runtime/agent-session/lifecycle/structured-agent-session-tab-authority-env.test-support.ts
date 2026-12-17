@@ -31,12 +31,12 @@ export function prepareAuthorityProfileEnv(
   stubChatAgentLaunch(profile, root)
 }
 
-/** CI's slower disk outlives `rm`'s default 5×100 ms retry budget: a late WAL write or a watcher
- *  still closing keeps a file in the folder busy. Retry longer, and when the budget runs out, name
- *  the files still held so the failure says what leaked instead of only that the folder was busy. */
+/** CI's slower disk can keep a profile folder busy for a moment after the closes; wait up to ~9 s
+ *  as a backstop only — the real fix is `closeOrchestrationDb` releasing every handle — and when
+ *  the budget runs out, name the files still held so the failure says what leaked. */
 export async function removeDirectory(folder: string): Promise<void> {
   try {
-    await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
+    await rm(folder, { recursive: true, force: true, maxRetries: 30, retryDelay: 300 })
   } catch (error) {
     const held: string[] = []
     const walk = async (dir: string): Promise<void> => {
