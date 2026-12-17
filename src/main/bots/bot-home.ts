@@ -103,8 +103,10 @@ export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): s
   const standardProfiles = [
     // The desktop's data folder follows the product name, and the rename renamed the product:
     // every real setup must keep resolving to ~/.orca/bots under both spellings, and the
-    // pre-rename installs' saved folders must keep resolving too.
+    // pre-rename installs' saved folders must keep resolving too. `onetox` is the enterprise
+    // edition's userDataDirName (the intranet build setPaths its userData there).
     join(paths.appData, 'OneTox'),
+    join(paths.appData, 'onetox'),
     join(paths.appData, 'orca'),
     join(paths.appData, 'orca-dev'),
     join(paths.home, '.orca'),

@@ -142,6 +142,18 @@ describe('bot folder names', () => {
     }
   )
 
+  it('keeps the enterprise edition on ~/.orca/bots: its userData is %APPDATA%\\onetox', () => {
+    // The enterprise build setPaths its userData to %APPDATA%\<userDataDirName> ('onetox').
+    const appData = join('C:', 'Users', 'me', 'AppData', 'Roaming')
+    expect(
+      botsRootFolder({
+        userData: join(appData, 'onetox'),
+        appData,
+        home: join('C:', 'Users', 'me')
+      })
+    ).toBe(join('C:', 'Users', 'me', '.orca', 'bots'))
+  })
+
   it.each([
     ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'OneTox')],
     ['a pre-rename orcad data folder', join('home', 'me', '.local', 'share', 'Orca')],
