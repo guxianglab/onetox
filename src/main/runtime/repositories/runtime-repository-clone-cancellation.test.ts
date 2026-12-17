@@ -9,6 +9,7 @@ import {
   unlink,
   writeFile
 } from 'node:fs/promises'
+import { realpathSync } from 'node:fs'
 import type * as FsPromises from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -70,7 +71,10 @@ function createCloneController(parent: string) {
 }
 
 it('stops the owning device’s stalled Git clone before releasing its destination', async () => {
-  const parent = await mkdtemp(join(tmpdir(), 'orca-cancel-clone-'))
+  // Why realpathSync.native: os.tmpdir() can be an 8.3 short spelling (CI runners set TMP that
+  // way) while the clone destination is registered under its long canonical name, so the retried
+  // path must be compared in the same spelling Git and the OS report.
+  const parent = realpathSync.native(await mkdtemp(join(tmpdir(), 'orca-cancel-clone-')))
   const target = join(parent, 'incoming')
   const sibling = join(parent, 'existing')
   const { controller, repos } = createCloneController(parent)
@@ -326,7 +330,8 @@ it.skipIf(process.platform === 'win32')(
 )
 
 it('preserves independent files placed at destination during active clone cancellation and allows retry after failed staging cleanup', async () => {
-  const parent = await mkdtemp(join(tmpdir(), 'orca-isolated-staging-'))
+  // Same 8.3 tmpdir concern as above: the retry registers the long canonical destination name.
+  const parent = realpathSync.native(await mkdtemp(join(tmpdir(), 'orca-isolated-staging-')))
   const target = join(parent, 'incoming')
   const stagingPrefix = join(parent, '.orca-clone-')
   const { controller, repos } = createCloneController(parent)

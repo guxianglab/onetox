@@ -26,10 +26,12 @@ export function getRequiredReleaseAssetNames(tag) {
     `orca-ide_${version}_arm64.deb`,
     `orca-ide-${version}.x86_64.rpm`,
     `orca-ide-${version}.aarch64.rpm`,
-    'orca-windows-setup.exe',
-    'orca-windows-setup.exe.blockmap',
-    'orca-windows-setup-arm64.exe',
-    'orca-windows-setup-arm64.exe.blockmap',
+    // The Windows installer follows the renamed executable; macOS and Linux artifact names keep
+    // their published spellings.
+    'OneTox-windows-setup.exe',
+    'OneTox-windows-setup.exe.blockmap',
+    'OneTox-windows-setup-arm64.exe',
+    'OneTox-windows-setup-arm64.exe.blockmap',
     `OneTox-${version}-mac.zip`,
     `OneTox-${version}-mac.zip.blockmap`,
     `OneTox-${version}-arm64-mac.zip`,

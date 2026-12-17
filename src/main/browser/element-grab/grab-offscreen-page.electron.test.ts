@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterAll, expect, it } from 'vitest'
 import { runElectronFixture } from '../electron-fixtures/electron-fixture-run'
 
-const preloadRoot = createPopupIdentityProbeRoot()
+const preloadRoot = await createPopupIdentityProbeRoot()
 afterAll(() => rmSync(preloadRoot, { recursive: true, force: true }))
 
 // Builds a fixture bundle and launches real Electron, which is slow on CI runners.

@@ -31,7 +31,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${REPO:-stablyai/orca}"
 BUCKET="${BUCKET:-orca-downloads}"
 PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.orca.dev}"
-WEBSITE_ASSETS=(orca-macos-arm64.dmg orca-macos-x64.dmg orca-windows-setup.exe orca-windows-setup-arm64.exe orca-linux.AppImage)
+WEBSITE_ASSETS=(orca-macos-arm64.dmg orca-macos-x64.dmg OneTox-windows-setup.exe OneTox-windows-setup-arm64.exe orca-linux.AppImage)
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-57e6ddd3bb755dbf8e8dc7ff557e9014}"
 R2_ENDPOINT="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
 # wrangler r2 object put caps single uploads at 300 MiB; the S3 path has no such cap.
@@ -177,7 +177,7 @@ verify_windows_arm64_triple() {
     return 0
   fi
   ensure_downloaded_asset "latest-arm64.yml"
-  ensure_downloaded_asset "orca-windows-setup-arm64.exe.blockmap"
+  ensure_downloaded_asset "OneTox-windows-setup-arm64.exe.blockmap"
   # Accept carried-forward Windows ARM64 sets whose manifest version is older than $TAG,
   # while proving latest-arm64.yml, installer exe, and blockmap belong together.
   node "$SCRIPT_DIR/windows-arm64-carry-forward.mjs" verify-local "$TAG" "$WORK_DIR" >&2
@@ -189,7 +189,7 @@ for name in "${REQUESTED_ASSETS[@]}"; do
   ensure_downloaded_asset "$name"
   out="$WORK_DIR/$name"
 
-  if [[ "$name" == "orca-windows-setup-arm64.exe" ]]; then
+  if [[ "$name" == "OneTox-windows-setup-arm64.exe" ]]; then
     verify_windows_arm64_triple
   fi
 

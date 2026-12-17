@@ -83,12 +83,14 @@ it('commits past 70,000 WAL frames under a pinned reader and truncates under 128
   })
 
   // Release the reader with no further writes: worker retry -> onChecked -> truncate shrinks the WAL.
+  // The wait is generous on purpose: a TRUNCATE checkpoint of a ~150 MiB WAL can take several
+  // seconds on slow CI disks, and only the commit bounds above carry the latency contract.
   closeReader()
   await vi.waitFor(
     () => {
       expect(statSync(`${filename}-wal`).size).toBeLessThan(JOURNAL_SIZE_LIMIT_BYTES)
     },
-    { timeout: 3_000 }
+    { timeout: 15_000 }
   )
 })
 

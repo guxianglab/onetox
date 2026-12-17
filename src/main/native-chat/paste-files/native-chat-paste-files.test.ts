@@ -38,7 +38,10 @@ describe('native-chat paste folder on disk', () => {
   let folder: string
 
   beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), 'orca-native-chat-pastes-'))
+    // Why realpathSync.native: os.tmpdir() can be an 8.3 short spelling (CI runners set TMP that
+    // way). The paste folder is judged by its long canonical name, so the alias and the real root
+    // must spell the same directory or the alias-dedup case below reads as an outside file.
+    root = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'orca-native-chat-pastes-')))
     folder = path.join(root, 'native-chat-pastes')
     mkdirSync(folder)
     installFakeAppEnvironment({ getPath: () => root })

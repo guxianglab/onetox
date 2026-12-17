@@ -39,7 +39,10 @@ function createRepoWithSquashedFeature(branch: string): {
   worktreePath: string
   prHead: string
 } {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-squash-')))
+  // Why realpathSync.native: os.tmpdir() can be an 8.3 short spelling (CI runners set TMP that way),
+  // and Git records the long canonical name in its worktree listing, so the fixture's worktree id
+  // must take the same canonical spelling or the scan's targeted lookups miss the checkout entirely.
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'orca-cleanup-squash-')))
   tempDirs.push(root)
   const repoPath = join(root, 'repo')
   const worktreePath = join(root, 'wt')

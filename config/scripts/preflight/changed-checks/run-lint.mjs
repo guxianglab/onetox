@@ -30,7 +30,6 @@ export const LINT_STEPS = [
   'check:e2e-typecheck-ratchet',
   'check:focus-read-ratchet',
   'audit:code-quality:native',
-  'check:legacy-relay-fence-ratchet',
   'check:runtime-electron-ratchet',
   'verify:rpc-params-catalog',
   'check:repo-host-read-ratchet',

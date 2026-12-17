@@ -27,7 +27,9 @@ let progressFile: string
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: T0 })
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-progress-')))
+  // Why realpathSync.native: os.tmpdir() can be an 8.3 short spelling (CI runners set TMP that way),
+  // and the scan keys worktree ids by Git's long canonical listing, so the fixture root must match.
+  root = realpathSync.native(mkdtempSync(join(tmpdir(), 'orca-cleanup-progress-')))
   progressFile = join(root, 'orca-workspace-cleanup-progress.json')
 })
 

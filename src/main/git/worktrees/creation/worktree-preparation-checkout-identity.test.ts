@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -17,7 +18,10 @@ describe('prepared checkout identity guard when .git is missing', () => {
   })
 
   async function setupPreparedWorktree() {
-    const root = await mkdtemp(join(tmpdir(), 'orca-prep-identity-'))
+    // Why realpathSync.native: os.tmpdir() can be an 8.3 short spelling (CI runners set TMP that
+    // way) while Git records the long canonical name for registered worktrees; the identity guard
+    // matches the prepared directory against Git's registry, so the spellings must agree.
+    const root = realpathSync.native(await mkdtemp(join(tmpdir(), 'orca-prep-identity-')))
     tempDirs.push(root)
     const repo = join(root, 'repo')
     await mkdir(repo)
