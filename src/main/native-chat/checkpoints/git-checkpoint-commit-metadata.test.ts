@@ -149,13 +149,21 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
       '',
       `orca checkpoint ref=${ref}`,
       '',
-      'OneTox-Checkpoint-Lfs-Filters: ["custom+lfs","lfs"]',
+      'Orca-Checkpoint-Lfs-Filters: ["custom+lfs","lfs"]',
       ''
     ].join('\n')
     expect(parseCheckpointLfsFilters(extractCommitMessageFromCatFile(signedCommit))).toEqual([
       'custom+lfs',
       'lfs'
     ])
+
+    // The trailer name is persisted, so it is spelled Orca-Checkpoint-Lfs-Filters; a checkpoint the
+    // briefly renamed build captured spells it OneTox-, and the reader accepts that spelling too.
+    expect(
+      parseCheckpointLfsFilters(
+        `orca checkpoint ref=${ref}\n\nOneTox-Checkpoint-Lfs-Filters: ["custom+lfs","lfs"]`
+      )
+    ).toEqual(['custom+lfs', 'lfs'])
   })
 
   it('protects untracked filter=lfs files and colliding dirs across dirty and clean-HEAD captures when filter.lfs.* is removed and .git/lfs is absent', async () => {
@@ -393,6 +401,9 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     const plainRef = 'refs/orca/checkpoints/sta23556/no-lfs-trailer'
     const { commitOid } = await captureGitCheckpoint({ cwd: plainRepo }, plainRef)
     const rawCommit = await git(plainRepo, ['cat-file', 'commit', commitOid])
+    // The trailer name is persisted, so it is spelled Orca-Checkpoint-Lfs-Filters; the OneTox
+    // spelling is only accepted on read for checkpoints the renamed build captured.
+    expect(rawCommit).not.toContain('Orca-Checkpoint-Lfs-Filters')
     expect(rawCommit).not.toContain('OneTox-Checkpoint-Lfs-Filters')
 
     await writeFile(path.join(plainRepo, 'raw.bin'), 'raw-v2\n', 'utf8')
@@ -416,9 +427,9 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
 
     const ptrRef = 'refs/orca/checkpoints/sta23556/no-lfs-ptr'
     const ptrCaptured = await captureGitCheckpoint({ cwd: ptrRepo }, ptrRef)
-    expect(await git(ptrRepo, ['cat-file', 'commit', ptrCaptured.commitOid])).not.toContain(
-      'OneTox-Checkpoint-Lfs-Filters'
-    )
+    const ptrCommit = await git(ptrRepo, ['cat-file', 'commit', ptrCaptured.commitOid])
+    expect(ptrCommit).not.toContain('Orca-Checkpoint-Lfs-Filters')
+    expect(ptrCommit).not.toContain('OneTox-Checkpoint-Lfs-Filters')
 
     await writeFile(path.join(ptrRepo, 'ptr.bin'), ptr('v2'), 'utf8')
     const bPtr = await RawWorkspaceBackup.create(path.join(ptrRepo, '.git'), 'no-trailer-ptr')

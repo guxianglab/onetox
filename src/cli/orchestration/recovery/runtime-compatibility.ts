@@ -8,7 +8,12 @@ function compatibilityCommand(
   const name = basename((raw ?? '').trim().replaceAll('\\', '/'))
     .replace(/\.(exe|cmd)$/i, '')
     .toLowerCase()
-  return name === 'orca' || name === 'orca-ide' || name === 'orca-dev' ? name : undefined
+  // The packaged launcher's executable was renamed OneTox; older installs still spell it Orca.
+  // The CLI command itself stays `orca`, so both launcher spellings resume it.
+  if (name === 'onetox' || name === 'orca') {
+    return 'orca'
+  }
+  return name === 'orca-ide' || name === 'orca-dev' ? name : undefined
 }
 
 export function resolveCompatibilityCliCommand(): 'orca' | 'orca-ide' | 'orca-dev' {
