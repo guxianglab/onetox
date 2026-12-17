@@ -101,10 +101,16 @@ export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): s
   const comparable = (path: string) => normalizeRuntimePathForComparison(path).toLowerCase()
   const userData = comparable(paths.userData)
   const standardProfiles = [
+    // The desktop's data folder follows the product name, and the rename renamed the product:
+    // every real setup must keep resolving to ~/.orca/bots under both spellings, and the
+    // pre-rename installs' saved folders must keep resolving too.
+    join(paths.appData, 'OneTox'),
     join(paths.appData, 'orca'),
     join(paths.appData, 'orca-dev'),
     join(paths.home, '.orca'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'OneTox')] : [])
+    ...(paths.xdgDataHome
+      ? [join(paths.xdgDataHome, 'OneTox'), join(paths.xdgDataHome, 'orca')]
+      : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&
