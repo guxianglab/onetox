@@ -61,7 +61,14 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerStatusHook
         res.end()
         return
       }
-      if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], this.token)) {
+      // The rename renamed this wire header, but installs of earlier builds (the native Windows
+      // helper, older installed scripts) still send the old name, so the gate reads either.
+      if (
+        !isMatchingAgentHookToken(
+          req.headers['x-onetox-agent-hook-token'] ?? req.headers['x-orca-agent-hook-token'],
+          this.token
+        )
+      ) {
         res.writeHead(403)
         res.end()
         return

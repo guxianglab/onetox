@@ -297,7 +297,10 @@ async function verifyForwarding(scripts, home, payload) {
           )
         )
       }
-      if (request.headers['x-orca-agent-hook-token'] !== 'electron-verification-token') {
+      // The renamed header and earlier installs' old name are both the hook's token.
+      const sentToken =
+        request.headers['x-onetox-agent-hook-token'] ?? request.headers['x-orca-agent-hook-token']
+      if (sentToken !== 'electron-verification-token') {
         throw new Error([script.fileName, ' lost the hook token header'].join(''))
       }
       if (form.get('payload') !== payload) {
