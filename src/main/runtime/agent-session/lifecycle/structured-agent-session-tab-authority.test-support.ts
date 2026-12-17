@@ -32,6 +32,7 @@ import { withChatTabChanges } from '../../session-tabs/chat/agent-session-tab-la
 import { collectSavedStructuredAgentSessionIds } from './saved-structured-agent-session-restoration'
 import { chatTabCommandsSettled } from '../../terminal/layout/session-layout-apply.test-fixture'
 import { stopStructuredAgentSessionRuntime } from '../installation/structured-agent-session-runtime'
+import { closeOrchestrationReader } from '../../orchestration/db/reader-worker/orchestration-reader-client'
 import { closeBotsDbStores } from '../../../bots/db-worker/bots-db-worker-entry'
 import { inProcessBotsDbWorkerClient } from '../../../bots/bot-work-worker.test-fixture'
 
@@ -56,7 +57,7 @@ beforeEach(async () => {
 // database open until its process would exit.
 const runtimes = new Set<AuthorityRuntime>()
 
-// The removal's bounded retry can wait ~30 s on CI, past vitest's default hook timeout.
+// The removal's bounded retry can wait ~9 s on CI, within vitest's default hook timeout.
 afterEach(async () => {
   await chatTabCommandsSettled()
   await launchContinuationsSettled()
@@ -65,13 +66,13 @@ afterEach(async () => {
   await closeTestJournalHostDatabases()
   // A connection left open writes its WAL while `root` is removed (ENOTEMPTY on CI); a late writer is retried below.
   for (const runtime of runtimes) {
-    runtime.closeOrchestrationDb()
+    await runtime.closeOrchestrationDb()
   }
   runtimes.clear()
   closeBotsDbStores()
   vi.restoreAllMocks()
   await removeDirectory(root)
-}, 40_000)
+})
 
 export class AuthorityRuntime extends OrcaRuntimeService {
   constructor(...args: ConstructorParameters<typeof OrcaRuntimeService>) {
@@ -79,10 +80,28 @@ export class AuthorityRuntime extends OrcaRuntimeService {
     runtimes.add(this)
   }
 
-  /** As its process exiting would: the orchestration database's connection, and its threads. */
-  closeOrchestrationDb(): void {
-    this._orchestrationDb?.close()
-    this._orchestrationDb = null
+  /** As its process quitting would: stop the orchestration maintenance timers, join the off-main
+   *  checkpoint thread and close the orchestration reader (each keeps its own connection to
+   *  orchestration.db, and any one of them left running locks the file, -shm and -wal against the
+   *  teardown's removal), then close the database itself. */
+  async closeOrchestrationDb(): Promise<void> {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: teardown accesses private fields of RuntimeOrchestrationDatabaseAccess on the real runtime instance, as receipt-only-database-access.test.ts does.
+    const fields = this as unknown as {
+      _orchestrationDb: { close(): void } | null
+      orchestrationDbMaintenance: { stop(): Promise<void> } | undefined
+      orchestrationCheckpoints: { stop(): Promise<void> } | undefined
+    }
+    const db = fields._orchestrationDb
+    if (!db) {
+      return
+    }
+    fields._orchestrationDb = null
+    await Promise.all([
+      fields.orchestrationDbMaintenance?.stop() ?? Promise.resolve(),
+      fields.orchestrationCheckpoints?.stop() ?? Promise.resolve(),
+      closeOrchestrationReader()
+    ])
+    db.close()
   }
 
   protected override createBotsDbWorkerClient() {
