@@ -4,7 +4,7 @@ import { connectorOfferOpenLine, connectorOfferThreadNote } from './bot-connecto
 
 // OneTox Cloud's test for a Slack answer that gets the thread's "Open this thread in OneTox" link under
 // it (orca-cloud connector thread-posts.ts, linkedInstruction). Kept in step by hand.
-const CLOUD_LINKED_INSTRUCTION = /\b(?:open|answer|check)[^\n]{0,80}\bOrca\b/i
+const CLOUD_LINKED_INSTRUCTION = /\b(?:open|answer|check)[^\n]{0,80}\bOneTox\b/i
 
 const SLACK = {
   source: 'slack' as const,
