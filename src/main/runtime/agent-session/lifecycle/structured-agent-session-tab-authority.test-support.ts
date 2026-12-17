@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import type { MockInstance } from 'vitest'
 import type { AgentSessionRecordStore } from '../records/agent-session-record-store'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
@@ -25,10 +24,6 @@ import {
 } from './structured-agent-session-tab-authority-env.test-support'
 import { closeTestJournalHostDatabases } from '../../../native-chat/agent-session-journal/store-lifecycle/journal-host-database-test-support'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import {
-  createTestParams,
-  CREATE_TEST_CALLER
-} from '../../../native-chat/agent-session-wire/host/testing/structured-agent-session-create.test-fixture'
 import { openTestAgentSessionRecordStoreSlot } from '../records/agent-session-record-store-test-harness'
 import { seedTestAgentSessionRecordStore } from '../records/agent-session-record-store-persistence.test-fixture'
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
@@ -265,47 +260,6 @@ export async function holdStartup(rig: AuthorityRig) {
     await restore
     await chatTabCommandsSettled()
   }
-}
-export async function createC(
-  rig: AuthorityRig,
-  firstMessage: boolean,
-  tabId = structuredAgentSessionTabId(C)
-) {
-  const first = firstMessage
-    ? {
-        clientMessageId: 'c-first',
-        body: {
-          kind: 'message' as const,
-          role: 'user' as const,
-          blocks: [{ type: 'text' as const, text: 'C first message' }]
-        }
-      }
-    : undefined
-  const base = createTestParams(first, {
-    accountHome: { variable: 'CODEX_HOME', path: join(root, 'codex-home') }
-  })
-  const params = createTestParams(first, {
-    ...base,
-    location: { ...base.location, workspaceId: rig.workspace },
-    surfaceTabId: tabId,
-    envelope: {
-      ...base.envelope,
-      sessionId: C,
-      clientOperationId: `${Date.now()}-${randomUUID().replaceAll('-', '')}`
-    }
-  })
-  return rig.host.create(CREATE_TEST_CALLER, params, {
-    ...(first ? { firstMessage: first } : {}),
-    publishTab: () =>
-      rig.runtime.publishStructuredAgentSessionTab({
-        person: 'owner',
-        workspaceId: rig.workspace,
-        sessionId: C,
-        agent: 'codex',
-        activate: true,
-        tabId
-      })
-  })
 }
 /** `restore: false` leaves the restore to the first call that needs it, as a host's cold start does. */
 export async function physicalReload(rig: AuthorityRig, options: { restore?: false } = {}) {
