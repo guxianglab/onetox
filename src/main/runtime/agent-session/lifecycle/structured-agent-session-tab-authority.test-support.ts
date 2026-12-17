@@ -3,7 +3,7 @@ import type { MockInstance } from 'vitest'
 import type { AgentSessionRecordStore } from '../records/agent-session-record-store'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -19,7 +19,10 @@ import {
   closeTestStores,
   testState
 } from '../../../persistence/persistence-test-harness'
-import { initOrcaProfilePaths } from '../../../orca-profiles/profile-storage-paths'
+import {
+  prepareAuthorityProfileEnv,
+  removeDirectory
+} from './structured-agent-session-tab-authority-env.test-support'
 import { closeTestJournalHostDatabases } from '../../../native-chat/agent-session-journal/store-lifecycle/journal-host-database-test-support'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
@@ -71,7 +74,7 @@ afterEach(async () => {
   runtimes.clear()
   closeBotsDbStores()
   vi.restoreAllMocks()
-  await rm(root, { recursive: true, force: true, maxRetries: 5 })
+  await removeDirectory(root)
 })
 
 export class AuthorityRuntime extends OrcaRuntimeService {
@@ -128,7 +131,7 @@ export async function authorityProfile(
   } = {},
   profile = createStore()
 ) {
-  initOrcaProfilePaths()
+  prepareAuthorityProfileEnv(profile, root)
   const group = profile.createProjectGroup({
     name: 'Chats',
     parentPath: root,
