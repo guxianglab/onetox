@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   applyManagedDshPatch,
   findManagedDshPatchRegion,
+  readManagedDshHooksConfigPath,
   removeManagedDshPatch
 } from './dsh-home-patch'
 
@@ -32,6 +33,37 @@ describe('removeManagedDshPatch', () => {
     const installed = applyOrFail(USER_ROWS)
     const { text } = removeManagedDshPatch(installed)
     expect(text.trimEnd()).toBe(USER_ROWS.trimEnd())
+  })
+})
+
+describe('a managed region written by an install before the rename', () => {
+  // The start marker lives in the user's own patch layer, so files written before the product
+  // rename still spell its comment "managed by Orca". They open the same managed region: applying
+  // must replace that region rather than append a second block, reads must still answer, and
+  // removal must still strip it.
+  const LEGACY_FILE = [
+    '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>',
+    '- insert:',
+    '    - id: orca-agent-hooks',
+    `      name: 'dsh-hook-executor'`,
+    '      config:',
+    `        configPath: '${HOOKS_PATH}'`,
+    '# <<< orca-managed-dsh-hooks <<<',
+    ''
+  ].join('\n')
+
+  it('replaces the legacy-marked region instead of appending a second block', () => {
+    const next = applyOrFail(LEGACY_FILE)
+    expect(next.match(/orca-managed-dsh-hooks \(managed by/g)).toHaveLength(1)
+    expect(next).toContain('(managed by OneTox; do not edit)')
+    expect(readManagedDshHooksConfigPath(next)).toBe(HOOKS_PATH)
+  })
+
+  it('reads the config path and strips the region by the legacy marker', () => {
+    expect(readManagedDshHooksConfigPath(LEGACY_FILE)).toBe(HOOKS_PATH)
+    const { text, changed } = removeManagedDshPatch(LEGACY_FILE)
+    expect(changed).toBe(true)
+    expect(text).not.toContain('orca-managed-dsh-hooks')
   })
 })
 
