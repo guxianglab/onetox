@@ -198,9 +198,11 @@ describe('extension load directories', () => {
       })
     )
     writeFileSync(join(source, 'orca-background.js'), WORKER)
+    // The reserved names are OneTox's own persisted files, so they keep their orca- spellings;
+    // only the message's product name follows the rename.
     await expect(
       prepareBrowserExtensionDirectory({ source: 'unpacked', path: source })
-    ).rejects.toThrow('uses a name OneTox reserves')
+    ).rejects.toThrow('uses a reserved name')
   })
 
   it('never lists the worker token as web-accessible, in any spelling', async () => {

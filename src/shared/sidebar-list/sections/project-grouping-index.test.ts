@@ -143,9 +143,11 @@ describe('project grouping resolver', () => {
   it('keys checkouts by host and path, keeping Windows and WSL apart', () => {
     expect(getProjectCheckoutKey(cloneA)).toBe('local\0/Users/me/a/orca')
     expect(getProjectCheckoutKey(devbox)).toBe('ssh:devbox\0/home/me/orca')
-    expect(getProjectCheckoutKey(setup('win', 'C:\\Code\\OneTox'))).toBe('local\0c:/code/orca')
-    expect(getProjectCheckoutKey(setup('wsl', '\\\\wsl$\\Ubuntu\\Code\\OneTox'))).toBe(
-      'local\0//wsl/ubuntu/Code/OneTox'
+    // Arbitrary checkout paths: the keys follow the input spelling, so they keep the fixture's
+    // original names instead of following the product rename.
+    expect(getProjectCheckoutKey(setup('win', 'C:\\Code\\Orca'))).toBe('local\0c:/code/orca')
+    expect(getProjectCheckoutKey(setup('wsl', '\\\\wsl$\\Ubuntu\\Code\\Orca'))).toBe(
+      'local\0//wsl/ubuntu/Code/Orca'
     )
     expect(getProjectCheckoutKey(setup('no-path', ''))).toBe('local\0no-path')
   })

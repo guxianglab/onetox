@@ -98,7 +98,7 @@ it('compares Windows partition folders case-insensitively', async () => {
   const winRoot = 'C:\\Users\\Me\\AppData\\OneTox\\Partitions'
   expect(browserRoutePartitionDirectoryKey(`${winRoot}\\Abc`, win32.resolve)).toBe(
     browserRoutePartitionDirectoryKey(
-      'c:\\users\\me\\appdata\\orca\\partitions\\abc',
+      'c:\\users\\me\\appdata\\onetox\\partitions\\abc',
       win32.resolve
     )
   )
