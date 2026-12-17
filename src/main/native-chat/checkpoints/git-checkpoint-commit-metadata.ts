@@ -2,7 +2,15 @@ import { runCheckpointGit, type CheckpointGitTarget } from './git-checkpoint-env
 import { isValidLfsFilterName } from './git-checkpoint-lfs-filters'
 
 const CHECKPOINT_MESSAGE_PREFIX = 'orca checkpoint ref='
-const CHECKPOINT_LFS_FILTERS_TRAILER = 'OneTox-Checkpoint-Lfs-Filters: '
+// The trailer name is persisted inside checkpoint commits, so it keeps its original spelling; the
+// reader also accepts the OneTox spelling the briefly renamed build wrote, so checkpoints captured
+// there keep their capture-time LFS filter metadata too.
+const CHECKPOINT_LFS_FILTERS_TRAILER = 'Orca-Checkpoint-Lfs-Filters: '
+const RENAMED_CHECKPOINT_LFS_FILTERS_TRAILER = 'OneTox-Checkpoint-Lfs-Filters: '
+const CHECKPOINT_LFS_FILTERS_TRAILERS = [
+  CHECKPOINT_LFS_FILTERS_TRAILER,
+  RENAMED_CHECKPOINT_LFS_FILTERS_TRAILER
+]
 const COMMIT_OID_RE = /^[0-9a-f]{40,64}$/
 const CHECK_ATTR_SENTINELS = new Set(['unspecified', 'unset', 'set'])
 
@@ -34,7 +42,7 @@ export function extractCommitMessageFromCatFile(rawCommit: string): string {
   return rawCommit.slice(separator.index + separator[0].length)
 }
 
-/** Parse capture-time LFS filter names from an OneTox checkpoint commit message, returning `[]` if absent or malformed. */
+/** Parse capture-time LFS filter names from a checkpoint commit message, returning `[]` if absent or malformed. */
 export function parseCheckpointLfsFilters(commitMessage: string): string[] {
   const lines = commitMessage.split(/\r?\n/)
   if (!lines[0]?.startsWith(CHECKPOINT_MESSAGE_PREFIX)) {
@@ -50,8 +58,9 @@ export function parseCheckpointLfsFilters(commitMessage: string): string[] {
       }
       continue
     }
-    if (line.startsWith(CHECKPOINT_LFS_FILTERS_TRAILER)) {
-      rawPayload = line.slice(CHECKPOINT_LFS_FILTERS_TRAILER.length)
+    const trailer = CHECKPOINT_LFS_FILTERS_TRAILERS.find((candidate) => line.startsWith(candidate))
+    if (trailer) {
+      rawPayload = line.slice(trailer.length)
     }
   }
   if (rawPayload === null) {

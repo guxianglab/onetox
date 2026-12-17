@@ -2,7 +2,12 @@
 
 import { DSH_HOOK_EXECUTOR_PACKAGE } from './dsh-hook-packages'
 
+// The start marker is written into the user's own patch layer, so installs before the rename
+// spell its comment "managed by Orca"; both spellings open the managed region, and new writes
+// use the current one.
 const START_MARKER = '# >>> orca-managed-dsh-hooks (managed by OneTox; do not edit) >>>'
+const LEGACY_START_MARKER = '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>'
+const START_MARKERS = [START_MARKER, LEGACY_START_MARKER]
 const END_MARKER = '# <<< orca-managed-dsh-hooks <<<'
 
 /** DSH targets patch rows by ID, so keep this stable. */
@@ -21,7 +26,7 @@ export function findManagedDshPatchRegion(text: string): ManagedDshPatchRegion |
   let startLine = -1
   for (const [index, line] of splitLines(text).entries()) {
     const trimmed = line.trim()
-    if (trimmed === START_MARKER) {
+    if (START_MARKERS.includes(trimmed)) {
       startLine = index
     } else if (trimmed === END_MARKER && startLine !== -1) {
       return { startLine, endLine: index }

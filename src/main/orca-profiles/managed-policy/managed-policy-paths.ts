@@ -6,10 +6,19 @@ import {
   WINDOWS_REG_SZ,
   type WindowsNativeRegistryValue
 } from '../../windows/windows-native-registry'
+import {
+  parseRawManagedPolicy,
+  type OrcaManagedPolicyLoadState
+} from '../../../shared/orca-profiles/orca-managed-policy'
 
 export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.stablyai.orca'
 export const MACOS_MANAGED_PREFERENCES_DIR = '/Library/Managed Preferences'
-export const WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\OneTox'
+// The registry key persists per machine; machines enrolled before the rename carry the previous
+// spelling. The new key wins, and the old one is still read when the new one is absent.
+export const WINDOWS_MANAGED_POLICY_REG_KEYS = [
+  'HKLM\\SOFTWARE\\Policies\\StablyAI\\OneTox',
+  'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
+] as const
 export const LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
 
 /** Machine-level Managed Preferences take precedence over user-level Managed Preferences. */
@@ -83,6 +92,48 @@ export function windowsNativeRegistryValuesToPolicyRecord(
     }
   }
   return result
+}
+
+export type WindowsNativeRegKeyReader = (
+  path: string
+) => Record<string, WindowsNativeRegistryValue | undefined> | null | undefined
+
+export function invalidWindowsPolicy(error: string): OrcaManagedPolicyLoadState {
+  return { status: 'invalid', source: 'windows-registry', error }
+}
+
+/**
+ * In-process Win32 read used when reg.exe itself cannot answer (AppLocker/WDAC block,
+ * DisableRegistryTools, slow spawn). It cannot be blocked per-executable or time out, so an
+ * unmanaged host is not locked out by a reg.exe failure, while a present policy key is still
+ * read and enforced. Keys read newest first; an absent key falls through to the older spelling.
+ */
+export function readWindowsManagedPolicyFromNativeRegistry(
+  regKeys: readonly string[],
+  readNativeKey: WindowsNativeRegKeyReader
+): OrcaManagedPolicyLoadState {
+  for (const regKey of regKeys) {
+    let values: ReturnType<WindowsNativeRegKeyReader>
+    try {
+      values = readNativeKey(regKey.replace(/^HKLM\\/i, ''))
+    } catch {
+      return invalidWindowsPolicy(
+        'Failed to read Windows managed policy registry key with reg.exe and the native registry API.'
+      )
+    }
+    // Absent keys fall through to the next (older) spelling; denied or malformed reads throw above.
+    if (values === null || values === undefined) {
+      continue
+    }
+    const parsed = windowsNativeRegistryValuesToPolicyRecord(values)
+    if (Object.keys(parsed).length === 0) {
+      return invalidWindowsPolicy(
+        'Windows managed policy key is present but contains no policy values.'
+      )
+    }
+    return parseRawManagedPolicy(parsed, 'windows-registry')
+  }
+  return { status: 'none' }
 }
 
 /** Parses `reg.exe query` stdout into a flat key-value map for managed policy validation. */
