@@ -23,7 +23,10 @@ it('reads a mirrored folder only from its owner, even when the caller has the sa
   const owner = new OrcaRuntimeService(
     partialRuntimeStore({
       getFolderWorkspaces: () => folders,
-      getSettings: () => ({ agentCmdOverrides: { dsh: 'node' } })
+      // opencode2 counts as installed through its override: the probe below is the subject, and
+      // detection must not depend on the dev machine having the CLI installed (clean runners have
+      // no agent CLIs on PATH). `node` resolves everywhere the unit shards run.
+      getSettings: () => ({ agentCmdOverrides: { dsh: 'node', opencode2: 'node' } })
     })
   )
   const { service } = harness('opencode2')
