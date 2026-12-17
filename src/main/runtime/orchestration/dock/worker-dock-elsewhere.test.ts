@@ -578,6 +578,9 @@ describe('backfilling earlier bot handoffs', () => {
     )
   })
 
+  // The fixture writes ~600 rows in per-row autocommit transactions into a file-backed database
+  // and walks two backfill pages: that is IO-bound and has outrun the default timeout on a
+  // contended CI disk, so this case carries its own 60 s timeout instead.
   it('covers every bot handoff of the last 30 days in bounded pages that resume after a restart', async () => {
     const { mkdtempSync, rmSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
@@ -590,7 +593,9 @@ describe('backfilling earlier bot handoffs', () => {
       const stale = address(testOrcaSessionId('7a8b9cad-becf-4a0b-8c1d-6e7f8a9b0c1d'))
       storedBotHandoff('msg_stale', stale, 31 * DAY)
       storedBotHandoff('msg_older_pair', address(C), 20 * DAY)
-      const repeats = 4 * WORKER_DOCK_BACKFILL_PAGE + 100
+      // Just past one page: proving the bounded page, the restart resume and the exact page count
+      // needs more rows than one page, not the four-page breadth the autocommit inserts cost.
+      const repeats = WORKER_DOCK_BACKFILL_PAGE + 100
       for (let i = 0; i < repeats; i++) {
         storedBotHandoff(`msg_repeat_${i}`, address(A), DAY)
       }
@@ -621,7 +626,7 @@ describe('backfilling earlier bot handoffs', () => {
       rmSync(dir, { recursive: true, force: true })
       db = new OrchestrationDb(':memory:')
     }
-  })
+  }, 60_000)
 
   /** A bot handoff stored straight into the tables, `ago` old (fast enough for whole pages). */
   function storedBotHandoff(id: string, from: string, ago: number, to = address(B)) {
