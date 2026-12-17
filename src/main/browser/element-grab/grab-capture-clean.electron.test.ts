@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { runElectronFixture } from '../electron-fixtures/electron-fixture-run'
 
-const preloadRoot = createPopupIdentityProbeRoot()
+const preloadRoot = await createPopupIdentityProbeRoot()
 afterAll(() => rmSync(preloadRoot, { recursive: true, force: true }))
 
 describe("Draw's capture after the picker turns off", () => {

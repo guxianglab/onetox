@@ -1,5 +1,6 @@
 import { spawnProcess } from '@orca/process-host'
 import { mkdtempSync, rmSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -9,8 +10,11 @@ import { build } from 'vite'
 import { waitForBrowserCdpEndpoint } from '../identity/wire-probes/browser-session-ua-cdp-collector'
 import { resolveElectronProbeLaunch } from './electron-probe-display-launch'
 
-export function createPopupIdentityProbeRoot(): string {
-  return mkdtempSync(join(tmpdir(), 'orca-popup-identity-'))
+export async function createPopupIdentityProbeRoot(): Promise<string> {
+  // Why realpath: os.tmpdir() can be an 8.3 short spelling (CI runners set TMP that way), and the
+  // probe's profile and preload paths must take the long canonical name so the electron child and
+  // the test spell the same directories. Async realpath keeps this fixture off the sync-fs ratchet.
+  return realpath(mkdtempSync(join(tmpdir(), 'orca-popup-identity-')))
 }
 
 export async function buildPopupIdentityProbe(

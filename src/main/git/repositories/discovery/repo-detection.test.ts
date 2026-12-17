@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -12,7 +12,10 @@ import { inspectGitRepoForRegistrationAsync, isGitRepo } from './repo-detection'
 let root: string
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-dubious-ownership-'))
+  // Why realpathSync.native: os.tmpdir() can be an 8.3 short spelling (CI runners set TMP that
+  // way); Git canonicalizes paths it records, so the fixture root must take the long name for the
+  // refusal and the trust-file handoff to address the same directory.
+  root = realpathSync.native(mkdtempSync(join(tmpdir(), 'orca-dubious-ownership-')))
   execFileSync('git', ['init', '--quiet'], { cwd: root })
   // Real Git reports dubious ownership without a second OS user.
   vi.stubEnv('GIT_TEST_ASSUME_DIFFERENT_OWNER', '1')
