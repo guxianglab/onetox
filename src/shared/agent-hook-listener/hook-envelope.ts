@@ -47,9 +47,15 @@ export function isUserEndedSessionEnd(
   )
 }
 
-function readHookHeader(headers: IncomingHttpHeaders, name: string): string | undefined {
-  const value = headers[name]
-  return Array.isArray(value) ? value[0] : value
+function readHookHeader(headers: IncomingHttpHeaders, ...names: string[]): string | undefined {
+  for (const name of names) {
+    const value = headers[name]
+    const first = Array.isArray(value) ? value[0] : value
+    if (first !== undefined) {
+      return first
+    }
+  }
+  return undefined
 }
 
 function decodeBase64HookHeader(value: string): string | undefined {
@@ -87,7 +93,7 @@ function readPackedHookMetadata(
   headers: IncomingHttpHeaders,
   encoding: 'base64' | undefined
 ): HookMetadata | null {
-  const encoded = readHookHeader(headers, 'x-orca-agent-hook-meta')
+  const encoded = readHookHeader(headers, 'x-onetox-agent-hook-meta', 'x-orca-agent-hook-meta')
   if (encoded === undefined || encoding !== 'base64') {
     return null
   }
@@ -104,10 +110,14 @@ function readPackedHookMetadata(
   return { paneKey, tabId, launchToken, worktreeId, env, version }
 }
 
-/** Rebuilds the canonical envelope for POSIX hooks that carry raw JSON bodies. */
+/** Rebuilds the canonical envelope for POSIX hooks that carry raw JSON bodies. The hook wire
+ *  headers carry either spelling: the OneTox rename renamed them, and installs of earlier builds
+ *  still send the old names. */
 export function mergeAgentHookRequestHeaders(body: unknown, headers: IncomingHttpHeaders): unknown {
   const metadataEncoding =
-    readHookHeader(headers, 'x-orca-agent-hook-meta-encoding')?.trim().toLowerCase() === 'base64'
+    readHookHeader(headers, 'x-onetox-agent-hook-meta-encoding', 'x-orca-agent-hook-meta-encoding')
+      ?.trim()
+      .toLowerCase() === 'base64'
       ? 'base64'
       : undefined
   const metadata = readPackedHookMetadata(headers, metadataEncoding) ?? {
@@ -123,8 +133,8 @@ export function mergeAgentHookRequestHeaders(body: unknown, headers: IncomingHtt
   }
   return {
     ...metadata,
-    agentProcess: readHookHeader(headers, 'x-orca-agent-process'),
-    tmuxPane: readHookHeader(headers, 'x-orca-tmux-pane'),
+    agentProcess: readHookHeader(headers, 'x-onetox-agent-process', 'x-orca-agent-process'),
+    tmuxPane: readHookHeader(headers, 'x-onetox-tmux-pane', 'x-orca-tmux-pane'),
     payload: body
   }
 }
