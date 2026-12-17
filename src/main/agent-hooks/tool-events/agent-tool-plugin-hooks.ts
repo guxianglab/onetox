@@ -3,7 +3,13 @@ import type { AgentHookSource } from '../../../shared/agent-hook-listener/transp
 import { notifyPluginHook, pluginHookWanted } from '../../plugins/hooks/plugin-hook-dispatch'
 import { readAgentToolCall, type AgentToolCallOwner } from './agent-tool-call-reader'
 
-export const AGENT_TOOL_DECISION_HEADER = 'x-orca-hook-decision'
+// The OneTox rename renamed this wire header; installs of earlier builds still send the old
+// spelling, so the gate reads either.
+export const AGENT_TOOL_DECISION_HEADERS: readonly string[] = [
+  'x-onetox-hook-decision',
+  'x-orca-hook-decision'
+]
+export const AGENT_TOOL_DECISION_HEADER = AGENT_TOOL_DECISION_HEADERS[0]
 export const CLAUDE_PRE_TOOL_USE_DECISION = 'claude-pre-tool-use-v1'
 
 export async function answerAgentToolPluginHooks(
