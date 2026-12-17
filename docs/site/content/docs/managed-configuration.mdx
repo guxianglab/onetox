@@ -14,7 +14,7 @@ Unmanaged machines are unaffected and keep OneTox's default local-first behavior
 | **macOS**   | `/Library/Managed Preferences/com.stablyai.orca.plist` (preference domain `com.stablyai.orca`) |
 | **Windows** | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\OneTox`                                         |
 
-The Windows key path keeps its company segment (`StablyAI`) unchanged across the OneTox rename; only the product segment changed. `requireSignIn` and the other policies below are read from this key.
+The Windows key path keeps its company segment (`StablyAI`) unchanged across the OneTox rename; only the product segment changed. `requireSignIn` and the other policies below are read from this key. The previous key spelling `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\Orca` — set before the rename — is still read as a fallback when the new key does not exist; if both are present, the new key wins.
 | **Linux** | `/etc/orca/managed-policy.json` (owned by `root:root`, mode `0644`, no symlinks) |
 
 ## Configuration keys
