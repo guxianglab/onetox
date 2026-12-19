@@ -100,8 +100,10 @@ async function getHookShell(): Promise<string> {
 }
 
 // A UNC drive-mount repo's file opens only through its drive path.
+// onetox.yaml wins when present; orca.yaml is a read-only fallback for existing repos.
 export function orcaYamlPath(repoPath: string): string {
-  return join(repoPath, 'orca.yaml')
+  const onetoxYaml = join(repoPath, 'onetox.yaml')
+  return existsSync(onetoxYaml) ? onetoxYaml : join(repoPath, 'orca.yaml')
 }
 
 export function loadHooks(repoPath: string): OrcaHooks | null {

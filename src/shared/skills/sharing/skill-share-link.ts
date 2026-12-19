@@ -1,6 +1,8 @@
+import { getEnterpriseBrandConfig } from '../../enterprise/enterprise-brand-config'
+
 const SHARE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 
-/** A link's share id: a bare id, `orca://<kind>/share/<id>`, or a share page's https URL. The host
+/** A link's share id: a bare id, `onetox://<kind>/share/<id>`, or a share page's https URL. The host
  *  is not pinned: enterprise deployments may serve share pages from their own mirror. */
 function parseShareId(value: string, kind: 'skills' | 'bots'): string | null {
   const trimmed = value.trim()
@@ -14,7 +16,10 @@ function parseShareId(value: string, kind: 'skills' | 'bots'): string | null {
     return null
   }
   const path = new RegExp(`^/?${kind}/share/([A-Za-z0-9_-]{1,128})/?$`)
-  if (url.protocol === 'orca:') {
+  if (
+    url.protocol === 'orca:' ||
+    url.protocol === `${getEnterpriseBrandConfig().protocolScheme}:`
+  ) {
     return `${url.host}${url.pathname}`.match(path)?.[1] ?? null
   }
   const developmentHost = url.hostname === 'localhost' || url.hostname === '127.0.0.1'
@@ -30,9 +35,16 @@ export const parseBotShareId = (value: string): string | null => parseShareId(va
 
 /** The share id of a launch argument that is a link, never a bare id. */
 function shareIdFromArguments(argv: readonly string[], kind: 'skills' | 'bots'): string | null {
+  const schemePrefix = `${getEnterpriseBrandConfig().protocolScheme}:`
   for (const value of argv) {
     const id = parseShareId(value, kind)
-    if (id && (value.includes(`/${kind}/share/`) || value.startsWith('orca:'))) {
+    const lower = value.toLowerCase()
+    if (
+      id &&
+      (value.includes(`/${kind}/share/`) ||
+        lower.startsWith('orca:') ||
+        lower.startsWith(schemePrefix))
+    ) {
       return id
     }
   }

@@ -110,14 +110,19 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
             {t(
               'auto.components.settings.PrivacyPane.8bfdd23a88',
               'Help us figure out what to build next. OneTox sends anonymous counts of which features you use and where things break.'
-            )}{' '}
-            <button
-              type="button"
-              className="underline underline-offset-2 hover:text-foreground"
-              onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
-            >
-              {t('auto.components.settings.PrivacyPane.77410e0566', 'Privacy policy')}
-            </button>
+            )}
+            {PRIVACY_URL ? (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2 hover:text-foreground"
+                  onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
+                >
+                  {t('auto.components.settings.PrivacyPane.77410e0566', 'Privacy policy')}
+                </button>
+              </>
+            ) : null}
           </p>
         </div>
         <Switch
