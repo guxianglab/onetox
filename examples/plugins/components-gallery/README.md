@@ -7,7 +7,7 @@ plugin `Image`, `KeyValue`, `Callout` and `Skeleton`. It needs Orca 1.4.248 or n
 (`Box` is catalog 4).
 
 ```sh
-orca plugin dev load .   # also writes .orca/types, the typings tsconfig.json extends
+orca plugin dev load .   # also writes .onetox/types, the typings tsconfig.json extends
 orca plugin test .       # runs src/panel.test.tsx in Node with orca/testing
 orca plugin check .      # renders the panel once and reports errors with file:line
 ```

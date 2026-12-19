@@ -9,8 +9,10 @@ export function getStatusPluginFactorySource(options: {
   expectedAgent?: 'opencode' | 'opencode2'
 }): string[] {
   const expectedAgent = options.expectedAgent ?? (options.emitNextEvents ? 'opencode2' : 'opencode')
-  // Both variants share a config directory; duplicate plugin IDs would disable one.
-  const pluginID = expectedAgent === 'opencode2' ? 'orca-opencode2-status' : 'orca-opencode-status'
+  // Both variants share a config directory; duplicate plugin IDs would disable one. The IDs name
+  // OneTox so an original Orca install's plugins in the same directory never collide with ours.
+  const pluginID =
+    expectedAgent === 'opencode2' ? 'onetox-opencode2-status' : 'onetox-opencode-status'
   return [
     ...(options.emitNextEvents ? getOpenCode2EventNormalizationSource() : []),
     '// OpenCode may call the factory without context; destructuring would crash startup.',

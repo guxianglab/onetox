@@ -26,16 +26,22 @@ describe('Project Cloud OIDC contract & snapshot hygiene', () => {
 
     const policy = JSON.parse(
       buildAwsOidcTrustPolicyJson({
+        issuer: 'https://oidc.example.com',
         orgId: 'org_acme',
         projectId: 'proj_123',
         awsAccountId: '123456789012'
       })
     )
     expect(policy.Statement[0].Principal.Federated).toBe(
-      'arn:aws:iam::123456789012:oidc-provider/oidc.orca.dev'
+      'arn:aws:iam::123456789012:oidc-provider/oidc.example.com'
     )
-    expect(policy.Statement[0].Condition.StringLike['oidc.orca.dev:sub']).toBe(
+    expect(policy.Statement[0].Condition.StringLike['oidc.example.com:sub']).toBe(
       'org:org_acme:project:proj_123:principal:*'
+    )
+    // The intranet build ships no upstream public OIDC default: an issuer must be passed explicitly.
+    expect(ORCA_CLOUD_OIDC_ISSUER).toBe('')
+    expect(() => buildAwsOidcTrustPolicyJson({ orgId: 'org_acme', projectId: 'proj_123' })).toThrow(
+      'An OIDC issuer is required to build an AWS OIDC trust policy'
     )
   })
 

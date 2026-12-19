@@ -23,7 +23,7 @@ const AGENTS: [string, string[]][] = [
   ['cursor', ['~/.cursor/hooks.json']],
   ['copilot', ['~/.copilot/hooks/orca.json']],
   ['grok', ['~/.grok/hooks/orca-status.json']],
-  ['opencode', ['~/.config/opencode/plugins/orca-opencode-status.js']],
+  ['opencode', ['~/.config/opencode/plugins/onetox-opencode-status.js']],
   [
     'pi',
     [
@@ -77,7 +77,7 @@ function makePlan(
       detail: null
     },
     hookScripts: {
-      location: '~/.orca/agent-hooks',
+      location: '~/.onetox/agent-hooks',
       state: state('scripts'),
       detail: state('scripts') === 'kept-shared' ? 'Still used by codex.' : null
     },

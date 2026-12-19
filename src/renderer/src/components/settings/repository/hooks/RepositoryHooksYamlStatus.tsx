@@ -33,7 +33,7 @@ function getYamlStateCopy(
       return {
         heading: t(
           'auto.components.settings.RepositoryHooksSection.623e0c9f31',
-          '`orca.yaml` could not be parsed'
+          '`onetox.yaml` could not be parsed'
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.aba825233f',
@@ -44,7 +44,7 @@ function getYamlStateCopy(
       return {
         heading: t(
           'auto.components.settings.RepositoryHooksSection.623e0c9f31',
-          '`orca.yaml` could not be parsed'
+          '`onetox.yaml` could not be parsed'
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.0cc712b823',

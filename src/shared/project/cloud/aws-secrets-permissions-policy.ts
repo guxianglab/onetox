@@ -69,13 +69,16 @@ export function buildAwsOidcCliSetupScript(args: {
   awsAccountId?: string
   orgId?: string
   roleName?: string
+  issuer?: string
   includeKmsDecrypt?: boolean
 }): string {
   const roleName = args.roleName?.trim() || 'orca-secrets-reader'
+  const issuer = args.issuer ?? ORCA_CLOUD_OIDC_ISSUER
   const trustPolicy = buildAwsOidcTrustPolicyJson({
     projectId: args.projectId,
     awsAccountId: args.awsAccountId,
-    orgId: args.orgId
+    orgId: args.orgId,
+    issuer
   })
   const permissionsPolicy = buildAwsSecretsPermissionsPolicyJson({
     region: args.region,
@@ -86,7 +89,7 @@ export function buildAwsOidcCliSetupScript(args: {
   return [
     `# 1. Ensure OneTox OIDC identity provider exists (safe to re-run)`,
     `aws iam create-open-id-connect-provider \\`,
-    `  --url "${ORCA_CLOUD_OIDC_ISSUER}" \\`,
+    `  --url "${issuer}" \\`,
     `  --client-id-list "${ORCA_CLOUD_OIDC_AUDIENCE}" 2>/dev/null || true`,
     ``,
     `# 2. Create least-privilege IAM role scoped to this OneTox project`,

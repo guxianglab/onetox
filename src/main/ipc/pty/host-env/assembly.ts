@@ -46,15 +46,26 @@ export function buildPtyHostEnv(
 
   // An inherited managed-CLI path belongs to another launch.
   delete baseEnv.ORCA_WSL_CLI_DIR
-  if (!opts.isPackaged) {
-    baseEnv.ORCA_USER_DATA_PATH ??= opts.userDataPath
+  if (process.platform === 'win32') {
+    for (const key of Object.keys(baseEnv)) {
+      const normalized = key.toLowerCase()
+      if (normalized === 'orca_user_data_path' || normalized === 'orca_cli_command') {
+        delete baseEnv[key]
+      }
+    }
+  } else {
+    delete baseEnv.ORCA_CLI_COMMAND
   }
-  delete baseEnv.ORCA_CLI_COMMAND
+  // Always pin child terminals to this OneTox instance's userData and CLI launcher.
+  baseEnv.ORCA_USER_DATA_PATH = opts.userDataPath
   const cliLauncher = prependOrcaCliDirToChildPath(baseEnv, {
     isPackaged: opts.isPackaged,
     userDataPath: opts.userDataPath,
     resourcesPath: opts.resourcesPath
   })
+  if (cliLauncher) {
+    baseEnv.ORCA_CLI_COMMAND = cliLauncher
+  }
   appendManagedAgentDirsToChildPath(baseEnv)
 
   if (

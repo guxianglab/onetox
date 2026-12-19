@@ -15,9 +15,14 @@ import {
 import { resolveGenerationStableLauncherPath } from '../appimage/appimage-generation-stable-launcher'
 import {
   getBundledLauncherPath,
-  LINUX_CLI_COMMAND_NAME
+  LINUX_CLI_COMMAND_NAME,
+  WINDOWS_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
-import { DEFAULT_MAC_COMMAND_PATH, DEV_COMMAND_NAME } from './cli-install-constants'
+import {
+  DEFAULT_MAC_COMMAND_PATH,
+  DEV_COMMAND_NAME,
+  WINDOWS_DEV_COMMAND_NAME
+} from './cli-install-constants'
 import { ensureDevLauncher } from '../launchers/cli-dev-launcher'
 import type { CliInstallerOptions, InstallSpec } from './cli-installer-contracts'
 import {
@@ -68,9 +73,15 @@ export abstract class CliInstallLocation {
   protected get commandName(): string {
     if (!this.isPackaged && !this.commandPathOverride) {
       // Why: development builds must not claim the production shell command.
-      return DEV_COMMAND_NAME
+      return this.platform === 'win32' ? WINDOWS_DEV_COMMAND_NAME : DEV_COMMAND_NAME
     }
-    return this.platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'
+    if (this.platform === 'linux') {
+      return LINUX_CLI_COMMAND_NAME
+    }
+    if (this.platform === 'win32') {
+      return WINDOWS_CLI_COMMAND_NAME
+    }
+    return 'orca'
   }
 
   constructor(options: CliInstallerOptions = {}) {
@@ -228,7 +239,7 @@ export abstract class CliInstallLocation {
           'Programs',
           'OneTox Dev',
           'bin',
-          `${DEV_COMMAND_NAME}.cmd`
+          `${WINDOWS_DEV_COMMAND_NAME}.cmd`
         )
       }
     }

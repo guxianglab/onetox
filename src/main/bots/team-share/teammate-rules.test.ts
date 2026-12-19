@@ -233,90 +233,96 @@ describe('a teammate’s own Home tab list (rule 4)', () => {
     }
   })
 
-  it('names the person of every Home tab write from the caller’s scope or the chat’s stamp', () => {
-    const src = join(import.meta.dirname, '../..')
-    // The census runs while sibling workers load the disk, so its scope and timing are fixed here:
-    // the enumeration is sorted (readdir's order is the disk's), each file's text is scanned and
-    // released one file at a time instead of holding the whole tree, and a file that left the tree
-    // between the enumeration and its read was never a census result.
-    const paths = readdirSync(src, { recursive: true, encoding: 'utf8' })
-      .filter(
-        (file) => file.endsWith('.ts') && !/\.test\.|fixture|test-support|test-harness/.test(file)
-      )
-      .sort()
-    // The Home tab write API: each takes the person (`person` or `people`) as a required field.
-    const writes =
-      /\b(publishStructuredAgentSessionTab|activateMobileSessionTab|closeMobileSessionTab|refuseUnattributedMobileSessionTabClose|closeChatTabs|commitStructuredAgentSessionCreate|createStructuredAgentSessionForWorktree|createStructuredWorkerSession(ForWorktree)?|createMobileSessionTerminal|openPersonFile)\(/g
-    // Sources: the caller's scope at a handler, a chat's stamp, the host's own state, the list a
-    // session-tab call names (`resolveSessionTabTarget`, which reads one of those), the teammate the
-    // list resolved from the caller's scope at admission names (`listHolder`, `browserTabListOf`);
-    // or the field of a function that took one of those (its own callers are in this census too).
-    // A create names its person from its creator before the chat exists (whom a bot chat acts for,
-    // a worker's Run), never the new chat's own stamp, and no one when the creator cannot say.
-    const source =
-      /^(callerTabPerson\(\w+\.callerScope\)|tabTarget\.person|callerTabPerson\(callerScope\)|(\w+\.)?runtime\.chatTab(Person|People)\(|HOST_STATE_PERSON|'no-one'|workerTabPerson\(|person === 'no-one' \? runtime\.chatTabPeople\(sessionId\) : \[person$|chatPerson$|input\.background \? 'no-one' : actsForTabPerson\(|(prepared\.)?tab\.person|args\.person|input\.person|options\.person|opts\.person|caller\.person|listHolder)/
-    const calls: { at: string; named: string }[] = []
-    const tabTargetViolations: string[] = []
-    const ambientFiles: string[] = []
-    const ambient =
-      /getActiveTeammate|runWithActiveTeammate|TeammateHostTabWriteError|admitWritesBy/
-    for (const entry of paths) {
-      const file = entry.replaceAll('\\', '/')
-      let text: string
-      try {
-        text = readFileSync(join(src, entry), 'utf8')
-      } catch {
-        continue
+  it(
+    'names the person of every Home tab write from the caller’s scope or the chat’s stamp',
+    // Whole-src census is disk-bound under concurrent vitest workers and CI runners; the 30s default times out under load.
+    { timeout: 180_000 },
+    () => {
+      const src = join(import.meta.dirname, '../..')
+      // The census runs while sibling workers load the disk, so its scope and timing are fixed here:
+      // the enumeration is sorted (readdir's order is the disk's), each file's text is scanned and
+      // released one file at a time instead of holding the whole tree, and a file that left the tree
+      // between the enumeration and its read was never a census result.
+      const paths = readdirSync(src, { recursive: true, encoding: 'utf8' })
+        .filter(
+          (file) => file.endsWith('.ts') && !/\.test\.|fixture|test-support|test-harness/.test(file)
+        )
+        .sort()
+      // The Home tab write API: each takes the person (`person` or `people`) as a required field.
+      const writes =
+        /\b(publishStructuredAgentSessionTab|activateMobileSessionTab|closeMobileSessionTab|refuseUnattributedMobileSessionTabClose|closeChatTabs|commitStructuredAgentSessionCreate|createStructuredAgentSessionForWorktree|createStructuredWorkerSession(ForWorktree)?|createMobileSessionTerminal|openPersonFile)\(/g
+      // Sources: the caller's scope at a handler, a chat's stamp, the host's own state, the list a
+      // session-tab call names (`resolveSessionTabTarget`, which reads one of those), the teammate the
+      // list resolved from the caller's scope at admission names (`listHolder`, `browserTabListOf`);
+      // or the field of a function that took one of those (its own callers are in this census too).
+      // A create names its person from its creator before the chat exists (whom a bot chat acts for,
+      // a worker's Run), never the new chat's own stamp, and no one when the creator cannot say.
+      const source =
+        /^(callerTabPerson\(\w+\.callerScope\)|tabTarget\.person|callerTabPerson\(callerScope\)|(\w+\.)?runtime\.chatTab(Person|People)\(|HOST_STATE_PERSON|'no-one'|workerTabPerson\(|person === 'no-one' \? runtime\.chatTabPeople\(sessionId\) : \[person$|chatPerson$|input\.background \? 'no-one' : actsForTabPerson\(|(prepared\.)?tab\.person|args\.person|input\.person|options\.person|opts\.person|caller\.person|listHolder)/
+      const calls: { at: string; named: string }[] = []
+      const tabTargetViolations: string[] = []
+      const ambientFiles: string[] = []
+      const ambient =
+        /getActiveTeammate|runWithActiveTeammate|TeammateHostTabWriteError|admitWritesBy/
+      for (const entry of paths) {
+        const file = entry.replaceAll('\\', '/')
+        let text: string
+        try {
+          text = readFileSync(join(src, entry), 'utf8')
+        } catch {
+          continue
+        }
+        calls.push(
+          ...[...text.matchAll(writes)].flatMap((match) => {
+            const at = match.index + match[0].length
+            // A declaration (`name(` after `async`, a method head) names no person; an override's
+            // forward to `super` passes on its own caller's, and those callers are in this census.
+            const head = text.slice(text.lastIndexOf('\n', match.index) + 1, match.index)
+            if (
+              /^\s*(async |protected |private |public |abstract |override )*$/.test(head) ||
+              /function\s+$/.test(head) ||
+              /\bsuper\.$/.test(head)
+            ) {
+              return []
+            }
+            let depth = 1
+            let end = at
+            while (depth > 0 && end < text.length) {
+              depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0
+              end += 1
+            }
+            const call = text.slice(at, end)
+            const named =
+              /\b(?:person|people):\s+\[?([^,\n}\]]+)/.exec(call)?.[1]?.trim() ?? '(none)'
+            return [{ at: `${file} ${match[1]}`, named }]
+          })
+        )
+        if (
+          text.includes('tabTarget.person') &&
+          !text.includes('const tabTarget = await resolveSessionTabTarget(')
+        ) {
+          tabTargetViolations.push(file)
+        }
+        if (ambient.test(text)) {
+          ambientFiles.push(file)
+        }
       }
-      calls.push(
-        ...[...text.matchAll(writes)].flatMap((match) => {
-          const at = match.index + match[0].length
-          // A declaration (`name(` after `async`, a method head) names no person; an override's
-          // forward to `super` passes on its own caller's, and those callers are in this census.
-          const head = text.slice(text.lastIndexOf('\n', match.index) + 1, match.index)
-          if (
-            /^\s*(async |protected |private |public |abstract |override )*$/.test(head) ||
-            /function\s+$/.test(head) ||
-            /\bsuper\.$/.test(head)
-          ) {
-            return []
-          }
-          let depth = 1
-          let end = at
-          while (depth > 0 && end < text.length) {
-            depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0
-            end += 1
-          }
-          const call = text.slice(at, end)
-          const named = /\b(?:person|people):\s+\[?([^,\n}\]]+)/.exec(call)?.[1]?.trim() ?? '(none)'
-          return [{ at: `${file} ${match[1]}`, named }]
-        })
-      )
-      if (
-        text.includes('tabTarget.person') &&
-        !text.includes('const tabTarget = await resolveSessionTabTarget(')
-      ) {
-        tabTargetViolations.push(file)
-      }
-      if (ambient.test(text)) {
-        ambientFiles.push(file)
-      }
+      expect(calls.length).toBeGreaterThan(10)
+      expect(calls.filter((call) => !source.test(call.named))).toEqual([])
+      // A `tabTarget` is only ever the one shared resolver's.
+      expect(tabTargetViolations).toEqual([])
+      // The host's own state names only the host's terminals' tabs.
+      expect(
+        calls.filter(
+          (call) =>
+            call.named === 'HOST_STATE_PERSON' &&
+            !call.at.includes('session-tabs/terminal-retirement/')
+        )
+      ).toEqual([])
+      // No ambient person: no async-context scope, and no write point that throws on one.
+      expect(ambientFiles).toEqual([])
     }
-    expect(calls.length).toBeGreaterThan(10)
-    expect(calls.filter((call) => !source.test(call.named))).toEqual([])
-    // A `tabTarget` is only ever the one shared resolver's.
-    expect(tabTargetViolations).toEqual([])
-    // The host's own state names only the host's terminals' tabs.
-    expect(
-      calls.filter(
-        (call) =>
-          call.named === 'HOST_STATE_PERSON' &&
-          !call.at.includes('session-tabs/terminal-retirement/')
-      )
-    ).toEqual([])
-    // No ambient person: no async-context scope, and no write point that throws on one.
-    expect(ambientFiles).toEqual([])
-  })
+  )
 })
 
 describe('a teammate’s browser methods', () => {

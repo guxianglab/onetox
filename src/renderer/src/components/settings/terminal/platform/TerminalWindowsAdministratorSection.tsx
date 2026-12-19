@@ -20,6 +20,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
+const WINDOWS_ADMINISTRATOR_GUIDE_URL = ''
+
 export function TerminalWindowsAdministratorSection(): React.JSX.Element {
   const t = useTranslate()
   const [administrator, setAdministrator] = useState<boolean | null | undefined>()
@@ -199,19 +201,19 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
                 >
                   {t('settings.terminal.windows.manualAdministratorSteps', 'Manual steps')}
                 </Button>
-              ) : (
+              ) : WINDOWS_ADMINISTRATOR_GUIDE_URL ? (
                 <Button
                   variant="link-muted"
                   size="inline"
                   onClick={(event) =>
-                    openAppHttpLink('https://orca.dev/docs/terminal#windows-administrator-mode', {
+                    openAppHttpLink(WINDOWS_ADMINISTRATOR_GUIDE_URL, {
                       event
                     })
                   }
                 >
                   {t('settings.terminal.windows.administratorDocumentation', 'Read the guide')}
                 </Button>
-              )
+              ) : null
             }
           >
             <DialogCancel>

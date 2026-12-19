@@ -1,4 +1,5 @@
-export const ORCA_CLOUD_OIDC_ISSUER = 'https://oidc.orca.dev'
+// No upstream public OIDC default: enterprise deployments pass their own issuer explicitly.
+export const ORCA_CLOUD_OIDC_ISSUER = ''
 export const ORCA_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
 export const ORCA_CLOUD_OIDC_TTL_SECONDS = 300
 
@@ -59,6 +60,9 @@ export function buildAwsOidcTrustPolicyJson(args: {
   audience?: string
 }): string {
   const issuer = args.issuer ?? ORCA_CLOUD_OIDC_ISSUER
+  if (!issuer.trim()) {
+    throw new Error('An OIDC issuer is required to build an AWS OIDC trust policy')
+  }
   const issuerHost = issuer.replace(/^https?:\/\//, '').replace(/\/+$/, '')
   const audience = args.audience ?? ORCA_CLOUD_OIDC_AUDIENCE
   const accountId = args.awsAccountId?.trim() || '<YOUR_AWS_ACCOUNT_ID>'

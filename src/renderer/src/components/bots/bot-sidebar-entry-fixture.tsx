@@ -125,7 +125,7 @@ export function fixtureFor(
           id: BOT.folderWorkspaceId,
           projectGroupId: 'bots',
           name: BOT.name,
-          folderPath: '/home/me/.orca/bots/builder'
+          folderPath: '/home/me/.onetox/bots/builder'
         })
       ],
       worktreesByRepo: { 'repo-1': worktrees },

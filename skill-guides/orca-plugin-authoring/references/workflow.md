@@ -6,7 +6,7 @@ resolved; pass `--json` and branch on `error.code`.
 ## dev watch
 
 `ORCA plugin dev watch <dir> [--check] [--shot <out-dir> [--shot-panel <id>]] [--approve <fp>] --json`
-loads the folder (refreshing `.orca/types`) and prints one JSON object per line:
+loads the folder (refreshing `.onetox/types`) and prints one JSON object per line:
 
 - `loaded`, `unloaded`, `disconnected`, `warning`.
 - `log`: what panels, editors and the worker print. Console errors and uncaught exceptions read
@@ -38,7 +38,7 @@ re-checks changed commands and shortcuts), `ORCA plugin dev unload <dir>`.
 - `ORCA plugin shot <plugin-key> [--panel <id>] [--theme light|dark] [--width <px>] [--out <png>] --json`
   waits for the panel's current code to draw and, for a components panel, for its host calls
   (`plugin.request` included) to answer and redraw (at most 3s more), then writes a PNG cropped to
-  it (default `.orca/shots/<plugin-key>-<panel>.png` in the plugin folder when run inside one, else
+  it (default `.onetox/shots/<plugin-key>-<panel>.png` in the plugin folder when run inside one, else
   in `<cwd>`) and returns `{ path, width, height, theme, themeApplied, themeReason?, settled,
   errors, pendingRequests?, actions?, restored? }`. `pendingRequests` above 0 means a worker had
   not answered, so the PNG may show the loading state. Check a narrow `--width` and both themes. `--theme` applies only while OneTox's
@@ -68,7 +68,7 @@ re-checks changed commands and shortcuts), `ORCA plugin dev unload <dir>`.
   `errors` has what the render reported; an unknown name fails and lists the scenarios. Limits:
   a still frame (host-owned control values start from the tree's props), images show their
   placeholder, no `--act`, local only (no `--environment`), and OneTox's window must be hidden
-  or minimized. Default file `.orca/shots/<plugin-key>-<panel>.<scenario>.png`.
+  or minimized. Default file `.onetox/shots/<plugin-key>-<panel>.<scenario>.png`.
 - `ORCA plugin open <plugin-key> [--panel <id> | --editor <file>]` shows the panel in the right
   sidebar, or a file in the plugin's custom editor. Neither raises the window. `--editor` opens the
   file in the workspace that holds it (its real path counts: `/tmp` is `/private/tmp`), or else
@@ -89,11 +89,11 @@ acts on the file itself and keeps its tab open), and a shot without acts closes 
 opened. Edits only mark the tab dirty, as typing does: to write them to disk, end an `--in-place`
 `--act` with `{"key":"s","modifiers":["meta"]}` (`"control"` on Linux and Windows). Before each `key` OneTox focuses the editor's guest, so a canvas keeps getting keys. It exits 1 and lists `errors` when the editor threw, was blocked by its
 content policy, or never asked for its document within 5s; the PNG is written anyway. The theme
-and size are put back. Default file `.orca/shots/<plugin-key>-<editor>.png`.
+and size are put back. Default file `.onetox/shots/<plugin-key>-<editor>.png`.
 
 `ORCA plugin shot <dir> --status-bar [--theme light|dark]` captures OneTox's status bar, where your
 status bar items draw, and `--window` the whole window, both from the hidden window. Default files
-`.orca/shots/<plugin-key>-status-bar.png` and `-window.png`.
+`.onetox/shots/<plugin-key>-status-bar.png` and `-window.png`.
 
 - Both need the desktop app with a workspace. With none showing, a shot selects one of this
   machine's workspaces in the hidden window. A shot never changes the view: it fails with
@@ -121,7 +121,7 @@ with `main`; the worker starts if needed) and prints `{ pluginKey, name, result 
 Both run the plugin's code on this machine, outside OneTox's sandbox: only on code you trust.
 
 - `ORCA plugin test [dir] --json` runs every `*.test.ts(x)` (also `.mts`, `.js(x)`, `.mjs`),
-  skipping `node_modules`, `.orca`, `dist` and dot-folders, with `node:test` or the plugin's own
+  skipping `node_modules`, `.onetox`, `dist` and dot-folders, with `node:test` or the plugin's own
   vitest. Stdout is `{ ok, result: { runner, code, node: 'system' | 'orca', files } }`; the exit
   code is the runner's (`plugin_tests_failed`).
 - `ORCA plugin check [dir] --json` validates, then renders each components panel once against a

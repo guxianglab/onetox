@@ -174,14 +174,14 @@ describe('main', () => {
   }
 
   it('fails a required check, lists the offenders and says how to allow a vendor', () => {
-    const root = makePayload(['OneTox.exe', 'resources/bin/orca.exe'])
+    const root = makePayload(['OneTox.exe', 'resources/bin/onetox.exe'])
     const summary = join(root, 'summary.json')
     const result = run([root, '--summary', summary], (path) =>
       path === 'OneTox.exe' ? SIGNPATH : null
     )
     expect(result.code).toBe(1)
     expect(result.output).toContain('1 of 2 Windows binaries lack a trusted signature')
-    expect(result.output).toContain('resources/bin/orca.exe')
+    expect(result.output).toContain('resources/bin/onetox.exe')
     expect(result.output).toContain("add the signer's CN and O to VENDOR_IDENTITIES")
     expect(JSON.parse(readFileSync(summary, 'utf8'))).toEqual({ checked: 2, offenders: 1 })
   })

@@ -83,11 +83,11 @@ describe('managed-policy-paths', () => {
 
   it('orders machine-level macOS managed prefs first and rejects path-traversal usernames', () => {
     expect(getMacOsManagedPreferencesPaths('alice')).toEqual([
-      '/Library/Managed Preferences/com.stablyai.orca.plist',
-      '/Library/Managed Preferences/alice/com.stablyai.orca.plist'
+      '/Library/Managed Preferences/com.guxianglab.onetox.plist',
+      '/Library/Managed Preferences/alice/com.guxianglab.onetox.plist'
     ])
     expect(getMacOsManagedPreferencesPaths('../root')).toEqual([
-      '/Library/Managed Preferences/com.stablyai.orca.plist'
+      '/Library/Managed Preferences/com.guxianglab.onetox.plist'
     ])
   })
 })
@@ -152,7 +152,7 @@ describe('readWindowsManagedPolicy restricted child key and empty row handling',
   const ok = (stdout: string): WindowsRegQueryResult => ({ code: 0, stdout, timedOut: false })
   const fail = (): WindowsRegQueryResult => ({ code: 1, stdout: '', timedOut: false })
 
-  it('returns none when HKLM\\SOFTWARE\\Policies has no StablyAI subkey', async () => {
+  it('returns none when HKLM\\SOFTWARE\\Policies has no GuxiangLab subkey', async () => {
     const result = await readWindowsManagedPolicy(undefined, async (key) =>
       key === 'HKLM\\SOFTWARE\\Policies'
         ? ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\r\n')
@@ -161,106 +161,106 @@ describe('readWindowsManagedPolicy restricted child key and empty row handling',
     expect(result).toEqual({ status: 'none' })
   })
 
-  it('fails closed when StablyAI\\OneTox subkey exists but querying it fails (restricted ACL)', async () => {
+  it('fails closed when GuxiangLab\\OneTox subkey exists but querying it fails (restricted ACL)', async () => {
     const result = await readWindowsManagedPolicy(undefined, async (key) => {
       if (key === 'HKLM\\SOFTWARE\\Policies') {
-        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n')
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\r\n')
       }
-      if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
-        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\OneTox\r\n')
+      if (key === 'HKLM\\SOFTWARE\\Policies\\GuxiangLab') {
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\\OneTox\r\n')
       }
       return fail()
     })
     expect(result.status).toBe('invalid')
   })
 
-  it('fails closed when StablyAI\\OneTox key exists with no values', async () => {
+  it('fails closed when GuxiangLab\\OneTox key exists with no values', async () => {
     const result = await readWindowsManagedPolicy(undefined, async () =>
-      ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\OneTox\r\n')
+      ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\\OneTox\r\n')
     )
     expect(result.status).toBe('invalid')
   })
 })
 
-describe('readWindowsManagedPolicy legacy key fallback after the rename', () => {
+describe('readWindowsManagedPolicy ignores upstream StablyAI keys after the namespace move', () => {
   const ok = (stdout: string): WindowsRegQueryResult => ({ code: 0, stdout, timedOut: false })
   const fail = (): WindowsRegQueryResult => ({ code: 1, stdout: '', timedOut: false })
-  const policiesRootListing = () => ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n')
-  const vendorListing = (subkey: string) =>
-    ok(`HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\${subkey}\r\n`)
-  const valuesOn = (subkey: string) =>
+  const valuesOn = (vendor: string, subkey: string) =>
     ok(
-      `HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\${subkey}\r\n    RequireSignIn    REG_DWORD    0x1\r\n`
+      `HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\${vendor}\\${subkey}\r\n    RequireSignIn    REG_DWORD    0x1\r\n`
     )
   const activeRequireSignIn = {
     status: 'active',
     policy: { requireSignIn: true, offlineGraceHours: 72, source: 'windows-registry' }
   }
 
-  it('reads the legacy Orca key when the renamed OneTox key is absent', async () => {
+  it('reads the GuxiangLab\\OneTox key when it answers', async () => {
+    const result = await readWindowsManagedPolicy(undefined, async (key) =>
+      key === 'HKLM\\SOFTWARE\\Policies\\GuxiangLab\\OneTox'
+        ? valuesOn('GuxiangLab', 'OneTox')
+        : fail()
+    )
+    expect(result).toEqual(activeRequireSignIn)
+  })
+
+  it('never adopts an upstream StablyAI policy, even when it carries values', async () => {
+    // An upstream Orca install's Policies\\StablyAI tree must never be queried or enforced here.
     const result = await readWindowsManagedPolicy(undefined, async (key) => {
       if (key === 'HKLM\\SOFTWARE\\Policies') {
-        return policiesRootListing()
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n')
       }
       if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
-        return vendorListing('Orca')
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n')
       }
       if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca') {
-        return valuesOn('Orca')
-      }
-      return fail()
-    })
-    expect(result).toEqual(activeRequireSignIn)
-  })
-
-  it('prefers the renamed OneTox key when it answers', async () => {
-    const result = await readWindowsManagedPolicy(undefined, async (key) =>
-      key === 'HKLM\\SOFTWARE\\Policies\\StablyAI\\OneTox' ? valuesOn('OneTox') : fail()
-    )
-    expect(result).toEqual(activeRequireSignIn)
-  })
-
-  it('falls back to the legacy key through the native registry when reg.exe cannot spawn', async () => {
-    const result = await readWindowsManagedPolicy(
-      undefined,
-      async () => {
-        throw new Error('spawn blocked')
-      },
-      (path) => {
-        if (path === 'SOFTWARE\\Policies\\StablyAI\\Orca') {
-          return { RequireSignIn: { name: 'RequireSignIn', type: 4, value: 1 } }
-        }
-        return null
-      }
-    )
-    expect(result).toEqual(activeRequireSignIn)
-  })
-
-  it('returns none when the vendor key lists neither product subkey', async () => {
-    const result = await readWindowsManagedPolicy(undefined, async (key) => {
-      if (key === 'HKLM\\SOFTWARE\\Policies') {
-        return policiesRootListing()
-      }
-      if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
-        return vendorListing('Other')
+        return valuesOn('StablyAI', 'Orca')
       }
       return fail()
     })
     expect(result).toEqual({ status: 'none' })
   })
 
-  it('fails closed when only the legacy key exists but is unreadable (restricted ACL)', async () => {
+  it('returns none when the vendor key lists neither product subkey', async () => {
     const result = await readWindowsManagedPolicy(undefined, async (key) => {
       if (key === 'HKLM\\SOFTWARE\\Policies') {
-        return policiesRootListing()
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\r\n')
       }
-      if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
-        return vendorListing('Orca')
+      if (key === 'HKLM\\SOFTWARE\\Policies\\GuxiangLab') {
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\\Other\r\n')
+      }
+      return fail()
+    })
+    expect(result).toEqual({ status: 'none' })
+  })
+
+  it('fails closed when GuxiangLab\\OneTox exists but is unreadable (restricted ACL)', async () => {
+    const result = await readWindowsManagedPolicy(undefined, async (key) => {
+      if (key === 'HKLM\\SOFTWARE\\Policies') {
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\r\n')
+      }
+      if (key === 'HKLM\\SOFTWARE\\Policies\\GuxiangLab') {
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\\OneTox\r\n')
       }
       return fail()
     })
     expect(result.status).toBe('invalid')
-    expect(result.status === 'invalid' && result.error).toContain('Orca')
+    expect(result.status === 'invalid' && result.error).toContain('OneTox')
+  })
+
+  it('falls back to the native registry when reg.exe cannot spawn', async () => {
+    const result = await readWindowsManagedPolicy(
+      undefined,
+      async () => {
+        throw new Error('spawn blocked')
+      },
+      (path) => {
+        if (path === 'SOFTWARE\\Policies\\GuxiangLab\\OneTox') {
+          return { RequireSignIn: { name: 'RequireSignIn', type: 4, value: 1 } }
+        }
+        return null
+      }
+    )
+    expect(result).toEqual(activeRequireSignIn)
   })
 })
 
@@ -290,7 +290,7 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
 
   it('still enforces a present policy through the native registry when reg.exe times out', async () => {
     const result = await readWindowsManagedPolicy(undefined, regExeSlow, (path) => {
-      expect(path).toBe('SOFTWARE\\Policies\\StablyAI\\OneTox')
+      expect(path).toBe('SOFTWARE\\Policies\\GuxiangLab\\OneTox')
       return {
         RequireSignIn: { name: 'RequireSignIn', type: 4, value: 1 },
         AllowedOrgIds: { name: 'AllowedOrgIds', type: 7, value: ['org_acme'] },
@@ -342,14 +342,14 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
         if (key === 'HKLM\\SOFTWARE\\Policies') {
           return {
             code: 0,
-            stdout: 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n',
+            stdout: 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\r\n',
             timedOut: false
           }
         }
-        if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
+        if (key === 'HKLM\\SOFTWARE\\Policies\\GuxiangLab') {
           return {
             code: 0,
-            stdout: 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Other\r\n',
+            stdout: 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\\Other\r\n',
             timedOut: false,
             outputTruncated: true
           }
@@ -365,7 +365,7 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
       async () => ({
         code: 0,
         stdout:
-          'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\OneTox\r\n    RequireSignIn    REG_DWORD    0x1\r\n',
+          'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\GuxiangLab\\OneTox\r\n    RequireSignIn    REG_DWORD    0x1\r\n',
         timedOut: false,
         outputTruncated: true
       }),

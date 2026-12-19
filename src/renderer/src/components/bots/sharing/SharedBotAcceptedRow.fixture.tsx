@@ -98,7 +98,7 @@ const STORE = {
       id: owner.folderWorkspaceId,
       projectGroupId: 'bots',
       name: owner.name,
-      folderPath: `/home/me/.orca/bots/${owner.folder}`
+      folderPath: `/home/me/.onetox/bots/${owner.folder}`
     })
   )
 }

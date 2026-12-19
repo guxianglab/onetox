@@ -90,7 +90,7 @@ export function OrcaYamlApprovalRow({
 
   const title = t(
     'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
-    'orca.yaml scripts'
+    'onetox.yaml scripts'
   )
   const description = t(
     'components.settings.RepositoryHooksSection.orcaYamlApprovalDescription',
@@ -151,7 +151,7 @@ export function OrcaYamlApprovalRow({
             onClick={() => clearOrcaHookTrustForRepo(repoId)}
             aria-label={t(
               'components.settings.RepositoryHooksSection.revokeOrcaYamlApprovalAria',
-              'Revoke approval of orca.yaml scripts'
+              'Revoke approval of onetox.yaml scripts'
             )}
           >
             {t('components.settings.RepositoryHooksSection.revokeOrcaYamlApproval', 'Revoke')}
@@ -165,7 +165,7 @@ export function OrcaYamlApprovalRow({
             onClick={handleApprove}
             aria-label={t(
               'components.settings.RepositoryHooksSection.approveOrcaYamlAria',
-              'Approve orca.yaml scripts'
+              'Approve onetox.yaml scripts'
             )}
           >
             {t('components.settings.RepositoryHooksSection.approveOrcaYaml', 'Approve')}

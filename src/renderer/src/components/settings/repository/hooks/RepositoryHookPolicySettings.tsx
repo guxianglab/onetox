@@ -206,7 +206,7 @@ export function RepositoryHookCommandSourceSetting({
       title: t('auto.components.settings.RepositoryHooksSection.c9bc1bfd8f', 'Advanced'),
       description: t(
         'auto.components.settings.RepositoryHooksSection.610d90fdbd',
-        'Command source and orca.yaml details.'
+        'Command source and onetox.yaml details.'
       ),
       keywords: [
         t('auto.components.settings.RepositoryHooksSection.c5a55a2d2e', 'advanced'),
