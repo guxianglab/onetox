@@ -235,6 +235,7 @@ describe('a teammate’s own Home tab list (rule 4)', () => {
 
   it(
     'names the person of every Home tab write from the caller’s scope or the chat’s stamp',
+    // Whole-src census is disk-bound under concurrent vitest workers and CI runners; the 30s default times out under load.
     { timeout: 180_000 },
     () => {
       const src = join(import.meta.dirname, '../..')
@@ -242,8 +243,6 @@ describe('a teammate’s own Home tab list (rule 4)', () => {
       // the enumeration is sorted (readdir's order is the disk's), each file's text is scanned and
       // released one file at a time instead of holding the whole tree, and a file that left the tree
       // between the enumeration and its read was never a census result.
-      // Explicit 180s timeout: this is a true whole-src census (disk-bound under concurrent
-      // vitest workers and CI runners), so the budget is per-case rather than the 30s default.
       const paths = readdirSync(src, { recursive: true, encoding: 'utf8' })
         .filter(
           (file) => file.endsWith('.ts') && !/\.test\.|fixture|test-support|test-harness/.test(file)

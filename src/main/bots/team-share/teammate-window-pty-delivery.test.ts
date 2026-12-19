@@ -101,11 +101,9 @@ it("knows a teammate's terminal by its record, whatever its id names", async () 
 
 it(
   'puts every raw terminal channel main sends the window behind the guard',
+  // Whole-src census is disk-bound under concurrent vitest workers and CI runners; the 30s default times out under load.
   { timeout: 120_000 },
   () => {
-    // Explicit 120s timeout: this is a true whole-src census (readdir+read of every src/main file,
-    // disk-bound under concurrent vitest workers and CI runners), so the budget is per-case
-    // rather than the 30s default.
     // The one channel that names no terminal: a delivery resync of the whole stream.
     const HOST_WIDE = new Set(['pty:requestDeliveryResync'])
     // Sent only for what one gated entry let through: accepted output, and an exit it delivers.
