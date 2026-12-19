@@ -21,7 +21,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const cliLauncherName = getWindowsCliLauncherName()
   const output = readArg('--output') ?? join(crateRoot, '.build', `${cliLauncherName}.exe`)
   for (const binName of [cliLauncherName, 'orca-administrator-restart']) {
-    const outputPath = binName === cliLauncherName ? output : join(dirname(output), `${binName}.exe`)
+    const outputPath =
+      binName === cliLauncherName ? output : join(dirname(output), `${binName}.exe`)
     compileWindowsRustExecutable({
       repoRoot,
       crateRoot,
