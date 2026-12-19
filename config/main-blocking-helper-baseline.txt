@@ -256,6 +256,7 @@
 6 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-process-supervisor.ts
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-disposal.ts
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
+1 src/main/ipc/hooks/register-worktree-hook-check-handler.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
 2 src/main/ipc/hooks/register-worktree-hook-file-handlers.ts
 7 src/main/ipc/notebook.ts
 3 src/main/ipc/plugins/plugin-management-ipc.ts # moved from plugins.ts for lazy IPC loading
@@ -300,13 +301,14 @@
 3 src/main/ipc/worktrees/listing/detected-worktree-scan-cache.ts
 11 src/main/ipc/worktrees/listing/folder-repo-git-upgrade.ts
 1 src/main/ipc/worktrees/listing/ssh-worktree-fallback.ts
-2 src/main/ipc/worktrees/removal/execute-worktree-removal.ts
+3 src/main/ipc/worktrees/removal/execute-worktree-removal.ts
 1 src/main/ipc/worktrees/removal/register-worktree-removal-handlers.ts
 1 src/main/ipc/worktrees/removal/registered-worktree-root-match.ts
 1 src/main/ipc/worktrees/removal/registered-worktree-root-probes.ts
 3 src/main/ipc/worktrees/removal/registered-worktree-roots-cache.ts
-1 src/main/ipc/worktrees/removal/remove-folder-workspace.ts
+2 src/main/ipc/worktrees/removal/remove-folder-workspace.ts
 1 src/main/ipc/worktrees/removal/remove-registered-local-worktree.ts
+3 src/main/ipc/worktrees/removal/remove-unregistered-worktree.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
 1 src/main/ipc/worktrees/removal/worktree-removal-ownership.ts
 5 src/main/ipc/worktrees/worktree-remote.ts
 1 src/main/jsonl-rpc/agent-connection.ts
@@ -668,10 +670,10 @@
 1 src/main/runtime/orchestration/workers/turn-stops/worker-presence-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together
 1 src/main/runtime/orchestration/workers/turn-stops/worker-turn-failure-settlement.ts # one savepoint per worker turn that ended on an unrecoverable provider failure, around orchestration DB writes that were already synchronous, so the settlement and its mail commit together
 1 src/main/runtime/orchestration/workers/turn-stops/worker-turn-stop-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together
-1 src/main/runtime/repositories/folder-workspace-deletion.ts
+2 src/main/runtime/repositories/folder-workspace-deletion.ts
 2 src/main/runtime/repositories/runtime-nested-repo-import.ts
 1 src/main/runtime/repositories/runtime-project-host-setup-controller.ts
-3 src/main/runtime/repositories/runtime-repository-hooks-commands.ts
+4 src/main/runtime/repositories/runtime-repository-hooks-commands.ts
 2 src/main/runtime/repositories/runtime-repository-issue-command.ts
 2 src/main/runtime/repositories/runtime-repository-registration-controller.ts
 1 src/main/runtime/repositories/runtime-repository-settings-controller.ts
@@ -702,6 +704,7 @@
 1 src/main/runtime/terminal/launch/agent-launch-scope-runtime.ts
 1 src/main/runtime/terminal/output/tail/terminal-history-last-output.ts
 2 src/main/runtime/terminal/output/terminal-kitty-file-read.ts
+1 src/main/runtime/workspaces/catalog/stale-worktree-registration-preflight.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
 1 src/main/runtime/workspaces/catalog/workspace-repo-scan-refresh.ts
 2 src/main/runtime/workspaces/creation/created-worktree-approved-setup.ts
 1 src/main/runtime/workspaces/creation/runtime-folder-worktree-setup.ts
@@ -710,7 +713,8 @@
 1 src/main/runtime/workspaces/creation/runtime-local-worktree-materialization.ts
 3 src/main/runtime/workspaces/creation/runtime-local-worktree-setup.ts
 4 src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts
-1 src/main/runtime/workspaces/removal/workspace-registration-removal.ts
+3 src/main/runtime/workspaces/removal/runtime-unregistered-worktree-removal.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
+2 src/main/runtime/workspaces/removal/workspace-registration-removal.ts
 1 src/main/runtime/workspaces/workspace-removal-target.ts
 1 src/main/server/serve-pairing-readiness.ts
 12 src/main/sqlite/row-cache/keyed-json-row-cache.ts
@@ -727,7 +731,7 @@
 2 src/main/startup/linux-runtime/linux-rttime-limit.ts
 1 src/main/startup/main-process-ipc-bootstrap.ts
 1 src/main/startup/main-process-preflight-failure.ts
-21 src/main/startup/main-process-preflight.ts
+21 src/main/startup/main-process-preflight.ts # why: configureDevUserDataPath moved to configure-user-data-path.ts; its blocking charge returns through the direct import (deep-isolation)
 5 src/main/startup/main-process-ready-backend.ts # one-shot startup foundation + linux realtime scheduling guard for backend-owned desktop mode
 10 src/main/startup/main-process-ready-foundation.ts
 2 src/main/startup/main-process-ready-runtime.ts
@@ -786,15 +790,20 @@
 3 src/main/windows/windows-process-tree-identity.ts # the windows-process-tree loader: one cached readFileSync per process (relay addon check); snapshot and verify around a relay close
 2 src/main/worker-threads/forked-child-entry-path.ts
 2 src/main/worker-threads/worker-send-ledger.ts
+2 src/main/workspace-hooks/archive-hook-config-lookup.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
 1 src/main/workspace-hooks/hook-orca-cli-env.ts
-3 src/main/workspace-hooks/hooks.ts
+7 src/main/workspace-hooks/hooks.ts # why: +4 from orcaYamlPath's onetox.yaml existsSync probe and its callers charging this file's helpers (deep-isolation)
 5 src/main/workspace-hooks/issue-command-file.ts
+2 src/main/workspace-hooks/workspace-hook-inspection.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
 1 src/main/workspace-hooks/worktree-runner-script.ts
 8 src/main/workspaces/catalog/folder-repo-git-conversion.ts
 1 src/main/workspaces/catalog/folder-upgrade-worktree-path.ts
 2 src/main/workspaces/catalog/provisioned-root-ssh-adoption.ts
 2 src/main/workspaces/catalog/repo-worktree-catalog-owner.ts
 5 src/main/workspaces/catalog/repo-worktrees.ts
+1 src/main/workspaces/cleanup/workspace-cleanup-enabled-rules.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
+4 src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
+1 src/main/workspaces/cleanup/workspace-cleanup-runner.ts # why: orcaYamlPath probes onetox.yaml via existsSync before the orca.yaml fallback (deep-isolation)
 3 src/main/workspaces/creation/preparation/worktree-create-preparation-pool.ts
 2 src/main/workspaces/creation/preparation/worktree-create-preparation-stale-cleanup.ts
 2 src/main/workspaces/creation/preparation/worktree-create-preparation.ts
