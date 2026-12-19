@@ -1,5 +1,5 @@
-; Another Orca install for this Windows user still runs the shared ~/.orca/agent-hooks scripts, so
-; its agents' hook entries must stay. Every channel shares one app GUID, so the other install can
+; Another OneTox install for this Windows user still runs the shared ~/.onetox/agent-hooks scripts,
+; so its agents' hook entries must stay. Every channel shares one app GUID, so the other install can
 ; only be the other registration: per-user (HKCU) beside per-machine (HKLM), or the reverse.
 
 !define ORCA_OTHER_INSTALL_HKCU 0x80000001

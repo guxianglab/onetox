@@ -49,12 +49,12 @@ export function createEncryptedApiKeyFileStore({
     payload: Buffer
   }
 
-  function getOrcaDir(): string {
-    return join(homedir(), '.orca')
+  function getOneToxHomeDir(): string {
+    return join(homedir(), '.onetox')
   }
 
   function getApiKeyPath(): string {
-    return join(getOrcaDir(), fileName)
+    return join(getOneToxHomeDir(), fileName)
   }
 
   function keyFileSignature(stats: BigIntStats): string | null {
