@@ -189,7 +189,7 @@ export function botPanelPage(open: boolean, chatState: AgentStatusState | null):
         id: fixtureCos.folderWorkspaceId,
         projectGroupId: 'bots',
         name: fixtureCos.name,
-        folderPath: `/home/me/.orca/bots/${fixtureCos.folder}`
+        folderPath: `/home/me/.onetox/bots/${fixtureCos.folder}`
       })
     ],
     agentStatusByPaneKey: acceptedAgentStatuses(

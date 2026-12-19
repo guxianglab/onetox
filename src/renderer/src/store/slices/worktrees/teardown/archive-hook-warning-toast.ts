@@ -147,7 +147,7 @@ export function resolveArchiveHookWarningCopy(
       return {
         message: translate(
           'worktree.archiveWarning.trustCheckFailed',
-          "Archive script didn't run: OneTox couldn't verify orca.yaml trust before deletion."
+          "Archive script didn't run: OneTox couldn't verify onetox.yaml trust before deletion."
         ),
         description: manualHowToRun()
       }
