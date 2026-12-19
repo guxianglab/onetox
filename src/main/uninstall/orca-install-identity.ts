@@ -6,7 +6,7 @@ export type OrcaInstallIdentity = {
   installKind: OrcaUninstallInstallKind
   appPath: string | null
   removeAppCommand: string | null
-  /** Another OneTox build that runs the same ~/.orca hook scripts. */
+  /** Another OneTox build that runs the same ~/.onetox hook scripts. */
   otherOrcaBuildName: string | null
 }
 

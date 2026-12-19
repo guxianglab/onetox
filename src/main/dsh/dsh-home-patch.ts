@@ -2,16 +2,17 @@
 
 import { DSH_HOOK_EXECUTOR_PACKAGE } from './dsh-hook-packages'
 
-// The start marker is written into the user's own patch layer, so installs before the rename
-// spell its comment "managed by Orca"; both spellings open the managed region, and new writes
-// use the current one.
-const START_MARKER = '# >>> orca-managed-dsh-hooks (managed by OneTox; do not edit) >>>'
-const LEGACY_START_MARKER = '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>'
-const START_MARKERS = [START_MARKER, LEGACY_START_MARKER]
-const END_MARKER = '# <<< orca-managed-dsh-hooks <<<'
+// The block markers name OneTox so they can never match the original Orca install's
+// `orca-managed-dsh-hooks` region in the same user-owned patch layer: each product opens,
+// rewrites and removes only its own block. A pre-isolation OneTox block (the old
+// `orca-managed-dsh-hooks` spelling) is left untouched too — it is indistinguishable from the
+// original Orca's block, and adopting it would rewrite or delete another install's hooks.
+const START_MARKER = '# >>> onetox-managed-dsh-hooks (managed by OneTox; do not edit) >>>'
+const START_MARKERS = [START_MARKER]
+const END_MARKER = '# <<< onetox-managed-dsh-hooks <<<'
 
-/** DSH targets patch rows by ID, so keep this stable. */
-const MANAGED_ROW_ID = 'orca-agent-hooks'
+/** DSH targets patch rows by ID, so keep this stable within OneTox's own block. */
+const MANAGED_ROW_ID = 'onetox-agent-hooks'
 
 const EMPTY_FLOW_SEQUENCE = '[]'
 
