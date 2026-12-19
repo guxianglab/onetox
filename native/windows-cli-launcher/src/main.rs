@@ -2,7 +2,7 @@
 //!
 //! Why a native binary rather than the `.cmd` alone: `cmd.exe` reparses `%*` and
 //! executes or truncates embedded newlines, so orchestration message bodies
-//! cannot survive it (#8374). `orca.cmd` refuses those subcommands and defers
+//! cannot survive it (#8374). `onetox.cmd` refuses those subcommands and defers
 //! here.
 //!
 //! Why not a managed assembly: a small freshly-compiled MSIL image in a
@@ -11,14 +11,14 @@
 //! was flagged as exactly that across several vendors (#23383).
 //!
 //! On a Windows server host, orcad copies this binary into its profile and
-//! writes `orca-launcher.cfg` beside it; that file selects the server mode.
+//! writes `onetox-launcher.cfg` (or legacy `orca-launcher.cfg`) beside it; that file selects the server mode.
 
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{exit, Command};
 
-const SERVER_CONFIG_FILENAME: &str = "orca-launcher.cfg";
+const SERVER_CONFIG_FILENAMES: [&str; 2] = ["onetox-launcher.cfg", "orca-launcher.cfg"];
 // The packaged main-program file name, compiled from ORCA_TARGET_EXE_FILENAME (build.rs),
 // which build-windows-cli-launcher.mjs sets from the same source as electron-builder's
 // win.executableName. Never hardcode a second copy of it here.
@@ -32,13 +32,14 @@ fn main() {
     administrator_status::run_if_requested();
     let launcher = match env::current_exe() {
         Ok(path) => path,
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the OneTox CLI: {error}")),
     };
-    if let Some(config) = launcher
-        .parent()
-        .map(|directory| directory.join(SERVER_CONFIG_FILENAME))
-        .filter(|config| config.is_file())
-    {
+    if let Some(config) = launcher.parent().and_then(|directory| {
+        SERVER_CONFIG_FILENAMES
+            .iter()
+            .map(|name| directory.join(name))
+            .find(|path| path.is_file())
+    }) {
         run_server_cli(&config);
     }
 
@@ -70,7 +71,7 @@ fn main() {
         .join("index.js");
     if !cli_path.is_file() {
         fail(&format!(
-            "Unable to locate the Orca CLI entrypoint at \"{}\"",
+            "Unable to locate the OneTox CLI entrypoint at \"{}\"",
             cli_path.display()
         ));
     }
@@ -89,7 +90,7 @@ fn main() {
         if requested_command == "orca-ide" {
             "orca-ide"
         } else {
-            "orca"
+            "onetox"
         },
     );
 
@@ -202,7 +203,7 @@ fn run_cli_with_prefix(program: &Path, prefix_args: &[std::ffi::OsString], cli_p
 
     match command.status() {
         Ok(status) => exit(status.code().unwrap_or(1)),
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the OneTox CLI: {error}")),
     }
 }
 

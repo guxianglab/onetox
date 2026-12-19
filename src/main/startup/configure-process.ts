@@ -204,6 +204,17 @@ export function patchPackagedProcessPath(): void {
   }
 }
 
+function hasExplicitUserDataDirSwitch(): boolean {
+  if (app.commandLine.hasSwitch('user-data-dir')) {
+    return true
+  }
+  return process.argv.some(
+    (arg, index) =>
+      arg.startsWith('--user-data-dir=') ||
+      (arg === '--user-data-dir' && Boolean(process.argv[index + 1]?.trim()))
+  )
+}
+
 export function configureDevUserDataPath(isDev: boolean): void {
   const e2eConfig = getMainE2EConfig()
   if (e2eConfig.userDataDir) {
@@ -223,23 +234,32 @@ export function configureDevUserDataPath(isDev: boolean): void {
 
   const brand = getEnterpriseBrandConfig()
   if (!isDev) {
-    if (
-      isEnterpriseEdition() &&
-      brand.userDataDirName !== 'orca' &&
-      !process.env.ORCA_USER_DATA_PATH
-    ) {
-      app.setPath('userData', join(app.getPath('appData'), brand.userDataDirName))
+    if (isEnterpriseEdition()) {
+      // Ignore inherited ORCA_USER_DATA_PATH (e.g. from an upstream Orca terminal) so packaged OneTox never falls into %APPDATA%\orca.
+      const explicitOneToxUserDataPath = process.env.ONETOX_USER_DATA_PATH?.trim()
+      if (!hasExplicitUserDataDirSwitch()) {
+        app.setPath(
+          'userData',
+          explicitOneToxUserDataPath
+            ? resolve(explicitOneToxUserDataPath)
+            : join(app.getPath('appData'), brand.userDataDirName)
+        )
+      }
+      process.env.ORCA_USER_DATA_PATH = app.getPath('userData')
     }
     return
   }
-  const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
+  const overrideUserDataPath =
+    process.env.ONETOX_USER_DATA_PATH?.trim() || process.env.ORCA_DEV_USER_DATA_PATH?.trim()
   if (overrideUserDataPath) {
     // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared orca-dev) profile here; repros also pass isolated ones.
     app.setPath('userData', overrideUserDataPath)
+    process.env.ORCA_USER_DATA_PATH = app.getPath('userData')
     return
   }
-  // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.
+  // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the CLI.
   app.setPath('userData', join(app.getPath('appData'), brand.devUserDataDirName))
+  process.env.ORCA_USER_DATA_PATH = app.getPath('userData')
 }
 
 function areSameE2EHomePath(left: string, right: string): boolean {

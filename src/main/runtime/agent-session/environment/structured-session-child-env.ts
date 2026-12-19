@@ -113,9 +113,23 @@ function childIdentity(
   return { env, commandEnv: { ...named, ...applyThisAppCli(env) } }
 }
 
+function clearEnvKey(env: Record<string, string>, key: string): void {
+  if (process.platform === 'win32') {
+    const normalized = key.toLowerCase()
+    for (const existingKey of Object.keys(env)) {
+      if (existingKey.toLowerCase() === normalized) {
+        delete env[existingKey]
+      }
+    }
+    return
+  }
+  delete env[key]
+}
+
 /** Without an installed app environment, no user-data root is known; inventing one would write the CLI shim into the wrong directory. */
 function applyThisAppCli(env: Record<string, string>): Record<string, string> {
-  delete env.ORCA_CLI_COMMAND
+  clearEnvKey(env, 'ORCA_CLI_COMMAND')
+  clearEnvKey(env, 'ORCA_USER_DATA_PATH')
   if (!hasAppEnvironment()) {
     return {}
   }
@@ -162,8 +176,12 @@ export function sealSharedToolProcessChild(
   envToDelete: readonly string[]
 ): { env: Record<string, string>; envToDelete: string[] } {
   const sealed: Record<string, string> = { ...env, [ORCA_STRUCTURED_SESSION_ENV]: '1' }
-  applyThisAppCli(sealed)
-  return withoutCallerIdentity(sealed, [...envToDelete, ...STRUCTURED_CHILD_ENV_TO_DELETE])
+  const pinnedCliEnv = applyThisAppCli(sealed)
+  const pinnedKeys = new Set(Object.keys(pinnedCliEnv))
+  return withoutCallerIdentity(
+    sealed,
+    [...envToDelete, ...STRUCTURED_CHILD_ENV_TO_DELETE].filter((key) => !pinnedKeys.has(key))
+  )
 }
 
 /** Layer session-scoped project env under agent env without resurrecting scrubbed keys. */

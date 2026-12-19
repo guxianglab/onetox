@@ -1,5 +1,6 @@
-; Uninstall twin of removeWindowsPathEntry (src/main/cli/cli-path-registration.ts): drop this
-; install's command directory from the user PATH and keep every other entry byte-for-byte.
+; Uninstall twin of removeWindowsPathEntry (src/main/cli/command-paths/cli-path-registration.ts):
+; drop only this OneTox install's own command directory (${DIR}) from the user PATH and keep
+; every other entry (including any sibling Orca install's PATH entry) byte-for-byte.
 ; Native registry calls only: no PowerShell or reg.exe at uninstall (Windows EDR rules).
 
 !define ORCA_HKEY_CURRENT_USER 0x80000001
@@ -23,7 +24,9 @@
   StrLen $R1 $R0
   IntOp $R2 ${NSIS_MAX_STRLEN} - 1
   ; A PATH at the string limit may have been truncated on read; writing it back would lose entries.
-  ${if} $R0 != ""
+  ; Guard against an empty DIR so uninstall never strips unrelated empty PATH segments.
+  ${if} $R9 != ""
+  ${andIf} $R0 != ""
   ${andIf} $R1 < $R2
     ; Read the value type so an expandable PATH stays expandable; an unknown type skips the edit.
     StrCpy $R8 ""
@@ -46,8 +49,11 @@
       ${if} $R6 == ";"
       ${orIf} $R6 == ""
         ; LogicLib == is case-insensitive, as Windows paths are.
+        ; Match both unquoted and quoted forms of this OneTox install's directory only.
         ${if} $R4 == $R9
         ${orIf} $R4 == "$R9\"
+        ${orIf} $R4 == '"$R9"'
+        ${orIf} $R4 == '"$R9\"'
           StrCpy $R7 1
         ${elseIf} $R2 == 1
           StrCpy $R3 $R4

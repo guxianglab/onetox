@@ -69,6 +69,7 @@ const {
 const { assertNotDarkBuild } = require('./dark-build-switches.cjs')
 const {
   applyWindowsInstallerArchiveFilter,
+  getWindowsCliLauncherName,
   getWindowsExecutableName,
   getWindowsInstallerArtifactName
 } = require('./windows-package-architecture.cjs')
@@ -108,6 +109,8 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   packageVersion: rootPackageVersion
 })
 const appId = 'com.guxianglab.onetox'
+const protocolScheme = (process.env.ONETOX_PROTOCOL_SCHEME?.trim() || 'onetox').toLowerCase()
+const windowsCliLauncherName = getWindowsCliLauncherName()
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -197,7 +200,7 @@ const windowsRuntimeResources = existsSync(
 module.exports = {
   appId,
   productName: 'OneTox',
-  protocols: [{ name: 'OneTox', schemes: ['orca'] }],
+  protocols: [{ name: 'OneTox', schemes: [protocolScheme] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from OneTox.exe
   // so OneTox.exe stays byte-identical across patch releases and hits the signed PE cache.
@@ -276,7 +279,7 @@ module.exports = {
     '!resources/plugins/launch/**',
     // extraResources/afterPack copy pruned runtime deps to resources/node_modules; exclude node_modules from app.asar so CI does not duplicate unpruned deps.
     '!node_modules{,/**/*}',
-    // CLI shim belongs beside resources/bin/orca.exe; unpacking source creates a second .cmd without its executable (#7351).
+    // CLI shim belongs beside resources/bin/onetox.exe; unpacking source creates a second .cmd without its executable (#7351).
     '!resources/win32{,/**/*}',
     // Platform CLI launchers/scripts and ripgrep licenses ship via extraResources, not app.asar.
     '!resources/darwin{,/**/*}',
@@ -515,12 +518,12 @@ module.exports = {
       ...createPlatformRustHelperResources('win32'),
       ...windowsRuntimeResources,
       {
-        from: 'resources/win32/bin/orca.cmd',
-        to: 'bin/orca.cmd'
+        from: `resources/win32/bin/${windowsCliLauncherName}.cmd`,
+        to: `bin/${windowsCliLauncherName}.cmd`
       },
       {
-        from: 'native/windows-cli-launcher/.build/orca.exe',
-        to: 'bin/orca.exe'
+        from: `native/windows-cli-launcher/.build/${windowsCliLauncherName}.exe`,
+        to: `bin/${windowsCliLauncherName}.exe`
       },
       {
         from: 'native/windows-cli-launcher/.build/orca-administrator-restart.exe',
