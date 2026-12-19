@@ -90,10 +90,10 @@ export type BotsRootPaths = {
   xdgDataHome?: string
 }
 
-// A shared-home SSH server's per-machine data root, `~/.orca-<machine key prefix>`.
-const MACHINE_DATA_ROOT = /^\.orca-[a-f0-9]{8}$/u
+// A shared-home SSH server's per-machine data root, `~/.onetox-<machine key prefix>`.
+const MACHINE_DATA_ROOT = /^\.onetox-[a-f0-9]{8}$/u
 
-/** The hidden Bots project group's folder: `~/.orca/bots` for every profile a real setup runs on
+/** The hidden Bots project group's folder: `~/.onetox/bots` for every profile a real setup runs on
  *  (desktop, shared dev, orcad's defaults, shared-home servers), `<userData>/bots` for any other
  *  data folder, so isolated runs never write into the real setup. */
 export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): string {
@@ -102,14 +102,14 @@ export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): s
   const userData = comparable(paths.userData)
   const standardProfiles = [
     // The desktop's data folder follows the product name, and the rename renamed the product:
-    // every real setup must keep resolving to ~/.orca/bots under both spellings, and the
+    // every real setup must keep resolving into OneTox's own home (~/.onetox/bots), and the
     // pre-rename installs' saved folders must keep resolving too. `onetox` is the enterprise
     // edition's userDataDirName (the intranet build setPaths its userData there).
     join(paths.appData, 'OneTox'),
     join(paths.appData, 'onetox'),
     join(paths.appData, 'orca'),
     join(paths.appData, 'orca-dev'),
-    join(paths.home, '.orca'),
+    join(paths.home, '.onetox'),
     ...(paths.xdgDataHome
       ? [join(paths.xdgDataHome, 'OneTox'), join(paths.xdgDataHome, 'orca')]
       : [])
@@ -118,7 +118,7 @@ export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): s
     comparable(dirname(paths.userData)) === comparable(paths.home) &&
     MACHINE_DATA_ROOT.test(basename(userData))
   return standardProfiles.includes(userData) || machineDataRoot
-    ? join(paths.home, '.orca', 'bots')
+    ? join(paths.home, '.onetox', 'bots')
     : join(paths.userData, 'bots')
 }
 

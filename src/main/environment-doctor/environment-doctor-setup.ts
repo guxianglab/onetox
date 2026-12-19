@@ -58,7 +58,7 @@ export async function checkSetup(
         result.timedOut
           ? 'Setup script did not finish in time.'
           : `Setup script exited with code ${result.code ?? 'unknown'}.`,
-        { remediation: withOutputTail('Fix scripts.setup in orca.yaml, then re-run.', result) }
+        { remediation: withOutputTail('Fix scripts.setup in onetox.yaml, then re-run.', result) }
       )
     ]
   }

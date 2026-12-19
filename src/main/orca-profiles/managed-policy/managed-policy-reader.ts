@@ -172,7 +172,9 @@ export async function readWindowsManagedPolicy(
     // through to the older one an enrolled machine may still carry.
     let policiesRoot: WindowsRegQueryResult | null = null
     for (const [index, regKey] of regKeys.entries()) {
-      const productSubkey = index === 0 ? 'OneTox' : 'Orca'
+      // Every managed-policy key names OneTox under our own GuxiangLab vendor root; upstream
+      // Orca's StablyAI keys are never queried, read or adopted.
+      const productSubkey = 'OneTox'
       const result = await queryKey(regKey)
       if (result.timedOut || result.outputTruncated) {
         // reg.exe cannot answer this key reliably; the native read covers every spelling.
@@ -195,20 +197,20 @@ export async function readWindowsManagedPolicy(
       if (policiesRoot.code !== 0) {
         continue
       }
-      if (!hasWindowsSubkey(policiesRoot.stdout, 'StablyAI', 'HKLM\\SOFTWARE\\Policies')) {
+      if (!hasWindowsSubkey(policiesRoot.stdout, 'GuxiangLab', 'HKLM\\SOFTWARE\\Policies')) {
         return { status: 'none' }
       }
-      const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\StablyAI')
+      const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\GuxiangLab')
       if (vendorKey.outputTruncated) {
         break
       }
       if (vendorKey.code !== 0 || vendorKey.timedOut) {
         return invalidWindowsPolicy(
-          'Windows StablyAI managed policy key exists but could not be read.'
+          'Windows GuxiangLab managed policy key exists but could not be read.'
         )
       }
       if (
-        !hasWindowsSubkey(vendorKey.stdout, productSubkey, 'HKLM\\SOFTWARE\\Policies\\StablyAI')
+        !hasWindowsSubkey(vendorKey.stdout, productSubkey, 'HKLM\\SOFTWARE\\Policies\\GuxiangLab')
       ) {
         if (index === regKeys.length - 1) {
           return { status: 'none' }

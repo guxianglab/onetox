@@ -115,7 +115,7 @@ describe('dev-cli-terminal-wrapper quoting and shim ownership', { timeout: 60_00
   it("keeps another checkout's profile shim bytes untouched on non-runtime commands and updates them only for runtime-starting commands", () => {
     const profileP = path.join(root, 'profile-p')
     const shimNames =
-      process.platform === 'win32' ? ['orca.cmd', 'orca-dev.cmd'] : ['orca', 'orca-dev']
+      process.platform === 'win32' ? ['onetox.cmd', 'onetox-dev.cmd'] : ['orca', 'orca-dev']
 
     prepareDevCliTerminalWrappers({
       repoRoot: checkoutA.dir,

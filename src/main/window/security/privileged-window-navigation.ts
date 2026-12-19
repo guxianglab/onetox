@@ -2,8 +2,8 @@ import { shell, type WebContents } from 'electron'
 import { normalizeExternalBrowserUrl } from '../../../shared/browser/navigation/browser-url'
 import { isRendererDocumentNavigation } from './renderer-document-navigation'
 
-// Allow only OneTox's plain support address (no query string, headers, or other recipients).
-const ALLOWED_PRIVILEGED_MAILTO_URLS = new Set(['mailto:help@stably.ai'])
+// No upstream support mailto is privileged by default; enterprise support addresses can be added here.
+const ALLOWED_PRIVILEGED_MAILTO_URLS = new Set<string>()
 
 export function normalizePrivilegedExternalUrl(rawUrl: string): string | null {
   const trimmed = rawUrl.trim()

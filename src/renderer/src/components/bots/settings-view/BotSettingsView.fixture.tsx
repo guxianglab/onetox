@@ -117,12 +117,12 @@ function stub(bot: Bot = builder): void {
       ...(params.botId
         ? {
             own: {
-              skillsDir: '/Users/owner/.orca/bots/release-notes/skills',
+              skillsDir: '/Users/owner/.onetox/bots/release-notes/skills',
               skills: [
                 {
                   name: 'release-notes-style',
                   description: 'House style for release notes',
-                  folder: '/Users/owner/.orca/bots/release-notes/skills/release-notes-style',
+                  folder: '/Users/owner/.onetox/bots/release-notes/skills/release-notes-style',
                   loadedBy: ['claude', 'agents']
                 }
               ],
@@ -189,7 +189,7 @@ const store = {
     makeFolderWorkspace({
       id: 'fw-builder',
       name: 'Bot builder',
-      folderPath: '/Users/owner/.orca/bots/bot-builder'
+      folderPath: '/Users/owner/.onetox/bots/bot-builder'
     })
   ]
 }

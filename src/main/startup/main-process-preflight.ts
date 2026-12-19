@@ -6,7 +6,6 @@ import { maybeRedirectCliLaunch } from './cli-launch/cli-launch-redirect'
 import { runProfileStateRecoveryPreflight } from './profile-startup/profile-state-recovery-preflight'
 import { argvRequestsServeMode, normalizeServeModeArgv } from './serve-launch/serve-mode-argv'
 import {
-  configureDevUserDataPath,
   configureElectronNetworkCompatibility,
   configureOrcaUserDataPathEnv,
   disableUnsupportedChromiumFeatures,
@@ -17,6 +16,7 @@ import {
   patchPackagedProcessPath,
   optOutOfHiddenPageWakeUpThrottling
 } from './configure-process'
+import { configureDevUserDataPath } from './configure-user-data-path'
 import {
   installUncaughtExceptionQuitGuard,
   installUnhandledRejectionLogging

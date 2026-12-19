@@ -23,7 +23,7 @@ type PlaintextCredentialMigrationResult = { sealed: number; failed: number }
 
 /** Keep credentials outside disposable ORCA_USER_DATA roots. */
 export function orcadCredentialRoot(): string {
-  return join(homedir(), '.orca')
+  return join(homedir(), '.onetox')
 }
 
 function listPlaintextCredentialTargets(): PlaintextCredentialTarget[] {

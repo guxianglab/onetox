@@ -10,7 +10,7 @@ export function getIssueCommandTrustContent(result: IssueCommandReadResult): str
   return ''
 }
 
-// A committed .orca/issue-command came from the repo, so it needs the same trust as orca.yaml.
+// A committed .onetox/issue-command came from the repo, so it needs the same trust as onetox.yaml.
 export function isUserOwnedIssueCommand(result: IssueCommandReadResult): boolean {
   return result.source === 'local' && result.localUntracked === true
 }

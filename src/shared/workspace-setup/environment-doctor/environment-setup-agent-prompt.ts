@@ -30,7 +30,7 @@ export function buildEnvironmentSetupAgentPrompt(args: {
   const lines = [
     'Use the orca-per-workspace-env skill to make this repo run in a per-workspace environment. If the skill is not installed, load it with `orca skills get orca-per-workspace-env`.',
     '',
-    'Goal: write or repair `environmentRecipes` and `scripts.setup` in orca.yaml, plus any scripts they call.',
+    'Goal: write or repair `environmentRecipes` and `scripts.setup` in onetox.yaml, plus any scripts they call.',
     `- Run ${recipeDoctor} and fix every failing check.`,
     '- Inside the environment, run `orca vm env doctor --run-setup --json` and fix what fails: missing CLIs, agent sign-in, Git access, the setup script, disk space.',
     '- Re-run both doctors after each fix until no check fails, and resolve or explain every warning.',

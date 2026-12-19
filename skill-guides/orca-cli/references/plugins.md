@@ -43,7 +43,7 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
    repository owner (`local` for a folder); an `orca-` id prefix is reserved. `components` is a TSX
    panel with no build step; `.ts`/`.tsx` files load as written, importing only `orca` and
    relative files. `plugin types <dir>` (also run by `plugin dev load`) writes the typings to
-   `.orca/types/`, which the plugin's `tsconfig.json` extends.
+   `.onetox/types/`, which the plugin's `tsconfig.json` extends.
 2. Edit the files. Field rules: `docs/reference/plugin-manifest.md`, `plugin-themes.md`,
    `plugin-theme-tokens.md`, `plugin-syntax.md` and `plugin-authoring.md` in the OneTox repository.
 3. `plugin validate` until it passes. It is offline and never runs plugin code. For components
@@ -70,7 +70,7 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
    `{ pluginKey, name, result }`; a handler failure is `plugin_request_failed` with the worker's
    code in `error.data.requestCode`.
 5. See what you built: `plugin shot <plugin-key> --json` writes a PNG of a panel exactly as OneTox
-   draws it (default `.orca/shots/<plugin-key>-<panel>.png`, in the plugin folder when run inside
+   draws it (default `.onetox/shots/<plugin-key>-<panel>.png`, in the plugin folder when run inside
    one; `--width` applies to that capture only, and `--theme` too but only while OneTox's window is
    hidden or minimized, else `themeApplied: false` with a `themeReason`) and lists the errors the
    panel showed or logged; read the image file. A components panel's shot also waits for its

@@ -10,12 +10,12 @@ describe('Windows CLI PATH registration with quoted entries', () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-cli-path-'))
     try {
       const localAppData = join(root, 'John Smith', 'Local')
-      const resourcesPath = join(localAppData, 'Programs', 'orca', 'resources')
+      const resourcesPath = join(localAppData, 'Programs', 'OneTox', 'resources')
       const binDir = join(resourcesPath, 'bin')
       mkdirSync(binDir, { recursive: true })
-      writeFileSync(join(binDir, 'orca.exe'), 'stub')
+      writeFileSync(join(binDir, 'onetox.exe'), 'stub')
 
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
+      let registryPath = `"%LOCALAPPDATA%\\Programs\\OneTox\\resources\\bin\\";"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin";C:\\Tools`
       const written: string[] = []
       const installer = new CliInstaller({
         platform: 'win32',
@@ -36,6 +36,7 @@ describe('Windows CLI PATH registration with quoted entries', () => {
       })
 
       expect(await installer.getStatus()).toMatchObject({
+        commandName: 'onetox',
         state: 'installed',
         pathConfigured: true
       })
@@ -43,9 +44,10 @@ describe('Windows CLI PATH registration with quoted entries', () => {
       await installer.install()
       expect(written).toEqual([])
 
-      registryPath = `"${binDir}";"C:\\Program Files\\Tools"`
+      const siblingOrcaBin = join(localAppData, 'Programs', 'orca', 'resources', 'bin')
+      registryPath = `"${binDir}";"${siblingOrcaBin}";"C:\\Program Files\\Tools"`
       await installer.remove()
-      expect(written).toEqual(['"C:\\Program Files\\Tools"'])
+      expect(written).toEqual([`"${siblingOrcaBin}";"C:\\Program Files\\Tools"`])
     } finally {
       removeTreeSync(root)
     }

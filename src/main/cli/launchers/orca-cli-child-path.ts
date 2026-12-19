@@ -5,7 +5,7 @@ import { readInheritedPath } from '../../ipc/pty/host-env/path'
 import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-merge'
 import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-orca-cli-shim'
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
-import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
+import { DEV_COMMAND_NAME, WINDOWS_DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 
 export type OrcaCliChildPathOptions = {
   isPackaged: boolean
@@ -13,6 +13,23 @@ export type OrcaCliChildPathOptions = {
   resourcesPath?: string | null
   /** Test seam — production reads the real platform, which is what every branch below assumes. */
   platform?: NodeJS.Platform
+}
+
+function setChildEnvValue(
+  env: Record<string, string>,
+  key: string,
+  value: string,
+  platform: NodeJS.Platform
+): void {
+  if (platform === 'win32') {
+    const normalized = key.toLowerCase()
+    for (const existingKey of Object.keys(env)) {
+      if (existingKey !== key && existingKey.toLowerCase() === normalized) {
+        delete env[existingKey]
+      }
+    }
+  }
+  env[key] = value
 }
 
 /** Return the launcher path so children can bypass login shells that reorder PATH; null if unavailable. */
@@ -34,8 +51,8 @@ export function prependOrcaCliDirToChildPath(
     if (platform !== 'win32') {
       env.ORCA_CLI_BIN_DIR = binDir
     }
-    env.ORCA_USER_DATA_PATH = opts.userDataPath
-    env.ORCA_CLI_COMMAND = hostLauncher
+    setChildEnvValue(env, 'ORCA_USER_DATA_PATH', opts.userDataPath, platform)
+    setChildEnvValue(env, 'ORCA_CLI_COMMAND', hostLauncher, platform)
     return hostLauncher
   }
   // Development children must reach their build rather than a globally installed release.
@@ -49,7 +66,13 @@ export function prependOrcaCliDirToChildPath(
     env[resolvePathEnvKey(env, platform)] = inheritedPath
       ? `${devCliBin}${pathDelimiter}${inheritedPath}`
       : devCliBin
-    return join(devCliBin, platform === 'win32' ? `${DEV_COMMAND_NAME}.cmd` : DEV_COMMAND_NAME)
+    const launcher = join(
+      devCliBin,
+      platform === 'win32' ? `${WINDOWS_DEV_COMMAND_NAME}.cmd` : DEV_COMMAND_NAME
+    )
+    setChildEnvValue(env, 'ORCA_USER_DATA_PATH', opts.userDataPath, platform)
+    setChildEnvValue(env, 'ORCA_CLI_COMMAND', launcher, platform)
+    return launcher
   } else if (platform === 'linux') {
     // Managed children need bare `orca` to reach the CLI instead of GNOME's screen reader.
     const shimDir = ensureLinuxTerminalOrcaCliShimDir({ userDataPath: opts.userDataPath })
@@ -60,8 +83,8 @@ export function prependOrcaCliDirToChildPath(
         .filter((entry) => entry.length > 0 && entry !== shimDir)
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
       const launcher = join(shimDir, 'orca')
-      env.ORCA_CLI_COMMAND = launcher
-      env.ORCA_USER_DATA_PATH = opts.userDataPath
+      setChildEnvValue(env, 'ORCA_CLI_COMMAND', launcher, platform)
+      setChildEnvValue(env, 'ORCA_USER_DATA_PATH', opts.userDataPath, platform)
       return launcher
     }
   } else if (opts.resourcesPath && (platform === 'darwin' || platform === 'win32')) {
@@ -73,8 +96,13 @@ export function prependOrcaCliDirToChildPath(
     env[resolvePathEnvKey(env, platform)] = inheritedPath
       ? `${bundledCliBin}${pathDelimiter}${inheritedPath}`
       : bundledCliBin
-    // Why the native launcher on Windows: `orca.cmd` refuses message bodies cmd.exe would mangle.
-    return getBundledLauncherPath(platform, opts.resourcesPath)
+    // Why the native launcher on Windows: `onetox.cmd` refuses message bodies cmd.exe would mangle.
+    const launcher = getBundledLauncherPath(platform, opts.resourcesPath)
+    setChildEnvValue(env, 'ORCA_USER_DATA_PATH', opts.userDataPath, platform)
+    if (launcher) {
+      setChildEnvValue(env, 'ORCA_CLI_COMMAND', launcher, platform)
+    }
+    return launcher
   }
   return null
 }

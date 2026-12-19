@@ -11,15 +11,13 @@ import {
   type OrcaManagedPolicyLoadState
 } from '../../../shared/orca-profiles/orca-managed-policy'
 
-export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.stablyai.orca'
+export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.guxianglab.onetox'
 export const MACOS_MANAGED_PREFERENCES_DIR = '/Library/Managed Preferences'
-// The registry key persists per machine; machines enrolled before the rename carry the previous
-// spelling. The new key wins, and the old one is still read when the new one is absent.
+// OneTox uses its own enterprise policy namespace and never falls back to upstream Orca's keys.
 export const WINDOWS_MANAGED_POLICY_REG_KEYS = [
-  'HKLM\\SOFTWARE\\Policies\\StablyAI\\OneTox',
-  'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
+  'HKLM\\SOFTWARE\\Policies\\GuxiangLab\\OneTox'
 ] as const
-export const LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
+export const LINUX_MANAGED_POLICY_PATH = '/etc/onetox/managed-policy.json'
 
 /** Machine-level Managed Preferences take precedence over user-level Managed Preferences. */
 export function getMacOsManagedPreferencesPaths(username: string | undefined): string[] {

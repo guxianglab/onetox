@@ -10,7 +10,7 @@ import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix
 import { wrapWindowsBatchHookCommand } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
 import { readManagedHookEventsFromJson } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
 
-const DSH_SCRIPT_BASE = 'dsh-hook'
+const DSH_SCRIPT_BASE = 'onetox-dsh-hook'
 
 /** Register only bridge-supported events; unsupported Claude events never fire in DSH. */
 export const DSH_HOOK_EVENTS = [
@@ -23,7 +23,7 @@ export const DSH_HOOK_EVENTS = [
   'SubagentStop'
 ] as const
 
-export const DSH_MANAGED_HOOKS_FILE_NAME = 'dsh-hooks.json'
+export const DSH_MANAGED_HOOKS_FILE_NAME = 'onetox-dsh-hooks.json'
 
 export function getDshHome(): string {
   return process.env.DSH_HOME?.trim() || join(homedir(), '.dsh')
@@ -54,7 +54,7 @@ export function getDshManagedHooksPath(): string {
 export function getDshRemoteManagedHooksPath(remoteHome: string): string {
   return pathPosix.join(
     remoteHome.replace(/\/$/, ''),
-    '.orca',
+    '.onetox',
     'agent-hooks',
     DSH_MANAGED_HOOKS_FILE_NAME
   )

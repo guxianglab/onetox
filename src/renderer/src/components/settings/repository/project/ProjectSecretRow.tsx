@@ -188,7 +188,7 @@ export function ProjectSecretRow({
                   <span>{t('settings.project.secrets.removeSecret', 'Remove secret')}</span>
                   {isYamlDeclared ? (
                     <span className="text-2xs text-muted-foreground">
-                      {t('settings.project.secrets.declaredInYaml', 'Declared in orca.yaml')}
+                      {t('settings.project.secrets.declaredInYaml', 'Declared in onetox.yaml')}
                     </span>
                   ) : null}
                 </div>

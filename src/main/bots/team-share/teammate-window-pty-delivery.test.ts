@@ -99,38 +99,43 @@ it("knows a teammate's terminal by its record, whatever its id names", async () 
   }
 })
 
-it('puts every raw terminal channel main sends the window behind the guard', () => {
-  // The one channel that names no terminal: a delivery resync of the whole stream.
-  const HOST_WIDE = new Set(['pty:requestDeliveryResync'])
-  // Sent only for what one gated entry let through: accepted output, and an exit it delivers.
-  const GATED_AT_ENTRY: Record<string, string> = {
-    'ipc/pty/delivery/payload.ts pty:data': 'export function acceptPtyDataForRenderer(',
-    'ipc/pty/delivery/exit.ts pty:exit': 'export function sendPtyExitToRenderer('
+it(
+  'puts every raw terminal channel main sends the window behind the guard',
+  // Whole-src census is disk-bound under concurrent vitest workers and CI runners; the 30s default times out under load.
+  { timeout: 120_000 },
+  () => {
+    // The one channel that names no terminal: a delivery resync of the whole stream.
+    const HOST_WIDE = new Set(['pty:requestDeliveryResync'])
+    // Sent only for what one gated entry let through: accepted output, and an exit it delivers.
+    const GATED_AT_ENTRY: Record<string, string> = {
+      'ipc/pty/delivery/payload.ts pty:data': 'export function acceptPtyDataForRenderer(',
+      'ipc/pty/delivery/exit.ts pty:exit': 'export function sendPtyExitToRenderer('
+    }
+    const main = join(__dirname, '../..')
+    const sources = readdirSync(main, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.ts') && !file.includes('.test'))
+      .map((file) => ({
+        file: file.replaceAll('\\', '/'),
+        source: readFileSync(join(main, file), 'utf8')
+      }))
+    // From a function's head to the end of `before`: where its gate must be.
+    const enclosing = (source: string, before: number, head = 'function ') =>
+      source.slice(source.lastIndexOf(head, before), before)
+    const gated = (source: string, at: number) => enclosing(source, at).includes('windowHearsPty(')
+    const unguarded = sources.flatMap(({ file, source }) =>
+      [...source.matchAll(/\.send\('(pty:[^']+)'/g)]
+        .filter((match) => !HOST_WIDE.has(match[1]!) && !gated(source, match.index))
+        .filter((match) => {
+          const entry = GATED_AT_ENTRY[`${file} ${match[1]}`]
+          const owner = entry && sources.find((candidate) => candidate.source.includes(entry))
+          if (!owner) {
+            return true
+          }
+          const start = owner.source.indexOf(entry)
+          return !gated(owner.source, owner.source.indexOf('\n}\n', start))
+        })
+        .map((match) => `${file} ${match[1]}`)
+    )
+    expect(unguarded).toEqual([])
   }
-  const main = join(__dirname, '../..')
-  const sources = readdirSync(main, { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith('.ts') && !file.includes('.test'))
-    .map((file) => ({
-      file: file.replaceAll('\\', '/'),
-      source: readFileSync(join(main, file), 'utf8')
-    }))
-  // From a function's head to the end of `before`: where its gate must be.
-  const enclosing = (source: string, before: number, head = 'function ') =>
-    source.slice(source.lastIndexOf(head, before), before)
-  const gated = (source: string, at: number) => enclosing(source, at).includes('windowHearsPty(')
-  const unguarded = sources.flatMap(({ file, source }) =>
-    [...source.matchAll(/\.send\('(pty:[^']+)'/g)]
-      .filter((match) => !HOST_WIDE.has(match[1]!) && !gated(source, match.index))
-      .filter((match) => {
-        const entry = GATED_AT_ENTRY[`${file} ${match[1]}`]
-        const owner = entry && sources.find((candidate) => candidate.source.includes(entry))
-        if (!owner) {
-          return true
-        }
-        const start = owner.source.indexOf(entry)
-        return !gated(owner.source, owner.source.indexOf('\n}\n', start))
-      })
-      .map((match) => `${file} ${match[1]}`)
-  )
-  expect(unguarded).toEqual([])
-})
+)

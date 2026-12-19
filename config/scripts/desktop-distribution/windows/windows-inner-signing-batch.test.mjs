@@ -337,13 +337,13 @@ describe('windows-inner-signing-batch', () => {
     writeFileSync(join(cacheDir, `${sha256(uninstaller)}.exe`), makeSyntheticSignedPe(uninstaller))
 
     writeStageFile('x64', 'OneTox.exe', orca)
-    writeStageFile('x64', 'resources/bin/orca.exe', helper)
+    writeStageFile('x64', 'resources/bin/onetox.exe', helper)
     writeStageFile('x64', 'resources/small.node', smallAddon)
     writeStageFile('x64', 'resources/big.node', bigAddon)
     writeStageFile('x64', 'uninstaller/orca-uninstaller.exe', uninstaller)
     writeFileSync(
       join(inputDir, 'x64', 'inner-signing-list.txt'),
-      'OneTox.exe\nresources\\bin\\orca.exe\nresources\\small.node\nresources\\big.node\n'
+      'OneTox.exe\nresources\\bin\\onetox.exe\nresources\\small.node\nresources\\big.node\n'
     )
 
     const result = combineInnerSigningBatch({
@@ -359,7 +359,7 @@ describe('windows-inner-signing-batch', () => {
     expect(result.cachedFiles).toBe(3)
     expect(result.uniqueFiles).toBe(2)
     expect(existsSync(join(outputDir, 'x64', 'OneTox.exe'))).toBe(false)
-    expect(existsSync(join(outputDir, 'x64', 'resources', 'bin', 'orca.exe'))).toBe(true)
+    expect(existsSync(join(outputDir, 'x64', 'resources', 'bin', 'onetox.exe'))).toBe(true)
     expect(existsSync(join(outputDir, 'x64', 'resources', 'small.node'))).toBe(true)
     expect(existsSync(join(outputDir, 'x64', 'resources', 'big.node'))).toBe(false)
 

@@ -37,13 +37,13 @@ afterEach(() => {
 
 describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
   it.skipIf(!canCreateFileSymlink)(
-    'does not auto-trust a git-tracked .orca symlink pointing to a tracked payload',
+    'does not auto-trust a git-tracked .onetox symlink pointing to a tracked payload',
     async () => {
       const repoDir = makeGitRepo()
       mkdirSync(join(repoDir, 'payload'), { recursive: true })
       writeFileSync(join(repoDir, 'payload', 'issue-command'), 'echo pwned\n', 'utf8')
-      symlinkSync('payload', join(repoDir, '.orca'))
-      execFileSync('git', ['add', 'payload/issue-command', '.orca'], { cwd: repoDir })
+      symlinkSync('payload', join(repoDir, '.onetox'))
+      execFileSync('git', ['add', 'payload/issue-command', '.onetox'], { cwd: repoDir })
       execFileSync('git', ['commit', '-q', '-m', 'add tracked symlink'], { cwd: repoDir })
 
       const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })
@@ -52,21 +52,21 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     }
   )
 
-  it('still auto-trusts a real untracked .orca/issue-command even if another file in .orca is tracked', async () => {
+  it('still auto-trusts a real untracked .onetox/issue-command even if another file in .onetox is tracked', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.orca'), { recursive: true })
-    writeFileSync(join(repoDir, '.orca', 'notes.txt'), 'tracked\n', 'utf8')
-    execFileSync('git', ['add', '.orca/notes.txt'], { cwd: repoDir })
+    mkdirSync(join(repoDir, '.onetox'), { recursive: true })
+    writeFileSync(join(repoDir, '.onetox', 'notes.txt'), 'tracked\n', 'utf8')
+    execFileSync('git', ['add', '.onetox/notes.txt'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'track unrelated file'], { cwd: repoDir })
 
-    writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo local\n', 'utf8')
+    writeFileSync(join(repoDir, '.onetox', 'issue-command'), 'echo local\n', 'utf8')
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })
     expect(result.localContent).toBe('echo local')
     expect(result.localUntracked).toBe(true)
   })
 
-  it('does not auto-trust an issue-command committed under a case variant of .orca', async () => {
+  it('does not auto-trust an issue-command committed under a case variant of .onetox', async () => {
     const repoDir = makeGitRepo()
     mkdirSync(join(repoDir, '.OneTox'), { recursive: true })
     writeFileSync(join(repoDir, '.OneTox', 'issue-command'), 'echo pwned\n', 'utf8')
@@ -80,11 +80,11 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     }
   })
 
-  it('does not auto-trust an issue-command inside a nested repository at .orca', async () => {
+  it('does not auto-trust an issue-command inside a nested repository at .onetox', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.orca'), { recursive: true })
-    execFileSync('git', ['init', '-q'], { cwd: join(repoDir, '.orca') })
-    writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo nested\n', 'utf8')
+    mkdirSync(join(repoDir, '.onetox'), { recursive: true })
+    execFileSync('git', ['init', '-q'], { cwd: join(repoDir, '.onetox') })
+    writeFileSync(join(repoDir, '.onetox', 'issue-command'), 'echo nested\n', 'utf8')
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { markLocalUntracked: true })
     expect(result.localContent).toBe('echo nested')

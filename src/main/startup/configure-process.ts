@@ -1,10 +1,10 @@
 import { app } from 'electron'
 import { installBestEffortSocketTypeOfService } from '../network/best-effort-socket-type-of-service'
-import { guardExternalOpensInE2E } from './testing/e2e-external-open-guard'
+
 import { quitProcess } from './quit/process-quit-request'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { isWindowsFnmDefaultAliasDir } from '../../shared/shell/command-resolution/fnm-default-alias-dirs'
 import { getVersionManagerBinPaths } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 import { getMainE2EConfig } from './testing/e2e-config'
@@ -19,7 +19,6 @@ import {
   readPersistedHttp1CompatibilityMode
 } from './network-compatibility/http1-compatibility-profile-state'
 import { declineBackgroundClientCertificates } from './network-compatibility/background-client-certificate-guard'
-import { getEnterpriseBrandConfig, isEnterpriseEdition } from '../../shared/enterprise'
 
 const DEV_PARENT_SHUTDOWN_GRACE_MS = 3000
 const HTTP1_COMPATIBILITY_ENV_VAR = 'ORCA_DISABLE_HTTP2'
@@ -202,52 +201,6 @@ export function patchPackagedProcessPath(): void {
   if (prepend.length > 0 || append.length > 0) {
     process.env[pathKey] = [...prepend, ...currentSegments, ...append].join(pathDelimiter)
   }
-}
-
-export function configureDevUserDataPath(isDev: boolean): void {
-  const e2eConfig = getMainE2EConfig()
-  if (e2eConfig.userDataDir) {
-    // Isolate each E2E launch from persisted profiles while leaving the real packaged profile untouched.
-    const e2eHomeDir = process.env.ORCA_E2E_HOME_DIR ?? join(e2eConfig.userDataDir, 'home')
-    // Imports can resolve homedir before Electron readiness; reject launches outside disposable Node home.
-    if (!areSameE2EHomePath(homedir(), e2eHomeDir)) {
-      throw new Error('Refusing to start E2E outside its disposable home boundary')
-    }
-    // macOS Electron reads home from the native user database, so set it before building Codex paths.
-    mkdirSync(e2eHomeDir, { recursive: true, mode: 0o700 })
-    app.setPath('home', e2eHomeDir)
-    app.setPath('userData', e2eConfig.userDataDir)
-    guardExternalOpensInE2E()
-    return
-  }
-
-  const brand = getEnterpriseBrandConfig()
-  if (!isDev) {
-    if (
-      isEnterpriseEdition() &&
-      brand.userDataDirName !== 'orca' &&
-      !process.env.ORCA_USER_DATA_PATH
-    ) {
-      app.setPath('userData', join(app.getPath('appData'), brand.userDataDirName))
-    }
-    return
-  }
-  const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
-  if (overrideUserDataPath) {
-    // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared orca-dev) profile here; repros also pass isolated ones.
-    app.setPath('userData', overrideUserDataPath)
-    return
-  }
-  // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.
-  app.setPath('userData', join(app.getPath('appData'), brand.devUserDataDirName))
-}
-
-function areSameE2EHomePath(left: string, right: string): boolean {
-  const normalizedLeft = resolve(left)
-  const normalizedRight = resolve(right)
-  return process.platform === 'win32'
-    ? normalizedLeft.toLowerCase() === normalizedRight.toLowerCase()
-    : normalizedLeft === normalizedRight
 }
 
 export function configureOrcaUserDataPathEnv(): void {

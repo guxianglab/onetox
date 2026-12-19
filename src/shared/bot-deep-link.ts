@@ -1,12 +1,13 @@
 import {
   CONNECTOR_LINK_TOKEN_PATTERN,
-  parseConnectorLinkUrl,
+  parseConnectorLinkUrl as parseConnectorLinkUrlForScheme,
   type ConnectorLinkDeepLink,
   type ConnectorLinkSource
 } from './connectors/connector-return-link-url'
 import { CONNECTOR_SOURCES, type ConnectorSource } from './connectors/external-conversation-link'
+import { getEnterpriseBrandConfig } from './enterprise/enterprise-brand-config'
 
-/** `orca://bot/<botId>?conversation=<source>:<externalId>`, the "Open in OneTox" link on bot thread posts; bare `orca://bot/<botId>` opens the bot's Home. `&botItem=<n>` opens that item instead. */
+/** `onetox://bot/<botId>?conversation=<source>:<externalId>`, the "Open in OneTox" link on bot thread posts; bare `onetox://bot/<botId>` opens the bot's Home. `&botItem=<n>` opens that item instead. Legacy `orca://` links are still accepted. */
 export type BotDeepLink = {
   botId: string
   conversation?: { source: ConnectorSource; externalId: string }
@@ -17,11 +18,20 @@ export type BotDeepLink = {
   botItem?: number
 }
 
-export {
-  CONNECTOR_LINK_TOKEN_PATTERN,
-  parseConnectorLinkUrl,
-  type ConnectorLinkDeepLink,
-  type ConnectorLinkSource
+export { CONNECTOR_LINK_TOKEN_PATTERN, type ConnectorLinkDeepLink, type ConnectorLinkSource }
+
+function isDeepLinkProtocol(protocol: string): boolean {
+  return protocol === 'orca:' || protocol === `${getEnterpriseBrandConfig().protocolScheme}:`
+}
+
+export function parseConnectorLinkUrl(value: string): ConnectorLinkDeepLink | null {
+  const trimmed = value.trim()
+  const scheme = getEnterpriseBrandConfig().protocolScheme
+  const normalized =
+    scheme !== 'orca' && trimmed.toLowerCase().startsWith(`${scheme}://`)
+      ? `orca://${trimmed.slice(scheme.length + 3)}`
+      : trimmed
+  return parseConnectorLinkUrlForScheme(normalized)
 }
 
 /** A pulled bot link: main focused its terminal, the renderer opens its chat, or it is gone. */
@@ -50,7 +60,7 @@ export function parseBotDeepLink(value: string): BotDeepLink | null {
   } catch {
     return null
   }
-  if (url.protocol !== 'orca:' || url.host !== 'bot') {
+  if (!isDeepLinkProtocol(url.protocol) || url.host !== 'bot') {
     return null
   }
   const botId = url.pathname.match(/^\/([^/]+)\/?$/)?.[1]
@@ -96,7 +106,7 @@ export function formatBotDeepLink({
   itemId,
   botItem
 }: BotDeepLink): string {
-  const url = new URL(`orca://bot/${botId}`)
+  const url = new URL(`${getEnterpriseBrandConfig().protocolScheme}://bot/${botId}`)
   if (conversation) {
     url.searchParams.set('conversation', `${conversation.source}:${conversation.externalId}`)
     if (sessionId) {

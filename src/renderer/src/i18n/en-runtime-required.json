@@ -1191,7 +1191,7 @@
         },
         "RepositoryHooksSection": {
           "0cc712b823": "The core configuration file exists in the repo root, but OneTox could not parse the supported hook definitions yet.",
-          "7f78e5eea6": "Local scripts are saved. OneTox is still checking orca.yaml before it can recommend which script source to use.",
+          "7f78e5eea6": "Local scripts are saved. OneTox is still checking onetox.yaml before it can recommend which script source to use.",
           "aba825233f": "The file contains configuration keys that this version of OneTox does not recognize. You may need to update OneTox, or check the file for typos.",
           "af49e2a19e": "The file is present, but OneTox could not find valid `scripts` or `issueCommand` definitions."
         },
@@ -4396,7 +4396,7 @@
       "recipeResultNotJsonObject": "Recipe stdout must be one JSON object.",
       "recipeResultPairingCodeInvalid": "Recipe result pairingCode is not a valid OneTox pairing code.",
       "recipeResultProjectRootNotAbsolute": "Recipe result projectRoot must be an absolute runtime path.",
-      "recipeTimedOut": "The recipe {{mode}} step did not finish within {{timeout}}, so OneTox stopped it. Check the recipe output, or raise timeoutSeconds in orca.yaml if it needs longer.",
+      "recipeTimedOut": "The recipe {{mode}} step did not finish within {{timeout}}, so OneTox stopped it. Check the recipe output, or raise timeoutSeconds in onetox.yaml if it needs longer.",
       "remoteRepoUnsupported": "Ephemeral VM recipes run on the local desktop host in v1.",
       "repoNotFound": "Repo not found: {{repoId}}",
       "resumeExited": "Resume exited with code {{exitCode}}.",
@@ -5291,7 +5291,7 @@
   "worktree": {
     "archiveWarning": {
       "hostUnsupportedHowToRun": "Update OneTox on the workspace host, or run the archive script manually from the repository.",
-      "trustCheckFailed": "Archive script didn't run: OneTox couldn't verify orca.yaml trust before deletion."
+      "trustCheckFailed": "Archive script didn't run: OneTox couldn't verify onetox.yaml trust before deletion."
     },
     "delete": {
       "detachFailed": "Could not detach all child workspaces. The parent was not deleted. {{error}}",
