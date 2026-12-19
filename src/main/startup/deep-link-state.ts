@@ -9,6 +9,7 @@ import {
   botShareIdFromArguments,
   skillShareIdFromArguments
 } from '../../shared/skills/sharing/skill-share-link'
+import { getEnterpriseBrandConfig } from '../../shared/enterprise/enterprise-brand-config'
 import { formatConnectorLinkDeepLink, parseConnectorLinkDeepLink } from './connector-link-deep-link'
 import { PendingDeepLinkState } from './open-routing/skill-share-deep-link-state'
 
@@ -113,11 +114,12 @@ export class DeepLinkState {
     const connectorLinks = [...this.pendingConnectorLinks.values()]
     this.pendingConnectorLinks.clear()
     const botShareId = this.consumeBotShare()
+    const scheme = getEnterpriseBrandConfig().protocolScheme
     return [
-      ...(shareId ? [`orca://skills/share/${shareId}`] : []),
+      ...(shareId ? [`${scheme}://skills/share/${shareId}`] : []),
       ...(bot ? [formatBotDeepLink(bot)] : []),
       ...connectorLinks.map(formatConnectorLinkDeepLink),
-      ...(botShareId ? [`orca://bots/share/${botShareId}`] : [])
+      ...(botShareId ? [`${scheme}://bots/share/${botShareId}`] : [])
     ]
   }
 }
