@@ -41,7 +41,7 @@ export function registerWorktreeHookFileHandlers(
           localContent: null,
           sharedContent: null,
           effectiveContent: null,
-          localFilePath: joinWorktreeRelativePath(repo.path, '.orca/issue-command'),
+          localFilePath: joinWorktreeRelativePath(repo.path, '.onetox/issue-command'),
           source: 'none' as const
         }
       }

@@ -95,7 +95,9 @@ export function getPlatformUserDataPath(
         'APPDATA is not set, so the OneTox runtime metadata path cannot be resolved.'
       )
     }
-    return join(appData, 'orca')
+    // Match the intranet build's userData (%APPDATA%\onetox, enterprise brand.userDataDirName), so a plain
+    // external terminal running `onetox` finds the packaged profile instead of an upstream Orca's %APPDATA%\orca.
+    return join(appData, 'onetox')
   }
   // Match Electron’s packaged userData path.
   return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orca')

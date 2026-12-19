@@ -5,7 +5,8 @@ export function getOrcaCliCommandNameForPlatform(platform: NodeJS.Platform): str
     return 'orca-ide'
   }
   if (platform === 'win32') {
-    return 'orca.cmd'
+    // Windows ships the packaged CLI as `onetox.cmd`; `orca.cmd` would reach an upstream Orca install.
+    return 'onetox.cmd'
   }
   return 'orca'
 }

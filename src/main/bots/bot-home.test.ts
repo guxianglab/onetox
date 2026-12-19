@@ -132,17 +132,17 @@ describe('bot folder names', () => {
   })
 
   it.each(['OneTox', 'Orca', 'orca-dev'])(
-    'keeps the %s profile on ~/.orca/bots, the rename and pre-rename installs alike',
+    'keeps the %s profile on ~/.onetox/bots, the rename and pre-rename installs alike',
     (profile) => {
       const appData = join('home', 'me', 'Library', 'Application Support')
       const home = join('home', 'me')
       expect(botsRootFolder({ userData: join(appData, profile), appData, home })).toBe(
-        join('home', 'me', '.orca', 'bots')
+        join('home', 'me', '.onetox', 'bots')
       )
     }
   )
 
-  it('keeps the enterprise edition on ~/.orca/bots: its userData is %APPDATA%\\onetox', () => {
+  it('keeps the enterprise edition on ~/.onetox/bots: its userData is %APPDATA%\\onetox', () => {
     // The enterprise build setPaths its userData to %APPDATA%\<userDataDirName> ('onetox').
     const appData = join('C:', 'Users', 'me', 'AppData', 'Roaming')
     expect(
@@ -151,24 +151,24 @@ describe('bot folder names', () => {
         appData,
         home: join('C:', 'Users', 'me')
       })
-    ).toBe(join('C:', 'Users', 'me', '.orca', 'bots'))
+    ).toBe(join('C:', 'Users', 'me', '.onetox', 'bots'))
   })
 
   it.each([
     ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'OneTox')],
     ['a pre-rename orcad data folder', join('home', 'me', '.local', 'share', 'Orca')],
-    ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
-  ])('keeps %s on ~/.orca/bots', (_label, userData) => {
+    ['a shared-home server', join('home', 'me', '.onetox-0a1b2c3d')]
+  ])('keeps %s on ~/.onetox/bots', (_label, userData) => {
     const paths = {
       userData,
       appData: join('home', 'me', '.config'),
       home: join('home', 'me'),
       xdgDataHome: join('home', 'me', '.local', 'share')
     }
-    expect(botsRootFolder(paths)).toBe(join('home', 'me', '.orca', 'bots'))
+    expect(botsRootFolder(paths)).toBe(join('home', 'me', '.onetox', 'bots'))
   })
 
-  it('keeps an isolated data folder out of ~/.orca', () => {
+  it('keeps an isolated data folder out of ~/.onetox', () => {
     const paths = {
       userData: join('tmp', 'review617', 'profile'),
       appData: join('home', 'me', 'Library', 'Application Support'),
@@ -178,7 +178,7 @@ describe('bot folder names', () => {
   })
 
   it('names only the local bots root group as the Bots group', () => {
-    const root = join('home', 'me', '.orca', 'bots')
+    const root = join('home', 'me', '.onetox', 'bots')
     expect(isBotsProjectGroup({ parentPath: root, connectionId: null }, root)).toBe(true)
     expect(isBotsProjectGroup({ parentPath: root, connectionId: 'ssh-1' }, root)).toBe(false)
     expect(isBotsProjectGroup({ parentPath: join('home', 'me'), connectionId: null }, root)).toBe(

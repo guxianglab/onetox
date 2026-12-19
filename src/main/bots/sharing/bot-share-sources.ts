@@ -51,7 +51,7 @@ export type BotShareable = {
   connectors: BotPackageConnector[]
 }
 
-/** `.orca/bot-tools.json`, as the tools file module names it. */
+/** `.onetox/bot-tools.json`, as the tools file module names it. */
 const BOT_TOOLS_FILE_SEGMENTS = relative('home', botToolsPath('home')).split(sep)
 
 /** An HTTP tool's address without its sign-in part, query or fragment; the path stays. */
