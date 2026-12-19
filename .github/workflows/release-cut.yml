@@ -3144,7 +3144,7 @@ jobs:
 
             $root = Resolve-Path $extractDir
             $targets = @(Get-Content $listFile)
-            foreach ($requiredTarget in @('OneTox.exe', 'resources\bin\orca.exe', 'resources\bin\orca-agent-hook.exe', 'resources\elevate.exe')) {
+            foreach ($requiredTarget in @('OneTox.exe', 'resources\bin\onetox.exe', 'resources\bin\orca-agent-hook.exe', 'resources\elevate.exe')) {
               if ($targets -notcontains $requiredTarget) { $targets += $requiredTarget }
             }
 
