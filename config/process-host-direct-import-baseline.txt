@@ -28,7 +28,6 @@ src/main/ipc/notifications/notification-authorization-status.ts
 src/main/ipc/preflight/preflight-command-exec.ts
 src/main/ipc/worktrees/linked-paths/worktree-apfs-clone.ts
 src/main/local-builds/local-build-candidate.ts
-src/main/macos-keychain/generic-password.ts
 src/main/power/macos-system-sleep-assertion.ts
 src/main/macos-permissions/macos-tcc-prompt-watch.ts
 src/main/network/macos-system-resolver-health.ts

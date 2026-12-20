@@ -10,8 +10,8 @@
   - `ONETOX_APP_NAME` (default: `OneTox`)
   - `ONETOX_APP_ID` (default: `com.guxianglab.onetox`)
   - `ONETOX_PROTOCOL_SCHEME` (default: `onetox`)
-  - `ONETOX_USER_DATA_DIR_NAME` (default: `onetox`) — **do not customize for intranet deployments**: the bots root resolves to `~/.orca/bots` only for the standard data folders, so a customized data-dir name keeps bots out of `~/.orca/bots`.
-- **User data folder changed with the rename**: the OneTox rename moved the intranet user data folder from `%APPDATA%\orca` (pre-rename `orca` package, build a70abf015f) to `%APPDATA%\onetox`. Data the pre-rename package wrote under its data folder is not read by this build — plan the package swap accordingly (bots kept under `~/.orca/bots` are unaffected).
+  - `ONETOX_USER_DATA_DIR_NAME` (default: `onetox`) — **do not customize for intranet deployments**: the bots root resolves to `~/.onetox/bots` only for the standard data folders, so a customized data-dir name keeps bots out of `~/.onetox/bots`.
+- **User data folder changed with the rename**: the OneTox rename moved the intranet user data folder from `%APPDATA%\orca` (pre-rename `orca` package, build a70abf015f) to `%APPDATA%\onetox`. Data the pre-rename package wrote under its data folder is not read by this build — plan the package swap accordingly (bots kept under `~/.onetox/bots` are unaffected).
 - **Code Signing**: Upstream SignPath signing is stripped by default (`publish: null`, `verifyUpdateCodeSignature: false`). Set `ONETOX_WIN_SIGN_PUBLISHER` to apply your internal certificate publisher name.
 
 ## Build Windows Installer (NSIS)

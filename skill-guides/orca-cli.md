@@ -409,7 +409,6 @@ This guide covers worktrees, terminals, and handoffs on its own. At a gate below
 | Running as a bot: which command reaches Slack, Linear or GitHub, finds a place, starts an automation                     | `references/bots.md`             |
 | Using a card when a chart, structured table or visual comparison clarifies a Slack message                               | `references/slack-cards.md`      |
 | Running as a bot that uses or sets up an app through Composio, or starts on its events                                   | `references/composio.md`         |
-| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                           | `references/google-setup.md`     |
 | Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan | `references/bot-import.md`       |
 | Creating, loading, installing, updating, approving, or publishing an OneTox plugin, or adding a plugin catalog           | `references/plugins.md`          |
 | Mobile emulator taps, gestures, typing, buttons, camera, or permissions                                                  | invoke the `orca-emulator` skill |

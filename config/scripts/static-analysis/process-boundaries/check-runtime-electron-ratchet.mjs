@@ -25,8 +25,6 @@ const ENTRY_POINTS = [
 export const STRUCTURED_CHAT_LANES = [
   { directory: ['src', 'main', 'backend'] },
   { directory: ['src', 'main', 'native-chat'] },
-  { directory: ['src', 'main', 'claude'] },
-  { directory: ['src', 'main', 'codex'] },
   { directory: ['src', 'shared'] },
   { directory: ['src', 'packages', 'process-host', 'src'] },
   {

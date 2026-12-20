@@ -87,7 +87,7 @@ export function renderIntegrationsSettingsSection(
       title={t('auto.components.settings.Settings.c9ca101a3b', 'Integrations')}
       description={t(
         'auto.components.settings.Settings.b07041697f',
-        'Connect GitHub, GitLab, Linear, and source-hosting services.'
+        'Connect GitLab, Gitea, and source-hosting services.'
       )}
       searchEntries={navigation.getSectionSearchEntries('integrations')}
     >

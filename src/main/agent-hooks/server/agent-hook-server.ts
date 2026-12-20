@@ -1,4 +1,3 @@
-import type { ClaudePermissionHolds } from './claude-permission-hook-hold'
 import { isLocalHookConnectionId } from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
 import { clearAllListenerCaches } from '../../../shared/agent-hook-listener/listener-state'
 import { normalizeHookPayload } from '../../../shared/agent-hook-listener/normalization/normalize-hook-payload'
@@ -25,11 +24,6 @@ export class AgentHookServer extends AgentHookServerLifecycle {
       promise: Promise<AgentProcessVerdict | null>
     }
   >()
-
-  /** The runtime that answers workers' Claude PermissionRequests; null passes them all. */
-  setClaudePermissionHolds(holds: ClaudePermissionHolds | null): void {
-    this.claudePermissionHooks.set(holds)
-  }
 
   /** Issue pane-root bindings for a relay's request on the link generation current when it
    *  asked; a link restart during the read issues nothing. */
