@@ -1,11 +1,5 @@
-import {
-  CONNECTOR_REPLY_CHOICE_MAX_CHARS,
-  CONNECTOR_REPLY_MAX_CHOICES,
-  CONNECTOR_REPLY_MAX_FILES
-} from '../../shared/connector-action-contract'
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
-import { TEXT_FILE } from '../bots/cli-connector-files'
 
 const BOT_NOTES = ['A bot lives on the computer that runs the command, in ~/.onetox/bots/<name>.']
 
@@ -118,46 +112,6 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'title', 'why', 'ask', 'link'],
     notes: [
       'Run it from a look-around run; at most 5 a run. --ask is the exact message Start puts in the bot’s message box.'
-    ]
-  },
-  {
-    path: ['bot', 'reply'],
-    summary: 'Answer, as this bot, in the issue, pull request or thread that woke this run',
-    usage:
-      'orca bot reply [--text <text> | --text-file <path|->] [--note <path:line:text>]... [--file <path>]... [--choice <label>]... [--react <emoji>] [--json]\n       orca bot reply --leave-thread [--json]',
-    allowedFlags: [
-      ...GLOBAL_FLAGS,
-      'text',
-      'text-file',
-      'note',
-      'file',
-      'choice',
-      'react',
-      'leave-thread'
-    ],
-    booleanFlags: ['leave-thread'],
-    repeatableFlags: ['note', 'file', 'choice'],
-    notes: [
-      'For a progress note, a question or line notes before your final message, which OneTox posts there for you.',
-      'On a pull/merge request, each --note posts as an inline review note (up to 30) with --text as the review, and your final message is then not posted; elsewhere notes follow the text as path:line lines.',
-      `--file attaches up to ${CONNECTOR_REPLY_MAX_FILES} files. Repeat it to send several, and put their words in the same call's --text.`,
-      `--choice puts a button under your --text (up to ${CONNECTOR_REPLY_MAX_CHOICES}, each up to ${CONNECTOR_REPLY_CHOICE_MAX_CHARS} characters). Repeat it for each option.`,
-      'Use `--react` when a reaction such as 👍 is your whole response, and then make your final message only NO_REPLY.',
-      '--leave-thread stops waking you in the thread that woke you, until someone @mentions you there.',
-      TEXT_FILE
-    ]
-  },
-  {
-    path: ['bot', 'connectors'],
-    summary:
-      'Show, per service, which tool to use, who it acts as, whether it is signed in, and where this bot is',
-    usage:
-      'orca bot connectors [--offer <slack|linear|github|google> [--workspace <name>]] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'offer', 'workspace'],
-    notes: [
-      "Run it from a bot's chat. GitHub and Linear act as the bot's owner (gh, orca linear); Slack is the bot itself (orca slack). A service that isn't signed in prints the one line to tell its owner.",
-      "Lists each workspace the bot is in (and each Linear workspace's teams) as refs for automations.",
-      '--offer shows the owner a Connect card in this chat; when the turn answers a Slack, Linear or GitHub thread, the answer says what to tell the owner there (on Slack, a line that gets an Open in OneTox link). --workspace names a workspace or org they asked for that is not listed. Already connected: it says so and shows no card. Signed out of OneTox: a connector the bot has shows a Sign in line instead.'
     ]
   },
   {

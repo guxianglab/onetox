@@ -123,4 +123,3 @@ export type TopLevelView =
   | 'skills'
   | 'plugins'
   | 'artifacts'
-  | 'mobile'

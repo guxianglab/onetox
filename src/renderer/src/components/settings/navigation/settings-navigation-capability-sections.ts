@@ -164,7 +164,7 @@ export function buildSetupSettingsSections(
       title: t('auto.hooks.useSettingsNavigationMetadata.2b043783ef', 'Integrations'),
       description: t(
         'auto.hooks.useSettingsNavigationMetadata.33a5e1d597',
-        'Connect GitHub, GitLab, Linear, and source-hosting services.'
+        'Connect GitLab, Gitea, and source-hosting services.'
       ),
       icon: Blocks,
       searchEntries: getIntegrationsPaneSearchEntries(),

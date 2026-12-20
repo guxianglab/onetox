@@ -10,15 +10,12 @@ import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/
 import type { EnrichedAgentHookEventPayload } from './server-types'
 import { respondAfterAgentToolPluginHooks } from '../tool-events/agent-tool-plugin-hooks'
 import { clearAgentToolCallInputs } from '../tool-events/agent-tool-input-cache'
-import { ClaudePermissionHookHolds } from './claude-permission-hook-hold'
 
 export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServerRuntimeEnv {
-  protected readonly claudePermissionHooks = new ClaudePermissionHookHolds()
   private statusHookInitialization: Promise<void> | null = null
   private restoredOwnersChecked: Promise<void> = Promise.resolve()
 
   protected stopStatusHookLifecycle(): void {
-    this.claudePermissionHooks.drain()
     clearAgentToolCallInputs()
   }
 

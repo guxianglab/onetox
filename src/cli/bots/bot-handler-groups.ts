@@ -50,15 +50,5 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
     name: 'bot-tools',
     keys: ['bot tools', 'bot tools add', 'bot tools rm', 'bot tools connect'],
     load: async () => (await import('./bot-tools.js')).BOT_TOOLS_HANDLERS
-  },
-  {
-    name: 'bot-reply',
-    keys: ['bot reply'],
-    load: async () => (await import('./bot-reply.js')).BOT_REPLY_HANDLERS
-  },
-  {
-    name: 'bot-connectors',
-    keys: ['bot connectors'],
-    load: async () => (await import('./bot-connectors.js')).BOT_CONNECTORS_HANDLERS
   }
 ]

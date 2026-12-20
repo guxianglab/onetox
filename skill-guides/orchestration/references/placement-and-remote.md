@@ -182,5 +182,4 @@ side. Mail from another server names its sender as `<sender> on <server name>`.
 to you, so an agent never mails with it. Your mailbox stays on your own OneTox:
 `check` takes no `--environment`. Read-only commands such as `inbox` or
 `worker-list` with `--environment` show that server's records. A server whose OneTox
-is too old answers `server_mail_unsupported` and nothing is sent. Pair servers
-with `orca pair` or in Settings.
+is too old answers `server_mail_unsupported` and nothing is sent.

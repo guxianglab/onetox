@@ -165,7 +165,6 @@ export function bindSharedRuntimeAgentHooks(
   observedPaneIdentities: AgentStatusObservedPaneIdentities
 ): void {
   agentHookServer.setCliWriterExecutionMatcher(observedPaneIdentities, runtime)
-  agentHookServer.setClaudePermissionHolds(runtime.terminalWorkerApprovals)
 }
 
 /** Rehydrates browser state and attaches optional desktop browser and appearance ports. */

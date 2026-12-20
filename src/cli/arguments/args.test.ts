@@ -40,7 +40,6 @@ describe('parseArgs', () => {
   it.each([
     [['terminal', 'send', '--text', 'hi', '--enter=true'], 'enter'],
     [['orchestration', 'reset', '--all=false'], 'all'],
-    [['bot', 'reply', '--leave-thread=false'], 'leave-thread'],
     [['orchestration', 'send', '--subject', 'hi', '--interrupt=yes'], 'interrupt'],
     [['worktree', 'set', '--worktree', 'active', '--unread=x'], 'unread'],
     [['worktree', 'create', '--name', 'x', '--no-parent=true'], 'no-parent'],
